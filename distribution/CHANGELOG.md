@@ -2,6 +2,13 @@
 
 ## 0.2.0 — unreleased
 
+- A character's death now ends its item Attunements in Battle, including
+  ability-item changes to HP, attacks and spellcasting. Revivify and saved
+  Battle restoration keep them ended; settlement removes the bonds from the
+  Character Sheet. Charges, spent uses, item custody and magic that needs no
+  Attunement remain. The SDK compiles this one-way transition when admitting
+  the character; it does not rebuild arbitrary equipment changes in battle.
+
 - The shared sight decision answers each question a rule asks.
   `resolveObserverSightBy` says whether the observer sees the target by
   certain means (Blur asks about Blindsight and Truesight), and

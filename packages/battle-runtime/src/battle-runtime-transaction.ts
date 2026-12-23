@@ -1,3 +1,4 @@
+import { retainedAttunementIssue } from "./attunement-end.ts";
 import { attackBurstProgressIssue } from "./battle-reducer/attack-burst-progress.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 import {
@@ -647,6 +648,24 @@ function validateRetainedCombatants(
       return Result.fail("Saved character class-level facts are invalid.");
     const itemIssue = retainedHeldItemIssue(retained.state, id, origin);
     if (itemIssue !== null) return Result.fail(itemIssue);
+  }
+  return Result.succeed(undefined);
+}
+
+function validateRetainedAttunements(
+  retained: BattleRuntimeSessionContinuation,
+): Result.Result<void, string> {
+  for (const [id, creature] of retained.state.combatants) {
+    if (creature.origin.kind !== "character") continue;
+    if (
+      retained.characters.get(id)
+        ?.attunementEndSpellcastingPresentationSource !== undefined
+    )
+      return Result.fail(
+        "Saved character retains unfinished Attunement spell admission.",
+      );
+    const issue = retainedAttunementIssue(creature.origin);
+    if (issue !== null) return Result.fail(issue);
   }
   return Result.succeed(undefined);
 }
@@ -1678,6 +1697,7 @@ function validateRetainedSession(
 ): Result.Result<void, string> {
   return Result.gen(function* () {
     yield* validateRetainedCombatants(retained);
+    yield* validateRetainedAttunements(retained);
     yield* validateRetainedLiveScopes(retained);
     yield* validateRetainedScopeCursors(retained);
     yield* validateRetainedProcedureBindings(retained);

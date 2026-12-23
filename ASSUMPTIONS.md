@@ -1601,8 +1601,12 @@ its effects, its Unconscious from 0 Hit Points over and its Death Saving Throws
 reset, and keeps its other conditions, Prone among them. Its Hit Points are set
 rather than regained, so an effect that stops it regaining Hit Points doesn't
 stop the revival. A creature whose Hit Point maximum is 0 can't be revived
-(A104). Whether it died of old age, what body parts it is missing, the diamond
-the spell consumes and its ended Attunements are the table's.
+(A104). Whether it died of old age, what body parts it is missing and the
+diamond the spell consumes are the table's. Death ends the character's item
+Attunements in Battle: their benefits stop, including calculations lent by an
+ability-setting item. Revival keeps them ended, and settlement carries that
+loss back to the Character Sheet. This transition uses the character's admitted
+item facts; it is not a general rebuild for changing equipment during battle.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Revivify": "You
 touch a creature that has died within the last minute. That creature revives

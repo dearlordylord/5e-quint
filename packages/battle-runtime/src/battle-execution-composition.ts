@@ -65,7 +65,10 @@ import { withThrownWeaponDropsReported } from "./battle-reducer/thrown-weapon-re
 import { resolveMonkFocusFlurryOfBlowsStrike } from "./battle-reducer/monk-flurry-attack.ts";
 import { resolvePactOfTheChainFamiliarReactionAttack } from "./companion-reaction-attack.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
-import { battleStateWithRecordedDeaths } from "./battle-reducer/creature-death.ts";
+import {
+  battleStateWithRecordedDeaths,
+  battleStateWithoutTerminalAttunementBenefits,
+} from "./battle-reducer/creature-death.ts";
 import { participantTakesNoTurns } from "./battle-reducer/turn-order-advance.ts";
 import { advancePastActorWithoutTurns } from "./battle-reducer/turn-boundary-lifecycle.ts";
 import { resultWithCommittedState } from "./battle-reducer/committed-result-state.ts";
@@ -498,9 +501,10 @@ function snapshotBattleProcedureResolution(
     return { ...result, snapshot: snapshotBattleFromState(inputState) };
   }
   if (result.tag === "resolved") return completeBattleResolution(result);
+  const state = battleStateWithoutTerminalAttunementBenefits(result.state);
   return resultWithCommittedState(
     inputState,
-    { ...result, snapshot: snapshotBattleFromState(result.state) },
+    { ...result, state, snapshot: snapshotBattleFromState(state) },
     normalizeBattleGrapples,
   );
 }
@@ -517,11 +521,12 @@ export function completeBattleResolution(
 
 /** Any procedure can end a grapple, by leaving its grappler Incapacitated. */
 function stateAfterCompletedProcedure(state: BattleState): BattleState {
+  const ended = battleStateWithoutTerminalAttunementBenefits(state);
   return normalizeBattleGrapples(
-    state.interruptStack.length > 0 ||
-      state.subjectResolutionPhase.kind === "subjectContinuation"
-      ? state
-      : battleStateWithRecordedDeaths(advancePastActorWithoutTurns(state)),
+    ended.interruptStack.length > 0 ||
+      ended.subjectResolutionPhase.kind === "subjectContinuation"
+      ? ended
+      : battleStateWithRecordedDeaths(advancePastActorWithoutTurns(ended)),
   );
 }
 

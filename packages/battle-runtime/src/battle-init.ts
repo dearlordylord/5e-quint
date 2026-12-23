@@ -578,7 +578,26 @@ export {
   type BattlePositiveHpUnconscious,
 } from "./positive-hp-unconscious.ts";
 
+/** Static facts compiled from this same character without any Attunement. */
+export type CharacterBattleAttunementEndInit = Pick<
+  CharacterBattleCreatureInit,
+  | "armorClass"
+  | "unarmoredArmorClassBases"
+  | "speed"
+  | "maxHp"
+  | "selectedLoadout"
+  | "heldItemChargePool"
+  | "attack"
+  | "unarmedStrike"
+  | "offHandAttack"
+  | "otherOwnedWeapons"
+  | "unitFeatures"
+  | "resources"
+  | "spellcasting"
+>;
+
 export type CharacterBattleCreatureInit = {
+  readonly attunementEnd?: CharacterBattleAttunementEndInit;
   readonly kind: "character";
   readonly characterId: CharacterId;
   readonly characterUnitRefs: readonly BattleUnitRef[];
