@@ -871,6 +871,7 @@ describe("Hellish Rebuke Reaction spell", () => {
       state: damagerTurn.state,
       target: requireCombatant(damagerTurn.state, spellCasterId),
       damageAmount: delayedDamageAmount,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: damagerId,
     });

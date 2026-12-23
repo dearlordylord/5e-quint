@@ -59,6 +59,8 @@ const WILD_SHAPE_FORM_CLOSED_ACTION_SURFACE_CATEGORIES = [
   "traitDerivedSaveDamageReplacement",
   "traitDerivedConstantCondition",
   "traitDerivedAutomaticMagicDefense",
+  "traitDerivedMultipleHeads",
+  "traitDerivedOpportunityAttackReactionPerExtraHead",
   "tableOrProseOnlyTrait",
 ] as const;
 
@@ -177,6 +179,16 @@ const WILD_SHAPE_FORM_CLOSED_ACTION_SURFACE_BOUNDARIES = {
     owner: "battle-runtime Stat Block trait automatic magic defense",
     reason:
       "A trait's automatic defense against magic belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
+  },
+  traitDerivedMultipleHeads: {
+    owner: "battle-runtime Stat Block trait multiple heads",
+    reason:
+      "Heads that die and grow back belong to a creature's own Stat Block, and no Beast a Druid can become has them.",
+  },
+  traitDerivedOpportunityAttackReactionPerExtraHead: {
+    owner: "battle-runtime Stat Block trait Opportunity Attack Reactions",
+    reason:
+      "A Reaction for each extra head belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
   },
   traitDerivedFailedSavingThrowSuccess: {
     owner: "battle-runtime Stat Block trait failed-saving-throw success",
@@ -322,6 +334,9 @@ function addStatBlockTraitCategory(
       constantCondition: () => categories.add("traitDerivedConstantCondition"),
       automaticMagicDefense: () =>
         categories.add("traitDerivedAutomaticMagicDefense"),
+      multipleHeads: () => categories.add("traitDerivedMultipleHeads"),
+      opportunityAttackReactionPerExtraHead: () =>
+        categories.add("traitDerivedOpportunityAttackReactionPerExtraHead"),
       failedSavingThrowSuccess: () =>
         categories.add("traitDerivedFailedSavingThrowSuccess"),
       textOnly: () => categories.add("tableOrProseOnlyTrait"),

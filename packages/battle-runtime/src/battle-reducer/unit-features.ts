@@ -98,7 +98,7 @@ import {
   belongsToMarkedSecondaryDamage,
   settleAttributedCreatureDamage,
 } from "./marked-secondary-damage.ts";
-import { damageAmountByTypeAfterTargetAdjustments } from "./damage-helpers.ts";
+import { damageTakenByTarget, type DamageTaken } from "./damage-helpers.ts";
 import {
   extendSavingThrowOngoingFeatures,
   ongoingFeatureEnemyRelationshipDecisionRequired,
@@ -882,7 +882,7 @@ type UnitFeatureAreaDamageRepeatSave = Extract<
 
 type UnitFeatureAreaDamageEntry = {
   readonly targetId: CombatantId;
-  readonly damageAmount: number;
+  readonly damage: DamageTaken;
   readonly damageRepeatSave: UnitFeatureAreaDamageRepeatSave;
 };
 
@@ -932,7 +932,7 @@ function resolveUnitFeatureAreaDamageEntries(input: {
               input.outcomesByTargetId.get(targetId)?.succeeded === true,
             rolledDamage: input.damageRollTotal,
           });
-    const damageAmount = damageAmountByTypeAfterTargetAdjustments(
+    const damage = damageTakenByTarget(
       input.state,
       target,
       new Map([[input.damageType, damageRollTotal]]),
@@ -940,7 +940,7 @@ function resolveUnitFeatureAreaDamageEntries(input: {
     const damageRepeatSave = resolveSaveGatedConditionDamageRepeatSave({
       state: input.state,
       target,
-      damageAmount,
+      damageAmount: damage.damageAmount,
       fills: input.damageRepeatSaves,
       damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHoleTarget({
         holeId: input.damageRollHoleId,
@@ -948,7 +948,7 @@ function resolveUnitFeatureAreaDamageEntries(input: {
       }),
     });
     if (damageRepeatSave.tag !== "ok") return damageRepeatSave;
-    entries.push({ targetId, damageAmount, damageRepeatSave });
+    entries.push({ targetId, damage, damageRepeatSave });
   }
   const acceptedHoleIds = new Set(
     entries.flatMap((entry) =>
@@ -995,7 +995,7 @@ function applyUnitFeatureAreaDamageEntries(input: {
         saveGatedConditionDamageRepeatSave: entry.damageRepeatSave.context,
         state,
         target,
-        damageAmount: entry.damageAmount,
+        ...entry.damage,
         deathFailuresAtZeroHp: 1,
         damageSourceId: input.damageSourceId,
         spatialFacts: input.spatialFacts,

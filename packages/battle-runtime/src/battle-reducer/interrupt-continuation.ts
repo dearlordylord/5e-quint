@@ -2,6 +2,7 @@ import {
   continueWithObjectOutcomes,
   stateWithCurrentInterruptFrame,
 } from "./retained-object-outcomes.ts";
+import type { DamageType } from "@dnd/surface/surface/types";
 import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
 import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { attackGrantForHostSubject } from "./statblock-attacks.ts";
@@ -68,6 +69,7 @@ import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
 import {
   attackDamageEventAmountForTarget,
+  attackDamageEventTypesForTarget,
   battleAttackHostParticipantId,
 } from "./attack-damage-events.ts";
 import {
@@ -408,6 +410,7 @@ function resumeAttackDamageInterruptedProcedure(input: {
     attackerId: attackDamageInterruptionParticipantId(continuation),
     targetId: continuation.target.combatantId,
     damageAmount,
+    damageTypes: attackDamageContinuationTypes(state, continuation),
     deathFailuresAtZeroHp: attackDamageDeathFailuresAtZeroHp(continuation),
     hitPointMaximumDecrease:
       attackDamageContinuationHitPointMaximumDecrease(continuation),
@@ -1327,6 +1330,19 @@ function attackDamageContinuationAmount(
   return target === undefined
     ? null
     : attackDamageEventAmountForTarget(state, target, continuation.damageInput);
+}
+
+function attackDamageContinuationTypes(
+  state: BattleState,
+  continuation: Extract<
+    BattleInterruptedProcedure,
+    { readonly kind: "attackDamage" }
+  >,
+): readonly DamageType[] {
+  const target = state.combatants.get(continuation.target.combatantId);
+  return target === undefined
+    ? []
+    : attackDamageEventTypesForTarget(state, target, continuation.damageInput);
 }
 
 function attackDamageContinuationConcentrationHole(

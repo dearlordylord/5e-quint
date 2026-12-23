@@ -58,11 +58,13 @@ import {
 import {
   addDamageAmountForType,
   applyAvailableSourceDamageRollPenalty,
-  damageAmountByTypeAfterTargetAdjustments,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
   damageByTypeWithCurseDamage,
+  damageTakenByTarget,
+  NO_DAMAGE_TAKEN,
+  type DamageTaken,
 } from "./damage-helpers.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -414,7 +416,7 @@ export function resolvePreparedSlotSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const damageAmountByAllocationIndex = new Map<number, number>();
+  const damageByAllocationIndex = new Map<number, DamageTaken>();
   for (const [
     allocationIndex,
     allocation,
@@ -464,9 +466,9 @@ export function resolvePreparedSlotSpellAct(input: {
         ...sourcePenalty.holes,
       ]);
     }
-    damageAmountByAllocationIndex.set(
+    damageByAllocationIndex.set(
       allocationIndex,
-      damageAmountByTypeAfterTargetAdjustments(
+      damageTakenByTarget(
         input.input.state,
         target,
         damageByTypeWithCurseDamage(
@@ -490,7 +492,7 @@ export function resolvePreparedSlotSpellAct(input: {
       }
       /* v8 ignore stop -- @preserve */
       const damageAmount =
-        damageAmountByAllocationIndex.get(allocationIndex) ?? 0;
+        damageByAllocationIndex.get(allocationIndex)?.damageAmount ?? 0;
       return [{ target, damageAmount }];
     },
   );
@@ -579,7 +581,7 @@ export function resolvePreparedSlotSpellAct(input: {
       }
       /* v8 ignore stop -- @preserve */
       const damageAmount =
-        damageAmountByAllocationIndex.get(allocationIndex) ?? 0;
+        damageByAllocationIndex.get(allocationIndex)?.damageAmount ?? 0;
       const holes =
         damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
           state: input.input.state,
@@ -670,8 +672,9 @@ export function resolvePreparedSlotSpellAct(input: {
         return undefined;
       }
       /* v8 ignore stop -- @preserve */
-      const damageAmount =
-        damageAmountByAllocationIndex.get(allocationIndex) ?? 0;
+      const damage =
+        damageByAllocationIndex.get(allocationIndex) ?? NO_DAMAGE_TAKEN;
+      const { damageAmount } = damage;
       const concentrationSave = concentrationSavingThrowHole(
         state,
         target,
@@ -706,8 +709,8 @@ export function resolvePreparedSlotSpellAct(input: {
       return resolvedSpellDamageApplication(
         state,
         {
+          ...damage,
           targetId: allocation.targetId,
-          damageAmount: damageAmount,
           spellDamageReductionConsumption: { kind: "none" },
         },
         false,
@@ -781,7 +784,7 @@ export function resolvePreparedSlotSpellAct(input: {
         }
         /* v8 ignore stop -- @preserve */
         const damageAmount =
-          damageAmountByAllocationIndex.get(allocationIndex) ?? 0;
+          damageByAllocationIndex.get(allocationIndex)?.damageAmount ?? 0;
         return [
           {
             damageSourceId: input.actorId,

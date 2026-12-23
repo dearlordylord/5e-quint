@@ -621,6 +621,7 @@ const ProcedureProjectionSchema = Schema.Union([
         }),
       ]),
     ),
+    perLivingHead: exactOptional(Schema.Literal(true)),
   }),
   Schema.Struct({
     ...ProcedureBaseFields,
@@ -3340,7 +3341,17 @@ const RAW_TRAIT_EFFECTS: ReadonlyArray<{
       kind: "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss",
     },
   },
+  {
+    pattern:
+      /^For each head the .+ has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks\.$/,
+    effect: {
+      kind: "opportunity_attack_reaction_per_head_beyond_first",
+    },
+  },
 ];
+
+const RAW_MULTIPLE_HEADS_TRAIT =
+  /^The .+ has (\w+) heads\. Whenever the .+ takes (\d+) damage or more on a single turn, one of its heads dies\. The .+ dies if all its heads are dead\. At the end of each of its turns when it has at least one living head, the .+ grows (\w+) heads for each of its heads that died since its last turn, unless it has taken (\w+) damage since its last turn\. The .+ regains (\d+) Hit Points when it grows new heads\.$/;
 
 const RAW_ROLL_ADVANTAGE_EMANATION_TRAIT =
   /^While in a (\d+)-foot Emanation originating from the .+, the .+ and its allies have Advantage on attack rolls and saving throws, provided the .+ doesn't have the Incapacitated condition\.$/;
@@ -3349,7 +3360,32 @@ const parseRawTraitEffect = (
   description: string,
 ): StatBlockScopedFidelityProjection["traits"][number]["effect"] =>
   RAW_TRAIT_EFFECTS.find(({ pattern }) => pattern.test(description))?.effect ??
-  parseRawRollAdvantageEmanation(description);
+  parseRawRollAdvantageEmanation(description) ??
+  parseRawMultipleHeads(description);
+
+const parseRawMultipleHeads = (
+  description: string,
+): StatBlockScopedFidelityProjection["traits"][number]["effect"] => {
+  const match = RAW_MULTIPLE_HEADS_TRAIT.exec(description);
+  if (match === null) return undefined;
+  const heads = numberWordValue(match[1]);
+  const headsGrownPerDeadHead = numberWordValue(match[3]);
+  const growthPreventedByDamageType = DAMAGE_TYPES.find(
+    (damageType) => damageType === match[4]?.toLowerCase(),
+  );
+  return heads === undefined ||
+    headsGrownPerDeadHead === undefined ||
+    growthPreventedByDamageType === undefined
+    ? undefined
+    : {
+        kind: "multiple_heads",
+        heads: PositiveInteger(heads),
+        headDiesAtDamageInTurn: PositiveInteger(Number(match[2])),
+        headsGrownPerDeadHead: PositiveInteger(headsGrownPerDeadHead),
+        growthPreventedByDamageType,
+        hitPointsRegainedOnGrowth: PositiveInteger(Number(match[5])),
+      };
+};
 
 const parseRawRollAdvantageEmanation = (
   description: string,
@@ -4199,6 +4235,27 @@ const parseSingleMultiattack = (
   };
 };
 
+/** "The hydra makes as many Bite attacks as it has heads." */
+const parseMultiattackPerHead = (
+  issueContext: ProjectionIssueContext,
+  entry: RawEntry,
+  section: ProcedureSection,
+): ProcedureProjection | undefined => {
+  const match = entry.description.match(
+    /^The .+ makes as many (.+) attacks as it has heads\.$/,
+  );
+  return match === null
+    ? undefined
+    : {
+        section,
+        name: normalizedProcedureName(entry.name),
+        kind: "multiattack",
+        dispatches: [{ procedureName: matchCapture(match, 1), count: 1 }],
+        perLivingHead: true,
+        resourceLimits: parseRawResourceLimits(issueContext, entry.name),
+      };
+};
+
 type MultiattackDispatchProjection = Extract<
   ProcedureProjection,
   { readonly kind: "multiattack" }
@@ -4291,7 +4348,9 @@ const parseSimpleMultiattack = (
   const section = procedureSection(entry.section);
   /* v8 ignore next -- @preserve -- parseRawProcedure establishes a procedure section before calling this parser */
   if (section === undefined) return undefined;
-  const choice = parseChoiceMultiattack(issueContext, entry, section);
+  const choice =
+    parseChoiceMultiattack(issueContext, entry, section) ??
+    parseMultiattackPerHead(issueContext, entry, section);
   if (choice !== undefined) return choice;
   if (entry.description.includes(",")) return undefined;
   const pair = entry.description.match(
@@ -5694,6 +5753,9 @@ const projectExecutableProcedure = (
           count: 1,
         },
       ),
+      ...(multiattack.perLivingHead === undefined
+        ? {}
+        : { perLivingHead: multiattack.perLivingHead }),
       resourceLimits,
     })),
     Match.when({ kind: "action_option" }, (option) => ({

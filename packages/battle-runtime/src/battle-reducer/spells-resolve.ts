@@ -176,6 +176,7 @@ import {
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   unexpectedSourceDamageRollPenaltyRoll,
+  damageTakenByTarget,
 } from "./damage-helpers.ts";
 import type { MissedSpellAttackRerollSource } from "./attack-roll-d20-test-rerolls.ts";
 import {
@@ -3916,7 +3917,11 @@ function resolveSpellActInternal(
           spellDamageBaseState,
           {
             targetId: target.combatantId,
-            damageAmount: linkedDamage.total,
+            ...damageTakenByTarget(
+              spellDamageBaseState,
+              spellReduction.target,
+              spellReduction.damageByType,
+            ),
             spellDamageReductionConsumption: spellReduction.consumption,
           },
           critical,

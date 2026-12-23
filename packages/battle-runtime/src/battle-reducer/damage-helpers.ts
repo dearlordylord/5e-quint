@@ -1134,6 +1134,38 @@ export function damageByTypeWithCurseDamage(
   }, damageByType);
 }
 
+/** The damage a creature takes, after its Immunities and Resistances. */
+export type DamageTaken = {
+  readonly damageAmount: number;
+  /** The types some of the damage is of. */
+  readonly damageTypes: readonly DamageType[];
+};
+
+export const NO_DAMAGE_TAKEN: DamageTaken = {
+  damageAmount: 0,
+  damageTypes: [],
+};
+
+export function damageTakenByTarget(
+  state: BattleState,
+  target: BattleCreatureState,
+  damageByType: ReadonlyMap<DamageType, number>,
+): DamageTaken {
+  const taken = [...damageByType].flatMap(([damageType, amount]) => {
+    const adjusted = damageAmountAfterTargetAdjustments(
+      state,
+      target,
+      amount,
+      damageType,
+    );
+    return adjusted > 0 ? [{ damageType, adjusted }] : [];
+  });
+  return {
+    damageAmount: taken.reduce((total, { adjusted }) => total + adjusted, 0),
+    damageTypes: taken.map(({ damageType }) => damageType),
+  };
+}
+
 /** The same adjusted components supply both HP damage and a hit's linked effects. */
 export function adjustedDamageAmounts(
   state: BattleState,

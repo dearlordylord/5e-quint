@@ -6,7 +6,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELLCASTING_LIMITED_GROUP
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-MULTIATTACK-001 RAW-STAT-BLOCK-LIMITED-USAGE-001 RAW-STAT-BLOCK-SPELLCASTING-PROCEDURE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties stat-block.multiattack stat-block.resource-lifecycle stat-block.spellcasting.procedure
-// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP BATTLE.STAT_BLOCK.MELEE_OR_RANGED_ATTACK BATTLE.STAT_BLOCK.MULTIATTACK BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE BATTLE.STAT_BLOCK.SPELLCASTING_PROCEDURE
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP BATTLE.STAT_BLOCK.MELEE_OR_RANGED_ATTACK BATTLE.STAT_BLOCK.MULTIATTACK BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE BATTLE.STAT_BLOCK.SPELLCASTING_PROCEDURE BATTLE.STAT_BLOCK.MULTIPLE_HEADS
 import { optionalProperty } from "./optional-property.ts";
 import {
   PositiveInteger,
@@ -48,6 +48,7 @@ import type {
   StatBlockAttackSection,
   StatBlockTraitAttackRollMode,
   StatBlockTraitInLightRollMode,
+  StatBlockTraitMultipleHeads,
   StatBlockTraitSavingThrowRollMode,
   StatBlockTraitStateAttackRollMode,
   SaveDamageReplacement,
@@ -493,6 +494,13 @@ export type BattleStatBlockRuntimeFacts = {
    * other magical effects, and has spells' attack rolls miss it.
    */
   readonly automaticMagicDefense: boolean;
+  /** Its heads, for a creature whose trait has them die and grow back. */
+  readonly multipleHeads?: StatBlockTraitMultipleHeads;
+  /**
+   * Whether each head beyond the first gives it a Reaction it can use only for
+   * Opportunity Attacks.
+   */
+  readonly opportunityAttackReactionPerExtraHead: boolean;
 };
 
 export type BattleStatBlockCombatantFacts = Omit<
@@ -543,6 +551,8 @@ export type BattleStatBlockRuntimeProcedure =
       readonly section: "actions";
       readonly procedureOrdinal: StatBlockProcedureOrdinal;
       readonly dispatches: ReadonlyNonEmptyArray<BattleStatBlockRuntimeMultiattackDispatch>;
+      /** The dispatches are made once per living head. */
+      readonly perLivingHead?: true;
       readonly resourceRefs: readonly StatBlockProcedureResourceOrdinal[];
     }
   | {
@@ -647,7 +657,35 @@ export type StatBlockMultiattackProcedure = {
   readonly dispatchOccurrences: ReadonlyNonEmptyArray<
     ReadonlyNonEmptyArray<BattleStatBlockProcedureExecutionRef>
   >;
+  /** The occurrences repeat once per living head ("as many ... as it has heads"). */
+  readonly perLivingHead?: true;
 };
+
+/** A creature's heads, for a creature whose trait has them die and grow back. */
+export type StatBlockMultipleHeadsState = {
+  readonly livingHeads: NonNegativeIntegerType;
+  /** Heads that died since the end of its last turn, or since the battle began. */
+  readonly headsDiedSinceLastTurn: NonNegativeIntegerType;
+  /** The damage it took on the turn being taken, whoever's turn it is. */
+  readonly damageTakenThisTurn: NonNegativeIntegerType;
+  /** It took damage since its last turn that keeps heads from growing. */
+  readonly growthPrevented: boolean;
+  /** Heads' extra Reactions used since the start of its last turn. */
+  readonly opportunityAttackReactionsSpent: NonNegativeIntegerType;
+};
+
+/**
+ * The attacks a Multiattack grants a creature with this many heads. One not
+ * made per head grants its occurrences once.
+ */
+export function statBlockMultiattackOccurrencesForHeads(
+  procedure: StatBlockMultiattackProcedure,
+  heads: number,
+): readonly StatBlockMultiattackProcedure["dispatchOccurrences"][number][] {
+  return procedure.perLivingHead === true
+    ? Array.from({ length: heads }, () => procedure.dispatchOccurrences).flat()
+    : procedure.dispatchOccurrences;
+}
 
 /**
  * The attack procedures of every Multiattack occurrence in order; a procedure
@@ -912,12 +950,14 @@ export type StatBlockExecutionSnapshot = {
   readonly scopeRef: BattleStatBlockExecutionScopeRef;
   readonly procedureBindings: readonly StatBlockProcedureBindingSnapshot[];
   readonly resourcePools: readonly StatBlockResourcePoolState[];
+  readonly multipleHeads?: StatBlockMultipleHeadsState;
 };
 
 type StatBlockExecutionStateData = {
   readonly scopeRef: BattleStatBlockExecutionScopeRef;
   readonly procedureBindings: readonly StatBlockProcedureBinding[];
   readonly resourcePools: readonly StatBlockResourcePoolState[];
+  readonly multipleHeads?: StatBlockMultipleHeadsState;
 };
 export type StatBlockExecutionState = StatBlockExecutionStateData &
   Brand.Brand<"AdmittedStatBlockExecutionState">;
@@ -929,6 +969,13 @@ export function admittedStatBlockExecutionState(
   data: StatBlockExecutionStateData,
 ): StatBlockExecutionState {
   return AdmittedStatBlockExecutionState(data);
+}
+
+export function statBlockExecutionWithMultipleHeads(
+  execution: StatBlockExecutionState,
+  multipleHeads: StatBlockMultipleHeadsState,
+): StatBlockExecutionState {
+  return admittedStatBlockExecutionState({ ...execution, multipleHeads });
 }
 
 export type StatBlockExecutionAdmission<
@@ -984,6 +1031,7 @@ export function statBlockExecutionSnapshot(
     scopeRef: execution.scopeRef,
     procedureBindings: execution.procedureBindings,
     resourcePools: execution.resourcePools,
+    ...optionalProperty("multipleHeads", execution.multipleHeads),
   };
 }
 
@@ -1003,7 +1051,9 @@ export function statBlockProcedureResourcesAvailable(
 export type StatBlockMultiattackDispatchResourceDemand =
   | {
       readonly kind: "allListedDispatches";
-      readonly occurrences: StatBlockMultiattackProcedure["dispatchOccurrences"];
+      readonly occurrences: ReturnType<
+        typeof statBlockMultiattackOccurrencesForHeads
+      >;
     }
   | {
       readonly kind: "oneListedDispatch";

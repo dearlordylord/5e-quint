@@ -237,6 +237,7 @@ const traits = fc.oneof(
       "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated" as const,
       "has_invisible_condition" as const,
       "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss" as const,
+      "opportunity_attack_reaction_per_head_beyond_first" as const,
     )
     .map((kind) => [
       {
@@ -569,6 +570,7 @@ function expectIndependentProjectionInvariants(
         {
           kind: "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss",
         },
+        { kind: "opportunity_attack_reaction_per_head_beyond_first" },
         { kind: "emanation_attack_roll_and_saving_throw_advantage" },
         () => undefined,
       ),
@@ -580,6 +582,9 @@ function expectIndependentProjectionInvariants(
           ).toBeGreaterThan(0);
         },
       ),
+      Match.when({ kind: "multiple_heads" }, ({ heads }) => {
+        expect(heads).toBeGreaterThan(1);
+      }),
       Match.when({ kind: "caster_shared_resistance" }, ({ chosenFrom }) => {
         expect(chosenFrom).toBe("resistances_list");
       }),

@@ -611,6 +611,7 @@ describe("battle runtime: Fog Cloud", () => {
       state: cast.session.state,
       target: priorCaster,
       damageAmount: Number(priorCaster.hp),
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
     });
 

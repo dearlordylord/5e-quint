@@ -7570,6 +7570,7 @@ export function applyIsolatedHpDamageForTest(
     state: { combatants: new Map([[target.combatantId, target]]) },
     target,
     damageAmount,
+    damageTypes: ["slashing"],
     ...context,
   }).damaged;
 }

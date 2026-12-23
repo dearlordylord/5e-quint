@@ -229,6 +229,9 @@ function statBlockCombatantMechanics(
     saveDamageReplacements: statBlock.saveDamageReplacements,
     constantConditions: statBlock.constantConditions,
     automaticMagicDefense: statBlock.automaticMagicDefense,
+    ...optionalProperty("multipleHeads", statBlock.multipleHeads),
+    opportunityAttackReactionPerExtraHead:
+      statBlock.opportunityAttackReactionPerExtraHead,
     skillModifiers: statBlock.skillModifiers ?? [],
     vulnerabilities: statBlock.vulnerabilities?.damageTypes ?? [],
     resistances,

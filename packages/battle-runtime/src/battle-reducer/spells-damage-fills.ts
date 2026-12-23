@@ -73,7 +73,8 @@ import {
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   damageAmountByTypeEntriesToMap,
-  damageAmountByTypeAfterTargetAdjustments,
+  damageTakenByTarget,
+  type DamageTaken,
   damageAmountByTypeMapEntries,
   damageByTypeWithCurseDamage,
   type SpellDamageReductionConsumption,
@@ -2206,9 +2207,8 @@ type SpellDamageContext = ResolvedSpellDamageContext & {
     | undefined;
 };
 
-type ResolvedSpellDamage = {
+type ResolvedSpellDamage = DamageTaken & {
   readonly targetId: BattleCreatureState["combatantId"];
-  readonly damageAmount: number;
   readonly spellDamageReductionConsumption: SpellDamageReductionConsumption;
 };
 
@@ -2253,6 +2253,7 @@ export function resolvedSpellDamageApplication(
     state,
     target,
     damageAmount: resolved.damageAmount,
+    damageTypes: resolved.damageTypes,
     hitPointMaximumDecrease,
     deathFailuresAtZeroHp: critical ? 2 : 1,
     damageDisposition,
@@ -2377,16 +2378,11 @@ export function spellDamageApplication(
   if (reduction.tag !== "ok") {
     return undefined;
   }
-  const effectiveDamage = damageAmountByTypeAfterTargetAdjustments(
-    state,
-    reduction.target,
-    reduction.damageByType,
-  );
   return resolvedSpellDamageApplication(
     state,
     {
+      ...damageTakenByTarget(state, reduction.target, reduction.damageByType),
       targetId,
-      damageAmount: effectiveDamage,
       spellDamageReductionConsumption: reduction.consumption,
     },
     critical,
@@ -2399,7 +2395,7 @@ type PreparedSlotSpellDamageContext = ResolvedSpellDamageContext;
 export function applyPreparedSlotSpellDamage(
   state: BattleState,
   targetId: CombatantId,
-  damageAmount: number,
+  damage: DamageTaken,
   context: PreparedSlotSpellDamageContext,
 ): BattleState {
   const target = state.combatants.get(targetId);
@@ -2409,8 +2405,8 @@ export function applyPreparedSlotSpellDamage(
   return applyResolvedSpellDamage(
     state,
     {
+      ...damage,
       targetId,
-      damageAmount,
       spellDamageReductionConsumption: { kind: "none" },
     },
     false,

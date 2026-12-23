@@ -255,6 +255,8 @@ type AuthoredMultiattackProcedure = {
   readonly kind: "multiattack";
   readonly name: string;
   readonly dispatches: ReadonlyNonEmptyArray<AuthoredMultiattackDispatch>;
+  /** The dispatches are made once for each head the creature has. */
+  readonly perLivingHead?: true;
 };
 
 type AuthoredMeleeAttackRollProcedure = {
@@ -850,6 +852,17 @@ type CreatureTrait = {
       }
     | {
         readonly kind: "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss";
+      }
+    | {
+        readonly kind: "multiple_heads";
+        readonly heads: PositiveInteger;
+        readonly headDiesAtDamageInTurn: PositiveInteger;
+        readonly headsGrownPerDeadHead: PositiveInteger;
+        readonly growthPreventedByDamageType: DamageType;
+        readonly hitPointsRegainedOnGrowth: PositiveInteger;
+      }
+    | {
+        readonly kind: "opportunity_attack_reaction_per_head_beyond_first";
       }
     | {
         readonly kind: "emanation_attack_roll_and_saving_throw_advantage";

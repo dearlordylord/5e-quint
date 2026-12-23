@@ -63,13 +63,14 @@ import { combatantCanTakeReactions } from "./creature-state-execution.ts";
 import {
   applyAvailableSpellDamageReduction,
   applyAvailableSourceDamageRollPenalty,
-  damageAmountByTypeAfterTargetAdjustments,
   spellDamageReductionRollForTarget,
   sourceDamageRollPenaltyRollHoleForDamageRoll,
   sourceDamageRollPenaltyRollForDamageRoll,
   type SpellDamageReductionConsumption,
   unexpectedSourceDamageRollPenaltyRoll,
   damageByTypeWithCurseDamage,
+  damageTakenByTarget,
+  type DamageTaken,
 } from "./damage-helpers.ts";
 import {
   breakBattleConcentration,
@@ -1867,11 +1868,12 @@ export function resolveSaveGateDamageSpellAct(input: {
       deduplicateBattleHolesById(missingSourcePenaltyHoles),
     );
   }
-  const resolvedTargetDamages: Array<{
-    readonly target: BattleCreatureState;
-    readonly damageAmount: number;
-    readonly spellDamageReductionConsumption: SpellDamageReductionConsumption;
-  }> = [];
+  const resolvedTargetDamages: Array<
+    DamageTaken & {
+      readonly target: BattleCreatureState;
+      readonly spellDamageReductionConsumption: SpellDamageReductionConsumption;
+    }
+  > = [];
   const missingSpellReductionHoles: BattleOrdinaryHole[] = [];
   for (const sourceAdjusted of sourceAdjustedTargets) {
     const damageAfterSave = damageByTypeWithCurseDamage(
@@ -1908,7 +1910,7 @@ export function resolveSaveGateDamageSpellAct(input: {
     } else {
       const _resolvedTargetDamagesLength: number = resolvedTargetDamages.push({
         target: sourceAdjusted.target,
-        damageAmount: damageAmountByTypeAfterTargetAdjustments(
+        ...damageTakenByTarget(
           input.input.state,
           check.target,
           check.damageByType,
@@ -2151,6 +2153,7 @@ export function resolveSaveGateDamageSpellAct(input: {
         {
           targetId,
           damageAmount: resolvedDamage.damageAmount,
+          damageTypes: resolvedDamage.damageTypes,
           spellDamageReductionConsumption:
             resolvedDamage.spellDamageReductionConsumption,
         },

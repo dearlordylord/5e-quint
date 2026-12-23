@@ -19,6 +19,7 @@ import type {
   StatBlockTraitStateAttackRollMode,
   SaveDamageReplacement,
   StatBlockTraitConstantCondition,
+  StatBlockTraitMultipleHeads,
   StatBlockTraitUnprovokingMovement,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
@@ -103,6 +104,11 @@ export type StatBlockTraitSupport =
       readonly condition: StatBlockTraitConstantCondition;
     }
   | { readonly kind: "automaticMagicDefense" }
+  | {
+      readonly kind: "multipleHeads";
+      readonly multipleHeads: StatBlockTraitMultipleHeads;
+    }
+  | { readonly kind: "opportunityAttackReactionPerExtraHead" }
   | {
       readonly kind: "failedSavingThrowSuccess";
       readonly uses: StatBlockUses;
@@ -234,6 +240,13 @@ export function statBlockTraitSupport(
       }),
       saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss:
         () => ({ kind: "automaticMagicDefense" as const }),
+      multiple_heads: ({ kind: _kind, ...multipleHeads }) => ({
+        kind: "multipleHeads" as const,
+        multipleHeads,
+      }),
+      opportunity_attack_reaction_per_head_beyond_first: () => ({
+        kind: "opportunityAttackReactionPerExtraHead" as const,
+      }),
       choose_success_on_failed_saving_throw: ({ uses }) => ({
         kind: "failedSavingThrowSuccess" as const,
         uses,
@@ -346,6 +359,26 @@ export function statBlockTraitGivesAutomaticMagicDefense(
 ): boolean {
   return (traits ?? []).some(
     (trait) => statBlockTraitSupport(trait).kind === "automaticMagicDefense",
+  );
+}
+
+export function statBlockTraitMultipleHeads(
+  traits: StandaloneStatBlock["traits"],
+): StatBlockTraitMultipleHeads | undefined {
+  for (const trait of traits ?? []) {
+    const support = statBlockTraitSupport(trait);
+    if (support.kind === "multipleHeads") return support.multipleHeads;
+  }
+  return undefined;
+}
+
+export function statBlockTraitGivesOpportunityAttackReactionPerExtraHead(
+  traits: StandaloneStatBlock["traits"],
+): boolean {
+  return (traits ?? []).some(
+    (trait) =>
+      statBlockTraitSupport(trait).kind ===
+      "opportunityAttackReactionPerExtraHead",
   );
 }
 

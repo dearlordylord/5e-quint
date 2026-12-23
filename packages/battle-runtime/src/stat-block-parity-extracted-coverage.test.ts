@@ -193,6 +193,23 @@ describe("extracted Stat Block parity branches", () => {
     },
     {
       effect: {
+        kind: "multiple_heads",
+        heads: PositiveInteger(5),
+        headDiesAtDamageInTurn: PositiveInteger(25),
+        headsGrownPerDeadHead: PositiveInteger(2),
+        growthPreventedByDamageType: "fire",
+        hitPointsRegainedOnGrowth: PositiveInteger(20),
+      },
+      category: "traitDerivedMultipleHeads",
+      owner: "battle-runtime Stat Block trait multiple heads",
+    },
+    {
+      effect: { kind: "opportunity_attack_reaction_per_head_beyond_first" },
+      category: "traitDerivedOpportunityAttackReactionPerExtraHead",
+      owner: "battle-runtime Stat Block trait Opportunity Attack Reactions",
+    },
+    {
+      effect: {
         kind: "emanation_attack_roll_and_saving_throw_advantage",
         radiusFeet: PositiveInteger(10),
       },

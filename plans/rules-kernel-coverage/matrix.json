@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 262,
-    "covered": 246,
+    "total": 264,
+    "covered": 248,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 214,
+      "battle": 216,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 246,
+      "covered": 248,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -6144,6 +6144,59 @@
         "ASSUMPTIONS.md#A153"
       ],
       "title": "A creature with Greater Magic Resistance succeeds without rolling on saving throws against magical effects, and the attack rolls of spells miss it"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.MULTIPLE_HEADS",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-stat-block-multiple-heads.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-multiple-heads.qnt"
+      ],
+      "reason": "The QNT owner covers when a head dies, the count that starts anew on every turn, the creature's death, growth with and without Fire damage, the Hit Points regained and the attacks a Multiattack makes. multiple-heads owns the runtime state change; damage-apply asks it for every damage a creature takes, and turn-boundary-lifecycle at the start of every turn and the end of the creature's own. The runtime contract covers weapon and spell damage, damage split over hits and turns, Temporary Hit Points, Fire damage and Immunity to it, a hydra kept from regaining Hit Points, the last head's death, the number of Bites after heads die and grow, and a restored battle; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/multiple-heads.ts",
+        "packages/battle-runtime/src/stat-block-execution-state.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Hydra",
+        "ASSUMPTIONS.md#A157"
+      ],
+      "title": "A creature with Multiple Heads loses a head when a turn's damage reaches what kills one, dies with its last head, grows two for each that died at the end of its turn unless it took Fire damage, and makes one Bite per living head with its Multiattack"
+    },
+    {
+      "id": "BATTLE.STAT_BLOCK.OPPORTUNITY_ATTACK_REACTION_PER_HEAD",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-stat-block-multiple-heads.test.ts"
+        }
+      ],
+      "profiles": [],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-multiple-heads.qnt"
+      ],
+      "reason": "The QNT owner covers which Reaction pays for an Opportunity Attack, when none is left and when the extra ones come back. multiple-heads owns the runtime decision and spends the Reaction, and interrupt-lifecycle offers the same trigger again while another is left. The runtime contract covers several Opportunity Attacks on one creature, a declined one, a creature that dies to the first, the ordinary Reaction kept, and the extra ones back on the creature's turn; it does not claim model-based sequencing parity.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/multiple-heads.ts",
+        "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/monsters-A-Z.md#Hydra",
+        ".references/srd-5.2.1/playing-the-game.md#Opportunity Attacks",
+        "ASSUMPTIONS.md#A157"
+      ],
+      "title": "A creature with Reactive Heads has a Reaction for Opportunity Attacks for each living head beyond the first, spent before its ordinary Reaction and back at the start of its turn"
     },
     {
       "bridgeOwners": [
@@ -15252,6 +15305,21 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns when a creature's heads die and grow back, what that does to its Hit Points and its Multiattack, and which Reaction pays for an Opportunity Attack.",
+      "obligationIds": [
+        "BATTLE.STAT_BLOCK.MULTIPLE_HEADS",
+        "BATTLE.STAT_BLOCK.OPPORTUNITY_ATTACK_REACTION_PER_HEAD"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-multiple-heads.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Focused run-block evidence for a head's death by the damage of one turn, growth with and without Fire damage, the last head's death, and heads' extra Reactions spent and back.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-multiple-heads-tests.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Focused Bonus Action lifecycle run-block evidence.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-bonus-action-lifecycle-examples.qnt",
@@ -21020,6 +21088,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-multiple-heads.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/stat-block-opportunity-attack-and-reaction-traits.qnt",
       "role": "semantic-core"
     },
@@ -26347,6 +26420,56 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/stat-block-invisibility-and-magic-defense-traits.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "all-block",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.MULTIPLE_HEADS",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-multiple-heads-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-multiple-heads.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "variant",
+        "record",
+        "pure-def",
+        "int",
+        "bool",
+        "if-expression",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "all-block",
+        "pattern-match"
+      ],
+      "obligationId": "BATTLE.STAT_BLOCK.OPPORTUNITY_ATTACK_REACTION_PER_HEAD",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-multiple-heads-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/stat-block-multiple-heads.qnt"
       ],
       "status": "generation-subset-clean"
     },

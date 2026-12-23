@@ -699,6 +699,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
       state,
       target,
       damageAmount: 4,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
     });
 
@@ -768,6 +769,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
       state,
       target,
       damageAmount: 4,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       linkedDefenseResistanceDamageShareConcentrationSavingThrows: [
         failedConcentrationSave,
@@ -1777,6 +1779,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
       state: casterZeroState,
       target: requireCombatant(casterZeroState, spellCasterId),
       damageAmount: 12,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
     });
     expect(

@@ -11,6 +11,7 @@ import type {
   AttackBonus,
   Condition,
   DamageDieSize,
+  PositiveInteger,
   ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import type {
@@ -385,6 +386,20 @@ export type SaveDamageReplacement = Pick<
  * ends it: "The stalker has the Invisible condition."
  */
 export type StatBlockTraitConstantCondition = Extract<Condition, "invisible">;
+
+/**
+ * A creature's heads as Hit Points of their own: the Hydra's Multiple Heads.
+ */
+export type StatBlockTraitMultipleHeads = {
+  readonly heads: PositiveInteger;
+  /** A head dies when the damage of one turn reaches this. */
+  readonly headDiesAtDamageInTurn: PositiveInteger;
+  /** What grows at the end of its turn for each head that died. */
+  readonly headsGrownPerDeadHead: PositiveInteger;
+  /** Damage of this type since its last turn keeps heads from growing. */
+  readonly growthPreventedByDamageType: DamageType;
+  readonly hitPointsRegainedOnGrowth: PositiveInteger;
+};
 
 export const STAT_BLOCK_ATTACK_SECTIONS = [
   "actions",

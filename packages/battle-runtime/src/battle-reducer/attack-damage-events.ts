@@ -19,6 +19,7 @@ import type {
   BattleReactionModifierChoice,
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
+import type { DamageType } from "@dnd/surface/surface/types";
 import type { CombatantId } from "../identity.ts";
 import { FRENZY_DAMAGE_TYPE_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { isSpellEmanationTargetDamageTypeHoleId } from "./spell-emanation-target-damage.ts";
@@ -27,6 +28,7 @@ import {
   damageAmountByTypeEntriesToMap,
   entriesAfterProportionalDamageReduction,
   type DamageAmountByTypeEntry,
+  damageTakenByTarget,
 } from "./damage-helpers.ts";
 
 /**
@@ -74,6 +76,19 @@ export function attackDamageEventEntries(
   return event.kind === "rolledDamage"
     ? event.damageRollByType
     : event.damageByTypeBeforeTargetAdjustments;
+}
+
+/** The types of the attack's damage that the target takes. */
+export function attackDamageEventTypesForTarget(
+  state: BattleState,
+  target: BattleCreatureState,
+  event: BattleAttackDamageEvent,
+): readonly DamageType[] {
+  return damageTakenByTarget(
+    state,
+    target,
+    damageAmountByTypeEntriesToMap(attackDamageEventEntries(event)),
+  ).damageTypes;
 }
 
 export function attackDamageEventAmountForTarget(

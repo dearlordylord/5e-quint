@@ -148,6 +148,14 @@ const semanticFamiliesByPressureOwner = new Map([
     "stat-block.trait.automatic-magic-defense",
   ],
   [
+    "battle-runtime Stat Block trait multiple heads",
+    "stat-block.trait.multiple-heads",
+  ],
+  [
+    "battle-runtime Stat Block trait Opportunity Attack Reactions",
+    "stat-block.trait.opportunity-attack-reaction-per-head",
+  ],
+  [
     "battle-runtime Stat Block trait failed-saving-throw success",
     "stat-block.trait.failed-saving-throw-success",
   ],
@@ -292,6 +300,21 @@ const semanticFamilyDefinitions = [
     state: "executable",
     formalEvidenceState: "covered",
     obligationId: "BATTLE.STAT_BLOCK.AUTOMATIC_MAGIC_DEFENSE",
+  },
+  {
+    id: "stat-block.trait.multiple-heads",
+    title: "Stat Block trait that has the creature's heads die and grow back",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.MULTIPLE_HEADS",
+  },
+  {
+    id: "stat-block.trait.opportunity-attack-reaction-per-head",
+    title:
+      "Stat Block trait that gives a Reaction for Opportunity Attacks per extra head",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.OPPORTUNITY_ATTACK_REACTION_PER_HEAD",
   },
   // The trait is a choice on the creature's own saving throws, which every
   // saving throw asks for, so no Stat Block profile owns it.
@@ -598,7 +621,7 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
   if (
     pressure.kind !== "statBlockProcedurePressureReport" ||
     pressure.recordCount !== 330 ||
-    pressure.occurrenceCount !== 2645
+    pressure.occurrenceCount !== 2646
   ) {
     fail("#350 pressure inventory denominator or kind changed.");
   }
@@ -1240,7 +1263,7 @@ async function runSelfTest() {
   const pressure = {
     kind: "statBlockProcedurePressureReport",
     recordCount: 330,
-    occurrenceCount: 2645,
+    occurrenceCount: 2646,
     dispositionCounts: {
       executable: 1,
       missingOwner: 1,

@@ -86,6 +86,7 @@ import {
 import {
   attackDamageEventAfterPendingReductions,
   attackDamageEventAmountForTarget,
+  attackDamageEventTypesForTarget,
   attackDamageEventEntries,
   attackDamageEventWithEntries,
   attackDamageInterruptionFrame,
@@ -1870,6 +1871,11 @@ function resolveReactionAttackDamageTransaction(input: {
     attackerId: subject.reactorId,
     targetId: subject.targetId,
     damageAmount: reducedDamageAmount,
+    damageTypes: attackDamageEventTypesForTarget(
+      spellReducedState,
+      spellReduction.target,
+      reducedDamageEventAfterSpellReduction,
+    ),
     deathFailuresAtZeroHp: critical ? 2 : 1,
     hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
     damageDisposition: fillSet.damageDisposition,

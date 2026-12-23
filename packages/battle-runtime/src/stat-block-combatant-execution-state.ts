@@ -37,6 +37,10 @@ export type BattleStatBlockCombatantMechanics = {
   readonly saveDamageReplacements: BattleStatBlockRuntimeFacts["saveDamageReplacements"];
   readonly constantConditions: BattleStatBlockRuntimeFacts["constantConditions"];
   readonly automaticMagicDefense: BattleStatBlockRuntimeFacts["automaticMagicDefense"];
+  readonly multipleHeads?: NonNullable<
+    BattleStatBlockRuntimeFacts["multipleHeads"]
+  >;
+  readonly opportunityAttackReactionPerExtraHead: BattleStatBlockRuntimeFacts["opportunityAttackReactionPerExtraHead"];
   readonly skillModifiers: readonly CreatureSkillModifier[];
   readonly vulnerabilities: readonly DamageType[];
   readonly resistances: readonly DamageType[];

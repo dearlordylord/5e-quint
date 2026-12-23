@@ -4,12 +4,12 @@
     "kind": "statBlockProcedurePressureReport",
     "path": "plans/stat-block-procedure-pressure/inventory.json",
     "recordCount": 330,
-    "occurrenceCount": 2645
+    "occurrenceCount": 2646
   },
   "stateCounts": {
-    "executable": 1584,
+    "executable": 1588,
     "missingOwner": 273,
-    "textOnly": 731,
+    "textOnly": 728,
     "tableOwned": 54,
     "initializationOwned": 2,
     "tableWorldContinuation": 1,
@@ -5946,11 +5946,11 @@
     },
     {
       "rowId": "stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.multiple-heads"
     },
     {
       "rowId": "stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":3}",
-      "familyId": "stat-block.text-only.trait"
+      "familyId": "stat-block.trait.opportunity-attack-reaction-per-head"
     },
     {
       "rowId": "stat-block-214:{\"kind\":\"section\",\"section\":\"actions\"}",
@@ -5958,7 +5958,11 @@
     },
     {
       "rowId": "stat-block-214:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
-      "familyId": "stat-block.text-only.procedure"
+      "familyId": "stat-block.multiattack"
+    },
+    {
+      "rowId": "stat-block-214:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
+      "familyId": "stat-block.multiattack"
     },
     {
       "rowId": "stat-block-214:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
@@ -11419,9 +11423,9 @@
       "rawRequirementIds": ["RAW-STAT-BLOCK-MULTIATTACK-001"],
       "profileId": "stat-block.multiattack",
       "obligationId": "BATTLE.STAT_BLOCK.MULTIATTACK",
-      "occurrenceCount": 158,
+      "occurrenceCount": 160,
       "dispositionCounts": {
-        "executable": 158,
+        "executable": 160,
         "missingOwner": 0,
         "textOnly": 0,
         "tableOwned": 0,
@@ -11429,7 +11433,7 @@
         "tableWorldContinuation": 0,
         "malformed": 0
       },
-      "statBlockCount": 69,
+      "statBlockCount": 70,
       "memberRowIds": [
         "stat-block-2:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-2:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
@@ -11522,6 +11526,8 @@
         "stat-block-211:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-211:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-211:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
+        "stat-block-214:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
+        "stat-block-214:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-220:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-220:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":2}",
         "stat-block-220:{\"kind\":\"procedureReference\",\"section\":\"actions\",\"procedureOrdinal\":1,\"referencedProcedureOrdinal\":3}",
@@ -12254,6 +12260,44 @@
       },
       "statBlockCount": 1,
       "memberRowIds": ["stat-block-262:{\"kind\":\"trait\",\"traitOrdinal\":1}"]
+    },
+    {
+      "id": "stat-block.trait.multiple-heads",
+      "title": "Stat Block trait that has the creature's heads die and grow back",
+      "state": "executable",
+      "formalEvidenceState": "covered",
+      "obligationId": "BATTLE.STAT_BLOCK.MULTIPLE_HEADS",
+      "occurrenceCount": 1,
+      "dispositionCounts": {
+        "executable": 1,
+        "missingOwner": 0,
+        "textOnly": 0,
+        "tableOwned": 0,
+        "initializationOwned": 0,
+        "tableWorldContinuation": 0,
+        "malformed": 0
+      },
+      "statBlockCount": 1,
+      "memberRowIds": ["stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":2}"]
+    },
+    {
+      "id": "stat-block.trait.opportunity-attack-reaction-per-head",
+      "title": "Stat Block trait that gives a Reaction for Opportunity Attacks per extra head",
+      "state": "executable",
+      "formalEvidenceState": "covered",
+      "obligationId": "BATTLE.STAT_BLOCK.OPPORTUNITY_ATTACK_REACTION_PER_HEAD",
+      "occurrenceCount": 1,
+      "dispositionCounts": {
+        "executable": 1,
+        "missingOwner": 0,
+        "textOnly": 0,
+        "tableOwned": 0,
+        "initializationOwned": 0,
+        "tableWorldContinuation": 0,
+        "malformed": 0
+      },
+      "statBlockCount": 1,
+      "memberRowIds": ["stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":3}"]
     },
     {
       "id": "stat-block.trait.failed-saving-throw-success",
@@ -13031,17 +13075,17 @@
       "id": "stat-block.text-only.procedure",
       "title": "Text-only Stat Block procedure presentation",
       "state": "textOnly",
-      "occurrenceCount": 504,
+      "occurrenceCount": 503,
       "dispositionCounts": {
         "executable": 0,
         "missingOwner": 0,
-        "textOnly": 504,
+        "textOnly": 503,
         "tableOwned": 0,
         "initializationOwned": 0,
         "tableWorldContinuation": 0,
         "malformed": 0
       },
-      "statBlockCount": 219,
+      "statBlockCount": 218,
       "memberRowIds": [
         "stat-block-1:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-9:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
@@ -13305,7 +13349,6 @@
         "stat-block-213:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-213:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":3}",
         "stat-block-213:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":4}",
-        "stat-block-214:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-215:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":1}",
         "stat-block-215:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":2}",
         "stat-block-215:{\"kind\":\"procedure\",\"section\":\"actions\",\"procedureOrdinal\":4}",
@@ -13553,11 +13596,11 @@
       "id": "stat-block.text-only.trait",
       "title": "Text-only Stat Block trait presentation",
       "state": "textOnly",
-      "occurrenceCount": 227,
+      "occurrenceCount": 225,
       "dispositionCounts": {
         "executable": 0,
         "missingOwner": 0,
-        "textOnly": 227,
+        "textOnly": 225,
         "tableOwned": 0,
         "initializationOwned": 0,
         "tableWorldContinuation": 0,
@@ -13695,8 +13738,6 @@
         "stat-block-212:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-213:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":1}",
-        "stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":2}",
-        "stat-block-214:{\"kind\":\"trait\",\"traitOrdinal\":3}",
         "stat-block-215:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-217:{\"kind\":\"trait\",\"traitOrdinal\":1}",
         "stat-block-218:{\"kind\":\"trait\",\"traitOrdinal\":1}",

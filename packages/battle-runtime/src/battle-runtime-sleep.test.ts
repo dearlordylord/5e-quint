@@ -1266,6 +1266,7 @@ describe("battle runtime: Sleep", () => {
       state: sleeping,
       target: sleepingTarget,
       damageAmount: 0,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: fighterId,
     });
@@ -1290,6 +1291,7 @@ describe("battle runtime: Sleep", () => {
       state: sleeping,
       target: sleepingTarget,
       damageAmount: 1,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: fighterId,
     });
@@ -1298,6 +1300,7 @@ describe("battle runtime: Sleep", () => {
       state: damaged,
       target: damaged.combatants.get(goblinId)!,
       damageAmount: 1,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: fighterId,
     });
@@ -1370,6 +1373,7 @@ describe("battle runtime: Sleep", () => {
       state: sleptIncapacitated,
       target: incapacitatedTarget,
       damageAmount: 1,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: fighterId,
     });
@@ -1461,6 +1465,7 @@ describe("battle runtime: Sleep", () => {
       state: repeated,
       target: unconsciousTarget,
       damageAmount: 1,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: fighterId,
     });

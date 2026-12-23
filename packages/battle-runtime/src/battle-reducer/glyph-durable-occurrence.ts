@@ -177,6 +177,7 @@ import {
   spellDamageReductionRollForTarget,
   spellDamageReductionRollHole,
   damageByTypeWithCurseDamage,
+  damageTakenByTarget,
 } from "./damage-helpers.ts";
 import { spellSaveDcForCaster } from "./spell-save-dc.ts";
 import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
@@ -3337,11 +3338,12 @@ function applyGlyphExplosiveRuneDamage(input: {
     if (spellReduction.tag !== "ok") {
       return { tag: "invalid", reason: "spellDamageReductionMismatch" };
     }
-    const damageAmount = damageAmountByTypeAfterTargetAdjustments(
+    const damage = damageTakenByTarget(
       state,
       spellReduction.target,
       spellReduction.damageByType,
     );
+    const { damageAmount } = damage;
     if (damageAmount <= 0) {
       state = stateWithCombatant(state, targetId, spellReduction.target);
       continue;
@@ -3374,7 +3376,7 @@ function applyGlyphExplosiveRuneDamage(input: {
     state = applyBattleHitPointDamage({
       state,
       target: spellReduction.target,
-      damageAmount,
+      ...damage,
       deathFailuresAtZeroHp: 1,
       damageDisposition: damageDispositionForTarget(
         input.lifecycle.damageDispositionHoles,

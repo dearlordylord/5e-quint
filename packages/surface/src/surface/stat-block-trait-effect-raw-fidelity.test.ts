@@ -2,10 +2,13 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { discoverSrdStatBlocks } from "../../../../scripts/srd521-stat-block-parity.ts";
 
+import hydraInput from "../../content/stat_block_hydra.json";
+import { decodeStatBlockRecordResult } from "./schema.ts";
 import { srdStatBlockCollection } from "./stat-block-catalog.ts";
 
 const TRAIT_NAMES = [
@@ -218,5 +221,76 @@ describe("Stat Block traits with a typed effect of their own, RAW fidelity", () 
         ]),
       ),
     );
+  });
+});
+
+describe("the Hydra's heads", () => {
+  test("its traits and Multiattack say what the SRD prints", () => {
+    const hydra = srdStatBlockCollection.statBlocks.find(
+      ({ name }) => name === "Hydra",
+    );
+    const printed = readFileSync(
+      join(repositoryRoot, ".references/srd-5.2.1/monsters-A-Z.md"),
+      "utf8",
+    );
+    const traits = (hydra?.statBlock.traits ?? []).filter(
+      ({ effect }) => effect !== undefined,
+    );
+
+    expect(traits).toEqual([
+      {
+        name: "Multiple Heads",
+        description: expect.stringMatching(/^The hydra has five heads\./),
+        effect: {
+          kind: "multiple_heads",
+          heads: 5,
+          headDiesAtDamageInTurn: 25,
+          headsGrownPerDeadHead: 2,
+          growthPreventedByDamageType: "fire",
+          hitPointsRegainedOnGrowth: 20,
+        },
+      },
+      {
+        name: "Reactive Heads",
+        description: expect.stringMatching(/^For each head the hydra has/),
+        effect: { kind: "opportunity_attack_reaction_per_head_beyond_first" },
+      },
+    ]);
+    for (const { name, description } of traits) {
+      expect(printed).toContain(`**_${name}._** ${description}`);
+    }
+    expect(printed).toContain(
+      "**_Multiattack._** The hydra makes as many Bite attacks as it has heads.",
+    );
+    expect(hydra?.statBlock.actions?.[0]).toMatchObject({
+      kind: "executable",
+      procedure: {
+        kind: "multiattack",
+        dispatches: [{ procedureOrdinal: 2, count: { value: 1 } }],
+        perLivingHead: true,
+      },
+    });
+  });
+
+  test("what counts heads needs the trait that gives them", () => {
+    const traitless = (effectKinds: readonly string[]) => ({
+      ...hydraInput,
+      statBlock: {
+        ...hydraInput.statBlock,
+        traits: hydraInput.statBlock.traits.filter(
+          (trait) =>
+            !("effect" in trait) || !effectKinds.includes(trait.effect.kind),
+        ),
+      },
+    });
+    const reactiveHeads = "opportunity_attack_reaction_per_head_beyond_first";
+    const decodes = (input: unknown) =>
+      Result.isSuccess(decodeStatBlockRecordResult(input));
+
+    expect(decodes(hydraInput)).toBe(true);
+    expect(decodes(traitless([reactiveHeads]))).toBe(true);
+    expect(decodes(traitless(["multiple_heads"]))).toBe(false);
+    // Its Multiattack alone counts heads too.
+    expect(decodes(traitless(["multiple_heads", reactiveHeads]))).toBe(false);
   });
 });

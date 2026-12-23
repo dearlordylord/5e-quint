@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP
+import type { DamageTaken } from "./damage-helpers.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
@@ -52,7 +53,7 @@ import {
   stateWithLaterSpellDamageRollAbilityModifierUses,
 } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
-  laterSpellDamageAmount,
+  laterSpellDamage,
   type LaterSpellDamageRoll,
   laterSpellDamageRollHole,
   laterSpellDamageRollIssue,
@@ -1511,7 +1512,7 @@ function resolvePersistentAreaConcentrationStage(input: {
   const hole = persistentAreaConcentrationSavingThrowHole(
     resolution.state,
     target,
-    input.adjustedDamage,
+    input.adjustedDamage.damageAmount,
     input.context,
   );
   if (hole === null) {
@@ -1563,7 +1564,7 @@ function resolvePersistentAreaDamageRepeatSaveStage(input: {
   const repeatSave = resolveSaveGatedConditionDamageRepeatSave({
     state: resolution.state,
     target,
-    damageAmount: input.adjustedDamage,
+    damageAmount: input.adjustedDamage.damageAmount,
     fills: resolution.fills.filter(
       (
         fill,
@@ -1615,7 +1616,7 @@ function resolvePersistentAreaDispositionStage(input: {
     state: resolution.state,
     damageSourceId: effect.sourceCombatantId,
     target,
-    damageAmount: input.adjustedDamage,
+    damageAmount: input.adjustedDamage.damageAmount,
   });
   const fills =
     hole === null
@@ -2087,8 +2088,8 @@ function persistentAreaAdjustedDamage(input: {
   readonly effect: PersistentAreaAreaHazardEffect;
   readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
   readonly saveSucceeded: boolean;
-}): number {
-  return laterSpellDamageAmount({
+}): DamageTaken {
+  return laterSpellDamage({
     state: input.state,
     target: input.target,
     damageRoll: persistentAreaDamageRoll(

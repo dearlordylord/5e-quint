@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.ORDINARY_CREATURE_SPACE_TABLE_ROUTE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
+import type { DamageTaken } from "./damage-helpers.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import {
   frightenedSourceApproachIssue,
@@ -94,7 +95,7 @@ import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { validateControlledVerticalSuspensionMovementFact } from "./controlled-vertical-suspension.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
-  laterSpellDamageAmount,
+  laterSpellDamage,
   type LaterSpellDamageRoll,
   laterSpellDamageRollHole,
   laterSpellDamageRollIssue,
@@ -1184,13 +1185,13 @@ function validateAreaMovementDistanceDamageRoll(
   );
 }
 
-function areaMovementDistanceDamageAmount(
+function areaMovementDistanceDamage(
   state: BattleState,
   target: BattleCreatureState,
   request: AreaMovementDistanceDamageRequest,
   fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
-): number {
-  return laterSpellDamageAmount({
+): DamageTaken {
+  return laterSpellDamage({
     state,
     target,
     damageRoll: areaMovementDistanceDamageRoll(request),
@@ -1336,12 +1337,13 @@ export function resolveMovementEffectsAfterMovement(input: {
       return invalidResult(input.state, "invalidFill", damageValidation);
     }
 
-    const damageAmount = areaMovementDistanceDamageAmount(
+    const damage = areaMovementDistanceDamage(
       input.state,
       target,
       request,
       damageFill,
     );
+    const { damageAmount } = damage;
     const damageRepeatSave = resolveSaveGatedConditionDamageRepeatSave({
       state: nextState,
       target,
@@ -1438,7 +1440,7 @@ export function resolveMovementEffectsAfterMovement(input: {
     }
 
     nextState = stateWithLaterSpellDamageRollAbilityModifierUses(
-      applyPreparedSlotSpellDamage(nextState, request.targetId, damageAmount, {
+      applyPreparedSlotSpellDamage(nextState, request.targetId, damage, {
         damageSourceId: request.effect.sourceCombatantId,
         concentrationSavingThrow: concentrationFill,
         damageDisposition: damageDispositionForTarget(

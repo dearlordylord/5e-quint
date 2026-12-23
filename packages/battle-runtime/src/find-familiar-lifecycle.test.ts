@@ -3057,6 +3057,7 @@ describe("Find Familiar lifecycle", () => {
       state: cast.state,
       target: familiar,
       damageAmount: Number(familiar.hp),
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
     });
 
@@ -3476,6 +3477,7 @@ describe("Find Familiar lifecycle", () => {
       state: delivered.state,
       target: familiar,
       damageAmount: Number(familiar.hp) + 1,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
     });
     expect(spawnedCompanionForOwner(disappeared, casterId)).toMatchObject({
@@ -4831,6 +4833,7 @@ describe("Find Familiar lifecycle", () => {
       state: cast.state,
       target: owner,
       damageAmount: Number(owner.hp),
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
     });
 

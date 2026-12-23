@@ -8443,6 +8443,19 @@ const StatBlockMultiattackProcedureSchema = Schema.Struct({
   dispatchOccurrences: Schema.NonEmptyArray(
     Schema.NonEmptyArray(BattleStatBlockProcedureExecutionRef),
   ),
+  perLivingHead: Schema.optionalKey(Schema.Literal(true)),
+});
+
+const HeadCountSchema = Schema.Number.pipe(
+  Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
+  Schema.brand("NonNegativeInteger"),
+);
+const StatBlockMultipleHeadsStateSchema = Schema.Struct({
+  livingHeads: HeadCountSchema,
+  headsDiedSinceLastTurn: HeadCountSchema,
+  damageTakenThisTurn: HeadCountSchema,
+  growthPrevented: Schema.Boolean,
+  opportunityAttackReactionsSpent: HeadCountSchema,
 });
 
 const StatBlockBonusActionOptionProcedureSchema = Schema.Struct({
@@ -8543,6 +8556,9 @@ type StatBlockExecutionSnapshotShapeCodec = Schema.Struct<{
   readonly resourcePools: Schema.$Array<
     typeof StatBlockResourcePoolStateSchema
   >;
+  readonly multipleHeads: Schema.optionalKey<
+    typeof StatBlockMultipleHeadsStateSchema
+  >;
 }>;
 
 const StatBlockExecutionSnapshotShapeSchema: StatBlockExecutionSnapshotShapeCodec =
@@ -8550,6 +8566,7 @@ const StatBlockExecutionSnapshotShapeSchema: StatBlockExecutionSnapshotShapeCode
     scopeRef: BattleStatBlockExecutionScopeRef,
     procedureBindings: Schema.Array(StatBlockProcedureBindingSnapshotSchema),
     resourcePools: Schema.Array(StatBlockResourcePoolStateSchema),
+    multipleHeads: Schema.optionalKey(StatBlockMultipleHeadsStateSchema),
   });
 
 export const StatBlockExecutionSnapshotSchema: Schema.Codec<

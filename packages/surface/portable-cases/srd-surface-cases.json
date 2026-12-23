@@ -79657,11 +79657,22 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The hydra makes as many Bite attacks as it has heads.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ],
+                    "perLivingHead": true
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -79707,11 +79718,22 @@
                 },
                 {
                   "name": "Multiple Heads",
-                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads."
+                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.",
+                  "effect": {
+                    "kind": "multiple_heads",
+                    "heads": 5,
+                    "headDiesAtDamageInTurn": 25,
+                    "headsGrownPerDeadHead": 2,
+                    "growthPreventedByDamageType": "fire",
+                    "hitPointsRegainedOnGrowth": 20
+                  }
                 },
                 {
                   "name": "Reactive Heads",
-                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.",
+                  "effect": {
+                    "kind": "opportunity_attack_reaction_per_head_beyond_first"
+                  }
                 }
               ]
             },
@@ -165565,11 +165587,22 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The hydra makes as many Bite attacks as it has heads.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ],
+                    "perLivingHead": true
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -165615,11 +165648,22 @@
                 },
                 {
                   "name": "Multiple Heads",
-                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads."
+                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.",
+                  "effect": {
+                    "kind": "multiple_heads",
+                    "heads": 5,
+                    "headDiesAtDamageInTurn": 25,
+                    "headsGrownPerDeadHead": 2,
+                    "growthPreventedByDamageType": "fire",
+                    "hitPointsRegainedOnGrowth": 20
+                  }
                 },
                 {
                   "name": "Reactive Heads",
-                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.",
+                  "effect": {
+                    "kind": "opportunity_attack_reaction_per_head_beyond_first"
+                  }
                 }
               ]
             },
@@ -230480,11 +230524,22 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The hydra makes as many Bite attacks as it has heads.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ],
+                    "perLivingHead": true
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -230530,11 +230585,22 @@
                 },
                 {
                   "name": "Multiple Heads",
-                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads."
+                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.",
+                  "effect": {
+                    "kind": "multiple_heads",
+                    "heads": 5,
+                    "headDiesAtDamageInTurn": 25,
+                    "headsGrownPerDeadHead": 2,
+                    "growthPreventedByDamageType": "fire",
+                    "hitPointsRegainedOnGrowth": 20
+                  }
                 },
                 {
                   "name": "Reactive Heads",
-                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.",
+                  "effect": {
+                    "kind": "opportunity_attack_reaction_per_head_beyond_first"
+                  }
                 }
               ]
             },
@@ -296470,11 +296536,22 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The hydra makes as many Bite attacks as it has heads.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ],
+                    "perLivingHead": true
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -296520,11 +296597,22 @@
                 },
                 {
                   "name": "Multiple Heads",
-                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads."
+                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.",
+                  "effect": {
+                    "kind": "multiple_heads",
+                    "heads": 5,
+                    "headDiesAtDamageInTurn": 25,
+                    "headsGrownPerDeadHead": 2,
+                    "growthPreventedByDamageType": "fire",
+                    "hitPointsRegainedOnGrowth": 20
+                  }
                 },
                 {
                   "name": "Reactive Heads",
-                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.",
+                  "effect": {
+                    "kind": "opportunity_attack_reaction_per_head_beyond_first"
+                  }
                 }
               ]
             },

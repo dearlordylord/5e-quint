@@ -91,10 +91,11 @@ import {
 import {
   addDamageAmountForType,
   applyAvailableSourceDamageRollPenalty,
-  damageAmountByTypeAfterTargetAdjustments,
   isSourceDamageRollPenaltyRollFill,
   sourceDamageRollPenaltyRollForDamageRoll,
   damageByTypeWithCurseDamage,
+  damageTakenByTarget,
+  type DamageTaken,
 } from "./damage-helpers.ts";
 import {
   spellAttackRollAfterRollDecisions,
@@ -1104,7 +1105,7 @@ export function resolveChainedSpellAttackDamageAct(
         ]),
       );
     }
-    const damageAmount = damageAmountByTypeAfterTargetAdjustments(
+    const damageTaken = damageTakenByTarget(
       replayState,
       target,
       damageByTypeWithCurseDamage(
@@ -1113,6 +1114,7 @@ export function resolveChainedSpellAttackDamageAct(
         damageRollResolution.curseDamage,
       ),
     );
+    const { damageAmount } = damageTaken;
     const damageOccurrenceKey =
       saveGatedConditionDamageOccurrenceKeyForChainedSpellStep({
         sourceProcedureRef: input.invocation.sourceProcedureRef,
@@ -1232,7 +1234,7 @@ export function resolveChainedSpellAttackDamageAct(
     const application = chainedSpellDamageApplication(
       replayState,
       target,
-      damageAmount,
+      damageTaken,
       critical,
       {
         concentrationSavingThrow: concentrationFill,
@@ -2139,32 +2141,26 @@ type ChainedSpellDamageContext = {
 export function applyChainedSpellDamage(
   state: BattleState,
   target: BattleCreatureState,
-  damageAmount: number,
+  damage: DamageTaken,
   critical: boolean,
   context: ChainedSpellDamageContext,
 ): BattleState {
   return applyBattleHitPointDamage(
-    chainedSpellDamageApplication(
-      state,
-      target,
-      damageAmount,
-      critical,
-      context,
-    ),
+    chainedSpellDamageApplication(state, target, damage, critical, context),
   );
 }
 
 function chainedSpellDamageApplication(
   state: BattleState,
   target: BattleCreatureState,
-  damageAmount: number,
+  damage: DamageTaken,
   critical: boolean,
   context: ChainedSpellDamageContext,
 ): Parameters<typeof applyBattleHitPointDamage>[0] {
   return {
     state,
     target,
-    damageAmount,
+    ...damage,
     deathFailuresAtZeroHp: critical ? 2 : 1,
     damageDisposition: context.damageDisposition,
     damageSourceId: context.damageSourceId,

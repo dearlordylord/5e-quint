@@ -6510,6 +6510,7 @@ const AuthoredMultiattackProcedureSchema = Schema.Struct({
   kind: Schema.Literal("multiattack"),
   name: surfaceIdentity(NonEmptyTrimmedStringSchema, "name"),
   dispatches: nonEmpty(AuthoredMultiattackDispatchSchema),
+  perLivingHead: optionalExact(Schema.Literal(true)),
 });
 
 const STAT_BLOCK_SPELL_INVOCATION_DELTA_KIND = {
@@ -7062,6 +7063,17 @@ export const CreatureTraitEffectSchema = Schema.Union([
     kind: Schema.Literal(
       "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss",
     ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("multiple_heads"),
+    heads: BrandedPositiveIntegerSchema,
+    headDiesAtDamageInTurn: BrandedPositiveIntegerSchema,
+    headsGrownPerDeadHead: BrandedPositiveIntegerSchema,
+    growthPreventedByDamageType: DamageTypeSchema,
+    hitPointsRegainedOnGrowth: BrandedPositiveIntegerSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("opportunity_attack_reaction_per_head_beyond_first"),
   }),
   Schema.Struct({
     kind: Schema.Literal("emanation_attack_roll_and_saving_throw_advantage"),
@@ -8115,6 +8127,27 @@ const hasKnownThrownGear = (block: StandaloneStatBlockBase): boolean =>
       ) !== undefined,
   );
 
+/** What a Stat Block counts by its heads needs the trait that says how many. */
+const hasHeadsForWhatCountsThem = (block: StandaloneStatBlockBase): boolean => {
+  const traits = block.traits ?? [];
+  const countsHeads =
+    traits.some(
+      (trait) =>
+        trait.effect?.kind ===
+        "opportunity_attack_reaction_per_head_beyond_first",
+    ) ||
+    allProcedureEntries(block).some(
+      (entry) =>
+        entry.kind === "executable" &&
+        entry.procedure.kind === "multiattack" &&
+        entry.procedure.perLivingHead === true,
+    );
+  return (
+    !countsHeads ||
+    traits.some((trait) => trait.effect?.kind === "multiple_heads")
+  );
+};
+
 export const StandaloneStatBlockSchema: Schema.Codec<
   StandaloneStatBlock,
   StandaloneStatBlockEncoded,
@@ -8129,6 +8162,10 @@ export const StandaloneStatBlockSchema: Schema.Codec<
     Schema.makeFilter(hasKnownThrownGear, {
       message:
         "Every weapon a Stat Block attack throws from its Gear must name one of its Gear entries.",
+    }),
+    Schema.makeFilter(hasHeadsForWhatCountsThem, {
+      message:
+        "A Stat Block whose Multiattack or Reactions count its heads must have a trait that gives it heads.",
     }),
   ),
 );

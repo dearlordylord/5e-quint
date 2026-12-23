@@ -51,7 +51,7 @@ import { attackTargetConstraint } from "./statblock-attacks.ts";
 import { attackActionOptionsForActor } from "./attack-damage-apply.ts";
 import { combatantHasGrapplerSupportProfile } from "./grappler-support-profile.ts";
 import {
-  combatantCanTakeReactions,
+  combatantCanTakeOpportunityAttackReaction,
   currentActorId,
   firstFreeHand,
   grappledBy,
@@ -310,7 +310,7 @@ export function opportunityAttackThreatsForMovement(
   const threats: BattleOpportunityAttackThreat[] = [];
   for (const threat of movement.provokedOpportunityAttacks) {
     if (
-      !combatantCanTakeReactions(
+      !combatantCanTakeOpportunityAttackReaction(
         state,
         state.combatants.get(threat.reactorId),
       ) ||
@@ -473,7 +473,10 @@ export function opportunityAttackExecutionCandidates(
   if (
     reactorId === moverId ||
     !movementMayProvokeOpportunityAttacks(state, moverId, speedKind) ||
-    !combatantCanTakeReactions(state, state.combatants.get(reactorId)) ||
+    !combatantCanTakeOpportunityAttackReaction(
+      state,
+      state.combatants.get(reactorId),
+    ) ||
     !opportunityAttackReactorMaySee(
       state,
       reactorId,

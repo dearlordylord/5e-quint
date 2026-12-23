@@ -22,7 +22,7 @@ const EXECUTABLE_RESTRICTED_INVOCATION_FAMILY_ID =
 const EXECUTABLE_ONI_ROW_ID =
   'stat-block-248:{"kind":"spellReference","section":"bonusActions","procedureOrdinal":1,"groupOrdinal":1,"spellOrdinal":1}';
 
-const EXPECTED_RECONCILIATION_OCCURRENCE_COUNT = 2645;
+const EXPECTED_RECONCILIATION_OCCURRENCE_COUNT = 2646;
 const INITIALIZATION_RESTRICTED_INVOCATION_FAMILY_ID =
   "stat-block.spell-invocation.armor-class-included";
 
@@ -31,7 +31,7 @@ const TABLE_WORLD_CONTINUATION_FAMILY_ID =
 const TABLE_WORLD_CONTINUATION_ROW_ID =
   'stat-block-157:{"kind":"spellReference","section":"actions","procedureOrdinal":5,"groupOrdinal":2,"spellOrdinal":1}';
 
-const EXPECTED_RECONCILIATION_FAMILY_COUNT = 32;
+const EXPECTED_RECONCILIATION_FAMILY_COUNT = 34;
 const EXPECTED_RESIDUAL_ROW_COUNT = 19;
 const EXPECTED_RESIDUAL_RECORD_COUNT = 18;
 const EXPECTED_INITIALIZATION_ROW_COUNT = 2;
@@ -71,7 +71,7 @@ export type RestrictedInvocationClassificationRow = {
 export type RestrictedInvocationDeltaEvidence = {
   readonly kind: "statBlockRestrictedInvocationDeltaEvidence";
   readonly reconciliation: {
-    readonly occurrenceCount: 2645;
+    readonly occurrenceCount: 2646;
     readonly familyCount: typeof EXPECTED_RECONCILIATION_FAMILY_COUNT;
     readonly residualRowCount: typeof EXPECTED_RESIDUAL_ROW_COUNT;
     readonly residualRecordCount: typeof EXPECTED_RESIDUAL_RECORD_COUNT;

@@ -642,6 +642,7 @@ describe("battle runtime: Hunter's Mark and Hex", () => {
       state: marked,
       target: marked.combatants.get(goblinId)!,
       damageAmount: 99,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: fighterId,
     });
@@ -1375,6 +1376,7 @@ describe("battle runtime: Hunter's Mark and Hex", () => {
       state: nextFighterTurn,
       target: nextFighterTurn.combatants.get(goblinId)!,
       damageAmount: 1,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: fighterId,
     });

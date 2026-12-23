@@ -36,6 +36,7 @@ import {
   damageByTypeWithCurseDamage,
   isSpellDamageReductionRollFill,
   spellDamageReductionRollForTarget,
+  damageTakenByTarget,
 } from "./damage-helpers.ts";
 import { extendSavingThrowOngoingFeatures } from "./attack-roll.ts";
 import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
@@ -682,11 +683,12 @@ function applyGrantedAreaSaveDamageEntries(stage: {
       );
     }
     /* v8 ignore stop -- @preserve */
-    const damageAmount = damageAmountByTypeAfterTargetAdjustments(
+    const damage = damageTakenByTarget(
       damaged,
       spellReduction.target,
       spellReduction.damageByType,
     );
+    const { damageAmount } = damage;
     if (damageAmount <= 0) {
       continue;
     }
@@ -711,7 +713,7 @@ function applyGrantedAreaSaveDamageEntries(stage: {
       saveGatedConditionDamageRepeatSave: entry.damageRepeatSave.context,
       state: damaged,
       target: spellReduction.target,
-      damageAmount,
+      ...damage,
       deathFailuresAtZeroHp: 1,
       damageSourceId: input.actorId,
       concentrationSavingThrow:

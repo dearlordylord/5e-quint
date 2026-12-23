@@ -17,6 +17,7 @@ import type {
 } from "../identity.ts";
 import {
   statBlockMultiattackListedProcedureRefs,
+  statBlockMultiattackOccurrencesForHeads,
   statBlockProcedureBinding,
   type StatBlockExecutionSnapshot,
   type StatBlockMultiattackProcedure,
@@ -226,11 +227,24 @@ function statBlockMultiattackContinuationDispatchesAreValid(
     Match.whenOr({ kind: "listedOccurrence" }, { kind: "listedChoice" }, () =>
       listedOccurrenceMultiplicityIsValid(
         continuationResources,
-        firstBoundResource.value.sourceBinding.procedure.dispatchOccurrences,
+        statBlockMultiattackOccurrencesForHeads(
+          firstBoundResource.value.sourceBinding.procedure,
+          mostHeadsWhenMultiattackWasTaken(execution),
+        ),
       ),
     ),
     Match.exhaustive,
   );
+}
+
+/** A head that died after its Multiattack was taken doesn't lose its attack. */
+function mostHeadsWhenMultiattackWasTaken(
+  execution: StatBlockExecutionSnapshot,
+): number {
+  const heads = execution.multipleHeads;
+  return heads === undefined
+    ? 0
+    : heads.livingHeads + heads.headsDiedSinceLastTurn;
 }
 
 /** Pending dispatches are at most the Multiattack's occurrences, by kind. */

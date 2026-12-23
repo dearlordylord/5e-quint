@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- The Hydra's heads run in battles. A head dies when the damage of one turn
+  reaches 25, and the Hydra dies with its last one. At the end of its turn it
+  grows two heads for each that died and regains 20 Hit Points, unless it took
+  Fire damage since its last turn. Its Multiattack makes one Bite for each living
+  head, and each head beyond the first gives it a Reaction for Opportunity
+  Attacks, so it can make several against one creature (ASSUMPTIONS.md A157).
+- Breaking: those traits have the new effect kinds `multiple_heads` and
+  `opportunity_attack_reaction_per_head_beyond_first`, and a Multiattack can have
+  `perLivingHead`. A Stat Block's mechanics in a battle have the new required
+  `opportunityAttackReactionPerExtraHead`, and a creature with heads needs
+  `multipleHeads` in its execution state, so Play Session continuations saved
+  before this change no longer decode.
 - Three more Stat Block traits run in battles. The Assassin's Evasion leaves it
   no damage on a successful Dexterity saving throw for half damage and half on a
   failed one, unless it is Incapacitated. The Invisible Stalker has the

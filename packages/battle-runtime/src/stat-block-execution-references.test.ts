@@ -2979,6 +2979,64 @@ describe("Stat Block execution references", () => {
     ]);
   });
 
+  test("restores a creature's heads, and only a creature's that has them", () => {
+    const actorId = combatantId("combatant:heads-restoration");
+    const statBlocks = [
+      assertStatBlockForTest(
+        statBlockCatalog,
+        parseSharedStatBlockId("stat_block_hydra"),
+      ),
+      monsterResourceStatBlock(),
+    ] as const;
+    const [hydra, headless] = isolatedStatBlockAdmissions(actorId, statBlocks);
+    if (hydra === undefined || headless === undefined) {
+      throw new Error("Expected two admitted Stat Blocks.");
+    }
+    const hydraSnapshot = statBlockExecutionSnapshot(hydra.execution);
+    const { multipleHeads, ...withoutHeads } = hydraSnapshot;
+    if (multipleHeads === undefined) throw new Error("Expected its heads.");
+    const headlessSnapshot = statBlockExecutionSnapshot(headless.execution);
+    const restore = (
+      hydraState: typeof hydraSnapshot,
+      headlessState: typeof headlessSnapshot,
+    ) =>
+      restoreStatBlockExecutionAdmissions(isolatedExecutionBattleId, actorId, [
+        {
+          statBlock: projectedStatBlockRuntimeSource(statBlocks[0]),
+          snapshot: hydraState,
+        },
+        {
+          statBlock: projectedStatBlockRuntimeSource(statBlocks[1]),
+          snapshot: headlessState,
+        },
+      ]);
+
+    const wounded = {
+      ...multipleHeads,
+      livingHeads: NonNegativeInteger(3),
+      headsDiedSinceLastTurn: NonNegativeInteger(2),
+      growthPrevented: true,
+    };
+    const restored = restore(
+      { ...hydraSnapshot, multipleHeads: wounded },
+      headlessSnapshot,
+    );
+    if (Result.isFailure(restored)) throw new Error("Expected a restoration.");
+    expect(restored.success[0]?.execution.multipleHeads).toEqual(wounded);
+
+    const mismatched = restore(withoutHeads, {
+      ...headlessSnapshot,
+      multipleHeads,
+    });
+    if (Result.isSuccess(mismatched)) {
+      throw new Error("Expected each mismatch to be reported.");
+    }
+    expect(mismatched.failure).toMatchObject([
+      { restorationIndex: 0, reason: "multipleHeadsMismatch" },
+      { restorationIndex: 1, reason: "multipleHeadsMismatch" },
+    ]);
+  });
+
   test("restores an ordered cohort without resetting later-form execution scopes", () => {
     const actorId = combatantId("execution-ref-restored-cohort");
     const firstForm = monsterResourceStatBlock();
