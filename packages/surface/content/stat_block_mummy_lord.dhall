@@ -136,12 +136,12 @@ in  { challengeRating = 15
           ]
         }
       , traits =
-        [ T.trait
-            { name = "Legendary Resistance (3/Day, or 4/Day in Lair)"
-            , description =
-                "If the mummy fails a saving throw, it can choose to succeed instead."
-            , effectKind = None Text
-            }
+        [ T.succeedOnFailedSave
+          { name = "Legendary Resistance (3/Day, or 4/Day in Lair)"
+          , description =
+              "If the mummy fails a saving throw, it can choose to succeed instead."
+          , uses = T.lairBonusUses { usesOutsideLair = 3, additionalUsesInLair = 1 }
+          }
         , T.trait
             { name = "Magic Resistance"
             , description =

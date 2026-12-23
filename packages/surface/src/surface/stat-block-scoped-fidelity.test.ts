@@ -3382,6 +3382,48 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
         ],
       },
       {
+        name: "Adult Red Dragon",
+        mutate: (line: string) =>
+          line.startsWith("**_Legendary Resistance")
+            ? line.replace("4/Day in Lair", "3/Day in Lair")
+            : line,
+        expected: [
+          {
+            kind: "malformed-evidence",
+            field: "traits.uses.usesInLair",
+            evidence: "3",
+          },
+        ],
+      },
+      {
+        name: "Adult Red Dragon",
+        mutate: (line: string) =>
+          line.startsWith("**_Legendary Resistance")
+            ? line.replace(" (3/Day, or 4/Day in Lair)", "")
+            : line,
+        expected: [
+          {
+            kind: "malformed-evidence",
+            field: "traits.uses",
+            evidence: "Legendary Resistance",
+          },
+        ],
+      },
+      {
+        name: "Adult Red Dragon",
+        mutate: (line: string) =>
+          line.startsWith("**_Legendary Resistance")
+            ? line.replace("(3/Day, or 4/Day in Lair)", "(0/Day)")
+            : line,
+        expected: [
+          {
+            kind: "malformed-evidence",
+            field: "traits.uses.usesOutsideLair",
+            evidence: "0",
+          },
+        ],
+      },
+      {
         name: "Allosaurus",
         mutate: (line: string) =>
           line.startsWith("**AC**") ? line.replace("13 ", "13 ( ) ") : line,

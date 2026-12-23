@@ -79,14 +79,18 @@ in  { challengeRating = 5
   , size = "large"
   , speeds = [ { feet = { kind = "literal", value = 50 }, kind = "walk" } ]
   , traits =
-    [ { description =
-          "If the unicorn fails a saving throw, it can choose to succeed instead."
-      , name = "Legendary Resistance (3/Day)"
-      }
-    , { description =
-          "The unicorn has Advantage on saving throws against spells and other magical effects."
-      , name = "Magic Resistance"
-      }
+    [ T.succeedOnFailedSave
+          { name = "Legendary Resistance (3/Day)"
+          , description =
+              "If the unicorn fails a saving throw, it can choose to succeed instead."
+          , uses = T.fixedUses { uses = 3 }
+          }
+    , T.trait
+          { name = "Magic Resistance"
+          , description =
+              "The unicorn has Advantage on saving throws against spells and other magical effects."
+          , effectKind = None Text
+          }
     ]
   }
 }

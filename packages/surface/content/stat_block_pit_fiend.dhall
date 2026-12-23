@@ -1,4 +1,6 @@
-{ challengeRating = 20
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 20
 , id = "stat_block_pit_fiend"
 , kind = "statBlock"
 , name = "Pit Fiend"
@@ -200,22 +202,30 @@
     , { feet = { kind = "literal", value = 60 }, kind = "fly" }
     ]
   , traits =
-    [ { description =
-          "If the pit fiend dies outside the Nine Hells, its body disappears in sulfurous smoke, and it gains a new body instantly, reviving with all its Hit Points somewhere in the Nine Hells."
-      , name = "Diabolical Restoration"
-      }
-    , { description =
-          "The pit fiend emanates an aura in a 20-foot Emanation while it doesn't have the Incapacitated condition. Wisdom Saving Throw: DC 21, any enemy that starts its turn in the aura. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this pit fiend's aura for 24 hours."
-      , name = "Fear Aura"
-      }
-    , { description =
-          "If the pit fiend fails a saving throw, it can choose to succeed instead."
-      , name = "Legendary Resistance (4/Day)"
-      }
-    , { description =
-          "The pit fiend has Advantage on saving throws against spells and other magical effects."
-      , name = "Magic Resistance"
-      }
+    [ T.trait
+          { name = "Diabolical Restoration"
+          , description =
+              "If the pit fiend dies outside the Nine Hells, its body disappears in sulfurous smoke, and it gains a new body instantly, reviving with all its Hit Points somewhere in the Nine Hells."
+          , effectKind = None Text
+          }
+    , T.trait
+          { name = "Fear Aura"
+          , description =
+              "The pit fiend emanates an aura in a 20-foot Emanation while it doesn't have the Incapacitated condition. Wisdom Saving Throw: DC 21, any enemy that starts its turn in the aura. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this pit fiend's aura for 24 hours."
+          , effectKind = None Text
+          }
+    , T.succeedOnFailedSave
+          { name = "Legendary Resistance (4/Day)"
+          , description =
+              "If the pit fiend fails a saving throw, it can choose to succeed instead."
+          , uses = T.fixedUses { uses = 4 }
+          }
+    , T.trait
+          { name = "Magic Resistance"
+          , description =
+              "The pit fiend has Advantage on saving throws against spells and other magical effects."
+          , effectKind = None Text
+          }
     ]
   }
 }

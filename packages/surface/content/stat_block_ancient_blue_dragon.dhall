@@ -27,7 +27,7 @@ in  { challengeRating = 23
                 , T.textOnly { procedureOrdinal = 3, name = "Tail Swipe", description = "The dragon makes one Rend attack.", reason = "unsupported_action_shape" }
                 ]
             }
-        , traits = [ T.trait { name = "Legendary Resistance (4/Day, or 5/Day in Lair)", description = "If the dragon fails a saving throw, it can choose to succeed instead.", effectKind = None Text } ]
+        , traits = [ T.succeedOnFailedSave { name = "Legendary Resistance (4/Day, or 5/Day in Lair)", description = "If the dragon fails a saving throw, it can choose to succeed instead.", uses = T.lairBonusUses { usesOutsideLair = 4, additionalUsesInLair = 1 } } ]
         , alignment = { order = "lawful", morality = "evil" }
         , communication = { kind = "spoken_and_understood", languages = { kind = "named", languages = [ "Common", "Draconic" ] } }
         , creatureType = "dragon"

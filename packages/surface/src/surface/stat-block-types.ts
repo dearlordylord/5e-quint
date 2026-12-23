@@ -488,7 +488,8 @@ export type StatBlockProcedureSection =
 export type StatBlockReactionSection =
   ReadonlyNonEmptyArray<StatBlockReactionProcedureEntry>;
 
-type StatBlockLegendaryActionUses =
+/** Uses a Stat Block prints as one number, or as one number and more in its lair. */
+export type StatBlockUses =
   | { readonly kind: "fixed"; readonly uses: PositiveInteger }
   | {
       readonly kind: "lair_bonus";
@@ -497,7 +498,7 @@ type StatBlockLegendaryActionUses =
     };
 
 export type StatBlockLegendaryActionSection = {
-  readonly uses: StatBlockLegendaryActionUses;
+  readonly uses: StatBlockUses;
   readonly entries: StatBlockProcedureSection;
 };
 
@@ -700,6 +701,10 @@ type CreatureTrait = {
   readonly effect?:
     | {
         readonly kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target";
+      }
+    | {
+        readonly kind: "choose_success_on_failed_saving_throw";
+        readonly uses: StatBlockUses;
       }
     | {
         readonly kind: "caster_shared_resistance";
