@@ -23,9 +23,12 @@ import { describe, expect, test } from "vitest";
 import { inspectRegisteredSpellMechanicsForTest } from "./unit-profile-admission.test-support.ts";
 
 describe("battle runtime: Acid Splash", () => {
-  test("Acid Splash support is gated to the authored 5-foot point-origin Sphere", () => {
+  test("a save-gated point-origin Sphere is admitted at any whole-foot radius", () => {
     expect(
       inspectRegisteredSpellMechanicsForTest(acidSplashWithRadius(10)).tag,
+    ).toBe("admitted");
+    expect(
+      inspectRegisteredSpellMechanicsForTest(acidSplashWithRadius(7.5)).tag,
     ).toBe("rejected");
   });
 

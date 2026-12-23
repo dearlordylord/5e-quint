@@ -41,7 +41,7 @@ import {
   type TriggeredUseFills,
   validateRolledDiceFillForDiceExpr,
 } from "../battle-state-execution.ts";
-import { attackRollIsCriticalHit } from "./attack-resolution.ts";
+import { spellAttackRollHitIsCritical } from "./attack-resolution.ts";
 import {
   maybeOpenInterruptWindow,
   openAfterDamageSequenceInterruptWindow,
@@ -111,10 +111,8 @@ import {
   type BattleAttackTargetChoiceFill,
 } from "./roll-trigger-relationship-facts.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
-import {
-  resolveAnyAttackHitUsesForSubject,
-  spellAttackMeleeHitCreatureId,
-} from "./attack-hit-uses.ts";
+import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import { spellAttackMeleeHit } from "./melee-hit-on-creature.ts";
 import {
   receivedTriggeredUseFills,
   triggeredUseFillsNameAttack,
@@ -678,7 +676,15 @@ export function resolveChainedSpellAttackDamageAct(input: {
       ordinaryHit,
       missToHitReplacement,
     );
-    const critical = attackRollIsCriticalHit(effectiveAttackRoll);
+    const critical = spellAttackRollHitIsCritical({
+      battle: replayState,
+      roll: effectiveAttackRoll,
+      hit,
+      attackerId: input.actorId,
+      target,
+      invocation: input.invocation,
+      targetSpatialFacts: step.target.spatialFacts,
+    });
     const attackOutcome = chainedSpellStepAttackOutcome({
       input: input.input,
       actorId: input.actorId,
@@ -795,10 +801,12 @@ export function resolveChainedSpellAttackDamageAct(input: {
       hit,
       criticalHit: critical,
       fills: fillSet.triggeredUseFills,
-      meleeHitCreatureId: spellAttackMeleeHitCreatureId(
-        input.invocation.attackKind,
-        target.combatantId,
-      ),
+      meleeHit: spellAttackMeleeHit({
+        attackKind: input.invocation.attackKind,
+        casterId: input.actorId,
+        targetId: target.combatantId,
+        targetSpatialFacts: step.target.spatialFacts,
+      }),
     });
     if (hitUses.tag === "result") return hitUses.result;
     replayState = hitUses.state;
@@ -1107,7 +1115,7 @@ type ChainedSpellStepAttackOutcome =
 
 /**
  * Whether a step's attack hits its target. A miss and a hit that a duplicate
- * takes don't: no damage is rolled, so the orb has nothing to leap on (A117).
+ * takes don't: no damage is rolled, so the orb has nothing to leap on (A132).
  */
 function chainedSpellStepAttackOutcome(
   attack: ChainedSpellStepAttack,
@@ -1126,7 +1134,7 @@ function chainedSpellStepAttackOutcome(
     hit: attack.hit,
     criticalHit: attack.critical,
     fills: attack.triggeredUseFills,
-    meleeHitCreatureId: null,
+    meleeHit: null,
   });
   return uses.tag === "result"
     ? uses

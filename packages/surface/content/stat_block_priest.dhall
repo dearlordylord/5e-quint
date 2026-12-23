@@ -1,3 +1,5 @@
+let T = ./_stat_block_types.dhall
+in
 { challengeRating = 2
 , id = "stat_block_priest"
 , kind = "statBlock"
@@ -9,95 +11,10 @@
     { cha = 13, con = 12, dex = 10, int = 13, str = 16, wis = 16 }
   , ac.value = { kind = "literal", value = 13 }
   , actions =
-    [ { description = Some
-          "The priest makes two attacks, using Mace or Radiant Flame in any combination."
-      , kind = "textOnly"
-      , name = Some "Multiattack"
-      , procedure =
-          None
-            { ability : Text
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = Some
-          "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Bludgeoning damage plus 5 (2d4) Radiant damage."
-      , kind = "textOnly"
-      , name = Some "Mace"
-      , procedure =
-          None
-            { ability : Text
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 2
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = Some
-          "Ranged Attack Roll: +5, range 60 ft. Hit: 11 (2d10) Radiant damage."
-      , kind = "textOnly"
-      , name = Some "Radiant Flame"
-      , procedure =
-          None
-            { ability : Text
-            , groups :
-                List
-                  { kind : Text
-                  , resourceRefs :
-                      { kind : Text, ordinals : Optional (List Natural) }
-                  , spells : List { spellId : Text }
-                  }
-            , kind : Text
-            , name : Text
-            , spellSaveDc : { dc : Natural, kind : Text }
-            }
-      , procedureOrdinal = 3
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { ability = "wis"
-        , groups =
-          [ { kind = "at_will"
-            , resourceRefs = { kind = "none", ordinals = None (List Natural) }
-            , spells = [ { spellId = "light" }, { spellId = "thaumaturgy" } ]
-            }
-          , { kind = "limited"
-            , resourceRefs = { kind = "some", ordinals = Some [ 1 ] }
-            , spells = [ { spellId = "spirit_guardians" } ]
-            }
-          ]
-        , kind = "spellcasting"
-        , name = "Spellcasting"
-        , spellSaveDc = { dc = 13, kind = "fixed" }
-        }
-      , procedureOrdinal = 4
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
+    [ T.executable { procedureOrdinal = 1, procedure = T.multiattackWithChoices { name = "Multiattack", dispatches = { first = T.DispatchChoice.Choice { procedureOrdinals = { first = 2, second = 3, rest = [] : List Natural }, count = { kind = "literal", value = +2 } }, rest = [] : List T.DispatchChoice } } }
+    , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Mace", attackAbility = "str", attackBonus = +5, reachFeet = 5, onHit = { first = T.damage { damageType = "bludgeoning", dice = 1, dieSize = 6, flat = Some +3, static = 6 }, rest = [ T.damage { damageType = "radiant", dice = 2, dieSize = 4, flat = None Integer, static = 5 } ] } } }
+    , T.executable { procedureOrdinal = 3, procedure = T.rangedAttack { name = "Radiant Flame", attackAbility = "wis", attackBonus = +5, rangeFeet = { normal = 60, long = 60 }, ammunition = None Text, onHit = { first = T.damage { damageType = "radiant", dice = 2, dieSize = 10, flat = None Integer, static = 11 }, rest = [] : List T.Effect } } }
+    , T.executable { procedureOrdinal = 4, procedure = T.spellcasting { name = "Spellcasting", ability = "wis", spellSaveDc = Some { kind = "fixed", dc = 13 }, spellAttackBonus = None { kind : Text, value : Integer }, components = T.spellDefinitionComponents, groups = { first = T.atWill { spells = { first = T.spellRef { spellId = "light", count = None Natural, castAtLevel = None Natural }, rest = [ T.spellRef { spellId = "thaumaturgy", count = None Natural, castAtLevel = None Natural } ] } }, rest = [ T.limited { resourceOrdinals = { first = 1, rest = [] : List Natural }, spells = { first = T.spellRef { spellId = "spirit_guardians", count = None Natural, castAtLevel = None Natural }, rest = [] : List T.SpellRef } } ] } } }
     ]
   , alignment = { morality = "neutral", order = "neutral" }
   , bonusActions =
