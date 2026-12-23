@@ -103,6 +103,10 @@ const deathSavingThrowDriverSchema = {
   },
   doRejectStaleDeathSavingThrow: {},
   doRejectWrongActorEndTurnAfterResolved: {},
+  doRetryDiscover: {},
+  doRetryReject: {},
+  doRetryAccept: {},
+  retryStep: {},
   step: {},
 } as const;
 
@@ -170,6 +174,18 @@ function createDeathSavingThrowDriver() {
       doRejectWrongActorEndTurnAfterResolved: () => {
         submit(fills);
       },
+      doRetryDiscover: () => submit([]),
+      doRetryReject: () => {
+        const hole = findHole(battleRuntimeHoles(envelope), "deathSavingThrow");
+        submit([
+          {
+            ...deathSavingThrowFill(hole, 5),
+            holeId: holeId("stale-death-save"),
+          },
+        ]);
+      },
+      doRetryAccept: () => fillDeathSavingThrow(5),
+      retryStep: () => {},
       step: () => {},
       getState: () =>
         projectDeathSavingThrowMbtState({
@@ -193,6 +209,26 @@ const deathSavingThrowStateCheck = stateCheck(
 );
 
 describe("Death Saving Throw MBT parity", () => {
+  it(
+    "retries a stale Death Saving Throw through direct and subject SDK paths",
+    async () => {
+      await run({
+        spec: mbtSpecPath(
+          import.meta.dirname,
+          "battle-runtime-death-saving-throw.mbt.qnt",
+        ),
+        init: "init",
+        step: "retryStep",
+        driver: createDeathSavingThrowDriver(),
+        backend: "typescript",
+        nTraces: 1,
+        maxSteps: 3,
+        stateCheck: deathSavingThrowStateCheck,
+      });
+    },
+    MBT_TEST_TIMEOUT_MS,
+  );
+
   it(
     "replays start-turn Death Saving Throw holes for a Character Build combatant",
     async () => {

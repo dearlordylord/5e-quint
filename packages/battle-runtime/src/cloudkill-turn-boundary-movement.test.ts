@@ -1,3 +1,4 @@
+import { d20TestResolutionId } from "./d20-test-circumstance.ts";
 import {
   endBattleRuntimeTurn,
   resolveBattleRuntimeSubject,
@@ -4894,11 +4895,14 @@ describe("Cloudkill source-turn movement", () => {
       ...retryInput,
       subject: endTurnSubject,
     });
+    expect(expectedRetry.envelope).toEqual(
+      requireTransactionEnvelope(saveFrontier),
+    );
     for (const result of [
       endBattleRuntimeTurn(retryInput),
       endBattleRuntimeTurnWithTableD20TestCircumstances({
         ...retryInput,
-        d20TestResolutionId: "cloudkill-retry",
+        d20TestResolutionId: d20TestResolutionId("cloudkill-retry"),
         tableD20TestCircumstanceDecisions: [],
       }),
     ]) {
@@ -4907,6 +4911,26 @@ describe("Cloudkill source-turn movement", () => {
       expect(result.envelope).toEqual(expectedRetry.envelope);
     }
 
+    const cleanSave = resolveBattleRuntimeSubject({
+      ...retryInput,
+      subject: endTurnSubject,
+      fills: [orderFill, movementFill, saveFill],
+    });
+    for (const retry of [
+      endBattleRuntimeTurn({
+        ...retryInput,
+        fills: [orderFill, movementFill, saveFill],
+      }),
+      endBattleRuntimeTurnWithTableD20TestCircumstances({
+        ...retryInput,
+        fills: [orderFill, movementFill, saveFill],
+        d20TestResolutionId: d20TestResolutionId("cloudkill-retry"),
+        tableD20TestCircumstanceDecisions: [],
+      }),
+    ]) {
+      expect(retry.envelope).toEqual(cleanSave.envelope);
+      expect(retry.session.state).toEqual(cleanSave.session.state);
+    }
     const interrupted = requireTransactionNeedsHoles(
       settleBattleRuntimeTransaction({
         session: saveFrontier.resolution.session,

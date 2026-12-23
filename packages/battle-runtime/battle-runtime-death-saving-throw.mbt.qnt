@@ -143,4 +143,27 @@ module battleRuntimeDeathSavingThrowMbt {
     doRejectStaleDeathSavingThrow,
     doRejectWrongActorEndTurnAfterResolved,
   }
+  action doRetryDiscover = all {
+    qState.protocol.result == WInit,
+    doDiscoverEndTurnDeathSavingThrow,
+  }
+  action doRetryReject = all {
+    qState.protocol.result == WNeedsHoles,
+    doRejectStaleDeathSavingThrow,
+  }
+  action doRetryAccept = all {
+    qState.protocol.result == WInvalid(WInvalidFill),
+    qState' = deathSavingThrowFilledState(qState, 5),
+  }
+  action retryStep = any { doRetryDiscover, doRetryReject, doRetryAccept }
+
+  run staleFillRetry = init
+    .then(doDiscoverEndTurnDeathSavingThrow)
+    .then(doRejectStaleDeathSavingThrow)
+    .then(all {
+      qState.protocol.holes == Set(DeathSavingThrow),
+      qState' = deathSavingThrowFilledState(qState, 5),
+    })
+    .then(all { assert(qState.currentTurnRole == targetTurnRole), qState' = qState })
+
 }
