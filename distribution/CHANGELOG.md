@@ -49,8 +49,7 @@
   `savingThrowRider.onFailure` is now a union with a `kind`; and a condition
   effect's `end` can be `followUpSave` or `dependentConditionEndsOnDamage`.
 - A Petrified creature has Resistance to all damage and Immunity to the Poisoned
-  condition. Cunning Strike's Poison no longer affects a target immune to
-  Poisoned.
+  condition.
 - The saving throw a hit calls for now has Advantage from a feature that helps
   against the condition it avoids, such as Dwarven Resilience against Poisoned.
 - Stat Block attacks whose hit calls for a saving throw run ("If the target is a
@@ -133,9 +132,6 @@
   cover. Breaking: an authored attack's `onHit` can hold a `grapple_target`, a
   battle's attack option can carry a `grappleRider`, and a `BattleGrappleLink`
   holds either a `hand` or the `attackProcedureRef` of the attack that grapples.
-- A grapple now ends as soon as its grappler becomes Incapacitated at the end of
-  a turn, as by a failed save against Sleep. It used to hold until the next
-  action.
 - Stat Block attacks that deal extra damage and knock Prone after the attacker
   "moved 20+ feet straight toward" the target run. 15 SRD attacks and the
   Elephant's, Mammoth's and Triceratops's Multiattacks become executable. The
