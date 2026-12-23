@@ -1,5 +1,11 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
+import {
+  criticalHitCurseDamageRider,
+  resolveSpellDamageRollWithCurses,
+  spellCurseDamageRiders,
+  withSpellCurseDamageRiders,
+} from "./spell-curse-damage.ts";
 import { fromNullishOr } from "effect/Array";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import {
@@ -89,6 +95,7 @@ import {
   damageAmountByTypeAfterTargetAdjustments,
   isSourceDamageRollPenaltyRollFill,
   sourceDamageRollPenaltyRollForDamageRoll,
+  damageByTypeWithCurseDamage,
 } from "./damage-helpers.ts";
 import {
   spellAttackRollAfterRollDecisions,
@@ -978,7 +985,14 @@ export function resolveChainedSpellAttackDamageAct(
           input.actorId,
           input.invocation.attackKind,
         ),
-        damageTypes: [selectedDamageType],
+        damageTypes: [
+          selectedDamageType,
+          ...spellCurseDamageRiders(
+            replayState,
+            input.actorId,
+            target.combatantId,
+          ).map((rider) => rider.damage.damageType),
+        ],
         continuation: hitWindow.continuation,
       },
       hitWindow.handledInterruptTrigger,
@@ -1018,17 +1032,32 @@ export function resolveChainedSpellAttackDamageAct(
         .slice(0, stepIndex)
         .map((earlier) => earlier.damageRoll),
     };
+    const curseRiders = spellCurseDamageRiders(
+      replayState,
+      input.actorId,
+      target.combatantId,
+    );
     if (step.damageRoll === undefined) {
       return pendingStep(
         needsHolesResult(replayState, input.input.subject, [
-          chainedSpellDamageRollHoleWithModifiers(damageRollInput),
+          withSpellCurseDamageRiders(
+            chainedSpellDamageRollHoleWithModifiers(damageRollInput),
+            curseRiders,
+          ),
         ]),
       );
     }
-    const damageRollResolution = chainedSpellDamageRollResolution({
-      ...damageRollInput,
-      damageRoll: step.damageRoll,
-    });
+    const damageRollResolution = resolveSpellDamageRollWithCurses(
+      step.damageRoll,
+      curseRiders.map((rider) =>
+        critical ? criticalHitCurseDamageRider(rider) : rider,
+      ),
+      (ownRoll) =>
+        chainedSpellDamageRollResolution({
+          ...damageRollInput,
+          damageRoll: ownRoll,
+        }),
+    );
     if (damageRollResolution.tag === "invalid") {
       return invalidResult(
         input.input.state,
@@ -1039,7 +1068,7 @@ export function resolveChainedSpellAttackDamageAct(
     const damageByType = chainedSpellDamageByType(
       damageRollResolution.invocation,
       selectedDamageType,
-      step.damageRoll,
+      damageRollResolution.ownRoll,
     );
     const damageSource = replayState.combatants.get(input.actorId);
     const sourcePenalty = applyAvailableSourceDamageRollPenalty(
@@ -1073,7 +1102,11 @@ export function resolveChainedSpellAttackDamageAct(
     const damageAmount = damageAmountByTypeAfterTargetAdjustments(
       replayState,
       target,
-      sourcePenalty.damageByType,
+      damageByTypeWithCurseDamage(
+        replayState,
+        sourcePenalty.damageByType,
+        damageRollResolution.curseDamage,
+      ),
     );
     const damageOccurrenceKey =
       saveGatedConditionDamageOccurrenceKeyForChainedSpellStep({
@@ -1236,7 +1269,8 @@ export function resolveChainedSpellAttackDamageAct(
     });
 
     if (
-      !damageRollHasDuplicateD8Face(step.damageRoll) ||
+      // Only the spell's own d8s can make it leap, not a curse's.
+      !damageRollHasDuplicateD8Face(damageRollResolution.ownRoll) ||
       stepIndex >= maxLeaps
     ) {
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */

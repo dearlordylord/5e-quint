@@ -52,24 +52,30 @@ function requestedValue(
   const dice = requestedDiceValue(schema, hole, definitions);
   if (Option.isSome(dice)) return dice.value;
   if (isAllocatedSpellDamageRollHole(hole))
-    return allocatedDamageDiceValue(
-      schema,
-      hole.allocatedDamageDice,
-      definitions,
-    );
+    return allocatedDamageDiceValue(schema, hole, definitions);
   return requestedSavingThrowValue(schema, hole, definitions);
 }
 
 function allocatedDamageDiceValue(
   schema: McpOutputSchema,
-  request: BattleAllocatedSpellDamageRollHole["allocatedDamageDice"],
+  hole: BattleAllocatedSpellDamageRollHole,
   definitions: McpOutputSchema,
 ): McpOutputSchema {
+  const allocated = hole.allocatedDamageDice.groups.map((group) => ({
+    ...group,
+    description: `Damage dice for allocated target ${group.targetId}.`,
+  }));
+  const curses = (hole.spellTargetDamageRiders ?? []).map(
+    ({ targetCombatantId, damage }) => ({
+      ...damage.expr,
+      description: `Extra ${damage.damageType} dice of a curse on ${targetCombatantId}.`,
+    }),
+  );
   return diceGroupsValue(
     schema,
-    request.groups,
+    [...allocated, ...curses],
     definitions,
-    ({ targetId }) => `Damage dice for allocated target ${targetId}.`,
+    ({ description }) => description,
   );
 }
 
@@ -157,7 +163,7 @@ function contextualInputInstructions(
       : []),
     ...(isAllocatedSpellDamageRollHole(hole)
       ? [
-          "Supply exactly one dice group per allocatedDamageDice.groups entry, in its target allocation order. Each group's results must contain that entry's dice count with natural faces from 1 through dieSize. A batched dice sample may be split into these groups without changing or rerolling its faces.",
+          "Supply exactly one dice group per allocatedDamageDice.groups entry, in its target allocation order, then one per spellTargetDamageRiders entry if the hole lists any. Each group's results must contain that entry's dice count with natural faces from 1 through dieSize. A batched dice sample may be split into these groups without changing or rerolling its faces.",
         ]
       : []),
   ];

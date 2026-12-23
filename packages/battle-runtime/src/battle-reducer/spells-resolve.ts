@@ -462,7 +462,11 @@ type ResolveSpellActInternalOptions =
     };
 
 type SpellDamageAttackOutcome =
-  | { readonly tag: "spellAttackMissWithDamage" }
+  | {
+      readonly tag: "spellAttackMissWithDamage";
+      /** The extra damage a miss gets: the caster's curses on the target. */
+      readonly targetDamageRiders: readonly SpellTargetDamageRider[];
+    }
   | {
       readonly tag: "spellAttackHit";
       readonly critical: boolean;
@@ -3496,7 +3500,10 @@ function resolveSpellActInternal(
             critical,
             targetDamageRiders: spellTargetDamageRiders,
           }
-        : { tag: "spellAttackMissWithDamage" as const },
+        : {
+            tag: "spellAttackMissWithDamage" as const,
+            targetDamageRiders: spellTargetDamageRiders,
+          },
     };
   })();
   if (spellDamageContext.tag !== "damageContext") {
@@ -3512,7 +3519,7 @@ function resolveSpellActInternal(
     attackOutcome.tag === "spellAttackHit" ? attackOutcome : null;
   const spellAttackHit = spellAttackHitOutcome !== null;
   const critical = spellAttackHitOutcome?.critical ?? false;
-  const hitTargetDamageRiders = spellAttackHitOutcome?.targetDamageRiders ?? [];
+  const hitTargetDamageRiders = attackOutcome.targetDamageRiders;
 
   const damageInvocation = transmutedSpellDamageInvocation(
     invocationForResolution,
@@ -3656,7 +3663,7 @@ function resolveSpellActInternal(
     abilityModifierAdditions.additions,
   );
   const spellDamageByType = spellDamageByTypeForTarget(
-    target,
+    spellDamageBaseState,
     modifiedDamageInvocation,
     effectiveDamageRoll,
     spellDamageResult,

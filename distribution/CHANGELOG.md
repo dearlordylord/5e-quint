@@ -171,6 +171,20 @@
   source identifiers, and an unavailable controller cannot command a Reaction.
 - A spell invocation's `spellRuleFacts.duration` is the duration at the slot
   it is cast with, not the base duration and its upcast tiers.
+  applies (ASSUMPTIONS A121).
+
+- Bestow Curse offers its fourth curse, `extraDamageFromCaster`: 1d8 extra
+  Necrotic damage when the caster damages the target with an attack roll or a
+  spell. A `rolledDice` hole for such damage lists the curse in
+  `spellTargetDamageRiders`, as the new kind `spellCurseDamageRider`, with one
+  entry for each cursed creature the roll can damage. The fill gives one more
+  roll group for each entry, after the roll's other groups. The field is new on
+  the damage rolls of spells without an attack roll, of Chromatic Orb, of lasting
+  areas, of turn-start and turn-end spell damage and of Glyph of Warding's
+  explosive rune.
+  Without the curse no hole changes. A successful save doesn't halve the extra
+  damage, and a creature immune to the rest of the damage doesn't take it
+  (ASSUMPTIONS A130).
 
 - Stat Block attacks printed as a "Melee or Ranged Attack Roll" run, each made
   in melee or at range as the attacker chooses. 16 SRD attacks and the

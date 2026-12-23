@@ -97,6 +97,7 @@ import {
 import {
   BattleActiveEffectExpirationSchema,
   BattleTurnAnchorSchema,
+  SpellCurseDamageRiderSchema,
   SpellTargetDamageRiderSchema,
   SpellWeaponDamageRiderSchema,
   SpellCurseSchema,
@@ -2346,6 +2347,21 @@ const SpellDamageRollAbilityModifierHoleOptionsFields = (() => {
   };
 })();
 
+// A spell's damage roll without an attack roll can take the extra dice of the
+// caster's curses on the creatures it damages, and no other rider.
+const SpellCurseDamageRiderHoleFields = {
+  spellTargetDamageRiders: Schema.optionalKey(
+    Schema.Array(SpellCurseDamageRiderSchema),
+  ),
+};
+const SpellDamageRollWithCursesHoleOptionsFields = mergeBattleHoleFieldPairs(
+  {
+    labeled: SpellCurseDamageRiderHoleFields,
+    mechanical: SpellCurseDamageRiderHoleFields,
+  },
+  SpellDamageRollAbilityModifierHoleOptionsFields,
+);
+
 const BattleInterruptDecisionHolePayloadMember = pairedBattleHoleMember({
   ...BattleHoleBaseFieldsSchema,
   kind: Schema.Literal("interruptDecision"),
@@ -3662,7 +3678,7 @@ const BattleHolePayloadMembers = [
         ),
       }),
     },
-    SpellDamageRollAbilityModifierHoleOptionsFields,
+    SpellDamageRollWithCursesHoleOptionsFields,
   ),
   pairedBattleHoleMemberWithFields(
     {
@@ -3678,7 +3694,7 @@ const BattleHolePayloadMembers = [
         }),
       }),
     },
-    SpellDamageRollAbilityModifierHoleOptionsFields,
+    SpellDamageRollWithCursesHoleOptionsFields,
   ),
   pairedBattleHoleMemberWithFields(
     {
@@ -3693,7 +3709,7 @@ const BattleHolePayloadMembers = [
         }),
       }),
     },
-    SpellDamageRollAbilityModifierHoleOptionsFields,
+    SpellDamageRollWithCursesHoleOptionsFields,
   ),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -3747,7 +3763,7 @@ const BattleHolePayloadMembers = [
       kind: Schema.Literal("rolledDice"),
       spellTurnStartDamage: BattleSpellTurnStartDamageSourceSchema,
     },
-    SpellDamageRollAbilityModifierHoleOptionsFields,
+    SpellDamageRollWithCursesHoleOptionsFields,
   ),
   pairedBattleHoleMemberWithFields(
     {
@@ -3755,7 +3771,7 @@ const BattleHolePayloadMembers = [
       kind: Schema.Literal("rolledDice"),
       spellTurnEndDamage: BattleSpellTurnEndDamageSourceSchema,
     },
-    SpellDamageRollAbilityModifierHoleOptionsFields,
+    SpellDamageRollWithCursesHoleOptionsFields,
   ),
   pairedBattleHoleMemberWithFields(
     {
@@ -3766,7 +3782,7 @@ const BattleHolePayloadMembers = [
         damage: SpellTurnDamageSchema,
       }),
     },
-    SpellDamageRollAbilityModifierHoleOptionsFields,
+    SpellDamageRollWithCursesHoleOptionsFields,
   ),
   pairedBattleHoleMemberWithFields(
     {
@@ -3784,7 +3800,7 @@ const BattleHolePayloadMembers = [
       }),
       critical: Schema.Literal(false),
     },
-    SpellDamageRollAbilityModifierHoleOptionsFields,
+    SpellDamageRollWithCursesHoleOptionsFields,
   ),
   pairedBattleHoleMemberWithFields(
     {
@@ -3804,7 +3820,7 @@ const BattleHolePayloadMembers = [
       }),
       critical: Schema.Literal(false),
     },
-    SpellDamageRollAbilityModifierHoleOptionsFields,
+    SpellDamageRollWithCursesHoleOptionsFields,
   ),
   pairedBattleHoleMemberWithFields(
     {
@@ -3824,7 +3840,7 @@ const BattleHolePayloadMembers = [
       }),
       critical: Schema.Literal(false),
     },
-    SpellDamageRollAbilityModifierHoleOptionsFields,
+    SpellDamageRollWithCursesHoleOptionsFields,
   ),
   pairedBattleHoleMemberWithFields(
     {
@@ -3847,7 +3863,7 @@ const BattleHolePayloadMembers = [
       }),
       critical: Schema.Literal(false),
     },
-    SpellDamageRollAbilityModifierHoleOptionsFields,
+    SpellDamageRollWithCursesHoleOptionsFields,
   ),
   pairedBattleHoleMemberWithFields(
     {
@@ -3871,7 +3887,7 @@ const BattleHolePayloadMembers = [
       }),
       critical: Schema.Literal(false),
     },
-    SpellDamageRollAbilityModifierHoleOptionsFields,
+    SpellDamageRollWithCursesHoleOptionsFields,
   ),
   pairedBattleHoleMemberWithFields(
     {
@@ -3894,7 +3910,7 @@ const BattleHolePayloadMembers = [
       }),
       critical: Schema.Literal(false),
     },
-    SpellDamageRollAbilityModifierHoleOptionsFields,
+    SpellDamageRollWithCursesHoleOptionsFields,
   ),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -10124,7 +10140,7 @@ function serializedBattleHoleExecutionReferences(
         ),
       ]);
     // A marked creature's rider is its mark's effect; an Emanation's rider
-    // is owned by the caster's casting of the spell.
+    // and a curse's are owned by the caster's casting of the spell.
     const spellTargetDamageRiderReferences = (
       riders: readonly SpellTargetDamageRider[] | undefined,
     ): readonly SerializedExecutionReferenceOwnership[] =>
@@ -10155,9 +10171,10 @@ function serializedBattleHoleExecutionReferences(
           Match.orElse(() => []),
         ),
       ]),
-      Match.when({ grantedAreaSaveDamageAction: Match.any }, (hole) =>
-        procedureSource(hole.grantedAreaSaveDamageAction),
-      ),
+      Match.when({ grantedAreaSaveDamageAction: Match.any }, (hole) => [
+        ...procedureSource(hole.grantedAreaSaveDamageAction),
+        ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
+      ]),
       Match.when({ glyphExplosiveRune: Match.any }, (hole) => [
         ...activeOccurrenceSource(
           {
@@ -10166,6 +10183,7 @@ function serializedBattleHoleExecutionReferences(
           },
           activeEffect("glyphDurableOccurrence"),
         ),
+        ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
         ...(hole.spellDamageRollAbilityModifiers ?? []).map((option) =>
           bound(option.procedureRef),
         ),
@@ -10189,20 +10207,24 @@ function serializedBattleHoleExecutionReferences(
       Match.when({ duplicateHitInterceptionRoll: Match.any }, (hole) =>
         procedureSource(hole.duplicateHitInterceptionRoll),
       ),
-      Match.when({ spellTurnStartDamage: Match.any }, (hole) =>
-        activeOccurrenceSource(
+      Match.when({ spellTurnStartDamage: Match.any }, (hole) => [
+        ...activeOccurrenceSource(
           hole.spellTurnStartDamage,
           activeEffect("spellTurnStartDamageAndSave"),
         ),
-      ),
-      Match.when({ spellTurnEndDamage: Match.any }, (hole) =>
-        activeOccurrenceSource(hole.spellTurnEndDamage, turnEndDamageEffect),
-      ),
-      Match.when({ meleeHitRetaliatoryDamage: Match.any }, (hole) =>
-        procedureSource(hole.meleeHitRetaliatoryDamage),
-      ),
+        ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
+      ]),
+      Match.when({ spellTurnEndDamage: Match.any }, (hole) => [
+        ...activeOccurrenceSource(hole.spellTurnEndDamage, turnEndDamageEffect),
+        ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
+      ]),
+      Match.when({ meleeHitRetaliatoryDamage: Match.any }, (hole) => [
+        ...procedureSource(hole.meleeHitRetaliatoryDamage),
+        ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
+      ]),
       Match.when({ movableZone: Match.any }, (hole) => [
         ...procedureSource(hole.movableZone),
+        ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
         boundOccurrence(
           hole.movableZone.effectRef,
           hole.movableZone.trigger === "endsTurnWithinFiveFeetOfSphere" ||
@@ -10220,6 +10242,7 @@ function serializedBattleHoleExecutionReferences(
       ]),
       Match.when({ areaMovementDistanceDamage: Match.any }, (hole) => [
         ...procedureSource(hole.areaMovementDistanceDamage),
+        ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
         boundOccurrence(
           hole.areaMovementDistanceDamage.effectRef,
           activeEffect("areaMovementDistanceDamage", {
@@ -10231,6 +10254,7 @@ function serializedBattleHoleExecutionReferences(
       ]),
       Match.when({ persistentAreaSaveDamage: Match.any }, (hole) => [
         ...procedureSource(hole.persistentAreaSaveDamage),
+        ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
         boundOccurrence(
           hole.persistentAreaSaveDamage.effectRef,
           activeEffect("persistentAreaSaveDamage", {

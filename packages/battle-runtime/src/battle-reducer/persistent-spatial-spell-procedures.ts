@@ -12,7 +12,6 @@ import {
   spendAction,
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import {
   holeId,
   holeInstanceKey,
@@ -63,7 +62,6 @@ import {
   resolveSaveGatedConditionDamageRepeatSave,
   type SaveGatedConditionDamageRepeatSaveContext,
 } from "./damage-apply.ts";
-import { damageAmountAfterTargetAdjustments } from "./damage-helpers.ts";
 import {
   rolledDiceFillForHole,
   savingThrowOutcomeFillForHole,
@@ -128,13 +126,13 @@ import {
   type MovablePersistentAreaEffect,
   type PersistentAreaSaveConditionEscapeEffect,
 } from "./persistent-spatial-spell-discovery.ts";
+import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
-  laterSpellDamageRollAbilityModifierAmount,
-  laterSpellDamageRollAbilityModifierOptions,
-  stateWithLaterSpellDamageRollAbilityModifierUses,
-  validateLaterSpellDamageRollFill,
-} from "./spell-damage-roll-ability-modifier-uses.ts";
-import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
+  laterSpellDamageAmount,
+  type LaterSpellDamageRoll,
+  laterSpellDamageRollHole,
+  laterSpellDamageRollIssue,
+} from "./later-spell-damage.ts";
 import {
   boundDirectionalPersistentAreaEffect,
   boundPersistentAreaSaveCompositeEffect,
@@ -1529,6 +1527,14 @@ function movableZoneRepositionIsAvailable(
   );
 }
 
+/** A moving area's damage roll against one creature. */
+function spatialAreaDamageRoll(
+  effect: RamMovablePersistentAreaEffect | MovablePersistentAreaEffect,
+  targetId: CombatantId,
+): LaterSpellDamageRoll {
+  return { source: effect, damage: effect.damage, targetIds: [targetId] };
+}
+
 function ramMovablePersistentAreaDamageRollHole(
   state: BattleState,
   targetId: CombatantId,
@@ -1536,7 +1542,9 @@ function ramMovablePersistentAreaDamageRollHole(
   trigger: BattleCollisionRepositionPersistentAreaSaveDamageTrigger,
 ): BattleCollisionRepositionPersistentAreaSaveDamageRollHole {
   const key = `battle:ram-movable-persistent-area-damage:${targetId}:${effect.effectRef}:${trigger}`;
-  return withSpellDamageRollAbilityModifierOptions<BattleCollisionRepositionPersistentAreaSaveDamageRollHole>(
+  return laterSpellDamageRollHole<BattleCollisionRepositionPersistentAreaSaveDamageRollHole>(
+    state,
+    spatialAreaDamageRoll(effect, targetId),
     {
       kind: "rolledDice",
       holeId: holeId(key),
@@ -1553,11 +1561,6 @@ function ramMovablePersistentAreaDamageRollHole(
       },
       critical: false,
     },
-    laterSpellDamageRollAbilityModifierOptions(
-      state,
-      effect,
-      effect.damage.damageType,
-    ),
   );
 }
 
@@ -1575,14 +1578,6 @@ function validateRamMovablePersistentAreaSavingThrowOutcome(
   }
   /* v8 ignore next -- @preserve -- Malformed fill: the discovered ram-movable persistent area ram save hole names exactly its triggering target. */
   return "Movable zone saving throw outcome must match the triggering target.";
-}
-
-function validateRamMovablePersistentAreaDamageRoll(
-  state: BattleState,
-  effect: RamMovablePersistentAreaEffect,
-  fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
-): string | null {
-  return validateLaterSpellDamageRollFill(state, effect, effect.damage, fill);
 }
 
 function validateRamMovablePersistentAreaRamMovement(
@@ -1633,25 +1628,17 @@ function ramMovablePersistentAreaAdjustedDamage(input: {
   readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
   readonly saveSucceeded: boolean;
 }): number {
-  const rolledDamage =
-    rolledDiceTotal(input.damageFill.value) +
-    (input.effect.damage.expr.flat ?? 0) +
-    laterSpellDamageRollAbilityModifierAmount(
-      input.state,
-      input.effect,
-      input.effect.damage.damageType,
-      input.damageFill,
-    );
-  const saveAdjustedDamage = ramMovablePersistentAreaDamageAfterSave({
-    rolledDamage,
-    savingThrowSucceeded: input.saveSucceeded,
+  return laterSpellDamageAmount({
+    state: input.state,
+    target: input.target,
+    damageRoll: spatialAreaDamageRoll(input.effect, input.target.combatantId),
+    fill: input.damageFill,
+    afterSave: (rolledDamage) =>
+      ramMovablePersistentAreaDamageAfterSave({
+        rolledDamage,
+        savingThrowSucceeded: input.saveSucceeded,
+      }),
   });
-  return damageAmountAfterTargetAdjustments(
-    input.state,
-    input.target,
-    saveAdjustedDamage,
-    input.effect.damage.damageType,
-  );
 }
 
 function applyRamMovablePersistentAreaDamage(input: {
@@ -1788,9 +1775,9 @@ function resolveRamMovablePersistentAreaSaveDamage(input: {
       hole: input.damageHole,
     });
   }
-  const damageValidation = validateRamMovablePersistentAreaDamageRoll(
+  const damageValidation = laterSpellDamageRollIssue(
     input.resolution.state,
-    input.effect,
+    spatialAreaDamageRoll(input.effect, input.target.combatantId),
     damageFill,
   );
   if (damageValidation !== null) {
@@ -2210,9 +2197,9 @@ function prepareRamMovablePersistentAreaDamage(input: {
           concentrationFill: undefined,
         };
   }
-  const validation = validateRamMovablePersistentAreaDamageRoll(
+  const validation = laterSpellDamageRollIssue(
     input.state,
-    input.effect,
+    spatialAreaDamageRoll(input.effect, input.target.combatantId),
     damageFill,
   );
   if (validation !== null) return { tag: "invalid", message: validation };
@@ -2635,7 +2622,9 @@ function movablePersistentAreaDamageRollHole(
   trigger: BattleDirectedRepositionPersistentAreaSaveDamageTrigger,
 ): BattleDirectedRepositionPersistentAreaSaveDamageRollHole {
   const key = `battle:movablePersistentArea-damage:${targetId}:${effect.effectRef}:${trigger}`;
-  return withSpellDamageRollAbilityModifierOptions<BattleDirectedRepositionPersistentAreaSaveDamageRollHole>(
+  return laterSpellDamageRollHole<BattleDirectedRepositionPersistentAreaSaveDamageRollHole>(
+    state,
+    spatialAreaDamageRoll(effect, targetId),
     {
       kind: "rolledDice",
       holeId: holeId(key),
@@ -2652,11 +2641,6 @@ function movablePersistentAreaDamageRollHole(
       },
       critical: false,
     },
-    laterSpellDamageRollAbilityModifierOptions(
-      state,
-      effect,
-      effect.damage.damageType,
-    ),
   );
 }
 
@@ -2674,14 +2658,6 @@ function validateMovablePersistentAreaSavingThrowOutcome(
   }
   /* v8 ignore next -- @preserve -- Malformed fill: the discovered MovablePersistentArea save hole names exactly its triggering target. */
   return "Movable zone saving throw outcome must match the triggering target.";
-}
-
-function validateMovablePersistentAreaDamageRoll(
-  state: BattleState,
-  effect: MovablePersistentAreaEffect,
-  fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
-): string | null {
-  return validateLaterSpellDamageRollFill(state, effect, effect.damage, fill);
 }
 
 /* v8 ignore start -- @preserve -- Malformed MovablePersistentArea reposition fill: discovery fixes the movement hole and offers positive whole-foot movement no greater than the active spell maximum. */
@@ -2713,24 +2689,17 @@ function movablePersistentAreaAdjustedDamage(input: {
   readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
   readonly saveSucceeded: boolean;
 }): number {
-  const rolledDamage =
-    rolledDiceTotal(input.damageFill.value) +
-    (input.effect.damage.expr.flat ?? 0) +
-    laterSpellDamageRollAbilityModifierAmount(
-      input.state,
-      input.effect,
-      input.effect.damage.damageType,
-      input.damageFill,
-    );
-  return damageAmountAfterTargetAdjustments(
-    input.state,
-    input.target,
-    movablePersistentAreaDamageAfterSave({
-      rolledDamage,
-      savingThrowSucceeded: input.saveSucceeded,
-    }),
-    input.effect.damage.damageType,
-  );
+  return laterSpellDamageAmount({
+    state: input.state,
+    target: input.target,
+    damageRoll: spatialAreaDamageRoll(input.effect, input.target.combatantId),
+    fill: input.damageFill,
+    afterSave: (rolledDamage) =>
+      movablePersistentAreaDamageAfterSave({
+        rolledDamage,
+        savingThrowSucceeded: input.saveSucceeded,
+      }),
+  });
 }
 
 function applyMovablePersistentAreaDamage(input: {
@@ -2959,9 +2928,9 @@ function resolveMovablePersistentAreaSaveDamage(input: {
       hole: input.damageHole,
     });
   }
-  const damageValidation = validateMovablePersistentAreaDamageRoll(
+  const damageValidation = laterSpellDamageRollIssue(
     input.resolution.state,
-    input.effect,
+    spatialAreaDamageRoll(input.effect, input.target.combatantId),
     damageFill,
   );
   if (damageValidation !== null) {

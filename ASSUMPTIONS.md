@@ -1850,3 +1850,39 @@ model asks for no damage roll against a duplicate, as for every other attack.
 
 [Chromatic Orb](packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts) ·
 [Mirror Image](packages/battle-runtime/src/battle-reducer/duplicate-hit-interception.ts).
+
+## A130: When Bestow Curse adds its 1d8 Necrotic damage, and what changes it
+
+**Assumption:** The curse's d8 is part of the damage that sets it off, so the
+target makes one Concentration save for the total, and a creature at 0 Hit
+Points fails one Death Saving Throw for it.
+
+- It is rolled once for each damage roll that damages the target. Magic
+  Missile's darts at one target share a roll and add one d8. Ice Knife's attack
+  and its burst are two rolls, and so are Acid Arrow's hit and its later
+  damage: each adds a d8.
+- It applies only if the rest of the damage is more than 0 after the target's
+  Immunity and Resistance. A spell attack that misses but still deals damage
+  adds it. A weapon attack that misses doesn't, even with Graze.
+- A Critical Hit doubles it. A successful save doesn't halve it.
+- A spell's caster deals its damage, whoever delivers it: a creature that
+  exhales with Dragon's Breath adds the d8 only for the curses of the caster of
+  Dragon's Breath.
+- Chromatic Orb leaps on a match among its own d8s, not the curse's.
+- A curse that ended before the damage applies adds nothing.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Bestow Curse": "If
+you deal damage to the target with an attack roll or a spell, the target takes
+an extra 1d8 Necrotic damage." "Extra" damage reads like the extra damage of
+other spells, which joins the damage of the hit, and
+`.references/srd-5.2.1/playing-the-game.md`, "Critical Hits" rolls all of the
+attack's damage dice twice. Nothing in the curse mentions a save, so the save
+against another spell halves only that spell's own damage. The rules don't say
+how often one spell can set the curse off, or whether a miss that deals damage
+counts as damage "with an attack roll"; a spell attack's miss is still damage
+with a spell. `.references/srd-5.2.1/equipment.md`, "Graze" says its damage "can
+be increased only by increasing the ability modifier".
+
+[Extra damage](packages/battle-runtime/src/battle-reducer/spell-curse-damage.ts) ·
+[Later damage](packages/battle-runtime/src/battle-reducer/later-spell-damage.ts) ·
+[Curses](packages/battle-runtime/src/battle-reducer/spell-curse.ts).

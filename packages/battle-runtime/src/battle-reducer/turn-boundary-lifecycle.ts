@@ -82,7 +82,6 @@ import { enableMovementActionBonusActionExclusion } from "@dnd/shared-algebras/a
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import {
   holeId,
   holeInstanceKey,
@@ -135,14 +134,16 @@ import type {
   BattleTurnStartEntry,
 } from "../battle-state-execution.ts";
 import { battleResolutionResultCommitsState } from "../battle-state-execution.ts";
-import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
+import {
+  laterSpellDamageAmount,
+  type LaterSpellDamageRoll,
+  laterSpellDamageRollHole,
+  laterSpellDamageRollIssue,
+  laterSpellDamageRollsIssue,
+} from "./later-spell-damage.ts";
 import {
   type LaterSpellDamageRollSource,
-  laterSpellDamageRollAbilityModifierAmount,
-  laterSpellDamageRollAbilityModifierOptions,
-  laterSpellDamageRollsIssue,
   stateWithLaterSpellDamageRollAbilityModifierUses,
-  validateLaterSpellDamageRollFill,
 } from "./spell-damage-roll-ability-modifier-uses.ts";
 import { characterBattleResourceIsUseCount } from "../character-battle-resource-execution.ts";
 import {
@@ -209,7 +210,6 @@ import {
   startTurnDeathSavingThrowRequired,
   statBlockRechargeRollHole,
 } from "./damage-apply.ts";
-import { damageAmountAfterTargetAdjustments } from "./damage-helpers.ts";
 import {
   activeDruidWildShape,
   refreshActiveDruidWildShapeStartTurnExecution,
@@ -1816,6 +1816,14 @@ type SpellTurnEndDamageEffect =
   | SpellTurnEndDamageOnceEffect
   | EndTurnSaveOrDamageEffect;
 
+/** The damage an effect deals its creature as the turn ends. */
+function spellTurnEndDamageRoll(
+  effect: SpellTurnEndDamageEffect,
+  targetId: CombatantId,
+): LaterSpellDamageRoll {
+  return { source: effect, damage: effect.damage, targetIds: [targetId] };
+}
+
 function spellTurnEndDamageRollHole(
   state: BattleState,
   targetId: CombatantId,
@@ -1823,7 +1831,9 @@ function spellTurnEndDamageRollHole(
 ): BattleSpellTurnEndDamageRollHole {
   const expr = `${effect.damage.expr.dice}d${effect.damage.expr.dieSize}`;
   const key = `battle:spell-turn-end-damage:${targetId}:${effect.effectRef}:${expr}`;
-  return withSpellDamageRollAbilityModifierOptions<BattleSpellTurnEndDamageRollHole>(
+  return laterSpellDamageRollHole<BattleSpellTurnEndDamageRollHole>(
+    state,
+    spellTurnEndDamageRoll(effect, targetId),
     {
       kind: "rolledDice",
       holeId: holeId(key),
@@ -1837,11 +1847,6 @@ function spellTurnEndDamageRollHole(
         damage: effect.damage,
       },
     },
-    laterSpellDamageRollAbilityModifierOptions(
-      state,
-      effect,
-      effect.damage.damageType,
-    ),
   );
 }
 
@@ -1861,19 +1866,12 @@ function spellTurnEndDamageAmount(
   effect: SpellTurnEndDamageEffect,
   roll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
 ): number {
-  return damageAmountAfterTargetAdjustments(
+  return laterSpellDamageAmount({
     state,
     target,
-    rolledDiceTotal(roll.value) +
-      (effect.damage.expr.flat ?? 0) +
-      laterSpellDamageRollAbilityModifierAmount(
-        state,
-        effect,
-        effect.damage.damageType,
-        roll,
-      ),
-    effect.damage.damageType,
-  );
+    damageRoll: spellTurnEndDamageRoll(effect, target.combatantId),
+    fill: roll,
+  });
 }
 
 function spellTurnEndDamageDownstreamHoles<
@@ -1955,41 +1953,16 @@ function spellTurnStartDamageLaterSource(
     : effect;
 }
 
-function spellTurnStartDamageModifierOptions(
-  state: BattleState,
+/** The damage an effect deals its creature as the turn starts. */
+function spellTurnStartDamageRoll(
   effect: SpellTurnStartDamageEffect,
-): ReturnType<typeof laterSpellDamageRollAbilityModifierOptions> {
-  return laterSpellDamageRollAbilityModifierOptions(
-    state,
-    spellTurnStartDamageLaterSource(effect),
-    spellTurnStartDamageForEffect(effect).damageType,
-  );
-}
-
-function spellTurnStartDamageModifierAmount(
-  state: BattleState,
-  effect: SpellTurnStartDamageEffect,
-  roll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
-): number {
-  return laterSpellDamageRollAbilityModifierAmount(
-    state,
-    spellTurnStartDamageLaterSource(effect),
-    spellTurnStartDamageForEffect(effect).damageType,
-    roll,
-  );
-}
-
-function spellTurnStartDamageRollIssue(
-  state: BattleState,
-  effect: SpellTurnStartDamageEffect,
-  roll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
-): string | null {
-  return validateLaterSpellDamageRollFill(
-    state,
-    spellTurnStartDamageLaterSource(effect),
-    spellTurnStartDamageForEffect(effect),
-    roll,
-  );
+  targetId: CombatantId,
+): LaterSpellDamageRoll {
+  return {
+    source: spellTurnStartDamageLaterSource(effect),
+    damage: spellTurnStartDamageForEffect(effect),
+    targetIds: [targetId],
+  };
 }
 
 function stateWithSpellTurnStartDamageModifierUses(
@@ -2014,7 +1987,9 @@ function spellTurnStartDamageRollHole(
   const occurrenceId =
     spellTurnStartDamageOccurrenceOption(effect).occurrenceId;
   const key = `battle:spell-turn-start-damage:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${occurrenceId}`;
-  return withSpellDamageRollAbilityModifierOptions<BattleSpellTurnStartDamageRollHole>(
+  return laterSpellDamageRollHole<BattleSpellTurnStartDamageRollHole>(
+    state,
+    spellTurnStartDamageRoll(effect, sourceTurn.actorId),
     {
       kind: "rolledDice",
       holeId: holeId(key),
@@ -2029,7 +2004,6 @@ function spellTurnStartDamageRollHole(
         damage,
       },
     },
-    spellTurnStartDamageModifierOptions(state, effect),
   );
 }
 
@@ -2039,15 +2013,12 @@ function spellTurnStartDamageAmount(
   effect: SpellTurnStartDamageEffect,
   roll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
 ): number {
-  const damage = spellTurnStartDamageForEffect(effect);
-  return damageAmountAfterTargetAdjustments(
+  return laterSpellDamageAmount({
     state,
     target,
-    rolledDiceTotal(roll.value) +
-      (damage.expr.flat ?? 0) +
-      spellTurnStartDamageModifierAmount(state, effect, roll),
-    damage.damageType,
-  );
+    damageRoll: spellTurnStartDamageRoll(effect, target.combatantId),
+    fill: roll,
+  });
 }
 
 function applySpellTurnStartDamage(
@@ -3369,9 +3340,9 @@ function resolveStartTurnDamageRoll(input: {
     };
   }
   const roll = rollFills[0];
-  const issue = spellTurnStartDamageRollIssue(
+  const issue = laterSpellDamageRollIssue(
     input.input.state,
-    input.effect,
+    spellTurnStartDamageRoll(input.effect, input.target.combatantId),
     roll,
   );
   if (issue !== null) {
@@ -6382,8 +6353,11 @@ function admitSeededOutgoingDamageRoll(
     return { kind: "needsHole" as const, hole: rollHole, accepted: [] };
   if (
     rollFills.length !== 1 ||
-    validateLaterSpellDamageRollFill(state, effect, effect.damage, roll) !==
-      null
+    laterSpellDamageRollIssue(
+      state,
+      spellTurnEndDamageRoll(effect, actorId),
+      roll,
+    ) !== null
   )
     return { kind: "invalid" as const };
 
@@ -7522,9 +7496,8 @@ function resolveEndTurnCommandForParent(
   const endTurnDamageRollIssue = laterSpellDamageRollsIssue(
     input.state,
     endTurnDamageRollRequests.map(({ effect, roll }) => ({
-      source: effect,
-      damage: effect.damage,
-      roll,
+      damageRoll: spellTurnEndDamageRoll(effect, actorId),
+      fill: roll,
     })),
   );
   if (endTurnDamageRollIssue !== null) {
