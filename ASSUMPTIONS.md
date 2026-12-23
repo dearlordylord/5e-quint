@@ -2532,7 +2532,7 @@ exceed 10 feet" when a creature is hit more than once.
 [Decreasing Speed](packages/battle-runtime/src/battle-reducer/stat-block-attack-limit.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-short-lived-effect-on-hit.qnt).
 
-## A141: When the attack a hit grants can be made
+## A145: When the attack a hit grants can be made
 
 **Assumption:** When the Allosaurus's Claws hit after a straight move of 30 feet,
 "the allosaurus can make one Bite attack against" the target. That Bite costs no

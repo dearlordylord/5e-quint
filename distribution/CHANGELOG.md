@@ -5,7 +5,7 @@
 - The Allosaurus's Claws run. A hit after a straight move of 30 feet knocks a
   Large or smaller target Prone, and the Allosaurus can then make one Bite attack
   against that target before its turn ends, which costs no action (ASSUMPTIONS
-  A141). While it has no action left, the Bite is offered against that target
+  A145). While it has no action left, the Bite is offered against that target
   alone. Breaking: an authored attack's `straight_movement_rider` can hold a
   `grantedAttackProcedureOrdinal`, and so can the attack option's
   `straightMovementRider`; and an action resource's `source` can be
