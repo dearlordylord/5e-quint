@@ -823,10 +823,7 @@ function discoverClassFeatureGrantHolesInLevelOrder(
   return holes;
 }
 
-/**
- * A class may grant one Expertise feature at several levels (Bard 2 and 9).
- * Each grant then offers only the choices earned since the previous one.
- */
+/** A class may grant one Expertise feature at several levels (Bard 2 and 9). */
 export function classFeatureOccurrenceLevels(
   featureGrants: ReadableClassCreationFacts["featureGrants"],
   grant: ReadableClassCreationFacts["featureGrants"][number],
@@ -852,7 +849,6 @@ export function classFeatureOccurrenceLevels(
   };
 }
 
-/** Whether `selection` answers the grant of `featureUnitId` at `grantLevel`. */
 export function isClassFeatureProficiencySelectionForGrant(
   selection: CharacterChoiceSelection,
   featureUnitId: UnitRecord["id"],

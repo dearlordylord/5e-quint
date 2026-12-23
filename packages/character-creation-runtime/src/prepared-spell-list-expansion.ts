@@ -78,7 +78,6 @@ function classExpansions(
   });
 }
 
-/** Level 1+ spells a character created directly at `classLevel` may prepare. */
 export function listPreparedSpellOptionsAtClassLevel(input: {
   readonly facts: ClassPreparedSpellFacts;
   readonly spellcasting: ListPreparedReadableSpellcasting;
