@@ -210,7 +210,7 @@ type SupportedStatBlockAttackStraightMovementRiderEffect = Extract<
   readonly condition: "prone";
 };
 
-/** The conditions stat block attacks give until a turn (ASSUMPTIONS A112). */
+/** The conditions stat block attacks give until a turn (ASSUMPTIONS A129). */
 export const STAT_BLOCK_ATTACK_TIMED_CONDITIONS = [
   "blinded",
   "charmed",
