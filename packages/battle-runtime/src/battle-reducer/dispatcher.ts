@@ -450,6 +450,7 @@ function interruptLifecycleExecution(
           battleObserverSenses,
         ),
       }),
+    battleObserverSenses,
   );
 }
 
@@ -464,7 +465,7 @@ function interruptContinuationExecution(
       attackResolvers,
       battleObserverSenses,
     ),
-    attackResolvers,
+    { resolvers: attackResolvers, battleObserverSenses },
   );
 }
 

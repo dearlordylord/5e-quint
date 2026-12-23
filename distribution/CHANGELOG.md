@@ -2,6 +2,108 @@
 
 ## 0.2.0 — unreleased
 
+- Frightened applies in full. A creature Frightened by another in the battle has
+  Disadvantage on attack rolls and ability checks while that source is within its
+  line of sight, and can't move closer to it. The battle asks the table for what
+  each needs, and refuses an answer without it as `invalidFill`, so a host has to
+  answer three new requests:
+  - An attack's target request carries `frightenedSourceSightRequest` with the
+    `observerId` and `sourceIds`. Add a `frightenedSourceSight` fact with `sightFacts`
+    for each source to the target's `spatialFacts`. The fact can be left out when
+    another source is within line of sight, or when the source is the target and
+    the attack's own fact gives its distance. An `attackAttackerCannotSeeTarget`
+    fact without `targetSightFacts` doesn't say whether the line of sight is open,
+    so it needs the `frightenedSourceSight` fact too.
+  - Hide, Search, Escape Grapple and escaping a spell's Restraint first ask a
+    `targetSpatialFacts` request that carries the same `frightenedSourceSightRequest`,
+    then for the check.
+  - A `movement` request carries `frightenedSourceIds`. Add a `frightenedSourceApproaches`
+    entry, `{ sourceId, movesCloser }`, for each. A Forceful Blow move with
+    `additionalSpeedSegments` takes one entry for the whole route.
+
+  A Frightened reactor's Opportunity Attack asks for its target facts when they
+  were not in the choice. A battle without a Frightened creature needs no change,
+  and a Frightened condition with no source in the battle stays with the table.
+
+- An attack roll counts every means by which the attacker sees its target, its
+  own senses included. The `attackTargetDistance` and `spellTarget` facts take
+  optional `targetSightFacts` (the sight line, the light at the target and any
+  obscurement), so a target in Darkness or fog gives Disadvantage unless a sense
+  pierces it, and Faerie Fire's Advantage needs an attacker that sees the target.
+  On a spell attack they need the exact `distanceFeet`. Without them eyesight
+  assumes an open line in good light, and `attackAttackerCannotSeeTarget` still
+  closes the line, so existing calls need no change. One behaviour changes: a
+  Blinded attacker without Blindsight in range gets no Advantage from Faerie Fire
+  against an outlined object, even when `attackerCanSeeObject` is true.
+
+- Deflect Attacks' redirect, Abjure Foes and Superior Hunter's Prey count every
+  means by which their user sees the target, its own senses included, and Bardic
+  Inspiration every means by which its target sees the Bard. A Blinded Monk
+  can now redirect an attack to a creature its Blindsight reaches. The request
+  for the target carries a `targetSightRequest`: whose sight the choice needs and,
+  in `sightFactsRequiredFor`, the targets only a special sense could show. Answer
+  it with `sightFacts` (distance, cover, sight line, light and obscurement) on the
+  target's own spatial fact, or for Bardic Inspiration with the fact that the
+  target hears the Bard. A choice is refused as `invalidFill` when it lacks
+  required facts, or when its facts put the target out of sight or out of the
+  feature's range. Without optional facts eyesight assumes an open line in good
+  light, so an ordinary choice needs no change. `discoverBattleActCandidates`
+  takes the session's senses as an optional last argument, from
+  `battleObserverSensesForContext`; pass them so that a character's class and
+  species senses count.
+
+- Cutting Words and Uncanny Dodge count every means by which their user sees the
+  creature, its own senses included. A Blinded Rogue whose Blindsight reaches the
+  attacker can now use Uncanny Dodge. A `reactionModifier` choice that needs its
+  responder to see a creature carries a `sightRequirement`: the creature, the
+  range where the rule gives one, and whether the table's `sightFacts` are
+  `required` or `optional`. Answer it with `sightFacts` (distance, cover, sight
+  line, light and obscurement) on the `reactionRollOrDamageReduction` selection.
+  A selection without required facts is refused as `invalidFill`, as is one whose
+  facts show that the responder can't see the creature or that it is out of
+  range. Without optional facts eyesight assumes an open line in good light, so
+  an ordinary selection needs no change.
+
+- An Opportunity Attack opens when its reactor sees the mover by any means, its
+  own senses included. A Blinded reactor whose Blindsight reaches the mover now
+  gets the Reaction, and a threat in `provokedOpportunityAttacks` takes optional
+  `moverSightFacts` (the sight line, the light at the mover and any obscurement),
+  so Darkness or fog between the two rules it out unless a sense pierces it.
+  Without those facts, eyesight still assumes an open line in good light. Two
+  behaviours change for existing callers: movement is refused as `invalidFill`
+  when only a reactor's Truesight could show it the mover and the threat has no
+  `moverSightFacts`, and a creature fleeing from Dissonant Whispers no longer
+  provokes a reactor that can't see it.
+  `opportunityAttackExecutionCandidates` takes the session's senses as an
+  optional last argument, from the newly exported
+  `battleObserverSensesForContext`; pass them so that a character's class and
+  species senses count. `opportunityAttackThreatEqual` now also compares cover
+  and these facts.
+
+- Blur and Mirror Image read the attacker's own senses. Blur's Disadvantage
+  goes when the attacker's Blindsight or Truesight reaches the caster at the
+  attack's distance, and Mirror Image doesn't affect an attacker that has
+  either sense, at any range. Opportunity Attacks and other Reaction attacks,
+  Cleave and Horde Breaker now count Blindsight and Truesight too, against
+  Blur and against Invisible creatures. Breaking: the target facts
+  `attackerPerceivesObscuredTargetWithSense` and
+  `attackerUnaffectedByDuplicateHitInterceptionWithSense` are gone, and a fill
+  that carries one is rejected; a battle or continuation saved while an attack
+  with such a fill was in progress no longer loads. Give the combatant its
+  sense instead: a Stat Block's `senses`, or a class feature or species trait
+  that grants it.
+
+- An Elf's chosen lineage and a Warlock's Devil's Sight reach the shared sight
+  decision. A Drow's Darkvision reaches 120 feet instead of the Elf's 60, and a
+  Warlock with Devil's Sight sees normally in Dim Light and Darkness of both
+  kinds within 120 feet. Characters built through the Character Sheet route
+  need no change. A caller that builds a combatant itself passes
+  `speciesLineageId`, and a `normalSightInTheDark` entry with its range in
+  `invocationFeatures`. Battle sessions saved before this change keep the
+  senses they had. Breaking: a perception projection's `specialSenses` can list
+  the `normalSightInTheDark` kind, and names each sense once, with its longest
+  range, when two sources give it.
+
 - The shared sight decision answers each question a rule asks.
   `resolveObserverSightBy` says whether the observer sees the target by
   certain means (Blur asks about Blindsight and Truesight), and
@@ -10,8 +112,8 @@
   Unconscious observer perceives nothing, by any sense;
   `combatantCanSeeWithBlindsight` agrees. The decision also covers sight
   that is normal in Darkness of both kinds (a `normalSightInTheDark` sense)
-  and a target on the Ethereal Plane, for callers that build the facts
-  themselves; no battle route supplies either yet. Breaking: a sighting's
+  and a target on the Ethereal Plane, which only callers that build the facts
+  themselves can supply. Breaking: a sighting's
   `means` is a list of every means that succeeds instead of the first one,
   in `ObserverSightDecision`, `ObserverLocationDecision` and so
   `combatantSightOfTarget`; and `ObserverSightFacts` requires

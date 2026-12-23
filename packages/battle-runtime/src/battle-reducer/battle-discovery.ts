@@ -222,6 +222,7 @@ import {
   statBlockMultiattackActionResourceMatchesProcedure,
 } from "./action-resource-kinds.ts";
 import { supportedUnitFeatureActs } from "./unit-feature-discovery.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import { monkFocusActs } from "./monk-focus-discovery.ts";
 import {
   isLinkedDefenseResistanceDamageShareEffect,
@@ -265,26 +266,39 @@ type EnvironmentEndedPersistentAreaSaveDamageEffect = Extract<
 export function discoverBattleActCandidatesWithExecutionRegistry(
   state: BattleState,
   executionRegistry: SpellProcedureExecutionRegistry,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
-  return discoverBattleActCandidatesInternal(state, executionRegistry, true);
+  return discoverBattleActCandidatesInternal(
+    state,
+    executionRegistry,
+    true,
+    battleObserverSenses,
+  );
 }
 
 export function discoverBattleActCandidatesWithoutSpellProcedures(
   state: BattleState,
 ): readonly BattleActDiscoveryCandidate[] {
-  return discoverBattleActCandidatesInternal(state, null, true);
+  return discoverBattleActCandidatesInternal(state, null, true, undefined);
 }
 
 export function discoverBattleActCandidatesWithoutReady(
   state: BattleState,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
-  return discoverBattleActCandidatesInternal(state, null, false);
+  return discoverBattleActCandidatesInternal(
+    state,
+    null,
+    false,
+    battleObserverSenses,
+  );
 }
 
 function discoverBattleActCandidatesInternal(
   state: BattleState,
   executionRegistry: SpellProcedureExecutionRegistry | null,
   includeReady: boolean,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
   const actorId = currentActorId(state);
   const standaloneAct = discoverStandaloneFrameAct(state, actorId);
@@ -304,6 +318,7 @@ function discoverBattleActCandidatesInternal(
     state,
     executionRegistry,
     includeReady,
+    battleObserverSenses,
   ).filter(
     ({ subject }) => awayFromBattlefieldSubjectIssue(state, subject) === null,
   );
@@ -494,7 +509,13 @@ function compelledMovementHoles(
     return hole === null ? [] : [hole];
   }
   return combatantCanMoveInState(input.state, input.actorId)
-    ? [movementHole(input.state, input.actorId)]
+    ? [
+        movementHole(
+          input.state,
+          input.actorId,
+          option === "flee" ? effect.sourceCombatantId : undefined,
+        ),
+      ]
     : [];
 }
 
@@ -823,6 +844,7 @@ function discoverBattleActsWithoutRouteEvents(
   state: BattleState,
   executionRegistry: SpellProcedureExecutionRegistry | null,
   includeReady: boolean,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
   const actorId = currentActorId(state);
   const hasOpenStatBlockMultiattackDispatch =
@@ -1024,7 +1046,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...bonusActionStandardActionActs(state, actorId));
   acts.push(...monkFocusActs(state, actorId));
   acts.push(...statBlockBonusActionOptionActs(state, actorId));
-  acts.push(...supportedUnitFeatureActs(state, actorId));
+  acts.push(...supportedUnitFeatureActs(state, actorId, battleObserverSenses));
   acts.push(...heldHealingPotionActs(state, actorId));
   acts.push(...heldItemChargeActivationActs(state, actorId));
   const spellActs =

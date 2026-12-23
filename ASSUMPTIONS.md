@@ -1362,69 +1362,99 @@ Where the rules are silent, these readings apply:
 - A hidden creature that steps into open view stays hidden until an event the
   rules list ends it, or the table ends it.
 
-The observer's senses are its Stat Block's or Wild Shape form's, plus its class
-features' and species traits'; in Wild Shape its species traits' senses are set
-aside. A species lineage's senses (an Elf's chosen lineage) and the Devil's Sight
-invocation don't reach the decision yet, and no effect puts a combatant on the
+The observer's senses are its Stat Block's or Wild Shape form's, plus those of
+its class features, Eldritch Invocations (Devil's Sight) and species traits,
+including the lineage it chose (a Drow's Darkvision). In Wild Shape its species
+traits' senses, the lineage's among them, are set aside. Where two sources give
+the same sense, the longer range counts. No effect puts a combatant on the
 Ethereal Plane yet. Attack rolls keep their own contributions: Truesight within
 range takes away an Invisible creature's attack benefit against that observer, as
-See Invisibility and Blindsight already did. Mirror Image and Blur's Truesight
-still take the table's word for their answer, and the runtime doesn't apply
-Frightened's line-of-sight Disadvantage itself.
+See Invisibility and Blindsight already did. Blur's Disadvantage goes when the
+attacker perceives the caster with Blindsight or Truesight within range; where
+the table says the attacker can't see the target, the line is closed to
+Truesight. These rules read the attacker's own senses on every attack, Reactions
+and follow-up attacks (Cleave, Horde Breaker) included.
+
+Faerie Fire's Advantage and the Disadvantage for a target the attacker can't see
+ask whether the attacker sees the target. The attack's facts already give the
+distance and cover; the line, light and obscurement are optional facts beside
+them, and without them the line is open and in good light. The table can still
+say outright that the attacker can't see the target, which closes the line. For
+an object the table says whether the attacker can see it, and a yes gives no
+sight to a Blinded attacker without Blindsight in range. Where the object's
+facts give no exact distance, the yes covers that range too.
+
+An Opportunity Attack opens only when its reactor sees the mover by any of these
+means. The threat already gives the distance and cover, which settle Blindsight;
+the line, light and obscurement are optional facts on the threat. Without them a
+Truesight that the answer rests on is unknown, and the movement is refused until
+the table gives them.
+
+A Reaction that needs a visible creature (Cutting Words, Uncanny Dodge) is
+offered to a responder that could see it from some place, and the choice names
+that creature. The table's facts come with the choice: optional while eyesight
+could show it, required where only a special sense could. Facts that show the
+responder can't see the creature, or that it is beyond Cutting Words' 60 feet,
+refuse the choice, and the responder can still decline. The Bard answering their
+own check is at their own place, with nothing between.
+
+A feature that chooses a creature its user can see (Deflect Attacks' redirect,
+Abjure Foes, Superior Hunter's Prey) works the same way: it offers every creature
+the user could see from some place, the request names the ones that need the
+table's facts, and the facts come with the chosen creature. Facts that put the
+creature out of the user's sight or beyond the feature's own range from the user
+refuse it, as does Total Cover for a redirected ranged attack. A user that sees
+itself is at its own place and takes no facts. Bardic Inspiration asks the same
+question the other way round, whether its target sees the Bard, and a target
+that hears the Bard within 60 feet doesn't need to.
+
+A Frightened creature has Disadvantage on its attack rolls and ability checks
+while a source of its fear is within its line of sight. The source is the
+creature whose spell, feature or other effect frightens it. Before each attack
+roll or supported ability check, the table answers one exact-roll source-sight
+question, naming every current in-battle source once. Accepted spatial facts are
+retained for that roller, roll question and occurrence; replay may reorder
+identical source facts but cannot replace them. Target placement alone does not
+answer that question. One source within line of sight gives Disadvantage. Missing
+source observations remain unknown. Spellcasting ability checks use the same
+qualification; sources outside battle and table-owned Initiative stay with the
+table. Fear's separate end-turn line-of-sight save remains its own rule.
+
+A Frightened creature's own movement can't bring it closer to a source of its
+fear, in sight or not. The table says for each source whether any part of the
+route comes closer, and a route that does is refused. This covers movement by its
+Speed, a Reaction or a feature, and Jump. It doesn't cover being pushed, dragged
+or carried, or teleporting, which the table still rules on. Fleeing from a source
+already keeps away from it, so that route needs no other fact: Dissonant Whispers
+from its caster, and Command and Turn Undead (A96).
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
 "Blindsight", "Truesight", "Darkvision", "Tremorsense" ("it
 doesn't count as a form of sight"), "Blinded",
 "Invisible", "Unconscious" and "Heavily Obscured". `classes.md`, "Devil's
-Sight". `playing-the-game.md`, "Vision and Light": a Heavily Obscured area "is
-opaque". `spells.md`, "Conjure Woodland Beings": "a creature you can see";
-"Blur": "perceives you with Blindsight or Truesight". The runtime owns no
+Sight". `character-origins.md`, "Elven Lineage": "The range of your Darkvision
+increases to 120 feet". `playing-the-game.md`, "Vision and Light": a Heavily Obscured area "is
+opaque"; "Opportunity Attacks": "a creature that you can see". `classes.md`, "Cutting
+Words": "a creature that you can see within 60 feet of yourself"; "Uncanny
+Dodge": "an attacker that you can see"; "Deflect Attacks": "a creature you can
+see within 60 feet of yourself that isn't behind Total Cover"; "Abjure Foes":
+"that you can see within 60 feet of yourself"; "Superior Hunter's Prey": "a
+different creature that you can see"; "Bardic Inspiration": "who can see or hear
+you". `spells.md`,
+"Conjure Woodland Beings": "a creature you can see";
+"Blur": "perceives you with Blindsight or Truesight"; "Mirror Image": "has the
+Blinded condition, Blindsight, or Truesight"; "Faerie Fire": "if the attacker
+can see it". `playing-the-game.md`, "Unseen Attackers and Targets". The runtime owns no
 positions, so range, cover and light come from the table; the rules don't say
 how a table measures them. Hide grants the Invisible condition, and Truesight
 can see Invisible creatures; the condition has no exception for the source that
 granted it. Hide lists Total Cover and "out of any enemy's line of sight" as
-separate requirements, so cover alone doesn't close the line. Visibility does
+separate requirements, so cover alone doesn't close the line. "Frightened": "You have
+Disadvantage on ability checks and attack rolls while the source of fear is
+within line of sight" and "You can't willingly move closer to the source of
+fear"; it doesn't say how closer is measured, or whether moving under a spell's
+order is willing. Visibility does
 not replace the independent range, path, cover or area-membership checks.
-
-**Assumption:** Whether a creature sees another is one shared decision. It reads
-the observer's conditions (Blinded), effects (See Invisibility), the target's
-Invisible condition and hiding (and what takes their benefit away, such as
-Faerie Fire), the observer's senses, and the table's spatial facts when it
-gives them: distance, cover, whether a sight line runs to the target, the light
-there and any magical Darkness or Heavily Obscured area. Blindsight sees
-within range short of Total Cover, Blinded or not. Truesight sees an Invisible
-target and through normal and magical Darkness within range, but only through
-working eyes, so a Blinded observer gains nothing from it. Darkvision raises
-the light one step within range. Tremorsense places a creature touching the
-same surface but never counts as seeing it. Hide grants Invisible; Truesight
-can see that Invisible creature when the supplied geometry permits sight. This
-is observer-specific: it does not globally end hiding or reveal it to others.
-With no spatial facts
-the decision rests on conditions and effects alone, as before; where only a
-special sense could decide, the answer is that the facts are missing, never a
-sighting; where no facts could make a sighting (Tremorsense alone), the
-answer is that the observer doesn't see. Whether a caster sees a point it
-picks (Call Lightning's storm cloud and each of its bolts) is the same
-decision, with a target that is never Invisible or hidden; there the table
-always gives the facts, since a point has no state of its own to fall back
-on, and a point the caster doesn't see is refused. The observer's senses are its Stat
-Block's or Wild Shape form's, plus its class features' and species traits';
-in Wild Shape its species traits' senses are set aside. A species lineage's
-senses (an Elf's chosen lineage) don't reach the decision, since a battle
-doesn't keep the lineage choice. Attack rolls keep their own contributions: Truesight within range
-takes away an Invisible creature's attack benefit against that observer, as
-See Invisibility and Blindsight already did.
-
-**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`,
-"Blindsight", "Truesight", "Darkvision", "Tremorsense" ("isn't a form of
-sight" is the glossary's point: it pinpoints, it doesn't see), "Blinded",
-"Invisible" and "Heavily Obscured". `spells.md`, "Conjure Woodland Beings":
-"a creature you can see"; "Call Lightning": "a point within range that you
-can see" and "a point you can see under the cloud". The runtime owns no positions, so range, cover and
-light come from the table; the rules don't say how a table measures them.
-Hide grants the Invisible condition, and Truesight can see Invisible creatures;
-the condition has no exception for the source that granted it. Visibility
-does not replace the independent range, path, cover or area-membership checks.
 
 [Decision](packages/battle-runtime/src/battle-reducer/observer-sight.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/observer-sight.qnt) ·

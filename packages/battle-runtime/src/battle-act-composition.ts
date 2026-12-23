@@ -23,6 +23,7 @@ import {
   spellEffectInvocationRef,
 } from "./battle-subjects.ts";
 import { discoverBattleActCandidates } from "./battle-execution-composition.ts";
+import { battleObserverSensesForContext } from "./creature-perception-communication.ts";
 import { battleReducerRouteEventsForDiscoveredAct } from "./battle-reducer/reducer-route.ts";
 import { supportedSpellInvocationRef } from "./battle-reducer/spells-invocation-ref.ts";
 import { spellEffectProcedureSource } from "./identity.ts";
@@ -124,7 +125,13 @@ export function battleActDruidWildShapePresentation(
 export function discoverBattleActs(
   session: BattleRuntimeSession,
 ): readonly AvailableBattleAct[] {
-  return presentBattleActs(session, discoverBattleActCandidates(session.state));
+  return presentBattleActs(
+    session,
+    discoverBattleActCandidates(
+      session.state,
+      battleObserverSensesForContext(session.context),
+    ),
+  );
 }
 
 export type BattleStatBlockActDiscovery = {

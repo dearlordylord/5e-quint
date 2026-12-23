@@ -39,8 +39,8 @@ import {
   spellAttackRollHitIsCritical,
 } from "./attack-resolution.ts";
 import {
-  maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
+  maybeOpenSightReactionWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import {
@@ -135,6 +135,7 @@ import {
   spellTargetInterdictionRequests,
   validateSpellAttackSequencePartDamageFill,
 } from "./spells-holes-fills.ts";
+import { combatantSenses } from "./observer-senses.ts";
 import {
   duplicateHitInterceptionCheck,
   duplicateHitInterceptionRollIsUnasked,
@@ -597,7 +598,7 @@ function openSpellAttackSequencePartHitWindow(input: {
   if (spellAttackSequencePartHitWindowIsHandled(part)) return null;
 
   const continuation = spellReplayContinuation(part.input);
-  return maybeOpenInterruptWindow(
+  return maybeOpenSightReactionWindow(
     attackRolledState,
     {
       trigger: "attackHit",
@@ -641,6 +642,7 @@ function openSpellAttackSequencePartHitWindow(input: {
       ),
     },
     undefined,
+    part.input.battleObserverSenses,
   );
 }
 
@@ -993,7 +995,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       state: attackRolledState,
       attacker: duplicateInterceptionAttacker,
       target: attackRolledState.combatants.get(target.combatantId) ?? target,
-      targetSpatialFacts: input.target.spatialFacts,
+      attackerSenses: combatantSenses(
+        attackRolledState,
+        input.actorId,
+        input.input.battleObserverSenses,
+      ),
       triggeringAttackRollHoleId: spellAttackSequencePartAttackRollHoleId(
         input.invocation,
         input.partIndex,
@@ -1369,7 +1375,6 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         occurrenceKey: damageOccurrenceKey,
       },
       damageSourceId: input.actorId,
-      spatialFacts: input.target.spatialFacts,
     },
   );
   const damage =
@@ -1619,14 +1624,16 @@ function resolveSpellAttackSequenceObjectPart(input: {
       spellObjectTargetSightFailureMessage(sight.failure),
     );
   }
-  const sightFact = sight.success;
   const calculatedRollMode = requiredSpellObjectTargetAttackRollMode(
     input.state,
     input.actorId,
     input.invocation,
-    input.target.objectId,
-    sightFact,
+    {
+      fact: objectFact,
+      attackerCanSeeObject: sight.success.attackerCanSeeObject,
+    },
     input.target.enemyProximity,
+    input.input.battleObserverSenses,
     spellAttackSequencePartAttackRollHoleId(input.invocation, input.partIndex),
   );
   const rollInput = prepareAttackRollInput({

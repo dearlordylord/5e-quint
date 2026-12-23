@@ -484,12 +484,10 @@ import {
   BATTLE_GRAPPLE_ENDING_CAUSES,
   BATTLE_GRAPPLE_HOLD_REJECTIONS,
   BATTLE_INITIAL_GRAPPLE_REJECTIONS,
-  type PerceptionGatedAttackRollDefenseBypassSense,
   CRITICAL_HIT_THRESHOLDS,
   type CREATURE_REVEAL_EMISSION_FACTS,
   DIRECT_CONDITION_REMOVAL_CONDITIONS,
   type DuplicateHitInterceptionDuplicateCount as DuplicateHitInterceptionCount,
-  type DuplicateHitInterceptionUnaffectedSense as DuplicateHitInterceptionUnaffectedSense,
   OPEN_HAND_TECHNIQUE_DECISION_CHOICES,
   type SelfTransformationModeKind,
   TEMPORARY_ABILITY_CHECK_ROLL_MODE_MAX_ACTIVE_EFFECTS as TEMPORARY_ABILITY_CHECK_ROLL_MODE_MAX_ACTIVE_EFFECTS,
@@ -1547,8 +1545,26 @@ export type BattleInterruptProcedureChoice =
       readonly kind: "reactionModifier";
       readonly responderId: CombatantId;
       readonly modifier: BattleReactionModifierChoice;
+      /** Present when the reduction needs the responder to see another creature. */
+      readonly sightRequirement?: BattleReactionSightRequirement;
       readonly initialHoles: readonly BattleHole[];
     };
+
+/**
+ * The creature a Reaction's responder must see. The engine has no positions,
+ * so the table answers with the selection's `sightFacts`.
+ */
+export type BattleReactionSightRequirement = {
+  readonly targetId: CombatantId;
+  /** The Reaction's own range, where its rule gives one. */
+  readonly withinFeet?: MovementFeet;
+  /**
+   * `required` when only the table's facts can settle whether the responder
+   * sees the creature. When `optional`, eyesight assumes an open line in good
+   * light without them.
+   */
+  readonly sightFacts: "required" | "optional";
+};
 
 type BattleInterruptChoiceResponderInput =
   | {
@@ -1622,6 +1638,8 @@ export type BattleInterruptProcedureSelection = {
       readonly kind: "reactionRollOrDamageReduction";
       readonly procedureRef: BattleProcedureExecutionRef;
       readonly modifierKind: BattleReactionModifierChoice["kind"];
+      /** The table's answer to the choice's `sightRequirement`. */
+      readonly sightFacts?: ObserverSightSpatialFacts;
     }
 );
 type BattleActiveInterruptProcedure = {
@@ -2069,6 +2087,14 @@ export type BattleMovementPathSegment = {
 };
 export type BattleMovementPath =
   ReadonlyNonEmptyArray<BattleMovementPathSegment>;
+/**
+ * Whether a Frightened creature's move brings it closer to a source of its
+ * fear, as the table measures the route. One that does is refused.
+ */
+export type BattleFrightenedSourceApproachFact = {
+  readonly sourceId: CombatantId;
+  readonly movesCloser: boolean;
+};
 export type BattleMovementFillValueCommon = {
   readonly speedKind: BattleMovementSpeedKind;
   readonly path: BattleMovementPath;
@@ -2077,6 +2103,8 @@ export type BattleMovementFillValueCommon = {
   readonly areaDifficultTerrain?: BattleAreaDifficultTerrainMovementFact;
   readonly directionalPersistentAreaMovement?: BattleDirectionalPersistentAreaMovementFact;
   readonly creatureSpaceTraversal?: BattleCreatureSpaceTraversalMovementFact;
+  /** Required for each of the movement hole's `frightenedSourceIds`. */
+  readonly frightenedSourceApproaches?: readonly BattleFrightenedSourceApproachFact[];
 };
 export type BattleCarriedCreaturePlacement = {
   readonly combatantId: CombatantId;
@@ -2278,6 +2306,12 @@ export type BattleOpportunityAttackThreat = {
    * Without it, no cover applies.
    */
   readonly cover?: RuledCoverType;
+  /**
+   * What the reactor's sight of the mover turns on beyond `distanceFeet` and
+   * `cover`. Without it, eyesight assumes an open line in good light and
+   * Truesight can't be decided.
+   */
+  readonly moverSightFacts?: ObserverSightLineFacts;
 } & BattleOpportunityAttackSelection;
 export type BattleTargetSpatialFact =
   | {
@@ -2320,6 +2354,12 @@ export type BattleTargetSpatialFact =
       readonly cover?: RuledCoverType;
       /** The attacker's cover from the target, when the table assessed it. */
       readonly attackerCover?: CoverType;
+      /**
+       * What the attacker's sight of the target turns on beyond `distanceFeet`
+       * and `cover`. Without it, the line is open and in good light, unless an
+       * `attackAttackerCannotSeeTarget` fact closes it.
+       */
+      readonly targetSightFacts?: ObserverSightLineFacts;
     } & BattleAttackExecutionSelection)
   | {
       readonly kind: "attackAttackerCannotSeeTarget";
@@ -2330,18 +2370,6 @@ export type BattleTargetSpatialFact =
       readonly kind: "attackTargetCannotSeeAttacker";
       readonly attackerId: CombatantId;
       readonly targetId: CombatantId;
-    }
-  | {
-      readonly kind: "attackerPerceivesObscuredTargetWithSense";
-      readonly attackerId: CombatantId;
-      readonly targetId: CombatantId;
-      readonly sense: PerceptionGatedAttackRollDefenseBypassSense;
-    }
-  | {
-      readonly kind: "attackerUnaffectedByDuplicateHitInterceptionWithSense";
-      readonly attackerId: CombatantId;
-      readonly targetId: CombatantId;
-      readonly sense: DuplicateHitInterceptionUnaffectedSense;
     }
   | {
       readonly kind: "spellTarget";
@@ -2355,6 +2383,12 @@ export type BattleTargetSpatialFact =
        */
       readonly cover?: CoverType;
       readonly attackerCover?: CoverType;
+      /**
+       * On a spell attack, what the caster's sight of the target turns on
+       * beyond `distanceFeet` and `cover`, as for `attackTargetDistance`. It
+       * needs the exact distance.
+       */
+      readonly targetSightFacts?: ObserverSightLineFacts;
     }
   | {
       /**
@@ -2387,6 +2421,11 @@ export type BattleTargetSpatialFact =
       readonly targetId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly rangeFeet: MovementFeet;
+      /**
+       * What the user's sight of the target turns on. Without it, eyesight assumes an
+       * open line in good light, and a special sense can't be decided.
+       */
+      readonly sightFacts?: ObserverSightSpatialFacts;
     }
   | {
       /**
@@ -2406,6 +2445,11 @@ export type BattleTargetSpatialFact =
       readonly targetId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly distanceFromOriginalTargetFeet: MovementFeet;
+      /**
+       * What the observer's sight of the target turns on. Without it, eyesight assumes an
+       * open line in good light, and a special sense can't be decided.
+       */
+      readonly sightFacts?: ObserverSightSpatialFacts;
     }
   | {
       readonly kind: "spawnedCompanionTouchSpellTarget";
@@ -2619,11 +2663,21 @@ export type BattleTargetSpatialFact =
       readonly kind: "meleeRedirectTargetWithin5Feet";
       readonly sourceId: CombatantId;
       readonly targetId: CombatantId;
+      /**
+       * What the user's sight of the target turns on. Without it, eyesight assumes an
+       * open line in good light, and a special sense can't be decided.
+       */
+      readonly sightFacts?: ObserverSightSpatialFacts;
     }
   | {
       readonly kind: "rangedRedirectTargetWithin60FeetWithoutTotalCover";
       readonly sourceId: CombatantId;
       readonly targetId: CombatantId;
+      /**
+       * What the user's sight of the target turns on. Without it, eyesight assumes an
+       * open line in good light, and a special sense can't be decided.
+       */
+      readonly sightFacts?: ObserverSightSpatialFacts;
     }
   | {
       readonly kind: "bardicInspirationTargetWithinRange";
@@ -2631,6 +2685,11 @@ export type BattleTargetSpatialFact =
       readonly targetId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
       readonly rangeFeet: MovementFeet;
+      /**
+       * What the target's sight of the Bard turns on. Without it, eyesight assumes an
+       * open line in good light, and a special sense can't be decided.
+       */
+      readonly sightFacts?: ObserverSightSpatialFacts;
     }
   | {
       readonly kind: "bardicInspirationTargetCanHear";
@@ -6030,8 +6089,6 @@ export const RANGED_SPELL_ATTACK_TARGET_SPATIAL_FACT_KINDS = [
   "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
   "attackAttackerCannotSeeTarget",
   "attackTargetCannotSeeAttacker",
-  "attackerPerceivesObscuredTargetWithSense",
-  "attackerUnaffectedByDuplicateHitInterceptionWithSense",
 ] as const satisfies readonly BattleTargetSpatialFact["kind"][];
 
 export type BattleSpellTargetSpatialFactRequest = {
@@ -6072,6 +6129,28 @@ export type BattleAttackTargetRequest = {
   readonly selection: BattleAttackExecutionSelection;
   readonly targetConstraint: AttackTargetConstraint;
 };
+/**
+ * The sight a feature's targets turn on. The engine has no positions, so the
+ * table answers with `sightFacts` on the chosen target's spatial fact.
+ */
+export type BattleTargetSightRequest = {
+  readonly kind: /** The user must see the target. */
+    | "actorSeesTarget"
+    /** The target must see or hear the user; the table's word that it hears is enough. */
+    | "targetSeesOrHearsActor";
+  readonly actorId: CombatantId;
+  /**
+   * The targets whose sight only the table's facts can settle. For the others
+   * eyesight assumes an open line in good light without them.
+   */
+  readonly sightFactsRequiredFor: readonly CombatantId[];
+};
+/**
+ * The sources of a Frightened creature's fear. Its attack rolls and ability
+ * checks have Disadvantage while one is within its line of sight, so the table
+ * answers with one `frightenedSourceSight` fact for each. On an attack roll, a source
+ * that is the target is already placed by the attack's own facts.
+ */
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "targetChoice" }
@@ -6082,6 +6161,7 @@ export type BattleTargetChoiceHole = Extract<
   readonly relationshipFactRequest?: BattleTargetChoiceRelationshipFactRequest;
   readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+  readonly targetSightRequest?: BattleTargetSightRequest;
   readonly visibleSecondaryDamageTargetRequest?: {
     readonly observerId: CombatantId;
     readonly originalTargetId: CombatantId;
@@ -6305,6 +6385,10 @@ export type BattleOngoingFeatureSizeChangeSpaceFactsHole = {
     "bigEnough"
   >;
 };
+/**
+ * Asks the table where the sources of a Frightened creature's fear are, before
+ * an ability check it makes.
+ */
 /**
  * Asks the table how far a creature is from the creature its melee attack roll
  * hit, for damage dealt back only within a distance.
@@ -8432,6 +8516,8 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
   | {
       readonly areaInput?: never;
       readonly targetSpatialFactRequest: BattleUnitFeatureTargetSpatialFactRequest;
+      /** Present when the feature's targets are creatures its user sees. */
+      readonly targetSightRequest?: BattleTargetSightRequest;
     }
   | { readonly areaInput?: never; readonly targetSpatialFactRequest?: never }
 );
@@ -8445,7 +8531,7 @@ export type BattleUnitFeatureTargetSpatialFactRequest =
         BattleTargetSpatialFact,
         { readonly kind: "unitFeatureVisibleTargetWithinRange" }
       >,
-      "targetId"
+      "targetId" | "sightFacts"
     >
   | Omit<
       Extract<
@@ -8928,6 +9014,11 @@ type BattleMovementHoleCommon = {
     readonly kind: BattleMovementSpeedKind;
     readonly movementBudgetFeet: MovementFeet;
   }[];
+  /**
+   * The sources of a Frightened mover's fear, which it can't willingly move
+   * closer to: the movement needs a `frightenedSourceApproaches` fact for each.
+   */
+  readonly frightenedSourceIds?: ReadonlyNonEmptyArray<CombatantId>;
 };
 export type BattleMovementHole = BattleMovementHoleCommon &
   (
@@ -9804,7 +9895,8 @@ export type BattleFill =
             | "spellObjectTargetSight"
             | "rangedAttackEnemyProximity"
             | "thrownWeaponLanding"
-            | "attackObjectTarget";
+            | "attackObjectTarget"
+            | "frightenedSourceSight";
         }
       >[];
     }
@@ -9974,6 +10066,7 @@ export type BattleFill =
 
 import type {
   BattleObserverSenses,
+  ObserverSightLineFacts,
   ObserverSightSpatialFacts,
 } from "./battle-reducer/observer-sight.ts";
 export type { BattleObserverSenses };

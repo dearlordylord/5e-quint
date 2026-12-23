@@ -50,8 +50,8 @@ import {
 } from "../battle-state-execution.ts";
 import { spellAttackRollHitIsCritical } from "./attack-resolution.ts";
 import {
-  maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
+  maybeOpenSightReactionWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -945,7 +945,7 @@ export function resolveChainedSpellAttackDamageAct(
       beforeStep,
       hitReactionsAreDone,
     });
-    const attackHitReactionWindow = maybeOpenInterruptWindow(
+    const attackHitReactionWindow = maybeOpenSightReactionWindow(
       hitWindow.state,
       {
         trigger: "attackHit",
@@ -996,6 +996,7 @@ export function resolveChainedSpellAttackDamageAct(
         continuation: hitWindow.continuation,
       },
       hitWindow.handledInterruptTrigger,
+      input.input.battleObserverSenses,
     );
     if (attackHitReactionWindow !== null) {
       return attackHitReactionWindow;
@@ -1421,7 +1422,11 @@ function chainedSpellStepHitOutcome(
     attacker,
     target:
       attack.state.combatants.get(attack.target.combatantId) ?? attack.target,
-    targetSpatialFacts: attack.targetSpatialFacts,
+    attackerSenses: combatantSenses(
+      attack.state,
+      attack.actorId,
+      attack.input.battleObserverSenses,
+    ),
     triggeringAttackRollHoleId: attack.attackRollHoleId,
     fill: attack.step.duplicateHitInterceptionRoll,
   });

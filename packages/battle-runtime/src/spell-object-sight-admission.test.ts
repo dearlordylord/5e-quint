@@ -26,7 +26,8 @@ type SightFact = Extract<
   { readonly kind: "spellObjectTargetSight" }
 >;
 
-// Both routes use the table's directed answer, never object geometry.
+// Both routes use the table's directed answer: a yes needs only a caster whose
+// eyes or Blindsight could give it (attack-roll-attacker-sight.test.ts).
 describe.each(["fire_bolt", "eldritch_blast"] as const)(
   "%s object sight admission",
   (spellId) => {

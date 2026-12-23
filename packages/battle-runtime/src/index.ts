@@ -375,6 +375,7 @@ export {
   type ObserverLocationDecision,
   type ObserverSightDecision,
   type ObserverSightFacts,
+  type ObserverSightLineFacts,
   type ObserverSightMeans,
   type ObserverSightSpatialFacts,
 } from "./battle-reducer/observer-sight.ts";
@@ -595,6 +596,7 @@ export {
   type BattleConditionEndTurnSavingThrowOutcomeHole,
   type BattleSpellDamageRollHole,
   type BattleAllocatedSpellDamageRollHole,
+  type BattleFrightenedSourceApproachFact,
   type BattleDamageTypeChoiceHole,
   type BattleSpellHealingRollHole,
   type BattleSpellEffectEarlyEnd,

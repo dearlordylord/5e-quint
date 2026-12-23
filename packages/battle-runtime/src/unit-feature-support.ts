@@ -5951,15 +5951,14 @@ function unitPassiveGrants(
 }
 
 /**
- * The unconditional passive grants a class feature or species trait gives
- * when no species choice is known: a class feature's own or its composite
- * parts'. A lineage choice trait gives none, since its option needs the
- * character's choice.
+ * The unconditional passive grants a class feature or species trait gives: a
+ * class feature's own or its composite parts', a species trait's own, or those
+ * of the chosen lineage. A lineage choice trait gives none without a choice.
  */
 export function battleUnitPassiveGrants(
-  unit: AuthoredUnitSource,
+  input: PassiveGrantsInput,
 ): readonly PassiveGrant[] {
-  return unitPassiveGrants({ unit }) ?? [];
+  return unitPassiveGrants(input) ?? [];
 }
 
 function classFeaturePassiveGrants(

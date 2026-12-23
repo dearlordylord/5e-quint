@@ -2903,6 +2903,10 @@
               "role": "semantic-core"
             },
             {
+              "ownerPath": "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt",
+              "role": "semantic-core"
+            },
+            {
               "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
               "role": "semantic-core"
             }
@@ -12738,6 +12742,10 @@
             },
             {
               "ownerPath": "packages/battle-runtime/battle-runtime-spell-attack-roll-and-visibility-facts.qnt",
+              "role": "semantic-core"
+            },
+            {
+              "ownerPath": "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt",
               "role": "semantic-core"
             },
             {

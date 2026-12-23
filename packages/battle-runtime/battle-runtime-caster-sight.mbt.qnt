@@ -9,6 +9,7 @@ module battleRuntimeCasterSightMbt {
   //   "you can see" in the Emanation makes the Wisdom save.
   // - .references/srd-5.2.1/rules-glossary.md: Blindsight, Truesight,
   //   Darkvision, Tremorsense, Blinded, Invisible, Heavily Obscured.
+  // - .references/srd-5.2.1/classes.md: Devil's Sight.
   //
   // Each step casts Conjure Woodland Beings afresh with one combination of
   // the caster's senses and conditions, the target's Invisibility, See
@@ -57,6 +58,7 @@ module battleRuntimeCasterSightMbt {
     nondet blindsightRange = Set(0, 30).oneOf()
     nondet truesightRange = Set(0, 30).oneOf()
     nondet darkvisionRange = Set(0, 60).oneOf()
+    nondet normalSightInTheDarkRange = Set(0, 60).oneOf()
     nondet tremorsenseRange = Set(0, 30).oneOf()
     nondet hasSpatialFacts = Set(true, false).oneOf()
     nondet distanceFeet = Set(5, 30, 35, 65).oneOf()
@@ -76,7 +78,7 @@ module battleRuntimeCasterSightMbt {
       truesightRange: truesightRange,
       darkvisionRange: darkvisionRange,
       darkvisionUnimpededByMagicalDarkness: false,
-      normalSightInTheDarkRange: 0,
+      normalSightInTheDarkRange: normalSightInTheDarkRange,
       tremorsenseRange: tremorsenseRange,
       hasSpatialFacts: hasSpatialFacts,
       spatial: {

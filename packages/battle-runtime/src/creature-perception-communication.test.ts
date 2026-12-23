@@ -677,10 +677,8 @@ test("projects Wild Shape form senses while retaining character communication", 
       assumed.context,
     ),
   ).toEqual({
-    specialSenses: [
-      { kind: "blindsight", rangeFeet: 10 },
-      { kind: "blindsight", rangeFeet: 30 },
-    ],
+    // The class Blindsight reaches farther than the form's own 10 feet.
+    specialSenses: [{ kind: "blindsight", rangeFeet: 30 }],
     passivePerception: 15,
     communication: {
       kind: "characterRetainedCommunication",
@@ -722,6 +720,44 @@ test("projects Wild Shape form senses while retaining character communication", 
     ).specialSenses,
   ).toEqual([{ kind: "blindsight", rangeFeet: 30 }]);
   expect(sights(reverted.session, 30)).toBe(true);
+});
+
+test("lists a sense once unless only one of its sources pierces magical Darkness", () => {
+  const base = assertStatBlockForTest(
+    statBlockCatalog,
+    statBlockId("stat_block_riding_horse"),
+  );
+  const form = {
+    ...base,
+    statBlock: {
+      ...base.statBlock,
+      senses: [
+        { kind: "blindsight", rangeFeet: PositiveInteger(30) },
+        {
+          kind: "darkvision",
+          rangeFeet: PositiveInteger(60),
+          qualifier: "unimpeded_by_magical_darkness",
+        },
+        { kind: "darkvision", rangeFeet: PositiveInteger(120) },
+      ],
+    },
+  } satisfies StatBlockRecord;
+  const assumed = resolveWildShapeSessionWithMergedEquipment(
+    wildShapeBattle({
+      knownLanguages: ["Common", "Druidic", "Goblin"],
+      withClassBlindsight: true,
+      knownForms: [form],
+    }),
+    form.id,
+  );
+  // The class Blindsight also reaches 30 feet.
+  expect(
+    combatantPerceptionCommunicationProjection(
+      assumed.state,
+      requireCombatant(assumed.state, characterCombatantId),
+      assumed.context,
+    ).specialSenses,
+  ).toEqual(form.statBlock.senses);
 });
 
 test("Wild Shape passive Perception retains a higher character check bonus", () => {

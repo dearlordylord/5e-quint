@@ -843,6 +843,7 @@ export function battleCreatureStateAdmissionFromInit(
         spellPresentationSources: [],
         unitProcedureOwnership: execution.success.unitProcedureOwnership,
         unitPresentationSources: creatureInit.characterUnitRefs,
+        ...optionalProperty("speciesLineageId", creatureInit.speciesLineageId),
         ...wildShapePresentationsProjection(wildShapeAdmission),
       },
     };

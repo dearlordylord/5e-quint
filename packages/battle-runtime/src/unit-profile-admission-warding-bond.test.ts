@@ -817,7 +817,7 @@ describe("L12G-FOLLOWUP-WARDING-BOND-LINKED-EFFECT-RUNTIME deterministic Warding
       state,
       continuation,
       "attackDamage",
-      ATTACK_RESOLVERS,
+      { resolvers: ATTACK_RESOLVERS, battleObserverSenses: undefined },
     );
     expect(needsTargetSave).toMatchObject({ tag: "needsHoles" });
     if (needsTargetSave.tag !== "needsHoles") {
