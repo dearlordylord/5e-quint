@@ -1,8 +1,9 @@
 import { unitId } from "@dnd/shared/game-facts";
 
+import type { UnitChoiceKey } from "./index.ts";
 import {
   abilityScoreImprovementDecisions,
-  type ClassChoiceDecision,
+  classChoice,
   type ClassLevelPathScenario,
 } from "./class-level-path-comparison.test-support.ts";
 import {
@@ -16,21 +17,11 @@ import {
 
 const wizardClassUnitId = unitId("class_wizard");
 
-const cantrips = (optionIds: readonly string[]): ClassChoiceDecision => ({
-  unitId: wizardClassUnitId,
-  choiceKey: WIZARD_CANTRIP_CHOICE_KEY,
-  optionIds,
-});
-const spellbook = (optionIds: readonly string[]): ClassChoiceDecision => ({
-  unitId: wizardClassUnitId,
-  choiceKey: WIZARD_SPELLBOOK_CHOICE_KEY,
-  optionIds,
-});
-const preparedSpells = (optionIds: readonly string[]): ClassChoiceDecision => ({
-  unitId: wizardClassUnitId,
-  choiceKey: WIZARD_PREPARED_SPELL_CHOICE_KEY,
-  optionIds,
-});
+const wizardChoice = (choiceKey: UnitChoiceKey) =>
+  classChoice(wizardClassUnitId, choiceKey);
+const cantrips = wizardChoice(WIZARD_CANTRIP_CHOICE_KEY);
+const spellbook = wizardChoice(WIZARD_SPELLBOOK_CHOICE_KEY);
+const preparedSpells = wizardChoice(WIZARD_PREPARED_SPELL_CHOICE_KEY);
 
 export const wizardLevelPathScenario = {
   draftIdStem: "wizard-level-path",
@@ -46,21 +37,15 @@ export const wizardLevelPathScenario = {
   levels: {
     8: {
       choices: [
-        {
-          unitId: wizardClassUnitId,
-          choiceKey: CLASS_SKILL_PROFICIENCY_CHOICE_KEY,
-          optionIds: ["arcana", "investigation"],
-        },
-        {
-          unitId: wizardClassUnitId,
-          choiceKey: CLASS_SUBCLASS_CHOICE_KEY,
-          optionIds: ["subclass_wizard_evoker"],
-        },
-        {
-          unitId: unitId("wizard_scholar"),
-          choiceKey: CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
-          optionIds: ["arcana"],
-        },
+        wizardChoice(CLASS_SKILL_PROFICIENCY_CHOICE_KEY)([
+          "arcana",
+          "investigation",
+        ]),
+        wizardChoice(CLASS_SUBCLASS_CHOICE_KEY)(["subclass_wizard_evoker"]),
+        classChoice(
+          unitId("wizard_scholar"),
+          CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
+        )(["arcana"]),
         ...abilityScoreImprovementDecisions(
           unitId("wizard_ability_score_improvement_l4"),
           [
@@ -94,11 +79,10 @@ export const wizardLevelPathScenario = {
           "phantasmal_killer",
           "wall_of_fire",
         ]),
-        {
-          unitId: unitId("wizard_evocation_savant"),
-          choiceKey: WIZARD_SPELLBOOK_CHOICE_KEY,
-          optionIds: ["acid_arrow", "shatter"],
-        },
+        classChoice(
+          unitId("wizard_evocation_savant"),
+          WIZARD_SPELLBOOK_CHOICE_KEY,
+        )(["acid_arrow", "shatter"]),
         preparedSpells([
           "magic_missile",
           "shield",
