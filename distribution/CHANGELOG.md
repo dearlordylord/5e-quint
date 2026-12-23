@@ -464,9 +464,8 @@
   falls short is an `illegalFinalization` with the cause
   `multiclassPrerequisitesNotMet`; a class level gain fails with that code.
   Both name the gained class and the classes whose prerequisite isn't met.
-  Creation counts the background's increases, and a level gain counts the
-  feats of earlier levels. A saved character that never qualified for its
-  second class no longer restores.
+  The background's increases and the feats of earlier levels count. A saved
+  character that never qualified for its second class no longer restores.
 - Stoneskin and Greater Invisibility join the SRD unit catalog and run in
   battle. Stoneskin gives one willing creature Resistance to Bludgeoning,
   Piercing and Slashing damage while the caster concentrates, up to 1 hour;
@@ -499,10 +498,20 @@
   a Cleric 1 / Wizard 2 has four level 1 and two level 2 slots, and still
   prepares only level 1 spells. Paladin and Ranger levels count half, rounded
   up class by class (ASSUMPTIONS A140). Warlock levels don't count: Pact Magic
-  slots stay apart, and only they come back on a Short Rest. Creation offers no
-  class path with two casting classes by default yet, only through a
-  `supportProfile` that lists it. The cause `multipleSpellcastingSlotPools`,
-  which refused these characters, is gone.
+  slots stay apart, and only they come back on a Short Rest. The cause
+  `multipleSpellcastingSlotPools`, which refused these characters, is gone.
+- Breaking: creation offers every mix of classes. A class path may take levels
+  in any classes, in any order, each up to the level supported for that class
+  alone and at most 20 in all; before, only a Fighter 1 could add a second
+  class, or a Wizard 1 the Fighter. A new class asks for the ability scores the
+  character has when gaining it, so the feats of earlier levels count at
+  creation too. In the progression hole's `capabilities` and a
+  `supportProfile`'s `progressionCapabilities`, `classLevelFrontiers` replaces
+  `singleClassLevelFrontiers`, and `firstMulticlassLevelGains` is gone: a class
+  the profile lists may be mixed with any other it lists. The new export
+  `isSupportedClassPath` checks a path against those capabilities. A class
+  level gain still can't bring a new class's proficiencies or first-level
+  choices.
 - A character with Spellcasting from two classes enters battle, and settles
   back to its sheet. Each spell uses the ability of the class it was prepared
   for, for its attack rolls and its save DC, and all spend the same slots. A

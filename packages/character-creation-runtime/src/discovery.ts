@@ -3602,27 +3602,15 @@ function initialProgressionHole(
     .listUnits()
     .filter((unit) => unit.kind === "class");
   const catalogClassIds = new Set(classUnits.map((unit) => unit.id));
-  const { singleClassLevelFrontiers, firstMulticlassLevelGains } =
-    supportProfile.progressionCapabilities;
   const capabilities = {
-    singleClassLevelFrontiers: singleClassLevelFrontiers.filter((frontier) =>
-      catalogClassIds.has(frontier.classUnitId),
-    ),
-    firstMulticlassLevelGains: firstMulticlassLevelGains.filter(
-      (gain) =>
-        catalogClassIds.has(gain.startingClassUnitId) &&
-        catalogClassIds.has(gain.gainedClassUnitId),
-    ),
+    classLevelFrontiers:
+      supportProfile.progressionCapabilities.classLevelFrontiers.filter(
+        (frontier) => catalogClassIds.has(frontier.classUnitId),
+      ),
   };
-  const classIds = new Set([
-    ...capabilities.singleClassLevelFrontiers.map(
-      (frontier) => frontier.classUnitId,
-    ),
-    ...capabilities.firstMulticlassLevelGains.flatMap((gain) => [
-      gain.startingClassUnitId,
-      gain.gainedClassUnitId,
-    ]),
-  ]);
+  const classIds = new Set(
+    capabilities.classLevelFrontiers.map((frontier) => frontier.classUnitId),
+  );
 
   const source = draftSource(INITIAL_PROGRESSION_DRAFT_PATH);
   return {

@@ -1,4 +1,4 @@
-import { unitId } from "@dnd/shared/game-facts";
+import { ABILITIES, unitId } from "@dnd/shared/game-facts";
 import {
   buildUnitCatalog,
   srdUnitCollection,
@@ -6,15 +6,15 @@ import {
 import { Result } from "effect";
 import {
   advanceCharacterBuildClassLevel,
-  CHARACTER_CREATION_SUPPORT_PROFILE,
   classUnitId,
   creationChoiceOptionId,
   finalizeCharacterDraft,
   type CharacterBuild,
   type CharacterBuildClassLevelGain,
-  type CharacterCreationSupportProfile,
 } from "./index.ts";
 import {
+  CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
+  CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
   CLASS_SKILL_PROFICIENCY_CHOICE_KEY,
 } from "./phase1-manifest.ts";
@@ -52,17 +52,6 @@ export const casterPairs = CASTER_NAMES.flatMap((starting) =>
     gained,
   })),
 );
-/** The published profile offers no class path with two casting classes yet. */
-export const twoCasterSupportProfile: CharacterCreationSupportProfile = {
-  ...CHARACTER_CREATION_SUPPORT_PROFILE,
-  progressionCapabilities: {
-    ...CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities,
-    firstMulticlassLevelGains: casterPairs.map(({ starting, gained }) => ({
-      startingClassUnitId: casterClassId(starting),
-      gainedClassUnitId: casterClassId(gained),
-    })),
-  },
-};
 
 const isPaladinAndRanger = (...names: readonly CasterName[]) =>
   names.includes("paladin") && names.includes("ranger");
@@ -82,7 +71,6 @@ export function twoCasterBuild(
       casterClassId(starting),
       casterClassId(gained),
     ]),
-    supportProfile: twoCasterSupportProfile,
     preferredOptionIdsBySource: Object.fromEntries(
       (["cleric", "warlock"] as const).map((name) => [
         testUnitChoiceSourceKey(
@@ -113,7 +101,52 @@ export function twoCasterBuild(
   const result = finalizeCharacterDraft({
     draft,
     unitLibrary,
-    supportProfile: twoCasterSupportProfile,
+  });
+  if (result.tag !== "ready") {
+    throw new Error(`Expected a build: ${JSON.stringify(result)}`);
+  }
+  return result.build;
+}
+
+type ClassName = CasterName | "barbarian" | "fighter" | "monk" | "rogue";
+
+/** A created character with these class levels, gained in this order. */
+export function mixedClassBuild(
+  classLevels: readonly (readonly [ClassName, number])[],
+  standardArrayAssignment?: Parameters<
+    typeof completeSupportedProgressionDraft
+  >[0]["standardArrayAssignment"],
+): CharacterBuild {
+  const [startingClass, ...higherLevelClasses] = classLevels.flatMap(
+    ([name, count]) =>
+      Array.from({ length: count }, () => classUnitId(unitId(`class_${name}`))),
+  );
+  if (startingClass === undefined) throw new Error("Expected a class level.");
+  // The default fixture would raise Strength past 20 and take one Fighting
+  // Style feat twice.
+  const scoreIncreases = [...ABILITIES].map((ability) =>
+    creationChoiceOptionId(`ability_score:${ability}:+2:max20`),
+  );
+  const result = finalizeCharacterDraft({
+    draft: completeSupportedProgressionDraft({
+      draftId: "draft:mixed-class-path",
+      unitLibrary,
+      fixtureOptionIds: (source) =>
+        source.choiceKey === CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY
+          ? scoreIncreases.splice(0, 1)
+          : source.unitId === "paladin_fighting_style" &&
+              source.choiceKey === CLASS_FEATURE_FEAT_CHOICE_KEY
+            ? [creationChoiceOptionId("defense")]
+            : manifestFixtureOptionIds(source),
+      progression: fixedProgressionForClassPath([
+        startingClass,
+        ...higherLevelClasses,
+      ]),
+      ...(standardArrayAssignment === undefined
+        ? {}
+        : { standardArrayAssignment }),
+    }),
+    unitLibrary,
   });
   if (result.tag !== "ready") {
     throw new Error(`Expected a build: ${JSON.stringify(result)}`);
@@ -130,7 +163,6 @@ export function advancedTwoCasterBuild(
       build,
       unitLibrary,
       levelGain,
-      supportProfile: twoCasterSupportProfile,
     }),
   );
 }

@@ -18,11 +18,13 @@ import {
   type CharacterBuild,
 } from "./index.ts";
 import { multiclassPrerequisiteShortfall } from "./multiclass-prerequisites.ts";
+import { CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY } from "./phase1-manifest.ts";
 import { fixedProgressionForClassPath } from "./support-gates.ts";
 import {
   completeSupportedProgressionDraft,
   manifestFixtureOptionIds,
   testAbilityScoreAssignment,
+  testUnitChoiceSourceKey,
 } from "./supported-progression-fill.test-support.ts";
 
 const catalogResult = buildUnitCatalog({ collections: [srdUnitCollection] });
@@ -49,9 +51,29 @@ const FIGHTER_WIZARD_SCORES = {
   cha: 15,
 } as const satisfies Scores;
 
+const WISDOM_TWELVE = {
+  str: 13,
+  dex: 15,
+  con: 14,
+  int: 10,
+  wis: 12,
+  cha: 8,
+} as const satisfies Scores;
+
+const ASI_SCORE_SOURCE = testUnitChoiceSourceKey(
+  unitId("rogue_ability_score_improvement_l4"),
+  CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
+);
+const WISDOM_PLUS_TWO = creationChoiceOptionId("ability_score:wis:+2:max20");
+
 function finalize(
   classPath: Parameters<typeof fixedProgressionForClassPath>[0],
   standardArrayAssignment: Scores,
+  preferredOptionIdsBySource: NonNullable<
+    Parameters<
+      typeof completeSupportedProgressionDraft
+    >[0]["preferredOptionIdsBySource"]
+  > = {},
 ) {
   return finalizeCharacterDraft({
     draft: completeSupportedProgressionDraft({
@@ -60,6 +82,7 @@ function finalize(
       fixtureOptionIds: manifestFixtureOptionIds,
       progression: fixedProgressionForClassPath(classPath),
       standardArrayAssignment,
+      preferredOptionIdsBySource,
     }),
     unitLibrary,
   });
@@ -208,9 +231,37 @@ describe("multiclass prerequisites", () => {
     );
   });
 
+  test("creation counts the feats of the levels before a new class", () => {
+    const rogueMonk = (classPath: Parameters<typeof finalize>[0]) =>
+      finalize(classPath, WISDOM_TWELVE, {
+        [ASI_SCORE_SOURCE]: [WISDOM_PLUS_TWO],
+      });
+
+    // Wisdom 12 rises to 14 with the feat of Rogue 4.
+    expect(rogueMonk([rogue, rogue, rogue, rogue, monk])).toMatchObject({
+      tag: "ready",
+      build: { abilityScores: { wis: 14 } },
+    });
+    // The same feat comes too late for a Monk level before it.
+    expect(rogueMonk([rogue, rogue, rogue, monk, rogue])).toEqual(
+      unmetPrerequisites("class_monk", ["class_monk"]),
+    );
+  });
+
+  test("creation reports each new class that falls short", () => {
+    expect(finalize([rogue, monk, wizard], WISDOM_TWELVE)).toEqual({
+      tag: "invalid",
+      issues: [
+        ...unmetPrerequisites("class_monk", ["class_monk"]).issues,
+        ...unmetPrerequisites("class_wizard", ["class_monk", "class_wizard"])
+          .issues,
+      ],
+    });
+  });
+
   test("an unsupported class path isn't also called illegal", () => {
-    // Wizard as level 5 could qualify through the level 4 feat, so the scores
-    // after the background don't settle it.
+    // Restoring refuses the path before it reads the choices, so the score that
+    // the level 4 feat raised isn't known.
     const retained = Result.getOrThrow(
       retainCharacterBuild({
         build: finalizedBuild([fighter], {
@@ -234,9 +285,7 @@ describe("multiclass prerequisites", () => {
               ...creation,
               progression: fixedProgressionForClassPath([
                 fighter,
-                fighter,
-                fighter,
-                fighter,
+                ...Array.from({ length: 8 }, () => fighter),
                 wizard,
               ]),
             },
@@ -279,15 +328,7 @@ describe("multiclass prerequisites", () => {
   });
 
   test("a level gain counts the feats of earlier levels", () => {
-    const wisdomTwelve = {
-      str: 13,
-      dex: 15,
-      con: 14,
-      int: 10,
-      wis: 12,
-      cha: 8,
-    } as const satisfies Scores;
-    const rogueThree = finalizedBuild([rogue, rogue, rogue], wisdomTwelve);
+    const rogueThree = finalizedBuild([rogue, rogue, rogue], WISDOM_TWELVE);
     expect(gainLevel(rogueThree, monk)).toMatchObject(
       Result.fail({
         code: "multiclassPrerequisitesNotMet",
@@ -302,9 +343,7 @@ describe("multiclass prerequisites", () => {
           featureUnitId: unitId("rogue_ability_score_improvement_l4"),
           grantLevel: characterClassLevel(4),
           selectedFeatUnitId: unitId("feat_ability_score_improvement"),
-          abilityScoreIncreaseOptionId: creationChoiceOptionId(
-            "ability_score:wis:+2:max20",
-          ),
+          abilityScoreIncreaseOptionId: WISDOM_PLUS_TWO,
         },
       ]),
     );

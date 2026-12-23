@@ -1,11 +1,11 @@
-{"toolCount":143,"totalBytes":248317,"definitionCount":159,"responseBytes":248351}
+{"toolCount":143,"totalBytes":248413,"definitionCount":159,"responseBytes":248447}
 {"name":"activate_held_magic_item","totalBytes":1295,"inputBytes":651,"outputBytes":0,"descriptionBytes":353,"definitionCount":0,"sha256":"cde5fd0044a75089cd97e376720bb7cecfb4292a543095dab3953be74a957709"}
 {"name":"add_combatant","totalBytes":3754,"inputBytes":3371,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"cb572ef5d5b8131727a59b4dceae0e0f37ca4232d4dfa8a0534b13b8ef02bcaf"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
 {"name":"advance_class_level","totalBytes":8397,"inputBytes":8017,"outputBytes":0,"descriptionBytes":99,"definitionCount":10,"sha256":"82c24d4d6d4f36d590770a1bb648673165aa9669d9c0a2e62cc8825f88ac6bef"}
 {"name":"allocate_ongoing_spell_damage","totalBytes":1320,"inputBytes":651,"outputBytes":0,"descriptionBytes":368,"definitionCount":0,"sha256":"956fe67e6cf95005f72f36a094945ae5deb39df9bae8aa1efa151068032a1ffb"}
 {"name":"apply_area_damage_and_healing","totalBytes":1323,"inputBytes":651,"outputBytes":0,"descriptionBytes":371,"definitionCount":0,"sha256":"af7bd6ef8f807d454dabfb8ac4b704a0efcf2de52846ca3ea7783c8c659bb378"}
-{"name":"apply_character_creation_choices","totalBytes":3443,"inputBytes":2968,"outputBytes":0,"descriptionBytes":115,"definitionCount":0,"sha256":"a0ab675c00fc8d041e99abf1ee2a98da28d2fc33966958e163fdb75c80475eae"}
+{"name":"apply_character_creation_choices","totalBytes":3539,"inputBytes":3064,"outputBytes":0,"descriptionBytes":115,"definitionCount":0,"sha256":"9a88448c7d60b9e55271f1f84e353694ab7b2598ef6a82b78921a943483dd130"}
 {"name":"apply_feature_condition","totalBytes":1304,"inputBytes":651,"outputBytes":0,"descriptionBytes":364,"definitionCount":0,"sha256":"42b7eb0cf778257f44e29e5ba6b0b11918ac9c47f801cc17270ba86c88aa372d"}
 {"name":"apply_initiative_swap","totalBytes":1515,"inputBytes":1085,"outputBytes":0,"descriptionBytes":145,"definitionCount":1,"sha256":"e402c5c8899ddd72f1a227dfec87126502f0ea6f222e0fc64aefdef899da2430"}
 {"name":"apply_lay_on_hands","totalBytes":1261,"inputBytes":842,"outputBytes":0,"descriptionBytes":140,"definitionCount":1,"sha256":"3b6f8b0c61fb96df63c87e2cecd8e1dbdbca5431e70f0eab1f44334ba1e9ca3d"}

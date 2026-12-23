@@ -15,6 +15,7 @@ import {
   type DraftRevision,
   type ProgressionCreationFill,
 } from "@dnd/character-creation-runtime";
+import { CHARACTER_CLASS_LEVELS } from "@dnd/shared/game-facts";
 import { traverseValidation } from "@dnd/shared/validation";
 import { Match, Result, Schema } from "effect";
 
@@ -101,7 +102,7 @@ const AbilityScoreCreationFillArgsSchema = Schema.Struct({
 });
 
 const progressionClassPathDescription =
-  "One entry per character level, in level order. Level 1 is a class Unit id; for later levels, use a class Unit id for fixed HP or a rolled HP entry. Follow the hole's capabilities and the chosen class's hitPointDie.";
+  "One entry per character level, in level order. Level 1 is a class Unit id; for later levels, use a class Unit id for fixed HP or a rolled HP entry. Mix classes freely, each up to its throughClassLevel in the hole's capabilities, and at most 20 levels in all. A rolled result is at most the class's hitPointDie.";
 const ProgressionCreationFillArgsSchema = Schema.Struct({
   kind: Schema.Literal("progression"),
   holeId: Schema.String.pipe(
@@ -169,12 +170,11 @@ export function creationInputGuidance(holes: readonly CreationHole[]) {
         ),
       ),
       Match.when({ kind: "progression" }, (progression) => {
-        const { singleClassLevelFrontiers, firstMulticlassLevelGains } =
-          progression.capabilities;
-        const maximumLevel = Math.max(
-          firstMulticlassLevelGains.length > 0 ? 2 : 0,
-          ...singleClassLevelFrontiers.map(
-            ({ throughClassLevel }) => throughClassLevel,
+        const maximumLevel = Math.min(
+          CHARACTER_CLASS_LEVELS.length,
+          progression.capabilities.classLevelFrontiers.reduce(
+            (total, { throughClassLevel }) => total + throughClassLevel,
+            0,
           ),
         );
         const classIds = Schema.Literals(

@@ -549,8 +549,8 @@ test("both public parsers restore a character made with a supplied support profi
     ...baseProfile,
     progressionCapabilities: {
       ...baseProfile.progressionCapabilities,
-      singleClassLevelFrontiers:
-        baseProfile.progressionCapabilities.singleClassLevelFrontiers.map(
+      classLevelFrontiers:
+        baseProfile.progressionCapabilities.classLevelFrontiers.map(
           (frontier) =>
             frontier.classUnitId === fighter
               ? { ...frontier, throughClassLevel: characterClassLevel(9) }

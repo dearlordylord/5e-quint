@@ -791,7 +791,7 @@ export function executableSupportIssues(
         )
       : []),
     ...multiclassPrerequisiteIssues(
-      selections.progression,
+      selections,
       dependencies.background,
       unitLibrary,
       supportProfile,
@@ -834,32 +834,47 @@ export function executableSupportIssues(
 }
 
 /**
- * A supported class path adds a class only as character level 2, before any
- * class feature can raise an ability score, so the background's scores are the
- * ones the character qualifies with. An unsupported path has its own issue: its
- * later classes may qualify with scores this function doesn't know.
+ * A new class asks for the scores the character has when gaining it: the
+ * background's, raised by the class features of earlier levels. Unsupported
+ * paths and unresolved score choices have their own issues; the scores as of
+ * each level aren't known for them.
  */
 function multiclassPrerequisiteIssues(
-  progression: FinalizedCharacterSelections["progression"],
+  selections: FinalizedCharacterSelections,
   background: ExecutableSupportDependencies["background"],
   unitLibrary: UnitCatalog,
   supportProfile: CharacterCreationSupportProfile,
 ): readonly CreationFinalizationIssue[] {
+  const { progression } = selections;
   if (
     Result.isFailure(background) ||
     !isSupportedProgression(progression, supportProfile)
   ) {
     return [];
   }
-  const abilityScores = background.success.scoresAfterBackground;
-  return progression.advancements.flatMap(({ classUnitId }, index) =>
-    Option.match(
+  const increases = classFeatureAbilityScoreIncreaseAcquisitions({
+    selections,
+    progression,
+    unitLibrary,
+  });
+  if (Result.isFailure(increases)) return [];
+  return progression.advancements.flatMap(({ classUnitId }, index) => {
+    const earlierProgression = {
+      ...progression,
+      advancements: progression.advancements.slice(0, index),
+    };
+    const abilityScores = applyClassFeatureAbilityScoreIncreases(
+      background.success.scoresAfterBackground,
+      abilityScoreIncreasesThrough(
+        increases.success,
+        computeTotalLevel(earlierProgression),
+      ),
+    );
+    if (Result.isFailure(abilityScores)) return [];
+    return Option.match(
       multiclassPrerequisiteShortfall({
-        abilityScores,
-        currentClassUnitIds: progressionClassUnitIds({
-          ...progression,
-          advancements: progression.advancements.slice(0, index),
-        }),
+        abilityScores: abilityScores.success,
+        currentClassUnitIds: progressionClassUnitIds(earlierProgression),
         gainedClassUnitId: classUnitId,
         unitLibrary,
       }),
@@ -872,8 +887,8 @@ function multiclassPrerequisiteIssues(
           }),
         ],
       },
-    ),
-  );
+    );
+  });
 }
 
 function magicInitiateSpellListsAreDistinct(
@@ -2371,16 +2386,14 @@ function characterBuildProgression(input: {
   return {
     ...input.progression,
     advancements: input.progression.advancements.map((advancement, index) => {
-      const characterLevel = computeTotalLevel({
+      const levelBefore = computeTotalLevel({
         ...input.progression,
-        advancements: input.progression.advancements.slice(0, index + 1),
+        advancements: input.progression.advancements.slice(0, index),
       });
       return {
         ...advancement,
         constitutionModifierAtGain: abilityModifier(
-          input.increases
-            .filter(({ acquiredAtLevel }) => acquiredAtLevel < characterLevel)
-            .flatMap(({ deltas }) => deltas)
+          abilityScoreIncreasesThrough(input.increases, levelBefore)
             .filter(({ ability }) => ability === "con")
             .reduce(
               (score, { increase }) => score + increase,
@@ -2396,6 +2409,16 @@ type ClassFeatureAbilityScoreIncreaseAcquisition = {
   readonly acquiredAtLevel: CharacterClassLevel;
   readonly deltas: readonly AbilityScoreIncreaseDeltaWithCap[];
 };
+
+/** The score increases a character has gained by the end of `characterLevel`. */
+function abilityScoreIncreasesThrough(
+  increases: readonly ClassFeatureAbilityScoreIncreaseAcquisition[],
+  characterLevel: CharacterClassLevel,
+): readonly AbilityScoreIncreaseDeltaWithCap[] {
+  return increases
+    .filter(({ acquiredAtLevel }) => acquiredAtLevel <= characterLevel)
+    .flatMap(({ deltas }) => deltas);
+}
 
 function classFeatureAbilityScoreIncreaseAcquisitions(input: {
   readonly selections: FinalizedCharacterSelections;

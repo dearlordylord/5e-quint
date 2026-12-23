@@ -12,7 +12,7 @@ import {
   unitChoiceKey,
   unitChoiceSourceUnitId
 } from "@dnd/character-creation-runtime"
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { Result } from "effect"
 import { describe, expect, it, vi } from "vitest"
 
@@ -28,38 +28,54 @@ function acceptFill(draft: ReturnType<typeof createCharacterDraft>, fill: Creati
   return result.draft
 }
 
+function renderProgressionStep() {
+  const draft = createCharacterDraft({})
+  const assessment = assessCharacterDraft(draft)
+  const onFill = vi.fn()
+  render(
+    <CharacterCreationStepContent
+      currentStep="class"
+      draft={draft}
+      finalization={assessment.finalization}
+      holes={assessment.holes}
+      onFill={onFill}
+    />
+  )
+  return {
+    onFill,
+    picker: screen.getByRole("combobox", { name: "Starting class" }),
+    submit: screen.getByRole("button", { name: "Submit Class Progression" })
+  }
+}
+
+function addLevels(count: number) {
+  const addLevel = screen.getByRole("button", { name: "Add a level" })
+  for (let added = 0; added < count; added += 1) fireEvent.click(addLevel)
+}
+
 describe("CharacterCreationStepContent", () => {
-  it("offers class levels and multiclass gains for the selected starting class", () => {
-    const draft = createCharacterDraft({})
-    const assessment = assessCharacterDraft(draft)
-    const onFill = vi.fn()
-    render(
-      <CharacterCreationStepContent
-        currentStep="class"
-        draft={draft}
-        finalization={assessment.finalization}
-        holes={assessment.holes}
-        onFill={onFill}
-      />
-    )
-    const picker = screen.getByRole("combobox", { name: "Starting class" })
-    const submit = screen.getByRole("button", { name: "Submit Class Progression" })
+  it("builds a class path level by level", () => {
+    const { onFill, picker, submit } = renderProgressionStep()
     expect(submit).toHaveProperty("disabled", true)
     fireEvent.click(submit)
     expect(onFill).not.toHaveBeenCalled()
-    fireEvent.change(picker, { target: { value: "class_rogue" } })
-    expect(screen.getByRole("option", { name: "Rogue level 10" })).toBeTruthy()
-    expect(screen.queryByRole("option", { name: "Add 1 level of Fighter" })).toBeNull()
+
     fireEvent.change(picker, { target: { value: "class_fighter" } })
-    const multiclassTarget = screen.getByRole("option", { name: "Add 1 level of Wizard" })
-    fireEvent.change(screen.getByRole("combobox", { name: "Class progression" }), {
-      target: { value: multiclassTarget.getAttribute("value") }
+    addLevels(1)
+    // A new level repeats the class before it.
+    expect(screen.getByRole("combobox", { name: "Level 2 class" })).toHaveProperty("value", "class_fighter")
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Level 2 Fighter Hit Die result (d10)" }), {
+      target: { value: "9" }
     })
+    fireEvent.change(screen.getByRole("combobox", { name: "Level 2 class" }), { target: { value: "class_wizard" } })
     const roll = screen.getByRole("spinbutton", { name: "Level 2 Wizard Hit Die result (d6)" })
+    expect(roll).toHaveProperty("value", "")
     fireEvent.change(roll, { target: { value: "7" } })
     expect(submit).toHaveProperty("disabled", true)
     expect(screen.getByRole("alert").textContent).toContain("size of the Hit Die")
     fireEvent.change(roll, { target: { value: "6" } })
+    addLevels(1)
+    fireEvent.change(screen.getByRole("combobox", { name: "Level 3 class" }), { target: { value: "class_fighter" } })
     fireEvent.click(submit)
     expect(onFill).toHaveBeenLastCalledWith({
       kind: "progression",
@@ -69,54 +85,42 @@ describe("CharacterCreationStepContent", () => {
         {
           classUnitId: "class_wizard",
           hitPointRule: { tag: "rolledHigherLevelGain", hitDieResult: 6 }
-        }
+        },
+        "class_fighter"
       ]
     })
-    const path = screen.getByRole("combobox", { name: "Class progression" })
-    fireEvent.change(path, { target: { value: "level:2" } })
-    expect(screen.getByRole("spinbutton", { name: "Level 2 Fighter Hit Die result (d10)" })).toHaveProperty("value", "")
-    fireEvent.change(path, { target: { value: multiclassTarget.getAttribute("value") } })
-    expect(screen.getByRole("spinbutton", { name: "Level 2 Wizard Hit Die result (d6)" })).toHaveProperty("value", "")
+
+    const removeLevel = screen.getByRole("button", { name: "Remove the last level" })
+    fireEvent.click(removeLevel)
+    fireEvent.click(removeLevel)
+    expect(removeLevel).toHaveProperty("disabled", true)
     fireEvent.click(submit)
     expect(onFill).toHaveBeenLastCalledWith({
       kind: "progression",
       holeId: "cc:draft:draft.progression.initial",
-      classPath: ["class_fighter", "class_wizard"]
+      classPath: ["class_fighter"]
     })
   })
 
-  it("offers a multiclass path when the starting class has no same-class frontier", () => {
-    const draft = createCharacterDraft({})
-    const assessment = assessCharacterDraft(draft)
-    const progressionHole = assessment.holes.find((hole) => hole.kind === "progression")
-    if (progressionHole === undefined) throw new Error("Expected progression hole.")
-    const onFill = vi.fn()
+  it("offers each class up to its supported level and stops at level 20", () => {
+    const { picker } = renderProgressionStep()
+    const classOptions = (level: number) =>
+      within(screen.getByRole("combobox", { name: `Level ${level} class` }))
+        .getAllByRole("option")
+        .map((option) => option.getAttribute("value"))
 
-    render(
-      <CharacterCreationStepContent
-        currentStep="class"
-        draft={draft}
-        finalization={assessment.finalization}
-        holes={[
-          {
-            ...progressionHole,
-            capabilities: { ...progressionHole.capabilities, singleClassLevelFrontiers: [] }
-          }
-        ]}
-        onFill={onFill}
-      />
-    )
-
-    const startingClass = screen.getByRole("combobox", { name: "Starting class" })
-    fireEvent.change(startingClass, { target: { value: "class_wizard" } })
-    expect(screen.queryByRole("option", { name: "Wizard level 1" })).toBeNull()
-    expect(screen.getByRole("option", { name: "Add 1 level of Fighter" })).toBeTruthy()
-    fireEvent.click(screen.getByRole("button", { name: "Submit Class Progression" }))
-    expect(onFill).toHaveBeenCalledWith({
-      kind: "progression",
-      holeId: progressionHole.holeId,
-      classPath: ["class_wizard", "class_fighter"]
-    })
+    fireEvent.change(picker, { target: { value: "class_rogue" } })
+    addLevels(10)
+    // Rogue stops at level 10, so level 11 starts another class.
+    expect(classOptions(10)).toContain("class_rogue")
+    expect(classOptions(11)).not.toContain("class_rogue")
+    fireEvent.change(screen.getByRole("combobox", { name: "Level 11 class" }), { target: { value: "class_ranger" } })
+    addLevels(9)
+    expect(screen.getByRole("combobox", { name: "Level 20 class" })).toHaveProperty("value", "class_ranger")
+    expect(screen.getByRole("button", { name: "Add a level" })).toHaveProperty("disabled", true)
+    // Changing the starting class starts the path again.
+    fireEvent.change(picker, { target: { value: "class_wizard" } })
+    expect(screen.queryByRole("combobox", { name: "Level 2 class" })).toBeNull()
   })
 
   it("submits the selected background from the single-choice picker", () => {

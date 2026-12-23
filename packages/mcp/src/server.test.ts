@@ -2669,14 +2669,9 @@ describe("MCP server route", () => {
             { classUnitId: "class_wizard", label: "Wizard", hitPointDie: 6 },
           ]),
           capabilities: {
-            singleClassLevelFrontiers: expect.arrayContaining([
+            classLevelFrontiers: expect.arrayContaining([
               { classUnitId: "class_fighter", throughClassLevel: 8 },
-            ]),
-            firstMulticlassLevelGains: expect.arrayContaining([
-              {
-                startingClassUnitId: "class_fighter",
-                gainedClassUnitId: "class_wizard",
-              },
+              { classUnitId: "class_wizard", throughClassLevel: 9 },
             ]),
           },
         }),
@@ -10132,12 +10127,12 @@ describe("MCP server route", () => {
         storedDraft: before,
       });
     }
+    // Fighter is supported through level 8.
     expect(
       apply(
         initialProgressionFill([
-          "class_fighter",
           "class_wizard",
-          "class_fighter",
+          ...Array.from({ length: 9 }, () => "class_fighter"),
         ]),
       ),
     ).toMatchObject({

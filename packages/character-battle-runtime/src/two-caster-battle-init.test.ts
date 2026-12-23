@@ -22,7 +22,10 @@ import { expect, test } from "vitest";
 
 import { battleRuntimeSessionForTest } from "../../battle-runtime/src/battle-runtime-session.test-support.ts";
 import { spellTargetListFill } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
-import { twoCasterBuild } from "../../character-creation-runtime/src/two-caster-build.test-support.ts";
+import {
+  mixedClassBuild,
+  twoCasterBuild,
+} from "../../character-creation-runtime/src/two-caster-build.test-support.ts";
 import { battleCreatureInitFromCharacterBuild } from "./battle-creature-init.ts";
 import { settleCharacterSheetFromBattle } from "./index.ts";
 import { requireResultSuccess } from "./result.test-support.ts";
@@ -157,6 +160,36 @@ test("a Cleric / Wizard casts each class's spells from the same slots and keeps 
       }),
     ).spellSlotExpenditures,
   ).toEqual([{ spellLevel: 1, expended: 2 }]);
+});
+
+test("a three-class character of level 20 casts with its whole Proficiency Bonus", () => {
+  const session = battleSessionFromSheets({
+    battleIdText: "battle:bard-cleric-fighter",
+    characters: [
+      characterSheet({
+        characterIdText: "character:bard-cleric-fighter",
+        combatantId: casterId,
+        initiative: 20,
+        build: mixedClassBuild([
+          ["bard", 8],
+          ["cleric", 8],
+          ["fighter", 4],
+        ]),
+      }),
+      characterSheet({
+        characterIdText: "character:target",
+        combatantId: targetId,
+        initiative: 10,
+        build: legalFighterBuild(4),
+      }),
+    ],
+    monsters: [],
+  });
+
+  // 8 + Proficiency Bonus 6 + Wisdom modifier 3.
+  expect(castWithSlot(session, "bane", { className: "cleric" }).saveDc).toBe(
+    17,
+  );
 });
 
 const warlockWizard = characterSheet({

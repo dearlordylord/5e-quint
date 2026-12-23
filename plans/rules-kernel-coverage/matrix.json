@@ -9278,7 +9278,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/multiclass-prerequisite-core.qnt"
       ],
-      "reason": "The QNT owner names each class's prerequisite and requires it of the new class and of every current one. The runtime reads the same requirement from the Primary Ability facts of the class records in the supplied catalog, checks a created character's class path with the scores after the background's increases, and checks a class level gain with the scores before that level's own feats. Gaining another level in an owned class asks nothing.",
+      "reason": "The QNT owner names each class's prerequisite and requires it of the new class and of every current one. The runtime reads the same requirement from the Primary Ability facts of the class records in the supplied catalog, and checks each new class of a created character's class path, or of a class level gain, with the scores the character has before that level: the background's increases and the feats of earlier levels. Gaining another level in an owned class asks nothing.",
       "runtime": "character-creation",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/multiclass-prerequisites.ts",

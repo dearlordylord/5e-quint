@@ -129,8 +129,7 @@ describe("model-facing creation holes", () => {
         ...CHARACTER_CREATION_SUPPORT_PROFILE,
         backgroundUnitIds: [],
         progressionCapabilities: {
-          singleClassLevelFrontiers: [],
-          firstMulticlassLevelGains: [],
+          classLevelFrontiers: [],
         },
       },
     });

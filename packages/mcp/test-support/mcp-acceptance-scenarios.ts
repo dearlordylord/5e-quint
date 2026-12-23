@@ -179,8 +179,8 @@ const levelTenFighterChampionBattleId =
   "battle:stdio-level-ten-fighter-champion";
 const levelTenFighterChampionCombatantId = "fighter-level-10";
 const levelTenFighterClassPath = sameClassPath("class_fighter", 10);
-const levelTenSingleClassLevelFrontiers =
-  CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.singleClassLevelFrontiers.map(
+const levelTenClassLevelFrontiers =
+  CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.classLevelFrontiers.map(
     (frontier) =>
       frontier.classUnitId === unitId("class_fighter")
         ? { ...frontier, throughClassLevel: characterClassLevel(10) }
@@ -190,7 +190,7 @@ export const LEVEL_TEN_FIGHTER_CHARACTER_CREATION_SUPPORT_PROFILE = {
   ...CHARACTER_CREATION_SUPPORT_PROFILE,
   progressionCapabilities: {
     ...CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities,
-    singleClassLevelFrontiers: levelTenSingleClassLevelFrontiers,
+    classLevelFrontiers: levelTenClassLevelFrontiers,
   },
 } satisfies CharacterCreationSupportProfile;
 const levelTenFighterWeaponMasteries = [
