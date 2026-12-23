@@ -1,22 +1,22 @@
 
  RUN  v4.1.11 /workspace/typescript/dnd-1052
 
- ❯ packages/battle-runtime/src/death-saving-throw.mbt.test.ts (2 tests | 1 failed | 1 skipped) 13835ms
-     × retries a stale Death Saving Throw through direct and subject SDK paths 13826ms
- ❯ packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts (38 tests | 1 failed | 37 skipped) 173ms
-     × applies deferred source-start effects once when a movement reaction ends Cloudkill 171ms
- ❯ packages/battle-runtime/src/battle-session-execution-replay.test.ts (4 tests | 1 failed | 3 skipped) 84ms
-     × publishes an End Turn command's incoming Death Saving Throw with its outgoing replay root 82ms
+ ❯ packages/battle-runtime/src/death-saving-throw.mbt.test.ts (2 tests | 1 failed | 1 skipped) 4512ms
+     × retries a stale Death Saving Throw through direct and subject SDK paths 4509ms
+ ❯ packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts (42 tests | 1 failed | 41 skipped) 386ms
+     × applies deferred source-start effects once when a movement reaction ends Cloudkill 384ms
+ ❯ packages/battle-runtime/src/battle-session-execution-replay.test.ts (4 tests | 1 failed | 3 skipped) 185ms
+     × publishes an End Turn command's incoming Death Saving Throw with its outgoing replay root 182ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  packages/battle-runtime/src/battle-session-execution-replay.test.ts > battle runtime ordinary continuation replay > publishes an End Turn command's incoming Death Saving Throw with its outgoing replay root
-AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { checkpoint: { …(12) }, …(1) }
+AssertionError: expected { checkpoint: { …(14) }, …(1) } to deeply equal { checkpoint: { …(14) }, …(1) }
 
 - Expected
 + Received
 
-@@ -159,40 +159,251 @@
+@@ -173,40 +173,485 @@
         "fighter",
         "target-character",
       ],
@@ -95,6 +95,90 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +         },
 +       },
 +       {
++         "initialHoles": [
++           {
++             "attack": {
++               "actorId": "fighter",
++               "selection": {
++                 "attackAbility": "str",
++                 "attackDamageType": "bludgeoning",
++                 "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle-public-end-turn-death-save\\\",\\\"combatantId\\\":\\\"fighter\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":1}",
++               },
++               "targetConstraint": {
++                 "kind": "meleeReach",
++                 "reachFeet": 5,
++               },
++             },
++             "choices": [
++               "target-character",
++             ],
++             "holeId": "battle:attack:target",
++             "holeInstanceKey": "battle:attack:target",
++             "kind": "targetChoice",
++             "label": "Attack target",
++             "requiresTableSpatialFact": true,
++           },
++         ],
++         "subject": {
++           "action": "attack",
++           "actorId": "fighter",
++           "attackAbility": "str",
++           "attackDamageType": "bludgeoning",
++           "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle-public-end-turn-death-save\\\",\\\"combatantId\\\":\\\"fighter\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":1}",
++           "tag": "action",
++           "weaponChange": {
++             "kind": "stow",
++             "objectId": "main:weapon_longsword",
++           },
++         },
++       },
++       {
++         "initialHoles": [
++           {
++             "actorId": "fighter",
++             "holeId": "battle:attack-weapon-change:drop-position:fighter:main:weapon_longsword",
++             "holeInstanceKey": "battle:attack-weapon-change:drop-position",
++             "kind": "weaponDropPosition",
++             "label": "Where does the dropped weapon land?",
++             "objectId": "main:weapon_longsword",
++           },
++           {
++             "attack": {
++               "actorId": "fighter",
++               "selection": {
++                 "attackAbility": "str",
++                 "attackDamageType": "bludgeoning",
++                 "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle-public-end-turn-death-save\\\",\\\"combatantId\\\":\\\"fighter\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":1}",
++               },
++               "targetConstraint": {
++                 "kind": "meleeReach",
++                 "reachFeet": 5,
++               },
++             },
++             "choices": [
++               "target-character",
++             ],
++             "holeId": "battle:attack:target",
++             "holeInstanceKey": "battle:attack:target",
++             "kind": "targetChoice",
++             "label": "Attack target",
++             "requiresTableSpatialFact": true,
++           },
++         ],
++         "subject": {
++           "action": "attack",
++           "actorId": "fighter",
++           "attackAbility": "str",
++           "attackDamageType": "bludgeoning",
++           "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle-public-end-turn-death-save\\\",\\\"combatantId\\\":\\\"fighter\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":1}",
++           "tag": "action",
++           "weaponChange": {
++             "kind": "drop",
++             "objectId": "main:weapon_longsword",
++           },
++         },
++       },
++       {
 +         "initialHoles": [],
 +         "subject": {
 +           "action": "dash",
@@ -156,8 +240,116 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +           "actorId": "fighter",
 +           "tag": "action",
 +         },
-        },
++       },
++       {
++         "initialHoles": [
++           {
++             "choices": [
++               "target-character",
++             ],
++             "holeId": "battle:grapple:target",
++             "holeInstanceKey": "battle:grapple:target",
++             "kind": "targetChoice",
++             "label": "Grapple target",
++             "requiresTableSpatialFact": true,
++           },
++         ],
++         "subject": {
++           "action": "grapple",
++           "actorId": "fighter",
++           "tag": "action",
++           "weaponChange": {
++             "kind": "stow",
++             "objectId": "main:weapon_longsword",
++           },
++         },
++       },
++       {
++         "initialHoles": [
++           {
++             "actorId": "fighter",
++             "holeId": "battle:attack-weapon-change:drop-position:fighter:main:weapon_longsword",
++             "holeInstanceKey": "battle:attack-weapon-change:drop-position",
++             "kind": "weaponDropPosition",
++             "label": "Where does the dropped weapon land?",
++             "objectId": "main:weapon_longsword",
++           },
++           {
++             "choices": [
++               "target-character",
++             ],
++             "holeId": "battle:grapple:target",
++             "holeInstanceKey": "battle:grapple:target",
++             "kind": "targetChoice",
++             "label": "Grapple target",
++             "requiresTableSpatialFact": true,
++           },
++         ],
++         "subject": {
++           "action": "grapple",
++           "actorId": "fighter",
++           "tag": "action",
++           "weaponChange": {
++             "kind": "drop",
++             "objectId": "main:weapon_longsword",
++           },
++         },
++       },
++       {
++         "initialHoles": [
++           {
++             "choices": [
++               "target-character",
++             ],
++             "holeId": "battle:shove:target",
++             "holeInstanceKey": "battle:shove:target",
++             "kind": "targetChoice",
++             "label": "Shove target",
++             "requiresTableSpatialFact": true,
++           },
++         ],
++         "subject": {
++           "action": "shove",
++           "actorId": "fighter",
++           "tag": "action",
++           "weaponChange": {
++             "kind": "stow",
++             "objectId": "main:weapon_longsword",
++           },
++         },
++       },
++       {
++         "initialHoles": [
++           {
++             "actorId": "fighter",
++             "holeId": "battle:attack-weapon-change:drop-position:fighter:main:weapon_longsword",
++             "holeInstanceKey": "battle:attack-weapon-change:drop-position",
++             "kind": "weaponDropPosition",
++             "label": "Where does the dropped weapon land?",
++             "objectId": "main:weapon_longsword",
++           },
++           {
++             "choices": [
++               "target-character",
++             ],
++             "holeId": "battle:shove:target",
++             "holeInstanceKey": "battle:shove:target",
++             "kind": "targetChoice",
++             "label": "Shove target",
++             "requiresTableSpatialFact": true,
+            },
 -     "holes": [
++         ],
++         "subject": {
++           "action": "shove",
++           "actorId": "fighter",
++           "tag": "action",
++           "weaponChange": {
++             "kind": "drop",
++             "objectId": "main:weapon_longsword",
++           },
++         },
++       },
 +       {
 +         "initialHoles": [
 +           {
@@ -168,16 +360,41 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +             "label": "Movement",
 +             "movementBudgetFeet": 30,
 +             "speedKinds": [
-                {
++               {
++                 "kind": "walk",
++                 "movementBudgetFeet": 30,
++               },
++             ],
++           },
++         ],
++         "subject": {
++           "actorId": "fighter",
++           "command": "move",
++           "tag": "runtimeCommand",
++         },
++       },
+        {
 -         "combatantId": "target-character",
 -         "holeId": "battle:end-turn:death-saving-throw",
 -         "holeInstanceKey": "battle:end-turn:death-saving-throw",
 -         "kind": "deathSavingThrow",
 -         "label": "Death Saving Throw",
-+                 "kind": "walk",
-+                 "movementBudgetFeet": 30,
-+               },
-+             ],
++         "initialHoles": [],
++         "subject": {
++           "actorId": "fighter",
++           "command": "dropProne",
++           "tag": "runtimeCommand",
++         },
++       },
++       {
++         "initialHoles": [
++           {
++             "actorId": "fighter",
++             "holeId": "battle:object-interaction:ruling:fighter",
++             "holeInstanceKey": "battle:object-interaction:ruling",
++             "kind": "objectInteractionRuling",
++             "label": "Does this object need an action for its use?",
++             "objectInteraction": "available",
             },
           ],
 -     "kind": "holes",
@@ -191,10 +408,19 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 -           "occurrenceId": "{\"kind\":\"deathSavingThrow\"}",
 +         "subject": {
 +           "actorId": "fighter",
-+           "command": "move",
++           "command": "interactWithObject",
 +           "tag": "runtimeCommand",
 +         },
-        },
++       },
++       {
++         "initialHoles": [],
++         "subject": {
++           "actorId": "fighter",
++           "command": "changeWeaponGrip",
++           "grip": "two_handed",
++           "tag": "runtimeCommand",
++         },
++       },
 +       {
 +         "initialHoles": [
 +           {
@@ -206,19 +432,15 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +             "responseChoices": [
 +               {
 +                 "kind": "movement",
-                },
--       "sourceTurn": {
--         "actorId": "target-character",
--         "round": 1,
++               },
 +               {
 +                 "kind": "attack",
 +                 "selection": {
 +                   "attackAbility": "str",
 +                   "attackDamageType": "slashing",
 +                   "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"battle-public-end-turn-death-save\\\",\\\"combatantId\\\":\\\"fighter\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":0}",
-                  },
-                },
--     "replaySubject": {
++                 },
++               },
 +               {
 +                 "kind": "attack",
 +                 "selection": {
@@ -242,16 +464,20 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +                   "action": "disengage",
 +                   "actorId": "fighter",
 +                   "tag": "action",
-+                 },
-+               },
+                  },
+                },
+-       "sourceTurn": {
+-         "actorId": "target-character",
+-         "round": 1,
 +               {
 +                 "kind": "action",
 +                 "subject": {
 +                   "action": "dodge",
 +                   "actorId": "fighter",
 +                   "tag": "action",
-+                 },
-+               },
+                  },
+                },
+-     "replaySubject": {
 +               {
 +                 "kind": "action",
 +                 "subject": {
@@ -268,6 +494,14 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +                   "tag": "action",
 +                 },
 +               },
++               {
++                 "kind": "action",
++                 "subject": {
+                    "actorId": "fighter",
++                   "command": "interactWithObject",
++                   "tag": "runtimeCommand",
++                 },
++               },
 +             ],
 +           },
 +         ],
@@ -280,7 +514,7 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +       {
 +         "initialHoles": [],
 +         "subject": {
-            "actorId": "fighter",
++           "actorId": "fighter",
             "command": "endTurn",
             "tag": "runtimeCommand",
 +         },
@@ -301,12 +535,12 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
 
  FAIL  packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts > Cloudkill source-turn movement > applies deferred source-start effects once when a movement reaction ends Cloudkill
-AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { checkpoint: { …(12) }, …(1) }
+AssertionError: expected { checkpoint: { …(14) }, …(1) } to deeply equal { checkpoint: { …(14) }, …(1) }
 
 - Expected
 + Received
 
-@@ -304,61 +304,288 @@
+@@ -323,62 +323,322 @@
         "unit-profile-spell-target",
         "cloudkill-secondary-target",
       ],
@@ -329,7 +563,8 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +                 "kind": "meleeReach",
 +                 "reachFeet": 5,
 +               },
-+             },
+              },
+-     "holes": [
 +             "choices": [
 +               "unit-profile-spell-caster",
 +               "unit-profile-spell-target",
@@ -350,7 +585,11 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +           "tag": "action",
 +         },
 +       },
-+       {
+        {
+-         "ability": "con",
+-         "areaChoices": [],
+-         "dc": {
+-           "kind": "caster_spell_save_dc",
 +         "initialHoles": [],
 +         "subject": {
 +           "action": "dash",
@@ -366,21 +605,21 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +           "actorId": "cloudkill-secondary-target",
 +           "tag": "action",
 +         },
-+       },
+        },
+-         "holeId": "battle:translating-persistent-area-save-damage-save:cloudkill-secondary-target:{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"unit-profile-spell-admission\\\",\\\"combatantId\\\":\\\"unit-profile-spell-caster\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":0}:movesIntoSpace:unit-profile-spell-caster:2",
+-         "holeInstanceKey": "battle:translating-persistent-area-save-damage-save:cloudkill-secondary-target:{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"unit-profile-spell-admission\\\",\\\"combatantId\\\":\\\"unit-profile-spell-caster\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":0}:movesIntoSpace:unit-profile-spell-caster:2",
+-         "kind": "savingThrowOutcome",
+-         "label": "area-translation CON save",
+-         "persistentAreaSaveDamage": {
 +       {
 +         "initialHoles": [],
 +         "subject": {
 +           "action": "dodge",
 +           "actorId": "cloudkill-secondary-target",
 +           "tag": "action",
-          },
--     "holes": [
++         },
 +       },
-        {
--         "ability": "con",
--         "areaChoices": [],
--         "dc": {
--           "kind": "caster_spell_save_dc",
++       {
 +         "initialHoles": [
 +           {
 +             "choices": [
@@ -455,16 +694,36 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +                 "movementBudgetFeet": 30,
 +               },
 +             ],
-            },
--         "holeId": "battle:translating-persistent-area-save-damage-save:cloudkill-secondary-target:{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"unit-profile-spell-admission\\\",\\\"combatantId\\\":\\\"unit-profile-spell-caster\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":0}:movesIntoSpace:unit-profile-spell-caster:2",
--         "holeInstanceKey": "battle:translating-persistent-area-save-damage-save:cloudkill-secondary-target:{\"kind\":\"effectOccurrence\",\"ownerScopeRef\":\"{\\\"battleId\\\":\\\"unit-profile-spell-admission\\\",\\\"combatantId\\\":\\\"unit-profile-spell-caster\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"ordinal\":0}:movesIntoSpace:unit-profile-spell-caster:2",
--         "kind": "savingThrowOutcome",
--         "label": "area-translation CON save",
--         "persistentAreaSaveDamage": {
++           },
 +         ],
 +         "subject": {
 +           "actorId": "cloudkill-secondary-target",
 +           "command": "move",
++           "tag": "runtimeCommand",
++         },
++       },
++       {
++         "initialHoles": [],
++         "subject": {
++           "actorId": "cloudkill-secondary-target",
++           "command": "dropProne",
++           "tag": "runtimeCommand",
++         },
++       },
++       {
++         "initialHoles": [
++           {
++             "actorId": "cloudkill-secondary-target",
++             "holeId": "battle:object-interaction:ruling:cloudkill-secondary-target",
++             "holeInstanceKey": "battle:object-interaction:ruling",
++             "kind": "objectInteractionRuling",
++             "label": "Does this object need an action for its use?",
++             "objectInteraction": "available",
++           },
++         ],
++         "subject": {
++           "actorId": "cloudkill-secondary-target",
++           "command": "interactWithObject",
 +           "tag": "runtimeCommand",
 +         },
 +       },
@@ -489,7 +748,7 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 -               "kind": "caster_spell_save_dc",
 +           "tag": "runtimeCommand",
 +         },
-        },
++       },
 +       {
 +         "initialHoles": [
 +           {
@@ -501,32 +760,15 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +             "responseChoices": [
 +               {
 +                 "kind": "movement",
-                },
--           "sourceCombatantId": "unit-profile-spell-caster",
--           "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"unit-profile-spell-admission\\\",\\\"combatantId\\\":\\\"unit-profile-spell-caster\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",
--           "targetId": "cloudkill-secondary-target",
--           "topology": "translating",
--           "trigger": "movesIntoSpace",
++               },
 +               {
 +                 "kind": "attack",
 +                 "selection": {
 +                   "attackAbility": "str",
 +                   "attackDamageType": "bludgeoning",
 +                   "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"unit-profile-spell-admission\\\",\\\"combatantId\\\":\\\"cloudkill-secondary-target\\\",\\\"kind\\\":\\\"attackExecution\\\",\\\"ordinal\\\":1}\",\"kind\":\"procedure\",\"ordinal\":0}",
-                  },
--         "targetFlatBonuses": [],
--         "targetRollModes": [],
-                },
--     ],
--     "kind": "holes",
--     "pendingProcedure": {
--       "endingActorId": "cloudkill-secondary-target",
--       "kind": "turnBoundary",
--       "request": {
--         "kind": "startTurnOccurrence",
--         "occurrence": {
--           "kind": "persistentAreaSourceTurnTranslation",
--           "occurrenceId": "{\"kind\":\"persistentAreaSourceTurnTranslation\",\"effectRef\":\"{\\\"kind\\\":\\\"effectOccurrence\\\",\\\"ownerScopeRef\\\":\\\"{\\\\\\\"battleId\\\\\\\":\\\\\\\"unit-profile-spell-admission\\\\\\\",\\\\\\\"combatantId\\\\\\\":\\\\\\\"unit-profile-spell-caster\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"characterExecution\\\\\\\",\\\\\\\"ordinal\\\\\\\":0}\\\",\\\"ordinal\\\":0}\"}",
++                 },
++               },
 +               {
 +                 "kind": "action",
 +                 "subject": {
@@ -534,25 +776,21 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +                   "actorId": "cloudkill-secondary-target",
 +                   "speedKind": "walk",
 +                   "tag": "action",
-                  },
-                },
--       "sourceTurn": {
--         "actorId": "unit-profile-spell-caster",
--         "round": 2,
++                 },
++               },
 +               {
 +                 "kind": "action",
 +                 "subject": {
 +                   "action": "disengage",
 +                   "actorId": "cloudkill-secondary-target",
 +                   "tag": "action",
-                  },
-                },
--     "replaySubject": {
++                 },
++               },
 +               {
 +                 "kind": "action",
 +                 "subject": {
 +                   "action": "dodge",
-                    "actorId": "cloudkill-secondary-target",
++                   "actorId": "cloudkill-secondary-target",
 +                   "tag": "action",
 +                 },
 +               },
@@ -570,8 +808,13 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +                   "action": "grapple",
 +                   "actorId": "cloudkill-secondary-target",
 +                   "tag": "action",
-+                 },
-+               },
+                  },
+                },
+-           "sourceCombatantId": "unit-profile-spell-caster",
+-           "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"unit-profile-spell-admission\\\",\\\"combatantId\\\":\\\"unit-profile-spell-caster\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",
+-           "targetId": "cloudkill-secondary-target",
+-           "topology": "translating",
+-           "trigger": "movesIntoSpace",
 +               {
 +                 "kind": "action",
 +                 "subject": {
@@ -580,9 +823,29 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +                   "tag": "action",
 +                 },
 +               },
++               {
++                 "kind": "action",
++                 "subject": {
++                   "actorId": "cloudkill-secondary-target",
++                   "command": "interactWithObject",
++                   "tag": "runtimeCommand",
++                 },
+                },
+-         "targetAutomaticFailures": [],
+-         "targetBonuses": [],
+-         "targetRollModes": [],
 +             ],
-+           },
-+         ],
+            },
+          ],
+-     "kind": "holes",
+-     "pendingProcedure": {
+-       "endingActorId": "cloudkill-secondary-target",
+-       "kind": "turnBoundary",
+-       "request": {
+-         "kind": "startTurnOccurrence",
+-         "occurrence": {
+-           "kind": "persistentAreaSourceTurnTranslation",
+-           "occurrenceId": "{\"kind\":\"persistentAreaSourceTurnTranslation\",\"effectRef\":\"{\\\"kind\\\":\\\"effectOccurrence\\\",\\\"ownerScopeRef\\\":\\\"{\\\\\\\"battleId\\\\\\\":\\\\\\\"unit-profile-spell-admission\\\\\\\",\\\\\\\"combatantId\\\\\\\":\\\\\\\"unit-profile-spell-caster\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"characterExecution\\\\\\\",\\\\\\\"ordinal\\\\\\\":0}\\\",\\\"ordinal\\\":0}\"}",
 +         "subject": {
 +           "action": "ready",
 +           "actorId": "cloudkill-secondary-target",
@@ -593,10 +856,13 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +         "initialHoles": [],
 +         "subject": {
 +           "actorId": "cloudkill-secondary-target",
-            "command": "endTurn",
++           "command": "endTurn",
 +           "tag": "runtimeCommand",
-+         },
-+       },
+          },
+        },
+-       "sourceTurn": {
+-         "actorId": "unit-profile-spell-caster",
+-         "round": 2,
 +       {
 +         "initialHoles": [
 +           {
@@ -614,54 +880,56 @@ AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { c
 +             "spellTargetSpatialFactRequest": {
 +               "casterId": "unit-profile-spell-target",
 +               "rangeFeet": 60,
++               "requiresEnemyProximityQualification": true,
 +               "requiresExactDistance": true,
 +               "sourceProcedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"unit-profile-spell-admission\\\",\\\"combatantId\\\":\\\"unit-profile-spell-target\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",
 +               "visibility": "notSpecifiedByProcedure",
-+             },
-+           },
+              },
+            },
+-     "replaySubject": {
 +         ],
 +         "subject": {
-+           "actorId": "cloudkill-secondary-target",
+            "actorId": "cloudkill-secondary-target",
+-       "command": "endTurn",
 +           "command": "releaseReadiedSpell",
 +           "procedureRef": "{\"scopeRef\":\"{\\\"battleId\\\":\\\"unit-profile-spell-admission\\\",\\\"combatantId\\\":\\\"unit-profile-spell-target\\\",\\\"kind\\\":\\\"characterExecution\\\",\\\"ordinal\\\":0}\",\"kind\":\"procedure\",\"ordinal\":0}",
 +           "readiedSpellCasterId": "unit-profile-spell-target",
             "tag": "runtimeCommand",
-          },
-+       },
++         },
+        },
 +     ],
 +     "kind": "acts",
     },
   }
 
- ❯ packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts:4505:31
-    4503|       expect(result).toMatchObject({ tag: "invalid", reason: "invalidF…
-    4504|       expect(result.session).toBe(retryInput.session);
-    4505|       expect(result.envelope).toEqual(expectedRetry.envelope);
+ ❯ packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts:4911:31
+    4909|       expect(result).toMatchObject({ tag: "invalid", reason: "invalidF…
+    4910|       expect(result.session).toBe(retryInput.session);
+    4911|       expect(result.envelope).toEqual(expectedRetry.envelope);
        |                               ^
-    4506|     }
-    4507|
+    4912|     }
+    4913|
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
 
  FAIL  packages/battle-runtime/src/death-saving-throw.mbt.test.ts > Death Saving Throw MBT parity > retries a stale Death Saving Throw through direct and subject SDK paths
-TraceReplayError: Action handler failed: AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { checkpoint: { …(12) }, …(1) }
- ❯ traceReplayError node_modules/.pnpm/@firfi+quint-connect@2.0.2-effect4.2_effect@4.0.0-rc.112_vitest@4.1.11_zod@4.3.6/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:46:2
- ❯ node_modules/.pnpm/@firfi+quint-connect@2.0.2-effect4.2_effect@4.0.0-rc.112_vitest@4.1.11_zod@4.3.6/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:66:47
- ❯ node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/src/internal/effect.ts:2553:80
- ❯ ~effect/Utils/internal node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/src/Utils.ts:208:13
- ❯ Object.~effect/Effect/failureCont node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/src/internal/effect.ts:2553:60
- ❯ Object.~effect/Effect/evaluate node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/src/internal/core.ts:544:20
- ❯ FiberImpl.runLoop node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/src/internal/effect.ts:655:39
- ❯ FiberImpl.runLoop node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/src/internal/effect.ts:674:18
- ❯ FiberImpl.evaluate node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/src/internal/effect.ts:607:22
- ❯ node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/src/internal/effect.ts:1121:14
+TraceReplayError: Action handler failed: AssertionError: expected { checkpoint: { …(14) }, …(1) } to deeply equal { checkpoint: { …(14) }, …(1) }
+ ❯ traceReplayError node_modules/.pnpm/@firfi+quint-connect@2.0.2-effect4.3_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:46:2
+ ❯ node_modules/.pnpm/@firfi+quint-connect@2.0.2-effect4.3_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/src/runner/replay-errors.ts:66:47
+ ❯ OnFailureImpl.~effect/Effect/failureCont node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:2750:61
+ ❯ ExitPrimitive.~effect/Effect/evaluate node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/core.ts:628:20
+ ❯ FiberImpl.runLoop node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:709:43
+ ❯ FiberImpl.evaluate node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:637:22
+ ❯ FiberImpl.evaluate node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:626:28
+ ❯ node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1224:16
+ ❯ node_modules/.pnpm/effect@4.1.4/node_modules/effect/src/internal/effect.ts:1158:13
 
-Caused by: AssertionError: expected { checkpoint: { …(12) }, …(1) } to deeply equal { checkpoint: { …(12) }, …(1) }
+Caused by: AssertionError: expected { checkpoint: { …(14) }, …(1) } to deeply equal { checkpoint: { …(14) }, …(1) }
 
 - Expected
 + Received
 
-@@ -159,40 +159,208 @@
+@@ -173,40 +173,241 @@
         "fighter",
         "death-saving-throw-target",
       ],
@@ -719,53 +987,35 @@ Caused by: AssertionError: expected { checkpoint: { …(12) }, …(1) } to deepl
 +           "action": "disengage",
 +           "actorId": "fighter",
 +           "tag": "action",
-          },
--     "holes": [
++         },
 +       },
-        {
--         "combatantId": "death-saving-throw-target",
--         "holeId": "battle:end-turn:death-saving-throw",
--         "holeInstanceKey": "battle:end-turn:death-saving-throw",
--         "kind": "deathSavingThrow",
--         "label": "Death Saving Throw",
++       {
 +         "initialHoles": [],
 +         "subject": {
 +           "action": "dodge",
 +           "actorId": "fighter",
 +           "tag": "action",
 +         },
-        },
++       },
 +       {
 +         "initialHoles": [
 +           {
 +             "choices": [
 +               "death-saving-throw-target",
-              ],
--     "kind": "holes",
--     "pendingProcedure": {
--       "endingActorId": "fighter",
--       "kind": "turnBoundary",
--       "request": {
--         "kind": "startTurnOccurrence",
--         "occurrence": {
--           "kind": "deathSavingThrow",
--           "occurrenceId": "{\"kind\":\"deathSavingThrow\"}",
++             ],
 +             "holeId": "battle:grapple:target",
 +             "holeInstanceKey": "battle:grapple:target",
 +             "kind": "targetChoice",
 +             "label": "Grapple target",
 +             "requiresTableSpatialFact": true,
-            },
++           },
 +         ],
 +         "subject": {
 +           "action": "grapple",
 +           "actorId": "fighter",
 +           "tag": "action",
-          },
--       "sourceTurn": {
--         "actorId": "death-saving-throw-target",
--         "round": 1,
-        },
++         },
++       },
 +       {
 +         "initialHoles": [
 +           {
@@ -777,8 +1027,7 @@ Caused by: AssertionError: expected { checkpoint: { …(12) }, …(1) } to deepl
 +             "kind": "targetChoice",
 +             "label": "Shove target",
 +             "requiresTableSpatialFact": true,
-            },
--     "replaySubject": {
++           },
 +         ],
 +         "subject": {
 +           "action": "shove",
@@ -806,6 +1055,46 @@ Caused by: AssertionError: expected { checkpoint: { …(12) }, …(1) } to deepl
 +         "subject": {
 +           "actorId": "fighter",
 +           "command": "move",
++           "tag": "runtimeCommand",
++         },
++       },
++       {
++         "initialHoles": [],
++         "subject": {
++           "actorId": "fighter",
++           "command": "dropProne",
++           "tag": "runtimeCommand",
+          },
+-     "holes": [
++       },
+        {
+-         "combatantId": "death-saving-throw-target",
+-         "holeId": "battle:end-turn:death-saving-throw",
+-         "holeInstanceKey": "battle:end-turn:death-saving-throw",
+-         "kind": "deathSavingThrow",
+-         "label": "Death Saving Throw",
++         "initialHoles": [
++           {
++             "actorId": "fighter",
++             "holeId": "battle:object-interaction:ruling:fighter",
++             "holeInstanceKey": "battle:object-interaction:ruling",
++             "kind": "objectInteractionRuling",
++             "label": "Does this object need an action for its use?",
++             "objectInteraction": "available",
+            },
+          ],
+-     "kind": "holes",
+-     "pendingProcedure": {
+-       "endingActorId": "fighter",
+-       "kind": "turnBoundary",
+-       "request": {
+-         "kind": "startTurnOccurrence",
+-         "occurrence": {
+-           "kind": "deathSavingThrow",
+-           "occurrenceId": "{\"kind\":\"deathSavingThrow\"}",
++         "subject": {
++           "actorId": "fighter",
++           "command": "interactWithObject",
 +           "tag": "runtimeCommand",
 +         },
 +       },
@@ -842,18 +1131,22 @@ Caused by: AssertionError: expected { checkpoint: { …(12) }, …(1) } to deepl
 +                 "kind": "action",
 +                 "subject": {
 +                   "action": "disengage",
-                    "actorId": "fighter",
++                   "actorId": "fighter",
 +                   "tag": "action",
-+                 },
-+               },
+                  },
+                },
+-       "sourceTurn": {
+-         "actorId": "death-saving-throw-target",
+-         "round": 1,
 +               {
 +                 "kind": "action",
 +                 "subject": {
 +                   "action": "dodge",
 +                   "actorId": "fighter",
 +                   "tag": "action",
-+                 },
-+               },
+                  },
+                },
+-     "replaySubject": {
 +               {
 +                 "kind": "action",
 +                 "subject": {
@@ -868,6 +1161,14 @@ Caused by: AssertionError: expected { checkpoint: { …(12) }, …(1) } to deepl
 +                   "action": "shove",
 +                   "actorId": "fighter",
 +                   "tag": "action",
++                 },
++               },
++               {
++                 "kind": "action",
++                 "subject": {
+                    "actorId": "fighter",
++                   "command": "interactWithObject",
++                   "tag": "runtimeCommand",
 +                 },
 +               },
 +             ],
@@ -885,8 +1186,8 @@ Caused by: AssertionError: expected { checkpoint: { …(12) }, …(1) } to deepl
 +           "actorId": "fighter",
             "command": "endTurn",
             "tag": "runtimeCommand",
-          },
-+       },
++         },
+        },
 +     ],
 +     "kind": "acts",
     },
@@ -894,20 +1195,19 @@ Caused by: AssertionError: expected { checkpoint: { …(12) }, …(1) } to deepl
 
  ❯ submit packages/battle-runtime/src/death-saving-throw.mbt.test.ts:141:31
  ❯ Object.doRetryReject [as handler] packages/battle-runtime/src/death-saving-throw.mbt.test.ts:180:9
- ❯ node_modules/.pnpm/@firfi+quint-connect@2.0.2-effect4.2_effect@4.0.0-rc.112_vitest@4.1.11_zod@4.3.6/node_modules/@firfi/quint-connect/dist/simple.js:35:67
- ❯ node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/dist/internal/effect.js:742:22
- ❯ ~effect/Utils/internal node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/dist/Utils.js:79:14
- ❯ MixedScheduler.<anonymous> node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/dist/internal/effect.js:742:3
- ❯ Object.~effect/Effect/evaluate node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/dist/internal/effect.js:777:22
- ❯ FiberImpl.runLoop node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/dist/internal/effect.js:462:107
- ❯ FiberImpl.evaluate node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/dist/internal/effect.js:422:23
- ❯ node_modules/.pnpm/effect@4.0.0-rc.112/node_modules/effect/dist/internal/effect.js:781:15
+ ❯ node_modules/.pnpm/@firfi+quint-connect@2.0.2-effect4.3_effect@4.1.4_vitest@4.1.11_zod@4.6.7/node_modules/@firfi/quint-connect/dist/simple.js:35:67
+ ❯ MixedScheduler.<anonymous> node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:819:3
+ ❯ AsyncImpl.~effect/Effect/evaluate node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:854:38
+ ❯ FiberImpl.runLoop node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:493:99
+ ❯ FiberImpl.evaluate node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:426:23
+ ❯ FiberImpl.evaluate node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:415:29
+ ❯ node_modules/.pnpm/effect@4.1.4/node_modules/effect/dist/internal/effect.js:858:17
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
 
 
  Test Files  3 failed (3)
-      Tests  3 failed | 41 skipped (44)
-   Start at  19:39:29
-   Duration  74.73s (transform 38.86s, setup 0ms, import 59.17s, tests 14.09s, environment 0ms)
+      Tests  3 failed | 45 skipped (48)
+   Start at  19:43:58
+   Duration  38.17s (transform 15.73s, setup 0ms, import 32.06s, tests 5.08s, environment 0ms)
 

@@ -1,41 +1,39 @@
 # Rejected End Turn retry
 
-Goal: retain the incoming Saving Throw after rejecting a direct End Turn Fill.
+Goal: retain the incoming Saving Throw after rejecting a direct End Turn Fill. Fixes [issue #1052](https://github.com/dearlordylord/5e-quint/issues/1052).
 
-The unfixed production revision is `f86e7380341cafa1d68f33b7082fe0d763b4f21c`.
-Commit `825db111f` introduces the initial failing regressions before the production correction.
+The tested upstream base is `6030021430a56ea5de43bba74b1ba5aacb97d5e9`. The test-first commit is `9357c67a8`; the production correction and complete regressions are in `29e6e7632`. The initial reproduction also confirmed the failure on the issue's original revision, `f86e7380341cafa1d68f33b7082fe0d763b4f21c`. The logs here record the final integrated tests on the upstream base.
 
-Initial reproduction commands, run from the repository root with pnpm-installed dependencies:
+## Same tests before and after
 
-```sh
-pnpm exec vitest run packages/battle-runtime/src/battle-session-execution-replay.test.ts -t 'publishes an End Turn'
-pnpm exec vitest run packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts -t 'applies deferred source-start effects once'
-pnpm exec vitest run packages/battle-runtime/src/death-saving-throw.mbt.test.ts
-```
-
-Each command failed against unfixed production. The attached logs show expected pending holes and received Acts. The Death Saving Throw and Cloudkill commands each ran one failing test; the initial MBT command ran one failing test. These failures establish the missing retry frontier, not corruption of committed battle state.
-
-The final deterministic SDK witness uses `retryStep`, one trace and three transitions. It discovers the incoming Death Saving Throw, rejects a stale hole identifier, then accepts roll 5. Quint independently retains the request and outgoing/incoming ownership on rejection, then advances to the target with two death-save failures. The driver compares both direct and subject SDK results at every submission against the Quint projection. The general witness remains bounded to five transitions and its configured trace count.
-
-This is bounded execution and SDK/model parity, not an inductive proof. The Quint-only `staleFillRetry` run separately asserts the same model sequence.
-
-Cloudkill retries compare the complete durable interrupt checkpoint and battle state with the clean subject path after the rejected duplicate movement. The existing fixture then resumes that checkpoint and checks effects. This avoids duplicating the continuation driver while proving the same continuation input.
-
-The final tests against unfixed production used the committed baseline transform config. It replaces only `battle-session-execution.ts` with `git show` output from the unfixed revision. All final test/model code remains unchanged.
+Run from the repository root with pnpm-installed dependencies. The baseline config substitutes only `battle-session-execution.ts` from the specified unfixed revision. It leaves the final regression tests and Quint model unchanged.
 
 ```sh
-pnpm exec vitest run --config docs/evidence/issue-1052/baseline.config.mjs -t 'publishes an End Turn|applies deferred source-start effects once|retries a stale Death Saving Throw'
-```
-
-Outcome: three files failed, three tests failed, 41 tests skipped. Each failure was the expected lost frontier. `final-before.log` records the complete differences, including the forced SDK stale/retry witness. The fixed production and final assertions are in `0e5047f01` before subsequent integration rebases.
-
-Final fixed check:
-
-```sh
+END_TURN_BASELINE_REVISION=6030021430a56ea5de43bba74b1ba5aacb97d5e9 pnpm exec vitest run --config docs/evidence/issue-1052/baseline.config.mjs -t 'publishes an End Turn|applies deferred source-start effects once|retries a stale Death Saving Throw'
 pnpm exec vitest run packages/battle-runtime/src/battle-session-execution-replay.test.ts packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts packages/battle-runtime/src/death-saving-throw.mbt.test.ts
+```
+
+The unfixed run exited 1 with three failing tests and 45 skipped tests. Each failure was the expected lost frontier: the pending Saving Throw holes were replaced by available Acts. [final-before.log](final-before.log) records the complete differences, including the forced SDK retry witness. These failures establish the missing retry prompt, not corruption of committed battle state.
+
+The fixed run exited 0 with all 48 tests passing across three files. [final-after.log](final-after.log) records the result. This count includes the existing replay and Cloudkill fixtures and two model-based tests; it is not a count of distinct game scenarios.
+
+## Bounded retry witness
+
+The deterministic SDK witness uses one trace and three transitions. It discovers the incoming Death Saving Throw, rejects a stale hole identifier, then accepts roll 5. Quint independently retains the request and outgoing/incoming ownership on rejection, then advances to the target with two death-save failures. The driver compares direct and subject SDK results at every submission against the Quint projection. The general witness uses the default one generated trace, bounded at five transitions.
+
+```sh
 pnpm exec quint run packages/battle-runtime/battle-runtime-death-saving-throw.mbt.qnt --mbt --n-traces 1 --out-itf /tmp/1052-final-trace.itf.json --backend typescript --seed 42 --max-steps 3 --init init --step retryStep
 ```
 
-The SDK suite passed all 44 tests in three files. The separate Quint execution reached all four states, including stale rejection and valid retry. `final-after.log` and `model-trace.log` contain these outcomes. The deterministic SDK witness uses the same three transitions with checks after each. The initial reproduction logs were omitted because the final baseline log contains all three decisive failures.
+[model-trace.log](model-trace.log) records the four executed states, including rejection and valid retry. This is bounded execution and SDK/model parity, not an inductive proof. The separate Quint-only `staleFillRetry` run also specifies the retry sequence.
 
-The package typecheck was stopped during resource contention. Integration will run the intended single-threaded package check on the final upstream base.
+Cloudkill retries compare the complete durable interrupt checkpoint and battle state with the clean subject path after rejecting duplicate movement. The existing fixture then resumes that checkpoint and checks effects and movement. Equality at that checkpoint gives both paths the same continuation input without duplicating the continuation driver.
+
+## Other focused checks
+
+```sh
+pnpm --filter @dnd/battle-runtime typecheck
+pnpm exec prettier --check packages/battle-runtime/src/battle-session-execution.ts packages/battle-runtime/src/battle-session-execution-replay.test.ts packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts packages/battle-runtime/src/death-saving-throw.mbt.test.ts docs/evidence/issue-1052/baseline.config.mjs
+```
+
+Both commands exited 0. Formatting passed, and the package typecheck reported no errors. [typecheck.log](typecheck.log) records the package command.
