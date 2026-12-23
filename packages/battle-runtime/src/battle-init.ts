@@ -59,6 +59,7 @@ import type {
 import type { BattleStatBlockPresentationSource } from "./battle-runtime-context.ts";
 import {
   projectAuthoredStatBlock,
+  resolveAuthoredStatBlockLairPresence,
   resolveAuthoredStatBlockSize,
   type AuthoredStatBlockProjection,
 } from "./stat-block-authored-projection.ts";
@@ -192,7 +193,7 @@ export type BattleDruidWildShapeKnownFormIssue =
         | "unresolvedGmSpeedChoice"
         | "unsupportedFormRestrictedSpeed"
         | "unsupportedQualifiedConditionImmunity"
-        | "unsupportedLairConditionalLegendaryActionUses"
+        | "unresolvedLairPresence"
         | "missingWalkSpeed";
     }
   | {
@@ -231,8 +232,8 @@ type WildShapeKnownFormScalarProjectionFailureReason = Exclude<
 
 const WILD_SHAPE_KNOWN_FORM_PROJECTION_FAILURE_MESSAGES = {
   nonLiteralSize: "Druid Wild Shape battle forms require literal Size.",
-  unsupportedLairConditionalLegendaryActionUses:
-    "Druid Wild Shape battle forms cannot select lair-conditional Legendary Action uses without lair context.",
+  unresolvedLairPresence:
+    "Druid Wild Shape battle forms cannot have uses that depend on the form being in its lair.",
   unsupportedFormRestrictedSpeed:
     "Druid Wild Shape battle forms require an active form before selecting form-restricted Speeds.",
   unresolvedGmSpeedChoice:
@@ -372,17 +373,14 @@ function wildShapeProjectionDisposition(
         reason,
       },
     })),
-    Match.when(
-      { reason: "unsupportedLairConditionalLegendaryActionUses" },
-      ({ reason }) => ({
-        kind: "issue" as const,
-        issue: {
-          tag: "battleDruidWildShapeKnownFormIssue" as const,
-          statBlockId,
-          reason,
-        },
-      }),
-    ),
+    Match.when({ reason: "unresolvedLairPresence" }, ({ reason }) => ({
+      kind: "issue" as const,
+      issue: {
+        tag: "battleDruidWildShapeKnownFormIssue" as const,
+        statBlockId,
+        reason,
+      },
+    })),
     Match.when({ reason: "unsupportedFormRestrictedSpeed" }, ({ reason }) => ({
       kind: "issue" as const,
       issue: {
@@ -465,9 +463,9 @@ export function wildShapeKnownFormsIssueMessage(
             WILD_SHAPE_KNOWN_FORM_PROJECTION_FAILURE_MESSAGES.nonLiteralSize,
         ),
         Match.when(
-          { reason: "unsupportedLairConditionalLegendaryActionUses" },
+          { reason: "unresolvedLairPresence" },
           () =>
-            WILD_SHAPE_KNOWN_FORM_PROJECTION_FAILURE_MESSAGES.unsupportedLairConditionalLegendaryActionUses,
+            WILD_SHAPE_KNOWN_FORM_PROJECTION_FAILURE_MESSAGES.unresolvedLairPresence,
         ),
         Match.when(
           { reason: "unsupportedFormRestrictedSpeed" },
@@ -658,6 +656,11 @@ export type AuthoredStatBlockBattleInitInput = {
   readonly initiative: InitiativeScore;
   /** Required only when the authored Stat Block declares alternative Sizes. */
   readonly size?: Size;
+  /**
+   * Whether the creature is in its lair. Required only when the Stat Block has
+   * more uses of something there.
+   */
+  readonly inLair?: boolean;
   // defaults to max
   readonly currentHp?: Hp;
   readonly tempHp?: Hp;
@@ -766,7 +769,11 @@ export function projectAuthoredStatBlockBattleInit(
       failure: resolvedStatBlock.failure,
     });
   }
-  const projected = projectAuthoredStatBlock(resolvedStatBlock.success);
+  const statBlock = resolveAuthoredStatBlockLairPresence(
+    resolvedStatBlock.success,
+    input.inLair,
+  );
+  const projected = projectAuthoredStatBlock(statBlock);
   if (Result.isFailure(projected)) {
     return Result.fail({
       tag: "statBlockProjectionFailure",
@@ -780,7 +787,7 @@ export function projectAuthoredStatBlockBattleInit(
     statBlock: source.success,
     presentation: projected.success.presentation,
     spellInvocationAdmissionPlan: statBlockSpellInvocationAdmissionPlan(
-      resolvedStatBlock.success,
+      statBlock,
       input.unitCatalog,
     ),
   });

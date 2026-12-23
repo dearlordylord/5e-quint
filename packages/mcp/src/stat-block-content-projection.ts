@@ -1,3 +1,4 @@
+import { statBlockUsesDependOnLair } from "@dnd/battle-runtime";
 import { statBlockThrownWeaponProperty } from "@dnd/surface/surface/stat-block-types";
 import type { StatBlockRecord } from "@dnd/surface/surface/types";
 import { Match } from "effect";
@@ -31,6 +32,7 @@ export function statBlockSummary(record: StatBlockRecord) {
             kind: "alternatives" as const,
             options: statBlock.size.options,
           },
+    usesDependOnLair: statBlockUsesDependOnLair(record),
     creatureType: statBlock.creatureType,
     armorClass: literalNumber(statBlock.ac.value),
     hitPoints: literalNumber(statBlock.hp),
