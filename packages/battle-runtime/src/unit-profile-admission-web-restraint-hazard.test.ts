@@ -728,6 +728,18 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
       if (saved.tag !== "resolved") {
         throw new Error("Expected the first Web save to resolve.");
       }
+      // Only the list changes: the facts of the spell the effect is bound to
+      // stay out of the stored effect.
+      expect(
+        requireCombatant(saved.state, spellCasterId).activeEffects,
+      ).toEqual(
+        requireCombatant(targetTurn.state, spellCasterId).activeEffects.map(
+          (effect) => ({
+            ...effect,
+            savedThisTurn: [spellTargetId],
+          }),
+        ),
+      );
 
       expect(
         discoverBattleActs(

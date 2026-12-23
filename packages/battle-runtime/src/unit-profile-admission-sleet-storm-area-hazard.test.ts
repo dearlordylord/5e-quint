@@ -672,12 +672,11 @@ describe("Task 11 deterministic Sleet Storm area-hazard admission", () => {
     });
     expect(
       requireCombatant(succeeded.state, spellCasterId).activeEffects,
-    ).toEqual([
-      expect.objectContaining({
-        kind: "persistentAreaSaveComposite",
-        savedThisTurn: [spellTargetId],
-      }),
-    ]);
+    ).toEqual(
+      requireCombatant(targetTurn, spellCasterId).activeEffects.map(
+        (effect) => ({ ...effect, savedThisTurn: [spellTargetId] }),
+      ),
+    );
     expect(
       discoverBattleActCandidates(succeeded.state).some(
         (act) =>
