@@ -1,3 +1,18 @@
+import {
+  initiativeScore,
+  startBattleSessionRight,
+  characterSeed,
+  wizardSpellcasting,
+  spellRecord,
+  wizardId,
+  statBlockCreatureInit,
+  monsterResourceStatBlock,
+  combatantId,
+  battleId,
+  discoverBattleActCandidates,
+  attackTargetFill,
+} from "./battle-runtime.test-support.ts";
+import { castResolvedSpawnedCompanion } from "./companion-lifecycle.ts";
 import { difficultyClass } from "@dnd/shared/types";
 import {
   resolveBattleSubject,
@@ -308,4 +323,122 @@ describe("Frightened ability checks through the runtime", () => {
     );
     expect(result.state.grapples).toHaveLength(0);
   });
+});
+
+test("a Pact familiar's attack qualifies its fear, while its owner's fear does not affect the familiar's roll", () => {
+  const owner = startBattleSessionRight({
+    battleId: battleId("frightened-familiar-owner"),
+    combatants: [
+      characterSeed({
+        combatantId: wizardId,
+        initiative: 20,
+        attack: null,
+        classLevels: [{ className: "warlock", level: 1 }],
+        spellcasting: {
+          ...wizardSpellcasting({
+            preparedSpells: [spellRecord("find_familiar")],
+          }),
+          spellcastingSource: {
+            tag: "classSpellcasting",
+            className: "warlock",
+            abilityModifier: 3,
+          },
+          invocationSpellAccesses: [
+            {
+              tag: "pactOfTheChainSpawnedCompanion",
+              spell: spellRecord("find_familiar"),
+            },
+          ],
+        },
+      }),
+      statBlockCreatureInit({ initiative: 10 }),
+    ],
+  });
+  const familiarId = combatantId("frightened-familiar");
+  const cast = castResolvedSpawnedCompanion({
+    state: owner.state,
+    casterId: wizardId,
+    familiarId,
+    ammunitionStocks: [],
+    resolvedForm: {
+      statBlock: monsterResourceStatBlock(),
+      creatureTypeOverride: "fey",
+    },
+    initiative: initiativeScore(5),
+    placement: { kind: "unoccupiedSpaceWithinSpellRange" },
+    retainedTransition: "reject",
+  });
+  if (cast.tag !== "resolved")
+    throw Error(`Expected familiar, got ${JSON.stringify(cast)}`);
+  const subject = discoverBattleActCandidates(cast.state).find(
+    (act) => act.subject.tag === "companionAttack",
+  )?.subject;
+  if (subject === undefined || subject.tag !== "companionAttack")
+    throw Error("Expected companion attack");
+  const effect = battle()
+    .combatants.get(fighterId)!
+    .activeEffects.find((effect) => effect.kind === "condition")!;
+  const familiar = cast.state.combatants.get(familiarId)!;
+  const state = {
+    ...cast.state,
+    combatants: new Map(cast.state.combatants).set(familiarId, {
+      ...familiar,
+      activeEffects: [...familiar.activeEffects, effect],
+    }),
+  };
+  const target = requireHole(
+    resolveBattleSubject({ state, subject, fills: [] }),
+    "targetChoice",
+  );
+  const choice = attackTargetFill(target, familiarId, goblinId);
+  const sight = requireHole(
+    resolveBattleSubject({ state, subject, fills: [choice] }),
+    "frightenedSourceSight",
+  );
+  expect(sight).toMatchObject({ rollerId: familiarId, sourceIds: [goblinId] });
+  const answer = {
+    kind: "frightenedSourceSight",
+    holeId: sight.holeId,
+    value: {
+      sourceFacts: [
+        {
+          sourceId: goblinId,
+          spatial: {
+            distanceFeet: movementFeet(5),
+            cover: "none",
+            hasSightLine: true,
+            illumination: "brightLight",
+          },
+        },
+      ],
+    },
+  } as const satisfies BattleFill;
+  expect(
+    requireHole(
+      resolveBattleSubject({ state, subject, fills: [choice, answer] }),
+      "attackRoll",
+    ).rollMode,
+  ).toBe("disadvantage");
+  const caster = cast.state.combatants.get(wizardId)!;
+  const onlyOwnerFear = {
+    ...cast.state,
+    combatants: new Map(cast.state.combatants).set(wizardId, {
+      ...caster,
+      activeEffects: [...caster.activeEffects, effect],
+    }),
+  };
+  const normalTarget = requireHole(
+    resolveBattleSubject({ state: onlyOwnerFear, subject, fills: [] }),
+    "targetChoice",
+  );
+  expect(
+    requireHole(
+      resolveBattleSubject({
+        state: onlyOwnerFear,
+        subject,
+        fills: [attackTargetFill(normalTarget, familiarId, goblinId)],
+      }),
+      "attackRoll",
+    ).rollMode,
+  ).toBeUndefined();
 });

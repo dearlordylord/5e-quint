@@ -1234,6 +1234,43 @@ describe("Frightened checks its own source before an attack", () => {
     });
     const roll = requireResultHole(inSight, "attackRoll");
     expect(roll.rollMode).toBe("disadvantage");
+    if (inSight.tag !== "needsHoles")
+      throw Error("Expected qualified pending roll");
+    expect(
+      resolveBattleSubject({
+        state: inSight.state,
+        subject,
+        fills: [target, answer(spellCasterId, true)],
+      }).tag,
+    ).toBe("needsHoles");
+    expect(
+      resolveBattleSubject({
+        state: inSight.state,
+        subject,
+        fills: [target, answer(spellCasterId, false)],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    const fearful = requireCombatant(inSight.state, spellTargetId);
+    const changedSourceState = {
+      ...inSight.state,
+      combatants: new Map(inSight.state.combatants).set(spellTargetId, {
+        ...fearful,
+        activeEffects: fearful.activeEffects.map((effect) =>
+          effect.kind === "condition" &&
+          effect.sourceCombatantId === spellCasterId
+            ? { ...effect, sourceCombatantId: allyId }
+            : effect,
+        ),
+      }),
+    };
+    expect(
+      resolveBattleSubject({
+        state: changedSourceState,
+        subject,
+        fills: [target, attackRollFill(roll, { total: 1, naturalD20: 1 })],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+
     expect(
       resolveBattleSubject({
         state,

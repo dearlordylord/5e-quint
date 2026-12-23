@@ -5527,7 +5527,12 @@ export type BattleTakenD20TestFeatureDie = BattleD20TestRollKey & {
 };
 
 /** Accepted roll and attack outcomes owned by a subject while its resolution can replay. */
+export type BattleFrightenedSourceSightFact = {
+  readonly sourceId: CombatantId;
+  readonly spatial: import("./battle-reducer/observer-sight.ts").ObserverSightSpatialFacts;
+};
 export type BattleFrightenedSourceSightWitness = {
+  readonly sourceFacts: readonly BattleFrightenedSourceSightFact[];
   readonly rollerId: CombatantId;
   readonly rollHoleId: BattleHoleId;
   readonly rollHoleInstanceKey: HoleInstanceKey;

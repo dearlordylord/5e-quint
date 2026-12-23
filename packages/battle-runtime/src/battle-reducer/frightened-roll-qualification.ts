@@ -1,3 +1,4 @@
+import { battleAttackHostParticipantId } from "./attack-damage-events.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.CONDITION_ROLL_MODE BATTLE.PERCEPTION.OBSERVER_SIGHT
 import { ESCAPE_GRAPPLE_OUTCOME_HOLE_ID } from "./battle-runtime-protocol.ts";
 import type {
@@ -9,6 +10,7 @@ import type {
 } from "../battle-state-execution.ts";
 import {
   frightenedSourceIds,
+  frightenedSourceSightAnswerMatches,
   frightenedSourceSightHole,
   resolveFrightenedSourceSight,
 } from "./frightened-source-sight.ts";
@@ -34,9 +36,11 @@ export function resolveWithFrightenedRollQualification(
   resolve: (input: AdmittedBattleResolutionInput) => BattleResolutionResult,
 ): BattleResolutionResult {
   const rollerId =
-    "reactorId" in input.subject
-      ? input.subject.reactorId
-      : input.subject.actorId;
+    input.subject.tag === "companionAttack"
+      ? battleAttackHostParticipantId(input.subject)
+      : "reactorId" in input.subject
+        ? input.subject.reactorId
+        : input.subject.actorId;
   const sightFills = input.fills.filter(
     (
       fill,
@@ -58,6 +62,21 @@ export function resolveWithFrightenedRollQualification(
   const alreadyAccepted =
     subjectContinuationPhaseFor(state, input.subject)
       .acceptedFrightenedSourceSight ?? [];
+  for (const fill of sightFills) {
+    const accepted = alreadyAccepted.find(
+      (witness) => frightenedSourceSightHole(witness).holeId === fill.holeId,
+    );
+    if (
+      accepted !== undefined &&
+      !frightenedSourceSightAnswerMatches(accepted, fill)
+    ) {
+      return invalidResult(
+        input.state,
+        "invalidFill",
+        "Source-of-fear sight facts contradict the accepted answer for this roll.",
+      );
+    }
+  }
   const remaining = new Set(
     sightFills.filter(
       (fill) =>
@@ -70,7 +89,8 @@ export function resolveWithFrightenedRollQualification(
   for (let step = 0; step <= sightFills.length; step++) {
     const phase = subjectContinuationPhaseFor(state, input.subject);
     const witnesses = phase.acceptedFrightenedSourceSight ?? [];
-    const hasKnownFearSource = frightenedSourceIds(state, rollerId).length > 0;
+    const knownSources = frightenedSourceIds(state, rollerId);
+    const hasKnownFearSource = knownSources.length > 0;
     const fills = hasKnownFearSource
       ? ordinaryFills.filter(
           (fill) =>
@@ -78,7 +98,9 @@ export function resolveWithFrightenedRollQualification(
             witnesses.some(
               (witness) =>
                 witness.rollerId === rollerId &&
-                witness.rollHoleId === fill.holeId,
+                witness.rollHoleId === fill.holeId &&
+                witness.sourceIds.length === knownSources.length &&
+                witness.sourceIds.every((id) => knownSources.includes(id)),
             ),
         )
       : ordinaryFills;

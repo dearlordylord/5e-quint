@@ -1,3 +1,4 @@
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.CONDITION_ROLL_MODE BATTLE.PERCEPTION.OBSERVER_SIGHT
 // RAW: rules-glossary.md, Frightened: Disadvantage while the source is within
 // line of sight. Blinded and Invisible do not themselves break line of sight.
@@ -105,6 +106,10 @@ export function resolveFrightenedSourceSight(input: {
     input.battleObserverSenses?.(state, hole.rollerId) ??
     (roller === undefined ? [] : combatantStateSenses(state, roller));
   const witness: BattleFrightenedSourceSightWitness = {
+    sourceFacts: facts.map((fact) => ({
+      sourceId: fact.sourceId,
+      spatial: { ...fact.spatial },
+    })),
     rollerId: hole.rollerId,
     rollHoleId: hole.rollHoleId,
     rollHoleInstanceKey: hole.rollHoleInstanceKey,
@@ -153,4 +158,24 @@ export function frightenedRollHasDisadvantage(
         w.sourceIds.every((id) => sources.includes(id)),
     );
   return witness?.withinLineOfSight === true;
+}
+
+/** A replay may repeat the accepted answer but cannot replace its table facts. */
+export function frightenedSourceSightAnswerMatches(
+  witness: BattleFrightenedSourceSightWitness,
+  fill: Extract<BattleFill, { readonly kind: "frightenedSourceSight" }>,
+): boolean {
+  const facts = fill.value.sourceFacts;
+  return (
+    facts.length === witness.sourceFacts.length &&
+    new Set(facts.map((fact) => fact.sourceId)).size === facts.length &&
+    facts.every((fact) =>
+      witness.sourceFacts.some(
+        (accepted) =>
+          accepted.sourceId === fact.sourceId &&
+          canonicalStructuralKey(accepted.spatial) ===
+            canonicalStructuralKey(fact.spatial),
+      ),
+    )
+  );
 }
