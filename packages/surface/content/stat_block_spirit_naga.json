@@ -24,11 +24,24 @@
     },
     "actions": [
       {
-        "description": "The naga makes three attacks, using Bite or Necrotic Ray in any combination.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 3
+              },
+              "procedureOrdinals": [
+                2,
+                3
+              ]
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -79,11 +92,36 @@
         }
       },
       {
-        "description": "Ranged Attack Roll: +6, range 60 ft. Hit: 21 (6d6) Necrotic damage.",
-        "kind": "textOnly",
-        "name": "Necrotic Ray",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "dex",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 6
+          },
+          "attackType": "ranged",
+          "kind": "attack_roll",
+          "name": "Necrotic Ray",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 6,
+                  "dieSize": 6
+                },
+                "kind": "fixed",
+                "static": 21
+              },
+              "damageType": "necrotic",
+              "kind": "damage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 60,
+            "normal": 60
+          }
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

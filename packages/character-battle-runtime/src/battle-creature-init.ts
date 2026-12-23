@@ -4,6 +4,7 @@ import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
+  battleAmmunitionStock,
   battleAvailableDruidWildShapeKnownForms,
   wildShapeKnownFormsIssueMessage,
   characterBattleResourceMaxPointsForExecutionFacts,
@@ -31,6 +32,7 @@ import {
   type CharacterZeroHpLifecycleInit,
   type CharacterId,
   type CombatantId,
+  type BattleAmmunitionStock,
   type BattleCreatureInit,
   type BattleDruidWildShapeKnownForm,
   type InitiativeScore,
@@ -82,6 +84,7 @@ import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import { Array as EffectArray, Equal, Match, Option, Result } from "effect";
 import {
+  ammunitionMagicForBattle,
   battleCreatureInitIssue,
   battleCreatureInitIssueFromLeaves,
   battleCreatureInitIssueLeaves,
@@ -122,6 +125,19 @@ export type BattleSheetHistory =
   | CharacterSheet["build"]["development"]
   | undefined;
 
+/**
+ * The ammunition a character carries into a battle. Magic ammunition names its
+ * template variant, such as `magic_item_ammunition_plus_1`; the variant's
+ * mechanics come from the Unit catalog.
+ */
+export type CharacterBattleAmmunitionStockInput = Omit<
+  BattleAmmunitionStock,
+  "magic"
+> & {
+  /** Omission means nonmagical ammunition. */
+  readonly magicVariantId?: string;
+};
+
 export type CharacterBuildCreatureInput = {
   readonly combatantId: CombatantId;
   readonly characterId: CharacterId;
@@ -141,7 +157,7 @@ export type CharacterBuildCreatureInput = {
   readonly heroicInspiration?: CharacterBattleCreatureInit["heroicInspiration"];
   readonly exhaustionLevel?: CharacterBattleCreatureInit["exhaustionLevel"];
   readonly druidWildShapeAvailableForms?: readonly StatBlockRecord[];
-  readonly ammunitionStocks: CharacterBattleCreatureInit["ammunitionStocks"];
+  readonly ammunitionStocks: readonly CharacterBattleAmmunitionStockInput[];
   readonly armorClassBaseChoices?:
     | {
         readonly kind: "currentEquipment";
@@ -398,6 +414,20 @@ function heldItemExecutionInitFromBuild(
   });
 }
 
+function characterBattleAmmunitionStocks(input: {
+  readonly ammunitionStocks: readonly CharacterBattleAmmunitionStockInput[];
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<readonly BattleAmmunitionStock[], BattleCreatureInitIssue> {
+  return Result.all(
+    input.ammunitionStocks.map(({ ammunition, remaining, magicVariantId }) =>
+      Result.map(
+        ammunitionMagicForBattle(magicVariantId, input.unitLibrary),
+        (magic) => battleAmmunitionStock(ammunition, remaining, magic),
+      ),
+    ),
+  );
+}
+
 export function battleCreatureInitFromCharacterBuild(
   input: CharacterBuildCreatureInput & {
     readonly unitLibrary: UnitCatalog;
@@ -591,6 +621,8 @@ export function battleCreatureInitFromCharacterBuild(
         druidWildShapeProjection,
       );
 
+    const ammunitionStocks = yield* characterBattleAmmunitionStocks(input);
+
     return {
       combatantId: input.combatantId,
       displayName: input.displayName,
@@ -617,7 +649,7 @@ export function battleCreatureInitFromCharacterBuild(
         currentHp,
         maxHp,
         tempHp: input.tempHp ?? Hp(0),
-        ammunitionStocks: input.ammunitionStocks,
+        ammunitionStocks,
         ...(input.conditions === undefined
           ? {}
           : { conditions: input.conditions }),

@@ -19,6 +19,8 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-haste-positive
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
 import { recordLoadingWeaponFireInAttackAction } from "./loading-weapon.ts";
 import {
   combatantConditions,
@@ -34,6 +36,7 @@ import type {
   ActionEconomyState,
   RuntimeActionResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
+import { criticalHitsOnWearerApply } from "@dnd/shared-algebras/armor-magic-algebra";
 import {
   applyCondition,
   hasCondition,
@@ -58,7 +61,7 @@ import {
   type RolledDiceGroup,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 
-import { difficultyClass } from "@dnd/shared/types";
+import { difficultyClass, type MovementFeet } from "@dnd/shared/types";
 
 import { Match } from "effect";
 import type {
@@ -105,6 +108,7 @@ import {
 import { extendSavingThrowOngoingFeatures } from "./attack-roll.ts";
 
 import {
+  combatantArmorMagicInEffect,
   grappledBy,
   normalizeBattleGrapples,
 } from "./creature-state-leaves.ts";
@@ -270,9 +274,13 @@ import {
 } from "./attack-spell-damage-roll-ability-modifier.ts";
 import {
   SHOVE_PUSH_DISTANCE_FEET,
-  UNCONSCIOUS_ATTACK_CRITICAL_DISTANCE_FEET,
+  AUTOMATIC_CRITICAL_HIT_DISTANCE_FEET,
 } from "./domain-constants.ts";
-import { attackTargetDistanceFeet } from "./attack-spatial.ts";
+import {
+  attackTargetDistanceFeet,
+  spellAttackTargetDistanceFeet,
+  type RuntimeSpellProcedure,
+} from "./attack-spatial.ts";
 import {
   helpAttackAllyChoices,
   helpAttackAllyHole,
@@ -2496,8 +2504,17 @@ export function attackRollIsCriticalHit(
   );
 }
 
+// SRD magic-items.md, "Adamantine Armor": "While you're wearing it, any
+// Critical Hit against you becomes a normal hit."
+function combatantCanTakeCriticalHits(
+  state: BattleState,
+  target: BattleCreatureState,
+): boolean {
+  return criticalHitsOnWearerApply(combatantArmorMagicInEffect(state, target));
+}
+
 export function attackRollHitIsCritical(input: {
-  readonly battle: CombatantConditionsBattle;
+  readonly battle: BattleState;
   readonly roll: AttackRollResult;
   readonly criticalThreshold: CriticalHitThreshold;
   readonly hit: boolean;
@@ -2506,25 +2523,66 @@ export function attackRollHitIsCritical(input: {
   readonly attack: SupportedAttackActionOption;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
 }): boolean {
-  if (!input.hit) return false;
-  if (attackRollIsCriticalHit(input.roll, input.criticalThreshold)) return true;
-  if (
-    !hasCondition(
-      combatantConditions(input.battle, input.target),
-      "unconscious",
+  if (!input.hit || !combatantCanTakeCriticalHits(input.battle, input.target))
+    return false;
+  return (
+    attackRollIsCriticalHit(input.roll, input.criticalThreshold) ||
+    creatureTakesAutomaticCriticalHit(
+      input.battle,
+      input.target,
+      attackTargetDistanceFeet(
+        input.targetSpatialFacts,
+        input.attackerId,
+        input.target.combatantId,
+        input.attack,
+      ),
     )
+  );
+}
+
+/** Whether a spell attack's hit on this creature is a Critical Hit. */
+export function spellAttackRollHitIsCritical(input: {
+  readonly battle: BattleState;
+  readonly roll: AttackRollResult;
+  readonly hit: boolean;
+  readonly attackerId: CombatantId;
+  readonly target: BattleCreatureState;
+  readonly invocation: RuntimeSpellProcedure;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+}): boolean {
+  if (!input.hit || !combatantCanTakeCriticalHits(input.battle, input.target))
+    return false;
+  return (
+    attackRollIsCriticalHit(input.roll) ||
+    creatureTakesAutomaticCriticalHit(
+      input.battle,
+      input.target,
+      spellAttackTargetDistanceFeet(
+        input.targetSpatialFacts,
+        input.attackerId,
+        input.target.combatantId,
+        input.invocation,
+      ),
+    )
+  );
+}
+
+// SRD Paralyzed and Unconscious, "Automatic Critical Hits": "Any attack roll
+// that hits you is a Critical Hit if the attacker is within 5 feet of you."
+function creatureTakesAutomaticCriticalHit(
+  battle: CombatantConditionsBattle,
+  target: BattleCreatureState,
+  attackerDistanceFeet: MovementFeet | null,
+): boolean {
+  if (
+    attackerDistanceFeet === null ||
+    Number(attackerDistanceFeet) > Number(AUTOMATIC_CRITICAL_HIT_DISTANCE_FEET)
   )
     return false;
-
-  const distanceFeet = attackTargetDistanceFeet(
-    input.targetSpatialFacts,
-    input.attackerId,
-    input.target.combatantId,
-    input.attack,
-  );
+  const conditions = combatantConditions(battle, target);
   return (
-    distanceFeet !== null &&
-    Number(distanceFeet) <= Number(UNCONSCIOUS_ATTACK_CRITICAL_DISTANCE_FEET)
+    hasCondition(conditions, "paralyzed") ||
+    hasCondition(conditions, "unconscious")
   );
 }
 

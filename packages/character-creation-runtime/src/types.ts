@@ -725,7 +725,10 @@ const CharacterEquipmentItemUnitId =
   Brand.nominal<CharacterEquipmentItemUnitId>();
 
 export type CharacterEquipmentItemUnitIdIssue = {
-  readonly tag: "characterEquipmentItemUnitIdEmpty";
+  readonly tag:
+    | "characterEquipmentItemUnitIdEmpty"
+    /** "+" starts an item id's magic variant, so a Unit id can't hold one. */
+    | "characterEquipmentItemUnitIdHasVariantSeparator";
   readonly value: string;
 };
 
@@ -736,9 +739,14 @@ export function characterEquipmentItemUnitId(
   CharacterEquipmentItemUnitIdIssue
 > {
   const unitId = Schema.decodeUnknownResult(UnitIdSchema)(value);
-  return Result.isSuccess(unitId)
-    ? Result.succeed(CharacterEquipmentItemUnitId(unitId.success))
-    : Result.fail({ tag: "characterEquipmentItemUnitIdEmpty", value });
+  if (Result.isFailure(unitId))
+    return Result.fail({ tag: "characterEquipmentItemUnitIdEmpty", value });
+  return value.includes("+")
+    ? Result.fail({
+        tag: "characterEquipmentItemUnitIdHasVariantSeparator",
+        value,
+      })
+    : Result.succeed(CharacterEquipmentItemUnitId(unitId.success));
 }
 
 export function characterEquipmentItemUnitIdFromLoadoutEquipmentUnitId(
@@ -816,16 +824,47 @@ export function toolProficiencyId(
   return ToolProficiencyId(value);
 }
 
+/**
+ * The id of a magic template variant applied to a base item, such as
+ * `magic_item_weapon_plus_1` ("Weapon, +1") on a Longsword.
+ */
+export type CharacterEquipmentMagicVariantId = string &
+  Brand.Brand<"CharacterEquipmentMagicVariantId">;
+const CharacterEquipmentMagicVariantId =
+  Brand.nominal<CharacterEquipmentMagicVariantId>();
+
+export function characterEquipmentMagicVariantId(value: string): Result.Result<
+  CharacterEquipmentMagicVariantId,
+  {
+    readonly tag: "characterEquipmentMagicVariantIdEmpty";
+    readonly value: string;
+  }
+> {
+  return Result.isSuccess(Schema.decodeUnknownResult(UnitIdSchema)(value))
+    ? Result.succeed(CharacterEquipmentMagicVariantId(value))
+    : Result.fail({ tag: "characterEquipmentMagicVariantIdEmpty", value });
+}
+
 export type CharacterEquipmentItemSource<
   Slot extends CharacterEquipmentItemSlot = CharacterEquipmentItemSlot,
 > = {
   readonly slot: Slot;
   readonly unitId: CharacterEquipmentItemUnitId;
+  /** Omission means the item is the base item, with no magic template. */
+  readonly magicVariantId?: CharacterEquipmentMagicVariantId;
 };
 
+/**
+ * An owned item's id: its slot and base Unit, then `+` and the magic template
+ * variant it carries, if any (`main:weapon_longsword+magic_item_weapon_plus_1`).
+ * Owned quantities, loadout references and Battle objects all key on it, so a
+ * +1 Longsword and a plain Longsword are separate items.
+ */
 export type CharacterEquipmentItemIdText<
   Slot extends CharacterEquipmentItemSlot = CharacterEquipmentItemSlot,
-> = `${Slot}:${CharacterEquipmentItemUnitId}`;
+> =
+  | `${Slot}:${CharacterEquipmentItemUnitId}`
+  | `${Slot}:${CharacterEquipmentItemUnitId}+${CharacterEquipmentMagicVariantId}`;
 export type CharacterEquipmentItemId<
   Slot extends CharacterEquipmentItemSlot = CharacterEquipmentItemSlot,
 > = CharacterEquipmentItemIdText<Slot> &
@@ -841,6 +880,11 @@ export type CharacterEquipmentItemIdIssue =
       readonly tag: "characterEquipmentItemIdUnitIdEmpty";
       readonly value: string;
       readonly slot: CharacterEquipmentItemSlot;
+    }
+  | {
+      readonly tag: "characterEquipmentItemIdMagicVariantEmpty";
+      readonly value: string;
+      readonly slot: CharacterEquipmentItemSlot;
     };
 
 export function characterEquipmentItemId<
@@ -849,8 +893,21 @@ export function characterEquipmentItemId<
   // Template evidence is local to the source/key isomorphism: slot is narrowed
   // to the item slot literal and unitId is already branded non-empty.
   return CharacterEquipmentItemId(
-    `${source.slot}:${source.unitId}` as CharacterEquipmentItemIdText<Slot>,
+    `${source.slot}:${characterEquipmentItemStockKey(source)}` as CharacterEquipmentItemIdText<Slot>,
   ) as CharacterEquipmentItemId<Slot>;
+}
+
+/**
+ * What one owned item is, whatever slot names it: its base Unit and any magic
+ * template variant. A main-hand and an off-hand reference to the same weapon
+ * draw on one stock.
+ */
+export function characterEquipmentItemStockKey(
+  source: Omit<CharacterEquipmentItemSource, "slot">,
+): string {
+  return source.magicVariantId === undefined
+    ? source.unitId
+    : `${source.unitId}+${source.magicVariantId}`;
 }
 
 export function parseCharacterEquipmentItemId(
@@ -866,12 +923,30 @@ export function parseCharacterEquipmentItemId(
     });
   }
 
-  const unitIdText = value.slice(slot.length + 1);
+  const itemText = value.slice(slot.length + 1);
+  const variantSeparator = itemText.indexOf("+");
+  const unitIdText =
+    variantSeparator === -1 ? itemText : itemText.slice(0, variantSeparator);
   const unitId = characterEquipmentItemUnitId(unitIdText);
-  return Result.isSuccess(unitId)
-    ? Result.succeed({ slot, unitId: unitId.success })
+  if (Result.isFailure(unitId))
+    return Result.fail({
+      tag: "characterEquipmentItemIdUnitIdEmpty",
+      value,
+      slot,
+    });
+  if (variantSeparator === -1)
+    return Result.succeed({ slot, unitId: unitId.success });
+  const magicVariantId = characterEquipmentMagicVariantId(
+    itemText.slice(variantSeparator + 1),
+  );
+  return Result.isSuccess(magicVariantId)
+    ? Result.succeed({
+        slot,
+        unitId: unitId.success,
+        magicVariantId: magicVariantId.success,
+      })
     : Result.fail({
-        tag: "characterEquipmentItemIdUnitIdEmpty",
+        tag: "characterEquipmentItemIdMagicVariantEmpty",
         value,
         slot,
       });

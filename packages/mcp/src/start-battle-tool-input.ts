@@ -12,7 +12,8 @@ import {
   type CombatantId,
   type InitiativeScore,
 } from "@dnd/battle-runtime";
-import { Hp, type Hp as HpType } from "@dnd/shared/types";
+import type { CharacterBattleAmmunitionStockInput } from "@dnd/character-battle-runtime";
+import { Hp, resourceCount, type Hp as HpType } from "@dnd/shared/types";
 import {
   AmmunitionKindSchema,
   StatBlockId,
@@ -38,6 +39,16 @@ const AmmunitionStockArgsSchema = Schema.Struct({
   ammunition: AmmunitionKindSchema,
   remaining: NonNegativeIntegerSchema,
 });
+const CharacterAmmunitionStockArgsSchema = AmmunitionStockArgsSchema.pipe(
+  Schema.fieldsAssign({
+    magicVariantId: Schema.optionalKey(NonEmptyTrimmedStringSchema).pipe(
+      Schema.annotate({
+        description:
+          "Magic ammunition's template variant, such as magic_item_ammunition_plus_1. Omit it for nonmagical ammunition. Give each kind and bonus its own stock.",
+      }),
+    ),
+  }),
+);
 const CharacterSessionCombatantArgsSchema = Schema.Struct({
   kind: Schema.Literal("characterSession"),
   characterId: NonEmptyTrimmedStringSchema.pipe(
@@ -57,7 +68,7 @@ const CharacterSessionCombatantArgsSchema = Schema.Struct({
       description: "Caller-supplied Initiative score.",
     }),
   ),
-  ammunitionStocks: Schema.Array(AmmunitionStockArgsSchema).pipe(
+  ammunitionStocks: Schema.Array(CharacterAmmunitionStockArgsSchema).pipe(
     Schema.annotate({
       description:
         "Explicit carried ammunition stock. Use an empty array when the character carries none.",
@@ -179,7 +190,7 @@ export type CharacterSessionCombatantToolInput = {
   readonly characterId: CharacterId;
   readonly combatantId: CombatantId;
   readonly initiative: InitiativeScore;
-  readonly ammunitionStocks: readonly BattleAmmunitionStock[];
+  readonly ammunitionStocks: readonly CharacterBattleAmmunitionStockInput[];
 };
 
 export type StatBlockCombatantToolInput = {
@@ -257,10 +268,10 @@ export function decodeBattleCombatant(
       characterId: characterId(combatant.characterId),
       combatantId: combatantId(combatant.combatantId),
       initiative: initiativeScore(combatant.initiative),
-      ammunitionStocks: combatant.ammunitionStocks.map(
-        ({ ammunition, remaining }) =>
-          battleAmmunitionStock(ammunition, remaining),
-      ),
+      ammunitionStocks: combatant.ammunitionStocks.map((stock) => ({
+        ...stock,
+        remaining: resourceCount(stock.remaining),
+      })),
     };
   }
   return {
