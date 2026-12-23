@@ -67,13 +67,16 @@ module battleRuntimeCasterSightMbt {
     nondet sharedSurfaceContact = Set(true, false).oneOf()
     val facts: ObserverSightFacts = {
       observerBlinded: casterBlinded,
+      observerUnconscious: false,
       targetHidden: false,
       targetInvisible: targetInvisible and not(targetInvisibilityDenied),
-      observerSeesInvisible: casterSeesInvisible,
+      targetEthereal: false,
+      observerSeesInvisibleAndEthereal: casterSeesInvisible,
       blindsightRange: blindsightRange,
       truesightRange: truesightRange,
       darkvisionRange: darkvisionRange,
       darkvisionUnimpededByMagicalDarkness: false,
+      normalSightInTheDarkRange: 0,
       tremorsenseRange: tremorsenseRange,
       hasSpatialFacts: hasSpatialFacts,
       spatial: {

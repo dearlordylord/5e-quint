@@ -30,6 +30,7 @@ import type { ArmorClass } from "@dnd/shared-algebras/armor-class-values";
 import type { AttackOnceOrDashDisengageHideUtilizeActionRestriction } from "@dnd/shared-algebras/action-economy-algebra";
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
+import type { CreatureType } from "@dnd/shared/game-facts";
 import type { CreatureTypeProtectionPolicy } from "@dnd/shared/creature-type-protection";
 import type {
   AbilityModifier,
@@ -124,6 +125,21 @@ export type BattleEffectOccurrenceTemplate<E> = E extends unknown
     }
   : never;
 export type BattleSpellEffectBase = BattleActiveEffectSource;
+/**
+ * What a spell does to keep its creature's movement free (Freedom of
+ * Movement): Difficult Terrain costs it nothing extra, and spells and other
+ * magical effects can't reduce its Speed or give it the Paralyzed or
+ * Restrained condition. Spending `restraintEscapeCostFeet` of movement ends a
+ * nonmagical restraint, such as a grapple.
+ */
+export type UnhinderedMovementEffect = BattleSpellEffectBase & {
+  readonly kind: "unhinderedMovement";
+  readonly restraintEscapeCostFeet: MovementFeet;
+  readonly expiresAt: Extract<
+    BattleActiveEffectExpiration,
+    { readonly kind: "duration" }
+  >;
+};
 export type SpellDamageZeroHitPointProtectionEffect = BattleSpellEffectBase & {
   readonly kind: "spellDamageZeroHitPointProtection";
   readonly expiresAt: Extract<
@@ -231,10 +247,45 @@ export type SpellTurnEndDamage = {
   readonly expr: DiceExpr;
   readonly damageType: DamageType;
 };
+export type SpellMeleeHitRetaliatoryDamage = {
+  readonly expr: DiceExpr;
+  readonly damageType: DamageType;
+};
 export type SpellTurnStartDamageSave = {
   readonly ability: Ability;
   readonly dc: DcSource;
   readonly successEnds: "spell";
+};
+/**
+ * A creature's save at the start of each of its turns that makes it take the
+ * Dodge action on that turn when it fails (Bestow Curse).
+ */
+export type SpellTurnStartDodgeSave = {
+  readonly ability: Ability;
+  readonly dc: DcSource;
+  readonly failureForces: "dodge";
+};
+/** What a curse does to the creature under it: the caster picks one. */
+export type SpellCurse =
+  /** Disadvantage on ability checks and saving throws made with the ability. */
+  | { readonly kind: "abilityDisadvantage"; readonly ability: Ability }
+  /** Disadvantage on attack rolls against the curse's caster. */
+  | { readonly kind: "attacksAgainstCasterDisadvantage" }
+  | {
+      readonly kind: "turnStartDodge";
+      readonly save: SpellTurnStartDodgeSave;
+    };
+/** How long a curse lasts; the casting's level decides which. */
+export type SpellCurseExpiration = Extract<
+  BattleActiveEffectExpiration,
+  { readonly kind: "concentration" | "duration" | "untilDispelled" }
+>;
+export type SpellCurseActiveEffect = BattleSpellEffectBase & {
+  readonly kind: "spellCurse";
+  /** The spell that made it: castings of one spell don't combine. */
+  readonly spellCombiningKey: SpellCombiningKey;
+  readonly curse: SpellCurse;
+  readonly expiresAt: SpellCurseExpiration;
 };
 export type MarkedDamageRiderRetargetTiming = "sameTurn" | "laterTurn";
 export type BattleTurnAnchor = {
@@ -490,6 +541,21 @@ export type ConditionEffectEndTurnSaveEnd = {
   readonly heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider;
   /** Whether taking damage also offers the save, and with what roll mode. */
   readonly damageSave: null | { readonly rollMode: "advantage" };
+  /**
+   * The save is only made when the creature ends its turn where it has no line
+   * of sight to the effect's source (Fear). The table says whether it has.
+   */
+  readonly onlyWithoutLineOfSightToSource?: true;
+};
+/**
+ * A condition effect the creature saves against each time it takes damage,
+ * ending it on a success.
+ */
+export type ConditionEffectDamageSaveEnd = {
+  readonly kind: "damageSave";
+  readonly commandReactionCost?: "controllerReaction";
+  readonly save: SpellConditionRepeatSave;
+  readonly heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider;
 };
 /**
  * A condition effect whose end-of-turn saves are counted: enough successes
@@ -517,11 +583,45 @@ export type ConditionEffectEnd =
   | ConditionEffectTargetActionEnd
   | ConditionEffectRepeatSaveEnd
   | ConditionEffectEndTurnSaveEnd
+  | ConditionEffectDamageSaveEnd
   | ConditionEffectCountedEndTurnSaveEnd;
+
+/**
+ * On each of its turns, while it has the Frightened condition, the creature
+ * takes the Dash action and moves away from the effect's source, unless it has
+ * nowhere to move (Fear). The rest of its turn is its own.
+ */
+export type DashAwayFromSourceTurnRestriction = {
+  readonly kind: "dashAwayFromSource";
+  /**
+   * The last turn the creature dealt with the restriction on: it has taken the
+   * Dash and still has to move, or it is done for that turn.
+   */
+  readonly lastFlight: null | {
+    readonly turn: BattleTurnAnchor;
+    readonly stage: "dashed" | "done";
+  };
+};
+
+/**
+ * The effect holds the creature in a harmless demiplane, off the battlefield
+ * (Banishment). When the effect ends the creature is back, unless the spell
+ * lasted its full duration and the creature is of one of these types: it goes
+ * to a plane associated with its type instead.
+ */
+export type SpellDemiplaneTransport = {
+  readonly kind: "harmlessDemiplane";
+  readonly typesGoneAfterFullDuration: ReadonlyNonEmptyArray<CreatureType>;
+};
 
 type ConditionActiveEffectFields = BattleActiveEffectSource &
   BattleReplayAddressableEffect & {
     readonly kind: "condition";
+    /**
+     * Present when a spell gives the conditions: they are a magical effect's.
+     * A feature's or a monster's nonmagical condition leaves it out.
+     */
+    readonly magical?: true;
     /** Damage the creature takes at the start of each of its turns. */
     readonly turnStartDamage: SpellConditionTurnStartDamage | null;
     /** Limits what the creature can do on its turns. */
@@ -533,11 +633,13 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
        * On each of its turns the creature moves as far from the effect's
        * source as it can, and then its turn ends (Turn Undead).
        */
-      | { readonly kind: "moveAwayFromSource" };
+      | { readonly kind: "moveAwayFromSource" }
+      | DashAwayFromSourceTurnRestriction;
     /** The linked Incapacitated and Speed 0 consequences of Charmed. */
     readonly speed: null | { readonly kind: "zeroWhileCharmed" };
     /** "While Poisoned, the target can't regain Hit Points." */
     readonly preventsHitPointRegain?: true;
+    readonly transport?: SpellDemiplaneTransport;
   };
 
 /**
@@ -546,6 +648,13 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
  */
 export type ConditionActiveEffect = ConditionActiveEffectFields &
   (
+    | {
+        /** Turn Undead's movement lasts even when both conditions are prevented. */
+        readonly conditions: readonly [];
+        readonly turnRestriction: { readonly kind: "moveAwayFromSource" };
+        readonly end: ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd;
+        readonly expiresAt: BattleActiveEffectExpiration;
+      }
     | {
         readonly conditions: ReadonlyNonEmptyArray<Condition>;
         readonly end:
@@ -556,6 +665,7 @@ export type ConditionActiveEffect = ConditionActiveEffectFields &
           | ConditionEffectShakeEnd
           | ConditionEffectFollowUpSaveEnd
           | ConditionEffectEndTurnSaveEnd
+          | ConditionEffectDamageSaveEnd
           | ConditionEffectCountedEndTurnSaveEnd;
         readonly expiresAt: BattleActiveEffectExpiration;
       }
@@ -650,6 +760,7 @@ export type BattleActiveEffect = (
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       } & SelfTransformationModeEffectPayload)
   | SpellShapeShiftedFormActiveEffect
+  | SpellCurseActiveEffect
   | ControlledVerticalSuspensionActiveEffect
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
@@ -702,6 +813,28 @@ export type BattleActiveEffect = (
         BattleActiveEffectExpiration,
         { readonly kind: "concentration" }
       > & { readonly durationTicks: ElapsedTimeTicks };
+    })
+  | (BattleSpellEffectBase & {
+      /**
+       * Attack rolls and ability checks in the mode, whatever their ability,
+       * with a save at the end of each of the creature's turns: a failure
+       * deals the damage again and a success ends the spell on it
+       * (Phantasmal Killer).
+       */
+      readonly kind: "attackAndAbilityCheckRollModeEndTurnSave";
+      readonly spellCombiningKey: SpellCombiningKey;
+      readonly mode: AttackRollMode;
+      readonly save: SpellConditionRepeatSave;
+      readonly damage: SpellTurnEndDamage;
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
+      /** The caster's Concentration, or its full duration from a glyph. */
+      readonly expiresAt:
+        | (Extract<
+            BattleActiveEffectExpiration,
+            { readonly kind: "concentration" }
+          > & { readonly durationTicks: ElapsedTimeTicks })
+        | Extract<BattleActiveEffectExpiration, { readonly kind: "duration" }>;
     })
   | (BattleSpellEffectBase &
       BattleReplayAddressableEffect & {
@@ -868,6 +1001,28 @@ export type BattleActiveEffect = (
         { readonly kind: "endOfTurn" }
       >;
     })
+  | (BattleSpellEffectBase & {
+      /**
+       * A spell on its caster that deals damage back to a creature whose melee
+       * attack roll hits the caster from within a distance, and that sheds
+       * light while it lasts.
+       */
+      readonly kind: "meleeHitRetaliatoryDamage";
+      readonly damage: SpellMeleeHitRetaliatoryDamage;
+      readonly attackerWithinFeet: MovementFeet;
+      readonly light: {
+        readonly brightRadiusFeet: MovementFeet;
+        readonly dimAdditionalFeet: MovementFeet;
+      };
+      /** The spell that made it: castings of one spell don't combine. */
+      readonly spellCombiningKey: SpellCombiningKey;
+      /** The turn the spell was cast on: with its procedure, its casting. */
+      readonly castOn: BattleTurnAnchor;
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "duration" }
+      >;
+    })
   | ((BattleSpellEffectBase | BattleUnitFeatureEffectBase) & {
       readonly kind: "opportunityAttackDenied";
       readonly expiresAt: BattleActiveEffectExpiration;
@@ -898,6 +1053,7 @@ export type BattleActiveEffect = (
       >;
     })
   | SpellDamageZeroHitPointProtectionEffect
+  | UnhinderedMovementEffect
   | (BattleSpellEffectBase & {
       readonly kind: "duplicateHitInterception";
       readonly remainingDuplicates: DuplicateHitInterceptionDuplicateCount;
@@ -909,6 +1065,21 @@ export type BattleActiveEffect = (
   | (BattleSpellEffectBase & {
       readonly kind: "hitPointRegainPrevented";
       readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  /** Dice rolled for Hit Points its creature regains count as their maximum. */
+  | (BattleSpellEffectBase & {
+      readonly kind: "hitPointRegainMaximized";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      >;
+    })
+  | (BattleSpellEffectBase & {
+      readonly kind: "deathSavingThrowAdvantage";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "concentration" }
+      >;
     })
   | (BattleSpellEffectBase & {
       readonly kind: "invisibleBenefitDenied";
@@ -1096,6 +1267,12 @@ export type BattleActiveEffect = (
       BattleReplayAddressableEffect & {
         readonly kind: "grantedAreaSaveDamageAction";
         readonly damageType: DamageType;
+        /**
+         * The area the spell set up at casting, under which each strike's
+         * point falls (Call Lightning's storm cloud). A spell whose area
+         * moves with the creature it is attached to has none.
+         */
+        readonly hostAreaId?: BattleAreaId;
         /** The turn the spell was cast on: with its procedure, its casting. */
         readonly castOn: BattleTurnAnchor;
         readonly expiresAt: Extract<
@@ -1171,6 +1348,7 @@ export type BattleActiveEffect = (
 export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "abilityCheckRollMode",
   "abilityD20TestRollModeEndTurnSave",
+  "attackAndAbilityCheckRollModeEndTurnSave",
   "magicSuppressionEmanation",
   "bardicInspirationDie",
   "perceptionGatedAttackRollDefense",
@@ -1195,11 +1373,14 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "heldLight",
   "hitPointMaximumIncrease",
   "hitPointRegainPrevented",
+  "hitPointRegainMaximized",
+  "deathSavingThrowAdvantage",
   "invisibleBenefitDenied",
   "fixedCostMovementReplacement",
   "magicalDarknessPointOrigin",
   "duplicateHitInterception",
   "spellDamageZeroHitPointProtection",
+  "unhinderedMovement",
   "spellEmanationAura",
   "nextAttackRollAgainstSelf",
   "nextAttackRollBySelf",
@@ -1224,6 +1405,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellConcentrationDuration",
   "spellCreatedHeldObject",
   "spellCreatureSizeChange",
+  "spellCurse",
   "spellDamageReduction",
   "spellBonusActionStandardAction",
   "spellEndTargetState",
@@ -1234,6 +1416,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "spellObjectContactDamage",
   "spellShapeShiftedForm",
   "spellTurnEndDamage",
+  "meleeHitRetaliatoryDamage",
   "spellTurnStartDamageAndSave",
   "spellWeaponAttackOverride",
   "spellWeaponDamageRider",

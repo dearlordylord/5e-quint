@@ -385,7 +385,8 @@ describe("Aura of Courage and Aura of Devotion", () => {
       if (resolved.tag !== "resolved") throw new Error("Expected the cast.");
       return requireCombatant(resolved.state, spellTargetId).activeEffects.some(
         (effect) =>
-          effect.kind === "condition" && effect.conditions.includes("charmed"),
+          effect.kind === "condition" &&
+          effect.conditions.some((condition) => condition === "charmed"),
       );
     };
     expect(charmed([])).toBe(true);

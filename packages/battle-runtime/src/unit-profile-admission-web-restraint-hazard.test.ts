@@ -1,3 +1,4 @@
+import { withUnhinderedMovement } from "./freedom-of-movement.test-support.ts";
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -323,6 +324,18 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
     expect(battlePerceptionRollModeForObscurement("lightlyObscured")).toBe(
       "disadvantage",
     );
+  });
+
+  test("Freedom of Movement stops the web restraining a creature", () => {
+    const freed = withUnhinderedMovement(
+      failedWebEntrySession().state,
+      spellTargetId,
+    );
+    expect(
+      withDerivedConditions(requireCombatant(freed, spellTargetId)),
+    ).toMatchObject({
+      conditions: expect.objectContaining({ restrained: false }),
+    });
   });
 
   test("entry save failure restrains and records first-entry resolution for the turn", () => {

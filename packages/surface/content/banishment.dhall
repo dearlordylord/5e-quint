@@ -14,22 +14,17 @@
 --   "Using a Higher-Level Spell Slot. You can target one additional
 --    creature for each spell slot level above 4."
 --
--- ZERO-WIDENING VALIDATION REFERENCE. Save gate → apply_condition
--- incapacitated + concentration 1 minute + slot-scaled target count
--- all compose with the current surface after the prior digest's
--- widenings (apply_condition atom, Incapacitated in CONDITIONS,
--- SlotScaling on choose_up_to.count).
+-- The failed save transports the creature (transport_exile) and gives it the
+-- Incapacitated condition for as long as it is there. The creature types that
+-- don't return after the full duration are in `afterFullDuration`; which plane
+-- they go to, and where, is the GM's choice.
 --
--- DM AGENDA / spatial. The "transport to a harmless demiplane" is
--- spatial/narrative (ARCHITECTURE.md §1): location changes are
--- caller-owned. The mechanical state while there — Incapacitated
--- for the concentration window — is the deterministic core and is
--- what we encode. "Reappears in the space it left or in the nearest
--- unoccupied space" is likewise spatial (positioning resolved by
--- session). The creature-type permanent-exile clause (Aberration /
--- Celestial / Elemental / Fey / Fiend → "transported to a random
--- location on a plane, GM's choice") is explicitly GM-owned per
--- RAW and omitted.
+-- The table places a creature that comes back: in the space it left, or in the
+-- nearest unoccupied space.
+
+let AfterFullDuration
+    : Type
+    = { creatureTypes : List Text, destination : Text }
 
 let banishment =
       { kind = "spell"
@@ -37,7 +32,7 @@ let banishment =
       , name = "Banishment"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-A-D#Banishment"
+          , section = "spells.md#Banishment"
           }
 
       , mechanics =
@@ -77,8 +72,29 @@ let banishment =
                 , ability = "cha"
                 , dc = { kind = "caster_spell_save_dc" }
                 , onFail =
-                    { kind = "apply_condition"
-                    , condition = "incapacitated"
+                    { kind = "composite"
+                    , effects =
+                        [ { kind = "transport_exile"
+                            , destination = Some "demiplane"
+                            , afterFullDuration = Some
+                                { creatureTypes =
+                                    [ "aberration"
+                                    , "celestial"
+                                    , "elemental"
+                                    , "fey"
+                                    , "fiend"
+                                    ]
+                                , destination =
+                                    "plane_associated_with_creature_type"
+                                }
+                            , condition = None Text
+                            }
+                        , { kind = "apply_condition"
+                            , destination = None Text
+                            , afterFullDuration = None AfterFullDuration
+                            , condition = Some "incapacitated"
+                            }
+                        ]
                     }
                 , onSuccess = { kind = "none" }
                 }

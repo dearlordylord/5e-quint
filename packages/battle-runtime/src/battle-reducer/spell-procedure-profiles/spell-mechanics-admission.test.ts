@@ -30,6 +30,7 @@ import {
   type SpellProcedureMechanicsAdmissionDeclaration,
   type SpellProcedureMechanicsEvidence,
 } from "./spell-mechanics-admission.ts";
+import { admitRegisteredSpellProcedureMechanics } from "./admission-registry.ts";
 import type { BattleSpellProcedureKey } from "../../character-execution.ts";
 
 const spellMechanics = spellRecord("fire_bolt").mechanics;
@@ -145,6 +146,42 @@ describe("battle spell static mechanics admission", () => {
         reason: { kind: "unownedMechanicsFacet", facet: "saveCoverBenefit" },
       });
     }
+  });
+
+  test("a save gate that names a failing creature type is owned only by a procedure that carries it", () => {
+    const failingPlants = (id: "sacred_flame" | "hold_person") => {
+      const spell = spellRecord(id);
+      if (
+        spell.mechanics.family !== "activation" ||
+        spell.mechanics.phases[0].kind !== "save_gate"
+      )
+        throw new Error("Expected activation save gate mechanics.");
+      const { mechanics } = decodeSpellRecordForTest({
+        ...spell,
+        mechanics: {
+          ...spell.mechanics,
+          phases: [
+            {
+              ...spell.mechanics.phases[0],
+              autoFailIfTarget: {
+                kind: "creature_type",
+                creatureType: "plant",
+              },
+            },
+          ],
+        },
+      });
+      return admitRegisteredSpellProcedureMechanics({
+        mechanics,
+        spellDefinitionRuleFacts: projectSpellDefinitionRuleFacts(mechanics),
+      });
+    };
+
+    expect(failingPlants("sacred_flame").tag).toBe("admitted");
+    expect(failingPlants("hold_person")).toEqual({
+      tag: "notBattleOwned",
+      reason: { kind: "unownedMechanicsFacet", facet: "autoFailIfTarget" },
+    });
   });
 
   test("keeps complete and partial evidence structurally distinct", () => {

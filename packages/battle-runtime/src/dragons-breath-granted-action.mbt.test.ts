@@ -475,7 +475,7 @@ function requestSavingThrow(
     ability: "dex",
     grantedAreaSaveDamageAction: {
       sourceCombatantId: spellCasterId,
-      lengthFeet: 15,
+      area: { kind: "attachedCreatureCone", lengthFeet: 15 },
     },
   });
   return {

@@ -818,6 +818,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   move: "Move",
   standFromProne: "Stand",
   dropProne: "Drop Prone",
+  escapeGrappleWithMovement: "Escape Grapple with Movement",
   interactWithObject: "Interact with an Object",
   pickUpHeldWeapon: "Pick Up Weapon",
   pickUpWeaponToCarry: "Pick Up Weapon to Carry",
@@ -865,6 +866,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   controlledVerticalSuspensionAltitudeControl: "Altitude Control",
   resolveFallDamageLanding: "Resolve the fall landing",
   resolveGrantedFlightEnd: "Resolve the end of a granted Fly Speed",
+  resolveMeleeHitRetaliatoryDamage: "Resolve the damage dealt back for a hit",
   creatureFalls: "Fall",
 } as const satisfies Record<
   Extract<BattleSubject, { readonly tag: "runtimeCommand" }>["command"],

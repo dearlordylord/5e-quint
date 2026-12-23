@@ -9,7 +9,7 @@ import {
   retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
 } from "./battle-runtime-transaction.ts";
-import { classLevel } from "@dnd/shared/types";
+import { classLevel, difficultyClass, movementFeet } from "@dnd/shared/types";
 import {
   BATTLE_WITHOUT_AURAS,
   combatantConditions,
@@ -155,6 +155,39 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
     );
     expect(goblinStunned(declined.state)).toBe(true);
     expect(focusUsesRemaining(declined.state)).toBe(1);
+  });
+
+  // RAW rules-glossary.md, "Grappling": the condition ends "if the grappler has
+  // the Incapacitated condition", which Stunned gives.
+  test("Stunning Strike's failed save after the damage ends the target's grapple before the window opens", () => {
+    const hit = stunningStrikeHit({
+      damageFirst: true,
+      grappledByGoblin: true,
+    });
+    expect(hit.state.grapples).toHaveLength(1);
+    const save = requireHole(
+      resolveBattleSubject({
+        state: hit.state,
+        subject: hit.subject,
+        fills: hit.fillsBeforeSave,
+      }),
+      "savingThrowOutcome",
+    );
+    const resolveSave = (succeeded: boolean) =>
+      resolveBattleSubject({
+        state: hit.state,
+        subject: hit.subject,
+        fills: [...hit.fillsBeforeSave, goblinSave(save, succeeded)],
+      });
+
+    const saveFailed = resolveSave(false);
+    if (saveFailed.tag !== "needsHoles") {
+      throw new Error(`Expected a saveFailed window, got ${saveFailed.tag}.`);
+    }
+    expect(saveFailed.state.grapples).toEqual([]);
+    expect(requireResolved(resolveSave(true)).state.grapples).toEqual(
+      hit.state.grapples,
+    );
   });
 
   test("a successful save opens no window", () => {
@@ -651,8 +684,28 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
  * with the Monk's hit on the Goblin taking Stunning Strike, ordered before
  * the damage unless `damageFirst`.
  */
-function stunningStrikeHit(input: { readonly damageFirst?: boolean } = {}) {
-  const state = monkTurnWithReadiedRay();
+function stunningStrikeHit(
+  input: {
+    readonly damageFirst?: boolean;
+    readonly grappledByGoblin?: boolean;
+  } = {},
+) {
+  const monkTurn = monkTurnWithReadiedRay();
+  const state: BattleState =
+    input.grappledByGoblin === true
+      ? {
+          ...monkTurn,
+          grapples: [
+            {
+              grapplerId: goblinId,
+              targetId: fighterId,
+              escapeDc: difficultyClass(12),
+              reachFeet: movementFeet(5),
+              hand: "left",
+            },
+          ],
+        }
+      : monkTurn;
   const subject = attackSubject(state);
   const target = requireHole(
     resolveBattleSubject({ state, subject, fills: [] }),

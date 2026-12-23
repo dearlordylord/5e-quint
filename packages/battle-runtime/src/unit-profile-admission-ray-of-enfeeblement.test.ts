@@ -5,6 +5,7 @@ import {
   assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
   battleProcedureExecutionRefForTest,
   requireOrdinaryFrontier,
+  requireResolved,
   resolveBattleSubject,
 } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-RAY-OF-ENFEEBLEMENT-D20-LIFECYCLE ray_of_enfeeblement
@@ -13,9 +14,11 @@ import {
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_D20_LIFECYCLE BATTLE.SPELL.RAY_OF_ENFEEBLEMENT_DAMAGE_PENALTY
 import { describe, expect, test } from "vitest";
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import { abilityModifier } from "@dnd/shared-algebras/armor-class-algebra";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { statBlockId } from "@dnd/shared/game-facts";
 import rayOfEnfeeblementInput from "../../surface/content/ray_of_enfeeblement.json";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
@@ -25,6 +28,7 @@ import {
   heatMetalUnitId,
   spellCasterId,
   spellTargetId,
+  statBlockCatalog,
 } from "./unit-profile-admission-catalog.test-support.ts";
 import {
   attackRollFill,
@@ -34,6 +38,8 @@ import {
   requireHole,
   requireResultHole,
   resolveWeaponAttackMiss,
+  weaponAttackRollFacts,
+  weaponAttackRollHole,
   zeroAbilityWeaponAttack,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
@@ -125,6 +131,47 @@ function resolveRayOfEnfeeblementCast(input: {
     subject: requireOrdinaryFrontier(needsSave).replaySubject,
     fills: [targetFill, saveFill],
   });
+}
+
+/**
+ * The Hobgoblin Warrior's turn after it fails the save: its Longsword uses
+ * Strength and its Longbow Dexterity.
+ */
+function hobgoblinTurnAfterFailedSave(
+  casterConditions: Parameters<typeof spellBattle>[0]["casterConditions"] = [],
+) {
+  const baseSession = spellBattle({
+    preparedSpells: [rayOfEnfeeblementSpell()],
+    spellSlots: [{ spellLevel: 2, count: 1 }],
+    casterClassLevels: [{ className: "wizard", level: 3 }],
+    casterConditions,
+    targetStatBlock: assertStatBlockForTest(
+      statBlockCatalog,
+      statBlockId("stat_block_hobgoblin_warrior"),
+    ),
+  });
+  const cast = requireResolved(
+    resolveRayOfEnfeeblementCast({ session: baseSession, succeeded: false }),
+  );
+  const targetTurn = requireResolved(
+    endTurn({ state: cast.state, actorId: spellCasterId }),
+  );
+  return battleRuntimeSessionForTest({
+    state: targetTurn.state,
+    context: baseSession.context,
+  });
+}
+
+function hobgoblinAttackRollMode(
+  session: BattleRuntimeSession,
+  attackName: "Longsword" | "Longbow",
+) {
+  return weaponAttackRollHole({
+    session,
+    attackName,
+    actorId: spellTargetId,
+    targetId: spellCasterId,
+  }).rollMode;
 }
 
 describe("Ray of Enfeeblement D20 lifecycle profile admission", () => {
@@ -360,6 +407,62 @@ describe("Ray of Enfeeblement D20 lifecycle profile admission", () => {
     expect(requireCombatant(repeated.state, spellCasterId).concentration).toBe(
       null,
     );
+  });
+
+  test("failed save gives a Stat Block's Strength attacks Disadvantage until Concentration ends", () => {
+    const session = hobgoblinTurnAfterFailedSave();
+
+    expect(hobgoblinAttackRollMode(session, "Longsword")).toBe("disadvantage");
+    expect(hobgoblinAttackRollMode(session, "Longbow")).toBeUndefined();
+
+    const afterConcentration = battleRuntimeSessionForTest({
+      state: breakBattleConcentration(session.state, spellCasterId),
+      context: session.context,
+    });
+    expect(
+      hobgoblinAttackRollMode(afterConcentration, "Longsword"),
+    ).toBeUndefined();
+  });
+
+  test("a Stat Block's Strength attack Disadvantage cancels Advantage from the target's condition", () => {
+    const session = hobgoblinTurnAfterFailedSave(["restrained"]);
+
+    expect(hobgoblinAttackRollMode(session, "Longsword")).toBe("normal");
+    expect(hobgoblinAttackRollMode(session, "Longbow")).toBe("advantage");
+  });
+
+  test("a Stat Block's Strength attack made with the Disadvantage still subtracts 1d8 from its damage", () => {
+    const session = hobgoblinTurnAfterFailedSave();
+    const { subject, targetFill, attackRoll } = weaponAttackRollFacts({
+      session,
+      attackName: "Longsword",
+      actorId: spellTargetId,
+      targetId: spellCasterId,
+    });
+    const hitFills = [
+      targetFill,
+      attackRollFill(attackRoll, {
+        total: 18,
+        naturalD20: 12,
+        rollMode: "disadvantage",
+      }),
+    ];
+    const damageRoll = requireResultHole(
+      resolveBattleSubject({ state: session.state, subject, fills: hitFills }),
+      "rolledDice",
+    );
+    const penaltyRoll = requireResultHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject,
+        fills: [...hitFills, damageRollFillWithGroups(damageRoll, [[6, 5]])],
+      }),
+      "rolledDice",
+    );
+
+    expect(penaltyRoll).toMatchObject({
+      sourceDamageRollPenalty: { affectedCombatantId: spellTargetId },
+    });
   });
 
   test("a failed Ray of Enfeeblement save opens the target's readied-spell Reaction", () => {

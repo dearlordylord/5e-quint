@@ -50,7 +50,7 @@ import {
 import {
   conditionEndTurnRepeatSaveHoleIds,
   hitPointBudgetConditionRepeatSaveSavingThrowHoleIds,
-  spellTurnStartSavingThrowOutcomeHoleId,
+  spellTurnStartSavingThrowOutcomeHoleIds,
 } from "./turn-boundary-lifecycle.ts";
 
 export function rollModifierRouteForDiscoveredAct(
@@ -905,6 +905,8 @@ function isTurnBoundaryLifecycleEffect(effect: BattleActiveEffect): boolean {
   return (
     effect.kind === "spellTurnStartDamageAndSave" ||
     effect.kind === "spellTurnEndDamage" ||
+    effect.kind === "attackAndAbilityCheckRollModeEndTurnSave" ||
+    (effect.kind === "spellCurse" && effect.curse.kind === "turnStartDodge") ||
     (effect.kind === "condition" && effect.turnStartDamage !== null)
   );
 }
@@ -926,17 +928,8 @@ function isSpellTurnStartSavingThrowFillFor(
   round: BattleState["initiative"]["round"],
 ): boolean {
   return [...state.combatants.values()].some((combatant) =>
-    combatant.activeEffects.some(
-      (effect) =>
-        effect.kind === "spellTurnStartDamageAndSave" &&
-        fill.holeId ===
-          spellTurnStartSavingThrowOutcomeHoleId(
-            {
-              actorId: combatant.combatantId,
-              round,
-            },
-            effect,
-          ),
+    spellTurnStartSavingThrowOutcomeHoleIds(combatant, round).includes(
+      fill.holeId,
     ),
   );
 }
