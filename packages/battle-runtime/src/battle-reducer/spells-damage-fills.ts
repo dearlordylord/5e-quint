@@ -1,4 +1,5 @@
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
+import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import type { HitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // Spell hole construction, fill validation, and damage application extracted from spells-holes-fills.ts.
@@ -432,6 +433,7 @@ const SPELL_DAMAGE_TYPE_CHOICE_PROCEDURES = [
   "chosenDamageResistance",
   "damageReduction",
   "grantedAreaSaveDamageAction",
+  "meleeHitRetaliatoryDamage",
   "selfTransformationMode",
   "spellAttackDamage",
   "spellHostedWeaponAttack",
@@ -507,7 +509,10 @@ export function spellDamageTypeChoiceHole(
     kind: "damageTypeChoice",
     holeId: holeId(protocolId),
     holeInstanceKey: holeInstanceKey(protocolId),
-    label: `Spell damage type`,
+    label:
+      invocation.procedure === "meleeHitRetaliatoryDamage"
+        ? "Damage type dealt back to a creature that hits you"
+        : "Spell damage type",
     sourceProcedureRef: invocation.sourceProcedureRef,
     choices: spellDamageTypeChoices(invocation),
   };
@@ -519,6 +524,8 @@ function spellDamageTypeChoices(
 ): readonly DamageType[] {
   if (invocation.procedure === "persistentAreaSaveDamage")
     return invocation.damage.damageTypeChoices;
+  if (invocation.procedure === "meleeHitRetaliatoryDamage")
+    return invocation.modes.map(({ damageType }) => damageType);
   return invocation.procedure === "selfTransformationMode"
     ? invocation.naturalWeaponFacts.damage.damageTypeChoices
     : invocation.procedure === "spellAttackDamage"
@@ -653,7 +660,7 @@ export function chainedSpellTargetHole(input: {
           },
         }
       : {}),
-    choices: [...input.state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(input.state).filter(
       (targetId) =>
         !targeted.has(targetId) &&
         spellTargetHasNonSpatialPrerequisites(
@@ -1325,6 +1332,7 @@ export function spellSavingThrowOutcomeHole(
           | "saveGatedAreaControl"
           | "saveGatedTurnConstraintBundle"
           | "compelledNextTurnBehavior"
+          | "saveGatedCurse"
           | "persistentAreaSaveCondition"
           | "directionalPersistentArea";
       }
@@ -1506,6 +1514,7 @@ function spellSavingThrowAreaInput(
                 areaObjectIgnition: () => ({
                   kind: "pointOriginSphereSaveDamageArea" as const,
                 }),
+                areaDifficultTerrain: areaMembership,
                 areaObjectDamage: () => ({
                   kind: "pointOriginSphereObjectDamageArea" as const,
                 }),
@@ -1545,6 +1554,7 @@ function spellSavingThrowAreaInput(
       spellCastInterruptionReaction: areaMembership,
       saveGatedConditionWithRepeat: areaMembership,
       compelledNextTurnBehavior: areaMembership,
+      saveGatedCurse: areaMembership,
     }),
   );
 }
@@ -1564,7 +1574,7 @@ function spellSaveRollModeContext(
   }
   return {
     ...(invocation.procedure === "saveGatedCondition" &&
-    invocation.effect.kind === "fixed"
+    invocation.effect.kind !== "choice"
       ? { avoidsConditions: [invocation.effect.condition] }
       : {}),
     spellSaveRollModeRule: { actorId, invocation, relationshipFacts },
@@ -1607,7 +1617,7 @@ export function carefulSpellProtectedTargetsHole(
     minTargets: 1,
     maxTargets: maxProtectedTargets,
     spatialTargeting: { kind: "individualTargets" },
-    choices: [...state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(state).filter(
       (targetId) => targetId !== actorId,
     ),
     requiresTableSpatialFact: true,
@@ -1644,7 +1654,7 @@ export function heightenedSpellTargetChoiceHole(
     ),
     label: `Spell Heightened Spell target`,
     procedureRef: invocation.sourceProcedureRef,
-    choices: [...state.combatants.keys()].filter(
+    choices: combatantIdsOnBattlefield(state).filter(
       (targetId) => targetId !== actorId,
     ),
   };
@@ -1671,6 +1681,7 @@ export function spellSavingThrowAbility(
         | "saveGatedConditionWithRepeat"
         | "saveGatedAreaControl"
         | "compelledNextTurnBehavior"
+        | "saveGatedCurse"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
         | "saveGatedTurnConstraintBundle";
@@ -1706,6 +1717,7 @@ export function spellSavingThrowTargeting(
         | "saveGatedConditionWithRepeat"
         | "saveGatedAreaControl"
         | "compelledNextTurnBehavior"
+        | "saveGatedCurse"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
         | "saveGatedTurnConstraintBundle";

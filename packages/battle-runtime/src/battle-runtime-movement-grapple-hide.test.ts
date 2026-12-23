@@ -3119,6 +3119,146 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
     );
   });
 
+  test("a Dash gives no Movement at Speed 0, and its Movement returns with the Speed", () => {
+    const dashed = requireResolved(
+      resolveBattleSubject({
+        state: fighterVsGoblinBattle(),
+        subject: {
+          tag: "action",
+          actorId: fighterId,
+          action: "dash",
+          speedKind: "walk",
+        },
+        fills: [],
+      }),
+    ).state;
+    const moveSubject: BattleSubject = {
+      tag: "runtimeCommand",
+      actorId: fighterId,
+      command: "move",
+    };
+    const hole = findHole(
+      findAct(dashed, moveSubject).initialHoles,
+      "movement",
+    );
+    const fighter = dashed.combatants.get(fighterId)!;
+    const restrained: BattleState = {
+      ...dashed,
+      combatants: new Map(dashed.combatants).set(
+        fighterId,
+        testBattleCreatureStateWithConditions(
+          fighter,
+          applyCondition(fighter.standaloneConditions, "restrained"),
+        ),
+      ),
+    };
+    const grappled: BattleState = {
+      ...dashed,
+      grapples: [
+        {
+          grapplerId: goblinId,
+          targetId: fighterId,
+          escapeDc: difficultyClass(10),
+          reachFeet: movementFeet(5),
+          hand: "left",
+        },
+      ],
+    };
+    const fighterMovement = (state: BattleState) =>
+      snapshotBattle(state).combatants.find(
+        ({ combatantId }) => combatantId === fighterId,
+      )?.movement;
+
+    for (const state of [restrained, grappled]) {
+      expect(fighterMovement(state)).toEqual({
+        speedFeet: 0,
+        spentFeet: 0,
+        remainingFeet: 0,
+        speedKinds: [{ kind: "walk", speedFeet: 0, remainingFeet: 0 }],
+      });
+      expect(
+        discoverBattleActCandidates(state).map((act) => act.subject),
+      ).not.toContainEqual(moveSubject);
+      expect(
+        resolveBattleSubject({
+          state,
+          subject: moveSubject,
+          fills: [
+            movementFill(hole, {
+              distanceFeet: 5,
+              provokedOpportunityAttacks: [],
+            }),
+          ],
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        reason: "invalidFill",
+        message: "Current combatant cannot move.",
+      });
+    }
+    expect(fighterMovement({ ...grappled, grapples: [] })).toMatchObject({
+      speedFeet: 30,
+      remainingFeet: 60,
+    });
+  });
+
+  test("a Dash with a Fly Speed gives no walking Movement at Speed 0", () => {
+    const flyerId = combatantId("dashing-flyer");
+    const base = statBlockRecord();
+    const state = startBattleRight({
+      battleId: battleId("battle-dash-fly-only"),
+      combatants: [
+        statBlockCreatureInit({
+          combatantId: flyerId,
+          statBlockName: "Dashing Flyer",
+          initiative: 20,
+          statBlock: {
+            ...base,
+            id: parseSharedStatBlockId("stat_block_dashing_flyer"),
+            name: "Dashing Flyer",
+            statBlock: {
+              ...base.statBlock,
+              speeds: [
+                {
+                  kind: "fly",
+                  feet: { kind: "literal", value: PositiveInteger(30) },
+                },
+              ],
+            },
+          },
+        }),
+        characterSeed({ combatantId: fighterId, initiative: 10 }),
+      ],
+    });
+
+    const dashed = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: {
+          tag: "action",
+          actorId: flyerId,
+          action: "dash",
+          speedKind: "fly",
+        },
+        fills: [],
+      }),
+    ).state;
+
+    expect(
+      findHole(
+        findAct(dashed, {
+          tag: "runtimeCommand",
+          actorId: flyerId,
+          command: "move",
+        }).initialHoles,
+        "movement",
+      ).speedKinds,
+    ).toEqual([
+      { kind: "walk", movementBudgetFeet: 0 },
+      { kind: "fly", movementBudgetFeet: 60 },
+    ]);
+  });
+
   test("movement cost cannot exceed the derived remaining Movement budget", () => {
     const state = fighterVsGoblinBattle();
     const subject: BattleSubject = {

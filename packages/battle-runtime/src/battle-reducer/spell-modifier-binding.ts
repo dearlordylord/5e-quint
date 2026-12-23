@@ -1,5 +1,8 @@
+import type { PositiveInteger } from "@dnd/shared/types";
 import type {
   BattleActiveEffect,
+  BattleGrantedAreaSaveDamageActionArea,
+  BattleGrantedAreaSaveDamageActionDamageRollHole,
   BattleState,
 } from "../battle-state-execution.ts";
 import type {
@@ -95,21 +98,41 @@ export type BoundGrantedAreaSaveDamageActionEffect =
       GrantedAreaSaveDamageActionSpellProcedureExecution,
       "ability" | "dc"
     >;
-  } & Pick<
-      GrantedAreaSaveDamageActionSpellProcedureExecution,
-      "coneLengthFeet" | "damageDice" | "damageDieSize"
-    >;
+    readonly area: BattleGrantedAreaSaveDamageActionArea;
+    readonly damageDice: PositiveInteger;
+    readonly damageDieSize: BattleGrantedAreaSaveDamageActionDamageRollHole["grantedAreaSaveDamageAction"]["expr"]["dieSize"];
+  };
 
+/**
+ * The granted area save-damage action an effect gives the creature it is
+ * attached to, with the area, save and dice its casting's procedure fixed:
+ * Dragon's Breath's Cone from the attached creature, or Call Lightning's
+ * Sphere under the storm cloud its casting set up.
+ */
 export function boundGrantedAreaSaveDamageActionEffect(
   state: BattleState,
   effect: EffectOf<"grantedAreaSaveDamageAction">,
 ): BoundGrantedAreaSaveDamageActionEffect | undefined {
   const facts = spellProcedureBoundToActiveEffect(state, effect);
-  return facts?.procedure === "grantedAreaSaveDamageAction"
+  if (facts?.procedure === "grantedAreaSaveDamageAction") {
+    return {
+      ...effect,
+      save: { ability: facts.ability, dc: facts.dc },
+      area: { kind: "attachedCreatureCone", lengthFeet: facts.coneLengthFeet },
+      damageDice: facts.damageDice,
+      damageDieSize: facts.damageDieSize,
+    };
+  }
+  return facts?.procedure === "repeatableAreaSaveDamage" &&
+    effect.hostAreaId !== undefined
     ? {
         ...effect,
         save: { ability: facts.ability, dc: facts.dc },
-        coneLengthFeet: facts.coneLengthFeet,
+        area: {
+          kind: "pointSphereUnderHostArea",
+          radiusFeet: facts.strikeRadiusFeet,
+          hostAreaId: effect.hostAreaId,
+        },
         damageDice: facts.damageDice,
         damageDieSize: facts.damageDieSize,
       }

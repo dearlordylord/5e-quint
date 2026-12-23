@@ -1,3 +1,4 @@
+import { withUnhinderedMovement } from "./freedom-of-movement.test-support.ts";
 import { withDerivedConditions } from "./condition-ledger.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { statBlockId } from "@dnd/shared/game-facts";
@@ -27,6 +28,7 @@ import {
   endTurn,
   findAct,
   resolveBattleSubject,
+  snapshotBattle,
   spellSlotInvocationRef,
 } from "./battle-runtime.test-support.ts";
 import { spellActiveEffectExecutionRef } from "./effect-execution-ref.ts";
@@ -289,6 +291,12 @@ describe("battle runtime: Color Spray and Entangle", () => {
         },
       }),
     );
+    expect(
+      snapshotBattle(
+        withUnhinderedMovement(result.state, skeletonId),
+      ).combatants.find(({ combatantId }) => combatantId === skeletonId)
+        ?.conditions,
+    ).not.toContain("restrained");
     expect(expendedLevelOneSlots(result, wizardId)).toBe(1);
 
     const casterIncluded = resolveBattleSubject({

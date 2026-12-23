@@ -336,6 +336,7 @@ function battleCurrentContinuation(state: BattleRuntimeSession["state"]): {
     ),
     Match.when({ kind: "grantedFlightEndFallCleanup" }, () => null),
     Match.when({ kind: "fallDamageLandingMitigation" }, () => null),
+    Match.when({ kind: "meleeHitRetaliatoryDamage" }, () => null),
     Match.exhaustive,
   );
 }
@@ -771,6 +772,15 @@ export function endBattleRuntimeTurn(input: {
       ...optionalProperty("fills", input.fills),
     }),
     "ordinary",
+    {
+      session: input.session,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: input.actorId,
+        command: "endTurn",
+      },
+      fills: input.fills ?? [],
+    },
   );
 }
 

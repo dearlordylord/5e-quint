@@ -61,6 +61,7 @@ import {
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
+import { spellTargetFill as spellAttackTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const CHAINED_DAMAGE_TYPES = [
   "acid",
@@ -824,7 +825,9 @@ function requireNeedsHoles(
   message: string,
 ): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> {
   if (result.tag !== "needsHoles") {
-    throw new Error(message);
+    throw new Error(
+      `${message} Got ${result.tag}${"message" in result ? `: ${result.message}` : ""}.`,
+    );
   }
   return result;
 }
@@ -840,22 +843,12 @@ function spellTargetFill(
   hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
   target: ChainedTargetLabel,
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  const targetId = targetIdsByLabel[target];
-  return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId: spellCasterId,
-        targetId,
-        sourceProcedureRef:
-          battleProcedureExecutionRefForSpellHoleForTest(hole),
-        distanceFeet: movementFeet(30),
-      },
-    ],
-  };
+  return spellAttackTargetFill(
+    hole,
+    "",
+    spellCasterId,
+    targetIdsByLabel[target],
+  );
 }
 
 function spellLeapTargetFill(
@@ -864,32 +857,24 @@ function spellLeapTargetFill(
   target: ChainedTargetLabel,
   inRange = true,
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
-  const previousTargetId = targetIdsByLabel[previousTarget];
-  const targetId = targetIdsByLabel[target];
+  const targetFill = spellTargetFill(hole, target);
   return {
-    kind: "targetChoice",
-    holeId: hole.holeId,
-    value: targetId,
-    spatialFacts: inRange
-      ? [
-          {
-            kind: "spellTarget" as const,
-            casterId: spellCasterId,
-            targetId,
-            sourceProcedureRef:
-              battleProcedureExecutionRefForSpellHoleForTest(hole),
-            distanceFeet: movementFeet(30),
-          },
-          {
-            kind: "spellLeapTargetWithinRange" as const,
-            previousTargetId,
-            targetId,
-            sourceProcedureRef:
-              battleProcedureExecutionRefForSpellHoleForTest(hole),
-            rangeFeet: movementFeet(30),
-          },
-        ]
-      : [],
+    ...targetFill,
+    spatialFacts: [
+      ...(targetFill.spatialFacts ?? []),
+      ...(inRange
+        ? [
+            {
+              kind: "spellLeapTargetWithinRange" as const,
+              previousTargetId: targetIdsByLabel[previousTarget],
+              targetId: targetIdsByLabel[target],
+              sourceProcedureRef:
+                battleProcedureExecutionRefForSpellHoleForTest(hole),
+              rangeFeet: movementFeet(30),
+            },
+          ]
+        : []),
+    ],
   };
 }
 
