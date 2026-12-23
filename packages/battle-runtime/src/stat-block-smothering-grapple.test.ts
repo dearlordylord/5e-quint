@@ -560,7 +560,9 @@ describe("battle runtime: a creature a rug smothers", () => {
     const turn = fightersTurn(hit);
 
     for (const state of [hit, turn, afterTurnOf(turn, fighterId)]) {
-      expect(offeredActsRoundTrip(state).length).toBeGreaterThan(0);
+      expect(offeredActsRoundTrip(state)).toEqual(
+        discoverBattleActCandidates(state),
+      );
     }
   });
 });

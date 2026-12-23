@@ -2120,15 +2120,23 @@ function fixedDamageAfterTargetAdjustments(
   };
 }
 
-/** The hit's fixed damage: none when it smothers its target instead. */
+/**
+ * The hit's fixed damage. The roll settled it, unless the hit then smothers its
+ * target instead of dealing damage.
+ */
 function fixedDamageOfHit(
   state: BattleState,
+  attacker: BattleCreatureState,
   target: BattleCreatureState,
   attack: BoundSupportedAttackActionOption,
   rolled: ReturnType<typeof fixedDamageAfterTargetAdjustments>,
 ): ReturnType<typeof fixedDamageAfterTargetAdjustments> {
   return attackSmothersInsteadOfDamage(attack)
-    ? fixedDamageAfterTargetAdjustments(state, target, [])
+    ? fixedDamageAfterTargetAdjustments(
+        state,
+        target,
+        fixedAttackDamageByTypeEntries(state, attacker, attack),
+      )
     : rolled;
 }
 
@@ -2946,7 +2954,13 @@ function resolveSelectedAttackBeforeDamage<
   const shovePushes = [...hitOrderShovePushes, ...hitRiders.shovePushes];
   const damageTarget = requireCurrentAttackParticipant(hitAppliedState, target);
   const { fixedDamageByTypeBeforeTargetAdjustments, fixedDamageAmount } =
-    fixedDamageOfHit(hitAppliedState, damageTarget, attack, rollStage);
+    fixedDamageOfHit(
+      hitAppliedState,
+      attacker,
+      damageTarget,
+      attack,
+      rollStage,
+    );
   if (
     fixedDamageAmount !== null &&
     fixedDamageByTypeBeforeTargetAdjustments !== null
