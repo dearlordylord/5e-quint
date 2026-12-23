@@ -115,6 +115,8 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   startSpellCasting: false,
   continueSpellCasting: false,
   move: false,
+  designateDirectedMove: false,
+  executeDirectedMove: false,
   standFromProne: false,
   dropProne: false,
   interactWithObject: false,

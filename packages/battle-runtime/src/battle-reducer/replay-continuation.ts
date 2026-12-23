@@ -40,6 +40,7 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
 import { invalidResult } from "./result-helpers.ts";
 import type { SpellProcedureExecutionRegistry } from "./spell-procedure-profiles/execution-registry.ts";
+import { targetFillMovedByWard } from "./targeting-save-interdiction.ts";
 import { mergeObjectOutcomeResult } from "./object-outcome-accumulation.ts";
 
 const admittedReplayContinuationSubject = Symbol(
@@ -266,16 +267,28 @@ function recordedRollAnswer(
   return null;
 }
 
+/**
+ * The submitted fills beyond the recorded ones, which arrive again in the order
+ * recorded. Only a targeting save's outcome can be recorded out of its order:
+ * the one that moved a target isn't recorded with the moved target, so it joins
+ * the recorded fills with a later answer.
+ */
 function replayContinuationSuffixFills(
   recordedFills: readonly BattleFill[],
   submittedFills: readonly BattleFill[],
 ): readonly BattleFill[] {
   let recordedSearchStart = 0;
   return submittedFills.filter((submittedFill) => {
+    if (submittedFill.kind === "targetingSaveInterdictionOutcome") {
+      return !recordedFills.some((recordedFill) =>
+        replayContinuationRecordedFillMatches(recordedFill, submittedFill),
+      );
+    }
     const recordedIndex = recordedFills.findIndex(
       (recordedFill, index) =>
         index >= recordedSearchStart &&
-        replayContinuationRecordedFillMatches(recordedFill, submittedFill),
+        (replayContinuationRecordedFillMatches(recordedFill, submittedFill) ||
+          targetFillMovedByWard(recordedFill, submittedFill, submittedFills)),
     );
     if (recordedIndex === -1) {
       return true;

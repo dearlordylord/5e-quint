@@ -68,7 +68,7 @@ import {
   resolveBattleSubject,
   resolveBattleRuntimeSubject,
   resolveBattleRuntimeSubjectForReplay,
-  battleCheckpointFrontierEnvelope,
+  currentBattleCheckpointFrontierEnvelope,
   type BattleCheckpointFrontierEnvelope,
   type BattleRuntimeResolutionResult,
 } from "./battle-session-execution.ts";
@@ -1886,7 +1886,7 @@ export function restoreBattleRuntimeContinuation(
       baseSession: BattleRuntimeSession,
       currentSession: BattleRuntimeSession,
     ): Result.Result<BattlePendingTransactionFrontier, string> {
-      const envelope = battleCheckpointFrontierEnvelope(currentSession.state);
+      const envelope = currentBattleCheckpointFrontierEnvelope(currentSession);
       const resolved =
         retained.frontier.kind === "interruptDecision"
           ? envelope.frontier.kind === "interruptDecision"
@@ -2574,7 +2574,7 @@ export function battlePendingTransactionEnvelopeForSession(
   return Match.value(transactionData.frontier).pipe(
     Match.when({ kind: "interruptDecision" }, () => ({
       tag: "valid" as const,
-      envelope: battleCheckpointFrontierEnvelope(session.state),
+      envelope: currentBattleCheckpointFrontierEnvelope(session),
     })),
     Match.when({ kind: "ordinaryHoles" }, (frontier) => ({
       tag: "valid" as const,
@@ -4208,7 +4208,7 @@ function invalidTransactionResolution(
     session,
     reason: "staleSubject",
     message,
-    envelope: battleCheckpointFrontierEnvelope(session.state),
+    envelope: currentBattleCheckpointFrontierEnvelope(session),
   };
 }
 
@@ -4229,7 +4229,7 @@ function invalidTransactionRetryResolution(
     envelope:
       pending !== null && pending.tag === "valid"
         ? pending.envelope
-        : battleCheckpointFrontierEnvelope(session.state),
+        : currentBattleCheckpointFrontierEnvelope(session),
   };
 }
 

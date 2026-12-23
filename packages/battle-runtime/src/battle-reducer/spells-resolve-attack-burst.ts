@@ -65,6 +65,7 @@ import {
 import {
   maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
+  maybeOpenSightReactionWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -111,6 +112,7 @@ import {
 } from "./attack-roll-after-roll-decisions.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
+import { combatantSenses } from "./observer-senses.ts";
 import {
   duplicateHitInterceptionCheck,
   duplicateHitInterceptionRollIsUnasked,
@@ -125,6 +127,7 @@ import {
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import {
   targetingSaveInterdictionCheck,
+  fillsWithMovedTarget,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
@@ -682,12 +685,12 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
           replacement: interdictionCheck,
         });
 
-      const fills = input.input.fills
-        .filter((fill) => fill.kind !== "targetingSaveInterdictionOutcome")
-        .map(
-          (fill): BattleFill =>
-            fill === originalTargetFill ? replacementTargetFill : fill,
-        );
+      const fills = fillsWithMovedTarget({
+        fills: input.input.fills,
+        outcomeFill: interdictionCheck.outcomeFill,
+        originalFill: originalTargetFill,
+        movedFill: replacementTargetFill,
+      });
       const fillSet = spellFillSet(
         fills,
         input.invocation,
@@ -908,7 +911,11 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
           state: attackRolledState,
           attacker: duplicateInterceptionAttacker,
           target,
-          targetSpatialFacts: input.fillSet.targetSpatialFacts,
+          attackerSenses: combatantSenses(
+            attackRolledState,
+            input.actorId,
+            input.input.battleObserverSenses,
+          ),
           triggeringAttackRollHoleId: ATTACK_ROLL_HOLE_ID,
           fill: input.fillSet.duplicateHitInterceptionRoll,
         })
@@ -955,7 +962,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   const spellTargetDamageRiders = targetDamage.riders;
 
   if (hitTarget && !hitReactionsAreDone) {
-    const reactionWindow = maybeOpenInterruptWindow(
+    const reactionWindow = maybeOpenSightReactionWindow(
       attackResolvedState,
       {
         trigger: "attackHit",
@@ -986,6 +993,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
         continuation: spellReplayContinuation(input.input),
       },
       input.input.handledInterruptTrigger,
+      input.input.battleObserverSenses,
     );
     if (reactionWindow !== null) {
       return reactionWindow;

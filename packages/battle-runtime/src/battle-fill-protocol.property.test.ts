@@ -1,3 +1,4 @@
+import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import {
   battleResolutionHolesForTest,
   simultaneousEffectOrderFill,
@@ -705,6 +706,21 @@ describe("battle fill protocol boundary owners", () => {
         },
       },
     } as Extract<BattleFill, { readonly kind: "movement" }>;
+    expectRouteKeepsFromFrightenedSource({
+      state,
+      subject,
+      fills: [
+        targetChoice,
+        useDecisionFill,
+        attackRollValue,
+        order,
+        forceful,
+        useMovement,
+        canonicalMovement,
+      ],
+      moverId: fighterId,
+      sourceId: goblinId,
+    });
     expectInvalid(
       resolveBattleSubject({
         state,

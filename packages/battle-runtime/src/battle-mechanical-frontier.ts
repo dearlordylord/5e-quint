@@ -219,6 +219,8 @@ function projectMechanicalHole(hole: BattleHole): BattleMechanicalHole {
       deathSavingThrow: (value) => projectMechanicalD20Hole(value),
       directionalPersistentAreaDirectionChoice: (value) =>
         projectHoleWithoutPresentationLabel(value),
+      directedMoveDirectionChoice: (value) =>
+        projectHoleWithoutPresentationLabel(value),
       grappleOutcome: (value) => projectHoleWithoutPresentationLabel(value),
       heldObjectFacts: (value) => projectHoleWithoutPresentationLabel(value),
       frightenedSourceSight: (value) =>

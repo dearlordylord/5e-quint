@@ -133,6 +133,7 @@ import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
 import {
   maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
+  maybeOpenSightReactionWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -191,6 +192,7 @@ import { revealHidden } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { prepareAttackRollInput } from "./attack-roll-admission.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { combatantSenses } from "./observer-senses.ts";
 import {
   duplicateHitInterceptionCheck,
   duplicateHitInterceptionRollIsUnasked,
@@ -361,6 +363,7 @@ import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spe
 import {
   battleStateAfterTargetActionEarlyEndForActor,
   targetingSaveInterdictionCheck,
+  fillsWithMovedTarget,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import {
@@ -2088,6 +2091,7 @@ export function resolveSpellAttackDamageAct(
         application,
         { kind: "attackDamage", damageRollId },
         [...answers, ...relationships],
+        cast.battleObserverSenses,
         "afterPrimaryReaction",
       );
       if (resolved.tag === "settled") {
@@ -2961,15 +2965,12 @@ function resolveSpellActInternal(
       return resolveSpellActInternal(
         {
           ...input,
-          fills: [
-            ...input.fills
-              .filter(
-                (fill) => fill.kind !== "targetingSaveInterdictionOutcome",
-              )
-              .map((fill) =>
-                fill === originalTargetFill ? replacementTargetFill : fill,
-              ),
-          ],
+          fills: fillsWithMovedTarget({
+            fills: input.fills,
+            outcomeFill: interdictionCheck.outcomeFill,
+            originalFill: originalTargetFill,
+            movedFill: replacementTargetFill,
+          }),
         },
         executionRegistry,
         options,
@@ -3241,7 +3242,11 @@ function resolveSpellActInternal(
           attackRolledStateBeforeHitContinuations.combatants.get(
             target.combatantId,
           ) ?? target,
-        targetSpatialFacts: fillSet.targetSpatialFacts,
+        attackerSenses: combatantSenses(
+          attackRolledStateBeforeHitContinuations,
+          subject.actorId,
+          input.battleObserverSenses,
+        ),
         triggeringAttackRollHoleId: ATTACK_ROLL_HOLE_ID,
         fill: fillSet.duplicateHitInterceptionRoll,
       });
@@ -3338,7 +3343,7 @@ function resolveSpellActInternal(
             ),
           )
         : spellDamageTypes(invocationForResolution);
-      const reactionWindow = maybeOpenInterruptWindow(
+      const reactionWindow = maybeOpenSightReactionWindow(
         attackRolledStateBeforeHitContinuations,
         {
           trigger: "attackHit",
@@ -3378,6 +3383,7 @@ function resolveSpellActInternal(
           ),
         },
         input.handledInterruptTrigger,
+        input.battleObserverSenses,
       );
       if (reactionWindow !== null) {
         return reactionWindow;

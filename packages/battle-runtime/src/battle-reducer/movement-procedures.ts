@@ -4,6 +4,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
 import { combatantConditions } from "./combatant-conditions.ts";
+import {
+  frightenedSourceApproachIssue,
+  type FrightenedRouteLimit,
+} from "./frightened-approach.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { spellActiveEffectExecutionRef } from "../effect-execution-ref.ts";
 import {
@@ -37,9 +41,11 @@ import type {
   BattleCompelledFleeMovementFact,
   BattleCreatureSpaceTraversalMovementFact,
   BattleCreatureState,
+  BattleDirectedMoveMovementFact,
   BattleFill,
   BattleFixedCostMovementReplacementFact,
   BattleMovementFillValue,
+  BattleMovementFillValueCommon,
   BattleOpportunityAttackThreat,
   BattleResolutionInput,
   BattleResolutionInputForSubject,
@@ -56,7 +62,11 @@ import {
   type BattleSubject,
 } from "../battle-subjects.ts";
 import type { UnitSupportProcedureExecution } from "../character-execution-queries.ts";
-import { CombatantId, type BattleEffectExecutionRef } from "../identity.ts";
+import {
+  CombatantId,
+  type BattleEffectExecutionRef,
+  type BattleLineDirectionId,
+} from "../identity.ts";
 import {
   attackActionOptionsForActor,
   damageDispositionFillFor,
@@ -80,7 +90,7 @@ import {
 } from "./damage-apply.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { rolledDiceFillForHole } from "./fill-hole-protocol.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { validateControlledVerticalSuspensionMovementFact } from "./controlled-vertical-suspension.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
@@ -115,7 +125,6 @@ import {
   combatantCanMoveWithBudget,
   creatureSizeIsLargerThanSelf,
   interruptAttackExecutionSelectionMatchesOption,
-  opportunityAttackThreatsForMovement,
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import { dropProneAvailable } from "./drop-prone-policy.ts";
@@ -248,15 +257,18 @@ function resolveMoveCommand(
     return invalidResult(input.state, "invalidFill", movement.message);
   }
   /* v8 ignore stop -- @preserve */
-  const threats = opportunityAttackThreatsForMovement(
-    input.state,
-    movement.movement,
-  );
-  const reactionWindow = movementOpportunityReactionWindow(
-    input,
-    movement.movement,
-    threats,
-  );
+  const reactionWindow = openOpportunityAttackWindow({
+    state: input.state,
+    windowState: input.state,
+    movement: movement.movement,
+    continuation: {
+      kind: "movement",
+      subject: input.subject,
+      movement: movement.movement,
+    },
+    battleObserverSenses: input.battleObserverSenses,
+    handledInterruptTrigger: input.handledInterruptTrigger,
+  });
   if (reactionWindow !== null) return reactionWindow;
   return resolveMoveAfterMovement({
     state: input.state,
@@ -264,35 +276,6 @@ function resolveMoveCommand(
     movement: movement.movement,
     remainingFills: input.fills.slice(1),
   });
-}
-
-function movementOpportunityReactionWindow(
-  input: AdmittedBattleResolutionInput & {
-    readonly handledInterruptTrigger?: BattleInterruptTrigger;
-  },
-  movement: BattleResolvedMovement,
-  threats: readonly BattleOpportunityAttackThreat[],
-): BattleResolutionResult | null {
-  if (
-    threats.length === 0 ||
-    input.handledInterruptTrigger === "opportunityAttack"
-  ) {
-    return null;
-  }
-  return maybeOpenInterruptWindow(
-    input.state,
-    {
-      trigger: "opportunityAttack",
-      moverId: input.subject.actorId,
-      threats,
-      continuation: {
-        kind: "movement",
-        subject: input.subject,
-        movement,
-      },
-    },
-    undefined,
-  );
 }
 
 type FixedCostMovementReplacementEffect =
@@ -368,32 +351,23 @@ function resolveFixedCostMovementReplacementCommand(
   }
   /* v8 ignore stop -- @preserve */
 
-  const threats = opportunityAttackThreatsForMovement(
-    input.state,
-    movement.movement,
-  );
-  if (threats.length > 0) {
-    const consumedState = markFixedCostMovementReplacementUsed(
+  const reactionWindow = openOpportunityAttackWindow({
+    state: input.state,
+    windowState: markFixedCostMovementReplacementUsed(
       input.state,
       input.subject.actorId,
       effect,
-    );
-    const reactionWindow = maybeOpenInterruptWindow(
-      consumedState,
-      {
-        trigger: "opportunityAttack",
-        moverId: input.subject.actorId,
-        threats,
-        continuation: {
-          kind: "movement",
-          subject: input.subject,
-          movement: movement.movement,
-        },
-      },
-      undefined,
-    );
-    if (reactionWindow !== null) return reactionWindow;
-  }
+    ),
+    movement: movement.movement,
+    continuation: {
+      kind: "movement",
+      subject: input.subject,
+      movement: movement.movement,
+    },
+    battleObserverSenses: input.battleObserverSenses,
+    handledInterruptTrigger: undefined,
+  });
+  if (reactionWindow !== null) return reactionWindow;
   const movementEffects = resolveMovementEffectsAfterMovement({
     state: input.state,
     subject: input.subject,
@@ -613,13 +587,20 @@ type BattleMovementParseMode =
       readonly kind: "budgetedMovement";
       readonly movementBudgetFeet: MovementFeet;
       readonly spendsTurnMovement: boolean;
+      readonly frightenedLimit?: FrightenedRouteLimit;
     }
   | {
       readonly kind: "fixedCostMovementReplacement";
       readonly effect: FixedCostMovementReplacementEffect;
     }
-  | { readonly kind: "compelledApproach" }
-  | { readonly kind: "compelledFlee" }
+  | {
+      readonly kind: "compelledApproach" | "compelledFlee";
+      readonly frightenedLimit: FrightenedRouteLimit;
+    }
+  | {
+      readonly kind: "directedMove";
+      readonly directionId: BattleLineDirectionId;
+    }
   | {
       readonly kind: "brutalStrikeForcefulBlow";
       readonly targetId: CombatantId;
@@ -736,15 +717,15 @@ export function parseBattleMovement(
     };
   }
   /* v8 ignore stop -- @preserve */
-  const compelledFleeValidation = validateCompelledFleeMovementFact(
-    fill.value.compelledFlee,
-    mode.kind === "compelledFlee",
+  const compelledRouteValidation = validateCompelledRouteMovementFacts(
+    fill.value,
+    mode,
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (compelledFleeValidation !== null) {
+  if (compelledRouteValidation !== null) {
     return {
       tag: "invalid",
-      message: compelledFleeValidation,
+      message: compelledRouteValidation,
     };
   }
   /* v8 ignore stop -- @preserve */
@@ -762,15 +743,14 @@ export function parseBattleMovement(
   }
   /* v8 ignore stop -- @preserve */
   const movementCostFeet = fixedCostMovementReplacement.costFeet;
-  const placementIssue = carriedCreaturePlacementIssue(
+  const routeIssue = movementRouteIssue(
     state,
     moverId,
     mode,
     fill.value,
     pathCost.distanceFeet,
   );
-  if (placementIssue !== null)
-    return { tag: "invalid", message: placementIssue };
+  if (routeIssue !== null) return { tag: "invalid", message: routeIssue };
 
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (Number(movementCostFeet) > Number(movementBudgetFeet)) {
@@ -822,6 +802,39 @@ export function parseBattleMovement(
       ),
     },
   };
+}
+
+/** Why the table's route is one the mover can't take, or carry another on. */
+function movementRouteIssue(
+  state: BattleState,
+  moverId: CombatantId,
+  mode: BattleMovementParseMode,
+  value: BattleMovementFillValue,
+  distanceFeet: MovementFeet,
+): string | null {
+  return (
+    movementFrightenedIssue(state, moverId, mode, value) ??
+    carriedCreaturePlacementIssue(state, moverId, mode, value, distanceFeet)
+  );
+}
+
+function movementFrightenedIssue(
+  state: BattleState,
+  moverId: CombatantId,
+  mode: BattleMovementParseMode,
+  value: BattleMovementFillValueCommon,
+): string | null {
+  const limit: FrightenedRouteLimit = ("frightenedLimit" in mode
+    ? mode.frightenedLimit
+    : undefined) ?? { kind: "check" };
+  return limit.kind === "answered"
+    ? null
+    : frightenedSourceApproachIssue({
+        state,
+        moverId,
+        facts: value.frightenedSourceApproaches,
+        fleesFromId: limit.fleesFromId,
+      });
 }
 
 function validateMovementOpportunityThreats(
@@ -1931,6 +1944,33 @@ function validateCompelledFleeMovementFact(
   }
   /* v8 ignore stop -- @preserve */
   return null;
+}
+
+/** The route facts of the moves a creature is compelled to make. */
+function validateCompelledRouteMovementFacts(
+  value: BattleMovementFillValue,
+  mode: BattleMovementParseMode,
+): string | null {
+  return (
+    validateCompelledFleeMovementFact(
+      value.compelledFlee,
+      mode.kind === "compelledFlee",
+    ) ?? validateDirectedMoveMovementFact(value.directedMove, mode)
+  );
+}
+
+function validateDirectedMoveMovementFact(
+  fact: BattleDirectedMoveMovementFact | undefined,
+  mode: BattleMovementParseMode,
+): string | null {
+  if (mode.kind !== "directedMove") {
+    return fact === undefined
+      ? null
+      : "Directed movement route facts cannot be supplied for other Movement.";
+  }
+  return fact?.directionId === mode.directionId
+    ? null
+    : "A directed move requires the table's route in the designated direction.";
 }
 
 function validateBrutalStrikeForcefulBlowMovementFact(

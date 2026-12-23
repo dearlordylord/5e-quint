@@ -13,6 +13,7 @@ import {
   jsonSchemaHasKind as hasKind,
   resolveLocalSchemaReference,
 } from "../json-schema-sharing.ts";
+import { frightenedSourceInputInstructions } from "./frightened-source-input-instructions.ts";
 import { targetInputSchemas } from "./battle-target-input-schema.ts";
 import {
   mcpOutputJsonSchema,
@@ -168,21 +169,22 @@ function contextualInputInstructions(
       : []),
   ];
 }
-
-/** The spatial fact a hole asks for, and whether it takes just one answer. */
+/** The spatial fact a hole asks for, and how many answers it takes. */
 function spatialFactRequest(hole: BattleHole) {
+  const exactly = (n: number) => ({ minItems: n, maxItems: n });
   if ("sphereFactRequest" in hole)
-    return { request: hole.sphereFactRequest, one: true };
+    return { request: hole.sphereFactRequest, count: exactly(1) };
   if ("sizeChangeSpaceRequest" in hole)
-    return { request: hole.sizeChangeSpaceRequest, one: true };
+    return { request: hole.sizeChangeSpaceRequest, count: exactly(1) };
   if ("meleeAttackerDistanceRequest" in hole)
-    return { request: hole.meleeAttackerDistanceRequest, one: true };
+    return { request: hole.meleeAttackerDistanceRequest, count: exactly(1) };
+
   return {
     request:
       "targetSpatialFactRequest" in hole
         ? hole.targetSpatialFactRequest
         : undefined,
-    one: false,
+    count: { minItems: 1 },
   };
 }
 
@@ -191,7 +193,7 @@ function requestedSpatialFacts(
   hole: BattleHole,
   definitions: McpOutputSchema,
 ): McpOutputSchema | undefined {
-  const { request, one } = spatialFactRequest(hole);
+  const { request, count } = spatialFactRequest(hole);
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);
   const facts = alternatives(record(array.items), definitions).filter((fact) =>
@@ -203,8 +205,7 @@ function requestedSpatialFacts(
     );
   return {
     ...array,
-    minItems: 1,
-    ...(one ? { maxItems: 1 } : {}),
+    ...count,
     items: {
       anyOf: facts.map((fact) => ({
         ...fact,
@@ -254,6 +255,32 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
   return hole.kind === "savingThrowOutcome"
     ? savingThrowSpatialInstructions(hole)
     : [];
+}
+
+/** Whose sight a choice of creature turns on, and when the table must place it. */
+function targetSightInstructions(hole: BattleHole): readonly string[] {
+  if (!("targetSightRequest" in hole) || hole.targetSightRequest === undefined)
+    return [];
+  const { kind, sightFactsRequiredFor } = hole.targetSightRequest;
+  const required =
+    sightFactsRequiredFor.length === 0
+      ? ""
+      : ` They are required for ${sightFactsRequiredFor.join(", ")}.`;
+  return [
+    Match.value(kind).pipe(
+      Match.when(
+        "actorSeesTarget",
+        () =>
+          `The acting creature must see each chosen target. When distance, cover, the sight line, light or obscurement could stop it, state the table's sightFacts for the target on that target's own spatialFacts entry.${required}`,
+      ),
+      Match.when(
+        "targetSeesOrHearsActor",
+        () =>
+          `The chosen target must see or hear the acting creature. The target's range entry is always required. When the target hears the acting creature, add the hearing fact and no sightFacts are needed. Otherwise, when distance, cover, the sight line, light or obscurement could stop the target from seeing the acting creature, state the table's sightFacts for the acting creature on that range entry.${required}`,
+      ),
+      Match.exhaustive,
+    ),
+  ];
 }
 
 function savingThrowSpatialInstructions(
@@ -393,12 +420,13 @@ export function battleInputGuidance(hole: BattleHole) {
         ...candidateDiceInstructions(hole),
         ...battleAreaInputInstructions(hole),
         ...spatialFactInstructions(hole),
+        ...targetSightInstructions(hole),
+        ...frightenedSourceInputInstructions(hole),
         ...savingThrowInputInstructions(hole),
       ],
     },
   ];
 }
-
 function replacementTargetNeedsFreshProximity(hole: BattleHole): boolean {
   return (
     hole.kind === "targetingSaveInterdictionOutcome" &&

@@ -64,6 +64,7 @@ test.each(["withoutFeature", "declined"] as const)(
       throw new Error("Expected the discovered attack.");
     const resolve = (fills: readonly BattleFill[]) =>
       resolveHuntersPreyHordeBreakerContinuation({
+        battleObserverSenses: undefined,
         state,
         subject,
         firstTargetId: goblinId,
@@ -131,6 +132,7 @@ test("a missed Horde Breaker attack with fixed Graze damage rejects supplied dam
     throw new Error("Expected the discovered Graze attack.");
   const resolve = (fills: readonly BattleFill[]) =>
     resolveHuntersPreyHordeBreakerContinuation({
+      battleObserverSenses: undefined,
       state,
       subject,
       firstTargetId: goblinId,

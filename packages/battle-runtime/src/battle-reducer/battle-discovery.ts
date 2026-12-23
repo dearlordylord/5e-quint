@@ -195,6 +195,10 @@ import {
   boundPersistentAreaSaveConditionEffect,
   boundPersistentAreaSaveConditionEscapeEffect,
 } from "./persistent-spell-area-binding.ts";
+import {
+  actsWithPendingDirectedMove,
+  designateDirectedMoveActs,
+} from "./directed-move-discovery.ts";
 import { boundFixedCostMovementReplacementEffect } from "./spell-modifier-binding.ts";
 import {
   canonicalHeldObjectIdsForActor,
@@ -222,6 +226,7 @@ import {
   statBlockMultiattackActionResourceMatchesProcedure,
 } from "./action-resource-kinds.ts";
 import { supportedUnitFeatureActs } from "./unit-feature-discovery.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import { monkFocusActs } from "./monk-focus-discovery.ts";
 import {
   isLinkedDefenseResistanceDamageShareEffect,
@@ -265,26 +270,39 @@ type EnvironmentEndedPersistentAreaSaveDamageEffect = Extract<
 export function discoverBattleActCandidatesWithExecutionRegistry(
   state: BattleState,
   executionRegistry: SpellProcedureExecutionRegistry,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
-  return discoverBattleActCandidatesInternal(state, executionRegistry, true);
+  return discoverBattleActCandidatesInternal(
+    state,
+    executionRegistry,
+    true,
+    battleObserverSenses,
+  );
 }
 
 export function discoverBattleActCandidatesWithoutSpellProcedures(
   state: BattleState,
 ): readonly BattleActDiscoveryCandidate[] {
-  return discoverBattleActCandidatesInternal(state, null, true);
+  return discoverBattleActCandidatesInternal(state, null, true, undefined);
 }
 
 export function discoverBattleActCandidatesWithoutReady(
   state: BattleState,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
-  return discoverBattleActCandidatesInternal(state, null, false);
+  return discoverBattleActCandidatesInternal(
+    state,
+    null,
+    false,
+    battleObserverSenses,
+  );
 }
 
 function discoverBattleActCandidatesInternal(
   state: BattleState,
   executionRegistry: SpellProcedureExecutionRegistry | null,
   includeReady: boolean,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
   const actorId = currentActorId(state);
   const standaloneAct = discoverStandaloneFrameAct(state, actorId);
@@ -304,6 +322,7 @@ function discoverBattleActCandidatesInternal(
     state,
     executionRegistry,
     includeReady,
+    battleObserverSenses,
   ).filter(
     ({ subject }) => awayFromBattlefieldSubjectIssue(state, subject) === null,
   );
@@ -480,7 +499,7 @@ function compelledMovementActs(
             : ("executeCompelledFlee" as const),
         effectRef: spellActiveEffectExecutionRef(effect),
       },
-      initialHoles: compelledMovementHoles(input, effect),
+      initialHoles: compelledMovementHoles(input, effect, option),
     })),
   ];
 }
@@ -488,13 +507,24 @@ function compelledMovementActs(
 function compelledMovementHoles(
   input: { readonly state: BattleState; readonly actorId: CombatantId },
   effect: BattleActiveEffect,
+  option: "approach" | "flee",
 ): BattleActDiscoveryCandidate["initialHoles"] {
   if (isDashAwayConditionEffect(effect)) {
-    const hole = dashAwayMovementHole(input.state, input.actorId);
+    const hole = dashAwayMovementHole(
+      input.state,
+      input.actorId,
+      effect.sourceCombatantId,
+    );
     return hole === null ? [] : [hole];
   }
   return combatantCanMoveInState(input.state, input.actorId)
-    ? [movementHole(input.state, input.actorId)]
+    ? [
+        movementHole(
+          input.state,
+          input.actorId,
+          option === "flee" ? effect.sourceCombatantId : undefined,
+        ),
+      ]
     : [];
 }
 
@@ -823,6 +853,7 @@ function discoverBattleActsWithoutRouteEvents(
   state: BattleState,
   executionRegistry: SpellProcedureExecutionRegistry | null,
   includeReady: boolean,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
   const actorId = currentActorId(state);
   const hasOpenStatBlockMultiattackDispatch =
@@ -879,7 +910,7 @@ function discoverBattleActsWithoutRouteEvents(
       subject: { tag: "runtimeCommand", actorId, command: "endTurn" },
       initialHoles: [],
     });
-    return acts;
+    return actsWithPendingDirectedMove(state, actorId, acts);
   }
   acts.push(...statBlockMultiattackActs(state, actorId));
   if (
@@ -1024,7 +1055,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...bonusActionStandardActionActs(state, actorId));
   acts.push(...monkFocusActs(state, actorId));
   acts.push(...statBlockBonusActionOptionActs(state, actorId));
-  acts.push(...supportedUnitFeatureActs(state, actorId));
+  acts.push(...supportedUnitFeatureActs(state, actorId, battleObserverSenses));
   acts.push(...heldPotionActs(state, actorId));
   acts.push(...heldItemChargeActivationActs(state, actorId));
   const spellActs =
@@ -1039,6 +1070,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...ramMovablePersistentAreaRamActs(state, actorId));
   acts.push(...movablePersistentAreaRepositionActs(state, actorId));
   acts.push(...directionalPersistentAreaDirectionChangeActs(state, actorId));
+  acts.push(...designateDirectedMoveActs(state, actorId));
   acts.push(...movementActs(state, actorId));
   acts.push(...persistentAreaSaveConditionEntrySaveActs(state, actorId));
   acts.push(...persistentAreaSaveConditionEscapeEntrySaveActs(state, actorId));
@@ -1081,7 +1113,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...readiedSpellReleaseActs(state, actorId));
   acts.push(...discoverLegendaryActionActs(state));
 
-  return acts;
+  return actsWithPendingDirectedMove(state, actorId, acts);
 }
 
 function companionProtocolActs(
@@ -2536,6 +2568,7 @@ export function actorHasClassFeatureExtraAttackActionResource(
 const STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS = [
   "endTurn",
   "move",
+  "executeDirectedMove",
   "standFromProne",
   "dropProne",
   "escapeGrappleWithMovement",

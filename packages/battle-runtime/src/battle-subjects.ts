@@ -249,6 +249,8 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "executeCompelledDrop",
   "executeCompelledApproach",
   "executeCompelledFlee",
+  "designateDirectedMove",
+  "executeDirectedMove",
   "controlledVerticalSuspensionAltitudeControl",
   "resolveGrantedFlightEnd",
   "resolveFallDamageLanding",
@@ -330,18 +332,26 @@ export type BattleStationaryPersistentAreaSaveDamageTrigger =
   typeof BattleStationaryPersistentAreaSaveDamageTriggerSchema.Type;
 
 /**
- * The table's spatial facts between an observer and a target that sight turns
- * on: range, cover, the sight line, the light at the target (before the
- * observer's Darkvision), and anything else there that stops sight.
+ * What the table says about the way to a target, beyond its range and cover:
+ * the sight line, the light at the target (before the observer's Darkvision),
+ * and anything else there that stops sight.
  */
-export const ObserverSightSpatialFactsSchema = Schema.Struct({
-  distanceFeet: MovementFeet,
-  cover: Schema.Literals(COVER_TYPES),
+export const ObserverSightLineFactsSchema = Schema.Struct({
   hasSightLine: Schema.Boolean,
   illumination: Schema.Literals(["brightLight", "dimLight", "darkness"]),
   obscuredBy: Schema.optionalKey(
     Schema.Literals(["magicalDarkness", "heavyObscurement"]),
   ),
+});
+
+/**
+ * The table's spatial facts between an observer and a target that sight turns
+ * on: range, cover and the sight line's facts.
+ */
+export const ObserverSightSpatialFactsSchema = Schema.Struct({
+  distanceFeet: MovementFeet,
+  cover: Schema.Literals(COVER_TYPES),
+  ...ObserverSightLineFactsSchema.fields,
   sharedSurfaceContact: Schema.optionalKey(Schema.Boolean),
 });
 
@@ -1662,6 +1672,23 @@ export const BattleSubjectSchema = Schema.Union([
   Schema.Struct({
     tag: Schema.Literal("runtimeCommand"),
     actorId: CombatantId,
+    command: Schema.Literal("designateDirectedMove"),
+    ...RejectRedundantSpellSourceFields,
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
+    command: Schema.Literal("executeDirectedMove"),
+    ...RejectRedundantSpellSourceFields,
+    effectRef: BattleEffectExecutionRef,
+    directionId: BattleLineDirectionId,
+    // The creature follows the table's safest route, or the table rules that
+    // it has nowhere to go in the direction.
+    route: Schema.Literals(["safestRoute", "nowhereToGo"]),
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
     command: Schema.Literal("controlledVerticalSuspensionAltitudeControl"),
     ...RejectRedundantSpellSourceFields,
     effectRef: BattleEffectExecutionRef,
@@ -1827,6 +1854,8 @@ function battleRuntimeCommandProcedureRefs(
       executeCompelledDrop: noProcedureExecutionReferences,
       executeCompelledApproach: noProcedureExecutionReferences,
       executeCompelledFlee: noProcedureExecutionReferences,
+      designateDirectedMove: noProcedureExecutionReferences,
+      executeDirectedMove: noProcedureExecutionReferences,
       controlledVerticalSuspensionAltitudeControl:
         noProcedureExecutionReferences,
       resolveFallDamageLanding: noProcedureExecutionReferences,
@@ -1928,6 +1957,8 @@ export function battleSubjectProcedureRefsBelongToOwners(
         executeCompelledDrop: (v) => v.actorId,
         executeCompelledApproach: (v) => v.actorId,
         executeCompelledFlee: (v) => v.actorId,
+        designateDirectedMove: (v) => v.actorId,
+        executeDirectedMove: (v) => v.actorId,
         controlledVerticalSuspensionAltitudeControl: (v) => v.actorId,
         resolveFallDamageLanding: (v) => v.targetId,
         resolveGrantedFlightEnd: (v) => v.targetId,
@@ -2142,6 +2173,8 @@ function battleRuntimeCommandBoundExecutionReferences(
       executeCompelledDrop: actorEffect,
       executeCompelledApproach: actorEffect,
       executeCompelledFlee: actorEffect,
+      designateDirectedMove: noBoundExecutionReferences,
+      executeDirectedMove: actorEffect,
       controlledVerticalSuspensionAltitudeControl: targetEffect,
       resolveFallDamageLanding: noBoundExecutionReferences,
       resolveGrantedFlightEnd: noBoundExecutionReferences,
@@ -2661,6 +2694,7 @@ function battleSubjectKey(subject: BattleSubject): string {
               "trigger" in command ? command.trigger : null,
               runtimeCommandAreaMembershipTrigger(command),
               "relevantEffect" in command ? command.relevantEffect : null,
+              directedMoveRouteKey(command),
             ]),
           ),
           Match.exhaustive,
@@ -2682,6 +2716,12 @@ function runtimeCommandReferenceKey(
     "objectId" in command ? command.objectId : null,
     "weaponChange" in command ? JSON.stringify(command.weaponChange) : null,
   ];
+}
+
+function directedMoveRouteKey(
+  command: Extract<BattleSubject, { readonly tag: "runtimeCommand" }>,
+): string | null {
+  return "route" in command ? command.route : null;
 }
 
 function runtimeCommandEffectOccurrenceKey(

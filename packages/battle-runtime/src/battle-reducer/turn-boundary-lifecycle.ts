@@ -37,6 +37,7 @@ import type {
 } from "../active-effect/types.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
 import { savingThrowLineOfSightIssue } from "./saving-throw-outcome-check.ts";
+import { conditionSaveHoleFields } from "./condition-save-hole.ts";
 import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-object-contact-damage
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-LEGENDARY-ACTION-LIFECYCLE-001 RAW-STAT-BLOCK-LIMITED-USAGE-001
@@ -119,7 +120,6 @@ import type {
   BattleResolutionResult,
   BattleStartTurnOccurrenceSequenceCheckpoint,
   BattleSavingThrowOutcomeValue,
-  BattleSavingThrowRollModeProjection,
   BattleStagedConditionRepeatSavingThrowOutcomeHole,
   BattleTurnConstraintEndTurnSavingThrowOutcomeHole,
   BattleConditionCountedEndTurnSavingThrowOutcomeHole,
@@ -2366,21 +2366,14 @@ function conditionEndTurnSavingThrowOutcomeHole(
   effect: ConditionEndTurnSaveEffect,
   state?: BattleState,
 ): BattleConditionEndTurnSavingThrowOutcomeHole {
-  const key = [
-    "battle:condition-end-turn-save",
-    targetId,
-    effect.sourceCombatantId,
-    effect.sourceProcedureRef,
-    effect.conditions.join("+"),
-    effect.effectRef,
-  ]
-    .map(String)
-    .join(":");
   return {
-    kind: "savingThrowOutcome",
-    holeId: holeId(key),
-    holeInstanceKey: holeInstanceKey(key),
-    label: `${effect.conditions.join(" and ")} end-turn save`,
+    ...conditionSaveHoleFields({
+      state,
+      targetId,
+      effect,
+      keyPrefix: "battle:condition-end-turn-save",
+      occasion: "end-turn save",
+    }),
     conditionEndTurnSave: {
       targetId,
       sourceProcedureRef: effect.sourceProcedureRef,
@@ -2392,36 +2385,7 @@ function conditionEndTurnSavingThrowOutcomeHole(
         effect.end.onlyWithoutLineOfSightToSource,
       ),
     },
-    ability: effect.end.save.ability,
-    dc: effect.end.save.dc,
-    areaChoices: [],
-    ...savingThrowTargetModifiersWhenStateKnown(
-      state,
-      {
-        ability: effect.end.save.ability,
-        against: { kind: "activeEffect", effect },
-        avoidsConditions: effect.conditions,
-        procedureSources: {
-          rollModes: conditionEndTurnSaveHeightenedRollModeProjection(
-            effect,
-            targetId,
-          ),
-          automaticSuccessTargetIds: [],
-          bonuses: [],
-        },
-      },
-      [targetId],
-    ),
   };
-}
-
-function conditionEndTurnSaveHeightenedRollModeProjection(
-  effect: ConditionEndTurnSaveEffect,
-  targetId: CombatantId,
-): readonly BattleSavingThrowRollModeProjection[] {
-  return effect.end.heightenedSpellTargetDisadvantage === null
-    ? []
-    : [{ targetId, rollMode: "disadvantage" }];
 }
 
 function conditionEndTurnSavingThrowOutcomeFor(

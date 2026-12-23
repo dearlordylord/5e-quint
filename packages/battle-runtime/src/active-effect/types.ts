@@ -560,6 +560,29 @@ export type ConditionEffectCountedEndTurnSaveEnd = {
   readonly savingThrowDisadvantageAbility: Ability;
   readonly lockedIn: boolean;
 };
+/**
+ * The way a creature has been directed to move, and the one turn it applies
+ * to. Once that turn has passed it no longer asks for anything.
+ */
+export type DesignatedDirectedMove = {
+  readonly directionId: BattleLineDirectionId;
+  readonly onTurn: {
+    readonly combatantId: CombatantId;
+    readonly round: RoundType;
+  };
+};
+/**
+ * A condition effect whose source can direct the creature's movement: after
+ * the creature moves the way it was directed, a success on a save ends the
+ * effect.
+ */
+export type ConditionEffectDirectedMoveSaveEnd = {
+  readonly kind: "directedMoveSave";
+  readonly save: SpellConditionRepeatSave;
+  readonly heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider;
+  /** The move still to make, or null while none has been designated. */
+  readonly designatedMove: DesignatedDirectedMove | null;
+};
 /** How a condition effect ends before it expires. */
 export type ConditionEffectEnd =
   | ConditionEffectExpiryEnd
@@ -571,7 +594,8 @@ export type ConditionEffectEnd =
   | ConditionEffectRepeatSaveEnd
   | ConditionEffectEndTurnSaveEnd
   | ConditionEffectDamageSaveEnd
-  | ConditionEffectCountedEndTurnSaveEnd;
+  | ConditionEffectCountedEndTurnSaveEnd
+  | ConditionEffectDirectedMoveSaveEnd;
 
 /**
  * On each of its turns, while it has the Frightened condition, the creature
@@ -660,7 +684,8 @@ export type ConditionActiveEffect = ConditionActiveEffectFields &
           | ConditionEffectShakeEnd
           | ConditionEffectEndTurnSaveEnd
           | ConditionEffectDamageSaveEnd
-          | ConditionEffectCountedEndTurnSaveEnd;
+          | ConditionEffectCountedEndTurnSaveEnd
+          | ConditionEffectDirectedMoveSaveEnd;
         readonly expiresAt: BattleActiveEffectExpiration;
       }
     | DirectConditionSpellActiveEffectShape

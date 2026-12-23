@@ -244,6 +244,11 @@ export type SpellConditionDamageRepeatSave = {
   readonly save: SpellConditionRepeatSave;
 };
 
+export type SpellConditionDirectedMoveSave = {
+  readonly kind: "afterDirectedMove";
+  readonly save: SpellConditionRepeatSave;
+};
+
 export type SpellFailedSaveConditionEffectBase = {
   readonly expiresAt: SpellFailedSaveConditionExpiration;
 };
@@ -260,7 +265,8 @@ export type SpellFailedSaveConditionRepeatSaveLifecycle = {
   readonly repeatSave:
     | SpellConditionRepeatSave
     | SpellConditionDamageRepeatSave
-    | SpellConditionCountedRepeatSave;
+    | SpellConditionCountedRepeatSave
+    | SpellConditionDirectedMoveSave;
 };
 
 /** Only a fixed condition comes with a transport (Banishment's Incapacitated). */

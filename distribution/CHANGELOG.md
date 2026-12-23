@@ -2,6 +2,102 @@
 
 ## 0.2.0 — unreleased
 
+- Frightened attack rolls and supported ability checks use one dedicated
+  `frightenedSourceSight` question tied to the actual roller and exact roll.
+  Answer `value.sourceFacts` with each current source's `sourceId` and `spatial`
+  observations. The accepted answer survives continuations and JSON restoration;
+  contradictory replacements are refused. Attack target placement does not
+  silently answer this separate question. Spellcasting ability checks retain the
+  same qualification. A source outside the battle stays table-owned.
+- Frightened movement requests carry `frightenedSourceIds`. Answer one
+  `frightenedSourceApproaches` entry, `{ sourceId, movesCloser }`, per source for
+  the whole route, including additional Speed segments. Moving closer is refused;
+  a rule already sending the creature away exempts only that particular source.
+
+- An attack roll counts every means by which the attacker sees its target, its
+  own senses included. The `attackTargetDistance` and `spellTarget` facts take
+  optional `targetSightFacts` (the sight line, the light at the target and any
+  obscurement), so a target in Darkness or fog gives Disadvantage unless a sense
+  pierces it, and Faerie Fire's Advantage needs an attacker that sees the target.
+  On a spell attack they need the exact `distanceFeet`. Without them eyesight
+  assumes an open line in good light, and `attackAttackerCannotSeeTarget` still
+  closes the line, so existing calls need no change. One behaviour changes: a
+  Blinded attacker without Blindsight in range gets no Advantage from Faerie Fire
+  against an outlined object, even when `attackerCanSeeObject` is true.
+
+- Deflect Attacks' redirect, Abjure Foes and Superior Hunter's Prey count every
+  means by which their user sees the target, its own senses included, and Bardic
+  Inspiration every means by which its target sees the Bard. A Blinded Monk
+  can now redirect an attack to a creature its Blindsight reaches. The request
+  for the target carries a `targetSightRequest`: whose sight the choice needs and,
+  in `sightFactsRequiredFor`, the targets only a special sense could show. Answer
+  it with `sightFacts` (distance, cover, sight line, light and obscurement) on the
+  target's own spatial fact, or for Bardic Inspiration with the fact that the
+  target hears the Bard. A choice is refused as `invalidFill` when it lacks
+  required facts, or when its facts put the target out of sight or out of the
+  feature's range. Without optional facts eyesight assumes an open line in good
+  light, so an ordinary choice needs no change. `discoverBattleActCandidates`
+  takes the session's senses as an optional last argument, from
+  `battleObserverSensesForContext`; pass them so that a character's class and
+  species senses count.
+
+- Cutting Words and Uncanny Dodge count every means by which their user sees the
+  creature, its own senses included. A Blinded Rogue whose Blindsight reaches the
+  attacker can now use Uncanny Dodge. A `reactionModifier` choice that needs its
+  responder to see a creature carries a `sightRequirement`: the creature, the
+  range where the rule gives one, and whether the table's `sightFacts` are
+  `required` or `optional`. Answer it with `sightFacts` (distance, cover, sight
+  line, light and obscurement) on the `reactionRollOrDamageReduction` selection.
+  A selection without required facts is refused as `invalidFill`, as is one whose
+  facts show that the responder can't see the creature or that it is out of
+  range. Without optional facts eyesight assumes an open line in good light, so
+  an ordinary selection needs no change.
+
+- An Opportunity Attack opens when its reactor sees the mover by any means, its
+  own senses included. A Blinded reactor whose Blindsight reaches the mover now
+  gets the Reaction, and a threat in `provokedOpportunityAttacks` takes optional
+  `moverSightFacts` (the sight line, the light at the mover and any obscurement),
+  so Darkness or fog between the two rules it out unless a sense pierces it.
+  Without those facts, eyesight still assumes an open line in good light. Two
+  behaviours change for existing callers: movement is refused as `invalidFill`
+  when only a reactor's Truesight could show it the mover and the threat has no
+  `moverSightFacts`, and a creature fleeing from Dissonant Whispers no longer
+  provokes a reactor that can't see it.
+  `opportunityAttackExecutionCandidates` takes the session's senses as an
+  optional last argument, from the newly exported
+  `battleObserverSensesForContext`; pass them so that a character's class and
+  species senses count. `opportunityAttackThreatEqual` now also compares cover
+  and these facts.
+- Mirror Image's duplicates can take the hit of every weapon attack. An
+  Opportunity Attack or other Reaction attack, Cleave and Horde Breaker now ask
+  for the duplicates' roll when they hit, as the Attack action already did, and
+  each of a turn's attacks has its own roll. A weapon attack no longer asks for
+  the roll a second time after a Reaction to the hit, such as Shield.
+
+- Blur and Mirror Image read the attacker's own senses. Blur's Disadvantage
+  goes when the attacker's Blindsight or Truesight reaches the caster at the
+  attack's distance, and Mirror Image doesn't affect an attacker that has
+  either sense, at any range. Opportunity Attacks and other Reaction attacks,
+  Cleave and Horde Breaker now count Blindsight and Truesight too, against
+  Blur and against Invisible creatures. Breaking: the target facts
+  `attackerPerceivesObscuredTargetWithSense` and
+  `attackerUnaffectedByDuplicateHitInterceptionWithSense` are gone, and a fill
+  that carries one is rejected; a battle or continuation saved while an attack
+  with such a fill was in progress no longer loads. Give the combatant its
+  sense instead: a Stat Block's `senses`, or a class feature or species trait
+  that grants it.
+
+- An Elf's chosen lineage and a Warlock's Devil's Sight reach the shared sight
+  decision. A Drow's Darkvision reaches 120 feet instead of the Elf's 60, and a
+  Warlock with Devil's Sight sees normally in Dim Light and Darkness of both
+  kinds within 120 feet. Characters built through the Character Sheet route
+  need no change. A caller that builds a combatant itself passes
+  `speciesLineageId`, and a `normalSightInTheDark` entry with its range in
+  `invocationFeatures`. Battle sessions saved before this change keep the
+  senses they had. Breaking: a perception projection's `specialSenses` can list
+  the `normalSightInTheDark` kind, and names each sense once, with its longest
+  range, when two sources give it.
+
 - The shared sight decision answers each question a rule asks.
   `resolveObserverSightBy` says whether the observer sees the target by
   certain means (Blur asks about Blindsight and Truesight), and
@@ -10,8 +106,8 @@
   Unconscious observer perceives nothing, by any sense;
   `combatantCanSeeWithBlindsight` agrees. The decision also covers sight
   that is normal in Darkness of both kinds (a `normalSightInTheDark` sense)
-  and a target on the Ethereal Plane, for callers that build the facts
-  themselves; no battle route supplies either yet. Breaking: a sighting's
+  and a target on the Ethereal Plane, which only callers that build the facts
+  themselves can supply. Breaking: a sighting's
   `means` is a list of every means that succeeds instead of the first one,
   in `ObserverSightDecision`, `ObserverLocationDecision` and so
   `combatantSightOfTarget`; and `ObserverSightFacts` requires
@@ -373,6 +469,21 @@
   `supportProfile` that lists it, and such a character still can't enter
   battle. The cause `multipleSpellcastingSlotPools`, which refused these
   characters, is gone.
+- Compulsion joins the SRD unit catalog and runs in battle, through
+  `saveGatedCondition` on any number of creatures within 30 feet
+  (`spellTargetList`). While the caster concentrates, its Bonus Action
+  `designateDirectedMove` asks for a direction (`directedMoveDirectionChoice`,
+  filled with a `directionId` the table names) for every creature the spell
+  still Charms. On its next turn each of them must make that move with
+  `executeDirectedMove` before it can `move` or end its turn; the movement fill
+  carries `directedMove` with the same `directionId`. A second act, whose
+  subject has the `route` `nowhereToGo` in place of `safestRoute`, takes no fill
+  and says that the creature has nowhere to go. After the move it repeats its
+  save in a `savingThrowOutcome` hole that carries `conditionDirectedMoveSave`.
+  The rest of the turn is its own (ASSUMPTIONS A134). The Surface has the
+  effect `caster_directed_movement` and the repeat save cadence
+  `after_caster_directed_movement`.
+
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
@@ -544,6 +655,14 @@
   damage a second time. Each leap's hit now opens its own Reactions, on a battle
   where the damage before it is already dealt. A leap's window saved before this
   change carries no progress, so it still resumes from the first attack.
+
+- An attack or spell that Sanctuary moves to a new target goes on after a
+  Reaction. After a Reaction window, even a declined one, the next answer was
+  refused because the target "was filled twice", for weapon attacks, spell
+  attacks, Magic Missile and spells with a saving throw. Sanctuary can also move
+  more than one of a spell's attacks, or move one to a creature that has a ward
+  of its own: the outcome of one targeting save no longer erases the others, so
+  the same save isn't asked for without end.
 
 - Breaking: Spiritual Weapon's attacks and a spell condition's start-of-turn
   damage take a spell damage roll modifier. Spiritual Weapon's damage roll

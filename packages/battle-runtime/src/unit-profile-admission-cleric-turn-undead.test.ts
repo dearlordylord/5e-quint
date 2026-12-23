@@ -2,6 +2,7 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH695-CLERIC-TURN-UNDEAD cleric_turn_undead
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.feature-failed-save-damage-roll
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH695-CLERIC-SEAR-UNDEAD cleric_sear_undead
+import { MOVES_CLOSER, withApproaches } from "./frightened.test-support.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import {
@@ -858,9 +859,12 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
         state: commanded,
         subject: flee.subject,
         fills: [
-          executeCompelledFleeMovementFill(
-            requireHole(flee.initialHoles, "movement"),
-            { distanceFeet: 10, provokedOpportunityAttacks: [] },
+          withApproaches(
+            executeCompelledFleeMovementFill(
+              requireHole(flee.initialHoles, "movement"),
+              { distanceFeet: 10, provokedOpportunityAttacks: [] },
+            ),
+            { sourceId: spellCasterId, movesCloser: false },
           ),
         ],
       }),
@@ -935,22 +939,29 @@ describe("Turned Undead move away from the Cleric on their turns", () => {
     const zombieTurn = turnedZombieTurn();
     const commanded = withCommandOrder(zombieTurn, zombieId, "approach");
     const approach = requireCompelledAct(commanded, "executeCompelledApproach");
-    const approached = recordResolvedState(
+    const resolveApproach = (movesCloser: boolean) =>
       resolveBattleSubject({
         state: commanded,
         subject: approach.subject,
         fills: [
-          executeCompelledApproachMovementFill(
-            requireHole(approach.initialHoles, "movement"),
-            {
-              distanceFeet: 10,
-              movedWithinFiveFeetOfCaster: false,
-              provokedOpportunityAttacks: [],
-            },
+          withApproaches(
+            executeCompelledApproachMovementFill(
+              requireHole(approach.initialHoles, "movement"),
+              {
+                distanceFeet: 10,
+                movedWithinFiveFeetOfCaster: false,
+                provokedOpportunityAttacks: [],
+              },
+            ),
+            { sourceId: spellCasterId, movesCloser },
           ),
         ],
-      }),
-    );
+      });
+    expect(resolveApproach(true)).toMatchObject({
+      tag: "invalid",
+      message: MOVES_CLOSER,
+    });
+    const approached = recordResolvedState(resolveApproach(false));
     const flee = requireFleeAct(approached);
     const fled = recordResolvedState(
       resolveBattleSubject({
@@ -1068,24 +1079,27 @@ function fleeIntoOpportunityAttackHit(
     state: zombieTurn,
     subject: flee.subject,
     fills: [
-      executeCompelledFleeMovementFill(
-        requireHole(flee.initialHoles, "movement"),
-        {
-          distanceFeet,
-          provokedOpportunityAttacks: [
-            {
-              reactorId: allyId,
-              distanceFeet: movementFeet(5),
-              ...attackExecutionSelectionForSubjectForTest(
-                characterAttackSubjectForTest(
-                  zombieTurn,
-                  allyId,
-                  "Unarmed Strike",
+      withApproaches(
+        executeCompelledFleeMovementFill(
+          requireHole(flee.initialHoles, "movement"),
+          {
+            distanceFeet,
+            provokedOpportunityAttacks: [
+              {
+                reactorId: allyId,
+                distanceFeet: movementFeet(5),
+                ...attackExecutionSelectionForSubjectForTest(
+                  characterAttackSubjectForTest(
+                    zombieTurn,
+                    allyId,
+                    "Unarmed Strike",
+                  ),
                 ),
-              ),
-            },
-          ],
-        },
+              },
+            ],
+          },
+        ),
+        { sourceId: spellCasterId, movesCloser: false },
       ),
     ],
   });

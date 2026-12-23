@@ -3366,6 +3366,10 @@
           "role": "semantic-core"
         },
         {
+          "ownerPath": "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt",
+          "role": "semantic-core"
+        },
+        {
           "ownerPath": "packages/battle-runtime/battle-runtime-light-emitters.qnt",
           "role": "semantic-core"
         }

@@ -199,6 +199,7 @@ const PLAYER_HOLE_ADMISSION = {
   selfTransformationModeChoice: true,
   movableLightPlacement: true,
   directionalPersistentAreaDirectionChoice: true,
+  directedMoveDirectionChoice: true,
   movableZoneRamMovement: true,
   movableZoneRepositionMovement: true,
   unitFeatureDecision: true,
