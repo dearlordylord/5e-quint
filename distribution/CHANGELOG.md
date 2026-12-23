@@ -110,6 +110,19 @@
 - A creature's Stat Block condition immunities now keep every condition an
   active effect gives from affecting it. Until now only its immunity to Prone,
   and to Charmed's consequences, did.
+- Bestow Curse runs in battle, as the new spell procedure `saveGatedCurse`. The
+  target makes a Wisdom save, and if it fails the new hole `spellCurseChoice`
+  asks the caster for one of the curses it lists: Disadvantage on checks and
+  saves with one ability, Disadvantage on attack rolls against the caster, or a
+  Wisdom save at the start of each of the target's turns to avoid taking the
+  Dodge action. That save is a `savingThrowOutcome` hole whose
+  `spellTurnStartSave.save` has `failureForces: "dodge"` in place of
+  `successEnds`. The slot decides the duration: Concentration up to 1 minute, or
+  10 minutes at level 4, then 8 hours, 24 hours or until dispelled without
+  Concentration at levels 5, 7 and 9. The curse is the new active effect
+  `spellCurse`, and of several castings on one creature only the most recent
+  applies (ASSUMPTIONS A121). The fourth curse, 1d8 extra Necrotic damage, isn't
+  offered yet.
 
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to

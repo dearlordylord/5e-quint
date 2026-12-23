@@ -176,6 +176,7 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "spellTargetAllocation" as const,
       ),
       byBattleFillKind("spellTargetList", () => "spellTargetList" as const),
+      byBattleFillKind("spellCurseChoice", () => "spellCurseChoice" as const),
       byBattleFillKind(
         "spatialMeleeSpellAttackProxyPosition",
         () => "spatialMeleeSpellAttackProxyPosition" as const,

@@ -1539,6 +1539,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    spellCurseChoice: account(
+      "continuation",
+      "spellCurseChoice",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     concentrationSavingThrow: account(
       "continuation",
       "concentrationSavingThrow",
@@ -2613,6 +2622,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.spellLookup,
     ),
+    saveGatedCurse: account(
+      "dispatch",
+      "saveGatedCurse",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellLookup,
+    ),
     compositeTargetBuffWithAftermath: account(
       "dispatch",
       "compositeTargetBuffWithAftermath",
@@ -3338,6 +3356,15 @@ export const OPERATION_ACCOUNTING = {
     compelledNextTurnBehavior: account(
       "operation",
       "cast:compelledNextTurnBehavior",
+      at(
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
+        "registeredSpellProcedureExecutions",
+      ),
+      REASONS.spellExecution,
+    ),
+    saveGatedCurse: account(
+      "operation",
+      "cast:saveGatedCurse",
       at(
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/registry.ts",
         "registeredSpellProcedureExecutions",

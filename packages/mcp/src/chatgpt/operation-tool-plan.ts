@@ -126,6 +126,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     companionReappearanceInitiative: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     companionReappearancePlacement: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     compelledBehaviorOptionChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    spellCurseChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     concentrationSavingThrow: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     conditionChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     controlledVerticalSuspensionAltitudeChange:

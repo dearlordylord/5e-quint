@@ -55,6 +55,7 @@ import {
   activeCreatureSizeChangeEffect,
   creatureSizeChangeStrengthRollMode,
 } from "./creature-size-change-effects.ts";
+import { abilityIsCursed } from "./spell-curse.ts";
 import { TEMPORARY_ABILITY_CHECK_ROLL_MODE_SKILL } from "./domain-constants.ts";
 import { activeOngoingFeatureAbilityCheckRollModes } from "./creature-state-queries.ts";
 
@@ -65,6 +66,7 @@ export const ABILITY_CHECK_ROLL_MODE_SOURCES = [
   "sizeChangeEffect",
   "ongoingFeature",
   "activeEffect",
+  "spellCurse",
   "markingCreatureRider",
   "markedTargetFinding",
   "temporaryRollModeEffect",
@@ -362,6 +364,11 @@ export function abilityCheckRollModeContributions(
     ...sizeChangeContributions(roller, context.ability),
     ...ongoingFeatureContributions(state, roller, context.ability),
     ...activeEffectContributions(state, roller, context.ability),
+    ...contributionsWhen(
+      abilityIsCursed(roller, context.ability),
+      "spellCurse",
+      "disadvantage",
+    ),
     ...markingCreatureRiderContributions(state, rollerId, context.ability),
     ...skillContributions(state, roller, rollerId, context),
     ...conditionEndFeatureContributions(roller, context.endingCondition),

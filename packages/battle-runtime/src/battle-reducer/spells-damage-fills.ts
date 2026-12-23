@@ -1332,6 +1332,7 @@ export function spellSavingThrowOutcomeHole(
           | "saveGatedAreaControl"
           | "saveGatedTurnConstraintBundle"
           | "compelledNextTurnBehavior"
+          | "saveGatedCurse"
           | "persistentAreaSaveCondition"
           | "directionalPersistentArea";
       }
@@ -1553,6 +1554,7 @@ function spellSavingThrowAreaInput(
       spellCastInterruptionReaction: areaMembership,
       saveGatedConditionWithRepeat: areaMembership,
       compelledNextTurnBehavior: areaMembership,
+      saveGatedCurse: areaMembership,
     }),
   );
 }
@@ -1679,6 +1681,7 @@ export function spellSavingThrowAbility(
         | "saveGatedConditionWithRepeat"
         | "saveGatedAreaControl"
         | "compelledNextTurnBehavior"
+        | "saveGatedCurse"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
         | "saveGatedTurnConstraintBundle";
@@ -1714,6 +1717,7 @@ export function spellSavingThrowTargeting(
         | "saveGatedConditionWithRepeat"
         | "saveGatedAreaControl"
         | "compelledNextTurnBehavior"
+        | "saveGatedCurse"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea"
         | "saveGatedTurnConstraintBundle";

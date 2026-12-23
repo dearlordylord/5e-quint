@@ -3474,10 +3474,8 @@ function searingSmiteTurnStartSaveProjection(
   if (save.ability !== "con") {
     throw new Error(`Unexpected Searing Smite save ability ${save.ability}.`);
   }
-  if (save.successEnds !== "spell") {
-    throw new Error(
-      `Unexpected Searing Smite save success end ${save.successEnds}.`,
-    );
+  if (!("successEnds" in save)) {
+    throw new Error("Searing Smite's save must end the spell on a success.");
   }
   return {
     sourceProcedureRef: battleProcedureExecutionRefForTest(

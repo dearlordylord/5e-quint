@@ -21,6 +21,7 @@ import { conditionImmunityAndTurnStartTemporaryHitPointsProfile } from "./condit
 import { savingThrowAdvantageAndMaximizedHealingProfile } from "./saving-throw-advantage-and-maximized-healing.ts";
 import { spellDamageZeroHitPointProtectionProfile } from "./damage-zero-hit-point-protection.ts";
 import { unhinderedMovementProfile } from "./unhindered-movement.ts";
+import { saveGatedCurseProfile } from "./save-gated-curse.ts";
 import { conditionRemovalProtectionProfile } from "./condition-removal-protection.ts";
 import { spellCastInterruptionReactionProfile } from "./spell-cast-interruption-reaction.ts";
 import {
@@ -494,6 +495,14 @@ type UnhinderedMovementRegistration = RegisteredProfileDeclaration<
 const unhinderedMovementRegistration: UnhinderedMovementRegistration =
   registeredSpellProcedureDeclaration<typeof unhinderedMovementProfile>(
     unhinderedMovementProfile,
+  );
+
+type SaveGatedCurseRegistration = RegisteredProfileDeclaration<
+  typeof saveGatedCurseProfile
+>;
+const saveGatedCurseRegistration: SaveGatedCurseRegistration =
+  registeredSpellProcedureDeclaration<typeof saveGatedCurseProfile>(
+    saveGatedCurseProfile,
   );
 
 type SavingThrowAdvantageAndMaximizedHealingRegistration =
@@ -1013,6 +1022,7 @@ const REGISTERED_INVOCATION_SPELL_PROCEDURE_DECLARATIONS = {
   spellDamageZeroHitPointProtection:
     spellDamageZeroHitPointProtectionRegistration,
   unhinderedMovement: unhinderedMovementRegistration,
+  saveGatedCurse: saveGatedCurseRegistration,
   savingThrowAdvantageAndMaximizedHealing:
     savingThrowAdvantageAndMaximizedHealingRegistration,
   chosenDamageResistance: chosenDamageResistanceRegistration,

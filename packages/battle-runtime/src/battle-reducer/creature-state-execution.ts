@@ -373,6 +373,7 @@ const activeEffectOccurrenceSpatialProjectionHandlers = {
   spellTurnEndDamage: nonSpatialActiveEffectOccurrence,
   meleeHitRetaliatoryDamage: nonSpatialActiveEffectOccurrence,
   spellTurnStartDamageAndSave: nonSpatialActiveEffectOccurrence,
+  spellCurse: nonSpatialActiveEffectOccurrence,
   spellWeaponAttackOverride: nonSpatialActiveEffectOccurrence,
   spellWeaponDamageRider: nonSpatialActiveEffectOccurrence,
   spellSiphoningAttack: nonSpatialActiveEffectOccurrence,

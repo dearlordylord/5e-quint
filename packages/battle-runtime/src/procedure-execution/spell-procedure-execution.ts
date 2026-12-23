@@ -15,6 +15,7 @@ import type {
   MovementFeet,
   Integer,
   PositiveInteger,
+  ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import type {
   Ability,
@@ -41,6 +42,8 @@ import type {
   SpellCreatedHeldObjectActiveEffect,
   SpellCreatureSizeChangeActiveEffect,
   ControlledVerticalSuspensionActiveEffect,
+  SpellCurse,
+  SpellCurseExpiration,
   SpellMarkedDamageRider,
   SpellObjectContactDamageActiveEffect,
   SpellTurnEndDamage,
@@ -421,6 +424,23 @@ export type SpellDamageZeroHitPointProtectionProcedureExecution =
     readonly activeEffect: SpellActiveEffectTemplate<"spellDamageZeroHitPointProtection">;
     readonly rangeFeet: MovementFeet;
     readonly targeting: SpellTargetListTargeting;
+  };
+
+export type SaveGatedCurseSpellProcedureExecution =
+  SpellRuleExecutionFactsOwner & {
+    readonly access: LeveledSpellAccess;
+    readonly resource: LeveledSpellInvocationResource;
+    readonly procedure: "saveGatedCurse";
+    readonly actionCost: "magicAction" | "bonusAction";
+    readonly ability: Ability;
+    readonly dc: DcSource;
+    readonly targeting: { readonly kind: "singleCombatant" };
+    readonly rangeFeet: MovementFeet;
+    /** The curses the caster chooses from when the target fails its save. */
+    readonly curses: ReadonlyNonEmptyArray<SpellCurse>;
+    readonly expiresAt: SpellCurseExpiration;
+    /** The spell, since castings of one spell don't combine. */
+    readonly spellCombiningKey: SpellCombiningKey;
   };
 
 export type SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution =
@@ -1957,6 +1977,7 @@ export interface SpellProcedureExecutionByProcedure {
   readonly conditionRemovalProtection: ConditionRemovalProtectionSpellProcedureExecution;
   readonly spellDamageZeroHitPointProtection: SpellDamageZeroHitPointProtectionProcedureExecution;
   readonly unhinderedMovement: UnhinderedMovementSpellProcedureExecution;
+  readonly saveGatedCurse: SaveGatedCurseSpellProcedureExecution;
   readonly savingThrowAdvantageAndMaximizedHealing: SavingThrowAdvantageAndMaximizedHealingSpellProcedureExecution;
   readonly spellCastInterruptionReaction: SpellCastInterruptionReactionSpellProcedureExecution;
   readonly creatureSizeDecrease: CreatureSizeDecreaseSpellProcedureExecution;

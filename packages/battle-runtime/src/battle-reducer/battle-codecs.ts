@@ -99,6 +99,8 @@ import {
   BattleTurnAnchorSchema,
   SpellTargetDamageRiderSchema,
   SpellWeaponDamageRiderSchema,
+  SpellCurseSchema,
+  SpellTurnStartDodgeSaveSchema,
 } from "../active-effect/codecs.ts";
 import { BattleRoundSchema } from "../active-effect/round-codec.ts";
 import {
@@ -2364,6 +2366,16 @@ const DirectionalPersistentAreaDirectionChoiceHolePayloadMember = Schema.Struct(
   },
 );
 
+/** What a spell effect's save at the start of its creature's turn decides. */
+const SpellTurnStartSaveSchema = Schema.Union([
+  Schema.Struct({
+    ability: AbilitySchema,
+    dc: DcSourceSchema,
+    successEnds: Schema.Literal("spell"),
+  }),
+  SpellTurnStartDodgeSaveSchema,
+]);
+
 /** Saving Throw holes: each a D20 Test that declares its reroll options. */
 const GenericSavingThrowHoleBaseMembers = [
   Schema.Struct({
@@ -2375,11 +2387,7 @@ const GenericSavingThrowHoleBaseMembers = [
       effectRef: BattleEffectExecutionRef,
       sourceProcedureRef: BattleProcedureExecutionRef,
       sourceCombatantId: CombatantId,
-      save: Schema.Struct({
-        ability: AbilitySchema,
-        dc: DcSourceSchema,
-        successEnds: Schema.Literal("spell"),
-      }),
+      save: SpellTurnStartSaveSchema,
     }),
     ability: AbilitySchema,
     dc: DcSourceSchema,
@@ -3907,6 +3915,12 @@ const BattleHolePayloadMembers = [
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("spellCurseChoice"),
+    sourceProcedureRef: BattleProcedureExecutionRef,
+    choices: Schema.NonEmptyArray(SpellCurseSchema),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("selfTransformationModeChoice"),
     sourceProcedureRef: BattleProcedureExecutionRef,
     choices: Schema.NonEmptyArray(
@@ -3982,11 +3996,7 @@ const BattleHolePayloadMembers = [
         effectRef: BattleEffectExecutionRef,
         sourceProcedureRef: BattleProcedureExecutionRef,
         sourceCombatantId: CombatantId,
-        save: Schema.Struct({
-          ability: AbilitySchema,
-          dc: DcSourceSchema,
-          successEnds: Schema.Literal("spell"),
-        }),
+        save: SpellTurnStartSaveSchema,
       }),
       ability: AbilitySchema,
       dc: DcSourceSchema,
@@ -5872,6 +5882,11 @@ type BattleFillEncoded =
       readonly value: (typeof COMPELLED_BEHAVIOR_OPTIONS)[number];
     }
   | {
+      readonly kind: "spellCurseChoice";
+      readonly holeId: string;
+      readonly value: typeof SpellCurseSchema.Encoded;
+    }
+  | {
       readonly kind: "selfTransformationModeChoice";
       readonly holeId: string;
       readonly value: (typeof SELF_TRANSFORMATION_MODE_KINDS)[number];
@@ -7217,6 +7232,11 @@ export const BattleFillSchema: Schema.Codec<
       kind: Schema.Literal("compelledBehaviorOptionChoice"),
       holeId: BattleHoleIdSchema,
       value: Schema.Literals(COMPELLED_BEHAVIOR_OPTIONS),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("spellCurseChoice"),
+      holeId: BattleHoleIdSchema,
+      value: SpellCurseSchema,
     }),
     Schema.Struct({
       kind: Schema.Literal("selfTransformationModeChoice"),
@@ -9780,7 +9800,11 @@ function serializedBattleHoleExecutionReferences(
               occurrenceSource(
                 matched.spellTurnStartSave,
                 matched.spellTurnStartSave.targetId,
-                activeEffect("spellTurnStartDamageAndSave"),
+                activeEffect(
+                  "failureForces" in matched.spellTurnStartSave.save
+                    ? "spellCurse"
+                    : "spellTurnStartDamageAndSave",
+                ),
               ),
             ),
             Match.when(
@@ -10300,6 +10324,7 @@ function serializedBattleHoleExecutionReferences(
       compelledBehaviorOptionChoice: (value) => [
         source(value.sourceProcedureRef),
       ],
+      spellCurseChoice: (value) => [source(value.sourceProcedureRef)],
       selfTransformationModeChoice: (value) => [
         source(value.sourceProcedureRef),
       ],

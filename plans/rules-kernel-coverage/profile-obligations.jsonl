@@ -252,6 +252,7 @@
 {"profileId":"spell.invocation-end-turn-save-or-damage-again","obligationIds":["BATTLE.SPELL.END_TURN_SAVE_OR_DAMAGE_AGAIN"]}
 {"profileId":"spell.invocation-drop-held-and-dash-away","obligationIds":["BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY"]}
 {"profileId":"spell.invocation-demiplane-transport","obligationIds":["BATTLE.SPELL.DEMIPLANE_TRANSPORT"]}
+{"profileId":"spell.invocation-bestow-curse","obligationIds":["BATTLE.SPELL.CURSE_EFFECTS"]}
 {"profileId":"magic-item.weapon-bonus-template","obligationIds":["BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"]}
 {"profileId":"magic-item.ammunition-bonus-template","obligationIds":["BATTLE.EQUIPMENT.AMMUNITION_LIFECYCLE","BATTLE.ITEM.WEAPON_BONUS_TEMPLATE"]}
 {"profileId":"magic-item.armor-class-bonus-template","obligationIds":["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"]}
