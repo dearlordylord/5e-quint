@@ -155,6 +155,8 @@ describe("Surface non-spell schema readers", () => {
       condition: { kind: "holding_item" },
       castLevels: { minimum: 1, maximum: 1 },
       chargeCost: { atMinimumLevel: 4 },
+      areaOverride: { kind: "cone", lengthFeet: 45 },
+      allowedOptions: ["drop", "halt"],
     };
     const withCastings = (...castings: readonly unknown[]) => ({
       ...record,
@@ -169,7 +171,7 @@ describe("Surface non-spell schema readers", () => {
     );
     expect(casts.map(({ label }) => label)).toEqual([
       "cast_spell_from_item\nsynthetic_bolt\nlevels 2-4\ncharge cost 1-3\nsave DC 13",
-      "cast_spell_from_item\nsynthetic_glow\nlevels 1-1\ncharge cost 4-4",
+      "cast_spell_from_item\nsynthetic_glow\nlevels 1-1\ncharge cost 4-4\narea cone 45 ft\noptions drop, halt",
     ]);
     const chargePools = trace.nodes.filter(
       ({ atomKind }) => atomKind === "charge",
@@ -219,6 +221,10 @@ describe("Surface non-spell schema readers", () => {
         { ...single, chargeCost: { atMinimumLevel: 5 } },
         /exceeds the Pool cap/,
       ],
+      [{ ...single, allowedOptions: [] }, /allowedOptions/],
+      [{ ...single, allowedOptions: ["halt", "halt"] }, /allowedOptions/],
+      [{ ...single, allowedOptions: ["sing"] }, /allowedOptions/],
+      [{ ...single, areaOverride: { kind: "cone", lengthFeet: 0 } }, /length/],
       [
         {
           ...single,

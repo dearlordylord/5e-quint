@@ -76,6 +76,8 @@ import { SpellOutcomeTriggerSchema } from "./schema-spell-outcome.ts";
 
 import {
   ActivationPhaseSchema,
+  AreaDistanceFeet,
+  COMMAND_TARGET_NEXT_TURN_OPTIONS,
   CreatureControlSchema,
   CreatureDismissalSchema,
   CreatureModeSchema,
@@ -6117,7 +6119,8 @@ export const SharedChargePoolMagicItemMechanicsSchema = Schema.Struct({
 
 /**
  * A spell its holder casts from the item. The item gives the spell's levels,
- * what each costs, and the save DC where the item prints one.
+ * what each costs, the save DC where the item prints one, and the Cone or the
+ * options that it casts the spell with instead of the spell's own.
  */
 const ItemChargeSpellCastingSchema = Schema.Struct({
   spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
@@ -6132,6 +6135,22 @@ const ItemChargeSpellCastingSchema = Schema.Struct({
   }),
   saveDc: exactOptional(
     Schema.Struct({ kind: Schema.Literal("fixed"), dc: ItemChargeCountSchema }),
+  ),
+  areaOverride: exactOptional(
+    Schema.Struct({
+      kind: Schema.Literal("cone"),
+      lengthFeet: AreaDistanceFeet,
+    }),
+  ),
+  allowedOptions: exactOptional(
+    Schema.NonEmptyArray(
+      Schema.Literals(COMMAND_TARGET_NEXT_TURN_OPTIONS),
+    ).check(
+      Schema.makeFilter((options) => new Set(options).size === options.length, {
+        message: "Allowed options must not repeat",
+        toJsonSchema: () => ({ uniqueItems: true }),
+      }),
+    ),
   ),
 });
 export type ItemChargeSpellCasting = typeof ItemChargeSpellCastingSchema.Type;

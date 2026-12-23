@@ -1,4 +1,5 @@
 import { OwnedItemInstanceIdSchema } from "@dnd/shared/types";
+import { optionalProperty } from "./optional-property.ts";
 import { ItemChargeActivationIdSchema } from "@dnd/surface/surface/schema";
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-ATTACK-PROCEDURE-001 RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.attack-procedure
@@ -557,6 +558,8 @@ export const SpellInvocationRefSchema = Schema.Union([
     source: SpellInvocationSourceRefSchema,
     castLevel: SpellSlotLevel,
     procedure: Schema.Literals(SPELL_SLOT_PROCEDURES),
+    /** The Cone the item casts the spell in, when it isn't the spell's own. */
+    coneLengthFeet: Schema.optionalKey(MovementFeet),
   }),
   Schema.Struct({
     tag: Schema.Literal("armorOfShadows"),
@@ -698,6 +701,7 @@ export function heldItemChargesSpellInvocationRef(
   castLevel: SpellSlotLevel,
   procedure: SpellSlotProcedure,
   source: SpellInvocationSourceRef,
+  coneLengthFeet: MovementFeet | undefined,
 ): SpellInvocationRef {
   return {
     tag: "heldItemCharges",
@@ -705,6 +709,7 @@ export function heldItemChargesSpellInvocationRef(
     source,
     castLevel,
     procedure,
+    ...optionalProperty("coneLengthFeet", coneLengthFeet),
   };
 }
 

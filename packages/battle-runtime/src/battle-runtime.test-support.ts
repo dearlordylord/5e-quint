@@ -826,7 +826,8 @@ export function spellInvocationRefsEqualForTest(
           invocation.source,
           right.source,
         ) &&
-        invocation.castLevel === right.castLevel,
+        invocation.castLevel === right.castLevel &&
+        invocation.coneLengthFeet === right.coneLengthFeet,
       armorOfShadows: () => right.tag === "armorOfShadows",
       spellEffect: (invocation) =>
         right.tag === "spellEffect" &&

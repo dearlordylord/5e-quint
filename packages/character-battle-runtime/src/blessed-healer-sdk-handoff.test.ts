@@ -8,16 +8,6 @@ import {
   discoverBattleActs,
   resolveBattleRuntimeSubject,
 } from "@dnd/battle-runtime";
-import {
-  creationChoiceOptionId,
-  finalizeCharacterDraft,
-} from "@dnd/character-creation-runtime";
-import {
-  completeSupportedProgressionDraft,
-  testProgression,
-  testUnitChoiceSourceKey,
-} from "@dnd/character-creation-runtime/test-support";
-import { unitId } from "@dnd/shared/game-facts";
 
 import { defineSelectedIdentityReplayWitness } from "../../battle-runtime/src/selected-identity-witness.test-support.ts";
 import {
@@ -26,28 +16,11 @@ import {
   damageRollFillWithGroups,
   knownWillingSpellTargetFill,
   legalFighterBuild,
+  lifeDomainClericBuild,
   requireHoleFromList,
-  unitLibrary,
 } from "./sdk-integration.test-support.ts";
 
 function recoverCasterWithBlessedHealer() {
-  const clericUnitId = unitId("class_cleric");
-  const draft = completeSupportedProgressionDraft({
-    draftId: "draft:blessed-healer",
-    unitLibrary,
-    progression: testProgression(unitLibrary, clericUnitId, 6),
-    preferredOptionIdsBySource: {
-      [testUnitChoiceSourceKey(clericUnitId, "class_subclass_choice")]: [
-        creationChoiceOptionId("subclass_cleric_life_domain"),
-      ],
-    },
-  });
-  const finalized = finalizeCharacterDraft({ draft, unitLibrary });
-  if (finalized.tag !== "ready") {
-    throw new Error(
-      `Expected a legal Life Domain Cleric, got ${finalized.tag}.`,
-    );
-  }
   const casterId = combatantId("cleric:blessed-healer");
   const allyId = combatantId("fighter:wounded-ally");
   const session = battleSessionFromSheets({
@@ -57,7 +30,7 @@ function recoverCasterWithBlessedHealer() {
         characterIdText: "character:blessed-healer",
         combatantId: casterId,
         initiative: 20,
-        build: finalized.build,
+        build: lifeDomainClericBuild(6),
         currentHp: 1,
       }),
       characterSheet({

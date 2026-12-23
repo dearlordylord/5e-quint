@@ -3,7 +3,6 @@
 import {
   battleActSpellPresentation,
   battleTablePositionId,
-  combatantId,
   discoverBattleActs,
   initiativeScore,
   resolveBattleRuntimeSubject,
@@ -12,13 +11,11 @@ import {
   settleBattleRuntimeTransaction,
   type AvailableBattleAct,
   type BattleHole,
-  type BattleRuntimeCommand,
   type BattleRuntimeSession,
   type CombatantId,
 } from "@dnd/battle-runtime";
 import { characterSheetCurrentHp } from "@dnd/character-sheet-runtime";
 import { unitId } from "@dnd/shared/game-facts";
-import { OwnedItemInstanceIdSchema, resourceCount } from "@dnd/shared/types";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import { Option, Result } from "effect";
@@ -30,115 +27,34 @@ import {
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "../../battle-runtime/src/battle-reducer/battle-runtime-protocol.ts";
 import { characterRetainedSpellProcedureExecution } from "../../battle-runtime/src/character-execution-queries.ts";
 import {
+  chargePool,
+  chargedItemBattle,
+  enemyId,
+  heldItem,
+  holderId,
+  isCasting,
+  itemCasts,
+  nonCaster,
+  ownCasting,
+  roll,
+  runtimeCommandAct,
+  wizard,
+  type Holding,
+} from "./charged-item-sdk.test-support.ts";
+import {
   characterSheetBattleInit,
   settleCharacterSheetFromBattle,
 } from "./index.ts";
 import { settle } from "./potion-sdk.test-support.ts";
 import {
-  battleSessionFromSheets,
-  characterSheet,
-  damageRollFillWithGroups,
   levelFiveDruidBuild,
   levelFiveDruidWildShapeKnownFormStatBlockIds,
-  levelFiveLegalFighterBuild,
-  levelFiveWizardBuild,
   requireCharacterCombatant,
   requireCombatant,
   requireHoleFromList,
   requireSuccess,
   unitLibrary,
-  type FixtureBuild,
 } from "./sdk-integration.test-support.ts";
-
-const holderId = combatantId("wand-holder");
-const enemyId = combatantId("wand-enemy");
-const instanceId = OwnedItemInstanceIdSchema.make("wand:held");
-const heldWand = { kind: "itemInstance", instanceId } as const;
-
-const nonCaster = () => levelFiveLegalFighterBuild();
-const wizard = (...spells: readonly string[]) =>
-  levelFiveWizardBuild({ preparedSpells: spells.map(unitId) });
-
-type Holding = {
-  readonly wand: string;
-  readonly charges: number;
-  readonly attuned?: boolean;
-};
-
-function holding(
-  build: FixtureBuild,
-  { wand, charges, attuned = false }: Holding,
-): FixtureBuild {
-  return {
-    ...build,
-    equipment: {
-      ...build.equipment,
-      owned: [
-        ...build.equipment.owned,
-        {
-          ...heldWand,
-          definitionId: unitId(wand),
-          remaining: resourceCount(charges),
-        },
-      ],
-      loadout: { heldItem: { instanceId, hand: "left" } },
-      ...(attuned ? { attunements: [heldWand] } : {}),
-    },
-  };
-}
-
-/** The wand's holder, and an enemy whose turn comes next. */
-function wandBattle(
-  holder: FixtureBuild,
-  wand: Holding,
-  {
-    enemy = nonCaster(),
-    enemyHp,
-    ...holderSheet
-  }: Partial<
-    Pick<
-      Parameters<typeof characterSheet>[0],
-      "currentHp" | "druidWildShapeKnownFormStatBlockIds"
-    >
-  > & { readonly enemy?: FixtureBuild; readonly enemyHp?: number } = {},
-) {
-  const opening = characterSheet({
-    characterIdText: "character:wand-holder",
-    combatantId: holderId,
-    build: holding(holder, wand),
-    initiative: 20,
-    ...holderSheet,
-  });
-  const session = battleSessionFromSheets({
-    battleIdText: "battle:charged-wand",
-    characters: [
-      opening,
-      characterSheet({
-        characterIdText: "character:wand-enemy",
-        combatantId: enemyId,
-        build: enemy,
-        initiative: 10,
-        ...(enemyHp === undefined ? {} : { currentHp: enemyHp }),
-      }),
-    ],
-    monsters: [],
-  });
-  return { sheet: opening.sheet, session };
-}
-
-/** A spell cast at once, rather than Readied. */
-function isCasting({ subject }: AvailableBattleAct): boolean {
-  return subject.tag === "actionSpell" && subject.mode.tag === "cast";
-}
-
-function itemCasts(session: BattleRuntimeSession) {
-  return discoverBattleActs(session).flatMap((act) => {
-    const invocation = battleActSpellPresentation(act)?.invocation;
-    return invocation?.tag === "heldItemCharges" && isCasting(act)
-      ? [{ act, invocation }]
-      : [];
-  });
-}
 
 function castLevels(session: BattleRuntimeSession) {
   return itemCasts(session).map(({ invocation }) => invocation.castLevel);
@@ -156,17 +72,6 @@ function itemCastAt(
   return cast.act;
 }
 
-/** A casting of the acting creature's own, from a Spell Slot. */
-function ownCasting(session: BattleRuntimeSession): AvailableBattleAct {
-  const cast = discoverBattleActs(session).find(
-    (act) =>
-      isCasting(act) &&
-      battleActSpellPresentation(act)?.invocation.tag === "spellSlot",
-  );
-  if (cast === undefined) throw new Error("Expected a casting from a slot.");
-  return cast;
-}
-
 /** The lowest-level casting from the wand, Readied until the enemy casts. */
 function readiedCasting(session: BattleRuntimeSession): AvailableBattleAct {
   const readied = discoverBattleActs(session).find(
@@ -179,16 +84,6 @@ function readiedCasting(session: BattleRuntimeSession): AvailableBattleAct {
   if (readied === undefined) throw new Error("Expected a Readied casting.");
   return readied;
 }
-
-function chargePool(session: BattleRuntimeSession) {
-  return requireCharacterCombatant(session.state, holderId).origin
-    .heldItemChargePool?.disposition;
-}
-
-const roll =
-  (...groups: readonly (readonly number[])[]) =>
-  (holes: readonly BattleHole[]) =>
-    damageRollFillWithGroups(requireHoleFromList(holes, "rolledDice"), groups);
 
 const dartsFrom =
   (casterId: CombatantId, targetId: CombatantId, count: number) =>
@@ -248,16 +143,6 @@ function rollForWand(session: BattleRuntimeSession, face: number) {
   return settle(session, act.subject, [roll([face])]);
 }
 
-function runtimeCommandAct(
-  session: BattleRuntimeSession,
-  command: BattleRuntimeCommand,
-) {
-  return discoverBattleActs(session).find(
-    ({ subject }) =>
-      subject.tag === "runtimeCommand" && subject.command === command,
-  );
-}
-
 function canEndTurn(session: BattleRuntimeSession) {
   return runtimeCommandAct(session, "endTurn") !== undefined;
 }
@@ -297,7 +182,7 @@ function wildShapeDroppingWand(session: BattleRuntimeSession) {
 }
 
 function settleSheet(
-  { sheet }: Pick<ReturnType<typeof wandBattle>, "sheet">,
+  { sheet }: Pick<ReturnType<typeof chargedItemBattle>, "sheet">,
   battleSession: BattleRuntimeSession,
 ) {
   return settleCharacterSheetFromBattle({
@@ -310,18 +195,18 @@ function settleSheet(
 }
 
 const magicMissiles = (charges: number): Holding => ({
-  wand: "magic_item_wand_of_magic_missiles",
+  item: "magic_item_wand_of_magic_missiles",
   charges,
 });
 const fireballs = (charges: number, attuned = true): Holding => ({
-  wand: "magic_item_wand_of_fireballs",
+  item: "magic_item_wand_of_fireballs",
   charges,
   attuned,
 });
 
 describe("a wand that casts a spell for its charges", () => {
   test("anyone casts Magic Missile from its wand, and the sheet keeps the charges left", () => {
-    const battle = wandBattle(nonCaster(), magicMissiles(7));
+    const battle = chargedItemBattle(nonCaster(), magicMissiles(7));
     expect(castLevels(battle.session)).toEqual([1, 2, 3]);
     const cast = castMagicMissile(battle.session, 2);
     expect(chargePool(cast)).toEqual({ kind: "live", remaining: 5 });
@@ -337,7 +222,7 @@ describe("a wand that casts a spell for its charges", () => {
 
     const settled = requireSuccess(settleSheet(battle, cast));
     expect(settled.build.equipment.owned).toContainEqual({
-      ...heldWand,
+      ...heldItem,
       definitionId: "magic_item_wand_of_magic_missiles",
       remaining: 5,
     });
@@ -348,7 +233,9 @@ describe("a wand that casts a spell for its charges", () => {
 
   test("only the levels its charges cover are offered", () => {
     const offered = (charges: number) =>
-      castLevels(wandBattle(nonCaster(), magicMissiles(charges)).session);
+      castLevels(
+        chargedItemBattle(nonCaster(), magicMissiles(charges)).session,
+      );
     expect(offered(2)).toEqual([1, 2]);
     expect(offered(1)).toEqual([1]);
     expect(offered(0)).toEqual([]);
@@ -358,9 +245,9 @@ describe("a wand that casts a spell for its charges", () => {
     ["magic_item_wand_of_fireballs", "fireball"],
     ["magic_item_wand_of_lightning_bolts", "lightning_bolt"],
   ])("%s uses its own DC and no Spell Slot", (wand, spellId) => {
-    const { session } = wandBattle(wizard(spellId), {
+    const { session } = chargedItemBattle(wizard(spellId), {
       ...fireballs(7),
-      wand,
+      item: wand,
     });
     expect(
       itemCasts(session).map(({ act, invocation }) => ({
@@ -391,7 +278,7 @@ describe("a wand that casts a spell for its charges", () => {
   });
 
   test("a Fireball from the wand grows with its charges and leaves the Spell Slots alone", () => {
-    const { session } = wandBattle(wizard("fireball"), fireballs(7));
+    const { session } = chargedItemBattle(wizard("fireball"), fireballs(7));
     const cast = settle(session, itemCastAt(session, 5).subject, [
       failedSave,
       roll(Array<number>(10).fill(1)),
@@ -408,7 +295,7 @@ describe("a wand that casts a spell for its charges", () => {
   });
 
   test("Readying the wand's spell expends its charges at once", () => {
-    const { session } = wandBattle(nonCaster(), magicMissiles(7));
+    const { session } = chargedItemBattle(nonCaster(), magicMissiles(7));
     expect(
       chargePool(settle(session, readiedCasting(session).subject, [])),
     ).toEqual({
@@ -418,13 +305,16 @@ describe("a wand that casts a spell for its charges", () => {
   });
 
   test("a holder who isn't attuned to a wand that needs it can't cast from it", () => {
-    const { session } = wandBattle(wizard("fireball"), fireballs(7, false));
+    const { session } = chargedItemBattle(
+      wizard("fireball"),
+      fireballs(7, false),
+    );
     expect(itemCasts(session)).toEqual([]);
     expect(chargePool(session)).toEqual({ kind: "live", remaining: 7 });
   });
 
   test("a wand can't enter battle without the record of the spell it casts", () => {
-    const { sheet } = wandBattle(nonCaster(), magicMissiles(7));
+    const { sheet } = chargedItemBattle(nonCaster(), magicMissiles(7));
     const missing = unitId("magic_missile");
     const result = characterSheetBattleInit({
       sheet,
@@ -490,9 +380,13 @@ function missileReactions(
 }
 
 test("Shield answers a wand's Magic Missile, but Counterspell never sees it cast", () => {
-  const { session } = wandBattle(wizard("magic_missile"), magicMissiles(7), {
-    enemy: wizard("shield", "counterspell"),
-  });
+  const { session } = chargedItemBattle(
+    wizard("magic_missile"),
+    magicMissiles(7),
+    {
+      enemy: wizard("shield", "counterspell"),
+    },
+  );
   const fromWand = itemCastAt(session, 1);
   // Shield at each level the enemy has a Spell Slot for.
   expect(missileReactions(session, fromWand)).toEqual(
@@ -578,7 +472,7 @@ describe("a wand's last charge", () => {
   ])(
     "a $face on its d20 leaves the wand $disposition",
     ({ face, owned, disposition }) => {
-      const battle = wandBattle(nonCaster(), magicMissiles(3));
+      const battle = chargedItemBattle(nonCaster(), magicMissiles(3));
       const spent = castMagicMissile(battle.session, 3);
       expect(chargePool(spent)).toEqual({ kind: "lastChargeSpent" });
       expect(canEndTurn(spent)).toBe(false);
@@ -601,7 +495,10 @@ describe("a wand's last charge", () => {
 
   test("a saved battle keeps a destroyed wand only with the roll that destroyed it", () => {
     const rolled = rollForWand(
-      castMagicMissile(wandBattle(nonCaster(), magicMissiles(3)).session, 3),
+      castMagicMissile(
+        chargedItemBattle(nonCaster(), magicMissiles(3)).session,
+        3,
+      ),
       1,
     );
     const saved = requireSuccess(retainBattleRuntimeContinuation(rolled, null));
@@ -639,7 +536,7 @@ describe("a wand's last charge", () => {
   });
 
   test("a spell Readied with it is still released after the wand is destroyed", () => {
-    const { session } = wandBattle(nonCaster(), magicMissiles(1), {
+    const { session } = chargedItemBattle(nonCaster(), magicMissiles(1), {
       enemy: wizard("magic_missile"),
     });
     const readied = settle(session, readiedCasting(session).subject, []);
@@ -654,7 +551,7 @@ describe("a wand's last charge", () => {
   test.each([1, 2])(
     "a holder killed by their own spell still has the wand rolled for (%i)",
     (face) => {
-      const battle = wandBattle(wizard("fireball"), fireballs(1), {
+      const battle = chargedItemBattle(wizard("fireball"), fireballs(1), {
         currentHp: 1,
       });
       const killed = settle(
@@ -695,7 +592,7 @@ describe("a wand's last charge", () => {
   );
 
   test("the roll is still made when the spell killed everyone", () => {
-    const battle = wandBattle(wizard("fireball"), fireballs(1), {
+    const battle = chargedItemBattle(wizard("fireball"), fireballs(1), {
       currentHp: 1,
       enemy: wizard(),
       enemyHp: 1,
@@ -720,7 +617,7 @@ describe("a wand's last charge", () => {
   });
 
   test("a wand dropped before its roll leaves the ground when it is destroyed", () => {
-    const battle = wandBattle(
+    const battle = chargedItemBattle(
       levelFiveDruidBuild({ preparedSpells: [] }),
       magicMissiles(1),
       {
@@ -742,7 +639,7 @@ describe("a wand's last charge", () => {
   });
 
   test("a destroyed wand takes its Attunement along", () => {
-    const battle = wandBattle(wizard("fireball"), fireballs(1));
+    const battle = chargedItemBattle(wizard("fireball"), fireballs(1));
     const spent = settle(
       battle.session,
       itemCastAt(battle.session, 3).subject,

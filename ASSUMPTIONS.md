@@ -2304,3 +2304,27 @@ yourself casting a spell with Verbal, Somatic, or Material components".
 [Roll](packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts) ·
 [Charges](packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt).
+
+## A156: A spell from an item uses the best of its holder's spellcasting abilities
+
+**Assumption:** When a creature with more than one spellcasting ability casts a
+spell from an item that uses its own, the engine takes the ability with the
+highest modifier and asks nothing. Every spellcasting ability it has counts:
+those of its classes, of Magic Initiate and of a species trait. A creature with
+none uses +0.
+
+An item that prints a save DC, a Cone or a list of options changes the spell for
+as long as it lasts. A creature frightened by a Wand of Fear repeats its save
+against DC 15, whatever the holder's own spell save DC is.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Spells Cast from
+Items": "If the user has more than one spellcasting ability, the user chooses
+which one to use with the item. If the user doesn't have a spellcasting ability,
+their spellcasting ability modifier is +0 for the item". A higher modifier is
+never a worse choice for the spells these items cast. "Wand of Fear": "you can
+cast one of the spells (save DC 15) on the following table from it", with
+"_Command_ (flee or grovel only)" and "_Fear_ (60-foot Cone)".
+
+[Ability](packages/character-battle-runtime/src/battle-character-build-projection.ts) ·
+[Item's changes](packages/battle-runtime/src/held-item-spell-access.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt).

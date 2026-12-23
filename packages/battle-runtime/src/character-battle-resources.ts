@@ -6,11 +6,9 @@ import {
   SpellSlotLevel,
   abilityModifier,
   characterLevel,
-  difficultyClass,
   proficiencyBonusForCharacterLevel,
   resourceCount,
   spellSlotLevel,
-  type DifficultyClass,
   type ProficiencyBonus,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
@@ -83,7 +81,6 @@ import {
   battleSpellAccessExecutionRef,
   type BattleCharacterExecutionScopeRef,
   type BattleResourcePoolExecutionRef,
-  type BattleSpellAccessExecutionRef,
 } from "./identity.ts";
 import {
   inspectPersistentArmorEffectSpell,
@@ -112,12 +109,14 @@ import {
 import type { BattleSpellAdmissionSource } from "./battle-state-execution.ts";
 import {
   heldItemCastOptions,
+  heldItemPrintedCastingFacts,
   heldItemSpellAccessEntries,
   withoutSpellComponents,
   type CharacterBattleHeldItemSpellAccessInit,
   type HeldItemCastOption,
 } from "./held-item-spell-access.ts";
 import type { ItemChargeSpellCasting } from "@dnd/surface/surface/schema";
+import type { CharacterSpellCastingSource } from "./procedure-execution/spell-rule-facts.ts";
 import { projectSpellDefinitionRuleFacts } from "./procedure-admission/spell-definition-rule-facts.ts";
 import { readMagicInitiateSpellAccessSourceFacts } from "@dnd/surface/surface/character-creation-readers";
 export {
@@ -740,18 +739,7 @@ export type CharacterBattleSpellSlotState = {
 
 export type CharacterBattleAdmittedSpell = {
   readonly spell: SpellRecord;
-  readonly castingSource:
-    | {
-        readonly tag: "classSpellcasting";
-        readonly className: ClassName;
-        readonly abilityModifier: AbilityModifier;
-      }
-    | {
-        readonly tag: "spellAccess";
-        readonly spellAccessRef: BattleSpellAccessExecutionRef;
-        readonly abilityModifier: AbilityModifier;
-        readonly printedSaveDc?: DifficultyClass;
-      };
+  readonly castingSource: CharacterSpellCastingSource;
   readonly spellAccessFreeCastResourcePoolRefs: readonly BattleResourcePoolExecutionRef[];
   /** Present when an item in hand casts the spell, and only for its charges. */
   readonly heldItemCastOptions?: readonly HeldItemCastOption[];
@@ -911,7 +899,7 @@ function distinctAdmittedSpellsById(
 export function admittedSpellToAdmissionSource(
   admitted: CharacterBattleAdmittedSpell,
 ): BattleSpellAdmissionSource & {
-  readonly castingSource: import("./procedure-execution/spell-rule-facts.ts").CharacterSpellCastingSource;
+  readonly castingSource: CharacterSpellCastingSource;
 } {
   const definitionRuleFacts = projectSpellDefinitionRuleFacts(
     admitted.spell.mechanics,
@@ -933,7 +921,7 @@ export function spellRecordToAdmissionSource(
   spell: SpellRecord,
   castingSource: CharacterBattleAdmittedSpell["castingSource"],
 ): BattleSpellAdmissionSource & {
-  readonly castingSource: import("./procedure-execution/spell-rule-facts.ts").CharacterSpellCastingSource;
+  readonly castingSource: CharacterSpellCastingSource;
 } {
   return {
     ...spellAdmissionIdentity(spell),
@@ -2539,9 +2527,9 @@ export function characterSpellcastingState(
             NonNegativeInteger(ordinal),
           ),
           abilityModifier: abilityModifier(source.spellcastingAbilityModifier),
-          ...(access.itemCasting?.saveDc === undefined
+          ...(access.itemCasting === undefined
             ? {}
-            : { printedSaveDc: difficultyClass(access.itemCasting.saveDc.dc) }),
+            : heldItemPrintedCastingFacts(access.itemCasting)),
         },
         ...(access.itemCasting === undefined
           ? {}

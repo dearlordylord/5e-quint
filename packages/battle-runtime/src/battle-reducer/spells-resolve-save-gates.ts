@@ -3124,6 +3124,42 @@ function validateSaveGatedConditionImmunityTargets(
     : "emotion-suppression area condition-immunity branch affects only Humanoids.";
 }
 
+type ChosenOption =
+  | {
+      readonly tag: "chosen";
+      readonly option: NonNullable<
+        Extract<
+          SpellFillSet,
+          { readonly tag: "ok" }
+        >["compelledBehaviorOptionChoice"]
+      >;
+    }
+  | { readonly tag: "result"; readonly result: BattleResolutionResult };
+
+/** Asks the caster for the option, or reads the one they picked. */
+function chosenCompelledBehaviorOption(
+  input: Pick<
+    Parameters<typeof resolveCompelledNextTurnBehaviorSpellAct>[0],
+    "input" | "invocation" | "fillSet"
+  >,
+): ChosenOption {
+  const { state, subject } = input.input;
+  const option = input.fillSet.compelledBehaviorOptionChoice;
+  const hole = compelledBehaviorOptionChoiceHole(input.invocation);
+  if (option === undefined)
+    return { tag: "result", result: needsHolesResult(state, subject, [hole]) };
+  return hole.choices.includes(option)
+    ? { tag: "chosen", option }
+    : {
+        tag: "result",
+        result: invalidResult(
+          state,
+          "invalidFill",
+          "Compelled-behavior option choice must be one of the options the spell offers.",
+        ),
+      };
+}
+
 export function resolveCompelledNextTurnBehaviorSpellAct(input: {
   readonly input:
     | ActionSpellBattleResolutionInput
@@ -3173,11 +3209,8 @@ export function resolveCompelledNextTurnBehaviorSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  if (input.fillSet.compelledBehaviorOptionChoice === undefined) {
-    return needsHolesResult(input.input.state, input.input.subject, [
-      compelledBehaviorOptionChoiceHole(input.invocation),
-    ]);
-  }
+  const chosen = chosenCompelledBehaviorOption(input);
+  if (chosen.tag === "result") return chosen.result;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     input.fillSet.attackRoll !== undefined ||
@@ -3283,7 +3316,7 @@ export function resolveCompelledNextTurnBehaviorSpellAct(input: {
     input.actorId,
     failedTargets,
     input.invocation,
-    input.fillSet.compelledBehaviorOptionChoice,
+    chosen.option,
   );
   const nextState = extendSavingThrowOngoingFeatures(
     effected,

@@ -765,6 +765,16 @@ export const CommandTargetNextTurnOptionsSchema = Schema.Struct({
   }),
 });
 
+export const COMMAND_TARGET_NEXT_TURN_OPTIONS = [
+  "approach",
+  "drop",
+  "flee",
+  "grovel",
+  "halt",
+] as const satisfies ReadonlyArray<
+  keyof typeof CommandTargetNextTurnOptionsSchema.fields
+>;
+
 export const ForcedReactionMovementSchema = Schema.Struct({
   kind: Schema.Literal("forced_reaction_movement"),
   cost: Schema.Literal("target_reaction_if_available"),

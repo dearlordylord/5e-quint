@@ -149,7 +149,7 @@ export function admittedSpellActs(
           invocations,
           staticMechanics: admittedStaticMechanics,
         }) => {
-          profileAdmissions.push(...invocations);
+          profileAdmissions.push(...invocations.map(withItemPrintedCone));
           staticMechanics.push(...admittedStaticMechanics);
         },
         rejected: ({ issues }) => profileAdmissionIssues.push(...issues),
@@ -196,6 +196,30 @@ export function admittedSpellActs(
     invocations: admittedInvocations,
     staticMechanics,
   };
+}
+
+/** A Cone that the item casting the spell prints replaces the spell's own. */
+function withItemPrintedCone(
+  invocation: SupportedSpellInvocation,
+): SupportedSpellInvocation {
+  if (
+    invocation.procedure !== "saveGatedCondition" &&
+    invocation.procedure !== "saveGatedDamage"
+  )
+    return invocation;
+  const { castingSource } = invocation.spell;
+  const { targeting } = invocation;
+  return castingSource.tag === "spellAccess" &&
+    castingSource.printedConeLengthFeet !== undefined &&
+    targeting.kind === "selfOriginCone"
+    ? {
+        ...invocation,
+        targeting: {
+          ...targeting,
+          lengthFeet: castingSource.printedConeLengthFeet,
+        },
+      }
+    : invocation;
 }
 
 function spellAccessFreeCastOptions(

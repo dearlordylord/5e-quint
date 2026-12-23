@@ -7953,6 +7953,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
         }
       ],
       "profiles": ["magic-item.held-charge-spellcasting"],
@@ -7960,7 +7964,7 @@
         "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
         "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
       ],
-      "reason": "A held item offers its spell at each level its charges pay for, and the casting runs as the spell's own procedure. It expends the item's charges once, when the spell is cast or Readied, and no Spell Slot. It uses the save DC the item prints, and has no components, so a Reaction to seeing a spell cast does not answer it. An item that needs Attunement its holder lacks casts nothing.",
+      "reason": "A held item offers its spell at each level its charges pay for, and the casting runs as the spell's own procedure. It expends the item's charges once, when the spell is cast or Readied, and no Spell Slot. It uses the save DC, the Cone and the options the item prints instead of the spell's own, and the highest spellcasting ability modifier of its holder, or +0 without one. It has no components, so a Reaction to seeing a spell cast does not answer it. An item that needs Attunement its holder lacks casts nothing.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/held-item-spell-access.ts",
@@ -7969,6 +7973,8 @@
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/magic-items.md#Spells Cast from Items",
+        ".references/srd-5.2.1/magic-items.md#Staff of Healing",
+        ".references/srd-5.2.1/magic-items.md#Wand of Fear",
         ".references/srd-5.2.1/magic-items.md#Wand of Fireballs",
         ".references/srd-5.2.1/magic-items.md#Wand of Lightning Bolts",
         ".references/srd-5.2.1/magic-items.md#Wand of Magic Missiles",
@@ -27424,6 +27430,7 @@
         "set-operators",
         "range",
         "filter",
+        "fold",
         "let-binding",
         "arithmetic",
         "comparison",

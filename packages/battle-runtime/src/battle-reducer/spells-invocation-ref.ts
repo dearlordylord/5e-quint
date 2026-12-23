@@ -41,6 +41,12 @@ function invocationSourceRef(invocation: AuthoredSpellInvocation) {
     : { tag: "classSpellcasting" as const };
 }
 
+function itemPrintedConeLengthFeet({ spell }: AuthoredSpellInvocation) {
+  return spell.castingSource.tag === "spellAccess"
+    ? spell.castingSource.printedConeLengthFeet
+    : undefined;
+}
+
 export function supportedSpellInvocationRef(
   invocation: AuthoredSpellInvocation,
 ): SpellInvocationRef {
@@ -75,6 +81,7 @@ export function supportedSpellInvocationRef(
             castLevel,
             value.procedure,
             invocationSourceRef(value),
+            itemPrintedConeLengthFeet(value),
           ),
         ),
         Match.when({ tag: "spellSlot" }, (resource) =>

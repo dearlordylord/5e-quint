@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "6e64276bd1f624fc023774c64fadd01defbc4858eff474a5610810df94537b97",
+  "schemaSha256": "bff23824cd6aef2e9d8abd3d3e18958445e7724abbbf049bd321988a64da9830",
   "dependencyContractSha256": "1f148c36f7a768b2cf60ad208a93189cad7f3a668ca5ab5945c86a144541bf2c",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "0ec3129ccba0dc45354b7c3954baa73e753c47fc344cdaa4cdfd130a159949de",
+      "inputSha256": "60a9a3bb20de6b5f6dfcba3e02260243ff77d4d013f5f04be600118acaf9e7e7",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "aeec840cc56a89a4b5ee3cffac9fb030acf3933df854b66e876c9bdb925d2a82",
+      "inputSha256": "f4dde59f09029f26c9e89fda93d4f1c990922d3df2a230b5e0df1042d88f455f",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2266,6 +2266,41 @@
             "path": "$.units[78].mechanics.castings[0].spellId",
             "targetKind": "unit",
             "targetId": "lightning_bolt",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[79].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "command",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[79].mechanics.castings[1].spellId",
+            "targetKind": "unit",
+            "targetId": "fear",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[80].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "cure_wounds",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[80].mechanics.castings[1].spellId",
+            "targetKind": "unit",
+            "targetId": "lesser_restoration",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[80].mechanics.castings[2].spellId",
+            "targetKind": "unit",
+            "targetId": "mass_cure_wounds",
             "relation": "spell-reference"
           }
         ]

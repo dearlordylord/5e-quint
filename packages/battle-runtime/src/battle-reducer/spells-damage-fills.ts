@@ -141,7 +141,10 @@ import {
   type SupportedDamageSpellInvocation,
   validateRolledDiceFillForDiceExpr,
 } from "../battle-state-execution.ts";
-import type { SpellRuleExecutionFacts } from "../procedure-execution/spell-rule-facts.ts";
+import {
+  castingSaveDc,
+  type SpellRuleExecutionFacts,
+} from "../procedure-execution/spell-rule-facts.ts";
 import {
   ATTACK_ROLL_HOLE_ID,
   ATTACK_ROLL_HOLE_INSTANCE,
@@ -1321,17 +1324,14 @@ function spellSaveAutomaticSuccessTargets(
 function spellSavingThrowDc(
   invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
 ): DcSource {
-  const { castingSource } = invocation.spellRuleFacts;
-  if (
-    castingSource.tag === "spellAccess" &&
-    castingSource.printedSaveDc !== undefined
-  )
-    return { kind: "fixed", dc: castingSource.printedSaveDc };
-  return invocation.procedure === "attackBurstSaveDamage"
-    ? invocation.burst.dc
-    : invocation.procedure === "rollModifier"
-      ? (invocation.saveGate?.dc ?? { kind: "caster_spell_save_dc" })
-      : invocation.dc;
+  return castingSaveDc(
+    invocation.spellRuleFacts.castingSource,
+    invocation.procedure === "attackBurstSaveDamage"
+      ? invocation.burst.dc
+      : invocation.procedure === "rollModifier"
+        ? (invocation.saveGate?.dc ?? { kind: "caster_spell_save_dc" })
+        : invocation.dc,
+  );
 }
 
 export function spellSavingThrowOutcomeHole(

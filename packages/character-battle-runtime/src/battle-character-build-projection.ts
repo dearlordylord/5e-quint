@@ -1425,7 +1425,10 @@ function projectCharacterBattleSpellAccesses(input: {
   }
   const speciesTrait = projectCharacterBattleSpeciesTraitSpellAccesses(input);
   if (Result.isFailure(speciesTrait)) return Result.fail(speciesTrait.failure);
-  const heldItem = projectCharacterBattleHeldItemSpellAccesses(input);
+  const heldItem = projectCharacterBattleHeldItemSpellAccesses(input, [
+    ...magicInitiate.success,
+    ...speciesTrait.success,
+  ]);
   if (Result.isFailure(heldItem)) return Result.fail(heldItem.failure);
   return Result.succeed([
     ...magicInitiate.success,
@@ -1463,10 +1466,13 @@ function heldSpellcastingItem(input: {
  * The spells the item in hand casts. They are there whether or not the holder
  * is attuned: its charge pool says whether the holder can expend charges.
  */
-function projectCharacterBattleHeldItemSpellAccesses(input: {
-  readonly build: CharacterBuildProjection;
-  readonly unitLibrary: UnitCatalog;
-}): Result.Result<
+function projectCharacterBattleHeldItemSpellAccesses(
+  input: {
+    readonly build: CharacterBuildProjection;
+    readonly unitLibrary: UnitCatalog;
+  },
+  ownAccesses: readonly CharacterBattleSpellAccessInit[],
+): Result.Result<
   readonly CharacterBattleHeldItemSpellAccessInit[],
   BattleCreatureInitIssue
 > {
@@ -1479,8 +1485,9 @@ function projectCharacterBattleHeldItemSpellAccesses(input: {
     Result.map((spells) => [
       {
         source: { tag: "heldItem", sourceUnit },
-        spellcastingAbilityModifier: classSpellcastingAbilityModifier(
+        spellcastingAbilityModifier: highestSpellcastingAbilityModifier(
           input.build,
+          ownAccesses,
         ),
         spells,
       },
@@ -1489,22 +1496,28 @@ function projectCharacterBattleHeldItemSpellAccesses(input: {
 }
 
 /**
- * The modifier a spell cast from an item uses: the holder's own spellcasting
- * ability modifier, or +0 when no class gives it one (SRD 5.2.1 magic-items.md,
- * "Spellcasting Ability").
+ * The modifier a spell cast from an item uses. The holder chooses between the
+ * spellcasting abilities that its classes, feats and species traits give it, and
+ * the highest is never a worse choice. Without one, it is +0 (SRD 5.2.1
+ * magic-items.md, "Spellcasting Ability"; ASSUMPTIONS A156).
  */
-function classSpellcastingAbilityModifier({
-  abilityScores,
-  spellcasting,
-}: CharacterBuildProjection): number {
-  const source = spellcasting?.sources[0];
-  return source === undefined
-    ? 0
-    : Number(
+function highestSpellcastingAbilityModifier(
+  { abilityScores, spellcasting }: CharacterBuildProjection,
+  ownAccesses: readonly CharacterBattleSpellAccessInit[],
+): number {
+  const modifiers = [
+    ...(spellcasting?.sources ?? []).map(({ spellcastingAbility }) =>
+      Number(
         battleAbilityModifier(
-          scoreModifier(abilityScores[source.spellcastingAbility]),
+          scoreModifier(abilityScores[spellcastingAbility]),
         ),
-      );
+      ),
+    ),
+    ...ownAccesses.map(
+      ({ spellcastingAbilityModifier }) => spellcastingAbilityModifier,
+    ),
+  ];
+  return modifiers.length === 0 ? 0 : Math.max(...modifiers);
 }
 
 /**

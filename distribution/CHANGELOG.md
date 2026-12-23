@@ -434,9 +434,20 @@
   for the wand's d20 before the turn can end, whoever's turn it is (ASSUMPTIONS
   A151), and a battle settles to the Character Sheet only once it is rolled. A
   wand regains 1d6 + 1 charges at dawn.
+- The Wand of Fear and the Staff of Healing are published and work the same way,
+  each with several spells on one pool of charges. The wand casts Command with
+  only the options flee and grovel, and Fear in a 60-foot Cone: that
+  invocation's reference has `coneLengthFeet`, so a host can show it. The staff
+  needs Attunement by a Bard, Cleric or Druid. A spell from an item adds the
+  highest of its holder's spellcasting ability modifiers, which Magic Initiate
+  and a species trait can give too (ASSUMPTIONS A156).
+- A repeated save against a condition from an item's spell keeps the DC that the
+  item prints.
 - A character attuned to an item can start a battle when Magic Initiate or a
   species trait gives it a spell it casts once without a Spell Slot.
   Initialization used to throw.
+- A `compelledBehaviorOptionChoice` fill must be one of the `choices` its hole
+  offers.
 - Readying a spell that a feature casts without a Spell Slot, such as Magic
   Initiate's, now uses up that casting. It used to stay available.
 - Two castings of Haste on one creature give it one additional action a turn,
@@ -467,7 +478,9 @@
   a battle has the matching kinds `timedEffects`, `restoration` and `poison`.
 - Surface: magic items have the new mechanics family `spellcasting_charge_pool`:
   one charge pool, and `castings` that name a `spellId`, the `castLevels` it is
-  cast at, the `chargeCost` of each and the save DC the item prints.
+  cast at, the `chargeCost` of each and the save DC the item prints. A casting can
+  also have an `areaOverride`, a Cone in place of the spell's, and
+  `allowedOptions`, the only options of Command it has.
 - Breaking: a character's spell access can come from a `heldItem`, and a battle's
   `heldItemChargePool` can hold either family of charge pool.
 - Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending

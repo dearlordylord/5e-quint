@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 591,
-      "numerator": 491,
-      "percent": "83.1%"
+      "numerator": 493,
+      "percent": "83.4%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 679,
-      "numerator": 578,
-      "percent": "85.1%"
+      "numerator": 580,
+      "percent": "85.4%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,16 +135,16 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 579
+      "value": 581
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 315,
+      "denominator": 317,
       "numerator": 262,
-      "percent": "83.2%"
+      "percent": "82.6%"
     },
     "profileClassificationCoverage": {
-      "denominator": 579,
-      "numerator": 579,
+      "denominator": 581,
+      "numerator": 581,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -168,9 +168,9 @@
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 301,
-      "numerator": 254,
-      "percent": "84.4%"
+      "denominator": 303,
+      "numerator": 256,
+      "percent": "84.5%"
     },
     "runtimeMappingCoverage": {
       "denominator": 233,
@@ -183,14 +183,14 @@
       "percent": "97.9%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 272,
+      "denominator": 274,
       "numerator": 213,
-      "percent": "78.3%"
+      "percent": "77.7%"
     },
     "supportedProfileCoverage": {
-      "denominator": 492,
-      "numerator": 315,
-      "percent": "64%"
+      "denominator": 494,
+      "numerator": 317,
+      "percent": "64.2%"
     }
   },
   "profiles": [
@@ -8839,9 +8839,10 @@
         "packages/battle-runtime/src/held-item-spell-access.ts",
         "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
       ],
-      "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC the item prints. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+      "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
       "taskRefs": [
-        "GH648-SPELLCASTING-WANDS"
+        "GH648-SPELLCASTING-WANDS",
+        "GH648-FEAR-WAND-HEALING-STAFF"
       ],
       "title": "Held magic item casts a spell for its charges",
       "verificationOwners": [
@@ -8856,6 +8857,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
         }
       ]
     },
@@ -15411,9 +15416,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 301,
-          "numerator": 254,
-          "percent": "84.4%"
+          "denominator": 303,
+          "numerator": 256,
+          "percent": "84.5%"
         }
       },
       "units": [
@@ -20069,6 +20074,46 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.HELD_CHARGE_SPELLCASTING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Held item casts its own spell for charges"
+                }
+              ],
+              "profileId": "magic-item.held-charge-spellcasting",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Last held charge asks for a destruction roll, before an activation settles or after a spell"
+                }
+              ],
+              "profileId": "magic-item.held-last-charge-destruction",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_staff_of_healing"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
@@ -20099,6 +20144,46 @@
             }
           ],
           "unitId": "magic_item_stone_of_good_luck_luckstone"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_CHARGE_SPELLCASTING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Held item casts its own spell for charges"
+                }
+              ],
+              "profileId": "magic-item.held-charge-spellcasting",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Last held charge asks for a destruction roll, before an activation settles or after a spell"
+                }
+              ],
+              "profileId": "magic-item.held-last-charge-destruction",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_wand_of_fear"
         },
         {
           "joinStatus": "covered",
@@ -23897,7 +23982,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 62,
+    "rowCount": 64,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -24607,6 +24692,24 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_staff_of_healing.json",
+        "support": {
+          "profileIds": [
+            "magic-item.held-charge-spellcasting",
+            "magic-item.held-last-charge-destruction"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_staff_of_healing"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_stone_of_good_luck_luckstone.json",
         "support": {
           "profileIds": [
@@ -24616,6 +24719,24 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_stone_of_good_luck_luckstone"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_wand_of_fear.json",
+        "support": {
+          "profileIds": [
+            "magic-item.held-charge-spellcasting",
+            "magic-item.held-last-charge-destruction"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_wand_of_fear"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -30885,6 +31006,22 @@
         "magic-item.held-last-charge-destruction"
       ],
       "taskId": "GH648-SPELLCASTING-WANDS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Held item spellcasting examples cover the Cone, options and save DC an item prints beside the spell's own, the best of a holder's spellcasting ability modifiers and +0 without one, and each casting of the Wand of Fear and the Staff of Healing.",
+      "profileIds": [
+        "magic-item.held-charge-spellcasting"
+      ],
+      "taskId": "GH648-FEAR-WAND-HEALING-STAFF"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover the Wand of Fear and the Staff of Healing from a character's owned copy: each spell and its charges, the wand's 60-foot Cone beside the holder's own 30-foot Fear, its save DC on the repeated save, Command limited to flee and grovel, healing with the holder's best spellcasting ability, no Spell Slot bonus from Disciple of Life or Blessed Healer, Lesser Restoration as a Bonus Action, and both items without their Attunement.",
+      "profileIds": [
+        "magic-item.held-charge-spellcasting"
+      ],
+      "taskId": "GH648-FEAR-WAND-HEALING-STAFF"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -69322,9 +69459,10 @@
             "packages/battle-runtime/src/held-item-spell-access.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
           ],
-          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC the item prints. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
           "taskRefs": [
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-FEAR-WAND-HEALING-STAFF"
           ],
           "title": "Held magic item casts a spell for its charges",
           "verificationOwners": [
@@ -69339,6 +69477,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
             }
           ]
         },
@@ -69412,9 +69554,10 @@
             "packages/battle-runtime/src/held-item-spell-access.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
           ],
-          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC the item prints. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
           "taskRefs": [
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-FEAR-WAND-HEALING-STAFF"
           ],
           "title": "Held magic item casts a spell for its charges",
           "verificationOwners": [
@@ -69429,6 +69572,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
             }
           ]
         },
@@ -69502,9 +69649,10 @@
             "packages/battle-runtime/src/held-item-spell-access.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
           ],
-          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC the item prints. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
           "taskRefs": [
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-FEAR-WAND-HEALING-STAFF"
           ],
           "title": "Held magic item casts a spell for its charges",
           "verificationOwners": [
@@ -69519,6 +69667,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
             }
           ]
         },
@@ -69557,6 +69709,197 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_wand_of_lightning_bolts.json",
       "unitId": "magic_item_wand_of_lightning_bolts"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.held-charge-spellcasting",
+          "magic-item.held-last-charge-destruction"
+        ],
+        "supportedMechanics": [
+          "Held by its attuned owner, the wand casts Command at level 1 for 1 of its 7 charges, with only the options flee and grovel, and Fear at level 3 for 3 charges, in a 60-foot Cone. Both take a Magic action and use save DC 15, also for Fear's repeated saves, without a Spell Slot or components.",
+          "Spending the last charge asks for a d20 before the turn ends, and a 1 destroys the wand.",
+          "The Character Sheet regains 1d6 + 1 charges at dawn, up to 7."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.held-charge-spellcasting",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/held-item-spell-access.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
+          ],
+          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+          "taskRefs": [
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-FEAR-WAND-HEALING-STAFF"
+          ],
+          "title": "Held magic item casts a spell for its charges",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.held-last-charge-destruction",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
+          ],
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "taskRefs": [
+            "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
+            "GH648-SPELLCASTING-WANDS"
+          ],
+          "title": "Held magic item makes a destruction roll when its last charge is spent",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_fear.json",
+      "unitId": "magic_item_wand_of_fear"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.held-charge-spellcasting",
+          "magic-item.held-last-charge-destruction"
+        ],
+        "supportedMechanics": [
+          "Held by its attuned owner, a Bard, Cleric or Druid, the staff casts Cure Wounds at level 1 to 4 for 1 of its 10 charges a level, Lesser Restoration for 2 and Mass Cure Wounds for 5, each with the spell's own casting time and without a Spell Slot or components.",
+          "Its healing adds the highest of the holder's spellcasting ability modifiers.",
+          "Spending the last charge asks for a d20 before the turn ends, and a 1 destroys the staff.",
+          "The Character Sheet regains 1d6 + 4 charges at dawn, up to 10."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.held-charge-spellcasting",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/held-item-spell-access.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
+          ],
+          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+          "taskRefs": [
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-FEAR-WAND-HEALING-STAFF"
+          ],
+          "title": "Held magic item casts a spell for its charges",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.held-last-charge-destruction",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
+          ],
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "taskRefs": [
+            "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
+            "GH648-SPELLCASTING-WANDS"
+          ],
+          "title": "Held magic item makes a destruction roll when its last charge is spent",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_staff_of_healing.json",
+      "unitId": "magic_item_staff_of_healing"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -72209,24 +72552,6 @@
       "executableMechanics": true,
       "kind": "magic_item",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_staff_of_healing.json",
-      "unitId": "magic_item_staff_of_healing"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_staff_of_power.json",
       "unitId": "magic_item_staff_of_power"
     },
@@ -72319,24 +72644,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_tome_of_understanding.json",
       "unitId": "magic_item_tome_of_understanding"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_fear.json",
-      "unitId": "magic_item_wand_of_fear"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

@@ -107,3 +107,28 @@ test("an item can't cast a spell below the spell's own level", () => {
     heldItemSpellAccessInitIssue(pool(tooLow), [access(tooLow, "fireball")]),
   ).toBe("A held item can't cast a spell below the spell's own level.");
 });
+
+test("an item only changes a Cone or options that its spell has", () => {
+  const fear = wand("magic_item_wand_of_fear");
+  expect(
+    heldItemSpellAccessInitIssue(pool(fear), [access(fear, "fear", "command")]),
+  ).toBeNull();
+
+  const [{ spellId, castLevels, chargeCost }] = fireballs.mechanics.castings;
+  for (const changing of fear.mechanics.castings) {
+    const changed = {
+      ...fireballs,
+      mechanics: {
+        ...fireballs.mechanics,
+        castings: [{ ...changing, spellId, castLevels, chargeCost }] as const,
+      },
+    };
+    expect(
+      heldItemSpellAccessInitIssue(pool(changed), [
+        access(changed, "fireball"),
+      ]),
+    ).toBe(
+      "A held item can only change the Cone or the options that its spell has.",
+    );
+  }
+});

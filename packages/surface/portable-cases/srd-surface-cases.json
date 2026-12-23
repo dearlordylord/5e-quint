@@ -40016,6 +40016,178 @@
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Lightning Bolts\n\n_Wand, Rare (Requires Attunement by a Spellcaster)_\n\nThis wand has 7 charges. While holding it, you can expend no more than 3 charges to cast _Lightning Bolt_ (save DC 15) from it. For 1 charge, you cast the level 3 version of the spell. You can increase the spell's level by 1 for each additional charge you expend.\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
           },
           {
+            "id": "magic_item_wand_of_fear",
+            "name": "Wand of Fear",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 7
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 1
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "command",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 1,
+                    "maximum": 1
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1
+                  },
+                  "saveDc": {
+                    "kind": "fixed",
+                    "dc": 15
+                  },
+                  "allowedOptions": [
+                    "flee",
+                    "grovel"
+                  ]
+                },
+                {
+                  "spellId": "fear",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 3,
+                    "maximum": 3
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 3
+                  },
+                  "saveDc": {
+                    "kind": "fixed",
+                    "dc": 15
+                  },
+                  "areaOverride": {
+                    "kind": "cone",
+                    "lengthFeet": 60
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Wand of Fear"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Fear\n\n_Wand, Rare (Requires Attunement)_\n\nThis wand has 7 charges.\n\n_Spells._ While holding the wand, you can cast one of the spells (save DC 15) on the following table from it. The table indicates how many charges you must expend to cast the spell.\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>Charge Cost</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>*Command* (flee or grovel only)</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>*Fear* (60-foot Cone)</td>\n      <td>3</td>\n    </tr>\n  </tbody>\n</table>\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          },
+          {
+            "id": "magic_item_staff_of_healing",
+            "name": "Staff of Healing",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 10
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 4
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "cure_wounds",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 1,
+                    "maximum": 4
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1,
+                    "perHigherLevel": 1
+                  }
+                },
+                {
+                  "spellId": "lesser_restoration",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 2,
+                    "maximum": 2
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 2
+                  }
+                },
+                {
+                  "spellId": "mass_cure_wounds",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 5,
+                    "maximum": 5
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 5
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "attunementRestriction": {
+              "kind": "class_list",
+              "classes": [
+                "bard",
+                "cleric",
+                "druid"
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Staff of Healing"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Staff of Healing\n\n_Staff, Rare (Requires Attunement by a Bard, Cleric, or Druid)_\n\nThis staff has 10 charges. While holding the staff, you can cast one of the spells on the following table from it, using your spellcasting ability modifier. The table indicates how many charges you must expend to cast the spell.\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>Charge Cost</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>*Cure Wounds*</td>\n      <td>1 charge per spell level (maximum 4 for a level 4 spell)</td>\n    </tr>\n    <tr>\n      <td>*Lesser Restoration*</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>*Mass Cure Wounds*</td>\n      <td>5</td>\n    </tr>\n  </tbody>\n</table>\n\n_Regaining Charges._ The staff regains 1d6 + 4 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, the staff vanishes in a flash of light, lost forever."
+          },
+          {
             "id": "death_ward",
             "name": "Death Ward",
             "kind": "spell",
@@ -122921,6 +123093,178 @@
               "section": "magic-items.md#Wand of Lightning Bolts"
             },
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Lightning Bolts\n\n_Wand, Rare (Requires Attunement by a Spellcaster)_\n\nThis wand has 7 charges. While holding it, you can expend no more than 3 charges to cast _Lightning Bolt_ (save DC 15) from it. For 1 charge, you cast the level 3 version of the spell. You can increase the spell's level by 1 for each additional charge you expend.\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          },
+          {
+            "id": "magic_item_wand_of_fear",
+            "name": "Wand of Fear",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 7
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 1
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "command",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 1,
+                    "maximum": 1
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1
+                  },
+                  "saveDc": {
+                    "kind": "fixed",
+                    "dc": 15
+                  },
+                  "allowedOptions": [
+                    "flee",
+                    "grovel"
+                  ]
+                },
+                {
+                  "spellId": "fear",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 3,
+                    "maximum": 3
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 3
+                  },
+                  "saveDc": {
+                    "kind": "fixed",
+                    "dc": 15
+                  },
+                  "areaOverride": {
+                    "kind": "cone",
+                    "lengthFeet": 60
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Wand of Fear"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Fear\n\n_Wand, Rare (Requires Attunement)_\n\nThis wand has 7 charges.\n\n_Spells._ While holding the wand, you can cast one of the spells (save DC 15) on the following table from it. The table indicates how many charges you must expend to cast the spell.\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>Charge Cost</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>*Command* (flee or grovel only)</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>*Fear* (60-foot Cone)</td>\n      <td>3</td>\n    </tr>\n  </tbody>\n</table>\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          },
+          {
+            "id": "magic_item_staff_of_healing",
+            "name": "Staff of Healing",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 10
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 4
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "cure_wounds",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 1,
+                    "maximum": 4
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1,
+                    "perHigherLevel": 1
+                  }
+                },
+                {
+                  "spellId": "lesser_restoration",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 2,
+                    "maximum": 2
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 2
+                  }
+                },
+                {
+                  "spellId": "mass_cure_wounds",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 5,
+                    "maximum": 5
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 5
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "attunementRestriction": {
+              "kind": "class_list",
+              "classes": [
+                "bard",
+                "cleric",
+                "druid"
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Staff of Healing"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Staff of Healing\n\n_Staff, Rare (Requires Attunement by a Bard, Cleric, or Druid)_\n\nThis staff has 10 charges. While holding the staff, you can cast one of the spells on the following table from it, using your spellcasting ability modifier. The table indicates how many charges you must expend to cast the spell.\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>Charge Cost</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>*Cure Wounds*</td>\n      <td>1 charge per spell level (maximum 4 for a level 4 spell)</td>\n    </tr>\n    <tr>\n      <td>*Lesser Restoration*</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>*Mass Cure Wounds*</td>\n      <td>5</td>\n    </tr>\n  </tbody>\n</table>\n\n_Regaining Charges._ The staff regains 1d6 + 4 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, the staff vanishes in a flash of light, lost forever."
           }
         ],
         "statBlocks": [
@@ -124909,6 +125253,41 @@
               "targetKind": "unit",
               "targetId": "lightning_bolt",
               "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[79].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "command",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[79].mechanics.castings[1].spellId",
+              "targetKind": "unit",
+              "targetId": "fear",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[80].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "cure_wounds",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[80].mechanics.castings[1].spellId",
+              "targetKind": "unit",
+              "targetId": "lesser_restoration",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[80].mechanics.castings[2].spellId",
+              "targetKind": "unit",
+              "targetId": "mass_cure_wounds",
+              "relation": "spell-reference"
             }
           ]
         },
@@ -126768,6 +127147,41 @@
               "path": "$.units[78].mechanics.castings[0].spellId",
               "targetKind": "unit",
               "targetId": "lightning_bolt",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[79].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "command",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[79].mechanics.castings[1].spellId",
+              "targetKind": "unit",
+              "targetId": "fear",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[80].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "cure_wounds",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[80].mechanics.castings[1].spellId",
+              "targetKind": "unit",
+              "targetId": "lesser_restoration",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[80].mechanics.castings[2].spellId",
+              "targetKind": "unit",
+              "targetId": "mass_cure_wounds",
               "relation": "spell-reference"
             }
           ]

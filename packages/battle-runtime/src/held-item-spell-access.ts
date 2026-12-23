@@ -4,6 +4,8 @@
 // The spells a held item lets its holder cast for its charges (SRD 5.2.1
 // magic-items.md, "Spells Cast from Items").
 import {
+  difficultyClass,
+  movementFeet,
   resourceCount,
   spellSlotLevel,
   type ResourceCount,
@@ -17,7 +19,10 @@ import {
 import type { SpellRecord, UnitRecord } from "@dnd/surface/surface/types";
 
 import type { HeldItemChargePoolInit } from "./held-item-charge-pool.ts";
-import type { SpellDefinitionRuleFacts } from "./procedure-execution/spell-rule-facts.ts";
+import type {
+  CharacterSpellCastingSource,
+  SpellDefinitionRuleFacts,
+} from "./procedure-execution/spell-rule-facts.ts";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 
 /** The item in hand, and the record of each spell its charges cast. */
@@ -30,8 +35,9 @@ export type CharacterBattleHeldItemSpellAccessInit = {
     };
   };
   /**
-   * The holder's own spellcasting ability modifier, which spells cast from an
-   * item use, or +0 when the holder has no spellcasting ability.
+   * The highest of the holder's own spellcasting ability modifiers, which
+   * spells cast from an item use, or +0 when the holder has no spellcasting
+   * ability (ASSUMPTIONS A156).
    */
   readonly spellcastingAbilityModifier: number;
   readonly spells: readonly SpellRecord[];
@@ -75,6 +81,26 @@ export function heldItemCastOptions(
       chargeCost: resourceCount(itemChargeSpellCastingCost(casting, castLevel)),
     };
   });
+}
+
+/** What the item prints for its spell instead of the caster's or spell's own. */
+export function heldItemPrintedCastingFacts({
+  saveDc,
+  areaOverride,
+  allowedOptions,
+}: ItemChargeSpellCasting): Pick<
+  Extract<CharacterSpellCastingSource, { readonly tag: "spellAccess" }>,
+  "printedSaveDc" | "printedConeLengthFeet" | "printedOptions"
+> {
+  return {
+    ...(saveDc === undefined
+      ? {}
+      : { printedSaveDc: difficultyClass(saveDc.dc) }),
+    ...(areaOverride === undefined
+      ? {}
+      : { printedConeLengthFeet: movementFeet(areaOverride.lengthFeet) }),
+    ...(allowedOptions === undefined ? {} : { printedOptions: allowedOptions }),
+  };
 }
 
 /**
@@ -130,12 +156,44 @@ function heldItemSpellsIssue(
     !castings.every(({ spellId }) => spells.some(({ id }) => id === spellId))
   )
     return "Held item Spell Access must contain exactly the spells its item casts.";
-  return castings.every(({ spellId, castLevels }) =>
-    spells.some(
-      ({ id, mechanics }) =>
-        id === spellId && mechanics.level <= castLevels.minimum,
-    ),
+  const everyCasting = (
+    fits: (casting: ItemChargeSpellCasting, spell: SpellRecord) => boolean,
+  ) =>
+    castings.every((casting) =>
+      spells.some(
+        (spell) => spell.id === casting.spellId && fits(casting, spell),
+      ),
+    );
+  if (
+    !everyCasting(
+      ({ castLevels }, { mechanics }) => mechanics.level <= castLevels.minimum,
+    )
   )
+    return "A held item can't cast a spell below the spell's own level.";
+  return everyCasting(spellHasWhatItemChanges)
     ? null
-    : "A held item can't cast a spell below the spell's own level.";
+    : "A held item can only change the Cone or the options that its spell has.";
+}
+
+function spellHasWhatItemChanges(
+  { areaOverride, allowedOptions }: ItemChargeSpellCasting,
+  { mechanics }: SpellRecord,
+): boolean {
+  const saveGates =
+    mechanics.family === "activation"
+      ? mechanics.phases.filter((phase) => phase.kind === "save_gate")
+      : [];
+  return (
+    (areaOverride === undefined ||
+      saveGates.some(
+        ({ attachment }) =>
+          attachment.kind === "area" &&
+          attachment.origin.kind === "self" &&
+          attachment.shape.kind === "cone",
+      )) &&
+    (allowedOptions === undefined ||
+      saveGates.some(
+        ({ onFail }) => onFail.kind === "compelled_target_next_turn",
+      ))
+  );
 }

@@ -86,4 +86,60 @@ module heldItemSpellcastingCoreExamples {
       turnCanEnd(neverRolls),
     })
   }
+
+  pure val commandFromWandOfFear: ItemCasting = {
+    minimumLevel: 1, maximumLevel: 1, chargesAtMinimum: 1, chargesPerHigherLevel: 0,
+  }
+  pure val fearFromWandOfFear: ItemCasting = {
+    minimumLevel: 3, maximumLevel: 3, chargesAtMinimum: 3, chargesPerHigherLevel: 0,
+  }
+
+  run severalSpellsShareOnePoolTest = {
+    val afterFear = afterItemCasting(wandWith(4), fearFromWandOfFear, 3)
+    assert(all {
+      castableLevels(wandWith(4), commandFromWandOfFear) == Set(1),
+      castableLevels(wandWith(4), fearFromWandOfFear) == Set(3),
+      castableLevels(wandWith(2), fearFromWandOfFear) == Set(),
+      afterFear.charges == ChargesLeft(1),
+      castableLevels(afterFear, commandFromWandOfFear) == Set(1),
+      castableLevels(afterFear, fearFromWandOfFear) == Set(),
+      lastChargeRollOwed(afterItemCasting(afterFear, commandFromWandOfFear, 1)),
+    })
+  }
+
+  run staffOfHealingChargesTest = {
+    val cureWounds = {
+      minimumLevel: 1, maximumLevel: 4, chargesAtMinimum: 1, chargesPerHigherLevel: 1,
+    }
+    val massCureWounds = {
+      minimumLevel: 5, maximumLevel: 5, chargesAtMinimum: 5, chargesPerHigherLevel: 0,
+    }
+    assert(all {
+      castableLevels(wandWith(10), cureWounds) == Set(1, 2, 3, 4),
+      Set(1, 2, 3, 4).forall(level => castingCharges(cureWounds, level) == level),
+      castableLevels(wandWith(5), massCureWounds) == Set(5),
+      castableLevels(wandWith(4), massCureWounds) == Set(),
+    })
+  }
+
+  run itemPrintReplacesTheSpellsOwnFactsTest = {
+    val everyOption = Set(Approach, Drop, Flee, Grovel, Halt)
+    val own = { saveDc: 13, coneFeet: 30, commandOptions: everyOption }
+    val nothing = {
+      saveDc: NumberNotPrinted, coneFeet: NumberNotPrinted, commandOptions: OptionsNotPrinted,
+    }
+    assert(all {
+      castFromItem(nothing, own) == own,
+      castFromItem({ ...nothing, saveDc: NumberPrinted(15), coneFeet: NumberPrinted(60) }, own)
+        == { saveDc: 15, coneFeet: 60, commandOptions: everyOption },
+      castFromItem({ ...nothing, commandOptions: OptionsPrinted(Set(Flee, Grovel)) }, own)
+        == { ...own, commandOptions: Set(Flee, Grovel) },
+    })
+  }
+
+  run bestSpellcastingModifierTest = assert(all {
+    itemSpellcastingModifier(Set()) == 0,
+    itemSpellcastingModifier(Set(-1)) == -1,
+    itemSpellcastingModifier(Set(3, 4, -1)) == 4,
+  })
 }

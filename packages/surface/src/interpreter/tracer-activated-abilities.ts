@@ -17,6 +17,7 @@ import { itemChargeSpellCastingCost } from "../surface/schema.ts";
 import type { TraceEdge, TraceNode, TraceNodeId } from "./tracer-model.ts";
 import {
   capitalizeWords,
+  describeAreaShape,
   describeDiceAmount,
   describeReactionTrigger,
   formatElapsedHours,
@@ -286,7 +287,8 @@ export function traceSpellcastingChargePoolMagicItem(
   if (mechanics.pool.recharge !== undefined)
     traceResetCadence(mechanics.pool.recharge, poolId, nodes, edges, ids);
   return mechanics.castings.map((casting) => {
-    const { spellId, castLevels, saveDc } = casting;
+    const { spellId, castLevels, saveDc, areaOverride, allowedOptions } =
+      casting;
     const procId = ids("act");
     nodes.push({
       id: procId,
@@ -298,6 +300,12 @@ export function traceSpellcastingChargePoolMagicItem(
         `levels ${castLevels.minimum}-${castLevels.maximum}`,
         `charge cost ${itemChargeSpellCastingCost(casting, castLevels.minimum)}-${itemChargeSpellCastingCost(casting, castLevels.maximum)}`,
         ...(saveDc === undefined ? [] : [`save DC ${saveDc.dc}`]),
+        ...(areaOverride === undefined
+          ? []
+          : [`area ${describeAreaShape(areaOverride)}`]),
+        ...(allowedOptions === undefined
+          ? []
+          : [`options ${allowedOptions.join(", ")}`]),
       ].join("\n"),
     });
     for (const conditionId of traceEquipmentPredicate(
