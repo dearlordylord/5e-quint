@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "d831362308d50cc0624aeb78cf5fa51490968193",
+    "registryCommit": "0d32d4461b4765a32eb48702d995ac1ad0b050b1",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "0b9177d216f08c28afffcb66d68a1a0673192e657c8ce66395189f7d63b14cf0"
+        "sha256": "3b63132807f9611f67c5da0632a5e08ae830d897c0a417008933ec54dcd349b2"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "6c94ce38edc592607f57384d72b3fd58fc293afef690fa6d26e2c8400ec515d7"
+        "sha256": "8ae8228ead0b21a924d60447ad2ca6ed92f1c50d734502cbc3030579c30f23f0"
       }
     ]
   },
@@ -104,7 +104,8 @@
     "BATTLE.SPELL.DIRECTED_MOVEMENT",
     "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR",
     "BATTLE.SPELL.TURN_START_POISON_AREA",
-    "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"
+    "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
+    "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"
   ],
   "obligationGroups": {
     "directMigratedAdapters": [
@@ -172,7 +173,8 @@
       "BATTLE.SPELL.DIRECTED_MOVEMENT",
       "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR",
       "BATTLE.SPELL.TURN_START_POISON_AREA",
-      "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"
+      "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
+      "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"
     ],
     "ongoingPersistentAndActiveEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -239,7 +241,8 @@
       "BATTLE.SPELL.DIRECTED_MOVEMENT",
       "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR",
       "BATTLE.SPELL.TURN_START_POISON_AREA",
-      "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"
+      "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
+      "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"
     ],
     "activeEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -306,7 +309,8 @@
       "BATTLE.SPELL.DIRECTED_MOVEMENT",
       "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR",
       "BATTLE.SPELL.TURN_START_POISON_AREA",
-      "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"
+      "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
+      "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"
     ],
     "spatialHazards": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -407,7 +411,8 @@
       "BATTLE.SPELL.DIRECTED_MOVEMENT",
       "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR",
       "BATTLE.SPELL.TURN_START_POISON_AREA",
-      "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"
+      "BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE",
+      "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"
     ]
   },
   "sourceOrPurePaths": [
@@ -650,6 +655,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/stationary-persistent-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-start-poison-persistent-area.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-damage-rider.ts",
     "packages/battle-runtime/src/battle-reducer/spell-turn-resources.ts",
     "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
@@ -710,6 +716,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt",
     "packages/shared-algebras/proofs/rule-core/triggered-armor-defense.qnt",
     "packages/shared-algebras/src/action-economy-algebra.ts",
     "packages/shared-algebras/src/speed-algebra.ts"
@@ -838,6 +845,7 @@
     "packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-true-strike-and-divine-smite.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-weapon-override-and-rider-spells.test.ts",
     "packages/battle-runtime/src/warding-bond-damage-sharing.mbt.test.ts",
     "packages/battle-runtime/src/weapon-hosted-attack-and-riders.mbt.test.ts",
@@ -903,13 +911,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 150,
+      "semanticCore": 151,
       "bridge": 4,
       "mbtFixture": 3,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 169
+      "totalResolvedOwnerPaths": 170
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -1061,6 +1069,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt",
       "packages/shared-algebras/proofs/rule-core/triggered-armor-defense.qnt"
     ],
     "nonAuthorityPaths": {
@@ -1136,9 +1145,9 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 74,
-    "sourceOrPure": 302,
-    "parityOrFixture": 131,
+    "obligationCount": 75,
+    "sourceOrPure": 304,
+    "parityOrFixture": 132,
     "qntFixtureSpec": 51,
     "deferredLaterIssue": 2
   },
