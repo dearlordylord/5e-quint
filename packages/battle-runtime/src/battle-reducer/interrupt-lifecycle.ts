@@ -340,7 +340,7 @@ export function resolveInterruptLifecycleDecision(input: {
   if (admission.tag === "staleCharacterProcedure") {
     return withInterruptRoute(
       invalidResult(
-        activeState,
+        input.state,
         "staleSubject",
         "The selected interrupt procedure is no longer bound to its responder.",
       ),
@@ -361,6 +361,15 @@ export function resolveInterruptLifecycleDecision(input: {
     },
     [admittedActiveInterruptProcedure]: true,
   });
+  if (interruptResult.tag === "invalid") {
+    return withInterruptRoute(
+      invalidResult(
+        input.state,
+        interruptResult.reason,
+        interruptResult.message,
+      ),
+    );
+  }
   return withInterruptRoute(
     completeResolvedActiveInterruptIfPending(interruptResult, input.execution),
   );

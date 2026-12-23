@@ -1,3 +1,4 @@
+import { invalidResult } from "./result-helpers.ts";
 import {
   battleResolutionHolesForTest,
   LONGSWORD_HIT_FACTS_FOR_TEST,
@@ -192,6 +193,8 @@ describe("interrupt lifecycle", () => {
     "incapacitated",
     "wrongSource",
     "wrongController",
+    "invalidSubject",
+    "staleSubject",
   ] as const)("domination Reaction command: %s", (mode) => {
     const base = fighterTurnWithReadiedAcidAndSecondReadiedRay();
     const sourceProcedureRef =
@@ -278,6 +281,18 @@ describe("interrupt lifecycle", () => {
       }),
     );
     const subjectResolver = vi.fn((admitted) => {
+      if (mode === "staleSubject")
+        return invalidResult(
+          admitted.input.state,
+          "staleSubject",
+          "Synthetic stale nested response.",
+        );
+      if (mode === "invalidSubject")
+        return invalidResult(
+          admitted.input.state,
+          "invalidFill",
+          "Synthetic invalid nested response.",
+        );
       return admitted.input.fills.length === 0
         ? {
             tag: "needsHoles" as const,
@@ -357,19 +372,25 @@ describe("interrupt lifecycle", () => {
       result: { tag: "invalid", reason: "staleSubject" },
     });
 
+    const decisionState = opened.state;
     const started = resolveInterruptLifecycleDecision({
-      state: opened.state,
+      state: decisionState,
       fill,
       execution,
     });
 
     if (
-      ["spent", "incapacitated", "wrongSource", "wrongController"].includes(
-        mode,
-      )
+      [
+        "spent",
+        "incapacitated",
+        "wrongSource",
+        "wrongController",
+        "invalidSubject",
+        "staleSubject",
+      ].includes(mode)
     ) {
       expect(started.result.tag).toBe("invalid");
-      expect(started.result.snapshot).toEqual(snapshotBattle(opened.state));
+      expect(started.result.snapshot).toEqual(snapshotBattle(decisionState));
       expect(
         opened.state.combatants.get(secondWizardId)?.reactionAvailable,
       ).toBe(true);
