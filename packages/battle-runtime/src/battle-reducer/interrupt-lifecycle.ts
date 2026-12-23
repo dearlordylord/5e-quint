@@ -58,6 +58,8 @@ import {
   spendReactionModifierResource,
 } from "./reaction-modifiers.ts";
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import { reactionSightIssue } from "./reaction-reduction-sight.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { releasePendingSpellSlotUseThisTurn } from "./spell-turn-resources.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
@@ -92,15 +94,19 @@ export class InterruptLifecycleExecution {
   private constructor(
     private readonly subjectResolver: ResolveActiveInterruptSubject,
     private readonly continuationResumer: ResumeInterruptContinuation,
+    /** The session's senses, for the Reactions that need to see a creature. */
+    readonly battleObserverSenses: BattleObserverSenses | undefined,
   ) {}
 
   static fromResolvers(
     subjectResolver: ResolveActiveInterruptSubject,
     continuationResumer: ResumeInterruptContinuation,
+    battleObserverSenses: BattleObserverSenses | undefined,
   ): InterruptLifecycleExecution {
     return new InterruptLifecycleExecution(
       subjectResolver,
       continuationResumer,
+      battleObserverSenses,
     );
   }
 
@@ -197,6 +203,7 @@ function resolveAdmittedInterruptModifier(
   const currentChoice = reactionRollOrDamageReductionChoices(
     input.state,
     frame,
+    input.execution.battleObserverSenses,
   ).find(
     (candidate): candidate is BattleInterruptProcedureModifierChoice =>
       candidate.kind === "reactionModifier" &&
@@ -214,6 +221,16 @@ function resolveAdmittedInterruptModifier(
       ),
     );
   }
+  const sightIssue = reactionSightIssue({
+    state: input.state,
+    choice: currentChoice,
+    sightFacts: admittedChoice.selection.sightFacts,
+    battleObserverSenses: input.execution.battleObserverSenses,
+  });
+  if (sightIssue !== null)
+    return withoutInterruptRoute(
+      invalidResult(input.state, "invalidFill", sightIssue),
+    );
   const result = resolveReactionRollOrDamageReduction({
     state: commandedState,
     frame,
@@ -410,6 +427,8 @@ export function resolveInterruptLifecycleDecision(input: {
   );
 }
 
+/** A selected reduction, once it is still bound and its sight rule is met. */
+
 function interruptChoiceReactionIsUnavailable(
   state: BattleState,
   resource: ReturnType<typeof interruptChoiceTurnResource>,
@@ -458,7 +477,11 @@ export function reconcileInterruptCheckpointAfterStateChange(input: {
   }
 
   const offeredResponders = new Set(input.frame.offeredResponders);
-  const choices = interruptChoices(input.state, input.frame).filter(
+  const choices = interruptChoices(
+    input.state,
+    input.frame,
+    input.execution.battleObserverSenses,
+  ).filter(
     (choice) => !offeredResponders.has(interruptChoiceResponderId(choice)),
   );
   const eligibleResponders = [

@@ -10,11 +10,14 @@ module spellCurseCore {
   // Disadvantage on ability checks and saving throws made with that ability",
   // "The target has Disadvantage on attack rolls against you" and "In combat,
   // the target must succeed on a Wisdom saving throw at the start of each of
-  // its turns or be forced to take the Dodge action on that turn".
+  // its turns or be forced to take the Dodge action on that turn", and "If you
+  // deal damage to the target with an attack roll or a spell, the target takes
+  // an extra 1d8 Necrotic damage".
   type SpellCurse =
     | AbilityCurse(SavingThrowAbility)
     | AttacksAgainstCasterCurse
     | TurnStartDodgeCurse
+    | ExtraDamageFromCasterCurse
 
   // One casting's curse on a creature. A creature's curses are in the order
   // they began.
@@ -50,6 +53,19 @@ module spellCurseCore {
 
   pure def forcedToDodge(castings: List[CurseCasting], canTakeAction: bool, saveSucceeds: bool): bool =
     turnStartSaveAsked(castings, canTakeAction) and not(saveSucceeds)
+
+  pure def takesExtraDamageFrom(castings: List[CurseCasting], dealer: int): bool =
+    castings.indices().exists(index => and {
+      curseApplies(castings, index),
+      castings[index].curse == ExtraDamageFromCasterCurse,
+      castings[index].caster == dealer,
+    })
+
+  // The creature takes the curse's roll on top of the damage of the attack or
+  // spell, once that has been halved by a save or reduced, and only if any of
+  // it is left.
+  pure def damageWithCurse(castings: List[CurseCasting], dealer: int, damage: int, curseRoll: int): int =
+    if (damage > 0 and takesExtraDamageFrom(castings, dealer)) damage + curseRoll else damage
 
   // SRD 5.2.1 spells.md, Bestow Curse, Using a Higher-Level Spell Slot.
   type CurseDuration =

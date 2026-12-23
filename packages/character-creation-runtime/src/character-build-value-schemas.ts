@@ -6,6 +6,7 @@ import {
 } from "@dnd/shared/game-facts";
 import {
   AbilityScore,
+  DAMAGE_TYPES,
   HeldOwnedItemSchema,
   OwnedItemInstanceIdSchema,
   ResourceCount,
@@ -113,7 +114,22 @@ export const OwnedItemInstanceSchema = Schema.Struct({
       ),
     }),
   ),
+  // The damage type the GM gave this copy of an item whose record leaves it
+  // open: SRD 5.2.1 magic-items.md "Ring of Resistance", "The gemstone in the
+  // ring indicates the type, which the GM chooses or determines randomly".
+  damageType: Schema.optionalKey(Schema.Literals(DAMAGE_TYPES)),
 });
+
+export const CharacterItemAttunementSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("itemInstance"),
+    instanceId: OwnedItemInstanceIdSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("catalogItem"),
+    itemId: anyEquipmentItemId,
+  }),
+]);
 
 export const RetainedCharacterEquipmentSchema = Schema.Struct({
   owned: Schema.Array(
@@ -160,5 +176,13 @@ export const RetainedCharacterEquipmentSchema = Schema.Struct({
     offHandWeapon: Schema.optionalKey(
       Schema.Struct({ itemId: characterEquipmentItemIdSchema("off") }),
     ),
+    /** The owned magic items the character wears. Omission means none. */
+    wornItems: Schema.optionalKey(
+      Schema.NonEmptyArray(OwnedItemInstanceIdSchema),
+    ),
   }),
+  /** The owned items the character is attuned to. Omission means none. */
+  attunements: Schema.optionalKey(
+    Schema.NonEmptyArray(CharacterItemAttunementSchema),
+  ),
 });

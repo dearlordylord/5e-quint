@@ -1,0 +1,144 @@
+import { PositiveElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
+import { UnitId } from "@dnd/shared/game-facts";
+import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
+import {
+  AbilityScore,
+  MovementFeet,
+  type HeldOwnedItem,
+} from "@dnd/shared/types";
+import { DamageTypeSchema } from "@dnd/surface/surface/schema";
+import { Result, Schema } from "effect";
+import { BattleRoundSchema } from "./active-effect/round-codec.ts";
+import { BattleD20RollModifierDeltaSchema } from "./battle-reducer/codec-building-blocks.ts";
+import { BATTLE_D20_ROLL_MODIFIER_KINDS } from "./battle-reducer/domain-constants.ts";
+import type {
+  HeldItemChargePool,
+  HeldItemChargePoolInit,
+} from "./held-item-charge-pool.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
+
+const PositiveWholeNumberSchema = Schema.Number.pipe(
+  Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(1)),
+);
+
+/** One lasting effect an item gives whoever takes it. */
+const HeldConsumableTimedEffectSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("damageResistance"),
+    damageType: DamageTypeSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("temporaryHitPoints"),
+    amount: PositiveWholeNumberSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("d20RollModifier"),
+    /** The spell whose effect this is: it doesn't combine with a casting. */
+    spellCombiningKey: SpellCombiningKeySchema,
+    on: Schema.NonEmptyArray(Schema.Literals(BATTLE_D20_ROLL_MODIFIER_KINDS)),
+    delta: BattleD20RollModifierDeltaSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("invisibleUntilTargetAction"),
+  }),
+  Schema.Struct({
+    /** A speed equal to the creature's Speed. One that flies can hover. */
+    kind: Schema.Literal("speedEqualToSpeed"),
+    speedKind: Schema.Literals(["climb", "fly"]),
+  }),
+  Schema.Struct({ kind: Schema.Literal("climbingCheckAdvantage") }),
+  Schema.Struct({
+    kind: Schema.Literal("abilityScoreFloor"),
+    ability: Schema.Literal("str"),
+    score: AbilityScore,
+  }),
+]);
+export type HeldConsumableTimedEffect =
+  typeof HeldConsumableTimedEffectSchema.Type;
+
+const HeldConsumableOutcomeSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("healing"),
+    amount: Schema.Struct({
+      dice: PositiveWholeNumberSchema,
+      dieSize: PositiveWholeNumberSchema,
+      flat: Schema.optionalKey(Schema.Int),
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("timedEffects"),
+    durationTicks: PositiveElapsedTimeTicksSchema,
+    effects: Schema.NonEmptyArray(HeldConsumableTimedEffectSchema),
+  }),
+]);
+export type HeldConsumableOutcome = typeof HeldConsumableOutcomeSchema.Type;
+
+/**
+ * How near the holder must be to administer an item. SRD 5.2.1 equipment.md,
+ * "Potion of Healing": "administer it to another creature within 5 feet of
+ * yourself". The general rule for potions names no distance.
+ */
+const AdministerRangeFeetSchema = MovementFeet.pipe(
+  Schema.check(Schema.isBetween({ minimum: 5, maximum: 5 })),
+);
+
+const heldConsumableFields = {
+  definitionId: UnitId,
+  administerRangeFeet: AdministerRangeFeetSchema,
+  outcome: HeldConsumableOutcomeSchema,
+};
+
+const HeldConsumableInitSchema = Schema.Struct(heldConsumableFields);
+/**
+ * What one copy of an item in hand does when its holder drinks it or
+ * administers it, as Battle runs it.
+ */
+export type HeldConsumableInit = typeof HeldConsumableInitSchema.Type;
+
+const HeldConsumableSchema = Schema.Struct({
+  ...heldConsumableFields,
+  disposition: Schema.Union([
+    Schema.Struct({ kind: Schema.Literal("intact") }),
+    Schema.Struct({
+      kind: Schema.Literal("consumed"),
+      round: BattleRoundSchema,
+    }),
+  ]),
+});
+export type HeldConsumable = typeof HeldConsumableSchema.Type;
+
+export function initializeHeldConsumable(
+  init: HeldConsumableInit | undefined,
+): HeldConsumable | undefined {
+  return init === undefined
+    ? undefined
+    : { ...init, disposition: { kind: "intact" } };
+}
+
+const decodeHeldConsumableInit = Schema.decodeUnknownResult(
+  HeldConsumableInitSchema,
+  STRICT_OBJECT_PARSE_OPTIONS,
+);
+
+const decodeHeldConsumable = Schema.decodeUnknownResult(
+  HeldConsumableSchema,
+  STRICT_OBJECT_PARSE_OPTIONS,
+);
+
+export function heldConsumableIssue(
+  heldItem: HeldOwnedItem | undefined,
+  chargePool: HeldItemChargePoolInit | HeldItemChargePool | undefined,
+  consumable: HeldConsumableInit | HeldConsumable | undefined,
+  boundary: "initial" | "retained",
+): string | null {
+  if (consumable === undefined) return null;
+  if (heldItem === undefined || chargePool !== undefined)
+    return "A Battle held consumable requires an exclusive held item binding.";
+  return Result.isFailure(
+    boundary === "initial"
+      ? decodeHeldConsumableInit(consumable)
+      : decodeHeldConsumable(consumable),
+  )
+    ? "Battle held consumable facts are invalid."
+    : null;
+}

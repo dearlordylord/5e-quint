@@ -211,11 +211,6 @@ describe("an owned Weapon, +1 from the published catalog", () => {
     ).toThrow(
       "Magic variant magic_item_defender of magic_item_defender doesn't apply to weapon_longbow.",
     );
-    expect(
-      startWith("weapon_longsword", "magic_item_defender", "one_handed"),
-    ).toThrow(
-      "Battle runs only a nonattuned +1, +2 or +3 bonus to a weapon's attack and damage rolls, not the mechanics of magic_item_defender variant magic_item_defender.",
-    );
   });
 
   test.each([

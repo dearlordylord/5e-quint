@@ -1,24 +1,31 @@
 // Multiclass prerequisite algebra (SRD 5.2.1 Character Creation > Multiclassing)
 
-import { Brand, Match, Result } from "effect";
+import { Brand, Match, Option, Result } from "effect";
 
 import { type Ability, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { CLASS_NAMES, type ClassName } from "@dnd/shared/game-facts";
 import { classCreationFacts } from "@dnd/surface/surface/character-creation-readers";
 import { srdUnitCollection } from "@dnd/surface/surface/unit-catalog";
-import type {
-  PrimaryAbilityExpression,
-  UnitRecord,
-} from "@dnd/surface/surface/types";
+import type { UnitRecord } from "@dnd/surface/surface/types";
 import {
   abilityScoreAssignment,
   type AbilityScoreAssignmentIssue,
   type ParsedAbilityScoreAssignment,
 } from "./ability-score-algebra.ts";
+import {
+  classesWithUnmetMulticlassPrerequisites,
+  multiclassPrerequisiteFromPrimaryAbilities,
+  multiclassPrerequisiteMet,
+  type MulticlassPrerequisite,
+} from "./multiclass-prerequisite-rule.ts";
 
 export { CLASS_NAMES, type ClassName } from "@dnd/shared/game-facts";
-
-export const MULTICLASS_THRESHOLD = 13;
+export {
+  MULTICLASS_THRESHOLD,
+  multiclassPrerequisiteFromPrimaryAbilities,
+  type MulticlassPrerequisite,
+  type NonEmptyMulticlassPrerequisites,
+} from "./multiclass-prerequisite-rule.ts";
 
 export type MulticlassAbilityScores = ParsedAbilityScoreAssignment;
 
@@ -122,24 +129,6 @@ function multiclassScoresIssue(
   );
 }
 
-export type MulticlassPrerequisite =
-  | {
-      readonly tag: "scoreAtLeast";
-      readonly ability: Ability;
-      readonly minimum: typeof MULTICLASS_THRESHOLD;
-    }
-  | {
-      readonly tag: "allOf";
-      readonly prerequisites: NonEmptyMulticlassPrerequisites;
-    }
-  | {
-      readonly tag: "anyOf";
-      readonly prerequisites: NonEmptyMulticlassPrerequisites;
-    };
-
-export type NonEmptyMulticlassPrerequisites =
-  ReadonlyNonEmptyArray<MulticlassPrerequisite>;
-
 export type MulticlassPrerequisiteTable = Readonly<
   Record<ClassName, MulticlassPrerequisite>
 >;
@@ -158,35 +147,6 @@ export type MulticlassPrerequisiteLookupIssue =
   MulticlassPrerequisiteTableIssue;
 
 const byTag = Match.discriminator("tag");
-const byKind = Match.discriminator("kind");
-
-export function multiclassPrerequisiteFromPrimaryAbilities(
-  primaryAbilities: PrimaryAbilityExpression,
-): MulticlassPrerequisite {
-  const [firstAbility, ...restAbilities] = primaryAbilities.abilities;
-  const prerequisites = [
-    multiclassScorePrerequisite(firstAbility),
-    ...restAbilities.map(multiclassScorePrerequisite),
-  ] satisfies NonEmptyMulticlassPrerequisites;
-
-  return Match.value(primaryAbilities).pipe(
-    byKind("all_of", () =>
-      prerequisites.length === 1
-        ? prerequisites[0]
-        : { tag: "allOf" as const, prerequisites },
-    ),
-    byKind("any_of", () => ({ tag: "anyOf" as const, prerequisites })),
-    Match.exhaustive,
-  );
-}
-
-function multiclassScorePrerequisite(ability: Ability): MulticlassPrerequisite {
-  return {
-    tag: "scoreAtLeast",
-    ability,
-    minimum: MULTICLASS_THRESHOLD,
-  };
-}
 
 export function multiclassPrerequisitesFromSrdClassContainers(
   units: readonly UnitRecord[] = srdUnitCollection.units,
@@ -248,26 +208,7 @@ export function meetsMulticlassPrerequisite(
   ReadonlyNonEmptyArray<MulticlassPrerequisiteLookupIssue>
 > {
   return Result.map(MULTICLASS_PREREQUISITES, (prerequisites) =>
-    evalPrereq(prerequisites[className], scores),
-  );
-}
-
-function evalPrereq(
-  prereq: MulticlassPrerequisite,
-  scores: MulticlassAbilityScores,
-): boolean {
-  return Match.value(prereq).pipe(
-    byTag(
-      "scoreAtLeast",
-      (requirement) => scores[requirement.ability] >= requirement.minimum,
-    ),
-    byTag("allOf", (requirement) =>
-      requirement.prerequisites.every((p) => evalPrereq(p, scores)),
-    ),
-    byTag("anyOf", (requirement) =>
-      requirement.prerequisites.some((p) => evalPrereq(p, scores)),
-    ),
-    Match.exhaustive,
+    multiclassPrerequisiteMet(prerequisites[className], scores),
   );
 }
 
@@ -282,17 +223,14 @@ export function canMulticlass(
   boolean,
   ReadonlyNonEmptyArray<MulticlassPrerequisiteLookupIssue>
 > {
-  return Result.flatMap(MULTICLASS_PREREQUISITES, (prerequisites) => {
-    for (const className of [
-      ...classChange.currentClasses,
-      classChange.newClass,
-    ]) {
-      const prerequisite = prerequisites[className];
-      if (!evalPrereq(prerequisite, scores)) {
-        return Result.succeed(false);
-      }
-    }
-
-    return Result.succeed(true);
-  });
+  return Result.map(
+    MULTICLASS_PREREQUISITES,
+    (prerequisites) =>
+      classesWithUnmetMulticlassPrerequisites({
+        scores,
+        currentClasses: classChange.currentClasses,
+        newClass: classChange.newClass,
+        prerequisiteOf: (className) => Option.some(prerequisites[className]),
+      }).length === 0,
+  );
 }

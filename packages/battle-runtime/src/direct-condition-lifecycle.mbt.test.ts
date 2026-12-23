@@ -1,4 +1,3 @@
-import type { ConditionActiveEffectEndingBy } from "./battle-state-execution.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.DIRECT_CONDITION_LIFECYCLE
 import {
   BATTLE_WITHOUT_AURAS,
@@ -47,6 +46,7 @@ import {
   resolveDirectConditionEarlyEnd,
   tickDirectConditionDuration,
   type DirectConditionLifecycleState,
+  type DirectConditionSpellEnd,
 } from "./battle-reducer/direct-condition-lifecycle.test-support.ts";
 import { breakBattleConcentration } from "./battle-reducer/damage-apply.ts";
 import { tickDurationEffects } from "./battle-reducer/turn-boundary-lifecycle.ts";
@@ -62,7 +62,11 @@ import {
   spellRecord,
 } from "./unit-profile-admission-spell-record.test-support.ts";
 import type { BattleState, SupportedSpellInvocation } from "./index.ts";
-import type { BattleExecutableSpellInvocation } from "./battle-state-execution.ts";
+import type {
+  BattleActiveEffect,
+  BattleExecutableSpellInvocation,
+  ConditionActiveEffect,
+} from "./battle-state-execution.ts";
 import { spellProcedureExecution } from "./character-execution-admission.ts";
 
 type DirectConditionSpellInvocation = Extract<
@@ -89,11 +93,13 @@ const DIRECT_CONDITION_MBT_LAST_RESULTS = ["init", "resolved"] as const;
 
 function initialState(
   input: {
+    readonly spellEnd?: DirectConditionSpellEnd;
     readonly slotLedgerLevel?: number;
     readonly hasNonSpellSource?: boolean;
   } = {},
 ): DirectConditionLifecycleState {
   return {
+    spellEnd: input.spellEnd ?? "targetAction",
     actionAvailable: true,
     slotLedger: {
       slotLevel: input.slotLedgerLevel ?? 2,
@@ -109,6 +115,7 @@ function initialState(
 
 function initialRuntimeState(
   input: {
+    readonly spellEnd?: DirectConditionSpellEnd;
     readonly slotLedgerLevel?: number;
     readonly hasNonSpellSource?: boolean;
   } = {},
@@ -143,6 +150,7 @@ function spellSlotLevelForBattle(
 
 const driverSchema = {
   init: {
+    endsOnTargetAction: mbtPickSchemas.bool,
     slotLedgerLevel: mbtPickSchemas.int,
     hasNonSpellSource: mbtPickSchemas.bool,
   },
@@ -163,8 +171,12 @@ function createDirectConditionLifecycleDriver() {
   return defineDriver(driverSchema, () => {
     let state = initialRuntimeState();
     return {
-      init: ({ slotLedgerLevel, hasNonSpellSource }) => {
-        state = initialRuntimeState({ slotLedgerLevel, hasNonSpellSource });
+      init: ({ endsOnTargetAction, slotLedgerLevel, hasNonSpellSource }) => {
+        state = initialRuntimeState({
+          spellEnd: endsOnTargetAction ? "targetAction" : "expiry",
+          slotLedgerLevel,
+          hasNonSpellSource,
+        });
       },
       doCastDirectCondition: ({ slotLevel }) => {
         state = resolveDirectConditionMbtStep(
@@ -242,7 +254,7 @@ function castDirectConditionInRuntimeState(
       concentrated,
       spellCasterId,
       [spellTargetId],
-      directConditionInvocation(slotLevel),
+      directConditionInvocation(state.compact.spellEnd, slotLevel),
     ),
   };
 }
@@ -317,12 +329,10 @@ function directConditionTargetProjection(
 
 function directConditionEffects(
   battle: BattleState,
-): readonly ConditionActiveEffectEndingBy<"targetAction">[] {
+): readonly ConditionActiveEffect[] {
   return requireCombatant(battle, spellTargetId).activeEffects.filter(
-    (effect): effect is ConditionActiveEffectEndingBy<"targetAction"> =>
-      effect.kind === "condition" &&
-      effect.end.kind === "targetAction" &&
-      effect.sourceCombatantId === spellCasterId,
+    (effect): effect is BattleActiveEffect & ConditionActiveEffect =>
+      effect.kind === "condition" && effect.sourceCombatantId === spellCasterId,
   );
 }
 
@@ -370,7 +380,6 @@ function battleWithDirectConditionDuration(
       ...target,
       activeEffects: target.activeEffects.map((effect) =>
         effect.kind === "condition" &&
-        effect.end.kind === "targetAction" &&
         effect.sourceCombatantId === spellCasterId &&
         effect.expiresAt.kind === "concentration"
           ? {
@@ -387,6 +396,7 @@ function battleWithDirectConditionDuration(
 }
 
 function directConditionInvocation(
+  spellEnd: DirectConditionSpellEnd,
   slotLevel: number,
 ): Extract<
   BattleExecutableSpellInvocation,
@@ -412,7 +422,7 @@ function directConditionInvocation(
       kind: "condition",
       sourceCombatantId: spellCasterId,
       conditions: ["invisible"],
-      end: { kind: "targetAction" as const },
+      end: { kind: spellEnd },
       expiresAt: {
         kind: "concentration",
         combatantId: spellCasterId,
@@ -442,6 +452,7 @@ describe("Direct condition lifecycle MBT parity", () => {
     const state = castDirectConditionInRuntimeState(initialRuntimeState(), 2);
 
     expect(directConditionRuntimeProjection(state)).toEqual({
+      spellEnd: "targetAction",
       actionAvailable: false,
       slotLedger: { slotLevel: 2, slotsRemaining: 0 },
       slotSpellCastThisTurn: true,
@@ -518,6 +529,34 @@ describe("Direct condition lifecycle MBT parity", () => {
     });
   });
 
+  it("needs a level 4 slot for a condition that only its duration ends", () => {
+    const state = initialRuntimeState({
+      spellEnd: "expiry",
+      slotLedgerLevel: 3,
+    });
+
+    expect(castDirectConditionInRuntimeState(state, 3)).toBe(state);
+  });
+
+  it.each(["attackRoll", "damage", "spellCast"] as const)(
+    "keeps a condition that only its duration ends after a target %s",
+    (trigger) => {
+      const cast = castDirectConditionInRuntimeState(
+        initialRuntimeState({ spellEnd: "expiry", slotLedgerLevel: 4 }),
+        4,
+      );
+      const acted = directConditionRuntimeProjection(
+        endDirectConditionForTargetActionInRuntimeState(cast, trigger),
+      );
+
+      expect(acted.targetCondition).toEqual({
+        tag: "spellOnly",
+        durationTicks: 10,
+      });
+      expect(directConditionCasterConcentrating(acted)).toBe(true);
+    },
+  );
+
   it("derives condition projection and caster Concentration from one target state", () => {
     const cast = directConditionRuntimeProjection(
       castDirectConditionInRuntimeState(initialRuntimeState(), 2),
@@ -570,6 +609,9 @@ function normalizeDirectConditionLifecycleQuintState(
     );
   }
   const normalized = {
+    spellEnd: directConditionSpellEndFromQuintValue(
+      quintField(lifecycle, "spellEnd"),
+    ),
     actionAvailable: booleanField(lifecycle, "actionAvailable"),
     slotLedger: {
       slotLevel: numberFromQuintInt(
@@ -600,6 +642,21 @@ function directConditionLifecycleHoleName(
   return stringLiteralValue(raw, "qState.protocol.holes", [
     "DirectConditionLifecycle",
   ] as const);
+}
+
+function directConditionSpellEndFromQuintValue(
+  raw: unknown,
+): DirectConditionSpellEnd {
+  return stringLiteralValue(
+    quintVariantTag(raw, "qState.lifecycle.spellEnd"),
+    "qState.lifecycle.spellEnd",
+    [
+      "DirectConditionEndsOnTargetAction",
+      "DirectConditionEndsOnExpiry",
+    ] as const,
+  ) === "DirectConditionEndsOnTargetAction"
+    ? "targetAction"
+    : "expiry";
 }
 
 function directConditionTargetFromQuintValue(

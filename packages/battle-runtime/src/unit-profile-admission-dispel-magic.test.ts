@@ -1,3 +1,4 @@
+import { unitId } from "@dnd/shared/game-facts";
 import { spellProcedureExecution } from "./character-execution-admission.ts";
 import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import {
@@ -40,6 +41,7 @@ import {
   Round,
   PositiveInteger,
   spellSlotLevel,
+  OwnedItemInstanceIdSchema,
 } from "@dnd/shared/types";
 import {
   spellActivationAttachmentPath,
@@ -3074,7 +3076,9 @@ function abilityCheckFill(
 describe("Dispel Magic's spellcasting ability check and roll modifier effects", () => {
   // .references/srd-5.2.1/spells.md, "Guidance": "adds 1d4 to any ability
   // check using the chosen skill". A spellcasting ability check uses no skill.
-  test("the check lists a roll modifier on every ability check, but not one on a skill", () => {
+  // magic-items.md, "Stone of Good Luck (Luckstone)": "a +1 bonus to ability
+  // checks and saving throws".
+  test("the check lists a roll modifier on every ability check, a Stone of Good Luck's bonus, but not one on a skill", () => {
     const objectId = battleObjectId("dispel-roll-modifier-object");
     const base = spellBattle({
       preparedSpells: [
@@ -3129,9 +3133,30 @@ describe("Dispel Magic's spellcasting ability check and roll modifier effects", 
         },
       ],
     });
+    const caster = requireCombatant(allocated.state, spellCasterId);
+    if (caster.origin.kind !== "character")
+      throw new Error("Expected a character.");
     const state = battleRuntimeSessionForTest({
       ...base,
-      state: allocated.state,
+      state: {
+        ...allocated.state,
+        combatants: new Map(allocated.state.combatants).set(spellCasterId, {
+          ...caster,
+          origin: {
+            ...caster.origin,
+            selectedLoadout: {
+              ...caster.origin.selectedLoadout,
+              wornItems: [
+                {
+                  instanceId: OwnedItemInstanceIdSchema.make("luckstone:one"),
+                  unitId: unitId("magic_item_stone_of_good_luck_luckstone"),
+                  benefits: [{ kind: "abilityCheckBonus", bonus: 1 }],
+                },
+              ],
+            },
+          },
+        }),
+      },
     });
     const act = spellAct({
       session: state,
@@ -3158,6 +3183,11 @@ describe("Dispel Magic's spellcasting ability check and roll modifier effects", 
         sourceCombatantId: spellCasterId,
         sourceProcedureRef: continualFlameRef,
         delta: everyCheck.delta,
+      },
+      {
+        source: "wornItem",
+        sourceUnitId: "magic_item_stone_of_good_luck_luckstone",
+        delta: { kind: "fixedNumber", sign: "+", amount: 1 },
       },
     ]);
   });

@@ -1,9 +1,12 @@
--- Potion of Climbing — SRD 5.2.1 magic item.
+-- Potion of Climbing — SRD 5.2.1 magic item (potion, common).
 --
--- RAW (MagicItems#PotionOfClimbing):
+-- RAW:
 --   "When you drink this potion, you gain a Climb Speed equal to your
 --    Speed for 1 hour. During this time, you have Advantage on Strength
 --    (Athletics) checks to climb."
+--
+-- magic-items.md "Using a Potion": drinking it or administering it to another
+-- creature takes a Bonus Action, and it is used up.
 
 let Effect
     : Type
@@ -12,6 +15,7 @@ let Effect
       , feet : Optional { kind : Text }
       , mode : Optional Text
       , on : Optional (List Text)
+      , abilityCheckTrigger : Optional { kind : Text }
       , skillFilter : Optional { kind : Text, skills : List Text }
       }
 
@@ -22,6 +26,7 @@ let climbSpeed
       , feet = Some { kind = "walk_speed" }
       , mode = None Text
       , on = None (List Text)
+      , abilityCheckTrigger = None { kind : Text }
       , skillFilter = None { kind : Text, skills : List Text }
       }
 
@@ -32,6 +37,7 @@ let climbCheckAdvantage
       , feet = None { kind : Text }
       , mode = Some "advantage"
       , on = Some [ "ability_check" ]
+      , abilityCheckTrigger = Some { kind = "climb" }
       , skillFilter = Some { kind = "fixed", skills = [ "athletics" ] }
       }
 
@@ -47,23 +53,19 @@ let potion =
           }
 
       , mechanics =
-          { family = "activation"
-          , activationCost = { kind = "standard_action", action = "magic" }
-          , resource =
-              { kind = "use_count"
-              , cap = { kind = "fixed", uses = 1 }
+          { family = "consumable_effects"
+          , activationCost = { kind = "bonus_action" }
+          , recipient =
+              { kind = "drink_or_administer"
+              , administerRangeFeet = 5
+              , requirement = "swallow"
               }
-          , resetCadence = { kind = "never" }
           , duration =
               { kind = "timed"
               , value = { unit = "hour", amount = 1 }
               }
-          , phases =
-              [ { kind = "direct"
-                , attachment = { kind = "self" }
-                , effects = [ climbSpeed, climbCheckAdvantage ]
-                }
-              ]
+          , effects =
+              [ climbSpeed, climbCheckAdvantage ]
           }
       , destruction = { kind = "permanent_on_empty" }
       }

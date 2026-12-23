@@ -4,8 +4,8 @@
 //
 // Composite slice for direct spell-owned condition application and cleanup.
 // The slice owns spell-slot-backed activation, direct Invisible projection,
-// target action/damage/spell-cast early ending, Concentration cleanup, and
-// duration cleanup for one bounded target.
+// target action/damage/spell-cast early ending for the spells that have it,
+// Concentration cleanup, and duration cleanup for one bounded target.
 //
 // RAW anchors:
 // - spells.md lines 3411-3422: Invisibility is a level 2
@@ -13,6 +13,9 @@
 //   creature has the Invisible condition until the spell ends, and the spell
 //   ends early immediately after the target makes an attack roll, deals
 //   damage, or casts a spell.
+// - spells.md, Greater Invisibility: a level 4 action spell with Touch range
+//   and Concentration up to 1 minute; the touched creature has the Invisible
+//   condition until the spell ends, with no early end.
 // - UBIQUITOUS_LANGUAGE.md entries for Condition, Invisible, Spell Slot,
 //   Concentration, Casting Time, Duration, and Using a Higher-Level Spell Slot.
 //
@@ -21,15 +24,21 @@
 //   - Invisible attack-roll benefits and sight-line benefit denial
 //   - whole-turn sequencing, reactions, Counterspell resolution, and damage
 //     amount/disposition
-//   - exact one-hour elapsed-time conversion; this slice uses ten abstract
-//     ticks to verify monotonic duration cleanup in a bounded harness
+//   - exact elapsed-time conversion of each spell's duration; this slice uses
+//     ten abstract ticks to verify monotonic duration cleanup in a bounded
+//     harness
 
 module battleRuntimeDirectConditionLifecycle {
   import spellSlotExpenditure.* from "../shared-algebras/proofs/rule-core/spell-slot-expenditure"
 
-  pure val directConditionMinimumSlotLevel: int = 2
   pure val directConditionMaximumSlotLevel: int = 9
   pure val directConditionDurationTicks: int = 10
+
+  // Whether the spell also ends when its target attacks, deals damage, or
+  // casts a spell, or only with its duration and Concentration.
+  type DirectConditionSpellEnd =
+    | DirectConditionEndsOnTargetAction
+    | DirectConditionEndsOnExpiry
 
   type DirectConditionTarget =
     | DirectConditionAbsent
@@ -38,6 +47,7 @@ module battleRuntimeDirectConditionLifecycle {
     | DirectConditionSpellAndNonSpell({ durationTicks: int })
 
   type DirectConditionLifecycleState = {
+    spellEnd: DirectConditionSpellEnd,
     actionAvailable: bool,
     slotLedger: SpellSlotLedger,
     slotSpellCastThisTurn: bool,
@@ -49,8 +59,17 @@ module battleRuntimeDirectConditionLifecycle {
     | DirectConditionDamage
     | DirectConditionSpellCast
 
-  pure def directConditionRequestedSlotLevelAccepted(slotLevel: int): bool =
-    slotLevel >= directConditionMinimumSlotLevel and
+  pure def directConditionMinimumSlotLevel(spellEnd: DirectConditionSpellEnd): int =
+    match spellEnd {
+      | DirectConditionEndsOnTargetAction => 2
+      | DirectConditionEndsOnExpiry => 4
+    }
+
+  pure def directConditionRequestedSlotLevelAccepted(
+    spellEnd: DirectConditionSpellEnd,
+    slotLevel: int,
+  ): bool =
+    slotLevel >= directConditionMinimumSlotLevel(spellEnd) and
     slotLevel <= directConditionMaximumSlotLevel
 
   pure def directConditionTargetHasSpellSource(target: DirectConditionTarget): bool =
@@ -119,7 +138,7 @@ module battleRuntimeDirectConditionLifecycle {
   ): DirectConditionLifecycleState =
     if (
       not(state.actionAvailable) or
-      not(directConditionRequestedSlotLevelAccepted(slotLevel))
+      not(directConditionRequestedSlotLevelAccepted(state.spellEnd, slotLevel))
     )
       state
     else {
@@ -161,9 +180,12 @@ module battleRuntimeDirectConditionLifecycle {
     state: DirectConditionLifecycleState,
     trigger: DirectConditionEarlyEndTrigger,
   ): DirectConditionLifecycleState =
-    {
-      ...state,
-      targetCondition: directConditionWithoutSpellSource(state.targetCondition),
+    match state.spellEnd {
+      | DirectConditionEndsOnTargetAction => {
+          ...state,
+          targetCondition: directConditionWithoutSpellSource(state.targetCondition),
+        }
+      | DirectConditionEndsOnExpiry => state
     }
 
   pure def resolveDirectConditionConcentrationCleanup(

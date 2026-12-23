@@ -29,7 +29,10 @@
           "value": {
             "kind": "target",
             "selection": {
-              "mode": "any_number"
+              "mode": "any_number",
+              "targetKinds": [
+                "creature"
+              ]
             }
           }
         },
@@ -38,12 +41,32 @@
         },
         "kind": "save_gate",
         "onFail": {
-          "condition": "charmed",
-          "kind": "apply_condition"
+          "effects": [
+            {
+              "condition": "charmed",
+              "kind": "apply_condition"
+            },
+            {
+              "designationCost": "bonus_action",
+              "direction": "horizontal",
+              "distance": "as_far_as_possible",
+              "kind": "caster_directed_movement",
+              "route": "safest_available",
+              "timing": "target_next_turn",
+              "whileCondition": "charmed"
+            }
+          ],
+          "kind": "composite"
         },
         "onSuccess": {
           "kind": "none"
-        }
+        },
+        "repeatSaves": [
+          {
+            "cadence": "after_caster_directed_movement",
+            "onSuccess": "ends_on_target"
+          }
+        ]
       }
     ],
     "range": {
@@ -55,6 +78,6 @@
   "name": "Compulsion",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "Spells/Descriptions-A-D#Compulsion"
+    "section": "spells.md#Compulsion"
   }
 }

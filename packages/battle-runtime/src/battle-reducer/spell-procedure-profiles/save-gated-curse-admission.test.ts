@@ -26,6 +26,7 @@ type CurseOccurrence = Extract<
 >;
 type CurseOption = CurseOccurrence["options"][number];
 type CurseOptions = CurseOccurrence["options"];
+type CurseOperation = CurseOption["operations"][number];
 
 const PHASE = PositiveInteger(1);
 const curseEffectPath = spellActivationEffectPath(PHASE, PositiveInteger(1));
@@ -77,7 +78,7 @@ function issues(result: ReturnType<typeof admit>) {
 }
 
 describe("spell curse admission", () => {
-  test("reads the curses, and leaves the damage curse unowned", () => {
+  test("reads the four curses", () => {
     const result = admit((mechanics) => mechanics);
     if (result.tag !== "supported")
       throw new Error(`Expected supported mechanics, got ${result.tag}.`);
@@ -86,7 +87,12 @@ describe("spell curse admission", () => {
       ...Array(6).fill("abilityDisadvantage"),
       "attacksAgainstCasterDisadvantage",
       "turnStartDodge",
+      "extraDamageFromCaster",
     ]);
+    expect(facts.curses.at(-1)).toEqual({
+      kind: "extraDamageFromCaster",
+      damage: { expr: { dice: 1, dieSize: 8 }, damageType: "necrotic" },
+    });
     expect(evidence.unowned).toEqual([curseEffectPath]);
   });
 
@@ -290,15 +296,39 @@ describe("spell curse admission", () => {
     ).toEqual(refused);
   });
 
-  test("refuses a spell whose only curse is the damage curse", () => {
-    expect(
+  test("refuses the damage curse with other damage or another trigger", () => {
+    const withDamageOperation = (
+      change: (operation: CurseOperation) => CurseOperation,
+    ) =>
       issues(
-        withOptions((options) => [
-          optionNamed(options, "caster_damage_necrotic_rider"),
-        ]),
-      ),
-    ).toEqual([
-      { failedFact: "offeredCurses", mechanicsPath: curseEffectPath },
-    ]);
+        withOptions((options) => {
+          const option = optionNamed(options, "caster_damage_necrotic_rider");
+          return [{ ...option, operations: [change(option.operations[0])] }];
+        }),
+      );
+    const refused = [
+      { failedFact: "curseOption", mechanicsPath: curseEffectPath },
+    ];
+    expect(
+      withDamageOperation(({ effect }) => ({
+        trigger: { kind: "on_attached_turn_start" },
+        effect,
+      })),
+    ).toEqual(refused);
+    expect(
+      withDamageOperation(({ trigger, effect }) => {
+        if (effect.kind !== "damage") throw new Error("Expected damage.");
+        return {
+          trigger,
+          effect: {
+            ...effect,
+            amount: {
+              kind: "fixed",
+              expr: { dice: 1, dieSize: 8, spellcastingMod: true },
+            },
+          },
+        };
+      }),
+    ).toEqual(refused);
   });
 });

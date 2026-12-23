@@ -1,23 +1,18 @@
--- Potion of Flying — SRD 5.2.1 magic item (wondrous, very rare).
+-- Potion of Flying — SRD 5.2.1 magic item (potion, very rare).
 --
--- RAW (Magic-Items / Potions):
+-- RAW:
 --   "When you drink this potion, you gain a Fly Speed equal to your
 --    Speed for 1 hour and can hover. If you're in the air when the
 --    potion wears off, you fall unless you have some other means of
 --    staying aloft."
 --
--- Consolidated validation reference for:
---   • EffectAtom.grant_speed { speedKind = fly, feet = { kind = walk_speed }, hover = True }
---     — "Fly Speed equal to your Speed" maps to LinkedSpeed.walk_speed
---     — first magic-item exercise of the LinkedSpeed shape (§A14)
---   • RestResetCadence.never (single-use consumable)
---   • ItemDestructionPolicy.permanent_on_empty (potion is consumed on use)
---   • ActivatedAbilityMechanics.duration = timed 1 hour (no concentration)
+-- The fall needs no field of its own: it is what the end of any Fly Speed
+-- does to a creature in the air.
 --
--- The "fall if in the air when the potion wears off" clause is DM agenda
--- (physics / geometry resolved at the table — see ARCHITECTURE.md §1). Omitted.
+-- magic-items.md "Using a Potion": drinking it or administering it to another
+-- creature takes a Bonus Action, and it is used up.
 
-let potionOfFlying =
+let potion =
       { kind = "magic_item"
       , id = "magic_item_potion_of_flying"
       , name = "Potion of Flying"
@@ -29,31 +24,26 @@ let potionOfFlying =
           }
 
       , mechanics =
-          { family = "activation"
-          , activationCost = { kind = "standard_action", action = "magic" }
-          , resource =
-              { kind = "use_count"
-              , cap = { kind = "fixed", uses = 1 }
+          { family = "consumable_effects"
+          , activationCost = { kind = "bonus_action" }
+          , recipient =
+              { kind = "drink_or_administer"
+              , administerRangeFeet = 5
+              , requirement = "swallow"
               }
-          , resetCadence = { kind = "never" }
           , duration =
               { kind = "timed"
               , value = { unit = "hour", amount = 1 }
               }
-          , phases =
-              [ { kind = "direct"
-                , attachment = { kind = "self" }
-                , effects =
-                    [ { kind = "grant_speed"
-                      , speedKind = "fly"
-                      , feet = { kind = "walk_speed" }
-                      , hover = True
-                      }
-                    ]
+          , effects =
+              [ { kind = "grant_speed"
+                , speedKind = "fly"
+                , feet = { kind = "walk_speed" }
+                , hover = True
                 }
               ]
           }
       , destruction = { kind = "permanent_on_empty" }
       }
 
-in  potionOfFlying
+in  potion
