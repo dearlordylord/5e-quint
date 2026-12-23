@@ -4,9 +4,16 @@
 // determine its behavior for that turn, consulting the table below."
 import { Schema } from "effect";
 
-const ROLLED_TURN_DIRECTIONS = ["north", "east", "south", "west"] as const;
+const RolledTurnDirectionsSchema = Schema.Tuple([
+  Schema.Literal("north"),
+  Schema.Literal("east"),
+  Schema.Literal("south"),
+  Schema.Literal("west"),
+]);
 
-const RolledTurnDirectionSchema = Schema.Literals(ROLLED_TURN_DIRECTIONS);
+const RolledTurnDirectionSchema = Schema.Union(
+  RolledTurnDirectionsSchema.elements,
+);
 
 const RolledDirectionTableSchema = Schema.Struct({
   roll: Schema.Struct({
@@ -14,12 +21,7 @@ const RolledDirectionTableSchema = Schema.Struct({
     dieSize: Schema.Literal(4),
   }),
   /** The direction for each face, from 1. */
-  directions: Schema.Tuple([
-    Schema.Literal("north"),
-    Schema.Literal("east"),
-    Schema.Literal("south"),
-    Schema.Literal("west"),
-  ]),
+  directions: RolledTurnDirectionsSchema,
 });
 
 export type RolledTurnDirection = typeof RolledTurnDirectionSchema.Type;

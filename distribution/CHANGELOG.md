@@ -13,7 +13,10 @@
   what was rolled, and Battle offers only what that result allows. The save at
   the end of each turn uses `turnConstraintEndTurnSave`, as Slow's does. The
   table moves the creature and picks the random target of its attack
-  (ASSUMPTIONS A133).
+  (ASSUMPTIONS A133). A battle's `currentTurnResources` gains
+  `bonusActionsBarred` and `rolledTurnBehavior`; saved battles and Play Session
+  continuations must add `bonusActionsBarred: false` and
+  `rolledTurnBehavior: null` by hand.
 
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to

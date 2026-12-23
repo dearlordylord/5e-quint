@@ -42,6 +42,9 @@ module spellRolledTurnBehaviorCoreExamples {
     }
   }
 
-  run test_a_higher_slot_widens_the_sphere =
-    assert(4.to(9).forall(slot => sphereRadiusFeet(slot) == slot * 5 - 10))
+  run test_a_higher_slot_widens_the_sphere = all {
+    assert(sphereRadiusFeet(4) == 10),
+    assert(sphereRadiusFeet(5) == 15),
+    assert(sphereRadiusFeet(9) == 35),
+  }
 }

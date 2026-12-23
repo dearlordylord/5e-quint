@@ -1368,10 +1368,6 @@ export function recordHuntersPreyHordeBreakerUsed(
       };
 }
 
-/**
- * The Horde Breaker attack that may follow the attacker's attack, or null.
- * `state` has the ammunition of the attack it follows already spent.
- */
 /** Whether an attack on the target can be followed by one on another creature. */
 function followUpAttackIsAllowed(
   state: BattleState,
@@ -1384,6 +1380,10 @@ function followUpAttackIsAllowed(
   );
 }
 
+/**
+ * The Horde Breaker attack that may follow the attacker's attack, or null.
+ * `state` has the ammunition of the attack it follows already spent.
+ */
 export function huntersPreyHordeBreakerSelection(
   state: BattleState,
   attackerId: CombatantId,

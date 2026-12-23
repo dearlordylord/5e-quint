@@ -25,6 +25,8 @@ import type {
   BattleFill,
   BattleResolutionResult,
   BattleRuntimeSession,
+  BattleState,
+  CombatantId,
 } from "./index.ts";
 import {
   battleFrontierInterruptDecisionForState,
@@ -276,7 +278,7 @@ describe("Confusion's roll at the start of a turn", () => {
     expect(
       snapshotBattle(confusedTargetTurn({}, [1, face]).state).turn
         .rolledTurnBehavior,
-    ).toMatchObject({ behavior: { kind: "moveInRolledDirection", direction } });
+    ).toEqual({ kind: "moveInRolledDirection", direction });
   });
 
   test.each([
@@ -288,11 +290,7 @@ describe("Confusion's roll at the start of a turn", () => {
     [10, "creatureChooses"],
   ])("turns a %i on the d10 into %s", (face, kind) => {
     const { state } = confusedTargetTurn({}, [face]);
-    expect(snapshotBattle(state).turn.rolledTurnBehavior).toEqual({
-      effectRef: requireCombatant(state, spellTargetId).activeEffects[0]
-        ?.effectRef,
-      behavior: { kind },
-    });
+    expect(snapshotBattle(state).turn.rolledTurnBehavior).toEqual({ kind });
   });
 
   test.each([
@@ -506,30 +504,28 @@ describe("a turn under Confusion", () => {
 
   test("frees the creature for the rest of its turn when the spell ends", () => {
     const session = confusedTargetTurn(clubbedTarget, [7]);
-    const { subject, fills, roll } = targetedAttack(session, "Club");
-    const hit = [...fills, attackRollFill(roll, { total: 25, naturalD20: 19 })];
-    const resolve = (more: readonly BattleFill[]) =>
-      resolveBattleSubject({ state: session.state, subject, fills: more });
-    const damage = [
-      ...hit,
-      damageRollFillWithGroups(requireResultHole(resolve(hit), "rolledDice"), [
-        [1],
-      ]),
-    ];
-    const { state } = requireResolved(
-      resolve([
-        ...damage,
-        concentrationSavingThrowFill(
-          requireResultHole(resolve(damage), "concentrationSavingThrow"),
-          false,
-        ),
-      ]),
-    );
+    const state = clubEndsConcentration(session, spellCasterId);
 
     expect(isConfused(state, spellTargetId)).toBe(false);
     expect(canMove(state, spellTargetId)).toBe(true);
     expect(canSpendBonusAction(state.currentTurnResources)).toBe(true);
     expect(snapshotBattle(state).turn.rolledTurnBehavior).toBeNull();
+  });
+
+  test("keeps the roll while an earlier casting is still on the creature", () => {
+    const session = twiceConfusedTargetTurn(clubbedTarget, 7);
+    const state = clubEndsConcentration(session, extraTargetId);
+
+    expect(
+      requireCombatant(state, spellTargetId).activeEffects.map(
+        ({ sourceCombatantId }) => sourceCombatantId,
+      ),
+    ).toEqual([spellCasterId]);
+    expect(snapshotBattle(state).turn.rolledTurnBehavior).toEqual({
+      kind: "oneMeleeAttackAgainstRandomCreature",
+    });
+    expect(canMove(state, spellTargetId)).toBe(false);
+    expect(attackNames(withState(session, state))).toEqual([]);
   });
 
   test("on a 2 to 6, Command's compelled approach has no movement to use", () => {
@@ -600,35 +596,12 @@ describe("Confusion's save at the end of a turn", () => {
   });
 
   test("is made for each of two castings, which share one roll for the turn", () => {
-    const session = confusionBattle({
-      extraTargetIds: [extraTargetId],
-      extraTargetSpellcasting: wizardSpellcasting({
-        preparedSpells: [spellRecord(confusionUnitId)],
-        spellSlots: [{ spellLevel: 4, count: 1 }],
-      }),
-    });
-    const first = turnWithRolls(
-      withState(session, castConfusion(session, { failed: [spellTargetId] })),
-      [9],
-    );
-    const extraTurn = withState(
-      session,
-      requireResolved(endTurnWithSave(first.state, spellTargetId, false)).state,
-    );
-    const second = castConfusion(extraTurn, { failed: [spellTargetId] });
-    const casterTurn = requireResolved(
-      endTurn({ state: second, actorId: extraTargetId }),
-    ).state;
-
-    const { state } = turnWithRolls(withState(session, casterTurn), [3]);
+    const { state } = twiceConfusedTargetTurn({}, 3);
     const effects = requireCombatant(state, spellTargetId).activeEffects;
     expect(effects.map(({ kind }) => kind)).toEqual([
       "rolledTurnBehavior",
       "rolledTurnBehavior",
     ]);
-    expect(snapshotBattle(state).turn.rolledTurnBehavior?.effectRef).toBe(
-      effects[1]?.effectRef,
-    );
 
     const [firstSave, secondSave, ...others] = battleResolutionHolesForTest(
       requireNeedsHoles(endTurn({ state, actorId: spellTargetId })),
@@ -655,6 +628,71 @@ describe("Confusion's save at the end of a turn", () => {
     ).toBeNull();
   });
 });
+
+/** The target's turn after two casters confused it, the second most recently. */
+function twiceConfusedTargetTurn(
+  input: Parameters<typeof confusionBattle>[0],
+  face: number,
+): BattleRuntimeSession {
+  const session = confusionBattle({
+    ...input,
+    extraTargetIds: [extraTargetId],
+    extraTargetSpellcasting: wizardSpellcasting({
+      preparedSpells: [spellRecord(confusionUnitId)],
+      spellSlots: [{ spellLevel: 4, count: 1 }],
+    }),
+  });
+  const first = turnWithRolls(
+    withState(session, castConfusion(session, { failed: [spellTargetId] })),
+    [9],
+  );
+  const extraTurn = withState(
+    session,
+    requireResolved(endTurnWithSave(first.state, spellTargetId, false)).state,
+  );
+  const casterTurn = requireResolved(
+    endTurn({
+      state: castConfusion(extraTurn, { failed: [spellTargetId] }),
+      actorId: extraTargetId,
+    }),
+  ).state;
+  const effects = requireCombatant(casterTurn, spellTargetId).activeEffects;
+  expect(
+    requireResultHole(
+      endTurn({ state: casterTurn, actorId: spellCasterId }),
+      "rolledDice",
+    ),
+  ).toMatchObject({
+    rolledTurnBehavior: { effectRef: effects[1]?.effectRef },
+  });
+  return turnWithRolls(withState(session, casterTurn), [face]);
+}
+
+/** The target clubs a caster, who fails the Concentration save. */
+function clubEndsConcentration(
+  session: BattleRuntimeSession,
+  casterId: CombatantId,
+): BattleState {
+  const { subject, fills, roll } = targetedAttack(session, "Club", casterId);
+  const hit = [...fills, attackRollFill(roll, { total: 25, naturalD20: 19 })];
+  const resolve = (more: readonly BattleFill[]) =>
+    resolveBattleSubject({ state: session.state, subject, fills: more });
+  const damage = [
+    ...hit,
+    damageRollFillWithGroups(requireResultHole(resolve(hit), "rolledDice"), [
+      [1],
+    ]),
+  ];
+  return requireResolved(
+    resolve([
+      ...damage,
+      concentrationSavingThrowFill(
+        requireResultHole(resolve(damage), "concentrationSavingThrow"),
+        false,
+      ),
+    ]),
+  ).state;
+}
 
 /** Changing grip is neither a move nor an action (ASSUMPTIONS.md A65). */
 const TURN_WITHOUT_MOVE_OR_ACTION = [

@@ -4451,7 +4451,7 @@ function resolveOrderedRolledTurnBehaviorOccurrence(
   if (effect === undefined) {
     return ordinaryStartTurnOccurrenceAdvance(input.state);
   }
-  const { effectRef, turnBehavior } = effect;
+  const { turnBehavior } = effect;
   const behaviorHole = rolledTurnBehaviorRollHole(
     sourceTurn,
     input.occurrence,
@@ -4464,8 +4464,7 @@ function resolveOrderedRolledTurnBehaviorOccurrence(
   if (row.kind !== "moveInRolledDirection") {
     return ordinaryStartTurnOccurrenceAdvance(
       battleStateWithRolledTurnBehavior(input.state, {
-        effectRef,
-        behavior: { kind: row.kind },
+        kind: row.kind,
       }),
       [behaviorHole],
     );
@@ -4480,11 +4479,8 @@ function resolveOrderedRolledTurnBehaviorOccurrence(
   if (typeof directionRoll !== "number") return directionRoll;
   return ordinaryStartTurnOccurrenceAdvance(
     battleStateWithRolledTurnBehavior(input.state, {
-      effectRef,
-      behavior: {
-        kind: row.kind,
-        direction: rolledTurnDirection(row.direction, directionRoll),
-      },
+      kind: row.kind,
+      direction: rolledTurnDirection(row.direction, directionRoll),
     }),
     [behaviorHole, directionHole],
   );

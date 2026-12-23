@@ -1506,7 +1506,8 @@ What is neither movement nor an action stays open on every result, as under
 Command's Halt (A65): the creature may change its grip, and on a 7 or 8 it may
 make the weapon change that goes with the attack. A creature under two castings
 of the spell makes one roll, for the most recent, and a save against each at
-the end of its turn. When Command also has the creature approach or flee,
+the end of its turn. The roll is for the whole turn, so it stands until the last
+of the castings ends. When Command also has the creature approach or flee,
 each effect's limits apply: a 2 to 6 leaves it no movement to obey with.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Confusion": a target

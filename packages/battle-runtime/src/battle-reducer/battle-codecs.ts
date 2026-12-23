@@ -7681,12 +7681,7 @@ const BattleTurnSnapshotInferredSchema = Schema.Struct({
   actionResources: Schema.Array(RuntimeActionResourceSchema),
   actionTakenThisTurn: Schema.Boolean,
   bonusActionQuotaAvailable: Schema.Boolean,
-  rolledTurnBehavior: Schema.NullOr(
-    Schema.Struct({
-      effectRef: BattleEffectExecutionRef,
-      behavior: RolledTurnBehaviorSchema,
-    }),
-  ),
+  rolledTurnBehavior: Schema.NullOr(RolledTurnBehaviorSchema),
   objectInteraction: Schema.Literals(OBJECT_INTERACTION_STATES),
   spellSlotUsesThisTurn: Schema.Array(
     Schema.Union([

@@ -37,7 +37,7 @@ const DIRECTION_FACE = {
 } as const satisfies Record<RolledTurnDirection, number>;
 
 function directionFace({ state }: BattleRuntimeSession): number {
-  const behavior = snapshotBattle(state).turn.rolledTurnBehavior?.behavior;
+  const behavior = snapshotBattle(state).turn.rolledTurnBehavior;
   return behavior?.kind === "moveInRolledDirection"
     ? DIRECTION_FACE[behavior.direction]
     : 0;

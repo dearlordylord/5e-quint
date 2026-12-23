@@ -3,8 +3,11 @@
 import { Match } from "effect";
 
 import type { BattleState } from "../battle-state-execution.ts";
-import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
-import { subjectSuppressedByCompelledHalt } from "./compelled-behavior-halt.ts";
+import {
+  sameBattleSubject,
+  type BattleRuntimeCommand,
+  type BattleSubject,
+} from "../battle-subjects.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import {
@@ -29,24 +32,26 @@ export function rolledTurnBehaviorSuppressionIssue(
   ) {
     return null;
   }
-  const allowed = Match.value(rolled.behavior.kind).pipe(
+  const part = turnPart(subject);
+  const allowed = Match.value(rolled.kind).pipe(
     Match.when("creatureChooses", () => true),
-    Match.when("noMovementOrAction", () => !subjectMovesOrActs(subject)),
+    Match.when("noMovementOrAction", () => part === "neither"),
     Match.when(
       "moveInRolledDirection",
-      () => !subjectMovesOrActs(subject) || subjectOnlyMoves(subject),
+      () => part === "neither" || part === "move",
     ),
     Match.when(
       "oneMeleeAttackAgainstRandomCreature",
       () =>
-        !subjectMovesOrActs(subject) ||
-        subjectBelongsToOnlyAttack(state, subject),
+        part === "neither" ||
+        part === "weaponChange" ||
+        (part === "attack" && !state.currentTurnResources.actionTakenThisTurn),
     ),
     Match.exhaustive,
   );
   return allowed
     ? null
-    : `The creature rolled to ${rolledTurnBehaviorLabel(rolled.behavior)} this turn.`;
+    : `The creature rolled to ${rolledTurnBehaviorLabel(rolled)} this turn.`;
 }
 
 function subjectIsBeingContinued(
@@ -61,49 +66,83 @@ function subjectIsBeingContinued(
 }
 
 /**
- * Whether a subject is a move or takes an action. The Halt command empties the
- * turn's actions instead of ruling out the commands that spend one, so its own
- * table leaves those out.
+ * The part of a turn a subject takes up. A `weaponChange` is the one the
+ * turn's attack gives. `action` also covers what a turn without an action rules
+ * out, and `neither` what the creature may do whatever it rolled.
  */
-function subjectMovesOrActs(subject: BattleSubject): boolean {
-  return (
-    subjectSuppressedByCompelledHalt(subject) ||
-    subjectSpendsTurnAction(subject)
-  );
-}
+type TurnPart = "move" | "attack" | "weaponChange" | "action" | "neither";
 
-function subjectSpendsTurnAction(subject: BattleSubject): boolean {
-  return (
-    subject.tag === "runtimeCommand" &&
-    (subject.command === "startSpellCasting" ||
-      subject.command === "continueSpellCasting" ||
-      subject.command === "movableZoneReposition" ||
-      subject.command === "movableZoneRam" ||
-      subject.command === "grantedAreaSaveDamageAction" ||
-      subject.command === "directionalPersistentAreaDirectionChange")
-  );
-}
+const TURN_PART_BY_RUNTIME_SUBJECT = {
+  startTurn: "neither",
+  endTurn: "neither",
+  endConcentration: "neither",
+  endOngoingFeature: "neither",
+  startSpellCasting: "action",
+  continueSpellCasting: "action",
+  move: "move",
+  standFromProne: "move",
+  // ASSUMPTIONS.md A52: "doesn't move" also rules out Dropping Prone.
+  dropProne: "action",
+  // With no action there is none to interact with an object during (SRD 5.2.1
+  // "Your Turn").
+  interactWithObject: "action",
+  pickUpHeldWeapon: "action",
+  pickUpWeaponToCarry: "action",
+  changeWeaponAfterAttack: "weaponChange",
+  consumeHeldHealingPotion: "action",
+  activateHeldItemCharge: "action",
+  // Changing grip is neither a move nor an action (ASSUMPTIONS.md A65).
+  changeWeaponGrip: "neither",
+  exchangeSpellSlotForFeatureUse: "neither",
+  releaseReadiedSpell: "neither",
+  releaseReadiedMovement: "neither",
+  reportReadyTrigger: "neither",
+  reportEmanationAuraMembers: "neither",
+  releaseReadiedAction: "neither",
+  releaseReadiedAttack: "neither",
+  castTriggeredReactionSpell: "neither",
+  releaseGrapple: "neither",
+  opportunityAttack: "neither",
+  retaliationAttack: "neither",
+  persistentAreaSaveConditionSave: "neither",
+  persistentAreaSaveConditionEscapeSave: "neither",
+  persistentAreaSaveCompositeSave: "neither",
+  persistentAreaSaveDamageSave: "neither",
+  endPersistentAreaSaveDamageForEnvironment: "neither",
+  endPersistentAreaSaveConditionEscapeForDeparture: "neither",
+  endPersistentAreaSaveConditionEscapeForAreaRemoval: "neither",
+  directionalPersistentAreaSave: "neither",
+  directionalPersistentAreaDirectionChange: "action",
+  movableZoneSave: "neither",
+  persistentAreaSaveDamageExit: "neither",
+  movableZoneReposition: "action",
+  movableZoneRam: "action",
+  releaseSpellCreatedHeldObject: "neither",
+  protectionRelevantEffectSave: "neither",
+  creatureTypeProtectionConditionAttempt: "neither",
+  creatureTypeProtectionPossessionAttempt: "neither",
+  endPersistentAreaTraitForEnvironment: "neither",
+  linkedDefenseResistanceDamageShareSeparation: "neither",
+  fixedCostMovementReplacement: "move",
+  grantedAreaSaveDamageAction: "action",
+  replaceSelfTransformationMode: "action",
+  executeCompelledGrovel: "neither",
+  executeCompelledDrop: "neither",
+  executeCompelledApproach: "neither",
+  executeCompelledFlee: "neither",
+  controlledVerticalSuspensionAltitudeControl: "action",
+  resolveFallDamageLanding: "neither",
+  resolveGrantedFlightEnd: "neither",
+  resolveMeleeHitRetaliatoryDamage: "neither",
+  creatureFalls: "neither",
+} as const satisfies Record<BattleRuntimeCommand, TurnPart>;
 
-function subjectOnlyMoves(subject: BattleSubject): boolean {
-  return (
-    subject.tag === "runtimeCommand" &&
-    (subject.command === "move" ||
-      subject.command === "standFromProne" ||
-      subject.command === "fixedCostMovementReplacement")
-  );
-}
-
-/** The turn's one attack, or the weapon change that same attack gives. */
-function subjectBelongsToOnlyAttack(
-  state: BattleState,
-  subject: BattleSubject,
-): boolean {
+/** Every subject besides a command takes an action or a Bonus Action. */
+function turnPart(subject: BattleSubject): TurnPart {
   if (subject.tag === "runtimeCommand") {
-    return subject.command === "changeWeaponAfterAttack";
+    return TURN_PART_BY_RUNTIME_SUBJECT[subject.command];
   }
-  return (
-    subject.tag === "action" &&
-    subject.action === "attack" &&
-    !state.currentTurnResources.actionTakenThisTurn
-  );
+  return subject.tag === "action" && subject.action === "attack"
+    ? "attack"
+    : "action";
 }

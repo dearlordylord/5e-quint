@@ -4996,11 +4996,6 @@ type PendingAttackRollMissToHitReplacementSelection = {
 export type BattleCompelledHaltTurnSuppression = {
   readonly kind: "compelledHalt";
 };
-/** What the current actor rolled to do this turn, and the effect it rolled for. */
-export type BattleRolledTurnBehavior = {
-  readonly effectRef: BattleEffectExecutionRef;
-  readonly behavior: RolledTurnBehavior;
-};
 export type BattleJumpDistanceMultiplier = {
   readonly multiplier: 2;
 };
@@ -5021,7 +5016,8 @@ export type BattleTurnResources = ActionEconomyState & {
   readonly actionResources: readonly RuntimeActionResource[];
   readonly currentHasBonusAction: boolean;
   readonly compelledHalt: BattleCompelledHaltTurnSuppression | null;
-  readonly rolledTurnBehavior: BattleRolledTurnBehavior | null;
+  /** What the current actor rolled to do this turn. */
+  readonly rolledTurnBehavior: RolledTurnBehavior | null;
   readonly jumpDistanceMultiplier: BattleJumpDistanceMultiplier | null;
   readonly heightenedStepOfTheWindCarriedCreatures: readonly HeightenedStepOfTheWindCarriedCreature[];
   readonly spellSlotUsesThisTurn: readonly BattleTurnSpellSlotUse[];
@@ -10424,7 +10420,8 @@ export type BattleTurnSnapshot = {
   /** The current turn's unspent Bonus Action quota, not discovered action availability. */
   readonly bonusActionQuotaAvailable: boolean;
   /** What the current actor's roll for its turn makes it do, while that lasts. */
-  readonly rolledTurnBehavior: BattleRolledTurnBehavior | null;
+  /** What the current actor rolled to do this turn. */
+  readonly rolledTurnBehavior: RolledTurnBehavior | null;
   /** The current turn's free object interaction. */
   readonly objectInteraction: ObjectInteractionState;
   readonly jumpDistanceMultiplier: BattleJumpDistanceMultiplier | null;

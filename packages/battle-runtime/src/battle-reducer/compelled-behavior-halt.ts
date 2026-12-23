@@ -178,9 +178,7 @@ const COMPELLED_HALT_SUPPRESSES_SUBJECT_TAG = {
   boolean
 >;
 
-export function subjectSuppressedByCompelledHalt(
-  subject: BattleSubject,
-): boolean {
+function subjectSuppressedByCompelledHalt(subject: BattleSubject): boolean {
   return subject.tag === "runtimeCommand"
     ? COMPELLED_HALT_SUPPRESSES_RUNTIME_COMMAND[subject.command]
     : COMPELLED_HALT_SUPPRESSES_SUBJECT_TAG[subject.tag];

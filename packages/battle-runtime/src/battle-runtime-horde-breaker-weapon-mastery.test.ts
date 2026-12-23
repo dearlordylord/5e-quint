@@ -146,11 +146,8 @@ test("a creature that rolled to make one melee attack gets no Horde Breaker or C
       },
     },
   });
-  const effect = confused.combatants.get(subject.actorId)?.activeEffects.at(-1);
-  if (effect === undefined) throw new Error("Expected the turn's roll.");
   const state = battleStateWithRolledTurnBehavior(confused, {
-    effectRef: effect.effectRef,
-    behavior: { kind: "oneMeleeAttackAgainstRandomCreature" },
+    kind: "oneMeleeAttackAgainstRandomCreature",
   });
   const resolve = (fills: readonly BattleFill[]) =>
     resolveBattleSubject({ state, subject, fills });

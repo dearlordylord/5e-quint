@@ -11,7 +11,6 @@ import { Match } from "effect";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
   BattleCreatureState,
-  BattleRolledTurnBehavior,
   BattleState,
   BattleTurnResources,
 } from "../battle-state-execution.ts";
@@ -60,10 +59,10 @@ export function rolledTurnBehaviorRow(
   { behaviors }: RolledTurnBehaviorTable,
   roll: number,
 ): RolledTurnBehaviorRow {
-  return behaviors.reduce<RolledTurnBehaviorRow>(
-    (reached, row) => (row.fromRoll <= roll ? row : reached),
-    behaviors[0],
-  );
+  const row = behaviors.filter(({ fromRoll }) => fromRoll <= roll).at(-1);
+  /* v8 ignore next -- @preserve -- The die is checked before its row is looked up, and the table starts at 1. */
+  if (row === undefined) throw new Error("Expected a row for the roll.");
+  return row;
 }
 
 /** The direction for a face of the direction die. */
@@ -71,19 +70,34 @@ export function rolledTurnDirection(
   { directions }: RolledDirectionTable,
   roll: number,
 ): RolledTurnDirection {
-  return directions.find((_, index) => index + 1 === roll) ?? directions[0];
+  const direction = directions[roll - 1];
+  /* v8 ignore next -- @preserve -- The die is checked before its direction is looked up, and every face has one. */
+  if (direction === undefined) throw new Error("Expected a rolled direction.");
+  return direction;
 }
 
-/** What the current actor's roll makes it do, while the effect is still on it. */
+/**
+ * What the current actor's roll makes it do. The roll is for the whole turn, so
+ * it stands until the last casting on the creature ends.
+ */
 export function currentRolledTurnBehavior(
   state: BattleState,
-): BattleRolledTurnBehavior | null {
-  const rolled = state.currentTurnResources.rolledTurnBehavior;
-  const actor = state.combatants.get(currentActorId(state));
-  return rolled !== null &&
-    actor?.activeEffects.some(({ effectRef }) => effectRef === rolled.effectRef)
-    ? rolled
+): RolledTurnBehavior | null {
+  return hasRolledTurnBehaviorEffect(
+    state.combatants.get(currentActorId(state)),
+  )
+    ? state.currentTurnResources.rolledTurnBehavior
     : null;
+}
+
+function hasRolledTurnBehaviorEffect(
+  combatant: BattleCreatureState | undefined,
+): boolean {
+  return (
+    combatant?.activeEffects.some(
+      ({ kind }) => kind === "rolledTurnBehavior",
+    ) ?? false
+  );
 }
 
 function rolledTurnBehaviorKindFor(
@@ -91,7 +105,7 @@ function rolledTurnBehaviorKindFor(
   combatantId: CombatantId,
 ): RolledTurnBehavior["kind"] | null {
   return combatantId === currentActorId(state)
-    ? (currentRolledTurnBehavior(state)?.behavior.kind ?? null)
+    ? (currentRolledTurnBehavior(state)?.kind ?? null)
     : null;
 }
 
@@ -135,16 +149,12 @@ export function rolledTurnBehaviorTurnResources(
   resources: BattleTurnResources,
   actor: BattleCreatureState | undefined,
 ): BattleTurnResources {
-  return withBonusActionsBarred(
-    resources,
-    actor?.activeEffects.some(({ kind }) => kind === "rolledTurnBehavior") ??
-      false,
-  );
+  return withBonusActionsBarred(resources, hasRolledTurnBehaviorEffect(actor));
 }
 
 export function battleStateWithRolledTurnBehavior(
   state: BattleState,
-  rolledTurnBehavior: BattleRolledTurnBehavior,
+  rolledTurnBehavior: RolledTurnBehavior,
 ): BattleState {
   return {
     ...state,

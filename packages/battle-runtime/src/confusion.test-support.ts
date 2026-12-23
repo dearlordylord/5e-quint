@@ -199,10 +199,11 @@ export function attackAct(session: BattleRuntimeSession, attackName: string) {
   return act;
 }
 
-/** The target's attack on the caster, up to its attack roll. */
+/** The target's attack on the caster or another creature, up to its attack roll. */
 export function targetedAttack(
   session: BattleRuntimeSession,
   attackName: string,
+  defenderId: CombatantId = spellCasterId,
 ) {
   const { subject } = attackAct(session, attackName);
   const resolve = (fills: readonly BattleFill[]) =>
@@ -211,7 +212,7 @@ export function targetedAttack(
     attackTargetFill(
       requireResultHole(resolve([]), "targetChoice"),
       spellTargetId,
-      spellCasterId,
+      defenderId,
     ),
   ];
   return {
