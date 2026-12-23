@@ -368,16 +368,27 @@ function creationDraftInput(
   };
 }
 
+export function finalizeClassLevelPathDraft(
+  scenario: ClassLevelPathScenario,
+  unitLibrary: UnitCatalog,
+  level: DecisionLevel,
+) {
+  const draft = completeCreationDraftWithFill(
+    creationDraftInput(scenario, unitLibrary, level),
+  );
+  return finalizeCharacterDraft({
+    draft,
+    unitLibrary,
+    ...supportProfileInput(scenario),
+  });
+}
+
 export function createClassLevelPathBuild(
   scenario: ClassLevelPathScenario,
   unitLibrary: UnitCatalog,
   level: DecisionLevel,
 ): CharacterBuild {
-  const profile = supportProfileInput(scenario);
-  const draft = completeCreationDraftWithFill(
-    creationDraftInput(scenario, unitLibrary, level),
-  );
-  const finalized = finalizeCharacterDraft({ draft, unitLibrary, ...profile });
+  const finalized = finalizeClassLevelPathDraft(scenario, unitLibrary, level);
   if (finalized.tag !== "ready")
     throw new Error(
       `${scenario.draftIdStem} level ${level} did not finalize: ${JSON.stringify(finalized)}`,
