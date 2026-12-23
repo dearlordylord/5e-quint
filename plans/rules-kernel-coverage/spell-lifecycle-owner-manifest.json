@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "2bbc91231a8a1da04d01ce26a8ba2b6afbac9676",
+    "registryCommit": "e4780fd72f2be1b175156e2b5b15435fe60e1235",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "82dc7473e4393c327de090805013cafbc88e599af4415fc3c2f7170c416ae266"
+        "sha256": "7654cc2ec331e086f9e44cb5f12bcea93762dab31399df1df923f62d9825e320"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "fc416fd4cc677b7047ad7f3a47ba7be28efde1ff4cf5af050ab4c4bf0f9db844"
+        "sha256": "0889366be6316bc780ed4a6c42d8d453ff08225ee87b3c96aca6edb5b75a6735"
       }
     ]
   },
@@ -93,7 +93,8 @@
     "BATTLE.SPELL.MAXIMIZED_HEALING",
     "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
     "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
-    "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+    "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+    "BATTLE.SPELL.DIRECTED_MOVEMENT"
   ],
   "obligationGroups": {
     "directMigratedAdapters": [
@@ -150,7 +151,8 @@
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
-      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "BATTLE.SPELL.DIRECTED_MOVEMENT"
     ],
     "ongoingPersistentAndActiveEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -206,7 +208,8 @@
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
-      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "BATTLE.SPELL.DIRECTED_MOVEMENT"
     ],
     "activeEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -262,7 +265,8 @@
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
-      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "BATTLE.SPELL.DIRECTED_MOVEMENT"
     ],
     "spatialHazards": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -352,7 +356,8 @@
       "BATTLE.SPELL.MAXIMIZED_HEALING",
       "BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE",
       "BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS",
-      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "BATTLE.SPELL.DIRECTED_MOVEMENT"
     ]
   },
   "sourceOrPurePaths": [
@@ -503,6 +508,8 @@
     "packages/battle-runtime/src/battle-reducer/damage-apply.ts",
     "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
     "packages/battle-runtime/src/battle-reducer/direct-condition-lifecycle.ts",
+    "packages/battle-runtime/src/battle-reducer/directed-move-discovery.ts",
+    "packages/battle-runtime/src/battle-reducer/directed-move-procedures.ts",
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
     "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
     "packages/battle-runtime/src/battle-reducer/duplicate-hit-interception.ts",
@@ -563,6 +570,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-area-save-composite.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/persistent-armor-effect.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/roll-modifier.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
@@ -612,6 +620,7 @@
     "packages/shared-algebras/proofs/rule-core/spell-damage-rider-projection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-defensive-effect-core.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-directed-move.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
@@ -709,6 +718,7 @@
     "packages/battle-runtime/src/unit-profile-admission-blur.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-cloudkill-area-hazard.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-compulsion.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-darkness.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts",
@@ -795,13 +805,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 138,
+      "semanticCore": 139,
       "bridge": 4,
       "mbtFixture": 3,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 157
+      "totalResolvedOwnerPaths": 158
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -933,6 +943,7 @@
       "packages/shared-algebras/proofs/rule-core/spell-damage-rider-projection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-defensive-effect-core.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-directed-move.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
@@ -1016,9 +1027,9 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 63,
-    "sourceOrPure": 267,
-    "parityOrFixture": 115,
+    "obligationCount": 64,
+    "sourceOrPure": 271,
+    "parityOrFixture": 116,
     "qntFixtureSpec": 49,
     "deferredLaterIssue": 2
   },
