@@ -269,3 +269,4 @@
 {"profileId":"magic-item.worn-ability-check-bonus","obligationIds":["BATTLE.ITEM.WORN_ITEM_BENEFITS"]}
 {"profileId":"magic-item.initiative-perception-advantage-template","obligationIds":["BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE"]}
 {"profileId":"spell.invocation-directed-movement","obligationIds":["BATTLE.SPELL.DIRECTED_MOVEMENT"]}
+{"profileId":"spell.invocation-confusion","obligationIds":["BATTLE.SPELL.ROLLED_TURN_BEHAVIOR"]}

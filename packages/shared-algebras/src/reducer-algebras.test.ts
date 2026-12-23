@@ -47,6 +47,7 @@ import {
   unarmedStrikeActionResourceAllows,
   type ActionEconomyState,
   type RuntimeActionResource,
+  withBonusActionsBarred,
 } from "./action-economy-algebra.ts";
 import {
   EMPTY_CONDITION_STATE,
@@ -506,6 +507,21 @@ describe("action-economy-algebra", () => {
     });
     expect(canSpendAction(restricted, "attack")).toBe(false);
     expect(canSpendBonusAction(restricted)).toBe(false);
+  });
+
+  it("keeps an unspent Bonus Action while an effect bars it", () => {
+    const turn = resetTurnActionEconomy(emptyActionEconomyState());
+    const barred = withBonusActionsBarred(turn, true);
+
+    expect(canSpendBonusAction(barred)).toBe(false);
+    expect(
+      Result.isFailure(
+        spendActivationResource(barred, { kind: "bonusAction" }),
+      ),
+    ).toBe(true);
+    expect(canSpendAction(barred, "attack")).toBe(true);
+    expect(withBonusActionsBarred(barred, false)).toEqual(turn);
+    expect(canSpendBonusAction(resetTurnActionEconomy(barred))).toBe(true);
   });
 
   it("reconciles a prior Action independently of which compatible action resource was consumed", () => {
@@ -1095,6 +1111,7 @@ function emptyActionEconomyState(): ActionEconomyState {
     actionResources: [],
     actionTakenThisTurn: false,
     currentHasBonusAction: false,
+    bonusActionsBarred: false,
     actionOrBonusActionExclusion: { kind: "notRestricted" },
     movementActionBonusActionExclusion: { kind: "notRestricted" },
     objectInteraction: "available",

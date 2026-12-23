@@ -146,6 +146,7 @@ import {
 } from "./creature-state-execution.ts";
 import { conditionShakeTargetChoices } from "./spell-condition-effects-helpers.ts";
 import { strengthOrDexteritySavingThrowChoices } from "./saving-throw-modifier-collector.ts";
+import { rolledTurnBehaviorAllowsOnlyOneMeleeAttack } from "./rolled-turn-behavior.ts";
 
 export type BattleHoleFamilyKind = BattleHole["kind"];
 
@@ -476,6 +477,7 @@ export function ordinaryObjectAttackOptionIsSupported(
   actorId: CombatantId,
   attack: BoundSupportedAttackActionOption,
 ): boolean {
+  if (rolledTurnBehaviorAllowsOnlyOneMeleeAttack(state, actorId)) return false;
   return Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, (option) => {
       const actor = state.combatants.get(actorId);

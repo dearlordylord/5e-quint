@@ -290,6 +290,7 @@ export function saveMetamagicSelectionState(input: {
         | "saveGatedConditionWithRepeat"
         | "saveGatedAreaControl"
         | "saveGatedTurnConstraintBundle"
+        | "saveGatedRolledTurnBehavior"
         | "compelledNextTurnBehavior"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea";
@@ -534,6 +535,7 @@ function saveMetamagicSelectionFills(
         | "saveGatedConditionWithRepeat"
         | "saveGatedAreaControl"
         | "saveGatedTurnConstraintBundle"
+        | "saveGatedRolledTurnBehavior"
         | "compelledNextTurnBehavior"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea";

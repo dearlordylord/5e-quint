@@ -1465,6 +1465,17 @@ function commonSpellProcedureResolveDispatchInput(
             resolutionOptions.actionCostOverride,
           ),
         }),
+      saveGatedRolledTurnBehavior: (value) =>
+        spellProcedureResolveDispatchInput(value.procedure, {
+          input: commonSpellProfileResolutionInput(input, castingState, value),
+          actorId,
+          invocation: value,
+          fillSet,
+          ...spellProcedureActionCostResolutionOption(
+            value.procedure,
+            resolutionOptions.actionCostOverride,
+          ),
+        }),
       saveGatedTurnConstraintBundle: (value) =>
         spellProcedureResolveDispatchInput(value.procedure, {
           input: commonSpellProfileResolutionInput(input, castingState, value),
@@ -2168,6 +2179,7 @@ const UNREADYABLE_SPELL_PROCEDURES: ReadonlySet<
   "saveGatedConditionImmunity",
   "saveGatedAttackRollAdvantage",
   "saveGatedConditionWithRepeat",
+  "saveGatedRolledTurnBehavior",
   "compelledNextTurnBehavior",
   "saveGatedCurse",
   "persistentAreaTrait",
@@ -4305,6 +4317,7 @@ function spendSpellActResolutionResources(
       saveGatedConditionWithRepeat: spendSpellCast,
       saveGatedAreaControl: spendSpellCast,
       saveGatedTurnConstraintBundle: spendSpellCast,
+      saveGatedRolledTurnBehavior: spendSpellCast,
       persistentAreaSaveCondition: spendSpellCast,
       directionalPersistentArea: spendSpellCast,
       persistentAreaSaveDamage: spendSpellCast,
