@@ -633,6 +633,12 @@ function attunementResourceCapacityLoss(
   classLevels: CharacterBattleCreatureState["origin"]["classLevels"],
 ): number {
   if (before === undefined || after === undefined) return 0;
+  // A spell's free castings don't depend on what the creature is attuned to.
+  if (
+    before.spellAccessFreeCast !== undefined ||
+    after.spellAccessFreeCast !== undefined
+  )
+    return 0;
   const oldMaximum = characterBattleResourceMaxUses({ ...before, classLevels });
   const newMaximum = characterBattleResourceMaxUses({ ...after, classLevels });
   return oldMaximum === undefined || newMaximum === undefined

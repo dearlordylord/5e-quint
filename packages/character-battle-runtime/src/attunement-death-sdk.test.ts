@@ -36,6 +36,7 @@ import {
   requireCharacterCombatant,
   requireSuccess,
   unitLibrary,
+  type FixtureBuild,
 } from "./sdk-integration.test-support.ts";
 
 const wearerId = combatantId("attunement-wearer");
@@ -99,7 +100,14 @@ function revived(session: BattleRuntimeSession): BattleRuntimeSession {
   return result.session;
 }
 
-function wornBattle(definitionId: string, attuned: boolean, spentSlot = false) {
+function wornBattle(
+  definitionId: string,
+  attuned: boolean,
+  spentSlot = false,
+  originFeat: Partial<
+    Pick<FixtureBuild, "background" | "magicInitiateSpellAccesses">
+  > = {},
+) {
   const item = ownedWornItem("copy:death-worn", definitionId);
   const build = levelFiveWizardBuild({
     preparedSpells: [unitId("burning_hands")],
@@ -111,6 +119,7 @@ function wornBattle(definitionId: string, attuned: boolean, spentSlot = false) {
     currentHp: 1,
     build: {
       ...build,
+      ...originFeat,
       abilityScores: {
         ...build.abilityScores,
         int: abilityScore(14),
@@ -290,4 +299,34 @@ test("a spent spell slot stays spent through attuned Gauntlets death and revival
   expect(settled.spellSlotExpenditures).toEqual([
     { spellLevel: 1, expended: 1 },
   ]);
+});
+
+test("an attuned character keeps a feat's free casting through death", () => {
+  const { session } = wornBattle(
+    "magic_item_gauntlets_of_ogre_power",
+    true,
+    false,
+    {
+      background: unitId("background_sage"),
+      magicInitiateSpellAccesses: [
+        {
+          featUnitId: unitId("feat_magic_initiate_wizard"),
+          spellcastingAbility: "int",
+          cantrips: [unitId("fire_bolt"), unitId("light")],
+          levelOneSpell: unitId("sleep"),
+        },
+      ],
+    },
+  );
+  const { resources } = requireCharacterCombatant(
+    session.state,
+    wearerId,
+  ).origin;
+  expect(resources).toContainEqual(
+    expect.objectContaining({ usesRemaining: 1 }),
+  );
+  const dead = withKilledCreature(session, wearerId);
+  expect(
+    requireCharacterCombatant(dead.state, wearerId).origin.resources,
+  ).toEqual(resources);
 });

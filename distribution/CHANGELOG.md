@@ -434,6 +434,9 @@
   for the wand's d20 before the turn can end, whoever's turn it is (ASSUMPTIONS
   A151), and a battle settles to the Character Sheet only once it is rolled. A
   wand regains 1d6 + 1 charges at dawn.
+- A character attuned to an item can start a battle when Magic Initiate or a
+  species trait gives it a spell it casts once without a Spell Slot.
+  Initialization used to throw.
 - Readying a spell that a feature casts without a Spell Slot, such as Magic
   Initiate's, now uses up that casting. It used to stay available.
 - Two castings of Haste on one creature give it one additional action a turn,
