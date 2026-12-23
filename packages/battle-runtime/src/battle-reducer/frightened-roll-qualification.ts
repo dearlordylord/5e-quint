@@ -41,9 +41,6 @@ type SightResolution = {
   readonly rollerId: CombatantId;
   readonly ordinaryFills: readonly BattleFill[];
   readonly remaining: Set<SightFill>;
-  readonly resolve: (
-    input: AdmittedBattleResolutionInput,
-  ) => BattleResolutionResult;
 };
 
 /**
@@ -63,7 +60,6 @@ export function resolveWithFrightenedRollQualification(
   const accepted = acceptedSightWitnesses(input.state, input);
   const resolution: SightResolution = {
     input,
-    resolve,
     rollerId: sightRollerId(input),
     ordinaryFills: input.fills.filter(
       (fill) => fill.kind !== "frightenedSourceSight",
@@ -76,7 +72,7 @@ export function resolveWithFrightenedRollQualification(
   };
   let state = input.state;
   for (let step = 0; step <= sightFills.length; step++) {
-    const next = resolveSightStep(resolution, state);
+    const next = resolveSightStep(resolution, state, resolve);
     if (next.tag === "done") return next.result;
     state = next.state;
   }
@@ -277,8 +273,9 @@ function requestSightAnswer(
 function resolveSightStep(
   resolution: SightResolution,
   state: BattleState,
+  resolve: (input: AdmittedBattleResolutionInput) => BattleResolutionResult,
 ): SightStep {
-  const result = resolution.resolve({
+  const result = resolve({
     ...resolution.input,
     state,
     fills: fillsForQualifiedRolls(resolution, state),
