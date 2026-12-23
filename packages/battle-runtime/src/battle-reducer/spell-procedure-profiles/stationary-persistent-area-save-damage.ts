@@ -88,15 +88,19 @@ import {
   type SpellProcedureMechanicsInspection,
 } from "./spell-mechanics-admission.ts";
 
-type StationaryPersistentAreaAreaHazardSpellInvocation = Extract<
+type StationaryPersistentAreaSpellInvocation = Extract<
   SupportedSpellInvocation,
   {
     readonly procedure: "persistentAreaSaveDamage";
     readonly lifecycle: { readonly kind: "stationary" };
   }
 >;
+type StationaryPersistentAreaAreaHazardSpellInvocation = Extract<
+  StationaryPersistentAreaSpellInvocation,
+  { readonly hazard: { readonly kind: "damageHalvedOnSave" } }
+>;
 type StationaryPersistentAreaAreaHazardResolveInput = Omit<
-  SpellProcedureProfileResolveInput<StationaryPersistentAreaAreaHazardSpellInvocation>,
+  SpellProcedureProfileResolveInput<StationaryPersistentAreaSpellInvocation>,
   "invocation"
 > & {
   readonly invocation: Extract<
@@ -209,7 +213,7 @@ function admitStationaryPersistentAreaAreaHazard(
           ...slot.facts,
           procedure: "persistentAreaSaveDamage",
           lifecycle: { kind: "stationary" },
-
+          hazard: { kind: "damageHalvedOnSave" },
           ability: "con",
           dc: { kind: "caster_spell_save_dc" },
           targeting: {
@@ -856,7 +860,7 @@ function resolveNarrowedStationaryPersistentAreaAreaHazard(
 }
 
 export function resolveStationaryPersistentAreaAreaHazard(
-  input: SpellProcedureProfileResolveInput<StationaryPersistentAreaAreaHazardSpellInvocation>,
+  input: SpellProcedureProfileResolveInput<StationaryPersistentAreaSpellInvocation>,
 ): BattleResolutionResult {
   return Match.value(input.invocation).pipe(
     Match.when({ lifecycle: { kind: "stationary" } }, (invocation) =>
@@ -882,6 +886,7 @@ const StationaryPersistentAreaAreaHazardInvocationSchema =
       resource: LeveledSpellInvocationResourceSchema,
       procedure: Schema.Literal("persistentAreaSaveDamage"),
       lifecycle: Schema.Struct({ kind: Schema.Literal("stationary") }),
+      hazard: Schema.Struct({ kind: Schema.Literal("damageHalvedOnSave") }),
       spellRuleFacts: SpellRuleExecutionFactsSchema,
       ability: Schema.Literal("con"),
       dc: DcSourceSchema,
