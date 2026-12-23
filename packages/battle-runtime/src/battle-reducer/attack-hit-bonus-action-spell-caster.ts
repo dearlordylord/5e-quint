@@ -124,7 +124,7 @@ export function attackHitBonusActionSpellSpendAvailable(
   invocation: AttackHitBonusActionSpellInvocation,
 ): boolean {
   return (
-    spellHasAvailableSpend(attacker, invocation) &&
+    spellHasAvailableSpend(state, attacker, invocation) &&
     spellActTurnResourceAvailable(
       state.currentTurnResources,
       attacker.combatantId,
@@ -156,7 +156,7 @@ function attackHitBonusActionSpellSpendRefusal(
   attacker: CharacterBattleCreatureState,
   invocation: AttackHitBonusActionSpellInvocation,
 ): string | null {
-  if (!spellHasAvailableSpend(attacker, invocation)) {
+  if (!spellHasAvailableSpend(state, attacker, invocation)) {
     return ATTACK_HIT_SPELL_SPEND_GONE_MESSAGE;
   }
   if (!canSpendBonusAction(state.currentTurnResources)) {

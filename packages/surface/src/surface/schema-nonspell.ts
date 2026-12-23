@@ -89,6 +89,7 @@ import {
   RangeSchema,
   ReactionTriggerSchema,
   SpellSchoolSchema,
+  SpellSlotLevelSchema,
   SpellRecordSchema,
   SpawnedCreatureStatBlockSchema,
 } from "./schema-spell.ts";
@@ -6053,6 +6054,7 @@ const SharedItemChargePoolSchema = Schema.Struct({
         expr: Schema.Struct({
           dice: ItemChargeCountSchema,
           dieSize: ItemChargeCountSchema,
+          flat: exactOptional(ItemChargeCountSchema),
         }),
       }),
     }),
@@ -6110,6 +6112,99 @@ export const SharedChargePoolMagicItemMechanicsSchema = Schema.Struct({
       }
     }
     return issues;
+  }),
+);
+
+/**
+ * A spell its holder casts from the item. The item gives the spell's levels,
+ * what each costs, and the save DC where the item prints one.
+ */
+const ItemChargeSpellCastingSchema = Schema.Struct({
+  spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
+  condition: Schema.Struct({ kind: Schema.Literal("holding_item") }),
+  castLevels: Schema.Struct({
+    minimum: SpellSlotLevelSchema,
+    maximum: SpellSlotLevelSchema,
+  }),
+  chargeCost: Schema.Struct({
+    atMinimumLevel: ItemChargeCountSchema,
+    perHigherLevel: exactOptional(ItemChargeCountSchema),
+  }),
+  saveDc: exactOptional(
+    Schema.Struct({ kind: Schema.Literal("fixed"), dc: ItemChargeCountSchema }),
+  ),
+});
+export type ItemChargeSpellCasting = typeof ItemChargeSpellCastingSchema.Type;
+
+/** The charges that casting an item's spell at this level expends. */
+export function itemChargeSpellCastingCost(
+  { castLevels, chargeCost }: ItemChargeSpellCasting,
+  castLevel: ItemChargeSpellCasting["castLevels"]["minimum"],
+): number {
+  return (
+    chargeCost.atMinimumLevel +
+    (chargeCost.perHigherLevel ?? 0) * (castLevel - castLevels.minimum)
+  );
+}
+
+function itemChargeSpellCastingIssues(
+  casting: ItemChargeSpellCasting,
+  chargeCap: number,
+) {
+  const { castLevels, chargeCost } = casting;
+  const issues: { readonly path: string[]; readonly issue: string }[] = [];
+  if (castLevels.maximum < castLevels.minimum) {
+    issues.push({
+      path: ["castLevels", "maximum"],
+      issue: "Highest cast level is below the lowest",
+    });
+  }
+  if (
+    (chargeCost.perHigherLevel !== undefined) !==
+    castLevels.maximum > castLevels.minimum
+  ) {
+    issues.push({
+      path: ["chargeCost", "perHigherLevel"],
+      issue: "A charge cost per higher level needs a range of cast levels",
+    });
+  }
+  if (itemChargeSpellCastingCost(casting, castLevels.maximum) > chargeCap) {
+    issues.push({
+      path: ["chargeCost"],
+      issue: "Charge cost exceeds the Pool cap",
+    });
+  }
+  return issues;
+}
+
+/** SRD 5.2.1 magic-items.md "Spells Cast from Items". */
+export const SpellcastingChargePoolMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("spellcasting_charge_pool"),
+  pool: SharedItemChargePoolSchema,
+  castings: Schema.NonEmptyArray(ItemChargeSpellCastingSchema),
+}).check(
+  Schema.makeFilter(({ pool, castings }) => {
+    const spellIds = new Set<string>();
+    return castings.flatMap((casting, index) => {
+      const repeated = spellIds.has(casting.spellId);
+      spellIds.add(casting.spellId);
+      return [
+        ...(repeated
+          ? [
+              {
+                path: ["castings", index, "spellId"],
+                issue: "Duplicate item spell",
+              },
+            ]
+          : []),
+        ...itemChargeSpellCastingIssues(casting, pool.cap.uses).map(
+          ({ path, issue }) => ({
+            path: ["castings", index, ...path],
+            issue,
+          }),
+        ),
+      ];
+    });
   }),
 );
 
@@ -6295,6 +6390,7 @@ const magicItemMechanicsMembers = codecMembers(
   MagicItemComponentMechanicsSchema,
   CompositeMagicItemMechanicsSchema,
   SharedChargePoolMagicItemMechanicsSchema,
+  SpellcastingChargePoolMagicItemMechanicsSchema,
   ConsumableHealingMagicItemMechanicsSchema,
   ConsumableEffectsMagicItemMechanicsSchema,
   ConsumableRestorationMagicItemMechanicsSchema,

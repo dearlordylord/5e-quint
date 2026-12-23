@@ -128,6 +128,48 @@ describe("independent portable Surface expectations", () => {
     }
   });
 
+  test("checks the spells an item casts with charges from its Pool", () => {
+    const oracle = new PortableSurfaceOracle({ type: "object" });
+    const ranged = {
+      spellId: "synthetic_bolt",
+      castLevels: { minimum: 2, maximum: 4 },
+      chargeCost: { atMinimumLevel: 1, perHigherLevel: 1 },
+    };
+    const single = {
+      spellId: "synthetic_glow",
+      castLevels: { minimum: 1, maximum: 1 },
+      chargeCost: { atMinimumLevel: 4 },
+    };
+    const check = (...castings: readonly unknown[]) =>
+      oracle.evaluateValue(
+        {
+          kind: "srd-5.2.1-surface-catalog",
+          units: [
+            {
+              kind: "magic_item",
+              id: "synthetic_item",
+              mechanics: {
+                family: "spellcasting_charge_pool",
+                pool: { poolId: "glimmer", cap: { uses: 4 } },
+                castings,
+              },
+            },
+          ],
+          statBlocks: [{ id: "synthetic_stat_block" }],
+        },
+        [],
+      ).tag;
+    expect(check(ranged, single)).toBe("accepted");
+    for (const invalid of [
+      { ...single, spellId: ranged.spellId },
+      { ...single, castLevels: { minimum: 3, maximum: 2 } },
+      { ...single, castLevels: { minimum: 1, maximum: 2 } },
+      { ...single, chargeCost: { atMinimumLevel: 1, perHigherLevel: 1 } },
+      { ...single, chargeCost: { atMinimumLevel: 5 } },
+    ])
+      expect(check(ranged, invalid)).toBe("rejected");
+  });
+
   test("loads the checked-in frozen snapshot", () => {
     const expectations = readSrdSurfaceIndependentExpectations(
       expectationsPath,
@@ -135,7 +177,7 @@ describe("independent portable Surface expectations", () => {
       contract,
     );
 
-    expect(expectations.size).toBe(44);
+    expect(expectations.size).toBe(46);
     expect(expectations.get("valid published aggregate")).toMatchObject({
       name: "valid published aggregate",
       expected: { tag: "accepted" },

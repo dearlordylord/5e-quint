@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 258,
-    "covered": 242,
+    "total": 259,
+    "covered": 243,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 210,
+      "battle": 211,
       "character-creation": 22,
       "character-sheet": 21,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 242,
+      "covered": 243,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -21,14 +21,14 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 246,
+    "total": 247,
     "bySubject": {
       "battle-hole-family": 124,
       "battle-fill-kind": 76,
-      "battle-subject-kind": 46
+      "battle-subject-kind": 47
     },
     "byClassification": {
-      "semantic-frontier": 182,
+      "semantic-frontier": 183,
       "deterministic-boundary-projection": 0,
       "table-owned-fact": 64,
       "unsupported-dead-branch": 0
@@ -7916,24 +7916,65 @@
           "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-held-item-last-charge-destruction.mbt.qnt",
           "stepAction": "step"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
         }
       ],
       "profiles": ["magic-item.held-last-charge-destruction"],
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
       ],
-      "reason": "An admitted held copy asks for a d20 after a valid healing roll for an exact-balance spend. The unanswered roll preserves pre-payment state. A matching terminal roll pays and heals once. A result of one destroys the copy and two through twenty leave it held at zero.",
+      "reason": "An admitted held copy asks for a d20 after a valid healing roll for an exact-balance spend. The unanswered roll preserves pre-payment state. A matching terminal roll pays and heals once. A result of one destroys the copy and two through twenty leave it held at zero. A spell that takes the last charge is cast first: the holder then makes the same roll as a step of its own, and its turn does not end before it.",
       "runtime": "battle",
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+        "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/magic-items.md#Wand-of-Magic-Missiles",
+        ".references/srd-5.2.1/magic-items.md#Wand of Fireballs",
         ".references/srd-5.2.1/rules-glossary.md#Magic-[Action]",
         ".references/srd-5.2.1/playing-the-game.md#Healing"
       ],
-      "title": "Last held charge asks for a destruction roll before atomic settlement"
+      "title": "Last held charge asks for a destruction roll, before an activation settles or after a spell"
+    },
+    {
+      "id": "BATTLE.ITEM.HELD_CHARGE_SPELLCASTING",
+      "kind": "state-transition",
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+        }
+      ],
+      "profiles": ["magic-item.held-charge-spellcasting"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+      ],
+      "reason": "A held item offers its spell at each level its charges pay for, and the casting runs as the spell's own procedure. It expends the item's charges once, when the spell is cast or Readied, and no Spell Slot. It uses the save DC the item prints, and has no components, so a Reaction to seeing a spell cast does not answer it. An item that needs Attunement its holder lacks casts nothing.",
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/held-item-spell-access.ts",
+        "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/magic-items.md#Spells Cast from Items",
+        ".references/srd-5.2.1/magic-items.md#Wand of Fireballs",
+        ".references/srd-5.2.1/magic-items.md#Wand of Lightning Bolts",
+        ".references/srd-5.2.1/magic-items.md#Wand of Magic Missiles",
+        ".references/srd-5.2.1/rules-glossary.md#Ready [Action]"
+      ],
+      "title": "Held item casts its own spell for charges"
     },
     {
       "id": "BATTLE.FEATURE.MARKED_SECONDARY_DAMAGE",
@@ -10411,7 +10452,7 @@
       "followUpTaskIds": [],
       "holeKind": "rolledDice",
       "id": "BattleUnitFeatureRollHole",
-      "reason": "Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls; supported feature profiles map to the feature procedure obligation. Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls. Held-copy healing and its terminal d20 map to the corresponding charge-spend transitions.",
+      "reason": "Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls; supported feature profiles map to the feature procedure obligation. Feature roll holes cover self-healing, reaction modifier dice, Bardic Inspiration dice, failed Ability Check boosts, and damage-redirection rolls. Held-copy healing and its terminal d20 map to the corresponding charge-spend transitions, and the d20 after a spell takes the last charge maps to its own.",
       "subject": "battle-hole-family"
     },
     {
@@ -12009,6 +12050,18 @@
     {
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
+        "BATTLE.PROTOCOL.HOLE_FAMILY_VOCABULARY",
+        "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"
+      ],
+      "followUpTaskIds": [],
+      "id": "runtimeHeldItemDestructionRoll",
+      "reason": "The admitted runtime command names the held copy whose last charge a spell took. The owning transition binds one d20 to that copy and settles whether it is destroyed.",
+      "subject": "battle-subject-kind",
+      "subjectKind": "runtimeHeldItemDestructionRoll"
+    },
+    {
+      "classification": "semantic-frontier",
+      "coveredByObligationIds": [
         "BATTLE.DAMAGE.HEROIC_INSPIRATION_WEAPON_DAMAGE_DIE"
       ],
       "followUpTaskIds": [],
@@ -13245,6 +13298,10 @@
     {
       "obligationIds": ["BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"],
       "profileId": "magic-item.held-last-charge-destruction"
+    },
+    {
+      "obligationIds": ["BATTLE.ITEM.HELD_CHARGE_SPELLCASTING"],
+      "profileId": "magic-item.held-charge-spellcasting"
     },
     {
       "obligationIds": ["SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"],
@@ -17882,6 +17939,21 @@
       "role": "proof-only"
     },
     {
+      "evidence": "Owns the levels a held item casts its spell at, the charges each one takes, and the roll its last charge asks for.",
+      "obligationIds": [
+        "BATTLE.ITEM.HELD_CHARGE_SPELLCASTING",
+        "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"
+      ],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Exercises every level and charge balance of the wands, an item out of hand or unattuned, and both results of the last-charge roll.",
+      "obligationIds": ["BATTLE.ITEM.HELD_CHARGE_SPELLCASTING"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "Owns which conditions and Exhaustion levels a potion ends on its recipient.",
       "obligationIds": ["BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt",
@@ -20072,6 +20144,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/granted-choice-selection.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -27303,17 +27385,59 @@
         "if-expression",
         "arithmetic",
         "comparison",
-        "boolean-connective"
+        "boolean-connective",
+        "constant-val",
+        "variant",
+        "pattern-match",
+        "set",
+        "set-operators",
+        "range",
+        "filter",
+        "let-binding",
+        "all-block"
       ],
       "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
       "proofOnly": [
         "packages/battle-runtime/battle-runtime-held-item-charge-activation-examples.qnt",
-        "packages/battle-runtime/battle-runtime-held-item-last-charge-destruction.mbt.qnt"
+        "packages/battle-runtime/battle-runtime-held-item-last-charge-destruction.mbt.qnt",
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
       ],
       "semanticCore": [
-        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "pure-def",
+        "constant-val",
+        "int",
+        "bool",
+        "if-expression",
+        "record",
+        "record-update",
+        "variant",
+        "pattern-match",
+        "set",
+        "set-operators",
+        "range",
+        "filter",
+        "let-binding",
+        "arithmetic",
+        "comparison",
+        "boolean-connective",
+        "all-block"
+      ],
+      "obligationId": "BATTLE.ITEM.HELD_CHARGE_SPELLCASTING",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+      ],
+      "status": "semantic-core-candidate"
     },
     {
       "blockedBy": [],
@@ -28885,6 +29009,7 @@
     "magic-item.armor-class-bonus-template",
     "magic-item.critical-hit-suppression-template",
     "magic-item.held-charge-healing",
+    "magic-item.held-charge-spellcasting",
     "magic-item.held-last-charge-destruction",
     "magic-item.initiative-perception-advantage-template",
     "magic-item.owned-consumable-effects",

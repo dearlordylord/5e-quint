@@ -7,6 +7,7 @@ import type {
 } from "./battle-state-execution.ts";
 import type { BoundCharacterWeaponAttackActionOption } from "./battle-action-options.ts";
 import type { CharacterProcedureBinding } from "./character-execution-vocabulary.ts";
+import { isIntactHeldItemPool } from "./held-item-charge-pool.ts";
 import type { BattleResourcePoolExecutionRef } from "./identity.ts";
 
 type Origin = CharacterBattleCreatureState["origin"];
@@ -304,7 +305,8 @@ function chargePoolWithoutAttunement(
   facts: BattleAttunementEndFacts,
 ): Origin["heldItemChargePool"] {
   if (
-    origin.heldItemChargePool?.disposition.kind !== "live" ||
+    origin.heldItemChargePool === undefined ||
+    !isIntactHeldItemPool(origin.heldItemChargePool) ||
     facts.heldItem === undefined ||
     facts.heldItem.instanceId !== origin.selectedLoadout.heldItem?.instanceId
   )

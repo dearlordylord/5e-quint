@@ -46,7 +46,7 @@ import { selectSpellTargetList } from "../spell-target-list-selection.ts";
 import { sameStringSet } from "../spells-execution-facts.ts";
 import { completeReactionSpellSlotCast } from "../reaction-spell-resolution.ts";
 import { fallingCreatureMitigationReactionSpellMatchesTrigger } from "../reaction-triggered-spells.ts";
-import { spendSpellAccessFreeCastResource } from "../spells-resolve-resources.ts";
+import { spendSpellAccessResource } from "../spells-resolve-resources.ts";
 import { replaceTargetSpellActiveEffect } from "../active-effect-replacement.ts";
 
 import type {
@@ -922,22 +922,26 @@ function resolveFallingCreatureMitigationReaction(
     castingState,
   );
   return Match.value(input.invocation.resource).pipe(
-    Match.when({ tag: "spellAccessFreeCast" }, ({ resourcePoolRef }) => {
-      const resourced = spendSpellAccessFreeCastResource(
-        effected,
-        input.input.subject.reactorId,
-        resourcePoolRef,
-        input.invocation,
-        input.input.state,
-      );
-      return resourced.tag === "invalid"
-        ? resourced
-        : {
-            tag: "resolved" as const,
-            state: resourced.state,
-            snapshot: snapshotBattle(resourced.state),
-          };
-    }),
+    Match.whenOr(
+      { tag: "spellAccessFreeCast" },
+      { tag: "heldItemCharges" },
+      (resource) => {
+        const resourced = spendSpellAccessResource(
+          effected,
+          input.input.subject.reactorId,
+          resource,
+          input.invocation,
+          input.input.state,
+        );
+        return resourced.tag === "invalid"
+          ? resourced
+          : {
+              tag: "resolved" as const,
+              state: resourced.state,
+              snapshot: snapshotBattle(resourced.state),
+            };
+      },
+    ),
     Match.when({ tag: "spellSlot" }, ({ slotLevel }) =>
       completeReactionSpellSlotCast({
         effectedState: effected,

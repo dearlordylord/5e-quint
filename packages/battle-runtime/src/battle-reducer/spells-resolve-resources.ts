@@ -11,7 +11,12 @@ import {
 } from "./long-casting-lifecycle.ts";
 import { Option } from "effect";
 import { spendStatBlockSpellcastingPool } from "../stat-block-execution-state.ts";
-import type { StatBlockSpellInvocationResource } from "../procedure-execution/spell-invocation-vocabulary.ts";
+import type {
+  HeldItemChargesInvocationResource,
+  SpellAccessInvocationResource,
+  SpellInvocationResource,
+  StatBlockSpellInvocationResource,
+} from "../procedure-execution/spell-invocation-vocabulary.ts";
 // Spell cast resource spending and concentration setup shared by spell
 // resolution modules. Extracted from spells-resolve.ts to keep procedure
 // resolver modules from depending on the monolithic spell dispatcher.
@@ -46,6 +51,7 @@ import {
   metamagicApplicationsIncludeQuickened,
   spendSpellMetamagicSorceryPoints,
 } from "./metamagic.ts";
+import { stateAfterHeldItemSpellCharges } from "./held-item-spell-charges.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { expendSpellSlot } from "./spell-effects.ts";
@@ -214,17 +220,17 @@ function spendSpellCastPayment(
       shouldStartConcentration,
     });
   }
-  if (resource.tag === "spellAccessFreeCast") {
-    const freeCast = spendSpellAccessFreeCastResource(
+  if (isSpellAccessResource(resource)) {
+    const paid = spendSpellAccessResource(
       spellCastState,
       input.actorId,
-      resource.resourcePoolRef,
+      resource,
       input.invocation,
       input.errorState,
     );
-    if (freeCast.tag === "invalid") return freeCast;
+    if (paid.tag === "invalid") return paid;
     const afterPriorConcentration = stateAfterPriorConcentration(
-      freeCast.state,
+      paid.state,
       input,
     );
     const resourced = {
@@ -363,6 +369,74 @@ function markQuickenedLevelOnePlusSpellCastForApplications(
   return metamagicApplicationsIncludeQuickened(applications)
     ? markQuickenedLevelOnePlusSpellCastThisTurn(resources, actorId)
     : resources;
+}
+
+export function isSpellAccessResource(
+  resource: SpellInvocationResource,
+): resource is SpellAccessInvocationResource {
+  return (
+    resource.tag === "spellAccessFreeCast" || resource.tag === "heldItemCharges"
+  );
+}
+
+/** Pays for a spell with the spend its own access brings. */
+export function spendSpellAccessResource(
+  state: BattleState,
+  actorId: CombatantId,
+  resource: SpellAccessInvocationResource,
+  invocation: RuntimeSpellProcedureExecution,
+  errorState: BattleState,
+): SpellCastResourceSpendResult {
+  return resource.tag === "spellAccessFreeCast"
+    ? spendSpellAccessFreeCastResource(
+        state,
+        actorId,
+        resource.resourcePoolRef,
+        invocation,
+        errorState,
+      )
+    : spendHeldItemSpellCharges(
+        state,
+        actorId,
+        resource,
+        invocation,
+        errorState,
+      );
+}
+
+function spendHeldItemSpellCharges(
+  state: BattleState,
+  actorId: CombatantId,
+  { chargeCost }: HeldItemChargesInvocationResource,
+  invocation: RuntimeSpellProcedureExecution,
+  errorState: BattleState,
+): SpellCastResourceSpendResult {
+  const spellCastState = battleStateAfterTargetActionEarlyEndForActor(
+    state,
+    actorId,
+  );
+  const spent = stateAfterHeldItemSpellCharges(
+    spellCastState,
+    actorId,
+    chargeCost,
+  );
+  return spent === undefined
+    ? invalidResult(
+        errorState,
+        "staleSubject",
+        "The held item no longer has the charges this casting expends.",
+      )
+    : {
+        tag: "resolved",
+        state: {
+          ...spent,
+          currentTurnResources: markInvocationLevelOnePlusSpellCastThisTurn(
+            spent.currentTurnResources,
+            actorId,
+            invocation,
+          ),
+        },
+      };
 }
 
 export function spendSpellAccessFreeCastResource(

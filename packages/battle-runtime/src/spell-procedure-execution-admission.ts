@@ -1106,6 +1106,18 @@ function projectCastingFacts(
         },
       }),
     ),
+    Match.when(
+      { access: { tag: "prepared" }, resource: { tag: "heldItemCharges" } },
+      (selected) => ({
+        ...authoredNativeCastingCost(selected),
+        access: selected.access,
+        resource: selected.resource,
+        spellRuleFacts: {
+          ...selected.spell.spellDefinitionRuleFacts,
+          castingSource: selected.spell.castingSource,
+        },
+      }),
+    ),
     Match.when({ access: { tag: "armorOfShadows" } }, (selected) => ({
       ...authoredNativeCastingCost(selected),
       access: selected.access,

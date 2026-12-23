@@ -12,7 +12,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   activate_held_magic_item: {
     family: "battleActions",
     description:
-      "Choose an offered held magic item activation. Use provide_battle_input for any recipient, healing roll, or last-charge roll the activation requests.",
+      "Choose an offered held magic item activation, or the last-charge roll an item owes after casting a spell. Use provide_battle_input for any recipient, healing roll, or last-charge roll it requests.",
   },
   attack: {
     family: "battleActions",

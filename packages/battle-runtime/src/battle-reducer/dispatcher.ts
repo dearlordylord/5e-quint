@@ -215,6 +215,10 @@ import {
 import { compelledHaltSuppressionIssue } from "./compelled-behavior-halt.ts";
 import { pendingDirectedMoveObligationIssue } from "./directed-move-discovery.ts";
 import {
+  owedDestructionRollIssue,
+  resolveHeldItemDestructionRoll,
+} from "./held-item-spell-destruction.ts";
+import {
   type DirectedMoveSubject,
   isDirectedMoveSubject,
   resolveDirectedMoveSubject,
@@ -1067,12 +1071,16 @@ function resolveMovementSubject(
     : resolveMovementProcedure({ ...input, subject });
 }
 
-/** Why a directed move that is owed, or a Halt, keeps this subject back. */
-function compelledTurnSuppressionIssue({
+/**
+ * Why a held item's destruction roll or a directed move that is owed, or a
+ * Halt, keeps this subject back.
+ */
+function turnSuppressionIssue({
   state,
   subject,
 }: AdmittedBattleResolutionInput): string | null {
   return (
+    owedDestructionRollIssue(state, subject) ??
     pendingDirectedMoveObligationIssue(state, subject) ??
     compelledHaltSuppressionIssue(state, subject)
   );
@@ -1116,9 +1124,9 @@ function battlefieldObligationAdmissionResult(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const compelledTurnIssue = compelledTurnSuppressionIssue(input);
-  if (compelledTurnIssue !== null) {
-    return invalidResult(input.state, "staleSubject", compelledTurnIssue);
+  const turnIssue = turnSuppressionIssue(input);
+  if (turnIssue !== null) {
+    return invalidResult(input.state, "staleSubject", turnIssue);
   }
   if (statBlockMultiattackObligationBlocksSubject(input, options)) {
     return invalidResult(
@@ -1303,6 +1311,12 @@ function routeImmediateBattleSubject(
           subject,
           resolveHeldItemChargeActivation({ ...input, subject }),
         ),
+      } as const;
+    }
+    if (subject.command === "rollHeldItemDestruction") {
+      return {
+        kind: "immediate",
+        result: resolveHeldItemDestructionRoll({ ...input, subject }),
       } as const;
     }
     if (subject.command === "resolveFallDamageLanding") {

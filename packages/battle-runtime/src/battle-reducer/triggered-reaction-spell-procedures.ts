@@ -135,7 +135,7 @@ export function resolveCastTriggeredReactionSpellCommand(
       "Triggered Reaction spell command requires a supported prepared Reaction spell.",
     );
   }
-  if (!spellHasAvailableSpend(reactor, invocation)) {
+  if (!spellHasAvailableSpend(input.state, reactor, invocation)) {
     return invalidResult(
       input.state,
       "staleSubject",

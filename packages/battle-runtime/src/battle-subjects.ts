@@ -211,6 +211,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "changeWeaponAfterAttack",
   "consumeHeldPotion",
   "activateHeldItemCharge",
+  "rollHeldItemDestruction",
   "changeWeaponGrip",
   "exchangeSpellSlotForFeatureUse",
   "releaseReadiedSpell",
@@ -551,6 +552,13 @@ export const SpellInvocationRefSchema = Schema.Union([
     procedure: Schema.Literals(SPELL_SLOT_PROCEDURES),
   }),
   Schema.Struct({
+    tag: Schema.Literal("heldItemCharges"),
+    spellId: SpellId,
+    source: SpellInvocationSourceRefSchema,
+    castLevel: SpellSlotLevel,
+    procedure: Schema.Literals(SPELL_SLOT_PROCEDURES),
+  }),
+  Schema.Struct({
     tag: Schema.Literal("armorOfShadows"),
     spellId: SpellId,
     procedure: Schema.Literal("persistentArmorEffect"),
@@ -683,6 +691,21 @@ export function spellAccessFreeCastSpellInvocationRef(
     procedure,
     { tag: "classSpellcasting" },
   );
+}
+
+export function heldItemChargesSpellInvocationRef(
+  rawSpellId: string,
+  castLevel: SpellSlotLevel,
+  procedure: SpellSlotProcedure,
+  source: SpellInvocationSourceRef,
+): SpellInvocationRef {
+  return {
+    tag: "heldItemCharges",
+    spellId: makeSpellId(rawSpellId),
+    source,
+    castLevel,
+    procedure,
+  };
 }
 
 export function armorOfShadowsSpellInvocationRef(
@@ -953,6 +976,14 @@ const BattleHeldItemChargeActivationSubjectSchema = Schema.Struct({
   command: Schema.Literal("activateHeldItemCharge"),
   instanceId: OwnedItemInstanceIdSchema,
   activationId: ItemChargeActivationIdSchema,
+});
+
+/** The roll an item makes when a spell takes its last charge. */
+const BattleHeldItemDestructionRollSubjectSchema = Schema.Struct({
+  tag: Schema.Literal("runtimeCommand"),
+  actorId: CombatantId,
+  command: Schema.Literal("rollHeldItemDestruction"),
+  instanceId: OwnedItemInstanceIdSchema,
 });
 
 const BattleChangeWeaponAfterAttackSubjectSchema = Schema.Struct({
@@ -1398,6 +1429,7 @@ export const BattleSubjectSchema = Schema.Union([
   BattleChangeWeaponAfterAttackSubjectSchema,
   BattleHeldPotionSubjectSchema,
   BattleHeldItemChargeActivationSubjectSchema,
+  BattleHeldItemDestructionRollSubjectSchema,
   BattleChangeWeaponGripSubjectSchema,
   BattleSpellSlotForFeatureUseExchangeSubjectSchema,
   BattleInterruptReleaseReadiedSpellSubjectSchema,
@@ -1814,6 +1846,7 @@ function battleRuntimeCommandProcedureRefs(
       changeWeaponAfterAttack: noProcedureExecutionReferences,
       consumeHeldPotion: noProcedureExecutionReferences,
       activateHeldItemCharge: noProcedureExecutionReferences,
+      rollHeldItemDestruction: noProcedureExecutionReferences,
       changeWeaponGrip: noProcedureExecutionReferences,
       exchangeSpellSlotForFeatureUse: noProcedureExecutionReferences,
       releaseReadiedSpell: (value) => [value.procedureRef],
@@ -1920,6 +1953,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         changeWeaponAfterAttack: (v) => v.actorId,
         consumeHeldPotion: (v) => v.actorId,
         activateHeldItemCharge: (v) => v.actorId,
+        rollHeldItemDestruction: (v) => v.actorId,
         changeWeaponGrip: (v) => v.actorId,
         exchangeSpellSlotForFeatureUse: (v) => v.actorId,
         releaseReadiedSpell: (v) => v.readiedSpellCasterId,
@@ -2133,6 +2167,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       changeWeaponAfterAttack: noBoundExecutionReferences,
       consumeHeldPotion: noBoundExecutionReferences,
       activateHeldItemCharge: noBoundExecutionReferences,
+      rollHeldItemDestruction: noBoundExecutionReferences,
       changeWeaponGrip: noBoundExecutionReferences,
       exchangeSpellSlotForFeatureUse: noBoundExecutionReferences,
       releaseReadiedSpell: noBoundExecutionReferences,
@@ -2662,7 +2697,10 @@ function battleSubjectKey(subject: BattleSubject): string {
               ]),
           ),
           Match.when(
-            { tag: "runtimeCommand", command: "consumeHeldPotion" },
+            {
+              tag: "runtimeCommand",
+              command: Match.is("consumeHeldPotion", "rollHeldItemDestruction"),
+            },
             (command) =>
               JSON.stringify([
                 command.tag,

@@ -1,5 +1,5 @@
-{"toolCount":141,"totalBytes":246169,"definitionCount":159,"responseBytes":246203}
-{"name":"activate_held_magic_item","totalBytes":1295,"inputBytes":651,"outputBytes":0,"descriptionBytes":353,"definitionCount":0,"sha256":"cde5fd0044a75089cd97e376720bb7cecfb4292a543095dab3953be74a957709"}
+{"toolCount":141,"totalBytes":246217,"definitionCount":159,"responseBytes":246251}
+{"name":"activate_held_magic_item","totalBytes":1343,"inputBytes":651,"outputBytes":0,"descriptionBytes":401,"definitionCount":0,"sha256":"71184f79408d445c0b6e6272c6bdc6a3b60b65085dc3013d572aa15c1293d9d5"}
 {"name":"add_combatant","totalBytes":3754,"inputBytes":3371,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"cb572ef5d5b8131727a59b4dceae0e0f37ca4232d4dfa8a0534b13b8ef02bcaf"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
 {"name":"advance_class_level","totalBytes":8397,"inputBytes":8017,"outputBytes":0,"descriptionBytes":99,"definitionCount":10,"sha256":"82c24d4d6d4f36d590770a1bb648673165aa9669d9c0a2e62cc8825f88ac6bef"}

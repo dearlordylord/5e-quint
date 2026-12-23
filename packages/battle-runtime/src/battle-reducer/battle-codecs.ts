@@ -11056,6 +11056,7 @@ function serializedRuntimeCommandReferencePolicy(
       changeWeaponAfterAttack: actorOwned,
       consumeHeldPotion: actorOwned,
       activateHeldItemCharge: actorOwned,
+      rollHeldItemDestruction: actorOwned,
       changeWeaponGrip: actorOwned,
       exchangeSpellSlotForFeatureUse: actorOwned,
       linkedDefenseResistanceDamageShareSeparation: actorOwned,

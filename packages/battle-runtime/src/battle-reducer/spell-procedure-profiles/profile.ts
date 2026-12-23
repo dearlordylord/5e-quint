@@ -40,6 +40,7 @@ import {
   DistanceFeet,
   type AttackBonus,
   type ReadonlyNonEmptyArray,
+  type ResourceCount,
 } from "@dnd/shared/types";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import { spellSlotLevel } from "@dnd/shared/types";
@@ -64,7 +65,7 @@ import type {
 import type { CharacterBattleSpellcastingExecutionState } from "../../character-battle-resource-execution.ts";
 import type {
   CantripSpellAccess,
-  SpellAccessFreeCastInvocationResource,
+  SpellAccessInvocationResource,
   SpellSlotInvocationResource,
   StatBlockSpellInvocationResource,
 } from "../../procedure-execution/spell-invocation-vocabulary.ts";
@@ -389,6 +390,10 @@ export type CharacterSpellAdmissionCastOption = {
     | {
         readonly tag: "spellAccessFreeCast";
         readonly resourcePoolRef: BattleResourcePoolExecutionRef;
+      }
+    | {
+        readonly tag: "heldItemCharges";
+        readonly chargeCost: ResourceCount;
       };
 };
 export type SpellAdmissionCastOption =
@@ -431,7 +436,7 @@ export function spellInvocationResourceForCastOption(
   option: SpellAdmissionCastOption,
 ):
   | SpellSlotInvocationResource
-  | SpellAccessFreeCastInvocationResource
+  | SpellAccessInvocationResource
   | StatBlockSpellInvocationResource<SpellSlotLevel> {
   if (option.payment.tag === "statBlockAtWill")
     return { tag: "statBlockAtWill", castLevel: option.spellLevel };
@@ -440,6 +445,12 @@ export function spellInvocationResourceForCastOption(
       tag: "statBlockLimited",
       castLevel: option.spellLevel,
       resourcePoolRef: option.payment.resourcePoolRef,
+    };
+  if (option.payment.tag === "heldItemCharges")
+    return {
+      tag: "heldItemCharges",
+      castLevel: option.spellLevel,
+      chargeCost: option.payment.chargeCost,
     };
   return option.payment.tag === "slot"
     ? { tag: "spellSlot", slotLevel: option.spellLevel }

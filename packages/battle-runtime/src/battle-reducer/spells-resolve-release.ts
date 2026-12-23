@@ -132,7 +132,11 @@ import {
   selectedAttackRollMissToHitReplacement,
   attackRollHitAfterMissToHitReplacement,
 } from "./statblock-attacks.ts";
-import { spendSpellCastResources } from "./spells-resolve-resources.ts";
+import {
+  isSpellAccessResource,
+  spendSpellAccessResource,
+  spendSpellCastResources,
+} from "./spells-resolve-resources.ts";
 import { resolveChainedSpellAttackDamageAct } from "./spells-resolve-chained.ts";
 import { resolveStoredGlyphAttackBurstSaveDamageSpellRelease } from "./spells-resolve-attack-burst.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
@@ -832,35 +836,60 @@ export function resolveReadySpellAct(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const slotted =
-    invocation.resource.tag === "spellSlot"
-      ? expendSpellSlot(
-          withConcentration,
-          input.subject.actorId,
-          invocation.resource.slotLevel,
-        )
-      : withConcentration;
-  const nextTurnResources =
-    invocation.resource.tag === "spellSlot"
-      ? markSpellSlotExpendedThisTurn(spent.success, input.subject.actorId)
-      : Result.succeed(spent.success);
+  const paid = stateAfterReadiedSpellPayment(
+    { ...withConcentration, currentTurnResources: spent.success },
+    input.subject.actorId,
+    invocation,
+    input.state,
+  );
+  if (paid.tag === "invalid") return paid;
+  return {
+    tag: "resolved",
+    state: paid.state,
+    snapshot: snapshotBattle(paid.state),
+  };
+}
+
+/**
+ * A Readied spell is cast as normal, "which includes expending any resources
+ * used to cast it" (SRD 5.2.1 Rules Glossary, "Ready [Action]"), and only its
+ * release waits.
+ */
+function stateAfterReadiedSpellPayment(
+  state: BattleState,
+  actorId: CombatantId,
+  invocation: BattleExecutableSpellInvocation<ReadiedSpellRuntimeLaneInvocation>,
+  errorState: BattleState,
+): ReturnType<typeof spendSpellAccessResource> {
+  const { resource } = invocation;
+  if (isSpellAccessResource(resource))
+    return spendSpellAccessResource(
+      state,
+      actorId,
+      resource,
+      invocation,
+      errorState,
+    );
+  if (resource.tag !== "spellSlot") return { tag: "resolved", state };
+  const turnResources = markSpellSlotExpendedThisTurn(
+    state.currentTurnResources,
+    actorId,
+  );
   /* v8 ignore start -- @preserve -- Defensive internal guard: spell discovery and interrupt-checkpoint admission reject a second committed Spell Slot use before Ready resolution. */
-  if (Result.isFailure(nextTurnResources)) {
+  if (Result.isFailure(turnResources)) {
     return invalidResult(
-      input.state,
+      errorState,
       "staleSubject",
       "This turn has already expended a Spell Slot.",
     );
   }
   /* v8 ignore stop -- @preserve */
-  const nextState = {
-    ...slotted,
-    currentTurnResources: nextTurnResources.success,
-  };
   return {
     tag: "resolved",
-    state: nextState,
-    snapshot: snapshotBattle(nextState),
+    state: {
+      ...expendSpellSlot(state, actorId, resource.slotLevel),
+      currentTurnResources: turnResources.success,
+    },
   };
 }
 

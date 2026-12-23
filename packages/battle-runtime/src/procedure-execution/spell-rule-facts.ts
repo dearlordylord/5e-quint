@@ -36,6 +36,8 @@ export type CharacterSpellCastingSource =
       readonly tag: "spellAccess";
       readonly spellAccessRef: BattleSpellAccessExecutionRef;
       readonly abilityModifier: AbilityModifier;
+      /** The save DC a magic item prints for a spell cast from it. */
+      readonly printedSaveDc?: DifficultyClass;
     };
 
 export type StatBlockSpellCastingSource =
@@ -169,6 +171,7 @@ export const AccessSpellCastingSourceSchema = Schema.Struct({
   tag: Schema.Literal("spellAccess"),
   spellAccessRef: BattleSpellAccessExecutionRef,
   abilityModifier: AbilityModifier,
+  printedSaveDc: Schema.optionalKey(DifficultyClass),
 });
 export const SpellCastingSourceSchema = Schema.Union([
   StatBlockSpellCastingSourceSchema,

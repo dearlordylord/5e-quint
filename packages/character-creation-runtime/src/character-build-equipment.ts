@@ -132,10 +132,11 @@ export type CharacterBuildEquipmentLoadoutIssue =
       readonly magicVariantId: CharacterEquipmentMagicVariantId;
     };
 
-type SharedChargePool = Extract<
+type ChargePoolMagicItemMechanics = Extract<
   MagicItemMechanics,
-  { readonly family: "shared_charge_pool" }
->["pool"];
+  { readonly family: "shared_charge_pool" | "spellcasting_charge_pool" }
+>;
+type SharedChargePool = ChargePoolMagicItemMechanics["pool"];
 
 type OwnedItemInstanceIssue =
   | {
@@ -361,6 +362,28 @@ export function ownedConsumableDefinition(unit: UnitRecord):
   return { definitionId: unit.id, mechanics: unit.mechanics };
 }
 
+function isChargePoolMechanics(
+  mechanics: MagicItemMechanics,
+): mechanics is ChargePoolMagicItemMechanics {
+  return (
+    mechanics.family === "shared_charge_pool" ||
+    mechanics.family === "spellcasting_charge_pool"
+  );
+}
+
+/**
+ * Whether the last-charge roll can follow each way to spend a charge. After a
+ * spell it is a step of its own; an activation asks for it beside one effect.
+ */
+function lastChargeRollFollowsEverySpend(
+  mechanics: ChargePoolMagicItemMechanics,
+): boolean {
+  return (
+    mechanics.family === "spellcasting_charge_pool" ||
+    mechanics.activations.every(({ phase }) => phase.effects.length === 1)
+  );
+}
+
 /**
  * The charge pool Battle and the Character Sheet run. An item that requires
  * Attunement has one too; only an attuned holder can use its activations.
@@ -368,17 +391,14 @@ export function ownedConsumableDefinition(unit: UnitRecord):
 export function ownedItemChargePoolDefinition(unit: UnitRecord):
   | {
       readonly definitionId: UnitRecord["id"];
-      readonly mechanics: Extract<
-        MagicItemMechanics,
-        { family: "shared_charge_pool" }
-      >;
+      readonly mechanics: ChargePoolMagicItemMechanics;
       readonly lastChargeDestruction?: typeof HELD_ITEM_LAST_CHARGE_DESTRUCTION;
     }
   | undefined {
   if (
     unit.kind !== "magic_item" ||
     !("mechanics" in unit) ||
-    unit.mechanics.family !== "shared_charge_pool"
+    !isChargePoolMechanics(unit.mechanics)
   )
     return undefined;
   const definition = { definitionId: unit.id, mechanics: unit.mechanics };
@@ -386,9 +406,7 @@ export function ownedItemChargePoolDefinition(unit: UnitRecord):
   if (policy.kind === "none") return definition;
   if (
     !rollsForHeldItemDestruction(policy) ||
-    !unit.mechanics.activations.every(
-      (activation) => activation.phase.effects.length === 1,
-    )
+    !lastChargeRollFollowsEverySpend(unit.mechanics)
   )
     return undefined;
   return {
@@ -565,7 +583,10 @@ export function applyOwnedItemDawnRecharge(
     ...item,
     remaining: resourceCount(
       item.remaining +
-        Math.min(cap - item.remaining, rolledDiceTotal(input.rolls)),
+        Math.min(
+          cap - item.remaining,
+          rolledDiceTotal(input.rolls) + (expr.flat ?? 0),
+        ),
     ),
     dawnRecharge: {
       poolId,

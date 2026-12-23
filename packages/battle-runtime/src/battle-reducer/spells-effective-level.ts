@@ -41,6 +41,9 @@ export function spellInvocationCastLevel(
       Match.when({ tag: "spellAccessFreeCast" }, ({ castLevel }) =>
         Number(castLevel),
       ),
+      Match.when({ tag: "heldItemCharges" }, ({ castLevel }) =>
+        Number(castLevel),
+      ),
       Match.when({ tag: "statBlockAtWill" }, ({ castLevel }) =>
         Number(castLevel),
       ),

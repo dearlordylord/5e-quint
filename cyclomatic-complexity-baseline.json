@@ -353,7 +353,6 @@
     "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts": {
       "module/binding:saveDamageReplacementForInvocation": 11,
       "module/binding:spellDamageByTypeForTarget": 9,
-      "module/binding:spellSavingThrowOutcomeHole": 12,
       "module/binding:validateSpellAttackSequencePartDamageFill": 14,
       "module/binding:validateSpellDamageFill": 30
     },
@@ -414,7 +413,7 @@
     "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts": {
       "module/binding:movableLightFillSetHasUnrelatedFills": 22,
       "module/binding:movableLightRepositionPlacementPlan": 12,
-      "module/binding:resolveReadySpellAct": 12
+      "module/binding:resolveReadySpellAct": 10
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts": {
       "module/binding:resolveAbilityD20TestRollModeSaveGateSpellAct": 12,

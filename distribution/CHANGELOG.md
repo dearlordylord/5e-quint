@@ -424,6 +424,18 @@
   Each replaces a size change the creature is already under. Speed gives the
   effects of Haste for 1 minute with no lethargy after them, and they don't add
   up with a casting of Haste (ASSUMPTIONS A123).
+- The Wands of Magic Missiles, Fireballs and Lightning Bolts are published. Each
+  is an owned `itemInstance` with its charges in `remaining`. The spell of a wand
+  in hand is offered like any other, once for each level its charges pay for,
+  with an invocation tagged `heldItemCharges`. It takes no Spell Slot and no
+  components, so Counterspell doesn't answer it, and uses the save DC the wand
+  prints. The last two wands work only for a holder attuned to them. When a
+  spell takes the last charge, the new command `rollHeldItemDestruction` asks
+  for the wand's d20 before the turn can end (ASSUMPTIONS A151), and a battle
+  settles to the Character Sheet only once it is rolled. A wand regains 1d6 + 1
+  charges at dawn.
+- Readying a spell that a feature casts without a Spell Slot, such as Magic
+  Initiate's, now uses up that casting. It used to stay available.
 - Two castings of Haste on one creature give it one additional action a turn,
   not two.
 - Breaking: the active effect `spellGrantedActionResource` has the new field
@@ -450,6 +462,11 @@
 - Surface: magic items have the new mechanics families `consumable_effects`,
   `consumable_restoration` and `consumable_poison`. A held potion's `outcome` in
   a battle has the matching kinds `timedEffects`, `restoration` and `poison`.
+- Surface: magic items have the new mechanics family `spellcasting_charge_pool`:
+  one charge pool, and `castings` that name a `spellId`, the `castLevels` it is
+  cast at, the `chargeCost` of each and the save DC the item prints.
+- Breaking: a character's spell access can come from a `heldItem`, and a battle's
+  `heldItemChargePool` can hold either family of charge pool.
 - Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending
   an Attunement can lower the Hit Point maximum. A host that changes worn items
   or Attunements itself calls the new `characterSheetAfterEquipmentChange`,

@@ -820,6 +820,13 @@ export function spellInvocationRefsEqualForTest(
           right.source,
         ) &&
         invocation.resourcePoolRef === right.resourcePoolRef,
+      heldItemCharges: (invocation) =>
+        right.tag === "heldItemCharges" &&
+        spellInvocationSourceRefsEqualForTest(
+          invocation.source,
+          right.source,
+        ) &&
+        invocation.castLevel === right.castLevel,
       armorOfShadows: () => right.tag === "armorOfShadows",
       spellEffect: (invocation) =>
         right.tag === "spellEffect" &&

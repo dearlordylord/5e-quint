@@ -13,6 +13,7 @@ import type {
   UseCountResource,
   WeaponProficiency,
 } from "../surface/types.ts";
+import { itemChargeSpellCastingCost } from "../surface/schema.ts";
 import type { TraceEdge, TraceNode, TraceNodeId } from "./tracer-model.ts";
 import {
   capitalizeWords,
@@ -264,6 +265,49 @@ export function traceSharedChargePoolMagicItem(
       edges,
       ids,
     );
+    return procId;
+  });
+}
+
+/**
+ * Casting a spell from an item takes the spell's own casting time, so the
+ * procedure has no activation cost of its own.
+ */
+export function traceSpellcastingChargePoolMagicItem(
+  mechanics: Extract<
+    MagicItemMechanics,
+    { family: "spellcasting_charge_pool" }
+  >,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId[] {
+  const poolId = traceActivationResource(mechanics.pool, nodes, edges, ids);
+  if (mechanics.pool.recharge !== undefined)
+    traceResetCadence(mechanics.pool.recharge, poolId, nodes, edges, ids);
+  return mechanics.castings.map((casting) => {
+    const { spellId, castLevels, saveDc } = casting;
+    const procId = ids("act");
+    nodes.push({
+      id: procId,
+      category: "procedure",
+      atomKind: "cast_spell_from_item",
+      label: [
+        "cast_spell_from_item",
+        spellId,
+        `levels ${castLevels.minimum}-${castLevels.maximum}`,
+        `charge cost ${itemChargeSpellCastingCost(casting, castLevels.minimum)}-${itemChargeSpellCastingCost(casting, castLevels.maximum)}`,
+        ...(saveDc === undefined ? [] : [`save DC ${saveDc.dc}`]),
+      ].join("\n"),
+    });
+    for (const conditionId of traceEquipmentPredicate(
+      casting.condition,
+      nodes,
+      ids,
+    )) {
+      edges.push({ from: procId, to: conditionId, relation: "requires" });
+    }
+    edges.push({ from: procId, to: poolId, relation: "spends" });
     return procId;
   });
 }

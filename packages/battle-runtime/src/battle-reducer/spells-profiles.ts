@@ -31,7 +31,10 @@ import {
   type BattleState,
   type SupportedSpellInvocation,
 } from "../battle-state-execution.ts";
-import type { CharacterBattleSpellcastingState } from "../character-battle-resources.ts";
+import type {
+  CharacterBattleAdmittedSpell,
+  CharacterBattleSpellcastingState,
+} from "../character-battle-resources.ts";
 import {
   admittedSpellToAdmissionSource,
   effectiveCharacterBattleCantrips,
@@ -42,7 +45,10 @@ import {
 export * from "./spells-profiles-attack-damage.ts";
 
 import { admitPersistentArmorEffectInvocationSpellAccess } from "./spell-procedure-profiles/persistent-armor-effect.ts";
-import { classCantripRangeIncreasedSpell } from "./spell-procedure-profiles/profile.ts";
+import {
+  classCantripRangeIncreasedSpell,
+  type CharacterSpellAdmissionCastOption,
+} from "./spell-procedure-profiles/profile.ts";
 import {
   admitRegisteredSpellProcedures,
   admitRegisteredStaticSpellMechanics,
@@ -52,7 +58,10 @@ import { spellProcedureNonEmpty } from "./spell-procedure-profiles/spell-mechani
 import type { RegisteredSpellProcedureAdmissionIssue } from "./spell-procedure-profiles/registry.ts";
 import { spellAdmissionContextFor } from "./spell-procedure-profiles/admission-context.ts";
 import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
-import { characterBattleResourcePoolRefHasUsesRemaining } from "../character-battle-resource-execution.ts";
+import {
+  characterBattleResourcePoolRefHasUsesRemaining,
+  type CharacterBattleResourceState,
+} from "../character-battle-resource-execution.ts";
 
 type AdmittedSpellActsResult =
   | {
@@ -99,46 +108,39 @@ export function admittedSpellActs(
     return { tag: "admitted", invocations: [], staticMechanics: [] };
   }
 
-  const admittedSpellSources = [...preparedSpells, ...cantrips].map((spell) =>
-    classCantripRangeIncreasedSpell(
-      admittedSpellToAdmissionSource(spell),
-      admissionContext.actor,
-    ),
-  );
   const spellcastingSource = spellcasting.spellcastingSource;
-  admittedSpellSources.push(
-    ...spellcasting.spellAccesses.map(admittedSpellToAdmissionSource),
-  );
-
   const actorResources = actor.origin.resources;
+  const castOptions = (
+    spell: CharacterBattleAdmittedSpell,
+  ): readonly CharacterSpellAdmissionCastOption[] =>
+    spell.heldItemCastOptions?.map(({ castLevel, chargeCost }) => ({
+      spellLevel: castLevel,
+      payment: { tag: "heldItemCharges", chargeCost },
+    })) ?? [
+      ...admissionContext.spellCastOptions,
+      ...spellAccessFreeCastOptions(spell, actorResources),
+    ];
+  const admittedSpells = [
+    ...[...preparedSpells, ...cantrips].map((spell) => ({
+      source: classCantripRangeIncreasedSpell(
+        admittedSpellToAdmissionSource(spell),
+        admissionContext.actor,
+      ),
+      spellCastOptions: castOptions(spell),
+    })),
+    ...spellcasting.spellAccesses.map((spell) => ({
+      source: admittedSpellToAdmissionSource(spell),
+      spellCastOptions: castOptions(spell),
+    })),
+  ];
   const profileAdmissions: SupportedSpellInvocation[] = [];
   const staticMechanics: RegisteredAdmittedStaticSpellMechanics[] = [];
   const profileAdmissionIssues: RegisteredSpellProcedureAdmissionIssue[] = [];
-  for (const spell of admittedSpellSources) {
-    const admission = admitRegisteredSpellProcedures(spell, {
+  for (const { source, spellCastOptions } of admittedSpells) {
+    const admission = admitRegisteredSpellProcedures(source, {
       ...admissionContext,
-      castingSource: spell.castingSource,
-      spellCastOptions: [
-        ...admissionContext.spellCastOptions,
-        ...(spell.spellDefinitionRuleFacts.level === 0
-          ? []
-          : spell.spellAccessFreeCastResourcePoolRefs
-              .filter((resourcePoolRef) =>
-                characterBattleResourcePoolRefHasUsesRemaining(
-                  actorResources,
-                  resourcePoolRef,
-                ),
-              )
-              .map((resourcePoolRef) => ({
-                spellLevel: spellSlotLevel(
-                  spell.spellDefinitionRuleFacts.level,
-                ),
-                payment: {
-                  tag: "spellAccessFreeCast" as const,
-                  resourcePoolRef,
-                },
-              }))),
-      ],
+      castingSource: source.castingSource,
+      spellCastOptions,
     });
     Match.value(admission).pipe(
       Match.discriminatorsExhaustive("tag")({
@@ -156,7 +158,7 @@ export function admittedSpellActs(
   }
   const ritualAdmissions = spellbookRitualStaticMechanics(
     spellcasting,
-    admittedSpellSources,
+    admittedSpells.map(({ source }) => source),
   );
   staticMechanics.push(...ritualAdmissions.staticMechanics);
   profileAdmissionIssues.push(...ritualAdmissions.issues);
@@ -194,6 +196,26 @@ export function admittedSpellActs(
     invocations: admittedInvocations,
     staticMechanics,
   };
+}
+
+function spellAccessFreeCastOptions(
+  { spell, spellAccessFreeCastResourcePoolRefs }: CharacterBattleAdmittedSpell,
+  actorResources: readonly CharacterBattleResourceState[],
+): readonly CharacterSpellAdmissionCastOption[] {
+  const { level } = spell.mechanics;
+  return level === 0
+    ? []
+    : spellAccessFreeCastResourcePoolRefs
+        .filter((resourcePoolRef) =>
+          characterBattleResourcePoolRefHasUsesRemaining(
+            actorResources,
+            resourcePoolRef,
+          ),
+        )
+        .map((resourcePoolRef) => ({
+          spellLevel: spellSlotLevel(level),
+          payment: { tag: "spellAccessFreeCast", resourcePoolRef },
+        }));
 }
 
 function admittedStaticSpellMechanicsWhenCastingBlocked(

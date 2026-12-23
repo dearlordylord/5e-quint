@@ -4,6 +4,7 @@
 
 import {
   armorOfShadowsSpellInvocationRef,
+  heldItemChargesSpellInvocationRef,
   scopedCantripSpellInvocationRef,
   scopedSpellAccessFreeCastSpellInvocationRef,
   spellEffectInvocationRef,
@@ -64,6 +65,14 @@ export function supportedSpellInvocationRef(
           scopedSpellAccessFreeCastSpellInvocationRef(
             value.spell.id,
             resource.resourcePoolRef,
+            value.procedure,
+            invocationSourceRef(value),
+          ),
+        ),
+        Match.when({ tag: "heldItemCharges" }, ({ castLevel }) =>
+          heldItemChargesSpellInvocationRef(
+            value.spell.id,
+            castLevel,
             value.procedure,
             invocationSourceRef(value),
           ),

@@ -94,7 +94,7 @@ import {
 } from "../spells-damage-fills.ts";
 import { markSpellSlotExpendedThisTurn } from "../spell-turn-resources.ts";
 import {
-  spendSpellAccessFreeCastResource,
+  spendSpellAccessResource,
   startSpellEffectConcentration,
   type SpellCastResourceSpendResult,
 } from "../spells-resolve-resources.ts";
@@ -1764,17 +1764,20 @@ function resolveMarkedDamageRider(
     input.actorId,
   );
   const resourced = Match.value(input.invocation.resource).pipe(
-    Match.when({ tag: "spellAccessFreeCast" }, ({ resourcePoolRef }) =>
-      spendSpellAccessFreeCastResource(
-        {
-          ...concentrationBase,
-          currentTurnResources: turnResources,
-        },
-        input.actorId,
-        resourcePoolRef,
-        input.invocation,
-        input.input.state,
-      ),
+    Match.whenOr(
+      { tag: "spellAccessFreeCast" },
+      { tag: "heldItemCharges" },
+      (resource) =>
+        spendSpellAccessResource(
+          {
+            ...concentrationBase,
+            currentTurnResources: turnResources,
+          },
+          input.actorId,
+          resource,
+          input.invocation,
+          input.input.state,
+        ),
     ),
     Match.when({ tag: "spellSlot" }, ({ slotLevel }) =>
       spendMarkedDamageRiderSpellSlot(

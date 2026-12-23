@@ -16,17 +16,15 @@ import type {
   BattleResolutionResult,
   BattleState,
 } from "../../battle-state-execution.ts";
-import type {
-  BattleResourcePoolExecutionRef,
-  CombatantId,
-} from "../../identity.ts";
+import type { CombatantId } from "../../identity.ts";
+import type { SpellAccessInvocationResource } from "../../procedure-execution/spell-invocation-vocabulary.ts";
 import type { BattleTurnAnchor } from "../../active-effect/types.ts";
 import { replaceTargetActiveEffect } from "../active-effect-replacement.ts";
 import { castAfterHitSlotSpell } from "../after-hit-spell-resolution.ts";
 import { battleCreatureType } from "../domain-helpers.ts";
 import { invalidResult, resolvedResult } from "../result-helpers.ts";
 import {
-  spendSpellAccessFreeCastResource,
+  spendSpellAccessResource,
   spendSpellCastResources,
   type SpellCastResourceSpendResult,
 } from "../spells-resolve-resources.ts";
@@ -65,13 +63,16 @@ export function resolveAfterHitDamage(
 ): BattleResolutionResult {
   const { state, casterId } = input.input;
   const resourced = Match.value(input.invocation.resource).pipe(
-    Match.when({ tag: "spellAccessFreeCast" }, ({ resourcePoolRef }) =>
-      spendAfterHitDamageFreeCastResource(
-        state,
-        casterId,
-        resourcePoolRef,
-        input.invocation,
-      ),
+    Match.whenOr(
+      { tag: "spellAccessFreeCast" },
+      { tag: "heldItemCharges" },
+      (resource) =>
+        spendAfterHitDamageAccessResource(
+          state,
+          casterId,
+          resource,
+          input.invocation,
+        ),
     ),
     Match.when({ tag: "spellSlot" }, () =>
       spendAfterHitSpellCastResources(state, casterId, input.invocation),
@@ -144,10 +145,10 @@ export function afterHitDamageSpellDamage(
   };
 }
 
-function spendAfterHitDamageFreeCastResource(
+function spendAfterHitDamageAccessResource(
   state: BattleState,
   casterId: CombatantId,
-  resourcePoolRef: BattleResourcePoolExecutionRef,
+  resource: SpellAccessInvocationResource,
   invocation: AfterHitDamageExecution,
 ): SpellCastResourceSpendResult {
   const spentBonusAction = spendActivationResource(state.currentTurnResources, {
@@ -160,13 +161,13 @@ function spendAfterHitDamageFreeCastResource(
       "Bonus Action spell is no longer available for the current actor.",
     );
   }
-  return spendSpellAccessFreeCastResource(
+  return spendSpellAccessResource(
     {
       ...state,
       currentTurnResources: spentBonusAction.success,
     },
     casterId,
-    resourcePoolRef,
+    resource,
     invocation,
     state,
   );

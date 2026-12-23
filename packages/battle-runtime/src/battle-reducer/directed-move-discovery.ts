@@ -42,6 +42,7 @@ import {
   combatantCanMoveInState,
   movementHoleHasRemainingBudget,
 } from "./movement-speed.ts";
+import { subjectEndsTurn } from "./turn-ending-subject.ts";
 
 export type DirectedMoveSaveEffect = BattleActiveEffect &
   ConditionActiveEffectEndingBy<"directedMoveSave">;
@@ -228,6 +229,7 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   changeWeaponAfterAttack: false,
   consumeHeldPotion: false,
   activateHeldItemCharge: false,
+  rollHeldItemDestruction: false,
   changeWeaponGrip: false,
   exchangeSpellSlotForFeatureUse: false,
   releaseReadiedSpell: false,
@@ -275,26 +277,15 @@ const HELD_BACK_BY_DIRECTED_MOVE = {
   creatureFalls: false,
 } as const satisfies Record<BattleRuntimeCommand, boolean>;
 
-// Saves that a persistent area asks for as the turn ends, which end the turn.
-const TURN_ENDING_AREA_SAVE_TRIGGERS = [
-  "endsTurnInArea",
-  "endsTurnInLine",
-  "endsTurnWithinFiveFeetOfSphere",
-] as const;
-
 function waitsForDirectedMove(
   subject: BattleSubject,
   actorId: CombatantId,
 ): boolean {
-  if (subject.tag !== "runtimeCommand" || subject.actorId !== actorId) {
-    return false;
-  }
   return (
-    HELD_BACK_BY_DIRECTED_MOVE[subject.command] ||
-    ("trigger" in subject &&
-      TURN_ENDING_AREA_SAVE_TRIGGERS.some(
-        (trigger) => trigger === subject.trigger,
-      ))
+    subjectEndsTurn(subject, actorId) ||
+    (subject.tag === "runtimeCommand" &&
+      subject.actorId === actorId &&
+      HELD_BACK_BY_DIRECTED_MOVE[subject.command])
   );
 }
 

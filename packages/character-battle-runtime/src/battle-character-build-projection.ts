@@ -4,6 +4,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
   scoreModifier,
+  type CharacterBattleHeldItemSpellAccessInit,
   type CharacterBattleSpeciesTraitSpellAccessInit,
   type CharacterBattleSpellAccessInit,
   type CharacterBattleSpellListFact,
@@ -61,6 +62,7 @@ import {
   characterBuildSpeciesTraitSpellAccesses,
   equipmentIsAttunedToItem,
   loadoutItemIsAttuned,
+  ownedItemChargePoolDefinition,
   spareWeaponIsAttuned,
   unattunedTemplateMagic,
   parseCharacterBuildMagicInitiateSpellAccesses,
@@ -68,6 +70,7 @@ import {
   computeTotalLevel,
   characterEquipmentItemSourceFromId,
   eldritchInvocationId,
+  type CharacterBuildOwnedItemInstance,
   type CharacterBuildProjection,
   type CharacterBuildMagicInitiateSpellAccessIssue,
   type CharacterBuildProjectionCause,
@@ -1422,7 +1425,86 @@ function projectCharacterBattleSpellAccesses(input: {
   }
   const speciesTrait = projectCharacterBattleSpeciesTraitSpellAccesses(input);
   if (Result.isFailure(speciesTrait)) return Result.fail(speciesTrait.failure);
-  return Result.succeed([...magicInitiate.success, ...speciesTrait.success]);
+  const heldItem = projectCharacterBattleHeldItemSpellAccesses(input);
+  if (Result.isFailure(heldItem)) return Result.fail(heldItem.failure);
+  return Result.succeed([
+    ...magicInitiate.success,
+    ...speciesTrait.success,
+    ...heldItem.success,
+  ]);
+}
+
+/** The unit whose charges cast spells, when the build holds such an item. */
+function heldSpellcastingItem(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+}): CharacterBattleHeldItemSpellAccessInit["source"]["sourceUnit"] | undefined {
+  const { loadout, owned } = input.build.equipment;
+  const item = owned.find(
+    (candidate): candidate is CharacterBuildOwnedItemInstance =>
+      candidate.kind === "itemInstance" &&
+      candidate.instanceId === loadout.heldItem?.instanceId,
+  );
+  if (item === undefined) return undefined;
+  return input.unitLibrary.getUnit(item.definitionId).pipe(
+    Option.flatMap((unit) =>
+      Option.fromUndefinedOr(ownedItemChargePoolDefinition(unit)),
+    ),
+    Option.flatMap(({ definitionId, mechanics }) =>
+      mechanics.family === "spellcasting_charge_pool"
+        ? Option.some({ id: definitionId, mechanics })
+        : Option.none(),
+    ),
+    Option.getOrUndefined,
+  );
+}
+
+/**
+ * The spells the item in hand casts. They are there whether or not the holder
+ * is attuned: its charge pool says whether the holder can expend charges.
+ */
+function projectCharacterBattleHeldItemSpellAccesses(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  readonly CharacterBattleHeldItemSpellAccessInit[],
+  BattleCreatureInitIssue
+> {
+  const sourceUnit = heldSpellcastingItem(input);
+  if (sourceUnit === undefined) return Result.succeed([]);
+  return spellRecordsForIds(
+    input.unitLibrary,
+    sourceUnit.mechanics.castings.map(({ spellId }) => spellId),
+  ).pipe(
+    Result.map((spells) => [
+      {
+        source: { tag: "heldItem", sourceUnit },
+        spellcastingAbilityModifier: classSpellcastingAbilityModifier(
+          input.build,
+        ),
+        spells,
+      },
+    ]),
+  );
+}
+
+/**
+ * The modifier a spell cast from an item uses: the holder's own spellcasting
+ * ability modifier, or +0 when no class gives it one (SRD 5.2.1 magic-items.md,
+ * "Spellcasting Ability").
+ */
+function classSpellcastingAbilityModifier({
+  abilityScores,
+  spellcasting,
+}: CharacterBuildProjection): number {
+  const source = spellcasting?.sources[0];
+  return source === undefined
+    ? 0
+    : Number(
+        battleAbilityModifier(
+          scoreModifier(abilityScores[source.spellcastingAbility]),
+        ),
+      );
 }
 
 /**
@@ -2065,13 +2147,15 @@ export function characterSpellcasting(input: {
 }
 
 /**
- * Whether a build casts spells in battle: through a class's Spellcasting, or
- * through spells a feat or species trait grants outside it.
+ * Whether a build casts spells in battle: through a class's Spellcasting,
+ * through spells a feat or species trait grants outside it, or from the item
+ * in its hand.
  */
 export function characterBattleBuildCastsSpells(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<boolean, BattleCreatureInitIssue> {
+  if (heldSpellcastingItem(input) !== undefined) return Result.succeed(true);
   const castsSpells = characterBuildCastsSpells(input);
   return Result.isFailure(castsSpells)
     ? battleCreatureInitIssue(castsSpells.failure.message)

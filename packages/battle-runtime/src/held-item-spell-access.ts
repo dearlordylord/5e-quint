@@ -1,0 +1,141 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.HELD_CHARGE_SPELLCASTING
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.held-charge-spellcasting
+
+// The spells a held item lets its holder cast for its charges (SRD 5.2.1
+// magic-items.md, "Spells Cast from Items").
+import {
+  resourceCount,
+  spellSlotLevel,
+  type ResourceCount,
+  type SpellSlotLevel,
+} from "@dnd/shared/types";
+import {
+  itemChargeSpellCastingCost,
+  type ItemChargeSpellCasting,
+  type SpellcastingChargePoolMagicItemMechanicsSchema,
+} from "@dnd/surface/surface/schema";
+import type { SpellRecord, UnitRecord } from "@dnd/surface/surface/types";
+
+import type { HeldItemChargePoolInit } from "./held-item-charge-pool.ts";
+import type { SpellDefinitionRuleFacts } from "./procedure-execution/spell-rule-facts.ts";
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
+
+/** The item in hand, and the record of each spell its charges cast. */
+export type CharacterBattleHeldItemSpellAccessInit = {
+  readonly source: {
+    readonly tag: "heldItem";
+    readonly sourceUnit: {
+      readonly id: UnitRecord["id"];
+      readonly mechanics: typeof SpellcastingChargePoolMagicItemMechanicsSchema.Type;
+    };
+  };
+  /**
+   * The holder's own spellcasting ability modifier, which spells cast from an
+   * item use, or +0 when the holder has no spellcasting ability.
+   */
+  readonly spellcastingAbilityModifier: number;
+  readonly spells: readonly SpellRecord[];
+};
+
+/** One level a held item casts its spell at, and what that costs. */
+export type HeldItemCastOption = {
+  readonly castLevel: SpellSlotLevel;
+  readonly chargeCost: ResourceCount;
+};
+
+export type HeldItemSpellAccessEntry = {
+  readonly spell: SpellRecord;
+  readonly preparation: "alwaysPrepared";
+  readonly itemCasting: ItemChargeSpellCasting;
+};
+
+export function heldItemSpellAccessEntries({
+  source,
+  spells,
+}: CharacterBattleHeldItemSpellAccessInit): readonly HeldItemSpellAccessEntry[] {
+  return source.sourceUnit.mechanics.castings.flatMap((itemCasting) =>
+    spells
+      .filter(({ id }) => id === itemCasting.spellId)
+      .map((spell) => ({
+        spell,
+        preparation: "alwaysPrepared" as const,
+        itemCasting,
+      })),
+  );
+}
+
+export function heldItemCastOptions(
+  casting: ItemChargeSpellCasting,
+): readonly HeldItemCastOption[] {
+  const { minimum, maximum } = casting.castLevels;
+  return Array.from({ length: maximum - minimum + 1 }, (_, higherLevels) => {
+    const castLevel = spellSlotLevel(minimum + higherLevels);
+    return {
+      castLevel,
+      chargeCost: resourceCount(itemChargeSpellCastingCost(casting, castLevel)),
+    };
+  });
+}
+
+/**
+ * A spell cast from an item needs none of its components, so nothing that
+ * watches for them notices the casting.
+ */
+export function withoutSpellComponents(
+  facts: SpellDefinitionRuleFacts,
+): SpellDefinitionRuleFacts {
+  return {
+    ...facts,
+    components: {
+      verbal: false,
+      somatic: false,
+      hasMaterial: false,
+      hasPricedOrConsumedMaterial: false,
+    },
+  };
+}
+
+/** Why these spells aren't the ones the item in hand casts, or null. */
+export function heldItemSpellAccessInitIssue(
+  pool: HeldItemChargePoolInit | undefined,
+  accesses: readonly CharacterBattleHeldItemSpellAccessInit[],
+): string | null {
+  const casts = poolThatCastsSpells(pool);
+  if (accesses.length !== (casts === undefined ? 0 : 1))
+    return "A held item that casts spells needs exactly one Spell Access, and no other item has one.";
+  const [access] = accesses;
+  if (casts === undefined || access === undefined) return null;
+  const { sourceUnit } = access.source;
+  if (
+    sourceUnit.id !== casts.definitionId ||
+    canonicalStructuralKey(sourceUnit.mechanics) !==
+      canonicalStructuralKey(casts.mechanics)
+  )
+    return "Held item Spell Access must come from the item in hand.";
+  return heldItemSpellsIssue(casts.mechanics.castings, access.spells);
+}
+
+function poolThatCastsSpells(pool: HeldItemChargePoolInit | undefined) {
+  if (pool === undefined || !("castings" in pool.mechanics)) return undefined;
+  const { definitionId, mechanics } = pool;
+  return { definitionId, mechanics };
+}
+
+function heldItemSpellsIssue(
+  castings: readonly ItemChargeSpellCasting[],
+  spells: readonly SpellRecord[],
+): string | null {
+  if (
+    spells.length !== castings.length ||
+    !castings.every(({ spellId }) => spells.some(({ id }) => id === spellId))
+  )
+    return "Held item Spell Access must contain exactly the spells its item casts.";
+  return castings.every(({ spellId, castLevels }) =>
+    spells.some(
+      ({ id, mechanics }) =>
+        id === spellId && mechanics.level <= castLevels.minimum,
+    ),
+  )
+    ? null
+    : "A held item can't cast a spell below the spell's own level.";
+}

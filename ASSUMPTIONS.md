@@ -2277,3 +2277,28 @@ one creature administers to another.
 [Poison](packages/battle-runtime/src/battle-reducer/held-potion-poison.ts) ·
 [Admission](packages/battle-runtime/src/procedure-admission/held-consumable.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/owned-poison-potion-core.qnt).
+
+## A151: A spell that takes a wand's last charge is finished before the wand's d20 is rolled
+
+**Assumption:** When a creature casts a spell with an item's last charge, the
+spell runs to its end first, with every Reaction to it. Then the creature rolls
+for the item, and its turn doesn't end until it has. A 1 destroys the item and
+changes nothing about the spell: a Readied spell is still released, and an
+effect that lasts goes on. The roll needs no action, so a creature that can no
+longer act still makes it.
+
+A spell from an item has no components, so nobody can take the Reaction of
+Counterspell when it is cast. A Reaction with another trigger, such as Shield
+against Magic Missile, answers it as usual.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Wand of
+Fireballs": "If you expend the wand's last charge, roll 1d20. On a 1, the wand
+crumbles into ashes and is destroyed." It doesn't say whether that comes before
+the spell's effect. "Spells Cast from Items": the spell "requires no components
+unless the item's description notes otherwise." `.references/srd-5.2.1/spells.md`,
+"Counterspell": the Reaction is taken "when you see a creature within 60 feet of
+yourself casting a spell with Verbal, Somatic, or Material components".
+
+[Roll](packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts) ·
+[Charges](packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt).

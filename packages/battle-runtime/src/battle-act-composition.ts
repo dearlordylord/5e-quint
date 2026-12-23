@@ -841,6 +841,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   changeWeaponAfterAttack: "Equip or Unequip Weapon",
   consumeHeldPotion: "Use Held Potion",
   activateHeldItemCharge: "Activate Held Magic Item",
+  rollHeldItemDestruction: "Roll for the Item's Last Charge",
   changeWeaponGrip: "Change Grip",
   exchangeSpellSlotForFeatureUse: "Expend a Spell Slot to Regain a Use",
   releaseReadiedSpell: "Release Readied Spell",

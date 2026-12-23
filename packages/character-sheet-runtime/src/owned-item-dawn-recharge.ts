@@ -65,6 +65,7 @@ export function discoverCharacterSheetOwnedItemDawnRecharge<
         occurrence.occurrenceId,
         expr.dice,
         expr.dieSize,
+        ...(expr.flat === undefined ? [] : [expr.flat]),
       ]);
       const hole: CharacterSheetOwnedItemDawnRechargeHole = {
         kind: "rolledDice",

@@ -123,7 +123,10 @@ function admitLongCastingCommand(
   const invocation = supportedSpellActs(input.state, actor).find((candidate) =>
     matchesLongCastingCommand(candidate, input.subject),
   );
-  if (invocation === undefined || !spellHasAvailableSpend(actor, invocation))
+  if (
+    invocation === undefined ||
+    !spellHasAvailableSpend(input.state, actor, invocation)
+  )
     return Result.fail(
       invalidResult(
         input.state,

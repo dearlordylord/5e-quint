@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "8726d1c40702d500216c86e86d6d8c57b95277089d8c96f41196d3be4bcaa566",
-  "dependencyContractSha256": "9e11b752c04ae817f79809c841fee2469b111b167ed5224add770563fb8cb694",
+  "schemaSha256": "6e64276bd1f624fc023774c64fadd01defbc4858eff474a5610810df94537b97",
+  "dependencyContractSha256": "1f148c36f7a768b2cf60ad208a93189cad7f3a668ca5ab5945c86a144541bf2c",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "d8bc0238f15ed16746843a59658098c250a780b448fd4fd2962b4b86d14e6bf1",
+      "inputSha256": "0ec3129ccba0dc45354b7c3954baa73e753c47fc344cdaa4cdfd130a159949de",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "a06100b017006fec2c4d9386f040c819fa01c56a545eefb5624c7a0494f1cbe6",
+      "inputSha256": "aeec840cc56a89a4b5ee3cffac9fb030acf3933df854b66e876c9bdb925d2a82",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2246,6 +2246,27 @@
             "targetKind": "unit",
             "targetId": "haste",
             "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[76].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "magic_missile",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[77].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "fireball",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[78].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "lightning_bolt",
+            "relation": "spell-reference"
           }
         ]
       }
@@ -2432,6 +2453,22 @@
             "targetKind": "unit",
             "targetId": "sorcerer_font_of_magic",
             "relation": "resource-link"
+          }
+        ]
+      }
+    },
+    {
+      "name": "canonical dependency role: unit.mechanics.castings[].spellId",
+      "inputSha256": "0cb6d67f1f00160f7bbf5ac4aaeed9f1577fad1341099dbea023c0950f3a236e",
+      "expected": {
+        "tag": "rejected",
+        "issues": [
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "magic_missile",
+            "relation": "spell-reference"
           }
         ]
       }

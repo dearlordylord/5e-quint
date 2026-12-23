@@ -1141,6 +1141,7 @@ function resolveOngoingSpellEndSpellAct(input: {
     Match.value(input.invocation.resource).pipe(
       Match.when({ tag: "spellSlot" }, ({ slotLevel }) => slotLevel),
       Match.when({ tag: "spellAccessFreeCast" }, ({ castLevel }) => castLevel),
+      Match.when({ tag: "heldItemCharges" }, ({ castLevel }) => castLevel),
       Match.when({ tag: "statBlockAtWill" }, ({ castLevel }) => castLevel),
       Match.when({ tag: "statBlockLimited" }, ({ castLevel }) => castLevel),
       Match.exhaustive,
