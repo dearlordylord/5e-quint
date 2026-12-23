@@ -137,6 +137,7 @@ export {
 
 export {
   projectAuthoredStatBlock,
+  statBlockUsesDependOnLair,
   type AuthoredStatBlockProjection,
 } from "./stat-block-authored-projection.ts";
 export {
@@ -832,6 +833,9 @@ export {
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
   type BattleFailedSavingThrowRerollDecision,
   type BattleFailedSavingThrowRerollOption,
+  FAILED_SAVING_THROW_SUCCESS_EFFECT_KIND,
+  type BattleFailedSavingThrowSuccessDecision,
+  type BattleFailedSavingThrowSuccessOption,
 } from "./battle-state-execution.ts";
 
 export {

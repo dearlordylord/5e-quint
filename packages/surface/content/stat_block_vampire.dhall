@@ -139,37 +139,53 @@ in  { challengeRating = 13
         , { feet = { kind = "literal", value = 40 }, kind = "climb" }
         ]
       , traits =
-        [ { description =
+        [ S.succeedOnFailedSave
+          { name = "Legendary Resistance (3/Day, or 4/Day in Lair)"
+          , description =
               "If the vampire fails a saving throw, it can choose to succeed instead."
-          , name = "Legendary Resistance (3/Day, or 4/Day in Lair)"
+          , uses = S.lairBonusUses { usesOutsideLair = 3, additionalUsesInLair = 1 }
           }
-        , { description =
+    , S.trait
+          { name = "Misty Escape"
+          , description =
               "If the vampire drops to 0 Hit Points outside its resting place, the vampire uses Shape-Shift to become mist (no action required). If it can't use Shape-Shift, it is destroyed. While it has 0 Hit Points in mist form, it can't return to its vampire form, and it must reach its resting place within 2 hours or be destroyed. Once in its resting place, it returns to its vampire form and has the Paralyzed condition until it regains any Hit Points, and it regains 1 Hit Point after spending 1 hour there."
-          , name = "Misty Escape"
+          , effectKind = None Text
           }
-        , { description =
+    , S.trait
+          { name = "Spider Climb"
+          , description =
               "The vampire can climb difficult surfaces, including along ceilings, without needing to make an ability check."
-          , name = "Spider Climb"
+          , effectKind = None Text
           }
-        , { description = "The vampire has these weaknesses:"
-          , name = "Vampire Weakness"
+    , S.trait
+          { name = "Vampire Weakness"
+          , description = "The vampire has these weaknesses:"
+          , effectKind = None Text
           }
-        , { description =
+    , S.trait
+          { name = "Forbiddance"
+          , description =
               "The vampire can't enter a residence without an invitation from an occupant."
-          , name = "Forbiddance"
+          , effectKind = None Text
           }
-        , { description =
+    , S.trait
+          { name = "Running Water"
+          , description =
               "The vampire takes 20 Acid damage if it ends its turn in running water."
-          , name = "Running Water"
+          , effectKind = None Text
           }
-        , { description =
+    , S.trait
+          { name = "Stake to the Heart"
+          , description =
               "If a weapon that deals Piercing damage is driven into the vampire's heart while the vampire has the Incapacitated condition in its resting place, the vampire has the Paralyzed condition until the weapon is removed."
-          , name = "Stake to the Heart"
+          , effectKind = None Text
           }
-        , { description =
+    , S.trait
+          { name = "Sunlight"
+          , description =
               "The vampire takes 20 Radiant damage if it starts its turn in sunlight. While in sunlight, it has Disadvantage on attack rolls and ability checks."
-          , name = "Sunlight"
+          , effectKind = None Text
           }
-        ]
+    ]
       }
     }

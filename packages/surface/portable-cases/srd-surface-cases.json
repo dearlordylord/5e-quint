@@ -40402,6 +40402,219 @@
               "section": "spells.md#Greater Invisibility"
             },
             "rulesExcerpt": "## Giant Insect\n#### Greater Invisibility\n\n_Level 4 Illusion (Bard, Sorcerer, Wizard)_\n\n**Casting Time:** Action\n**Range:** Touch\n**Components:** V, S\n**Duration:** Concentration, up to 1 minute\n\nA creature you touch has the Invisible condition until the spell ends."
+          },
+          {
+            "id": "black_tentacles",
+            "name": "Black Tentacles",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "conjuration",
+              "range": {
+                "kind": "point",
+                "feet": 90
+              },
+              "components": {
+                "v": true,
+                "s": true,
+                "m": "a tentacle"
+              },
+              "duration": {
+                "kind": "concentration",
+                "upTo": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "hole",
+                "holeId": "black_tentacles_square",
+                "value": {
+                  "kind": "area",
+                  "shape": {
+                    "kind": "ground_square",
+                    "sideFeet": 20
+                  },
+                  "origin": {
+                    "kind": "point_within_range"
+                  }
+                },
+                "label": "writhing tentacles"
+              },
+              "initialPhase": {
+                "kind": "save_gate",
+                "attachment": {
+                  "kind": "hole",
+                  "holeId": "black_tentacles_square",
+                  "value": {
+                    "kind": "area",
+                    "shape": {
+                      "kind": "ground_square",
+                      "sideFeet": 20
+                    },
+                    "origin": {
+                      "kind": "point_within_range"
+                    }
+                  },
+                  "label": "writhing tentacles"
+                },
+                "ability": "str",
+                "dc": {
+                  "kind": "caster_spell_save_dc"
+                },
+                "onFail": {
+                  "kind": "composite",
+                  "effects": [
+                    {
+                      "kind": "damage",
+                      "damageType": "bludgeoning",
+                      "amount": {
+                        "kind": "fixed",
+                        "expr": {
+                          "dice": 3,
+                          "dieSize": 6
+                        }
+                      }
+                    },
+                    {
+                      "kind": "apply_condition",
+                      "condition": "restrained",
+                      "duration": "spell_duration"
+                    }
+                  ]
+                },
+                "onSuccess": {
+                  "kind": "none"
+                },
+                "usageLimit": {
+                  "kind": "once_per_turn",
+                  "limitGroup": "black_tentacles_save_per_turn"
+                }
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "passive"
+                  },
+                  "effect": {
+                    "kind": "area_is_difficult_terrain"
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_creature_enters_area"
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "str",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "composite",
+                      "effects": [
+                        {
+                          "kind": "damage",
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 3,
+                              "dieSize": 6
+                            }
+                          }
+                        },
+                        {
+                          "kind": "apply_condition",
+                          "condition": "restrained",
+                          "duration": "spell_duration"
+                        }
+                      ]
+                    },
+                    "onSuccess": {
+                      "kind": "none"
+                    }
+                  },
+                  "usageLimit": {
+                    "kind": "once_per_turn",
+                    "limitGroup": "black_tentacles_save_per_turn"
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_creature_ends_turn_in_area"
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "str",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "composite",
+                      "effects": [
+                        {
+                          "kind": "damage",
+                          "damageType": "bludgeoning",
+                          "amount": {
+                            "kind": "fixed",
+                            "expr": {
+                              "dice": 3,
+                              "dieSize": 6
+                            }
+                          }
+                        },
+                        {
+                          "kind": "apply_condition",
+                          "condition": "restrained",
+                          "duration": "spell_duration"
+                        }
+                      ]
+                    },
+                    "onSuccess": {
+                      "kind": "none"
+                    }
+                  },
+                  "usageLimit": {
+                    "kind": "once_per_turn",
+                    "limitGroup": "black_tentacles_save_per_turn"
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_affected_creature_spends_action",
+                    "cost": {
+                      "kind": "action"
+                    }
+                  },
+                  "predicate": {
+                    "kind": "has_condition",
+                    "condition": "restrained"
+                  },
+                  "effect": {
+                    "kind": "ability_check_gate",
+                    "ability": "str",
+                    "skill": "athletics",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onPass": {
+                      "kind": "remove_condition",
+                      "condition": "restrained"
+                    }
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Black Tentacles"
+            },
+            "rulesExcerpt": "## Spell Descriptions\n#### Black Tentacles\n\n_Level 4 Conjuration (Wizard)_\n\n**Casting Time:** Action\n**Range:** 90 feet\n**Components:** V, S, M (a tentacle)\n**Duration:** Concentration, up to 1 minute\n\nSquirming, ebony tentacles fill a 20-foot square on ground that you can see within range. For the duration, these tentacles turn the ground in that area into Difficult Terrain.\n\nEach creature in that area makes a Strength saving throw. On a failed save, it takes 3d6 Bludgeoning damage, and it has the Restrained condition until the spell ends. A creature also makes that save if it enters the area or ends it turn there. A creature makes that save only once per turn.\n\nA Restrained creature can take an action to make a Strength (Athletics) check against your spell save DC, ending the condition on itself on a success."
           }
         ],
         "statBlocks": [
@@ -54182,7 +54395,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the aboleth fails a saving throw, it can choose to succeed instead."
+                  "description": "If the aboleth fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Mucus Cloud",
@@ -55953,7 +56174,14 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day)",
-                  "description": "If the balor fails a saving throw, it can choose to succeed instead."
+                  "description": "If the balor fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 3
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -58183,7 +58411,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -58541,7 +58777,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -59692,7 +59936,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -60041,7 +60293,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -61149,7 +61409,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -61540,7 +61808,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -62426,7 +62702,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -62827,7 +63111,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -66087,7 +66379,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -66474,7 +66774,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -75178,7 +75486,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -75574,7 +75890,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -76746,7 +77070,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -77103,7 +77435,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -82344,7 +82684,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the kraken fails a saving throw, it can choose to succeed instead."
+                  "description": "If the kraken fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Siege Monster",
@@ -83174,7 +83522,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the lich fails a saving throw, it can choose to succeed instead."
+                  "description": "If the lich fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Spirit Jar",
@@ -86828,7 +87184,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the mummy fails a saving throw, it can choose to succeed instead."
+                  "description": "If the mummy fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -89646,7 +90010,14 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day)",
-                  "description": "If the pit fiend fails a saving throw, it can choose to succeed instead."
+                  "description": "If the pit fiend fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 4
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -92222,7 +92593,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -92573,7 +92952,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -95556,7 +95943,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -95943,7 +96338,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -96793,7 +97196,14 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day)",
-                  "description": "If the solar fails a saving throw, it can choose to succeed instead."
+                  "description": "If the solar fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 4
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -97515,7 +97925,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead."
+                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -97823,7 +98241,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead."
+                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -99964,7 +100390,14 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (6/Day)",
-                  "description": "If the tarrasque fails a saving throw, it can choose to succeed instead."
+                  "description": "If the tarrasque fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 6
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -101140,7 +101573,14 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day)",
-                  "description": "If the unicorn fails a saving throw, it can choose to succeed instead."
+                  "description": "If the unicorn fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 3
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -101806,7 +102246,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the vampire fails a saving throw, it can choose to succeed instead."
+                  "description": "If the vampire fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Misty Escape",
@@ -104688,7 +105136,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -104988,7 +105444,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -141690,7 +142154,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the aboleth fails a saving throw, it can choose to succeed instead."
+                  "description": "If the aboleth fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Mucus Cloud",
@@ -143461,7 +143933,14 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day)",
-                  "description": "If the balor fails a saving throw, it can choose to succeed instead."
+                  "description": "If the balor fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 3
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -145691,7 +146170,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -146049,7 +146536,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -147200,7 +147695,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -147549,7 +148052,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -148657,7 +149168,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -149048,7 +149567,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -149934,7 +150461,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -150335,7 +150870,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -153595,7 +154138,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -153982,7 +154533,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -162686,7 +163245,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -163082,7 +163649,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -164254,7 +164829,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -164611,7 +165194,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -169852,7 +170443,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the kraken fails a saving throw, it can choose to succeed instead."
+                  "description": "If the kraken fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Siege Monster",
@@ -170682,7 +171281,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the lich fails a saving throw, it can choose to succeed instead."
+                  "description": "If the lich fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Spirit Jar",
@@ -174336,7 +174943,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the mummy fails a saving throw, it can choose to succeed instead."
+                  "description": "If the mummy fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -177154,7 +177769,14 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day)",
-                  "description": "If the pit fiend fails a saving throw, it can choose to succeed instead."
+                  "description": "If the pit fiend fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 4
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -179730,7 +180352,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -180081,7 +180711,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -183064,7 +183702,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -183451,7 +184097,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -184301,7 +184955,14 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day)",
-                  "description": "If the solar fails a saving throw, it can choose to succeed instead."
+                  "description": "If the solar fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 4
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -185023,7 +185684,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead."
+                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -185331,7 +186000,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead."
+                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -187472,7 +188149,14 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (6/Day)",
-                  "description": "If the tarrasque fails a saving throw, it can choose to succeed instead."
+                  "description": "If the tarrasque fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 6
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -188648,7 +189332,14 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day)",
-                  "description": "If the unicorn fails a saving throw, it can choose to succeed instead."
+                  "description": "If the unicorn fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 3
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -189314,7 +190005,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the vampire fails a saving throw, it can choose to succeed instead."
+                  "description": "If the vampire fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Misty Escape",
@@ -192196,7 +192895,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -192496,7 +193203,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -208217,7 +208932,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the aboleth fails a saving throw, it can choose to succeed instead."
+                  "description": "If the aboleth fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Mucus Cloud",
@@ -209988,7 +210711,14 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day)",
-                  "description": "If the balor fails a saving throw, it can choose to succeed instead."
+                  "description": "If the balor fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 3
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -212218,7 +212948,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -212576,7 +213314,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -213727,7 +214473,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -214076,7 +214830,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -215184,7 +215946,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -215575,7 +216345,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -216461,7 +217239,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -216862,7 +217648,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -220122,7 +220916,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -220509,7 +221311,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -229213,7 +230023,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -229609,7 +230427,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -230781,7 +231607,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -231138,7 +231972,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -236379,7 +237221,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the kraken fails a saving throw, it can choose to succeed instead."
+                  "description": "If the kraken fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Siege Monster",
@@ -237209,7 +238059,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the lich fails a saving throw, it can choose to succeed instead."
+                  "description": "If the lich fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Spirit Jar",
@@ -240863,7 +241721,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the mummy fails a saving throw, it can choose to succeed instead."
+                  "description": "If the mummy fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -243681,7 +244547,14 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day)",
-                  "description": "If the pit fiend fails a saving throw, it can choose to succeed instead."
+                  "description": "If the pit fiend fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 4
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -246257,7 +247130,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -246608,7 +247489,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -249591,7 +250480,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -249978,7 +250875,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -250828,7 +251733,14 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day)",
-                  "description": "If the solar fails a saving throw, it can choose to succeed instead."
+                  "description": "If the solar fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 4
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -251550,7 +252462,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead."
+                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -251858,7 +252778,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead."
+                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -253999,7 +254927,14 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (6/Day)",
-                  "description": "If the tarrasque fails a saving throw, it can choose to succeed instead."
+                  "description": "If the tarrasque fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 6
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -255175,7 +256110,14 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day)",
-                  "description": "If the unicorn fails a saving throw, it can choose to succeed instead."
+                  "description": "If the unicorn fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 3
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -255841,7 +256783,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the vampire fails a saving throw, it can choose to succeed instead."
+                  "description": "If the vampire fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Misty Escape",
@@ -258723,7 +259673,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -259023,7 +259981,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -275819,7 +276785,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the aboleth fails a saving throw, it can choose to succeed instead."
+                  "description": "If the aboleth fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Mucus Cloud",
@@ -277590,7 +278564,14 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day)",
-                  "description": "If the balor fails a saving throw, it can choose to succeed instead."
+                  "description": "If the balor fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 3
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -279820,7 +280801,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -280178,7 +281167,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -281329,7 +282326,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -281678,7 +282683,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -282786,7 +283799,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -283177,7 +284198,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -284063,7 +285092,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -284464,7 +285501,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -287724,7 +288769,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -288111,7 +289164,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -296815,7 +297876,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -297211,7 +298280,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -298383,7 +299460,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -298740,7 +299825,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -303981,7 +305074,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the kraken fails a saving throw, it can choose to succeed instead."
+                  "description": "If the kraken fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Siege Monster",
@@ -304811,7 +305912,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the lich fails a saving throw, it can choose to succeed instead."
+                  "description": "If the lich fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Spirit Jar",
@@ -308465,7 +309574,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the mummy fails a saving throw, it can choose to succeed instead."
+                  "description": "If the mummy fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -311283,7 +312400,14 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day)",
-                  "description": "If the pit fiend fails a saving throw, it can choose to succeed instead."
+                  "description": "If the pit fiend fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 4
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -313859,7 +314983,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -314210,7 +315342,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -317193,7 +318333,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -317580,7 +318728,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -318242,7 +319398,14 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day)",
-                  "description": "If the solar fails a saving throw, it can choose to succeed instead."
+                  "description": "If the solar fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 4
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -318964,7 +320127,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead."
+                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -319272,7 +320443,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead."
+                  "description": "If the sphinx fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -321413,7 +322592,14 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (6/Day)",
-                  "description": "If the tarrasque fails a saving throw, it can choose to succeed instead."
+                  "description": "If the tarrasque fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 6
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -322589,7 +323775,14 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day)",
-                  "description": "If the unicorn fails a saving throw, it can choose to succeed instead."
+                  "description": "If the unicorn fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "fixed",
+                      "uses": 3
+                    }
+                  }
                 },
                 {
                   "name": "Magic Resistance",
@@ -323255,7 +324448,15 @@
               "traits": [
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the vampire fails a saving throw, it can choose to succeed instead."
+                  "description": "If the vampire fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 },
                 {
                   "name": "Misty Escape",
@@ -326137,7 +327338,15 @@
                 },
                 {
                   "name": "Legendary Resistance (3/Day, or 4/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 3,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
@@ -326437,7 +327646,15 @@
                 },
                 {
                   "name": "Legendary Resistance (4/Day, or 5/Day in Lair)",
-                  "description": "If the dragon fails a saving throw, it can choose to succeed instead."
+                  "description": "If the dragon fails a saving throw, it can choose to succeed instead.",
+                  "effect": {
+                    "kind": "choose_success_on_failed_saving_throw",
+                    "uses": {
+                      "kind": "lair_bonus",
+                      "usesOutsideLair": 4,
+                      "additionalUsesInLair": 1
+                    }
+                  }
                 }
               ]
             },
