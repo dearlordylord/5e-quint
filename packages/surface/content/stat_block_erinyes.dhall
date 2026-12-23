@@ -16,7 +16,7 @@ in  { challengeRating = 12
             [ T.textOnly { procedureOrdinal = 1, name = "Parry", description = "Trigger: The erinyes is hit by a melee attack roll while holding a weapon. Response: The erinyes adds 4 to its AC against that attack, possibly causing it to miss.", reason = "unsupported_action_shape" } ]
         , traits =
             [ T.trait { name = "Diabolical Restoration", description = "If the erinyes dies outside the Nine Hells, its body disappears in sulfurous smoke, and it gains a new body instantly, reviving with all its Hit Points somewhere in the Nine Hells.", effectKind = None Text }
-            , T.trait { name = "Magic Resistance", description = "The erinyes has Advantage on saving throws against spells and other magical effects.", effectKind = None Text }
+            , T.trait { name = "Magic Resistance", description = "The erinyes has Advantage on saving throws against spells and other magical effects.", effectKind = Some "saving_throw_advantage_against_spell_or_other_magical_effect" }
             , T.trait { name = "Magic Rope", description = "The erinyes has a magic rope. While bearing it, the erinyes can use the Entangling Rope action. The rope has AC 20, HP 90, and Immunity to Poison and Psychic damage. The rope turns to dust if reduced to 0 Hit Points, if it is 5+ feet away from the erinyes for 1 hour or more, or if the erinyes dies. If the rope is damaged or destroyed, the erinyes can fully restore it when finishing a Short or Long Rest.", effectKind = None Text }
             ]
         , alignment = { order = "lawful", morality = "evil" }

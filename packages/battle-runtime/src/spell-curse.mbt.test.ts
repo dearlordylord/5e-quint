@@ -1,7 +1,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-bestow-curse
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CURSE_EFFECTS
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay SPELLS-L3-BESTOW-CURSE bestow_curse
-// UNIT-IDENTITY-REPLAY: SPELLS-L3-BESTOW-CURSE bestow_curse doAbilityCurse doAttackCurse doDodgeCurse doDayLongCurse doLaterCurse
+// UNIT-IDENTITY-REPLAY: SPELLS-L3-BESTOW-CURSE bestow_curse doAbilityCurse doAttackCurse doDodgeCurse doDayLongCurse doLaterCurse doDamageCurse
 
 import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -10,6 +10,7 @@ import {
   curse,
   curseBattle,
   curseBystanderId,
+  damageCurse,
   dodgeCurse,
   startCursedTurn,
   startTargetTurn,
@@ -18,14 +19,22 @@ import {
   wisdomCurse,
   withFreshTurn,
 } from "./bestow-curse.test-support.ts";
+import { hpOf, playScene } from "./bestow-curse-damage.test-support.ts";
 import { requireResolved } from "./battle-runtime.test-support.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
 import {
+  flameStrikeUnitId,
   spellCasterId,
   spellTargetId,
 } from "./unit-profile-admission-catalog.test-support.ts";
-import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  requireCombatant,
+  weaponAttackSubject,
+  zeroAbilityWeaponAttack,
+} from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 const initial = {
   index: 0,
@@ -36,12 +45,53 @@ const initial = {
   forcedToDodge: false,
   casterConcentrates: false,
   durationTicks: 0,
+  casterAttackDamage: 0,
+  casterHalvedSpellDamage: 0,
 };
 
 const threeCreatureBattle = () =>
-  curseBattle({ extraTargetIds: [curseBystanderId] });
+  curseBattle({
+    extraTargetIds: [curseBystanderId],
+    attack: zeroAbilityWeaponAttack("weapon_longsword"),
+    preparedSpells: [
+      spellRecord("bestow_curse"),
+      spellRecord(flameStrikeUnitId),
+    ],
+    spellSlots: ([3, 4, 5, 6, 7, 8, 9] as const).map((spellLevel) => ({
+      spellLevel,
+      count: 2,
+    })),
+  });
 
 const NO_DURATION_TICKS = -1;
+
+/** What the target takes from the caster's Longsword, rolled as a 4. */
+function casterAttackDamage(session: BattleRuntimeSession): number {
+  const { state } = playScene(
+    session.state,
+    weaponAttackSubject(session, "Longsword"),
+    { ownDice: [[[4]]] },
+  );
+  return hpOf(session.state) - hpOf(state);
+}
+
+/** What it takes from the caster's Flame Strike, rolled as 20 and halved. */
+function casterHalvedSpellDamage(session: BattleRuntimeSession): number {
+  const { state } = playScene(
+    session.state,
+    spellAct({ session, spellId: flameStrikeUnitId, slotLevel: 5 }).subject,
+    {
+      saves: [{ targetId: spellTargetId, succeeded: true }],
+      ownDice: [
+        [
+          [2, 2, 2, 2, 2],
+          [2, 2, 2, 2, 2],
+        ],
+      ],
+    },
+  );
+  return hpOf(session.state) - hpOf(state);
+}
 
 function observeCurses(index: number, session: BattleRuntimeSession) {
   const { state } = session;
@@ -72,6 +122,8 @@ function observeCurses(index: number, session: BattleRuntimeSession) {
       latest.expiresAt.kind === "untilDispelled"
         ? NO_DURATION_TICKS
         : Number(latest.expiresAt.durationTicks),
+    casterAttackDamage: casterAttackDamage(withFreshTurn(session)),
+    casterHalvedSpellDamage: casterHalvedSpellDamage(withFreshTurn(session)),
   };
 }
 
@@ -86,6 +138,7 @@ defineSelectedIdentityReplayAndQntReplay({
     { stepAction: "replayDodgeCurse", observedAction: "doDodgeCurse" },
     { stepAction: "replayDayLongCurse", observedAction: "doDayLongCurse" },
     { stepAction: "replayLaterCurse", observedAction: "doLaterCurse" },
+    { stepAction: "replayDamageCurse", observedAction: "doDamageCurse" },
   ],
   quintStateFieldPrefix: "q",
   projectionSchema: {
@@ -97,6 +150,8 @@ defineSelectedIdentityReplayAndQntReplay({
     forcedToDodge: "bool",
     casterConcentrates: "bool",
     durationTicks: "int",
+    casterAttackDamage: "int",
+    casterHalvedSpellDamage: "int",
   },
   initialProjection: initial,
   units: [
@@ -141,6 +196,11 @@ defineSelectedIdentityReplayAndQntReplay({
                 9,
               ),
             ),
+        },
+        {
+          actionName: "doDamageCurse",
+          discover: () =>
+            observeCurses(6, curse(threeCreatureBattle(), damageCurse, 6)),
         },
       ],
     },

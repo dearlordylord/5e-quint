@@ -4,6 +4,7 @@
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.armor-class-bonus-template
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.critical-hit-suppression-template
+// UNIT-PROFILE-COVERAGE: qnt-owner magic-item.initiative-perception-advantage-template
 module armorMagicTemplateCore {
   // .references/srd-5.2.1/magic-items.md:
   // - "Armor, +1, +2, or +3": "You have a bonus to Armor Class while wearing
@@ -16,6 +17,9 @@ module armorMagicTemplateCore {
   //   the armor doesn't."
   // - "Adamantine Armor": "While you're wearing it, any Critical Hit against
   //   you becomes a normal hit."
+  // - "Sentinel Shield": "While holding this Shield, you have Advantage on
+  //   Initiative rolls and Wisdom (Perception) checks. The Shield is emblazoned
+  //   with a symbol of an eye."
   //
   // .references/srd-5.2.1/rules-glossary.md "Armor Training": "If you use a
   // Shield and lack training with it, you don't gain its AC bonus."
@@ -39,6 +43,8 @@ module armorMagicTemplateCore {
   type ShieldItem = {
     // 0 for a nonmagical Shield, otherwise the +1, +2 or +3 of its template.
     magicBonus: int,
+    // Sentinel Shield.
+    initiativePerceptionAdvantage: bool,
   }
 
   type Hit = Miss | NormalHit | CriticalHit
@@ -56,6 +62,13 @@ module armorMagicTemplateCore {
 
   pure def shieldBonus(shield: ShieldItem, held: bool, trained: bool): int =
     if (held and trained) shieldNormalBonus + shield.magicBonus else 0
+
+  // Unlike the bonus to Armor Class, this asks for no training with Shields.
+  pure def shieldGivesInitiativePerceptionAdvantage(
+    shield: ShieldItem,
+    held: bool
+  ): bool =
+    held and shield.initiativePerceptionAdvantage
 
   pure def burdensApply(armor: ArmorItem, worn: bool): bool =
     worn and magicInEffect(armor, worn) != BurdenRelief

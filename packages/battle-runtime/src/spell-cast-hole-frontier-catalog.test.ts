@@ -35,6 +35,7 @@ import {
   knownWillingSpellTargetFill,
   knownWillingSpellTargetListFill,
   savingThrowOutcomeFill,
+  insectPlagueAreaFill,
   sleetStormAreaFill,
   spellConditionChoiceFill,
   spellObjectLightTargetFill,
@@ -342,7 +343,9 @@ function catalogFrontierFills(input: {
                 battleAreaId("catalog-fog-cloud-area"),
               )
             : input.procedure === "persistentAreaSaveComposite"
-              ? sleetStormAreaFill(hole)
+              ? hole.area.kind === "pointOriginSphere"
+                ? insectPlagueAreaFill(hole)
+                : sleetStormAreaFill(hole)
               : input.procedure === "persistentAreaSaveConditionEscape"
                 ? webAreaFill(hole)
                 : undefined;
@@ -687,6 +690,7 @@ describe("spell cast hole frontier catalog", () => {
         "saveGatedCurse: [targetChoice] -> [targetChoice]",
         "saveGatedDamage: [savingThrowOutcome] -> [savingThrowOutcome]",
         "saveGatedDamage: [targetChoice] -> [targetChoice]",
+        "saveGatedRolledTurnBehavior: [savingThrowOutcome] -> [savingThrowOutcome]",
         "saveGatedTurnConstraintBundle: [savingThrowOutcome] -> [savingThrowOutcome]",
         "scalarBuff: [rolledDice] -> [rolledDice]",
         "scalarBuff: [spellTargetList] -> [spellTargetList]",
@@ -771,6 +775,7 @@ describe("spell cast hole frontier catalog", () => {
         "saveGatedCurse: [targetChoice] => [targetChoice] -> [savingThrowOutcome] -> [spellCurseChoice] -> resolved",
         "saveGatedDamage: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",
         "saveGatedDamage: [targetChoice] => [targetChoice] -> [savingThrowOutcome] -> [rolledDice] -> unsupported",
+        "saveGatedRolledTurnBehavior: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",
         "saveGatedTurnConstraintBundle: [savingThrowOutcome] => [savingThrowOutcome] -> unsupported",
         "scalarBuff: [rolledDice] => [rolledDice] -> unsupported",
         "scalarBuff: [spellTargetList] => [spellTargetList] -> resolved",

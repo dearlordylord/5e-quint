@@ -30,6 +30,7 @@ const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
   "simpleLiteralAttackSingleDamage",
   "multiDamageComponentsOnHit",
   "traitDerivedConditionalAttackRollAdvantage",
+  "traitDerivedConditionalSavingThrowAdvantage",
   ...WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES,
 ] as const;
 
@@ -271,8 +272,10 @@ function addStatBlockTraitCategory(
 ): void {
   Match.value(statBlockTraitSupport(trait)).pipe(
     Match.discriminatorsExhaustive("kind")({
-      supported: () =>
+      attackRollMode: () =>
         categories.add("traitDerivedConditionalAttackRollAdvantage"),
+      savingThrowRollMode: () =>
+        categories.add("traitDerivedConditionalSavingThrowAdvantage"),
       textOnly: () => categories.add("tableOrProseOnlyTrait"),
       unsupported: () => categories.add("tableOrProseOnlyTrait"),
     }),

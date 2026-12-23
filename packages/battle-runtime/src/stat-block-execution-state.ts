@@ -47,6 +47,7 @@ import type {
   StatBlockAttackActionOption,
   StatBlockAttackSection,
   StatBlockTraitAttackRollMode,
+  StatBlockTraitSavingThrowRollMode,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
 import type { SupportedStatBlockBonusActionStandardAction } from "./battle-reducer/battle-runtime-protocol.ts";
@@ -441,6 +442,8 @@ export type BattleStatBlockRuntimeFacts = {
   readonly resistances?: CreatureResistanceList;
   readonly immunities?: CreatureImmunityList;
   readonly senses?: readonly BattleStatBlockRuntimeSense[];
+  /** Advantage its traits give on some of its saving throws. */
+  readonly savingThrowRollModes: readonly StatBlockTraitSavingThrowRollMode[];
 };
 
 export type BattleStatBlockCombatantFacts = Omit<

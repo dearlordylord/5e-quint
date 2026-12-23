@@ -1,6 +1,11 @@
 // KERNEL-COVERAGE: runtime-owner CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION
 import { Match, Option, Result, Schema } from "effect";
-import { resourceCount, type HeldOwnedItem } from "@dnd/shared/types";
+import {
+  resourceCount,
+  type DamageType,
+  type HeldOwnedItem,
+  type OwnedItemInstanceId,
+} from "@dnd/shared/types";
 import {
   loadoutHandUse,
   loadoutHandUses,
@@ -21,6 +26,18 @@ import {
   DawnOccurrenceIdSchema,
   type DawnOccurrenceId,
 } from "./character-build-value-schemas.ts";
+import {
+  characterBuildAttunementIssueMessage,
+  itemInstanceLacksAttunement,
+  type CharacterBuildAttunementIssue,
+} from "./character-build-attunement.ts";
+import {
+  characterBuildWornItemIssueMessage,
+  characterBuildWornItems,
+  wornItemDamageTypeOptions,
+  wornItemDefinitionBenefits,
+  type CharacterBuildWornItemIssue,
+} from "./character-build-worn-items.ts";
 import type { RetainedCharacterEquipment } from "./character-development-types.ts";
 import {
   characterBuildArmorTraining,
@@ -44,6 +61,7 @@ import {
 } from "./types.ts";
 
 export type CharacterBuildEquipmentLoadoutIssue =
+  | CharacterBuildWornItemIssue
   | ({ readonly tag: "heldItemNotOwned" } & HeldOwnedItem)
   | ({ readonly tag: "heldItemHandOccupied" } & HeldOwnedItem)
   | {
@@ -110,8 +128,6 @@ export type CharacterBuildEquipmentLoadoutIssue =
       readonly magicVariantId: CharacterEquipmentMagicVariantId;
     };
 
-type OwnedItemInstanceId = CharacterBuildOwnedItemInstance["instanceId"];
-
 type SharedChargePool = Extract<
   MagicItemMechanics,
   { readonly family: "shared_charge_pool" }
@@ -143,11 +159,18 @@ type OwnedItemInstanceIssue =
       readonly tag: "ownedItemDawnHistoryIncompatible";
       readonly instanceId: OwnedItemInstanceId;
       readonly poolId: SharedChargePool["poolId"];
+    }
+  | {
+      readonly tag: "ownedItemDamageTypeInvalid";
+      readonly instanceId: OwnedItemInstanceId;
+      /** The types to choose from: none when the item takes no damage type. */
+      readonly damageTypes: readonly DamageType[];
     };
 
 export type CharacterBuildEquipmentIssue =
   | CharacterBuildEquipmentLoadoutIssue
-  | OwnedItemInstanceIssue;
+  | OwnedItemInstanceIssue
+  | CharacterBuildAttunementIssue;
 
 export function ownedItemInstanceIssues(
   owned: RetainedCharacterEquipment["owned"],
@@ -165,22 +188,91 @@ export function ownedItemInstanceIssues(
     }
     seen.add(item.instanceId);
     const definition = unitLibrary.getUnit(item.definitionId);
-    if (
-      Option.isSome(definition) &&
-      ownedConsumableHealingDefinition(definition.value) !== undefined
-    ) {
-      if (!ownedConsumableIsIntact(item)) {
-        issues.push({
-          tag: "ownedConsumableUnavailable",
-          instanceId: item.instanceId,
-        });
-      }
-      continue;
-    }
-    const pool = ownedItemChargePool(item, definition);
-    if (Result.isFailure(pool)) issues.push(pool.failure);
+    issues.push(
+      ...ownedItemStateIssues(item, definition),
+      ...ownedItemDamageTypeIssues(item, definition),
+    );
   }
   return issues;
+}
+
+/** The damage types the GM chooses from for a copy of this item, if it has any. */
+function ownedItemDamageTypeOptions(unit: UnitRecord): readonly DamageType[] {
+  const mechanics = ownedConsumableDefinition(unit)?.mechanics;
+  return mechanics?.family === "consumable_effects"
+    ? mechanics.effects.flatMap((effect) =>
+        effect.kind === "grant_resistance" && effect.damageType.kind === "hole"
+          ? effect.damageType.value.options
+          : [],
+      )
+    : wornItemDamageTypeOptions(unit);
+}
+
+/** A copy has a damage type exactly when its record leaves one to the GM. */
+function ownedItemDamageTypeIssues(
+  { instanceId, damageType }: CharacterBuildOwnedItemInstance,
+  definition: Option.Option<UnitRecord>,
+): readonly OwnedItemInstanceIssue[] {
+  if (Option.isNone(definition)) return [];
+  const damageTypes = ownedItemDamageTypeOptions(definition.value);
+  const valid =
+    damageType === undefined
+      ? damageTypes.length === 0
+      : damageTypes.includes(damageType);
+  return valid
+    ? []
+    : [{ tag: "ownedItemDamageTypeInvalid", instanceId, damageTypes }];
+}
+
+/** What is wrong with the charges or uses this item instance has left. */
+function ownedItemStateIssues(
+  item: CharacterBuildOwnedItemInstance,
+  definition: Option.Option<UnitRecord>,
+): readonly OwnedItemInstanceIssue[] {
+  if (Option.isSome(definition)) {
+    if (ownedConsumableDefinition(definition.value) !== undefined)
+      return ownedConsumableIsIntact(item)
+        ? []
+        : [
+            {
+              tag: "ownedConsumableUnavailable",
+              instanceId: item.instanceId,
+            },
+          ];
+    if (wornItemDefinitionBenefits(definition.value) !== undefined)
+      return ownedItemWithoutChargesIssues(item);
+  }
+  const pool = ownedItemChargePool(item, definition);
+  return Result.isFailure(pool) ? [pool.failure] : [];
+}
+
+/** An item without a charge pool holds no charges and recharges none. */
+function ownedItemWithoutChargesIssues({
+  instanceId,
+  remaining,
+  dawnRecharge,
+}: CharacterBuildOwnedItemInstance): readonly OwnedItemInstanceIssue[] {
+  return [
+    ...(remaining === 0
+      ? []
+      : [
+          {
+            tag: "ownedItemBalanceAboveCap" as const,
+            instanceId,
+            remaining,
+            cap: 0,
+          },
+        ]),
+    ...(dawnRecharge === undefined
+      ? []
+      : [
+          {
+            tag: "ownedItemDawnHistoryIncompatible" as const,
+            instanceId,
+            poolId: dawnRecharge.poolId,
+          },
+        ]),
+  ];
 }
 
 function ownedItemChargePool(
@@ -248,12 +340,12 @@ export function ownedConsumableIsIntact(
   return item.remaining === 1 && item.dawnRecharge === undefined;
 }
 
-export function ownedConsumableHealingDefinition(unit: UnitRecord):
+export function ownedConsumableDefinition(unit: UnitRecord):
   | {
       readonly definitionId: UnitRecord["id"];
       readonly mechanics: Extract<
         MagicItemMechanics,
-        { family: "consumable_healing" }
+        { family: "consumable_healing" | "consumable_effects" }
       >;
     }
   | undefined {
@@ -261,13 +353,18 @@ export function ownedConsumableHealingDefinition(unit: UnitRecord):
     unit.kind !== "magic_item" ||
     !("mechanics" in unit) ||
     unit.requiresAttunement ||
-    unit.mechanics.family !== "consumable_healing" ||
+    (unit.mechanics.family !== "consumable_healing" &&
+      unit.mechanics.family !== "consumable_effects") ||
     unit.destruction.kind !== "permanent_on_empty"
   )
     return undefined;
   return { definitionId: unit.id, mechanics: unit.mechanics };
 }
 
+/**
+ * The charge pool Battle and the Character Sheet run. An item that requires
+ * Attunement has one too; only an attuned holder can use its activations.
+ */
 export function ownedItemChargePoolDefinition(unit: UnitRecord):
   | {
       readonly definitionId: UnitRecord["id"];
@@ -281,7 +378,6 @@ export function ownedItemChargePoolDefinition(unit: UnitRecord):
   if (
     unit.kind !== "magic_item" ||
     !("mechanics" in unit) ||
-    unit.requiresAttunement ||
     unit.mechanics.family !== "shared_charge_pool"
   )
     return undefined;
@@ -299,6 +395,23 @@ export function ownedItemChargePoolDefinition(unit: UnitRecord):
     ...definition,
     lastChargeDestruction: HELD_ITEM_LAST_CHARGE_DESTRUCTION,
   };
+}
+
+/**
+ * The charge pool an owned item brings into its holder's hand, marked when the
+ * item requires Attunement the holder lacks.
+ */
+export function ownedItemChargePoolInHand(input: {
+  readonly unit: UnitRecord;
+  readonly instanceId: OwnedItemInstanceId;
+  readonly equipment: Pick<RetainedCharacterEquipment, "attunements">;
+}) {
+  const { unit, instanceId, equipment } = input;
+  const definition = ownedItemChargePoolDefinition(unit);
+  if (definition === undefined) return undefined;
+  return itemInstanceLacksAttunement({ unit, instanceId, equipment })
+    ? { ...definition, unattuned: true as const }
+    : definition;
 }
 
 const DAWN_OCCURRENCE_ORIGINS = ["localDawn", "gmSubstitute"] as const;
@@ -537,6 +650,9 @@ export function validateCharacterBuildEquipmentLoadout(input: {
   const heldIssue = characterBuildHeldItemLoadoutIssue(input.equipment);
   if (heldIssue !== undefined) issues.push(heldIssue);
 
+  const wornItems = characterBuildWornItems(input);
+  if (Result.isFailure(wornItems)) issues.push(...wornItems.failure);
+
   const errors = nonEmptyReadonlyArray(issues);
   return errors === undefined ? Result.succeed(undefined) : Result.fail(errors);
 }
@@ -607,6 +723,13 @@ export function characterBuildEquipmentIssueMessage(
         `Owned item instance ${instanceId} cannot retain dawn recharge history for pool ${poolId}.`,
     ),
     Match.when(
+      { tag: "ownedItemDamageTypeInvalid" },
+      ({ instanceId, damageTypes }) =>
+        damageTypes.length === 0
+          ? `Owned item instance ${instanceId} takes no damage type.`
+          : `Owned item instance ${instanceId} needs one of these damage types: ${damageTypes.join(", ")}.`,
+    ),
+    Match.when(
       { tag: "equipmentItemUnknown" },
       (matched) =>
         `Equipment item ${matched.itemId} references unknown Unit ${matched.unitId}.`,
@@ -631,15 +754,9 @@ export function characterBuildEquipmentIssueMessage(
       (matched) =>
         `Wielding shield ${matched.itemId} requires shield training.`,
     ),
-    Match.when(
+    Match.whenOr(
       { tag: "twoHandedWeaponInOffHand" },
-      equipmentLoadoutStructureIssueMessage,
-    ),
-    Match.when(
       { tag: "twoHandedGripHandConflict" },
-      equipmentLoadoutStructureIssueMessage,
-    ),
-    Match.when(
       { tag: "shieldAndOffHandWeaponConflict" },
       equipmentLoadoutStructureIssueMessage,
     ),
@@ -652,7 +769,19 @@ export function characterBuildEquipmentIssueMessage(
       { tag: "armorTrainingUnavailable" },
       (matched) => matched.message,
     ),
-    Match.orElse(equipmentMagicVariantIssueMessage),
+    Match.whenOr(
+      { tag: "wornItemDamageTypeUnsettled" },
+      { tag: "wornItemHeld" },
+      { tag: "wornItemNotOwned" },
+      { tag: "wornItemRepeated" },
+      { tag: "wornItemUnsupported" },
+      characterBuildWornItemIssueMessage,
+    ),
+    Match.orElse((matched) =>
+      "itemId" in matched
+        ? equipmentMagicVariantIssueMessage(matched)
+        : characterBuildAttunementIssueMessage(matched),
+    ),
   );
 }
 

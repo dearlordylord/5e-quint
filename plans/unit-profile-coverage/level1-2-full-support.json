@@ -5739,7 +5739,7 @@
                 "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                 "runtime": "battle",
                 "status": "covered",
-                "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+                "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
               }
             ],
             "profileId": "spell.scalar-buff",
@@ -6414,7 +6414,7 @@
                 "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                 "runtime": "battle",
                 "status": "covered",
-                "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+                "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
               }
             ],
             "profileId": "spell.scalar-buff",
@@ -6442,7 +6442,7 @@
                 "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                 "runtime": "battle",
                 "status": "covered",
-                "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+                "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
               }
             ],
             "profileId": "spell.invocation-persistent-armor-effect",
@@ -7401,7 +7401,7 @@
                 "obligationId": "BATTLE.SPELL.SCALAR_BUFF_ACTIVE_EFFECTS",
                 "runtime": "battle",
                 "status": "covered",
-                "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, and Temporary Hit Point effects"
+                "title": "Battle spell scalar buffs for Armor Class, Speed, special speeds, Hit Point maximum, Temporary Hit Point, and fixed damage Resistance effects"
               }
             ],
             "profileId": "spell.scalar-buff",

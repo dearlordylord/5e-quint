@@ -81,24 +81,24 @@ function landDruidBattleSpellIds(
   };
 }
 
-// These circle spells had no installed Unit, so the Druid couldn't enter
-// battle. They are installed without a battle procedure: the Druid enters,
-// can cast its other circle spells, and isn't offered these.
+// A circle spell with no installed Unit would keep the Druid out of battle.
+// One installed without a battle procedure doesn't: the Druid enters, can cast
+// its other circle spells, and isn't offered that one.
 test.each([
   {
     land: "tropical",
     level: 5,
-    castable: "web",
-    withoutProcedure: ["stinking_cloud"],
+    castable: "stinking_cloud",
+    withoutProcedure: [],
   },
   {
     land: "tropical",
     level: 7,
     castable: "web",
-    withoutProcedure: ["stinking_cloud", "polymorph"],
+    withoutProcedure: ["polymorph"],
   },
 ] as const)(
-  "a $land Circle of the Land Druid $level enters battle without an act for $withoutProcedure",
+  "a $land Circle of the Land Druid $level enters battle, is offered $castable and has no act for $withoutProcedure",
   ({ land, level, castable, withoutProcedure }) => {
     const { prepared, offered } = landDruidBattleSpellIds(land, level);
 

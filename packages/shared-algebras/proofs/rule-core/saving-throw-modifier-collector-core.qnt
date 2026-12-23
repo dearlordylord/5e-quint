@@ -24,6 +24,10 @@
 // - .references/srd-5.2.1/rules-glossary.md#Unarmed Strike: Grapple and
 //   Shove: "The target must succeed on a Strength or Dexterity saving throw
 //   (it chooses which)".
+// - .references/srd-5.2.1/monsters-A-Z.md#Archmage, Magic Resistance: "The
+//   archmage has Advantage on saving throws against spells and other magical
+//   effects." rules-glossary.md#Magical Effect says which effects are magical
+//   (ASSUMPTIONS.md A136).
 // - Feature, spell and procedure sources (Haste's "Advantage on Dexterity
 //   saving throws", Heightened Spell's Disadvantage, Slow's "-2 penalty to ...
 //   Dexterity saving throws", Warding Bond's "+1 bonus ... to saving throws",
@@ -94,6 +98,21 @@ module savingThrowModifierCollectorCore {
         mode: d20TestRollModeFromSources(savingThrowRollModeSources(c)),
         bonus: savingThrowBonus(c),
       })
+
+  // The requirement for a target whose Stat Block, or whose form's, has Magic
+  // Resistance: one more source of Advantage, on any ability, when the save is
+  // against a spell or another magical effect.
+  pure def magicResistantSavingThrowRequirement(
+    c: SavingThrowCircumstances,
+    againstMagicalEffect: bool,
+  ): SavingThrowRequirement =
+    if (againstMagicalEffect)
+      savingThrowRequirement({
+        ...c,
+        otherAdvantageSources: c.otherAdvantageSources + 1,
+      })
+    else
+      savingThrowRequirement(c)
 
   // The requirement when the spell itself makes this target fail its save
   // (Blight against a Plant): an automatic failure, unless the save's own

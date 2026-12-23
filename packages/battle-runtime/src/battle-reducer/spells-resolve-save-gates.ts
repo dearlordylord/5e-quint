@@ -6,6 +6,10 @@ import type {
 } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { spellFillSetTargetSelection } from "./spells-resolve-fill-set.ts";
 import {
+  spellCurseDamageRidersForTargets,
+  spellCurseDamageTo,
+} from "./spell-curse-damage.ts";
+import {
   admitSpellAreaOrigin,
   spellAreaOriginMatchesCombatant,
 } from "./spell-area-origin.ts";
@@ -65,6 +69,7 @@ import {
   sourceDamageRollPenaltyRollForDamageRoll,
   type SpellDamageReductionConsumption,
   unexpectedSourceDamageRollPenaltyRoll,
+  damageByTypeWithCurseDamage,
 } from "./damage-helpers.ts";
 import {
   breakBattleConcentration,
@@ -83,7 +88,10 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
-import { targetingSaveInterdictionCheck } from "./targeting-save-interdiction.ts";
+import {
+  fillsWithMovedTarget,
+  targetingSaveInterdictionCheck,
+} from "./targeting-save-interdiction.ts";
 import {
   spellCastInterruptFrame,
   spellCastMetamagicApplicationsInput,
@@ -117,6 +125,7 @@ import {
   NO_SAVE_METAMAGIC_SELECTIONS,
   spellSavingThrowOutcomeHole,
   spellSavingThrowTargeting,
+  type SpellSavingThrowTargeting,
   spellTargetHole,
   spellTargetIsLegal,
   spellTargetListHole,
@@ -142,6 +151,8 @@ import type { CharacterBattleMetamagicOptionFact } from "../character-battle-res
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
 import { parseBattleMovement } from "./movement-procedures.ts";
+import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import {
   readiedMovementBudgetForActor,
   readiedMovementHole,
@@ -163,7 +174,6 @@ import {
   type BattleSpellSavingThrowOutcomeValue,
   type BattleState,
   type BattleImmediateAreaPushDisposition,
-  type SpellTargeting,
   type BonusActionSpellBattleResolutionInput,
   type SaveDamageResult,
   type SpellSelectedFailedSaveConditionEffect,
@@ -280,6 +290,7 @@ export function saveMetamagicSelectionState(input: {
         | "saveGatedConditionWithRepeat"
         | "saveGatedAreaControl"
         | "saveGatedTurnConstraintBundle"
+        | "saveGatedRolledTurnBehavior"
         | "compelledNextTurnBehavior"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea";
@@ -524,6 +535,7 @@ function saveMetamagicSelectionFills(
         | "saveGatedConditionWithRepeat"
         | "saveGatedAreaControl"
         | "saveGatedTurnConstraintBundle"
+        | "saveGatedRolledTurnBehavior"
         | "compelledNextTurnBehavior"
         | "persistentAreaSaveCondition"
         | "directionalPersistentArea";
@@ -1385,17 +1397,16 @@ export function resolveSaveGateDamageSpellAct(input: {
         );
       }
       /* v8 ignore stop -- @preserve */
-      const rewrittenFills = input.input.fills
-        .filter((fill) => fill.kind !== "targetingSaveInterdictionOutcome")
-        .map((fill) =>
-          fill === originalTargetFill
-            ? {
-                ...fill,
-                value: replacementTarget.combatantId,
-                spatialFacts: interdictionCheck.spatialFacts,
-              }
-            : fill,
-        );
+      const rewrittenFills = fillsWithMovedTarget({
+        fills: input.input.fills,
+        outcomeFill: interdictionCheck.outcomeFill,
+        originalFill: originalTargetFill,
+        movedFill: {
+          ...originalTargetFill,
+          value: replacementTarget.combatantId,
+          spatialFacts: interdictionCheck.spatialFacts,
+        },
+      });
       const rewrittenFillSet = spellFillSet(
         rewrittenFills,
         input.invocation,
@@ -1616,6 +1627,11 @@ export function resolveSaveGateDamageSpellAct(input: {
   const damageTargets = damagingTargetOutcomes.map(
     ({ target }) => target.combatantId,
   );
+  const curseRiders = spellCurseDamageRidersForTargets(
+    stateAfterCastConcentrationBreak,
+    input.actorId,
+    damageTargets,
+  );
   const objectDamageFacts = postSaveAreaObjectDamageFacts({
     area: savingThrowArea,
     invocation: damageInvocation,
@@ -1693,6 +1709,7 @@ export function resolveSaveGateDamageSpellAct(input: {
       saveGatedDamageRollHole(
         stateAfterCastConcentrationBreak.combatants.get(input.actorId),
         damageInvocation,
+        curseRiders,
       ),
     ]);
   }
@@ -1704,6 +1721,7 @@ export function resolveSaveGateDamageSpellAct(input: {
     sourceCombatant,
     damageInvocation,
     damageRoll,
+    curseRiders,
   );
   if (damageRollResolution.tag === "invalid") {
     return invalidResult(
@@ -1715,15 +1733,18 @@ export function resolveSaveGateDamageSpellAct(input: {
   const objectDamageByType =
     objectDamageFacts.length === 0
       ? undefined
-      : spellObjectDamageByType(damageRollResolution.invocation, damageRoll);
+      : spellObjectDamageByType(
+          damageRollResolution.invocation,
+          damageRollResolution.ownRoll,
+        );
   const targetDamageInputs = damagingTargetOutcomes.map(
     ({ target, saveDamageResult }) => ({
       target,
       saveDamageResult,
       damageByType: spellDamageByTypeForTarget(
-        target,
+        stateAfterCastConcentrationBreak,
         damageRollResolution.invocation,
-        damageRoll,
+        damageRollResolution.ownRoll,
         "full",
       ),
     }),
@@ -1853,9 +1874,16 @@ export function resolveSaveGateDamageSpellAct(input: {
   }> = [];
   const missingSpellReductionHoles: BattleOrdinaryHole[] = [];
   for (const sourceAdjusted of sourceAdjustedTargets) {
-    const damageAfterSave = damageAmountByTypeAfterSaveDamageResult(
-      sourceAdjusted.damageByType,
-      sourceAdjusted.saveDamageResult,
+    const damageAfterSave = damageByTypeWithCurseDamage(
+      stateAfterCastConcentrationBreak,
+      damageAmountByTypeAfterSaveDamageResult(
+        sourceAdjusted.damageByType,
+        sourceAdjusted.saveDamageResult,
+      ),
+      spellCurseDamageTo(
+        damageRollResolution.curseDamage,
+        sourceAdjusted.target.combatantId,
+      ),
     );
     const check = applyAvailableSpellDamageReduction(
       sourceAdjusted.target,
@@ -2287,6 +2315,7 @@ function settleSaveGateDamageCast(cast: {
       "handledInterruptTrigger",
       input.input.handledInterruptTrigger,
     ),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   if (forcedMovement !== null) {
     return forcedMovement;
@@ -2517,6 +2546,7 @@ function resolveFailedSaveForcedReactionMovement(input: {
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
   readonly handledInterruptTrigger?: BattleInterruptTrigger;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): BattleResolutionResult | null {
   const forcedMovementRider = input.invocation.failedSavePostDamageRiders.find(
     (rider) => rider.kind === "forcedReactionMovement",
@@ -2560,7 +2590,10 @@ function resolveFailedSaveForcedReactionMovement(input: {
           "Failed-save forced reaction movement is unavailable when the failed target has no Reaction.",
         );
   }
-  const movementHole = readiedMovementHole(input.state, targetId);
+  // The spell sends the target away from its caster, so a target Frightened of
+  // the caster owes no fact about it.
+  const casterId = input.subject.actorId;
+  const movementHole = readiedMovementHole(input.state, targetId, casterId);
   const targetCanMove = movementHole.speedKinds.some(
     (speedKind) => Number(speedKind.movementBudgetFeet) > 0,
   );
@@ -2600,6 +2633,7 @@ function resolveFailedSaveForcedReactionMovement(input: {
         input.movementFill.value.speedKind,
       ),
       spendsTurnMovement: false,
+      frightenedLimit: { kind: "check", fleesFromId: casterId },
     },
   );
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -2609,30 +2643,23 @@ function resolveFailedSaveForcedReactionMovement(input: {
   }
   /* v8 ignore stop -- @preserve */
   const stateAfterReactionSpend = spendReaction(input.state, targetId);
-  const threats = parsedMovement.movement.provokedOpportunityAttacks;
-  if (threats.length > 0) {
-    const reactionWindow = maybeOpenInterruptWindow(
-      stateAfterReactionSpend,
-      {
-        trigger: "opportunityAttack",
-        moverId: targetId,
-        threats,
-        continuation: {
-          kind: "movementThenAfterDamageSequence",
-          subject: input.subject,
-          movement: parsedMovement.movement,
-          events: input.afterDamageEvents,
-          objectDamages: input.objectDamages,
-          objectIgnitions: input.objectIgnitions,
-          droppedObjects: [],
-        },
-      },
-      input.handledInterruptTrigger,
-    );
-    if (reactionWindow !== null) {
-      return reactionWindow;
-    }
-  }
+  const reactionWindow = openOpportunityAttackWindow({
+    state: input.state,
+    windowState: stateAfterReactionSpend,
+    movement: parsedMovement.movement,
+    continuation: {
+      kind: "movementThenAfterDamageSequence",
+      subject: input.subject,
+      movement: parsedMovement.movement,
+      events: input.afterDamageEvents,
+      objectDamages: input.objectDamages,
+      objectIgnitions: input.objectIgnitions,
+      droppedObjects: [],
+    },
+    battleObserverSenses: input.battleObserverSenses,
+    handledInterruptTrigger: input.handledInterruptTrigger,
+  });
+  if (reactionWindow !== null) return reactionWindow;
   return openAfterDamageSequenceInterruptWindow({
     state: applyBattleMovement(
       stateAfterReactionSpend,
@@ -3529,9 +3556,24 @@ function validateTargetListSavingThrowOutcomeIdentities(input: {
   return null;
 }
 
+type TargetListSavingThrowTargeting = Extract<
+  SpellSavingThrowTargeting,
+  { readonly kind: "targetList" }
+>;
+
+function targetCountFitsTargetList(
+  count: number,
+  { minTargets, maxTargets }: TargetListSavingThrowTargeting,
+): boolean {
+  return (
+    count >= minTargets &&
+    (maxTargets === "allLegalTargets" || count <= maxTargets)
+  );
+}
+
 function validateTargetListSavingThrowOutcomes(input: {
   readonly value: BattleSpellSavingThrowOutcomeValue;
-  readonly targeting: Extract<SpellTargeting, { readonly kind: "targetList" }>;
+  readonly targeting: TargetListSavingThrowTargeting;
   readonly targetListIds: readonly CombatantId[] | undefined;
   readonly context: SavingThrowSelectionValidationContext;
 }): string | null {
@@ -3545,10 +3587,7 @@ function validateTargetListSavingThrowOutcomes(input: {
   if (outcomes.length === 0) {
     return "Target-list save-gate spell must include at least one target Saving Throw outcome.";
   }
-  if (
-    input.targetListIds.length < input.targeting.minTargets ||
-    input.targetListIds.length > input.targeting.maxTargets
-  ) {
+  if (!targetCountFitsTargetList(input.targetListIds.length, input.targeting)) {
     return "Target-list save-gate spell target count is outside the selected spell's target count.";
   }
   if (outcomes.length !== input.targetListIds.length) {

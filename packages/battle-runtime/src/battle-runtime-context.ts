@@ -1,4 +1,5 @@
 import type { BattleUnitRef } from "./battle-init.ts";
+import type { BattleSpeciesLineageId } from "./unit-feature-support.ts";
 import type {
   CharacterBattleResourceOwnership,
   CharacterBattleSpellcastingState,
@@ -54,9 +55,13 @@ export type CharacterBattleRuntimeContext = {
   readonly displayName?: string;
   readonly resourceOwnership: readonly CharacterBattleResourceOwnership[];
   readonly spellcastingPresentationSource?: CharacterBattleSpellcastingState;
+  /** Consumed by initial spell admission; never retained by a started session. */
+  readonly attunementEndSpellcastingPresentationSource?: CharacterBattleSpellcastingState;
   readonly spellPresentationSources: readonly SpellPresentationSource[];
   readonly unitProcedureOwnership: readonly CharacterUnitProcedureOwnership[];
   readonly unitPresentationSources: readonly BattleUnitRef[];
+  /** The option chosen from the lineage trait in `unitPresentationSources`. */
+  readonly speciesLineageId?: BattleSpeciesLineageId;
   readonly retainedCompanionSelection?: RetainedCompanionBattleSelection;
   /** Authored Wild Shape presentation joined only at the presentation boundary. */
   readonly druidWildShapeFormPresentations?: ReadonlyMap<

@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-command-approach-route spell.invocation-command-flee-route
+import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { describe, expect, test } from "vitest";
 import { Result, Schema } from "effect";
 import {
@@ -921,6 +922,11 @@ describe("QMBT14 deterministic Command movement option admission", () => {
     if (fled.tag !== "needsHoles") {
       throw new Error("Expected Command Flee opportunity interrupt.");
     }
+    expectRouteReadsReactorSenses(
+      committedState,
+      { reactorId: spellCasterId, moverId: spellTargetId },
+      (resolve) => resolve.subject(fleeAct.subject, [movementFill]),
+    );
     const afterDecline = resolveBattleInterrupt({
       state: fled.state,
       fill: interruptDecisionFill(reaction, {

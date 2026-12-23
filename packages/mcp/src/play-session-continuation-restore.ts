@@ -1,4 +1,7 @@
-import { validateCharacterBattleHeldItem } from "@dnd/character-battle-runtime";
+import {
+  validateCharacterBattleHeldItem,
+  validateCharacterBattleWornItems,
+} from "@dnd/character-battle-runtime";
 import { claimedCompanionId } from "./character-session-registry.ts";
 import { characterSessionsOwnBattleState } from "./battle-session-store-commit.ts";
 import {
@@ -39,13 +42,13 @@ export function restorePlaySessionContinuation(
     restoreContinuationOwnership(services, continuation),
     (characters) => {
       if (continuation.battle.tag !== "none") {
-        const heldItemOwnership = validateContinuationHeldItemOwnership(
+        const itemOwnership = validateContinuationItemOwnership(
           continuation.battle.battle,
           characters,
           services.unitLibrary,
         );
-        if (Result.isFailure(heldItemOwnership))
-          return Result.fail(heldItemOwnership.failure);
+        if (Result.isFailure(itemOwnership))
+          return Result.fail(itemOwnership.failure);
       }
       const battle = Match.value(continuation.battle).pipe(
         Match.when({ tag: "none" }, () =>
@@ -135,7 +138,7 @@ export function restorePlaySessionContinuation(
   );
 }
 
-function validateContinuationHeldItemOwnership(
+function validateContinuationItemOwnership(
   battle: BattleRuntimeContinuation,
   characters: readonly CharacterSession[],
   unitLibrary: McpApplicationServices["unitLibrary"],
@@ -155,7 +158,7 @@ function validateContinuationHeldItemOwnership(
     for (const [combatantId, { origin }] of state.combatants) {
       if (origin.kind !== "character") continue;
       characterCount += 1;
-      const ownership = validateArchivedCharacterHeldItem({
+      const ownership = validateArchivedCharacterItems({
         origin,
         combatantId,
         battleId: state.battleId,
@@ -173,7 +176,7 @@ function validateContinuationHeldItemOwnership(
   return Result.succeed(undefined);
 }
 
-function validateArchivedCharacterHeldItem(input: {
+function validateArchivedCharacterItems(input: {
   readonly origin: CharacterBattleCreatureState["origin"];
   readonly combatantId: CharacterBattleCreatureState["combatantId"];
   readonly battleId: InBattleCharacterSession["battleId"];
@@ -195,15 +198,18 @@ function validateArchivedCharacterHeldItem(input: {
     return Result.fail(
       `Saved Battle replay admission is contradictory for ${combatantId}.`,
     );
+  const battleItems = {
+    origin,
+    equipment: opening.sheet.build.equipment,
+    unitLibrary: input.unitLibrary,
+  };
   return Result.mapBoth(
-    validateCharacterBattleHeldItem({
-      origin,
-      equipment: opening.sheet.build.equipment,
-      unitLibrary: input.unitLibrary,
-    }),
+    Result.flatMap(validateCharacterBattleWornItems(battleItems), () =>
+      validateCharacterBattleHeldItem(battleItems),
+    ),
     {
       onFailure: (issue) =>
-        `Saved Battle held-item ownership is contradictory for ${origin.characterId}: ${issue.message}`,
+        `Saved Battle item ownership is contradictory for ${origin.characterId}: ${issue.message}`,
       onSuccess: () => undefined,
     },
   );

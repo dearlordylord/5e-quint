@@ -1,3 +1,4 @@
+import { creatureWithoutAttunement } from "../attunement-end.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.REVIVE_DEAD_CREATURE
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-revive-dead-creature
 //
@@ -48,9 +49,27 @@ export function battleStateWithRecordedDeaths(state: BattleState): BattleState {
   } as const;
   const combatants = new Map(state.combatants);
   for (const [combatantId, creature] of unrecorded) {
-    combatants.set(combatantId, { ...creature, deathTime });
+    combatants.set(
+      combatantId,
+      creatureWithoutAttunement({ ...creature, deathTime }),
+    );
   }
   return { ...state, combatants };
+}
+
+/** Attunement ends even while the procedure that killed its owner awaits a Reaction. */
+export function battleStateWithoutTerminalAttunementBenefits(
+  state: BattleState,
+): BattleState {
+  let combatants: Map<CombatantId, BattleCreatureState> | undefined;
+  for (const [id, creature] of state.combatants) {
+    if (!zeroHpLifecycleIsTerminal(creature)) continue;
+    const ended = creatureWithoutAttunement(creature);
+    if (ended === creature) continue;
+    combatants ??= new Map(state.combatants);
+    combatants.set(id, ended);
+  }
+  return combatants === undefined ? state : { ...state, combatants };
 }
 
 /**

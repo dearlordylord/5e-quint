@@ -12,6 +12,7 @@ import type {
   MovementDeltaFeet,
   MovementFeet,
   PositiveInteger,
+  ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import type { Ability, DamageType, DiceExpr } from "@dnd/surface/surface/types";
 import type {
@@ -243,6 +244,11 @@ export type SpellConditionDamageRepeatSave = {
   readonly save: SpellConditionRepeatSave;
 };
 
+export type SpellConditionDirectedMoveSave = {
+  readonly kind: "afterDirectedMove";
+  readonly save: SpellConditionRepeatSave;
+};
+
 export type SpellFailedSaveConditionEffectBase = {
   readonly expiresAt: SpellFailedSaveConditionExpiration;
 };
@@ -259,7 +265,8 @@ export type SpellFailedSaveConditionRepeatSaveLifecycle = {
   readonly repeatSave:
     | SpellConditionRepeatSave
     | SpellConditionDamageRepeatSave
-    | SpellConditionCountedRepeatSave;
+    | SpellConditionCountedRepeatSave
+    | SpellConditionDirectedMoveSave;
 };
 
 /** Only a fixed condition comes with a transport (Banishment's Incapacitated). */
@@ -410,6 +417,15 @@ export type ScalarBuffSpellEffect =
               | "spellArmorClassBonus"
               | "spellArmorClassFloor";
           }
+        >
+      >;
+    }
+  | {
+      /** One effect for each damage type the spell gives Resistance to. */
+      readonly kind: "damageResistances";
+      readonly activeEffects: ReadonlyNonEmptyArray<
+        BattleSpellActiveEffectTemplate<
+          Extract<BattleActiveEffect, { readonly kind: "damageResistance" }>
         >
       >;
     }

@@ -10,7 +10,8 @@
 // Dexterity saving throws"), "Advantage" and "Disadvantage" (one of each
 // cancels, however many there are), and "Paralyzed", "Petrified", "Stunned"
 // and "Unconscious" ("You automatically fail Strength and Dexterity saving
-// throws").
+// throws"). monsters-A-Z.md, "Magic Resistance" ("Advantage on saving throws
+// against spells and other magical effects").
 import { combatantConditions } from "./combatant-conditions.ts";
 import { Match } from "effect";
 import {
@@ -54,13 +55,19 @@ import { mechanicalD20TestRollMode } from "../d20-test-circumstance.ts";
 import { d20RollModifierTerms } from "./d20-roll-modifier-terms.ts";
 import { emanationAuraSavingThrowTerms } from "./emanation-aura.ts";
 import { emanationAuraGrantsSavingThrowAdvantage } from "./emanation-aura-membership.ts";
+import { wornItemSavingThrowTerms } from "./worn-items.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
+import type { BattleActiveEffectSource } from "../active-effect/source.ts";
+import { creatureRetainedSpellProcedureExecution } from "../creature-spell-procedure.ts";
+import { combatantStatBlockSavingThrowRollModes } from "./druid-wild-shape.ts";
+import type { BattleMagicalEffectSource } from "./magic-suppression-magical-effect-interdiction.ts";
 
 /** Where a saving throw's Advantage or Disadvantage comes from. */
 export const SAVING_THROW_ROLL_MODE_SOURCES = [
   "dodgingTarget",
   "targetCondition",
   "passiveFeature",
+  "statBlockTrait",
   "activeEffect",
   "abilityD20TestEffect",
   "countedConditionEffect",
@@ -82,6 +89,7 @@ export const SAVING_THROW_BONUS_SOURCES = [
   "turnConstraint",
   "cover",
   "emanationAura",
+  "wornItem",
 ] as const;
 export type SavingThrowBonusSource =
   (typeof SAVING_THROW_BONUS_SOURCES)[number];
@@ -135,8 +143,30 @@ export type SavingThrowProcedureSources = {
   >[];
 };
 
+/**
+ * What a saving throw is made against, for the rules that name it. An active
+ * effect several kinds of procedure can leave is as magical as the procedure
+ * that left it, which the collector looks up.
+ */
+export type SavingThrowAgainst =
+  | BattleMagicalEffectSource
+  | { readonly kind: "nonmagicalEffect" }
+  | {
+      readonly kind: "activeEffect";
+      readonly effect: Pick<
+        BattleActiveEffectSource,
+        "sourceCombatantId" | "sourceProcedureRef"
+      >;
+    };
+
+/** A saving throw no rule labels magical: a weapon, a trait, damage taken. */
+export const AGAINST_NONMAGICAL_EFFECT = {
+  kind: "nonmagicalEffect",
+} as const satisfies SavingThrowAgainst;
+
 export type SavingThrowContext = {
   readonly ability: Ability;
+  readonly against: SavingThrowAgainst;
   /** The conditions this save avoids or ends, when it names any. */
   readonly avoidsConditions?: ReadonlyNonEmptyArray<Condition>;
   readonly spellSaveRollModeRule?: SpellSaveRollModeRuleContext;
@@ -237,6 +267,49 @@ function passiveFeatureContributions(
   return execution === undefined
     ? []
     : rollModeContributions("passiveFeature", execution.savingThrow.mode);
+}
+
+function savingThrowIsAgainstMagicalEffect(
+  state: BattleState,
+  against: SavingThrowAgainst,
+): boolean {
+  return Match.value(against).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      spell: () => true,
+      magicItem: () => true,
+      otherMagicalEffect: () => true,
+      nonmagicalEffect: () => false,
+      activeEffect: ({ effect }) => {
+        const source = state.combatants.get(effect.sourceCombatantId);
+        return (
+          source !== undefined &&
+          creatureRetainedSpellProcedureExecution(
+            source,
+            effect.sourceProcedureRef,
+          ) !== undefined
+        );
+      },
+    }),
+  );
+}
+
+// Magic Resistance, on the creature's own Stat Block or its Wild Shape form's.
+function statBlockTraitContributions(
+  state: BattleState,
+  target: BattleCreatureState,
+  against: SavingThrowAgainst,
+): readonly RollModeContribution[] {
+  return combatantStatBlockSavingThrowRollModes(state, target).flatMap(
+    ({ mode, predicate }) =>
+      Match.value(predicate).pipe(
+        Match.when("againstSpellOrOtherMagicalEffect", () =>
+          savingThrowIsAgainstMagicalEffect(state, against),
+        ),
+        Match.exhaustive,
+      )
+        ? rollModeContributions("statBlockTrait", mode)
+        : [],
+  );
 }
 
 type EffectRollModeSource = (
@@ -459,6 +532,7 @@ function targetCarriedContributions(
     ...targetConditionContributions(state, target, ability),
     ...automaticFailureContributions(state, target, ability),
     ...passiveFeatureContributions(state, target, ability, avoidsConditions),
+    ...statBlockTraitContributions(state, target, context.against),
     ...target.activeEffects.flatMap((effect) =>
       activeEffectRollModeContributions(effect, ability, avoidsConditions),
     ),
@@ -478,6 +552,19 @@ function emanationAuraContributions(
   return emanationAuraSavingThrowTerms(state, target).map((term) => ({
     role: "bonus",
     source: "emanationAura",
+    bonus: { kind: "rollModifier", targetId: target.combatantId, ...term },
+  }));
+}
+
+// The bonus of a magic item the target wears (Ring of Protection), which
+// reaches every saving throw.
+function wornItemContributions(
+  state: BattleState,
+  target: BattleCreatureState,
+): readonly SavingThrowContribution[] {
+  return wornItemSavingThrowTerms(state, target).map((term) => ({
+    role: "bonus",
+    source: "wornItem",
     bonus: { kind: "rollModifier", targetId: target.combatantId, ...term },
   }));
 }
@@ -512,6 +599,7 @@ export function savingThrowContributions(
     ...spellSaveRuleContributions(state, target, context.spellSaveRollModeRule),
     ...turnConstraintBonusContributions(state, target, context.ability),
     ...emanationAuraContributions(state, target),
+    ...wornItemContributions(state, target),
     ...emanationAuraRollModeContributions(state, target),
   ];
 }
@@ -638,7 +726,10 @@ export function strengthOrDexteritySavingThrowChoices(
   targetId: CombatantId,
   avoidsConditions?: ReadonlyNonEmptyArray<Condition>,
 ): BattleStrengthOrDexteritySavingThrowChoices {
-  const context = avoidsConditions === undefined ? {} : { avoidsConditions };
+  const context = {
+    against: AGAINST_NONMAGICAL_EFFECT,
+    ...(avoidsConditions === undefined ? {} : { avoidsConditions }),
+  };
   return [
     {
       ability: "str",

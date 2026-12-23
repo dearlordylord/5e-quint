@@ -28,7 +28,10 @@ import { collectedArmorClass } from "./battle-reducer/armor-class-collector.ts";
 import { combatantCanTakeReactions } from "./battle-reducer/creature-state.ts";
 import { SAVE_GATED_TURN_CONSTRAINT_SOMATIC_FAILURE_PERCENT } from "./battle-reducer/domain-constants.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
-import { savingThrowTargetModifiers } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import {
   attackRollFill,
   attackTargetFill,
@@ -181,7 +184,7 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
     expect(
       savingThrowTargetModifiers(
         cast.state,
-        { ability: "dex" },
+        { ability: "dex", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetBonuses,
     ).toEqual([
@@ -196,7 +199,7 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
     expect(
       savingThrowTargetModifiers(
         cast.state,
-        { ability: "wis" },
+        { ability: "wis", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetBonuses,
     ).toEqual([]);
@@ -327,7 +330,7 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
     expect(
       savingThrowTargetModifiers(
         saved.state,
-        { ability: "dex" },
+        { ability: "dex", against: AGAINST_NONMAGICAL_EFFECT },
         "everyCombatant",
       ).targetBonuses,
     ).toEqual([]);

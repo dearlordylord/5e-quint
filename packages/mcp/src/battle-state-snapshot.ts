@@ -1,5 +1,6 @@
 import {
   requiredInitiativeRollModeForCombatant,
+  initiativeItemBonusForCombatant,
   snapshotBattle,
   type BattleState,
 } from "@dnd/battle-runtime";
@@ -43,6 +44,8 @@ export function battleStateSnapshot(
             {
               combatantId,
               initiative: combatant.initiative,
+              itemBonus:
+                initiativeItemBonusForCombatant(battle, combatantId) ?? 0,
               rollMode:
                 requiredInitiativeRollModeForCombatant(battle, combatantId) ??
                 "normal",

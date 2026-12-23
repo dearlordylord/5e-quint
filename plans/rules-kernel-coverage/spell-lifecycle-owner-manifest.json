@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "e9529da1fdebb6516b1c5ad0b536eedc5a0fa2a6",
+    "registryCommit": "d20d8aae6cb402c36ad32460ac4680c26b1e028a",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "4059da291709d7ccb409f8cc2611e3405c976151f4a269865c75ecb9b9dd4ca5"
+        "sha256": "514a07900db928247b91736a1a9b7fc5904351644c6fa4842a4afaef35eff73b"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "c7c87cb5f147cbccd4480cd873ce00ac512037c34e32d2d301644591b26b2141"
+        "sha256": "7c5ed3c86fede12caa925414a002b6df8c25c1d3cd65cb43030fc02a37df77de"
       }
     ]
   },
@@ -100,7 +100,10 @@
     "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
     "BATTLE.SPELL.CURSE_EFFECTS",
     "BATTLE.SPELL.DOMINATION",
-    "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+    "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+    "BATTLE.SPELL.DIRECTED_MOVEMENT",
+    "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR",
+    "BATTLE.SPELL.TURN_START_POISON_AREA"
   ],
   "obligationGroups": {
     "directMigratedAdapters": [
@@ -164,7 +167,10 @@
       "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
       "BATTLE.SPELL.CURSE_EFFECTS",
       "BATTLE.SPELL.DOMINATION",
-      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "BATTLE.SPELL.DIRECTED_MOVEMENT",
+      "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR",
+      "BATTLE.SPELL.TURN_START_POISON_AREA"
     ],
     "ongoingPersistentAndActiveEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -227,7 +233,10 @@
       "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
       "BATTLE.SPELL.CURSE_EFFECTS",
       "BATTLE.SPELL.DOMINATION",
-      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "BATTLE.SPELL.DIRECTED_MOVEMENT",
+      "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR",
+      "BATTLE.SPELL.TURN_START_POISON_AREA"
     ],
     "activeEffects": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -290,7 +299,10 @@
       "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
       "BATTLE.SPELL.CURSE_EFFECTS",
       "BATTLE.SPELL.DOMINATION",
-      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "BATTLE.SPELL.DIRECTED_MOVEMENT",
+      "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR",
+      "BATTLE.SPELL.TURN_START_POISON_AREA"
     ],
     "spatialHazards": [
       "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
@@ -387,7 +399,10 @@
       "BATTLE.SPELL.DEMIPLANE_TRANSPORT",
       "BATTLE.SPELL.CURSE_EFFECTS",
       "BATTLE.SPELL.DOMINATION",
-      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"
+      "BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE",
+      "BATTLE.SPELL.DIRECTED_MOVEMENT",
+      "BATTLE.SPELL.ROLLED_TURN_BEHAVIOR",
+      "BATTLE.SPELL.TURN_START_POISON_AREA"
     ]
   },
   "sourceOrPurePaths": [
@@ -412,6 +427,7 @@
     "packages/battle-runtime/battle-runtime-duplicate-hit-interception.qnt",
     "packages/battle-runtime/battle-runtime-end-of-turn-light-expiration.qnt",
     "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+    "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt",
     "packages/battle-runtime/battle-runtime-falling-creature-mitigation-reaction.qnt",
     "packages/battle-runtime/battle-runtime-feather-fall.qnt",
     "packages/battle-runtime/battle-runtime-fighter-ongoing-feature-lifecycle.qnt",
@@ -542,6 +558,8 @@
     "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
     "packages/battle-runtime/src/battle-reducer/dash-away-condition.ts",
     "packages/battle-runtime/src/battle-reducer/direct-condition-lifecycle.ts",
+    "packages/battle-runtime/src/battle-reducer/directed-move-discovery.ts",
+    "packages/battle-runtime/src/battle-reducer/directed-move-procedures.ts",
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts",
     "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
     "packages/battle-runtime/src/battle-reducer/duplicate-hit-interception.ts",
@@ -556,6 +574,7 @@
     "packages/battle-runtime/src/battle-reducer/interrupt-continuation.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-execution.ts",
     "packages/battle-runtime/src/battle-reducer/interrupt-lifecycle.ts",
+    "packages/battle-runtime/src/battle-reducer/later-spell-damage.ts",
     "packages/battle-runtime/src/battle-reducer/linked-defense-damage-share.ts",
     "packages/battle-runtime/src/battle-reducer/magic-suppression-action-interdiction.ts",
     "packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts",
@@ -570,12 +589,15 @@
     "packages/battle-runtime/src/battle-reducer/ready-trigger.ts",
     "packages/battle-runtime/src/battle-reducer/ready.ts",
     "packages/battle-runtime/src/battle-reducer/replay-continuation.ts",
+    "packages/battle-runtime/src/battle-reducer/rolled-turn-behavior-suppression.ts",
+    "packages/battle-runtime/src/battle-reducer/rolled-turn-behavior.ts",
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-facts.ts",
     "packages/battle-runtime/src/battle-reducer/save-gated-turn-constraint-runtime.ts",
     "packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts",
     "packages/battle-runtime/src/battle-reducer/spell-cast-interrupt-frame.ts",
     "packages/battle-runtime/src/battle-reducer/spell-condition-effects-helpers.ts",
     "packages/battle-runtime/src/battle-reducer/spell-created-held-object.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-curse-damage.ts",
     "packages/battle-runtime/src/battle-reducer/spell-curse.ts",
     "packages/battle-runtime/src/battle-reducer/spell-effect-cleanup-procedures.ts",
     "packages/battle-runtime/src/battle-reducer/spell-end-target-state.ts",
@@ -609,6 +631,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-condition.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-damage.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-rolled-turn-behavior.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-turn-constraint-bundle.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/saving-throw-advantage-and-maximized-healing.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/scalar-buff.ts",
@@ -619,6 +642,7 @@
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-hosted-weapon-attack.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/stationary-persistent-area-save-damage.ts",
+    "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-start-poison-persistent-area.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/unhindered-movement.ts",
     "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/weapon-damage-rider.ts",
     "packages/battle-runtime/src/battle-reducer/spell-turn-resources.ts",
@@ -641,9 +665,11 @@
     "packages/battle-runtime/src/battle-reducer/staged-condition-repeat-save.ts",
     "packages/battle-runtime/src/battle-reducer/statblock.ts",
     "packages/battle-runtime/src/battle-reducer/targeting-save-interdiction.ts",
+    "packages/battle-runtime/src/battle-reducer/turn-action-bar.ts",
     "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
     "packages/battle-runtime/src/battle-reducer/turn-order-advance.ts",
     "packages/battle-runtime/src/battle-reducer/unit-features.ts",
+    "packages/battle-runtime/src/battle-reducer/weapon-attack-duplicate-hit.ts",
     "packages/battle-runtime/src/battle-runtime-transaction.ts",
     "packages/battle-runtime/src/battle-state-execution.ts",
     "packages/battle-runtime/src/battle-subjects.ts",
@@ -662,17 +688,20 @@
     "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-defensive-effect-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-directed-move.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-domination.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-slow-active-penalties-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
+    "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt",
     "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
     "packages/shared-algebras/proofs/rule-core/triggered-armor-defense.qnt",
     "packages/shared-algebras/src/action-economy-algebra.ts",
@@ -707,6 +736,7 @@
     "packages/battle-runtime/src/battle-runtime-mage-armor-and-armor-of-shadows.test.ts",
     "packages/battle-runtime/src/battle-runtime-reaction-graze.test.ts",
     "packages/battle-runtime/src/battle-runtime-transaction-unwind.test.ts",
+    "packages/battle-runtime/src/bestow-curse-damage.test.ts",
     "packages/battle-runtime/src/blur-attack-roll-defense-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/cloudkill-area-hazard.mbt.test.ts",
     "packages/battle-runtime/src/cloudkill-strong-wind-dispersal.test.ts",
@@ -737,12 +767,14 @@
     "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
     "packages/battle-runtime/src/levitated-creature-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/magical-darkness-point-origin-lifecycle.mbt.test.ts",
+    "packages/battle-runtime/src/mirror-image-attack-routes.test.ts",
     "packages/battle-runtime/src/mirror-image-hit-interception.mbt.test.ts",
     "packages/battle-runtime/src/moonbeam-movable-zone.mbt.test.ts",
     "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
     "packages/battle-runtime/src/ray-of-enfeeblement-lifecycle.mbt.test.ts",
     "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts",
     "packages/battle-runtime/src/roll-modifier-active-effects.mbt.test.ts",
+    "packages/battle-runtime/src/rolled-turn-behavior.mbt.test.ts",
     "packages/battle-runtime/src/rule-core-reactions.mbt.test.ts",
     "packages/battle-runtime/src/rule-core-spells.mbt.test.ts",
     "packages/battle-runtime/src/scalar-buff-active-effects.mbt.test.ts",
@@ -766,6 +798,8 @@
     "packages/battle-runtime/src/unit-profile-admission-blur.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-calm-emotions.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-cloudkill-area-hazard.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-compulsion.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-confusion.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-damage-spells.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-darkness.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-death-ward.test.ts",
@@ -793,6 +827,8 @@
     "packages/battle-runtime/src/unit-profile-admission-shining-smite.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-sleet-storm-area-hazard.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-slow-active-penalties.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts",
+    "packages/battle-runtime/src/unit-profile-admission-stoneskin.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-true-strike-and-divine-smite.test.ts",
     "packages/battle-runtime/src/unit-profile-admission-weapon-override-and-rider-spells.test.ts",
     "packages/battle-runtime/src/warding-bond-damage-sharing.mbt.test.ts",
@@ -849,6 +885,7 @@
     "packages/battle-runtime/battle-runtime-warding-bond-damage-sharing.mbt.qnt",
     "packages/battle-runtime/battle-runtime-weapon-hosted-attack-and-riders.mbt.qnt",
     "packages/battle-runtime/battle-runtime-web-restraint-hazard.mbt.qnt",
+    "packages/battle-runtime/rolled-turn-behavior.mbt.qnt",
     "packages/battle-runtime/rule-core-reactions.mbt.qnt",
     "packages/battle-runtime/rule-core-spell-defensive-effect.mbt.qnt",
     "packages/battle-runtime/spell-curse.mbt.qnt",
@@ -858,13 +895,13 @@
   "qntOwnerAccounting": {
     "unit": "Unique qntOwners resolved through qnt-owner-roles.jsonl; semantic-core is the only QNT authority class.",
     "counts": {
-      "semanticCore": 145,
+      "semanticCore": 149,
       "bridge": 4,
       "mbtFixture": 3,
       "proofOnly": 12,
       "selectedIdentityTrace": 0,
       "unregistered": 0,
-      "totalResolvedOwnerPaths": 164
+      "totalResolvedOwnerPaths": 168
     },
     "semanticCorePaths": [
       "packages/battle-runtime/battle-runtime-acid-arrow.qnt",
@@ -888,6 +925,7 @@
       "packages/battle-runtime/battle-runtime-duplicate-hit-interception.qnt",
       "packages/battle-runtime/battle-runtime-end-of-turn-light-expiration.qnt",
       "packages/battle-runtime/battle-runtime-end-of-turn-rider-expiration.qnt",
+      "packages/battle-runtime/battle-runtime-faerie-fire-attacker-sight.qnt",
       "packages/battle-runtime/battle-runtime-falling-creature-mitigation-reaction.qnt",
       "packages/battle-runtime/battle-runtime-feather-fall.qnt",
       "packages/battle-runtime/battle-runtime-fighter-ongoing-feature-lifecycle.qnt",
@@ -999,17 +1037,20 @@
       "packages/shared-algebras/proofs/rule-core/spell-damage-zero-hit-point-protection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-defensive-effect-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-demiplane-transport.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-directed-move.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-domination.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-drop-and-dash-away.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-end-turn-save-or-damage-again.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-maximized-healing-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-rolled-turn-behavior-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-scalar-buff-projection-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-sleep-repeat-save-lifecycle-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-slow-active-penalties-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-staged-save-condition-lifecycle-core.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
+      "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt",
       "packages/shared-algebras/proofs/rule-core/spell-unhindered-movement.qnt",
       "packages/shared-algebras/proofs/rule-core/triggered-armor-defense.qnt"
     ],
@@ -1086,10 +1127,10 @@
     }
   ],
   "pathCounts": {
-    "obligationCount": 70,
-    "sourceOrPure": 286,
-    "parityOrFixture": 123,
-    "qntFixtureSpec": 50,
+    "obligationCount": 73,
+    "sourceOrPure": 300,
+    "parityOrFixture": 130,
+    "qntFixtureSpec": 51,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

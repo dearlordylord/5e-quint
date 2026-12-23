@@ -1,5 +1,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.weapon-mastery-vex
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.WEAPON_MASTERY_VEX
+import { battleStateWithMagicResistanceForTest } from "./magic-resistance.test-support.ts";
+import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import { Result } from "effect";
 import { battleAmmunitionStock } from "./battle-ammunition.ts";
 import {
@@ -55,7 +57,13 @@ import {
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { classLevel, difficultyClass, movementFeet } from "@dnd/shared/types";
+import {
+  classLevel,
+  difficultyClass,
+  movementFeet,
+  OwnedItemInstanceIdSchema,
+} from "@dnd/shared/types";
+import type { WornItem } from "@dnd/shared-algebras/worn-item-algebra";
 import type { BattleRuntimeSession } from "./index.ts";
 import {
   attackDamageDispositionFill,
@@ -1144,6 +1152,17 @@ describe("battle runtime: Cunning Strike", () => {
       holes: battleResolutionHolesForTest(repeatSaveRequest),
     });
     const repeatSave = requireHole(repeatSaveRequest, "savingThrowOutcome");
+    // ASSUMPTIONS.md A136: the poison isn't magical, so Magic Resistance
+    // doesn't reach the save that ends it.
+    expect(
+      requireHole(
+        endTurn({
+          state: battleStateWithMagicResistanceForTest(targetTurn, goblinId),
+          actorId: goblinId,
+        }),
+        "savingThrowOutcome",
+      ).targetRollModes,
+    ).toEqual([]);
     const failedRepeatSave = requireResolved(
       endTurn({
         state: targetTurn,
@@ -1243,6 +1262,36 @@ describe("battle runtime: Cunning Strike", () => {
     ).state;
 
     expect(resolved.combatants.get(goblinId)?.activeEffects).toEqual([]);
+  });
+
+  // RAW: magic-items.md, "Periapt of Proof against Poison": "While you wear it,
+  // you have Immunity to the Poisoned condition".
+  test("Poison gives a target who wears a Periapt of Proof against Poison no condition", () => {
+    const window = cunningStrikeDamageWindow("poison", {
+      targetWornItem: {
+        instanceId: OwnedItemInstanceIdSchema.make("periapt:one"),
+        unitId: unitId("magic_item_periapt_of_proof_against_poison"),
+        benefits: [{ kind: "conditionImmunity", condition: "poisoned" }],
+      },
+    });
+    const resolve = (...fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: window.state,
+        subject: window.subject,
+        fills: [...window.damageAppliedFills, ...fills],
+      });
+    const kit = toolPossessionFactsFill(
+      requireHole(resolve(), "toolPossessionFacts"),
+      ["poisoners_kit"],
+    );
+    const failedSave = savingThrowOutcomeFill(
+      requireHole(resolve(kit), "savingThrowOutcome"),
+      [{ targetId: goblinId, succeeded: false, withoutRoll: true as const }],
+    );
+    const { state } = requireResolved(resolve(kit, failedSave));
+    expect(state.combatants.get(goblinId)).toMatchObject({
+      activeEffects: [],
+    });
   });
 
   test("asks every end-of-turn condition save together, then counted saves", () => {
@@ -1436,21 +1485,29 @@ describe("battle runtime: Cunning Strike", () => {
       message: "Cunning Strike movement does not provoke Opportunity Attacks.",
     });
 
+    const fills = [
+      ...window.damageAppliedFills,
+      movementFill(move, {
+        distanceFeet: 15,
+        provokedOpportunityAttacks: [],
+      }),
+    ];
     const resolved = requireResolved(
       resolveBattleSubject({
         state: window.state,
         subject: window.subject,
-        fills: [
-          ...window.damageAppliedFills,
-          movementFill(move, {
-            distanceFeet: 15,
-            provokedOpportunityAttacks: [],
-          }),
-        ],
+        fills,
       }),
     );
     expect(resolved.state.combatants.get(fighterId)).toMatchObject({
       movementSpentFeet: movementFeet(0),
+    });
+    expectRouteKeepsFromFrightenedSource({
+      state: window.state,
+      subject: window.subject,
+      fills,
+      moverId: fighterId,
+      sourceId: goblinId,
     });
   });
 });
@@ -1754,6 +1811,8 @@ type CunningStrikeBattleInput = {
   readonly targetSizeChangeDirection?: "increase" | "decrease";
   readonly targetConcentrating?: boolean;
   readonly targetStatBlock?: ReturnType<typeof statBlockRecord>;
+  /** A character target who wears this magic item. */
+  readonly targetWornItem?: WornItem;
   readonly withOffHandAttack?: boolean;
   readonly withSneakAttackAlly?: boolean;
   readonly withSupremeSneak?: boolean;
@@ -2395,13 +2454,22 @@ function cunningStrikeBattle(
                 spellSlots: [{ spellLevel: 3, count: 1 }],
               }),
             })
-          : statBlockCreatureInit({
-              initiative: 10,
-              tempHp: 40,
-              ...(input.targetStatBlock === undefined
-                ? {}
-                : { statBlock: input.targetStatBlock }),
-            }),
+          : input.targetWornItem !== undefined
+            ? characterSeed({
+                combatantId: goblinId,
+                displayName: "Worn Item Cunning Strike Target",
+                initiative: 10,
+                tempHp: 40,
+                attack: null,
+                selectedLoadout: { wornItems: [input.targetWornItem] },
+              })
+            : statBlockCreatureInit({
+                initiative: 10,
+                tempHp: 40,
+                ...(input.targetStatBlock === undefined
+                  ? {}
+                  : { statBlock: input.targetStatBlock }),
+              }),
     ],
   });
   const session =

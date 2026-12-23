@@ -9,6 +9,19 @@ import {
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { Result } from "effect";
 
+import type { CharacterSheet, SheetBuildHistory } from "./sheet-types.ts";
+import { isCharacterSheetWithSpellSlots } from "./spell-slots.ts";
+
+/** The sheet with this equipment; its build and spell state stay paired. */
+export function characterSheetWithEquipment<History extends SheetBuildHistory>(
+  sheet: CharacterSheet<History>,
+  equipment: CharacterBuildProjection["equipment"],
+): CharacterSheet<History> {
+  return isCharacterSheetWithSpellSlots(sheet)
+    ? { ...sheet, build: { ...sheet.build, equipment } }
+    : { ...sheet, build: { ...sheet.build, equipment } };
+}
+
 export type CharacterSheetEquipmentLoadoutPatch = {
   readonly heldItem?: NonNullable<CharacterBuildLoadout["heldItem"]> | null;
   readonly armor?: CharacterEquipmentItemId<"armor"> | null;
@@ -17,6 +30,8 @@ export type CharacterSheetEquipmentLoadoutPatch = {
   readonly offHandWeapon?: {
     readonly itemId: CharacterEquipmentItemId<"off">;
   } | null;
+  /** Every item the character now wears, not only the ones it puts on. */
+  readonly wornItems?: NonNullable<CharacterBuildLoadout["wornItems"]> | null;
 };
 
 export type CharacterSheetEquipmentLoadoutIssue =
@@ -99,6 +114,11 @@ function mergeEquipmentLoadout(
       patch.offHandWeapon,
       Object.prototype.hasOwnProperty.call(patch, "offHandWeapon"),
     ),
+    wornItems: mergeEquipmentLoadoutField(
+      current.wornItems,
+      patch.wornItems,
+      Object.prototype.hasOwnProperty.call(patch, "wornItems"),
+    ),
   };
   return {
     ...(next.heldItem === undefined ? {} : { heldItem: next.heldItem }),
@@ -108,6 +128,7 @@ function mergeEquipmentLoadout(
     ...(next.offHandWeapon === undefined
       ? {}
       : { offHandWeapon: next.offHandWeapon }),
+    ...(next.wornItems === undefined ? {} : { wornItems: next.wornItems }),
   };
 }
 

@@ -73,6 +73,10 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
       ),
     )
     .pipe(
+      byBattleFillKind(
+        "directedMoveDirectionChoice",
+        () => "directedMoveDirectionChoice" as const,
+      ),
       byBattleFillKind("heldObjectFacts", () => "heldObjectFacts" as const),
       byBattleFillKind(
         "frightenedSourceSight",
@@ -225,8 +229,8 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         () => "weaponDropPosition" as const,
       ),
       byBattleFillKind(
-        "consumableHealingRecipient",
-        () => "consumableHealingRecipient" as const,
+        "consumableRecipient",
+        () => "consumableRecipient" as const,
       ),
       byBattleFillKind(
         "cantripDamageTemporaryHitPointsRecipient",
@@ -479,6 +483,7 @@ function runtimeCommandSubjectKind(
         "directionalPersistentAreaDirectionChange",
         () => "runtimeEffectControl" as const,
       ),
+      byCommand("designateDirectedMove", () => "runtimeEffectControl" as const),
     )
     .pipe(
       byCommand("startTurn", () => "runtimeTurnBoundary" as const),
@@ -529,6 +534,8 @@ function runtimeCommandSubjectKind(
         "replaceSelfTransformationMode",
         () => "runtimeTransformationMode" as const,
       ),
+    )
+    .pipe(
       byCommand(
         "executeCompelledGrovel",
         () => "runtimeCompelledAction" as const,
@@ -545,6 +552,7 @@ function runtimeCommandSubjectKind(
         "executeCompelledFlee",
         () => "runtimeCompelledAction" as const,
       ),
+      byCommand("executeDirectedMove", () => "runtimeCompelledAction" as const),
       byCommand("endConcentration", () => "runtimeEffectCleanup" as const),
     )
     .pipe(
@@ -596,8 +604,8 @@ function runtimeCommandSubjectKind(
         () => "runtimeSpellSlotForFeatureUseExchange" as const,
       ),
       byCommand(
-        "consumeHeldHealingPotion",
-        () => "runtimeCommandConsumeHeldHealingPotion" as const,
+        "consumeHeldPotion",
+        () => "runtimeCommandConsumeHeldPotion" as const,
       ),
       byCommand(
         "activateHeldItemCharge",
