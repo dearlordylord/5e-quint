@@ -91,11 +91,7 @@ export function resolveFrightenedSourceSight(input: {
       message: "Source-of-fear sight answer is not for the current roll.",
     };
   const facts = fill.value.sourceFacts;
-  if (
-    facts.length !== hole.sourceIds.length ||
-    new Set(facts.map((f) => f.sourceId)).size !== facts.length ||
-    facts.some((f) => !hole.sourceIds.includes(f.sourceId))
-  )
+  if (!factsNameEverySource(facts, hole.sourceIds))
     return {
       tag: "invalid",
       message:
@@ -135,6 +131,18 @@ export function resolveFrightenedSourceSight(input: {
       },
     },
   };
+}
+
+/** Table facts must name the current sources without omissions or duplicates. */
+function factsNameEverySource(
+  facts: BattleFrightenedSourceSightWitness["sourceFacts"],
+  sourceIds: readonly CombatantId[],
+): boolean {
+  return (
+    facts.length === sourceIds.length &&
+    new Set(facts.map((fact) => fact.sourceId)).size === facts.length &&
+    facts.every((fact) => sourceIds.includes(fact.sourceId))
+  );
 }
 
 /** Only the current subject's most recently qualified roll can supply this source. */
