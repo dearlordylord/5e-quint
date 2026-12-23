@@ -1,13 +1,12 @@
-import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import type {
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { Match } from "effect";
-import { combatantConditions } from "./combatant-conditions.ts";
 import { combatantStateSenses } from "./observer-senses.ts";
 import {
+  gatherObserverFacts,
   gatherObserverSightFacts,
   resolveObserverSight,
   resolveObserverLocation,
@@ -56,14 +55,14 @@ export function casterSeesPoint(input: {
   return (
     caster !== undefined &&
     resolveObserverSight({
-      observerBlinded: hasCondition(
-        combatantConditions(state, caster),
-        "blinded",
+      ...gatherObserverFacts(
+        state,
+        caster,
+        casterSenses(state, caster, battleObserverSenses),
       ),
       targetHidden: false,
       targetInvisible: false,
-      observerSeesInvisible: false,
-      senses: casterSenses(state, caster, battleObserverSenses),
+      targetEthereal: false,
       spatial: sightFacts,
     }).tag === "sees"
   );
