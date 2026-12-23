@@ -1,3 +1,4 @@
+import { combatantSenses } from "./observer-senses.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 import {
@@ -128,6 +129,7 @@ import {
 } from "./triggered-use-stage.ts";
 import {
   targetingSaveInterdictionCheck,
+  fillsWithMovedTarget,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
@@ -660,12 +662,12 @@ export function resolveChainedSpellAttackDamageAct(
           replacement: interdictionCheck,
         });
 
-      const fills = input.input.fills
-        .filter((fill) => fill.kind !== "targetingSaveInterdictionOutcome")
-        .map(
-          (fill): BattleFill =>
-            fill === originalTargetFill ? replacementTargetFill : fill,
-        );
+      const fills = fillsWithMovedTarget({
+        fills: input.input.fills,
+        outcomeFill: interdictionCheck.outcomeFill,
+        originalFill: originalTargetFill,
+        movedFill: replacementTargetFill,
+      });
       const replacementFillSet = chainedSpellFillSet(
         fills,
         input.invocation,

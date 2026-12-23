@@ -127,6 +127,7 @@ import {
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import {
   targetingSaveInterdictionCheck,
+  fillsWithMovedTarget,
   targetChoiceFillAfterAttackRedirectionWardAttackRollReplacement,
 } from "./targeting-save-interdiction.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
@@ -684,12 +685,12 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
           replacement: interdictionCheck,
         });
 
-      const fills = input.input.fills
-        .filter((fill) => fill.kind !== "targetingSaveInterdictionOutcome")
-        .map(
-          (fill): BattleFill =>
-            fill === originalTargetFill ? replacementTargetFill : fill,
-        );
+      const fills = fillsWithMovedTarget({
+        fills: input.input.fills,
+        outcomeFill: interdictionCheck.outcomeFill,
+        originalFill: originalTargetFill,
+        movedFill: replacementTargetFill,
+      });
       const fillSet = spellFillSet(
         fills,
         input.invocation,

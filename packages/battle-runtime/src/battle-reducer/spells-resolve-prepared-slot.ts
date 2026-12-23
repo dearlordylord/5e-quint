@@ -69,6 +69,8 @@ import { invalidResult } from "./result-helpers.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { spellCastInterruptFrame } from "./spell-cast-interrupt-frame.ts";
 import {
+  allocationsWithMovedTarget,
+  fillsWithMovedTarget,
   battleStateAfterTargetActionEarlyEndForActor,
   targetingSaveInterdictionCheck,
 } from "./targeting-save-interdiction.ts";
@@ -260,21 +262,11 @@ export function resolvePreparedSlotSpellAct(input: {
       );
     }
     /* v8 ignore stop -- @preserve */
-    const allocationCounts = new Map<CombatantId, number>();
-    for (const currentAllocation of targetAllocation.allocations) {
-      const targetId =
-        currentAllocation.targetId === allocation.targetId
-          ? replacementTarget.combatantId
-          : currentAllocation.targetId;
-      allocationCounts.set(
-        targetId,
-        (allocationCounts.get(targetId) ?? 0) + currentAllocation.count,
-      );
-    }
-    const allocations = Array.from(allocationCounts, ([targetId, count]) => ({
-      targetId,
-      count,
-    }));
+    const allocations = allocationsWithMovedTarget(
+      targetAllocation.allocations,
+      allocation.targetId,
+      replacementTarget.combatantId,
+    );
     const spatialFacts = [
       ...originalAllocationFill.spatialFacts.filter(
         (fact) =>
@@ -282,18 +274,16 @@ export function resolvePreparedSlotSpellAct(input: {
       ),
       ...replacementFacts,
     ];
-    const fills = input.input.fills
-      .filter((fill) => fill.kind !== "targetingSaveInterdictionOutcome")
-      .map(
-        (fill): BattleFill =>
-          fill === originalAllocationFill
-            ? {
-                ...fill,
-                value: { allocations },
-                spatialFacts,
-              }
-            : fill,
-      );
+    const fills = fillsWithMovedTarget({
+      fills: input.input.fills,
+      outcomeFill: interdictionCheck.outcomeFill,
+      originalFill: originalAllocationFill,
+      movedFill: {
+        ...originalAllocationFill,
+        value: { allocations },
+        spatialFacts,
+      },
+    });
     const fillSet = spellFillSet(
       fills,
       input.invocation,

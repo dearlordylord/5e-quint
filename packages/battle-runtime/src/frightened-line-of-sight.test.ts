@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.PERCEPTION.OBSERVER_SIGHT BATTLE.CONDITION.FRIGHTENED_SOURCE
+// KERNEL-COVERAGE: parity-witness BATTLE.ATTACK.ROLL_MODE_COLLECTOR BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR
 // Paul's source-sight matrix exercised through the integrated exact-roll witness protocol.
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
