@@ -2,6 +2,16 @@
 
 ## 0.2.0 — unreleased
 
+- Stinking Cloud runs in battle, through `persistentAreaSaveComposite`. Its
+  invocations now carry a `hazard`: `proneAndConcentrationLoss` for Sleet
+  Storm, `poisonedWithoutActions` for Stinking Cloud, whose area is a Sphere
+  (`anchoredPointOriginSphereArea`). A creature that starts its turn in the
+  cloud makes a Constitution save with `persistentAreaSaveCompositeSave`. If it
+  fails, it is Poisoned until that turn ends and can take no action or Bonus
+  Action while it is (ASSUMPTIONS A139). `endPersistentAreaTraitForEnvironment`
+  disperses the cloud in a strong wind. A battle state's turn resources gain
+  the required field `actionAndBonusActionBarred`.
+
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in
@@ -47,7 +57,6 @@
   `spatialMeleeSpellAttackProxyTargetWithinReach`, which measures from the
   force. A hit redirected to a Mirror Image duplicate is a Critical Hit only by
   its roll.
-
 
 - Beacon of Hope joins the SRD unit catalog and runs in battle, as the new
   spell procedure `savingThrowAdvantageAndMaximizedHealing`. The caster picks

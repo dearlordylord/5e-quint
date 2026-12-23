@@ -2457,11 +2457,11 @@ const GenericSavingThrowHoleBaseMembers = [
       areaId: BattleAreaId,
       trigger: Schema.Literals(["entersArea", "startsTurnInArea"]),
       save: Schema.Struct({
-        ability: Schema.Literal("dex"),
+        ability: Schema.Literals(["dex", "con"]),
         dc: DcSourceSchema,
       }),
     }),
-    ability: Schema.Literal("dex"),
+    ability: Schema.Literals(["dex", "con"]),
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),

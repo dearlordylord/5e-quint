@@ -736,15 +736,36 @@ export function spellProcedureExecution(
         targeting: value.targeting,
         ...projectCastingFacts(value),
       }),
-      persistentAreaSaveComposite: (value) => ({
-        ability: value.ability,
-        dc: value.dc,
-        durationTicks: value.durationTicks,
-        procedure: value.procedure,
-        rangeFeet: value.rangeFeet,
-        targeting: value.targeting,
-        ...projectCastingFacts(value),
-      }),
+      persistentAreaSaveComposite: (value) => {
+        const shared = {
+          dc: value.dc,
+          durationTicks: value.durationTicks,
+          procedure: value.procedure,
+          rangeFeet: value.rangeFeet,
+          ...projectCastingFacts(value),
+        };
+        return Match.value(value).pipe(
+          Match.when(
+            { hazard: { kind: "proneAndConcentrationLoss" } },
+            ({ ability, hazard, targeting }) => ({
+              ...shared,
+              ability,
+              hazard,
+              targeting,
+            }),
+          ),
+          Match.when(
+            { hazard: { kind: "poisonedWithoutActions" } },
+            ({ ability, hazard, targeting }) => ({
+              ...shared,
+              ability,
+              hazard,
+              targeting,
+            }),
+          ),
+          Match.exhaustive,
+        );
+      },
       stagedSaveCondition: (value) => ({
         ability: value.ability,
         automaticSuccessPredicates: value.automaticSuccessPredicates,

@@ -20,8 +20,8 @@
       "spell-level-5": 88
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 59,
-      "catalog-only/dead-for-now": 47,
+      "catalog-installed-owner-evidence-present": 60,
+      "catalog-only/dead-for-now": 46,
       "missing-authored-runtime-closed": 8
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
@@ -36,8 +36,8 @@
       "spell-level": 667
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 678,
-      "accepted-no-battle-effect": 396,
+      "accepted": 681,
+      "accepted-no-battle-effect": 393,
       "owner-evidence-required": 2,
       "partial-battle-runtime": 3
     },
@@ -57,9 +57,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 682,
+      "catalog-installed-owner-evidence-present": 685,
       "catalog-installed-owner-evidence-required": 2,
-      "catalog-only/dead-for-now": 264,
+      "catalog-only/dead-for-now": 261,
       "missing-authored-runtime-closed": 11,
       "non-runtime": 120
     },
@@ -97,9 +97,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 158,
+      "profile-subset-supported": 161,
       "supported-profile": 395,
-      "unsupported-profile": 515
+      "unsupported-profile": 512
     }
   },
   "rows": [
@@ -40153,22 +40153,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -43916,22 +43916,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -46100,22 +46100,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -58223,22 +58223,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "battle-runtime same-spell overlap owner; battle-runtime Glyph of Warding stored spell owner",
+          "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each.; That owner stores the Concentration area spells it lists, and this area isn't one of them.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "stinking_cloud"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

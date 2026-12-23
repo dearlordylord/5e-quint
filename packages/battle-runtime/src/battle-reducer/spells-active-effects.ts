@@ -1,3 +1,4 @@
+import type { BattleActiveEffectSource } from "../active-effect/source.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { battleSightObscurement } from "./observer-sight.ts";
 export { battleSightObscurement } from "./observer-sight.ts";
@@ -87,6 +88,7 @@ import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   conditionApplicationPreventedByCreatureTypeProtection,
+  conditionApplicationPreventedByConditionImmunity,
   conditionApplicationPreventedByFeatureImmunity,
   removeConditionEffect,
 } from "./spell-condition-effects-helpers.ts";
@@ -1232,12 +1234,7 @@ function saveGatedSpellObscurementZone(
             sourceProcedureRef: effect.sourceProcedureRef,
             sourceCombatantId: effect.sourceCombatantId,
             obscurement: "heavilyObscured",
-            area: {
-              kind: "pointOriginCylinder",
-              areaId: effect.areaId,
-              radiusFeet: boundEffect.radiusFeet,
-              heightFeet: boundEffect.heightFeet,
-            },
+            area: { ...boundEffect.targeting, areaId: effect.areaId },
             expiresAt: effect.expiresAt,
           },
         ];
@@ -3212,6 +3209,60 @@ export function applyPersistentAreaSaveCompositeFailedSaveEffect(
     applyProneToTarget(state, targetId),
     targetId,
   );
+}
+
+/**
+ * Poisons a creature until its current turn ends and keeps it from actions and
+ * Bonus Actions meanwhile. A creature the condition can't affect keeps both,
+ * since the bar is part of being "Poisoned in this way".
+ */
+export function applyPoisonedWithoutActionsEffect(input: {
+  readonly state: BattleState;
+  readonly effect: Pick<
+    BattleActiveEffectSource,
+    "sourceProcedureRef" | "sourceCombatantId"
+  >;
+  readonly targetId: CombatantId;
+}): BattleState {
+  const target = input.state.combatants.get(input.targetId);
+  if (
+    target === undefined ||
+    conditionApplicationPreventedByConditionImmunity(
+      input.state,
+      target,
+      "poisoned",
+    )
+  ) {
+    return input.state;
+  }
+  const allocation = allocateBattleEffectOccurrenceForCreature({
+    owner: target,
+    effect: {
+      kind: "condition" as const,
+      sourceProcedureRef: input.effect.sourceProcedureRef,
+      sourceCombatantId: input.effect.sourceCombatantId,
+      conditions: ["poisoned"] as const,
+      end: { kind: "expiry" as const },
+      turnStartDamage: null,
+      turnRestriction: { kind: "noActionOrBonusAction" as const },
+      speed: null,
+      expiresAt: {
+        kind: "endOfTurn" as const,
+        combatantId: input.targetId,
+        round: input.state.initiative.round,
+      },
+    },
+  });
+  return {
+    ...input.state,
+    combatants: new Map(input.state.combatants).set(
+      input.targetId,
+      battleCreatureWithSpellActiveEffects(allocation.owner, [
+        ...allocation.owner.activeEffects,
+        allocation.effect,
+      ]),
+    ),
+  };
 }
 
 export function applyCompelledNextTurnBehaviorEffects(

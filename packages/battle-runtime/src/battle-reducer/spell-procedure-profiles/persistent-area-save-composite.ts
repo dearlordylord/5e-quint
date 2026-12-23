@@ -90,13 +90,22 @@ import {
   spellProcedureNonEmpty,
 } from "./spell-mechanics-admission.ts";
 import { persistentAreaDurationChildPaths } from "./persistent-area-save-evidence.ts";
+import {
+  admitTurnStartPoisonPersistentAreaMechanics,
+  TurnStartPoisonPersistentAreaInvocationSchema,
+  type TurnStartPoisonAdmissionIssue,
+} from "./turn-start-poison-persistent-area.ts";
 
-type PersistentAreaSaveCompositeSpellInvocation = Extract<
+type PersistentAreaSaveCompositeInvocation = Extract<
   SupportedSpellInvocation,
   { readonly procedure: "persistentAreaSaveComposite" }
 >;
+type PersistentAreaSaveCompositeSpellInvocation = Extract<
+  PersistentAreaSaveCompositeInvocation,
+  { readonly hazard: { readonly kind: "proneAndConcentrationLoss" } }
+>;
 type PersistentAreaSaveCompositeResolveInput =
-  SpellProcedureProfileResolveInput<PersistentAreaSaveCompositeSpellInvocation>;
+  SpellProcedureProfileResolveInput<PersistentAreaSaveCompositeInvocation>;
 type OngoingMechanics = Extract<
   BattleSpellAdmissionSource["mechanics"],
   { readonly family: "ongoing_effect" }
@@ -773,7 +782,7 @@ function admitPersistentAreaSaveComposite(
         {
           ...slot.facts,
           procedure: "persistentAreaSaveComposite",
-
+          hazard: { kind: "proneAndConcentrationLoss" },
           ability: "dex",
           dc: { kind: "caster_spell_save_dc" },
           targeting: {
@@ -830,6 +839,9 @@ const PersistentAreaSaveCompositeInvocationSchema =
       access: LeveledSpellAccessSchema,
       resource: LeveledSpellInvocationResourceSchema,
       procedure: Schema.Literal("persistentAreaSaveComposite"),
+      hazard: Schema.Struct({
+        kind: Schema.Literal("proneAndConcentrationLoss"),
+      }),
       spellRuleFacts: SpellRuleExecutionFactsSchema,
       ability: Schema.Literal("dex"),
       dc: DcSourceSchema,
@@ -843,19 +855,38 @@ const PersistentAreaSaveCompositeInvocationSchema =
     }),
   );
 
-export const persistentAreaSaveCompositeProfile = {
+// The two hazards share the cast, the area effect and the save command; each
+// reads its own mechanics.
+function admitPersistentAreaSaveCompositeMechanics(
+  source: SpellMechanicsAdmissionSource,
+): SpellProcedureMechanicsInspection<
+  "persistentAreaSaveComposite",
+  SpellProcedureMechanicsFacts,
+  PersistentAreaSaveCompositeInvocation,
+  PersistentAreaSaveCompositeAdmissionIssue | TurnStartPoisonAdmissionIssue
+> {
+  const inspection = persistentAreaSaveCompositeMechanicsAdmission(source);
+  return inspection.tag === "notRepresented"
+    ? admitTurnStartPoisonPersistentAreaMechanics(source)
+    : inspection;
+}
+
+export const persistentAreaSaveCompositeProfile: SpellProcedureDeclaration<
+  "persistentAreaSaveComposite",
+  PersistentAreaSaveCompositeInvocation,
+  SpellProcedureMechanicsFacts,
+  PersistentAreaSaveCompositeAdmissionIssue | TurnStartPoisonAdmissionIssue
+> = {
   procedure: "persistentAreaSaveComposite",
-  executionSchema: PersistentAreaSaveCompositeInvocationSchema,
+  executionSchema: Schema.Union([
+    PersistentAreaSaveCompositeInvocationSchema,
+    TurnStartPoisonPersistentAreaInvocationSchema,
+  ]),
   casterRequirements: () => ({
     spellAttackBonus: "unused",
     spellSaveDc: "required",
   }),
-  admitMechanics: persistentAreaSaveCompositeMechanicsAdmission,
+  admitMechanics: admitPersistentAreaSaveCompositeMechanics,
   discoverCastAct: discoverActionSpellAreaCastAct,
   resolve: resolvePersistentAreaSaveComposite,
-} satisfies SpellProcedureDeclaration<
-  "persistentAreaSaveComposite",
-  PersistentAreaSaveCompositeSpellInvocation,
-  PersistentAreaSaveCompositeMechanicsFacts,
-  PersistentAreaSaveCompositeAdmissionIssue
->;
+};

@@ -1,18 +1,18 @@
 {
   "summary": {
-    "total": 236,
-    "covered": 220,
+    "total": 237,
+    "covered": 221,
     "open": 9,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
-      "battle": 191,
+      "battle": 192,
       "character-creation": 20,
       "character-sheet": 20,
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 220,
+      "covered": 221,
       "needs-qnt-owner": 5,
       "needs-parity-witness": 4,
       "needs-surface-evidence": 0,
@@ -8724,6 +8724,32 @@
         "UBIQUITOUS_LANGUAGE.md#Spellcasting"
       ],
       "title": "Battle spell on its caster grants Resistance to one damage type and, once an attack is over, deals damage of the paired type back to a creature whose melee attack roll hit the caster from within the spell's distance, once per attack roll"
+    },
+    {
+      "id": "BATTLE.SPELL.TURN_START_POISON_AREA",
+      "kind": "active-effect-lifecycle",
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts"
+        }
+      ],
+      "profiles": ["spell.invocation-turn-start-poison-area"],
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt"
+      ],
+      "runtime": "battle",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-start-poison-persistent-area.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-action-bar.ts"
+      ],
+      "status": "covered",
+      "surfaceEvidence": [
+        ".references/srd-5.2.1/spells.md#Stinking Cloud",
+        ".references/srd-5.2.1/rules-glossary.md#Poisoned [Condition]",
+        "UBIQUITOUS_LANGUAGE.md#Spellcasting"
+      ],
+      "title": "Battle spell's lingering, Heavily Obscured Sphere asks a creature that starts its turn there for a save; failing it gives the Poisoned condition until that turn ends, and the creature can take no action or Bonus Action while it has it; a strong wind ends the area"
     }
   ],
   "battleHoleFrontier": [
@@ -8745,12 +8771,13 @@
       "classification": "semantic-frontier",
       "coveredByObligationIds": [
         "BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE",
+        "BATTLE.SPELL.TURN_START_POISON_AREA",
         "BATTLE.TABLE.HOLE_FACT_BOUNDARIES"
       ],
       "followUpTaskIds": [],
       "holeKind": "savingThrowOutcome",
       "id": "BattlePersistentAreaSaveCompositeSavingThrowOutcomeHole",
-      "reason": "Sleet Storm Saving Throw outcomes consume table-triggered first-entry or start-turn area membership witnesses and drive reducer-owned Prone application, target Concentration loss, and per-trigger save ledger updates. Automatic geometry, pathfinding, area membership derivation, and exposed-flame state remain table/environment-owned boundary facts.",
+      "reason": "Sleet Storm Saving Throw outcomes consume table-triggered first-entry or start-turn area membership witnesses and drive reducer-owned Prone application, target Concentration loss, and per-trigger save ledger updates. Stinking Cloud's, at the start of a creature's turn only, decide its Poisoned condition and the bar on its actions. Automatic geometry, pathfinding, area membership derivation, and exposed-flame state remain table/environment-owned boundary facts.",
       "subject": "battle-hole-family"
     },
     {
@@ -12472,6 +12499,10 @@
     {
       "obligationIds": ["BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE"],
       "profileId": "spell.invocation-melee-hit-retaliatory-damage"
+    },
+    {
+      "obligationIds": ["BATTLE.SPELL.TURN_START_POISON_AREA"],
+      "profileId": "spell.invocation-turn-start-poison-area"
     }
   ],
   "qntOwnerRoles": [
@@ -17107,6 +17138,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Models one cloud and one creature's turn: when the save is due, the condition a failed save gives, what the creature can still pay for while it has the condition, and the ends of the cloud and the condition.",
+      "obligationIds": ["BATTLE.SPELL.TURN_START_POISON_AREA"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Run-block evidence for who owes the save and how often, the movement left after a failed save, the bar lifting with the condition or Immunity, the end of the turn, and each end of the cloud.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -19345,6 +19388,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-hook-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt",
       "role": "semantic-core"
     },
     {
@@ -26600,6 +26653,27 @@
         "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
       ],
       "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "int",
+        "pure-def",
+        "record",
+        "record-update",
+        "variant"
+      ],
+      "obligationId": "BATTLE.SPELL.TURN_START_POISON_AREA",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area-examples.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt"
+      ],
+      "status": "generation-subset-clean"
     }
   ],
   "generatorReadinessBacklog": [],
@@ -26932,6 +27006,7 @@
     "spell.invocation-spike-growth-movement-hazard",
     "spell.invocation-spirit-guardians-moving-emanation",
     "spell.invocation-spiritual-weapon-attack-proxy",
+    "spell.invocation-turn-start-poison-area",
     "spell.invocation-warding-bond-linked-effect",
     "spell.invocation-weapon-attack-override",
     "spell.invocation-weapon-damage-rider",

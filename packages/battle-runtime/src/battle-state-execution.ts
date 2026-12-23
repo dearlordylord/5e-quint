@@ -374,6 +374,9 @@ import type {
   OriginAttachedPersistentAreaCasterBonusAction,
   OriginAttachedPersistentAreaDamage,
   OriginAttachedPersistentAreaLifecycle,
+  PersistentAreaSaveCompositeHazard,
+  PoisonedWithoutActionsAreaHazard,
+  ProneAndConcentrationLossAreaHazard,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
   CantripSpellAccess,
@@ -4433,12 +4436,28 @@ type SupportedSpellInvocationShape =
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "persistentAreaSaveComposite";
+      readonly hazard: ProneAndConcentrationLossAreaHazard["hazard"];
       readonly spell: BattleSpellAdmissionSource;
-      readonly ability: Extract<Ability, "dex">;
+      readonly ability: ProneAndConcentrationLossAreaHazard["ability"];
       readonly dc: DcSource;
       readonly targeting: Extract<
         SpellTargeting,
         { readonly kind: "pointOriginCylinder" }
+      >;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "persistentAreaSaveComposite";
+      readonly hazard: PoisonedWithoutActionsAreaHazard["hazard"];
+      readonly spell: BattleSpellAdmissionSource;
+      readonly ability: PoisonedWithoutActionsAreaHazard["ability"];
+      readonly dc: DcSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "pointOriginSphere" }
       >;
       readonly durationTicks: ElapsedTimeTicks;
       readonly rangeFeet: MovementFeet;
@@ -7257,11 +7276,11 @@ export type BattlePersistentAreaSaveCompositeSavingThrowOutcomeHole = {
     readonly areaId: BattleAreaId;
     readonly trigger: BattlePersistentAreaSaveCompositeTrigger;
     readonly save: {
-      readonly ability: Extract<Ability, "dex">;
+      readonly ability: PersistentAreaSaveCompositeHazard["ability"];
       readonly dc: DcSource;
     };
   };
-  readonly ability: Extract<Ability, "dex">;
+  readonly ability: PersistentAreaSaveCompositeHazard["ability"];
   readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];

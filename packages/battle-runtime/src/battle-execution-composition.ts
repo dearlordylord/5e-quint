@@ -66,6 +66,7 @@ import { resolveMonkFocusFlurryOfBlowsStrike } from "./battle-reducer/monk-flurr
 import { resolvePactOfTheChainFamiliarReactionAttack } from "./companion-reaction-attack.ts";
 import type { BattleAttackRouteResolvers } from "./battle-reducer/attack-resolvers.ts";
 import { participantIsDead } from "./battle-reducer/turn-order-advance.ts";
+import { battleStateWithReconciledActionBar } from "./battle-reducer/turn-action-bar.ts";
 import { advanceAfterCurrentActorDeath } from "./battle-reducer/turn-boundary-lifecycle.ts";
 
 const BATTLE_ATTACK_ROUTE_RESOLVERS = {
@@ -515,7 +516,9 @@ function stateAfterCompletedProcedure(state: BattleState): BattleState {
   ) {
     return state;
   }
-  return advanceAfterCurrentActorDeath(state);
+  return battleStateWithReconciledActionBar(
+    advanceAfterCurrentActorDeath(state),
+  );
 }
 
 function pendingSubjectForResolution(

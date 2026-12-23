@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 210,
-      "numerator": 205,
+      "denominator": 211,
+      "numerator": 206,
       "percent": "97.6%"
     },
     "qntProofCoverage": {
-      "denominator": 210,
-      "numerator": 199,
+      "denominator": 211,
+      "numerator": 200,
       "percent": "94.8%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 256,
-      "numerator": 231,
-      "percent": "90.2%"
+      "denominator": 257,
+      "numerator": 232,
+      "percent": "90.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 256,
-      "numerator": 254,
+      "denominator": 257,
+      "numerator": 255,
       "percent": "99.2%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "82.4%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 210,
-      "numerator": 205,
+      "denominator": 211,
+      "numerator": 206,
       "percent": "97.6%"
     },
     "runtimeParityCoverage": {
-      "denominator": 210,
-      "numerator": 205,
+      "denominator": 211,
+      "numerator": 206,
       "percent": "97.6%"
     },
     "selectedIdentityReplayCoverage": {
@@ -9746,18 +9746,45 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-fire-shield.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-turn-start-poison-area",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-start-poison-persistent-area.ts",
+        "packages/battle-runtime/src/battle-reducer/turn-action-bar.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 Concentration spell with a 90-foot range and a point-origin 20-foot-radius Sphere that is Heavily Obscured, ends in a strong wind, and gives a creature that starts its turn there a Constitution save against Poisoned with no action or Bonus Action. The runtime owns the cast, the active area, the save, the condition, the bar on the turn's action and Bonus Action, and the area's end. The table says who started a turn in the Sphere and when a strong wind blows (ASSUMPTIONS A139).",
+      "taskRefs": [
+        "SPELLS-L3-STINKING-CLOUD-QNT",
+        "SPELLS-L3-STINKING-CLOUD"
+      ],
+      "title": "Spell invocation creates a lingering, Heavily Obscured Sphere; a creature that starts its turn there and fails a save is Poisoned until that turn ends and can take no action or Bonus Action meanwhile",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 256,
-        "numerator": 231,
-        "percent": "90.2%"
+        "denominator": 257,
+        "numerator": 232,
+        "percent": "90.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 256,
-        "numerator": 254,
+        "denominator": 257,
+        "numerator": 255,
         "percent": "99.2%"
       }
     },
@@ -14229,6 +14256,22 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-melee-hit-retaliatory-damage.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.TURN_START_POISON_AREA",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's lingering, Heavily Obscured Sphere asks a creature that starts its turn there for a save; failing it gives the Poisoned condition until that turn ends, and the creature can take no action or Bonus Action while it has it; a strong wind ends the area"
+          }
+        ],
+        "profileId": "spell.invocation-turn-start-poison-area",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt"
         ]
       }
     ],
@@ -27842,6 +27885,22 @@
         "spell.invocation-melee-hit-retaliatory-damage"
       ],
       "taskId": "SPELLS-L4-FIRE-SHIELD"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model asks a creature that starts its turn in the cloud for one save a turn, bars its action and Bonus Action but not its movement while it is Poisoned by the cloud, lifts the bar with the condition or on Immunity, and ends the cloud with Concentration, the duration or a strong wind.",
+      "profileIds": [
+        "spell.invocation-turn-start-poison-area"
+      ],
+      "taskId": "SPELLS-L3-STINKING-CLOUD-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Stinking Cloud from its Surface record, cast it with a Sphere, project its obscurement, make the start-of-turn save with both outcomes, with a trait against Poisoned and with Immunity to it, refuse actions and Bonus Actions but not movement, end the condition with the turn and the bar with the condition, refuse a save on entry, disperse the cloud, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-turn-start-poison-area"
+      ],
+      "taskId": "SPELLS-L3-STINKING-CLOUD"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -27892,14 +27951,14 @@
         "installedUnitDenominator": 241,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 223,
-        "profileSubsetSupportedUnits": 61,
+        "profileFactDenominator": 224,
+        "profileSubsetSupportedUnits": 62,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 152,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 151,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 78
+        "unsupportedOrOtherUnits": 77
       },
       {
         "executableUnitDenominator": 150,
@@ -63754,18 +63813,88 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active gas area-hazard Spell Effect and table/spatial air movement owner",
-          "reason": "Stinking Cloud's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned 20-foot-radius Sphere cloud occurrence, project Heavily Obscured gas, resolve Constitution Saving Throws for creatures that start their turns in the Sphere, apply and clear the spell-scoped Poisoned condition at the end of the current turn, and deny Action and Bonus Action use only while Poisoned in this way. Table/spatial air movement ownership must supply area-membership start-turn witnesses, wind strength, and dispersal timing rather than duplicating map, weather, or area state inside generic Spell Invocation reducers."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime turn-start poison area owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the active area, the save, the condition with its bar on the turn, and the area's end. Which creatures start their turns in the Sphere and whether a strong wind blows remain table-reported facts."
         },
-        "reason": "Stinking Cloud is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, 90-foot point range, V/S/M rotten-egg components, Concentration up to 1 minute, a point-origin 20-foot-radius Sphere of nauseating gas, passive Heavily Obscured projection, start-of-turn Constitution Saving Throw timing, spell-scoped Poisoned until the end of the current turn on a failed save, and denial of both Action and Bonus Action while Poisoned in this way. No promoted battle-runtime profile is claimed because full support needs an active gas area-hazard Spell Effect that carries the cloud occurrence, Concentration expiry, area-obscurement projection, per-creature start-turn save timing, temporary Poisoned lifecycle, action-resource denial while the spell-scoped Poisoned state lasts, and strong-wind dispersal without authored-identity dispatch.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime same-spell overlap owner",
+              "reason": "That owner combines overlapping damage areas and sized effects, not this area's saves. A creature in two clouds is asked for a save for each."
+            },
+            "mechanic": "Two castings of the spell on one creature counting as one effect"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "battle-runtime Glyph of Warding stored spell owner",
+              "reason": "That owner stores the Concentration area spells it lists, and this area isn't one of them."
+            },
+            "mechanic": "Glyph of Warding storing the spell"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-turn-start-poison-area"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Stinking Cloud admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Stinking Cloud Unit with Concentration up to 1 minute, on a point-origin 20-foot-radius Sphere within 90 feet",
+          "the Sphere projected as Heavily Obscured",
+          "a Constitution save for a creature that the table says started its turn in the Sphere, once a turn",
+          "a failed save gives the Poisoned condition until the end of that turn, and the creature can take no action or Bonus Action while it has the condition; its movement and Reactions stay",
+          "a creature with Immunity to the Poisoned condition keeps its action and Bonus Action",
+          "the cloud ends with the caster's Concentration, after 1 minute, or when the table says a strong wind disperses it"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-STINKING-CLOUD"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-turn-start-poison-area",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/turn-start-poison-persistent-area.ts",
+            "packages/battle-runtime/src/battle-reducer/turn-action-bar.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 Concentration spell with a 90-foot range and a point-origin 20-foot-radius Sphere that is Heavily Obscured, ends in a strong wind, and gives a creature that starts its turn there a Constitution save against Poisoned with no action or Bonus Action. The runtime owns the cast, the active area, the save, the condition, the bar on the turn's action and Bonus Action, and the area's end. The table says who started a turn in the Sphere and when a strong wind blows (ASSUMPTIONS A139).",
+          "taskRefs": [
+            "SPELLS-L3-STINKING-CLOUD-QNT",
+            "SPELLS-L3-STINKING-CLOUD"
+          ],
+          "title": "Spell invocation creates a lingering, Heavily Obscured Sphere; a creature that starts its turn there and fails a save is Poisoned until that turn ends and can take no action or Bonus Action meanwhile",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-turn-start-poison-area-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-stinking-cloud.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/stinking_cloud.json",
       "unitId": "stinking_cloud"
     },

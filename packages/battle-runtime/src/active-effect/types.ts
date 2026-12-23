@@ -511,6 +511,8 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
       | null
       | { readonly kind: "moveActionOrBonusAction" }
       | { readonly kind: "cannotEndProneOnItself" }
+      /** The creature can take neither while it has the effect's condition. */
+      | { readonly kind: "noActionOrBonusAction" }
       /**
        * On each of its turns the creature moves as far from the effect's
        * source as it can, and then its turn ends (Turn Undead).

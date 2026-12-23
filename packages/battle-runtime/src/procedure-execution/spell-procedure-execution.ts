@@ -1451,21 +1451,51 @@ export type StagedSaveConditionSpellProcedureExecution =
     readonly escapeAction: StagedSaveConditionEscapeAction;
   };
 
+/**
+ * An area that knocks creatures Prone and breaks their Concentration, on
+ * Difficult Terrain: they save when they enter it and when they start a turn
+ * there.
+ */
+export type ProneAndConcentrationLossAreaHazard = {
+  readonly hazard: { readonly kind: "proneAndConcentrationLoss" };
+  readonly ability: "dex";
+  readonly targeting: {
+    readonly kind: "pointOriginCylinder";
+    readonly radiusFeet: MovementFeet;
+    readonly heightFeet: MovementFeet;
+  };
+};
+
+/**
+ * An area that poisons a creature that starts its turn there, until that turn
+ * ends, and keeps it from actions and Bonus Actions meanwhile. A strong wind
+ * ends it.
+ */
+export type PoisonedWithoutActionsAreaHazard = {
+  readonly hazard: {
+    readonly kind: "poisonedWithoutActions";
+    readonly environmentalEnd: "strongWind";
+  };
+  readonly ability: "con";
+  readonly targeting: {
+    readonly kind: "pointOriginSphere";
+    readonly radiusFeet: MovementFeet;
+  };
+};
+
+export type PersistentAreaSaveCompositeHazard =
+  | ProneAndConcentrationLossAreaHazard
+  | PoisonedWithoutActionsAreaHazard;
+
 export type PersistentAreaSaveCompositeSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {
-    readonly ability: "dex";
     readonly access: LeveledSpellAccess;
     readonly dc: DcSource;
     readonly durationTicks: ElapsedTimeTicks;
     readonly procedure: "persistentAreaSaveComposite";
     readonly rangeFeet: MovementFeet;
     readonly resource: LeveledSpellInvocationResource;
-    readonly targeting: {
-      readonly kind: "pointOriginCylinder";
-      readonly radiusFeet: MovementFeet;
-      readonly heightFeet: MovementFeet;
-    };
-  };
+  } & PersistentAreaSaveCompositeHazard;
 
 export type SaveGatedTurnConstraintBundleSpellProcedureExecution =
   SpellRuleExecutionFactsOwner & {

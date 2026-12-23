@@ -1454,6 +1454,7 @@ attack.
 
 [Melee hits](packages/battle-runtime/src/battle-reducer/melee-hit-on-creature.ts) ·
 [Damage dealt back](packages/battle-runtime/src/battle-reducer/melee-hit-retaliatory-damage.ts).
+
 ## A113: A Stat Block attack whose bonus fits several abilities uses Strength in melee and Dexterity at range
 
 **Assumption:** A Stat Block attack roll's ability is the one whose modifier
@@ -1482,3 +1483,18 @@ name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
 Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
+
+## A139: Stinking Cloud's Poisoned condition outlasts the cloud until the turn ends
+
+**Assumption:** A creature that failed its save against Stinking Cloud keeps
+the Poisoned condition, and can take no action or Bonus Action, until the end
+of that turn, even if the cloud ends first (the caster loses Concentration, or
+a strong wind disperses it).
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Stinking Cloud,"
+gives the condition its own duration, "until the end of the current turn," and
+the wind disperses "the cloud". It doesn't say what the end of the spell does
+to a condition already given. Spells that tie the two together say so, such as
+Hold Person's "for the duration".
+
+[Ruling](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts).

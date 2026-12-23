@@ -38482,7 +38482,12 @@
                 "upTo": {
                   "unit": "minute",
                   "amount": 1
-                }
+                },
+                "earlyEnd": [
+                  {
+                    "kind": "area_dispersed_by_strong_wind"
+                  }
+                ]
               },
               "castingTime": {
                 "kind": "action"
@@ -38514,8 +38519,7 @@
                 },
                 {
                   "trigger": {
-                    "kind": "on_creature_starts_turn_within_area",
-                    "distanceFeet": 0
+                    "kind": "on_creature_starts_turn_in_area"
                   },
                   "effect": {
                     "kind": "save_gate",

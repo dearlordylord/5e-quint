@@ -216,6 +216,10 @@ import {
 } from "./linked-defense-damage-share.ts";
 import { SELF_TRANSFORMATION_MODE_KINDS } from "./domain-constants.ts";
 import { areaWindStrengthHole } from "./area-wind-strength.ts";
+import {
+  strongWindEndsPersistentArea,
+  type StrongWindEndedPersistentAreaEffect,
+} from "./spell-effect-cleanup-procedures.ts";
 import { discoverLegendaryActionActs } from "./unit-feature-discovery.ts";
 import {
   activeSelfTransformationModeEffect,
@@ -238,10 +242,6 @@ import type {
 } from "../battle-state-execution.ts";
 import type { SelfTransformationModeKind } from "./domain-constants.ts";
 
-type EnvironmentEndedPersistentAreaTraitEffect = Extract<
-  BattleActiveEffect,
-  { readonly kind: "persistentAreaTrait" }
->;
 type EnvironmentEndedPersistentAreaSaveDamageEffect = Extract<
   BattleActiveEffect,
   {
@@ -2129,7 +2129,7 @@ function environmentEndedPersistentAreaTraitActs(
   return [...state.combatants.values()].flatMap((combatant) =>
     combatant.activeEffects.flatMap(
       (effect): readonly BattleActDiscoveryCandidate[] =>
-        effect.kind === "persistentAreaTrait"
+        strongWindEndsPersistentArea(state, effect)
           ? [environmentEndedPersistentAreaTraitAct(actorId, effect)]
           : [],
     ),
@@ -2138,7 +2138,7 @@ function environmentEndedPersistentAreaTraitActs(
 
 function environmentEndedPersistentAreaTraitAct(
   actorId: CombatantId,
-  effect: EnvironmentEndedPersistentAreaTraitEffect,
+  effect: StrongWindEndedPersistentAreaEffect,
 ): BattleActDiscoveryCandidate {
   return {
     subject: {
