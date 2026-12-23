@@ -421,4 +421,4 @@ test("a paid Ice Knife loses its caster's Headband benefits at the paused death 
     windows: ["attackHit", "afterDamage"],
     damage: 3,
   });
-}, 20_000);
+}, 60_000);

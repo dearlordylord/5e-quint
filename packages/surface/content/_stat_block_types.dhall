@@ -1078,10 +1078,37 @@ let resourceTextOnly : ResourceTextOnly -> Entry =
         , resourceRefs = someRefs input.resourceOrdinals
         }
 
+let TraitUses : Type =
+      { kind : Text
+      , uses : Optional Natural
+      , usesOutsideLair : Optional Natural
+      , additionalUsesInLair : Optional Natural
+      }
+
+let fixedUses : { uses : Natural } -> TraitUses =
+      λ(input : { uses : Natural }) ->
+        { kind = "fixed"
+        , uses = Some input.uses
+        , usesOutsideLair = None Natural
+        , additionalUsesInLair = None Natural
+        }
+
+let lairBonusUses
+    : { usesOutsideLair : Natural, additionalUsesInLair : Natural } -> TraitUses
+    = λ(input : { usesOutsideLair : Natural, additionalUsesInLair : Natural }) ->
+        { kind = "lair_bonus"
+        , uses = None Natural
+        , usesOutsideLair = Some input.usesOutsideLair
+        , additionalUsesInLair = Some input.additionalUsesInLair
+        }
+
+let TraitEffect : Type =
+      { kind : Text, uses : Optional TraitUses }
+
 let Trait : Type =
       { name : Text
       , description : Text
-      , effect : Optional { kind : Text }
+      , effect : Optional TraitEffect
       }
 
 let TraitInput : Type =
@@ -1093,13 +1120,28 @@ let trait : TraitInput -> Trait =
         , description = input.description
         , effect =
             merge
-              { None = None { kind : Text }
-              , Some = λ(effectKind : Text) -> Some { kind = effectKind }
+              { None = None TraitEffect
+              , Some = λ(effectKind : Text) ->
+                  Some { kind = effectKind, uses = None TraitUses }
               }
               input.effectKind
         }
 
+let SucceedOnFailedSaveInput : Type =
+      { name : Text, description : Text, uses : TraitUses }
+
+let succeedOnFailedSave : SucceedOnFailedSaveInput -> Trait =
+      λ(input : SucceedOnFailedSaveInput) ->
+        { name = input.name
+        , description = input.description
+        , effect = Some
+          { kind = "choose_success_on_failed_saving_throw"
+          , uses = Some input.uses
+          }
+        }
+
 in  { Effect
+    , Trait
     , Dispatch
     , DispatchChoice
     , InvocationDelta
@@ -1157,6 +1199,9 @@ in  { Effect
     , textOnly
     , resourceTextOnly
     , trait
+    , fixedUses
+    , lairBonusUses
+    , succeedOnFailedSave
     , invisibleInvokerLeavesNoTracks
     , vulnerabilityList
     , wineInsteadOfWater
