@@ -108,14 +108,11 @@ export function twoCasterBuild(
   return result.build;
 }
 
-type ClassName = CasterName | "barbarian" | "fighter" | "monk" | "rogue";
+type ClassName = CasterName | "fighter";
 
 /** A created character with these class levels, gained in this order. */
 export function mixedClassBuild(
   classLevels: readonly (readonly [ClassName, number])[],
-  standardArrayAssignment?: Parameters<
-    typeof completeSupportedProgressionDraft
-  >[0]["standardArrayAssignment"],
 ): CharacterBuild {
   const [startingClass, ...higherLevelClasses] = classLevels.flatMap(
     ([name, count]) =>
@@ -142,9 +139,6 @@ export function mixedClassBuild(
         startingClass,
         ...higherLevelClasses,
       ]),
-      ...(standardArrayAssignment === undefined
-        ? {}
-        : { standardArrayAssignment }),
     }),
     unitLibrary,
   });

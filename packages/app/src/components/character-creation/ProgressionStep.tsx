@@ -35,8 +35,8 @@ function classPathEntry({ gainedClass, hitDieResult }: ClassLevel): ProgressionC
 }
 
 /** A new level repeats the class before it while that class has levels left. */
-function nextLevelClass(classes: readonly ProgressionClass[], lastClass: ProgressionClass | undefined) {
-  return classes.find((candidate) => candidate === lastClass) ?? classes.at(0)
+function nextLevelClass(classes: ReadonlyArray<ProgressionClass>, lastClass: ProgressionClass | undefined) {
+  return classes.find(({ classUnitId }) => classUnitId === lastClass?.classUnitId) ?? classes.at(0)
 }
 
 export function ProgressionStep({

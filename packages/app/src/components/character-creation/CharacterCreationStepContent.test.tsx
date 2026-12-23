@@ -29,20 +29,25 @@ function acceptFill(draft: ReturnType<typeof createCharacterDraft>, fill: Creati
 }
 
 function renderProgressionStep() {
-  const draft = createCharacterDraft({})
-  const assessment = assessCharacterDraft(draft)
   const onFill = vi.fn()
-  render(
-    <CharacterCreationStepContent
-      currentStep="class"
-      draft={draft}
-      finalization={assessment.finalization}
-      holes={assessment.holes}
-      onFill={onFill}
-    />
-  )
+  // The page assesses the draft again on every render.
+  const step = () => {
+    const draft = createCharacterDraft({})
+    const assessment = assessCharacterDraft(draft)
+    return (
+      <CharacterCreationStepContent
+        currentStep="class"
+        draft={draft}
+        finalization={assessment.finalization}
+        holes={assessment.holes}
+        onFill={onFill}
+      />
+    )
+  }
+  const { rerender } = render(step())
   return {
     onFill,
+    rerenderPage: () => rerender(step()),
     picker: screen.getByRole("combobox", { name: "Starting class" }),
     submit: screen.getByRole("button", { name: "Submit Class Progression" })
   }
@@ -121,6 +126,14 @@ describe("CharacterCreationStepContent", () => {
     // Changing the starting class starts the path again.
     fireEvent.change(picker, { target: { value: "class_wizard" } })
     expect(screen.queryByRole("combobox", { name: "Level 2 class" })).toBeNull()
+  })
+
+  it("still repeats the class before a new level after the page renders again", () => {
+    const { picker, rerenderPage } = renderProgressionStep()
+    fireEvent.change(picker, { target: { value: "class_fighter" } })
+    rerenderPage()
+    addLevels(1)
+    expect(screen.getByRole("combobox", { name: "Level 2 class" })).toHaveProperty("value", "class_fighter")
   })
 
   it("submits the selected background from the single-choice picker", () => {
