@@ -448,6 +448,7 @@ const StatBlockAttackActionOptionSchema = Schema.Struct({
   kind: Schema.Literal("statBlockAttack"),
   procedureRef: BattleStatBlockProcedureExecutionRef,
   attack: SelectedStatBlockAttackRollMechanicsSchema,
+  meleeOrRanged: Schema.optionalKey(Schema.Literal(true)),
   traitAttackRollModes: Schema.optionalKey(
     Schema.NonEmptyArray(StatBlockTraitAttackRollModeSchema),
   ),
@@ -496,6 +497,7 @@ const MechanicalStatBlockAttackActionOptionSchema = Schema.Struct({
   kind: Schema.Literal("statBlockAttack"),
   procedureRef: BattleStatBlockProcedureExecutionRef,
   attack: SelectedStatBlockAttackRollMechanicsSchema,
+  meleeOrRanged: Schema.optionalKey(Schema.Literal(true)),
   traitAttackRollModes: Schema.optionalKey(
     Schema.NonEmptyArray(StatBlockTraitAttackRollModeSchema),
   ),

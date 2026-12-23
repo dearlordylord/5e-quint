@@ -442,14 +442,19 @@ function attackActText(
 
 /**
  * A thrown attack shares its weapon's name with the melee attack, so its
- * summary names the throw.
+ * summary names the throw. So do the two types of a stat block's "Melee or
+ * Ranged" attack, so the summary names the type.
  */
 function attackWeaponPhrase(
   subject: IntrinsicBattleSubject,
   name: string,
 ): string {
-  return "weaponDelivery" in subject && subject.weaponDelivery === "thrown"
-    ? `by throwing ${name}`
+  if ("weaponDelivery" in subject && subject.weaponDelivery === "thrown") {
+    return `by throwing ${name}`;
+  }
+  return "statBlockAttackType" in subject &&
+    subject.statBlockAttackType !== undefined
+    ? `with ${name} as a ${subject.statBlockAttackType} attack`
     : `with ${name}`;
 }
 

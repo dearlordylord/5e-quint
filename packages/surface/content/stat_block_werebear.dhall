@@ -1,3 +1,5 @@
+let T = ./_stat_block_types.dhall
+in
 { challengeRating = 5
 , id = "stat_block_werebear"
 , kind = "statBlock"
@@ -9,115 +11,10 @@
     { cha = 12, con = 17, dex = 10, int = 11, str = 19, wis = 12 }
   , ac.value = { kind = "literal", value = 15 }
   , actions =
-    [ { description = Some
-          "The werebear makes two attacks, using Handaxe or Rend in any combination. It can replace one attack with a Bite attack."
-      , kind = "textOnly"
-      , name = Some "Multiattack"
-      , procedure =
-          None
-            { attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      { expr :
-                          { dice : Natural, dieSize : Natural, flat : Natural }
-                      , kind : Text
-                      , static : Natural
-                      }
-                  , damageType : Text
-                  , kind : Text
-                  }
-            , reachFeet : Natural
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = Some
-          "Melee Attack Roll: +7, reach 5 ft. Hit: 17 (2d12 + 4) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. Constitution Saving Throw: DC 14. Failure: The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Werebear under the GM's control and has 10 Hit Points. Success: The target is immune to this werebear's curse for 24 hours."
-      , kind = "textOnly"
-      , name = Some "Bite (Bear or Hybrid Form Only)"
-      , procedure =
-          None
-            { attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      { expr :
-                          { dice : Natural, dieSize : Natural, flat : Natural }
-                      , kind : Text
-                      , static : Natural
-                      }
-                  , damageType : Text
-                  , kind : Text
-                  }
-            , reachFeet : Natural
-            }
-      , procedureOrdinal = 2
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = Some
-          "Melee or Ranged Attack Roll: +7, reach 5 ft or range 20/60 ft. Hit: 14 (3d6 + 4) Slashing damage."
-      , kind = "textOnly"
-      , name = Some "Handaxe (Humanoid or Hybrid Form Only)"
-      , procedure =
-          None
-            { attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      { expr :
-                          { dice : Natural, dieSize : Natural, flat : Natural }
-                      , kind : Text
-                      , static : Natural
-                      }
-                  , damageType : Text
-                  , kind : Text
-                  }
-            , reachFeet : Natural
-            }
-      , procedureOrdinal = 3
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { attackAbility = "str"
-        , attackBonus = { kind = "literal", value = 7 }
-        , attackType = "melee"
-        , kind = "attack_roll"
-        , name = "Rend (Bear or Hybrid Form Only)"
-        , onHit =
-          [ { amount =
-              { expr = { dice = 2, dieSize = 8, flat = 4 }
-              , kind = "fixed"
-              , static = 13
-              }
-            , damageType = "slashing"
-            , kind = "damage"
-            }
-          ]
-        , reachFeet = 5
-        }
-      , procedureOrdinal = 4
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
+    [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The werebear makes two attacks, using Handaxe or Rend in any combination. It can replace one attack with a Bite attack.", reason = "unsupported_action_shape" }
+    , T.textOnly { procedureOrdinal = 2, name = "Bite (Bear or Hybrid Form Only)", description = "Melee Attack Roll: +7, reach 5 ft. Hit: 17 (2d12 + 4) Piercing damage. If the target is a Humanoid, it is subjected to the following effect. Constitution Saving Throw: DC 14. Failure: The target is cursed. If the cursed target drops to 0 Hit Points, it instead becomes a Werebear under the GM's control and has 10 Hit Points. Success: The target is immune to this werebear's curse for 24 hours.", reason = "unsupported_action_shape" }
+    , T.executable { procedureOrdinal = 3, procedure = T.meleeOrRangedAttack { name = "Handaxe (Humanoid or Hybrid Form Only)", attackAbility = "str", attackBonus = +7, reachFeet = 5, rangeFeet = { normal = 20, long = 60 }, thrownWeapon = Some (T.thrownFromGear { gearOrdinal = 1 }), onHit = { first = T.damage { damageType = "slashing", dice = 3, dieSize = 6, flat = Some +4, static = 14 }, rest = [] : List T.Effect } } }
+    , T.executable { procedureOrdinal = 4, procedure = T.meleeAttack { name = "Rend (Bear or Hybrid Form Only)", attackAbility = "str", attackBonus = +7, reachFeet = 5, onHit = { first = T.damage { damageType = "slashing", dice = 2, dieSize = 8, flat = Some +4, static = 13 }, rest = [] : List T.Effect } } }
     ]
   , alignment = { morality = "good", order = "neutral" }
   , bonusActions =

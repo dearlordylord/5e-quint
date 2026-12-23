@@ -537,7 +537,7 @@
       "module/binding:countUnrestrictedStatBlockSpellReferenceDefinitions": 9
     },
     "packages/battle-runtime/src/statblock-attack-execution-mechanics.ts": {
-      "module/binding:statBlockAttackMechanicsSupport": 12
+      "module/binding:statBlockAttackMechanicsSupport": 9
     },
     "packages/battle-runtime/src/unit-feature-support.ts": {
       "module/binding:attackActionAreaSaveDamageReplacementProfileForUnit": 22,

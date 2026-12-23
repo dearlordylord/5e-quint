@@ -489,7 +489,7 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
   if (
     pressure.kind !== "statBlockProcedurePressureReport" ||
     pressure.recordCount !== 330 ||
-    pressure.occurrenceCount !== 2641
+    pressure.occurrenceCount !== 2645
   ) {
     fail("#350 pressure inventory denominator or kind changed.");
   }
@@ -1121,7 +1121,7 @@ async function runSelfTest() {
   const pressure = {
     kind: "statBlockProcedurePressureReport",
     recordCount: 330,
-    occurrenceCount: 2641,
+    occurrenceCount: 2645,
     dispositionCounts: {
       executable: 1,
       missingOwner: 1,
@@ -1136,14 +1136,14 @@ async function runSelfTest() {
   };
   pressure.occurrences = [
     ...occurrences,
-    ...Array.from({ length: 2638 }, (_, index) => ({
+    ...Array.from({ length: 2642 }, (_, index) => ({
       rowId: `synthetic-padding-${index}`,
       kind: "procedure",
       disposition: { kind: "textOnly" },
       witness: { recordOrdinal: 4 },
     })),
   ];
-  pressure.dispositionCounts.textOnly = 2639;
+  pressure.dispositionCounts.textOnly = 2643;
   assertThrowsWith(
     "superseded pressure denominator",
     () => buildReconciliation({ ...pressure, occurrenceCount: 2602 }, false),
@@ -1154,7 +1154,7 @@ async function runSelfTest() {
     reconciliation.assignments.find(
       ({ rowId }) => rowId === "synthetic-missing",
     ).familyId !== "stat-block.spell-invocation.unrestricted" ||
-    reconciliation.stateCounts.textOnly !== 2639
+    reconciliation.stateCounts.textOnly !== 2643
   ) {
     fail("Synthetic reconciliation did not preserve exact membership.");
   }

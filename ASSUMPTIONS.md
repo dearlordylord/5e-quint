@@ -1558,6 +1558,8 @@ other ability besides Strength that fits, which for every such SRD attack
 (Djinni's Storm Bolt, Drider's Poison Burst, Mummy Lord's Channel Negative
 Energy, the Priest's and Priest Acolyte's Radiant Flame) is the creature's
 spellcasting ability.
+A "Melee or Ranged Attack Roll" is one attack with one ability, the melee rule's:
+the Guard's Spear uses Strength in melee and thrown, though Dexterity fits too.
 Where this picks none (no Strength or Dexterity in melee, or two such
 abilities at range), any ability that fits may be authored.
 
@@ -1570,7 +1572,10 @@ the spellcasting ability for a spell attack. "Some features let you use
 different ability modifiers," such as Finesse (Strength or Dexterity), so the
 printed bonus overrides the default only when the default doesn't fit it: a
 melee attack Strength doesn't fit is taken as Finesse-like, and a ranged
-attack Dexterity doesn't fit as magic. The ability matters only to rules that
+attack Dexterity doesn't fit as magic. `.references/srd-5.2.1/equipment.md`,
+"Thrown," has a thrown Melee weapon "use the same ability modifier for the attack
+and damage rolls that you use for a melee attack with that weapon." The ability
+matters only to rules that
 name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
 Tests.
 
@@ -1773,3 +1778,24 @@ leaves nothing else the action could be spent on first.
 [Curses](packages/battle-runtime/src/battle-reducer/spell-curse.ts) ·
 [Spell](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/save-gated-curse.ts) ·
 [Turn-start save](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts).
+## A109: A monster's thrown weapons are counted from its Gear
+
+**Assumption:** A "Melee or Ranged Attack Roll" is one attack the monster makes
+either in melee or at range, chosen for each attack. When it is made with a
+weapon from the Stat Block's Gear entry (the Ogre's three Javelins), each
+accepted ranged attack, hit or miss, uses up one of them, and once none is left
+the attack isn't available in melee either. An entry without a number is one
+weapon. A weapon the Stat Block says returns after a ranged attack (the
+Salamander's Flame Spear, the Solar's Flying Sword), and an attack with no
+weapon (the Mage's Arcane Burst), never runs out. Picking a thrown weapon up
+again during the battle isn't modelled.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters.md`, "Gear," lists the
+equipment a monster has, with quantities, and `.references/srd-5.2.1/equipment.md`,
+"Thrown," has you throw the weapon itself. The rules don't say outright that a
+monster's Gear limits its attacks, but the Salamander's and Solar's "magically
+returns" would mean nothing if it didn't.
+
+[Counting](packages/battle-runtime/src/stat-block-execution-state.ts) ·
+[Thrown Gear](packages/battle-runtime/src/procedure-admission/stat-block-procedure-execution-decision.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-melee-or-ranged-attack.qnt).

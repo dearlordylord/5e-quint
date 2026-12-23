@@ -154,6 +154,22 @@
 - A spell invocation's `spellRuleFacts.duration` is the duration at the slot
   it is cast with, not the base duration and its upcast tiers.
 
+- Stat Block attacks printed as a "Melee or Ranged Attack Roll" run, each made
+  in melee or at range as the attacker chooses. 16 SRD attacks and the
+  Archmage's, Guard Captain's and Mage's Multiattacks become executable, and
+  Bugbear Stalker, Gladiator, Goblin Minion, Guard, Guard Captain, Kobold
+  Warrior, Mage, Ogre, Pirate, Salamander, Solar and Warrior Infantry run them
+  in battles; the Archmage, Lich, Werebear and Wereboar still can't start a
+  battle (a qualified immunity, lair-dependent Legendary Actions and
+  form-restricted Speeds). A weapon thrown from the Stat Block's Gear is used
+  up, and the attack ends with the last one; weapons that return never run out
+  (ASSUMPTIONS A109). Both types use the same ability, the melee one when
+  several fit (ASSUMPTIONS A113). Breaking: an authored attack's `attackType` can be
+  `melee_or_ranged`, with `reachFeet`, `rangeFeet` and an optional
+  `thrownWeapon`; a battle's attack selection for one carries
+  `statBlockAttackType`, and its counted weapons are a `thrownWeapon` resource
+  pool. A battle or Play Session saved before this version with a creature whose
+  attacks changed here, such as the Ogre, can't be restored.
 - "Ammunition, +1, +2, or +3" is published and runs in battles. A character
   carries one stock per kind of ammunition and magic bonus: a stock given to
   `characterSheetBattleInit`, or to MCP's `start_battle`, names its variant in

@@ -6,7 +6,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELLCASTING_LIMITED_GROUP
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-MULTIATTACK-001 RAW-STAT-BLOCK-LIMITED-USAGE-001 RAW-STAT-BLOCK-SPELLCASTING-PROCEDURE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-slow-active-penalties stat-block.multiattack stat-block.resource-lifecycle stat-block.spellcasting.procedure
-// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP BATTLE.STAT_BLOCK.MULTIATTACK BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE BATTLE.STAT_BLOCK.SPELLCASTING_PROCEDURE
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP BATTLE.STAT_BLOCK.MELEE_OR_RANGED_ATTACK BATTLE.STAT_BLOCK.MULTIATTACK BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE BATTLE.STAT_BLOCK.SPELLCASTING_PROCEDURE
 import { optionalProperty } from "./optional-property.ts";
 import {
   PositiveInteger,
@@ -464,6 +464,15 @@ export type BattleStatBlockRuntimeSense = {
   readonly qualifier?: "unimpeded_by_magical_darkness";
 };
 
+/**
+ * The Gear entry a "Melee or Ranged" attack throws from, and how many of its
+ * weapon the creature carries.
+ */
+export type BattleStatBlockRuntimeThrownGear = {
+  readonly gearOrdinal: PositiveIntegerType;
+  readonly quantity: PositiveIntegerType;
+};
+
 export type BattleStatBlockRuntimeProcedure =
   | {
       readonly kind: "attack";
@@ -475,6 +484,7 @@ export type BattleStatBlockRuntimeProcedure =
       readonly attack: SupportedCreatureAttackRollMechanics;
       readonly resourceRefs: readonly StatBlockProcedureResourceOrdinal[];
       readonly traitAttackRollModes?: ReadonlyNonEmptyArray<StatBlockTraitAttackRollMode>;
+      readonly thrownGear?: BattleStatBlockRuntimeThrownGear;
     }
   | {
       readonly kind: "multiattack";
@@ -559,6 +569,12 @@ export type StatBlockAttackProcedure = {
   >;
   readonly attack: SupportedCreatureAttackRollMechanics;
   readonly traitAttackRollModes?: ReadonlyNonEmptyArray<StatBlockTraitAttackRollMode>;
+  /**
+   * The weapons this attack throws. The attack needs one in hand whether it is
+   * made in melee or thrown, and only a throw uses one up, so the pool is not
+   * among the binding's own pools, which every use spends.
+   */
+  readonly thrownWeaponPoolRef?: BattleResourcePoolExecutionRef;
 };
 
 /** Runtime-injected Unarmed Strike; it has no authored procedure ordinal. */
@@ -818,6 +834,12 @@ export type StatBlockResourcePoolState =
       readonly kind: "legendaryActions";
       readonly usesMax: ResourceCount;
       readonly usesRemaining: ResourceCount;
+    }
+  | {
+      readonly resourcePoolRef: BattleResourcePoolExecutionRef;
+      readonly kind: "thrownWeapon";
+      readonly usesMax: ResourceCount;
+      readonly usesRemaining: ResourceCount;
     };
 
 export type StatBlockExecutionSnapshot = {
@@ -871,6 +893,9 @@ export function statBlockAttackActionOptions(
         kind: "statBlockAttack",
         procedureRef: binding.procedureRef,
         attack: selectedAttack,
+        ...(attack.attackType === "melee_or_ranged"
+          ? { meleeOrRanged: true as const }
+          : {}),
         ...optionalProperty("traitAttackRollModes", traitAttackRollModes),
       }),
     );
@@ -985,7 +1010,12 @@ function payableUsesWithProcedure(
   requiredUsesByPool: ReadonlyMap<BattleResourcePoolExecutionRef, number>,
 ): ReadonlyMap<BattleResourcePoolExecutionRef, number> | undefined {
   const dispatchBinding = statBlockProcedureBinding(execution, procedureRef);
-  if (dispatchBinding === undefined) return undefined;
+  if (
+    dispatchBinding === undefined ||
+    !statBlockThrownWeaponIsReady(execution, procedureRef)
+  ) {
+    return undefined;
+  }
   const selectedUsesByPool = new Map(requiredUsesByPool);
   for (const resourcePoolRef of dispatchBinding.resourcePoolRefs) {
     selectedUsesByPool.set(
@@ -1018,6 +1048,45 @@ export function spendStatBlockProcedureResources(
   return binding === undefined
     ? execution
     : spendStatBlockResourcePoolUses(execution, binding.resourcePoolRefs);
+}
+
+function statBlockThrownWeaponPoolRef(
+  execution: StatBlockExecutionState,
+  procedureRef: BattleStatBlockProcedureExecutionRef,
+): BattleResourcePoolExecutionRef | undefined {
+  const procedure = statBlockProcedureBinding(
+    execution,
+    procedureRef,
+  )?.procedure;
+  return procedure?.kind === "attack"
+    ? procedure.thrownWeaponPoolRef
+    : undefined;
+}
+
+/** Whether an attack that throws its weapon still has one, in melee or thrown. */
+export function statBlockThrownWeaponIsReady(
+  execution: StatBlockExecutionState,
+  procedureRef: BattleStatBlockProcedureExecutionRef,
+): boolean {
+  const poolRef = statBlockThrownWeaponPoolRef(execution, procedureRef);
+  return (
+    poolRef === undefined ||
+    statBlockResourcePoolUsesAvailable(
+      execution,
+      resourcePoolUsesForRefs([poolRef]),
+    )
+  );
+}
+
+/** Uses up the weapon an accepted throw sends away, if the attack counts any. */
+export function spendStatBlockThrownWeapon(
+  execution: StatBlockExecutionState,
+  procedureRef: BattleStatBlockProcedureExecutionRef,
+): StatBlockExecutionState {
+  const poolRef = statBlockThrownWeaponPoolRef(execution, procedureRef);
+  return poolRef === undefined
+    ? execution
+    : spendStatBlockResourcePoolUses(execution, [poolRef]);
 }
 
 export function refreshStatBlockStartTurnExecution(
@@ -1071,7 +1140,7 @@ function statBlockResourcePool(
 }
 
 function resourcePoolAvailableUses(pool: StatBlockResourcePoolState): number {
-  return pool.kind === "daily" || pool.kind === "legendaryActions"
+  return "usesRemaining" in pool
     ? Number(pool.usesRemaining)
     : pool.available
       ? 1
@@ -1126,7 +1195,7 @@ function spendResourcePool(
   pool: StatBlockResourcePoolState,
   requiredUses: number,
 ): StatBlockResourcePoolState {
-  if (pool.kind === "daily" || pool.kind === "legendaryActions") {
+  if ("usesRemaining" in pool) {
     return {
       ...pool,
       usesRemaining: resourceCount(Number(pool.usesRemaining) - requiredUses),
