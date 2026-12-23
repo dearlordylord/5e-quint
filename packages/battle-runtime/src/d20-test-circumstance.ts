@@ -303,6 +303,9 @@ function savingThrowHoleTargetsC(
   hole: Extract<BattleHole, { kind: "savingThrowOutcome" }>,
 ): readonly CombatantId[] {
   return [
+    ...("conditionDirectedMoveSave" in hole
+      ? [hole.conditionDirectedMoveSave.targetId]
+      : []),
     ...("conditionEndTurnSave" in hole
       ? [hole.conditionEndTurnSave.targetId]
       : []),

@@ -66,6 +66,16 @@ function routingTools(
   );
 }
 
+/** Whether a movement takes facts about its route that no fixed example has. */
+function movementNeedsRouteFacts(
+  hole: Extract<BattleHole, { readonly kind: "movement" }>,
+): boolean {
+  return (
+    hole.brutalStrikeForcefulBlow !== undefined ||
+    hole.frightenedSourceIds !== undefined
+  );
+}
+
 export function battleMovementInputGuidance(
   subject: BattleSubject,
   hole: BattleHole,
@@ -75,7 +85,7 @@ export function battleMovementInputGuidance(
     (subject.command !== "move" &&
       subject.command !== "releaseReadiedMovement") ||
     hole.kind !== "movement" ||
-    hole.brutalStrikeForcefulBlow !== undefined ||
+    movementNeedsRouteFacts(hole) ||
     hole.movementBudgetFeet < 5 ||
     !hole.speedKinds.some(
       (speed) => speed.kind === "walk" && speed.movementBudgetFeet >= 5,

@@ -423,6 +423,30 @@ describe("Task 11 deterministic Sleet Storm area-hazard admission", () => {
     ]);
   });
 
+  test("a strong wind doesn't end Sleet Storm", () => {
+    const { targetTurn } = castSleetStorm();
+    const dispersal: BattleSubject = {
+      tag: "runtimeCommand",
+      actorId: spellTargetId,
+      command: "endPersistentAreaTraitForEnvironment",
+      areaId: sleetStormAreaId,
+    };
+    expect(
+      discoverBattleActCandidates(targetTurn).some(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === dispersal.command,
+      ),
+    ).toBe(false);
+    expect(
+      resolveBattleSubject({
+        state: targetTurn,
+        subject: dispersal,
+        fills: [],
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+  });
+
   test("save commands require a caller-supplied area-membership trigger fact", () => {
     const { targetTurn } = castSleetStorm();
     expect(

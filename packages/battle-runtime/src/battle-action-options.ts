@@ -30,7 +30,7 @@ import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra
 import type { AttackRollAbility } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type {
   CharacterWeaponAttackExecutionWeapon,
-  CharacterWeaponMagic,
+  WeaponBonusTemplateMagic,
   WeaponMagicBonus,
 } from "./character-weapon-execution-schema.ts";
 import type { WoundFacts } from "./active-effect/types.ts";
@@ -96,7 +96,7 @@ export type CharacterWeaponAttackActionOption = {
    * The magic of the piece of ammunition the attack fires. Omission means a
    * nonmagical piece, or a weapon that fires none.
    */
-  readonly ammunitionMagic?: CharacterWeaponMagic;
+  readonly ammunitionMagic?: WeaponBonusTemplateMagic;
   readonly ability: Ability;
   readonly abilityModifier: AbilityModifier;
   readonly attackBonus?: AttackBonus;
@@ -651,6 +651,13 @@ export type StatBlockAttackRollAdvantagePredicate =
 export type StatBlockTraitAttackRollMode = {
   readonly mode: "advantage";
   readonly predicate: StatBlockAttackRollAdvantagePredicate;
+};
+
+/** A Stat Block trait's Advantage on some of the creature's saving throws. */
+export type StatBlockTraitSavingThrowRollMode = {
+  readonly mode: "advantage";
+  /** Magic Resistance: "against spells and other magical effects". */
+  readonly predicate: "againstSpellOrOtherMagicalEffect";
 };
 
 export const STAT_BLOCK_ATTACK_SECTIONS = [

@@ -1,12 +1,14 @@
--- Potion of Invisibility — SRD 5.2.1 magic item.
--- Single-use potion: drink (bonus action) → apply Invisible condition for
--- 1 hour. Effect ends early if the drinker makes an attack roll, deals
--- damage, or casts a spell.
+-- Potion of Invisibility — SRD 5.2.1 magic item (potion, rare).
 --
--- Family: activation (single-use, no attunement, permanent_on_empty destruction).
--- Duration lives on the ActivatedAbilityHeader; the phase applies the condition.
+-- RAW:
+--   "When you drink the potion, you have the Invisible condition for
+--    1 hour. The effect ends early if you make an attack roll, deal
+--    damage, or cast a spell."
+--
+-- magic-items.md "Using a Potion": drinking it or administering it to another
+-- creature takes a Bonus Action, and it is used up.
 
-let potionOfInvisibility =
+let potion =
       { kind = "magic_item"
       , id = "magic_item_potion_of_invisibility"
       , name = "Potion of Invisibility"
@@ -18,13 +20,13 @@ let potionOfInvisibility =
           }
 
       , mechanics =
-          { family = "activation"
+          { family = "consumable_effects"
           , activationCost = { kind = "bonus_action" }
-          , resource =
-              { kind = "use_count"
-              , cap = { kind = "fixed", uses = 1 }
+          , recipient =
+              { kind = "drink_or_administer"
+              , administerRangeFeet = 5
+              , requirement = "swallow"
               }
-          , resetCadence = { kind = "never" }
           , duration =
               { kind = "timed"
               , value = { unit = "hour", amount = 1 }
@@ -34,18 +36,10 @@ let potionOfInvisibility =
                   , { kind = "target_casts_spell" }
                   ]
               }
-          , phases =
-              [ { kind = "direct"
-                , attachment = { kind = "self" }
-                , effects =
-                    [ { kind = "apply_condition"
-                      , condition = "invisible"
-                      }
-                    ]
-                }
-              ]
+          , effects =
+              [ { kind = "apply_condition", condition = "invisible" } ]
           }
       , destruction = { kind = "permanent_on_empty" }
       }
 
-in  potionOfInvisibility
+in  potion

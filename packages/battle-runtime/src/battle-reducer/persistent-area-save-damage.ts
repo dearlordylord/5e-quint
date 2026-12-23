@@ -3,10 +3,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP
+import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
   holeId,
@@ -49,12 +49,14 @@ import type {
 } from "../battle-state-execution.ts";
 import {
   type LaterSpellDamageRollSource,
-  laterSpellDamageRollAbilityModifierAmount,
-  laterSpellDamageRollAbilityModifierOptions,
   stateWithLaterSpellDamageRollAbilityModifierUses,
-  validateLaterSpellDamageRollFill,
 } from "./spell-damage-roll-ability-modifier-uses.ts";
-import { withSpellDamageRollAbilityModifierOptions } from "./spell-damage-roll-ability-modifier.ts";
+import {
+  laterSpellDamageAmount,
+  type LaterSpellDamageRoll,
+  laterSpellDamageRollHole,
+  laterSpellDamageRollIssue,
+} from "./later-spell-damage.ts";
 import type { BattleEffectExecutionRef, CombatantId } from "../identity.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-damage-binding.ts";
 import type {
@@ -73,7 +75,6 @@ import {
   damageDispositionForTarget,
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
-import { damageAmountAfterTargetAdjustments } from "./damage-helpers.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import {
   casterSightOfTarget,
@@ -185,22 +186,16 @@ function persistentAreaDamageRollSource(
   };
 }
 
-/** A persistent area's damage roll hole with the modifiers it offers. */
-function withPersistentAreaDamageRollModifiers<
-  Hole extends Parameters<typeof withSpellDamageRollAbilityModifierOptions>[0],
->(
-  state: BattleState,
+/** A persistent area's damage roll against one creature. */
+function persistentAreaDamageRoll(
   effect: PersistentAreaAreaHazardEffect,
-  hole: Hole,
-): Hole {
-  return withSpellDamageRollAbilityModifierOptions(
-    hole,
-    laterSpellDamageRollAbilityModifierOptions(
-      state,
-      persistentAreaDamageRollSource(effect),
-      effect.damage.damageType,
-    ),
-  );
+  targetId: CombatantId,
+): LaterSpellDamageRoll {
+  return {
+    source: persistentAreaDamageRollSource(effect),
+    damage: effect.damage,
+    targetIds: [targetId],
+  };
 }
 
 type PersistentAreaSaveDamageSaveHole =
@@ -1381,10 +1376,9 @@ function resolvePersistentAreaDamageRollStage(input: {
       ),
     );
   }
-  const damageIssue = validateLaterSpellDamageRollFill(
+  const damageIssue = laterSpellDamageRollIssue(
     resolution.state,
-    persistentAreaDamageRollSource(effect),
-    effect.damage,
+    persistentAreaDamageRoll(effect, target.combatantId),
     damageFill,
   );
   if (damageIssue !== null) {
@@ -1985,21 +1979,20 @@ function persistentAreaAdjustedDamage(input: {
   readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
   readonly saveSucceeded: boolean;
 }): number {
-  const rolledDamage =
-    rolledDiceTotal(input.damageFill.value) +
-    (input.effect.damage.expr.flat ?? 0) +
-    laterSpellDamageRollAbilityModifierAmount(
-      input.state,
-      persistentAreaDamageRollSource(input.effect),
-      input.effect.damage.damageType,
-      input.damageFill,
-    );
-  return damageAmountAfterTargetAdjustments(
-    input.state,
-    input.target,
-    applySaveDamageResult(rolledDamage, input.saveSucceeded ? "half" : "full"),
-    input.effect.damage.damageType,
-  );
+  return laterSpellDamageAmount({
+    state: input.state,
+    target: input.target,
+    damageRoll: persistentAreaDamageRoll(
+      input.effect,
+      input.target.combatantId,
+    ),
+    fill: input.damageFill,
+    afterSave: (rolledDamage) =>
+      applySaveDamageResult(
+        rolledDamage,
+        input.saveSucceeded ? "half" : "full",
+      ),
+  });
 }
 
 // The persistent area effects a membership trigger can resolve against: the
@@ -2201,7 +2194,11 @@ function persistentAreaSavingThrowHoleFacts<
     ability: save.ability,
     dc: save.dc,
     areaChoices: [],
-    ...savingThrowTargetModifiers(state, { ability: save.ability }, [targetId]),
+    ...savingThrowTargetModifiers(
+      state,
+      { ability: save.ability, against: SPELL_MAGICAL_EFFECT_SOURCE },
+      [targetId],
+    ),
   };
 }
 
@@ -2239,9 +2236,9 @@ function stationaryPersistentAreaSaveDamageDamageRollHole(
 ): BattleStationaryPersistentAreaSaveDamageRollHole {
   const expr = `${effect.damage.expr.dice}d${effect.damage.expr.dieSize}`;
   const key = `battle:stationary-persistent-area-save-damage-damage:${targetId}:${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}:${expr}`;
-  return withPersistentAreaDamageRollModifiers<BattleStationaryPersistentAreaSaveDamageRollHole>(
+  return laterSpellDamageRollHole<BattleStationaryPersistentAreaSaveDamageRollHole>(
     state,
-    effect,
+    persistentAreaDamageRoll(effect, targetId),
     {
       kind: "rolledDice",
       holeId: holeId(key),
@@ -2340,9 +2337,9 @@ function translatingPersistentAreaSaveDamageDamageRollHole(
 ): BattleTranslatingPersistentAreaSaveDamageRollHole {
   const expr = `${effect.damage.expr.dice}d${effect.damage.expr.dieSize}`;
   const key = `battle:translating-persistent-area-save-damage-damage:${targetId}:${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}${persistentAreaSourceTurnTranslationSourceTurnKey(trigger, sourceTurn)}:${expr}`;
-  return withPersistentAreaDamageRollModifiers<BattleTranslatingPersistentAreaSaveDamageRollHole>(
+  return laterSpellDamageRollHole<BattleTranslatingPersistentAreaSaveDamageRollHole>(
     state,
-    effect,
+    persistentAreaDamageRoll(effect, targetId),
     {
       kind: "rolledDice",
       holeId: holeId(key),
@@ -2397,9 +2394,9 @@ function originAttachedPersistentAreaSaveDamageDamageRollHole(
 ): BattleOriginAttachedPersistentAreaSaveDamageRollHole {
   const expr = `${effect.damage.expr.dice}d${effect.damage.expr.dieSize}`;
   const key = `battle:origin-attached-persistent-area-save-damage-damage:${targetId}:${effect.effectRef}:${trigger}:${expr}`;
-  return withPersistentAreaDamageRollModifiers<BattleOriginAttachedPersistentAreaSaveDamageRollHole>(
+  return laterSpellDamageRollHole<BattleOriginAttachedPersistentAreaSaveDamageRollHole>(
     state,
-    effect,
+    persistentAreaDamageRoll(effect, targetId),
     {
       kind: "rolledDice",
       holeId: holeId(key),

@@ -50,6 +50,7 @@ import {
 } from "./movement-speed.ts";
 import { reactionRollOrDamageReductionChoices } from "./reaction-modifiers.ts";
 import { triggeredReactionSpellChoices } from "./reaction-triggered-spells.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "./targeting-save-interdiction.ts";
 import { claimPendingSpellSlotUseThisTurn } from "./spell-turn-resources.ts";
@@ -101,7 +102,7 @@ import type {
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { BattleAttackResolvers } from "./attack-resolvers.ts";
+import type { BattleAttackExecution } from "./attack-resolvers.ts";
 
 export function openBattleInterruptWindow(input: {
   readonly state: BattleState;
@@ -194,7 +195,7 @@ type AfterDamageSequenceContinuation =
       readonly shovePushesBeforeDamage?: BattlePrimaryAttackFollowUp["shovePushesBeforeDamage"];
       readonly hordeBreakerDamage?: BattlePrimaryAttackFollowUp["hordeBreakerDamage"];
       readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
-      readonly attackResolvers: BattleAttackResolvers;
+      readonly attackExecution: BattleAttackExecution;
     };
 
 type AfterDamageSequenceWindowInput = {
@@ -284,7 +285,7 @@ type PrimaryAttackAfterDamageSequenceInput = {
   readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
   readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
-  readonly attackResolvers: BattleAttackResolvers;
+  readonly attackExecution: BattleAttackExecution;
   /** What the attack's hit left for once a Reaction to its damage has had its turn. */
   readonly shovePushesBeforeDamage?: BattlePrimaryAttackFollowUp["shovePushesBeforeDamage"];
   readonly hordeBreakerDamage?: BattlePrimaryAttackFollowUp["hordeBreakerDamage"];
@@ -306,7 +307,7 @@ function primaryAttackAfterDamageSequenceWindowInput(
     ),
     ...optionalProperty("hordeBreakerDamage", input.hordeBreakerDamage),
     ...optionalProperty("hitUsesAfterDamage", input.hitUsesAfterDamage),
-    attackResolvers: input.attackResolvers,
+    attackExecution: input.attackExecution,
   };
   return {
     state: input.state,
@@ -410,31 +411,35 @@ function openAfterDamageSequenceInterruptWindowInternal(
         "primaryAttackFollowUp",
         (continuation) =>
           continueWithObjectOutcomes(
-            continuation.attackResolvers.resolvePrimaryAttackFollowUp({
-              state: input.state,
-              work: {
-                subject: continuation.subject,
-                firstTargetId: continuation.firstTargetId,
-                attack: continuation.attack,
-                fills: continuation.fills,
-                ...optionalProperty(
-                  "hordeBreakerDamage",
-                  continuation.hordeBreakerDamage,
-                ),
-                ...optionalProperty(
-                  "shovePushesBeforeDamage",
-                  continuation.shovePushesBeforeDamage,
-                ),
-                ...optionalProperty(
-                  "hitUsesAfterDamage",
-                  continuation.hitUsesAfterDamage,
-                ),
+            continuation.attackExecution.resolvers.resolvePrimaryAttackFollowUp(
+              {
+                battleObserverSenses:
+                  continuation.attackExecution.battleObserverSenses,
+                state: input.state,
+                work: {
+                  subject: continuation.subject,
+                  firstTargetId: continuation.firstTargetId,
+                  attack: continuation.attack,
+                  fills: continuation.fills,
+                  ...optionalProperty(
+                    "hordeBreakerDamage",
+                    continuation.hordeBreakerDamage,
+                  ),
+                  ...optionalProperty(
+                    "shovePushesBeforeDamage",
+                    continuation.shovePushesBeforeDamage,
+                  ),
+                  ...optionalProperty(
+                    "hitUsesAfterDamage",
+                    continuation.hitUsesAfterDamage,
+                  ),
+                },
+                handledInterruptTrigger:
+                  input.handledInterruptTrigger === "afterDamage"
+                    ? undefined
+                    : input.handledInterruptTrigger,
               },
-              handledInterruptTrigger:
-                input.handledInterruptTrigger === "afterDamage"
-                  ? undefined
-                  : input.handledInterruptTrigger,
-            }),
+            ),
             appendObjectOutcomeAccumulation(undefined, {
               ...nonEmptyArrayProperty("objectDamages", input.objectDamages),
               ...nonEmptyArrayProperty(
@@ -582,12 +587,12 @@ export function resumeMarkedSecondaryAfterPrimary(
   state: BattleState,
   continuation: BattleMarkedSecondaryAfterPrimaryFrame["continuation"],
   fills: readonly BattleFill[],
-  attackResolvers: BattleAttackResolvers,
+  attackExecution: BattleAttackExecution,
 ): BattleResolutionResult {
   const completion: AfterDamageSequenceContinuation =
     continuation.kind === "afterDamageSequence"
       ? { kind: "ordinary", subject: continuation.subject }
-      : { ...continuation, kind: "primaryAttackFollowUp", attackResolvers };
+      : { ...continuation, kind: "primaryAttackFollowUp", attackExecution };
   return resolveMarkedSecondaryAfterPrimary(
     {
       ...continuation,
@@ -660,10 +665,39 @@ export type BattleInterruptWindowProgress =
       readonly result: BattleOpenedInterruptWindowResult;
     };
 
+/**
+ * The checkpoints whose Reactions can turn on whether the responder sees the
+ * creature that set them off, so opening one takes the session's senses.
+ */
+type BattleSightReactionCheckpointInput = Extract<
+  BattleInterruptCheckpointInput,
+  {
+    readonly trigger: "attackHit" | "attackDamage" | "abilityCheckSucceeded";
+  }
+>;
+type BattleCheckpointInputWithoutSight = Exclude<
+  BattleInterruptCheckpointInput,
+  BattleSightReactionCheckpointInput
+>;
+
 export function interruptWindowProgress(
+  state: BattleState,
+  frame: BattleCheckpointInputWithoutSight,
+  handledInterruptTrigger: BattleInterruptTrigger | undefined,
+): BattleInterruptWindowProgress {
+  return checkpointWindowProgress(
+    state,
+    frame,
+    handledInterruptTrigger,
+    undefined,
+  );
+}
+
+function checkpointWindowProgress(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
   handledInterruptTrigger: BattleInterruptTrigger | undefined,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): BattleInterruptWindowProgress {
   if (frame.trigger === handledInterruptTrigger) {
     return { tag: "interruptionsCleared" };
@@ -680,7 +714,7 @@ export function interruptWindowProgress(
     };
   }
   const choices = nonEmptyInterruptChoices(
-    interruptChoices(checkpointState, frame),
+    interruptChoices(checkpointState, frame, battleObserverSenses),
   );
   return choices === null
     ? { tag: "interruptionsCleared" }
@@ -694,9 +728,28 @@ export function interruptWindowProgress(
       };
 }
 
+/**
+ * Opens the Reaction window of a hit, an attack's damage or a successful
+ * ability check.
+ */
+export function maybeOpenSightReactionWindow(
+  state: BattleState,
+  frame: BattleSightReactionCheckpointInput,
+  handledInterruptTrigger: BattleInterruptTrigger | undefined,
+  battleObserverSenses: BattleObserverSenses | undefined,
+): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
+  const progress = checkpointWindowProgress(
+    state,
+    frame,
+    handledInterruptTrigger,
+    battleObserverSenses,
+  );
+  return progress.tag === "windowOpened" ? progress.result : null;
+}
+
 export function maybeOpenInterruptWindow(
   state: BattleState,
-  frame: BattleInterruptCheckpointInput,
+  frame: BattleCheckpointInputWithoutSight,
   handledInterruptTrigger: BattleInterruptTrigger | undefined,
 ): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
   // The final required Magic action already opened this casting checkpoint.
@@ -764,11 +817,15 @@ export function maybeOpenReplayedSaveFailedInterruptWindow(input: {
 }): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
   if (input.frame.trigger === input.handledInterruptTrigger) return null;
   const ableResponders = new Set(
-    interruptChoices(input.savedState, input.frame).map(
+    interruptChoices(input.savedState, input.frame, undefined).map(
       interruptChoiceResponderId,
     ),
   );
-  const replayChoices = interruptChoices(input.replayState, input.frame);
+  const replayChoices = interruptChoices(
+    input.replayState,
+    input.frame,
+    undefined,
+  );
   const isAble = (choice: BattleInterruptProcedureChoice): boolean =>
     ableResponders.has(interruptChoiceResponderId(choice));
   const choices = nonEmptyInterruptChoices(replayChoices.filter(isAble));
@@ -1146,6 +1203,7 @@ function readiedAttackReleaseChoice(
 export function interruptChoices(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleInterruptProcedureChoice[] {
   const readiedChoices = [
     ...readiedSpellReactionChoices(state, frame.trigger),
@@ -1154,7 +1212,11 @@ export function interruptChoices(
     ...readiedAttackReactionChoices(state, frame),
   ];
   const triggeredSpellChoices = triggeredReactionSpellChoices(state, frame);
-  const modifierChoices = reactionRollOrDamageReductionChoices(state, frame);
+  const modifierChoices = reactionRollOrDamageReductionChoices(
+    state,
+    frame,
+    battleObserverSenses,
+  );
   const retaliationChoices = retaliationReactionAttackChoices(state, frame);
   return frame.trigger === "opportunityAttack"
     ? [

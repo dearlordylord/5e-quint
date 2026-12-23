@@ -11,6 +11,7 @@ import type {
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { CharacterProcedureBinding } from "../character-execution-vocabulary.ts";
+import { frightenedSourceIdsField } from "./frightened-approach.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
 import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
@@ -92,7 +93,9 @@ function resolveRemarkableAthleteMove(
   if (movementFill === undefined) {
     return {
       tag: "needsHoles",
-      holes: [remarkableAthleteMovementHole(move, actorId, movementBudget)],
+      holes: [
+        remarkableAthleteMovementHole(state, move, actorId, movementBudget),
+      ],
     };
   }
   const speedKindBudget = movementBudget.speedKinds.find(
@@ -163,6 +166,7 @@ function isRemarkableAthleteCriticalHitMovement(
 }
 
 function remarkableAthleteMovementHole(
+  state: BattleState,
   move: TriggeredUseFollowUp<"movement">,
   actorId: CombatantId,
   movementBudget: ReturnType<typeof halfCurrentSpeedMovementBudget>,
@@ -175,5 +179,6 @@ function remarkableAthleteMovementHole(
     actorId,
     movementBudgetFeet: movementBudget.movementBudgetFeet,
     speedKinds: movementBudget.speedKinds,
+    ...frightenedSourceIdsField(state, actorId),
   };
 }

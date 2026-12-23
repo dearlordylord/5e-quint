@@ -48,6 +48,7 @@ import { emanationAuraMovementCostMultiplier } from "./emanation-aura-membership
 import { grappleTargetExemptFromDragCost } from "./movement-speed.ts";
 import { unhinderedMovementEffect } from "../active-effect/unhindered-movement.ts";
 import {
+  boundPersistentAreaSaveCompositeEffect,
   boundDirectionalPersistentAreaEffect,
   type BoundDirectionalPersistentAreaEffect,
 } from "./persistent-spell-area-binding.ts";
@@ -377,6 +378,8 @@ function activeAreaDifficultTerrainSourceMatches(
       "persistentAreaSaveComposite",
       (terrainSource) =>
         effect?.kind === "persistentAreaSaveComposite" &&
+        boundPersistentAreaSaveCompositeEffect(state, effect)?.hazard.kind ===
+          "proneAndConcentrationLoss" &&
         effect.sourceCombatantId === terrainSource.sourceCombatantId &&
         effect.sourceProcedureRef === terrainSource.sourceProcedureRef &&
         effect.areaId === terrainSource.areaId,

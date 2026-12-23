@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.enemy-zero-hit-point-temporary-hit-points
 
+import { characterAbilityScores } from "../character-creature-execution-facts.ts";
 import { Hp, type MovementFeet } from "@dnd/shared/types";
 import type {
   BattleCreatureState,
@@ -110,7 +111,7 @@ function enemyZeroHitPointTemporaryHitPointsAward(
     const award = Hp(
       Math.max(
         execution.temporaryHitPoints.amount.minimum,
-        scoreModifier(beneficiary.origin.d20Statistics.abilityScores.cha) +
+        scoreModifier(characterAbilityScores(beneficiary.origin).cha) +
           classLevelForClassName(
             beneficiary.origin.classLevels,
             execution.className,

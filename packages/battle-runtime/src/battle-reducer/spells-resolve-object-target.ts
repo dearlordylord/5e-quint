@@ -276,9 +276,12 @@ function resolveObjectTargetSpellAttackCore(
     input.input.state,
     input.actorId,
     input.invocation,
-    input.fillSet.objectTarget.objectId,
-    sightFact,
+    {
+      fact: objectFact,
+      attackerCanSeeObject: sightFact.attackerCanSeeObject,
+    },
     input.fillSet.targetEnemyProximity,
+    input.input.battleObserverSenses,
   );
   const rollInput = prepareAttackRollInput({
     errorState: input.input.state,

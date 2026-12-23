@@ -1,8 +1,7 @@
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
-import {
-  combatantConditions,
-  type CombatantConditionsBattle,
-} from "./combatant-conditions.ts";
+import { combatantConditionsUnderImmunities } from "../active-effect/condition-ledger.ts";
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
+import { emanationAuraConditionImmunities } from "./emanation-aura-membership.ts";
 import type { BattleCreatureState } from "../battle-state-execution.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
@@ -30,6 +29,12 @@ export function combatantActiveDruidWildShape(
   return null;
 }
 
+/**
+ * Whether the combatant's Wild Shape form lasts. A worn magic item's Immunity
+ * is left out: which items the form wears is read from the form, and no worn
+ * item's Immunity bears on Incapacitated (`WORN_ITEM_IMMUNE_CONDITIONS`), nor
+ * does a condition a grapple gives.
+ */
 export function combatantHasUnendedDruidWildShapeEffect(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
@@ -39,7 +44,13 @@ export function combatantHasUnendedDruidWildShapeEffect(
       (effect) => effect.kind === "druidWildShapeForm",
     ) === true &&
     Number(combatant.hp) > 0 &&
-    !isIncapacitated(combatantConditions(state, combatant)) &&
+    !isIncapacitated(
+      combatantConditionsUnderImmunities(
+        combatant,
+        emanationAuraConditionImmunities(state, combatant.combatantId),
+        [],
+      ),
+    ) &&
     (combatant.zeroHpLifecycle === undefined ||
       !zeroHpLifecycleIsTerminal(combatant))
   );

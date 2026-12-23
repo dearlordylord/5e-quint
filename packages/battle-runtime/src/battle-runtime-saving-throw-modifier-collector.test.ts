@@ -8,7 +8,10 @@
 import type { Condition } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import { concentrationSavingThrowHole } from "./battle-reducer/damage-apply.ts";
-import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowContributions,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import type { BattleState } from "./battle-state-execution.ts";
 import {
@@ -91,6 +94,7 @@ describe("saving throw modifier collector", () => {
     expect(
       savingThrowContributions(state, requireCombatant(state, skeletonId), {
         ability: "dex",
+        against: AGAINST_NONMAGICAL_EFFECT,
       }),
     ).toEqual([
       { role: "rollMode", source: "targetCondition", mode: "disadvantage" },
@@ -102,6 +106,7 @@ describe("saving throw modifier collector", () => {
     expect(
       savingThrowContributions(state, requireCombatant(state, skeletonId), {
         ability: "str",
+        against: AGAINST_NONMAGICAL_EFFECT,
       }),
     ).toEqual([]);
   });
@@ -117,6 +122,7 @@ describe("saving throw modifier collector", () => {
     expect(
       savingThrowContributions(state, requireCombatant(state, skeletonId), {
         ability: "dex",
+        against: AGAINST_NONMAGICAL_EFFECT,
       }),
     ).toEqual([
       { role: "rollMode", source: "targetCondition", mode: "disadvantage" },
@@ -129,6 +135,7 @@ describe("saving throw modifier collector", () => {
     expect(
       savingThrowContributions(state, requireCombatant(state, skeletonId), {
         ability: "dex",
+        against: AGAINST_NONMAGICAL_EFFECT,
         procedureSources: {
           rollModes: [{ targetId: skeletonId, rollMode: "advantage" }],
           automaticSuccessTargetIds: [],
@@ -184,6 +191,7 @@ describe("saving throw modifier collector", () => {
     expect(
       savingThrowContributions(state, skeleton, {
         ability: "str",
+        against: AGAINST_NONMAGICAL_EFFECT,
         procedureSources: {
           rollModes: [],
           automaticSuccessTargetIds: [skeletonId],
@@ -197,7 +205,10 @@ describe("saving throw modifier collector", () => {
     const state = skeletonWith(base.state, "stunned");
     const skeleton = requireCombatant(state, skeletonId);
     expect(
-      savingThrowContributions(state, skeleton, { ability: "str" }),
+      savingThrowContributions(state, skeleton, {
+        ability: "str",
+        against: AGAINST_NONMAGICAL_EFFECT,
+      }),
     ).toEqual([
       {
         role: "automaticFailure",
@@ -206,7 +217,10 @@ describe("saving throw modifier collector", () => {
       },
     ]);
     expect(
-      savingThrowContributions(state, skeleton, { ability: "con" }),
+      savingThrowContributions(state, skeleton, {
+        ability: "con",
+        against: AGAINST_NONMAGICAL_EFFECT,
+      }),
     ).toEqual([]);
   });
 

@@ -63,6 +63,7 @@ type GlyphStoredConcentrationSaveGatedConditionInvocation = Extract<
   { readonly procedure: "saveGatedCondition" }
 > & {
   readonly spell: GlyphStoredConcentrationSpellExecutionSource;
+  readonly targeting: SpellTargeting;
 };
 type GlyphStoredReadiedSpellInvocation =
   GlyphStoredPreparedSlotInvocation<ReadiedSpellInvocation> & {
