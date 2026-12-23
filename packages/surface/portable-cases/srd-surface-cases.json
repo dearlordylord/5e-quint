@@ -41762,7 +41762,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "While Bloodied, the boar has Advantage on attack rolls."
+                  "description": "While Bloodied, the boar has Advantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -44147,7 +44150,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied."
+                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+                  "effect": {
+                    "kind": "melee_attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -56433,7 +56439,10 @@
               "traits": [
                 {
                   "name": "Bloodied Frenzy",
-                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws."
+                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+                  "effect": {
+                    "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -84305,7 +84314,10 @@
               "traits": [
                 {
                   "name": "Blurred Form",
-                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
+                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+                  }
                 },
                 {
                   "name": "Death Burst",
@@ -91847,7 +91859,10 @@
               "traits": [
                 {
                   "name": "Blood Frenzy",
-                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+                  }
                 },
                 {
                   "name": "Limited Amphibiousness",
@@ -128691,7 +128706,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "While Bloodied, the boar has Advantage on attack rolls."
+                  "description": "While Bloodied, the boar has Advantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -130800,7 +130818,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied."
+                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+                  "effect": {
+                    "kind": "melee_attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -141999,7 +142020,10 @@
               "traits": [
                 {
                   "name": "Bloodied Frenzy",
-                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws."
+                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+                  "effect": {
+                    "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -169871,7 +169895,10 @@
               "traits": [
                 {
                   "name": "Blurred Form",
-                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
+                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+                  }
                 },
                 {
                   "name": "Death Burst",
@@ -177413,7 +177440,10 @@
               "traits": [
                 {
                   "name": "Blood Frenzy",
-                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+                  }
                 },
                 {
                   "name": "Limited Amphibiousness",
@@ -191913,7 +191943,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "While Bloodied, the boar has Advantage on attack rolls."
+                  "description": "While Bloodied, the boar has Advantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -194298,7 +194331,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied."
+                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+                  "effect": {
+                    "kind": "melee_attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -206584,7 +206620,10 @@
               "traits": [
                 {
                   "name": "Bloodied Frenzy",
-                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws."
+                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+                  "effect": {
+                    "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -234456,7 +234495,10 @@
               "traits": [
                 {
                   "name": "Blurred Form",
-                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
+                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+                  }
                 },
                 {
                   "name": "Death Burst",
@@ -241998,7 +242040,10 @@
               "traits": [
                 {
                   "name": "Blood Frenzy",
-                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+                  }
                 },
                 {
                   "name": "Limited Amphibiousness",
@@ -257573,7 +257618,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "While Bloodied, the boar has Advantage on attack rolls."
+                  "description": "While Bloodied, the boar has Advantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -259958,7 +260006,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied."
+                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+                  "effect": {
+                    "kind": "melee_attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -272244,7 +272295,10 @@
               "traits": [
                 {
                   "name": "Bloodied Frenzy",
-                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws."
+                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+                  "effect": {
+                    "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -300116,7 +300170,10 @@
               "traits": [
                 {
                   "name": "Blurred Form",
-                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
+                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+                  }
                 },
                 {
                   "name": "Death Burst",
@@ -307658,7 +307715,10 @@
               "traits": [
                 {
                   "name": "Blood Frenzy",
-                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+                  }
                 },
                 {
                   "name": "Limited Amphibiousness",

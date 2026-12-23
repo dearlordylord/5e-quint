@@ -423,6 +423,17 @@ export function combatantStatBlockSavingThrowRollModes(
         .savingThrowRollModes ?? []);
 }
 
+/** The attack roll modes the traits of its own or its form's Stat Block give. */
+export function combatantStatBlockStateAttackRollModes(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+): BattleStatBlockCombatantMechanics["stateAttackRollModes"] {
+  return combatant.origin.kind === "statBlock"
+    ? combatant.origin.mechanics.stateAttackRollModes
+    : (activeDruidWildShapeForm(state, combatant)?.statBlock
+        .stateAttackRollModes ?? []);
+}
+
 export function removeEndedDruidWildShapeEffects(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,

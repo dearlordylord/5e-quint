@@ -182,6 +182,9 @@
     "traits": [
       {
         "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+        "effect": {
+          "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+        },
         "name": "Blurred Form"
       },
       {

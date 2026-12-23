@@ -28,6 +28,24 @@ export function effectiveHitPointMaximum(combatant: BattleCreatureState): Hp {
   );
 }
 
+export function combatantHalfHitPointMaximum(
+  combatant: BattleCreatureState,
+): number {
+  return Math.floor(Number(effectiveHitPointMaximum(combatant)) / 2);
+}
+
+/** "A creature is Bloodied while it has half its Hit Points or fewer remaining." */
+export function combatantIsBloodied(combatant: BattleCreatureState): boolean {
+  return Number(combatant.hp) <= combatantHalfHitPointMaximum(combatant);
+}
+
+/** Whether the creature doesn't have all its Hit Points. */
+export function combatantIsMissingHitPoints(
+  combatant: BattleCreatureState,
+): boolean {
+  return Number(combatant.hp) < Number(effectiveHitPointMaximum(combatant));
+}
+
 /**
  * What the creature's hit point maximum increases add: of the castings of one
  * spell, only the largest increase applies ("Combining Spell Effects"), so

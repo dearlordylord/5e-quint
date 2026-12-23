@@ -11,7 +11,8 @@
 // cancels, however many there are), and "Paralyzed", "Petrified", "Stunned"
 // and "Unconscious" ("You automatically fail Strength and Dexterity saving
 // throws"). monsters-A-Z.md, "Magic Resistance" ("Advantage on saving throws
-// against spells and other magical effects").
+// against spells and other magical effects") and "Bloodied Frenzy" ("While
+// Bloodied, the berserker has Advantage on attack rolls and saving throws").
 import { combatantConditions } from "./combatant-conditions.ts";
 import { Match } from "effect";
 import {
@@ -52,6 +53,7 @@ import { spellTargetIsHostileToCaster } from "./roll-trigger-relationship-facts.
 import { battleCreatureType } from "./domain-helpers.ts";
 import { uniqueSavingThrowRollModeProjections } from "./saving-throw-roll-mode-projections.ts";
 import { mechanicalD20TestRollMode } from "../d20-test-circumstance.ts";
+import { combatantIsBloodied } from "./hit-point-maximum.ts";
 import { d20RollModifierTerms } from "./d20-roll-modifier-terms.ts";
 import { emanationAuraSavingThrowTerms } from "./emanation-aura.ts";
 import { emanationAuraGrantsSavingThrowAdvantage } from "./emanation-aura-membership.ts";
@@ -293,7 +295,8 @@ function savingThrowIsAgainstMagicalEffect(
   );
 }
 
-// Magic Resistance, on the creature's own Stat Block or its Wild Shape form's.
+// Magic Resistance or Bloodied Frenzy, on the creature's own Stat Block or its
+// Wild Shape form's.
 function statBlockTraitContributions(
   state: BattleState,
   target: BattleCreatureState,
@@ -305,6 +308,7 @@ function statBlockTraitContributions(
         Match.when("againstSpellOrOtherMagicalEffect", () =>
           savingThrowIsAgainstMagicalEffect(state, against),
         ),
+        Match.when("whileBloodied", () => combatantIsBloodied(target)),
         Match.exhaustive,
       )
         ? rollModeContributions("statBlockTrait", mode)

@@ -306,11 +306,37 @@ export type StatBlockTraitAttackRollMode = {
   readonly predicate: StatBlockAttackRollAdvantagePredicate;
 };
 
-/** A Stat Block trait's Advantage on some of the creature's saving throws. */
+/**
+ * A Stat Block trait's Advantage or Disadvantage that the creatures' own state
+ * decides. It belongs to the creature, so it reaches every attack roll its text
+ * covers, not only the Stat Block's attacks.
+ */
+export type StatBlockTraitStateAttackRollMode =
+  | {
+      readonly mode: "advantage";
+      /** Bloodied Fury: "While Bloodied". */
+      readonly predicate: "whileBloodied";
+      readonly attackRolls: "any" | "melee";
+    }
+  | {
+      readonly mode: "advantage";
+      /** Blood Frenzy: a creature "that doesn't have all its Hit Points". */
+      readonly predicate: "againstCreatureMissingHitPoints";
+    }
+  | {
+      readonly mode: "disadvantage";
+      /** Blurred Form: attack rolls against the creature with the trait. */
+      readonly predicate: "againstSelfUnlessIncapacitated";
+    };
+
+/**
+ * A Stat Block trait's Advantage on some of the creature's saving throws:
+ * Magic Resistance's "against spells and other magical effects", or Bloodied
+ * Frenzy's "While Bloodied".
+ */
 export type StatBlockTraitSavingThrowRollMode = {
   readonly mode: "advantage";
-  /** Magic Resistance: "against spells and other magical effects". */
-  readonly predicate: "againstSpellOrOtherMagicalEffect";
+  readonly predicate: "againstSpellOrOtherMagicalEffect" | "whileBloodied";
 };
 
 export const STAT_BLOCK_ATTACK_SECTIONS = [

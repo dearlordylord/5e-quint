@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- Stat Block traits that change rolls by a creature's own state run in battles:
+  Bloodied Fury (Boar, and Giant Boar on melee attack rolls), Bloodied Frenzy
+  (Berserker, saving throws too), Blood Frenzy (Sahuagin Warrior) and Blurred
+  Form (Steam Mephit). They reach any attack roll the creature makes, Unarmed
+  Strikes included, and a Druid in a form that has one. The traits carry new
+  effect kinds, such as `attack_roll_advantage_while_bloodied`.
 - Frightened attack rolls and supported ability checks use one dedicated
   `frightenedSourceSight` question tied to the actual roller and exact roll.
   Answer `value.sourceFacts` with each current source's `sourceId` and `spatial`

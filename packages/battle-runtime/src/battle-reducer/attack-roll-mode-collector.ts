@@ -10,7 +10,11 @@ import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
-import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { Match } from "effect";
+import {
+  hasCondition,
+  isIncapacitated,
+} from "@dnd/shared-algebras/conditions-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { MovementFeet } from "@dnd/shared/types";
 import { creatureTypeProtectionGrantsAttackDisadvantage } from "../active-effect/creature-type-protection.ts";
@@ -57,7 +61,14 @@ import {
 import { hasDodgeBenefit } from "./dodge-benefit.ts";
 import { emanationAuraImposesAttackRollDisadvantage } from "./emanation-aura-membership.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
-import { combatantD20AbilityScore } from "./druid-wild-shape.ts";
+import {
+  combatantD20AbilityScore,
+  combatantStatBlockStateAttackRollModes,
+} from "./druid-wild-shape.ts";
+import {
+  combatantIsBloodied,
+  combatantIsMissingHitPoints,
+} from "./hit-point-maximum.ts";
 import { combatantHasGrapplerSupportProfile } from "./grappler-support-profile.ts";
 import { ongoingSpellEffectSuppressedByMagicSuppressionEmanation } from "./magic-suppression-ongoing-effect.ts";
 import {
@@ -317,9 +328,15 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
       ),
     ),
   statBlockTrait: (facts) =>
-    forCreatureTarget(facts, (target) =>
-      advantageIf(statBlockTraitGrantsAttackRollAdvantage(facts, target)),
-    ),
+    [
+      forCreatureTarget(facts, (target) =>
+        advantageIf(statBlockTraitGrantsAttackRollAdvantage(facts, target)),
+      ),
+      attackerStateTraitSources(facts),
+      forCreatureTarget(facts, (target) =>
+        targetStateTraitSources(facts, target),
+      ),
+    ].reduce(D20TestRollModeSourcesMonoid.combine, NO_SOURCES),
   activeEffect: (facts) => activeEffectSources(facts),
   ongoingFeature: (facts) => ongoingFeatureSources(facts),
   attackRollDefense: (facts) =>
@@ -490,6 +507,13 @@ function attackRollMeansIsRanged(means: AttackRollModeMeans): boolean {
     "rangeFeet" in invocation &&
     "sourceProcedureRef" in invocation
   );
+}
+
+function attackRollMeansIsMelee(means: AttackRollModeMeans): boolean {
+  return means.kind === "attack"
+    ? attackTargetConstraint(means.attack).kind !== "rangedRange"
+    : "attackKind" in means.invocation &&
+        means.invocation.attackKind === "melee_spell_attack";
 }
 
 /** SRD "Ranged Attacks", from an ordinary object attack's admitted fact. */
@@ -682,6 +706,49 @@ function statBlockTraitGrantsAttackRollAdvantage(
           facts.targetSpatialFacts,
         ),
     ) ?? false
+  );
+}
+
+// Bloodied Fury, Bloodied Frenzy and Blood Frenzy, on the attacker.
+function attackerStateTraitSources(
+  facts: CollectorFacts,
+): D20TestRollModeSources {
+  const { attacker, state, means } = facts;
+  if (attacker === undefined) return NO_SOURCES;
+  return advantageIf(
+    combatantStatBlockStateAttackRollModes(state, attacker).some((rollMode) =>
+      Match.value(rollMode).pipe(
+        Match.when(
+          { predicate: "whileBloodied" },
+          ({ attackRolls }) =>
+            combatantIsBloodied(attacker) &&
+            (attackRolls === "any" || attackRollMeansIsMelee(means)),
+        ),
+        Match.when(
+          { predicate: "againstCreatureMissingHitPoints" },
+          () =>
+            facts.target.kind === "creature" &&
+            combatantIsMissingHitPoints(facts.target.creature),
+        ),
+        Match.when(
+          { predicate: "againstSelfUnlessIncapacitated" },
+          () => false,
+        ),
+        Match.exhaustive,
+      ),
+    ),
+  );
+}
+
+// Blurred Form, on the target.
+function targetStateTraitSources(
+  { state }: CollectorFacts,
+  target: BattleCreatureState,
+): D20TestRollModeSources {
+  return disadvantageIf(
+    combatantStatBlockStateAttackRollModes(state, target).some(
+      ({ predicate }) => predicate === "againstSelfUnlessIncapacitated",
+    ) && !isIncapacitated(combatantConditions(state, target)),
   );
 }
 

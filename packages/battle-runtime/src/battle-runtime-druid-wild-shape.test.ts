@@ -1,3 +1,5 @@
+import { firstMeleeAttack } from "./attack-roll-spatial.test-support.ts";
+import { attackRollModeContributions } from "./battle-reducer/attack-roll-mode-collector.ts";
 import { savingThrowContributions } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { BATTLE_WITHOUT_AURAS } from "./condition-ledger.test-support.ts";
 import {
@@ -3931,6 +3933,65 @@ test("a form's Magic Resistance lasts as long as the form", () => {
     { role: "rollMode", source: "statBlockTrait", mode: "advantage" },
   ]);
   expect(contributions(dismissed)).toEqual([]);
+});
+
+test("a form's Bloodied trait reads the druid's Hit Points while it is in the form", () => {
+  const form = syntheticCoordinatedShape([
+    {
+      name: "Bloodied Fury",
+      description: "While Bloodied, the form has Advantage on attack rolls.",
+      effect: { kind: "attack_roll_advantage_while_bloodied" },
+    },
+  ]);
+  const initial = druidWildShapeSession({
+    knownForms: druidWildShapeKnownFormsReplacingRidingHorse(form),
+  }).state;
+  const assumed = requireResolved(
+    resolveDruidWildShapeWithoutLoadoutEquipment(
+      initial,
+      wildShapeSubject(initial, {
+        action: "assumeForm",
+        formStatBlockId: syntheticCoordinatedShapeId,
+      }),
+    ),
+  ).state;
+  const contributionsAt = (state: BattleState, hp: number) => {
+    const druid = requireCharacter(state, druidId);
+    if (druid.positiveHpUnconscious !== null) {
+      throw new Error("Expected a druid that isn't Knocked Out.");
+    }
+    return attackRollModeContributions(
+      {
+        ...state,
+        combatants: new Map(state.combatants).set(druidId, {
+          ...druid,
+          hp: Hp(hp),
+        }),
+      },
+      {
+        attackerId: druidId,
+        target: {
+          kind: "object",
+          objectId: battleObjectId("synthetic-form-target"),
+          attackerCanSeeObject: true,
+        },
+        means: {
+          kind: "attack",
+          attack: firstMeleeAttack(state, druidId),
+          opportunityAttack: false,
+        },
+        targetSpatialFacts: [],
+        ranged: { longRange: false, closeCombat: false },
+      },
+    );
+  };
+  const half = Math.floor(Number(requireCharacter(initial, druidId).maxHp) / 2);
+
+  expect(contributionsAt(initial, half)).toEqual([]);
+  expect(contributionsAt(assumed, half + 1)).toEqual([]);
+  expect(contributionsAt(assumed, half)).toEqual([
+    { source: "statBlockTrait", mode: "advantage" },
+  ]);
 });
 
 test("threads typed trait-derived attack-roll advantage through caller spatial witnesses", () => {

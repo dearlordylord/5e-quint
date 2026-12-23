@@ -207,6 +207,11 @@ const traits = fc.oneof(
     .constantFrom(
       "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target" as const,
       "saving_throw_advantage_against_spell_or_other_magical_effect" as const,
+      "attack_roll_advantage_while_bloodied" as const,
+      "melee_attack_roll_advantage_while_bloodied" as const,
+      "attack_roll_and_saving_throw_advantage_while_bloodied" as const,
+      "attack_roll_advantage_against_creature_missing_hit_points" as const,
+      "attack_roll_against_self_disadvantage_unless_incapacitated" as const,
     )
     .map((kind) => [
       {
@@ -513,6 +518,36 @@ function expectIndependentProjectionInvariants(
       Match.when(
         {
           kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
+        },
+        () => undefined,
+      ),
+      Match.when(
+        {
+          kind: "attack_roll_advantage_while_bloodied",
+        },
+        () => undefined,
+      ),
+      Match.when(
+        {
+          kind: "melee_attack_roll_advantage_while_bloodied",
+        },
+        () => undefined,
+      ),
+      Match.when(
+        {
+          kind: "attack_roll_and_saving_throw_advantage_while_bloodied",
+        },
+        () => undefined,
+      ),
+      Match.when(
+        {
+          kind: "attack_roll_advantage_against_creature_missing_hit_points",
+        },
+        () => undefined,
+      ),
+      Match.when(
+        {
+          kind: "attack_roll_against_self_disadvantage_unless_incapacitated",
         },
         () => undefined,
       ),

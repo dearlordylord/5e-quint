@@ -11,6 +11,7 @@ import { Match } from "effect";
 import type {
   StatBlockTraitAttackRollMode,
   StatBlockTraitSavingThrowRollMode,
+  StatBlockTraitStateAttackRollMode,
   SupportedCreatureAttackRollMechanics,
 } from "./battle-action-options.ts";
 import { creatureAttackRollMechanicsAreSupported } from "./statblock-attack-execution-mechanics.ts";
@@ -69,9 +70,20 @@ export type StatBlockTraitSupport =
       readonly savingThrowRollMode: StatBlockTraitSavingThrowRollMode;
     }
   | {
+      readonly kind: "stateRollMode";
+      readonly attackRollMode: StatBlockTraitStateAttackRollMode;
+      readonly savingThrowRollMode?: StatBlockTraitSavingThrowRollMode;
+    }
+  | {
       readonly kind: "unsupported";
       readonly effect: CreatureTraitEffect;
     };
+
+const ATTACK_ROLL_ADVANTAGE_WHILE_BLOODIED = {
+  mode: "advantage",
+  predicate: "whileBloodied",
+  attackRolls: "any",
+} as const satisfies StatBlockTraitStateAttackRollMode;
 
 export function statBlockTraitSupport(
   trait: CreatureTrait,
@@ -92,6 +104,39 @@ export function statBlockTraitSupport(
         savingThrowRollMode: {
           mode: "advantage" as const,
           predicate: "againstSpellOrOtherMagicalEffect" as const,
+        },
+      }),
+      attack_roll_advantage_while_bloodied: () => ({
+        kind: "stateRollMode" as const,
+        attackRollMode: ATTACK_ROLL_ADVANTAGE_WHILE_BLOODIED,
+      }),
+      melee_attack_roll_advantage_while_bloodied: () => ({
+        kind: "stateRollMode" as const,
+        attackRollMode: {
+          ...ATTACK_ROLL_ADVANTAGE_WHILE_BLOODIED,
+          attackRolls: "melee" as const,
+        },
+      }),
+      attack_roll_and_saving_throw_advantage_while_bloodied: () => ({
+        kind: "stateRollMode" as const,
+        attackRollMode: ATTACK_ROLL_ADVANTAGE_WHILE_BLOODIED,
+        savingThrowRollMode: {
+          mode: "advantage" as const,
+          predicate: "whileBloodied" as const,
+        },
+      }),
+      attack_roll_advantage_against_creature_missing_hit_points: () => ({
+        kind: "stateRollMode" as const,
+        attackRollMode: {
+          mode: "advantage" as const,
+          predicate: "againstCreatureMissingHitPoints" as const,
+        },
+      }),
+      attack_roll_against_self_disadvantage_unless_incapacitated: () => ({
+        kind: "stateRollMode" as const,
+        attackRollMode: {
+          mode: "disadvantage" as const,
+          predicate: "againstSelfUnlessIncapacitated" as const,
         },
       }),
       caster_shared_resistance: (effect) => ({
@@ -122,8 +167,19 @@ export function statBlockTraitSavingThrowRollModes(
 ): readonly StatBlockTraitSavingThrowRollMode[] {
   return (traits ?? []).flatMap((trait) => {
     const support = statBlockTraitSupport(trait);
-    return support.kind === "savingThrowRollMode"
+    return (support.kind === "savingThrowRollMode" ||
+      support.kind === "stateRollMode") &&
+      support.savingThrowRollMode !== undefined
       ? [support.savingThrowRollMode]
       : [];
+  });
+}
+
+export function statBlockTraitStateAttackRollModes(
+  traits: StandaloneStatBlock["traits"],
+): readonly StatBlockTraitStateAttackRollMode[] {
+  return (traits ?? []).flatMap((trait) => {
+    const support = statBlockTraitSupport(trait);
+    return support.kind === "stateRollMode" ? [support.attackRollMode] : [];
   });
 }

@@ -809,6 +809,21 @@ type CreatureTrait = {
         readonly kind: "saving_throw_advantage_against_spell_or_other_magical_effect";
       }
     | {
+        readonly kind: "attack_roll_advantage_while_bloodied";
+      }
+    | {
+        readonly kind: "melee_attack_roll_advantage_while_bloodied";
+      }
+    | {
+        readonly kind: "attack_roll_and_saving_throw_advantage_while_bloodied";
+      }
+    | {
+        readonly kind: "attack_roll_advantage_against_creature_missing_hit_points";
+      }
+    | {
+        readonly kind: "attack_roll_against_self_disadvantage_unless_incapacitated";
+      }
+    | {
         readonly kind: "caster_shared_resistance";
         readonly chosenFrom: "resistances_list";
       }

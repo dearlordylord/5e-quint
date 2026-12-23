@@ -3243,6 +3243,40 @@ const RAW_TRAIT_EFFECTS: ReadonlyArray<{
       kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
     },
   },
+  {
+    pattern: /^While Bloodied, the .+ has Advantage on attack rolls\.$/,
+    effect: {
+      kind: "attack_roll_advantage_while_bloodied",
+    },
+  },
+  {
+    pattern:
+      /^The .+ has Advantage on melee attack rolls while it is Bloodied\.$/,
+    effect: {
+      kind: "melee_attack_roll_advantage_while_bloodied",
+    },
+  },
+  {
+    pattern:
+      /^While Bloodied, the .+ has Advantage on attack rolls and saving throws\.$/,
+    effect: {
+      kind: "attack_roll_and_saving_throw_advantage_while_bloodied",
+    },
+  },
+  {
+    pattern:
+      /^The .+ has Advantage on attack rolls against any creature that doesn't have all its Hit Points\.$/,
+    effect: {
+      kind: "attack_roll_advantage_against_creature_missing_hit_points",
+    },
+  },
+  {
+    pattern:
+      /^Attack rolls against the .+ are made with Disadvantage unless the .+ has the Incapacitated condition\.$/,
+    effect: {
+      kind: "attack_roll_against_self_disadvantage_unless_incapacitated",
+    },
+  },
 ];
 
 const parseRawTraitEffect = (

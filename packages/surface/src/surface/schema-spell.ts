@@ -7010,6 +7010,27 @@ export const CreatureTraitEffectSchema = Schema.Union([
     ),
   }),
   Schema.Struct({
+    kind: Schema.Literal("attack_roll_advantage_while_bloodied"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("melee_attack_roll_advantage_while_bloodied"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal(
+      "attack_roll_and_saving_throw_advantage_while_bloodied",
+    ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal(
+      "attack_roll_advantage_against_creature_missing_hit_points",
+    ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal(
+      "attack_roll_against_self_disadvantage_unless_incapacitated",
+    ),
+  }),
+  Schema.Struct({
     kind: Schema.Literal("caster_shared_resistance"),
     chosenFrom: Schema.Literal("resistances_list"),
   }),

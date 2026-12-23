@@ -38,7 +38,10 @@ import {
   supportedStatBlockAttackOrdinals,
   type AuthoredExecutableProcedureEntry,
 } from "./procedure-admission/stat-block-procedure-execution-decision.ts";
-import { statBlockTraitSavingThrowRollModes } from "./statblock-action-execution-support.ts";
+import {
+  statBlockTraitSavingThrowRollModes,
+  statBlockTraitStateAttackRollModes,
+} from "./statblock-action-execution-support.ts";
 import { mapReadonlyNonEmptyArray } from "./readonly-non-empty-array.ts";
 import type {
   BattleStatBlockInvalidResourceDeclaration,
@@ -205,6 +208,7 @@ function runtimeStatBlockProjection(
     initiativeScore: NonNegativeInteger(source.initiative.score),
     passivePerception: NonNegativeInteger(source.passivePerception),
     savingThrowRollModes: statBlockTraitSavingThrowRollModes(source.traits),
+    stateAttackRollModes: statBlockTraitStateAttackRollModes(source.traits),
     ...(source.savingThrowModifiers === undefined
       ? {}
       : { savingThrowModifiers: source.savingThrowModifiers }),

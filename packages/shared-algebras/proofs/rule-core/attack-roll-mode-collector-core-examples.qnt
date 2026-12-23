@@ -285,4 +285,44 @@ module attackRollModeCollectorCoreExamples {
     ))
   }
 
+  pure val untraitedCreature: StateRollModeCreature = {
+    traits: Set(), hitPoints: 13, hitPointMaximum: 13, incapacitated: false,
+  }
+
+  run bloodiedTraitStartsAtHalfHitPointsAndReachesEveryTarget = {
+    val boar = { ...untraitedCreature, traits: Set(AdvantageWhileBloodied({ meleeOnly: false })) }
+    val meleeBoar = { ...untraitedCreature, traits: Set(AdvantageWhileBloodied({ meleeOnly: true })) }
+    val ranged = { ...plainCircumstances, ranged: true }
+    pure def mode(attacker, c) = attackRollModeWithStateTraits(attacker, untraitedCreature, c)
+    all {
+      assert(mode({ ...boar, hitPoints: 7 }, plainCircumstances) == NormalD20TestRoll),
+      assert(mode({ ...boar, hitPoints: 6 }, plainCircumstances) == AdvantageD20TestRoll),
+      assert(mode({ ...boar, hitPoints: 6 }, againstObject(plainCircumstances)) == AdvantageD20TestRoll),
+      assert(mode({ ...boar, hitPoints: 6 }, ranged) == AdvantageD20TestRoll),
+      assert(mode({ ...boar, hitPoints: 6 }, grappledAttacker) == NormalD20TestRoll),
+      assert(mode({ ...meleeBoar, hitPoints: 6 }, plainCircumstances) == AdvantageD20TestRoll),
+      assert(mode({ ...meleeBoar, hitPoints: 6 }, ranged) == NormalD20TestRoll),
+    }
+  }
+
+  run missingHitPointsTraitNeedsAnInjuredCreature = {
+    val sahuagin = { ...untraitedCreature, traits: Set(AdvantageAgainstCreatureMissingHitPoints) }
+    val injured = { ...untraitedCreature, hitPoints: 12 }
+    all {
+      assert(attackRollModeWithStateTraits(sahuagin, untraitedCreature, plainCircumstances) == NormalD20TestRoll),
+      assert(attackRollModeWithStateTraits(sahuagin, injured, plainCircumstances) == AdvantageD20TestRoll),
+      assert(attackRollModeWithStateTraits(sahuagin, injured, againstObject(plainCircumstances)) == NormalD20TestRoll),
+      assert(attackRollModeWithStateTraits(injured, sahuagin, plainCircumstances) == NormalD20TestRoll),
+    }
+  }
+
+  run blurredTargetGivesDisadvantageUnlessIncapacitated = {
+    val mephit = { ...untraitedCreature, traits: Set(DisadvantageAgainstSelfUnlessIncapacitated) }
+    all {
+      assert(attackRollModeWithStateTraits(untraitedCreature, mephit, plainCircumstances) == DisadvantageD20TestRoll),
+      assert(attackRollModeWithStateTraits(untraitedCreature, { ...mephit, incapacitated: true }, plainCircumstances) == NormalD20TestRoll),
+      assert(attackRollModeWithStateTraits(mephit, untraitedCreature, plainCircumstances) == NormalD20TestRoll),
+    }
+  }
+
 }

@@ -102,6 +102,17 @@ module savingThrowModifierCollectorCoreExamples {
     assert(magicResistantSavingThrowRequirement(paralyzed, true) == AutomaticallyFailedSave)
   }
 
+  run bloodiedTraitGivesAdvantageOnEverySave = all {
+    val restrained = { ...plainDexteritySave, restrained: true }
+    all {
+      assert(Set(StrengthSave, DexteritySave, ConstitutionSave, IntelligenceSave, WisdomSave, CharismaSave).forall(ability =>
+        bloodiedAdvantageSavingThrowRequirement({ ...plainDexteritySave, ability: ability }, true) == rolledWith(AdvantageD20TestRoll, 0)
+      )),
+      assert(bloodiedAdvantageSavingThrowRequirement(plainDexteritySave, false) == rolledWith(NormalD20TestRoll, 0)),
+      assert(bloodiedAdvantageSavingThrowRequirement(restrained, true) == rolledWith(NormalD20TestRoll, 0)),
+    }
+  }
+
   run grappleTargetChoosesBetweenStrengthAndDexterity = all {
     val restrained = { ...plainDexteritySave, restrained: true }
     val paralyzed = { ...plainDexteritySave, failsStrengthAndDexteritySaves: true }

@@ -120,6 +120,10 @@ const semanticFamiliesByPressureOwner = new Map([
     "stat-block.trait.saving-throw-mode",
   ],
   [
+    "battle-runtime Stat Block trait state roll mode",
+    "stat-block.trait.state-roll-mode",
+  ],
+  [
     "battle-runtime delegated Bonus Action procedure",
     "stat-block.bonus-action-lifecycle",
   ],
@@ -205,6 +209,15 @@ const semanticFamilyDefinitions = [
     state: "executable",
     formalEvidenceState: "covered",
     obligationId: "BATTLE.SAVING_THROW.MODIFIER_COLLECTOR",
+  },
+  // Every one of these traits changes attack rolls. Bloodied Frenzy's saving
+  // throws go through the collector of the family above.
+  {
+    id: "stat-block.trait.state-roll-mode",
+    title: "Stat Block trait roll modes a creature's own state decides",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.ATTACK.ROLL_MODE_COLLECTOR",
   },
 ];
 
