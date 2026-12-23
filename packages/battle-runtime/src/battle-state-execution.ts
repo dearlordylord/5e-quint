@@ -6338,6 +6338,11 @@ export type BattleHeldObjectFactsHole = {
   readonly kind: "heldObjectFacts";
   readonly label: string;
   readonly actorId: CombatantId;
+  /** Finite Gear stocks; the table reports only the weapons actually held. */
+  readonly countedThrownGear?: readonly {
+    readonly resourcePoolRef: BattleResourcePoolExecutionRef;
+    readonly remaining: ResourceCount;
+  }[];
 };
 /**
  * Asks the table to rule on one object interaction: whether the object needs
@@ -9606,6 +9611,12 @@ export type BattleFill =
       readonly holeId: BattleHoleId;
       readonly value: {
         readonly objectIds: readonly BattleObjectId[];
+        /** Bind actual dropped objects to offered stocks; an empty list means none. */
+        readonly droppedThrownGear?: readonly {
+          readonly objectId: BattleObjectId;
+          readonly resourcePoolRef: BattleResourcePoolExecutionRef;
+          readonly quantity: PositiveIntegerType;
+        }[];
       };
     }
   | {

@@ -1,3 +1,8 @@
+import { statBlockId } from "@dnd/shared/game-facts";
+import { PositiveInteger } from "@dnd/shared/types";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
+import { statBlockCatalog } from "./battle-runtime.test-support.ts";
+import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPELLS-L3-FEAR fear
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-drop-held-and-dash-away
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY
@@ -1027,5 +1032,123 @@ describe("Fear admission", () => {
     expect(inspection.issues).toContainEqual(
       expect.objectContaining({ procedure: "saveGatedCondition", failedFact }),
     );
+  });
+});
+
+describe("Fear drops only explicitly held counted thrown Gear", () => {
+  const ogre = () =>
+    assertStatBlockForTest(statBlockCatalog, statBlockId("stat_block_ogre"));
+  function setup() {
+    const session = battle({
+      statBlockTargets: [
+        { combatantId: allyId, statBlock: ogre(), initiative: 5 },
+      ],
+    });
+    const failures = [outcome(allyId, false)];
+    const request = castResult(session, failures);
+    const hole = requireResultHole(request, "heldObjectFacts");
+    const pool = hole.countedThrownGear?.[0];
+    if (pool === undefined)
+      throw new Error("Ogre must offer its finite Javelin pool");
+    const objectId = battleObjectId("table:held-javelins");
+    const fill = (quantity: number): BattleFill => ({
+      kind: "heldObjectFacts",
+      holeId: hole.holeId,
+      value: {
+        objectIds: [objectId],
+        droppedThrownGear: [
+          {
+            objectId,
+            resourcePoolRef: pool.resourcePoolRef,
+            quantity: PositiveInteger(quantity),
+          },
+        ],
+      },
+    });
+    return { session, failures, hole, pool, fill };
+  }
+  test("after Fear drops the last Javelins, later melee and ranged Javelin attacks disappear", () => {
+    const { session, failures, pool, fill } = setup();
+    const before = attackActionOptionsForActor(session.state, allyId).filter(
+      (a) => a.kind === "statBlockAttack" && a.meleeOrRanged,
+    );
+    expect(before).toHaveLength(2);
+    const result = resolved(
+      castResult(session, failures, fill(Number(pool.remaining))),
+    );
+    expect(
+      attackActionOptionsForActor(result.state, allyId).filter(
+        (a) => a.kind === "statBlockAttack" && a.meleeOrRanged,
+      ),
+    ).toHaveLength(0);
+    expect(
+      attackActionOptionsForActor(result.state, allyId).length,
+    ).toBeGreaterThan(0);
+  });
+  test("unheld spare Javelins remain usable", () => {
+    const { session, failures, pool, fill } = setup();
+    expect(Number(pool.remaining)).toBeGreaterThan(1);
+    const result = resolved(castResult(session, failures, fill(1)));
+    const actor = requireCombatant(result.state, allyId);
+    if (actor.origin.kind !== "statBlock")
+      throw new Error("Expected Stat Block");
+    expect(
+      actor.origin.execution.resourcePools.find(
+        (p) => p.resourcePoolRef === pool.resourcePoolRef,
+      ),
+    ).toMatchObject({ usesRemaining: Number(pool.remaining) - 1 });
+    expect(
+      attackActionOptionsForActor(result.state, allyId).filter(
+        (a) => a.kind === "statBlockAttack" && a.meleeOrRanged,
+      ),
+    ).toHaveLength(2);
+  });
+  test("an unrelated dropped object cannot spend a Gear pool", () => {
+    const { session, failures, fill } = setup();
+    const original = fill(1);
+    if (original.kind !== "heldObjectFacts")
+      throw new Error("Expected held object facts");
+    expect(
+      castResult(session, failures, {
+        ...original,
+        value: {
+          ...original.value,
+          objectIds: [battleObjectId("unrelated-object")],
+        },
+      }),
+    ).toMatchObject({ tag: "invalid" });
+  });
+  test("an explicit empty witness preserves all unheld spare Gear", () => {
+    const { session, failures, hole } = setup();
+    const result = resolved(
+      castResult(session, failures, {
+        kind: "heldObjectFacts",
+        holeId: hole.holeId,
+        value: { objectIds: [], droppedThrownGear: [] },
+      }),
+    );
+    expect(
+      attackActionOptionsForActor(result.state, allyId).filter(
+        (a) => a.kind === "statBlockAttack" && a.meleeOrRanged,
+      ),
+    ).toHaveLength(2);
+  });
+  test("overdraft and missing explicit Gear witness are rejected without changing stock", () => {
+    const { session, failures, hole, pool, fill } = setup();
+    expect(
+      castResult(session, failures, fill(Number(pool.remaining) + 1)),
+    ).toMatchObject({ tag: "invalid" });
+    expect(
+      castResult(session, failures, {
+        kind: "heldObjectFacts",
+        holeId: hole.holeId,
+        value: { objectIds: [] },
+      }),
+    ).toMatchObject({ tag: "invalid" });
+    expect(
+      attackActionOptionsForActor(session.state, allyId).filter(
+        (a) => a.kind === "statBlockAttack" && a.meleeOrRanged,
+      ),
+    ).toHaveLength(2);
   });
 });

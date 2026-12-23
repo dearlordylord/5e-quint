@@ -3383,6 +3383,14 @@ const BattleHolePayloadMembers = [
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("heldObjectFacts"),
     actorId: CombatantId,
+    countedThrownGear: Schema.optionalKey(
+      Schema.Array(
+        Schema.Struct({
+          resourcePoolRef: BattleResourcePoolExecutionRef,
+          remaining: ResourceCount,
+        }),
+      ),
+    ),
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -5979,6 +5987,11 @@ type BattleFillEncoded =
       readonly holeId: string;
       readonly value: {
         readonly objectIds: readonly string[];
+        readonly droppedThrownGear?: readonly {
+          readonly objectId: string;
+          readonly resourcePoolRef: string;
+          readonly quantity: number;
+        }[];
       };
     }
   | {
@@ -7280,6 +7293,15 @@ export const BattleFillSchema: Schema.Codec<
       holeId: BattleHoleIdSchema,
       value: Schema.Struct({
         objectIds: Schema.Array(BattleObjectId),
+        droppedThrownGear: Schema.optionalKey(
+          Schema.Array(
+            Schema.Struct({
+              objectId: BattleObjectId,
+              resourcePoolRef: BattleResourcePoolExecutionRef,
+              quantity: PositiveIntegerSchema,
+            }),
+          ),
+        ),
       }),
     }),
     Schema.Struct({
@@ -10331,7 +10353,10 @@ function serializedBattleHoleExecutionReferences(
           value.objectDrop.sourceCombatantId,
         ),
       ],
-      heldObjectFacts: noSerializedExecutionReferences,
+      heldObjectFacts: (value) =>
+        (value.countedThrownGear ?? []).map((pool) =>
+          owned(pool.resourcePoolRef, value.actorId),
+        ),
       objectInteractionRuling: noSerializedExecutionReferences,
       compelledDropPosition: noSerializedExecutionReferences,
       weaponDropPosition: noSerializedExecutionReferences,

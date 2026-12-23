@@ -8,7 +8,7 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import { resourceCount, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 
 import type {
@@ -25,6 +25,10 @@ import type {
   BattleTablePositionId,
   CombatantId,
 } from "../identity.ts";
+import {
+  statBlockExecutionForActor,
+  mapStatBlockExecutionForActor,
+} from "./statblock.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 import { canonicalHeldObjectIdsForActor } from "./compelled-behavior-discovery.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
@@ -108,8 +112,10 @@ export function resolveSpellForcedDrop(input: {
   if (isReadonlyArrayNonEmpty(missing)) {
     return { tag: "needsHoles", holes: missing };
   }
+  const droppedGear = stateAfterReportedThrownGearDrops(input.state, answered);
+  if (droppedGear.tag === "invalid") return droppedGear;
   return stateAfterForcedDrops(
-    input.state,
+    droppedGear.state,
     input.source,
     answered.flatMap(({ hole, fill }) =>
       fill === undefined ? [] : forcedDrops(hole, fill),
@@ -134,6 +140,7 @@ function spellForcedDropHoles(
         kind: "heldObjectFacts",
         label: "Objects this creature is holding and drops",
         actorId,
+        countedThrownGear: countedThrownGear(state, actorId),
       },
     ];
   }
@@ -225,4 +232,90 @@ function stateAfterForcedDrops(
           source,
         })),
       };
+}
+
+/** Only Gear explicitly reported as held and dropped leaves the finite stock. */
+function countedThrownGear(state: BattleState, actorId: CombatantId) {
+  const execution = statBlockExecutionForActor(
+    state,
+    state.combatants.get(actorId),
+  );
+  return (execution?.resourcePools ?? []).flatMap((pool) =>
+    pool.kind === "thrownWeapon"
+      ? [
+          {
+            resourcePoolRef: pool.resourcePoolRef,
+            remaining: pool.usesRemaining,
+          },
+        ]
+      : [],
+  );
+}
+
+function stateAfterReportedThrownGearDrops(
+  state: BattleState,
+  answered: readonly {
+    readonly hole: SpellForcedDropHole;
+    readonly fill: SpellForcedDropFill | undefined;
+  }[],
+):
+  | { readonly tag: "resolved"; readonly state: BattleState }
+  | { readonly tag: "invalid"; readonly message: string } {
+  let next = state;
+  for (const { hole, fill } of answered) {
+    if (fill?.kind !== "heldObjectFacts" || hole.kind !== "heldObjectFacts")
+      continue;
+    const offered = hole.countedThrownGear ?? [];
+    const reports = fill.value.droppedThrownGear;
+    if (
+      (offered.length > 0 && reports === undefined) ||
+      (offered.length === 0 && reports !== undefined && reports.length > 0)
+    ) {
+      return {
+        tag: "invalid",
+        message:
+          "Report which counted thrown Gear was held and dropped, using this hole's pools.",
+      };
+    }
+    const totals = new Map<string, number>();
+    const objects = new Set<string>();
+    for (const report of reports ?? []) {
+      const pool = offered.find(
+        (pool) => pool.resourcePoolRef === report.resourcePoolRef,
+      );
+      const total =
+        (totals.get(report.resourcePoolRef) ?? 0) + Number(report.quantity);
+      if (
+        pool === undefined ||
+        !fill.value.objectIds.includes(report.objectId) ||
+        objects.has(report.objectId) ||
+        !Number.isSafeInteger(report.quantity) ||
+        Number(report.quantity) <= 0 ||
+        total > Number(pool.remaining)
+      ) {
+        return {
+          tag: "invalid",
+          message:
+            "Dropped thrown Gear must name distinct held objects and available quantities from the offered pools.",
+        };
+      }
+      objects.add(report.objectId);
+      totals.set(report.resourcePoolRef, total);
+    }
+    next = mapStatBlockExecutionForActor(next, hole.actorId, (execution) => ({
+      ...execution,
+      resourcePools: execution.resourcePools.map((pool) =>
+        pool.kind === "thrownWeapon"
+          ? {
+              ...pool,
+              usesRemaining: resourceCount(
+                Number(pool.usesRemaining) -
+                  (totals.get(pool.resourcePoolRef) ?? 0),
+              ),
+            }
+          : pool,
+      ),
+    }));
+  }
+  return { tag: "resolved", state: next };
 }
