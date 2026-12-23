@@ -4,7 +4,8 @@ import {
   buildUnitCatalog,
   srdUnitCollection,
 } from "@dnd/surface/surface/unit-catalog";
-import { Result } from "effect";
+import type { UnitRecord } from "@dnd/surface/surface/types";
+import { Option, Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   advanceCharacterBuildClassLevel,
@@ -325,6 +326,43 @@ describe("a gained class's languages", () => {
       rogue.classFeatureLanguages.map(({ language }) => language),
     ).toContain("Druidic");
     expect(druid.classFeatureLanguages).toEqual(rogue.classFeatureLanguages);
+  });
+
+  test("a catalog with a language that isn't supported is refused", () => {
+    const fighter = created(["fighter"], ["fighter", "druid"]);
+    const druidic = unitLibrary.requireUnit("druid_druidic");
+    if (
+      druidic.kind !== "class_feature" ||
+      druidic.mechanics.family !== "passive"
+    )
+      throw new Error("Expected Druidic to be a passive class feature.");
+    const treeTalk: UnitRecord = {
+      ...druidic,
+      mechanics: {
+        ...druidic.mechanics,
+        grants: [{ kind: "grant_language", languageId: "secret_tree_talk" }],
+      },
+    };
+
+    expect(
+      advanceCharacterBuildClassLevel({
+        build: fighter,
+        unitLibrary: {
+          ...unitLibrary,
+          getUnit: (id) =>
+            id === druidic.id ? Option.some(treeTalk) : unitLibrary.getUnit(id),
+        },
+        levelGain: newClassLevelGain(
+          "druid",
+          newClassChoices(fighter, "druid"),
+        ),
+      }),
+    ).toMatchObject({
+      failure: {
+        code: "invalidClassLevelChoices",
+        message: expect.stringContaining("secret_tree_talk"),
+      },
+    });
   });
 });
 

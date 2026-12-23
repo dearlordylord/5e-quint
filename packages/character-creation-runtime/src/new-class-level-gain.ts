@@ -23,6 +23,7 @@ import {
 } from "./discovery.ts";
 import {
   characterBuildProficiencies,
+  characterCreationIssueMessage,
   classFeatureAcquisitionFixedProficiencySubjects,
   classFeatureAcquisitionOptionFeatures,
   classFeatureLanguagesOfFeatures,
@@ -46,6 +47,7 @@ import type {
   CharacterBuildSpellcasting,
   CharacterChoiceSelection,
   ChoiceCreationHole,
+  CreationFinalizationIssue,
   UnitCatalog,
 } from "./types.ts";
 
@@ -182,7 +184,7 @@ export function applyNewClassChoices(input: {
         choices,
         unitLibrary,
       ),
-      () => choicesIssue("A gained ability check bonus isn't supported."),
+      unsupportedFeatures,
     );
     const languages = yield* Result.mapError(
       classFeatureLanguagesOfFeatures({
@@ -194,7 +196,7 @@ export function applyNewClassChoices(input: {
         unitChoices: choices,
         unitLibrary,
       }),
-      () => choicesIssue("A gained language isn't supported."),
+      unsupportedFeatures,
     );
     return {
       ...withNewClassSpellcasting(input, choices),
@@ -252,8 +254,10 @@ function choiceProficiencySubjects(
     choice.options.map(({ optionId }) =>
       decodeProficiencyGrantSubjectOptionId(optionId).pipe(
         Result.mapBoth({
+          /* v8 ignore start -- @preserve -- A selection fits a discovered hole, whose proficiency options come from the same codec. */
           onFailure: () =>
             choicesIssue("Gained proficiency choice could not be decoded."),
+          /* v8 ignore stop -- @preserve */
           onSuccess: (subject): CharacterBuildProficiencyChoiceSubject =>
             grantsExpertise && subject.kind === "skill"
               ? { kind: "skill_expertise", skill: subject.skill }
@@ -434,6 +438,12 @@ function submittedSelection(gain: UnitChoiceGain): UnitChoiceSelection {
     source: unitSource(gain.featureUnitId, gain.choiceKey),
     options: gain.optionIds.map((optionId) => ({ optionId })),
   };
+}
+
+function unsupportedFeatures(
+  issues: readonly CreationFinalizationIssue[],
+): CharacterBuildAdvancementIssue {
+  return choicesIssue(issues.map(characterCreationIssueMessage).join(" "));
 }
 
 function choicesIssue(message: string): CharacterBuildAdvancementIssue {
