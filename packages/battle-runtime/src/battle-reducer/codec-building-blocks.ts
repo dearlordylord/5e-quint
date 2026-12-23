@@ -777,6 +777,11 @@ export const SpellConditionRepeatSaveSchema = Schema.Struct({
   dc: DcSourceSchema,
 });
 
+export const SpellConditionDamageRepeatSaveSchema = Schema.Struct({
+  kind: Schema.Literal("onDamage"),
+  save: SpellConditionRepeatSaveSchema,
+});
+
 export const SpellConditionCountedRepeatSaveSchema = Schema.Struct({
   kind: Schema.Literal("counted"),
   save: SpellConditionRepeatSaveSchema,
@@ -802,6 +807,7 @@ const SpellFailedSaveFixedConditionEffectSchema = Schema.Union([
     turnStartDamage: Schema.Null,
     repeatSave: Schema.Union([
       SpellConditionRepeatSaveSchema,
+      SpellConditionDamageRepeatSaveSchema,
       SpellConditionCountedRepeatSaveSchema,
     ]),
   }),
@@ -824,6 +830,7 @@ const SpellFailedSaveConditionChoiceEffectSchema = Schema.Union([
     turnStartDamage: Schema.Null,
     repeatSave: Schema.Union([
       SpellConditionRepeatSaveSchema,
+      SpellConditionDamageRepeatSaveSchema,
       SpellConditionCountedRepeatSaveSchema,
     ]),
   }),

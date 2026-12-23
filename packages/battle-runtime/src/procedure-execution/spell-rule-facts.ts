@@ -78,14 +78,43 @@ function slotTieredDurationAt(
   ).duration;
 }
 
+type TimeSpan = Extract<Duration, { readonly kind: "timed" }>["value"];
+
+/** The time span of the highest upcast tier the slot reaches, or its base. */
+export function timeSpanAtSlotLevel(
+  { unit, amount, upcastTiers }: TimeSpan,
+  slotLevel: SpellSlotLevel,
+): TimeSpan {
+  return {
+    unit,
+    amount: (upcastTiers ?? []).reduce(
+      (reached, tier) => (tier.atSlot <= slotLevel ? tier.amount : reached),
+      amount,
+    ),
+  };
+}
+
 /** The rule facts of a casting at this level, whose duration it settles. */
 export function spellDefinitionRuleFactsAtSlotLevel(
   facts: SpellDefinitionRuleFacts,
   slotLevel: SpellSlotLevel,
 ): SpellDefinitionRuleFacts {
-  return facts.duration.kind === "slot_tiered"
-    ? { ...facts, duration: slotTieredDurationAt(facts.duration, slotLevel) }
-    : facts;
+  if (facts.duration.kind === "slot_tiered") {
+    return spellDefinitionRuleFactsAtSlotLevel(
+      { ...facts, duration: slotTieredDurationAt(facts.duration, slotLevel) },
+      slotLevel,
+    );
+  }
+  const { duration } = facts;
+  if (duration.kind === "concentration") {
+    const upTo = timeSpanAtSlotLevel(duration.upTo, slotLevel);
+    return { ...facts, duration: { ...duration, upTo } };
+  }
+  if (duration.kind === "timed") {
+    const value = timeSpanAtSlotLevel(duration.value, slotLevel);
+    return { ...facts, duration: { ...duration, value } };
+  }
+  return facts;
 }
 
 /** Static Definition facts plus the cast's dynamic caster/access source. */

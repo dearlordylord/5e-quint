@@ -92,6 +92,7 @@ import {
   breakBattleConcentration,
   breakConcentrationIfCombatantIsIncapacitated,
 } from "./damage-apply.ts";
+import type { CombatantOwnedSpellEffectHeightenedRepeatSaveRider } from "../active-effect/types.ts";
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   conditionApplicationPreventedByConditionImmunity,
@@ -252,9 +253,9 @@ function selectedConditionEffect(
 
 function selectedEndTurnSaveConditionEffect(
   effect: Pick<SpellFailedSaveConditionEffect, "expiresAt"> & {
-    readonly repeatSave:
-      | SpellConditionRepeatSave
-      | SpellConditionCountedRepeatSave;
+    readonly repeatSave: NonNullable<
+      SpellSelectedFailedSaveConditionEffect["repeatSave"]
+    >;
   },
   condition: SpellSelectedFailedSaveConditionEffect["condition"],
 ): SpellSelectedFailedSaveConditionEffect {
@@ -1956,32 +1957,15 @@ export function applyFailedSaveSpellConditionEffects(
       return {
         ...base,
         turnStartDamage: null,
-        end: isCountedSpellConditionRepeatSave(appliedEffect.repeatSave)
-          ? {
-              kind: "countedEndTurnSave" as const,
-              save: appliedEffect.repeatSave.save,
-              successes: 0,
-              failures: 0,
-              successThreshold: appliedEffect.repeatSave.successThreshold,
-              failureThreshold: appliedEffect.repeatSave.failureThreshold,
-              savingThrowDisadvantageAbility:
-                savingThrowDisadvantageAbilityChoice ??
-                appliedEffect.repeatSave.savingThrowDisadvantageAbilities[0],
-              lockedIn: false,
-            }
-          : {
-              kind: "endTurnSave" as const,
-              heightenedSpellTargetDisadvantage:
-                conditionEndTurnSaveHeightenedRollMode(
-                  targetId,
-                  heightenedSpellTargetId,
-                ),
-              save: appliedEffect.repeatSave,
-              damageSave: null,
-              ...(appliedEffect.dashesAway === true
-                ? { onlyWithoutLineOfSightToSource: true as const }
-                : {}),
-            },
+        end: conditionRepeatSaveEnd(
+          appliedEffect.repeatSave,
+          savingThrowDisadvantageAbilityChoice,
+          conditionRepeatSaveHeightenedRollMode(
+            targetId,
+            heightenedSpellTargetId,
+          ),
+          appliedEffect.dashesAway === true,
+        ),
       };
     })();
     const selectedEffect = allocateBattleEffectOccurrenceForCreature({
@@ -2038,13 +2022,51 @@ function stateWithoutTiesOffBattlefield(state: BattleState): BattleState {
   });
 }
 
-function conditionEndTurnSaveHeightenedRollMode(
-  targetId: CombatantId,
-  heightenedSpellTargetId: CombatantId | undefined,
+/** The ending clause of a condition effect whose target repeats the save. */
+function conditionRepeatSaveEnd(
+  repeatSave: NonNullable<SpellSelectedFailedSaveConditionEffect["repeatSave"]>,
+  savingThrowDisadvantageAbilityChoice: Ability | undefined,
+  heightenedSpellTargetDisadvantage: CombatantOwnedSpellEffectHeightenedRepeatSaveRider,
+  dashesAway: boolean = false,
 ): Extract<
   ConditionEffectEnd,
-  { readonly kind: "endTurnSave" }
->["heightenedSpellTargetDisadvantage"] {
+  { readonly kind: "countedEndTurnSave" | "damageSave" | "endTurnSave" }
+> {
+  if (isCountedSpellConditionRepeatSave(repeatSave)) {
+    return {
+      kind: "countedEndTurnSave",
+      save: repeatSave.save,
+      successes: 0,
+      failures: 0,
+      successThreshold: repeatSave.successThreshold,
+      failureThreshold: repeatSave.failureThreshold,
+      savingThrowDisadvantageAbility:
+        savingThrowDisadvantageAbilityChoice ??
+        repeatSave.savingThrowDisadvantageAbilities[0],
+      lockedIn: false,
+    };
+  }
+  return "kind" in repeatSave
+    ? {
+        kind: "damageSave",
+        save: repeatSave.save,
+        heightenedSpellTargetDisadvantage,
+      }
+    : {
+        kind: "endTurnSave",
+        save: repeatSave,
+        heightenedSpellTargetDisadvantage,
+        damageSave: null,
+        ...(dashesAway
+          ? { onlyWithoutLineOfSightToSource: true as const }
+          : {}),
+      };
+}
+
+function conditionRepeatSaveHeightenedRollMode(
+  targetId: CombatantId,
+  heightenedSpellTargetId: CombatantId | undefined,
+): CombatantOwnedSpellEffectHeightenedRepeatSaveRider {
   return targetId === heightenedSpellTargetId
     ? { kind: "heightenedSpellTargetDisadvantage" }
     : null;

@@ -13,6 +13,8 @@ import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-demiplane-transport
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DEMIPLANE_TRANSPORT
+// UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-domination
+// KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DOMINATION
 import {
   AbilitySchema,
   CreatureTypeSchema,
@@ -33,6 +35,8 @@ import {
 //   - SRD 5.2.1 Spells: Animal Friendship, Banishment, Blindness/Deafness,
 //     Charm Person, Color Spray, Entangle, and Hold Person each use a Saving
 //     Throw to gate a condition.
+//     Color Spray, Dominate Beast, Entangle, and Hold Person each use a
+//     Saving Throw to gate a condition.
 //   - UBIQUITOUS_LANGUAGE.md: Saving Throw, Condition, Magic Action, and Spell
 //     Invocation.
 
@@ -75,6 +79,7 @@ import {
   LeveledSpellAccessSchema,
   SaveGatedConditionSpellTargetingSchema,
   SpellConditionCountedRepeatSaveSchema,
+  SpellConditionDamageRepeatSaveSchema,
   SpellConditionEscapeSchema,
   SpellConditionRepeatSaveSchema,
   SpellSavingThrowRollModeRuleSchema,
@@ -116,6 +121,7 @@ const SpellFailedSaveConditionRepeatFields = {
   turnStartDamage: Schema.Null,
   repeatSave: Schema.Union([
     SpellConditionRepeatSaveSchema,
+    SpellConditionDamageRepeatSaveSchema,
     SpellConditionCountedRepeatSaveSchema,
   ]),
 };

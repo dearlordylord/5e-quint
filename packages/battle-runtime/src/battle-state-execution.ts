@@ -32,7 +32,7 @@ import type {
   SaveGatedConditionSpellEffect,
   SpellFailedSaveConditionEffect,
   SpellFailedSaveConditionEffectBase,
-  SpellFailedSaveConditionEndTurnSaveLifecycle,
+  SpellFailedSaveConditionRepeatSaveLifecycle,
   SpellFailedSaveFixedConditionNoRepeatLifecycle,
   SpellFailedSavePostDamageRider,
   SpellHostedWeaponAttackBonusDamageApplicability,
@@ -76,7 +76,7 @@ export type {
   SaveGatedConditionSpellEffect,
   SpellFailedSaveConditionEffect,
   SpellFailedSaveConditionEffectBase,
-  SpellFailedSaveConditionEndTurnSaveLifecycle,
+  SpellFailedSaveConditionRepeatSaveLifecycle,
   SpellFailedSaveConditionExpiration,
   SpellFailedSaveConditionNoRepeatLifecycle,
   SpellFailedSaveFixedConditionNoRepeatLifecycle,
@@ -3166,7 +3166,7 @@ export type SpellSelectedFailedSaveConditionEffect =
   SpellFailedSaveConditionEffectBase &
     (
       | SpellFailedSaveFixedConditionNoRepeatLifecycle
-      | SpellFailedSaveConditionEndTurnSaveLifecycle
+      | SpellFailedSaveConditionRepeatSaveLifecycle
     ) & {
       readonly condition: Condition;
       /** The creature Dashes away from the caster on each of its turns (Fear). */
