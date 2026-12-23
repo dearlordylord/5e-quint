@@ -15,6 +15,7 @@ import {
 const monkClassUnitId = unitId("class_monk");
 const monkChoice = (choiceKey: UnitChoiceKey) =>
   classChoice(monkClassUnitId, choiceKey);
+
 export const monkLevelPathScenario = {
   draftIdStem: "monk-level-path",
   classUnitId: monkClassUnitId,

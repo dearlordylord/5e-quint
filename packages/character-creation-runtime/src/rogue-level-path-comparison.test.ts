@@ -29,8 +29,6 @@ describe("Rogue 9 and 10: direct creation matches advancing from 8", () => {
       decision: pastTwenty,
       failure: { code: "invalidFeatChoiceGains" },
     });
-    // Creation accepts the fill and rejects only at finalize, which
-    // `creationFailure` cannot express.
     const invalid = {
       ...rogueLevelPathScenario,
       levels: {
