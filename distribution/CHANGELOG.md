@@ -410,15 +410,16 @@
   them, and a fill that adds a decision may correct them. Sanctuary's hole says
   the attacker's `rollMode` on this save against a spell, and
   `automaticSuccess: true` for a creature that succeeds on such saves without
-  rolling; the outcome must match. A target that automatically fails both saves of a Grapple or a Shove
-  gives `withoutRoll: true`, and another target rolls with the roll mode of a
-  save it can choose. A check to escape a grapple still answers
-  `grappleOutcome` with `succeeded` alone. Saved battles and Play Session
-  continuations that hold one of these saves must be migrated by hand.
+  rolling; the outcome must match. A target that automatically fails both saves
+  of a Grapple or a Shove gives `withoutRoll: true`, and another target rolls
+  with the roll mode of a save it can choose. A check to escape a grapple still
+  answers `grappleOutcome` with `succeeded` alone. Saved battles and Play
+  Session continuations that hold one of these saves must be migrated by hand.
 - An attack that hits a creature with Sanctuary no longer asks for the
   attacker's save against it again after a Reaction to the hit, and the
   decisions on a readied action's roll are paid for once, by the creature that
-  rolls.
+  rolls. A Reaction that lowers a readied action's check, such as Cutting Words
+  on a Hide, lowers it.
 - An attack or spell goes on after a Reaction when it doesn't ask again for a
   saving throw that already has decisions, a Concentration saving throw
   included. Before, the Reaction or every answer after it was refused, and the

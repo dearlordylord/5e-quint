@@ -586,17 +586,17 @@ function retainSavingThrowTableSourcesForFrontier({
   requests,
   decisions,
 }: Parameters<typeof retainAttackRollTableSourceForFrontier>[0]): void {
-  if (fill === undefined) return;
-  const hole = holes.find((candidate) => candidate.holeId === fill.holeId);
+  const hole = holes.find((candidate) => candidate.holeId === fill?.holeId);
+  if (fill === undefined || hole === undefined) return;
   for (const request of requests) {
+    const decision = decisions.get(request.requestRef);
     if (
-      request.testKind !== "savingThrow" ||
-      request.holeInstanceKey !== hole?.holeInstanceKey
+      request.holeInstanceKey !== hole.holeInstanceKey ||
+      decision?.testKind !== "savingThrow"
     )
       continue;
     const outcome = savingThrowOutcomeOfTarget(fill, request.targetId);
-    const decision = decisions.get(request.requestRef);
-    if (outcome !== undefined && decision?.testKind === "savingThrow")
+    if (outcome !== undefined)
       retainAdmittedTableSource(outcome, decision.source);
   }
 }

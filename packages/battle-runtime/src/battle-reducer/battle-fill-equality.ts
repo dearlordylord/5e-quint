@@ -502,22 +502,29 @@ function savingThrowOutcomeAtAcceptedDecisions(
   );
 }
 
+function decisionsAfterAccepted<Decision>(
+  resubmitted: readonly Decision[] = [],
+  accepted: readonly Decision[] = [],
+): readonly Decision[] {
+  return resubmitted.slice(accepted.length);
+}
+
 /** The decisions a resubmission adds to a saving throw's accepted ones. */
 function savingThrowDecisionsAdded(
   outcome: BattleD20TestOutcome,
   accepted: BattleD20TestOutcome | undefined,
 ) {
+  const choiceToSucceed =
+    accepted?.failedSavingThrowSuccess === undefined
+      ? outcome.failedSavingThrowSuccess
+      : undefined;
   return [
-    ...(outcome.d20TestRerolls ?? []).slice(
-      accepted?.d20TestRerolls?.length ?? 0,
+    ...decisionsAfterAccepted(outcome.d20TestRerolls, accepted?.d20TestRerolls),
+    ...decisionsAfterAccepted(
+      outcome.d20TestAddedDice,
+      accepted?.d20TestAddedDice,
     ),
-    ...(outcome.d20TestAddedDice ?? []).slice(
-      accepted?.d20TestAddedDice?.length ?? 0,
-    ),
-    ...(outcome.failedSavingThrowSuccess === undefined ||
-    accepted?.failedSavingThrowSuccess !== undefined
-      ? []
-      : [outcome.failedSavingThrowSuccess]),
+    ...(choiceToSucceed === undefined ? [] : [choiceToSucceed]),
   ];
 }
 

@@ -1526,6 +1526,93 @@ describe("Table-authored per-test D20 circumstances", () => {
     });
   });
 
+  test("carries an exact Table decision to a save at the end of a turn", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("synthetic-table-end-turn-save"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          attack: null,
+          classLevels: [{ className: "wizard", level: 3 }],
+          spellcasting: wizardSpellcasting({
+            preparedSpells: [spellRecord("hold_person")],
+            spellSlots: [{ spellLevel: 2, count: 1 }],
+          }),
+        }),
+        characterSeed({
+          combatantId: goblinId,
+          displayName: "Synthetic Humanoid Save Target",
+          initiative: 10,
+          attack: null,
+        }),
+      ],
+    });
+    const act = requireSaveConditionSpellAct(session, "hold_person");
+    const target = spellTargetListFill(
+      findHole(act.initialHoles, "spellTargetList"),
+      fighterId,
+      "hold_person",
+      [goblinId],
+    );
+    const cast = (fills: readonly BattleFill[]) =>
+      resolveBattleRuntimeSubject({ session, subject: act.subject, fills });
+    const asked = cast([target]);
+    if (asked.tag !== "needsHoles" || asked.envelope.frontier.kind !== "holes")
+      throw new Error("Expected Hold Person's save.");
+    const held = cast([
+      target,
+      savingThrowOutcomeFill(
+        findHole(asked.envelope.frontier.holes, "savingThrowOutcome"),
+        [{ targetId: goblinId, succeeded: false, withoutRoll: true }],
+      ),
+    ]);
+    if (held.tag !== "resolved") throw new Error("Expected a held target.");
+    const targetTurn = endBattleRuntimeTurn({
+      session: held.session,
+      actorId: fighterId,
+    });
+    if (targetTurn.tag !== "resolved")
+      throw new Error("Expected the target's turn.");
+    const endTurnWith = (
+      fills: readonly BattleFill[],
+      decisions: readonly TableD20TestCircumstanceDecision[],
+    ) =>
+      endBattleRuntimeTurnWithTableD20TestCircumstances({
+        session: targetTurn.session,
+        actorId: goblinId,
+        fills,
+        d20TestResolutionId: d20TestResolutionId("end-turn-save"),
+        tableD20TestCircumstanceDecisions: decisions,
+      });
+    const pending = endTurnWith([], []);
+    if (
+      pending.tag !== "needsHoles" ||
+      pending.envelope.frontier.kind !== "holes"
+    )
+      throw new Error("Expected the repeated save.");
+    const [request] = pending.d20TestCircumstanceRequests;
+    if (request === undefined) throw new Error("Expected its request.");
+    const save = savingThrowOutcomeFill(
+      findHole(pending.envelope.frontier.holes, "savingThrowOutcome"),
+      [
+        {
+          targetId: goblinId,
+          succeeded: true,
+          naturalD20: 18,
+          rollMode: "advantage",
+        },
+      ],
+    );
+
+    expect(endTurnWith([save], [decision(request, "advantage")]).tag).toBe(
+      "resolved",
+    );
+    expect(endTurnWith([save], [])).toMatchObject({
+      tag: "invalid",
+      message: D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE,
+    });
+  });
+
   test("deduplicates distinct simultaneous End Turn saving-throw requests", () => {
     const baseSession = startBattleSessionRight({
       battleId: battleId("synthetic-table-end-turn-save-requests"),

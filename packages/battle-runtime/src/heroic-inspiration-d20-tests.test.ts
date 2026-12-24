@@ -24,14 +24,10 @@ import {
   deathSavingThrowFill,
   endTurn,
   fighterId,
-  findAct,
   findHole,
   goblinId,
   hidePrerequisites,
-  interruptDecisionFill,
-  readyDeclarationFillForTest,
   requireResolved,
-  resolveBattleInterrupt,
   resolveBattleSubject,
   spellRecord as catalogSpellRecord,
   startBattleRight,
@@ -51,6 +47,7 @@ import {
   endBattleRuntimeTurn,
   resolveBattleRuntimeSubject,
 } from "./battle-session-execution.ts";
+import { releasedReadiedHide } from "./readied-hide.test-support.ts";
 import { requireActorAdmittedSpellActForTest } from "./spell-effect-fixture.test-support.ts";
 import {
   baneUnitId,
@@ -951,61 +948,17 @@ function releasedHide(input: {
       [fighterId, { kind: "heavilyObscuredOutOfEnemyLineOfSight" }],
     ]),
   });
-  const ready = {
-    tag: "action",
-    actorId: fighterId,
-    action: "ready",
-  } satisfies BattleSubject;
-  const declaration = findAct(state, ready).initialHoles[0];
-  if (declaration?.kind !== "readyDeclaration")
-    throw new Error("Expected the Ready declaration.");
-  const hide = declaration.responseChoices.find(
-    (response) =>
-      response.kind === "action" &&
-      response.subject.tag === "action" &&
-      response.subject.action === "hide",
-  );
-  if (hide === undefined) throw new Error("Expected Hide to be offered.");
-  const readied = requireResolved(
-    resolveBattleSubject({
-      state,
-      subject: ready,
-      fills: [readyDeclarationFillForTest(declaration, "a noise", hide)],
-    }),
-  ).state;
-  const reported = resolveBattleSubject({
-    state: requireResolved(endTurn({ state: readied, actorId: fighterId }))
-      .state,
-    subject: {
-      tag: "runtimeCommand",
-      actorId: turnTakerId,
-      command: "reportReadyTrigger",
-      readiedActorId: fighterId,
-    },
-    fills: [],
+  const hide = releasedReadiedHide({
+    state,
+    hiderId: fighterId,
+    nextId: turnTakerId,
   });
-  if (reported.tag !== "needsHoles")
-    throw new Error("Expected the readied creature's window.");
-  const released = resolveBattleInterrupt({
-    state: reported.state,
-    fill: interruptDecisionFill(
-      requireResultHole(reported, "interruptDecision"),
-      {
-        kind: "resolve",
-        responderId: fighterId,
-        choice: { kind: "releaseReadiedAction", fills: [] },
-      },
-    ),
-  });
-  if (released.tag !== "needsHoles" || released.frontier.kind !== "holes")
-    throw new Error("Expected the released Hide's check.");
-  const { replaySubject } = released.frontier;
   return {
-    check: requireResultHole(released, "abilityCheck"),
+    check: hide.check,
     answer: (fill: BattleFill) =>
       resolveBattleSubject({
-        state: released.state,
-        subject: replaySubject,
+        state: hide.state,
+        subject: hide.subject,
         fills: [fill],
       }),
   };
