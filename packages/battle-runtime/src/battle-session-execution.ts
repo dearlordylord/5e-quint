@@ -16,6 +16,7 @@ import { optionalProperty } from "./optional-property.ts";
 import { Match, Result } from "effect";
 import type { BattleReducerRouteEvents } from "./battle-reducer/reducer-route-protocol.ts";
 import { battleReducerRouteForResolution } from "./battle-reducer/reducer-route.ts";
+import { standingFills } from "./battle-reducer/action-journal.ts";
 import {
   completeBattleResolution,
   discoverBattleActCandidates,
@@ -308,6 +309,10 @@ function battleCurrentContinuation(state: BattleRuntimeSession["state"]): {
     Match.when({ kind: "replayContinuation" }, ({ continuation }) => ({
       subject: continuation.subject,
       fills: continuation.fills,
+    })),
+    Match.when({ kind: "actionJournal" }, ({ subject, journal }) => ({
+      subject,
+      fills: standingFills(journal.fills),
     })),
     Match.when(
       { kind: "attackDamageContinuationConcentration" },

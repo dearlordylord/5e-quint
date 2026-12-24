@@ -31,6 +31,7 @@ import {
   openAttackHitSpellCastWindow,
   type AttackHitSpellCasting,
 } from "./attack-hit-bonus-action-spell-caster.ts";
+import type { ActionJournalRun } from "./action-journal.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import {
@@ -210,6 +211,81 @@ export function attackHitDamageSpellCastAt(input: {
 }
 
 /**
+ * The same casting inside a journaled attack: its Reaction windows are calls
+ * on the way, so it needs no step to go on from.
+ */
+export function journaledAttackHitDamageSpellCast(
+  input: Pick<
+    Parameters<typeof attackHitDamageSpellCastAt>[0],
+    | "state"
+    | "subject"
+    | "casterId"
+    | "target"
+    | "invocation"
+    | "reactionFacts"
+    | "stateForWindow"
+  > & { readonly journalRun: ActionJournalRun },
+): AttackHitDamageSpellCast {
+  const refusal = attackHitBonusActionSpellCastingRefusal(input);
+  if (refusal !== null) {
+    return {
+      tag: "result",
+      result: invalidResult(input.state, "invalidFill", refusal),
+    };
+  }
+  const { journalRun } = input;
+  const casting = attackHitDamageSpellCasting(input);
+  const factsHole = attackHitSpellCastReactionFactsAsked(input.state, casting);
+  if (factsHole !== null) {
+    return {
+      tag: "result",
+      result: needsHolesResult(input.state, input.subject, [factsHole]),
+    };
+  }
+  const castWindow = journalRun.passWindow(
+    openAttackHitSpellCastWindow(
+      input.stateForWindow(input.state),
+      casting,
+      journalRun.windowContinuation(),
+    ),
+    input.state,
+  );
+  if (castWindow.tag === "stopped")
+    return { tag: "result", result: castWindow.result };
+  if (castWindow.decided.spellCastCountered === true)
+    return { tag: "cast", state: castWindow.state, damage: null };
+  const cast = castAttackHitDamageSpell({
+    ...input,
+    state: castWindow.state,
+    target:
+      castWindow.state.combatants.get(input.target.combatantId) ?? input.target,
+  });
+  if (cast.tag !== "resolved") return { tag: "result", result: cast };
+  const afterCastWindow = journalRun.passWindow(
+    openAttackHitPostCastWindow(
+      input.stateForWindow(cast.state),
+      input.subject,
+      casting,
+      journalRun.windowContinuation(),
+    ),
+    cast.state,
+  );
+  if (afterCastWindow.tag === "stopped")
+    return { tag: "result", result: afterCastWindow.result };
+  const { state } = afterCastWindow;
+  return {
+    tag: "cast",
+    state,
+    damage: attackHitDamageSpellDamage(
+      state,
+      input.invocation,
+      input.casterId,
+      state.combatants.get(input.target.combatantId) ?? input.target,
+    ),
+  };
+}
+
+/**
  * The spell cast once no window on its casting holds it, its damage then
  * joining the attack's, after a window for what the casting triggers once it
  * is done (a Readied spell's), if one opens.
@@ -259,7 +335,10 @@ function attackHitDamageSpellCastWindow(
 }
 
 function attackHitDamageSpellCasting(
-  input: Parameters<typeof attackHitDamageSpellCastAt>[0],
+  input: Pick<
+    Parameters<typeof attackHitDamageSpellCastAt>[0],
+    "casterId" | "target" | "invocation" | "reactionFacts"
+  >,
 ): AttackHitSpellCasting {
   return {
     casterId: input.casterId,

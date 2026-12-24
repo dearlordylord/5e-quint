@@ -20,6 +20,11 @@ import type {
   BattleInterruptRouteOptions,
   BattleObjectOutcomeAccumulation,
 } from "./battle-state-execution.ts";
+import type {
+  BattleActionJournal,
+  BattleJournaledActionSubject,
+} from "./battle-state-execution.ts";
+import { invalidResult } from "./battle-reducer/result-helpers.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import {
   battleSubjectForReplay,
@@ -63,6 +68,16 @@ import type { SpawnedCompanionWithinCommunicationRangeFact } from "./companion-c
 import { spawnedCompanionLifecycleExecutionFactsForOwner } from "./companion-reaction-feature-facts.ts";
 import type { CombatantId } from "./identity.ts";
 import { ATTACK_RESOLVERS } from "./battle-reducer/attack-main.ts";
+import {
+  type ActionJournalHost,
+  journaledActionSubject,
+  journalWithActionAnswers,
+  journalWithWindowAnswer,
+  pendingActionJournal,
+  resultOutsideActionJournal,
+  standingFills,
+} from "./battle-reducer/action-journal.ts";
+import { continueWithPhaseObjectOutcomes } from "./battle-reducer/retained-object-outcomes.ts";
 import { withThrownWeaponDropsReported } from "./battle-reducer/thrown-weapon-release.ts";
 import { resolveMonkFocusFlurryOfBlowsStrike } from "./battle-reducer/monk-flurry-attack.ts";
 import { resolvePactOfTheChainFamiliarReactionAttack } from "./companion-reaction-attack.ts";
@@ -88,7 +103,36 @@ export function resolveAdmittedBattleSubject(
   input: AdmittedBattleResolutionInput,
   options: BattleInterruptRouteOptions = {},
 ): BattleResolutionResult {
+  const pending = pendingActionJournal(input.state);
+  if (pending !== null) {
+    if (
+      !pending.inWindow &&
+      !sameBattleSubject(pending.subject, input.subject)
+    ) {
+      return invalidResult(
+        input.state,
+        "staleSubject",
+        "The action a Reaction interrupted must be resolved before other battle subjects.",
+      );
+    }
+    return answerActionJournal({
+      state: input.state,
+      subject: pending.subject,
+      journal: pending.inWindow
+        ? journalWithWindowAnswer(pending.journal, {
+            kind: "reaction",
+            subject: input.subject,
+            fills: input.fills,
+          })
+        : journalWithActionAnswers(pending.journal, input.fills),
+      battleObserverSenses: input.battleObserverSenses,
+    });
+  }
   const executionRegistry = spellProcedureExecutionRegistry();
+  const journaled =
+    Object.keys(options).length === 0 && input.state.interruptStack.length === 0
+      ? journaledActionSubject(input.subject)
+      : null;
   return battleResolutionWithExecutionSnapshot(
     input.state,
     resolveAdmittedBattleSubjectWithRegistry(
@@ -96,11 +140,113 @@ export function resolveAdmittedBattleSubject(
       executionRegistry,
       BATTLE_ATTACK_ROUTE_RESOLVERS,
       options,
+      journaled === null
+        ? undefined
+        : {
+            subject: journaled,
+            journal: { before: input.state, fills: input.fills, windows: [] },
+            host: actionJournalHost(input.battleObserverSenses),
+            answeredIn: null,
+          },
     ),
     "handledInterruptTrigger" in options
       ? options.handledInterruptTrigger
       : undefined,
   );
+}
+
+/** Runs a journaled action again, with the newest answer in its journal. */
+function answerActionJournal(input: {
+  readonly state: BattleState;
+  readonly subject: BattleJournaledActionSubject;
+  readonly journal: BattleActionJournal;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+}): BattleResolutionResult {
+  const { state, subject, journal, battleObserverSenses } = input;
+  const admission = admitBattleResolutionInput({
+    state: journal.before,
+    subject,
+    fills: standingFills(journal.fills),
+    ...optionalProperty("battleObserverSenses", battleObserverSenses),
+  });
+  if (admission.tag === "staleCharacterProcedure") {
+    return invalidResult(
+      state,
+      "staleSubject",
+      "The interrupted character procedure reference is no longer bound to its actor.",
+    );
+  }
+  const result = resolveAdmittedBattleSubjectWithRegistry(
+    admission.input,
+    spellProcedureExecutionRegistry(),
+    BATTLE_ATTACK_ROUTE_RESOLVERS,
+    {},
+    {
+      subject,
+      journal,
+      host: actionJournalHost(battleObserverSenses),
+      answeredIn: state,
+    },
+  );
+  return battleResolutionWithExecutionSnapshot(
+    state,
+    result.tag === "invalid"
+      ? { ...result, ...invalidResult(state, result.reason, result.message) }
+      : resultOutsideActionJournal(result),
+  );
+}
+
+/** The engine's present ways of answering a Reaction window, one answer each. */
+function actionJournalHost(
+  battleObserverSenses: BattleObserverSenses | undefined,
+): ActionJournalHost {
+  const executionRegistry = spellProcedureExecutionRegistry();
+  return {
+    decide: (state, fill) =>
+      resolveBattleInterruptWithRegistry(
+        {
+          state,
+          fill,
+          ...optionalProperty("battleObserverSenses", battleObserverSenses),
+        },
+        executionRegistry,
+        BATTLE_ATTACK_ROUTE_RESOLVERS,
+      ),
+    react: (state, subject, fills) => {
+      const admission = admitBattleResolutionInput({
+        state,
+        subject,
+        fills,
+        ...optionalProperty("battleObserverSenses", battleObserverSenses),
+      });
+      if (admission.tag === "staleCharacterProcedure") {
+        return invalidResult(
+          state,
+          "staleSubject",
+          "The selected character procedure reference is not bound to this actor.",
+        );
+      }
+      const phase = state.subjectResolutionPhase;
+      const handledInterruptTrigger =
+        phase.kind === "subjectContinuation"
+          ? phase.handledInterruptTrigger
+          : undefined;
+      return continueWithPhaseObjectOutcomes(
+        phase,
+        resolveAdmittedBattleSubjectWithRegistry(
+          admission.input,
+          executionRegistry,
+          BATTLE_ATTACK_ROUTE_RESOLVERS,
+          optionalProperty("handledInterruptTrigger", handledInterruptTrigger),
+        ),
+      );
+    },
+    commit: (before, result) =>
+      battleResolutionWithExecutionSnapshot(
+        before,
+        resultOutsideActionJournal(result),
+      ),
+  };
 }
 
 type BattleInterruptDecisionFill = Extract<
@@ -132,6 +278,25 @@ export function resolveBattleInterruptForRuntimeSession(
 function resolveComposedBattleInterrupt(
   input: Parameters<typeof resolveBattleInterruptWithRegistry>[0],
 ): BattleResolutionResult {
+  const pending = pendingActionJournal(input.state);
+  if (pending !== null) {
+    if (!pending.inWindow) {
+      return invalidResult(
+        input.state,
+        "staleSubject",
+        "No interrupt checkpoint is pending.",
+      );
+    }
+    return answerActionJournal({
+      state: input.state,
+      subject: pending.subject,
+      journal: journalWithWindowAnswer(pending.journal, {
+        kind: "interruptDecision",
+        fill: input.fill,
+      }),
+      battleObserverSenses: input.battleObserverSenses,
+    });
+  }
   const executionRegistry = spellProcedureExecutionRegistry();
   return battleResolutionWithExecutionSnapshot(
     input.state,

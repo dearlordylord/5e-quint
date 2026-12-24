@@ -87,6 +87,7 @@ import {
   openPrimaryAttackAfterDamageSequenceInterruptWindow,
   resumeMarkedSecondaryAfterPrimary,
 } from "./interrupt-execution.ts";
+import { closedActionJournalWindow } from "./action-journal.ts";
 import { resolveMoveAfterMovement } from "./movement-procedures.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { distanceAfterPushField } from "./distance-after-push.ts";
@@ -117,6 +118,12 @@ export function resumeInterruptedProcedure(
         state,
         snapshot: snapshotBattle(state),
       },
+      continuation.objectOutcomes,
+    );
+  }
+  if (continuation.kind === "actionJournal") {
+    return mergeObjectOutcomeResult(
+      closedActionJournalWindow(state, continuation),
       continuation.objectOutcomes,
     );
   }
@@ -941,6 +948,15 @@ function resolveActiveInterruptContinuationWork(
               "staleSubject",
               "The attack's work after its damage must be resolved before other battle subjects.",
             ),
+      ),
+    ),
+    byInterruptFrameKind("actionJournal", () =>
+      activeContinuationResult(
+        invalidResult(
+          input.state,
+          "staleSubject",
+          "A journaled action goes on from its journal only.",
+        ),
       ),
     ),
     byInterruptFrameKind("followUpAttack", (frame) =>

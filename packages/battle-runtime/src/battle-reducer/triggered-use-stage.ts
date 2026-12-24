@@ -386,10 +386,15 @@ export type TriggeredUseReactionStep = TriggeredUsesDone & {
 /** The Reaction window a step opened, which stops the run there. */
 export type TriggeredUseReactionWindow = {
   readonly tag: "reactionWindow";
-  readonly result: Extract<
-    BattleResolutionResult,
-    { readonly tag: "needsHoles" }
-  >;
+  readonly result: BattleResolutionResult;
+};
+
+/** A Reaction window that was a call inside the run: the run goes on after it. */
+export type TriggeredUseReactionWindowPassed = {
+  readonly tag: "windowPassed";
+  /** The battle its Reactions left. */
+  readonly state: BattleState;
+  readonly spellCastCountered: boolean;
 };
 
 /**
@@ -398,7 +403,9 @@ export type TriggeredUseReactionWindow = {
  */
 export type TriggeredUseReactionWindows<
   Window extends TriggeredUseReactionWindow,
-> = (step: TriggeredUseReactionStep) => Window | null;
+> = (
+  step: TriggeredUseReactionStep,
+) => Window | TriggeredUseReactionWindowPassed | null;
 
 /**
  * At a point whose uses open no Reaction window of their own (an attack whose
@@ -1467,17 +1474,19 @@ function runUseBodyFrom<Window extends TriggeredUseReactionWindow>(
     reactionTrigger: result.reactionTrigger,
     earlier: earlierWith(before, ran),
   });
-  if (window !== null) return window;
+  if (window !== null && window.tag !== "windowPassed") return window;
+  const after = window === null ? ran : { ...ran, state: window.state };
   const trigger = result.reactionTrigger;
-  return trigger.trigger === "spellCastStep"
+  return trigger.trigger === "spellCastStep" &&
+    window?.spellCastCountered !== true
     ? runUseBodyFrom(
-        trigger.next(ran.state),
+        trigger.next(after.state),
         useRef,
-        ran,
+        after,
         before,
         reactionWindows,
       )
-    : { tag: "ok", ...ran };
+    : { tag: "ok", ...after };
 }
 
 function relocatedCreatureIds(

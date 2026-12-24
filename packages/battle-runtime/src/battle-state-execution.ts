@@ -1238,8 +1238,70 @@ export type BattleSpellAttackSequenceProgress = {
   readonly completedDamageLifecycleFillHoleIds: readonly BattleFill["holeId"][];
 };
 
+/**
+ * An answer given inside a Reaction window of a journaled action: a responder's
+ * decision, or an answer to a question of the Reaction being taken.
+ */
+export type BattleActionJournalWindowAnswer =
+  | {
+      readonly kind: "interruptDecision";
+      readonly fill: Extract<
+        BattleFill,
+        { readonly kind: "interruptDecision" }
+      >;
+    }
+  | {
+      readonly kind: "reaction";
+      readonly subject: BattleSubject;
+      readonly fills: readonly BattleFill[];
+    };
+
+/** The answers one Reaction window of a journaled action has got so far. */
+export type BattleActionJournalWindow = {
+  /** How many of the action's own answers came before the window opened. */
+  readonly fillsBefore: number;
+  readonly answers: readonly BattleActionJournalWindowAnswer[];
+};
+
+/**
+ * Everything a journaled action goes on from: the battle before it and every
+ * answer it got, in order. Each new answer runs the action once more from
+ * `before`; nothing it did on the way is kept.
+ */
+export type BattleActionJournal = {
+  readonly before: BattleState;
+  /** The action's own answers. A roll answered again stands here twice. */
+  readonly fills: readonly BattleFill[];
+  readonly windows: readonly BattleActionJournalWindow[];
+};
+
+export type BattleJournaledActionSubject = Extract<
+  BattleSubject,
+  { readonly tag: "action"; readonly action: "attack" }
+>;
+
+/** A journaled action waiting on a question of its own after a Reaction window. */
+export type BattleActionJournalFrame = {
+  readonly kind: "actionJournal";
+  readonly subject: BattleJournaledActionSubject;
+  readonly journal: BattleActionJournal;
+};
+
 export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
   (
+    | {
+        /**
+         * The window is a nested call of a journaled action, which goes on in
+         * the call that opened it. Holds what its Reactions decided about it.
+         */
+        readonly kind: "actionJournal";
+        readonly subject: BattleJournaledActionSubject;
+        readonly journal: BattleActionJournal;
+        /** The spell whose casting opened the window was countered in it. */
+        readonly spellCastCountered?: true;
+        readonly attackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
+        readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
+      }
     | {
         readonly kind: "replay";
         readonly subject: BattleSubject;
@@ -1357,6 +1419,7 @@ export type BattleAttackHitContinuation = Extract<
   {
     readonly kind:
       | "replay"
+      | "actionJournal"
       | "weaponMasteryCleave"
       | "huntersPreyHordeBreaker"
       | "resolved";
@@ -1827,6 +1890,7 @@ export type BattleInterruptFrame =
       | BattleFallDamageLandingMitigationFrame
       | BattleMeleeHitRetaliatoryDamageFrame
       | BattleReplayContinuationFrame
+      | BattleActionJournalFrame
       | BattleAttackDamageContinuationConcentrationFrame
       | BattleAttackDamageContinuationRepeatSaveFrame
       | BattleAttackDamageContinuationConsequencesFrame
@@ -11336,6 +11400,11 @@ export type BattleResolutionResult =
       readonly shovePushes?: readonly BattleShovePushOutcome[];
       readonly teleports?: readonly BattleTeleportOutcome[];
       readonly movements?: readonly BattleMovementOutcome[];
+      /** A journaled action's window closed in this nested call. */
+      readonly closedActionJournalWindow?: Extract<
+        BattleInterruptedProcedure,
+        { readonly kind: "actionJournal" }
+      >;
     }
   | {
       readonly tag: "needsHoles";
@@ -11345,6 +11414,8 @@ export type BattleResolutionResult =
       /** Set when this result advances the runtime's durable checkpoint. */
       readonly checkpointBoundary?: BattleResolutionCheckpointBoundary;
       readonly spellAttackSequenceProgress?: BattleSpellAttackSequenceProgress;
+      /** A journaled window passed from one responder to the next. */
+      readonly actionJournalWindowStaysOpen?: true;
       readonly markedSecondaryOutcome?: BattleMarkedSecondaryOutcome;
       readonly routeEvents?: BattleReducerRouteEvents;
     }

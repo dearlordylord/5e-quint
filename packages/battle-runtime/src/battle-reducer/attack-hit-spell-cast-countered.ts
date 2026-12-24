@@ -18,6 +18,8 @@ export function attackHitSpellCastCounteredReplay(
   continuation: BattleInterruptedProcedure,
   sourceProcedureRef: BattleProcedureExecutionRef,
 ): BattleInterruptedProcedure | null {
+  if (continuation.kind === "actionJournal")
+    return { ...continuation, spellCastCountered: true };
   if (continuation.kind === "afterDamageSequenceWithPrimaryAttackFollowUp") {
     const work = continuation.hitUsesAfterDamage;
     return work !== undefined &&

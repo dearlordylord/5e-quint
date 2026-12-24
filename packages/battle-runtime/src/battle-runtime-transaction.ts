@@ -1,6 +1,7 @@
 import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
 import { retainedAttunementIssue } from "./attunement-end.ts";
+import { standingFills } from "./battle-reducer/action-journal.ts";
 import {
   isChosenAct,
   isOutcomeAnswer,
@@ -3286,6 +3287,7 @@ function resolvePendingTransactionSubject(input: {
 const INTERRUPT_FRAME_ANSWER_KEEPERS = {
   interruptCheckpoint: "transaction",
   replayContinuation: "transaction",
+  actionJournal: "transaction",
   grantedFlightEndFallCleanup: "transaction",
   fallDamageLandingMitigation: "transaction",
   meleeHitRetaliatoryDamage: "transaction",
@@ -3873,6 +3875,9 @@ function interruptedProcedureFills(
   return Match.value(continuation).pipe(
     Match.when({ kind: "replay" }, ({ fills }) => fills),
     Match.when({ kind: "resolved" }, () => []),
+    Match.when({ kind: "actionJournal" }, ({ journal }) =>
+      standingFills(journal.fills),
+    ),
     Match.when(
       { kind: "afterDamageSequence" },
       ({ resumeSpellFills }) => resumeSpellFills ?? [],

@@ -691,16 +691,18 @@ export function interruptedProcedureSupportsAttackDamageChanges(
   procedure: BattleInterruptedProcedure,
 ): procedure is Extract<
   BattleInterruptedProcedure,
-  {
-    readonly kind: "replay";
-    readonly parentPosition?: never;
-    readonly glyphStoredSpellReleaseReplay?: never;
-  }
+  | {
+      readonly kind: "replay";
+      readonly parentPosition?: never;
+      readonly glyphStoredSpellReleaseReplay?: never;
+    }
+  | { readonly kind: "actionJournal" }
 > {
   return (
-    procedure.kind === "replay" &&
-    procedure.parentPosition === undefined &&
-    procedure.glyphStoredSpellReleaseReplay === undefined
+    procedure.kind === "actionJournal" ||
+    (procedure.kind === "replay" &&
+      procedure.parentPosition === undefined &&
+      procedure.glyphStoredSpellReleaseReplay === undefined)
   );
 }
 

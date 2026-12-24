@@ -1077,7 +1077,11 @@ function appendObjectOutcomesToContinuation<
   if (source === undefined) {
     return continuation;
   }
-  if (continuation.kind === "replay" || continuation.kind === "resolved") {
+  if (
+    continuation.kind === "replay" ||
+    continuation.kind === "actionJournal" ||
+    continuation.kind === "resolved"
+  ) {
     const { shovePushes: _keptByCheckpoint, ...objectSource } = source;
     const objectOutcomes = appendObjectOutcomeAccumulation(
       continuation.objectOutcomes,
@@ -1372,7 +1376,7 @@ function reactionLoweredContinuation(
   const withReduction = <
     Retained extends Exclude<
       BattleAttackHitContinuation,
-      { readonly kind: "resolved" }
+      { readonly kind: "resolved" | "actionJournal" }
     >,
   >(
     retained: Retained,
@@ -1385,6 +1389,13 @@ function reactionLoweredContinuation(
   return Match.value(continuation).pipe(
     Match.discriminatorsExhaustive("kind")({
       replay: withReduction,
+      actionJournal: (retained): BattleAttackHitContinuation => ({
+        ...retained,
+        acceptedReactionRollReductions: [
+          ...(retained.acceptedReactionRollReductions ?? []),
+          reduction,
+        ],
+      }),
       weaponMasteryCleave: withReduction,
       huntersPreyHordeBreaker: withReduction,
       resolved: (retained) => retained,

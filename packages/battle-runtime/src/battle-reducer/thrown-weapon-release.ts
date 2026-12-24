@@ -312,6 +312,7 @@ function interruptFrameSubject(
       fallDamageLandingMitigation: resumesNoProcedure,
       meleeHitRetaliatoryDamage: resumesNoProcedure,
       replayContinuation: resumedSubject,
+      actionJournal: ({ subject }) => subject,
       attackDamageContinuationConcentration: resumedSubject,
       attackDamageContinuationRepeatSave: resumedSubject,
       attackDamageContinuationMarkedSecondary: resumedSubject,

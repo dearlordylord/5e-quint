@@ -200,6 +200,7 @@ import { battleKeptAnswersWithSubmitted } from "./battle-fill-equality.ts";
 import { DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY } from "../battle-state-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import {
+  stateWithThrownWeaponReleased,
   stateWithThrownWeaponReleasedPendingContinuation,
   withThrownWeaponReleased,
 } from "./thrown-weapon-release.ts";
@@ -271,6 +272,7 @@ import {
 import { weaponAttackMeleeHit } from "./melee-hit-on-creature.ts";
 import {
   attackHitDamageSpellCastAt,
+  journaledAttackHitDamageSpellCast,
   attackHitDamageSpellInvocation,
   attackHitDamageSpellUses,
   type AttackHitDamageSpellCast,
@@ -327,6 +329,7 @@ import {
   attackGrantForHostSubject,
   CREATURE_ATTACK_TARGET,
 } from "./statblock-attacks.ts";
+import { recordAttackRollDefenseHit } from "./attack-roll-defense.ts";
 import {
   spendAmmunitionForAcceptedAttack,
   spendAmmunitionForAcceptedAttackPendingContinuation,
@@ -346,7 +349,9 @@ import type {
   BattleAttackDamageDisposition,
   BattleAttackDamageDispositionHole,
   BattleAttackHostSubject,
+  BattleAttackHitContinuation,
   BattleAttackHitUsesAfterDamage,
+  BattlePendingAttackDamageReduction,
   BattlePrimaryAttackFollowUp,
   BattleHordeBreakerHit,
   BattleAttackHitAfterDamage,
@@ -412,16 +417,28 @@ import {
   validateAttackDamageFill,
 } from "./attack-resolution.ts";
 import { resolveAttackWithWeaponChange } from "./attack-weapon-change.ts";
+import { ActionJournalRun, type ActionJournalToRun } from "./action-journal.ts";
 import { rolledTurnBehaviorAllowsAttackOption } from "./rolled-turn-behavior.ts";
 
 export function resolveAttack(
-  input: AttackBattleResolutionInput,
+  input: AttackBattleResolutionInput & JournaledAttack,
 ): BattleResolutionResult {
   return resolveAttackWithWeaponChange(input, resolveAttackAfterWeaponChange);
 }
 
-function resolveAttackAfterWeaponChange(
+/** The run of a journaled attack, whose Reaction windows are calls inside it. */
+type JournaledAttack = { readonly journalRun?: ActionJournalRun };
+
+function resolveJournaledAttack(
   input: AttackBattleResolutionInput,
+  journal: ActionJournalToRun,
+): BattleResolutionResult {
+  const journalRun = new ActionJournalRun(journal);
+  return journalRun.finish(resolveAttack({ ...input, journalRun }));
+}
+
+function resolveAttackAfterWeaponChange(
+  input: AttackBattleResolutionInput & JournaledAttack,
 ): BattleResolutionResult {
   const attack = attackActionOptionForSubject(input.state, input.subject);
   if (attack == null) {
@@ -478,10 +495,8 @@ function resolveAttackAfterWeaponChange(
   );
 }
 
-type AttackProcedureResolutionInput = Omit<
-  AttackBattleResolutionInput,
-  "subject"
-> & {
+type AttackProcedureResolutionInput = JournaledAttack &
+  Omit<AttackBattleResolutionInput, "subject"> & {
   readonly subject: BattleAttackHostSubject;
   /**
    * The damage the spell that makes this attack adds to its hit (True
@@ -1273,6 +1288,23 @@ export function resolveSelectedAttackProcedure<
   );
 }
 
+/**
+ * The answers as the attack reads them up to its hit's Reaction window: a roll
+ * that has since got a decision (a die added to what became a miss) stands
+ * there without it.
+ */
+function fillSetAtHitWindow(
+  fillSet: ParsedAttackFillSet,
+  journalRun: ActionJournalRun | undefined,
+): ParsedAttackFillSet {
+  const rollThen = journalRun
+    ?.fillsAtNextWindow()
+    .find((fill) => fill.holeId === ATTACK_ROLL_HOLE_ID);
+  return rollThen?.kind === "attackRoll"
+    ? { ...fillSet, attackRoll: rollThen.value }
+    : fillSet;
+}
+
 function selectedAttackFillsWithHeroicInspiration(
   input: AttackProcedureResolutionInput,
   attack: BoundSupportedAttackActionOption,
@@ -1417,7 +1449,65 @@ function resolveAttackRollStage<
   if (settled.tag !== "settled") return settled;
   const rolled = attackRolledStateAfterRoll(stage, settled);
   const duplicate = duplicateHitResult(stage, settled, rolled);
-  if (duplicate !== null) return duplicate;
+  return duplicate ?? attackRollStageOfRoll(stage, settled, rolled);
+}
+
+/**
+ * The attack roll's stage once the Reactions to its hit are done, on the
+ * battle they left: the roll is judged against the target as it now is, with
+ * the decisions a miss brought it. What the roll itself did to the battle is
+ * done already, in this same run.
+ */
+function attackRollStageAfterHitReactions<
+  Attack extends BoundSupportedAttackActionOption,
+>(
+  stage: AttackRollStageInput<Attack>,
+  hiddenBeforeAttack: BattleAttackRollRecord["hiddenBeforeAttack"],
+): AttackRollStage | BattleResolutionResult {
+  const settled = settleAttackRoll(stage);
+  if (settled.tag !== "settled") return settled;
+  const { input, attack, attackerId, target, fillSet } = stage;
+  const { effectiveAttackRoll, criticalThreshold, hit } = settled;
+  const attackRolledState = recordAttackRollMissToHitReplacementUsed(
+    recordAttackRollDefenseHit(
+      battleStateAfterAttackRollAfterRollUses(
+        input.state,
+        settled.afterRollUses,
+      ),
+      attackerId,
+      target.combatantId,
+      hit,
+    ),
+    attackerId,
+    settled.missToHitReplacement,
+    {
+      subject: input.subject,
+      targetId: target.combatantId,
+      attackRoll: effectiveAttackRoll,
+    },
+  );
+  return attackRollStageOfRoll(stage, settled, {
+    attackRolledState,
+    hiddenBeforeAttack,
+    critical: attackRollHitIsCritical({
+      battle: attackRolledState,
+      roll: effectiveAttackRoll,
+      criticalThreshold,
+      hit,
+      attackerId,
+      target,
+      attack,
+      targetSpatialFacts: fillSet.targetSpatialFacts,
+    }),
+  });
+}
+
+/** What the rest of the attack reads of a roll that stands. */
+function attackRollStageOfRoll<Attack extends BoundSupportedAttackActionOption>(
+  stage: AttackRollStageInput<Attack>,
+  settled: SettledAttackRoll,
+  rolled: RolledAttack,
+): AttackRollStage | BattleResolutionResult {
   const { input, attack, attackerId, target, fillSet, grantedBy } = stage;
   const { attackRolledState } = rolled;
   const { attacker, hit } = settled;
@@ -2015,8 +2105,6 @@ function resolveSelectedAttackBeforeDamage<
   settleDamage: SettleAttackDamage,
 ): BattleResolutionResult {
   let attack = selectedAttack;
-  const pendingAttackDamageReductions =
-    input.pendingAttackDamageReductions ?? [];
   const hostedSpellDamageAdditions = input.hostedSpellDamageAdditions ?? [];
 
   const attackerId = battleAttackHostParticipantId(input.subject);
@@ -2047,7 +2135,7 @@ function resolveSelectedAttackBeforeDamage<
   if (targetBranch.tag === "result") {
     return targetBranch.result;
   }
-  const { fillSet } = targetBranch;
+  const fillSet = fillSetAtHitWindow(targetBranch.fillSet, input.journalRun);
   if (fillSet.targetId == null) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (
@@ -2420,25 +2508,26 @@ function resolveSelectedAttackBeforeDamage<
     );
   }
   /* v8 ignore stop -- @preserve */
+  const rollStageInput = {
+    input,
+    attack,
+    attackerId,
+    target,
+    targetAdmission,
+    fillSet,
+    grantedBy,
+    attackRoll: fillSet.attackRoll,
+    resolvedRequiredRollMode,
+    activatedOngoingFeatureProfile,
+    brutalStrikeSelected,
+    brutalStrikePending,
+    brutalStrikeSupportSelection,
+    spendAttackProcedure,
+    hostedSpellDamageAdditions,
+  };
   const rollStage =
     input.attackHitOrderProgress === undefined
-      ? resolveAttackRollStage({
-          input,
-          attack,
-          attackerId,
-          target,
-          targetAdmission,
-          fillSet,
-          grantedBy,
-          attackRoll: fillSet.attackRoll,
-          resolvedRequiredRollMode,
-          activatedOngoingFeatureProfile,
-          brutalStrikeSelected,
-          brutalStrikePending,
-          brutalStrikeSupportSelection,
-          spendAttackProcedure,
-          hostedSpellDamageAdditions,
-        })
+      ? resolveAttackRollStage(rollStageInput)
       : attackRollStageOfResumedHit({
           input,
           attack,
@@ -2447,38 +2536,51 @@ function resolveSelectedAttackBeforeDamage<
           settled: input.attackHitOrderProgress.hit,
         });
   if (rollStage.tag !== "rolled") return rollStage;
-  const { attacker, attackRolledState, hit, settled } = rollStage;
-  const {
-    attackRoll: effectiveAttackRoll,
-    criticalHit: critical,
-    hiddenBeforeAttack,
-    damageRiders: eligibleDamageRiders,
-    weaponDamageDiceRollChoices: eligibleDamageDiceChoiceUnitIds,
-    damageDieFloorChoices: eligibleDamageDieFloorChoiceUnitIds,
-    spellWeaponDamageRiders: settledSpellWeaponDamageRiders,
-    spellTargetDamageRiders,
-  } = settled;
+  const { attackRolledState, settled } = rollStage;
+  const afterHitWindow = {
+    fillSet: targetBranch.fillSet,
+    attack,
+    attackerId,
+    grantedBy,
+    heroicDamageFills,
+    allowsHeroicDamage,
+    spendAttackProcedure,
+    brutalStrikePending,
+    brutalStrikeSupportSelection,
+    settleDamage,
+  };
   if (
-    hit &&
-    input.attackHitOrderProgress === undefined &&
-    input.handledInterruptTrigger !== "attackHit"
-  ) {
-    const reactionWindow = maybeOpenAttackHitReactionWindow({
+    !rollStage.hit ||
+    input.attackHitOrderProgress !== undefined ||
+    input.handledInterruptTrigger === "attackHit"
+  )
+    return resolveSelectedAttackAfterHitWindow({
+      ...afterHitWindow,
+      input,
+      target,
+      rollStage,
+      pendingAttackDamageReductions: input.pendingAttackDamageReductions ?? [],
+    });
+  const thrown = {
+    state: attackRolledState,
+    attackerId,
+    attack,
+    facts: fillSet.targetSpatialFacts,
+  };
+  const openHitWindow = (
+    stateAfterRoll: BattleState,
+    continuation: BattleAttackHitContinuation,
+  ) =>
+    maybeOpenAttackHitReactionWindow({
       stateBeforeRoll: input.state,
-      stateAfterRoll: stateWithThrownWeaponReleasedPendingContinuation({
-        state: attackRolledState,
-        attackerId,
-        attack,
-        facts: fillSet.targetSpatialFacts,
-        subject: input.subject,
-      }),
+      stateAfterRoll,
       frame: {
         trigger: "attackHit",
         attackRollHoleId: ATTACK_ROLL_HOLE_ID,
         attackRollDependentFillHoleIds: [],
         attackerId: attackerId,
         targetId: target.combatantId,
-        attackRoll: effectiveAttackRoll,
+        attackRoll: settled.attackRoll,
         attackKind: attackKindForDeflectRedirect(attack),
         attackOutcomeFacts: attackOutcomeFactsForAttack(
           attackRolledState,
@@ -2491,25 +2593,126 @@ function resolveSelectedAttackBeforeDamage<
           attackRolledState,
           attackRolledState.combatants.get(attackerId),
           attack,
-          critical,
-          effectiveAttackRoll,
-          eligibleDamageRiders,
-          settledSpellWeaponDamageRiders,
-          spellTargetDamageRiders,
+          settled.criticalHit,
+          settled.attackRoll,
+          settled.damageRiders,
+          settled.spellWeaponDamageRiders,
+          settled.spellTargetDamageRiders,
         ),
-        continuation: {
-          kind: "replay",
-          subject: input.subject,
-          fills: attackFillsForAttackHitReplay(input.fills),
-        },
+        continuation,
       },
       handledInterruptTrigger: input.handledInterruptTrigger,
       battleObserverSenses: input.battleObserverSenses,
     });
-    if (reactionWindow !== null) {
-      return reactionWindow;
-    }
+  if (input.journalRun === undefined) {
+    return (
+      openHitWindow(
+        stateWithThrownWeaponReleasedPendingContinuation({
+          ...thrown,
+          subject: input.subject,
+        }),
+        {
+          kind: "replay",
+          subject: input.subject,
+          fills: attackFillsForAttackHitReplay(input.fills),
+        },
+      ) ??
+      resolveSelectedAttackAfterHitWindow({
+        ...afterHitWindow,
+        input,
+        target,
+        rollStage,
+        pendingAttackDamageReductions:
+          input.pendingAttackDamageReductions ?? [],
+      })
+    );
   }
+  const opened = openHitWindow(
+    stateWithThrownWeaponReleased(thrown),
+    input.journalRun.windowContinuation(),
+  );
+  const window = input.journalRun.passWindow(opened, attackRolledState);
+  if (window.tag === "stopped") return window.result;
+  const inputAfter = { ...input, state: window.state };
+  const targetAfter = requireCurrentAttackParticipant(window.state, target);
+  const rollStageAfter =
+    opened === null
+      ? rollStage
+      : attackRollStageAfterHitReactions(
+          {
+            ...rollStageInput,
+            input: inputAfter,
+            target: targetAfter,
+            fillSet: targetBranch.fillSet,
+            attackRoll: targetBranch.fillSet.attackRoll ?? fillSet.attackRoll,
+          },
+          settled.hiddenBeforeAttack,
+        );
+  if (rollStageAfter.tag !== "rolled") return rollStageAfter;
+  return resolveSelectedAttackAfterHitWindow({
+    ...afterHitWindow,
+    input: inputAfter,
+    target: targetAfter,
+    rollStage: rollStageAfter,
+    pendingAttackDamageReductions: window.decided.attackDamageReductions ?? [],
+  });
+}
+
+/**
+ * The attack once its hit's Reaction window is past, or never opened: the
+ * things that happen at the hit, the damage, and what follows it. It gets the
+ * battle as the window left it and the roll as it stands there, and has no
+ * way to the battle from before.
+ */
+function resolveSelectedAttackAfterHitWindow<
+  Attack extends BoundSupportedAttackActionOption,
+>({
+  input,
+  attack: settledAttack,
+  attackerId,
+  target,
+  fillSet,
+  grantedBy,
+  heroicDamageFills,
+  allowsHeroicDamage,
+  spendAttackProcedure,
+  brutalStrikePending,
+  brutalStrikeSupportSelection,
+  settleDamage,
+  rollStage,
+  pendingAttackDamageReductions,
+}: {
+  readonly input: AttackProcedureResolutionInput;
+  readonly attack: Attack;
+  readonly attackerId: CombatantId;
+  readonly target: BattleCreatureState;
+  readonly fillSet: ParsedAttackFillSet;
+  readonly grantedBy: AttackGrant;
+  readonly heroicDamageFills: Parameters<
+    typeof resolveHeroicInspirationWeaponDamage
+  >[0]["fills"];
+  readonly allowsHeroicDamage: boolean;
+  readonly spendAttackProcedure: SpendAttackProcedure<Attack>;
+  readonly brutalStrikePending: BrutalStrikePending | null;
+  readonly brutalStrikeSupportSelection: BrutalStrikeSelection | null;
+  readonly settleDamage: SettleAttackDamage;
+  readonly rollStage: AttackRollStage;
+  /** What the Reactions to the hit took off its damage. */
+  readonly pendingAttackDamageReductions: readonly BattlePendingAttackDamageReduction[];
+}): BattleResolutionResult {
+  let attack = settledAttack;
+  const brutalStrikeSelected = brutalStrikePending !== null;
+  const { attacker, attackRolledState, hit, settled } = rollStage;
+  const {
+    attackRoll: effectiveAttackRoll,
+    criticalHit: critical,
+    hiddenBeforeAttack,
+    damageRiders: eligibleDamageRiders,
+    weaponDamageDiceRollChoices: eligibleDamageDiceChoiceUnitIds,
+    damageDieFloorChoices: eligibleDamageDieFloorChoiceUnitIds,
+    spellWeaponDamageRiders: settledSpellWeaponDamageRiders,
+    spellTargetDamageRiders,
+  } = settled;
   const hitUses = resolveAttackHitUsesWithFollowUpAttacks({
     state: attackRolledState,
     attacker: requireCurrentAttackParticipant(attackRolledState, attacker),
@@ -3876,6 +4079,9 @@ function primaryAttackHitOrder(input: {
 }): AttackHitOrder<TriggeredUseReactionWindow> {
   // A miss has no hit's order to stop, only the uses at the miss.
   if (!input.hit) return HIT_ORDER_WITHOUT_REACTION_WINDOWS;
+  const { journalRun } = input.input;
+  if (journalRun !== undefined)
+    return journaledAttackHitOrder({ ...input, journalRun });
   const progress = input.input.attackHitOrderProgress;
   return {
     resumedAfter: attackHitOrderResumedAfter(progress),
@@ -3903,6 +4109,43 @@ function primaryAttackHitOrder(input: {
         continuationAfter,
       });
       return result === null ? null : { tag: "reactionWindow", result };
+    },
+  };
+}
+
+/**
+ * The hit's order of a journaled attack: a step's Reaction window is a call
+ * inside the order, which goes on with the next step on the battle it left.
+ */
+function journaledAttackHitOrder(input: {
+  readonly input: AttackProcedureResolutionInput;
+  readonly journalRun: ActionJournalRun;
+  readonly attack: BoundSupportedAttackActionOption;
+  readonly attackerId: CombatantId;
+  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
+}): AttackHitOrder<TriggeredUseReactionWindow> {
+  return {
+    resumedAfter: null,
+    reactionWindows: (step) => {
+      const opened = hitOrderStepReactionWindow({
+        step,
+        state: stateWithThrownWeaponReleased({
+          state: step.state,
+          attackerId: input.attackerId,
+          attack: input.attack,
+          facts: input.targetSpatialFacts,
+        }),
+        subject: input.input.subject,
+        continuationAfter: () => input.journalRun.windowContinuation(),
+      });
+      const window = input.journalRun.passWindow(opened, step.state);
+      return window.tag === "stopped"
+        ? { tag: "reactionWindow", result: window.result }
+        : {
+            tag: "windowPassed",
+            state: window.state,
+            spellCastCountered: window.decided.spellCastCountered === true,
+          };
     },
   };
 }
@@ -4071,6 +4314,25 @@ function primaryAttackHitDamageSpellCast(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
+  const { journalRun } = input.input;
+  if (journalRun !== undefined) {
+    return journaledAttackHitDamageSpellCast({
+      state: input.state,
+      subject: input.input.subject,
+      casterId: input.attackerId,
+      target: input.target,
+      invocation,
+      reactionFacts: input.reactionFacts,
+      journalRun,
+      stateForWindow: (state) =>
+        stateWithThrownWeaponReleased({
+          state,
+          attackerId: input.attackerId,
+          attack: input.attack,
+          facts: input.targetSpatialFacts,
+        }),
+    });
+  }
   const resumeAfter = input.input.attackHitOrderProgress?.resumeAfter;
   return attackHitDamageSpellCastAt({
     state: input.state,
@@ -7587,6 +7849,7 @@ function prepareHuntersPreyHordeBreakerAttack(
 
 export const ATTACK_RESOLVERS = {
   resolveAttack,
+  resolveJournaledAttack,
   resolveWeaponMasteryCleaveContinuation,
   resolveHuntersPreyHordeBreakerContinuation,
   resolveAttackHitUsesAfterDamageContinuation,

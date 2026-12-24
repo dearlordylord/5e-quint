@@ -161,6 +161,7 @@ export function interruptedProcedureSubject(
     Match.when({ kind: "attackDamage" }, (value) => value.participant),
     Match.whenOr(
       { kind: "replay" },
+      { kind: "actionJournal" },
       { kind: "resolved" },
       { kind: "afterDamageSequence" },
       { kind: "afterDamageSequenceWithPrimaryAttackFollowUp" },

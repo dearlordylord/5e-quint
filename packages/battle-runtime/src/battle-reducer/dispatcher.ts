@@ -294,6 +294,7 @@ import type {
 } from "../battle-state-execution.ts";
 import { bonusActionDashTemporaryHitPointsProfilesForActor } from "./hole-helpers.ts";
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
+import type { ActionJournalToRun } from "./action-journal.ts";
 import { stateWithAcceptedThrowInHand } from "./thrown-weapon-release.ts";
 import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
@@ -304,6 +305,8 @@ type ResolveBattleSubjectInternalOptions = {
   readonly interruptRouteOptions: BattleInterruptRouteOptions;
   readonly readiedActionActorId?: CombatantId;
   readonly settledAttackHitContinuation?: AdmittedReplayContinuationSubject;
+  /** The journal the subject's action runs from, for an action that has one. */
+  readonly actionJournal?: ActionJournalToRun;
 };
 
 type OwnEffectEndingCommandSubject =
@@ -515,11 +518,13 @@ export function resolveAdmittedBattleSubject(
   executionRegistry: SpellProcedureExecutionRegistry,
   attackResolvers: BattleAttackRouteResolvers,
   interruptRouteOptions: BattleInterruptRouteOptions = {},
+  actionJournal?: ActionJournalToRun,
 ): BattleResolutionResult {
   return resolveBattleSubjectInternal(input, {
     executionRegistry,
     attackResolvers,
     interruptRouteOptions,
+    ...optionalProperty("actionJournal", actionJournal),
   });
 }
 
@@ -1562,11 +1567,16 @@ function resolveBattleSubjectAfterD20TestRerolls(
     }
     if (subject.tag === "action") {
       if (subject.action === "attack") {
-        return options.attackResolvers.resolveAttack({
-          ...input,
-          subject,
-          ...interruptConsumerOptions,
-        });
+        return options.actionJournal === undefined
+          ? options.attackResolvers.resolveAttack({
+              ...input,
+              subject,
+              ...interruptConsumerOptions,
+            })
+          : options.attackResolvers.resolveJournaledAttack(
+              { ...input, subject },
+              options.actionJournal,
+            );
       }
       if (subject.action === "dash") {
         return resolveDash({ ...input, subject });

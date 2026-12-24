@@ -19,6 +19,7 @@ import type {
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { CombatantId } from "../identity.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
+import type { ActionJournalToRun } from "./action-journal.ts";
 
 export type BattleAttackContinuationResolutionInput = {
   readonly state: BattleState;
@@ -43,6 +44,11 @@ export type BattleAttackContinuationResolutionInput = {
 export type BattleAttackResolvers = {
   readonly resolveAttack: (
     input: AttackBattleResolutionInput,
+  ) => BattleResolutionResult;
+  /** The Attack action run from its journal, its Reaction windows nested in it. */
+  readonly resolveJournaledAttack: (
+    input: AttackBattleResolutionInput,
+    journal: ActionJournalToRun,
   ) => BattleResolutionResult;
   readonly resolveWeaponMasteryCleaveContinuation: (
     input: BattleAttackContinuationResolutionInput,
