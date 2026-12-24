@@ -180,6 +180,8 @@ function spatialFactRequest(hole: BattleHole) {
     return { request: hole.sizeChangeSpaceRequest, count: exactly(1) };
   if ("meleeAttackerDistanceRequest" in hole)
     return { request: hole.meleeAttackerDistanceRequest, count: exactly(1) };
+  if ("noLeapTargetRequest" in hole)
+    return { request: hole.noLeapTargetRequest, count: exactly(1) };
   if ("attachedMonsterReachRequest" in hole)
     return { request: hole.attachedMonsterReachRequest, count: exactly(1) };
   if (hole.kind === "abilityCheck")

@@ -3292,3 +3292,35 @@ one. The limit is on what a creature does on its turn, so the model counts it.
 
 [Limit](packages/battle-runtime/src/battle-reducer/turn-action-bar.ts) ·
 [Conditions](packages/battle-runtime/src/battle-reducer/combatant-conditions.ts).
+
+## A167: A Chromatic Orb doesn't have to leap to its caster
+
+**Assumption:** When the orb's dice let it leap, and no creature but the caster is
+within 30 feet of the last target without Total Cover from it, the spell ends
+with the damage it dealt. The caster can still choose itself. A creature that
+this casting already targeted doesn't count.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md:979`, "Chromatic Orb":
+"the orb leaps to a different target of your choice within 30 feet of the
+target." The text doesn't say what happens when nobody is there, or when only the
+caster is. The target is the caster's choice, so the model doesn't make the
+caster attack itself.
+
+[Leap](packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts) ·
+[Rule](packages/battle-runtime/battle-runtime-chained-spell-attack.qnt).
+
+## A168: A ray aimed at a familiar that is gone is lost
+
+**Assumption:** The caster of Scorching Ray or Eldritch Blast names the target of
+every ray or beam before the first attack roll. When an earlier one drops a
+familiar to 0 Hit Points, it disappears, and the later ones aimed at it are lost
+without a roll. Another creature stays where it is at 0 Hit Points, so the later
+ones are still rolled against it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md:4720`, "Scorching Ray":
+"You can hurl them at one target within range or at several." "Eldritch Blast"
+says the same of its beams. Neither says whether the targets are chosen together
+or one after another. "Find Familiar": "When the familiar drops to 0 Hit Points,
+it disappears."
+
+[Rays](packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts).

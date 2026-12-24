@@ -211,6 +211,7 @@ const driverSchema = {
   doReleaseReadiedSpell: {},
   doReleaseReadiedSpellOutOfRange: {},
   doReleaseReadiedSpellBehindTotalCover: {},
+  doReleaseReadiedSpellAtNobody: {},
   doReadiedSpellCreatureTarget: {},
   doReadiedSpellObjectTarget: {},
   doReadiedSpellObjectOutcomeReplay: {},
@@ -1076,6 +1077,16 @@ function createRuleCoreSpellDriver() {
           distanceFeet: movementFeet(5),
           cover: "total",
         }),
+      doReleaseReadiedSpellAtNobody: () =>
+        endReadiedSpellRelease(
+          magicMissileRepeatedDamageAllocationRef(),
+          (release, procedureRef) =>
+            spellTargetAllocationFill(
+              requireHole(release, "spellTargetAllocation"),
+              [],
+              procedureRef,
+            ),
+        ),
       doReadiedSpellCreatureTarget: () =>
         recordReadiedSpellTargetSelectionKind(true, false),
       doReadiedSpellObjectTarget: () =>
@@ -1132,13 +1143,33 @@ function createRuleCoreSpellDriver() {
         "distanceFeet" | "cover"
       >,
     ): void {
+      endReadiedSpellRelease(
+        cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
+        (release, procedureRef) =>
+          spellTargetFill(
+            requireHole(release, "targetChoice"),
+            procedureRef,
+            casterId,
+            targetId,
+            place,
+          ),
+      );
+    }
+
+    /** The readied spell is released, and the answer to its target ends that. */
+    function endReadiedSpellRelease(
+      invocation: Parameters<typeof actionSpellSubject>[1],
+      answer: (
+        release: BattleResolutionResult,
+        procedureRef: BattleProcedureExecutionRef,
+      ) => BattleFill,
+    ): void {
       state = spellBattle();
       resetProjection();
-      const ready = actionSpellSubject(
-        state,
-        cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
-        { tag: "ready", trigger: "attackHit" },
-      );
+      const ready = actionSpellSubject(state, invocation, {
+        tag: "ready",
+        trigger: "attackHit",
+      });
       const { procedureRef } = ready;
       resolveSubject(ready);
       recordResult(endTurn({ state, actorId: casterId }));
@@ -1155,13 +1186,7 @@ function createRuleCoreSpellDriver() {
         ),
       });
       recordResult(release);
-      const target = spellTargetFill(
-        requireHole(release, "targetChoice"),
-        procedureRef,
-        casterId,
-        targetId,
-        place,
-      );
+      const target = answer(release, procedureRef);
       const releaseSubject: BattleSubject = {
         tag: "runtimeCommand",
         actorId: targetId,

@@ -1,5 +1,5 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
-import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
+import { battleProcedureExecutionRefForSpellHoleForTest } from "./battle-runtime.test-support.ts";
 import { sameBattleSubject } from "./battle-subjects.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-independent-attack-sequence
 import { Result } from "effect";
@@ -86,7 +86,6 @@ type EldritchBlastMbtProjection = {
 
 type TargetChoiceHole = Extract<BattleHole, { readonly kind: "targetChoice" }>;
 
-const eldritchBlastUnitId = "eldritch_blast";
 const eldritchBlastUnit = decodeUnitRecordSync(eldritchBlastInput);
 if (eldritchBlastUnit.kind !== "spell") {
   throw new Error("Expected Eldritch Blast spell Unit.");
@@ -96,6 +95,7 @@ const eldritchBlastSpell = eldritchBlastUnit satisfies SpellRecord;
 const eldritchBlastDriverSchema = {
   init: {},
   doFillTwoCreatureTargets: {},
+  doNameSecondTargetOutOfRange: {},
   doFillFirstAttackMiss: {},
   doFillFirstAttackHit: {},
   doFillFirstDamageLow: {},
@@ -160,6 +160,20 @@ function createEldritchBlastDriver() {
           spellTargetChoiceFill(firstTarget),
           spellTargetChoiceFill(secondTarget),
         ]);
+      },
+      doNameSecondTargetOutOfRange: () => {
+        const [firstTarget, secondTarget] =
+          twoEldritchBlastTargetChoiceHoles(holes);
+        recordResult(
+          resolveBattleSubject({
+            state,
+            subject,
+            fills: [
+              spellTargetChoiceFill(firstTarget),
+              spellTargetChoiceFill(secondTarget, 125),
+            ],
+          }),
+        );
       },
       doFillFirstAttackMiss: () => {
         const attackRoll = requireEldritchBlastHole(holes, "attackRoll");
@@ -453,7 +467,10 @@ function fillsWithEldritchBlastSpellCastReactionFacts(
 
 function spellTargetChoiceFill(
   hole: TargetChoiceHole,
+  distanceFeet = 30,
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
+  const sourceProcedureRef =
+    battleProcedureExecutionRefForSpellHoleForTest(hole);
   return {
     kind: "targetChoice",
     holeId: hole.holeId,
@@ -463,9 +480,14 @@ function spellTargetChoiceFill(
         kind: "spellTarget",
         casterId: fighterId,
         targetId: skeletonId,
-        sourceProcedureRef: battleProcedureExecutionRefForTest(
-          String(eldritchBlastUnitId),
-        ),
+        sourceProcedureRef,
+        distanceFeet: movementFeet(distanceFeet),
+      },
+      {
+        kind: "rangedAttackEnemyProximity",
+        attackerId: fighterId,
+        procedureRef: sourceProcedureRef,
+        enemies: [],
       },
     ],
   };
@@ -489,7 +511,7 @@ function projectEldritchBlastHole(
   if (hole.kind === "attackRoll") {
     return ["AttackRoll"];
   }
-  if (hole.kind === "rolledDice" && "spell" in hole) {
+  if (hole.kind === "rolledDice") {
     return ["SpellDamageRoll"];
   }
   if (hole.kind === "targetSpatialFacts") {

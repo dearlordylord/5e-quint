@@ -7,18 +7,24 @@ import {
   battleObjectId,
   battleResolutionHolesForTest,
   cantripSpellInvocationRef,
+  characterSeed,
   combatantId,
   findHole,
   movementFeet,
   objectTargetFill,
+  requireCharacterSpellProcedureRefForTest,
   requireHole,
   requireNeedsHoles,
   resolveBattleSubject,
+  skeletonCreatureInit,
   skeletonId,
   spellRecord,
   spellSlotInvocationRef,
+  spellTargetAllocationFill,
+  startBattleSessionRight,
   targetFill,
   wizardId,
+  wizardSpellcasting,
   type BattleFill,
 } from "./battle-runtime.test-support.ts";
 import { releaseReadiedSpellAfterHit } from "./readied-object-spell.test-support.ts";
@@ -169,12 +175,73 @@ test.each([
   );
 });
 
-test("a spell with several targets doesn't announce an end", () => {
+describe("a readied magic_missile", () => {
+  test("ends when it is allocated to nobody, and stays readied", () => {
+    const release = released("magic_missile");
+    const hole = requireHole(release.answers(), "spellTargetAllocation");
+    expect(hole.spellTargetSpatialFactRequest.endsReactionIfImpossible).toBe(
+      true,
+    );
+    expectReleaseEnded(release.answers(spellTargetAllocationFill(hole, [])));
+  });
+
+  test.each([
+    ["a creature that isn't in the battle", nobody, {}],
+    ["a creature behind Total Cover", skeletonId, { cover: "total" as const }],
+  ])("is refused with darts at %s", (_what, targetId, cover) => {
+    const release = released("magic_missile");
+    const hole = requireHole(release.answers(), "spellTargetAllocation");
+    const darts = spellTargetAllocationFill(hole, [{ targetId, count: 3 }]);
+    expect(
+      release.answers({
+        ...darts,
+        spatialFacts: darts.spatialFacts.map((fact) => ({ ...fact, ...cover })),
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+  });
+});
+
+test("Magic Missile cast on one's own turn needs a target", () => {
+  const session = startBattleSessionRight({
+    battleId: battleId("magic-missile-at-nobody"),
+    combatants: [
+      characterSeed({
+        combatantId: wizardId,
+        displayName: "Wizard",
+        initiative: 20,
+        attack: null,
+        classLevel: 5,
+        spellcasting: wizardSpellcasting({
+          cantrips: [],
+          preparedSpells: [spellRecord("magic_missile")],
+        }),
+      }),
+      skeletonCreatureInit({ initiative: 10 }),
+    ],
+  });
+  const subject = {
+    tag: "actionSpell" as const,
+    actorId: wizardId,
+    procedureRef: requireCharacterSpellProcedureRefForTest(
+      session,
+      wizardId,
+      INVOCATIONS.magic_missile,
+    ),
+    mode: { tag: "cast" as const },
+  };
+  const { state } = session;
   const hole = requireHole(
-    released("magic_missile").answers(),
+    resolveBattleSubject({ state, subject, fills: [] }),
     "spellTargetAllocation",
   );
   expect(hole.spellTargetSpatialFactRequest).not.toHaveProperty(
     "endsReactionIfImpossible",
   );
+  expect(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [spellTargetAllocationFill(hole, [])],
+    }),
+  ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
 });

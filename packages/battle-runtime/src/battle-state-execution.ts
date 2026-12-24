@@ -2699,6 +2699,17 @@ export type BattleTargetSpatialFact =
       readonly cover?: RuledCoverType;
     }
   | {
+      /**
+       * Except the caster, no creature that the spell can still target is within
+       * `rangeFeet` of the previous target without Total Cover from it.
+       */
+      readonly kind: "noSpellLeapTargetWithinRange";
+      readonly casterId: CombatantId;
+      readonly previousTargetId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly rangeFeet: MovementFeet;
+    }
+  | {
       readonly kind: "spellTargetsInPointOriginSphere";
       readonly casterId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -6785,6 +6796,21 @@ export type BattleAttachedMonsterReachFactsHole = {
     { readonly kind: "monsterDetacherWithin5Feet" }
   >;
 };
+/**
+ * Asked beside a leap's target: the table's other answer, that nobody is near
+ * enough to leap to, which ends the spell.
+ */
+export type BattleNoSpellLeapTargetFactsHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "targetSpatialFacts";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  readonly noLeapTargetRequest: Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "noSpellLeapTargetWithinRange" }
+  >;
+};
 export type BattleAreaWindStrength =
   | { readonly kind: "strong" }
   | { readonly kind: "notStrong" };
@@ -7124,6 +7150,11 @@ export type BattleSpellTargetAllocationHole =
       readonly visibility: "requiresSight";
       readonly requiresExactDistance?: true;
       readonly requiresEnemyProximityQualification?: true;
+      /**
+       * A readied spell is being released: an allocation to nobody ends the
+       * release, as in {@link BattleSpellTargetSpatialFactRequest}.
+       */
+      readonly endsReactionIfImpossible?: true;
     };
   };
 export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {
@@ -10028,6 +10059,7 @@ export type BattleHole =
   | BattleTurnConstraintSomaticSpellFailureOutcomeHole
   | BattleLinkedEffectSeparationFactsHole
   | BattleAttachedMonsterReachFactsHole
+  | BattleNoSpellLeapTargetFactsHole
   | BattleUnitFeatureSphereFactsHole
   | BattleOngoingFeatureSizeChangeSpaceFactsHole
   | BattleMeleeAttackerDistanceFactsHole

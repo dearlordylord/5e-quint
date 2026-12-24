@@ -6,6 +6,7 @@ import {
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
+  SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
@@ -31,9 +32,10 @@ export function tableFactInputInstructions(
   ];
 }
 
-/** What a spell's question for one creature or object asks of the table. */
+/** What a spell's question for its targets asks of the table. */
 function spellTargetRequest(hole: BattleHole) {
-  if (hole.kind === "targetChoice") return hole.spellTargetSpatialFactRequest;
+  if (hole.kind === "targetChoice" || hole.kind === "spellTargetAllocation")
+    return hole.spellTargetSpatialFactRequest;
   return hole.kind === "objectTargetChoice"
     ? hole.spellObjectTargetSpatialFactRequest
     : undefined;
@@ -43,8 +45,11 @@ function requestedFactInstructions(hole: BattleHole): readonly string[] {
   if (hole.kind === "movement") return [STOPPED_WALK_INSTRUCTION];
   if (hole.kind === "abilityCheck")
     return helperReachInstructions(hole.helperReachRequest);
+  if ("noLeapTargetRequest" in hole) return [SPELL_LEAP_INSTRUCTION];
   if (hole.kind === "targetChoice")
-    return attackTargetInstructions(hole.attack);
+    return hole.spellLeapTargetSpatialFactRequest === undefined
+      ? attackTargetInstructions(hole.attack)
+      : [SPELL_LEAP_INSTRUCTION];
   return hole.kind === "targetingSaveInterdictionOutcome" &&
     hole.replacementTargetKind === "attackRoll"
     ? attackTargetInstructions(hole.attack)
