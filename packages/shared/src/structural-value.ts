@@ -159,17 +159,20 @@ function processCanonicalStructuralValue(
   frame: Extract<CanonicalStructuralFrame, { readonly tag: "visit" }>,
   state: CanonicalStructuralState,
 ): void {
+  // Every value of a compared state comes through here, so the cases are looked
+  // up by their kind and not tried in turn.
   return Match.value(frame.value).pipe(
-    Match.when({ kind: "null" }, () => {
-      state.output.push("null;");
+    Match.discriminatorsExhaustive("kind")({
+      null: () => {
+        state.output.push("null;");
+      },
+      object: ({ value }) => {
+        processCanonicalObjectValue(value, frame.depth, state);
+      },
+      primitive: ({ value }) => {
+        state.output.push(canonicalPrimitiveStructuralToken(value));
+      },
     }),
-    Match.when({ kind: "object" }, ({ value }) => {
-      processCanonicalObjectValue(value, frame.depth, state);
-    }),
-    Match.when({ kind: "primitive" }, ({ value }) => {
-      state.output.push(canonicalPrimitiveStructuralToken(value));
-    }),
-    Match.exhaustive,
   );
 }
 
