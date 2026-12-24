@@ -2638,8 +2638,7 @@ export function spellDamageByTypeForTarget(
   );
 }
 
-export function spellBurstDamageByTypeForTarget(
-  _target: BattleCreatureState,
+export function spellBurstDamageByType(
   invocation: Extract<
     RuntimeSpellProcedure,
     { readonly procedure: "attackBurstSaveDamage" }

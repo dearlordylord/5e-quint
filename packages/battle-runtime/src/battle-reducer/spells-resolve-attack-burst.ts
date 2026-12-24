@@ -137,7 +137,7 @@ import {
   resolvedSpellDamageApplication,
   spellDamageApplication,
   spellAttackRollHole,
-  spellBurstDamageByTypeForTarget,
+  spellBurstDamageByType,
   spellBurstDamageHole,
   spellDamageByTypeForTarget,
   spellDamageHole,
@@ -1474,13 +1474,6 @@ function prepareAttackBurstContinuation(
     progress.completedLifecycleFillHoleIds,
   );
   const damagedByAttack = state;
-  const target = state.combatants.get(progress.targetId);
-  if (target === undefined)
-    return invalidResult(
-      state,
-      "missingCombatant",
-      "The burst's retained center is no longer in battle.",
-    );
   const caster = state.combatants.get(input.actorId);
   // The burst is an emanation from the primary target, so the cover ruled
   // between the caster and that target for the attack isn't cover against the
@@ -1491,7 +1484,7 @@ function prepareAttackBurstContinuation(
     state,
     input,
     damagedByAttack,
-    target,
+    targetId: progress.targetId,
     caster,
   };
 }
@@ -1502,7 +1495,7 @@ function resolveAttackBurstSaves(
     { tag: "continue" }
   >,
 ) {
-  const { input, damagedByAttack, target } = context;
+  const { input, damagedByAttack, targetId } = context;
   const savingThrowHole = spellSavingThrowOutcomeHole(
     damagedByAttack,
     input.actorId,
@@ -1520,7 +1513,7 @@ function resolveAttackBurstSaves(
     invocation: input.invocation,
     state: damagedByAttack,
     actorId: input.actorId,
-    targetId: target.combatantId,
+    targetId,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (Result.isFailure(savingThrowValidation)) {
@@ -1561,7 +1554,7 @@ function resolveAttackBurstDamageRoll(
     { tag: "continue" }
   >,
 ) {
-  const { input, target, caster, failedTargets, damagedByAttack } = context;
+  const { input, caster, failedTargets, damagedByAttack } = context;
   // The burst is a second damage roll of the spell, so a creature the attack
   // and the burst both damage takes the curse's extra damage from each.
   const burstCurseRiders = spellCurseDamageRidersForTargets(
@@ -1605,8 +1598,7 @@ function resolveAttackBurstDamageRoll(
   }
   const burstDamageByType =
     failedTargets.length > 0 && burstDamageRollResolution.ownRoll !== undefined
-      ? spellBurstDamageByTypeForTarget(
-          target,
+      ? spellBurstDamageByType(
           burstDamageRollResolution.invocation,
           burstDamageRollResolution.ownRoll,
           "full",

@@ -114,7 +114,7 @@ export const sorcerer = () =>
       "chromatic_orb",
       "scorching_ray",
       "magic_missile",
-      "burning_hands",
+      "ice_knife",
       "mage_armor",
       "thunderwave",
       "sleep",

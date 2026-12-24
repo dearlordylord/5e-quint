@@ -82,7 +82,9 @@
   only choices and facts: no roll, creature movement or offered Reaction. That
   includes acts such as Move or Levitate's Altitude Control. Each open question says
   so in its cancellation's new `instruction`. Breaking: the reason `acceptedInput`
-  is now `acceptedOutcome`.
+  is now `acceptedOutcome`. An act can't be cancelled while a question tells how
+  the chosen target is defended, such as the save against Sanctuary: the new reason
+  is `revealedDefense`.
 - Fixed: a battle could get stuck when a readied Magic Missile was released and
   nobody could be a target, for example with everybody behind Total Cover. An
   allocation to nobody now ends the release in the same way, and the question says
@@ -99,6 +101,15 @@
   Total Cover for a ray, and then refused every roll. The target is now refused
   as it is named, and its question stays open. A ray aimed at a familiar that an
   earlier ray dropped is lost, and the spell goes on; that damage was refused.
+- Fixed: a battle could get stuck when Ice Knife's hit dropped a familiar to 0 Hit
+  Points; its damage was refused. The shard now bursts where the familiar was, and
+  the familiar makes no save.
+- Fixed: a battle could get stuck when a spell's save named the wrong creature, or
+  came without its area, and that creature had a decision to make after the roll,
+  such as Legendary Resistance. Such a save is now refused with its question open.
+- Fixed: Cleave, Horde Breaker and Deflect Attacks' redirect can't be declined any
+  more once their target is named. The SDK accepted that, and the battle could get
+  stuck.
 - Fixed: a battle could get stuck when Command or Dissonant Whispers made a
   creature move that had less room than its Speed, or none. Where the question has
   the new `acceptsNotTaken`, `{kind: "notTaken", holeId}` says that the creature has

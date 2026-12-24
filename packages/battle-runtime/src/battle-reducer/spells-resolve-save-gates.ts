@@ -12,6 +12,7 @@ import {
 } from "./spell-curse-damage.ts";
 import {
   admitSpellAreaOrigin,
+  primaryTargetBurstAreaIssue,
   spellAreaOriginMatchesCombatant,
 } from "./spell-area-origin.ts";
 import type { SpellProcedureResolutionInput } from "./spell-procedure-profiles/resolution-contract.ts";
@@ -3800,6 +3801,44 @@ type SavingThrowOutcomeInput<Invocation = SavingThrowValidationInvocation> = {
     | undefined;
 };
 
+/** Why a save-gate spell's area can't start where the table says it does. */
+function saveGateAreaOriginIssue({
+  area,
+  targeting,
+  state,
+  actorId,
+  targetId,
+  options = {},
+}: Pick<
+  SavingThrowOutcomeInput,
+  "state" | "actorId" | "targetId" | "options"
+> & {
+  readonly area: BattleSpellAreaChoice;
+  readonly targeting: ReturnType<typeof spellSavingThrowTargeting>;
+}): string | null {
+  if (targeting.kind === "primaryTargetOriginEmanation")
+    return primaryTargetBurstAreaIssue(state, area, targetId);
+  const origin = admitSpellAreaOrigin(state, area);
+  if (Result.isFailure(origin)) return origin.failure;
+  const shape = SELF_ORIGIN_AREA_SHAPES.get(targeting.kind);
+  return shape === undefined ||
+    spellAreaOriginMatchesCombatant(
+      origin.success,
+      options.selfOriginAreaAnchorId ?? actorId,
+    )
+    ? null
+    : `Self-origin ${shape} save-gate spell area must originate from the caster.`;
+}
+
+const SELF_ORIGIN_AREA_SHAPES: ReadonlyMap<
+  ReturnType<typeof spellSavingThrowTargeting>["kind"],
+  string
+> = new Map([
+  ["selfOriginCone", "Cone"],
+  ["selfOriginCube", "Cube"],
+  ["selfOriginLine", "Line"],
+]);
+
 export function resolveSavingThrowOutcomes(
   input: SavingThrowOutcomeInput<
     Extract<
@@ -3834,7 +3873,6 @@ export function resolveSavingThrowOutcomes(
     targetId,
     targetListIds,
     metamagicSelections,
-    options = {},
   } = input;
 
   const outcomes = value.outcomes;
@@ -3947,46 +3985,16 @@ export function resolveSavingThrowOutcomes(
       );
     }
   }
-  const origin = admitSpellAreaOrigin(state, value.area);
-  if (Result.isFailure(origin)) return Result.fail(origin.failure);
-  if (
-    (targeting.kind === "selfOriginCone" ||
-      targeting.kind === "selfOriginCube" ||
-      targeting.kind === "selfOriginLine") &&
-    !spellAreaOriginMatchesCombatant(
-      origin.success,
-      options.selfOriginAreaAnchorId ?? actorId,
-    )
-  ) {
-    return Result.fail(
-      targeting.kind === "selfOriginCone"
-        ? "Self-origin Cone save-gate spell area must originate from the caster."
-        : targeting.kind === "selfOriginCube"
-          ? "Self-origin Cube save-gate spell area must originate from the caster."
-          : "Self-origin Line save-gate spell area must originate from the caster.",
-    );
-  }
-  if (
-    targeting.kind === "primaryTargetOriginEmanation" &&
-    !spellAreaOriginMatchesCombatant(origin.success, targetId)
-  ) {
-    return Result.fail(
-      "attack-burst damage burst area must originate from the primary target.",
-    );
-  }
+  const originIssue = saveGateAreaOriginIssue({
+    ...input,
+    area: value.area,
+    targeting,
+  });
+  if (originIssue !== null) return Result.fail(originIssue);
   const affectedTargets = new Set(value.area.affectedTargetIds);
   if (affectedTargets.size !== value.area.affectedTargetIds.length) {
     return Result.fail(
       "Save-gate spell area affected targets must not duplicate targets.",
-    );
-  }
-  if (
-    targeting.kind === "primaryTargetOriginEmanation" &&
-    targetId !== undefined &&
-    !affectedTargets.has(targetId)
-  ) {
-    return Result.fail(
-      "attack-burst damage burst area must include the primary target.",
     );
   }
   if (

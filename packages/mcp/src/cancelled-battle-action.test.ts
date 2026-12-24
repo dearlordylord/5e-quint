@@ -6,12 +6,14 @@ import {
   SECOND_CASTER,
   says,
   seesTheCasting,
+  sorcererAndSatyr,
   twoSorcerers,
 } from "./cancelled-battle-action.test-support.ts";
 import {
   attacksFrom,
   castsAt,
   declines,
+  FIREBALL_AREA,
   failsSave,
   hits,
   misses,
@@ -26,6 +28,7 @@ import {
   CASTER,
   type Json,
   OGRE,
+  SATYR,
   SURFACES,
   Table,
   casts,
@@ -101,10 +104,12 @@ async function cancels(table: Table, before: unknown) {
 }
 
 type Cancellation = Pick<typeof AvailableSchema.Type, "tool" | "arguments">;
-const FIRST_SELECTION: Cancellation = {
+/** The cancellation of the first, second, ... act that was selected. */
+const selection = (nth: number): Cancellation => ({
   tool: "cancel_battle_action",
-  arguments: { expectedSelectionId: "battle-action-selection:1" },
-};
+  arguments: { expectedSelectionId: `battle-action-selection:${nth}` },
+});
+const FIRST_SELECTION = selection(1);
 
 /** The act can't be cancelled any more, and trying changes nothing. */
 async function refusesToCancel(
@@ -364,6 +369,25 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
     });
   });
 
+  // .references/srd-5.2.1/spells.md, "Fireball": "Each creature in a 20-foot-radius
+  // Sphere centered on that point makes a Dexterity saving throw."
+  it("Fireball can't be cancelled after its save", async () => {
+    const battle = casterAndOgre("class_sorcerer");
+    await Table.play(surface, battle, async (table) => {
+      const saved = await leavesOpen(table, named("Fireball"), [
+        failsSave(OGRE, {
+          ...FIREBALL_AREA,
+          originAnchor: { kind: "combatant", combatantId: OGRE },
+          affectedTargetIds: [OGRE],
+        }),
+      ]);
+      expect(kindsOf(saved)).toEqual(["rolledDice"]);
+      await refusesToCancel(table, FIRST_SELECTION, "acceptedOutcome");
+      await table.settle(saved, [rollsSpellDamage(1, 1, 1, 1, 1, 1, 1, 1)]);
+      await table.goesOn();
+    });
+  });
+
   it("a weapon attack is cancelled until its attack roll, and not after it", async () => {
     const battle = berserkerAndOgre("barbarian");
     await Table.play(surface, battle, async (table) => {
@@ -378,6 +402,75 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
       expect(kindsOf(hit)).toContain("rolledDice");
       await refusesToCancel(table, cancellation, "acceptedOutcome");
       await table.settle(hit, [declines, rollsTwos]);
+      await table.goesOn();
+    });
+  });
+
+  /** The Cleric defends itself with this act, and the Ogre then attacks it. */
+  async function ogreAttacks(table: Table, defends: Match) {
+    await table.act(defends, [listed(CASTER, {})]);
+    await table.endTurn();
+    const aimed = await leavesOpen(table, casts("Greatclub"), [
+      attacksFrom(CASTER, 5),
+    ]);
+    return { aimed, attack: selection(3) };
+  }
+
+  // .references/srd-5.2.1/spells.md:4709: "any creature who targets the warded
+  // creature with an attack roll or a damaging spell must succeed on a Wisdom
+  // saving throw or either choose a new target or lose the attack or spell."
+  it("an attack on a creature under Sanctuary can't be cancelled to avoid the save", async () => {
+    const battle = casterAndOgre("class_cleric");
+    await Table.play(surface, battle, async (table) => {
+      const { aimed, attack } = await ogreAttacks(table, named("Sanctuary"));
+      expect(kindsOf(aimed)).toEqual(["targetingSaveInterdictionOutcome"]);
+      await refusesToCancel(table, attack, "revealedDefense");
+      await table.settle(aimed, [
+        says("targetingSaveInterdictionOutcome", {
+          succeeded: false,
+          d20TestRoll: { tag: "single", naturalD20: 2 },
+          failedOutcome: { kind: "loseAttackOrSpell" },
+        }),
+      ]);
+      await table.endTurn();
+      // A spell of the Cleric's own ends the ward, which a battle can't end with.
+      await table.act(named("Guiding Bolt"), [
+        castsAt(OGRE, undefined, IN_RANGE),
+        misses,
+      ]);
+      await table.goesOn();
+    });
+  });
+
+  it("an attack can't be cancelled once its roll is asked with Disadvantage", async () => {
+    const battle = casterAndOgre("class_cleric");
+    await Table.play(surface, battle, async (table) => {
+      const { aimed, attack } = await ogreAttacks(table, named("Dodge"));
+      expect(aimed.operation.result.envelope.frontier.holes).toMatchObject([
+        { kind: "attackRoll", rollMode: "disadvantage" },
+      ]);
+      await refusesToCancel(table, attack, "revealedDefense");
+      await table.settle(aimed, [misses]);
+      await table.goesOn();
+    });
+  });
+
+  // .references/srd-5.2.1/monsters-A-Z.md:14724, "Magic Resistance": "The satyr
+  // has Advantage on saving throws against spells and other magical effects."
+  it("a spell can't be cancelled once its target's save is asked", async () => {
+    await Table.play(surface, sorcererAndSatyr(), async (table) => {
+      const saving = await leavesOpen(table, named("Blindness/Deafness"), [
+        says("conditionChoice", "blinded"),
+        listed(SATYR, IN_RANGE),
+      ]);
+      expect(saving.operation.result.envelope.frontier.holes).toMatchObject([
+        {
+          kind: "savingThrowOutcome",
+          targetRollModes: [{ targetId: SATYR, rollMode: "advantage" }],
+        },
+      ]);
+      await refusesToCancel(table, FIRST_SELECTION, "revealedDefense");
+      await table.settle(saving, [failsSave(SATYR)]);
       await table.goesOn();
     });
   });
@@ -477,5 +570,26 @@ describe("cancelling an act that Counterspell can answer", () => {
       await refusesToCancel(table, cancellation, "checkpointProgress");
       await table.settle(saved, [misses]);
     });
+  });
+});
+
+// ChatGPT selects a flight before its first question is answered. The regular
+// surface sends both together, so nothing is left to cancel.
+// .references/srd-5.2.1/spells.md, "Command": "Flee. The target spends its turn
+// moving away from you by the fastest available means."
+it("the flight that Command compels can't be cancelled on the chatgpt surface", async () => {
+  const battle = casterAndOgre("class_cleric");
+  await Table.play("chatgpt", battle, async (table) => {
+    await table.act(named("Command"), [
+      says("compelledBehaviorOptionChoice", "flee"),
+      listed(OGRE, IN_RANGE),
+      failsSave(OGRE),
+    ]);
+    await table.endTurn();
+    const fleeing = await leavesOpen(table, casts("Flee"), []);
+    expect(kindsOf(fleeing)).toEqual(["movement"]);
+    await refusesToCancel(table, selection(3), "runtimeProcedure");
+    await table.settle(fleeing, [() => ({ kind: "notTaken" })]);
+    await table.goesOn();
   });
 });
