@@ -262,7 +262,9 @@ describe("an answer after a roll that is asked again", () => {
       ),
     );
     const roll = questionOf(aimed, "attackRoll");
-    const kept = (rolled: Extract<BattleFill, { kind: "attackRoll" }>) => ({
+    const kept = (
+      rolled: Extract<BattleFill, { kind: "attackRoll" }>,
+    ): BattleFill => ({
       ...rolled,
       value: { ...rolled.value, d20TestRerolls: [KEEPS_ROLL] },
     });
