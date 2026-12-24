@@ -14,6 +14,7 @@ import { traceActionAndRollEffectAtom } from "./tracer-effect-actions-rolls.ts";
 import {
   traceObjectAndBarrierEffectAtom,
   traceStoneShapingEffectAtom,
+  traceUnarmedStrikeDamageTypeChoiceEffectAtom,
 } from "./tracer-effect-objects-barriers.ts";
 
 import { traceAttachmentAndAreaEffectAtom } from "./tracer-effect-attachments-areas.ts";
@@ -105,6 +106,9 @@ export function traceEffectAtom(
       return id;
     }),
     byKind("shape_stone", (e) => traceStoneShapingEffectAtom(e, nodes, ids)),
+    byKind("grant_unarmed_strike_damage_type_choice", (e) =>
+      traceUnarmedStrikeDamageTypeChoiceEffectAtom(e, nodes, ids),
+    ),
     byKind("half_initial_damage_only", () => {
       const id = ids("eff");
       nodes.push({
@@ -269,7 +273,6 @@ export function traceEffectAtom(
       "grant_spell_free_casts",
       "grant_die_token",
       "grant_bonus_action_attack",
-      "grant_unarmed_strike_damage_type_choice",
       "replace_damage_die",
       "substitute_ability_for_rolls",
       "offer_ability_substitution_for_ability_checks",

@@ -741,18 +741,22 @@ function unarmedStrikeActs(
   session: BattleRuntimeSession,
   monkId: ReturnType<typeof combatantId>,
 ) {
-  return discoverBattleActs(session).flatMap((act) =>
-    act.subject.actorId === monkId &&
-    !("weaponChange" in act.subject) &&
-    ((act.subject.tag === "action" &&
-      act.subject.action === "attack" &&
+  return discoverBattleActs(session).flatMap((act) => {
+    const { subject } = act;
+    if (subject.actorId !== monkId || "weaponChange" in subject) return [];
+    if (
+      subject.tag === "action" &&
+      subject.action === "attack" &&
       act.presentation.kind === "attack" &&
-      act.presentation.name === "Unarmed Strike") ||
-      (act.subject.tag === "bonusAction" &&
-        act.subject.action === "martialArtsUnarmedStrike"))
-      ? [{ ...act, subject: act.subject }]
-      : [],
-  );
+      act.presentation.name === "Unarmed Strike"
+    ) {
+      return [{ ...act, subject }];
+    }
+    return subject.tag === "bonusAction" &&
+      subject.action === "martialArtsUnarmedStrike"
+      ? [{ ...act, subject }]
+      : [];
+  });
 }
 
 function unarmedStrikeDamageTypes(
@@ -869,13 +873,18 @@ test.each([
       "bonusAction",
     ]);
     for (const act of acts) {
+      const { subject } = act;
       const hole = requireHoleFromList(act.initialHoles, "targetChoice");
       const selection = hole.attack?.selection;
-      if (selection === undefined)
-        throw new Error("Expected the Unarmed Strike selection.");
+      if (
+        subject.attackDamageType === undefined ||
+        selection?.attackDamageType === undefined
+      ) {
+        throw new Error("Expected the Unarmed Strike damage type selection.");
+      }
       const result = resolveBattleRuntimeSubject({
         session,
-        subject: { ...act.subject, attackDamageType: forged },
+        subject: { ...subject, attackDamageType: forged },
         fills: [
           attackTargetFill(hole, monkId, skeletonId, {
             ...selection,
