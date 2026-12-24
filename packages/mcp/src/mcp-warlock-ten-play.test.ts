@@ -1,0 +1,259 @@
+// SRD 5.2.1 classes.md:8849-8858: a Warlock 10 has two level 5 Pact Magic
+// slots. classes.md:9788-9790: Fiendish Resilience resists one damage type
+// other than Force, chosen on a rest.
+import { characterDraftId } from "@dnd/character-creation-runtime";
+import { characterClassLevel } from "@dnd/shared/game-facts";
+import { Schema } from "effect";
+import { describe, expect, it } from "vitest";
+import { warlockLevelPathScenario as warlock } from "../../character-creation-runtime/src/warlock-level-path-scenario.test-support.ts";
+import {
+  initialProgressionFill,
+  unitHoleId,
+} from "../test-support/creation-hole-ids.ts";
+import { castsAt, failsSave } from "./damage-reaction-answers.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
+import {
+  type Answer,
+  OGRE,
+  SURFACES,
+  Table,
+  WARLOCK,
+  hitPointsOf,
+} from "./damage-reaction-table.test-support.ts";
+import { characterIdFromDraftId } from "./session-store.ts";
+
+const DRAFT = "draft:mcp-warlock-ten";
+const CHARACTER = String(characterIdFromDraftId(characterDraftId(DRAFT)));
+const IN_RANGE = { distanceFeet: 30 };
+
+/** The scenario's answers through level 10, by the question that asks them. */
+const preferred = new Map<string, readonly string[]>([
+  ["cc:draft:draft.background", ["background_soldier"]],
+  ["cc:draft:draft.species", ["species_orc"]],
+  ["cc:draft:draft.languages", ["Dwarvish", "Goblin"]],
+  ["cc:draft:draft.alignment", ["lawful_good"]],
+]);
+for (const level of [8, 9, 10] as const)
+  for (const { unitId, choiceKey, grantLevel, optionIds } of warlock.levels[
+    level
+  ].choices) {
+    const holeId = unitHoleId(
+      unitId,
+      choiceKey,
+      grantLevel === undefined ? undefined : characterClassLevel(grantLevel),
+    );
+    preferred.set(holeId, [...(preferred.get(holeId) ?? []), ...optionIds]);
+  }
+
+const HoleSchema = Schema.Struct({
+  kind: Schema.String,
+  holeId: Schema.String,
+  options: Schema.optionalKey(
+    Schema.Array(Schema.Struct({ optionId: Schema.String })),
+  ),
+  cardinality: Schema.optionalKey(
+    Schema.Struct({
+      count: Schema.optionalKey(Schema.Number),
+      max: Schema.optionalKey(Schema.Number),
+    }),
+  ),
+});
+const DraftSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      holes: Schema.optionalKey(Schema.Array(HoleSchema)),
+      result: Schema.optionalKey(Schema.Struct({ tag: Schema.String })),
+      storedDraft: Schema.optionalKey(
+        Schema.Struct({ revision: Schema.Number }),
+      ),
+      draft: Schema.optionalKey(Schema.Struct({ revision: Schema.Number })),
+    }),
+  }),
+});
+
+function fillFor(hole: typeof HoleSchema.Type) {
+  const { kind, holeId } = hole;
+  if (kind === "progression")
+    return initialProgressionFill([
+      "class_warlock",
+      ...Array<string>(9).fill("class_warlock"),
+    ]);
+  if (kind === "abilityScores")
+    return {
+      kind,
+      holeId,
+      method: "standardArray",
+      value: warlock.standardArrayAssignment,
+    };
+  if (kind !== "choice") throw new Error(`Unexpected question: ${kind}`);
+  const count = hole.cardinality?.count ?? hole.cardinality?.max ?? 1;
+  return {
+    kind,
+    holeId,
+    optionIds:
+      preferred.get(holeId) ??
+      (hole.options ?? []).slice(0, count).map(({ optionId }) => optionId),
+  };
+}
+
+/** Answers the creation questions the tools ask until none is left. */
+async function createWarlockTen(table: Table) {
+  const draftOf = async (
+    name: string,
+    args: Readonly<Record<string, unknown>>,
+  ) => {
+    const { refused, text, json } = await table.call(name, args);
+    if (refused) throw new Error(`${name}: ${text}`);
+    const { result } = Schema.decodeUnknownSync(DraftSchema)(json).operation;
+    return {
+      holes: result.holes ?? [],
+      tag: result.result?.tag,
+      revision: result.storedDraft?.revision ?? result.draft?.revision,
+    };
+  };
+  let draft = await draftOf("create_character_draft", { draftId: DRAFT });
+  for (let pass = 0; draft.holes.length > 0; pass += 1) {
+    if (pass === 12) throw new Error("Creation keeps asking.");
+    const applied = await draftOf("apply_character_creation_choices", {
+      draftId: DRAFT,
+      expectedRevision: draft.revision,
+      fills: draft.holes.map(fillFor),
+    });
+    expect(applied.tag).toBe("accepted");
+    draft = await draftOf("get_character_creation_choices", { draftId: DRAFT });
+  }
+}
+
+const refusalOf = async (
+  table: Table,
+  args: Readonly<Record<string, unknown>>,
+) => {
+  const { refused, json } = await table.call("finalize_character", {
+    draftId: DRAFT,
+    ...args,
+  });
+  expect(refused).toBe(true);
+  return json;
+};
+
+/** Hold Monster's one target, within its 90 feet. */
+const holdsTheOgre: Answer = (hole) =>
+  hole.kind === "spellTargetList"
+    ? {
+        value: { targetIds: [OGRE] },
+        spatialFacts: [
+          {
+            kind: "spellTarget",
+            casterId: WARLOCK,
+            targetId: OGRE,
+            sourceProcedureRef: Schema.decodeUnknownSync(
+              Schema.Struct({
+                spellTargetSpatialFactRequest: Schema.Struct({
+                  sourceProcedureRef: Schema.String,
+                }),
+              }),
+            )(hole).spellTargetSpatialFactRequest.sourceProcedureRef,
+            ...IN_RANGE,
+          },
+        ],
+      }
+    : undefined;
+
+const makesSave =
+  (targetId: string): Answer =>
+  (hole) =>
+    hole.kind === "savingThrowOutcome"
+      ? {
+          value: {
+            outcomes: [
+              {
+                targetId,
+                succeeded: true,
+                d20TestRoll: { tag: "single", naturalD20: 18 },
+              },
+            ],
+          },
+        }
+      : undefined;
+
+const ListedSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      characters: Schema.Array(
+        Schema.Struct({
+          characterId: Schema.String,
+          pactSlots: Schema.optionalKey(JsonSchema),
+        }),
+      ),
+    }),
+  }),
+});
+
+describe.each(SURFACES)("a Warlock 10 created on the %s surface", (surface) => {
+  it("is asked for its Fiendish Resilience type, casts Hold Monster with a level 5 Pact slot, and keeps it spent", async () => {
+    await Table.open(surface, async (table) => {
+      await createWarlockTen(table);
+
+      expect(await refusalOf(table, {})).toMatchObject({
+        operation: {
+          result: {
+            details: {
+              code: "CHARACTER_INITIALIZATION_REQUIRED",
+              missingArguments: ["fiendishResilience"],
+            },
+          },
+        },
+      });
+      for (const damageType of ["force", "sorrow"])
+        await refusalOf(table, { fiendishResilience: { damageType } });
+      const finalized = await table.call("finalize_character", {
+        draftId: DRAFT,
+        fiendishResilience: { damageType: "fire" },
+      });
+      expect(finalized.refused, finalized.text).toBe(false);
+
+      const started = await table.played("start_battle", {
+        battleId: "battle:mcp-warlock-ten",
+        initiativeMode: "direct",
+        companionAdmissions: [],
+        initialCombatants: [
+          {
+            kind: "characterSession",
+            characterId: CHARACTER,
+            combatantId: WARLOCK,
+            initiative: 20,
+            ammunitionStocks: [],
+          },
+          {
+            kind: "statBlock",
+            statBlockId: "stat_block_ogre",
+            combatantId: OGRE,
+            initiative: 10,
+            ammunitionStocks: [],
+            admissionSource: { kind: "encounterParticipant" },
+          },
+        ],
+      });
+      const held = await table.act(
+        ({ label, summary }) =>
+          label === "Hold Monster" && !summary.startsWith("Ready"),
+        [castsAt(OGRE, undefined, IN_RANGE), holdsTheOgre, failsSave(OGRE)],
+      );
+      expect(held.operation.result.result?.tag).toBe("resolved");
+      expect(hitPointsOf(held, OGRE)).toBe(hitPointsOf(started, OGRE));
+      await table.endTurn();
+      // The held Ogre repeats the save at the end of its turn and makes it,
+      // which ends the spell and the Warlock's Concentration.
+      await table.act(({ label }) => label === "End Turn", [makesSave(OGRE)]);
+      const ended = await table.call("end_battle", {});
+      expect(ended.refused, ended.text).toBe(false);
+
+      const { characters } = Schema.decodeUnknownSync(ListedSchema)(
+        (await table.call("list_characters", {})).json,
+      ).operation.result;
+      expect(
+        characters.find(({ characterId }) => characterId === CHARACTER),
+      ).toMatchObject({ pactSlots: { slotLevel: 5, count: 2, expended: 1 } });
+    });
+  }, 300_000);
+});

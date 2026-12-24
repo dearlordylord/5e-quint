@@ -140,15 +140,33 @@ export class Table {
     }
   }
 
+  /** Plays a game that starts with no battle, as a table starts from creation. */
+  static async open(
+    surface: Surface,
+    game: (table: Table) => Promise<void>,
+  ): Promise<void> {
+    const table = new Table(surface, await connected(surface));
+    try {
+      await table.#createPlaySession();
+      await game(table);
+    } finally {
+      await table.#connection.close();
+    }
+  }
+
+  async #createPlaySession(): Promise<void> {
+    const { json } = await this.call("create_play_session", {});
+    this.#playSessionId = Schema.decodeUnknownSync(
+      Schema.Struct({ playSessionId: PlaySessionIdSchema }),
+    )(json).playSessionId;
+  }
+
   async #play(
     { session, sheets }: Battle,
     game: (table: Table) => Promise<void>,
   ): Promise<void> {
     try {
-      const { json } = await this.call("create_play_session", {});
-      this.#playSessionId = Schema.decodeUnknownSync(
-        Schema.Struct({ playSessionId: PlaySessionIdSchema }),
-      )(json).playSessionId;
+      await this.#createPlaySession();
       const dealt = await this.#connection.host.playSessions.run(
         Schema.decodeUnknownSync(PlaySessionIdSchema)(this.#playSessionId),
         this.#databasePath === undefined ? LOCAL_HOST : SAVED_HOST,
