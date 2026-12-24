@@ -29,6 +29,12 @@ import {
   targetingSaveInterdictionNewTarget,
 } from "./d20-test-rolls-that-stand.ts";
 import { savingThrowD20RollModifierHoleField } from "./emanation-aura.ts";
+import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
+import {
+  savingThrowContributions,
+  savingThrowRollModeFromContributions,
+} from "./saving-throw-modifier-collector.ts";
+import { optionalProperty } from "../optional-property.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import {
   boundTargetingSaveInterdictionEffect,
@@ -496,6 +502,7 @@ function targetingSaveInterdictionOutcomeHole(
     input.triggeringTargetEventId,
     input.replacementTargetKind,
   ].join(":");
+  const roller = input.state.combatants.get(input.triggeringCombatantId);
   const base = {
     kind: "targetingSaveInterdictionOutcome" as const,
     holeId: holeId(holeKey),
@@ -512,10 +519,12 @@ function targetingSaveInterdictionOutcomeHole(
     choices: combatantIdsOnBattlefield(input.state).filter(
       (id) => id !== input.wardedCombatantId,
     ),
-    ...savingThrowD20RollModifierHoleField(
+    ...interdictionSaveRollFields(
       input.state,
-      input.state.combatants.get(input.triggeringCombatantId),
+      roller,
+      input.effect.save.ability,
     ),
+    ...savingThrowD20RollModifierHoleField(input.state, roller),
   };
   return input.replacementTargetKind === "attackRoll"
     ? {
@@ -548,6 +557,31 @@ function targetingSaveInterdictionOutcomeHole(
           : {}),
       }
     : { ...base, replacementTargetKind: "nonAttack" };
+}
+
+/**
+ * How the triggering creature rolls the save, which is against a spell, or that
+ * it succeeds without rolling. An absent creature has neither.
+ */
+function interdictionSaveRollFields(
+  state: BattleState,
+  roller: BattleCreatureState | undefined,
+  ability: BoundTargetingSaveInterdictionEffect["save"]["ability"],
+): Pick<
+  BattleTargetingSaveInterdictionOutcomeHole,
+  "rollMode" | "automaticSuccess"
+> {
+  if (roller === undefined) return {};
+  const contributions = savingThrowContributions(state, roller, {
+    ability,
+    against: SPELL_MAGICAL_EFFECT_SOURCE,
+  });
+  return contributions.some(({ role }) => role === "automaticSuccess")
+    ? { automaticSuccess: true }
+    : optionalProperty(
+        "rollMode",
+        savingThrowRollModeFromContributions(contributions),
+      );
 }
 
 export function battleStateAfterTargetActionEarlyEndForActor(

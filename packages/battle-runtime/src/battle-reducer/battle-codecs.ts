@@ -5047,6 +5047,8 @@ const BattleHolePayloadMembers = [
       ability: Schema.Literal("wis"),
       dc: DcSourceSchema,
       choices: Schema.Array(CombatantId),
+      rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+      automaticSuccess: Schema.optionalKey(Schema.Literal(true)),
       ...BattleD20RollModifierTermsField,
       replacementTargetKind: Schema.Literal("attackRoll"),
       attack: Schema.optionalKey(
@@ -5097,6 +5099,8 @@ const BattleHolePayloadMembers = [
       ability: Schema.Literal("wis"),
       dc: DcSourceSchema,
       choices: Schema.Array(CombatantId),
+      rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+      automaticSuccess: Schema.optionalKey(Schema.Literal(true)),
       ...BattleD20RollModifierTermsField,
       replacementTargetKind: Schema.Literal("nonAttack"),
     },

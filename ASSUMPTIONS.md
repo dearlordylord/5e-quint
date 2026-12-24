@@ -2472,10 +2472,9 @@ says which those are, and rolls nothing:
 
 - it succeeds even where a condition such as Paralyzed would fail the save;
 - it may still choose to fail, as any creature can;
+- the save a creature makes to attack a target under Sanctuary is one of them;
 - a saving throw against a nonmagical effect, a Grapple or a Shove is rolled as
-  usual, and so is one to keep Concentration;
-- the save a creature makes to attack a target under Sanctuary reaches the
-  battle as the table's result, so the table applies the trait there.
+  usual, and so is one to keep Concentration.
 
 An attack roll of a spell misses it whatever is rolled, a natural 20 included.
 Those are the attack rolls a spell itself calls for. A weapon attack that a

@@ -20,8 +20,15 @@ import type {
   BattleResolutionResult,
   BattleSavingThrowOutcome,
   BattleSavingThrowRelationshipFact,
+  BattleTargetingSaveInterdictionOutcomeHole,
 } from "../battle-state-execution.ts";
-import type { StrengthOrDexteritySaveHole } from "../d20-test-circumstance.ts";
+import type { CombatantId } from "../identity.ts";
+import {
+  admittedTableSource,
+  combineD20TestRollMode,
+  mechanicalD20TestRollModeSources,
+  type StrengthOrDexteritySaveHole,
+} from "../d20-test-circumstance.ts";
 import { D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE } from "./d20-test-natural-one-reroll.ts";
 import {
   d20TestOutcomeThatStands,
@@ -65,14 +72,21 @@ export function savingThrowOutcomeAutomaticFailureIssue(input: {
     : `${outcome.targetId} automatically fails this saving throw; its outcome is a failure without a roll.`;
 }
 
-/** Why a saving throw's roll doesn't have the mode its hole asks for, or null. */
+/**
+ * Why a saving throw's roll doesn't have the mode its hole asks for, with the
+ * Advantage or Disadvantage the table ruled for this roll, or null.
+ */
 export function savingThrowOutcomeRollModeIssue(input: {
-  readonly d20TestRoll: BattleD20TestOutcome["d20TestRoll"];
+  readonly outcome: BattleD20TestOutcome;
   readonly requiredRollMode: AttackRollMode | undefined;
 }): string | null {
-  if (input.d20TestRoll === undefined) return null;
-  return d20TestRollMode(input.d20TestRoll) ===
-    (input.requiredRollMode ?? "normal")
+  const { d20TestRoll } = input.outcome;
+  if (d20TestRoll === undefined) return null;
+  return d20TestRollMode(d20TestRoll) ===
+    combineD20TestRollMode(
+      mechanicalD20TestRollModeSources(input.requiredRollMode),
+      admittedTableSource(input.outcome),
+    )
     ? null
     : D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE;
 }
@@ -99,7 +113,33 @@ function savingThrowOutcomeAutomaticSuccessIssue(input: {
   );
   return outcome === undefined
     ? null
-    : `${outcome.targetId} automatically succeeds on this saving throw; its outcome is a success without a roll.`;
+    : automaticSuccessRequiredMessage(outcome.targetId);
+}
+
+function automaticSuccessRequiredMessage(rollerId: CombatantId): string {
+  return `${rollerId} automatically succeeds on this saving throw; its outcome is a success without a roll.`;
+}
+
+/**
+ * Why the outcome of the save a ward asks for doesn't have the roll its hole
+ * asks for, or null: none for a creature that succeeds without rolling, or else
+ * one with the hole's roll mode.
+ */
+export function targetingSaveInterdictionRollIssue(
+  hole: Pick<
+    BattleTargetingSaveInterdictionOutcomeHole,
+    "automaticSuccess" | "rollMode" | "triggeringCombatantId"
+  >,
+  outcome: BattleD20TestOutcome,
+): string | null {
+  if (hole.automaticSuccess !== true)
+    return savingThrowOutcomeRollModeIssue({
+      outcome,
+      requiredRollMode: hole.rollMode,
+    });
+  return outcome.withoutRoll === true
+    ? null
+    : automaticSuccessRequiredMessage(hole.triggeringCombatantId);
 }
 
 /**
@@ -126,7 +166,7 @@ export function strengthOrDexteritySaveOutcomeIssue(
   return rolledChoices.some(
     (choice) =>
       savingThrowOutcomeRollModeIssue({
-        d20TestRoll: outcome.d20TestRoll,
+        outcome,
         requiredRollMode: choice.targetRollModes.find(
           (projection) => projection.targetId === targetId,
         )?.rollMode,

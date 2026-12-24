@@ -19,7 +19,10 @@ import {
   ESCAPE_GRAPPLE_CHECK_ONLY_MESSAGE,
   SHOVE_FAILED_EFFECT_REQUIRED_MESSAGE,
 } from "./battle-reducer/attack-resolution.ts";
-import { BattleFillSchema } from "./battle-reducer/battle-codecs.ts";
+import {
+  BattleFillSchema,
+  BattleHoleSchema,
+} from "./battle-reducer/battle-codecs.ts";
 import { battleResubmittedFillKeepsAcceptedFill } from "./battle-reducer/battle-fill-equality.ts";
 import { FAILED_SAVING_THROW_SUCCESS_BEFORE_ROLL_DECISIONS_MESSAGE } from "./battle-reducer/d20-test-after-roll-decisions.ts";
 import { D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE } from "./battle-reducer/d20-test-natural-one-reroll.ts";
@@ -50,9 +53,11 @@ import {
   goblinId,
   grapplerUnitRefs,
   hasCondition,
+  interruptDecisionFill,
   legendaryGoblinStatBlock,
   requireHole,
   requireResolved,
+  resolveBattleInterrupt,
   resolveBattleSubject,
   spellRecord,
   spellTargetAllocationFill,
@@ -88,6 +93,10 @@ import {
   castThroughReactions,
   reopenedCast,
 } from "./spell-cast-reactions.test-support.ts";
+import {
+  battleStateWithMagicResistanceForTest,
+  battleStateWithStatBlockMechanicsForTest,
+} from "./magic-resistance.test-support.ts";
 import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import {
   requireCombatant,
@@ -788,6 +797,109 @@ describe("a failed save against Sanctuary", () => {
       ],
     });
     expect(asked).not.toHaveProperty("failedSavingThrowSuccesses");
+  });
+
+  test("asks for the roll mode the attacker has against a spell", () => {
+    const resistant = withoutUses(
+      battleStateWithMagicResistanceForTest(state, goblinId),
+    );
+    const hole = requireHole(
+      resolveBattleSubject({ state: resistant, subject, fills: [target] }),
+      "targetingSaveInterdictionOutcome",
+    );
+    expect(wardHole).not.toHaveProperty("rollMode");
+    expect(hole).toMatchObject({ rollMode: "advantage" });
+    expect(
+      Schema.decodeUnknownSync(BattleHoleSchema)(
+        Schema.encodeSync(BattleHoleSchema)(hole),
+      ),
+    ).toEqual(hole);
+    expect(
+      attack(
+        resistant,
+        wardFill({
+          succeeded: true,
+          d20TestRoll: {
+            tag: "multiple",
+            rollMode: "advantage",
+            first: DieRollResult(18),
+            second: DieRollResult(4),
+          },
+        }),
+      ).tag,
+    ).toBe("needsHoles");
+    expect(
+      attack(resistant, wardFill({ succeeded: true, d20TestRoll: single(18) })),
+    ).toMatchObject({
+      tag: "invalid",
+      message: D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE,
+    });
+  });
+
+  test("asks a creature that succeeds on saves against spells for no roll", () => {
+    // The Rakshasa's Greater Magic Resistance.
+    const succeeding = withoutUses(
+      battleStateWithStatBlockMechanicsForTest(state, goblinId, {
+        automaticMagicDefense: true,
+      }),
+    );
+    const hole = requireHole(
+      resolveBattleSubject({ state: succeeding, subject, fills: [target] }),
+      "targetingSaveInterdictionOutcome",
+    );
+    expect(hole).toMatchObject({ automaticSuccess: true });
+    expect(
+      Schema.decodeUnknownSync(BattleHoleSchema)(
+        Schema.encodeSync(BattleHoleSchema)(hole),
+      ),
+    ).toEqual(hole);
+    expect(
+      attack(succeeding, wardFill({ succeeded: true, withoutRoll: true })).tag,
+    ).toBe("needsHoles");
+    expect(attack(succeeding, wardFill(failed, moved))).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+    });
+    // It can still choose to fail.
+    expect(
+      attack(
+        succeeding,
+        wardFill(
+          { succeeded: false, withoutRoll: true },
+          { kind: "loseAttackOrSpell" },
+        ),
+      ).tag,
+    ).toBe("resolved");
+  });
+
+  test("keeps its accepted roll when a Reaction changes how the attacker saves", () => {
+    const rolled = [
+      target,
+      wardFill({ succeeded: true, d20TestRoll: single(18) }),
+    ];
+    const hit = resolveBattleSubject({
+      state,
+      subject,
+      fills: [
+        ...rolled,
+        attackRollFill(
+          requireHole(
+            resolveBattleSubject({ state, subject, fills: rolled }),
+            "attackRoll",
+          ),
+          { total: 19, naturalD20: 15 },
+        ),
+      ],
+    });
+    if (hit.tag !== "needsHoles") throw new Error("Expected Shield's window.");
+    const resumed = resolveBattleInterrupt({
+      state: battleStateWithMagicResistanceForTest(hit.state, goblinId),
+      fill: interruptDecisionFill(requireHole(hit, "interruptDecision"), {
+        kind: "decline",
+        responderId: wizardId,
+      }),
+    });
+    expect(requireHole(resumed, "rolledDice")).toBeDefined();
   });
 
   /** The Scimitar, answered through its Reaction window, saved at each step. */

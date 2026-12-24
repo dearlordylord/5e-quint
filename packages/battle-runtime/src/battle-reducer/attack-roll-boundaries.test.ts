@@ -30,7 +30,7 @@ import {
   tacticalMasterAttackWithReplacement,
   tacticalMasterReplacementDecisionHole,
 } from "./attack-roll.ts";
-import { retainAdmittedAttackRollTableSource } from "../d20-test-circumstance.ts";
+import { retainAdmittedTableSource } from "../d20-test-circumstance.ts";
 import { battleStateWithSyntheticWeakeningEndTurnSave } from "../command-delegated-end-turn.test-support.ts";
 
 describe("attack-roll reducer boundaries", () => {
@@ -232,7 +232,7 @@ describe("attack-roll reducer boundaries", () => {
     } as const;
     expect(attackRollModeMatches(roll, "disadvantage")).toBe(false);
 
-    retainAdmittedAttackRollTableSource(roll, "advantage");
+    retainAdmittedTableSource(roll, "advantage");
     expect(attackRollModeMatches(roll, "disadvantage")).toBe(true);
   });
 });

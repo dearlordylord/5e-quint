@@ -16,6 +16,7 @@ export function savingThrowInputInstructions(
     ...savingThrowCoverInstructions(hole),
     ...savingThrowAutomaticFailureInstructions(hole),
     ...savingThrowAutomaticSuccessInstructions(hole),
+    ...wardSaveRollInstructions(hole),
     ...unaffectedElfInstructions(hole),
     ...failureByFiveOrMoreInstructions(hole),
     ...failedSavingThrowSuccessInstructions(hole),
@@ -66,6 +67,22 @@ function savingThrowAutomaticSuccessInstructions(
       ? "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds and omit it from outcomes."
       : "Each target in targetAutomaticSuccesses succeeds on this saving throw without rolling. Give its outcome succeeded true and withoutRoll true, with no d20TestRoll.",
   ];
+}
+
+// SRD 5.2.1 Sanctuary is a spell, so Magic Resistance and Greater Magic
+// Resistance reach the save it asks an attacker for.
+function wardSaveRollInstructions(hole: BattleHole): readonly string[] {
+  if (hole.kind !== "targetingSaveInterdictionOutcome") return [];
+  if (hole.automaticSuccess === true) {
+    return [
+      "The creature in triggeringCombatantId succeeds on this saving throw without rolling. Give succeeded true and withoutRoll true, with no d20TestRoll.",
+    ];
+  }
+  return hole.rollMode === undefined
+    ? []
+    : [
+        `The creature in triggeringCombatantId makes this saving throw with the ${hole.rollMode} roll mode.`,
+      ];
 }
 
 function savingThrowCoverInstructions(hole: BattleHole): readonly string[] {

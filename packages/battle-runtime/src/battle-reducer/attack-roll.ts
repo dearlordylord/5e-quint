@@ -195,7 +195,7 @@ import {
   savingThrowTargetsEnemy,
 } from "./roll-trigger-relationship-facts.ts";
 import {
-  admittedAttackRollTableSource,
+  admittedTableSource,
   combineD20TestRollMode,
   mechanicalD20TestRollModeSources,
 } from "../d20-test-circumstance.ts";
@@ -2022,7 +2022,7 @@ export function attackRollModeMatches(
   roll: BattleAttackRollResult,
   requiredMode: AttackRollMode | undefined,
 ): boolean {
-  const tableSource = admittedAttackRollTableSource(roll);
+  const tableSource = admittedTableSource(roll);
   if (tableSource === undefined) {
     return (
       requiredMode === undefined ||

@@ -73,11 +73,14 @@ import {
 } from "./battle-runtime-context.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import {
+  spellAct,
   spellConditionChoiceFill,
+  spellTargetFill,
   spellTargetListFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { requireActorAdmittedSpellActForTest } from "./spell-effect-fixture.test-support.ts";
 import { attackRollHasAdvantageSource } from "./battle-reducer/attack-roll.ts";
+import { D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE } from "./battle-reducer/d20-test-natural-one-reroll.ts";
 import { uniqueSavingThrowRollModeProjections } from "./battle-reducer/saving-throw-roll-mode-projections.ts";
 import {
   D20_TEST_KINDS,
@@ -1000,6 +1003,117 @@ describe("Table-authored per-test D20 circumstances", () => {
       expect(battleRuntimeSessionFollows(ended.session, session)).toBe(true);
     }
   });
+
+  test.each(["grapple", "shove", "sacred_flame"] as const)(
+    "carries an exact Table decision to the target's save: %s",
+    (cause) => {
+      const session = startBattleSessionRight({
+        battleId: battleId("synthetic-table-save-circumstance"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            classLevels: [{ className: "wizard", level: 1 }],
+            spellcasting: wizardSpellcasting({
+              cantrips: [spellRecord("sacred_flame")],
+            }),
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+      const contest = (action: "grapple" | "shove") =>
+        action === "grapple"
+          ? ({ tag: "action", actorId: fighterId, action } as const)
+          : ({ tag: "action", actorId: fighterId, action } as const);
+      const { subject, target } =
+        cause === "sacred_flame"
+          ? {
+              subject: spellAct({ session, spellId: cause }).subject,
+              target: (
+                hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
+              ) => spellTargetFill(hole, cause, fighterId, goblinId),
+            }
+          : {
+              subject: contest(cause),
+              target: (
+                hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
+              ) => targetFill(hole, goblinId),
+            };
+      const resolutionId = d20TestResolutionId("table-save");
+      const resolve = (
+        fills: readonly BattleFill[],
+        decisions: readonly TableD20TestCircumstanceDecision[] = [],
+      ) =>
+        resolveBattleRuntimeSubjectWithTableD20TestCircumstances({
+          session,
+          subject,
+          fills,
+          d20TestResolutionId: resolutionId,
+          tableD20TestCircumstanceDecisions: decisions,
+        });
+      const pending = (fills: readonly BattleFill[]) => {
+        const result = resolve(fills);
+        if (
+          result.tag !== "needsHoles" ||
+          result.envelope.frontier.kind !== "holes"
+        )
+          throw new Error(`Expected a question, got ${result.tag}.`);
+        return {
+          holes: result.envelope.frontier.holes,
+          requests: result.d20TestCircumstanceRequests,
+        };
+      };
+      const chosen = target(findHole(pending([]).holes, "targetChoice"));
+      const {
+        holes: [hole],
+        requests: [request],
+      } = pending([chosen]);
+      if (hole === undefined || request === undefined)
+        throw new Error("Expected the save and its request.");
+      const save = (rollMode: "advantage" | undefined): BattleFill => {
+        const outcome = {
+          succeeded: false,
+          d20TestRoll:
+            rollMode === undefined
+              ? { tag: "single" as const, naturalD20: DieRollResult(4) }
+              : {
+                  tag: "multiple" as const,
+                  rollMode,
+                  first: DieRollResult(4),
+                  second: DieRollResult(3),
+                },
+        };
+        if (hole.kind === "grappleOutcome")
+          return { kind: hole.kind, holeId: hole.holeId, value: outcome };
+        if (hole.kind === "shoveOutcome")
+          return {
+            kind: hole.kind,
+            holeId: hole.holeId,
+            value: { ...outcome, failedEffect: { kind: "prone" } },
+          };
+        if (hole.kind !== "savingThrowOutcome")
+          throw new Error(`Expected the save, got ${hole.kind}.`);
+        return {
+          kind: hole.kind,
+          holeId: hole.holeId,
+          value: { outcomes: [{ ...outcome, targetId: goblinId }] },
+        };
+      };
+      const ruling = decision(request, "advantage", "savingThrow");
+      const twoDice = save("advantage");
+
+      expect(resolve([chosen, twoDice], [ruling]).tag).not.toBe("invalid");
+      expect(resolve([chosen, save(undefined)]).tag).not.toBe("invalid");
+      const mismatch = {
+        tag: "invalid",
+        message: D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE,
+      };
+      expect(resolve([chosen, save(undefined)], [ruling])).toMatchObject(
+        mismatch,
+      );
+      // The ruling belongs to the resolution it was sent with.
+      expect(resolve([chosen, twoDice])).toMatchObject(mismatch);
+    },
+  );
 
   test("keeps an Opportunity Attack interrupt frontier free of Table D20 requests", () => {
     const session = startBattleSessionRight({

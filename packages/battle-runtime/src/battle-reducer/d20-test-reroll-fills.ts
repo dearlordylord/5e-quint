@@ -62,6 +62,7 @@ import {
 import {
   savingThrowOutcomeRollModeIssue,
   strengthOrDexteritySaveOutcomeIssue,
+  targetingSaveInterdictionRollIssue,
 } from "./saving-throw-outcome-check.ts";
 import { isStrengthOrDexteritySaveHole } from "../d20-test-circumstance.ts";
 import type { CombatantId } from "../identity.ts";
@@ -549,7 +550,7 @@ function savingThrowOutcomeRollChecks(
       hole === undefined || input.recorded
         ? null
         : savingThrowOutcomeRollModeIssue({
-            d20TestRoll: outcome.d20TestRoll,
+            outcome,
             requiredRollMode: savingThrowOutcomeRollModeForTarget(
               hole,
               outcome.targetId,
@@ -586,10 +587,9 @@ function oneRollerSavingThrowRollChecks(
   if (!isD20TestOutcome(outcome)) return [];
   const hole = oneRollerSavingThrowHoleForFill(input);
   if (hole === undefined) return savingThrowWithoutHoleChecks(outcome);
-  const outcomeIssue =
-    !input.recorded && isStrengthOrDexteritySaveHole(hole)
-      ? strengthOrDexteritySaveOutcomeIssue(hole, outcome)
-      : null;
+  const outcomeIssue = input.recorded
+    ? null
+    : oneRollerSavingThrowOutcomeIssue(hole, outcome);
   if (outcomeIssue !== null) return [{ tag: "invalid", message: outcomeIssue }];
   return [
     savingThrowRollCheck(
@@ -606,6 +606,18 @@ function oneRollerSavingThrowRollChecks(
       },
     ),
   ];
+}
+
+/** Why an outcome doesn't have the roll its hole asks for, or null. */
+function oneRollerSavingThrowOutcomeIssue(
+  hole: OneRollerSavingThrowHole,
+  outcome: BattleD20TestOutcome,
+): string | null {
+  if (hole.kind === "targetingSaveInterdictionOutcome")
+    return targetingSaveInterdictionRollIssue(hole, outcome);
+  return isStrengthOrDexteritySaveHole(hole)
+    ? strengthOrDexteritySaveOutcomeIssue(hole, outcome)
+    : null;
 }
 
 /** A saving throw the subject never asked for can't bring decisions. */

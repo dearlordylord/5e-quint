@@ -5,6 +5,7 @@
 import type { CombatantId } from "./identity.ts";
 import type {
   BattleAttackRollResult,
+  BattleD20TestOutcome,
   BattleFill,
   BattleHole,
   BattleOrdinaryHole,
@@ -568,14 +569,18 @@ function singleSavingThrowRequests(
 ): readonly BattleD20TestCircumstanceRequest[] {
   if (
     input.hole.kind !== "deathSavingThrow" &&
-    input.hole.kind !== "concentrationSavingThrow"
+    input.hole.kind !== "concentrationSavingThrow" &&
+    input.hole.kind !== "targetingSaveInterdictionOutcome"
   ) {
     return [];
   }
   const testKind = "savingThrow" as const;
   const testOrdinal = testOrdinalForHole(input.hole, input.resolvedFills);
   const rollMode = "rollMode" in input.hole ? input.hole.rollMode : undefined;
-  const targetId = input.hole.combatantId;
+  const targetId =
+    input.hole.kind === "targetingSaveInterdictionOutcome"
+      ? input.hole.triggeringCombatantId
+      : input.hole.combatantId;
   return [
     {
       requestRef: requestRef({
@@ -820,27 +825,31 @@ function strengthOrDexteritySaveWithTableSource<
   };
 }
 
-const admittedAttackRollTableSources = new WeakMap<
+/** An answer whose roll mode is checked against its hole's: an attack roll, or a saving throw's outcome. */
+type ModeCheckedRoll = BattleAttackRollResult | BattleD20TestOutcome;
+
+const admittedTableSources = new WeakMap<
   object,
   {
-    readonly roll: BattleAttackRollResult;
+    readonly roll: ModeCheckedRoll;
     readonly source: TableD20TestCircumstanceSource;
   }
 >();
 
-export function retainAdmittedAttackRollTableSource(
-  roll: BattleAttackRollResult,
+/** Keeps the table's admitted ruling with the roll it was made for. */
+export function retainAdmittedTableSource(
+  roll: ModeCheckedRoll,
   source: TableD20TestCircumstanceSource,
 ): void {
-  admittedAttackRollTableSources.set(roll, { roll, source });
+  admittedTableSources.set(roll, { roll, source });
 }
 
-export function admittedAttackRollTableSource(
-  roll: BattleAttackRollResult,
+export function admittedTableSource(
+  roll: ModeCheckedRoll,
 ): TableD20TestCircumstanceSource | undefined {
-  return admittedAttackRollTableSources.get(roll)?.source;
+  return admittedTableSources.get(roll)?.source;
 }
 
-export function retainedAttackRollTableSource(value: object) {
-  return admittedAttackRollTableSources.get(value);
+export function retainedTableSource(value: object) {
+  return admittedTableSources.get(value);
 }

@@ -9833,6 +9833,10 @@ type BattleTargetingSaveInterdictionOutcomeHoleBase = {
   readonly ability: Extract<Ability, "wis">;
   readonly dc: DcSource;
   readonly choices: readonly CombatantId[];
+  /** The roll mode of the triggering creature's saving throw, if anything gives it one. */
+  readonly rollMode?: AttackRollMode;
+  /** The triggering creature succeeds without rolling (ASSUMPTIONS A153). */
+  readonly automaticSuccess?: true;
   /** The terms that reach the triggering creature's saving throw. */
   readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
 } & BattleSavingThrowAfterRollHoleOptions;

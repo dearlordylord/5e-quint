@@ -407,8 +407,10 @@
   `targetingSaveInterdictionOutcome`, `succeeded` replaces `saveSucceeded` and
   `failedOutcome` replaces `outcome`. `failedEffect` and `failedOutcome` are
   needed once the save stands failed; a save that stands successful ignores
-  them, and a fill that adds a decision may correct them. A target that
-  automatically fails both saves of a Grapple or a Shove
+  them, and a fill that adds a decision may correct them. Sanctuary's hole says
+  the attacker's `rollMode` on this save against a spell, and
+  `automaticSuccess: true` for a creature that succeeds on such saves without
+  rolling; the outcome must match. A target that automatically fails both saves of a Grapple or a Shove
   gives `withoutRoll: true`, and another target rolls with the roll mode of a
   save it can choose. A check to escape a grapple still answers
   `grappleOutcome` with `succeeded` alone. Saved battles and Play Session
@@ -423,6 +425,9 @@
   saved battle didn't load.
 - A saving throw's `failedByFiveOrMore` may change with a reroll or an added
   die, so that it describes the roll that stands.
+- `resolveBattleRuntimeSubjectWithTableD20TestCircumstances` and
+  `endBattleRuntimeTurnWithTableD20TestCircumstances` accept a saving throw
+  rolled with the Advantage or Disadvantage the table ruled for it.
 - A battle can start with a creature whose uses depend on its lair. Its input
   takes `inLair` (MCP's `start_battle` too), which sets its Legendary Actions
   and Legendary Resistance. Without it, initialization fails with

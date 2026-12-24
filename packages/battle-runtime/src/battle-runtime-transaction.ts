@@ -155,8 +155,8 @@ import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import type { HeldOwnedItem, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
-  retainedAttackRollTableSource,
-  retainAdmittedAttackRollTableSource,
+  retainedTableSource,
+  retainAdmittedTableSource,
 } from "./d20-test-circumstance.ts";
 
 class BattlePendingTransactionToken {
@@ -449,8 +449,9 @@ export type BattleRuntimeContinuation = {
     readonly frame: number;
     readonly identity: number;
   }[];
+  /** The table's rulings on the rolls that are kept: attack rolls and saving throws. */
   readonly attackRollTableSources: readonly NonNullable<
-    ReturnType<typeof retainedAttackRollTableSource>
+    ReturnType<typeof retainedTableSource>
   >[];
 } & (
   | { readonly pending: null; readonly pendingReplay: null }
@@ -471,13 +472,13 @@ function retainContinuationAttackRollSources(
   values: readonly unknown[],
 ): BattleRuntimeContinuation["attackRollTableSources"] {
   const attackRollTableSources: NonNullable<
-    ReturnType<typeof retainedAttackRollTableSource>
+    ReturnType<typeof retainedTableSource>
   >[] = [];
   const seen = new Set<object>();
   function collect(value: unknown): void {
     if (typeof value !== "object" || value === null || seen.has(value)) return;
     seen.add(value);
-    const retained = retainedAttackRollTableSource(value);
+    const retained = retainedTableSource(value);
     if (retained !== undefined) attackRollTableSources.push(retained);
     for (const entry of continuationGraphChildren(value)) collect(entry);
   }
@@ -1950,7 +1951,7 @@ export function restoreBattleRuntimeContinuation(
         "The saved Battle session reference is absent.",
       );
     for (const retained of continuation.attackRollTableSources)
-      retainAdmittedAttackRollTableSource(retained.roll, retained.source);
+      retainAdmittedTableSource(retained.roll, retained.source);
     const { identities, identity } = yield* restoreContinuationCheckpoints(
       continuation,
       sessions,
@@ -2801,7 +2802,7 @@ function cloneOwnedReplayInputs<T>(inputs: T): T {
     attackRollTableSources: retainContinuationAttackRollSources([inputs]),
   });
   for (const source of owned.attackRollTableSources)
-    retainAdmittedAttackRollTableSource(source.roll, source.source);
+    retainAdmittedTableSource(source.roll, source.source);
   return owned.inputs;
 }
 
