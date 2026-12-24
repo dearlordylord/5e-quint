@@ -8,14 +8,19 @@
 // save, the creature takes half as much damage (round down)."
 // The table makes a Cleric 2 and a Tiefling Warlock 2 with the creation tools,
 // starts the battle with an Ogre, and plays Divine Spark from the act the tools
-// offer to end_battle. The Warlock answers the damage with Hellish Rebuke.
+// offer to end_battle. The Cleric's own Resistance lowers the damage to the
+// Warlock, and the Warlock answers it with Hellish Rebuke.
+// spells.md, "Resistance": "When the creature takes damage of the chosen type
+// before the spell ends, the creature reduces the total damage taken by 1d4."
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { initialProgressionFill } from "../test-support/creation-hole-ids.ts";
 import {
   attacksFrom,
+  castsAt,
   declines,
   failsSave,
+  keepsConcentration,
   noting,
   reportsAsAsked,
   rollsSpellDamage,
@@ -25,6 +30,7 @@ import {
   type Json,
   SURFACES,
   Table,
+  casts,
   hitPointsOf,
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
@@ -149,7 +155,10 @@ async function createsCleric(table: Table) {
       wis: 15,
       cha: 13,
     }),
-    { background_ability_score_increase: ["two_and_one:wis:cha"] },
+    {
+      background_ability_score_increase: ["two_and_one:wis:cha"],
+      class_cantrip_choices: ["resistance", "sacred_flame", "guidance"],
+    },
   );
 }
 
@@ -216,6 +225,11 @@ const chooses =
       ? { value }
       : undefined;
 
+const SpellTargetFillSchema = Schema.Struct({
+  spatialFacts: Schema.NonEmptyArray(
+    Schema.Record(Schema.String, Schema.Unknown),
+  ),
+});
 const RangeRequestSchema = Schema.Struct({
   targetSpatialFactRequest: Schema.Struct({
     kind: Schema.Literal("unitFeatureVisibleTargetWithinRange"),
@@ -236,7 +250,7 @@ const SEEN = {
   illumination: "brightLight",
   cover: "none",
 };
-/** Points the Holy Symbol at the creature, with the reaction facts asked for. */
+/** Names the creature, with the facts the question asks for. */
 const pointsAt =
   (targetId: string): Answer =>
   (hole) =>
@@ -244,9 +258,7 @@ const pointsAt =
       ? {
           value: targetId,
           spatialFacts: [
-            seenWithinRange(hole, targetId, {
-              sightFacts: { ...SEEN, distanceFeet: 30 },
-            }),
+            seenWithinRange(hole, targetId),
             ...("damageTakenReactionRequests" in hole
               ? reportsAsAsked(hole)
               : []),
@@ -260,6 +272,32 @@ const rolls =
     String(hole.label).startsWith("Healing or damage")
       ? { value: [{ results }] }
       : undefined;
+const RESISTANCE_DIE = "Resistance damage reduction (1d4)";
+const resists =
+  (result: number): Answer =>
+  (hole) =>
+    hole.kind === "rolledDice" && hole.label === RESISTANCE_DIE
+      ? { value: [{ results: [result] }] }
+      : undefined;
+/** Casts Resistance on the Warlock, who is willing, against Radiant damage. */
+const wardsAgainstRadiant: readonly Answer[] = [
+  (hole) => {
+    const fill = castsAt(WARLOCK)(hole);
+    if (fill === undefined) return undefined;
+    const [spellTarget] = Schema.decodeUnknownSync(SpellTargetFillSchema)(
+      fill,
+    ).spatialFacts;
+    return {
+      ...fill,
+      spatialFacts: [
+        spellTarget,
+        { ...spellTarget, kind: "spellTargetKnownWilling" },
+      ],
+    };
+  },
+  (hole) =>
+    hole.kind === "damageTypeChoice" ? { value: "radiant" } : undefined,
+];
 const succeedsOnSave =
   (targetId: string): Answer =>
   (hole) =>
@@ -437,6 +475,10 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
       await createsCleric(table);
       await createsWarlock(table);
       await startsBattle(table);
+      await table.act(casts("Resistance"), wardsAgainstRadiant);
+      await table.endTurn();
+      await table.endTurn();
+      await table.endTurn();
       const before = await stateOf(table);
       const acts = await table.acts();
       expect(acts.filter(isDivineSpark)).toHaveLength(1);
@@ -489,6 +531,16 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
               seenWithinRange(target, OGRE, sightFacts({ distanceFeet: 35 })),
             ],
           },
+          {
+            value: OGRE,
+            spatialFacts: [
+              seenWithinRange(
+                target,
+                OGRE,
+                sightFacts({ cover: "total", distanceFeet: 10 }),
+              ),
+            ],
+          },
         ]),
       ).toEqual([
         "The target must be another creature the user can see.",
@@ -496,11 +548,12 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
         "The target requires the table-supplied target evidence its hole asks for.",
         "The user can't see the target.",
         "The sightFacts put the target beyond the feature's range.",
+        "The sightFacts put the target behind Total Cover.",
       ]);
       await cancels(table);
       expect(await stateOf(table)).toEqual(before);
 
-      // Radiant damage at the Warlock: 5 + 3 = 8, halved on its save.
+      // Radiant damage at the Warlock: 5 + 3 = 8, halved on its save, less 3.
       const questions: Json[] = [];
       await expect(
         table.act(isDivineSpark, [noting(questions), chooses("radiantDamage")]),
@@ -569,16 +622,33 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
           { reactorId: WARLOCK, damageSourceId: CLERIC, rangeFeet: 60 },
         ],
       });
+      await answersUpTo(table, [succeedsOnSave(WARLOCK)]);
+      expect(await openQuestion(table)).toMatchObject({
+        kind: "rolledDice",
+        label: RESISTANCE_DIE,
+      });
+      expect(
+        await refusals(table, [
+          { value: [{ results: [5] }] },
+          { value: [{ results: [1, 2] }] },
+        ]),
+      ).toEqual(
+        Array<string>(2).fill(
+          "A die that lowers the damage doesn't match its question.",
+        ),
+      );
       const sparked = await table.settle(
         await table.played("read_battle_state", {}),
-        [succeedsOnSave(WARLOCK)],
+        [resists(3)],
       );
-      expect(hitPointsOf(sparked, WARLOCK)).toBe(13);
+      expect(hitPointsOf(sparked, WARLOCK)).toBe(16);
 
-      // The Warlock answers with Hellish Rebuke: 2 + 2 Fire damage.
+      // The Warlock answers with Hellish Rebuke: 2 + 2 Fire damage, through
+      // which the Cleric holds Resistance.
       const rebuked = await table.react(sparked, "castTriggeredReactionSpell", [
         failsSave(CLERIC),
         rollsSpellDamage(2, 2),
+        keepsConcentration,
       ]);
       expect(hitPointsOf(rebuked, CLERIC)).toBe(13);
       expect(reactionIsAvailable(rebuked, WARLOCK)).toBe(false);

@@ -514,7 +514,7 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
                     ...fact,
                     sightFacts: {
                       hasSightLine: true,
-                      illumination: "brightLight",
+                      illumination: "brightLight" as const,
                       distanceFeet: movementFeet(10),
                       cover,
                     },
