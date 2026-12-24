@@ -1,11 +1,11 @@
 // What the table answers to the questions of attacks, spells and their Reactions.
 import { Schema } from "effect";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   BARBARIAN,
   CASTER,
   type Json,
-  JsonSchema,
 } from "./damage-reaction-table.test-support.ts";
 
 const AttackTargetHoleSchema = Schema.Struct({
@@ -166,14 +166,20 @@ const hasAdvantage = (hole: Json, targetId: string): boolean =>
 export const hits: Answer = (hole) =>
   hole.kind === "attackRoll" ? { value: rolled(hole, 25, 15) } : undefined;
 
-/** The roll, with two equal dice when the question asks for Advantage. */
+/** The roll, with two equal dice for Advantage or Disadvantage. */
 const rolled = (hole: Json, total: number, face: number): Json => ({
   total,
   d20TestRoll:
-    hole.rollMode === "advantage"
-      ? { tag: "multiple", first: face, second: face, rollMode: "advantage" }
+    hole.rollMode === "advantage" || hole.rollMode === "disadvantage"
+      ? { tag: "multiple", first: face, second: face, rollMode: hole.rollMode }
       : { tag: "single", naturalD20: face },
 });
+
+/** Every attack roll comes to this total, on a 10. */
+export const rolls =
+  (total: number): Answer =>
+  (hole) =>
+    hole.kind === "attackRoll" ? { value: rolled(hole, total, 10) } : undefined;
 
 export const misses: Answer = (hole) =>
   hole.kind === "attackRoll" ? { value: rolled(hole, 5, 2) } : undefined;

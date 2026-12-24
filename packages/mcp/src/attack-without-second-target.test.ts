@@ -119,8 +119,9 @@ describe.each(SURFACES)("a second attack on the %s surface", (surface) => {
         [attacksFrom(MONK, 10), hits],
       );
       const questions: Json[] = [];
-      const kept = await table.reducesDamage(
+      const kept = await table.reduces(
         offered,
+        "attackDamageReduction",
         MONK,
         [10],
         [

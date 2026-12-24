@@ -1,0 +1,99 @@
+// What the MCP tools answer while creatures react to damage, as far as the plays
+// read it.
+import { Schema } from "effect";
+
+export const JsonSchema = Schema.Record(Schema.String, Schema.Unknown);
+const ReadyCallSchema = Schema.Struct({
+  tool: Schema.String,
+  arguments: JsonSchema,
+});
+export const ActSchema = Schema.Struct({
+  label: Schema.String,
+  summary: Schema.String,
+  subject: Schema.optionalKey(JsonSchema),
+  initialHoles: Schema.optionalKey(Schema.Array(JsonSchema)),
+  readyCalls: Schema.optionalKey(Schema.Array(ReadyCallSchema)),
+});
+export const PlayedSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      envelope: Schema.Struct({
+        frontier: Schema.Struct({
+          kind: Schema.String,
+          acts: Schema.optionalKey(Schema.Array(ActSchema)),
+          replaySubject: Schema.optionalKey(JsonSchema),
+          holes: Schema.optionalKey(Schema.Array(JsonSchema)),
+          decisionHole: Schema.optionalKey(
+            Schema.Struct({
+              holeId: Schema.String,
+              trigger: Schema.String,
+              eligibleResponders: Schema.Array(Schema.String),
+            }),
+          ),
+          choices: Schema.optionalKey(
+            Schema.Array(
+              Schema.Struct({
+                choice: Schema.optionalKey(
+                  Schema.Struct({
+                    subject: Schema.optionalKey(JsonSchema),
+                    modifier: Schema.optionalKey(JsonSchema),
+                    initialHoles: Schema.optionalKey(Schema.Array(JsonSchema)),
+                  }),
+                ),
+              }),
+            ),
+          ),
+        }),
+        checkpoint: Schema.Struct({
+          currentActorId: Schema.String,
+          combatants: Schema.Array(
+            Schema.Struct({
+              combatantId: Schema.String,
+              hp: Schema.Number,
+              reactionAvailable: Schema.Boolean,
+              movement: Schema.Struct({ speedFeet: Schema.Number }),
+              origin: Schema.Struct({
+                heroicInspiration: Schema.optionalKey(
+                  Schema.Struct({ tag: Schema.String }),
+                ),
+                resources: Schema.optionalKey(Schema.Array(JsonSchema)),
+              }),
+            }),
+          ),
+          turn: Schema.Struct({
+            weaponMasteryCleaveAttackersUsedThisTurn: Schema.Array(
+              Schema.String,
+            ),
+            huntersPreyHordeBreakerUsedThisTurn: Schema.Array(JsonSchema),
+          }),
+        }),
+      }),
+      result: Schema.optionalKey(
+        Schema.Struct({
+          tag: Schema.String,
+          message: Schema.optionalKey(Schema.String),
+        }),
+      ),
+    }),
+  }),
+  chatGptBattleOperations: Schema.optionalKey(
+    Schema.Struct({
+      acts: Schema.optionalKey(Schema.Array(ActSchema)),
+      readyCalls: Schema.optionalKey(Schema.Array(ReadyCallSchema)),
+    }),
+  ),
+});
+export type Played = typeof PlayedSchema.Type;
+export const TakesReactionSchema = Schema.Struct({
+  fill: Schema.Struct({
+    value: Schema.Struct({ choice: Schema.Struct({ kind: Schema.String }) }),
+  }),
+});
+
+export const OtherSubjectPendingSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      details: Schema.Struct({ pendingSubject: JsonSchema }),
+    }),
+  }),
+});

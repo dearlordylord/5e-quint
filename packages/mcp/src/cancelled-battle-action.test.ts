@@ -19,12 +19,12 @@ import {
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import { berserkerAndOgre } from "./damage-reaction-battle.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   type Battle,
   CASTER,
   type Json,
-  JsonSchema,
   OGRE,
   SURFACES,
   Table,

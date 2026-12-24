@@ -2066,21 +2066,34 @@ export function attackRollModeMatches(
   );
 }
 
-/**
- * Whether a roll has the mode it needs. A Reaction to its hit finds the roll
- * made: what the hit did since, such as setting off Multiattack Defense
- * (classes.md:6831, "all other attack rolls"), doesn't change its mode.
- */
-export function attackRollModeStands(input: {
+/** A roll, and what decides which mode it has to have. */
+type JudgedAttackRoll = {
   readonly roll: BattleAttackRollResult;
+  /** The mode that the battle as it is now gives a roll. */
   readonly requiredMode: AttackRollMode | undefined;
-  /** The Reaction window that has had its turn in this attack. */
-  readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
-}): boolean {
+  /**
+   * Whether the attack goes on after the Reactions to this roll's hit. The roll
+   * was judged before them, and what gave it Advantage can be used up since
+   * (spells.md, Guiding Bolt: "the next attack roll").
+   */
+  readonly hitReactionsAreDone: boolean;
+};
+
+/** Whether a roll has the mode it needs, or had it when it was made. */
+export function attackRollModeStands(judged: JudgedAttackRoll): boolean {
   return (
-    input.handledInterruptTrigger === "attackHit" ||
-    attackRollModeMatches(input.roll, input.requiredMode)
+    judged.hitReactionsAreDone ||
+    attackRollModeMatches(judged.roll, judged.requiredMode)
   );
+}
+
+/** The mode in which a roll's rerolls are made: its own once it stands. */
+export function attackRollRerollMode(
+  judged: JudgedAttackRoll,
+): AttackRollMode | undefined {
+  return judged.hitReactionsAreDone
+    ? d20TestRollMode(judged.roll.d20TestRoll)
+    : judged.requiredMode;
 }
 
 export function qualifiedAttackRollMode(

@@ -1,4 +1,5 @@
 import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
+import { battleStateBeforeHitStands } from "./attack-roll-defense.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
 import {
@@ -734,6 +735,10 @@ type BattleSightReactionCheckpointInput = Extract<
     readonly trigger: "attackHit" | "attackDamage" | "abilityCheckSucceeded";
   }
 >;
+type BattleAttackHitCheckpointInput = Extract<
+  BattleInterruptCheckpointInput,
+  { readonly trigger: "attackHit" }
+>;
 type BattleCheckpointInputWithoutSight = Exclude<
   BattleInterruptCheckpointInput,
   BattleSightReactionCheckpointInput
@@ -787,13 +792,30 @@ function checkpointWindowProgress(
       };
 }
 
-/**
- * Opens the Reaction window of a hit, an attack's damage or a successful
- * ability check.
- */
+/** Opens the Reaction window of a hit, which its Reactions can still undo. */
+export function maybeOpenAttackHitReactionWindow(input: {
+  readonly stateBeforeRoll: BattleState;
+  readonly stateAfterRoll: BattleState;
+  readonly frame: BattleAttackHitCheckpointInput;
+  readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+}): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
+  const progress = checkpointWindowProgress(
+    battleStateBeforeHitStands(input.stateAfterRoll, input.stateBeforeRoll),
+    input.frame,
+    input.handledInterruptTrigger,
+    input.battleObserverSenses,
+  );
+  return progress.tag === "windowOpened" ? progress.result : null;
+}
+
+/** Opens the Reaction window of an attack's damage or a successful ability check. */
 export function maybeOpenSightReactionWindow(
   state: BattleState,
-  frame: BattleSightReactionCheckpointInput,
+  frame: Exclude<
+    BattleSightReactionCheckpointInput,
+    BattleAttackHitCheckpointInput
+  >,
   handledInterruptTrigger: BattleInterruptTrigger | undefined,
   battleObserverSenses: BattleObserverSenses | undefined,
 ): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {

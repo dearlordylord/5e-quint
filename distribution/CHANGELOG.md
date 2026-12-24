@@ -93,6 +93,13 @@
 - Fixed: a battle could get stuck when Cleave, Horde Breaker, an Opportunity Attack
   or Retaliation hit a Ranger with Multiattack Defense and a creature could react
   to the hit. The hit gave its own roll Disadvantage.
+- Fixed: a battle could get stuck when a spell attack hit and a creature could react
+  to the hit, such as a Bard with Cutting Words: always against a Ranger with
+  Multiattack Defense, and against anybody when the roll had an Advantage that it
+  used up, such as Guiding Bolt's. So could a weapon attack that rerolled a die of
+  such an Advantage with Heroic Inspiration. The roll stands as it was made.
+- Fixed: Multiattack Defense gave Disadvantage after a hit that Shield or Cutting
+  Words had turned into a miss.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.
