@@ -1,6 +1,8 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SPELLS-L4-WALL-OF-FIRE wall_of_fire
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-wall-area-save-damage
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE
+import { statBlockId } from "@dnd/shared/game-facts";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
@@ -9,8 +11,10 @@ import {
   battleResolutionHolesForTest,
   evasionFeature,
   concentrationSavingThrowFill,
+  statBlockCatalog,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
+import { mediumAssassin } from "./assassin.test-support.ts";
 import { battleAreaId } from "./identity.ts";
 import type {
   BattleActiveEffect,
@@ -430,6 +434,15 @@ describe("Wall of Fire and Evasion", () => {
     expect(hp(failed)).toBe(TARGET_HP - HALF);
   });
 
+  test("an Assassin's trait works the same", () => {
+    const state = withWall(battle({ targetStatBlock: mediumAssassin }));
+    const before = hp(state);
+    expect(hp(resolved(appearance(state, true)).state)).toBe(before);
+    expect(hp(resolved(appearance(state, false, FIVE_DICE)).state)).toBe(
+      before - HALF,
+    );
+  });
+
   test("the damage without a save is not halved", () => {
     const state = afterTurnOf(againstRogue(), spellCasterId);
     expect(hp(resolved(burn(state, "turnEndInArea")).state)).toBe(
@@ -455,6 +468,24 @@ describe("Wall of Fire after it appeared", () => {
       expect(hp(resolved(burn(state, kind)).state)).toBe(TARGET_HP - FULL);
     },
   );
+
+  test("its Fire damage keeps a Hydra's heads from growing", () => {
+    const session = battle({
+      targetStatBlock: assertStatBlockForTest(
+        statBlockCatalog,
+        statBlockId("stat_block_hydra"),
+      ),
+    });
+    const { origin } = requireCombatant(
+      resolved(burn(onTargetsTurn(session), "firstEntryOnTurn")).state,
+      spellTargetId,
+    );
+    expect(origin).toMatchObject({
+      execution: {
+        multipleHeads: { damageTakenThisTurn: FULL, growthPrevented: true },
+      },
+    });
+  });
 
   test("burns a creature that enters it and ends the same turn by it twice", () => {
     const entered = resolved(burn(onTargetsTurn(), "firstEntryOnTurn")).state;

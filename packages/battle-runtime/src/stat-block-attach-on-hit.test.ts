@@ -10,7 +10,10 @@ import { describe, expect, test } from "vitest";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { removeCombatantsFromBattle } from "./battle-reducer/combatant-removal.ts";
 import { battleAfterCreatureDies } from "./battle-reducer/damage-apply.ts";
-import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
+import {
+  damageAmountAfterTargetAdjustments,
+  damageTakenByTarget,
+} from "./battle-reducer/damage-helpers.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import {
   attackDamageDispositionFill,
@@ -475,6 +478,21 @@ describe("battle runtime: a cloaker on its target", () => {
     expect(isAttached(after)).toBe(true);
   });
 
+  test("it halves damage of two types once, not each type", () => {
+    const turn = afterTurnOf(attached("cloaker"), goblinId);
+
+    expect(
+      damageTakenByTarget(
+        turn,
+        requireCombatant(turn, goblinId),
+        new Map([
+          ["slashing", 7],
+          ["radiant", 5],
+        ]),
+      ),
+    ).toEqual({ damageAmount: 6, damageTypes: ["slashing", "radiant"] });
+  });
+
   test("the target's own Resistance doesn't lower what it takes", () => {
     const turn = afterTurnOf(attached("cloaker"), goblinId);
     const resistant = battleStateWithAllocatedEffectForTest({
@@ -666,6 +684,14 @@ describe("battle runtime: a darkmantle that covers its target", () => {
 
     expect(combatantHasCondition(hit, "blinded")).toBe(true);
     expect(exhaustion(after)).toBe(0);
+  });
+
+  test("Greater Magic Resistance doesn't stop it", () => {
+    const hit = covered(battle("darkmantle", { monster: "rakshasa" }));
+
+    expect(exhaustion(afterTurnOf(afterTurnOf(hit, goblinId), fighterId))).toBe(
+      1,
+    );
   });
 });
 

@@ -36,6 +36,7 @@ import {
   movementFill,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { mediumAssassin } from "./assassin.test-support.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { deathSavingThrowHole } from "./battle-reducer/damage-apply.ts";
@@ -495,6 +496,15 @@ describe("Conjure Animals' saves", () => {
     );
     expect(hp(after)).toBe(TARGET_HP);
     expect(pack(after).savedThisTurn).toEqual([spellTargetId]);
+  });
+
+  test("Evasion halves nothing on a failure, as a success isn't for half", () => {
+    const state = nextTurn(
+      withPack(battle({ targetStatBlock: mediumAssassin })),
+    );
+    expect(hp(failedSave(state, "firstEntryOnTurn", [10, 7, 4]))).toBe(
+      hp(state) - 21,
+    );
   });
 
   test("a higher slot adds 1d10 per level above 3", () => {
