@@ -85,6 +85,7 @@ import {
   maybeOpenSaveFailedAtPrimaryAttackDamageWindow,
   type SaveFailedAtDamage,
   openPrimaryAttackAfterDamageSequenceInterruptWindow,
+  journaledPrimaryAttackDamageSequence,
   resumeMarkedSecondaryAfterPrimary,
 } from "./interrupt-execution.ts";
 import { closedActionJournalWindow } from "./action-journal.ts";
@@ -120,6 +121,14 @@ export function resumeInterruptedProcedure(
       },
       continuation.objectOutcomes,
     );
+  }
+  if (
+    continuation.kind === "attackDamage" &&
+    continuation.actionJournal !== undefined
+  ) {
+    return closedActionJournalWindow(state, {
+      damageInput: continuation.damageInput,
+    });
   }
   if (continuation.kind === "actionJournal") {
     return mergeObjectOutcomeResult(
@@ -361,7 +370,14 @@ function resumeAttackDamageInterruptedProcedure(input: {
     state,
     continuation,
   );
+  const { journalRun } = input.attackExecution;
   if (concentrationPending !== null) {
+    if (journalRun !== undefined)
+      return journalRun.ask(
+        needsHolesResult(state, continuation.participant, [
+          concentrationPending,
+        ]),
+      );
     const pendingState = {
       ...state,
       interruptStack: [
@@ -390,6 +406,14 @@ function resumeAttackDamageInterruptedProcedure(input: {
     return invalidResult(state, "invalidFill", damageRepeatSave.message);
   }
   if (damageRepeatSave.tag === "needsHoles") {
+    if (journalRun !== undefined)
+      return journalRun.ask(
+        needsHolesResult(
+          state,
+          continuation.participant,
+          damageRepeatSave.missingHoles,
+        ),
+      );
     const pendingState = {
       ...state,
       interruptStack: [
@@ -498,6 +522,10 @@ function settleResumedAttackDamage(
   if (damage.tag === "invalid")
     return invalidResult(state, "invalidFill", damage.message);
   if (damage.tag === "needsHoles") {
+    if (attackExecution.journalRun !== undefined)
+      return attackExecution.journalRun.ask(
+        needsHolesResult(state, continuation.participant, damage.holes),
+      );
     const pendingState: BattleState = {
       ...state,
       interruptStack: [
@@ -1150,6 +1178,14 @@ function resolveAttackDamageContinuationCunningStrike(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (resolved.tag === "needsHoles") {
+    if (input.attackExecution.journalRun !== undefined)
+      return input.attackExecution.journalRun.ask(
+        needsHolesResult(
+          stateWithoutCurrentFrame,
+          input.subject,
+          resolved.holes,
+        ),
+      );
     const pendingFrame: BattleAttackDamageContinuationCunningStrikeFrame = {
       ...input.frame,
       continuation: {
@@ -1227,6 +1263,12 @@ function openAttackDamageAfterDamageSequence(input: {
           resumeAfter: { kind: "attackDamage" as const },
         },
       };
+      if (input.attackExecution.journalRun !== undefined)
+        return journaledPrimaryAttackDamageSequence(
+          sequence,
+          input.saveFailedAtDamage,
+          input.attackExecution.journalRun,
+        );
       return (
         (input.saveFailedAtDamage === null
           ? null
@@ -1258,6 +1300,10 @@ function openAttackDamageAfterDamageSequence(input: {
         return primaryAttackFollowUp === undefined
           ? openAfterDamageSequenceInterruptWindow({
               ...common,
+              ...optionalProperty(
+                "journalRun",
+                input.attackExecution.journalRun,
+              ),
               ...optionalProperty(
                 "shovePushesBeforeDamage",
                 shovePushesBeforeDamage,

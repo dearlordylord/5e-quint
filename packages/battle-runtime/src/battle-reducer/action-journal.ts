@@ -11,6 +11,7 @@ import type {
   BattleActionJournal,
   BattleActionJournalWindow,
   BattleActionJournalWindowAnswer,
+  BattleActionJournalWindowDecisions,
   BattleFill,
   BattleInterruptedProcedure,
   BattleJournaledActionSubject,
@@ -19,7 +20,6 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
-import { optionalProperty } from "../optional-property.ts";
 import { interruptDecisionFrontier, snapshotBattle } from "./battle-snapshot.ts";
 import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
 import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.ts";
@@ -48,6 +48,8 @@ export type ActionJournalHost = {
   readonly commit: (
     before: BattleState,
     result: BattleResolutionResult,
+    /** The answer it is the result of; none for the window's opening. */
+    answer: BattleActionJournalWindowAnswer | undefined,
   ) => BattleResolutionResult;
 };
 
@@ -67,11 +69,7 @@ export type ActionJournalWindowOutcome =
       readonly tag: "passed";
       /** The battle the Reactions left. */
       readonly state: BattleState;
-      /** What the Reactions decided about the action. */
-      readonly decided: Pick<
-        ActionJournalWindowContinuation,
-        "attackDamageReductions" | "spellCastCountered"
-      >;
+      readonly decided: BattleActionJournalWindowDecisions;
     };
 
 export function journaledActionSubject(
@@ -93,9 +91,8 @@ export function pendingActionJournal(state: BattleState): {
     const held =
       frame.kind === "actionJournal"
         ? frame
-        : frame.kind === "interruptCheckpoint" &&
-            frame.frame.continuation.kind === "actionJournal"
-          ? frame.frame.continuation
+        : frame.kind === "interruptCheckpoint"
+          ? journalOfWindow(frame.frame.continuation)
           : null;
     if (held !== null) {
       return {
@@ -106,6 +103,15 @@ export function pendingActionJournal(state: BattleState): {
     }
   }
   return null;
+}
+
+function journalOfWindow(
+  continuation: BattleInterruptedProcedure,
+): Pick<ActionJournalWindowContinuation, "subject" | "journal"> | null {
+  if (continuation.kind === "actionJournal") return continuation;
+  return continuation.kind === "attackDamage"
+    ? (continuation.actionJournal ?? null)
+    : null;
 }
 
 export function journalWithWindowAnswer(
@@ -155,6 +161,7 @@ export function standingFills(
 export class ActionJournalRun {
   private passedWindows = 0;
   private waiting = false;
+  private asking = false;
   private objectOutcomes: BattleObjectOutcomeAccumulation | undefined;
 
   private readonly toRun: ActionJournalToRun;
@@ -163,18 +170,32 @@ export class ActionJournalRun {
     this.toRun = toRun;
   }
 
+  /** How many windows the run has gone through so far. */
+  get windowsPassed(): number {
+    return this.passedWindows;
+  }
+
   /**
-   * The action's answers as they stood when the next window opened: a roll
-   * that hit has none of the decisions its miss after the window brought.
+   * These answers with every roll as it stood when the next window opened: a
+   * roll that hit has none of the decisions its miss after the window brought.
    */
-  fillsAtNextWindow(): readonly BattleFill[] {
+  rollsAtNextWindow(fills: readonly BattleFill[]): readonly BattleFill[] {
     const { journal } = this.toRun;
-    return standingFills(
-      journal.fills.slice(
-        0,
-        journal.windows[this.passedWindows]?.fillsBefore,
-      ),
+    const next = journal.windows[this.passedWindows];
+    if (next === undefined) return fills;
+    const then = standingFills(journal.fills.slice(0, next.fillsBefore));
+    return fills.map(
+      (fill) =>
+        then.find(
+          (earlier) => recordedRollAnsweredAgain(earlier, fill) !== null,
+        ) ?? fill,
     );
+  }
+
+  /** A question the action waits on with its journal, window passed or not. */
+  ask(question: NeedsHoles): NeedsHoles {
+    this.asking = true;
+    return question;
   }
 
   /** What an opener puts in the window it opens: the journal, back to here. */
@@ -211,7 +232,7 @@ export class ActionJournalRun {
     let result: BattleResolutionResult = opened;
     let before = state;
     for (const [index, answer] of answers.entries()) {
-      const committed = host.commit(before, result);
+      const committed = host.commit(before, result, answers[index - 1]);
       if (committed.tag === "invalid") return this.stop(committed);
       before =
         newest && index === answers.length - 1
@@ -246,7 +267,8 @@ export class ActionJournalRun {
   finish(result: BattleResolutionResult): BattleResolutionResult {
     if (result.tag === "invalid" || this.waiting) return result;
     const { subject, journal } = this.toRun;
-    if (this.passedWindows === 0) return result;
+    if (this.passedWindows === 0 && !this.asking && !this.waitedBefore())
+      return result;
     const asksTheAction =
       result.tag === "needsHoles" &&
       result.frontier.kind === "holes" &&
@@ -263,6 +285,11 @@ export class ActionJournalRun {
       ],
     };
     return { ...result, state, snapshot: snapshotBattle(state) };
+  }
+
+  /** Whether the battle already waited on the journal at an earlier question. */
+  private waitedBefore(): boolean {
+    return pendingActionJournal(this.toRun.answeredIn) !== null;
   }
 
   private nextWindow(): BattleActionJournalWindow {
@@ -371,12 +398,12 @@ function withCheckpointIdentitiesOf(
 /** A window's nested call is over: the action goes on in the call that opened it. */
 export function closedActionJournalWindow(
   state: BattleState,
-  continuation: ActionJournalWindowContinuation,
+  decided: BattleActionJournalWindowDecisions,
 ): Extract<BattleResolutionResult, { readonly tag: "resolved" }> {
   return {
     tag: "resolved",
     state,
     snapshot: snapshotBattle(state),
-    ...optionalProperty("closedActionJournalWindow", continuation),
+    closedActionJournalWindow: decided,
   };
 }

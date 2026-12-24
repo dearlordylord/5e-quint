@@ -990,6 +990,11 @@ export type BattleAttackDamageInterruptionFrame = {
   readonly criticalConsequence: BattleAttackDamageCriticalConsequence;
   readonly phase: "attackDamage";
   readonly continuation: BattleAttackDamageInterruptionContinuation;
+  /** The window on this damage is a nested call of a journaled action. */
+  readonly actionJournal?: Pick<
+    Extract<BattleInterruptedProcedure, { readonly kind: "actionJournal" }>,
+    "subject" | "journal"
+  >;
 };
 /**
  * Which command owns a turn-start replay. The persisted `battleStart`
@@ -1275,6 +1280,16 @@ export type BattleActionJournal = {
   readonly windows: readonly BattleActionJournalWindow[];
 };
 
+/** What the Reactions in a window decided about the journaled action. */
+export type BattleActionJournalWindowDecisions = {
+  /** The spell whose casting opened the window was countered in it. */
+  readonly spellCastCountered?: true;
+  /** What the damage, not rolled yet, will be reduced by. */
+  readonly attackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
+  /** The damage as the Reactions to its roll left it. */
+  readonly damageInput?: BattleAttackDamageEvent;
+};
+
 export type BattleJournaledActionSubject = Extract<
   BattleSubject,
   { readonly tag: "action"; readonly action: "attack" }
@@ -1289,7 +1304,7 @@ export type BattleActionJournalFrame = {
 
 export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
   (
-    | {
+    | (Omit<BattleActionJournalWindowDecisions, "damageInput"> & {
         /**
          * The window is a nested call of a journaled action, which goes on in
          * the call that opened it. Holds what its Reactions decided about it.
@@ -1297,11 +1312,8 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly kind: "actionJournal";
         readonly subject: BattleJournaledActionSubject;
         readonly journal: BattleActionJournal;
-        /** The spell whose casting opened the window was countered in it. */
-        readonly spellCastCountered?: true;
-        readonly attackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
-      }
+      })
     | {
         readonly kind: "replay";
         readonly subject: BattleSubject;
@@ -11401,10 +11413,7 @@ export type BattleResolutionResult =
       readonly teleports?: readonly BattleTeleportOutcome[];
       readonly movements?: readonly BattleMovementOutcome[];
       /** A journaled action's window closed in this nested call. */
-      readonly closedActionJournalWindow?: Extract<
-        BattleInterruptedProcedure,
-        { readonly kind: "actionJournal" }
-      >;
+      readonly closedActionJournalWindow?: BattleActionJournalWindowDecisions;
     }
   | {
       readonly tag: "needsHoles";

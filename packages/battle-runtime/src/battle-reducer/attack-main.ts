@@ -128,6 +128,8 @@ import {
   type FollowUpAttackTurn,
   type OfferedFollowUpAttack,
   type TriggeredUseReactionStep,
+  type EarlierTriggeredUses,
+  type TriggeredUseDoneAfterWindow,
   type TriggeredUseReactionWindow,
   type TriggeredUseReactionWindows,
   type TriggeredUsesAfterAttackDamage,
@@ -193,6 +195,8 @@ import {
   maybeOpenSightReactionWindow,
   maybeOpenSaveFailedAtPrimaryAttackDamageWindow,
   type SaveFailedAtDamage,
+  journaledPrimaryAttackDamageSequence,
+  passPrimaryAttackDamageWindows,
   openPrimaryAttackAfterDamageSequenceInterruptWindow,
   primaryAttackAfterDamageWork,
 } from "./interrupt-execution.ts";
@@ -383,6 +387,7 @@ import type {
   SpellTargetDamageRider,
   BattleState,
   BattleTargetSpatialFact,
+  BattleTerminalResolutionResult,
   BattleUnitFeatureDecisionHole,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
@@ -1295,10 +1300,10 @@ export function resolveSelectedAttackProcedure<
  */
 function fillSetAtHitWindow(
   fillSet: ParsedAttackFillSet,
-  journalRun: ActionJournalRun | undefined,
+  input: AttackProcedureResolutionInput,
 ): ParsedAttackFillSet {
-  const rollThen = journalRun
-    ?.fillsAtNextWindow()
+  const rollThen = input.journalRun
+    ?.rollsAtNextWindow(input.fills)
     .find((fill) => fill.holeId === ATTACK_ROLL_HOLE_ID);
   return rollThen?.kind === "attackRoll"
     ? { ...fillSet, attackRoll: rollThen.value }
@@ -2135,7 +2140,7 @@ function resolveSelectedAttackBeforeDamage<
   if (targetBranch.tag === "result") {
     return targetBranch.result;
   }
-  const fillSet = fillSetAtHitWindow(targetBranch.fillSet, input.journalRun);
+  const fillSet = fillSetAtHitWindow(targetBranch.fillSet, input);
   if (fillSet.targetId == null) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (
@@ -2659,6 +2664,76 @@ function resolveSelectedAttackBeforeDamage<
 }
 
 /**
+ * A journaled primary attack from its damage on, when a Reaction to its damage
+ * roll or a Concentration save comes before the damage is dealt: the same work
+ * as data that a suspended attack resumes from, run at once as a call. Null
+ * when neither comes, and the attack goes on as it is.
+ */
+function journaledAttackDamage(input: {
+  readonly journalRun: ActionJournalRun;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+  readonly state: BattleState;
+  readonly target: BattleCreatureState;
+  readonly damageAmount: Parameters<
+    typeof damageLifecycleConcentrationSavingThrowFillCheck
+  >[0]["damageAmount"];
+  readonly damageWork: ReturnType<typeof attackDamageInterruptionFrame>;
+  /** Fixed damage has no roll to react to. */
+  readonly opensDamageWindow: boolean;
+  readonly spendAttack: (state: BattleState) => BattleTerminalResolutionResult;
+}): BattleResolutionResult | null {
+  const { journalRun, damageWork, state } = input;
+  const { subject, journal } = journalRun.windowContinuation();
+  const opened = input.opensDamageWindow
+    ? maybeOpenSightReactionWindow(
+        state,
+        {
+          trigger: "attackDamage",
+          continuation: { ...damageWork, actionJournal: { subject, journal } },
+        },
+        undefined,
+        input.battleObserverSenses,
+      )
+    : null;
+  const savesConcentration =
+    damageLifecycleConcentrationSavingThrowFillCheck({
+      state,
+      target: input.target,
+      damageAmount: input.damageAmount,
+      fills: [],
+    }).tag === "needsHoles";
+  if (opened === null && !savesConcentration) return null;
+  // The attack is spent before the Reactions to its damage, so that they see
+  // it spent; nothing after them spends it again.
+  const spent = input.spendAttack(opened?.state ?? state);
+  if (spent.tag === "invalid") return spent;
+  const window = journalRun.passWindow(
+    opened === null
+      ? null
+      : {
+          ...opened,
+          state: spent.state,
+          snapshot: snapshotBattle(spent.state),
+        },
+    spent.state,
+  );
+  if (window.tag === "stopped") return window.result;
+  return resumeInterruptedProcedure(
+    window.state,
+    {
+      ...damageWork,
+      damageInput: window.decided.damageInput ?? damageWork.damageInput,
+    },
+    "attackDamage",
+    {
+      resolvers: ATTACK_RESOLVERS,
+      battleObserverSenses: input.battleObserverSenses,
+      journalRun,
+    },
+  );
+}
+
+/**
  * The attack once its hit's Reaction window is past, or never opened: the
  * things that happen at the hit, the damage, and what follows it. It gets the
  * battle as the window left it and the roll as it stands there, and has no
@@ -2994,21 +3069,8 @@ function resolveSelectedAttackAfterHitWindow<
             primaryConcentrationSavingThrows,
             concentrationSave,
           );
-    const concentrationSaveCheck =
-      damageLifecycleConcentrationSavingThrowFillCheck({
-        state: sapRedirectState,
-        target: spellReduction.target,
-        damageAmount: reducedFixedDamageAmount,
-        fills: primaryConcentrationSavingThrows,
-      });
-    if (concentrationSaveCheck.tag === "needsHoles") {
-      const pendingConcentrationSave = concentrationSaveCheck.holes[0];
-      if (pendingConcentrationSave !== undefined) {
-        return needsAttackDamageConcentrationResult({
-          state: sapRedirectState,
-          subject: input.subject,
-          spendAcceptedAttack: spendRolledAttack,
-          continuation: attackDamageInterruptionFrame({
+    /** The attack's work from its damage on, as data. */
+    const damageWork = attackDamageInterruptionFrame({
             participant: input.subject,
             targetId: target.combatantId,
             targetSpatialFacts: fillSet.targetSpatialFacts,
@@ -3037,7 +3099,41 @@ function resolveSelectedAttackAfterHitWindow<
                 fills: input.fills,
               },
             },
-          }),
+          });
+    if (input.journalRun !== undefined) {
+      const done = journaledAttackDamage({
+        journalRun: input.journalRun,
+        battleObserverSenses: input.battleObserverSenses,
+        state: sapRedirectState,
+        target: spellReduction.target,
+        damageAmount: reducedFixedDamageAmount,
+        damageWork,
+        opensDamageWindow: false,
+        spendAttack: (state) =>
+          spendRolledAttack(
+            battleStateAfterBrutalStrikeAttackCompletion(
+              state,
+              brutalStrikePending,
+            ),
+          ),
+      });
+      if (done !== null) return done;
+    }
+    const concentrationSaveCheck =
+      damageLifecycleConcentrationSavingThrowFillCheck({
+        state: sapRedirectState,
+        target: spellReduction.target,
+        damageAmount: reducedFixedDamageAmount,
+        fills: primaryConcentrationSavingThrows,
+      });
+    if (concentrationSaveCheck.tag === "needsHoles") {
+      const pendingConcentrationSave = concentrationSaveCheck.holes[0];
+      if (pendingConcentrationSave !== undefined) {
+        return needsAttackDamageConcentrationResult({
+          state: sapRedirectState,
+          subject: input.subject,
+          spendAcceptedAttack: spendRolledAttack,
+          continuation: damageWork,
           concentrationSave: pendingConcentrationSave,
         });
       }
@@ -3130,6 +3226,7 @@ function resolveSelectedAttackAfterHitWindow<
       fillSet,
       handledInterruptTrigger: input.handledInterruptTrigger,
       battleObserverSenses: input.battleObserverSenses,
+      ...optionalProperty("journalRun", input.journalRun),
       firstTargetId: target.combatantId,
       attack,
       event: {
@@ -3503,11 +3600,14 @@ function resolveSelectedAttackAfterHitWindow<
     }
     const primaryConcentrationSavingThrows =
       primaryAttackConcentrationSavingThrows(input.fills);
-    const attackDamageReactionWindow = maybeOpenSightReactionWindow(
-      sapRedirectState,
-      {
-        trigger: "attackDamage",
-        continuation: attackDamageInterruptionFrame({
+    const cunningStrikeAnswers = [
+      fillSet.cunningStrikeSavingThrow,
+      fillSet.cunningStrikeMovement,
+      fillSet.cunningStrikeToolPossession,
+      fillSet.cunningStrikeEndTurnCover,
+    ].filter((fill) => fill !== undefined);
+    /** The attack's work from its damage on, as data. */
+    const damageWork = attackDamageInterruptionFrame({
           participant: input.subject,
           targetId: target.combatantId,
           targetSpatialFacts: fillSet.targetSpatialFacts,
@@ -3540,14 +3640,44 @@ function resolveSelectedAttackAfterHitWindow<
               : { weaponDamageDiceRollChoice: selectedDamageDiceChoice }),
             ...optionalProperty(
               "cunningStrike",
-              selectedCunningStrikeContinuation,
+              input.journalRun === undefined ||
+                selectedCunningStrikeContinuation === undefined
+                ? selectedCunningStrikeContinuation
+                : {
+                    ...selectedCunningStrikeContinuation,
+                    fills: cunningStrikeAnswers,
+                  },
             ),
           },
-        }),
-      },
-      input.handledInterruptTrigger,
-      input.battleObserverSenses,
-    );
+        });
+    if (input.journalRun !== undefined) {
+      const done = journaledAttackDamage({
+        journalRun: input.journalRun,
+        battleObserverSenses: input.battleObserverSenses,
+        state: sapRedirectState,
+        target: spellReduction.target,
+        damageAmount: reducedDamageAmount,
+        damageWork,
+        opensDamageWindow: true,
+        spendAttack: (state) =>
+          spendRolledAttack(
+            battleStateAfterBrutalStrikeAttackCompletion(
+              state,
+              brutalStrikePending,
+            ),
+          ),
+      });
+      if (done !== null) return done;
+    }
+    const attackDamageReactionWindow =
+      input.journalRun !== undefined
+        ? null
+        : maybeOpenSightReactionWindow(
+            sapRedirectState,
+            { trigger: "attackDamage", continuation: damageWork },
+            input.handledInterruptTrigger,
+            input.battleObserverSenses,
+          );
     if (attackDamageReactionWindow !== null) {
       const spent = spendRolledAttack(
         battleStateAfterBrutalStrikeAttackCompletion(
@@ -3589,43 +3719,7 @@ function resolveSelectedAttackAfterHitWindow<
           state: sapRedirectState,
           subject: input.subject,
           spendAcceptedAttack: spendRolledAttack,
-          continuation: attackDamageInterruptionFrame({
-            participant: input.subject,
-            targetId: target.combatantId,
-            targetSpatialFacts: fillSet.targetSpatialFacts,
-            attackResult: effectiveAttackRoll,
-            damageInput: reducedDamageEventAfterSpellReduction,
-            critical,
-            continuation: {
-              kind: "primaryAttackDamage",
-              concentrationSavingThrows: primaryConcentrationSavingThrows,
-              saveGatedConditionWithRepeatDamageRepeatSaves:
-                primaryDamageRepeatSaveFills,
-              damageDisposition: primaryAttackDamageDisposition(fillSet),
-              attackDamageRiders: hitDamageRiders,
-              attack,
-              fills: attackFollowUpFillsAfterPrimaryDamage(input.fills),
-              ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
-              hitAfterDamage: attackHitAfterDamage({
-                afterDamage: hitUses.afterDamage,
-                hitEffectSpellUses: hitUses.hitEffectSpellUses,
-                criticalHit: critical,
-                brutalStrikeChosen: brutalStrikeSelected,
-                targetSpatialFacts: fillSet.targetSpatialFacts,
-              }),
-              damageRelationships: {
-                damageEventHoleId: fillSet.damageRoll.holeId,
-                fills: input.fills,
-              },
-              ...(selectedDamageDiceChoice === null
-                ? {}
-                : { weaponDamageDiceRollChoice: selectedDamageDiceChoice }),
-              ...optionalProperty(
-                "cunningStrike",
-                selectedCunningStrikeContinuation,
-              ),
-            },
-          }),
+          continuation: damageWork,
           concentrationSave: pendingConcentrationSave,
         });
       }
@@ -3746,6 +3840,7 @@ function resolveSelectedAttackAfterHitWindow<
       fillSet,
       handledInterruptTrigger: input.handledInterruptTrigger,
       battleObserverSenses: input.battleObserverSenses,
+      ...optionalProperty("journalRun", input.journalRun),
       firstTargetId: target.combatantId,
       attack,
       event: {
@@ -3889,6 +3984,7 @@ function resolvePrimaryAttackAfterDamage(input: {
   readonly fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>;
   readonly handledInterruptTrigger: AttackProcedureResolutionInput["handledInterruptTrigger"];
   readonly battleObserverSenses: BattleObserverSenses | undefined;
+  readonly journalRun?: ActionJournalRun;
   readonly firstTargetId: CombatantId;
   readonly attack: BoundSupportedAttackActionOption;
   readonly event: BattleAfterDamageEvent;
@@ -3947,12 +4043,39 @@ function resolvePrimaryAttackAfterDamage(input: {
     attackExecution: {
       resolvers: ATTACK_RESOLVERS,
       battleObserverSenses: input.battleObserverSenses,
+      ...optionalProperty("journalRun", input.journalRun),
     },
     ...nonEmptyArrayProperty("shovePushesBeforeDamage", input.shovePushes),
     ...optionalProperty("hitUsesAfterDamage", hitUsesAfterDamage),
   };
+  if (input.journalRun !== undefined) {
+    const { journalRun } = input;
+    const windowsBefore = journalRun.windowsPassed;
+    const reactions =
+      input.deferredMarkedSecondary !== undefined
+        ? null
+        : passPrimaryAttackDamageWindows(
+            afterDamageSequence,
+            input.saveFailedAtDamage,
+            journalRun,
+          );
+    if (reactions === null)
+      return journaledPrimaryAttackDamageSequence(
+        afterDamageSequence,
+        input.saveFailedAtDamage,
+        journalRun,
+      );
+    if (reactions.tag === "stopped") return reactions.result;
+    // With nobody to react, the hit's work goes on below as it was offered.
+    if (journalRun.windowsPassed !== windowsBefore)
+      return openPrimaryAttackAfterDamageSequenceInterruptWindow({
+        ...afterDamageSequence,
+        state: reactions.state,
+        events: [],
+      });
+  }
   const saveFailedWindow =
-    input.saveFailedAtDamage === null
+    input.saveFailedAtDamage === null || input.journalRun !== undefined
       ? null
       : maybeOpenSaveFailedAtPrimaryAttackDamageWindow({
           ...afterDamageSequence,
@@ -3963,18 +4086,21 @@ function resolvePrimaryAttackAfterDamage(input: {
     return openPrimaryAttackAfterDamageSequenceInterruptWindow(
       afterDamageSequence,
     );
-  const reactionWindow = maybeOpenInterruptWindow(
-    state,
-    {
-      trigger: "afterDamage",
-      ...input.event,
-      continuation: primaryAttackAfterDamageContinuation({
-        ...input,
-        hitUsesAfterDamage,
-      }),
-    },
-    input.handledInterruptTrigger,
-  );
+  const reactionWindow =
+    input.journalRun !== undefined
+      ? null
+      : maybeOpenInterruptWindow(
+          state,
+          {
+            trigger: "afterDamage",
+            ...input.event,
+            continuation: primaryAttackAfterDamageContinuation({
+              ...input,
+              hitUsesAfterDamage,
+            }),
+          },
+          input.handledInterruptTrigger,
+        );
   if (reactionWindow !== null) return reactionWindow;
   const followUp = {
     subject: input.subject,
@@ -3983,6 +4109,7 @@ function resolvePrimaryAttackAfterDamage(input: {
     fills: followUpFills,
     handledInterruptTrigger: input.handledInterruptTrigger,
     battleObserverSenses: input.battleObserverSenses,
+    ...optionalProperty("journalRun", input.journalRun),
   };
   const work = resolveAttackHitWorkAfterDamage({
     uses: { ...input.usesAfterDamage, state },
@@ -4201,8 +4328,8 @@ function journaledAttackHitOrder(input: {
 }): AttackHitOrder<TriggeredUseReactionWindow> {
   return {
     resumedAfter: null,
-    reactionWindows: (step) => {
-      const opened = hitOrderStepReactionWindow({
+    reactionWindows: (step) =>
+      journaledHitOrderWindow({
         step,
         state: stateWithThrownWeaponReleased({
           state: step.state,
@@ -4211,19 +4338,34 @@ function journaledAttackHitOrder(input: {
           facts: input.targetSpatialFacts,
         }),
         subject: input.input.subject,
-        continuationAfter: () => input.journalRun.windowContinuation(),
-      });
-      const window = input.journalRun.passWindow(opened, step.state);
-      return window.tag === "stopped"
-        ? { tag: "reactionWindow", result: window.result }
-        : {
-            tag: "windowPassed",
-            state: window.state,
-            spellCastCountered: window.decided.spellCastCountered === true,
-            useDone: (done) => done,
-          };
-    },
+        journalRun: input.journalRun,
+      }),
   };
+}
+
+/** A step's Reaction window as a call inside a journaled attack's hit order. */
+function journaledHitOrderWindow(input: {
+  readonly step: TriggeredUseReactionStep;
+  /** The battle the window opens on, as the attack leaves it there. */
+  readonly state: BattleState;
+  readonly subject: BattleAttackHostSubject;
+  readonly journalRun: ActionJournalRun;
+}): ReturnType<TriggeredUseReactionWindows<TriggeredUseReactionWindow>> {
+  const { step, journalRun } = input;
+  const opened = hitOrderStepReactionWindow({
+    ...input,
+    continuationAfter: () => journalRun.windowContinuation(),
+  });
+  if (opened === null) return null;
+  const window = journalRun.passWindow(opened, step.state);
+  return window.tag === "stopped"
+    ? { tag: "reactionWindow", result: window.result }
+    : {
+        tag: "windowPassed",
+        state: window.state,
+        spellCastCountered: window.decided.spellCastCountered === true,
+        useDone: (done) => done,
+      };
 }
 
 /**
@@ -4604,6 +4746,13 @@ function resolveAttackHitWorkAfterDamage(input: {
   const reactionWindows: TriggeredUseReactionWindows<
     TriggeredUseReactionWindow
   > = (step) => {
+    if (input.followUp.journalRun !== undefined)
+      return journaledHitOrderWindow({
+        step,
+        state: step.state,
+        subject: input.followUp.subject,
+        journalRun: input.followUp.journalRun,
+      });
     const result = hitOrderStepReactionWindow({
       step,
       state: step.state,
@@ -4640,7 +4789,33 @@ function resolveAttackHitWorkAfterDamage(input: {
     if (ran.tag === "ok") {
       return { tag: "done", state: ran.state, shovePushes };
     }
+    /** What the hit still offers after a thing, on the battle as it is now. */
+    const goOnAfter = (
+      state: BattleState,
+      earlier: EarlierTriggeredUses,
+      resumeAfter: BattleAttackHitUsesAfterDamage["resumeAfter"],
+    ) =>
+      resumedAttackHitUsesAfterDamage(
+        { ...input.followUp, state },
+        {
+          ...input.hit,
+          relocatedCreatureIds: [...earlier.relocatedCreatureIds],
+          resumeAfter,
+        },
+      );
+    if (ran.tag === "useDoneAfterWindow") {
+      const rest = goOnAfter(ran.state, ran.earlier, {
+        kind: "triggeredUse",
+        useRef: ran.useRef,
+      });
+      if (rest.tag === "result") return rest;
+      if (rest.tag === "done")
+        return { tag: "done", state: rest.state, shovePushes };
+      uses = rest.uses;
+      continue;
+    }
     const { turn } = ran;
+    const windowsBefore = input.followUp.journalRun?.windowsPassed;
     const made = resolveFollowUpAttackTurn({
       ...input.followUp,
       state: turn.state,
@@ -4656,6 +4831,17 @@ function resolveAttackHitWorkAfterDamage(input: {
         tag: "result",
         result: withEarlierShovePushes(made.result, shovePushes),
       };
+    }
+    if (input.followUp.journalRun?.windowsPassed !== windowsBefore) {
+      const rest = goOnAfter(made.state, turn.earlier, {
+        kind: "followUpAttack",
+        useRef: turn.useRef,
+      });
+      if (rest.tag === "result") return rest;
+      if (rest.tag === "done")
+        return { tag: "done", state: rest.state, shovePushes };
+      uses = rest.uses;
+      continue;
     }
     uses = {
       ...uses,
@@ -4804,29 +4990,32 @@ function resolvePrimaryAttackFollowUp(input: {
   readonly work: BattlePrimaryAttackFollowUp;
   readonly handledInterruptTrigger: AttackProcedureResolutionInput["handledInterruptTrigger"];
   readonly battleObserverSenses: BattleObserverSenses | undefined;
+  readonly journalRun?: ActionJournalRun;
 }): BattleResolutionResult {
   if (input.work.hordeBreakerDamage !== undefined) {
     return resolveHordeBreakerAfterDamage({
       state: input.state,
       battleObserverSenses: input.battleObserverSenses,
+      ...optionalProperty("journalRun", input.journalRun),
       work: {
         ...input.work,
         hordeBreakerDamage: input.work.hordeBreakerDamage,
       },
     });
   }
-  return withPrimaryAttackFollowUpFrame(
-    withEarlierShovePushes(
-      resolveAttackFollowUpContinuations(ATTACK_RESOLVERS, {
-        state: input.state,
-        ...input.work,
-        handledInterruptTrigger: input.handledInterruptTrigger,
-        battleObserverSenses: input.battleObserverSenses,
-      }),
-      input.work.shovePushesBeforeDamage ?? [],
-    ),
-    input,
+  const result = withEarlierShovePushes(
+    resolveAttackFollowUpContinuations(ATTACK_RESOLVERS, {
+      state: input.state,
+      ...input.work,
+      handledInterruptTrigger: input.handledInterruptTrigger,
+      battleObserverSenses: input.battleObserverSenses,
+      ...optionalProperty("journalRun", input.journalRun),
+    }),
+    input.work.shovePushesBeforeDamage ?? [],
   );
+  return input.journalRun === undefined
+    ? withPrimaryAttackFollowUpFrame(result, input)
+    : result;
 }
 
 type HordeBreakerAfterDamageWork = BattlePrimaryAttackFollowUp & {
@@ -4840,18 +5029,19 @@ function resolveHordeBreakerAfterDamage(input: {
   readonly state: BattleState;
   readonly work: HordeBreakerAfterDamageWork;
   readonly battleObserverSenses: BattleObserverSenses | undefined;
+  readonly journalRun?: ActionJournalRun;
 }): BattleResolutionResult {
-  const { state, work, battleObserverSenses } = input;
+  const { state, work, battleObserverSenses, journalRun } = input;
+  const keepQuestion = (question: BattleResolutionResult) =>
+    journalRun === undefined
+      ? keepHordeBreakerAfterDamageQuestion(question, state, work)
+      : question;
   const { hordeBreakerDamage: _damage, ...parent } = work;
   const damage = resolveHordeBreakerDamageDealt(state, work);
   if (damage.tag === "invalid")
     return invalidResult(state, "invalidFill", damage.message);
   if (damage.tag === "needsHoles")
-    return keepHordeBreakerAfterDamageQuestion(
-      needsHolesResult(state, work.subject, damage.holes),
-      state,
-      work,
-    );
+    return keepQuestion(needsHolesResult(state, work.subject, damage.holes));
 
   const shovePushes = [
     ...(parent.shovePushesBeforeDamage ?? []),
@@ -4866,14 +5056,13 @@ function resolveHordeBreakerAfterDamage(input: {
     work,
     parentWork,
     battleObserverSenses,
+    journalRun,
   );
   if (cleave.tag === "result") {
-    return keepHordeBreakerAfterDamageQuestion(
+    return keepQuestion(
       parentWork.hitUsesAfterDamage === undefined
         ? withEarlierShovePushes(cleave.result, shovePushes)
         : cleave.result,
-      state,
-      work,
     );
   }
   const settledState = cleave.state;
@@ -4884,6 +5073,7 @@ function resolveHordeBreakerAfterDamage(input: {
         work: parentWork,
         handledInterruptTrigger: undefined,
         battleObserverSenses,
+        ...optionalProperty("journalRun", journalRun),
       });
 }
 
@@ -4947,6 +5137,7 @@ function startHordeBreakerCleave(
   work: HordeBreakerAfterDamageWork,
   parent: Omit<BattlePrimaryAttackFollowUp, "hordeBreakerDamage">,
   battleObserverSenses: BattleObserverSenses | undefined,
+  journalRun: ActionJournalRun | undefined,
 ): FollowUpAttackOutcome {
   const damage = work.hordeBreakerDamage;
   const cleave = weaponMasteryCleaveSelection(
@@ -4972,6 +5163,7 @@ function startHordeBreakerCleave(
       ),
       handledInterruptTrigger: undefined,
       battleObserverSenses,
+      ...optionalProperty("journalRun", journalRun),
       ...(parent.hitUsesAfterDamage === undefined
         ? {}
         : {
@@ -5284,13 +5476,15 @@ function weaponMasteryUsesAfterDamage(
       readonly tag: "followUpAttack";
       readonly turn: FollowUpAttackTurn;
       readonly shovePushes: readonly BattleShovePushOutcome[];
-    } {
+    }
+  | TriggeredUseDoneAfterWindow {
   const hitUses = resolveTriggeredUsesAfterAttackDamage({
     state: input.state,
     fills: input.fills,
     afterDamage: input.afterDamage,
     reactionWindows,
   });
+  if (hitUses.tag === "useDoneAfterWindow") return hitUses;
   if (hitUses.tag === "reactionWindow") {
     return { tag: "result", result: hitUses.result };
   }
@@ -5496,6 +5690,7 @@ function afterFollowUpAttack(
       work: input.primaryHitAfterHordeBreaker,
       handledInterruptTrigger: undefined,
       battleObserverSenses: input.battleObserverSenses,
+      ...optionalProperty("journalRun", input.journalRun),
     });
   }
   return input.hitUsesAfterDamage === undefined
@@ -6203,6 +6398,7 @@ function additionalWeaponAttackDamageSourceHoleId(
 
 type AdditionalWeaponAttackDamageInput = {
   readonly battleObserverSenses: BattleObserverSenses | undefined;
+  readonly journalRun?: ActionJournalRun;
   readonly family: AdditionalWeaponAttackFamily;
   readonly state: BattleState;
   readonly invalidFillState: BattleState;
@@ -6321,6 +6517,37 @@ function resolveAdditionalWeaponAttackDamage(
       damageRelationships: input.damageRelationships,
     },
   });
+  const attackExecution = {
+    resolvers: ATTACK_RESOLVERS,
+    battleObserverSenses: input.battleObserverSenses,
+    ...optionalProperty("journalRun", input.journalRun),
+  };
+  if (input.journalRun !== undefined) {
+    const { subject, journal } = input.journalRun.windowContinuation();
+    const window = input.journalRun.passWindow(
+      maybeOpenSightReactionWindow(
+        usedState,
+        {
+          trigger: "attackDamage",
+          continuation: { ...continuation, actionJournal: { subject, journal } },
+        },
+        undefined,
+        input.battleObserverSenses,
+      ),
+      usedState,
+    );
+    return window.tag === "stopped"
+      ? window.result
+      : resumeInterruptedProcedure(
+          window.state,
+          {
+            ...continuation,
+            damageInput: window.decided.damageInput ?? continuation.damageInput,
+          },
+          "attackDamage",
+          attackExecution,
+        );
+  }
   const attackDamageReactionWindow = maybeOpenSightReactionWindow(
     usedState,
     { trigger: "attackDamage", continuation },
@@ -6333,10 +6560,7 @@ function resolveAdditionalWeaponAttackDamage(
       usedState,
       continuation,
       input.handledInterruptTrigger ?? "attackDamage",
-      {
-        resolvers: ATTACK_RESOLVERS,
-        battleObserverSenses: input.battleObserverSenses,
-      },
+      attackExecution,
     )
   );
 }
@@ -6382,6 +6606,33 @@ function makeFollowUpAttack(
   input: BattleAttackContinuationResolutionInput,
   procedure: FollowUpAttackProcedure,
 ): FollowUpAttackOutcome {
+  const followUp = followUpAttackInput(input, procedure);
+  if (followUp.tag === "result") return followUp;
+  const atHitWindow =
+    input.journalRun === undefined
+      ? followUp
+      : followUpAttackInput(
+          { ...input, fills: input.journalRun.rollsAtNextWindow(input.fills) },
+          procedure,
+        );
+  if (atHitWindow.tag === "result") return atHitWindow;
+  const prepared = prepareFollowUpAttack(atHitWindow.input, procedure);
+  return prepared.tag === "prepared"
+    ? resolveFollowUpAttackAfterRoll(
+        { ...atHitWindow.input, fills: input.fills },
+        procedure,
+        prepared,
+      )
+    : prepared;
+}
+
+/** A follow-up attack's input with its answers parsed. */
+function followUpAttackInput(
+  input: BattleAttackContinuationResolutionInput,
+  procedure: FollowUpAttackProcedure,
+):
+  | { readonly tag: "input"; readonly input: FollowUpAttackInput }
+  | Extract<FollowUpAttackOutcome, { readonly tag: "result" }> {
   const fillSet = attackFillSet(
     input.fills,
     battleAttackHostParticipantId(input.subject),
@@ -6417,11 +6668,7 @@ function makeFollowUpAttack(
     };
   }
   /* v8 ignore stop -- @preserve */
-  const followUp = { ...input, fillSet };
-  const prepared = prepareFollowUpAttack(followUp, procedure);
-  return prepared.tag === "prepared"
-    ? resolveFollowUpAttackAfterRoll(followUp, procedure, prepared)
-    : prepared;
+  return { tag: "input", input: { ...input, fillSet } };
 }
 
 function prepareFollowUpAttack(
@@ -6488,9 +6735,65 @@ function resolveFollowUpAttackAfterRoll(
     rolled,
     riders,
   });
+  if (input.journalRun !== undefined && reactionWindow !== null) {
+    const window = input.journalRun.passWindow(reactionWindow, rolled.state);
+    return window.tag === "stopped"
+      ? { tag: "result", result: window.result }
+      : resolveFollowUpAttackAfterHitReactions(
+          { ...input, state: window.state },
+          procedure,
+        );
+  }
   if (reactionWindow !== null) {
     return { tag: "result", result: reactionWindow };
   }
+  return resolveFollowUpAttackAfterHitWindow({
+    input,
+    procedure,
+    prepared,
+    rolled,
+    riders,
+  });
+}
+
+/**
+ * A journaled follow-up attack once the Reactions to its hit are done, on the
+ * battle they left: its roll is judged against the target as it now is, with
+ * the decisions a miss brought it. What the roll itself did is done already.
+ */
+function resolveFollowUpAttackAfterHitReactions(
+  input: BattleAttackContinuationResolutionInput,
+  procedure: FollowUpAttackProcedure,
+): FollowUpAttackOutcome {
+  const followUp = followUpAttackInput(input, procedure);
+  if (followUp.tag === "result") return followUp;
+  const prepared = prepareFollowUpAttack(
+    // The roll was made in its mode before the window, which stands.
+    { ...followUp.input, handledInterruptTrigger: "attackHit" },
+    procedure,
+  );
+  if (prepared.tag !== "prepared") return prepared;
+  const rolled = followUpAttackRolled(followUp.input, prepared, "done");
+  if (rolled.tag === "result") return rolled;
+  const riders = followUpAttackDamageRiders(followUp.input, prepared, rolled);
+  if (riders.tag === "result") return riders;
+  return resolveFollowUpAttackAfterHitWindow({
+    input: followUp.input,
+    procedure,
+    prepared,
+    rolled,
+    riders,
+  });
+}
+
+/** A follow-up attack once its hit's Reaction window is past, or never opened. */
+function resolveFollowUpAttackAfterHitWindow({
+  input,
+  procedure,
+  prepared,
+  rolled,
+  riders,
+}: FollowUpAttackHitStage): FollowUpAttackOutcome {
   const afterHit = resolveFollowUpAttackHitUsesAndMiss({
     input,
     procedure,
@@ -6525,6 +6828,8 @@ function resolveFollowUpAttackAfterRoll(
 function followUpAttackRolled(
   input: FollowUpAttackInput,
   prepared: FollowUpAttackPrepared,
+  /** Whether what the roll does to the battle is still to do. */
+  rollEffects: "due" | "done" = "due",
 ): FollowUpAttackRolled | Extract<FollowUpAttackOutcome, { tag: "result" }> {
   const { attackRoll, secondTargetId } = prepared;
   const attackerId = input.subject.actorId;
@@ -6554,25 +6859,25 @@ function followUpAttackRolled(
   }
   /* v8 ignore stop -- @preserve */
   const hit = attackRoll.hits || missToHitReplacement !== null;
+  const decided = battleStateAfterAttackRollAfterRollUses(
+    input.state,
+    attackRoll.afterRollUses,
+  );
   const state = recordAttackRollMissToHitReplacementUsed(
-    consumeHelpAttackForAttackRoll(
-      recordAttackRollOngoingFeatures(
-        revealHidden(
-          battleStateAfterAttackRollAfterRollUses(
-            input.state,
-            attackRoll.afterRollUses,
+    rollEffects === "done"
+      ? recordAttackRollDefenseHit(decided, attackerId, secondTargetId, hit)
+      : consumeHelpAttackForAttackRoll(
+          recordAttackRollOngoingFeatures(
+            revealHidden(decided, attackerId),
+            attackerId,
+            secondTargetId,
+            null,
+            prepared.targetRelationshipFacts,
+            hit,
           ),
           attackerId,
+          secondTargetId,
         ),
-        attackerId,
-        secondTargetId,
-        null,
-        prepared.targetRelationshipFacts,
-        hit,
-      ),
-      attackerId,
-      secondTargetId,
-    ),
     attackerId,
     missToHitReplacement,
     {
@@ -6713,7 +7018,7 @@ function followUpAttackDuplicateHit(
 /** The Reaction window to a follow-up attack's hit, when one opens. */
 function followUpAttackHitReactionWindow(
   stage: FollowUpAttackStage & { readonly riders: FollowUpAttackRiders },
-): BattleResolutionResult | null {
+): ReturnType<typeof maybeOpenAttackHitReactionWindow> {
   const { input, prepared, rolled, riders } = stage;
   if (!rolled.hit || input.handledInterruptTrigger === "attackHit") {
     return null;
@@ -6746,7 +7051,7 @@ function followUpAttackHitReactionWindow(
         riders.spellWeapon,
         riders.spellTarget,
       ),
-      continuation: {
+      continuation: input.journalRun?.windowContinuation() ?? {
         kind: stage.procedure,
         subject: input.subject,
         firstTargetId: input.firstTargetId,
@@ -7394,6 +7699,7 @@ function resolveFollowUpAttackDamageDealt(
     ),
     handledInterruptTrigger: input.handledInterruptTrigger,
     battleObserverSenses: input.battleObserverSenses,
+    ...optionalProperty("journalRun", input.journalRun),
     primaryAttackFollowUp: primaryAttackFollowUpAfter(input),
     ...(stage.hordeBreakerHitAfterDamage !== undefined
       ? {

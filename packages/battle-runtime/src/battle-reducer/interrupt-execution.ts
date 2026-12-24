@@ -116,6 +116,10 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { BattleAttackExecution } from "./attack-resolvers.ts";
+import type {
+  ActionJournalRun,
+  ActionJournalWindowOutcome,
+} from "./action-journal.ts";
 
 export function openBattleInterruptWindow(input: {
   readonly state: BattleState;
@@ -267,6 +271,8 @@ type AfterDamageSequenceWindowInput = {
   readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
   readonly continuation: AfterDamageSequenceContinuation;
+  /** The run of the journaled action the damage is part of. */
+  readonly journalRun?: ActionJournalRun;
 };
 
 const byAfterDamageSequenceContinuationKind = Match.discriminator("kind");
@@ -283,9 +289,11 @@ export function openAfterDamageSequenceInterruptWindow(input: {
   readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
   readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
   readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
+  readonly journalRun?: ActionJournalRun;
 }): BattleResolutionResult {
   return openAfterDamageSequenceInterruptWindowInternal({
     state: input.state,
+    ...optionalProperty("journalRun", input.journalRun),
     events: input.events,
     ...optionalProperty(
       "deferredMarkedSecondary",
@@ -380,7 +388,82 @@ function primaryAttackAfterDamageSequenceWindowInput(
     droppedObjects: input.droppedObjects,
     handledInterruptTrigger: input.handledInterruptTrigger,
     continuation,
+    ...optionalProperty("journalRun", input.attackExecution.journalRun),
   };
+}
+
+/**
+ * What follows a journaled primary attack's damage: the Reactions to a save
+ * failed at it, then to the damage, then the hit's work after it, each window
+ * a call on the way.
+ */
+export function journaledPrimaryAttackDamageSequence(
+  input: PrimaryAttackAfterDamageSequenceInput,
+  failedSave: SaveFailedAtDamage | null,
+  journalRun: ActionJournalRun,
+): BattleResolutionResult {
+  const window = passSaveFailedAtDamageWindow(input, failedSave, journalRun);
+  return window.tag === "stopped"
+    ? window.result
+    : openPrimaryAttackAfterDamageSequenceInterruptWindow({
+        ...input,
+        state: window.state,
+      });
+}
+
+/** The Reactions to a save failed at the damage, then to the damage itself. */
+export function passPrimaryAttackDamageWindows(
+  input: PrimaryAttackAfterDamageSequenceInput,
+  failedSave: SaveFailedAtDamage | null,
+  journalRun: ActionJournalRun,
+): ActionJournalWindowOutcome {
+  let window = passSaveFailedAtDamageWindow(input, failedSave, journalRun);
+  for (const event of input.events) {
+    if (window.tag === "stopped") return window;
+    window = passAfterDamageWindow(window.state, event, journalRun);
+  }
+  return window;
+}
+
+function passSaveFailedAtDamageWindow(
+  { state, subject }: PrimaryAttackAfterDamageSequenceInput,
+  failedSave: SaveFailedAtDamage | null,
+  journalRun: ActionJournalRun,
+): ActionJournalWindowOutcome {
+  return journalRun.passWindow(
+    failedSave === null || reactionAttackSubject(subject)
+      ? null
+      : maybeOpenInterruptWindow(
+          state,
+          {
+            trigger: "saveFailed",
+            targetId: failedSave.targetId,
+            sourceProcedureRef: failedSave.sourceProcedureRef,
+            continuation: journalRun.windowContinuation(),
+          },
+          undefined,
+        ),
+    state,
+  );
+}
+
+function passAfterDamageWindow(
+  state: BattleState,
+  event: BattleAfterDamageEvent,
+  journalRun: ActionJournalRun,
+): ActionJournalWindowOutcome {
+  return journalRun.passWindow(
+    maybeOpenInterruptWindow(
+      state,
+      {
+        trigger: "afterDamage",
+        ...event,
+        continuation: journalRun.windowContinuation(),
+      },
+      undefined,
+    ),
+    state,
+  );
 }
 
 export function openPrimaryAttackAfterDamageSequenceInterruptWindow(
@@ -497,6 +580,7 @@ function openAfterDamageSequenceInterruptWindowInternal(
                   input.handledInterruptTrigger === "afterDamage"
                     ? undefined
                     : input.handledInterruptTrigger,
+                ...optionalProperty("journalRun", input.journalRun),
               },
             ),
             appendObjectOutcomeAccumulation(undefined, {
@@ -511,6 +595,16 @@ function openAfterDamageSequenceInterruptWindowInternal(
       ),
       Match.exhaustive,
     );
+  }
+  if (input.journalRun !== undefined) {
+    const window = passAfterDamageWindow(input.state, event, input.journalRun);
+    return window.tag === "stopped"
+      ? window.result
+      : openAfterDamageSequenceInterruptWindowInternal({
+          ...input,
+          state: window.state,
+          events: remainingEvents,
+        });
   }
   const reactionWindow = maybeOpenInterruptWindow(
     input.state,
@@ -606,6 +700,10 @@ function resolveMarkedSecondaryAfterPrimary(
   );
   if (result.tag === "invalid")
     return invalidResult(input.state, "invalidFill", result.message);
+  if (result.tag === "needsHoles" && input.journalRun !== undefined)
+    return input.journalRun.ask(
+      needsHolesResult(input.state, continuation.subject, result.holes),
+    );
   if (result.tag === "needsHoles") {
     const frame: BattleMarkedSecondaryAfterPrimaryFrame = {
       kind: "markedSecondaryAfterPrimary",

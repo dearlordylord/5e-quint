@@ -438,10 +438,12 @@ function replayQuestionState(
     : result.state;
 }
 
-/** An attack without a spell. A Reaction attack keeps its own battle to wait on. */
+/**
+ * An attack without a spell. A Reaction attack keeps its own battle to wait on,
+ * and the Attack action goes on from its journal.
+ */
 function attackReplaysFromItsRoll(subject: BattleSubject): boolean {
   return (
-    (subject.tag === "action" && subject.action === "attack") ||
     subject.tag === "companionAttack" ||
     subject.tag === "monkFocusFlurryOfBlowsStrike" ||
     isCharacterExtraAttackSubject(subject)

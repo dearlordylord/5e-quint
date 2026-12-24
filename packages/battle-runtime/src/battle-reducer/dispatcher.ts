@@ -853,6 +853,12 @@ function resolvePendingInterruptSubject(input: {
       );
     }
     const nonContinuationFrame = activeContinuation.frame;
+    if (nonContinuationFrame.kind === "actionJournal")
+      return invalidResult(
+        input.input.state,
+        "staleSubject",
+        "A journaled action goes on from its journal only.",
+      );
     if (nonContinuationFrame.kind !== "interruptCheckpoint") {
       return resolveStandaloneFrameCheckpoint(
         input.input,
@@ -1567,16 +1573,12 @@ function resolveBattleSubjectAfterD20TestRerolls(
     }
     if (subject.tag === "action") {
       if (subject.action === "attack") {
-        return options.actionJournal === undefined
-          ? options.attackResolvers.resolveAttack({
-              ...input,
-              subject,
-              ...interruptConsumerOptions,
-            })
-          : options.attackResolvers.resolveJournaledAttack(
-              { ...input, subject },
-              options.actionJournal,
-            );
+        if (options.actionJournal === undefined)
+          throw new Error("An Attack action runs from its journal only.");
+        return options.attackResolvers.resolveJournaledAttack(
+          { ...input, subject },
+          options.actionJournal,
+        );
       }
       if (subject.action === "dash") {
         return resolveDash({ ...input, subject });

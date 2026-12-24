@@ -27,6 +27,7 @@ import type {
 import { invalidResult } from "./battle-reducer/result-helpers.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import {
+  isBattleReadyTriggerReportSubject,
   battleSubjectForReplay,
   sameBattleSubject,
 } from "./battle-subjects.ts";
@@ -226,26 +227,40 @@ function actionJournalHost(
           "The selected character procedure reference is not bound to this actor.",
         );
       }
+      const reportsReady = isBattleReadyTriggerReportSubject(subject);
       const phase = state.subjectResolutionPhase;
       const handledInterruptTrigger =
-        phase.kind === "subjectContinuation"
+        phase.kind === "subjectContinuation" && !reportsReady
           ? phase.handledInterruptTrigger
           : undefined;
-      return continueWithPhaseObjectOutcomes(
-        phase,
-        resolveAdmittedBattleSubjectWithRegistry(
-          admission.input,
-          executionRegistry,
-          BATTLE_ATTACK_ROUTE_RESOLVERS,
-          optionalProperty("handledInterruptTrigger", handledInterruptTrigger),
-        ),
+      const result = resolveAdmittedBattleSubjectWithRegistry(
+        admission.input,
+        executionRegistry,
+        BATTLE_ATTACK_ROUTE_RESOLVERS,
+        optionalProperty("handledInterruptTrigger", handledInterruptTrigger),
       );
+      return reportsReady
+        ? result
+        : continueWithPhaseObjectOutcomes(phase, result);
     },
-    commit: (before, result) =>
-      battleResolutionWithExecutionSnapshot(
+    commit: (before, result, answer) => {
+      const committed = battleResolutionWithExecutionSnapshot(
         before,
         resultOutsideActionJournal(result),
-      ),
+      );
+      // A report leaves whose turn it is to answer as it was.
+      return answer?.kind === "reaction" &&
+        isBattleReadyTriggerReportSubject(answer.subject) &&
+        committed.tag !== "invalid"
+        ? {
+            ...committed,
+            state: {
+              ...committed.state,
+              subjectResolutionPhase: before.subjectResolutionPhase,
+            },
+          }
+        : committed;
+    },
   };
 }
 

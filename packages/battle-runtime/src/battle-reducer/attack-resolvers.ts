@@ -19,7 +19,7 @@ import type {
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { CombatantId } from "../identity.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
-import type { ActionJournalToRun } from "./action-journal.ts";
+import type { ActionJournalRun, ActionJournalToRun } from "./action-journal.ts";
 
 export type BattleAttackContinuationResolutionInput = {
   readonly state: BattleState;
@@ -39,6 +39,8 @@ export type BattleAttackContinuationResolutionInput = {
    */
   readonly hitUsesAfterDamage?: BattleAttackHitUsesAfterDamage;
   readonly primaryHitAfterHordeBreaker?: BattlePrimaryHitAfterHordeBreaker;
+  /** The run of the journaled action this work is part of. */
+  readonly journalRun?: ActionJournalRun;
 };
 
 export type BattleAttackResolvers = {
@@ -67,6 +69,7 @@ export type BattleAttackResolvers = {
     readonly work: BattlePrimaryAttackFollowUp;
     readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
     readonly battleObserverSenses: BattleObserverSenses | undefined;
+    readonly journalRun?: ActionJournalRun;
   }) => BattleResolutionResult;
   /** The answers to a question that work asked, resumed from its frame. */
   readonly resumePrimaryAttackFollowUp: (input: {
@@ -94,6 +97,12 @@ export type BattleAttackResolvers = {
 export type BattleAttackExecution = {
   readonly resolvers: BattleAttackResolvers;
   readonly battleObserverSenses: BattleObserverSenses | undefined;
+  /**
+   * The run of the journaled action this work is part of: its windows are
+   * calls inside the run, and its questions wait on the journal, not on a
+   * frame of their own.
+   */
+  readonly journalRun?: ActionJournalRun;
 };
 
 export type BattleAttackRouteResolvers = BattleAttackResolvers & {
