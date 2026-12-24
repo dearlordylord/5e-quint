@@ -436,26 +436,23 @@ describe("Bard Countercharm real-catalog SDK route", () => {
     ).toEqual(["normal"]);
     const rerolled = (
       replacement: BattleRolledSavingThrowOutcome["d20TestRoll"],
-    ) =>
-      ruled(
-        [
-          targets,
-          savingThrowOutcomeFill(save, [
-            {
-              ...failed,
-              d20TestRerolls: [
-                {
-                  kind: "reroll",
-                  effectKind: FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
-                  reactorId: bardId,
-                  replacement: { succeeded: true, d20TestRoll: replacement },
-                },
-              ],
-            },
-          ]),
+    ) => {
+      const outcome: BattleRolledSavingThrowOutcome = {
+        ...failed,
+        d20TestRerolls: [
+          {
+            kind: "reroll",
+            effectKind: FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+            reactorId: bardId,
+            replacement: { succeeded: true, d20TestRoll: replacement },
+          },
         ],
+      };
+      return ruled(
+        [targets, savingThrowOutcomeFill(save, [outcome])],
         decisions,
       );
+    };
     expect(rerolled({ tag: "single", naturalD20: DieRollResult(17) }).tag).toBe(
       "resolved",
     );

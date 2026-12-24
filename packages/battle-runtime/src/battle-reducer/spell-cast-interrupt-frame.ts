@@ -18,6 +18,11 @@ import {
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
   SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
 } from "./battle-runtime-protocol.ts";
+import {
+  SUBTLE_METAMAGIC_EFFECT_KIND,
+  subtleSpellComponentProjectionFact,
+  type SubtleSpellSuppressedComponentFact,
+} from "./metamagic-support.ts";
 import { spellInvocationCastLevel } from "./spells-effective-level.ts";
 import { statBlockLongCastingTime } from "./long-casting-readiness.ts";
 import { Option } from "effect";
@@ -25,6 +30,7 @@ import { Option } from "effect";
 export function spellCastReactionFactsHole(input: {
   readonly casterId: CombatantId;
   readonly invocation: BattleExecutableSpellInvocation;
+  readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
 }): BattleSpellCastReactionFactsHole {
   return {
     kind: "targetSpatialFacts",
@@ -35,7 +41,10 @@ export function spellCastReactionFactsHole(input: {
       casterId: input.casterId,
       sourceProcedureRef: input.invocation.sourceProcedureRef,
       castLevel: spellInvocationCastLevel(input.invocation),
-      components: spellComponents(input.invocation),
+      components: spellComponents(
+        input.invocation,
+        input.metamagicApplications,
+      ),
     },
     requiresTableSpatialFact: true,
   };
@@ -101,7 +110,7 @@ export function spellCastInterruptFrame(
     sourceProcedureRef: input.invocation.sourceProcedureRef,
     spellProcedure: input.invocation.procedure,
     castLevel: spellInvocationCastLevel(input.invocation),
-    components: spellComponents(input.invocation),
+    components: spellComponents(input.invocation, input.metamagicApplications),
     castingResource: input.castingResource,
     paymentCommitment:
       resource.tag === "spellSlot"
@@ -153,13 +162,26 @@ const optionFact = ({
   sorceryPointCost,
 });
 
+/**
+ * The components a creature can see the spell cast with. SRD 5.2.1 "Subtle
+ * Spell": the cast has none but a Material one that the spell consumes or that
+ * has a cost.
+ */
 export function spellComponents(
   invocation: BattleExecutableSpellInvocation,
+  metamagicApplications: readonly CharacterBattleMetamagicOptionFact[] = [],
 ): readonly SpellComponent[] {
   const components = invocation.spellRuleFacts.components;
+  const suppressed = metamagicApplications.some(
+    ({ effectKind }) => effectKind === SUBTLE_METAMAGIC_EFFECT_KIND,
+  )
+    ? subtleSpellComponentProjectionFact(invocation)?.suppressedComponents
+    : undefined;
+  const has = (kind: SubtleSpellSuppressedComponentFact["kind"]) =>
+    suppressed?.some((component) => component.kind === kind) !== true;
   return [
-    ...(components.verbal ? (["V"] as const) : []),
-    ...(components.somatic ? (["S"] as const) : []),
-    ...(components.hasMaterial ? (["M"] as const) : []),
+    ...(components.verbal && has("verbal") ? (["V"] as const) : []),
+    ...(components.somatic && has("somatic") ? (["S"] as const) : []),
+    ...(components.hasMaterial && has("material") ? (["M"] as const) : []),
   ];
 }

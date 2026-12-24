@@ -723,9 +723,14 @@ function spellCastInitialHoles(
   const interruptionHole = spellCastCanTriggerSpellCastInterruption({
     casterId: actorId,
     invocation,
+    metamagicApplications,
     reactors: interruptionReactors,
   })
-    ? spellCastReactionFactsHole({ casterId: actorId, invocation })
+    ? spellCastReactionFactsHole({
+        casterId: actorId,
+        invocation,
+        metamagicApplications,
+      })
     : null;
   return [
     ...holes,
