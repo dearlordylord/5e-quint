@@ -686,42 +686,50 @@
   `isSupportedClassPath` checks a path against those capabilities. A class
   level gain still can't bring a new class's proficiencies or first-level
   choices.
-- A character with Spellcasting from two classes enters battle, and settles
-  back to its sheet. Each spell uses the ability of the class it was prepared
-  for, for its attack rolls and its save DC, and all spend the same slots. A
-  spell prepared through both classes is offered once for each, and the
-  presentation's `invocation.source` then names the `className`. A class
-  feature's prepared spells, Circle Spells, Book of Shadows and Turn Undead use
-  the class they come from. `spellSaveDcForCaster` without a procedure gives
-  `null` for a character with two spellcasting classes, since it has no single
-  spell save DC; with the procedure of a Magic Initiate or species spell it now
-  uses that spell's own ability instead of the class's. In a battle character
-  init, `spellcastingSource.otherClasses` lists the further classes. A battle
-  character's spellcasting state holds `classSpellcastings`, one entry per
-  class, in place of `spellcastingSource`, as does the `attunement.end` of a
+- A character with Spellcasting from two classes enters battle, and settles back
+  to its sheet. Each spell uses the ability of the class it was prepared for,
+  for its attack rolls and its save DC, and all spend the same slots. A spell
+  prepared through both classes is offered once for each, and the presentation's
+  `invocation.source` then names the `className`. A class feature's prepared
+  spells, Circle Spells, Book of Shadows and Turn Undead use the class they come
+  from. `spellSaveDcForCaster` without a procedure gives `null` for a character
+  with two spellcasting classes, since it has no single spell save DC; with the
+  procedure of a Magic Initiate or species spell it now uses that spell's own
+  ability instead of the class's. In a battle character init,
+  `spellcastingSource.otherClasses` lists the further classes. Turn Undead,
+  Abjure Foes, Land's Aid, a spell that a class feature prepares, Armor of
+  Shadows and Book of Shadows need their own class listed there; an init that
+  lists only another class is refused. The free cast of a feat or species spell
+  uses that spell's own ability: a class that prepares the same spell no longer
+  offers it too. The Explosive Rune of a two-class caster's Glyph of Warding is
+  refused at its release, since the glyph doesn't record which class cast it. A
+  battle character's spellcasting state holds `classSpellcastings`, one entry
+  per class, in place of `spellcastingSource`, as does the `attunement.end` of a
   character with attuned items. The `save.dc` of a bound Turn Undead, Abjure
-  Foes or Land's Aid is now `{ kind: "classSpellcastingSpellSaveDc", className }`.
-  Saved battles and Play Session continuations that hold one must be migrated
-  by hand.
+  Foes or Land's Aid is now
+  `{ kind: "classSpellcastingSpellSaveDc", className }`. Saved battles and Play
+  Session continuations that hold one must be migrated by hand.
 - A Warlock with another spellcasting class enters battle too, and settles back
   to its sheet. Battles now tell Pact Magic slots from the Spellcasting
-  feature's: each entry of a battle character's `spellSlots`, and the
-  `resource` of a spell cast with a slot, has a `slotPool`, `spellcasting` or
-  `pactMagic`. Either class's spells can be cast from either pool, each slot
-  is spent where it came from, and a Readied spell or a Reaction keeps its
-  slot through interruptions and saved battles. The two pools share the limit
-  of one Spell Slot to cast a spell each turn. For a character with both, a
-  spell is offered once for each pool and the presentation's `invocation`
-  names the `slotPool`. In a battle character init, `slotPool` on `spellSlots`
-  and `spellSlotExpenditures` is optional and means `spellcasting` when
-  absent, and a level may occur once in each pool. The
+  feature's: each entry of a battle character's `spellSlots`, and the `resource`
+  of a spell cast with a slot, has a `slotPool`, `spellcasting` or `pactMagic`.
+  Either class's spells can be cast from either pool, each slot is spent where
+  it came from, and a Readied spell or a Reaction keeps its slot through
+  interruptions and saved battles. The two pools share the limit of one Spell
+  Slot to cast a spell each turn. For a character with both, a spell is offered
+  once for each pool and the presentation's `invocation` names the `slotPool`.
+  In a battle character init, `slotPool` on `spellSlots` and
+  `spellSlotExpenditures` is optional and means `spellcasting` when absent, and
+  a level may occur once in each pool. A host that builds a Warlock's init
+  itself must add `slotPool: "pactMagic"` to both: without it the battle starts,
+  but doesn't settle to the Warlock's sheet. An init with `pactMagic` slots but
+  no Warlock level, or with such slots of two levels, is refused. The
   `exchangeSpellSlotForFeatureUse` subject carries `spellSlotPool` beside
   `spellSlotLevel`, and Wild Companion's `spellSlot` spend is now
   `{ kind, slotPool, slotLevel }`. The handoff check
-  `mixedSpellAndPactSlotState` is gone. A Warlock put into battle from its
-  build alone now has its Pact Magic slots; before it had none. Saved battles
-  and Play Session continuations with a spellcasting character must be migrated
-  by hand.
+  `mixedSpellAndPactSlotState` is gone. A Warlock put into battle from its build
+  alone now has its Pact Magic slots; before it had none. Saved battles and Play
+  Session continuations with a spellcasting character must be migrated by hand.
 - Compulsion joins the SRD unit catalog and runs in battle, through
   `saveGatedCondition` on any number of creatures within 30 feet
   (`spellTargetList`). While the caster concentrates, its Bonus Action
