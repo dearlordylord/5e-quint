@@ -1523,6 +1523,13 @@ type EffectAtom =
       readonly kind: "modify_speed";
       readonly delta: number;
       readonly unit: "feet";
+      readonly scaling?: {
+        readonly axis: "class";
+        readonly tiers: ReadonlyNonEmptyArray<{
+          readonly atLevel: number;
+          readonly delta: number;
+        }>;
+      };
     }
   | { readonly kind: "set_speed"; readonly feet: number }
   | {
@@ -4134,6 +4141,17 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
           kind: Schema.Literal("modify_speed"),
           delta: Schema.Finite,
           unit: Schema.Literal("feet"),
+          scaling: optionalExact(
+            Schema.Struct({
+              axis: Schema.Literal("class"),
+              tiers: nonEmpty(
+                Schema.Struct({
+                  atLevel: PositiveIntegerSchema,
+                  delta: Schema.Finite,
+                }),
+              ),
+            }),
+          ),
         }),
         Schema.Struct({
           kind: Schema.Literal("set_speed"),

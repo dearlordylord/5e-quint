@@ -38241,7 +38241,8 @@
           "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
         ],
         "supportedMechanics": [
-          "Monk Unarmored Movement is installed as an SRD Surface class-feature record with a level-2 +10-foot Speed bonus",
+          "Monk Unarmored Movement is installed as an SRD Surface class-feature record with a level-2 +10-foot Speed bonus that grows to +15, +20, +25 and +30 feet at Monk levels 6, 10, 14 and 18",
+          "Battle runtime takes the bonus of the Monk level, not the character level",
           "Surface equipment predicates represent the RAW gate as not wearing Light, Medium, or Heavy armor and not wielding a Shield",
           "Battle runtime projects the Speed bonus into effective Speed, movement budget, and Dash budget only while the character is unarmored and unshielded"
         ],

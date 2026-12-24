@@ -2159,6 +2159,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
 
   const passiveSpeedBonusSupport = battlePassiveSpeedBonusSupportForUnit(
     input.unit,
+    input.classLevels,
   );
   /* v8 ignore start -- @preserve -- Each focused hook reader owns malformed-shape conformance; this branch only translates its unsupported sentinel into the aggregate typed issue. */
   if (passiveSpeedBonusSupport === "unsupported") {
@@ -4112,11 +4113,12 @@ export function battlePassiveDamageResistanceSupportForUnit(input: {
 
 export function battlePassiveSpeedBonusSupportForUnit(
   unit: AuthoredUnitSource,
+  classLevels?: readonly CharacterBattleClassLevel[],
 ): BattlePassiveSpeedBonusSupport {
   if (!hasPassiveSpeedBonusMechanics(unit)) {
     return null;
   }
-  const speed = passiveSpeedBonusProfileForUnit(unit);
+  const speed = passiveSpeedBonusProfileForUnit(unit, classLevels);
   return speed === null
     ? "unsupported"
     : { kind: PASSIVE_SPEED_BONUS_SUPPORT_PROFILE, ...speed };
@@ -6303,13 +6305,28 @@ function isRollModeAdvantage(
   return effect.kind === "modify_roll_advantage";
 }
 
+/**
+ * A passive Speed bonus. A bonus that grows with the class level, such as
+ * Unarmored Movement, takes the tier of the feature's class level; with no
+ * class levels given, that is the level the feature is acquired at.
+ */
 export function passiveSpeedBonusProfileForUnit(
   unit: AuthoredUnitSource,
+  classLevels?: readonly CharacterBattleClassLevel[],
 ): PassiveSpeedBonusProfile | null {
   if (unit.kind !== "class_feature" || unit.mechanics.family !== "passive") {
     return null;
   }
-  return passiveSpeedBonusProfileForPassiveMechanics(unit.mechanics);
+  const featureClassLevel =
+    classLevels === undefined
+      ? classLevel(unit.acquiredAtLevel)
+      : findCharacterClassLevel(classLevels, unit.className);
+  return passiveSpeedBonusProfileForPassiveMechanics(
+    unit.mechanics,
+    featureClassLevel === undefined || featureClassLevel < unit.acquiredAtLevel
+      ? null
+      : featureClassLevel,
+  );
 }
 
 export function passiveSpeedKindGrantsProfileForUnit(
@@ -6333,7 +6350,7 @@ export function passiveSpeedKindGrantsProfileForUnit(
   ) {
     return null;
   }
-  const speed = passiveSpeedBonusProfileForPassiveMechanics(speedPart);
+  const speed = passiveSpeedBonusProfileForPassiveMechanics(speedPart, null);
   const grants = passiveSpeedKindGrantsForPassiveMechanics(kindGrantPart);
   return speed === null || grants === null ? null : { speed, grants };
 }
@@ -6373,15 +6390,18 @@ function passiveSpeedBonusProfileForPassiveMechanics(
     >["mechanics"],
     { readonly family: "passive" }
   >,
+  featureClassLevel: ClassLevel | null,
 ): PassiveSpeedBonusProfile | null {
   const [effect, ...extraEffects] = mechanics.grants;
   const condition = passiveSpeedBonusConditionForEquipmentPredicate(
     mechanics.condition,
   );
-  const deltaFeet = effect === undefined ? null : speedIncreaseFeet(effect);
+  const deltaFeet =
+    effect === undefined || Number(speedIncreaseFeet(effect)) !== 10
+      ? null
+      : classScaledSpeedIncreaseFeet(effect, featureClassLevel);
   if (
     deltaFeet === null ||
-    Number(deltaFeet) !== 10 ||
     extraEffects.length > 0 ||
     condition === null ||
     mechanics.operations !== undefined ||
@@ -6950,7 +6970,7 @@ export function parseSupportedUnitFeatureProfile(
           draconicAncestryDamageType: sourceFacts.draconicAncestryDamageType,
         })) ??
     d20TestNaturalOneRerollUnitFeatureProfile(unit) ??
-    parseStandingUnitFeatureProfile(unit) ??
+    parseStandingUnitFeatureProfile(unit, classLevels) ??
     parseWeaponDamageDiceRollChoiceUnitFeatureProfile(unit) ??
     parseAttackDamageDieFloorUnitFeatureProfile(unit) ??
     parseLightExtraAttackDamageAbilityModifierUnitFeatureProfile(unit) ??
@@ -6987,11 +7007,12 @@ export function parseSupportedUnitFeatureProfile(
  */
 function parseStandingUnitFeatureProfile(
   unit: AuthoredUnitSource,
+  classLevels: readonly CharacterBattleClassLevel[],
 ): SupportedUnitFeatureProfile | null {
   return (
     parsePassiveSavingThrowRollModeUnitFeatureProfile(unit) ??
     parsePassiveAbilityCheckRollModeUnitFeatureProfile(unit) ??
-    parsePassiveSpeedBonusUnitFeatureProfile(unit) ??
+    parsePassiveSpeedBonusUnitFeatureProfile(unit, classLevels) ??
     parsePassiveSpeedKindGrantsUnitFeatureProfile(unit) ??
     parseAcrobaticMovementUnitFeatureProfile(unit) ??
     parseD20TestDieMinimumUnitFeatureProfile(unit) ??
@@ -9221,6 +9242,32 @@ function speciesTraitSpeedBonus(
     : { kind: "speedBonus", bonus: { deltaFeet } };
 }
 
+// The feet a `modify_speed` effect increases Speed by at a class level: the
+// last tier the level reaches. The tiers must rise in level and in feet.
+function classScaledSpeedIncreaseFeet(
+  effect: EffectAtom,
+  featureClassLevel: ClassLevel | null,
+): MovementDeltaFeet | null {
+  if (effect.kind !== "modify_speed" || effect.scaling === undefined) {
+    return speedIncreaseFeet(effect);
+  }
+  if (featureClassLevel === null) return null;
+  let atLevel = 0;
+  let deltaFeet = effect.delta;
+  for (const tier of effect.scaling.tiers) {
+    if (tier.atLevel <= atLevel || tier.delta <= deltaFeet) return null;
+    atLevel = tier.atLevel;
+    deltaFeet = tier.delta;
+  }
+  return movementDeltaFeet(
+    effect.scaling.tiers.reduce(
+      (current, tier) =>
+        featureClassLevel >= tier.atLevel ? tier.delta : current,
+      effect.delta,
+    ),
+  );
+}
+
 // The feet a `modify_speed` effect increases Speed by.
 function speedIncreaseFeet(effect: EffectAtom): MovementDeltaFeet | null {
   return effect.kind === "modify_speed" &&
@@ -9411,11 +9458,12 @@ function parseInitiativeProficiencyAndSwapUnitFeatureProfile(
 
 function parsePassiveSpeedBonusUnitFeatureProfile(
   unit: AuthoredUnitSource,
+  classLevels: readonly CharacterBattleClassLevel[],
 ): Extract<
   SupportedUnitFeatureProfile,
   { readonly kind: "passiveSpeedBonus" }
 > | null {
-  const speed = passiveSpeedBonusProfileForUnit(unit);
+  const speed = passiveSpeedBonusProfileForUnit(unit, classLevels);
   return speed === null
     ? null
     : {

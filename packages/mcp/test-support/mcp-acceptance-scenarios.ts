@@ -3725,6 +3725,35 @@ export async function createAndFinalizeOrcBarbarianOne(
   });
 }
 
+/** An Orc Monk without armor, its other choices filled with the first options. */
+export async function createAndFinalizeOrcMonk(
+  client: Client,
+  draftId: string,
+  level: number,
+) {
+  return createAndFinalizeIteratively(client, draftId, {
+    classPath: sameClassPath("class_monk", level),
+    abilityScores: { str: 10, dex: 15, con: 13, int: 8, wis: 14, cha: 12 },
+    unsupportedHoleMessage: `Unsupported Monk ${level} creation hole kind`,
+    optionIdsForReturnedHole: (holeId) =>
+      ({
+        "cc:draft:draft.background": ["background_soldier"],
+        "cc:draft:draft.species": ["species_orc"],
+        "cc:draft:draft.languages": ["Dwarvish", "Goblin"],
+        "cc:draft:draft.alignment": ["lawful_good"],
+        [unitHoleId("background_soldier", "background_ability_score_increase")]:
+          ["two_and_one:dex:con"],
+        [unitHoleId("class_monk", "class_equipment_choice")]: ["option_a"],
+        [unitHoleId("background_soldier", "background_equipment_choice")]: [
+          "option_a",
+        ],
+        [unitHoleId("class_monk", "equipment_purchase")]: [
+          "weapon_quarterstaff",
+        ],
+      })[holeId],
+  });
+}
+
 async function createAndFinalizeIteratively(
   client: Client,
   draftId: string,
