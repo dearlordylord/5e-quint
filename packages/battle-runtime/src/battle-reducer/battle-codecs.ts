@@ -3528,6 +3528,7 @@ const BattleHolePayloadMembers = [
     kind: Schema.Literal("targetChoice"),
     ...BattleDamageTakenReactionRequestsFields,
     choices: Schema.Array(CombatantId),
+    acceptsDecline: Schema.optionalKey(Schema.Literal(true)),
     procedureRef: Schema.optionalKey(BattleProcedureExecutionRef),
     requiresTableSpatialFact: Schema.optionalKey(Schema.Boolean),
     relationshipFactRequest: Schema.optionalKey(

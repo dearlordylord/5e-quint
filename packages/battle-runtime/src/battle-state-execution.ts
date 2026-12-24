@@ -6488,6 +6488,12 @@ export type BattleTargetChoiceHole = Extract<
 > &
   BattleDamageTakenReactionRequests & {
     readonly choices: readonly CombatantId[];
+    /**
+     * The question of a use already chosen, for which the table may find no
+     * target within reach. A `unitFeatureDecision` fill that declines answers
+     * it too: the use counts as declined, unspent.
+     */
+    readonly acceptsDecline?: true;
     readonly procedureRef?: BattleProcedureExecutionRef;
     readonly requiresTableSpatialFact?: boolean;
     readonly relationshipFactRequest?: BattleTargetChoiceRelationshipFactRequest;

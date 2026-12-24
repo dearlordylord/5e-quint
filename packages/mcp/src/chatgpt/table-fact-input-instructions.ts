@@ -5,6 +5,7 @@ import {
   FORCED_MOVEMENT_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+  NO_TARGET_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
@@ -28,7 +29,13 @@ export function tableFactInputInstructions(
     ...(spellTargetRequest(hole)?.endsReactionIfImpossible === true
       ? [IMPOSSIBLE_READIED_SPELL_INSTRUCTION]
       : []),
+    ...(targetQuestionAcceptsDecline(hole) ? [NO_TARGET_INSTRUCTION] : []),
   ];
+}
+
+/** Whether a use that was already chosen can still be declined here, for want of a target. */
+export function targetQuestionAcceptsDecline(hole: BattleHole): boolean {
+  return hole.kind === "targetChoice" && hole.acceptsDecline === true;
 }
 
 /** What a spell's question for one creature or object asks of the table. */

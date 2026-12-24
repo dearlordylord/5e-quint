@@ -1,6 +1,6 @@
 import type { BattleFrightenedSourceSightWitness } from "../battle-state-execution.ts";
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
+import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { projectileDeflectionRequest } from "./projectile-deflection.ts";
 import { combatantSenses } from "./observer-senses.ts";
 import {
@@ -148,7 +148,10 @@ import {
   activeRageSourceKeysForFrenzy,
   ongoingFeatureProfileIsRecklessAttackForFrenzy,
 } from "./barbarian-frenzy.ts";
-import { currentActorId } from "./creature-state-leaves.ts";
+import {
+  currentActorId,
+  zeroHpLifecycleIsTerminal,
+} from "./creature-state-leaves.ts";
 
 import {
   activeOngoingFeatureOccurrenceFromExecution,
@@ -1077,10 +1080,8 @@ export function weaponMasteryCleaveTargetHole(
           },
         }
       : {}),
-    choices: combatantIdsOnBattlefield(state).filter(
-      (combatantId) =>
-        combatantId !== attackerId && combatantId !== firstTargetId,
-    ),
+    choices: followUpAttackTargetChoices(state, attackerId, firstTargetId),
+    acceptsDecline: true,
   };
 }
 
@@ -1188,10 +1189,8 @@ export function huntersPreyHordeBreakerTargetHole(
           },
         }
       : {}),
-    choices: combatantIdsOnBattlefield(state).filter(
-      (combatantId) =>
-        combatantId !== attackerId && combatantId !== firstTargetId,
-    ),
+    choices: followUpAttackTargetChoices(state, attackerId, firstTargetId),
+    acceptsDecline: true,
   };
 }
 
@@ -1395,6 +1394,22 @@ export function recordHuntersPreyHordeBreakerUsed(
       };
 }
 
+/** The living creatures on the battlefield that a follow-up attack could be made against. */
+function followUpAttackTargetChoices(
+  state: BattleState,
+  attackerId: CombatantId,
+  firstTargetId: CombatantId,
+): readonly CombatantId[] {
+  return combatantsOnBattlefield(state)
+    .filter(
+      (combatant) =>
+        combatant.combatantId !== attackerId &&
+        combatant.combatantId !== firstTargetId &&
+        !zeroHpLifecycleIsTerminal(combatant),
+    )
+    .map(({ combatantId }) => combatantId);
+}
+
 /** Whether an attack on the target can be followed by one on another creature. */
 function followUpAttackIsAllowed(
   state: BattleState,
@@ -1403,6 +1418,7 @@ function followUpAttackIsAllowed(
 ): boolean {
   return (
     state.combatants.has(targetId) &&
+    followUpAttackTargetChoices(state, attackerId, targetId).length > 0 &&
     !rolledTurnBehaviorAllowsOnlyOneMeleeAttack(state, attackerId)
   );
 }

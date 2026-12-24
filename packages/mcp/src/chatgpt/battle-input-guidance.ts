@@ -14,7 +14,10 @@ import {
   resolveLocalSchemaReference,
 } from "../json-schema-sharing.ts";
 import { frightenedSourceInputInstructions } from "./frightened-source-input-instructions.ts";
-import { tableFactInputInstructions } from "./table-fact-input-instructions.ts";
+import {
+  tableFactInputInstructions,
+  targetQuestionAcceptsDecline,
+} from "./table-fact-input-instructions.ts";
 import { targetSightInstructions } from "./target-sight-input-instructions.ts";
 import { targetInputSchemas } from "./battle-target-input-schema.ts";
 import {
@@ -362,6 +365,26 @@ function fillAlternatives(
   return members.length === 0 ? { not: {} } : { oneOf: members };
 }
 
+/** The fill that declines a chosen use at its target question, where that is an answer. */
+function declineAlternatives(
+  hole: BattleHole,
+  canonical: McpOutputSchema,
+  definitions: McpOutputSchema,
+): readonly McpOutputSchema[] {
+  if (!targetQuestionAcceptsDecline(hole)) return [];
+  return alternatives(canonical, definitions)
+    .filter((branch) => hasKind(branch, "unitFeatureDecision", definitions))
+    .map((branch) => ({
+      ...branch,
+      properties: {
+        ...record(branch.properties),
+        kind: { const: "unitFeatureDecision" },
+        holeId: { const: hole.holeId },
+        value: { const: "decline" },
+      },
+    }));
+}
+
 export function battleInputGuidance(hole: BattleHole) {
   if (hole.kind === "interruptDecision") return [];
   const canonical = mcpOutputJsonSchema(BattleFillSchema);
@@ -390,7 +413,13 @@ export function battleInputGuidance(hole: BattleHole) {
       valuePath: "fill" as const,
       fillSchema: omitUnreferencedDefinitions({
         type: "object",
-        ...fillAlternatives(narrowed, distanceFirst),
+        ...fillAlternatives(
+          [
+            ...narrowed,
+            ...declineAlternatives(hole, canonical, canonicalDefinitions),
+          ],
+          distanceFirst,
+        ),
         $defs: definitions,
       }),
       instructions: [

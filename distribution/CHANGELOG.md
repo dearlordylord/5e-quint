@@ -28,6 +28,12 @@
   Reaction stays unspent, the spell stays readied with its Concentration, and the
   target's question says so with the new `endsReactionIfImpossible` in
   `spellTargetSpatialFactRequest` or `spellObjectTargetSpatialFactRequest`.
+- Fixed: Cleave and Horde Breaker aren't offered when the battle has no other
+  living creature to target. The use could be taken, and the battle got stuck.
+- Fixed: a battle could get stuck when Cleave, Horde Breaker or Deflect Attacks'
+  redirect was used and nobody was within reach. The target question now also
+  takes a `unitFeatureDecision` fill with `decline`, and says so with the new
+  `acceptsDecline`: the use counts as declined and nothing is spent.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.
