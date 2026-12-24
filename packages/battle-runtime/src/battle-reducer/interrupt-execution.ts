@@ -72,7 +72,12 @@ import {
   type ReadiedAttackRelease,
 } from "./readied-attack-weapon-change.ts";
 import { weaponChangeInitialHoles } from "./attack-weapon-change.ts";
-import { interruptDecisionHole, snapshotBattle } from "./battle-snapshot.ts";
+import {
+  currentInterruptCheckpoint,
+  interruptDecisionHole,
+  snapshotBattle,
+} from "./battle-snapshot.ts";
+import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
 import { interruptChoiceResponderId } from "../battle-state-execution.ts";
 import type { CharacterProcedureBinding } from "../character-execution-vocabulary.ts";
 import { retaliationReactionAttackTrigger } from "./damage-taken-reaction-requests.ts";
@@ -130,6 +135,36 @@ export function interruptCheckpointFrame(
   frame: BattleInterruptCheckpoint,
 ): BattleInterruptCheckpointFrame {
   return { kind: "interruptCheckpoint", frame };
+}
+
+type BattleActiveInterrupt = NonNullable<
+  BattleInterruptCheckpoint["activeInterrupt"]
+>;
+
+/**
+ * The battle with the Reaction its open checkpoint is resolving revised. The
+ * revised checkpoint is the one on the stack still, so the transaction that
+ * opened it finds it again. Without a Reaction being resolved, the battle is
+ * unchanged.
+ */
+export function stateWithRevisedActiveInterrupt(
+  state: BattleState,
+  revise: (activeInterrupt: BattleActiveInterrupt) => BattleActiveInterrupt,
+): BattleState {
+  const checkpoint = currentInterruptCheckpoint(state);
+  if (checkpoint?.activeInterrupt === undefined) return state;
+  const revised: BattleInterruptCheckpoint = {
+    ...checkpoint,
+    activeInterrupt: revise(checkpoint.activeInterrupt),
+  };
+  copyInterruptCheckpointIdentity(checkpoint, revised);
+  return {
+    ...state,
+    interruptStack: [
+      ...state.interruptStack.slice(0, -1),
+      interruptCheckpointFrame(revised),
+    ],
+  };
 }
 
 export function spendReaction(
