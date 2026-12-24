@@ -465,7 +465,7 @@ export const SupportedAttackActionOptionSchema = Schema.Union([
       damage: Schema.Union([
         Schema.Struct({
           kind: Schema.Literal("base"),
-          damageType: Schema.Literal("bludgeoning"),
+          damageType: Schema.Literals(["bludgeoning", "force"]),
           flat: Schema.Literal(1),
         }),
         Schema.Struct({
@@ -491,6 +491,7 @@ export const SupportedAttackActionOptionSchema = Schema.Union([
     attackBonus: AttackBonus,
     damageAbilityModifier: AbilityModifier,
     damageBonus: Schema.optionalKey(Schema.Finite),
+    alternateDamageType: Schema.optionalKey(Schema.Literal("force")),
   }),
   StatBlockAttackActionOptionSchema,
 ]) satisfies Schema.Codec<SupportedAttackActionOption, unknown>;
@@ -547,7 +548,7 @@ export const MechanicalSupportedAttackActionOptionSchema = Schema.Union([
       damage: Schema.Union([
         Schema.Struct({
           kind: Schema.Literal("base"),
-          damageType: Schema.Literal("bludgeoning"),
+          damageType: Schema.Literals(["bludgeoning", "force"]),
           flat: Schema.Literal(1),
         }),
         Schema.Struct({
@@ -573,6 +574,7 @@ export const MechanicalSupportedAttackActionOptionSchema = Schema.Union([
     attackBonus: AttackBonus,
     damageAbilityModifier: AbilityModifier,
     damageBonus: Schema.optionalKey(Schema.Finite),
+    alternateDamageType: Schema.optionalKey(Schema.Literal("force")),
   }),
   MechanicalStatBlockAttackActionOptionSchema,
 ]).annotate({

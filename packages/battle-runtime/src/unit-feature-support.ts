@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.feature-failed-save-damage-roll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
@@ -6534,6 +6535,24 @@ export function martialArtsAttackProjectionProfileForUnit(
       },
     },
   };
+}
+
+/**
+ * SRD 5.2.1 Monk "Empowered Strikes": a passive grant names the damage type an
+ * Unarmed Strike can deal in place of its normal damage type.
+ */
+export function unarmedStrikeAlternateDamageTypeForUnit(
+  unit: AuthoredUnitSource,
+): "force" | null {
+  if (unit.kind !== "class_feature" || unit.mechanics.family !== "passive") {
+    return null;
+  }
+  for (const grant of unit.mechanics.grants) {
+    if (grant.kind === "grant_unarmed_strike_damage_type_choice") {
+      return grant.damageTypeChoice[0];
+    }
+  }
+  return null;
 }
 
 function martialArtsAttackProjectionMechanicsForUnit(

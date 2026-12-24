@@ -46,15 +46,15 @@
       "spell-level": 791
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 736,
-      "accepted-no-battle-effect": 435,
+      "accepted": 737,
+      "accepted-no-battle-effect": 434,
       "battle-runtime-required": 47,
       "owner-evidence-required": 67,
       "partial-battle-runtime": 4
     },
     "rowsByCatalogAdmission": {
-      "installed": 1131,
-      "not-installed": 158
+      "installed": 1132,
+      "not-installed": 157
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 256,
@@ -69,9 +69,9 @@
     },
     "rowsByFinalDisposition": {
       "catalog-authored-review-required": 32,
-      "catalog-installed-owner-evidence-present": 740,
+      "catalog-installed-owner-evidence-present": 741,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 258,
+      "catalog-only/dead-for-now": 257,
       "class-progression-follow-up-required": 32,
       "missing-authored-record": 47,
       "missing-authored-runtime-closed": 9,
@@ -118,8 +118,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 122,
       "profile-subset-supported": 211,
-      "supported-profile": 402,
-      "unsupported-profile": 554
+      "supported-profile": 403,
+      "unsupported-profile": 553
     }
   },
   "rows": [
@@ -19688,26 +19688,24 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/monk_empowered_strikes.json",
+          "state": "authored-record-present",
+          "unitId": "monk_empowered_strikes"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future-owner-before-SDK battle-runtime Unarmed Strike damage-type-choice owner plus selected Monk class-feature admission owner",
-          "reason": "SRD Empowered Strikes applies whenever the Monk deals damage with an Unarmed Strike, allowing a choice between Force damage and the strike's normal damage type. Existing Martial Arts support owns Unarmed Strike damage die replacement, Dexterity attack and damage projection, Grapple/Shove DC projection, and Bonus Action Unarmed Strike discovery, while existing spell and weapon-imbue damage-type-choice holes are scoped to their own host profiles. A future owner must consume typed Surface facts for the selected Empowered Strikes feature and the existing Unarmed Strike damage profile, then offer and validate the Force-or-normal damage type choice at attack damage resolution without adding duplicate Unarmed Strike state, Martial Arts state, class progression state, or authored-identity dispatch.",
-          "source": "unit-claim",
-          "state": "recorded"
+          "state": "not-recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "monk_empowered_strikes"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }

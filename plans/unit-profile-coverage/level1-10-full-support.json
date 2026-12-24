@@ -10165,7 +10165,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 228,
+      "count": 229,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10295,6 +10295,7 @@
         "misty_step",
         "monk_ability_score_improvement_l4",
         "monk_deflect_attacks",
+        "monk_empowered_strikes",
         "monk_evasion",
         "monk_extra_attack",
         "monk_heightened_focus",
@@ -10604,25 +10605,25 @@
       "numerator": 1089,
       "percent": "99.5%",
       "rowsByStatus": {
-        "accepted": 737,
-        "accepted-no-battle-effect": 352,
+        "accepted": 738,
+        "accepted-no-battle-effect": 351,
         "owner-evidence-required": 2,
         "partial-battle-runtime": 4
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 150,
-      "numerator": 138,
-      "percent": "92%"
+      "denominator": 151,
+      "numerator": 139,
+      "percent": "92.1%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 150,
-      "numerator": 150,
+      "denominator": 151,
+      "numerator": 151,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 219,
-      "numerator": 174,
+      "denominator": 220,
+      "numerator": 175,
       "percent": "79.5%"
     },
     "strictFinalSupport": {
@@ -10631,13 +10632,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 384,
-      "numerator": 228,
-      "percent": "59.4%"
+      "denominator": 385,
+      "numerator": 229,
+      "percent": "59.5%"
     },
     "strictTargetClosure": {
-      "denominator": 384,
-      "numerator": 384,
+      "denominator": 385,
+      "numerator": 385,
       "percent": "100%"
     }
   },
@@ -11097,47 +11098,6 @@
           }
         ],
         "unitId": "hallucinatory_terrain"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future-owner-before-SDK battle-runtime Unarmed Strike damage-type-choice owner plus selected Monk class-feature admission owner",
-              "reason": "SRD Empowered Strikes applies whenever the Monk deals damage with an Unarmed Strike, allowing a choice between Force damage and the strike's normal damage type. Existing Martial Arts support owns Unarmed Strike damage die replacement, Dexterity attack and damage projection, Grapple/Shove DC projection, and Bonus Action Unarmed Strike discovery, while existing spell and weapon-imbue damage-type-choice holes are scoped to their own host profiles. A future owner must consume typed Surface facts for the selected Empowered Strikes feature and the existing Unarmed Strike damage profile, then offer and validate the Force-or-normal damage type choice at attack damage resolution without adding duplicate Unarmed Strike state, Martial Arts state, class progression state, or authored-identity dispatch.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Monk Empowered Strikes",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-6",
-            "rowId": "srd521:classes:level-6:class-feature-grant:monk_empowered_strikes",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-6 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Monk Empowered Strikes",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-6:class-feature-grant:monk_empowered_strikes",
-            "levelBand": "level-6",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 5205,
-              "lineStart": 5202,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "monk_empowered_strikes"
       },
       {
         "inventoryAccounting": [
@@ -15665,8 +15625,8 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 219,
-        "numerator": 174,
+        "denominator": 220,
+        "numerator": 175,
         "percent": "79.5%"
       }
     },
@@ -19273,6 +19233,28 @@
                 "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
               }
             ],
+            "profileId": "unit-feature.unarmed-strike-damage-type-choice",
+            "profileKind": "passive",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt"
+            ]
+          }
+        ],
+        "unitId": "monk_empowered_strikes"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
             "profileId": "unit-feature.save-damage-replacement",
             "profileKind": "passive",
             "qntOwners": [
@@ -22063,18 +22045,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 317,
-      "numerator": 317,
+      "denominator": 318,
+      "numerator": 318,
       "percent": "100%"
     },
     "readyRowsByStatus": {
       "not-applicable": 68,
-      "witness-present": 249
+      "witness-present": 250
     },
     "rowsByStatus": {
       "not-applicable": 68,
       "not-required": 67,
-      "witness-present": 249
+      "witness-present": 250
     }
   },
   "sourceArtifacts": {
@@ -22667,8 +22649,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 10",
         "metrics": {
-          "denominator": 117,
-          "numerator": 117,
+          "denominator": 118,
+          "numerator": 118,
           "percent": "100%"
         },
         "rows": [
@@ -23207,6 +23189,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_monk",
             "ready": true,
+            "relation": "class.featureGrants.level-6",
+            "sourceRecordPath": "packages/surface/content/monk_empowered_strikes.json",
+            "status": "installed",
+            "unitId": "monk_empowered_strikes"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_monk",
+            "ready": true,
             "relation": "class.featureGrants.level-7",
             "sourceRecordPath": "packages/surface/content/monk_evasion.json",
             "status": "installed",
@@ -23727,7 +23718,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 117
+          "installed": 118
         }
       },
       {
@@ -24023,8 +24014,8 @@
       }
     ],
     "metrics": {
-      "denominator": 193,
-      "numerator": 193,
+      "denominator": 194,
+      "numerator": 194,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -24034,7 +24025,7 @@
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
       "profile-subset-supported": 89,
-      "supported-profile": 228,
+      "supported-profile": 229,
       "unsupported-profile": 67
     },
     "groupsByStatus": {
@@ -24044,9 +24035,9 @@
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 42,
       "closed-runtime-detached-table-adjudication": 95,
-      "supported-profile": 228
+      "supported-profile": 229
     },
     "nonSupportedFrontier": 156,
-    "strictDenominator": 384
+    "strictDenominator": 385
   }
 }
