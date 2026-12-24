@@ -44,6 +44,13 @@ describe("Paladin of Devotion 9 and 10: direct creation matches advancing from 8
       );
   });
 
+  test("Faithful Steed keeps Find Steed always prepared at 8, 9 and 10", () => {
+    for (const level of [8, 9, 10] as const)
+      expect(
+        alwaysPrepared(createClassLevelPathBuild(paladin, unitLibrary, level)),
+      ).toContain("find_steed");
+  });
+
   test("both paths reject a spell outside the Paladin list, keep the level-8 sheet, and accept a retry", () => {
     expectInvalidDecisionRejected(paladin, unitLibrary, {
       level: 9,
