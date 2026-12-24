@@ -10,6 +10,15 @@
   a choice, and are refused without it or with any other type. The
   `attackTargetDistance` fact of a Stat Block attack takes the same field, and
   a readied Unarmed Strike keeps the type chosen when it was readied.
+- Breaking: Sculpt Spells now reaches a single-target Evocation save and the
+  later saves of Gust of Wind. An Evoker's Sacred Flame, cast or released after
+  being Readied, asks the same `spellTargetList` hole with its `targetChoice`,
+  up to 1 plus the spell's level (one creature for a cantrip), and a client has
+  to answer it. Gust of Wind keeps the protected creatures its cast affected:
+  each one's end-of-turn Line save lists it in `targetAutomaticSuccesses`, and a
+  rolled outcome for it is refused. A `directionalPersistentArea` effect has the
+  new required `featureProtectedTargetIds`, so Play Session continuations saved
+  with an active Gust of Wind no longer decode (ASSUMPTIONS A164).
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as
@@ -71,9 +80,9 @@
   `choices`, a repeated one or too many are refused, and the question stays
   open. A protected creature the spell affects succeeds with
   `withoutRoll: true`, and takes no damage where a success halves it; one the
-  save outcome doesn't name changes nothing. Wall of Fire, Wind Wall, Moonbeam, a lasting
-  spell's later saves and a spell with a single target don't offer the choice
-  yet, and a spell a glyph releases has none (ASSUMPTIONS A164).
+  save outcome doesn't name changes nothing. Wall of Fire, Wind Wall, Moonbeam,
+  Hellish Rebuke and Searing Smite don't offer the choice yet, and a spell a
+  glyph releases has none (ASSUMPTIONS A164).
 - Fixed: a wrong answer to whom Careful Spell protects or Heightened Spell
   hinders was accepted, and then no saving throw report was, so the cast could
   be neither finished nor cancelled. The answer is now refused as it is given,

@@ -506,3 +506,170 @@ test("a spell without a save refuses a choice of protected creatures", () => {
     });
   }
 });
+
+describe("Sculpt Spells beyond the cast's own area save", () => {
+  test("Sacred Flame asks for protected creatures with its target, and spares a chosen target", () => {
+    const session = evokerBattle();
+    const { state } = session;
+    const act = castAct(session, "sacred_flame", null);
+    const target = act.initialHoles.find(({ kind }) => kind === "targetChoice");
+    if (target === undefined) throw new Error("Expected the target.");
+    const protectionHole = protectedCreaturesHole(act.initialHoles);
+    // A cantrip is level 0: 1 plus its level is one creature.
+    expect(protectionHole).toMatchObject({ minTargets: 0, maxTargets: 1 });
+    const aimed = targetFill(target, skeletonId);
+
+    const save = (protectedIds: readonly CombatantId[]) =>
+      requireHole(
+        resolveBattleSubject({
+          state,
+          subject: act.subject,
+          fills: [aimed, protectedCreaturesFill(protectionHole, protectedIds)],
+        }),
+        "savingThrowOutcome",
+      );
+    const spared = save([skeletonId]);
+    expect(spared.targetAutomaticSuccesses).toEqual([skeletonId]);
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: act.subject,
+        fills: [
+          aimed,
+          protectedCreaturesFill(protectionHole, [skeletonId]),
+          savingThrowOutcomeFill(spared, [
+            { targetId: skeletonId, succeeded: true, withoutRoll: true },
+          ]),
+        ],
+      }),
+    );
+    expect(damageTaken(state, resolved.state, skeletonId)).toBe(0);
+
+    const unprotected = save([]);
+    expect(unprotected.targetAutomaticSuccesses).toBeUndefined();
+    expect(
+      asked(state, act.subject, [
+        aimed,
+        protectedCreaturesFill(protectionHole, []),
+        savingThrowOutcomeFill(unprotected, [
+          { targetId: skeletonId, succeeded: false, naturalD20: 2 },
+        ]),
+      ]).map(({ kind }) => kind),
+    ).toEqual(["rolledDice"]);
+  });
+
+  test("a creature protected from Gust of Wind succeeds on its later Line saves without rolling", () => {
+    const session = evokerBattle();
+    const act = castAct(session, "gust_of_wind", 2);
+    const protection = protectedCreaturesFill(
+      protectedCreaturesHole(act.initialHoles),
+      [fighterId, secondSkeletonId],
+    );
+    const save = requireHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [protection],
+      }),
+      "savingThrowOutcome",
+    );
+    const rolled = savingThrowOutcomeFill(save, [
+      { targetId: fighterId, succeeded: true, withoutRoll: true },
+      { targetId: skeletonId, succeeded: true, naturalD20: 18 },
+    ]);
+    const cast = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          protection,
+          {
+            ...rolled,
+            value: {
+              ...rolled.value,
+              area: {
+                kind: "directionalPersistentAreaArea",
+                areaId: gustOfWindAreaId,
+                directionId: gustOfWindNorthDirectionId,
+                originAnchorId: wizardId,
+                affectedTargetIds: [fighterId, skeletonId],
+                creaturePushes: [],
+              },
+            },
+          },
+        ],
+      }),
+    ).state;
+    // The second Skeleton is outside the Line: protecting it did nothing.
+    expect(
+      cast.combatants
+        .get(wizardId)
+        ?.activeEffects.flatMap((effect) =>
+          effect.kind === "directionalPersistentArea"
+            ? [effect.featureProtectedTargetIds]
+            : [],
+        ),
+    ).toEqual([[fighterId]]);
+    const lineSave = (state: BattleState) => {
+      const act = discoverBattleActCandidates(state).find(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "directionalPersistentAreaSave",
+      );
+      const hole = act?.initialHoles.find(
+        (candidate) => candidate.kind === "savingThrowOutcome",
+      );
+      if (act === undefined || hole?.kind !== "savingThrowOutcome") {
+        throw new Error("Expected the Line save.");
+      }
+      return { act, hole };
+    };
+
+    // The Skeleton (initiative 10) acts next, then the ally (initiative 9).
+    const skeletonTurn = requireResolved(
+      endTurn({ state: cast, actorId: wizardId }),
+    ).state;
+    expect(
+      lineSave(skeletonTurn).hole.targetAutomaticSuccesses,
+    ).toBeUndefined();
+    const allyTurn = requireResolved(
+      endTurn({ state: skeletonTurn, actorId: skeletonId }),
+    ).state;
+    const ally = lineSave(allyTurn);
+    expect(ally.hole.targetAutomaticSuccesses).toEqual([fighterId]);
+    const answer = (
+      outcome: Parameters<typeof savingThrowOutcomeFill>[1][number],
+    ) => {
+      const fill = savingThrowOutcomeFill(ally.hole, [outcome]);
+      return resolveBattleSubject({
+        state: allyTurn,
+        subject: ally.act.subject,
+        fills: [
+          {
+            ...fill,
+            value: {
+              ...fill.value,
+              area: {
+                kind: "directionalPersistentAreaArea",
+                areaId: gustOfWindAreaId,
+                directionId: gustOfWindNorthDirectionId,
+                originAnchorId: wizardId,
+                affectedTargetIds: [fighterId],
+                creaturePushes: [],
+              },
+            },
+          },
+        ],
+      });
+    };
+    expect(
+      answer({ targetId: fighterId, succeeded: true, naturalD20: 15 }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
+    });
+    expect(
+      answer({ targetId: fighterId, succeeded: true, withoutRoll: true }),
+    ).toMatchObject({ tag: "resolved" });
+  });
+});
