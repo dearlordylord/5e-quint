@@ -3211,7 +3211,8 @@ creatures the caster can see, as it does for Careful Spell.
 The choice comes before the save, and so before the table says which creatures
 the spell affects. A protected creature the save outcome doesn't name wasn't
 affected: protecting it did nothing, the choice isn't made again, and the cast
-goes on. When the choice is asked:
+goes on. The choices of Careful Spell and Heightened Spell read the same, and
+the Sorcery Points stay spent. When Sculpt Spells asks:
 
 - an Evocation spell whose casting makes the creatures in its area save asks as
   it is cast: Burning Hands, Fireball, Faerie Fire, Gust of Wind;

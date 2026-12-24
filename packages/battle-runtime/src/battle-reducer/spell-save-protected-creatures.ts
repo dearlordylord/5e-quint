@@ -59,7 +59,7 @@ export function spellSaveProtectedCreaturesHoleId(invocation: {
 }
 
 /** The other creatures on the battlefield that a spell can affect. */
-function creaturesTheSpellCanAffect(
+export function creaturesTheSpellCanAffect(
   state: BattleState,
   actorId: CombatantId,
 ): readonly CombatantId[] {
@@ -102,14 +102,25 @@ export function spellSaveProtectedCreaturesHole(
 }
 
 /** Why the chosen creatures don't answer the question, or null when they do. */
-export function spellSaveProtectedCreaturesSelectionIssue(
-  { minTargets, maxTargets, choices }: BattleSpellTargetListHole,
+export function creatureSelectionIssue(
+  {
+    minTargets,
+    maxTargets,
+    choices,
+  }: Pick<BattleSpellTargetListHole, "minTargets" | "maxTargets" | "choices">,
   targetIds: readonly CombatantId[],
 ): string | null {
-  return targetIds.length >= minTargets &&
+  if (
+    targetIds.length >= minTargets &&
     targetIds.length <= maxTargets &&
     new Set(targetIds).size === targetIds.length &&
     targetIds.every((targetId) => choices.includes(targetId))
-    ? null
-    : `Choose ${minTargets} to ${maxTargets} different creatures from: ${choices.join(", ") || "none"}.`;
+  ) {
+    return null;
+  }
+  const count =
+    minTargets === maxTargets
+      ? `${maxTargets} creature`
+      : `${minTargets} to ${maxTargets} different creatures`;
+  return `Choose ${count} from: ${choices.join(", ") || "none"}.`;
 }

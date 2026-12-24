@@ -26,6 +26,12 @@ true`, and takes no damage where a success halves it; one the save outcome
   doesn't name changes nothing. Wall of Fire, Wind Wall, Moonbeam, a lasting
   spell's later saves and a spell with a single target don't offer the choice
   yet, and a spell a glyph releases has none (ASSUMPTIONS A164).
+- Fixed: a wrong answer to whom Careful Spell protects or Heightened Spell
+  hinders was accepted, and then no saving throw report was, so the cast could
+  be neither finished nor cancelled. The answer is now refused as it is given,
+  with what is allowed, and a creature in an Antimagic Field is no longer among
+  the `choices`. A chosen creature that the save outcome doesn't name changes
+  nothing, where it refused the outcome before (ASSUMPTIONS A164).
 - A Monk of level 6 or higher has Empowered Strikes: each Unarmed Strike deals
   Force damage or its normal damage type. Discovery offers one act for each type
   on the Attack action, the Martial Arts Bonus Action and Flurry of Blows, and
