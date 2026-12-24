@@ -6,6 +6,18 @@ import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { bardCreationAtLevel } from "../../character-creation-runtime/src/bard-feature-sdk.test-support.ts";
+import { CLASS_PREPARED_SPELL_CHOICE_KEY } from "../../character-creation-runtime/src/phase1-manifest.ts";
+import {
+  classUnitId,
+  creationChoiceOptionId,
+  finalizeCharacterDraft,
+  SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
+} from "../../character-creation-runtime/src/index.ts";
+import {
+  completeSupportedProgressionDraft,
+  testProgression,
+  testUnitChoiceSourceKey,
+} from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
 import {
   battleSessionFromSheets,
   characterSheet,
@@ -17,8 +29,10 @@ import {
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import {
   attacksFrom,
+  castsAt,
   declines,
   noting,
+  rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
 import {
   type Answer,
@@ -35,27 +49,77 @@ const WIZARD = "wizard";
 const BARD = "bard";
 const FIGHTER = "fighter";
 const SKELETON = "skeleton";
+const SECOND_WIZARD = "second-wizard";
+const SORCERER = "sorcerer";
 const REACTION_REROLL = "failed_saving_throw_reaction_reroll";
+
+/** A Wizard 5 with Charm Person and Shield. */
+const wizardAt = (id: string, initiative: number) =>
+  characterSheet({
+    characterIdText: `character:${id}`,
+    combatantId: combatantId(id),
+    build: levelFiveWizardBuild({
+      preparedSpells: [unitId("charm_person"), unitId("shield")],
+    }),
+    initiative,
+  });
+
+/** A Sorcerer 3 with Charm Person and Heightened Spell. */
+function heighteningSorcerer(initiative: number) {
+  const sorcerer = classUnitId(unitId("class_sorcerer"));
+  const finalized = finalizeCharacterDraft({
+    draft: completeSupportedProgressionDraft({
+      draftId: "draft:countercharm-sorcerer",
+      unitLibrary,
+      progression: testProgression(unitLibrary, sorcerer, 3),
+      preferredOptionIdsBySource: {
+        [testUnitChoiceSourceKey(sorcerer, CLASS_PREPARED_SPELL_CHOICE_KEY)]: [
+          "charm_person",
+          "burning_hands",
+          "chromatic_orb",
+          "false_life",
+          "mage_armor",
+          "magic_missile",
+        ].map(creationChoiceOptionId),
+        [testUnitChoiceSourceKey(
+          unitId("sorcerer_metamagic"),
+          SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
+        )]: ["sorcerer_heightened_spell", "sorcerer_empowered_spell"].map(
+          creationChoiceOptionId,
+        ),
+      },
+    }),
+    unitLibrary,
+  });
+  if (finalized.tag !== "ready") throw new Error("Expected a legal Sorcerer.");
+  return characterSheet({
+    characterIdText: "character:sorcerer",
+    combatantId: combatantId(SORCERER),
+    build: finalized.build,
+    initiative,
+    unitLibrary,
+  });
+}
 
 /**
  * A Wizard 5 with Charm Person and Shield, a Bard 7, a Fighter 5 and a
- * Skeleton.
+ * Skeleton, with anyone else who plays.
  */
-function countercharmBattle(): Battle {
+function countercharmBattle({
+  bardInitiative = 15,
+  others = [],
+}: {
+  readonly bardInitiative?: number;
+  readonly others?: readonly ReturnType<typeof characterSheet>[];
+} = {}): Battle {
   const characters = [
-    characterSheet({
-      characterIdText: "character:wizard",
-      combatantId: combatantId(WIZARD),
-      build: levelFiveWizardBuild({
-        preparedSpells: [unitId("charm_person"), unitId("shield")],
-      }),
-      initiative: 20,
-    }),
+    ...others,
+    wizardAt(WIZARD, 20),
     characterSheet({
       characterIdText: "character:bard",
       combatantId: combatantId(BARD),
       build: bardCreationAtLevel(7, unitLibrary).build,
-      initiative: 15,
+      initiative: bardInitiative,
     }),
     characterSheet({
       characterIdText: "character:fighter",
@@ -101,38 +165,37 @@ const SpellTargetListHoleSchema = Schema.Struct({
   ),
 });
 
-/** Charm Person's one target, which the table says is hostile to the caster. */
-const charmsOne =
-  (targetId: string): Answer =>
+/** Charm Person's targets, and whether they are hostile to the caster. */
+const charms =
+  (targetIds: readonly string[], targetIsHostileToCaster = true): Answer =>
   (hole) => {
     if (hole.kind !== "spellTargetList") return undefined;
     const { spellTargetSpatialFactRequest: request, relationshipFactRequest } =
       Schema.decodeUnknownSync(SpellTargetListHoleSchema)(hole);
     return {
-      value: { targetIds: [targetId] },
+      value: { targetIds },
       ...(relationshipFactRequest === undefined
         ? {}
         : {
-            relationshipFacts: [
-              {
-                kind: relationshipFactRequest.kind,
-                casterId: relationshipFactRequest.casterId,
-                targetId,
-                sourceProcedureRef: relationshipFactRequest.sourceProcedureRef,
-                targetIsHostileToCaster: true,
-              },
-            ],
+            relationshipFacts: targetIds.map((targetId) => ({
+              kind: relationshipFactRequest.kind,
+              casterId: relationshipFactRequest.casterId,
+              targetId,
+              sourceProcedureRef: relationshipFactRequest.sourceProcedureRef,
+              targetIsHostileToCaster,
+            })),
           }),
-      spatialFacts: [
-        {
-          kind: "spellTarget",
-          casterId: request.casterId,
-          targetId,
-          sourceProcedureRef: request.sourceProcedureRef,
-        },
-      ],
+      spatialFacts: targetIds.map((targetId) => ({
+        kind: "spellTarget",
+        casterId: request.casterId,
+        targetId,
+        sourceProcedureRef: request.sourceProcedureRef,
+      })),
     };
   };
+
+/** Charm Person's one target, which the table says is hostile to the caster. */
+const charmsOne = (targetId: string): Answer => charms([targetId]);
 
 const twoD20s = (first: number, second: number) => ({
   tag: "multiple",
@@ -172,6 +235,48 @@ const countercharm = (d20TestRoll: Json, succeeded: boolean): Json => ({
   reactorId: BARD,
   replacement: { succeeded, d20TestRoll },
 });
+
+const declinesCountercharm: Json = {
+  kind: "decline",
+  effectKind: REACTION_REROLL,
+};
+
+const OffersSchema = Schema.Struct({
+  failedSavingThrowReactionRerolls: Schema.NonEmptyArray(
+    Schema.Struct({ rollerId: Schema.String }),
+  ),
+});
+
+/**
+ * Both creatures fail Charm Person's save, and each one's Countercharm
+ * question gets its decision.
+ */
+function bothFail(decisions: Readonly<Record<string, Json>>): Answer {
+  const decided = new Map<string, Json>();
+  return (hole) => {
+    if (hole.kind !== "savingThrowOutcome") return undefined;
+    if (offersCountercharm(hole)) {
+      const [{ rollerId }] =
+        Schema.decodeUnknownSync(OffersSchema)(
+          hole,
+        ).failedSavingThrowReactionRerolls;
+      const decision = decisions[rollerId];
+      if (decision !== undefined) decided.set(rollerId, decision);
+    }
+    return {
+      value: {
+        outcomes: Object.keys(decisions).map((targetId) => {
+          const decision = decided.get(targetId);
+          return {
+            ...failedSave,
+            targetId,
+            ...(decision === undefined ? {} : { d20TestRerolls: [decision] }),
+          };
+        }),
+      },
+    };
+  };
+}
 
 const rolledD20 = (naturalD20: number) => ({ tag: "single", naturalD20 });
 
@@ -294,6 +399,25 @@ async function reactionOf(
   )?.reactionAvailable;
 }
 
+/** The creature whose turn it is readies the spell for a failed save. */
+async function readiesForFailedSave(
+  table: Table,
+  spell: string,
+): Promise<void> {
+  await table.act(
+    ({ label, summary }) =>
+      summary.includes(spell) && /failed save/iu.test(`${label} ${summary}`),
+    [],
+  );
+  await table.endTurn();
+}
+
+/** Charm Person with a level 2 slot, which lets it charm two creatures. */
+function castsAtLevelTwo(): Parameters<Table["act"]>[0] {
+  let seen = 0;
+  return (act) => act.summary.startsWith("Use Charm Person") && ++seen === 2;
+}
+
 /** The responder lets the Reaction window pass, as this surface does. */
 async function declinesReaction(
   table: Table,
@@ -393,14 +517,130 @@ describe.each(SURFACES)("Countercharm on the %s surface", (surface) => {
 
   it("leaves the Bard Charmed when the Bard declines Countercharm", async () => {
     await Table.play(surface, countercharmBattle(), async (table) => {
+      const questions: Json[] = [];
       const declined = await table.act(casts("Charm Person"), [
+        noting(questions),
         charmsOne(BARD),
-        savesWith({ kind: "decline", effectKind: REACTION_REROLL }),
+        savesWith(declinesCountercharm),
       ]);
+      expect(questions.some(offersCountercharm)).toBe(true);
       expect(declined.operation.result.result?.tag).toBe("resolved");
       expect(reactionIsAvailable(declined, BARD)).toBe(true);
       expect(await conditionsOf(table, BARD)).toContain("charmed");
+      await table.goesOn();
     });
+  });
+
+  it("keeps the Bard's decline when the Bard spends the Reaction on a readied spell after it", async () => {
+    await Table.play(
+      surface,
+      countercharmBattle({ bardInitiative: 25 }),
+      async (table) => {
+        await readiesForFailedSave(table, "Dissonant Whispers");
+        const offered = await table.act(casts("Charm Person"), [
+          charmsOne(BARD),
+          savesWith(declinesCountercharm),
+        ]);
+        const released = await table.react(offered, "releaseReadiedSpell", [
+          castsAt(SKELETON),
+          (hole) =>
+            hole.kind === "savingThrowOutcome"
+              ? {
+                  value: {
+                    outcomes: [
+                      {
+                        targetId: SKELETON,
+                        succeeded: true,
+                        d20TestRoll: rolledD20(18),
+                      },
+                    ],
+                  },
+                }
+              : undefined,
+          rollsSpellDamage(1, 1, 1),
+        ]);
+        expect(released.operation.result.result?.tag).toBe("resolved");
+        expect(reactionIsAvailable(released, BARD)).toBe(false);
+        expect(await conditionsOf(table, BARD)).toContain("charmed");
+        await table.goesOn();
+      },
+    );
+  });
+
+  it("keeps the Bard's decline for itself when its Reaction rerolls the Fighter's save", async () => {
+    await Table.play(
+      surface,
+      countercharmBattle({ others: [wizardAt(SECOND_WIZARD, 25)] }),
+      async (table) => {
+        await readiesForFailedSave(table, "Ray of Frost");
+        const offered = await table.act(castsAtLevelTwo(), [
+          charms([BARD, FIGHTER]),
+          bothFail({
+            [BARD]: declinesCountercharm,
+            [FIGHTER]: {
+              ...countercharm(twoD20s(4, 2), false),
+              reactorWithinRange: true,
+            },
+          }),
+        ]);
+        expect(offeredCommands(offered)).toContain("releaseReadiedSpell");
+        const passed = await declinesReaction(
+          table,
+          surface,
+          offered,
+          SECOND_WIZARD,
+        );
+        expect(passed.operation.result.result?.tag).toBe("resolved");
+        expect(reactionIsAvailable(passed, BARD)).toBe(false);
+        expect(await conditionsOf(table, BARD)).toContain("charmed");
+        expect(await conditionsOf(table, FIGHTER)).toContain("charmed");
+        await table.goesOn();
+      },
+    );
+  });
+
+  // playing-the-game.md:409: a roll with both Advantage and Disadvantage has
+  // neither, "and you roll one d20."
+  it("rerolls a save with Disadvantage on one d20", async () => {
+    await Table.play(
+      surface,
+      countercharmBattle({ others: [heighteningSorcerer(25)] }),
+      async (table) => {
+        const fails = {
+          targetId: FIGHTER,
+          succeeded: false,
+          d20TestRoll: { ...twoD20s(3, 2), rollMode: "disadvantage" },
+        };
+        const reroll = {
+          ...countercharm(rolledD20(17), true),
+          reactorWithinRange: true,
+        };
+        const rerolled = await table.act(
+          ({ label }) => label === "Charm Person — Heightened Spell",
+          [
+            charms([FIGHTER], false),
+            (hole) =>
+              hole.kind === "targetChoice" ? { value: FIGHTER } : undefined,
+            (hole) =>
+              hole.kind === "savingThrowOutcome"
+                ? {
+                    value: {
+                      outcomes: [
+                        offersCountercharm(hole)
+                          ? { ...fails, d20TestRerolls: [reroll] }
+                          : fails,
+                      ],
+                    },
+                  }
+                : undefined,
+          ],
+        );
+        expect(rerolled.operation.result.result?.tag).toBe("resolved");
+        expect(reactionIsAvailable(rerolled, BARD)).toBe(false);
+        expect(await conditionsOf(table, FIGHTER)).not.toContain("charmed");
+        await table.goesOn();
+      },
+    );
   });
 
   // classes.md:916: "If you or a creature within 30 feet of you fails a
@@ -458,7 +698,7 @@ describe.each(SURFACES)("Countercharm on the %s surface", (surface) => {
             value: { outcomes: [outcome] },
           }),
         );
-      const reroll = {
+      const reroll: Json = {
         ...countercharm(twoD20s(17, 9), true),
         reactorWithinRange: true,
       };

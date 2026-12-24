@@ -570,6 +570,7 @@ function savingThrowOutcomeRollChecks(
               outcome.targetId,
             ),
             committedReactorIds: [...committedReactorIds],
+            recorded: input.recorded,
           };
     const reactorId =
       outcome.withoutRoll === true

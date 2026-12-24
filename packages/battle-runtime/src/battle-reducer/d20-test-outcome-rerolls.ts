@@ -364,6 +364,8 @@ export function d20TestOutcomeRerolls<T extends BattleD20TestOutcome>(
             source: "failedSavingThrowReaction" as const,
             issue: failedSavingThrowReactionRerollIssue({
               options: reactionOptions,
+              recorded:
+                input.failedSavingThrowReactionReroll?.recorded === true,
               succeeded: roll.succeeded,
               decision: reaction,
             }),

@@ -63,6 +63,11 @@ export type FailedSavingThrowReactionRerollContext = {
   readonly rollerRollMode: AttackRollMode | undefined;
   /** Reactors an earlier outcome of the same fill already took the reroll from. */
   readonly committedReactorIds: readonly CombatantId[];
+  /**
+   * Whether a replayed subject had this answer before its Reaction window. A
+   * decline made then stands, whatever the Reaction was spent on since.
+   */
+  readonly recorded: boolean;
 };
 
 /**
@@ -179,13 +184,14 @@ function newRollHasMode(
 export function failedSavingThrowReactionRerollIssue(input: {
   readonly options: readonly BattleFailedSavingThrowReactionRerollOption[];
   readonly succeeded: boolean;
+  readonly recorded: boolean;
   readonly decision: BattleFailedSavingThrowReactionRerollDecision;
 }): string | null {
   const { decision } = input;
   if (input.succeeded)
     return FAILED_SAVING_THROW_REACTION_REROLL_NOT_FAILED_MESSAGE;
   if (decision.kind === "decline")
-    return input.options.length > 0
+    return input.recorded || input.options.length > 0
       ? null
       : FAILED_SAVING_THROW_REACTION_REROLL_UNAVAILABLE_MESSAGE;
   const option = input.options.find(
