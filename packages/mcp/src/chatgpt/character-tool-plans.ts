@@ -124,6 +124,11 @@ export const CHATGPT_CHARACTER_TOOLS = {
     description:
       "Apply the selected armor, shield, and weapon loadout changes to an available Character Session.",
   },
+  spend_limited_use: {
+    family: "characterMutations",
+    description:
+      "Spend one use of a feature that the character uses on itself with a Bonus Action, such as Rage, outside Battle. The next Battle starts with the uses that are left.",
+  },
   spend_spell_access_free_cast: {
     family: "characterMutations",
     description:
