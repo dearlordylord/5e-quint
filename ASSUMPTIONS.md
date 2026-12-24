@@ -2973,8 +2973,11 @@ target.
 - The size limits count when the attack hits. A later change of size detaches or
   uncovers nothing.
 - The Cloaker halves what is left of the damage after its own Resistances,
-  Immunities and Vulnerabilities. Its target takes exactly that amount, with no
-  Resistance of its own, even from the blow that kills the Cloaker.
+  Immunities and Vulnerabilities. "The same amount of damage" is read as that
+  halved amount. Its target takes exactly that, with no Resistance of its own,
+  even from the blow that kills the Cloaker. The target makes its own save to
+  maintain Concentration, and can use Relentless Endurance wherever the battle
+  offers it to the creature that is dealt the damage.
 - A Darkmantle that is attached but doesn't cover its target covers it on a later
   hit with Advantage, which being attached gives it.
 - A covered creature suffocates at once, with no breath to hold. It gains a level

@@ -77,6 +77,7 @@ import {
   isEnemyZeroHitPointTemporaryHitPointChoice,
   DamageRelationshipDecisionsByHole,
 } from "./damage-relationship-decisions.ts";
+import { answersSharedDamageDisposition } from "./shared-damage-disposition.ts";
 import {
   ATTACK_HIT_SPELL_CAST_REACTION_FACTS_FILLED_TWICE_MESSAGE,
   parseSpellCastReactionFactsFill,
@@ -1248,6 +1249,8 @@ function processAttackDamageDispositionFill(
   fill: Extract<BattleFill, { readonly kind: "attackDamageDisposition" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
+  // Read with the damage relationship answers, once the damage is dealt.
+  if (answersSharedDamageDisposition(fill)) return null;
   if (fill.holeId === ATTACK_DAMAGE_DISPOSITION_HOLE_ID) {
     return rememberSelectedAttackFill(
       context.damageDispositionFilled ? context.damageDisposition : undefined,

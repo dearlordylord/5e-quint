@@ -158,6 +158,10 @@ import {
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
   fillsMatchingHoleIds,
 } from "./damage-apply.ts";
+import {
+  sharedDamageDispositionHoles,
+  sharedDamageDispositions,
+} from "./shared-damage-disposition.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
   battleDamageTargets,
@@ -3089,8 +3093,8 @@ function glyphExplosiveRuneDamageLifecycleCheck(input: {
     return { tag: "invalid", reason: "concentrationSavingThrowMismatch" };
   }
 
-  const damageDispositionHoles = damageLifecycleTargets.flatMap(
-    ({ target, damage }) => {
+  const damageDispositionHoles = [
+    ...damageLifecycleTargets.flatMap(({ target, damage }) => {
       const hole = zeroHitPointReplacementDispositionHole({
         state: input.state,
         damageSourceId: input.effect.sourceCombatantId,
@@ -3098,8 +3102,16 @@ function glyphExplosiveRuneDamageLifecycleCheck(input: {
         damageAmount: damage.damageAmount,
       });
       return hole === null ? [] : [hole];
-    },
-  );
+    }),
+    ...damageLifecycleTargets.flatMap(({ target, damage }) =>
+      sharedDamageDispositionHoles({
+        state: input.state,
+        target,
+        damageAmount: damage.damageAmount,
+        damageEventHoleId: damageRollHole.holeId,
+      }),
+    ),
+  ];
   const damageDispositionValidation = damageDispositionFillsValidation({
     holes: damageDispositionHoles,
     fills: areaMembership.damageDispositions,
@@ -3384,6 +3396,13 @@ function applyGlyphExplosiveRuneDamage(input: {
         areaMembership.damageDispositions,
         targetId,
       ),
+      sharedDamageDispositions: sharedDamageDispositions({
+        state,
+        target: spellReduction.target,
+        damageAmount,
+        damageEventHoleId: input.lifecycle.damageRollHoleId,
+        fills: areaMembership.damageDispositions,
+      }),
       damageSourceId: input.effect.sourceCombatantId,
       concentrationSavingThrow: concentrationSavingThrowFillForDamagedTarget(
         concentrationFills,

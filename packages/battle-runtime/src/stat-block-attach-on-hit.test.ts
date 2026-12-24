@@ -562,6 +562,42 @@ describe("battle runtime: a cloaker on its target", () => {
     }
   });
 
+  test("a blow that would drop its target offers Relentless Endurance", () => {
+    const orc = { unit: unitLibrary.requireUnit(orcRelentlessEnduranceUnitId) };
+    const hit = attached(
+      "cloaker",
+      undefined,
+      battle("cloaker", {
+        seed: {
+          currentHp: 15,
+          resources: [orc],
+          characterUnitRefs: [
+            {
+              ...orc,
+              supportProfiles: [ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE],
+            },
+          ],
+        },
+      }),
+    );
+    const turn = afterTurnOf(hit, goblinId);
+    const asked = requireHole(struck(turn), "attackDamageDisposition");
+    if (asked.kind !== "attackDamageDisposition") return failNoEffect();
+    const after = asked.choices.map((choice) => {
+      const { state } = requireResolved(
+        struck(turn, [attackDamageDispositionFill(asked, choice)]),
+      );
+      return [choice.kind, requireCombatant(state, fighterId).hp];
+    });
+
+    expect(asked.targetId).toBe(fighterId);
+    expect(pendingHolesRoundTrip(struck(turn))).toEqual([asked]);
+    expect(after).toEqual([
+      ["ordinaryDamage", 0],
+      ["zeroHitPointReplacement", 1],
+    ]);
+  });
+
   test("a blow lands in full once its target is dead", () => {
     const free = afterTurnOf(battle("cloaker"), goblinId);
     const full = monsterHpLost(free, requireResolved(struck(free)).state);

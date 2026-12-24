@@ -55,7 +55,7 @@ import {
 import {
   resolveDamageRelationshipApplication,
   damageRelationshipFillBelongsToEvent,
-  isEnemyZeroHitPointTemporaryHitPointChoice,
+  isDamageRelationshipAnswer,
 } from "./damage-relationship-decisions.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
@@ -701,9 +701,7 @@ export function withMarkedAttackDamage<
   const featureFills = input.fills.filter(belongsToMarkedSecondaryDamage);
   const relatedFills = input.fills.filter(
     (fill) =>
-      !belongsToMarkedSecondaryDamage(fill) &&
-      (fill.kind === "damageRelationshipDecisions" ||
-        isEnemyZeroHitPointTemporaryHitPointChoice(fill)),
+      !belongsToMarkedSecondaryDamage(fill) && isDamageRelationshipAnswer(fill),
   );
   const consumedRelationships = new Set<BattleFill>();
   const relationshipEvents = new Set<BattleHoleId>();

@@ -548,6 +548,12 @@ function battleCreatureStateAfterHitPointIncrease(
   );
 }
 
+/** What a creature sharing the damage chose for its drop to 0 Hit Points. */
+export type SharedDamageDispositions = ReadonlyMap<
+  CombatantId,
+  BattleAttackDamageDisposition
+>;
+
 export type BattleHitPointDamageApplication = {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
@@ -563,6 +569,7 @@ export type BattleHitPointDamageApplication = {
     | Extract<BattleFill, { readonly kind: "concentrationSavingThrow" }>
     | undefined;
   readonly linkedDefenseResistanceDamageShareConcentrationSavingThrows?: readonly ConcentrationSavingThrowFill[];
+  readonly sharedDamageDispositions?: SharedDamageDispositions;
   readonly saveGatedConditionDamageRepeatSave: SaveGatedConditionDamageRepeatSaveContext;
   readonly spatialFacts?: readonly BattleTargetSpatialFact[];
   readonly relationshipDecisions?: BattleDamageRelationshipDecisions;
@@ -841,6 +848,7 @@ export function finishBattleHitPointDamage(
           concentrationSavingThrows:
             input.linkedDefenseResistanceDamageShareConcentrationSavingThrows ??
             [],
+          dispositions: input.sharedDamageDispositions,
           saveGatedConditionDamageRepeatSave:
             input.saveGatedConditionDamageRepeatSave,
         })
@@ -1098,6 +1106,7 @@ function applyLinkedDefenseResistanceDamageShareDamageShare(input: {
   readonly damageAmount: number;
   readonly damageTypes: readonly DamageType[];
   readonly concentrationSavingThrows: readonly ConcentrationSavingThrowFill[];
+  readonly dispositions: SharedDamageDispositions | undefined;
   readonly saveGatedConditionDamageRepeatSave: SaveGatedConditionDamageRepeatSaveContext;
 }): BattleState {
   return creaturesTakingTheSameDamage(input.state, input.target).reduce(
@@ -1124,6 +1133,7 @@ function applyLinkedDefenseResistanceDamageShareDamageShare(input: {
         damageTypes: input.damageTypes,
         deathFailuresAtZeroHp: 1,
         concentrationSavingThrow,
+        damageDisposition: input.dispositions?.get(combatantId),
         saveGatedConditionDamageRepeatSave:
           input.saveGatedConditionDamageRepeatSave,
         suppressLinkedDefenseResistanceDamageShareDamageShare: true,
@@ -1138,7 +1148,7 @@ function applyLinkedDefenseResistanceDamageShareDamageShare(input: {
  * Warding Bond, the creature it holds if it is a Cloaker or an Animated Rug,
  * and those who warded that creature. Each takes it once.
  */
-function creaturesTakingTheSameDamage(
+export function creaturesTakingTheSameDamage(
   state: BattleState,
   target: BattleCreatureState,
 ): readonly BattleCreatureState[] {

@@ -226,6 +226,7 @@ import {
   breakBattleConcentration,
   concentrationSavingThrowHole,
   damageLifecycleConcentrationSavingThrowHoles,
+  type SharedDamageDispositions,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
   deathSavingThrowHole,
@@ -235,6 +236,10 @@ import {
   statBlockRechargeRollHole,
   creatureAfterHeadsGrow,
 } from "./damage-apply.ts";
+import {
+  sharedDamageDispositionHoles,
+  sharedDamageDispositions,
+} from "./shared-damage-disposition.ts";
 import { creatureHeadsAtTurnStart } from "./multiple-heads.ts";
 import {
   activeDruidWildShape,
@@ -2267,6 +2272,7 @@ function applySpellTurnStartDamage(
     { readonly kind: "concentrationSavingThrow" }
   >[],
   damageDisposition: ReturnType<typeof damageDispositionForTarget>,
+  sharedDispositions: SharedDamageDispositions,
   saveGatedConditionWithRepeatDamageRepeatSaves: readonly Extract<
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
@@ -2281,6 +2287,7 @@ function applySpellTurnStartDamage(
       concentrationSavingThrow,
       linkedDefenseResistanceDamageShareConcentrationSavingThrows,
       damageDisposition,
+      sharedDamageDispositions: sharedDispositions,
       saveGatedConditionDamageRepeatSave: {
         kind: "repeatSave",
         fills: saveGatedConditionWithRepeatDamageRepeatSaves,
@@ -3962,6 +3969,13 @@ function applyResolvedStartTurnDamageOccurrence(input: {
       input.exactDispositionFills,
       input.target.combatantId,
     ),
+    sharedDamageDispositions({
+      state: input.input.state,
+      target: input.target,
+      damageAmount: input.damageAmount,
+      damageEventHoleId: input.roll.holeId,
+      fills: input.exactDispositionFills,
+    }),
     input.exactHideousFills,
     input.damageOccurrenceKey,
   );
@@ -4078,7 +4092,15 @@ function projectEndTurnSpellDamageOccurrence(
         damageAmount,
         damageOccurrenceKey,
       }),
-    dispositionHoles: disposition === null ? [] : [disposition],
+    dispositionHoles: [
+      ...(disposition === null ? [] : [disposition]),
+      ...sharedDamageDispositionHoles({
+        state,
+        target,
+        damageAmount,
+        damageEventHoleId: roll.holeId,
+      }),
+    ],
   };
 }
 
@@ -4139,6 +4161,13 @@ function applyEndTurnSpellDamageOccurrence(
       rawDispositionFills,
       actorId,
     ),
+    sharedDamageDispositions: sharedDamageDispositions({
+      state,
+      target: occurrence.target,
+      damageAmount: damage.damageAmount,
+      damageEventHoleId: occurrence.roll.holeId,
+      fills: rawDispositionFills,
+    }),
     saveGatedConditionDamageRepeatSave: {
       kind: "repeatSave",
       fills: saveGatedConditionWithRepeatLifecycleFills,
@@ -5363,19 +5392,27 @@ function startTurnDamageDispositionHoles(
   const occurrenceId =
     spellTurnStartDamageOccurrenceOption(effect).occurrenceId;
   const key = `battle:spell-turn-start-damage-disposition:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${occurrenceId}`;
+  const { damageAmount } = spellTurnStartDamage(state, target, effect, roll);
   const hole = zeroHitPointReplacementDispositionHole({
     state,
     damageSourceId: effect.sourceCombatantId,
     target,
-    damageAmount: spellTurnStartDamage(state, target, effect, roll)
-      .damageAmount,
+    damageAmount,
     holeKey: {
       holeId: holeId(key),
       holeInstanceKey: holeInstanceKey(key),
       label: "Start-turn damage disposition",
     },
   });
-  return hole === null ? [] : [hole];
+  return [
+    ...(hole === null ? [] : [hole]),
+    ...sharedDamageDispositionHoles({
+      state,
+      target,
+      damageAmount,
+      damageEventHoleId: roll.holeId,
+    }),
+  ];
 }
 
 function expireEndOfTurnEffects(
