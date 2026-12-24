@@ -132,14 +132,18 @@ export function brutalStrikeOnAttackRoll(
   return unsettled ?? settledBrutalStrike(input, selection, replayedPending);
 }
 
-/** An answer to a Brutal Strike the attack roll isn't offered, or null. */
+/**
+ * A Brutal Strike taken on an attack roll that isn't offered it, or null. One
+ * declined changes nothing, and a roll replayed after a Reaction to its hit
+ * brings that answer along.
+ */
 function decisionWithoutBrutalStrikeOffer(
   { state, fillSet }: BrutalStrikeAttackRollInput,
   selection: BrutalStrikeSelection | null,
   replayedPending: BrutalStrikePending | null,
 ): UnsettledBrutalStrike | null {
   const decision = fillSet.brutalStrikeDecision?.value;
-  if (decision === undefined) return null;
+  if (decision === undefined || decision === "decline") return null;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (selection === null || replayedPending === null || decision !== "use") {
     return {
