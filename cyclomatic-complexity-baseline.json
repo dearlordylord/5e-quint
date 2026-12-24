@@ -18,7 +18,6 @@
     "packages/battle-runtime/src/battle-act-composition.ts": {
       "module/binding:directSpellProcedurePresentationText": 13,
       "module/binding:intrinsicActPresentation": 11,
-      "module/binding:intrinsicActPresentationText": 10,
       "module/binding:intrinsicSubjectPresentation": 11,
       "module/binding:procedurePresentationJoin": 21
     },

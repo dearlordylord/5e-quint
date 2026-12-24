@@ -484,28 +484,10 @@ function intrinsicActPresentationText(
     );
     if (presentation !== undefined) return presentation;
   }
-  if (
-    subject.tag === "runtimeCommand" &&
-    subject.command === "persistentAreaSaveDamageSave"
-  ) {
-    return areaReportPresentationText(state, context, subject);
-  }
   if (subject.tag === "runtimeCommand") {
-    const spellCommandPresentation = runtimeSpellCommandPresentationText(
+    const presentation = runtimeCommandPresentationText(
       state,
       context,
-      subject,
-    );
-    if (spellCommandPresentation !== undefined) {
-      return spellCommandPresentation;
-    }
-  }
-  if (
-    subject.tag === "runtimeCommand" &&
-    subject.command === "fixedCostMovementReplacement"
-  ) {
-    const presentation = fixedCostMovementReplacementPresentationText(
-      state,
       subject,
     );
     if (presentation !== undefined) return presentation;
@@ -518,6 +500,20 @@ function intrinsicActPresentationText(
   if (statBlockText !== undefined) return statBlockText;
   const label = intrinsicActPresentationLabel(subject);
   return { label, summary: `Use ${label}.` };
+}
+
+/** The words of a command that a spell stands behind, if any. */
+function runtimeCommandPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: RuntimeCommandSubject,
+): { readonly label: string; readonly summary: string } | undefined {
+  if (subject.command === "persistentAreaSaveDamageSave") {
+    return areaReportPresentationText(state, context, subject);
+  }
+  return subject.command === "fixedCostMovementReplacement"
+    ? fixedCostMovementReplacementPresentationText(state, subject)
+    : runtimeSpellCommandPresentationText(state, context, subject);
 }
 
 function statBlockProcedurePresentationText(
