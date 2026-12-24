@@ -52,6 +52,11 @@
   refuse the choice. An area spell's opening hole doesn't count Blindsight or
   Truesight yet (ASSUMPTIONS A164). Careful Spell still offers every creature the
   spell can affect.
+- The creation question for a Bard's prepared spells says how many of them may
+  come from other classes' lists (Magical Secrets): the hole has
+  `addedSpellListOptions` with `max` and the `optionIds` it counts. An answer with
+  more is refused with the number while the question is open. Before, it was
+  accepted, and the character couldn't be finished or corrected.
 - Fixed: a Bard who took Alarm, Arcane Lock, Create or Destroy Water, Floating
   Disk, Gentle Repose, Goodberry, Phantom Steed or Purify Food and Drink through
   Magical Secrets couldn't enter any battle. The battle leaves such a spell out,

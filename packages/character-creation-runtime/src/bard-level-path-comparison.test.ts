@@ -18,6 +18,9 @@ import {
   type ClassLevelPathScenario,
 } from "./class-level-path-comparison.test-support.ts";
 import {
+  createCharacterDraft,
+  discoverCreationHoles,
+  fillCreationHoles,
   restoreCharacterBuild,
   retainCharacterBuild,
   type CharacterBuild,
@@ -174,6 +177,50 @@ describe("Bard 10 direct creation: Magical Secrets", () => {
     ).toThrow("Not enough supported options");
   });
 
+  test("the question says how many spells may come from the other lists, from level 10 on", () => {
+    const limitAt = (classLevel: 9 | 10) => {
+      const created = createCharacterDraft({ unitLibrary });
+      const [progression] = discoverCreationHoles({
+        draft: created,
+        unitLibrary,
+      });
+      if (progression === undefined) throw new Error("Expected a class path.");
+      return fillCreationHoles({
+        draft: created,
+        unitLibrary,
+        expectedRevision: created.revision,
+        fills: [
+          {
+            kind: "progression",
+            holeId: progression.holeId,
+            classPath: [
+              bard.classUnitId,
+              ...Array<typeof bard.classUnitId>(classLevel - 1).fill(
+                bard.classUnitId,
+              ),
+            ],
+          },
+        ],
+      }).holes.flatMap((hole) =>
+        hole.kind === "choice" && hole.addedSpellListOptions !== undefined
+          ? [hole.addedSpellListOptions]
+          : [],
+      );
+    };
+    expect(limitAt(9)).toEqual([]);
+    expect(limitAt(10)).toEqual([
+      {
+        max: 2,
+        optionIds: expect.arrayContaining([
+          "fireball",
+          "revivify",
+          "goodberry",
+        ]),
+      },
+    ]);
+    expect(limitAt(10)[0]?.optionIds).not.toContain("sleep");
+  });
+
   test("rejects more added-list spells than one gain and one replacement", () => {
     expect(() =>
       createClassLevelPathBuild(
@@ -184,6 +231,6 @@ describe("Bard 10 direct creation: Magical Secrets", () => {
         unitLibrary,
         10,
       ),
-    ).toThrow("preparedSpellListExpansionExceeded");
+    ).toThrow("expected at most 2, got 3");
   });
 });

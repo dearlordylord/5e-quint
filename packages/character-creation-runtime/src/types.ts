@@ -1155,6 +1155,15 @@ export type ProgressionCreationHole = {
   }[];
 };
 
+/**
+ * The options that a feature takes from other classes' spell lists, and how many
+ * of them may be among the chosen ones.
+ */
+export type AddedSpellListOptions = {
+  readonly max: number;
+  readonly optionIds: readonly CreationChoiceOptionId[];
+};
+
 export type CreationHole =
   | ProgressionCreationHole
   | {
@@ -1163,6 +1172,7 @@ export type CreationHole =
       readonly source: ChoiceCreationHoleSource;
       readonly cardinality: ChoiceCardinality;
       readonly options: readonly CreationChoiceOption[];
+      readonly addedSpellListOptions?: AddedSpellListOptions;
     }
   | {
       readonly kind: "abilityScores";

@@ -210,11 +210,24 @@ export function creationInputGuidance(holes: readonly CreationHole[]) {
     return {
       holeId: hole.holeId,
       fillSchema,
-      instructions: isEldritchInvocationHole(hole)
-        ? `${submitInstructions} ${eldritchInvocationInstructions}`
-        : submitInstructions,
+      instructions: [
+        submitInstructions,
+        ...(isEldritchInvocationHole(hole)
+          ? [eldritchInvocationInstructions]
+          : []),
+        ...addedSpellListInstructions(hole),
+      ].join(" "),
     };
   });
+}
+
+function addedSpellListInstructions(hole: CreationHole): readonly string[] {
+  if (hole.kind !== "choice" || hole.addedSpellListOptions === undefined)
+    return [];
+  const { max } = hole.addedSpellListOptions;
+  return [
+    `At most ${max} of the chosen spells may come from other classes' spell lists. The hole's addedSpellListOptions.optionIds names those spells; every other option is on the class's own list.`,
+  ];
 }
 
 function isEldritchInvocationHole({ source }: CreationHole): boolean {

@@ -5,6 +5,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Result } from "effect";
 
 import { createMcpApplicationServices } from "../src/composition-root.ts";
+import type { McpToolSurface } from "../src/mcp-tool-surface.ts";
 import { decodePrincipalId } from "../src/play-session-access.ts";
 import { createDndMcpProtocolServer } from "../src/protocol-server.ts";
 import { openSqlitePlaySessionRepository } from "../src/recoverable-play-session.ts";
@@ -25,6 +26,7 @@ export type AcceptanceConnection = Awaited<
 export async function connectToSavedPlaySessions(
   databasePath: string,
   principalIdText: string,
+  toolSurface?: McpToolSurface,
 ) {
   const services = createMcpApplicationServices();
   const repository = openSqlitePlaySessionRepository(databasePath, services);
@@ -36,6 +38,7 @@ export async function connectToSavedPlaySessions(
   const { server } = createDndMcpProtocolServer(services, undefined, {
     playSessionRepository: repository.success,
     requestIdentity: { tag: "authenticated", principalId: principal.success },
+    ...(toolSurface === undefined ? {} : { toolSurface }),
   });
   const client = new Client({
     name: "dnd-saved-play-session-client",

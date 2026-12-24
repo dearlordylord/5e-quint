@@ -8,6 +8,7 @@ import {
   loadoutSourceHoleIdText,
   unitChoiceSourceUnitIdFromUnitId,
   unitChoiceSourceHoleIdText,
+  type AddedSpellListOptions,
   type BackgroundAbilityScoreIncreaseSelection,
   INITIAL_PROGRESSION_DRAFT_PATH,
   type CharacterDraftPath,
@@ -142,6 +143,7 @@ export function choiceHole(input: {
   readonly source: ChoiceCreationHoleSource;
   readonly cardinality: ChoiceCardinality | undefined;
   readonly options: readonly CreationChoiceOption[];
+  readonly addedSpellListOptions?: AddedSpellListOptions | undefined;
 }): CreationHole | undefined {
   if (input.cardinality === undefined) {
     return undefined;
@@ -157,6 +159,9 @@ export function choiceHole(input: {
     source: input.source,
     cardinality: input.cardinality,
     options: input.options,
+    ...(input.addedSpellListOptions === undefined
+      ? {}
+      : { addedSpellListOptions: input.addedSpellListOptions }),
   };
 }
 
