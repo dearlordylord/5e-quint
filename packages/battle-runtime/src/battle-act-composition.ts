@@ -1284,7 +1284,20 @@ function procedurePresentationJoin(
       presentation,
     };
   }
-  return { label: name, summary: `Use ${name}.`, presentation };
+  return { label: name, summary: unitActSummary(subject, name), presentation };
+}
+
+/**
+ * Sacred Weapon starts the Attack action (ASSUMPTIONS A168), so its summary
+ * differs from its dismissal's "Use Sacred Weapon.".
+ */
+function unitActSummary(
+  subject: CharacterProcedureBattleSubject,
+  name: string,
+): string {
+  return subject.tag === "unitFeatureHeldWeaponActivation"
+    ? `Start the Attack action with ${name}.`
+    : `Use ${name}.`;
 }
 
 function isPresentedSpellProcedureSubject(

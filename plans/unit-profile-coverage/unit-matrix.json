@@ -5968,13 +5968,16 @@
         "packages/battle-runtime/src/battle-reducer/creature-state.ts",
         "packages/battle-runtime/src/battle-reducer/unit-features.ts",
         "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-action-opening.ts"
       ],
       "sourceBoundary": "Battle Unit admission consumes the authored Surface sacred_weapon shape and referenced Paladin Channel Divinity resource and projects typed action, resource-spend, held-melee-weapon, Charisma attack-roll bonus, normal-or-Radiant damage choice, light facts, and dismissal facts without duplicating item or resource state. Battle initialization retains the selected Sacred Weapon support profile on character combatants. Battle resource projection admits only the Paladin Channel Divinity use-count resource required by this Sacred Weapon spend path, not every Channel Divinity-shaped resource container. Battle action discovery and resolution consume existing action economy state, existing Paladin Channel Divinity resource state, and existing selected loadout/weapon attack facts to offer Sacred Weapon only for an available Attack action, an available use, and a held Melee weapon; activation spends the Attack action and one use, records a single active binding to the selected weapon item, rejects stale missing-resource or Ranged-weapon subjects, and replaces the previous binding on recast. The active binding is then consumed by attack, damage-type, light-projection, no-action dismissal, timed-expiration, and no-longer-carried cleanup owners, deriving all executable facts from the support profile, existing character statistics, selected loadout weapon state, and active-effect lifecycle.",
       "taskRefs": [
         "L13UG-A18",
         "L3CF-03-PALADIN-SACRED-WEAPON-ACTIVATION",
-        "L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT"
+        "L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT",
+        "GH1243-SACRED-WEAPON-ATTACK-ACTION",
+        "GH1243-SACRED-WEAPON-ATTACK-ACTION-QNT"
       ],
       "title": "Unit feature activates Sacred Weapon and applies the bound weapon attack, damage, light, and lifecycle effects",
       "verificationOwners": [
@@ -5989,6 +5992,14 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/paladin-sacred-weapon-attack-action-sdk.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/sacred-weapon-play.test.ts"
         }
       ]
     },
@@ -31802,6 +31813,22 @@
         "character-sheet.class-feature-use-count-resource"
       ],
       "taskId": "GH1216-LIMITED-USE-OUTSIDE-BATTLE"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Character-to-battle tests build a real-catalog Oath of Devotion Paladin 3 and Paladin 5 with a Longsword. After Sacred Weapon the Paladin 3 has one attack and the Paladin 5 two, each with the imbued bonus, no action but attacks, Grapple and Shove follows, and Sacred Weapon isn't offered again in that action or after its first attack. A Paladin 5 and a Wizard with Shield play it over both MCP tool surfaces: the attacks with the bonus, Shield on the Ogre's hit, a refused Sacred Weapon, Dodge and third attack, the next turn's dismissal and a plain attack, until the battle ends (ASSUMPTIONS A168).",
+      "profileIds": [
+        "unit-feature.paladin-sacred-weapon"
+      ],
+      "taskId": "GH1243-SACRED-WEAPON-ATTACK-ACTION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The Sacred Weapon QNT witness leaves one attack, or two with Extra Attack, after an activation, none when the activation isn't offered, and no activation while the Attack action is under way.",
+      "profileIds": [
+        "unit-feature.paladin-sacred-weapon"
+      ],
+      "taskId": "GH1243-SACRED-WEAPON-ATTACK-ACTION-QNT"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -45331,13 +45358,16 @@
             "packages/battle-runtime/src/battle-reducer/creature-state.ts",
             "packages/battle-runtime/src/battle-reducer/unit-features.ts",
             "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-action-opening.ts"
           ],
           "sourceBoundary": "Battle Unit admission consumes the authored Surface sacred_weapon shape and referenced Paladin Channel Divinity resource and projects typed action, resource-spend, held-melee-weapon, Charisma attack-roll bonus, normal-or-Radiant damage choice, light facts, and dismissal facts without duplicating item or resource state. Battle initialization retains the selected Sacred Weapon support profile on character combatants. Battle resource projection admits only the Paladin Channel Divinity use-count resource required by this Sacred Weapon spend path, not every Channel Divinity-shaped resource container. Battle action discovery and resolution consume existing action economy state, existing Paladin Channel Divinity resource state, and existing selected loadout/weapon attack facts to offer Sacred Weapon only for an available Attack action, an available use, and a held Melee weapon; activation spends the Attack action and one use, records a single active binding to the selected weapon item, rejects stale missing-resource or Ranged-weapon subjects, and replaces the previous binding on recast. The active binding is then consumed by attack, damage-type, light-projection, no-action dismissal, timed-expiration, and no-longer-carried cleanup owners, deriving all executable facts from the support profile, existing character statistics, selected loadout weapon state, and active-effect lifecycle.",
           "taskRefs": [
             "L13UG-A18",
             "L3CF-03-PALADIN-SACRED-WEAPON-ACTIVATION",
-            "L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT"
+            "L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT",
+            "GH1243-SACRED-WEAPON-ATTACK-ACTION",
+            "GH1243-SACRED-WEAPON-ATTACK-ACTION-QNT"
           ],
           "title": "Unit feature activates Sacred Weapon and applies the bound weapon attack, damage, light, and lifecycle effects",
           "verificationOwners": [
@@ -45352,6 +45382,14 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/paladin-sacred-weapon-attack-action-sdk.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/sacred-weapon-play.test.ts"
             }
           ]
         }

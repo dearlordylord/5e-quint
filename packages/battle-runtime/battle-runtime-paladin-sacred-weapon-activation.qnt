@@ -9,6 +9,10 @@ module battleRuntimePaladinSacredWeaponActivation {
   // - .references/srd-5.2.1/classes.md#Level 3: Sacred Weapon:
   //   when taking the Attack action, expend Channel Divinity to imbue one
   //   held Melee weapon for 10 minutes.
+  // - .references/srd-5.2.1/rules-glossary.md#Attack [Action]: "When you take
+  //   the Attack action, you can make one attack roll with a weapon or an
+  //   Unarmed Strike." Sacred Weapon starts that action and makes no attack,
+  //   so every attack of the action is still to make, and only attacks.
   // - .references/srd-5.2.1/equipment.md#Weapons: weapons are Melee or Ranged.
   // UBIQUITOUS_LANGUAGE.md: Action, Attack action, Attack Roll, Damage Type,
   //   Spend, Bright Light, Dim Light, Holding / Wielding.
@@ -61,6 +65,17 @@ module battleRuntimePaladinSacredWeaponActivation {
       boundWeapon: NoHeldWeapon,
       activeBindingCount: state.activeWeaponBindings.size(),
     }
+
+  pure def sacredWeaponAttacksLeftAfterActivation(
+    state: SacredWeaponActivationState,
+    extraAttacks: int
+  ): int =
+    if (sacredWeaponActivationOffered(state)) 1 + extraAttacks else 0
+
+  pure def sacredWeaponActivationOfferedMidAttackAction(
+    state: SacredWeaponActivationState
+  ): bool =
+    sacredWeaponActivationOffered({ ...state, attackActionAvailable: false })
 
   pure def sacredWeaponAttackRollBonus(charismaModifier: int): int =
     if (charismaModifier < 1) 1 else charismaModifier

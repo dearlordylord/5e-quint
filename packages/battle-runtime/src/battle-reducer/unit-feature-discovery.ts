@@ -11,6 +11,7 @@ import {
   combatantsOnBattlefield,
 } from "./away-from-battlefield.ts";
 import { Match } from "effect";
+import { canOpenAttackAction } from "./attack-action-start.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
 import {
   CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
@@ -477,7 +478,7 @@ function paladinSacredWeaponActs(
   state: BattleState,
   actor: CharacterBattleCreatureState,
 ): readonly BattleActDiscoveryCandidate[] {
-  if (!canSpendAction(state.currentTurnResources, "attack")) {
+  if (!canOpenAttackAction(state.currentTurnResources, actor.combatantId)) {
     return [];
   }
   return actor.origin.execution.procedureBindings.flatMap((binding) => {
