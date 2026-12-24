@@ -750,13 +750,8 @@ function resolveReactionAttackCommand(
       fixedReactionAttackTargetHole(input.state, subject, attack),
     ]);
   }
-  if (targetSpatialFacts.tag === "invalid") {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      targetSpatialFacts.message,
-    );
-  }
+  if (targetSpatialFacts.tag !== "ok")
+    return reactionAttackTargetRefusal(input, fillSet, targetSpatialFacts);
   const attackCircumstances = {
     state: input.state,
     attackerId: subject.reactorId,
@@ -787,6 +782,34 @@ function resolveReactionAttackCommand(
     pendingAttackDamageReductions,
     rollPreparation,
   });
+}
+
+/**
+ * The refusal of the target facts. A target where the attack can't be made is
+ * marked as such when the attack asked for its distance: a chosen Reaction then
+ * ends.
+ */
+function reactionAttackTargetRefusal(
+  { state, subject }: OpportunityAttackResolutionInput,
+  { attackRoll }: ResolvedAttackFillSet,
+  issue: {
+    readonly tag: "invalid" | "attackCannotBeMade";
+    readonly message: string;
+  },
+): BattleResolutionResult {
+  const refusal = invalidResult(state, "invalidFill", issue.message);
+  return issue.tag === "attackCannotBeMade" &&
+    reactionAttackAsksForDistance(subject) &&
+    attackRoll == null
+    ? { ...refusal, reactionAttackCannotBeMade: true }
+    : refusal;
+}
+
+/** An Opportunity Attack takes its distance from the movement that provoked it. */
+function reactionAttackAsksForDistance(
+  subject: OpportunityAttackResolutionInput["subject"],
+): boolean {
+  return subject.command !== "opportunityAttack";
 }
 
 /** The fills the reaction attack itself reads. */
@@ -916,7 +939,10 @@ function reactionAttackTargetSpatialFacts(input: {
         | null;
     }
   | { readonly tag: "needsTargetFacts" }
-  | { readonly tag: "invalid"; readonly message: string } {
+  | {
+      readonly tag: "invalid" | "attackCannotBeMade";
+      readonly message: string;
+    } {
   const suppliedDistanceFeet = attackTargetDistanceFeet(
     input.fillSet.targetSpatialFacts,
     input.subject.reactorId,
@@ -951,8 +977,8 @@ function reactionAttackTargetSpatialFacts(input: {
   );
   if (admission === null)
     return {
-      tag: "invalid",
-      message: `${input.commandLabel} target distance is outside the selected attack's legal range.`,
+      tag: "attackCannotBeMade",
+      message: `${input.commandLabel} target is outside the selected attack's legal range or behind Total Cover.`,
     };
   const enemyProximity = qualifyAttackEnemyProximity(
     input.state,
@@ -1002,8 +1028,15 @@ function fixedReactionAttackTargetHole(
   subject: OpportunityAttackResolutionInput["subject"],
   attack: BoundSupportedAttackActionOption,
 ): ReturnType<typeof attackTargetHole> {
+  const hole = attackTargetHole(state, subject.reactorId, attack);
   return {
-    ...attackTargetHole(state, subject.reactorId, attack),
+    ...hole,
+    attack: {
+      ...hole.attack,
+      ...(reactionAttackAsksForDistance(subject)
+        ? { endsReactionIfImpossible: true as const }
+        : {}),
+    },
     choices: [subject.targetId],
   };
 }

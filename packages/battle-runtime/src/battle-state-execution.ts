@@ -1655,8 +1655,10 @@ export type BattleInterruptProcedureSelection = {
       readonly sightFacts?: ObserverSightSpatialFacts;
     }
 );
-type BattleActiveInterruptProcedure = {
+export type BattleActiveInterruptProcedure = {
   readonly responderId: CombatantId;
+  /** The command that cost its controller's Reaction too, if there was one. */
+  readonly reactionCommand?: BattleReactionCommand;
   readonly subject: BattleInterruptSubject;
   readonly fills: readonly BattleFill[];
   readonly handledInterruptOccurrence?: BattleHandledInterruptOccurrence;
@@ -6437,6 +6439,12 @@ export type BattleAttackTargetRequest = {
    * where the target ends in an attackForcedMovement fact.
    */
   readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
+  /**
+   * The attack is a chosen Reaction whose target can have moved since: a true
+   * fact that rules the attack out (its distance, or Total Cover) ends the
+   * Reaction, unspent, with no attack.
+   */
+  readonly endsReactionIfImpossible?: true;
 };
 /**
  * The sight a feature's targets turn on. The engine has no positions, so the
@@ -11269,6 +11277,12 @@ export type BattleResolutionResult =
       readonly message: string;
       readonly snapshot: BattleSnapshot;
       readonly routeEvents?: BattleReducerRouteEvents;
+      /**
+       * The table placed the target of a Reaction attack where the attack can't
+       * be made. Once the Reaction was chosen, that ends it (the interrupt
+       * lifecycle reads this); before, the choice is refused.
+       */
+      readonly reactionAttackCannotBeMade?: true;
     };
 /**
  * A result commits its state when it resolves, or when it stops for holes at a

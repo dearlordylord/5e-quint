@@ -3474,6 +3474,7 @@ const BattleAttackTargetRequestFields = {
   forcedMovementRider: Schema.optionalKey(
     StatBlockAttackForcedMovementRiderSchema,
   ),
+  endsReactionIfImpossible: Schema.optionalKey(Schema.Literal(true)),
 } as const;
 
 const BattleAbilityCheckSpatialFactSchema = Schema.Struct({
