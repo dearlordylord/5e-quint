@@ -12,6 +12,8 @@ import {
 } from "./index.ts";
 import {
   CLASS_CANTRIP_CHOICE_KEY,
+  CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
+  CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
   ELDRITCH_INVOCATIONS_CHOICE_KEY,
 } from "./phase1-manifest.ts";
@@ -46,31 +48,43 @@ export function fiendWarlockLevelTenBuildWithoutReactions(): CharacterBuild {
     draftId: "draft:rest-choice-warlock",
     unitLibrary,
     progression: testProgression(unitLibrary, unitId("class_warlock"), 8),
+    standardArrayAssignment: {
+      str: 8,
+      dex: 14,
+      con: 13,
+      int: 10,
+      wis: 12,
+      cha: 15,
+    },
     fixtureOptionIds: ({ choiceKey }) =>
-      choiceKey === CLASS_PREPARED_SPELL_CHOICE_KEY
-        ? optionIds([
-            "charm_person",
-            "hex",
-            "hideous_laughter",
-            "hold_person",
-            "invisibility",
-            "misty_step",
-            "fly",
-            "vampiric_touch",
-            "blight",
-          ])
-        : choiceKey === CLASS_CANTRIP_CHOICE_KEY
-          ? optionIds(["eldritch_blast", "chill_touch", "poison_spray"])
-          : choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY
+      choiceKey === CLASS_FEATURE_FEAT_CHOICE_KEY
+        ? optionIds(["feat_ability_score_improvement"])
+        : choiceKey === CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY
+          ? optionIds(["ability_score:cha:+2:max20"])
+          : choiceKey === CLASS_PREPARED_SPELL_CHOICE_KEY
             ? optionIds([
-                "armor_of_shadows",
-                "eldritch_mind",
-                "devils_sight",
-                "fiendish_vigor",
-                "mask_of_many_faces",
-                "misty_visions",
+                "charm_person",
+                "hex",
+                "hideous_laughter",
+                "hold_person",
+                "invisibility",
+                "misty_step",
+                "fly",
+                "vampiric_touch",
+                "blight",
               ])
-            : undefined,
+            : choiceKey === CLASS_CANTRIP_CHOICE_KEY
+              ? optionIds(["eldritch_blast", "chill_touch", "poison_spray"])
+              : choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY
+                ? optionIds([
+                    "armor_of_shadows",
+                    "eldritch_mind",
+                    "devils_sight",
+                    "fiendish_vigor",
+                    "mask_of_many_faces",
+                    "misty_visions",
+                  ])
+                : undefined,
   });
   const eight = finalizeCharacterDraft({ draft, unitLibrary });
   if (eight.tag !== "ready") throw new Error(JSON.stringify(eight));
@@ -124,6 +138,7 @@ export function landDruidLevelTenBuild(): CharacterBuild {
           hitPointRule: { tag: "fixedHigherLevelGain" },
           preparedSpellcasting: listPreparedSpellGainForNextLevel({
             build,
+            unitLibrary,
             classUnitId: druid,
           }),
         },

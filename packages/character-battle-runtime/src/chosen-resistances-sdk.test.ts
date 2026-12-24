@@ -51,9 +51,9 @@ import {
   damageRollFillWithGroups,
   levelFiveWizardBuild,
   monsterBattleInput,
-  protectedCreaturesFill,
   requireCharacterCombatant,
   requireHole,
+  requireHoleFromList,
   requireResolved,
   requireSuccess,
   spellSlotActForProcedure,
@@ -63,7 +63,7 @@ import {
 const warlockId = combatantId("combatant:fiend-warlock");
 const druidId = combatantId("combatant:land-druid");
 const wizardId = combatantId("combatant:fire-wizard");
-const houndId = combatantId("combatant:hell-hound");
+const azerId = combatantId("combatant:azer-sentinel");
 
 type Sheet = CharacterSheet<CharacterBuild["development"]>;
 
@@ -146,7 +146,7 @@ function longRested(sheet: Sheet, land: DruidCircleLandChoice): Sheet {
 function battleAgainst(
   sheet: Sheet,
   targetId: CombatantId,
-  firstActor: "wizard" | "hound",
+  firstActor: "wizard" | "azer",
 ): BattleRuntimeSession {
   return battleSessionFromSheets({
     battleIdText: `battle:${sheet.characterId}-${firstActor}`,
@@ -172,9 +172,9 @@ function battleAgainst(
     ],
     monsters: [
       monsterBattleInput(
-        houndId,
-        firstActor === "hound" ? 30 : 1,
-        srdStatBlock(statBlockId("stat_block_hell_hound")),
+        azerId,
+        firstActor === "azer" ? 30 : 1,
+        srdStatBlock(statBlockId("stat_block_azer_sentinel")),
       ),
     ],
   });
@@ -231,30 +231,32 @@ function burningHands(session: BattleRuntimeSession, targetId: CombatantId) {
     1,
     "saveGatedDamage",
   );
-  const protection = protectedCreaturesFill(act, wizardId);
   const run = (fills: readonly BattleFill[]) =>
     resolveBattleSubject({ state: session.state, subject: act.subject, fills });
   const save = areaSavingThrowOutcomeFill(
-    requireHole(run([protection]), "savingThrowOutcome"),
+    requireHoleFromList(act.initialHoles, "savingThrowOutcome"),
     wizardId,
     [{ targetId, succeeded: false, withoutRoll: true }],
   );
-  const damage = requireHole(run([protection, save]), "rolledDice");
+  const damage = requireHole(run([save]), "rolledDice");
   return requireResolved(
-    run([protection, save, damageRollFillWithGroups(damage, [[4, 4, 4]])]),
+    run([save, damageRollFillWithGroups(damage, [[4, 4, 4]])]),
   ).state;
 }
 
-/** The Hell Hound's Bite hits: 1d8 + 3 Piercing and 1d6 Fire, each die a 4. */
-function houndBite(session: BattleRuntimeSession, targetId: CombatantId) {
-  const subject = attackSubject(session, houndId, "Bite");
+/**
+ * The Azer Sentinel's Burning Hammer hits: 1d10 + 3 Bludgeoning and 1d6 Fire,
+ * each die a 4.
+ */
+function burningHammer(session: BattleRuntimeSession, targetId: CombatantId) {
+  const subject = attackSubject(session, azerId, "Burning Hammer");
   const run = (fills: readonly BattleFill[]) =>
     resolveBattleSubject({ state: session.state, subject, fills });
   const target = attackTargetFill(
     requireHole(run([]), "targetChoice"),
-    houndId,
+    azerId,
     targetId,
-    "Bite",
+    "Burning Hammer",
     [],
     movementFeet(5),
   );
@@ -328,10 +330,10 @@ describe("Fiendish Resilience in a battle", () => {
 
   test("a Fiend Warlock 10 who chose Fire takes half the Fire of an attack, a spell and an area", () => {
     const lost = (sheet: Sheet) => ({
-      bite: hitPointsLost(
-        battleAgainst(sheet, warlockId, "hound"),
+      hammer: hitPointsLost(
+        battleAgainst(sheet, warlockId, "azer"),
         warlockId,
-        houndBite,
+        burningHammer,
       ),
       fireBolt: hitPointsLost(
         battleAgainst(sheet, warlockId, "wizard"),
@@ -344,8 +346,8 @@ describe("Fiendish Resilience in a battle", () => {
         burningHands,
       ),
     });
-    expect(lost(cold)).toEqual({ bite: 11, fireBolt: 8, burningHands: 12 });
-    expect(lost(fire)).toEqual({ bite: 9, fireBolt: 4, burningHands: 6 });
+    expect(lost(cold)).toEqual({ hammer: 11, fireBolt: 8, burningHands: 12 });
+    expect(lost(fire)).toEqual({ hammer: 9, fireBolt: 4, burningHands: 6 });
     expect(
       battleResistances(
         battleAgainst(fire, warlockId, "wizard").state,
