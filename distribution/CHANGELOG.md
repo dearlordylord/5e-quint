@@ -557,7 +557,9 @@
 - Breaking: the active effect `spellGrantedActionResource` has the new field
   `spellCombiningKey`. In a battle's `heldConsumable`, an outcome of kind
   `timedEffects` has `duration` (was `durationTicks`), which is `fixed` or
-  `rolled`.
+  `rolled`. A battle saved before this change no longer loads when a creature in
+  it can cast Haste or is under it, or when a character started it with a potion
+  with lasting effects in hand, such as a Potion of Heroism.
 - Surface: a `consumable_effects` duration can be `rolled_time`, and
   `effect_of_spell` can name the spell's `modeId`, or say that the spell's
   `aftermath` is `none`.
