@@ -157,7 +157,7 @@ export const CHATGPT_MAGIC_TOOLS = {
   resolve_spell_save: {
     family: "spells",
     description:
-      "Use when an existing spell effect requires a Saving Throw, including a save to escape its condition. Start the save currently offered for the affected creature and request the dice result.",
+      "Use when an existing spell effect requires a Saving Throw, including a save to escape its condition, or damages a creature without one. Start the act currently offered for the affected creature and request the dice result.",
   },
   return_companion: {
     family: "companions",

@@ -12,7 +12,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   activate_held_magic_item: {
     family: "battleActions",
     description:
-      "Choose an offered held magic item activation, or the last-charge roll an item owes after casting a spell. Use provide_battle_input for any recipient, healing roll, or last-charge roll it requests.",
+      "Choose an offered held magic item activation, or the last-charge roll an item owes after casting a spell. Use provide_battle_input for any recipient, target, Saving Throw, healing roll, or last-charge roll it requests.",
   },
   attack: {
     family: "battleActions",
@@ -284,7 +284,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   detach_monster: {
     family: "battleActions",
     description:
-      "Use when a combatant takes an action to detach a monster that is attached to it, or to a creature within its reach where the monster allows that. Some monsters need a Strength (Athletics) check.",
+      "Use when a combatant takes an action to detach a monster that is attached to it, or, where the monster allows that, a monster within 5 feet that is attached to another creature. Some monsters need a Strength (Athletics) check.",
   },
   detach_self: {
     family: "battleActions",
