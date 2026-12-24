@@ -1594,14 +1594,10 @@ function saveGatedConditionRepeatSaveFromFacts(
  * another one is left without a Battle owner.
  */
 function isUnownedSingleTargetCharm(phase: SaveGatePhase): boolean {
-  const { attachment } = phase;
-  if (attachment.kind !== "hole" || attachment.value.kind !== "target")
-    return false;
-  const { selection } = attachment.value;
   return (
-    selection.mode === "one" &&
+    isSingleTargetPhase(phase) &&
     saveGatedConditionFailedCondition(phase) === "charmed" &&
-    !isSingleCreatureTypeFilter(targetSelectionTypeFilter(selection), "beast")
+    !isSingleCreatureTypeFilter(phaseTargetTypeFilter(phase), "beast")
   );
 }
 
@@ -2283,6 +2279,14 @@ function saveGatedConditionVariantFromCondition(
     : "charm";
 }
 
+function phaseTargetTypeFilter({
+  attachment,
+}: SaveGatePhase): readonly CreatureType[] | undefined {
+  return attachment.kind === "hole" && attachment.value.kind === "target"
+    ? targetSelectionTypeFilter(attachment.value.selection)
+    : undefined;
+}
+
 function isSingleTargetPhase({ attachment }: SaveGatePhase): boolean {
   return (
     attachment.kind === "hole" &&
@@ -2379,14 +2383,7 @@ function saveGatedConditionVariantFacts(
   variant: SaveGatedConditionVariant,
   phase: SaveGatePhase,
 ): SaveGatedConditionVariantFacts {
-  const targetSelection =
-    phase.attachment.kind === "hole" && phase.attachment.value.kind === "target"
-      ? phase.attachment.value.selection
-      : null;
-  const targetTypeFilter =
-    targetSelection === null
-      ? undefined
-      : targetSelectionTypeFilter(targetSelection);
+  const targetTypeFilter = phaseTargetTypeFilter(phase);
   const humanoidTarget =
     targetTypeFilter?.length === 1 && targetTypeFilter[0] === "humanoid";
   return Match.value(variant).pipe(

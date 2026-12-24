@@ -31,6 +31,9 @@ const spellIdsWithoutProcedure = [
   "telepathic_bond",
 ] as const;
 
+/** One the Wizard can cast, prepared beside them. */
+const castableSpellId = "fear";
+
 // What Evocation Savant adds to the spellbook, which the Wizard's own choices
 // then leave out.
 const savantSpellIds: readonly string[] = [
@@ -47,7 +50,8 @@ const levelOneToThreeSpellIds = unitLibrary
     unit.kind === "spell" &&
     unit.mechanics.level <= 3 &&
     spellBattleSupport(unit.mechanics).tag === "admitted" &&
-    !savantSpellIds.includes(unit.id)
+    !savantSpellIds.includes(unit.id) &&
+    unit.id !== castableSpellId
       ? [unit.id]
       : [],
   );
@@ -71,9 +75,11 @@ test("a Wizard 9 enters battle with prepared level 5 spells that have no battle 
         return savantSpellIds.map(creationChoiceOptionId);
       return source.choiceKey === "wizard_spellbook_choices" ||
         source.choiceKey === "wizard_prepared_spell_choices"
-        ? [...spellIdsWithoutProcedure, ...levelOneToThreeSpellIds].map(
-            creationChoiceOptionId,
-          )
+        ? [
+            ...spellIdsWithoutProcedure,
+            castableSpellId,
+            ...levelOneToThreeSpellIds,
+          ].map(creationChoiceOptionId)
         : undefined;
     },
   });
@@ -109,7 +115,7 @@ test("a Wizard 9 enters battle with prepared level 5 spells that have no battle 
   expect(prepared).toEqual(
     expect.arrayContaining([...spellIdsWithoutProcedure]),
   );
-  expect(offered).toContain("fear");
+  expect(offered).toContain(castableSpellId);
   for (const spellId of spellIdsWithoutProcedure) {
     expect(offered).not.toContain(spellId);
   }
