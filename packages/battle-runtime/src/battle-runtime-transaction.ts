@@ -4,6 +4,7 @@ import { retainedAttunementIssue } from "./attunement-end.ts";
 import { attackBurstProgressIssue } from "./battle-reducer/attack-burst-progress.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 import {
+  heldChargeActivationAsks,
   heldChargeActivationSubmissionIssue,
   heldChargeDestructionOccurrenceMatches,
   heldChargePaymentUnchanged,
@@ -36,7 +37,8 @@ import {
   markedSecondaryWorkMatchesOwner,
 } from "./battle-reducer/marked-secondary-damage.ts";
 import { validateRetainedSpellScopedClassFeatures } from "./character-execution-admission.ts";
-import { characterHeldConsumableProcedureRef } from "./character-execution-queries.ts";
+import { characterHeldItemProcedureRef } from "./character-execution-queries.ts";
+import { heldItemProcedureKind } from "./held-item-procedure.ts";
 import { damageRelationshipFillBelongsToEvent } from "./battle-reducer/damage-relationship-decisions.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
@@ -689,19 +691,21 @@ function retainedHeldItemIssue(
     heldConsumableIssue(held, pool, origin.heldConsumable, "retained");
   if (itemIssue !== null || held === undefined) return itemIssue;
   return (
-    retainedHeldConsumableProcedureIssue(origin, held) ??
+    retainedHeldItemProcedureIssue(origin, held) ??
     retainedHeldItemCustodyIssue(state, id, origin, held)
   );
 }
 
-function retainedHeldConsumableProcedureIssue(
-  { execution, heldConsumable }: CharacterBattleCreatureState["origin"],
+function retainedHeldItemProcedureIssue(
+  origin: CharacterBattleCreatureState["origin"],
   { instanceId }: HeldOwnedItem,
 ): string | null {
-  return heldConsumable === undefined ||
-    characterHeldConsumableProcedureRef(execution, instanceId) !== undefined
+  const kind = heldItemProcedureKind(origin);
+  return kind === undefined ||
+    characterHeldItemProcedureRef(origin.execution, { kind, instanceId }) !==
+      undefined
     ? null
-    : "Saved Battle held consumable has no procedure of its own.";
+    : "Saved Battle held item has no procedure of its own.";
 }
 
 function retainedHeldItemCustodyIssue(
@@ -3682,7 +3686,7 @@ function restoreRetainedTransactionFrontier(input: {
     return retained.kind === "heldChargeRoll" &&
       derived.kind === "ordinaryHoles" &&
       derived.holes.length === 1 &&
-      derived.holes[0].kind === "rolledDice" &&
+      heldChargeActivationAsks(derived.holes[0]) &&
       retained.holeId === derived.holes[0].holeId
       ? Result.succeed(derived)
       : Result.fail({ tag: "frontierKindMismatch" });

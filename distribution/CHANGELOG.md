@@ -799,6 +799,14 @@
   needs Attunement by a Bard, Cleric or Druid. A spell from an item adds the
   highest of its holder's spellcasting ability modifiers, which Magic Initiate
   and a species trait can give too (ASSUMPTIONS A156).
+- The Wand of Paralysis is published. `activateHeldItemCharge` offers its ray to a
+  holder attuned to it, and asks for one creature and its save in one
+  `savingThrowOutcome`, with the `unitFeatureVisibleTargetWithinRange` fact.
+  A failed save gives the Paralyzed condition for 1 minute, with a new save at
+  the end of each of the creature's turns. The last charge asks for the wand's
+  d20 next, and nothing is spent before it is answered (ASSUMPTIONS A159).
+- Magic Resistance applies to a repeated save against a magical condition even
+  after the creature that caused it has left the battle.
 - A repeated save against a condition from an item's spell keeps the DC that the
   item prints.
 - A character attuned to an item can start a battle when Magic Initiate or a
@@ -839,6 +847,13 @@
   cast at, the `chargeCost` of each and the save DC the item prints. A casting can
   also have an `areaOverride`, a Cone in place of the spell's, and
   `allowedOptions`, the only options of Command it has.
+- Surface: an activation of a `shared_charge_pool` can have a `save_gate` phase
+  in place of its healing: one visible creature within a range, a save with a
+  fixed DC, and a condition with its duration and repeated save.
+- Breaking: a character's execution has the new procedure binding kind
+  `heldChargedItem`. A battle or Play Session continuation saved while the
+  character held an item with activations fails to load with "Saved Battle held
+  item has no procedure of its own." and must be started again.
 - Breaking: a character's spell access can come from a `heldItem`, and a battle's
   `heldItemChargePool` can hold either family of charge pool.
 - Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending

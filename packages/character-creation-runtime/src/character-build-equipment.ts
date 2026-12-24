@@ -20,6 +20,7 @@ import type {
 import {
   HELD_ITEM_LAST_CHARGE_DESTRUCTION,
   isConsumableMagicItemMechanics,
+  itemChargePhaseHasOneEffect,
 } from "@dnd/surface/surface/schema";
 import {
   rolledDiceTotal,
@@ -373,14 +374,17 @@ function isChargePoolMechanics(
 
 /**
  * Whether the last-charge roll can follow each way to spend a charge. After a
- * spell it is a step of its own; an activation asks for it beside one effect.
+ * spell it is a step of its own; an activation asks for it after the one roll or
+ * save that settles it.
  */
 function lastChargeRollFollowsEverySpend(
   mechanics: ChargePoolMagicItemMechanics,
 ): boolean {
   return (
     mechanics.family === "spellcasting_charge_pool" ||
-    mechanics.activations.every(({ phase }) => phase.effects.length === 1)
+    mechanics.activations.every(({ phase }) =>
+      itemChargePhaseHasOneEffect(phase),
+    )
   );
 }
 

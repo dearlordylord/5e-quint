@@ -545,6 +545,7 @@ export {
   ConsumablePoisonMagicItemMechanicsSchema,
   ConsumableRestorationMagicItemMechanicsSchema,
   isConsumableMagicItemMechanics,
+  itemChargePhaseHasOneEffect,
   MagicItemSpawnedCreatureMechanicsSchema,
   WeaponTemplateRecordSchema,
   WeaponRecordSchema,

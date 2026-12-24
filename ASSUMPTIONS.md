@@ -2997,3 +2997,31 @@ still spend a spell slot on a teleport that fails.
 [The grapple](packages/battle-runtime/src/battle-reducer/stat-block-grapple.ts) ·
 [What it does and when it ends](packages/battle-runtime/src/battle-reducer/monster-holds.ts) ·
 [Rule](packages/shared-algebras/proofs/rule-core/stat-block-smothering-grapple.qnt).
+
+## A159: A Wand of Paralysis targets any creature its holder sees, and its last charge is rolled for after the save
+
+**Assumption:** The wand's holder can choose any living creature it sees within
+60 feet, itself included, unless the creature is behind Total Cover, even cover
+that can be seen through. The save comes first, then the d20 of a last charge,
+and both take effect together. A 1 destroys the wand and leaves its target
+Paralyzed.
+
+When a creature that a wand has Paralyzed fails its save against the same wand
+again, the minute starts again and the earlier effect ends. Two wands each give
+the condition for their own minute.
+
+The ray is magical but not a spell. Magic Resistance applies to the save and to
+each repeated save, and Counterspell doesn't answer it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Wand of
+Paralysis": the ray streaks "toward a creature you can see within 60 feet of
+yourself. The target must succeed on a DC 15 Constitution saving throw or have
+the Paralyzed condition for 1 minute." "If you expend the wand's last charge,
+roll 1d20. On a 1, the wand crumbles into ashes and is destroyed." It doesn't
+say which comes first, or what a second failed save does.
+`.references/srd-5.2.1/playing-the-game.md`, "Cover": a target with Total Cover
+"Can't be targeted directly".
+
+[Save](packages/battle-runtime/src/battle-reducer/held-item-saving-throw.ts) ·
+[Charge](packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt).
