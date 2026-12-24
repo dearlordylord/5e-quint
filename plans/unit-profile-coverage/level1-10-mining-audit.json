@@ -36,14 +36,14 @@
       "spell-level": 667
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 724,
-      "accepted-no-battle-effect": 350,
+      "accepted": 725,
+      "accepted-no-battle-effect": 349,
       "owner-evidence-required": 2,
       "partial-battle-runtime": 3
     },
     "rowsByCatalogAdmission": {
-      "installed": 1033,
-      "not-installed": 46
+      "installed": 1035,
+      "not-installed": 44
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 208,
@@ -57,9 +57,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 728,
+      "catalog-installed-owner-evidence-present": 729,
       "catalog-installed-owner-evidence-required": 2,
-      "catalog-only/dead-for-now": 220,
+      "catalog-only/dead-for-now": 219,
       "missing-authored-runtime-closed": 9,
       "non-runtime": 120
     },
@@ -98,8 +98,8 @@
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
       "profile-subset-supported": 204,
-      "supported-profile": 395,
-      "unsupported-profile": 469
+      "supported-profile": 396,
+      "unsupported-profile": 468
     }
   },
   "rows": [
@@ -13833,26 +13833,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/paladin_faithful_steed.json",
+          "state": "authored-record-present",
+          "unitId": "paladin_faithful_steed"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
-          "owner": "future character-sheet-runtime Paladin Faithful Steed prepared Spell Access and once-per-Long-Rest casting owner plus existing Find Steed companion-control boundary",
-          "reason": "SRD Faithful Steed grants a Paladin Find Steed as always prepared and one casting without expending a Spell Slot, recovered on a Long Rest. A future Character Sheet owner should derive the prepared Spell Access and Long Rest-cleared casting marker from the Paladin level-5 feature and existing Spell Slot and rest state, while the existing find_steed Unit remains closed at the companion-control boundary for summoned steed lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop handling. Paladin class state must not copy steed identity, companion lifecycle, or mount execution state, and generic runtime code must not dispatch on Paladin or Faithful Steed authored identity.",
+          "owner": "character-sheet-runtime plus the find_steed spell companion-control boundary",
+          "reason": "Faithful Steed owns Character Sheet prepared Spell Access and its free-cast resource only. Casting Find Steed, and the summoned steed's lifecycle, rider and control state, stat block, actions, disappearance and item drop, stay with the find_steed Spell Definition, which remains closed at its companion-control boundary. Paladin class state does not copy steed state, and generic runtime code does not dispatch on the Paladin or Faithful Steed identity.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "paladin_faithful_steed"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -34288,7 +34290,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "find_steed"
         },
         "finalDisposition": "catalog-only/dead-for-now",

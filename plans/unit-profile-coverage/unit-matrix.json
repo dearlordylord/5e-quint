@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 592,
-      "numerator": 494,
-      "percent": "83.4%"
+      "denominator": 593,
+      "numerator": 496,
+      "percent": "83.6%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 680,
-      "numerator": 581,
-      "percent": "85.4%"
+      "denominator": 681,
+      "numerator": 583,
+      "percent": "85.6%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,16 +135,16 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 582
+      "value": 584
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 317,
-      "numerator": 262,
-      "percent": "82.6%"
+      "denominator": 318,
+      "numerator": 263,
+      "percent": "82.7%"
     },
     "profileClassificationCoverage": {
-      "denominator": 582,
-      "numerator": 582,
+      "denominator": 584,
+      "numerator": 584,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -168,9 +168,9 @@
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 303,
+      "denominator": 304,
       "numerator": 256,
-      "percent": "84.5%"
+      "percent": "84.2%"
     },
     "runtimeMappingCoverage": {
       "denominator": 235,
@@ -188,8 +188,8 @@
       "percent": "77.7%"
     },
     "supportedProfileCoverage": {
-      "denominator": 495,
-      "numerator": 317,
+      "denominator": 497,
+      "numerator": 318,
       "percent": "64%"
     }
   },
@@ -15502,9 +15502,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 303,
+          "denominator": 304,
           "numerator": 256,
-          "percent": "84.5%"
+          "percent": "84.2%"
         }
       },
       "units": [
@@ -21450,6 +21450,26 @@
             }
           ],
           "unitId": "paladin_extra_attack"
+        },
+        {
+          "joinStatus": "mapped-open",
+          "profiles": [
+            {
+              "joinStatus": "mapped-open",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet projects retained class-feature always-prepared Spell Access without duplicating class prepared-spell state"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-prepared-spell-access",
+              "profileKind": "character-sheet",
+              "qntOwners": []
+            }
+          ],
+          "unitId": "paladin_faithful_steed"
         },
         {
           "joinStatus": "mapped-open",
@@ -31186,8 +31206,8 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 250,
-        "installedUnitDenominator": 250,
+        "executableUnitDenominator": 251,
+        "installedUnitDenominator": 251,
         "kind": "spell",
         "label": "Spell Units",
         "profileFactDenominator": 240,
@@ -31197,20 +31217,20 @@
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 153,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 70
+        "unsupportedOrOtherUnits": 71
       },
       {
-        "executableUnitDenominator": 150,
-        "installedUnitDenominator": 150,
+        "executableUnitDenominator": 151,
+        "installedUnitDenominator": 151,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 220,
+        "profileFactDenominator": 222,
         "profileSubsetSupportedUnits": 13,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 99,
-        "supportedProfileUnits": 135,
+        "supportedProfileUnits": 136,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -44341,6 +44361,100 @@
       },
       "claim": {
         "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "character-sheet-runtime plus the find_steed spell companion-control boundary",
+          "reason": "Faithful Steed owns Character Sheet prepared Spell Access and its free-cast resource only. Casting Find Steed, and the summoned steed's lifecycle, rider and control state, stat block, actions, disappearance and item drop, stay with the find_steed Spell Definition, which remains closed at its companion-control boundary. Paladin class state does not copy steed state, and generic runtime code does not dispatch on the Paladin or Faithful Steed identity."
+        },
+        "profileIds": [
+          "character-sheet.class-feature-prepared-spell-access",
+          "character-sheet.class-feature-spell-free-cast-resource"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "character-sheet-runtime class-feature prepared Spell Access and spell free-cast resource",
+          "reason": "This record owns prepared Find Steed access and its once-per-Long-Rest free-cast resource only. Its source-scoped Character Sheet witnesses cover that boundary; casting Find Steed and the summoned steed belong to the find_steed Spell Definition, which is still closed at its companion-control boundary.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Faithful Steed is authored and installed as a Paladin level-5 Surface class-feature grant on class_paladin",
+          "A finalized Paladin 4 build that advances to Paladin 5 gains the retained Faithful Steed feature ref from the class_paladin level-5 grant, without adding Find Steed to the class prepared-spell choices",
+          "The Surface class-feature record grants prepared Find Steed Spell Access plus one Find Steed free cast that resets on Long Rest, the same shape as Paladin's Smite",
+          "Character Sheet projects Find Steed as prepared access from the retained Faithful Steed feature Unit at Paladin level 5 without storing duplicate prepared-spell state, and projects neither the access nor the free cast at Paladin level 4",
+          "Character Sheet projects the once-per-Long-Rest Faithful Steed free-cast resource, spends it without changing Spell Slot state, rejects a second use before a Long Rest, keeps it spent through a Short Rest, and clears the expenditure on Long Rest"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-sheet-runtime/src/paladin-faithful-steed.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH561-PALADIN-FAITHFUL-STEED"
+        },
+        {
+          "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH561-PALADIN-FAITHFUL-STEED"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-sheet.class-feature-prepared-spell-access",
+          "profileKind": "character-sheet",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/class-feature-spells.ts",
+            "packages/character-creation-runtime/src/finalization.ts"
+          ],
+          "sourceBoundary": "Character Creation retains selected subclass feature grants in CharacterBuild feature refs from the selected subclass and class level. Character Sheet consumes those retained feature refs, installed Surface passive grant_spell_access facts, and installed Surface grant_class_level_prepared_spell_access tier facts to derive prepared spell access from the existing build class level, including duplicate-selection rejection for Book of Shadows, without storing a parallel prepared-spell list. Individual Spell Definition legality, spell-list membership, and invocation behavior remain owned by spell profiles.",
+          "taskRefs": [
+            "L3-SUBCLASS-SPELL-ACCESS-PROGRESSION-SPLIT"
+          ],
+          "title": "Character Sheet derives prepared Spell Access from retained class-feature grants",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/class-feature-spells.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "character-sheet.class-feature-spell-free-cast-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/surface/src/surface/types.ts"
+          ],
+          "sourceBoundary": "Character Sheet consumes retained class-feature Unit refs plus supported Surface grant_spell_access and grant_spell_free_casts profiles. It derives count and Long Rest reset from the Surface grant, stores only expended resource state, and leaves individual spell effects to the spell or session invocation owner.",
+          "taskRefs": [
+            "L19C-04-CONTACT-PATRON-SHEET-SESSION"
+          ],
+          "title": "Character Sheet tracks class-feature spell free-cast resources from supported Surface grants",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/contact-patron.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/paladin_faithful_steed.json",
+      "unitId": "paladin_faithful_steed"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
           "kind": "selection-grant-container",
           "owner": "Character Creation feat grant occurrences plus selected feat Unit profiles",
           "reason": "The canonical feature owns selection at each authored class grant level. Each selected feat owns execution."
@@ -55614,6 +55728,29 @@
       ],
       "sourceRecordPath": "packages/surface/content/find_familiar.json",
       "unitId": "find_familiar"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "companion-control-boundary",
+          "owner": "future mount companion lifecycle/control owner",
+          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code."
+        },
+        "reason": "Find Steed's Surface record has SRD provenance and partial structured spawned-creature facts for Action casting, 30-foot range, V/S components, instantaneous duration, an inline Otherworldly Steed stat block, caster-chosen Celestial/Fey/Fiend creature type mode, slot-scaled AC and Hit Points, walking and level-4+ flying Speeds, ability scores, Saving Throw proficiencies, caster-language projection, a Radiant placeholder Slam action, Life Bond healing, shared-Initiative control metadata, and disappearance metadata for 0 Hit Points, spell end, caster 0 Hit Points, and equipment left behind. No promoted battle-runtime profile is claimed because these represented clauses require a mount companion owner for summoned steed identity, rider/control state, stat-block projection and action execution, disappearance, and item-drop boundaries; the existing Find Familiar profile is source-specific and is not admission evidence for Find Steed.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/find_steed.json",
+      "unitId": "find_steed"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -71964,34 +72101,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/fighter_epic_boon.json",
       "unitId": "fighter_epic_boon"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future mount companion lifecycle/control owner",
-          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code."
-        },
-        "reason": "Find Steed's Surface record has SRD provenance and partial structured spawned-creature facts for Action casting, 30-foot range, V/S components, instantaneous duration, an inline Otherworldly Steed stat block, caster-chosen Celestial/Fey/Fiend creature type mode, slot-scaled AC and Hit Points, walking and level-4+ flying Speeds, ability scores, Saving Throw proficiencies, caster-language projection, a Radiant placeholder Slam action, Life Bond healing, shared-Initiative control metadata, and disappearance metadata for 0 Hit Points, spell end, caster 0 Hit Points, and equipment left behind. No promoted battle-runtime profile is claimed because these represented clauses require a mount companion owner for summoned steed identity, rider/control state, stat-block projection and action execution, disappearance, and item-drop boundaries; the existing Find Familiar profile is source-specific and is not admission evidence for Find Steed.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/find_steed.json",
-      "unitId": "find_steed"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

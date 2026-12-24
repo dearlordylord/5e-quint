@@ -715,23 +715,35 @@
       "category": "class feature",
       "className": "Paladin",
       "concept": "Paladin Faithful Steed",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "character-fact-and-runtime-detached-split",
-          "owner": "future character-sheet-runtime Paladin Faithful Steed prepared Spell Access and once-per-Long-Rest casting owner plus existing Find Steed companion-control boundary",
-          "reason": "SRD Faithful Steed grants a Paladin Find Steed as always prepared and one casting without expending a Spell Slot, recovered on a Long Rest. A future Character Sheet owner should derive the prepared Spell Access and Long Rest-cleared casting marker from the Paladin level-5 feature and existing Spell Slot and rest state, while the existing find_steed Unit remains closed at the companion-control boundary for summoned steed lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop handling. Paladin class state must not copy steed identity, companion lifecycle, or mount execution state, and generic runtime code must not dispatch on Paladin or Faithful Steed authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
+        "claimTag": "supported-profile",
+        "evidenceTags": ["deterministic-admission-projection"],
+        "profileIds": [
+          "character-sheet.class-feature-prepared-spell-access",
+          "character-sheet.class-feature-spell-free-cast-resource"
+        ],
+        "profileOwnerBoundaries": ["character-sheet"],
+        "rowEvidenceOwnerBoundaries": [],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "character-sheet-runtime class-feature prepared Spell Access and spell free-cast resource",
+          "reason": "This record owns prepared Find Steed access and its once-per-Long-Rest free-cast resource only. Its source-scoped Character Sheet witnesses cover that boundary; casting Find Steed and the summoned steed belong to the find_steed Spell Definition, which is still closed at its companion-control boundary.",
+          "tag": "not-applicable"
         },
-        "source": "battle-readiness-closure"
+        "source": "unit-profile-owner-evidence",
+        "unclassifiedProfileIds": [],
+        "unitEvidenceOwnerBoundaries": ["character-sheet"],
+        "unitEvidenceOwnerPaths": [
+          "packages/character-sheet-runtime/src/paladin-faithful-steed.test.ts",
+          "packages/character-sheet-runtime/src/resources.test.ts"
+        ]
       },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-sheet",
       "rowId": "srd521:classes:level-5:class-feature-grant:paladin_faithful_steed",
       "rowKind": "class-feature-grant",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 5695,
         "lineStart": 5690,
@@ -739,26 +751,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/paladin_faithful_steed.json",
+          "state": "authored-record-present",
+          "unitId": "paladin_faithful_steed"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
-          "owner": "future character-sheet-runtime Paladin Faithful Steed prepared Spell Access and once-per-Long-Rest casting owner plus existing Find Steed companion-control boundary",
-          "reason": "SRD Faithful Steed grants a Paladin Find Steed as always prepared and one casting without expending a Spell Slot, recovered on a Long Rest. A future Character Sheet owner should derive the prepared Spell Access and Long Rest-cleared casting marker from the Paladin level-5 feature and existing Spell Slot and rest state, while the existing find_steed Unit remains closed at the companion-control boundary for summoned steed lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop handling. Paladin class state must not copy steed identity, companion lifecycle, or mount execution state, and generic runtime code must not dispatch on Paladin or Faithful Steed authored identity.",
+          "owner": "character-sheet-runtime plus the find_steed spell companion-control boundary",
+          "reason": "Faithful Steed owns Character Sheet prepared Spell Access and its free-cast resource only. Casting Find Steed, and the summoned steed's lifecycle, rider and control state, stat block, actions, disappearance and item drop, stay with the find_steed Spell Definition, which remains closed at its companion-control boundary. Paladin class state does not copy steed state, and generic runtime code does not dispatch on the Paladin or Faithful Steed identity.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "paladin_faithful_steed"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -8733,6 +8747,40 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["paladin_faithful_steed"],
+      "categories": ["class feature"],
+      "classNames": ["Paladin"],
+      "groupId": "l15-sdk-raw-07:character-sheet-sdk:paladin-faithful-steed",
+      "lane": "character-sheet-sdk",
+      "levelBands": ["level-5"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-sheet"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"character-sheet-sdk\",\"paladin_faithful_steed\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:5690"],
+      "rowCount": 1,
+      "rowKinds": ["class-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "paladin_faithful_steed",
+          "className": "Paladin",
+          "concept": "Paladin Faithful Steed",
+          "levelBand": "level-5",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-sheet",
+          "rowId": "srd521:classes:level-5:class-feature-grant:paladin_faithful_steed",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 5695,
+            "lineStart": 5690,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Paladin Faithful Steed"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["wizard_memorize_spell"],
       "categories": ["class feature"],
       "classNames": ["Wizard"],
@@ -9851,40 +9899,6 @@
         "Bard spell list Nondetection",
         "Wizard spell list Nondetection"
       ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["paladin_faithful_steed"],
-      "categories": ["class feature"],
-      "classNames": ["Paladin"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:paladin-faithful-steed",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["level-5"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"paladin_faithful_steed\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:5690"],
-      "rowCount": 1,
-      "rowKinds": ["class-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "paladin_faithful_steed",
-          "className": "Paladin",
-          "concept": "Paladin Faithful Steed",
-          "levelBand": "level-5",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:level-5:class-feature-grant:paladin_faithful_steed",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 5695,
-            "lineStart": 5690,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Paladin Faithful Steed"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },
@@ -25798,23 +25812,35 @@
       "category": "class feature",
       "className": "Paladin",
       "concept": "Paladin Faithful Steed",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "level-5",
       "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "character-fact-and-runtime-detached-split",
-          "owner": "future character-sheet-runtime Paladin Faithful Steed prepared Spell Access and once-per-Long-Rest casting owner plus existing Find Steed companion-control boundary",
-          "reason": "SRD Faithful Steed grants a Paladin Find Steed as always prepared and one casting without expending a Spell Slot, recovered on a Long Rest. A future Character Sheet owner should derive the prepared Spell Access and Long Rest-cleared casting marker from the Paladin level-5 feature and existing Spell Slot and rest state, while the existing find_steed Unit remains closed at the companion-control boundary for summoned steed lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop handling. Paladin class state must not copy steed identity, companion lifecycle, or mount execution state, and generic runtime code must not dispatch on Paladin or Faithful Steed authored identity.",
-          "source": "unit-claim",
-          "state": "recorded"
+        "claimTag": "supported-profile",
+        "evidenceTags": ["deterministic-admission-projection"],
+        "profileIds": [
+          "character-sheet.class-feature-prepared-spell-access",
+          "character-sheet.class-feature-spell-free-cast-resource"
+        ],
+        "profileOwnerBoundaries": ["character-sheet"],
+        "rowEvidenceOwnerBoundaries": [],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "character-sheet-runtime class-feature prepared Spell Access and spell free-cast resource",
+          "reason": "This record owns prepared Find Steed access and its once-per-Long-Rest free-cast resource only. Its source-scoped Character Sheet witnesses cover that boundary; casting Find Steed and the summoned steed belong to the find_steed Spell Definition, which is still closed at its companion-control boundary.",
+          "tag": "not-applicable"
         },
-        "source": "battle-readiness-closure"
+        "source": "unit-profile-owner-evidence",
+        "unclassifiedProfileIds": [],
+        "unitEvidenceOwnerBoundaries": ["character-sheet"],
+        "unitEvidenceOwnerPaths": [
+          "packages/character-sheet-runtime/src/paladin-faithful-steed.test.ts",
+          "packages/character-sheet-runtime/src/resources.test.ts"
+        ]
       },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-sheet",
       "rowId": "srd521:classes:level-5:class-feature-grant:paladin_faithful_steed",
       "rowKind": "class-feature-grant",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 5695,
         "lineStart": 5690,
@@ -25822,26 +25848,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/paladin_faithful_steed.json",
+          "state": "authored-record-present",
+          "unitId": "paladin_faithful_steed"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
-          "owner": "future character-sheet-runtime Paladin Faithful Steed prepared Spell Access and once-per-Long-Rest casting owner plus existing Find Steed companion-control boundary",
-          "reason": "SRD Faithful Steed grants a Paladin Find Steed as always prepared and one casting without expending a Spell Slot, recovered on a Long Rest. A future Character Sheet owner should derive the prepared Spell Access and Long Rest-cleared casting marker from the Paladin level-5 feature and existing Spell Slot and rest state, while the existing find_steed Unit remains closed at the companion-control boundary for summoned steed lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop handling. Paladin class state must not copy steed identity, companion lifecycle, or mount execution state, and generic runtime code must not dispatch on Paladin or Faithful Steed authored identity.",
+          "owner": "character-sheet-runtime plus the find_steed spell companion-control boundary",
+          "reason": "Faithful Steed owns Character Sheet prepared Spell Access and its free-cast resource only. Casting Find Steed, and the summoned steed's lifecycle, rider and control state, stat block, actions, disappearance and item drop, stay with the find_steed Spell Definition, which remains closed at its companion-control boundary. Paladin class state does not copy steed state, and generic runtime code does not dispatch on the Paladin or Faithful Steed identity.",
           "source": "unit-claim",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "paladin_faithful_steed"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "supported-profile",
           "state": "recorded"
         }
       }
@@ -41426,7 +41454,7 @@
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "find_steed"
         },
         "finalDisposition": "catalog-only/dead-for-now",
@@ -56857,7 +56885,7 @@
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted-no-battle-effect",
-              "catalogAdmissionState": "not-installed",
+              "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Paladin spell list Find Steed",
               "finalDisposition": "catalog-only/dead-for-now",
@@ -59921,7 +59949,7 @@
           "sourceRows": [
             {
               "battleReadinessStatus": "accepted-no-battle-effect",
-              "catalogAdmissionState": "not-installed",
+              "catalogAdmissionState": "installed",
               "category": "spell Unit pressure",
               "concept": "Paladin spell list Find Steed",
               "finalDisposition": "catalog-only/dead-for-now",
@@ -61834,8 +61862,8 @@
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
       "character-battle-to-battle": 67,
-      "character-sheet": 3,
-      "future-runtime-owner-before-sdk": 40,
+      "character-sheet": 4,
+      "future-runtime-owner-before-sdk": 39,
       "multi-owner-sdk-split": 1,
       "table-only-closure": 15
     },
@@ -61844,8 +61872,8 @@
     },
     "level5CompletionRowsBySdkInventoryDisposition": {
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 40,
-      "sdk-scenario-needed": 23,
+      "future-owner-before-sdk": 39,
+      "sdk-scenario-needed": 24,
       "seed-scenario-present": 48,
       "table-only-closure-needed": 15
     },
@@ -61853,9 +61881,9 @@
     "level5ScenarioGroupsByLane": {
       "battle-feature-sdk": 1,
       "battle-spell-sdk": 9,
-      "character-sheet-sdk": 2,
+      "character-sheet-sdk": 3,
       "explicit-closure": 12,
-      "future-owner-before-sdk": 18,
+      "future-owner-before-sdk": 17,
       "multi-owner-feature-sdk": 1,
       "seed-present": 48,
       "table-only-closure": 4
@@ -61879,9 +61907,9 @@
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
-      "character-sheet": 9,
+      "character-sheet": 10,
       "character-sheet-spell-access": 12,
-      "future-runtime-owner-before-sdk": 46,
+      "future-runtime-owner-before-sdk": 45,
       "multi-owner-sdk-split": 8,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
@@ -61908,8 +61936,8 @@
       "closure-review-needed": 106,
       "explicit-closure-needed": 48,
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 46,
-      "sdk-scenario-needed": 423,
+      "future-owner-before-sdk": 45,
+      "sdk-scenario-needed": 424,
       "seed-scenario-present": 112,
       "table-only-closure-needed": 26
     },
@@ -61921,9 +61949,9 @@
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
-      "character-sheet-sdk": 8,
+      "character-sheet-sdk": 9,
       "explicit-closure": 60,
-      "future-owner-before-sdk": 22,
+      "future-owner-before-sdk": 21,
       "multi-owner-feature-sdk": 7,
       "seed-present": 112,
       "sheet-spell-access-sdk": 12,
@@ -81978,6 +82006,40 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["paladin_faithful_steed"],
+      "categories": ["class feature"],
+      "classNames": ["Paladin"],
+      "groupId": "l15-sdk-raw-07:character-sheet-sdk:paladin-faithful-steed",
+      "lane": "character-sheet-sdk",
+      "levelBands": ["level-5"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-sheet"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"character-sheet-sdk\",\"paladin_faithful_steed\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:5690"],
+      "rowCount": 1,
+      "rowKinds": ["class-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "paladin_faithful_steed",
+          "className": "Paladin",
+          "concept": "Paladin Faithful Steed",
+          "levelBand": "level-5",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-sheet",
+          "rowId": "srd521:classes:level-5:class-feature-grant:paladin_faithful_steed",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 5695,
+            "lineStart": 5690,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Paladin Faithful Steed"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["wizard_memorize_spell"],
       "categories": ["class feature"],
       "classNames": ["Wizard"],
@@ -83096,40 +83158,6 @@
         "Bard spell list Nondetection",
         "Wizard spell list Nondetection"
       ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["paladin_faithful_steed"],
-      "categories": ["class feature"],
-      "classNames": ["Paladin"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:paladin-faithful-steed",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["level-5"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"paladin_faithful_steed\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:5690"],
-      "rowCount": 1,
-      "rowKinds": ["class-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "paladin_faithful_steed",
-          "className": "Paladin",
-          "concept": "Paladin Faithful Steed",
-          "levelBand": "level-5",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:level-5:class-feature-grant:paladin_faithful_steed",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 5695,
-            "lineStart": 5690,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Paladin Faithful Steed"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },

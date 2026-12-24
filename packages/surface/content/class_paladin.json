@@ -39,6 +39,10 @@
       "unitId": "paladin_extra_attack"
     },
     {
+      "level": 5,
+      "unitId": "paladin_faithful_steed"
+    },
+    {
       "level": 6,
       "unitId": "paladin_aura_of_protection"
     },
