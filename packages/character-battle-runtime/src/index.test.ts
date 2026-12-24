@@ -12658,22 +12658,10 @@ describe("Character Build battle projection", () => {
   });
 
   test("rejects Book of Shadows spells already prepared from feature Spell Access", () => {
+    // Druidic always prepares Speak with Animals, a level 1 Ritual.
     expect(
       characterSpellcasting({
-        build: pactOfTheTomeWarlockBuild({
-          extraFeatures: [
-            {
-              kind: "selectedClassChoice",
-              selectedFromUnitId: authoredUnitId("class_ranger"),
-              unitId: authoredUnitId("ranger_favored_enemy"),
-            },
-          ],
-          bookOfShadowsCantrips: [
-            "hunters_mark",
-            "spare_the_dying",
-            "minor_illusion",
-          ],
-        }),
+        build: warlockDruidTomeBuild(["speak_with_animals", "detect_magic"]),
         unitLibrary,
         bookOfShadowsPresence: { tag: "onPerson" },
       }),
@@ -13016,7 +13004,8 @@ describe("Character Build battle projection", () => {
     });
   });
 
-  test("does not promote unrelated passive prepared Spell Access during Favored Enemy projection", () => {
+  // classes.md:3517, Druidic: "you always have the Speak with Animals spell prepared."
+  test("projects Druidic's always-prepared Speak with Animals as feature-prepared Spell Access", () => {
     const spellcasting = expectSuccess(
       characterSpellcasting({
         build: druidDruidicBuild(),
@@ -13025,7 +13014,12 @@ describe("Character Build battle projection", () => {
     );
 
     expect(spellcasting.preparedSpells).toEqual([]);
-    expect(spellcasting.featurePreparedSpells).toEqual([]);
+    expect(spellcasting.featurePreparedSpells).toEqual([
+      {
+        sourceUnitId: "druid_druidic",
+        spell: unitLibrary.requireUnit("speak_with_animals"),
+      },
+    ]);
 
     expect(
       expectSuccess(
@@ -13549,6 +13543,7 @@ describe("Character Build battle projection", () => {
   test("projects selected Weapon Mastery Cleave into battle decision holes", () => {
     const fighterId = combatantId("weapon-mastery-cleave-fighter");
     const targetId = combatantId("weapon-mastery-cleave-target");
+    const secondTargetId = combatantId("weapon-mastery-cleave-second");
     const state = expectSuccess(
       startBattleFromProjectedRosterFixture({
         battleId: battleId("character-battle-weapon-mastery-cleave"),
@@ -13562,15 +13557,18 @@ describe("Character Build battle projection", () => {
             ammunitionStocks: [],
             unitLibrary,
           }),
-          battleCreatureInitFromStatBlock({
-            combatantId: targetId,
-            unitCatalog: unitLibrary,
-            statBlock: assertStatBlockForTest(
-              statBlockCatalog,
-              authoredStatBlockId("stat_block_skeleton"),
-            ),
-            initiative: initiativeScore(10),
-          }),
+          // Cleave needs a second creature to go for.
+          ...[targetId, secondTargetId].map((skeletonId) =>
+            battleCreatureInitFromStatBlock({
+              combatantId: skeletonId,
+              unitCatalog: unitLibrary,
+              statBlock: assertStatBlockForTest(
+                statBlockCatalog,
+                authoredStatBlockId("stat_block_skeleton"),
+              ),
+              initiative: initiativeScore(10),
+            }),
+          ),
         ],
       }),
     );
@@ -16592,6 +16590,43 @@ function pactOfTheTomeWarlockBuild(input?: {
           count: 1,
         },
       },
+    },
+  };
+}
+
+function warlockDruidTomeBuild(
+  bookOfShadowsRitualSpells: readonly [string, string],
+): FixtureBuild {
+  const build = pactOfTheTomeWarlockBuild({ bookOfShadowsRitualSpells });
+  const spellcasting = build.spellcasting;
+  if (spellcasting === undefined) {
+    throw new Error("Expected Pact of the Tome spellcasting fixture.");
+  }
+  return {
+    ...build,
+    progression: {
+      ...build.progression,
+      advancements: [
+        {
+          classUnitId: classUnitId(authoredUnitId("class_druid")),
+          hitPointRule: { tag: "fixedHigherLevelGain" },
+          constitutionModifierAtGain: 1,
+        },
+      ],
+    },
+    spellcasting: {
+      ...spellcasting,
+      sources: [
+        ...spellcasting.sources,
+        {
+          sourceUnitId: authoredUnitId("class_druid"),
+          spellcastingAbility: "wis",
+          cantrips: [],
+          spellbook: [],
+          preparedSpells: [],
+          spellcastingFocuses: ["druidic_focus"],
+        },
+      ],
     },
   };
 }

@@ -1,6 +1,6 @@
 import type { BattleFrightenedSourceSightWitness } from "../battle-state-execution.ts";
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
+import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { projectileDeflectionRequest } from "./projectile-deflection.ts";
 import { combatantSenses } from "./observer-senses.ts";
 import {
@@ -148,7 +148,10 @@ import {
   activeRageSourceKeysForFrenzy,
   ongoingFeatureProfileIsRecklessAttackForFrenzy,
 } from "./barbarian-frenzy.ts";
-import { currentActorId } from "./creature-state-leaves.ts";
+import {
+  currentActorId,
+  zeroHpLifecycleIsTerminal,
+} from "./creature-state-leaves.ts";
 
 import {
   activeOngoingFeatureOccurrenceFromExecution,
@@ -1077,10 +1080,8 @@ export function weaponMasteryCleaveTargetHole(
           },
         }
       : {}),
-    choices: combatantIdsOnBattlefield(state).filter(
-      (combatantId) =>
-        combatantId !== attackerId && combatantId !== firstTargetId,
-    ),
+    choices: followUpAttackTargetChoices(state, attackerId, firstTargetId),
+    acceptsDecline: true,
   };
 }
 
@@ -1188,10 +1189,8 @@ export function huntersPreyHordeBreakerTargetHole(
           },
         }
       : {}),
-    choices: combatantIdsOnBattlefield(state).filter(
-      (combatantId) =>
-        combatantId !== attackerId && combatantId !== firstTargetId,
-    ),
+    choices: followUpAttackTargetChoices(state, attackerId, firstTargetId),
+    acceptsDecline: true,
   };
 }
 
@@ -1395,6 +1394,22 @@ export function recordHuntersPreyHordeBreakerUsed(
       };
 }
 
+/** The living creatures on the battlefield that a follow-up attack could be made against. */
+function followUpAttackTargetChoices(
+  state: BattleState,
+  attackerId: CombatantId,
+  firstTargetId: CombatantId,
+): readonly CombatantId[] {
+  return combatantsOnBattlefield(state)
+    .filter(
+      (combatant) =>
+        combatant.combatantId !== attackerId &&
+        combatant.combatantId !== firstTargetId &&
+        !zeroHpLifecycleIsTerminal(combatant),
+    )
+    .map(({ combatantId }) => combatantId);
+}
+
 /** Whether an attack on the target can be followed by one on another creature. */
 function followUpAttackIsAllowed(
   state: BattleState,
@@ -1403,6 +1418,7 @@ function followUpAttackIsAllowed(
 ): boolean {
   return (
     state.combatants.has(targetId) &&
+    followUpAttackTargetChoices(state, attackerId, targetId).length > 0 &&
     !rolledTurnBehaviorAllowsOnlyOneMeleeAttack(state, attackerId)
   );
 }
@@ -2048,6 +2064,36 @@ export function attackRollModeMatches(
       tableSource,
     )
   );
+}
+
+/** A roll, and what decides which mode it has to have. */
+type JudgedAttackRoll = {
+  readonly roll: BattleAttackRollResult;
+  /** The mode that the battle as it is now gives a roll. */
+  readonly requiredMode: AttackRollMode | undefined;
+  /**
+   * Whether the attack goes on after the Reactions to this roll's hit. The roll
+   * was judged before them, and what gave it Advantage can be used up since
+   * (spells.md, Guiding Bolt: "the next attack roll").
+   */
+  readonly hitReactionsAreDone: boolean;
+};
+
+/** Whether a roll has the mode it needs, or had it when it was made. */
+export function attackRollModeStands(judged: JudgedAttackRoll): boolean {
+  return (
+    judged.hitReactionsAreDone ||
+    attackRollModeMatches(judged.roll, judged.requiredMode)
+  );
+}
+
+/** The mode in which a roll's rerolls are made: its own once it stands. */
+export function attackRollRerollMode(
+  judged: JudgedAttackRoll,
+): AttackRollMode | undefined {
+  return judged.hitReactionsAreDone
+    ? d20TestRollMode(judged.roll.d20TestRoll)
+    : judged.requiredMode;
 }
 
 export function qualifiedAttackRollMode(

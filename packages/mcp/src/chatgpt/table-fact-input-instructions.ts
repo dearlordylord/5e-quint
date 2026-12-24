@@ -1,11 +1,18 @@
-import type { BattleHole } from "@dnd/battle-runtime";
+import {
+  battleHoleAcceptsNotTaken,
+  type BattleHole,
+} from "@dnd/battle-runtime";
 import { Match } from "effect";
 import {
+  COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+  NOT_TAKEN_INSTRUCTION,
+  NO_TARGET_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
+  SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
@@ -21,19 +28,46 @@ export function tableFactInputInstructions(
 ): readonly string[] {
   return [
     ...requestedFactInstructions(hole),
-    ...("damageTakenReactionRequests" in hole &&
-    hole.damageTakenReactionRequests !== undefined
-      ? [DAMAGE_TAKEN_REACTION_INSTRUCTION]
-      : []),
-    ...(spellTargetRequest(hole)?.endsReactionIfImpossible === true
-      ? [IMPOSSIBLE_READIED_SPELL_INSTRUCTION]
-      : []),
+    ...FACT_INSTRUCTIONS.flatMap(({ applies, instruction }) =>
+      applies(hole) ? [instruction] : [],
+    ),
   ];
 }
 
-/** What a spell's question for one creature or object asks of the table. */
+/** What a question of any kind can ask of the table beside its own facts. */
+const FACT_INSTRUCTIONS: readonly {
+  readonly applies: (hole: BattleHole) => boolean;
+  readonly instruction: string;
+}[] = [
+  {
+    applies: (hole) =>
+      "damageTakenReactionRequests" in hole &&
+      hole.damageTakenReactionRequests !== undefined,
+    instruction: DAMAGE_TAKEN_REACTION_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      spellTargetRequest(hole)?.endsReactionIfImpossible === true,
+    instruction: IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      "compelledRoute" in hole && hole.compelledRoute !== undefined,
+    instruction: COMPELLED_ROUTE_INSTRUCTION,
+  },
+  { applies: battleHoleAcceptsNotTaken, instruction: NOT_TAKEN_INSTRUCTION },
+  { applies: targetQuestionAcceptsDecline, instruction: NO_TARGET_INSTRUCTION },
+];
+
+/** Whether a use that was already chosen can still be declined here, for want of a target. */
+export function targetQuestionAcceptsDecline(hole: BattleHole): boolean {
+  return hole.kind === "targetChoice" && hole.acceptsDecline === true;
+}
+
+/** What a spell's question for its targets asks of the table. */
 function spellTargetRequest(hole: BattleHole) {
-  if (hole.kind === "targetChoice") return hole.spellTargetSpatialFactRequest;
+  if (hole.kind === "targetChoice" || hole.kind === "spellTargetAllocation")
+    return hole.spellTargetSpatialFactRequest;
   return hole.kind === "objectTargetChoice"
     ? hole.spellObjectTargetSpatialFactRequest
     : undefined;
@@ -43,8 +77,11 @@ function requestedFactInstructions(hole: BattleHole): readonly string[] {
   if (hole.kind === "movement") return [STOPPED_WALK_INSTRUCTION];
   if (hole.kind === "abilityCheck")
     return helperReachInstructions(hole.helperReachRequest);
+  if ("noLeapTargetRequest" in hole) return [SPELL_LEAP_INSTRUCTION];
   if (hole.kind === "targetChoice")
-    return attackTargetInstructions(hole.attack);
+    return hole.spellLeapTargetSpatialFactRequest === undefined
+      ? attackTargetInstructions(hole.attack)
+      : [SPELL_LEAP_INSTRUCTION];
   return hole.kind === "targetingSaveInterdictionOutcome" &&
     hole.replacementTargetKind === "attackRoll"
     ? attackTargetInstructions(hole.attack)

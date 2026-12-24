@@ -58,6 +58,18 @@ module battleRuntimeEldritchBlastMbt {
     ),
   }
 
+  // The second beam's target is out of the range of 120 feet: it is refused as
+  // it is named, and the question stays open for another target.
+  action doNameSecondTargetOutOfRange = all {
+    openHoles == Set(TargetChoice, ObjectTargetChoice),
+    qState' = eldritchBlastState(
+      qActionAvailable,
+      qTargetHp,
+      qResolvedBeams,
+      { holes: openHoles, result: WInvalid(WInvalidFill) }
+    ),
+  }
+
   action doFillFirstAttackMiss = all {
     qActionAvailable,
     qResolvedBeams == 0,
@@ -143,6 +155,7 @@ module battleRuntimeEldritchBlastMbt {
 
   action step = any {
     doFillTwoCreatureTargets,
+    doNameSecondTargetOutOfRange,
     doFillFirstAttackMiss,
     doFillFirstAttackHit,
     doFillFirstDamageLow,

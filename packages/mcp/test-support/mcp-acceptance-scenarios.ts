@@ -3656,7 +3656,7 @@ export function createAndFinalizeOrcRangerNineWithExpertise(
   client: Client,
   draftId: string,
 ) {
-  return createAndFinalizeWithPreferences(
+  return createAndFinalizeIteratively(
     client,
     draftId,
     rangerNineCreationPreferences,
@@ -3668,14 +3668,35 @@ export function createAndFinalizeOrcFighterChampion(
   draftId: string,
   level: FighterChampionLevel,
 ) {
-  return createAndFinalizeWithPreferences(
+  return createAndFinalizeIteratively(
     client,
     draftId,
     fighterChampionCreationPreferences(level),
   );
 }
 
-export async function createAndFinalizeWithPreferences(
+/** A level 1 Orc Barbarian without armor. */
+export async function createAndFinalizeOrcBarbarianOne(
+  client: Client,
+  draftId: string,
+) {
+  return createAndFinalizeIteratively(client, draftId, {
+    classPath: ["class_barbarian"],
+    abilityScores: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
+    unsupportedHoleMessage: "Unsupported Barbarian 1 creation hole kind",
+    optionIdsForReturnedHole: (holeId) =>
+      ({
+        "cc:draft:draft.background": ["background_soldier"],
+        "cc:draft:draft.species": ["species_orc"],
+        "cc:draft:draft.languages": ["Dwarvish", "Goblin"],
+        "cc:draft:draft.alignment": ["lawful_good"],
+        [unitHoleId("background_soldier", "background_ability_score_increase")]:
+          ["two_and_one:str:con"],
+      })[holeId],
+  });
+}
+
+export async function createAndFinalizeIteratively(
   client: Client,
   draftId: string,
   preferences: CreationPreferences,
@@ -3707,7 +3728,9 @@ export async function createAndFinalizeWithPreferences(
     );
   }
 
-  assert.fail(`${draftId} still has holes after iterative fills.`);
+  assert.fail(
+    `${preferences.unsupportedHoleMessage}: creation still has holes after iterative fills.`,
+  );
 }
 
 async function createAndFinalizeElfSoldierWizardWithAsi(

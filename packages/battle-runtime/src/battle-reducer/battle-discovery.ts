@@ -1,9 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_NICK
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-nick
-import {
-  dashAwayMovementHole,
-  isDashAwayConditionEffect,
-} from "./dash-away-condition.ts";
+import { isDashAwayConditionEffect } from "./dash-away-condition.ts";
 import {
   battleEmanationAuras,
   reportedEmanationAuraMemberIds,
@@ -211,6 +208,7 @@ import { boundFixedCostMovementReplacementEffect } from "./spell-modifier-bindin
 import {
   canonicalHeldObjectIdsForActor,
   compelledDropPositionHole,
+  compelledMovementHole,
   executeCompelledDropHeldObjectFactsHole,
   compelledNextTurnBehaviorEffectsForActor,
   pendingMoveAwayConditionEffectsForActor,
@@ -507,43 +505,27 @@ function compelledMovementActs(
 ): readonly BattleActDiscoveryCandidate[] {
   return [
     ...input.tableEventActs,
-    ...effects.map((effect) => ({
-      subject: {
-        tag: "runtimeCommand" as const,
-        actorId: input.actorId,
-        command:
-          option === "approach"
-            ? ("executeCompelledApproach" as const)
-            : ("executeCompelledFlee" as const),
-        effectRef: spellActiveEffectExecutionRef(effect),
-      },
-      initialHoles: compelledMovementHoles(input, effect, option),
-    })),
+    ...effects.map((effect) => {
+      const hole = compelledMovementHole(
+        input.state,
+        input.actorId,
+        effect,
+        option,
+      );
+      return {
+        subject: {
+          tag: "runtimeCommand" as const,
+          actorId: input.actorId,
+          command:
+            option === "approach"
+              ? ("executeCompelledApproach" as const)
+              : ("executeCompelledFlee" as const),
+          effectRef: spellActiveEffectExecutionRef(effect),
+        },
+        initialHoles: hole === null ? [] : [hole],
+      };
+    }),
   ];
-}
-
-function compelledMovementHoles(
-  input: { readonly state: BattleState; readonly actorId: CombatantId },
-  effect: BattleActiveEffect,
-  option: "approach" | "flee",
-): BattleActDiscoveryCandidate["initialHoles"] {
-  if (isDashAwayConditionEffect(effect)) {
-    const hole = dashAwayMovementHole(
-      input.state,
-      input.actorId,
-      effect.sourceCombatantId,
-    );
-    return hole === null ? [] : [hole];
-  }
-  return combatantCanMoveInState(input.state, input.actorId)
-    ? [
-        movementHole(
-          input.state,
-          input.actorId,
-          option === "flee" ? effect.sourceCombatantId : undefined,
-        ),
-      ]
-    : [];
 }
 
 function compelledHaltActs(input: {

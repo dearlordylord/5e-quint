@@ -849,7 +849,7 @@ export const StatBlockChosenAttackTypeSchema = Schema.Literals(
 const StatBlockAttackExecutionSelectionSchema = Schema.Struct({
   procedureRef: BattleStatBlockProcedureExecutionRef,
   attackAbility: Schema.optionalKey(Schema.Never),
-  attackDamageType: Schema.optionalKey(Schema.Never),
+  attackDamageType: Schema.optionalKey(DamageTypeSchema),
   attackName: Schema.optionalKey(Schema.Never),
   statBlockDamageSelection: StatBlockAttackDamageSelection,
   statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
@@ -1212,7 +1212,7 @@ export const BattleSubjectSchema = Schema.Union([
     action: Schema.Literal("attack"),
     procedureRef: BattleStatBlockProcedureExecutionRef,
     attackAbility: Schema.optionalKey(Schema.Never),
-    attackDamageType: Schema.optionalKey(Schema.Never),
+    attackDamageType: Schema.optionalKey(DamageTypeSchema),
     attackName: Schema.optionalKey(Schema.Never),
     statBlockSection: Schema.optionalKey(Schema.Never),
     statBlockDamageSelection: StatBlockAttackDamageSelection,

@@ -1,9 +1,10 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.hunters-prey
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-07-RANGER-HUNTERS-PREY-RUNTIME ranger_hunters_prey
-// UNIT-IDENTITY-REPLAY: L3PUTB-07-RANGER-HUNTERS-PREY-RUNTIME ranger_hunters_prey doColossusSlayer doSkipThenUseColossusSlayer doHordeBreaker doHordeBreakerAfterPrimaryMiss doRejectMissingSelection doRejectSameTarget doRejectInvalidTargetPredicate doSecondHordeBreakerUnavailable
+// UNIT-IDENTITY-REPLAY: L3PUTB-07-RANGER-HUNTERS-PREY-RUNTIME ranger_hunters_prey doColossusSlayer doSkipThenUseColossusSlayer doHordeBreaker doHordeBreakerAfterPrimaryMiss doRejectMissingSelection doRejectSameTarget doRejectInvalidTargetPredicate doSecondHordeBreakerUnavailable doHordeBreakerWithoutTarget
 import { movementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
+import { expect } from "vitest";
 
 import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
@@ -69,6 +70,7 @@ const HUNTERS_PREY_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
   RejectSameTarget: "rejectSameTarget",
   RejectInvalidTargetPredicate: "rejectInvalidTargetPredicate",
   SecondHordeBreakerUnavailable: "secondHordeBreakerUnavailable",
+  HordeBreakerWithoutTarget: "hordeBreakerWithoutTarget",
 } as const satisfies Readonly<
   Record<string, HuntersPreyProjection["lastResult"]>
 >;
@@ -138,6 +140,10 @@ defineSelectedIdentityReplayAndQntReplay({
         {
           actionName: "doSecondHordeBreakerUnavailable",
           discover: projectSecondHordeBreakerUnavailable,
+        },
+        {
+          actionName: "doHordeBreakerWithoutTarget",
+          discover: projectHordeBreakerWithoutTarget,
         },
       ],
     },
@@ -391,6 +397,30 @@ function projectRejectInvalidTargetPredicate(): HuntersPreyProjection {
   return expectedProjection({
     lastResult: "rejectInvalidTargetPredicate",
     lastInvalidReason: result.tag === "invalid" ? result.reason : "notInvalid",
+  });
+}
+
+function projectHordeBreakerWithoutTarget(): HuntersPreyProjection {
+  const window = hordeBreakerWindow();
+  expect(window.hordeTarget.acceptsDecline).toBe(true);
+  const { state } = requireResolved(
+    resolveBattleSubject({
+      state: window.state,
+      subject: window.subject,
+      fills: [
+        ...window.primaryFills,
+        unitFeatureDecisionFill(window.decision, "use"),
+        {
+          ...unitFeatureDecisionFill(window.decision, "decline"),
+          holeId: window.hordeTarget.holeId,
+        },
+      ],
+    }),
+  );
+  return expectedProjection({
+    hordeTargetHp: state.combatants.get(skeletonId)?.hp ?? 0,
+    hordeBreakerUsed: hordeBreakerWasUsed(state),
+    lastResult: "hordeBreakerWithoutTarget",
   });
 }
 

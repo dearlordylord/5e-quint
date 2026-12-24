@@ -9,7 +9,7 @@ module battleRuntimeHuntersPreyMbt {
 
   type WitnessHole = | WitnessProtocolHole
 
-  type HuntersPreyScenarioOutcome = | Init | ColossusSlayer | SkipThenUseColossusSlayer | HordeBreaker | HordeBreakerAfterPrimaryMiss | RejectMissingSelection | RejectSameTarget | RejectInvalidTargetPredicate | SecondHordeBreakerUnavailable
+  type HuntersPreyScenarioOutcome = | Init | ColossusSlayer | SkipThenUseColossusSlayer | HordeBreaker | HordeBreakerAfterPrimaryMiss | RejectMissingSelection | RejectSameTarget | RejectInvalidTargetPredicate | SecondHordeBreakerUnavailable | HordeBreakerWithoutTarget
 
   type HuntersPreyWitnessState = {
     qColossusTargetHp: int,
@@ -112,6 +112,22 @@ module battleRuntimeHuntersPreyMbt {
     recordProjection(7, 10, false, true, SecondHordeBreakerUnavailable),
   }
 
+  // Nobody else is within 5 feet of the original target: the table says so at
+  // the target question, and the use counts as declined.
+  action doHordeBreakerWithoutTarget = all {
+    scenarioOutcome == Init,
+    not(hordeBreakerAttackAvailable({
+      selectedChoice: HordeBreakerChoice,
+      madeWeaponAttack: true,
+      usedThisTurn: false,
+      secondTargetDifferent: true,
+      secondTargetWithinFiveFeetOfOriginal: false,
+      secondTargetWithinWeaponRange: true,
+      secondTargetNotAttackedThisTurn: true,
+    })),
+    recordProjection(7, 10, false, false, HordeBreakerWithoutTarget),
+  }
+
   action step = any {
     doColossusSlayer,
     doSkipThenUseColossusSlayer,
@@ -121,5 +137,6 @@ module battleRuntimeHuntersPreyMbt {
     doRejectSameTarget,
     doRejectInvalidTargetPredicate,
     doSecondHordeBreakerUnavailable,
+    doHordeBreakerWithoutTarget,
   }
 }

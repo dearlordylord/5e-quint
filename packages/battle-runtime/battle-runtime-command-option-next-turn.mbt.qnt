@@ -23,8 +23,11 @@ module battleRuntimeCommandOptionNextTurnMbt {
     | CommandApproachWithinFiveEndsTurn
     | CommandApproachMovementRejected
     | CommandApproachNoMovementCleanup
+    | CommandApproachNowhereToGo
     | CommandFleeFullMovementEndsTurn
     | CommandFleePartialMovementRejected
+    | CommandFleeShortRouteEndsTurn
+    | CommandFleeNowhereToGo
     | CommandFleeNoMovementCleanup
     | CommandFleeOpportunityAttackWindow
     | CommandFleeOpportunityAttackDeclinedContinuation
@@ -347,8 +350,28 @@ module battleRuntimeCommandOptionNextTurnMbt {
     ),
   }
 
-  action doFleeFullMovementEndsTurn = all {
+  // The table says that nothing brings the creature closer.
+  action doApproachNowhereToGo = all {
     qScenario == CommandApproachNoMovementCleanup,
+    recordProjection(
+      CommandApproachNowhereToGo,
+      witnessResolved(witnessHoleType),
+      false,
+      0,
+      true,
+      true,
+      0,
+      "Goblin",
+      "none",
+      0,
+      false,
+      false,
+      qRoute.append(commandResolveWithoutFillRoute(BattleMovementResourceOwner)),
+    ),
+  }
+
+  action doFleeFullMovementEndsTurn = all {
+    qScenario == CommandApproachNowhereToGo,
     recordProjection(
       CommandFleeFullMovementEndsTurn,
       witnessResolved(witnessHoleType),
@@ -422,8 +445,74 @@ module battleRuntimeCommandOptionNextTurnMbt {
     ),
   }
 
-  action doFleeNoMovementCleanup = all {
+  // The table says that the route can go no farther.
+  action doFleeShortRouteEndsTurn = all {
     qScenario == CommandFleePartialMovementRejected,
+    recordProjection(
+      CommandFleeShortRouteEndsTurn,
+      witnessResolved(witnessHoleType),
+      false,
+      0,
+      true,
+      true,
+      10,
+      "Fighter",
+      "none",
+      0,
+      false,
+      false,
+      qRoute.concat(List(
+        commandDiscoverRoute(
+          Set(MovementHoleKind),
+          BattleActiveEffectOwner,
+        ),
+        commandResolveRoute(
+          MovementFillKind,
+          noRouteHoles,
+          BattleMovementResourceOwner,
+        ),
+        compelledMovementResolveRoute(
+          MovementFillKind,
+          noRouteHoles,
+          BattleMovementResourceOwner,
+        ),
+        compelledMovementResolveWithoutFillRoute(
+          BattleActionEconomyOwner,
+        ),
+        compelledMovementResolveWithoutFillRoute(
+          BattleInterruptStackOwner,
+        ),
+        compelledMovementResolveWithoutFillRoute(
+          BattleActiveEffectOwner,
+        ),
+        compelledMovementResolveWithoutFillRoute(
+          BattleTurnBoundaryOwner,
+        ),
+      )),
+    ),
+  }
+
+  action doFleeNowhereToGo = all {
+    qScenario == CommandFleeShortRouteEndsTurn,
+    recordProjection(
+      CommandFleeNowhereToGo,
+      witnessResolved(witnessHoleType),
+      false,
+      0,
+      true,
+      true,
+      0,
+      "Fighter",
+      "none",
+      0,
+      false,
+      false,
+      qRoute.append(commandResolveWithoutFillRoute(BattleMovementResourceOwner)),
+    ),
+  }
+
+  action doFleeNoMovementCleanup = all {
+    qScenario == CommandFleeNowhereToGo,
     recordProjection(
       CommandFleeNoMovementCleanup,
       witnessResolved(witnessHoleType),
@@ -525,8 +614,11 @@ module battleRuntimeCommandOptionNextTurnMbt {
     doApproachWithinFiveEndsTurn,
     doApproachMovementRejected,
     doApproachNoMovementCleanup,
+    doApproachNowhereToGo,
     doFleeFullMovementEndsTurn,
     doFleePartialMovementRejected,
+    doFleeShortRouteEndsTurn,
+    doFleeNowhereToGo,
     doFleeNoMovementCleanup,
     doFleeOpportunityAttackWindow,
     doFleeOpportunityAttackDeclinedContinuation,

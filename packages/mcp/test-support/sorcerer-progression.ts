@@ -24,7 +24,7 @@ import {
   battleActByLabel,
   battleCombatant,
   callTool,
-  createAndFinalizeWithPreferences,
+  createAndFinalizeIteratively,
   get,
   jsonObjectArrayAt,
   playSessionId,
@@ -178,7 +178,7 @@ function createAndFinalizeSorcerer(
   draftId: string,
   level: SorcererLevel,
 ) {
-  return createAndFinalizeWithPreferences(
+  return createAndFinalizeIteratively(
     client,
     draftId,
     sorcererCreationPreferences(level),

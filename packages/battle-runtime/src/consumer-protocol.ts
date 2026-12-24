@@ -138,7 +138,6 @@ export {
   admitCharacterBattleResourceForUnit,
   type CharacterBattleResourceUnitAdmission,
   characterBattleResourceSupportedForUnit,
-  unitIsSupportedClassFeatureSpellFreeCastResource,
   classFeatureSpellFreeCastGrantsForUnit,
   type CharacterBattleBookOfShadowsPresence,
   type CharacterBattleBookOfShadowsSpellAccessInit,

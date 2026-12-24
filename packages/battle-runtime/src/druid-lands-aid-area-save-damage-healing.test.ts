@@ -387,7 +387,7 @@ describe("Druid Land's Aid area save damage and healing", () => {
         pending.transaction,
         pending.resolution.session,
       ),
-    ).toEqual({ kind: "unavailable", reason: "acceptedInput" });
+    ).toEqual({ kind: "unavailable", reason: "acceptedOutcome" });
     expect(holes).toHaveLength(1);
     expect(holes[0]).toMatchObject({
       kind: "targetSpatialFacts",

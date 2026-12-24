@@ -53,6 +53,25 @@ export type AttackRollDefenseTurnEffect = {
   readonly attackerId: CombatantId;
 };
 
+/**
+ * The battle in which the Reactions to a hit are decided. They can turn the hit
+ * into a miss, which sets off no defense, so the attack records its hit only
+ * when it goes on after them.
+ */
+export function battleStateBeforeHitStands(
+  rolled: BattleState,
+  beforeRoll: BattleState,
+): BattleState {
+  return {
+    ...rolled,
+    currentTurnResources: {
+      ...rolled.currentTurnResources,
+      attackRollDefensesTriggeredThisTurn:
+        beforeRoll.currentTurnResources.attackRollDefensesTriggeredThisTurn,
+    },
+  };
+}
+
 export function recordAttackRollDefenseHit(
   state: BattleState,
   attackerId: CombatantId,

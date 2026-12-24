@@ -195,7 +195,10 @@ module battleRuntimeChainedSpellAttack {
               fill.leapsUsed,
             )
           )
-            Set(ChainedStepTargetChoice({ stepIndex: fill.leapsUsed + 1 }))
+            Set(
+              ChainedStepTargetChoice({ stepIndex: fill.leapsUsed + 1 }),
+              ChainedStepNobodyNear({ stepIndex: fill.leapsUsed + 1 }),
+            )
           else
             Set()
       | ChainedNeedsAttackRoll(fill) =>
@@ -227,6 +230,17 @@ module battleRuntimeChainedSpellAttack {
           else
             Set()
       | ChainedComplete => Set()
+    }
+
+  // Chromatic Orb: "the orb leaps to a different target of your choice within
+  // 30 feet of the target". With nobody but the caster there, or nobody whom
+  // this casting hasn't targeted, the spell ends with what it did.
+  pure def chainedSpellAttackDamageWithNobodyNear(
+    replay: ChainedSpellAttackDamageReplay
+  ): ChainedSpellAttackDamageReplay =
+    match replay {
+      | ChainedNeedsLeapTarget(_) => ChainedComplete
+      | _ => replay
     }
 
   pure def chainedSpellAttackDamageTargetAllowed(

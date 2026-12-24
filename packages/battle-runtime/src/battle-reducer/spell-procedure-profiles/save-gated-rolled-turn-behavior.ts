@@ -500,6 +500,7 @@ function resolve(input: ResolveInput): BattleResolutionResult {
     metamagicApplications: input.metamagicApplications,
     savingThrowOutcomes: fillSet.savingThrowOutcomes,
     storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   if (areaSave.tag !== "ready") return areaSave;
 

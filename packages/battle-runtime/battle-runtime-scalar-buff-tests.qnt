@@ -212,6 +212,12 @@ module battleRuntimeScalarBuffTests {
       assert(fallsAfterExpire == FlyEndFalls({ state: stateWithoutEndedFlySpeedGrant(expiringState, Fighter, Fighter), target: Fighter })),
     }
   }
+  run test_scalar_buff_fly_ended_in_a_reaction_asks_for_the_fall_after_the_open_frames = {
+    val open = PendingAttackDamageConcentration({ continuation: ResumeAttackDamageToGoblin, damage: 5 })
+    val flying = resolveScalarBuffSpell(initialState, FlyScalarBuff, Set(Fighter), Set(Fighter), 3, 0, NoTemporaryHitPointChoice)
+    val ended = breakFlySpeedGrantForEndFall({ ...flying, interruptStack: List(open) }, Fighter, Fighter)
+    assert(ended.interruptStack == List(grantedFlightEndFallCleanupFrame(Fighter), open))
+  }
   run test_scalar_buff_aid_increases_hit_point_maximum_and_current_hit_points = {
     val result = resolveScalarBuffSpell(initialState, AidScalarBuff, Set(Fighter, Goblin), Set(), 3, 0, NoTemporaryHitPointChoice)
     all {
