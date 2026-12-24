@@ -79,6 +79,9 @@ export function fiendishResilienceFromInput(
   CharacterSheetFiendishResilience | undefined,
   CharacterSheetIssue
 > {
+  // SRD 5.2.1 classes.md:9790: the type is chosen "whenever you finish a Short
+  // or Long Rest", so a Warlock who has just gained the feature has none yet.
+  if (input.fiendishResilience === undefined) return Result.succeed(undefined);
   const featureOwned = ownedClassFeature(
     input,
     authoredUnitId(FIENDISH_RESILIENCE_UNIT_ID),
@@ -86,19 +89,10 @@ export function fiendishResilienceFromInput(
   /* v8 ignore next -- @preserve -- Feature lookup rejection is malformed Fiendish Resilience build/catalog correlation. */
   if (Result.isFailure(featureOwned)) return Result.fail(featureOwned.failure);
   if (featureOwned.success === undefined) {
-    return input.fiendishResilience === undefined
-      ? Result.succeed(undefined)
-      : characterSheetIssue(
-          "Fiendish Resilience selection requires the Fiendish Resilience feature.",
-        );
-  }
-  /* v8 ignore start -- @preserve -- Feature ownership and retained Fiendish Resilience state are correlated by Character Sheet construction. */
-  if (input.fiendishResilience === undefined) {
     return characterSheetIssue(
-      "Fiendish Resilience requires selected damage type state.",
+      "Fiendish Resilience selection requires the Fiendish Resilience feature.",
     );
   }
-  /* v8 ignore stop -- @preserve */
   return fiendishResilienceSelection(input.fiendishResilience.damageType);
 }
 
@@ -528,7 +522,12 @@ function fiendishResilienceAfterRestSelection(input: {
   }
   /* v8 ignore stop -- @preserve */
   if (input.selectedDamageType === undefined) {
-    return Result.succeed(input.sheet.fiendishResilience);
+    return featureOwned.success !== undefined &&
+      input.sheet.fiendishResilience === undefined
+      ? characterSheetIssue(
+          "Fiendish Resilience requires a damage type when its first rest ends.",
+        )
+      : Result.succeed(input.sheet.fiendishResilience);
   }
   return fiendishResilienceSelection(input.selectedDamageType);
 }

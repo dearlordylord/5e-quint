@@ -204,6 +204,36 @@ describe("Character Sheet runtime / passive defenses", () => {
     });
   });
 
+  test("Fiendish Resilience has no damage type before the first rest, which has to choose one", () => {
+    // SRD 5.2.1 classes.md:9790: "Choose one damage type, other than Force,
+    // whenever you finish a Short or Long Rest."
+    const sheet = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:fiendish-resilience-new"),
+        build: fiendWarlockLevelTenBuild(),
+        currentHp: Hp(58),
+        tempHp: Hp(0),
+        unitLibrary,
+      }),
+    );
+    expect(
+      requireSuccess(
+        characterSheetPassiveDefenseProjection({ sheet, unitLibrary }),
+      ).damageResistances,
+    ).toEqual([]);
+    for (const rested of [
+      completeShortRest({ sheet, unitLibrary }),
+      completeLongRest({ sheet, unitLibrary }),
+    ])
+      expect(rested).toMatchObject({
+        _tag: "Failure",
+        failure: {
+          message:
+            "Fiendish Resilience requires a damage type when its first rest ends.",
+        },
+      });
+  });
+
   test(fiendishResiliencePassiveDefenseGateTestName, () => {
     const sheet = requireSuccess(
       rebuildCharacterSheetFixture({

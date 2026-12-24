@@ -87,7 +87,7 @@ const fireRing = ownedWornItem(
 );
 
 function warlockSheet(
-  damageType: DamageType,
+  damageType: DamageType | undefined,
   build: CharacterBuild = warlockBuild,
 ): Sheet {
   return requireSuccess(
@@ -99,7 +99,9 @@ function warlockSheet(
       conditions: [],
       companion: { tag: "none" },
       unitLibrary,
-      fiendishResilience: { damageType },
+      ...(damageType === undefined
+        ? {}
+        : { fiendishResilience: { damageType } }),
     }),
   );
 }
@@ -346,6 +348,12 @@ describe("Fiendish Resilience in a battle", () => {
       });
     },
   );
+
+  test("a Warlock who has just gained the feature enters battle with no Resistance", () => {
+    const session = battleAgainst(warlockSheet(undefined), warlockId, "wizard");
+    expect(battleResistances(session.state, warlockId)).toEqual([]);
+    expect(hitPointsLost(session, warlockId, spellAttack("fire_bolt"))).toBe(8);
+  });
 
   test("the battle shows the Resistance the Warlock chose", () => {
     expect(

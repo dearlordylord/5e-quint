@@ -20,6 +20,8 @@
   `{ kind: "restChoice", holeId, value }`, and the immunity as the new
   `passiveConditionImmunity`. `battleCreatureInitFromCharacterBuild` takes the
   sheet's `fiendishResilience` as it takes `druidCircleLand`.
+- Fixed: a Fiend Warlock can reach level 10 over MCP. It has no damage type for
+  Fiendish Resilience until its first Short or Long Rest, which has to choose one.
 - Added: an MCP character sheet projection lists the sheet's Resistances and
   Immunities in the new `passiveDefenses`, and the SDK exports
   `characterSheetPassiveDefenseProjection`. The Nature's Ward record
