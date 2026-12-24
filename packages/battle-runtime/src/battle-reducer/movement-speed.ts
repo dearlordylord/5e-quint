@@ -40,6 +40,7 @@ import {
   type BattleCreatureState,
   type BattleGrappleHoldRejection,
   type BattleGrappleLink,
+  type BattleHandGrappleLink,
   type BattleMovementHole,
   type BattleOpportunityAttackThreat,
   type BattleOpportunityAttackSelection,
@@ -56,7 +57,6 @@ import {
   combatantCanTakeOpportunityAttackReaction,
   currentActorId,
   firstFreeHand,
-  grappledBy,
 } from "./creature-state-leaves.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import {
@@ -65,7 +65,7 @@ import {
 } from "./opportunity-attack-sight.ts";
 import { isPresentSpawnedCompanionCombatant } from "../spawned-companion-state.ts";
 import { GRAPPLE_TARGET_REACH_FEET } from "./domain-constants.ts";
-import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
+import { grappleTargetRejection } from "./stat-block-grapple.ts";
 import {
   activeDruidWildShapeForm,
   combatantD20AbilityModifier,
@@ -590,13 +590,17 @@ export function grappleLinkForTarget(
   return { tag: "ok", link: hold.link };
 }
 
+const GRAPPLE_TARGET_REJECTION_MESSAGES = {
+  targetAlreadyGrappled: "Grapple target is already Grappled.",
+  targetImmune: "Grapple target is immune to the Grappled condition.",
+} as const;
+
 /**
- * The grapple `grapplerId` would hold `targetId` in, however it began: another
- * combatant, not already Grappled, able to have the Grappled condition, held
- * with the grappler's first free hand (SRD 5.2.1 Grappling, "However a grapple
- * is initiated, it follows these rules" and "One Grapple per Hand"; Immunity).
- * How the grapple began sets its other limits, such as the Unarmed Strike's
- * size limit, and its reach, which each caller supplies as a table fact.
+ * The grapple `grapplerId` would hold `targetId` in with its first free hand
+ * (SRD 5.2.1 Grappling, "One Grapple per Hand"), however that grapple began:
+ * the target is another combatant that a grapple can take hold of. How the
+ * grapple began sets its other limits, such as the Unarmed Strike's size
+ * limit, and its reach, which each caller supplies as a table fact.
  */
 export function grappleHoldForTarget(
   state: BattleState,
@@ -605,7 +609,7 @@ export function grappleHoldForTarget(
 ):
   | {
       readonly tag: "ok";
-      readonly link: BattleGrappleLink;
+      readonly link: BattleHandGrappleLink;
       readonly grappler: BattleCreatureState;
       readonly target: BattleCreatureState;
     }
@@ -637,11 +641,12 @@ export function grappleHoldForTarget(
       message: "Grapple target must be a creature other than the grappler.",
     };
   }
-  if (grappledBy(state, targetId) !== undefined) {
+  const targetRejection = grappleTargetRejection(state, target);
+  if (targetRejection !== null) {
     return {
       tag: "rejected",
-      rejection: "targetAlreadyGrappled",
-      message: "Grapple target is already Grappled.",
+      rejection: targetRejection,
+      message: GRAPPLE_TARGET_REJECTION_MESSAGES[targetRejection],
     };
   }
   if (activeDruidWildShapeForm(state, grappler) !== null) {
@@ -658,15 +663,6 @@ export function grappleHoldForTarget(
       tag: "rejected",
       rejection: "noFreeHand",
       message: "Grapple requires a free hand.",
-    };
-  }
-  if (
-    conditionApplicationPreventedByConditionImmunity(state, target, "grappled")
-  ) {
-    return {
-      tag: "rejected",
-      rejection: "targetImmune",
-      message: "Grapple target is immune to the Grappled condition.",
     };
   }
   return {

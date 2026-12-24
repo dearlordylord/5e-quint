@@ -1716,9 +1716,9 @@ refuses.
   without the grapple, because Grappled makes its Speed 0 and the escape could
   otherwise never be paid. It needs the 5 feet left, so it can't escape on a
   turn it has used up its Speed, or while something else also holds its Speed
-  at 0. It takes no action. Each grappler is a restraint of its own, so
-  escaping two costs 10 feet. The spell doesn't stop a creature from grappling
-  the target.
+  at 0. It takes no action. A creature is in one grapple at a time (A128), so
+  it never has a second one to pay for. The spell doesn't stop a creature from
+  grappling the target.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Freedom of
 Movement": "the target's movement is unaffected by Difficult Terrain, and
@@ -2602,16 +2602,17 @@ be, and the engine records only how far a creature moved, not along which line.
 text counts body parts: two for "from one of two claws" (the Giant Crab), and one
 for "from both claws" or when no body part is named (the Crocodile's Bite). While
 all of them hold a creature, the attack can still target a creature it holds, but
-no other. A creature is in one grapple at a time: a hit on a creature that is
-already Grappled, by this attacker or another, deals its damage and starts no
-second grapple. A grapple also ends when its grappler no longer has the attack
-that holds it, as when a druid leaves a Wild Shape form.
+no other. A creature is in one grapple at a time, however it began: a hit on a
+creature that is already Grappled, by this attacker or another, deals its damage
+and starts no second grapple, and an Unarmed Strike can't grapple that creature
+either. A grapple also ends when its grappler no longer has the attack that holds
+it, as when a druid leaves a Wild Shape form.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Grappling,"
 says a body part can grapple one creature at a time and can't be used "to target
 another creature unless it ends the grapple." It doesn't say how many creatures an
 attack holds when its stat block names no part, or whether two grapples can hold
-one creature. The Unarmed Strike's Grapple already refuses a Grappled target here.
+one creature.
 
 [Holding and targets](packages/battle-runtime/src/battle-reducer/stat-block-grapple.ts) ·
 [Ending](packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts) ·
@@ -3006,7 +3007,7 @@ the Darkmantle's target "is suffocating" while it is covered.
 target, once the hit is settled and before any damage is rolled.
 
 - It asks only when the grapple would take hold: the target is Medium or smaller,
-  isn't Immune to the Grappled condition and isn't already Grappled (A111). Any
+  isn't Immune to the Grappled condition and isn't already Grappled (A128). Any
   other hit deals its damage.
 - A hit that smothers deals no damage at all, from any source.
 - While the rug holds a creature this way it can't make the attack at all, not

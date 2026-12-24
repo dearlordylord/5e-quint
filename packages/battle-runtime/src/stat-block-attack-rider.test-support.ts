@@ -3,7 +3,10 @@ import { statBlockId } from "@dnd/shared/game-facts";
 import { movementFeet, resourceCount } from "@dnd/shared/types";
 import type { Condition, DamageType, MovementFeet } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
-import type { StatBlockRecord } from "@dnd/surface/surface/types";
+import type {
+  CreatureAttackRollMechanics,
+  StatBlockRecord,
+} from "@dnd/surface/surface/types";
 import { Result, Schema } from "effect";
 
 import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
@@ -13,6 +16,14 @@ import {
   BattleCheckpointFrontierEnvelopeSchema,
   BattleSnapshotSchema,
 } from "./battle-reducer/battle-codecs.ts";
+import {
+  battleRuntimeSessionWithState,
+  type BattleRuntimeSession,
+} from "./battle-runtime-context.ts";
+import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+} from "./battle-runtime-transaction.ts";
 import {
   attackRollFill,
   attackTargetFill,
@@ -30,7 +41,7 @@ import {
   requireResolved,
   resolveBattleInterrupt,
   resolveBattleSubject,
-  startBattleRight,
+  startBattleSessionRight,
   statBlockCatalog,
   statBlockProcedurePresentationsForStateForTest,
   unitLibrary,
@@ -120,7 +131,7 @@ const withOnlyItsActions = (statBlock: StatBlockRecord): StatBlockRecord => {
  * A monster, as `goblinId`, that attacks a Medium fighter or another monster,
  * as `fighterId`, beside any `others`.
  */
-export const battleWith = (
+export const battleSessionWith = (
   attacker: string,
   options: {
     readonly target?: string;
@@ -131,7 +142,7 @@ export const battleWith = (
     readonly targetChosenDamageType?: DamageType;
   } = {},
 ) =>
-  startBattleRight({
+  startBattleSessionRight({
     battleId: battleId(`battle-attack-rider-${attacker}`),
     combatants: [
       monster(
@@ -153,6 +164,42 @@ export const battleWith = (
       ...(options.others ?? []),
     ],
   });
+
+export const battleWith = (
+  ...input: Parameters<typeof battleSessionWith>
+): BattleState => battleSessionWith(...input).state;
+
+/** The battle read back from its save, once `edit` changed what that holds. */
+export const readBack = (
+  session: BattleRuntimeSession,
+  state: BattleState,
+  edit?: (saved: BattleState) => void,
+): Result.Result<BattleState, string> => {
+  const saved = structuredClone(
+    Result.getOrThrow(
+      retainBattleRuntimeContinuation(
+        battleRuntimeSessionWithState(session, state),
+        null,
+      ),
+    ),
+  );
+  for (const retained of saved.sessions) edit?.(retained.state);
+  return Result.map(
+    restoreBattleRuntimeContinuation(saved),
+    (restored) => restored.session.state,
+  );
+};
+
+/** What the hits of the monster's attacks do, as its battle stores them. */
+export const monsterHitEffects = (
+  state: BattleState,
+): readonly CreatureAttackRollMechanics["onHit"][number][] => {
+  const origin = state.combatants.get(goblinId)?.origin;
+  if (origin?.kind !== "statBlock") throw new Error("Expected the monster.");
+  return origin.execution.procedureBindings.flatMap(({ procedure }) =>
+    procedure.kind === "attack" ? [...procedure.attack.onHit] : [],
+  );
+};
 
 /** The monster's attack subject, with the notation of each damage component. */
 export const attackSubject = (

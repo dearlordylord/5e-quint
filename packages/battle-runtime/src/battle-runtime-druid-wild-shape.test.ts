@@ -813,7 +813,7 @@ test("a Wild Shape form's thrown weapon is used up in the form", () => {
 });
 
 test("a Wild Shape form's claw holds a creature only while the form lasts", () => {
-  const initial = druidWildShapeBattle({
+  const session = druidWildShapeSession({
     knownForms: druidWildShapeKnownFormsReplacingRidingHorse(
       assertStatBlockForTest(
         statBlockCatalog,
@@ -821,6 +821,7 @@ test("a Wild Shape form's claw holds a creature only while the form lasts", () =
       ),
     ),
   });
+  const initial = session.state;
   const assumed = requireResolved(
     resolveDruidWildShapeWithoutLoadoutEquipment(
       initial,
@@ -848,6 +849,17 @@ test("a Wild Shape form's claw holds a creature only while the form lasts", () =
   expect(holding.grapples).toMatchObject([
     { grapplerId: druidId, targetId: goblinId, escapeDc: 11 },
   ]);
+  const retained = Result.getOrThrow(
+    retainBattleRuntimeContinuation(
+      battleRuntimeSessionForTest({ state: holding, context: session.context }),
+      null,
+    ),
+  );
+  expect(
+    Result.getOrThrow(
+      restoreBattleRuntimeContinuation(structuredClone(retained)),
+    ).session.state.grapples,
+  ).toEqual(holding.grapples);
   const dismissTurn = restoreBonusAction(holding);
   expect(dismissTurn.grapples).toEqual(holding.grapples);
 

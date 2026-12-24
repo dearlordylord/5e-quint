@@ -261,6 +261,8 @@
   cover. Breaking: an authored attack's `onHit` can hold a `grapple_target`, a
   battle's attack option can carry a `grappleRider`, and a `BattleGrappleLink`
   holds either a `hand` or the `attackProcedureRef` of the attack that grapples.
+  A grappler can now let go during a Multiattack too, between its attacks.
+  Restoring a saved battle refuses a grapple that its attack couldn't hold.
 - Stat Block attacks that deal extra damage and knock Prone after the attacker
   "moved 20+ feet straight toward" the target run. 15 SRD attacks and the
   Elephant's, Mammoth's and Triceratops's Multiattacks become executable. The

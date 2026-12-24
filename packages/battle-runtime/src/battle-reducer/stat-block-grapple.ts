@@ -7,6 +7,8 @@
 // another body part. Whatever part a grappler uses, it can grapple only one
 // creature at a time with that part, and the grappler can't use that part to
 // target another creature unless it ends the grapple."
+import { Equal } from "effect";
+
 import type {
   StatBlockAttackActionOption,
   StatBlockAttackGrappleRider,
@@ -14,13 +16,17 @@ import type {
 } from "../battle-action-options.ts";
 import type {
   BattleCreatureState,
+  BattleGrappleHoldRejection,
   BattleGrappleLink,
   BattleState,
   BattleStatBlockAttackGrappleLink,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
-import { statBlockProcedureBinding } from "../stat-block-execution-state.ts";
+import {
+  statBlockAttackActionOptions,
+  statBlockProcedureBinding,
+} from "../stat-block-execution-state.ts";
 import { creatureSizeIsAtMost } from "../statblock-attack-hit-condition-support.ts";
 import { grappledBy } from "./creature-state-leaves.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
@@ -29,10 +35,30 @@ import { conditionApplicationPreventedByConditionImmunity } from "./spell-condit
 import { statBlockExecutionForActor } from "./stat-block-execution-for-actor.ts";
 
 /**
- * Whether a hit's grapple takes hold of the target. It doesn't on one that is
- * too large, immune to the Grappled condition, or already Grappled
- * (ASSUMPTIONS A128).
+ * Why no grapple can take hold of the target, however it begins, or null: the
+ * target is in one already (ASSUMPTIONS A128), or can't have the Grappled
+ * condition. How the grapple begins sets its other limits, such as size.
  */
+export function grappleTargetRejection(
+  state: BattleState,
+  target: BattleCreatureState,
+): Extract<
+  BattleGrappleHoldRejection,
+  "targetAlreadyGrappled" | "targetImmune"
+> | null {
+  if (grappledBy(state, target.combatantId) !== undefined) {
+    return "targetAlreadyGrappled";
+  }
+  return conditionApplicationPreventedByConditionImmunity(
+    state,
+    target,
+    "grappled",
+  )
+    ? "targetImmune"
+    : null;
+}
+
+/** Whether a hit's grapple takes hold of the target, one it isn't too large for. */
 export function attackGrappleTakesHold(
   state: BattleState,
   target: BattleCreatureState,
@@ -44,8 +70,7 @@ export function attackGrappleTakesHold(
         combatantEffectiveSize(state, target),
         targetSizePredicate.maxCreatureSize,
       )) &&
-    grappledBy(state, target.combatantId) === undefined &&
-    !conditionApplicationPreventedByConditionImmunity(state, target, "grappled")
+    grappleTargetRejection(state, target) === null
   );
 }
 
@@ -69,17 +94,14 @@ export function battleWithStatBlockAttackGrapple(input: {
   ) {
     return state;
   }
-  const link: BattleStatBlockAttackGrappleLink = {
-    grapplerId: attackerId,
-    targetId: target.combatantId,
-    escapeDc: rider.escapeDc,
-    reachFeet: rider.reachFeet,
-    attackProcedureRef: attack.procedureRef,
-    ...optionalProperty("conditionWhileGrappled", rider.conditionWhileGrappled),
-    ...optionalProperty("barredProcedureOrdinal", rider.barredProcedureOrdinal),
-    ...optionalProperty("escapeCheckRollMode", rider.escapeCheckRollMode),
-    ...optionalProperty("preventsTeleportation", rider.preventsTeleportation),
-  };
+  const link = statBlockAttackGrappleLink(
+    {
+      grapplerId: attackerId,
+      targetId: target.combatantId,
+      attackProcedureRef: attack.procedureRef,
+    },
+    rider,
+  );
   const grappled = { ...state, grapples: [...state.grapples, link] };
   return rider.smothering === undefined
     ? grappled
@@ -88,6 +110,76 @@ export function battleWithStatBlockAttackGrapple(input: {
         state: grappled,
         smothering: rider.smothering,
       });
+}
+
+/** The grapple an attack holds a creature in, as its hit's rider prints it. */
+function statBlockAttackGrappleLink(
+  {
+    grapplerId,
+    targetId,
+    attackProcedureRef,
+  }: Pick<
+    BattleStatBlockAttackGrappleLink,
+    "grapplerId" | "targetId" | "attackProcedureRef"
+  >,
+  rider: StatBlockAttackGrappleRider,
+): BattleStatBlockAttackGrappleLink {
+  return {
+    grapplerId,
+    targetId,
+    escapeDc: rider.escapeDc,
+    reachFeet: rider.reachFeet,
+    attackProcedureRef,
+    ...optionalProperty("conditionWhileGrappled", rider.conditionWhileGrappled),
+    ...optionalProperty("barredProcedureOrdinal", rider.barredProcedureOrdinal),
+    ...optionalProperty("escapeCheckRollMode", rider.escapeCheckRollMode),
+    ...optionalProperty("preventsTeleportation", rider.preventsTeleportation),
+  };
+}
+
+/**
+ * Why a saved battle's Stat Block grapples are none its attacks could hold, or
+ * null: each must be the grapple its attack's hit prints, and an attack holds
+ * no more creatures than its body parts do (ASSUMPTIONS A128).
+ */
+export function savedStatBlockGrappleIssue(state: BattleState): string | null {
+  const links = state.grapples.filter(isStatBlockAttackGrappleLink);
+  for (const link of links) {
+    const rider = grappleRiderHolding(state, link);
+    if (
+      rider === undefined ||
+      !Equal.equals(link, statBlockAttackGrappleLink(link, rider))
+    ) {
+      return "A saved grapple does not match an attack of its grappler.";
+    }
+    const heldByAttack = links.filter(
+      ({ grapplerId, attackProcedureRef }) =>
+        grapplerId === link.grapplerId &&
+        attackProcedureRef === link.attackProcedureRef,
+    );
+    if (heldByAttack.length > rider.creatureLimit) {
+      return "A saved grapple's attack holds more creatures than it can.";
+    }
+  }
+  return null;
+}
+
+/** The grapple the attack that holds this link prints, if it prints one. */
+function grappleRiderHolding(
+  state: BattleState,
+  { grapplerId, attackProcedureRef }: BattleStatBlockAttackGrappleLink,
+): StatBlockAttackGrappleRider | undefined {
+  const execution = statBlockExecutionForActor(
+    state,
+    state.combatants.get(grapplerId),
+  );
+  return execution === undefined
+    ? undefined
+    : statBlockAttackActionOptions(execution).find(
+        ({ procedureRef, attack }) =>
+          procedureRef === attackProcedureRef &&
+          attack.onHit.grappleRider !== undefined,
+      )?.attack.onHit.grappleRider;
 }
 
 /** Whether a grapple keeps the creature from teleporting (ASSUMPTIONS A158). */

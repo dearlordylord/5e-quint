@@ -10,6 +10,7 @@ import {
 } from "@dnd/shared/types";
 import { StatBlockProcedureOrdinalSchema } from "@dnd/surface/surface/schema";
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
+import { Schema } from "effect";
 import {
   STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS,
   type StatBlockAttackGrappleEffect,
@@ -22,11 +23,20 @@ import { lastHitRiderAfterBaseDamage } from "./statblock-attack-last-hit-rider-s
 
 type CreatureAttackHitEffect = CreatureAttackRollMechanics["onHit"][number];
 
+/**
+ * A grapple the battle can apply. The Surface schema admits only positive whole
+ * counts and ordinals, but a saved battle can hold others.
+ */
 export function statBlockAttackHitEffectIsGrapple(
   effect: CreatureAttackHitEffect,
 ): effect is StatBlockAttackGrappleEffect {
   return (
     effect.kind === "grapple_target" &&
+    PositiveInteger.is(effect.creatureLimit) &&
+    (effect.barredProcedureOrdinal === undefined ||
+      Schema.is(StatBlockProcedureOrdinalSchema)(
+        effect.barredProcedureOrdinal,
+      )) &&
     (effect.conditionWhileGrappled === undefined ||
       STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS.some(
         (condition) => condition === effect.conditionWhileGrappled,

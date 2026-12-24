@@ -11,7 +11,7 @@
 // Petrified condition, instead of the Restrained condition, for 24 hours."
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { Condition } from "@dnd/shared/types";
-import { Schema } from "effect";
+import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
@@ -40,6 +40,7 @@ import {
 } from "./index.ts";
 import {
   attackSubject,
+  battleSessionWith,
   battleWith,
   combatantHasCondition,
   concentrates,
@@ -48,6 +49,8 @@ import {
   HIT_WITH_ADVANTAGE,
   hpLost,
   monster,
+  monsterHitEffects,
+  readBack,
   rolledAttack,
   rolledOpportunityAttack,
   rolledReadiedAttack,
@@ -559,4 +562,35 @@ describe("battle runtime: a target knocked out and then turned to stone", () => 
       has(afterRounds(state, 3), "poisoned", "unconscious", "petrified"),
     ).toEqual([true, true, false]);
   });
+});
+
+describe("battle runtime: a saved battle with a hit's saving throw", () => {
+  /** Reads the battle back after each failure's duration becomes `amount`. */
+  const readBackLasting = (attacker: string, amount: number) => {
+    const session = battleSessionWith(attacker);
+    return readBack(session, session.state, (saved) => {
+      for (const effect of monsterHitEffects(saved)) {
+        if (effect.kind !== "target_saving_throw") continue;
+        if (effect.onFail.kind === "apply_condition_until_repeated_save") {
+          Object.assign(effect.onFail.onSecondFailure.duration, { amount });
+        }
+        if (effect.onFailByFiveOrMore !== undefined) {
+          Object.assign(effect.onFailByFiveOrMore.duration, { amount });
+        }
+      }
+    });
+  };
+
+  test.each([
+    ["the Cockatrice's 24 hours", "cockatrice"],
+    ["the Homunculus's 1 minute", "homunculus"],
+  ])(
+    "a malformed duration is refused, not thrown at: %s",
+    (_text, attacker) => {
+      expect(Result.isSuccess(readBackLasting(attacker, 1))).toBe(true);
+      for (const amount of [0.5, 0, -1]) {
+        expect(Result.isFailure(readBackLasting(attacker, amount))).toBe(true);
+      }
+    },
+  );
 });
