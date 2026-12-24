@@ -23,6 +23,7 @@ import {
   unitChoiceSourceUnitId,
   warlockLevelGain,
   type CharacterBuild,
+  type CharacterBuildWarlockEldritchInvocationSelectionInput,
   type CharacterDraft,
   type CreationFill,
   type CreationHole,
@@ -344,11 +345,29 @@ function warlockClassUnitIdForGain() {
   return parsed.success;
 }
 
+const nonRepeatable = (
+  invocationId: string,
+): CharacterBuildWarlockEldritchInvocationSelectionInput => ({
+  kind: "nonRepeatable",
+  invocationId,
+});
+const tiedToCantrip = (
+  invocationId: string,
+  cantripId: string,
+): CharacterBuildWarlockEldritchInvocationSelectionInput => ({
+  kind: "repeatable",
+  invocationId,
+  repeatableChoice: {
+    kind: "knownWarlockCantrip",
+    cantripId: unitId(cantripId),
+  },
+});
+
 function advanceWarlock(
   build: CharacterBuild,
   gain: {
     readonly gainedPreparedSpells?: readonly string[];
-    readonly gainedInvocations?: readonly string[];
+    readonly gainedInvocations?: readonly CharacterBuildWarlockEldritchInvocationSelectionInput[];
     readonly levelEightImprovement?: boolean;
   },
 ) {
@@ -360,10 +379,7 @@ function advanceWarlock(
       gainedCantrips: [],
       gainedPreparedSpells: (gain.gainedPreparedSpells ?? []).map(unitId),
     },
-    gainedInvocations: (gain.gainedInvocations ?? []).map((invocationId) => ({
-      kind: "nonRepeatable" as const,
-      invocationId,
-    })),
+    gainedInvocations: gain.gainedInvocations ?? [],
   });
   if (Result.isFailure(levelGain))
     throw new Error(JSON.stringify(levelGain.failure));
@@ -422,7 +438,140 @@ function catalogWithUnit(replacement: UnitRecord): UnitCatalog {
   };
 }
 
+// SRD 5.2.1 classes.md:9034-9235, Eldritch Invocation Options: the Warlock level
+// that each invocation needs, through level 8. Lessons of the First Ones (level
+// 2) is left out on purpose.
+const OFFERED_FROM_WARLOCK_LEVEL: Readonly<Record<number, readonly string[]>> =
+  {
+    1: [
+      "armor_of_shadows",
+      "eldritch_mind",
+      "pact_of_the_blade",
+      "pact_of_the_chain",
+      "pact_of_the_tome",
+    ],
+    2: [
+      "agonizing_blast:eldritch_blast",
+      "devils_sight",
+      "eldritch_spear:eldritch_blast",
+      "fiendish_vigor",
+      "mask_of_many_faces",
+      "misty_visions",
+      "otherworldly_leap",
+      "repelling_blast:eldritch_blast",
+    ],
+    5: [
+      "ascendant_step",
+      "eldritch_smite",
+      "gaze_of_two_minds",
+      "gift_of_the_depths",
+      "investment_of_the_chain_master",
+      "master_of_myriad_forms",
+      "one_with_shadows",
+      "thirsting_blade",
+    ],
+    7: ["whispers_of_the_grave"],
+  };
+
+const levelFourDecisions: WarlockDecisions = {
+  [cantripsKey]: ["eldritch_blast", "poison_spray", "mage_hand"],
+  [invocationsKey]: ["armor_of_shadows", "eldritch_mind", "devils_sight"],
+  [preparedSpellsKey]: levelSevenPreparedSpells.slice(0, 5),
+  ...levelFourCharismaImprovement,
+};
+
 describe("Warlock creation Eldritch Invocations", () => {
+  // SRD 5.2.1 classes.md:8756-8838, the Invocations column of Warlock Features.
+  test.each([
+    { level: 1, count: 1 },
+    { level: 2, count: 3 },
+    { level: 3, count: 3 },
+    { level: 4, count: 3 },
+    { level: 5, count: 5 },
+    { level: 6, count: 5 },
+    { level: 7, count: 6 },
+    { level: 8, count: 6 },
+  ])(
+    "offers a Warlock created at level $level what the SRD allows there",
+    ({ level, count }) => {
+      const hole = openInvocationHole(
+        draftAskingOnlyInvocations(level, {
+          [cantripsKey]: ["eldritch_blast", "mage_hand", "minor_illusion"],
+        }),
+      );
+
+      expect(hole.cardinality).toEqual({ tag: "exactly", count });
+      expect(hole.options.map(({ optionId }) => optionId).sort()).toEqual(
+        Object.entries(OFFERED_FROM_WARLOCK_LEVEL)
+          .flatMap(([fromLevel, optionIds]) =>
+            Number(fromLevel) <= level ? optionIds : [],
+          )
+          .sort(),
+      );
+    },
+  );
+
+  // SRD 5.2.1 classes.md:8966: a prerequisite and what builds on it can be learned together.
+  test.each([
+    {
+      name: "Pact of the Blade and Thirsting Blade",
+      gainedInvocations: [
+        nonRepeatable("pact_of_the_blade"),
+        nonRepeatable("thirsting_blade"),
+      ],
+      createdWith: ["pact_of_the_blade", "thirsting_blade"],
+    },
+    {
+      name: "Thirsting Blade and Pact of the Blade",
+      gainedInvocations: [
+        nonRepeatable("thirsting_blade"),
+        nonRepeatable("pact_of_the_blade"),
+      ],
+      createdWith: ["pact_of_the_blade", "thirsting_blade"],
+    },
+    {
+      name: "Agonizing Blast for two cantrips",
+      gainedInvocations: [
+        tiedToCantrip("agonizing_blast", "eldritch_blast"),
+        tiedToCantrip("agonizing_blast", "poison_spray"),
+      ],
+      createdWith: [
+        "agonizing_blast:eldritch_blast",
+        "agonizing_blast:poison_spray",
+      ],
+    },
+  ])(
+    "gaining $name at level 5 matches creation at 5",
+    ({ gainedInvocations, createdWith }) => {
+      const advanced = advanceWarlock(createWarlock(4, levelFourDecisions), {
+        gainedPreparedSpells: ["fly"],
+        gainedInvocations,
+      });
+      if (Result.isFailure(advanced))
+        throw new Error(JSON.stringify(advanced.failure));
+      const created = createWarlock(5, {
+        ...levelFourDecisions,
+        [invocationsKey]: [
+          ...(levelFourDecisions[invocationsKey] ?? []),
+          ...createdWith,
+        ],
+        [preparedSpellsKey]: [
+          ...(levelFourDecisions[preparedSpellsKey] ?? []),
+          "fly",
+        ],
+      });
+      const createdFacts = classLevelSheetFacts(created, unitLibrary);
+
+      expect(selectedInvocationIds(created)).toHaveLength(5);
+      for (const build of [
+        advanced.success,
+        retainedAndRestored(advanced.success),
+        retainedAndRestored(created),
+      ])
+        expect(classLevelSheetFacts(build, unitLibrary)).toEqual(createdFacts);
+    },
+  );
+
   test.each([7, 8])(
     "asks a Warlock created at level %i for six invocations and keeps them",
     (level) => {
@@ -756,7 +905,10 @@ describe("Warlock creation Eldritch Invocations", () => {
         }),
         {
           gainedPreparedSpells: ["fly"],
-          gainedInvocations: ["thirsting_blade", "devils_sight"],
+          gainedInvocations: [
+            nonRepeatable("thirsting_blade"),
+            nonRepeatable("devils_sight"),
+          ],
         },
       ),
     ).toMatchObject({
