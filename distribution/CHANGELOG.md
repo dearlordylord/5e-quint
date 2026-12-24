@@ -3,7 +3,9 @@
 ## 0.2.0 — unreleased
 
 - Fixed: a saved game couldn't be opened again once a spell with Transmuted,
-  Distant, Extended or Subtle Spell waited for another creature's Reaction.
+  Extended or Subtle Spell waited for another creature's Reaction, or while a
+  Warlock shared the senses of an Imp or another familiar whose Darkvision
+  magical Darkness doesn't impede.
 - Fixed: with several creatures saving at once, a reroll decision for one that has
   none was accepted, and the battle was stuck. It is refused now, and
   `undecidedRollerIds` in the question names who still has something to decide.

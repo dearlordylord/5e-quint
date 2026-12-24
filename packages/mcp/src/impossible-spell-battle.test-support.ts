@@ -11,7 +11,7 @@ import {
 } from "@dnd/character-sheet-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Hp } from "@dnd/shared/types";
-import { spawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
+import { pactOfTheChainSpawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
 import {
   buildStatBlockCatalog,
   srdStatBlockCollection,
@@ -217,12 +217,33 @@ export function casterAgainst(
   });
 }
 
-/** The battle once a Cat, with 2 Hit Points, is there as the creature's familiar. */
+/** A Cat, or an Imp from Pact of the Chain. */
+const FAMILIARS = {
+  cat: {
+    statBlock: "stat_block_cat",
+    protocol: { tag: "ordinaryFamiliarLikeOneAtATime" },
+    form: {
+      formAccess: "spawnedCompanion",
+      formSelection: { tag: "normalNamedForm", formId: "cat" },
+    },
+  },
+  imp: {
+    statBlock: "stat_block_imp",
+    protocol: { tag: "attackExceptionFamiliarLikeOneAtATime" },
+    form: {
+      formAccess: "pactOfTheChain",
+      formSelection: { tag: "pactOfTheChainSpecialForm", formId: "imp" },
+    },
+  },
+} as const;
+
+/** The battle once this familiar of the creature, with 2 Hit Points, is there. */
 export function withFamiliarOf(
   ownerId: string,
   { session, sheets }: Battle,
+  familiar: keyof typeof FAMILIARS = "cat",
 ): Battle {
-  const eligibility = spawnedCompanionFormEligibilityForSpell(
+  const eligibility = pactOfTheChainSpawnedCompanionFormEligibilityForSpell(
     spellRecord("find_familiar"),
   );
   const statBlocks = buildStatBlockCatalog({
@@ -234,12 +255,11 @@ export function withFamiliarOf(
     statBlocks.tag !== "ok" ||
     typeof battleHitPoints === "string"
   )
-    throw new Error("Expected a Cat as a familiar.");
-  const protocol = { tag: "ordinaryFamiliarLikeOneAtATime" } as const;
-  const formSelection = { tag: "normalNamedForm", formId: "cat" } as const;
-  const resolvedStatBlockId = statBlockId("stat_block_cat");
+    throw new Error(`Expected this familiar: ${familiar}.`);
+  const { statBlock, protocol, form } = FAMILIARS[familiar];
+  const resolvedStatBlockId = statBlockId(statBlock);
   const companionId = Result.getOrThrow(
-    parseCharacterSheetRetainedCompanionId("durable:cat"),
+    parseCharacterSheetRetainedCompanionId(`durable:${familiar}`),
   );
   const admitted = admitCompanionToBattleRuntime({
     session,
@@ -251,14 +271,10 @@ export function withFamiliarOf(
     },
     protocol,
     catalog: statBlocks.catalog,
-    formEligibility: { formAccess: "spawnedCompanion", eligibility },
+    formEligibility: { formAccess: form.formAccess, eligibility },
     manifestation: {
       tag: "embodiedOutsideBattle",
-      storedForm: {
-        formAccess: "spawnedCompanion",
-        formSelection,
-        resolvedStatBlockId,
-      },
+      storedForm: { ...form, resolvedStatBlockId },
       creatureTypeOverride: "fey",
       hitPoints: { currentHp: battleHitPoints, tempHp: Hp(0) },
       ammunitionStocks: [],
@@ -273,7 +289,7 @@ export function withFamiliarOf(
       protocol,
       manifestation: {
         tag: "embodiedOutsideBattle",
-        selectedForm: formSelection,
+        selectedForm: form.formSelection,
         creatureTypeOverride: "fey",
         resolvedStatBlockId,
         hitPoints: {
