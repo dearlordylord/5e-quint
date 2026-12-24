@@ -30,8 +30,8 @@ import {
   characterSheet,
   damageRollFillWithGroups,
   monsterBattleInput,
+  protectedCreaturesFill,
   requireHole,
-  requireHoleFromList,
   requireResolved,
   spellSlotActForProcedure,
   srdStatBlock,
@@ -161,16 +161,7 @@ function coneOfColdDamageRoll(session: Session) {
     5,
     "saveGatedDamage",
   );
-  const protectionHole = requireHoleFromList(
-    act.initialHoles,
-    "spellTargetList",
-  );
-  const protectionFill = {
-    kind: "spellTargetList",
-    holeId: protectionHole.holeId,
-    value: { targetIds: [] },
-    spatialFacts: [],
-  } as const;
+  const protectionFill = protectedCreaturesFill(act, wizardId);
   const saveFill = areaSavingThrowOutcomeFill(
     requireHole(
       resolveBattleSubject({
