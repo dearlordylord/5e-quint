@@ -21,6 +21,7 @@ import {
   ClassNameSchema,
   D20_TEST_DIE_MINIMUM_FACE,
   SizeSchema,
+  SkillSchema,
   SpellSchoolSchema,
   WeaponUsageSchema,
 } from "@dnd/surface/surface/schema";
@@ -626,6 +627,37 @@ export const SpellSaveProtectedCreaturesProcedureExecutionSchema =
         school: SpellSchoolSchema,
       }),
       maxCreatures: Schema.Literal("onePlusSpellLevel"),
+    }),
+  });
+
+/**
+ * A feature that lets a check with one of the skills use another ability while
+ * the Ongoing Feature it names is active (SRD 5.2.1 classes.md: Primal
+ * Knowledge).
+ */
+export const AbilityCheckAbilitySubstitutionProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("abilityCheckAbilitySubstitution"),
+    substitution: Schema.Struct({
+      ability: AbilitySchema,
+      skills: Schema.NonEmptyArray(SkillSchema),
+      whileOngoingFeatureRef: BattleProcedureExecutionRef,
+    }),
+  });
+
+/**
+ * A Reaction that has a failed saving throw rerolled with Advantage, when the
+ * save's effect applies one of the conditions and the roller is the reactor
+ * or within range of it (SRD 5.2.1 classes.md: Countercharm).
+ */
+export const FailedSavingThrowReactionRerollProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("failedSavingThrowReactionReroll"),
+    failedSavingThrowReactionReroll: Schema.Struct({
+      rangeFeet: PositiveIntegerNumberSchema,
+      againstEffectApplyingAnyOf: Schema.NonEmptyArray(
+        Schema.Literals(CONDITIONS),
+      ),
     }),
   });
 
@@ -1706,6 +1738,8 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   PassiveDamageResistanceProcedureExecutionSchema,
   SpellDamageRollAbilityModifierProcedureExecutionSchema,
   SpellSaveProtectedCreaturesProcedureExecutionSchema,
+  AbilityCheckAbilitySubstitutionProcedureExecutionSchema,
+  FailedSavingThrowReactionRerollProcedureExecutionSchema,
   PassiveSpeedBonusProcedureExecutionSchema,
   PassiveSpeedKindGrantsProcedureExecutionSchema,
   AcrobaticMovementProcedureExecutionSchema,

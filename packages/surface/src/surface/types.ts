@@ -1174,6 +1174,9 @@ export type BrutalStrikeMechanics = Schema.Schema.Type<
 export type IndomitableMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.IndomitableMechanicsSchema
 >;
+export type FailedSavingThrowReactionRerollMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.FailedSavingThrowReactionRerollMechanicsSchema
+>;
 export type TacticalMasterMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.TacticalMasterMechanicsSchema
 >;

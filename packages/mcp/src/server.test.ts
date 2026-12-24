@@ -2587,6 +2587,10 @@ describe("MCP server route", () => {
         finesseWeaponAbility: expect.stringMatching(
           /Strength and Dexterity modifiers.*stronger modifier.*modifiers tie/,
         ),
+        abilityCheckAbility: expect.stringContaining("abilitySubstitutions"),
+        failedSaveReactionReroll: expect.stringContaining(
+          "failedSavingThrowReactionRerolls",
+        ),
       },
     });
     expect(workflow.lifecycle).toEqual(

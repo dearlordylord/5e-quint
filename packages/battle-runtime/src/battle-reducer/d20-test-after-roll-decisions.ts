@@ -60,6 +60,7 @@ import {
   type FailedSavingThrowSuccessUse,
 } from "./failed-saving-throw-success.ts";
 import type { D20TestSpendScope } from "./d20-test-source-spend.ts";
+import type { FailedSavingThrowReactionRerollContext } from "./failed-saving-throw-reaction-reroll.ts";
 import type { D20TestAbilityCheckValue } from "./d20-test-rolls-that-stand.ts";
 
 /** What a Death Saving Throw hole is asked again with: its rerolls, or once they are decided, its added dice. */
@@ -180,7 +181,11 @@ export function afterRollDecisions<
  * succeeds, by the table's ruling on the roll that stands.
  */
 export function savingThrowAfterRollDecisions<T extends BattleD20TestOutcome>(
-  input: D20TestAfterRollContext & { readonly outcome: T },
+  input: D20TestAfterRollContext & {
+    readonly outcome: T;
+    /** What the save's hole says for a reactor's Reaction reroll, if it offers one. */
+    readonly failedSavingThrowReactionReroll?: FailedSavingThrowReactionRerollContext;
+  },
 ): D20TestAfterRoll<T, SavingThrowAfterRollAsk, SavingThrowAfterRollUses> {
   const rolled = afterRollDecisions(
     d20TestOutcomeRerolls(input),

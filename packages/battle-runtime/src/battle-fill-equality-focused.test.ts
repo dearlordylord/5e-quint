@@ -20,9 +20,10 @@ import {
   battleId,
   combatantId,
 } from "./identity.ts";
-import type {
-  BattleOpportunityAttackThreat,
-  BattleFill,
+import {
+  FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+  type BattleOpportunityAttackThreat,
+  type BattleFill,
 } from "./battle-state-execution.ts";
 
 const reactorId = combatantId("equality-reactor");
@@ -232,6 +233,50 @@ describe("saving throw outcome equality", () => {
     ).toBe(true);
     expect(
       battleContinuationFillEquals(failedRoll(true), failedRoll(false)),
+    ).toBe(false);
+  });
+
+  test("tells apart who has a failed save rerolled, and what the new roll is", () => {
+    const rerolledBy = (
+      reactor: string,
+      face: number,
+    ): Extract<BattleFill, { readonly kind: "savingThrowOutcome" }> => ({
+      kind: "savingThrowOutcome",
+      holeId: holeId("equality-saving-throw"),
+      value: {
+        outcomes: [
+          {
+            targetId,
+            succeeded: false,
+            d20TestRoll: { tag: "single", naturalD20: DieRollResult(3) },
+            d20TestRerolls: [
+              {
+                kind: "reroll",
+                effectKind: FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+                reactorId: combatantId(reactor),
+                reactorWithinRange: true,
+                replacement: {
+                  succeeded: true,
+                  d20TestRoll: {
+                    tag: "single",
+                    naturalD20: DieRollResult(face),
+                  },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    });
+    const first = rerolledBy("first-reactor", 17);
+    expect(
+      battleContinuationFillEquals(first, rerolledBy("first-reactor", 17)),
+    ).toBe(true);
+    expect(
+      battleContinuationFillEquals(first, rerolledBy("second-reactor", 17)),
+    ).toBe(false);
+    expect(
+      battleContinuationFillEquals(first, rerolledBy("first-reactor", 18)),
     ).toBe(false);
   });
 });

@@ -12,8 +12,10 @@ import type {
   BattleOpportunityAttackThreat,
   BattleRolledDiceFill,
   BattleRolledOutcomeAddedDieDecision,
+  BattleRolledOutcomeD20TestRerollDecision,
   BattleSavingThrowOutcome,
 } from "../battle-state-execution.ts";
+import { FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND } from "../battle-state-execution.ts";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { Match } from "effect";
 import { sameMultisetBy } from "../mechanical-equality.ts";
@@ -520,7 +522,7 @@ function savingThrowOutcomeAtAcceptedDecisions(
         ? undecided
         : { ...undecided, failedSavingThrowSuccess },
       accepted?.d20TestRerolls,
-      d20TestOutcomeRerollDecisionsEqual,
+      rolledOutcomeRerollDecisionsEqual,
     ),
     accepted?.d20TestAddedDice,
     d20TestAddedDieDecisionsEqual,
@@ -776,6 +778,19 @@ function d20TestOutcomeRerollDecisionsEqual<EffectKind extends string>(
   );
 }
 
+function rolledOutcomeRerollDecisionsEqual(
+  a: BattleRolledOutcomeD20TestRerollDecision,
+  b: BattleRolledOutcomeD20TestRerollDecision,
+): boolean {
+  if (
+    a.effectKind === FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND ||
+    b.effectKind === FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND
+  ) {
+    return canonicalStructuralKey(a) === canonicalStructuralKey(b);
+  }
+  return d20TestOutcomeRerollDecisionsEqual(a, b);
+}
+
 type ComparableAddedDieDecision =
   | BattleAbilityCheckAddedDieDecision
   | BattleRolledOutcomeAddedDieDecision;
@@ -840,7 +855,7 @@ function savingThrowRollsAndDecisionsEqual(
     rerollDecisionListsEqual(
       a.d20TestRerolls,
       b.d20TestRerolls,
-      d20TestOutcomeRerollDecisionsEqual,
+      rolledOutcomeRerollDecisionsEqual,
     ) &&
     rerollDecisionListsEqual(
       a.d20TestAddedDice,

@@ -2097,6 +2097,26 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         spellSaveProtectedCreatures: value.spellSaveProtectedCreatures,
       }),
+      abilityCheckAbilitySubstitution: (value) => {
+        const whileOngoingFeatureRef =
+          context.unitFeatureProcedureRefsByUnitId.get(
+            value.substitution.whileActiveFeatureUnitId,
+          );
+        return whileOngoingFeatureRef === undefined
+          ? undefined
+          : {
+              kind: value.kind,
+              substitution: {
+                ability: value.substitution.ability,
+                skills: value.substitution.skills,
+                whileOngoingFeatureRef,
+              },
+            };
+      },
+      failedSavingThrowReactionReroll: (value) => ({
+        kind: value.kind,
+        failedSavingThrowReactionReroll: value.failedSavingThrowReactionReroll,
+      }),
       passiveSpeedBonus: (value) => ({
         kind: value.kind,
         deltaFeet: value.deltaFeet,

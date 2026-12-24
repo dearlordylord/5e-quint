@@ -1,3 +1,5 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.COUNTERCHARM
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reaction-reroll
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.HEROIC_INSPIRATION_REROLL
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_SAVING_THROW_REROLL
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.DIE_MINIMUM
@@ -56,6 +58,7 @@ import { invalidResult } from "./result-helpers.ts";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { abilityCheckValueAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
+import { abilityCheckRequiredRollMode } from "./ability-check-ability-substitution.ts";
 import {
   isD20TestOutcome,
   type D20TestAbilityCheckValue,
@@ -71,6 +74,7 @@ import {
   abilityCheckSuccessWindow,
   type StandingAbilityCheck,
 } from "./ability-check-success-window.ts";
+import { failedSavingThrowReactionRerollReactor } from "./failed-saving-throw-reaction-reroll.ts";
 
 export const D20_TEST_REROLL_ROLLER_REQUIRED_MESSAGE =
   "Saving Throw after-roll decisions need the discovered hole that names the creature making the save.";
@@ -519,7 +523,10 @@ function abilityCheckRollChecks(
           holeId: fill.holeId,
           value: fill.value,
         }),
-        requiredRollMode: abilityCheckHole?.rollMode,
+        requiredRollMode: abilityCheckRequiredRollMode(
+          abilityCheckHole,
+          fill.value,
+        ),
         dieMinimum: dieMinimum.countedMinimum,
         dc: hole?.dc,
       }),
@@ -545,7 +552,31 @@ function savingThrowOutcomeRollChecks(
   const scope = { kind: "subject", subject } as const;
   const fill = input.fill;
   const hole = savingThrowOutcomeHoleForFill(input);
+  const failedSaveConditions =
+    hole !== undefined && "failedSaveConditions" in hole
+      ? hole.failedSaveConditions
+      : undefined;
+  // A reactor takes one Reaction, so an outcome after one that took a
+  // reactor's reroll is not offered that reactor again.
+  const committedReactorIds: CombatantId[] = [];
   return fill.value.outcomes.map((outcome) => {
+    const failedSavingThrowReactionReroll =
+      failedSaveConditions === undefined || hole === undefined
+        ? undefined
+        : {
+            failedSaveConditions,
+            rollerRollMode: savingThrowOutcomeRollModeForTarget(
+              hole,
+              outcome.targetId,
+            ),
+            committedReactorIds: [...committedReactorIds],
+            recorded: input.recorded,
+          };
+    const reactorId =
+      outcome.withoutRoll === true
+        ? undefined
+        : failedSavingThrowReactionRerollReactor(outcome.d20TestRerolls);
+    if (reactorId !== undefined) committedReactorIds.push(reactorId);
     // Without its hole, nothing says how the target rolls.
     const rollModeIssue =
       hole === undefined || input.recorded
@@ -567,6 +598,10 @@ function savingThrowOutcomeRollChecks(
         scope,
         roll: { rollerId: outcome.targetId, holeId: fill.holeId },
         outcome,
+        ...optionalProperty(
+          "failedSavingThrowReactionReroll",
+          failedSavingThrowReactionReroll,
+        ),
       }),
       {
         fillIndex: input.fillIndex,

@@ -439,6 +439,7 @@ export {
   ResetCadenceSchema,
   RestResetCadenceSchema,
   IndomitableMechanicsSchema,
+  FailedSavingThrowReactionRerollMechanicsSchema,
   RerollWeaponDamageDiceRiderSchema,
   RiderExpirySchema,
   RogueClassFeatureMechanicsSchema,

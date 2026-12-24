@@ -507,6 +507,18 @@ const projectionHoles = [
         rollerId: "projection-target",
       },
     ],
+    failedSavingThrowReactionRerolls: ["reactor", "second-reactor"].map(
+      (reactorId) => ({
+        effectKind: "failed_saving_throw_reaction_reroll",
+        label: "Failed saving throw Reaction reroll",
+        reactorId: `projection-${reactorId}`,
+        rollerId: "projection-target",
+        procedureRef: projectionProcedureRef,
+        rangeFeet: 30,
+        reactorWithinRangeFact: "required",
+        newRollMode: "advantage",
+      }),
+    ),
   }),
   projectionHole("selfTransformationModeChoice", {
     sourceProcedureRef: projectionProcedureRef,
@@ -1261,6 +1273,20 @@ describe("battle mechanical frontier", () => {
     expect(savingThrows).toHaveLength(2);
     expect(savingThrows[0]).toHaveProperty("d20TestNaturalOneRerolls");
     expect(savingThrows[1]).not.toHaveProperty("d20TestNaturalOneRerolls");
+    expect(savingThrows[1]).toMatchObject({
+      failedSavingThrowReactionRerolls: [
+        { reactorId: "projection-reactor", newRollMode: "advantage" },
+        { reactorId: "projection-second-reactor", newRollMode: "advantage" },
+      ],
+    });
+    expect(
+      Result.isSuccess(
+        Schema.decodeUnknownResult(
+          BattleMechanicalOrdinaryHoleSchema,
+          STRICT_OBJECT_PARSE_OPTIONS,
+        )(savingThrows[1]),
+      ),
+    ).toBe(true);
     const order = projectedHoles.find(
       (hole) => hole.kind === "simultaneousEffectOrder",
     );

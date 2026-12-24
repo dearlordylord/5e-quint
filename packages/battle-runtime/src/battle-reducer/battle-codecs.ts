@@ -282,6 +282,7 @@ import {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   BATTLE_CREATURE_AWAY_PLACES,
   D20_TEST_FEATURE_DIE_EFFECT_KIND,
+  FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
   FAILED_SAVING_THROW_SUCCESS_EFFECT_KIND,
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
@@ -1721,6 +1722,18 @@ const BattleD20RollModifierTermsField = {
   ),
 };
 
+const BattleAbilityCheckAbilitySubstitutionsField = {
+  abilitySubstitutions: Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Struct({
+        ability: AbilitySchema,
+        rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+        sourceProcedureRef: BattleProcedureExecutionRef,
+      }),
+    ),
+  ),
+};
+
 const BattleSavingThrowBonusProjectionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("rollModifier"),
@@ -2197,10 +2210,37 @@ const FailedSavingThrowRerollHoleOptionsFields = (() => {
   };
 })();
 
+const FailedSavingThrowReactionRerollHoleOptionsFields = (() => {
+  const member = pairedBattleHoleNestedMember({
+    effectKind: Schema.Literal(FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND),
+    reactorId: CombatantId,
+    rollerId: CombatantId,
+    procedureRef: BattleProcedureExecutionRef,
+    rangeFeet: MovementFeet,
+    reactorWithinRangeFact: Schema.Literals(["required", "notRequired"]),
+    newRollMode: Schema.Literals(["advantage", "normal"]),
+  });
+  return {
+    labeled: {
+      failedSavingThrowReactionRerolls: Schema.optionalKey(
+        Schema.NonEmptyArray(member.labeled),
+      ),
+    },
+    mechanical: {
+      failedSavingThrowReactionRerolls: Schema.optionalKey(
+        Schema.NonEmptyArray(member.mechanical),
+      ),
+    },
+  };
+})();
+
 /** Every reroll a saving throw hole can offer. */
 const SavingThrowRerollHoleOptionsFields = mergeBattleHoleFieldPairs(
-  D20TestRerollHoleOptionsFields,
-  FailedSavingThrowRerollHoleOptionsFields,
+  mergeBattleHoleFieldPairs(
+    D20TestRerollHoleOptionsFields,
+    FailedSavingThrowRerollHoleOptionsFields,
+  ),
+  FailedSavingThrowReactionRerollHoleOptionsFields,
 );
 
 const FailedSavingThrowSuccessHoleOptionsFields = (() => {
@@ -3464,6 +3504,9 @@ const BattleSpellSavingThrowOutcomeHoleFieldsSchema = {
     Schema.NonEmptyArray(CombatantId),
   ),
   saveCover: Schema.optionalKey(BattleSpellSaveCoverSchema),
+  failedSaveConditions: Schema.optionalKey(
+    Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
+  ),
   relationshipFactRequest: Schema.optionalKey(
     BattleSavingThrowRelationshipFactRequestSchema,
   ),
@@ -5048,6 +5091,7 @@ const BattleHolePayloadMembers = [
       skill: Schema.Literals(BATTLE_SURFACE_SKILLS),
       dc: DifficultyClass,
       rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+      ...BattleAbilityCheckAbilitySubstitutionsField,
       ...BattleD20RollModifierTermsField,
       helperReachRequest: Schema.optionalKey(
         BattleAbilityCheckSpatialFactSchema,
@@ -5121,6 +5165,7 @@ const BattleHolePayloadMembers = [
     ),
     mode: Schema.Literal("escapeCheck"),
     rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+    ...BattleAbilityCheckAbilitySubstitutionsField,
     ...BattleD20RollModifierTermsField,
   }),
   pairedBattleHoleMemberWithFields(
@@ -5447,6 +5492,24 @@ const BattleRolledOutcomeD20TestRerollDecisionsSchema = Schema.NonEmptyArray(
     battleD20TestOutcomeRerollDecisionSchema(
       FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
     ),
+    Schema.Struct({
+      kind: Schema.Literal("decline"),
+      effectKind: Schema.Literal(
+        FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+      ),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("reroll"),
+      effectKind: Schema.Literal(
+        FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+      ),
+      reactorId: CombatantId,
+      reactorWithinRange: Schema.optionalKey(Schema.Literal(true)),
+      replacement: Schema.Struct({
+        succeeded: Schema.Boolean,
+        d20TestRoll: BattleD20TestRollSchema,
+      }),
+    }),
   ]),
 );
 
@@ -11414,8 +11477,12 @@ function serializedBattleHoleExecutionReferences(
           ? deflectingAreaReferences(value.attack)
           : []),
       ],
-      abilityCheck: (value) =>
-        d20RollModifierTermReferences(value.d20RollModifiers),
+      abilityCheck: (value) => [
+        ...d20RollModifierTermReferences(value.d20RollModifiers),
+        ...(value.abilitySubstitutions ?? []).map(({ sourceProcedureRef }) =>
+          bound(sourceProcedureRef),
+        ),
+      ],
       attackDamageDisposition: (value) => [
         ...damageOccurrenceReferences(value.damageOccurrence, value.targetId),
         ...value.choices.flatMap((choice) =>
@@ -11440,8 +11507,13 @@ function serializedBattleHoleExecutionReferences(
       grappleOutcome: (value) =>
         Match.value(value).pipe(
           Match.discriminatorsExhaustive("mode")({
-            escapeCheck: (escape) =>
-              d20RollModifierTermReferences(escape.d20RollModifiers),
+            escapeCheck: (escape) => [
+              ...d20RollModifierTermReferences(escape.d20RollModifiers),
+              ...(escape.abilitySubstitutions ?? []).map(
+                ({ sourceProcedureRef }) =>
+                  owned(sourceProcedureRef, escape.actorId),
+              ),
+            ],
             grappleSave: (save) =>
               save.targetSavingThrowChoices.flatMap((choice) =>
                 savingThrowBonusReferences(choice.targetBonuses),

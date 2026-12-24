@@ -3056,6 +3056,52 @@ export async function createAndFinalizeElfWizardTwo(
   return createAndFinalizeElfWizardTwoWithSpells(client, draftId);
 }
 
+/** A level 3 Orc Barbarian, its choices filled with the first options. */
+export async function createAndFinalizeOrcBarbarianThree(
+  client: Client,
+  draftId: string,
+) {
+  const preferences: CreationPreferences = {
+    classPath: sameClassPath("class_barbarian", 3),
+    abilityScores: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
+    unsupportedHoleMessage: "Unsupported Barbarian 3 creation hole kind",
+    optionIdsForReturnedHole: (holeId) =>
+      ({
+        "cc:draft:draft.background": ["background_soldier"],
+        "cc:draft:draft.species": ["species_orc"],
+        "cc:draft:draft.languages": ["Dwarvish", "Goblin"],
+        "cc:draft:draft.alignment": ["lawful_good"],
+        [unitHoleId("background_soldier", "background_ability_score_increase")]:
+          ["two_and_one:str:con"],
+      })[holeId],
+  };
+  const created = await callTool(client, "create_character_draft", { draftId });
+  let current = await callTool(client, "apply_character_creation_choices", {
+    draftId,
+    expectedRevision: returnedDraftRevision(created),
+    fills: creationFillsForReturnedHoles(created, preferences),
+  });
+  for (let pass = 0; pass < 12; pass += 1) {
+    assert.equal(
+      get(current, "result.tag"),
+      "accepted",
+      JSON.stringify(current),
+    );
+    const holes = await callTool(client, "get_character_creation_choices", {
+      draftId,
+    });
+    if (holeIds(holes).length === 0) {
+      return callTool(client, "finalize_character", { draftId });
+    }
+    current = await callTool(client, "apply_character_creation_choices", {
+      draftId,
+      expectedRevision: returnedDraftRevision(holes),
+      fills: creationFillsForReturnedHoles(holes, preferences),
+    });
+  }
+  assert.fail("Barbarian 3 creation still has holes after iterative fills.");
+}
+
 async function createAndFinalizeElfWizardTwoWithSpells(
   client: Client,
   draftId: string,
