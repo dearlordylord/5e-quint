@@ -38,6 +38,9 @@
   an Opportunity Attack that dropped a flying Dragonborn to 0 Hit Points or broke
   the Concentration on Fly. The Reaction and the move it interrupted finish first,
   and then the table says how the creature falls.
+- Fixed: Heroic Inspiration spent on a damage die was offered again on the save
+  against Deflect Attacks' redirect, and taking it left the battle stuck. So did
+  using it on that save after keeping the damage roll.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.

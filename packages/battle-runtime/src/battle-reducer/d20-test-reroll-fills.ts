@@ -51,6 +51,7 @@ import {
   type SavingThrowAfterRollAsk,
   type SavingThrowAfterRollUses,
 } from "./d20-test-after-roll-decisions.ts";
+import { retainAcceptedHeroicInspirationDamageReroll } from "./heroic-inspiration-weapon-damage.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 import { optionalProperty } from "../optional-property.ts";
@@ -680,7 +681,8 @@ function validateD20TestRerollFills(input: {
   readonly interruptRouteOptions: BattleInterruptRouteOptions;
 }): D20TestRerollFillValidation {
   // Each fill is checked against the state after the decision costs the
-  // earlier fills spend, so a later roll is not offered a spent source.
+  // earlier fills spend, a damage die's reroll included, so a later roll is not
+  // offered a spent source.
   let resolutionInput = input.resolutionInput;
   const abilityChecks: StandingAbilityCheck[] = [];
   for (const [fillIndex, fill] of input.resolutionInput.fills.entries()) {
@@ -707,12 +709,45 @@ function validateD20TestRerollFills(input: {
         resolutionInput.state,
       ),
     };
+    const decided = { ...paid, state: stateWithAcceptedDecisions(paid, fill) };
     resolutionInput = {
-      ...paid,
-      state: stateWithAcceptedDecisions(paid, fill),
+      ...decided,
+      state: stateAfterDamageDieReroll({
+        resolutionInput: decided,
+        resolvePrefix: input.resolvePrefix,
+        fillIndex,
+        fill,
+      }),
     };
   }
   return { tag: "ok", state: resolutionInput.state, abilityChecks };
+}
+
+/**
+ * The state after a damage die's replacement spends Heroic Inspiration. The
+ * attack that owns the die checks the replacement and records the spend; this
+ * takes it from the attack's next question.
+ */
+function stateAfterDamageDieReroll(input: {
+  readonly resolutionInput: AdmittedBattleResolutionInput;
+  readonly resolvePrefix: D20TestRerollPrefixResolver;
+  readonly fillIndex: number;
+  readonly fill: BattleFill;
+}): BattleState {
+  const { resolutionInput, resolvePrefix, fillIndex, fill } = input;
+  if (fill.kind !== "heroicInspirationDamageDieReplacement")
+    return resolutionInput.state;
+  const asked = resolvePrefix({
+    ...resolutionInput,
+    fills: resolutionInput.fills.slice(0, fillIndex + 1),
+  });
+  return asked.tag === "needsHoles"
+    ? retainAcceptedHeroicInspirationDamageReroll(
+        resolutionInput.state,
+        asked.state,
+        resolutionInput.subject,
+      )
+    : resolutionInput.state;
 }
 
 function resolveD20TestRerollDecisionHole(input: {
