@@ -73,7 +73,10 @@ import {
 } from "./index.ts";
 import { monster } from "./stat-block-attack-rider.test-support.ts";
 import { battleUnitRefWithSupportProfiles } from "./unit-feature-support.ts";
-import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
+import {
+  bonusSpellAct,
+  spellAct,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
 type Creature =
@@ -219,10 +222,11 @@ type ActionCase = {
   readonly acts: Play["acts"];
   /** Whether the target acts, and the attacker reacts to it. */
   readonly onTargetsTurn?: true;
-  /** Who is offered a Reaction when all decline: to the hit, to its damage. */
+  /** Who is offered a Reaction when all decline, when it isn't windowsOf's. */
   readonly windows?: readonly CombatantId[];
   /** What the target of the attack has besides its Reaction. */
   readonly target?: Seed;
+  readonly prepared?: Change;
   /** Whether another creature stands beside the target. */
   readonly besideAnother?: true;
   readonly castsSpell?: true;
@@ -254,12 +258,32 @@ const casting = (spellId: string): Play["acts"] => [
  */
 const HIT_WINDOW = [targetId];
 
+/** The other creature's Help gives the first attack roll alone Advantage. */
+const helped: Change = (state) => ({
+  ...state,
+  helpAttacks: [
+    {
+      helperId: secondTargetId,
+      allyId: attackerId,
+      targetEnemyId: targetId,
+      expiresAt: { kind: "startOfTurn", combatantId: secondTargetId },
+    },
+  ],
+});
+
 const ACTIONS: readonly ActionCase[] = [
   {
     action: "a Longsword",
     attacker: {},
     acts: withWeapon("Longsword"),
     representative: true,
+  },
+  {
+    action: "a Longsword with Help",
+    attacker: {},
+    acts: withWeapon("Longsword"),
+    prepared: helped,
+    besideAnother: true,
   },
   {
     action: "a Sling's bullet",
@@ -419,6 +443,8 @@ const ACTIONS: readonly ActionCase[] = [
       targetId,
     ],
     attacker: spellcaster({ prepared: ["scorching_ray"], spellLevel: 2 }),
+    prepared: helped,
+    besideAnother: true,
     acts: casting("scorching_ray"),
     castsSpell: true,
     ranged: true,
@@ -448,6 +474,17 @@ const ACTIONS: readonly ActionCase[] = [
     ranged: true,
     besideAnother: true,
     answers: { dice: { "3d8": [3, 3, 4] }, firstTarget: secondTargetId },
+  },
+  {
+    // It is paid for at its hit.
+    action: "Spiritual Weapon",
+    attacker: spellcaster({ prepared: ["spiritual_weapon"], spellLevel: 2 }),
+    acts: [
+      (session) =>
+        bonusSpellAct({ session, spellId: "spiritual_weapon" }).subject,
+    ],
+    castsSpell: true,
+    ranged: true,
   },
   {
     action: "Ice Knife",
@@ -609,6 +646,7 @@ type ReactionCase = {
   /** Who of them declines it. */
   readonly declines?: CombatantId;
   readonly spellSaver?: CombatantId;
+  readonly spellWithstood?: true;
   /** What the table is asked for the Reaction itself. */
   readonly asks?: readonly string[];
   /** What the Reaction leaves for the action to go on with. */
@@ -783,6 +821,19 @@ const REACTIONS: readonly ReactionCase[] = [
     })),
   },
   {
+    reaction: "Counterspell that the caster withstands",
+    meetsEveryAction: true,
+    target: {},
+    ally: counterspeller,
+    against: ({ castsSpell }) => castsSpell === true,
+    total: THROUGH,
+    offered: [allyId],
+    spellSaver: attackerId,
+    spellWithstood: true,
+    asks: [spellSave],
+    leaves: slotSpent(allyId),
+  },
+  {
     reaction: "Retaliation",
     target: retaliation,
     against: inMelee,
@@ -893,7 +944,11 @@ const battle = (
   );
   return battleRuntimeSessionWithState(
     session,
-    all(armored, reaction.prepared ?? unchanged)(state),
+    all(
+      armored,
+      action.prepared ?? unchanged,
+      reaction.prepared ?? unchanged,
+    )(state),
   );
 };
 
@@ -907,7 +962,7 @@ const playedOn = (
     savedAtQuestions,
     ...answers
   }: Pick<Play, "reactions" | "declines" | "savedAtQuestions"> &
-    Pick<Answers, "total" | "firstTotal" | "spellSaver">,
+    Pick<Answers, "total" | "firstTotal" | "spellSaver" | "spellWithstood">,
 ): Played =>
   played({
     session: battleRuntimeSessionWithState(session, start),
@@ -917,6 +972,14 @@ const playedOn = (
     declines,
     savedAtQuestions,
   });
+
+/** Who is offered a Reaction to the action when all decline. */
+const windowsOf = ({ castsSpell, windows }: ActionCase) =>
+  windows ?? [
+    ...(castsSpell === undefined ? [] : [allyId]),
+    targetId,
+    targetId,
+  ];
 
 /** The questions without the last run of those that the Reaction asked. */
 const without = (
@@ -935,9 +998,24 @@ const without = (
     : [...asked.slice(0, at), ...asked.slice(at + run.length)];
 };
 
-describe("every Reaction declined", () => {
-  test.each(ACTIONS)("$action", (action) => {
-    const session = battle(action, EVERY_REACTION);
+describe.each([
+  {
+    declined: "every Reaction",
+    meets: () => true,
+    ...EVERY_REACTION,
+    windows: undefined,
+  },
+  {
+    // The action goes on after its casting with no other window in between.
+    declined: "Counterspell to a spell",
+    meets: ({ castsSpell }: ActionCase) => castsSpell === true,
+    target: {},
+    ally: counterspeller,
+    windows: [allyId],
+  },
+])("$declined declined", ({ meets, target, ally, windows }) => {
+  test.each(ACTIONS.filter(meets))("$action", (action) => {
+    const session = battle(action, { target, ally });
     const reactors = [targetId, allyId];
     const playedFrom = (start: BattleState, savedAtQuestions: boolean) =>
       playedOn(session, start, action, {
@@ -953,15 +1031,7 @@ describe("every Reaction declined", () => {
     const declined = playedFrom(session.state, true);
 
     expect.soft(spent.offered).toEqual([]);
-    expect
-      .soft(declined.offered)
-      .toEqual(
-        action.windows ?? [
-          ...(action.castsSpell === undefined ? [] : [allyId]),
-          targetId,
-          targetId,
-        ],
-      );
+    expect.soft(declined.offered).toEqual(windows ?? windowsOf(action));
     expect.soft(without(declined.asked, [CASTING_FACTS])).toEqual(spent.asked);
     expect.soft(declined.end).toEqual(withReaction(true, reactors)(spent.end));
   });
@@ -977,6 +1047,7 @@ describe.each(REACTIONS)("$reaction", (reaction) => {
 
   const goesOnAsIfItWasThereFromTheStart = (action: ActionCase) => {
     const { offered, declines, total, leaves, leavesTotal, adds } = reaction;
+    const { spellWithstood = false } = reaction;
     const spellSaver = reaction.spellSaver ?? targetId;
     const session = battle(action, reaction);
     const { state } = session;
@@ -988,6 +1059,7 @@ describe.each(REACTIONS)("$reaction", (reaction) => {
       savedAtQuestions: true,
       total,
       spellSaver,
+      spellWithstood,
     });
     const alike = playedOn(
       session,

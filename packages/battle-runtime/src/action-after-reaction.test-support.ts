@@ -59,6 +59,8 @@ import type { TargetFact } from "./stat-block-attack-rider.test-support.ts";
 import {
   damageTypeChoiceFill,
   savingThrowOutcomeFill,
+  spatialMeleeSpellAttackProxyPositionFill,
+  spatialMeleeSpellAttackProxyTargetFill,
   spellTargetFill as spellTargetFillForTest,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 
@@ -87,6 +89,8 @@ export type Answers = {
   readonly dice?: Readonly<Record<string, readonly number[]>>;
   /** Who fails the saving throw against a Reaction spell. */
   readonly spellSaver?: CombatantId;
+  /** Whether that saving throw succeeds instead. */
+  readonly spellWithstood?: boolean;
   /** What the table decides on a feature, by its question; else it uses it. */
   readonly decisions?: Readonly<Record<string, string>>;
 };
@@ -260,6 +264,7 @@ const answerTo = (question: BattleHole, at: Asking): BattleFill => {
     firstTarget = targetId,
     facts = [],
     spellSaver = targetId,
+    spellWithstood = false,
     dice = {},
     decisions,
   } = at.play.answers;
@@ -292,6 +297,21 @@ const answerTo = (question: BattleHole, at: Asking): BattleFill => {
           );
         if (hole.spellTargetSpatialFactRequest !== undefined)
           return spellTargetFill(hole, firstTarget, otherTarget);
+        if (at.subject.tag === "bonusActionSpell") {
+          const weapon = spatialMeleeSpellAttackProxyTargetFill(
+            hole,
+            "",
+            attackerId,
+            firstTarget,
+          );
+          return {
+            ...weapon,
+            spatialFacts: [
+              ...(weapon.spatialFacts ?? []),
+              ...damageSourceFacts(hole),
+            ],
+          };
+        }
         // Cleave's second target.
         return targetFill(hole, otherTarget, [
           attackTargetDistanceSpatialFact(
@@ -309,6 +329,8 @@ const answerTo = (question: BattleHole, at: Asking): BattleFill => {
           ...damageSourceFacts(hole),
         ]);
       },
+      spatialMeleeSpellAttackProxyPosition: (hole): BattleFill =>
+        spatialMeleeSpellAttackProxyPositionFill({ hole }),
       movement: (hole): BattleFill =>
         movementFill(hole, {
           distanceFeet: 5,
@@ -348,7 +370,12 @@ const answerTo = (question: BattleHole, at: Asking): BattleFill => {
             { targetId: saverId, succeeded: false, withoutRoll: true },
           ]);
         if (!("outcomeTargeting" in hole)) return fails(targetId);
-        if (hole.outcomeTargeting === "singleTarget") return fails(spellSaver);
+        if (hole.outcomeTargeting === "singleTarget")
+          return spellWithstood
+            ? savingThrowOutcomeFill(hole, [
+                { targetId: spellSaver, succeeded: true, naturalD20: 18 },
+              ])
+            : fails(spellSaver);
         const { value, ...burst } = fails(targetId);
         return {
           ...burst,
@@ -475,7 +502,7 @@ const damageSourceFacts = (
 /** The facts for the Reactions to a casting, which no question asks for. */
 const castingFacts = ({ session, subject }: Asking): readonly BattleFill[] => {
   const spatialFacts =
-    subject.tag === "actionSpell"
+    subject.tag === "actionSpell" || subject.tag === "bonusActionSpell"
       ? counterspellFacts(session, subject.actorId)
       : [];
   return spatialFacts.length === 0
