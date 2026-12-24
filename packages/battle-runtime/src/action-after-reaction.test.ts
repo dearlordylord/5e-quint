@@ -28,6 +28,7 @@ import {
   type Seed,
 } from "./action-after-reaction.test-support.ts";
 import { battleAmmunitionStock } from "./battle-ammunition.ts";
+import type { BattleReadiedSpellTrigger } from "./battle-interrupt-triggers.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import {
   battleRuntimeSessionWithState,
@@ -35,10 +36,12 @@ import {
 } from "./battle-runtime-context.ts";
 import {
   battleId,
+  cantripSpellInvocationRef,
   characterBattleFeatureInitForTest,
   characterSeed,
   cuttingWordsAttackOnlyUnit,
   cuttingWordsResource,
+  endTurn,
   fighterAttackSubject,
   greataxeWeaponMasterySelections,
   grazeWeaponMasterySelections,
@@ -48,6 +51,9 @@ import {
   masteryToppleUnitRefs,
   quarterstaffWeaponMasterySelections,
   recklessAttackFeature,
+  requireCharacterSpellProcedureRefForTest,
+  requireResolved,
+  resolveReadySpellForTest,
   startBattleSessionRight,
   statBlockAttackSubjectForTest,
   supportedBattleUnitRef,
@@ -885,10 +891,32 @@ const EVERY_REACTION = {
   ally: counterspeller,
 };
 
+const rayReadiedFor =
+  (session: BattleRuntimeSession, trigger: BattleReadiedSpellTrigger): Change =>
+  (state) => {
+    const ready = resolveReadySpellForTest({
+      state,
+      actorId: allyId,
+      procedureRef: requireCharacterSpellProcedureRefForTest(
+        session,
+        allyId,
+        cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
+      ),
+      trigger,
+    });
+    return requireResolved(
+      endTurn({ state: requireResolved(ready).state, actorId: allyId }),
+    ).state;
+  };
+
 const battle = (
   action: ActionCase,
-  reaction: Pick<ReactionCase, "target" | "attacker" | "ally" | "prepared">,
+  reaction: Pick<ReactionCase, "target" | "attacker" | "ally" | "prepared"> & {
+    /** What the ally's Ray of Frost, Readied on its turn, waits for. */
+    readonly allyReadiesFor?: BattleReadiedSpellTrigger;
+  },
 ): BattleRuntimeSession => {
+  const { allyReadiesFor } = reaction;
   const tough: Seed = { currentHp: 200, maxHp: 200 };
   const unarmed: Seed = { ...tough, attack: null };
   const session = startBattleSessionRight({
@@ -923,7 +951,7 @@ const battle = (
               ...merged(unarmed, reaction.ally),
               combatantId: allyId,
               displayName: "Ally",
-              initiative: 8,
+              initiative: allyReadiesFor === undefined ? 8 : 30,
             }),
           ]),
     ],
@@ -945,6 +973,9 @@ const battle = (
   return battleRuntimeSessionWithState(
     session,
     all(
+      allyReadiesFor === undefined
+        ? unchanged
+        : rayReadiedFor(session, allyReadiesFor),
       armored,
       action.prepared ?? unchanged,
       reaction.prepared ?? unchanged,
@@ -1013,9 +1044,19 @@ describe.each([
     ally: counterspeller,
     windows: [allyId],
   },
-])("$declined declined", ({ meets, target, ally, windows }) => {
+  {
+    // The failed save comes before the damage and knocks the target Prone, which
+    // would give a new attack roll Advantage.
+    declined: "a spell Readied for a failed save",
+    meets: ({ action }: ActionCase) => action === "Topple",
+    target: {},
+    ally: spellcaster({ cantrips: ["ray_of_frost"] }),
+    allyReadiesFor: "saveFailed" as const,
+    windows: [allyId],
+  },
+])("$declined declined", ({ meets, windows, ...reactions }) => {
   test.each(ACTIONS.filter(meets))("$action", (action) => {
-    const session = battle(action, { target, ally });
+    const session = battle(action, reactions);
     const reactors = [targetId, allyId];
     const playedFrom = (start: BattleState, savedAtQuestions: boolean) =>
       playedOn(session, start, action, {
