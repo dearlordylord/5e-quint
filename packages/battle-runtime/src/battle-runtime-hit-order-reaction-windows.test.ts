@@ -67,6 +67,8 @@ import {
   type BattleSubject,
 } from "./battle-runtime.test-support.ts";
 
+import { raging } from "./rage-strength-advantage.test-support.ts";
+
 // "Playing the Game", Reactions: "A Reaction is an instant response to a
 // trigger of some kind". A failed save from a step of a hit's order is such a
 // trigger: its Reaction window opens at that step, and the order goes on from
@@ -395,6 +397,70 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
       Number(state.combatants.get(goblinId)?.hp),
     );
     expect(resolved.state.interruptStack).toEqual([]);
+  });
+
+  test("a Reaction to Topple's failed save that ends the attacker's Rage takes the Rage Damage off that hit", () => {
+    const session = turnSessionWithReadiedRay({
+      initiative: 20,
+      classLevels: [{ className: "barbarian", level: 1 }],
+      resources: [{ unit: unitLibrary.requireUnit("barbarian_rage") }],
+      currentHp: 5,
+      characterUnitRefs: masteryToppleUnitRefs(),
+      weaponMasteries: quarterstaffWeaponMasterySelections(),
+      attack: testQuarterstaffAttack(),
+    });
+    const { state } = raging(session);
+    const subject = fighterAttackSubject(state, "Quarterstaff");
+    const targetHole = attackInitialTargetHole(state, subject);
+    const rollHole = attackRollHoleAfterTarget(state, targetHole, subject);
+    const rolled = [
+      targetFill(targetHole, goblinId),
+      attackRollFill(rollHole, { total: 15, naturalD20: 10 }),
+    ];
+    const ordered = withSimultaneousEffectOrder(
+      resolveBattleSubject({ state, subject, fills: rolled }),
+      rolled,
+    );
+    const useTopple = triggeredUseDecisionFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: ordered }),
+        "triggeredUseDecision",
+      ),
+      "use",
+    );
+    const save = requireHole(
+      resolveBattleSubject({ state, subject, fills: [...ordered, useTopple] }),
+      "savingThrowOutcome",
+    );
+    const fills = [...ordered, useTopple, goblinSave(save, false)];
+    const window = requireWindow(
+      resolveBattleSubject({ state, subject, fills }),
+    );
+    const dealt = (goesOn: ReturnType<typeof resolveBattleSubject>) => {
+      if (goesOn.tag !== "needsHoles")
+        throw new Error(`Expected the damage roll, got ${goesOn.tag}.`);
+      const { state: end } = requireResolved(
+        resolveBattleSubject({
+          state: goesOn.state,
+          subject,
+          fills: [
+            ...fills,
+            damageRollFill(requireHole(goesOn, "rolledDice"), 1),
+          ],
+        }),
+      );
+      return goblinHpOf(state) - goblinHpOf(end);
+    };
+    const raged = dealt(declineWindow(window.state));
+    const downed = dealt(
+      releaseRayAt(
+        window.state,
+        { critical: false, damage: [8] },
+        fighterId,
+        "normal",
+      ),
+    );
+    expect({ raged, downed }).toEqual({ raged, downed: raged - 2 });
   });
 
   test("a host answers the damage roll after Topple's window with only its new answer, and the attack ends", () => {
@@ -1005,6 +1071,9 @@ function declineWindow(state: BattleState) {
 function releaseRayAt(
   state: BattleState,
   ray: { readonly critical: boolean; readonly damage: readonly number[] },
+  targetId = goblinId,
+  // Attack rolls against the Stunned Goblin have Advantage.
+  rollMode: "advantage" | "normal" = "advantage",
 ) {
   const release = reactionChoiceWithSubject(
     battleFrontierInterruptDecisionForState(state)!.choices,
@@ -1039,17 +1108,16 @@ function releaseRayAt(
     resolveBattleSubject({
       state: released.state,
       subject: raySubject,
-      fills: [targetFill(rayTarget, goblinId)],
+      fills: [targetFill(rayTarget, targetId)],
     }),
     "attackRoll",
   );
   const rayRolled = [
-    targetFill(rayTarget, goblinId),
-    // Attack rolls against the Stunned Goblin have Advantage.
+    targetFill(rayTarget, targetId),
     attackRollFill(rayRoll, {
       total: 25,
       naturalD20: ray.critical ? 20 : 15,
-      rollMode: "advantage",
+      ...(rollMode === "normal" ? {} : { rollMode }),
     }),
   ];
   const rayDamage = requireHole(
