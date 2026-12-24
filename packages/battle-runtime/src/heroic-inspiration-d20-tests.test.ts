@@ -24,10 +24,14 @@ import {
   deathSavingThrowFill,
   endTurn,
   fighterId,
+  findAct,
   findHole,
   goblinId,
   hidePrerequisites,
+  interruptDecisionFill,
+  readyDeclarationFillForTest,
   requireResolved,
+  resolveBattleInterrupt,
   resolveBattleSubject,
   spellRecord as catalogSpellRecord,
   startBattleRight,
@@ -600,6 +604,59 @@ describe("Heroic Inspiration on ability checks", () => {
   });
 });
 
+describe("Heroic Inspiration on the check of a readied Hide", () => {
+  test("is offered to the creature that hides, on another creature's turn", () => {
+    const { check, answer } = releasedHide({
+      hider: HEROIC_INSPIRATION_AVAILABLE,
+      turnTaker: HEROIC_INSPIRATION_AVAILABLE,
+    });
+    const rolled = { total: 7, naturalD20: 3 } as const;
+
+    expect(
+      requireResultHole(
+        answer(abilityCheckFill(check, rolled)),
+        "abilityCheck",
+      ),
+    ).toMatchObject({
+      heroicInspirationRerolls: [
+        { effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND },
+      ],
+    });
+    const hidden = requireResolved(
+      answer(
+        abilityCheckFill(check, {
+          ...rolled,
+          d20TestRerolls: [rerollRoll({ total: 18, d20: 14 })],
+        }),
+      ),
+    ).state;
+    expect(hidden.combatants.get(fighterId)?.hidden).toEqual({
+      discoveryDc: difficultyClass(18),
+    });
+    expect(heroicInspiration(hidden, fighterId)).toEqual(NO_HEROIC_INSPIRATION);
+    expect(heroicInspiration(hidden, turnTakerId)).toEqual(
+      HEROIC_INSPIRATION_AVAILABLE,
+    );
+  });
+
+  test("isn't offered to the creature whose turn it is", () => {
+    const { check, answer } = releasedHide({
+      hider: NO_HEROIC_INSPIRATION,
+      turnTaker: HEROIC_INSPIRATION_AVAILABLE,
+    });
+    const hidden = requireResolved(
+      answer(abilityCheckFill(check, { total: 18, naturalD20: 14 })),
+    ).state;
+
+    expect(hidden.combatants.get(fighterId)?.hidden).toEqual({
+      discoveryDc: difficultyClass(18),
+    });
+    expect(heroicInspiration(hidden, turnTakerId)).toEqual(
+      HEROIC_INSPIRATION_AVAILABLE,
+    );
+  });
+});
+
 describe("Heroic Inspiration on Death Saving Throws", () => {
   test("a rerolled 20 regains a Hit Point and spends Heroic Inspiration", () => {
     const state = startBattleRight({
@@ -871,6 +928,87 @@ function hideCheck(
     "abilityCheck",
   );
   return { state, subject, check };
+}
+
+const turnTakerId = combatantId("heroic-inspiration-turn-taker");
+
+/** The Fighter's readied Hide, released on another character's turn. */
+function releasedHide(input: {
+  readonly hider: HeroicInspiration;
+  readonly turnTaker: HeroicInspiration;
+}) {
+  const state = startBattleRight({
+    battleId: battleId("heroic-inspiration-readied-hide"),
+    combatants: [
+      characterSeed({ initiative: 20, heroicInspiration: input.hider }),
+      characterSeed({
+        combatantId: turnTakerId,
+        initiative: 10,
+        heroicInspiration: input.turnTaker,
+      }),
+    ],
+    hidePrerequisites: hidePrerequisites([
+      [fighterId, { kind: "heavilyObscuredOutOfEnemyLineOfSight" }],
+    ]),
+  });
+  const ready = {
+    tag: "action",
+    actorId: fighterId,
+    action: "ready",
+  } satisfies BattleSubject;
+  const declaration = findAct(state, ready).initialHoles[0];
+  if (declaration?.kind !== "readyDeclaration")
+    throw new Error("Expected the Ready declaration.");
+  const hide = declaration.responseChoices.find(
+    (response) =>
+      response.kind === "action" &&
+      response.subject.tag === "action" &&
+      response.subject.action === "hide",
+  );
+  if (hide === undefined) throw new Error("Expected Hide to be offered.");
+  const readied = requireResolved(
+    resolveBattleSubject({
+      state,
+      subject: ready,
+      fills: [readyDeclarationFillForTest(declaration, "a noise", hide)],
+    }),
+  ).state;
+  const reported = resolveBattleSubject({
+    state: requireResolved(endTurn({ state: readied, actorId: fighterId }))
+      .state,
+    subject: {
+      tag: "runtimeCommand",
+      actorId: turnTakerId,
+      command: "reportReadyTrigger",
+      readiedActorId: fighterId,
+    },
+    fills: [],
+  });
+  if (reported.tag !== "needsHoles")
+    throw new Error("Expected the readied creature's window.");
+  const released = resolveBattleInterrupt({
+    state: reported.state,
+    fill: interruptDecisionFill(
+      requireResultHole(reported, "interruptDecision"),
+      {
+        kind: "resolve",
+        responderId: fighterId,
+        choice: { kind: "releaseReadiedAction", fills: [] },
+      },
+    ),
+  });
+  if (released.tag !== "needsHoles" || released.frontier.kind !== "holes")
+    throw new Error("Expected the released Hide's check.");
+  const { replaySubject } = released.frontier;
+  return {
+    check: requireResultHole(released, "abilityCheck"),
+    answer: (fill: BattleFill) =>
+      resolveBattleSubject({
+        state: released.state,
+        subject: replaySubject,
+        fills: [fill],
+      }),
+  };
 }
 
 function single(

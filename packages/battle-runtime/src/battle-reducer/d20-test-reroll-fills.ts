@@ -33,7 +33,7 @@ import type {
   BattleSavingThrowOutcome,
   BattleState,
 } from "../battle-state-execution.ts";
-import { battleSubjectActorId } from "./creature-state-execution.ts";
+import { battleSubjectRollerId } from "./frightened-roll-qualification.ts";
 import { D20_TEST_REROLL_DECISION_REQUIRED_MESSAGE } from "./d20-test-natural-one-reroll.ts";
 import { Match } from "effect";
 
@@ -506,7 +506,7 @@ function abilityCheckRollChecks(
         state,
         scope,
         roll: {
-          rollerId: battleSubjectActorId(subject),
+          rollerId: battleSubjectRollerId(subject),
           holeId: fill.holeId,
         },
         // A check a Reaction lowered is judged, and offered its added dice,

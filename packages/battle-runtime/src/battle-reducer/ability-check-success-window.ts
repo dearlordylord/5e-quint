@@ -26,7 +26,7 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
-import { battleSubjectActorId } from "./creature-state-execution.ts";
+import { battleSubjectRollerId } from "./frightened-roll-qualification.ts";
 import { maybeOpenSightReactionWindow } from "./interrupt-execution.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { abilityCheckReductionCandidates } from "./reaction-modifiers.ts";
@@ -229,7 +229,7 @@ function checkSuccessWindow(input: {
   if (check.total < check.hole.dc || opened.includes(check.fill.holeId)) {
     return { tag: "none" };
   }
-  const rollerId = battleSubjectActorId(subject);
+  const rollerId = battleSubjectRollerId(subject);
   const range = abilityCheckReactionRange(
     state,
     rollerId,

@@ -415,7 +415,8 @@
   continuations that hold one of these saves must be migrated by hand.
 - An attack that hits a creature with Sanctuary no longer asks for the
   attacker's save against it again after a Reaction to the hit, and the
-  decisions on a readied action's roll are paid for once.
+  decisions on a readied action's roll are paid for once, by the creature that
+  rolls.
 - An attack or spell goes on after a Reaction when it doesn't ask again for a
   saving throw that already has decisions, a Concentration saving throw
   included. Before, the Reaction or every answer after it was refused, and the
