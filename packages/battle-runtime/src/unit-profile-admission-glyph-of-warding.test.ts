@@ -5450,6 +5450,60 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     );
   });
 
+  test("explosive-rune release refuses a decision for a creature that has none, and names who has one", () => {
+    const state = stateWithGlyphEffect(
+      requireCompletedGlyphEffect({
+        anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+      }),
+      glyphBattle({
+        targetStatBlock: assertStatBlockForTest(
+          statBlockCatalog,
+          statBlockId("stat_block_balor"),
+        ),
+      }),
+    );
+    const effect = glyphEffects(state)[0];
+    if (effect === undefined) throw new Error("Expected the Glyph.");
+    const profile = requireGlyphExplosiveRuneProfile();
+    const failed = {
+      succeeded: false,
+      d20TestRoll: { tag: "single", naturalD20: DieRollResult(3) },
+    } as const;
+    const release = (
+      casterDecision?: BattleFailedSavingThrowSuccessDecision,
+    ): ReturnType<typeof releaseGlyphExplosiveRune> =>
+      releaseGlyphExplosiveRune({
+        state,
+        profile,
+        witness: glyphExplosiveRuneReleaseWitness({
+          effectRef: glyphEffectRef(state),
+          effect,
+          profile,
+          state,
+          targetIds: [spellTargetId, spellCasterId],
+          outcomes: [
+            { targetId: spellTargetId, ...failed },
+            {
+              targetId: spellCasterId,
+              ...failed,
+              ...(casterDecision === undefined
+                ? {}
+                : { failedSavingThrowSuccess: casterDecision }),
+            },
+          ],
+        }),
+      });
+
+    expect(release()).toMatchObject({
+      tag: "needsHoles",
+      holes: [{ undecidedRollerIds: [spellTargetId] }],
+    });
+    expect(release({ kind: "decline" })).toMatchObject({
+      tag: "invalidWitness",
+      reason: "savingThrowOutcomeMismatch",
+    });
+  });
+
   test("explosive-rune release can clean up a triggered glyph with no creatures in the area", () => {
     const state = stateWithGlyphEffect(
       requireCompletedGlyphEffect({
@@ -7575,8 +7629,9 @@ function glyphExplosiveRuneReleaseWitness(input: {
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
   >["value"]["outcomes"];
+  readonly targetIds?: readonly [CombatantId, ...CombatantId[]];
 }) {
-  const targetIds = [spellTargetId] as const;
+  const targetIds = input.targetIds ?? ([spellTargetId] as const);
   return {
     kind: "tableWitnessedGlyphExplosiveRuneRelease" as const,
     triggerOccurrence: glyphTriggerOccurrenceWitness(input.effectRef),

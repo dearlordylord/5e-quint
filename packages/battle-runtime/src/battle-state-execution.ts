@@ -6644,7 +6644,16 @@ export type BattleFailedSavingThrowSuccessHoleOptions = {
 export type BattleSavingThrowAfterRollHoleOptions =
   BattleSavingThrowRerollHoleOptions &
     BattleCheckOrSaveAddedDieHoleOptions &
-    BattleFailedSavingThrowSuccessHoleOptions;
+    BattleFailedSavingThrowSuccessHoleOptions &
+    BattleUndecidedRollersHoleField;
+/**
+ * Who still has something to decide about their roll, on a question that
+ * several creatures' saving throws answer. What the question offers is the
+ * first one's.
+ */
+export type BattleUndecidedRollersHoleField = {
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
+};
 export type BattleObjectContactSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -9064,6 +9073,7 @@ export type BattleSpellSavingThrowOutcomeHole =
     readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
     /** Without it, cover adds to a Dexterity save on each target's outcome. */
     readonly saveCover?: BattleSpellSaveCover;
+    readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
     readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
     readonly heroicInspirationRerolls?: readonly [
       BattleHeroicInspirationRerollOption,
@@ -9130,6 +9140,7 @@ export type BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole = {
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -9162,6 +9173,7 @@ export type BattleGlyphExplosiveRuneSavingThrowOutcomeHole = {
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -9187,6 +9199,7 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+  readonly undecidedRollerIds?: ReadonlyNonEmptyArray<CombatantId>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -9288,6 +9301,7 @@ export type BattleHitSavingThrowOutcomeHoleFacts = {
   | "targetAutomaticFailures"
   | "targetAutomaticSuccesses"
   | "relationshipFactRequest"
+  | "undecidedRollerIds"
   | "d20TestNaturalOneRerolls"
   | "heroicInspirationRerolls"
   | "failedSavingThrowRerolls"
