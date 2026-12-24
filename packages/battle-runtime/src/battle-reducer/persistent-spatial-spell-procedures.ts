@@ -834,7 +834,7 @@ export function persistentAreaSaveCompositeSavingThrowOutcomeHole(
   effect: ResolvedPersistentAreaSaveCompositeEffect,
   trigger: BattlePersistentAreaSaveCompositeTrigger,
 ): BattlePersistentAreaSaveCompositeSavingThrowOutcomeHole {
-  const key = `battle:persistent-area-save-composite-area-hazard-save:${targetId}:${effect.effectRef}:${trigger}`;
+  const key = `battle:persistent-area-save-composite-area-hazard-save:${effect.effectRef}:${trigger}`;
   return {
     kind: "savingThrowOutcome",
     holeId: holeId(key),

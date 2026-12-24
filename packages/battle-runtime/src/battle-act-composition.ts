@@ -2,6 +2,7 @@ import {
   monkFocusResourceForActor,
   monkFocusFlurryOfBlowsStrikeCount,
 } from "./battle-reducer/monk-focus-discovery.ts";
+import type { PersistentAreaReportSubject } from "./battle-reducer/persistent-area-reports.ts";
 import { admittedSpellInvocationCastingFacts } from "./battle-reducer/spell-procedure-profiles/profile.ts";
 import type {
   BattleActDiscoveryCandidate,
@@ -723,17 +724,7 @@ function runtimeSpellCommandPresentationText(
   return { label, summary: `Use ${label}.` };
 }
 
-type AreaReportSubject = Extract<
-  RuntimeCommandSubject,
-  {
-    readonly command:
-      | "persistentAreaSaveDamageSave"
-      | "persistentAreaSaveCompositeSave"
-      | "persistentAreaSaveConditionEscapeSave";
-  }
->;
-
-function areaReportMoment(subject: AreaReportSubject) {
+function areaReportMoment(subject: PersistentAreaReportSubject) {
   return "trigger" in subject
     ? subject.trigger
     : subject.areaMembershipTrigger.kind;
@@ -746,7 +737,7 @@ function areaReportMoment(subject: AreaReportSubject) {
 function areaReportPresentationText(
   state: BattleState,
   context: BattleRuntimeContext,
-  subject: AreaReportSubject,
+  subject: PersistentAreaReportSubject,
 ): { readonly label: string; readonly summary: string } {
   const invocation = spellPresentationSourceForRuntimeCommand(
     state,

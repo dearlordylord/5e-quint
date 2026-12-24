@@ -168,7 +168,7 @@ export function persistentAreaSaveConditionEscapeSavingThrowOutcomeHole(
   effect: PersistentAreaSaveConditionEscapeEffect,
   trigger: BattlePersistentAreaSaveConditionEscapeTrigger,
 ): BattlePersistentAreaSaveConditionEscapeSavingThrowOutcomeHole {
-  const key = `battle:persistent-area-save-condition-escape-save:${targetId}:${effect.effectRef}:${trigger}`;
+  const key = `battle:persistent-area-save-condition-escape-save:${effect.effectRef}:${trigger}`;
   return {
     kind: "savingThrowOutcome",
     holeId: holeId(key),

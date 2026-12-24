@@ -2,6 +2,7 @@ import {
   battlePendingTransactionEnvelopeForSession,
   currentBattleCheckpointFrontierEnvelope,
   presentBattleCheckpointFrontierEnvelope,
+  withAreaReportsGrouped,
   type BattleCheckpointFrontierEnvelope,
   type BattlePendingTransactionView,
   type BattleRuntimeResolutionResult,
@@ -141,7 +142,8 @@ export function battleResolutionPayload(
     result.session,
     result.envelope,
   );
-  return Result.map(presentation, (envelope) => {
+  return Result.map(presentation, (presented) => {
+    const envelope = withAreaReportsGrouped(presented);
     const battleState = battleStateSnapshot(root.sessionStore.battleState);
     if (battleState.tag !== "activeBattle") {
       throw new Error("Battle resolution requires an active battle state.");
@@ -193,9 +195,9 @@ export function battlePresentationEnvelopeForSession(
   BattlePresentationIssues
 > {
   const source = battleEnvelopeSourceForSession(root, session);
-  return presentBattleCheckpointFrontierEnvelope(
-    source.session,
-    source.envelope,
+  return Result.map(
+    presentBattleCheckpointFrontierEnvelope(source.session, source.envelope),
+    withAreaReportsGrouped,
   );
 }
 

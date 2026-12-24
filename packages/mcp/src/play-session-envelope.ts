@@ -253,6 +253,7 @@ function embeddedBattleEnvelope(
 function nextOperationsForEnvelope(
   input: {
     readonly operationName: PlaySessionExecutionOperationName;
+    readonly operationResult: unknown;
     readonly hasAvailableCharacterSession?: boolean;
   },
   projection: McpSessionSummary,
@@ -261,7 +262,9 @@ function nextOperationsForEnvelope(
   return nextOperationsFrom(
     playSessionProjectionOperationName(input.operationName),
     projection,
-    unresolvedInputs,
+    unresolvedInputs.length > 0 ||
+      (projection.battleState.tag === "activeBattle" &&
+        hasBattleEnvelope(input.operationResult)),
     input.hasAvailableCharacterSession === true,
   );
 }

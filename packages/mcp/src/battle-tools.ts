@@ -29,6 +29,7 @@ import {
 import { handleStartBattleToolCall } from "./start-battle-tool.ts";
 import { handleBattleLifecycleToolCall } from "./battle-lifecycle-tool.ts";
 import {
+  battleMechanicsEnvelopeForSession,
   battlePresentationEnvelopeForSession,
   battlePresentationIssueContent,
   battleSessionPayload,
@@ -246,9 +247,10 @@ function resolveAvailableBattleAct(
   if (Result.isFailure(presentation)) {
     return battlePresentationIssueContent(presentation.failure);
   }
+  const { frontier } = battleMechanicsEnvelopeForSession(root, session);
   const availableAct =
-    presentation.success.frontier.kind === "acts"
-      ? presentation.success.frontier.acts.find((act) =>
+    frontier.kind === "acts"
+      ? frontier.acts.find((act) =>
           sameBattleSubject(act.subject, input.subject),
         )
       : undefined;

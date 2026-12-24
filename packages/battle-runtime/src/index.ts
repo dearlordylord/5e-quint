@@ -215,6 +215,7 @@ export {
   battlePresentedCheckpointFrontierEnvelope,
   presentBattleCheckpointFrontierEnvelope,
   presentBattleInterruptChoices,
+  withAreaReportsGrouped,
 } from "./battle-snapshot-presentation.ts";
 export type {
   BattlePresentedCheckpointFrontierEnvelope,
