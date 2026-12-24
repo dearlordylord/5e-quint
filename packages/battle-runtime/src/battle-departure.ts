@@ -21,6 +21,7 @@ import {
   conditionsAfterBattle,
   creatureAfterBattle,
 } from "./battle-reducer/battle-departure.ts";
+import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { effectiveHitPointMaximum } from "./battle-reducer/hit-point-maximum.ts";
 import { isCoveringEffect } from "./battle-reducer/monster-holds.ts";
 import {
@@ -65,6 +66,8 @@ export type BattleHitPointsCut = {
   readonly on: BattleParticipant;
   readonly from: Hp;
   readonly to: Hp;
+  /** A drain took its own maximum: only Aid keeps it alive. */
+  readonly diesWhenAidEnds?: true;
 };
 
 /** What a character has left of one kind of ammunition, which no sheet counts. */
@@ -135,14 +138,17 @@ export function battleDeparture(input: DepartureInput): BattleDeparture {
     ),
     hitPointsCut: departures
       .filter(
-        ({ before, after }) =>
-          after.hp < before.hp &&
-          effectiveHitPointMaximum(after) < effectiveHitPointMaximum(before),
+        (departure) =>
+          livesByAidAlone(departure) ||
+          (departure.after.hp < departure.before.hp &&
+            effectiveHitPointMaximum(departure.after) <
+              effectiveHitPointMaximum(departure.before)),
       )
-      .map(({ before, after }) => ({
-        on: participant(input.session, before.combatantId),
-        from: before.hp,
-        to: after.hp,
+      .map((departure) => ({
+        on: participant(input.session, departure.before.combatantId),
+        from: departure.before.hp,
+        to: departure.after.hp,
+        ...(livesByAidAlone(departure) ? { diesWhenAidEnds: true } : {}),
       })),
     ammunitionLeft: departures.flatMap(({ before, leaves }) =>
       leaves && before.origin.kind === "character"
@@ -154,6 +160,10 @@ export function battleDeparture(input: DepartureInput): BattleDeparture {
     ),
   };
 }
+
+/** Whether less of a drain is left on the creature, so that Aid's absence doesn't kill it. */
+const livesByAidAlone = ({ before, after }: CreatureDeparture): boolean =>
+  after.hitPointMaximumReduction < before.hitPointMaximumReduction;
 
 /** One spell, feature, item or hold that ran on a creature, with all it did there. */
 type EndedCause = {
@@ -514,9 +524,17 @@ function endOfTurnTimeLeft(
   round: number,
 ): string {
   const rounds = round - Number(session.state.initiative.round);
-  return rounds > 1
-    ? roundsLeft(session, round)
-    : `until the end of ${nameOf(session, combatantId)}'s ${rounds === 1 ? "next" : "current"} turn`;
+  if (rounds > 1) return roundsLeft(session, round);
+  const isItsTurn = currentActorId(session.state) === combatantId;
+  const turn =
+    rounds === 1
+      ? isItsTurn
+        ? "next turn"
+        : "turn in the next round"
+      : isItsTurn
+        ? "current turn"
+        : "next turn";
+  return `until the end of ${nameOf(session, combatantId)}'s ${turn}`;
 }
 
 const roundsLeft = ({ state }: BattleRuntimeSession, round: number): string =>

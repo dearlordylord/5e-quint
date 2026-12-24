@@ -763,16 +763,28 @@ function creatureAfterHitPointMaximumDecrease(
   );
 }
 
-/** The creature without the Hit Points above its maximum, and otherwise the same. */
-export const creatureWithinHitPointMaximum = (
+/**
+ * The creature once the battle no longer tracks its Aid: without the Hit Points
+ * above its maximum, and otherwise the same. A drain may have taken all of its
+ * own maximum while Aid held it up. Aid isn't over, so that doesn't kill it: it
+ * keeps a maximum of 1 (ASSUMPTIONS.md A183).
+ */
+export function creatureWithinHitPointMaximum(
   creature: BattleCreatureState,
-): BattleCreatureState =>
-  creature.hp > effectiveHitPointMaximum(creature)
+): BattleCreatureState {
+  const undrained = Number(
+    effectiveHitPointMaximum({ ...creature, hitPointMaximumReduction: Hp(0) }),
+  );
+  const isDrained = creature.hitPointMaximumReduction >= undrained;
+  if (isDrained && !zeroHpLifecycleIsTerminal(creature))
+    return creatureWithHitPointMaximumReduction(creature, Hp(undrained - 1));
+  return creature.hp > effectiveHitPointMaximum(creature)
     ? creatureWithHitPointMaximumReduction(
         creature,
         creature.hitPointMaximumReduction,
       )
     : creature;
+}
 
 /** The creature with this reduction of its maximum, its Hit Points within it. */
 function creatureWithHitPointMaximumReduction(

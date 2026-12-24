@@ -44,6 +44,8 @@ export const DRUID = "druid";
 export const COCKATRICE = "cockatrice";
 export const GHOUL = "ghoul";
 export const CROCODILE = "crocodile";
+export const SPECTER = "specter";
+export const NOVICE = "novice";
 
 type Character = ReturnType<typeof characterSheet>;
 
@@ -191,6 +193,17 @@ export const sorcerer = (currentHp?: number): Character =>
     ...(currentHp === undefined ? {} : { currentHp }),
   });
 
+/** A Sorcerer 1, whose Hit Points one Life Drain can take. */
+export const novice = (currentHp?: number): Character =>
+  characterSheet({
+    characterIdText: "character:novice",
+    combatantId: combatantId(NOVICE),
+    build: classBuild("class_sorcerer", 1),
+    initiative: 15,
+    unitLibrary,
+    ...(currentHp === undefined ? {} : { currentHp }),
+  });
+
 /** A Fighter who carries twenty bolts, and an Ogre. */
 export const fighterWithBolts = (): Battle =>
   battleOf({
@@ -226,7 +239,12 @@ export { barbarian };
 
 /** The characters beside an Ogre, or another monster that goes first. */
 export const battleAgainst = (
-  foe: typeof OGRE | typeof COCKATRICE | typeof GHOUL | typeof CROCODILE,
+  foe:
+    | typeof OGRE
+    | typeof COCKATRICE
+    | typeof GHOUL
+    | typeof CROCODILE
+    | typeof SPECTER,
   characters: readonly Character[],
 ): Battle =>
   battleOf({

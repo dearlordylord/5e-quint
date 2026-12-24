@@ -31,7 +31,9 @@ import {
   CROCODILE,
   DRUID,
   GHOUL,
+  NOVICE,
   SORCERER,
+  SPECTER,
   barbarian,
   battleAgainst,
   cleric,
@@ -39,6 +41,7 @@ import {
   druid,
   fighter,
   fighterWithBolts,
+  novice,
   sorcerer,
 } from "./lasting-effects-battle.test-support.ts";
 
@@ -217,6 +220,13 @@ const takesOrdinaryDamage: Answer = (hole) =>
     ? { value: { kind: "ordinaryDamage" } }
     : undefined;
 
+const endsAfterItsNextTurn = expect.stringMatching(
+  /^until the end of .*'s next turn$/,
+) as unknown;
+
+const drainsTen: Answer = (hole) =>
+  hole.kind === "rolledDice" ? { value: [{ results: [4, 6] }] } : undefined;
+
 const seesGuardianAppear: Answer = (hole) =>
   hole.kind === "spellAreaChoice"
     ? {
@@ -389,7 +399,9 @@ const LASTING: readonly LastingCase[] = [
       {
         name: "Rage",
         on: on(BARBARIAN),
-        timeLeft: expect.stringContaining("up to 10 minutes") as unknown,
+        timeLeft: expect.stringMatching(
+          /^until the end of .*'s next turn, or up to 10 minutes if it is extended/,
+        ) as unknown,
       },
     ],
   },
@@ -640,7 +652,12 @@ describe.each(SURFACES)(
           ]);
           const { leftToTable, characters } = await ends(table);
           expect(leftToTable?.effects).toMatchObject([
-            { name: "Claw", from: on(GHOUL), conditions: ["paralyzed"] },
+            {
+              name: "Claw",
+              from: on(GHOUL),
+              conditions: ["paralyzed"],
+              timeLeft: endsAfterItsNextTurn,
+            },
           ]);
           expect(leftToTable?.effects[0]).not.toHaveProperty("conditionsKept");
           expect(characters[0]?.session.conditions).toEqual([]);
@@ -722,6 +739,47 @@ describe.each(SURFACES)(
         },
       );
     });
+
+    // playing-the-game.md: "A creature dies if its Hit Point maximum reaches 0."
+    // Aid still lasts, so it hasn't: the table is told what Aid's end will do.
+    it.each([
+      ["the battle ends", "standing", undefined, { from: 3, to: 1 }],
+      ["the battle ends", "dying", 2, { from: 0, to: 0 }],
+      ["Aid's caster is removed", "standing", undefined, { from: 3, to: 1 }],
+      ["Aid's caster is removed", "dying", 2, { from: 0, to: 0 }],
+    ] as const)(
+      "a drained character that only Aid keeps alive lives on when %s (%s)",
+      async (when, _state, currentHp, cut) => {
+        await Table.play(
+          surface,
+          battleAgainst(SPECTER, [cleric(), novice(currentHp)]),
+          async (table) => {
+            await table.endTurn();
+            await uses("Aid", [targetsAll(NOVICE)])(table);
+            await table.endTurn();
+            await table.endTurn();
+            const drained = await table.act(casts("Life Drain"), [
+              attacksFrom(NOVICE, 5),
+              hits,
+              drainsTen,
+              takesOrdinaryDamage,
+            ]);
+            expect(hitPointsOf(drained, NOVICE)).toBe(cut.from);
+            const left =
+              when === "the battle ends"
+                ? await endBattle(table)
+                : (await removes(surface, table, CLERIC)).result.leftToTable;
+            expect(left?.hitPointsCut).toMatchObject([
+              { on: on(NOVICE), ...cut, diesWhenAidEnds: true },
+            ]);
+            if (when !== "the battle ends") await endBattle(table);
+            const { hitPoints } = await sheetOf(table, NOVICE);
+            expect(hitPoints).toMatchObject({ current: cut.to, maximum: 1 });
+            expect(JSON.stringify(hitPoints.state)).not.toContain("dead");
+          },
+        );
+      },
+    );
 
     it("lists what a removed caster gave to another", async () => {
       await Table.play(

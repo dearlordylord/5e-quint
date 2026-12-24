@@ -3484,7 +3484,9 @@ stops counting too.
 - Hit Points above a maximum that Aid no longer raises are cut to it, and the cut
   is named. At or below it nothing is taken, though Aid's end in a battle takes
   its 5 back from a wounded creature as well: here Aid isn't over, and the table
-  takes them back when it is.
+  takes them back when it is. If a drain, such as a Specter's Life Drain, took all
+  of the creature's own maximum, only Aid keeps it alive. It keeps a maximum of 1,
+  and the cut says that it dies when Aid ends unless the maximum is restored first.
 - The Character Sheet keeps a condition only if it has no set end and nothing but
   a rule outside the battle ends it. One with a time limit, such as 24 hours of
   Petrified or an hour of Poisoned, is only listed, however long it has left: the
