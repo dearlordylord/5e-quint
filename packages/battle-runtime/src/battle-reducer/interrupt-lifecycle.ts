@@ -618,8 +618,8 @@ export function resolveActiveInterruptProcedure(input: {
     },
     [admittedActiveInterruptProcedure]: true,
   });
-  return reactionAttackCannotBeMade(interruptResult)
-    ? endReactionWithoutItsAttack({
+  return reactionCannotReachTarget(interruptResult)
+    ? endReactionThatCannotReachTarget({
         state: input.resolution.state,
         frame,
         activeInterrupt,
@@ -631,16 +631,17 @@ export function resolveActiveInterruptProcedure(input: {
       );
 }
 
-function reactionAttackCannotBeMade(result: BattleResolutionResult): boolean {
-  return result.tag === "invalid" && result.reactionAttackCannotBeMade === true;
+function reactionCannotReachTarget(result: BattleResolutionResult): boolean {
+  return result.tag === "invalid" && result.reactionCannotReachTarget === true;
 }
 
 /**
- * A chosen Reaction attack whose target turns out to be where the attack can't
- * be made: a push that came with the damage moved it, say. No attack was made,
- * so the battle goes on as if the Reaction had been declined.
+ * A chosen Reaction whose target turns out to be where its attack or readied
+ * spell can't reach it: a push that came with the damage moved it, say. No
+ * attack was made and no spell released, so the battle goes on as if the
+ * Reaction had been declined.
  */
-function endReactionWithoutItsAttack(input: {
+function endReactionThatCannotReachTarget(input: {
   readonly state: BattleState;
   readonly frame: BattleInterruptCheckpoint;
   readonly activeInterrupt: BattleActiveInterruptProcedure;

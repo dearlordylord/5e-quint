@@ -6,6 +6,7 @@ module spellReadiedTargetDomain {
   // - rules-glossary.md: Ready [Action] and Spell Attack.
   // - spells.md: Fire Bolt.
   // - UBIQUITOUS_LANGUAGE.md: Readied Spell Response and Spell Invocation.
+  // - rules-glossary.md: Cover ("Total Cover").
 
   // A creature-or-object spell chooses its release domain once.  Keeping the
   // alternatives in one union prevents a release from carrying both target
@@ -18,6 +19,18 @@ module spellReadiedTargetDomain {
     | NoReadiedSpellTargetSelection
     | ReadiedSpellTargetSelected({ domain: ReadiedSpellTargetDomain })
     | ConflictingReadiedSpellTargetSelection
+
+  // What the table reports of the one target that a release names.
+  type ReadiedSpellTargetReport =
+    | NoReadiedSpellTargetReport
+    | ReadiedSpellTargetPlaced({ distanceFeet: int, rangeFeet: int, totalCover: bool })
+
+  pure def readiedSpellTargetIsOutOfReach(report: ReadiedSpellTargetReport): bool =
+    match report {
+      | NoReadiedSpellTargetReport => false
+      | ReadiedSpellTargetPlaced(placed) =>
+        placed.distanceFeet > placed.rangeFeet or placed.totalCover
+    }
 
   pure def readiedSpellTargetSelection(
     creatureTargetSelected: bool,
