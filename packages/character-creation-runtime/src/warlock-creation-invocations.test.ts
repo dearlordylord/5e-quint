@@ -10,8 +10,12 @@ import { describe, expect, test } from "vitest";
 
 import {
   advanceCharacterBuildClassLevel,
+  characterDraftId,
   classUnitIdFromUnitId,
+  createCharacterDraft,
   creationChoiceOptionId,
+  discoverCreationHoles,
+  fillCreationHoles,
   finalizeCharacterDraft,
   restoreCharacterBuild,
   retainCharacterBuild,
@@ -19,6 +23,7 @@ import {
   unitChoiceSourceUnitId,
   warlockLevelGain,
   type CharacterBuild,
+  type CharacterDraft,
   type CreationFill,
   type CreationHole,
   type UnitCatalog,
@@ -215,6 +220,97 @@ function invocationHole(level: number, decisions: WarlockDecisions) {
   return holes;
 }
 
+function isInvocationHole(hole: CreationHole): boolean {
+  return (
+    hole.source.tag === "unitChoice" &&
+    unitChoiceSourceKey(hole.source) === invocationsKey
+  );
+}
+
+/** A draft in which only the Eldritch Invocations question is still open. */
+function draftAskingOnlyInvocations(
+  level: number,
+  decisions: WarlockDecisions,
+) {
+  const creation = warlockCreationInput({ level, decisions });
+  let draft = createCharacterDraft({
+    unitLibrary,
+    draftId: characterDraftId(creation.draftId),
+  });
+  for (;;) {
+    const holes = discoverCreationHoles({ draft, unitLibrary });
+    const others = holes.filter((hole) => !isInvocationHole(hole));
+    if (others.length === 0) return draft;
+    const filled = fillCreationHoles({
+      draft,
+      unitLibrary,
+      expectedRevision: draft.revision,
+      fills: others.map(creation.fillForHole),
+    });
+    if (filled.tag === "rejected")
+      throw new Error(JSON.stringify(filled.issues));
+    draft = filled.draft;
+  }
+}
+
+function openInvocationHole(draft: CharacterDraft) {
+  const hole = discoverCreationHoles({ draft, unitLibrary }).find(
+    isInvocationHole,
+  );
+  if (hole?.kind !== "choice")
+    throw new Error("The Eldritch Invocations question must be open.");
+  return hole;
+}
+
+function answerInvocations(
+  draft: CharacterDraft,
+  optionIds: readonly string[],
+) {
+  return fillCreationHoles({
+    draft,
+    unitLibrary,
+    expectedRevision: draft.revision,
+    fills: [
+      {
+        kind: "choice",
+        holeId: openInvocationHole(draft).holeId,
+        optionIds: optionIds.map(creationChoiceOptionId),
+      },
+    ],
+  });
+}
+
+/** The draft as if one chosen option had been another one from the start. */
+function withSelectedOption(
+  draft: CharacterDraft,
+  optionId: string,
+  replacementId: string,
+): CharacterDraft {
+  return {
+    ...draft,
+    selections: {
+      ...draft.selections,
+      choices: draft.selections.choices.map((choice) =>
+        choice.kind === "loadout"
+          ? choice
+          : {
+              ...choice,
+              options: choice.options.map((option) =>
+                option.optionId === optionId
+                  ? {
+                      optionId: creationChoiceOptionId(replacementId),
+                      ...(option.unitRef === undefined
+                        ? {}
+                        : { unitRef: { unitId: unitId(replacementId) } }),
+                    }
+                  : option,
+              ),
+            },
+      ),
+    },
+  };
+}
+
 function selectedInvocationIds(build: CharacterBuild): readonly string[] {
   return build.features
     .flatMap((feature) =>
@@ -409,7 +505,63 @@ describe("Warlock creation Eldritch Invocations", () => {
     });
   });
 
-  test("creation and advancement refuse Thirsting Blade without Pact of the Blade", () => {
+  // SRD 5.2.1 classes.md:9074, :9121 and :9213: each needs its Pact invocation.
+  test.each([
+    {
+      optionId: "thirsting_blade",
+      requiredOptionId: "pact_of_the_blade",
+      label: "Thirsting Blade (requires Pact of the Blade)",
+      message: "Thirsting Blade requires Pact of the Blade",
+    },
+    {
+      optionId: "eldritch_smite",
+      requiredOptionId: "pact_of_the_blade",
+      label: "Eldritch Smite (requires Pact of the Blade)",
+      message: "Eldritch Smite requires Pact of the Blade",
+    },
+    {
+      optionId: "investment_of_the_chain_master",
+      requiredOptionId: "pact_of_the_chain",
+      label: "Investment of the Chain Master (requires Pact of the Chain)",
+      message: "Investment of the Chain Master requires Pact of the Chain",
+    },
+  ])(
+    "refuses $optionId without $requiredOptionId and keeps the question open",
+    ({ optionId, requiredOptionId, label, message }) => {
+      const draft = draftAskingOnlyInvocations(5, {});
+      const others = ["eldritch_mind", "armor_of_shadows", "devils_sight"];
+      const refused = answerInvocations(draft, [
+        optionId,
+        "pact_of_the_tome",
+        ...others,
+      ]);
+
+      expect(openInvocationHole(draft).options).toContainEqual({
+        optionId,
+        label,
+      });
+      expect(refused).toMatchObject({
+        tag: "rejected",
+        issues: [
+          {
+            code: "invalidChoice",
+            message: expect.stringContaining(message),
+          },
+        ],
+      });
+      expect(refused.holes).toEqual([openInvocationHole(draft)]);
+
+      const corrected = [optionId, requiredOptionId, ...others];
+      const accepted = answerInvocations(refused.draft, corrected);
+      if (accepted.finalization.tag !== "ready")
+        throw new Error(JSON.stringify(accepted));
+      expect(selectedInvocationIds(accepted.finalization.build)).toEqual(
+        [...corrected].sort(),
+      );
+    },
+  );
+
+  test("finalization and advancement refuse Thirsting Blade without Pact of the Blade", () => {
     // SRD 5.2.1 classes.md:9213: Thirsting Blade needs Pact of the Blade.
     const unmetPactOfTheBlade = {
       invocationId: "thirsting_blade",
@@ -418,18 +570,26 @@ describe("Warlock creation Eldritch Invocations", () => {
         invocationId: "pact_of_the_blade",
       },
     };
-    const withoutPact = [
+    const withPact = [
       "thirsting_blade",
       "eldritch_mind",
       "armor_of_shadows",
-      "pact_of_the_tome",
+      "pact_of_the_blade",
       "devils_sight",
     ];
+    const answered = answerInvocations(
+      draftAskingOnlyInvocations(5, {}),
+      withPact,
+    ).draft;
 
     expect(
-      finalizeWarlock({
-        level: 5,
-        decisions: { [invocationsKey]: withoutPact },
+      finalizeCharacterDraft({
+        draft: withSelectedOption(
+          answered,
+          "pact_of_the_blade",
+          "pact_of_the_tome",
+        ),
+        unitLibrary,
       }),
     ).toMatchObject({
       tag: "invalid",
@@ -446,7 +606,11 @@ describe("Warlock creation Eldritch Invocations", () => {
     expect(
       advanceWarlock(
         createWarlock(4, {
-          [invocationsKey]: withoutPact.slice(1, 4),
+          [invocationsKey]: [
+            "eldritch_mind",
+            "armor_of_shadows",
+            "pact_of_the_tome",
+          ],
           [preparedSpellsKey]: levelSevenPreparedSpells.slice(0, 5),
           ...levelFourCharismaImprovement,
         }),

@@ -367,6 +367,35 @@ export function knownWarlockCantripIds(input: {
   );
 }
 
+/** Each chosen invocation whose required invocation isn't chosen with it. */
+export function invocationsMissingRequiredInvocation(
+  optionIds: readonly CreationChoiceOptionId[],
+): readonly {
+  readonly optionId: CreationChoiceOptionId;
+  readonly label: string;
+  readonly requiredLabel: string;
+}[] {
+  return CREATION_ELDRITCH_INVOCATION_OPTIONS.filter((option) =>
+    optionIds.includes(option.optionId),
+  ).flatMap(({ optionId, label, prerequisites }) =>
+    requiredInvocations(prerequisites)
+      .filter((required) => !optionIds.includes(required.optionId))
+      .map((required) => ({ optionId, label, requiredLabel: required.label })),
+  );
+}
+
+function requiredInvocations(
+  prerequisites: readonly EldritchInvocationPrerequisite[],
+): readonly EldritchInvocationOption[] {
+  return prerequisites.flatMap((prerequisite) => {
+    const required =
+      prerequisite.kind === "knownInvocation"
+        ? eldritchInvocationOptionForInvocationId(prerequisite.invocationId)
+        : undefined;
+    return required === undefined ? [] : [required];
+  });
+}
+
 /** Every invocation that some answer to the creation question can include at this Warlock level. */
 export function eldritchInvocationCreationChoiceOptions(input: {
   readonly unitLibrary: UnitCatalog;
@@ -382,7 +411,21 @@ export function eldritchInvocationCreationChoiceOptions(input: {
         knownInvocationIds: answerableInvocationIds,
         knownWarlockCantripIds: [],
       }) === undefined,
-  ).map((option) => ({ optionId: option.optionId, label: option.label }));
+  ).map((option) => ({
+    optionId: option.optionId,
+    label: labelWithRequiredInvocations(option),
+  }));
+}
+
+function labelWithRequiredInvocations(
+  option: EldritchInvocationOption,
+): string {
+  const required = requiredInvocations(option.prerequisites).map(
+    ({ label }) => label,
+  );
+  return required.length === 0
+    ? option.label
+    : `${option.label} (requires ${required.join(" and ")})`;
 }
 
 export function eldritchInvocationIdForOptionId(

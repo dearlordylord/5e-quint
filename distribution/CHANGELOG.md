@@ -114,9 +114,10 @@
 - Fixed: a Warlock created at level 7 or 8 now chooses its 6 Eldritch
   Invocations and can gain a level. Before, it got none, and every level gain
   was refused. Creation at any level offers every invocation whose
-  prerequisites the Warlock can meet, such as Devil's Sight from level 2, and
-  refuses one whose prerequisite is unmet, such as Thirsting Blade without
-  Pact of the Blade. A Repeatable invocation, such as Agonizing Blast, still
+  prerequisites the Warlock can meet, such as Devil's Sight from level 2. An
+  option that needs another invocation says so, as in "Thirsting Blade
+  (requires Pact of the Blade)". An answer without the needed invocation is
+  refused, and the question stays open. A Repeatable invocation, such as Agonizing Blast, still
   comes only with a level gain. In the SDK,
   `LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS` and
   `levelOneEldritchInvocationChoiceOptions` become
