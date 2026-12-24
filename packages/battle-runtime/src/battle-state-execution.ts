@@ -8738,9 +8738,10 @@ export type BattleSpellSavingThrowOutcomeHole = {
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   /**
-   * Selected targets that succeed without rolling. For staged condition areas,
-   * keep them in the area and omit their outcomes. For other saves, submit
-   * an explicit successful outcome with `withoutRoll: true`.
+   * Selected targets that succeed without rolling. Submit an explicit outcome
+   * with `withoutRoll: true` for each. Only in a staged condition area, keep a
+   * target that doesn't sleep or has Exhaustion Immunity in the area and omit
+   * its outcome.
    */
   readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
   /** Without it, cover adds to a Dexterity save on each target's outcome. */

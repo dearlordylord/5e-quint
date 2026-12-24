@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.HELD_CHARGE_SPELLCASTING
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.held-charge-spellcasting
+import { unitId } from "@dnd/shared/game-facts";
 import { resourceCount, spellSlotLevel } from "@dnd/shared/types";
 import type { ItemChargeSpellCasting } from "@dnd/surface/surface/schema";
 import { expect, test } from "vitest";
@@ -153,7 +154,7 @@ test.each([
     const [{ saveDc, chargeCost, condition }] = fireballs.mechanics.castings;
     const level = spellSlotLevel(9);
     const casting = {
-      spellId,
+      spellId: unitId(spellId),
       condition,
       chargeCost,
       castLevels: { minimum: level, maximum: level },

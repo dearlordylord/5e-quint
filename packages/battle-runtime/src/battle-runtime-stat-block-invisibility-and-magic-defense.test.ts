@@ -33,7 +33,6 @@ import {
   fighterAttackSubject,
   fighterId,
   fighterTurnWithReadiedRay,
-  findAct,
   goblinId,
   magicSubject,
   requireCharacterSpellProcedureRefForTest,
@@ -239,7 +238,7 @@ describe("Greater Magic Resistance on saving throws", () => {
   });
 
   test("Sleep takes the same outcomes from it as any other spell", () => {
-    const { subject } = findAct(base, magicSubject("sleep"));
+    const subject = magicSubject("sleep");
     const sleep = (outcome: BattleSavingThrowOutcome) => {
       const { holeId } = requireHole(
         resolveBattleSubject({ session: base, subject, fills: [] }),
