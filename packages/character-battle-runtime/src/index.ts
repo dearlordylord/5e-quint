@@ -2234,7 +2234,11 @@ function characterSheetConditionsFromBattle(
   const conditions = combatantOwnConditions(combatant);
   return CONDITIONS.filter(
     (condition): condition is Exclude<Condition, "unconscious"> =>
-      condition !== "unconscious" && hasCondition(conditions, condition),
+      condition !== "unconscious" &&
+      // Petrified or 0 Hit Points bring Incapacitated along, and end it too.
+      (condition === "incapacitated"
+        ? conditions.directIncapacitated
+        : hasCondition(conditions, condition)),
   );
 }
 
