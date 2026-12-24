@@ -24,7 +24,7 @@ import {
   unitLibrary,
 } from "./sdk-integration.test-support.ts";
 
-const casterId = combatantId("caster:level-four-spells");
+const casterId = combatantId("caster:class-list-spells");
 
 /** Fewer than any of these casters prepares, so every spell of a batch fits. */
 const SPELLS_PER_CASTER = 8;
@@ -58,7 +58,7 @@ function battleSpellIds(input: {
   readonly prepared: readonly UnitId[];
   readonly offered: ReadonlySet<string>;
 } {
-  const id = `level-four-spells-${input.className}`;
+  const id = `class-list-spells-${input.className}-${input.level}`;
   const draft = completeSupportedProgressionDraft({
     draftId: `draft:${id}`,
     unitLibrary,
@@ -110,7 +110,7 @@ function battleSpellIds(input: {
     monsters: [
       // A Beast, so that Dominate Beast has a target.
       monsterBattleInput(
-        combatantId("wolf:level-four-spells"),
+        combatantId("wolf:class-list-spells"),
         10,
         srdStatBlock(statBlockId("stat_block_wolf")),
       ),
@@ -130,12 +130,13 @@ function battleSpellIds(input: {
   };
 }
 
-// Each at the first level that has a level 4 slot, with the level 4 spells of
-// its list that have a battle procedure.
+// Each at the first level that has a slot of that spell level, with the spells
+// of that level of its list that have a battle procedure.
 test.each([
   {
     className: "bard",
     level: 7,
+    spellLevel: 4,
     offeredSpellIds: [
       "charm_monster",
       "compulsion",
@@ -148,6 +149,7 @@ test.each([
   {
     className: "druid",
     level: 7,
+    spellLevel: 4,
     offeredSpellIds: [
       "blight",
       "charm_monster",
@@ -159,11 +161,13 @@ test.each([
       "freedom_of_movement",
       "ice_storm",
       "stoneskin",
+      "wall_of_fire",
     ],
   },
   {
     className: "ranger",
     level: 13,
+    spellLevel: 4,
     offeredSpellIds: [
       "conjure_woodland_beings",
       "dominate_beast",
@@ -174,6 +178,7 @@ test.each([
   {
     className: "sorcerer",
     level: 7,
+    spellLevel: 4,
     offeredSpellIds: [
       "banishment",
       "blight",
@@ -185,16 +190,19 @@ test.each([
       "ice_storm",
       "stoneskin",
       "vitriolic_sphere",
+      "wall_of_fire",
     ],
   },
   {
     className: "warlock",
     level: 7,
+    spellLevel: 4,
     offeredSpellIds: ["banishment", "blight", "charm_monster"],
   },
   {
     className: "wizard",
     level: 7,
+    spellLevel: 4,
     offeredSpellIds: [
       "banishment",
       "black_tentacles",
@@ -208,22 +216,31 @@ test.each([
       "phantasmal_killer",
       "stoneskin",
       "vitriolic_sphere",
+      "wall_of_fire",
     ],
   },
+  {
+    className: "wizard",
+    level: 9,
+    spellLevel: 5,
+    offeredSpellIds: ["cloudkill", "cone_of_cold", "hold_monster"],
+  },
 ] as const)(
-  "a $className $level enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
-  ({ className, level, offeredSpellIds }) => {
-    const levelFourSpellIds = (
+  "a $className $level enters battle with any level $spellLevel spell of its list, and is offered each one that has a battle procedure",
+  ({ className, level, spellLevel, offeredSpellIds }) => {
+    const listSpellIds = (
       classSpellListForClassName({ unitLibrary, className })?.leveled ?? []
-    ).flatMap(({ spellId, spellLevel }) => (spellLevel === 4 ? [spellId] : []));
-    const offeredLevelFourSpellIds = new Set<string>();
+    ).flatMap((entry) =>
+      entry.spellLevel === spellLevel ? [entry.spellId] : [],
+    );
+    const offeredListSpellIds = new Set<string>();
 
     for (
       let start = 0;
-      start < levelFourSpellIds.length;
+      start < listSpellIds.length;
       start += SPELLS_PER_CASTER
     ) {
-      const chosen = levelFourSpellIds.slice(start, start + SPELLS_PER_CASTER);
+      const chosen = listSpellIds.slice(start, start + SPELLS_PER_CASTER);
       const { prepared, offered } = battleSpellIds({
         className,
         level,
@@ -233,9 +250,8 @@ test.each([
       expect(new Set(prepared.filter((id) => chosen.includes(id)))).toEqual(
         new Set(chosen),
       );
-      for (const id of chosen)
-        if (offered.has(id)) offeredLevelFourSpellIds.add(id);
+      for (const id of chosen) if (offered.has(id)) offeredListSpellIds.add(id);
     }
-    expect(offeredLevelFourSpellIds).toEqual(new Set<string>(offeredSpellIds));
+    expect(offeredListSpellIds).toEqual(new Set<string>(offeredSpellIds));
   },
 );
