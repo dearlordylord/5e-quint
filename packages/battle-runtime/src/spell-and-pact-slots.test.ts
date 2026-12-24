@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
-import type { SpellSlotPool } from "@dnd/shared/types";
+import { classLevel, type SpellSlotPool } from "@dnd/shared/types";
 import { Result } from "effect";
 import { expect, test } from "vitest";
 
@@ -8,7 +8,9 @@ import {
   attackRollFill,
   attackTargetFill,
   battleFrontierInterruptDecisionForState,
+  characterBattleFeatureInitForTest,
   characterSpellInvocationRefForProcedureRefForTest,
+  damageRollFillWithGroups,
   endTurn,
   fighterId,
   goblinAttackSubject,
@@ -21,6 +23,7 @@ import {
   spellRecord,
   startBattle,
   startBattleSessionRight,
+  unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import type { CharacterBattleSpellSlotInit } from "./character-battle-resources.ts";
@@ -38,6 +41,7 @@ import {
   twoClassCaster,
   type Session,
 } from "./two-class-spellcasting.test-support.ts";
+import { spellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const twoSpellSlots = {
   slotPool: "spellcasting",
@@ -386,6 +390,63 @@ test("a feature use can be restored with a slot from either pool", () => {
     { ...onePactSlot, expended: 1 },
   ]);
 });
+
+// RAW: .references/srd-5.2.1/classes.md:2966, "Disciple of Life": "When a spell
+// you cast with a spell slot restores Hit Points to a creature, that creature
+// regains additional Hit Points on the turn you cast the spell. The additional
+// Hit Points equal 2 plus the spell slot's level." classes.md:8982: "Pact Magic
+// spell slots".
+test.each(["spellcasting", "pactMagic"] as const)(
+  "Disciple of Life adds to a Cure Wounds cast with a %s slot",
+  (slotPool) => {
+    const discipleOfLife = unitLibrary.requireUnit("cleric_disciple_of_life");
+    const classLevels = [
+      { className: "cleric", level: classLevel(3) },
+      { className: "warlock", level: classLevel(1) },
+    ] as const;
+    const session = startBattleSessionRight(
+      twoClassCaster(
+        casterClass("cleric", 1, {
+          preparedSpells: [spellRecord("cure_wounds")],
+        }),
+        casterClass("warlock", 3),
+        {
+          classLevels,
+          currentHp: 1,
+          maxHp: 40,
+          unitFeatures: [
+            characterBattleFeatureInitForTest(discipleOfLife, classLevels),
+          ],
+        },
+        { spellSlots: BOTH_POOLS },
+      ),
+    );
+    const subject = {
+      tag: "actionSpell",
+      actorId: fighterId,
+      procedureRef: castFrom(session, "cure_wounds", slotPool).procedureRef,
+      mode: { tag: "cast" },
+    } as const;
+    const cast = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state: session.state, subject, fills });
+    const target = spellTargetFill(
+      requireHole(cast([]), "targetChoice"),
+      "cure_wounds",
+      fighterId,
+      fighterId,
+    );
+    const dice = damageRollFillWithGroups(
+      requireHole(cast([target]), "rolledDice"),
+      [[1, 1]],
+    );
+    const { state } = requireResolved(cast([target, dice]));
+
+    // 2d8 and the Cleric's Wisdom +1, then 2 and the slot's level.
+    expect(Number(state.combatants.get(fighterId)?.hp)).toBe(
+      1 + (2 + 1) + (2 + 1),
+    );
+  },
+);
 
 test("a slot level occurs once in each pool", () => {
   const repeated = startBattle(warlockWizard({}, [onePactSlot, onePactSlot]));
