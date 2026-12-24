@@ -62,7 +62,9 @@ transport parity does not establish live HTTPS health. Run the staging smoke
 against the actual candidate endpoint. A Gateway token gates that Gateway and
 must still be rejected as an application `play-sessions` credential.
 
-Storage conversion requires stopped writers and a pinned source materializer;
+A PR never owes a storage conversion; see
+[Saved Data](../../ARCHITECTURE.md#saved-data). Storage conversion at deploy
+requires stopped writers and a pinned source materializer;
 never invent missing historical choices or facts. Follow the
 [migration kit](../../operations/public-mcp/migrations/README.md) and qualify
 prepared source/target bundles before deployment. Ordinary tests do not install
