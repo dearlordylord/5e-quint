@@ -29,6 +29,10 @@ import { SAVING_THROW_ROLL_REQUIRED_MESSAGE } from "./battle-reducer/saving-thro
 import { TARGETING_SAVE_INTERDICTION_FAILED_OUTCOME_REQUIRED_MESSAGE } from "./battle-reducer/targeting-save-interdiction.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
+  PENDING_FRONTIER_RESUBMISSION_CHANGED_MESSAGE,
+  settleBattleRuntimeTransaction,
+} from "./battle-runtime-transaction.ts";
+import {
   attackInitialTargetHole,
   attackRollFill,
   attackRollHoleAfterTarget,
@@ -54,6 +58,8 @@ import {
   statBlockAttackSubjectForTest,
   statBlockCreatureInit,
   targetFill,
+  transactionHoleForTest,
+  transactionNextAnswerForTest,
   triggeredUseDecisionFill,
   withBardicInspirationDie,
   withHitOrder,
@@ -653,6 +659,41 @@ describe("a failed save against Sanctuary", () => {
         wardFill({ ...failed, ...succeed }),
       ),
     ).toBe(true);
+  });
+
+  test("can correct what the failure does when it adds a decision", () => {
+    const next = (
+      from: Parameters<typeof transactionNextAnswerForTest>[0],
+      fill: WardFill,
+    ) =>
+      settleBattleRuntimeTransaction({
+        ...transactionNextAnswerForTest(from),
+        operation: { kind: "ordinarySubject", subject, fills: [fill] },
+      });
+    // An attack can't move to the attacker itself.
+    const illegal = { ...moved, targetId: goblinId };
+    const asked = settleBattleRuntimeTransaction({
+      session: goblinTurn,
+      transaction: null,
+      operation: { kind: "ordinarySubject", subject, fills: [target] },
+    });
+    const offered = next(asked, wardFill(failed, illegal));
+    expect(
+      transactionHoleForTest(offered, "targetingSaveInterdictionOutcome"),
+    ).toMatchObject({ failedSavingThrowSuccesses: offer });
+    expect(
+      next(offered, wardFill({ ...failed, ...decline }, illegal)),
+    ).toMatchObject({ tag: "invalid", resolution: { reason: "invalidFill" } });
+    expect(next(offered, wardFill(failed, moved))).toMatchObject({
+      tag: "invalid",
+      resolution: { message: PENDING_FRONTIER_RESUBMISSION_CHANGED_MESSAGE },
+    });
+    expect(
+      transactionHoleForTest(
+        next(offered, wardFill({ ...failed, ...decline }, moved)),
+        "attackRoll",
+      ),
+    ).toMatchObject({ kind: "attackRoll" });
   });
 
   test.each([

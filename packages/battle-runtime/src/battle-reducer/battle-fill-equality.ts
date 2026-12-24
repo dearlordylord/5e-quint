@@ -322,9 +322,10 @@ export function isBattleRerollDecisionFill(
 /**
  * Whether a fill submitted again for a hole the pending frontier asks again
  * keeps the accepted fill: it is the same fill, except that it may add
- * after-roll decisions after the accepted ones, an ability check the table's
- * range facts for the reactors who could lower it, and a saving throw what its
- * failure does. A saving throw that now stands successful may leave that out.
+ * after-roll decisions after the accepted ones. With them, an ability check may
+ * add the table's range facts for the reactors who could lower it, and a saving
+ * throw may bring its margin and what its failure does up to date with the roll
+ * that then stands.
  */
 export function battleResubmittedFillKeepsAcceptedFill(
   accepted: BattleFill,
@@ -412,7 +413,7 @@ function resubmittedFillAtAcceptedDecisions(
             ? accepted.value.outcomes
             : undefined;
         const outcomes = fill.value.outcomes.map((outcome, index) =>
-          savingThrowOutcomeAtAcceptedDecisions(
+          savingThrowWithMarginAtAcceptedDecisions(
             outcome,
             acceptedOutcomes?.[index],
           ),
@@ -501,10 +502,66 @@ function savingThrowOutcomeAtAcceptedDecisions(
   );
 }
 
+/** The decisions a resubmission adds to a saving throw's accepted ones. */
+function savingThrowDecisionsAdded(
+  outcome: BattleD20TestOutcome,
+  accepted: BattleD20TestOutcome | undefined,
+) {
+  return [
+    ...(outcome.d20TestRerolls ?? []).slice(
+      accepted?.d20TestRerolls?.length ?? 0,
+    ),
+    ...(outcome.d20TestAddedDice ?? []).slice(
+      accepted?.d20TestAddedDice?.length ?? 0,
+    ),
+    ...(outcome.failedSavingThrowSuccess === undefined ||
+    accepted?.failedSavingThrowSuccess !== undefined
+      ? []
+      : [outcome.failedSavingThrowSuccess]),
+  ];
+}
+
+/** The outcome with one fact as the accepted outcome has it, or without it. */
+function outcomeWithAcceptedFact(
+  outcome: object,
+  key: "failedByFiveOrMore" | "failedEffect" | "failedOutcome",
+  acceptedFact: unknown,
+): object {
+  return {
+    ...Object.fromEntries(
+      Object.entries(outcome).filter(([name]) => name !== key),
+    ),
+    ...(acceptedFact === undefined ? {} : { [key]: acceptedFact }),
+  };
+}
+
+/**
+ * A saving throw's outcome with only the accepted after-roll decisions. Its
+ * margin describes the roll that stands, so a reroll or an added die may
+ * change it; the check of the outcome judges the new one.
+ */
+function savingThrowWithMarginAtAcceptedDecisions(
+  outcome: BattleSavingThrowOutcome,
+  accepted: BattleSavingThrowOutcome | undefined,
+): object | null {
+  const value = savingThrowOutcomeAtAcceptedDecisions(outcome, accepted);
+  const rollChanged = savingThrowDecisionsAdded(outcome, accepted).some(
+    ({ kind }) => kind !== "decline" && kind !== "succeed",
+  );
+  return value === null || !rollChanged
+    ? value
+    : outcomeWithAcceptedFact(
+        value,
+        "failedByFiveOrMore",
+        accepted?.failedByFiveOrMore,
+      );
+}
+
 /**
  * A saving throw's outcome with only the accepted after-roll decisions, and
- * with what its failure does as the accepted outcome has it. The resubmission
- * may add what the failure does, and may leave it out once the save stands
+ * with what its failure does as the accepted outcome has it. That is needed
+ * only once the save stands failed, so the resubmission may add it, may correct
+ * it while it adds a decision, and may leave it out once the save stands
  * successful.
  */
 function savingThrowWithFailureAtAcceptedDecisions<Failure>(input: {
@@ -519,13 +576,15 @@ function savingThrowWithFailureAtAcceptedDecisions<Failure>(input: {
     input.accepted,
   );
   if (value === null || input.acceptedFailure === undefined) return value;
-  const leftOut =
-    input.failure === undefined &&
-    d20TestOutcomeThatStands(input.savingThrow).succeeded;
-  return {
-    ...value,
-    [input.failureKey]: leftOut ? input.acceptedFailure : input.failure,
-  };
+  const mayDiffer =
+    input.failure === undefined
+      ? d20TestOutcomeThatStands(input.savingThrow).succeeded
+      : savingThrowDecisionsAdded(input.savingThrow, input.accepted).length > 0;
+  return outcomeWithAcceptedFact(
+    value,
+    input.failureKey,
+    mayDiffer ? input.acceptedFailure : input.failure,
+  );
 }
 
 /**

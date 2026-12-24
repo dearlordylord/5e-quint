@@ -4447,12 +4447,13 @@ function pendingFrontierRetainedPrefix(
 }
 
 export const PENDING_FRONTIER_RESUBMISSION_CHANGED_MESSAGE =
-  "A hole asked again keeps its accepted fill; only after-roll decisions may be added to it.";
+  "A hole asked again keeps its accepted fill; only after-roll decisions, and what follows from the roll they leave, may be added to it.";
 
 /**
  * The issue with fills that answer holes the pending frontier asks again: each
  * must keep the accepted fill for that hole, adding only after-roll decisions
- * (rerolls and added dice) after the accepted ones.
+ * (rerolls, added dice, the choice to succeed) after the accepted ones, and what
+ * follows from the roll they leave ({@link battleResubmittedFillKeepsAcceptedFill}).
  */
 function pendingFrontierResubmissionIssue(
   accepted: readonly BattleFill[],
