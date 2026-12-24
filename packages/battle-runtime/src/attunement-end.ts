@@ -445,6 +445,7 @@ function retainedAttunementShapeIssue(
     facts.procedures,
     facts.wornItems,
     facts.capacityLosses,
+    facts.classSpellcastings ?? [],
   ].every(Array.isArray)
     ? null
     : "Saved Attunement replacements require owned bindings.";
@@ -550,6 +551,21 @@ function retainedAttunementCapacityIssue(
     : null;
 }
 
+function retainedAttunementSpellcastingIssue(
+  origin: Origin,
+  facts: BattleAttunementEndFacts,
+): string | null {
+  const classNames = (sources: typeof facts.classSpellcastings) =>
+    (sources ?? []).map(({ className }) => className);
+  return facts.classSpellcastings === undefined ||
+    same(
+      classNames(facts.classSpellcastings),
+      classNames(origin.spellcasting?.classSpellcastings),
+    )
+    ? null
+    : "Saved Attunement spellcasting replacement changes the wearer's classes.";
+}
+
 function retainedAvailableAttunementIssue(
   origin: Origin,
   end: BattleAttunementEndFacts,
@@ -558,6 +574,7 @@ function retainedAvailableAttunementIssue(
     retainedAttunementShapeIssue(end) ??
     retainedAttunementWeaponIssue(origin, end) ??
     retainedAttunementProcedureIssue(origin, end) ??
+    retainedAttunementSpellcastingIssue(origin, end) ??
     retainedAttunementWornIssue(origin, end) ??
     retainedAttunementCopyIssue(origin, end) ??
     retainedAttunementCapacityIssue(origin, end)
