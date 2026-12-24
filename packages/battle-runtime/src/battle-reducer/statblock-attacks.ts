@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 import { combatantConditions } from "./combatant-conditions.ts";
 import { explicitThrownWeaponDelivery } from "../weapon-attack-delivery.ts";
@@ -43,6 +44,7 @@ import {
   UNARMED_STRIKE_NAME,
   type BoundSupportedAttackActionOption,
   type AdmittedThrownWeaponDelivery,
+  type BoundCharacterUnarmedStrikeActionOption,
   type CharacterUnarmedStrikeActionOption,
   type CharacterWeaponAttackActionOption,
   type SelectedStatBlockAttackDamage,
@@ -420,6 +422,42 @@ export function attackAbilityAndDamageTypeOptions(
   return characterWeaponAttackAbilityOptions(attack).flatMap(
     characterWeaponAttackDamageTypeOptions,
   );
+}
+
+/**
+ * SRD 5.2.1 Monk "Empowered Strikes": an Unarmed Strike "can deal your choice
+ * of Force damage or its normal damage type". Each damage type is its own
+ * option, the normal type first; an option without an alternate type is kept.
+ */
+export function unarmedStrikeDamageTypeOptions(
+  attack: BoundCharacterUnarmedStrikeActionOption,
+): readonly BoundCharacterUnarmedStrikeActionOption[];
+export function unarmedStrikeDamageTypeOptions(
+  attack: CharacterUnarmedStrikeActionOption,
+): readonly CharacterUnarmedStrikeActionOption[];
+export function unarmedStrikeDamageTypeOptions(
+  attack: CharacterUnarmedStrikeActionOption,
+): readonly CharacterUnarmedStrikeActionOption[] {
+  const { alternateDamageType, ...normal } = attack;
+  if (alternateDamageType === undefined) return [attack];
+  return attack.effect.damage.damageType === alternateDamageType
+    ? [normal]
+    : [normal, unarmedStrikeWithDamageType(normal, alternateDamageType)];
+}
+
+function unarmedStrikeWithDamageType(
+  attack: CharacterUnarmedStrikeActionOption,
+  damageType: NonNullable<
+    CharacterUnarmedStrikeActionOption["alternateDamageType"]
+  >,
+): CharacterUnarmedStrikeActionOption {
+  return {
+    ...attack,
+    effect: {
+      ...attack.effect,
+      damage: { ...attack.effect.damage, damageType },
+    },
+  };
 }
 
 /**

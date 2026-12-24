@@ -23,7 +23,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import {
-  martialArtsBonusUnarmedStrikeActionOptionForActor,
+  martialArtsBonusUnarmedStrikeActionOptionsForActor,
   offHandAttackActionOptionsForActor,
   offHandAttackNickProcedureRef,
   offHandAttackPrerequisiteMet,
@@ -152,16 +152,11 @@ export function resolveMartialArtsBonusUnarmedStrike(
   return resolveBonusActionAttack(input, {
     unavailableMessage:
       "Martial Arts Bonus Unarmed Strike requires Martial Arts support and an unarmored, unshielded Monk loadout.",
-    attackForInput: (state, actorId, selection) => {
-      const attack = martialArtsBonusUnarmedStrikeActionOptionForActor(
-        state,
-        actorId,
-      );
-      return attack !== undefined &&
-        boundAttackExecutionSelectionMatchesOption(selection, attack)
-        ? attack
-        : undefined;
-    },
+    attackForInput: (state, actorId, selection) =>
+      martialArtsBonusUnarmedStrikeActionOptionsForActor(state, actorId).find(
+        (attack) =>
+          boundAttackExecutionSelectionMatchesOption(selection, attack),
+      ),
     prerequisiteMet: () => true,
     spendsOffHandExtraAttack: false,
   });

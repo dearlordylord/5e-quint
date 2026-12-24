@@ -54,6 +54,7 @@ export type ObjectAndBarrierEffectAtom = Extract<
       | "grant_spell_free_casts"
       | "grant_die_token"
       | "grant_bonus_action_attack"
+      | "grant_unarmed_strike_damage_type_choice"
       | "replace_damage_die"
       | "substitute_ability_for_rolls"
       | "offer_ability_substitution_for_ability_checks"
@@ -504,6 +505,16 @@ export function traceObjectAndBarrierEffectAtom(
         category: "effect",
         atomKind: "grant_bonus_action_attack",
         label: `grant_bonus_action_attack\n${e.attack}`,
+      });
+      return id;
+    }
+    case "grant_unarmed_strike_damage_type_choice": {
+      const id = ids("eff");
+      nodes.push({
+        id,
+        category: "effect",
+        atomKind: "grant_unarmed_strike_damage_type_choice",
+        label: `grant_unarmed_strike_damage_type_choice\n${e.damageTypeChoice.join(" or ")}`,
       });
       return id;
     }

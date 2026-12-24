@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "85f55ad52baf9068f3e4b42a63fcdba554827a21cd25107b852675517e1ea209",
+  "schemaSha256": "ebc9357e45b4e0dd31361bc4fbae101f67dfa8183a10ef29e6b0ad0b9e6a95e6",
   "dependencyContractSha256": "9e11b752c04ae817f79809c841fee2469b111b167ed5224add770563fb8cb694",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "6709fbaa4df012ea17e7765f49fd7a2bf7b14c6b638368e3156496f39d78bf2d",
+      "inputSha256": "6f35777d292267d684d96312aac549ec447da9f8a3dae56bba27a7eef46f4781",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "e76cc0a094a4dcc1f74e9e2f7d4a3033272e34468a79c98d988bb7553dbf8f18",
+      "inputSha256": "4344f10f126ec4a4cfa7e136ff32e25eac92a5cafcdc94e0f908ab85aec5d80b",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -760,33 +760,40 @@
             "code": "dangling-authored-dependency",
             "path": "$.units[5].featureGrants[10].unitId",
             "targetKind": "unit",
-            "targetId": "monk_evasion",
+            "targetId": "monk_empowered_strikes",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[5].featureGrants[11].unitId",
             "targetKind": "unit",
-            "targetId": "monk_ability_score_improvement_l4",
+            "targetId": "monk_evasion",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[5].featureGrants[12].unitId",
             "targetKind": "unit",
-            "targetId": "monk_acrobatic_movement",
+            "targetId": "monk_ability_score_improvement_l4",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[5].featureGrants[13].unitId",
             "targetKind": "unit",
-            "targetId": "monk_heightened_focus",
+            "targetId": "monk_acrobatic_movement",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[5].featureGrants[14].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_heightened_focus",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[15].unitId",
             "targetKind": "unit",
             "targetId": "monk_self_restoration",
             "relation": "unit-reference"

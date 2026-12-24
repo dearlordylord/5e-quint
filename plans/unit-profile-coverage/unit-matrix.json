@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 582,
-      "numerator": 479,
+      "denominator": 583,
+      "numerator": 480,
       "percent": "82.3%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 670,
-      "numerator": 566,
+      "denominator": 671,
+      "numerator": 567,
       "percent": "84.5%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 567
+      "value": 568
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 303,
-      "numerator": 262,
+      "denominator": 304,
+      "numerator": 263,
       "percent": "86.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 567,
-      "numerator": 567,
+      "denominator": 568,
+      "numerator": 568,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 230,
-      "numerator": 225,
+      "denominator": 231,
+      "numerator": 226,
       "percent": "97.8%"
     },
     "qntProofCoverage": {
-      "denominator": 230,
-      "numerator": 219,
+      "denominator": 231,
+      "numerator": 220,
       "percent": "95.2%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 276,
-      "numerator": 251,
-      "percent": "90.9%"
+      "denominator": 277,
+      "numerator": 252,
+      "percent": "91%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 276,
-      "numerator": 274,
+      "denominator": 277,
+      "numerator": 275,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 289,
-      "numerator": 242,
-      "percent": "83.7%"
+      "denominator": 290,
+      "numerator": 243,
+      "percent": "83.8%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 230,
-      "numerator": 225,
+      "denominator": 231,
+      "numerator": 226,
       "percent": "97.8%"
     },
     "runtimeParityCoverage": {
-      "denominator": 230,
-      "numerator": 225,
+      "denominator": 231,
+      "numerator": 226,
       "percent": "97.8%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 260,
-      "numerator": 213,
-      "percent": "81.9%"
+      "denominator": 261,
+      "numerator": 214,
+      "percent": "82%"
     },
     "supportedProfileCoverage": {
-      "denominator": 480,
-      "numerator": 303,
-      "percent": "63.1%"
+      "denominator": 481,
+      "numerator": 304,
+      "percent": "63.2%"
     }
   },
   "profiles": [
@@ -406,6 +406,38 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.unarmed-strike-damage-type-choice",
+      "profileKind": "passive",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/statblock-attacks.ts",
+        "packages/character-battle-runtime/src/battle-character-build-projection.ts"
+      ],
+      "sourceBoundary": "Character build feature Units and the passive grant_unarmed_strike_damage_type_choice Surface shape. The character build projection reads the typed grant, not the Unit id, and sets the Unarmed Strike's alternate damage type. Battle discovery offers one Unarmed Strike option for each damage type on the Attack action, the Martial Arts Bonus Action and Flurry of Blows, and a selection with any other damage type matches no option.",
+      "taskRefs": [
+        "GH569-MONK-EMPOWERED-STRIKES-QNT",
+        "GH569-MONK-EMPOWERED-STRIKES"
+      ],
+      "title": "Unit feature lets an Unarmed Strike deal Force damage in place of its normal damage type",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts"
         }
       ]
     },
@@ -10424,13 +10456,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 276,
-        "numerator": 251,
-        "percent": "90.9%"
+        "denominator": 277,
+        "numerator": 252,
+        "percent": "91%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 276,
-        "numerator": 274,
+        "denominator": 277,
+        "numerator": 275,
         "percent": "99.3%"
       }
     },
@@ -10552,6 +10584,22 @@
         "profileKind": "passive",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/unit-feature-martial-arts-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.unarmed-strike-damage-type-choice",
+        "profileKind": "passive",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt"
         ]
       },
       {
@@ -15235,9 +15283,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 289,
-          "numerator": 242,
-          "percent": "83.7%"
+          "denominator": 290,
+          "numerator": 243,
+          "percent": "83.8%"
         }
       },
       "units": [
@@ -20164,6 +20212,28 @@
             }
           ],
           "unitId": "monk_deflect_attacks"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.unarmed-strike-damage-type-choice",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "monk_empowered_strikes"
         },
         {
           "joinStatus": "covered",
@@ -30113,6 +30183,22 @@
         "spell.invocation-restraining-area-save-damage"
       ],
       "taskId": "SPELLS-L4-BLACK-TENTACLES"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Character-to-battle tests build a real-catalog Monk 5 and Monk 6, offer Force Unarmed Strikes only to the Monk 6 on the Attack action, the Martial Arts Bonus Action and Flurry of Blows, deal Bludgeoning damage doubled by a Skeleton's Vulnerability and Force damage without it, and reject a forged Fire selection and a Monk 5 Force selection.",
+      "profileIds": [
+        "unit-feature.unarmed-strike-damage-type-choice"
+      ],
+      "taskId": "GH569-MONK-EMPOWERED-STRIKES"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Rule-core examples model an Unarmed Strike that deals Force or its normal damage type with the feature, only its normal type without it, a replaced normal type such as Natural Weapons keeping Force as the other choice, and no other damage type.",
+      "profileIds": [
+        "unit-feature.unarmed-strike-damage-type-choice"
+      ],
+      "taskId": "GH569-MONK-EMPOWERED-STRIKES-QNT"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -30173,17 +30259,17 @@
         "unsupportedOrOtherUnits": 71
       },
       {
-        "executableUnitDenominator": 150,
-        "installedUnitDenominator": 150,
+        "executableUnitDenominator": 151,
+        "installedUnitDenominator": 151,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 220,
+        "profileFactDenominator": 221,
         "profileSubsetSupportedUnits": 13,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 105,
+        "selectedIdentityReplayDenominator": 106,
         "selectedIdentityReplayGapUnits": 6,
-        "selectedIdentityReplayWitnessUnits": 99,
-        "supportedProfileUnits": 135,
+        "selectedIdentityReplayWitnessUnits": 100,
+        "supportedProfileUnits": 136,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -37085,6 +37171,79 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_stunning_strike.json",
       "unitId": "monk_stunning_strike"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.unarmed-strike-damage-type-choice"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "the Monk level-6 class feature grants a typed Unarmed Strike damage-type choice between Force and the strike's normal damage type",
+          "the character build projection reads the typed grant without dispatching on the Unit id",
+          "battle offers a Force and a normal-type Unarmed Strike on the Attack action, the Martial Arts Bonus Action Unarmed Strike and each Flurry of Blows Strike",
+          "a selection that names any other damage type, or Force without the feature, matches no offered option and is rejected"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH569-MONK-EMPOWERED-STRIKES"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH569-MONK-EMPOWERED-STRIKES"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.unarmed-strike-damage-type-choice",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/statblock-attacks.ts",
+            "packages/character-battle-runtime/src/battle-character-build-projection.ts"
+          ],
+          "sourceBoundary": "Character build feature Units and the passive grant_unarmed_strike_damage_type_choice Surface shape. The character build projection reads the typed grant, not the Unit id, and sets the Unarmed Strike's alternate damage type. Battle discovery offers one Unarmed Strike option for each damage type on the Attack action, the Martial Arts Bonus Action and Flurry of Blows, and a selection with any other damage type matches no option.",
+          "taskRefs": [
+            "GH569-MONK-EMPOWERED-STRIKES-QNT",
+            "GH569-MONK-EMPOWERED-STRIKES"
+          ],
+          "title": "Unit feature lets an Unarmed Strike deal Force damage in place of its normal damage type",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/monk_empowered_strikes.json",
+      "unitId": "monk_empowered_strikes"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

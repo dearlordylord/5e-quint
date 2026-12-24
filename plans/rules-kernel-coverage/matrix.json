@@ -578,6 +578,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-passive-movement-defense-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-martial-arts-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-zero-hit-point-core.qnt",
         "packages/battle-runtime/battle-runtime-fighter-ongoing-feature-lifecycle.qnt",
         "packages/battle-runtime/battle-runtime-movement.qnt",
@@ -12213,6 +12214,10 @@
     },
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.unarmed-strike-damage-type-choice"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.monk-focus-battle-options"
     },
     {
@@ -18247,6 +18252,24 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt carries shared rule-core facts for unit-feature.unarmed-strike-damage-type-choice without importing authored Unit catalog rows or battle-runtime reducers.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.unarmed-strike-damage-type-choice"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt is proof/example evidence for the shared rule-core facts of unit-feature.unarmed-strike-damage-type-choice.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -21224,6 +21247,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
       "role": "semantic-core"
     },
@@ -21917,6 +21950,16 @@
       ]
     },
     {
+      "profileId": "unit-feature.unarmed-strike-damage-type-choice",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.weapon-critical-range-19",
       "qntOwners": [
         {
@@ -22416,6 +22459,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-passive-movement-defense-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-martial-arts-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-zero-hit-point-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt",
         "packages/battle-runtime/battle-runtime-monk-focus-tests.qnt",
@@ -22456,6 +22500,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-passive-movement-defense-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-martial-arts-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-zero-hit-point-core.qnt",
         "packages/battle-runtime/battle-runtime-fighter-ongoing-feature-lifecycle.qnt",
         "packages/battle-runtime/battle-runtime-movement.qnt",
@@ -28919,6 +28964,7 @@
     "unit-feature.spell-slot-healing-caster-recovery",
     "unit-feature.spell-slot-healing-modifier",
     "unit-feature.stunning-strike",
+    "unit-feature.unarmed-strike-damage-type-choice",
     "unit-feature.weapon-critical-range-19",
     "unit-feature.weapon-damage-dice-roll-choice",
     "unit-feature.weapon-mastery-cleave",

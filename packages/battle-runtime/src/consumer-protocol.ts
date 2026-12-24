@@ -184,6 +184,7 @@ export {
   martialArtsAttackProjectionProfileForUnit,
   parseSupportedUnitFeatureProfile,
   passiveArmorClassBonusProfileForUnit,
+  unarmedStrikeAlternateDamageTypeForUnit,
   type BattleUnitSupportProfileSourceFacts,
 } from "./unit-feature-support.ts";
 export { bindCharacterWeaponExecutionWeapon } from "./character-weapon-execution-admission.ts";
