@@ -1273,7 +1273,7 @@ describe("Table-authored per-test D20 circumstances", () => {
     });
     expect(
       concentrationStage.session.state.interruptStack.at(-1),
-    ).toMatchObject({ kind: "attackDamageContinuationConcentration" });
+    ).toMatchObject({ kind: "actionJournal" });
     const concentrationHole = concentrationStage.envelope.frontier.holes.find(
       (hole) => hole.kind === "concentrationSavingThrow",
     );

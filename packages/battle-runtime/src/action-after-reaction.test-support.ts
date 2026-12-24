@@ -68,6 +68,8 @@ export type Answers = {
   readonly spellSaver?: CombatantId;
   /** What the table decides on a feature, by its question; else it uses it. */
   readonly decisions?: Readonly<Record<string, string>>;
+  /** The table's own answer to a question, before the others. */
+  readonly own?: (hole: BattleHole) => BattleFill | undefined;
 };
 
 type AttackRollHole = Extract<BattleHole, { readonly kind: "attackRoll" }>;
@@ -106,6 +108,8 @@ export function played(play: Play): Played {
         ? { rollMode: hole.rollMode ?? "normal" }
         : {}),
     });
+    const own = play.answers.own?.(hole);
+    if (own !== undefined) return own;
     if (hole.kind !== "attackRoll") return answerTo(hole, play);
     // A roll is asked for again for the die that its miss lets the attacker add.
     const made =

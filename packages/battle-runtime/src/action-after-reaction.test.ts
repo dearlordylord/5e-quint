@@ -7,7 +7,17 @@
 // battle that starts with what the Reaction leaves: after Shield, a target whose
 // Armor Class was 5 higher all along.
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
-import { classLevel, Hp, movementFeet, resourceCount } from "@dnd/shared/types";
+import {
+  HEROIC_INSPIRATION_AVAILABLE,
+  NO_HEROIC_INSPIRATION,
+} from "@dnd/shared/game-facts";
+import {
+  classLevel,
+  d20Roll,
+  Hp,
+  movementFeet,
+  resourceCount,
+} from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -45,6 +55,7 @@ import {
   masteryToppleUnitRefs,
   quarterstaffWeaponMasterySelections,
   recklessAttackFeature,
+  savingThrowOutcomeFill,
   startBattleSessionRight,
   statBlockAttackSubjectForTest,
   supportedBattleUnitRef,
@@ -62,6 +73,7 @@ import {
   withBardicInspirationDie,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
 import { battleEffectExecutionOrdinal } from "./identity.ts";
 import type { BattleState, BattleSubject, CombatantId } from "./index.ts";
 import { monster } from "./stat-block-attack-rider.test-support.ts";
@@ -768,6 +780,72 @@ const without = (
     ? asked
     : [...asked.slice(0, at), ...asked.slice(at + run.length)];
 };
+
+// Shield's caster fails the save against Counterspell and rerolls it with its
+// Heroic Inspiration. The hit stands, and Topple asks it for another save.
+test("Heroic Inspiration spent in a window isn't offered on the hit's save after it", () => {
+  const topple = ATTACKS.find(({ attack }) => attack === "Topple");
+  if (topple === undefined) throw new Error("Expected Topple.");
+  const session = battle(topple, {
+    target: {
+      ...caster(["shield"]),
+      heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+    },
+    ally: caster(["counterspell"], 3),
+  });
+  const failed = { succeeded: false, naturalD20: 2 };
+  const offers: boolean[] = [];
+  const { end, offered } = played({
+    session,
+    subject: topple.subject,
+    reactions: "taken",
+    answers: {
+      total: THROUGH,
+      own: (hole) => {
+        if (hole.kind !== "savingThrowOutcome") return undefined;
+        const offersReroll =
+          "heroicInspirationRerolls" in hole &&
+          hole.heroicInspirationRerolls !== undefined;
+        offers.push(offersReroll);
+        return savingThrowOutcomeFill(hole, [
+          {
+            targetId,
+            ...failed,
+            ...(offersReroll
+              ? {
+                  d20TestRerolls: [
+                    offers.length <= 2
+                      ? {
+                          kind: "reroll" as const,
+                          effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+                          replacement: {
+                            succeeded: true,
+                            d20TestRoll: {
+                              tag: "single" as const,
+                              naturalD20: d20Roll(18),
+                            },
+                          },
+                        }
+                      : {
+                          kind: "decline" as const,
+                          effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+                        },
+                  ] as const,
+                }
+              : {}),
+          },
+        ]);
+      },
+    },
+  });
+
+  expect(offered).toEqual([targetId, allyId]);
+  expect(offers).toEqual([false, true, false]);
+  const target = end.combatants.get(targetId);
+  expect(
+    target?.origin.kind === "character" && target.origin.heroicInspiration,
+  ).toEqual(NO_HEROIC_INSPIRATION);
+});
 
 describe("every Reaction declined", () => {
   test.each(ATTACKS)("$attack", (attack) => {
