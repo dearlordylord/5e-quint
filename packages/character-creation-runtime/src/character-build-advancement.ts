@@ -126,11 +126,11 @@ import {
 import {
   eldritchInvocationOptionForInvocationId,
   eldritchInvocationRepeatableChoiceSatisfiesRule,
+  eldritchInvocationSelectionIssue,
   isRepeatableEldritchInvocation,
-  knownWarlockCantripSatisfiesEldritchInvocationRule,
-  type EldritchInvocationPrerequisite,
-  type EldritchInvocationRepeatableChoiceRule,
+  knownWarlockCantripIds,
   type EldritchInvocationSelection,
+  type EldritchInvocationSelectionIssue,
 } from "./eldritch-invocations.ts";
 import {
   availableSpellSlotLevels,
@@ -631,11 +631,7 @@ export type CharacterBuildAdvancementIssue =
       readonly featureUnitIds: readonly UnitRecord["id"][];
       readonly message: string;
     }
-  | {
-      readonly code: "unknownEldritchInvocation";
-      readonly invocationId: EldritchInvocationId;
-      readonly message: string;
-    }
+  | EldritchInvocationSelectionIssue
   | {
       readonly code: "invalidEldritchInvocationSelectionCount";
       readonly warlockLevel: number;
@@ -664,17 +660,6 @@ export type CharacterBuildAdvancementIssue =
   | {
       readonly code: "sameEldritchInvocationReplacement";
       readonly invocationId: EldritchInvocationId;
-      readonly message: string;
-    }
-  | {
-      readonly code: "missingRepeatableEldritchInvocationChoice";
-      readonly invocationId: EldritchInvocationId;
-      readonly message: string;
-    }
-  | {
-      readonly code: "invalidRepeatableEldritchInvocationChoice";
-      readonly invocationId: EldritchInvocationId;
-      readonly repeatableChoice?: CharacterBuildEldritchInvocationRepeatableChoice;
       readonly message: string;
     }
   | {
@@ -818,12 +803,6 @@ export type CharacterBuildAdvancementIssue =
   | {
       readonly code: "duplicateWarlockPactMagicPreparedSpell";
       readonly spellId: UnitRecord["id"];
-      readonly message: string;
-    }
-  | {
-      readonly code: "unmetEldritchInvocationPrerequisite";
-      readonly invocationId: EldritchInvocationId;
-      readonly prerequisite: EldritchInvocationPrerequisite;
       readonly message: string;
     }
   | {
@@ -3393,15 +3372,18 @@ function updateWarlockEldritchInvocations(input: {
     });
   }
 
-  const prerequisiteIssue = unmetEldritchInvocationPrerequisite({
-    build: input.build,
+  const selectionIssue = eldritchInvocationSelectionIssue({
+    selections: finalInvocations,
     unitLibrary: input.unitLibrary,
-    classUnitId: input.levelGain.classUnitId,
     warlockLevel: nextWarlockLevel,
-    selectedInvocations: finalInvocations,
+    knownWarlockCantripIds: knownWarlockCantripIds({
+      build: input.build,
+      classUnitId: input.levelGain.classUnitId,
+      unitLibrary: input.unitLibrary,
+    }),
   });
-  if (prerequisiteIssue !== undefined) {
-    return Result.fail(prerequisiteIssue);
+  if (selectionIssue !== undefined) {
+    return Result.fail(selectionIssue);
   }
 
   return Result.succeed([
@@ -4382,85 +4364,6 @@ function repeatableChoicesMatch(
     : right.kind === "originFeat" && left.featUnitId === right.featUnitId;
 }
 
-function unmetEldritchInvocationPrerequisite(input: {
-  readonly build: CharacterBuildProjection;
-  readonly unitLibrary: UnitCatalog;
-  readonly classUnitId: WarlockClassUnitId;
-  readonly warlockLevel: number;
-  readonly selectedInvocations: readonly EldritchInvocationSelection[];
-}): CharacterBuildAdvancementIssue | undefined {
-  for (const selection of input.selectedInvocations) {
-    const option = eldritchInvocationOptionForInvocationId(
-      selection.invocationId,
-    );
-    /* v8 ignore start -- @preserve -- EldritchInvocationSelection carries an id already parsed against the closed installed invocation roster. */
-    if (option === undefined) {
-      return {
-        code: "unknownEldritchInvocation",
-        invocationId: selection.invocationId,
-        message: `Unknown Eldritch Invocation id ${selection.invocationId}.`,
-      };
-    }
-    /* v8 ignore stop -- @preserve */
-
-    const repeatableChoiceIssue = invalidRepeatableChoiceIssue({
-      build: input.build,
-      unitLibrary: input.unitLibrary,
-      classUnitId: input.classUnitId,
-      selection,
-      repeatability: option.repeatability,
-    });
-    if (repeatableChoiceIssue !== undefined) {
-      return repeatableChoiceIssue;
-    }
-
-    const unmet = option.prerequisites.find(
-      (prerequisite) =>
-        !eldritchInvocationPrerequisiteSatisfied({
-          ...input,
-          prerequisite,
-        }),
-    );
-    if (unmet !== undefined) {
-      return {
-        code: "unmetEldritchInvocationPrerequisite",
-        invocationId: selection.invocationId,
-        prerequisite: unmet,
-        message: `${selection.invocationId} does not meet its Eldritch Invocation prerequisite.`,
-      };
-    }
-  }
-
-  return undefined;
-}
-
-function eldritchInvocationPrerequisiteSatisfied(input: {
-  readonly build: CharacterBuildProjection;
-  readonly unitLibrary: UnitCatalog;
-  readonly classUnitId: WarlockClassUnitId;
-  readonly warlockLevel: number;
-  readonly selectedInvocations: readonly EldritchInvocationSelection[];
-  readonly prerequisite: EldritchInvocationPrerequisite;
-}): boolean {
-  if (input.prerequisite.kind === "minimumWarlockLevel") {
-    return input.warlockLevel >= input.prerequisite.level;
-  }
-
-  if (input.prerequisite.kind === "knownInvocation") {
-    const requiredInvocationId = input.prerequisite.invocationId;
-    return input.selectedInvocations.some(
-      (selection) => selection.invocationId === requiredInvocationId,
-    );
-  }
-
-  return hasKnownWarlockCantripForInvocationPrerequisite({
-    build: input.build,
-    unitLibrary: input.unitLibrary,
-    classUnitId: input.classUnitId,
-    cantrip: input.prerequisite.cantrip,
-  });
-}
-
 function eldritchInvocationRequiresKnownInvocation(input: {
   readonly invocationId: EldritchInvocationId;
   readonly requiredInvocationId: EldritchInvocationId;
@@ -4474,98 +4377,6 @@ function eldritchInvocationRequiresKnownInvocation(input: {
         prerequisite.kind === "knownInvocation" &&
         prerequisite.invocationId === input.requiredInvocationId,
     ) ?? false
-  );
-  /* v8 ignore stop -- @preserve */
-}
-
-function invalidRepeatableChoiceIssue(input: {
-  readonly build: Pick<CharacterBuildProjection, "spellcasting">;
-  readonly unitLibrary: UnitCatalog;
-  readonly classUnitId: WarlockClassUnitId;
-  readonly selection: EldritchInvocationSelection;
-  readonly repeatability: NonNullable<
-    ReturnType<typeof eldritchInvocationOptionForInvocationId>
-  >["repeatability"];
-}): CharacterBuildAdvancementIssue | undefined {
-  if (input.repeatability.kind === "once") {
-    /* v8 ignore start -- @preserve -- Parsing correlates once-only invocation ids with the nonRepeatable selection variant. */
-    return input.selection.kind === "nonRepeatable"
-      ? undefined
-      : {
-          code: "invalidRepeatableEldritchInvocationChoice",
-          invocationId: input.selection.invocationId,
-          repeatableChoice: input.selection.repeatableChoice,
-          message:
-            "Only Repeatable Eldritch Invocations can carry an associated repeatable choice.",
-        };
-    /* v8 ignore stop -- @preserve */
-  }
-
-  /* v8 ignore start -- @preserve -- Parsing correlates repeatable invocation ids with the repeatable selection variant. */
-  if (input.selection.kind === "nonRepeatable") {
-    return {
-      code: "missingRepeatableEldritchInvocationChoice",
-      invocationId: input.selection.invocationId,
-      message:
-        "Repeatable Eldritch Invocation selections must include the associated cantrip or Origin feat choice.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-
-  return repeatableChoiceAvailableForBuild({
-    build: input.build,
-    unitLibrary: input.unitLibrary,
-    classUnitId: input.classUnitId,
-    choiceRule: input.repeatability.choice,
-    repeatableChoice: input.selection.repeatableChoice,
-  })
-    ? undefined
-    : {
-        code: "invalidRepeatableEldritchInvocationChoice",
-        invocationId: input.selection.invocationId,
-        repeatableChoice: input.selection.repeatableChoice,
-        message:
-          "Repeatable Eldritch Invocation selection is not available to this build.",
-      };
-}
-
-function hasKnownWarlockCantripForInvocationPrerequisite(input: {
-  readonly build: Pick<CharacterBuildProjection, "spellcasting">;
-  readonly unitLibrary: UnitCatalog;
-  readonly classUnitId: WarlockClassUnitId;
-  readonly cantrip: Extract<
-    EldritchInvocationPrerequisite,
-    { readonly kind: "knownWarlockCantrip" }
-  >["cantrip"];
-}): boolean {
-  return knownWarlockCantripIds(
-    input.build,
-    input.classUnitId,
-    input.unitLibrary,
-  ).some((cantripId) =>
-    knownWarlockCantripSatisfiesEldritchInvocationRule({
-      unitLibrary: input.unitLibrary,
-      cantripId,
-      cantrip: input.cantrip,
-    }),
-  );
-}
-
-function knownWarlockCantripIds(
-  build: Pick<CharacterBuildProjection, "spellcasting">,
-  classUnitId: WarlockClassUnitId,
-  unitLibrary: UnitCatalog,
-): readonly UnitRecord["id"][] {
-  /* v8 ignore start -- @preserve -- An admitted Warlock invocation workflow retains its Pact Magic spellcasting source. */
-  return (
-    warlockSpellcastingSource(build, classUnitId)?.cantrips.filter(
-      (cantripId) =>
-        allCantripsFromClassSpellList({
-          className: WARLOCK_CLASS_NAME,
-          spellIds: [cantripId],
-          unitLibrary,
-        }),
-    ) ?? []
   );
   /* v8 ignore stop -- @preserve */
 }
@@ -4587,33 +4398,6 @@ function repeatableChoiceMatchesRule(input: {
     choiceRule: option.repeatability.choice,
     repeatableChoice: input.repeatableChoice,
   });
-}
-
-function repeatableChoiceAvailableForBuild(input: {
-  readonly build: Pick<CharacterBuildProjection, "spellcasting">;
-  readonly unitLibrary: UnitCatalog;
-  readonly classUnitId: WarlockClassUnitId;
-  readonly choiceRule: EldritchInvocationRepeatableChoiceRule;
-  readonly repeatableChoice: CharacterBuildEldritchInvocationRepeatableChoice;
-}): boolean {
-  if (
-    !eldritchInvocationRepeatableChoiceSatisfiesRule({
-      unitLibrary: input.unitLibrary,
-      choiceRule: input.choiceRule,
-      repeatableChoice: input.repeatableChoice,
-    })
-  ) {
-    return false;
-  }
-
-  return input.choiceRule.kind !== "knownWarlockCantrip"
-    ? true
-    : input.repeatableChoice.kind === "knownWarlockCantrip" &&
-        knownWarlockCantripIds(
-          input.build,
-          input.classUnitId,
-          input.unitLibrary,
-        ).includes(input.repeatableChoice.cantripId);
 }
 
 function warlockSpellcastingSource(

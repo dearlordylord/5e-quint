@@ -16,23 +16,31 @@ import {
 import { readiedMovementHole } from "./movement-holes.ts";
 import { savingThrowOpeningHoles } from "./saving-throw-metamagic-holes.ts";
 
+/** The held spell, while its caster still has it and it can be released. */
+export function heldReadiedSpellInvocation(
+  state: BattleState,
+  casterId: CombatantId,
+  { procedureRef }: BattleReadiedSpell,
+) {
+  const caster = state.combatants.get(casterId);
+  if (caster?.origin.kind !== "character") return undefined;
+  const invocation = characterSpellProcedure(
+    caster.origin.execution,
+    procedureRef,
+    caster,
+  );
+  return invocation !== undefined && isReadiedSpellInvocation(invocation)
+    ? invocation
+    : undefined;
+}
+
 export function readiedSpellInitialHoles(
   state: BattleState,
   casterId: CombatantId,
   readied: BattleReadiedSpell,
 ): readonly BattleHole[] {
-  const caster = state.combatants.get(casterId);
-  const invocation =
-    caster?.origin.kind === "character"
-      ? characterSpellProcedure(
-          caster.origin.execution,
-          readied.procedureRef,
-          caster,
-        )
-      : undefined;
-  if (invocation === undefined || !isReadiedSpellInvocation(invocation)) {
-    return [];
-  }
+  const invocation = heldReadiedSpellInvocation(state, casterId, readied);
+  if (invocation === undefined) return [];
   if (invocation.procedure === "saveGatedDamage") {
     return invocation.targeting.kind === "singleCombatant"
       ? [spellTargetHole(state, casterId, invocation)]

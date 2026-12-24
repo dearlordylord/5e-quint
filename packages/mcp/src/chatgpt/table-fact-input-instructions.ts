@@ -4,6 +4,7 @@ import {
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
+  IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
@@ -24,7 +25,18 @@ export function tableFactInputInstructions(
     hole.damageTakenReactionRequests !== undefined
       ? [DAMAGE_TAKEN_REACTION_INSTRUCTION]
       : []),
+    ...(spellTargetRequest(hole)?.endsReactionIfImpossible === true
+      ? [IMPOSSIBLE_READIED_SPELL_INSTRUCTION]
+      : []),
   ];
+}
+
+/** What a spell's question for one creature or object asks of the table. */
+function spellTargetRequest(hole: BattleHole) {
+  if (hole.kind === "targetChoice") return hole.spellTargetSpatialFactRequest;
+  return hole.kind === "objectTargetChoice"
+    ? hole.spellObjectTargetSpatialFactRequest
+    : undefined;
 }
 
 function requestedFactInstructions(hole: BattleHole): readonly string[] {

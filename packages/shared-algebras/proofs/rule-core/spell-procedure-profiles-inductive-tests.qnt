@@ -62,6 +62,38 @@ module spellProcedureProfilesInductiveTests {
     }
   }
 
+  run readied_spell_out_of_reach_stays_held_for_a_later_release = {
+    val held = holdReadiedSpellResponse(
+      initialSpellcastingProcedureState,
+      initialReadiedSpellProcedureState,
+      {
+        profile: CureWoundsSpellProfile,
+        hasSpellAccess: true,
+        selectedSlotLevel: 1,
+        targetCount: 1,
+        targetsAreValid: true,
+      },
+      true,
+      true
+    )
+    val offered = offerReadiedSpellReaction(held.readiedSpell)
+    val near = ReadiedSpellTargetPlaced({ distanceFeet: 5, rangeFeet: 60, totalCover: false })
+    val far = ReadiedSpellTargetPlaced({ distanceFeet: 65, rangeFeet: 60, totalCover: false })
+    val covered = ReadiedSpellTargetPlaced({ distanceFeet: 5, rangeFeet: 60, totalCover: true })
+    val ended = releaseReadiedSpellReactionAt(offered, far)
+    val later = releaseReadiedSpellReactionAt(offerReadiedSpellReaction(ended.readiedSpell), near)
+    all {
+      assert(ended == releaseReadiedSpellReactionAt(offered, covered)),
+      assert(ended.released == NoReadiedSpellRelease),
+      assert(ended.readiedSpell.reaction.reactor.turn.reactionAvailable),
+      assert(isHeldReadiedSpellEffect(ended.readiedSpell.heldEffect)),
+      assert(ended.readiedSpell.reaction.concentration.reactor == Concentrating),
+      assert(later.released == ReleasedReadiedSpell({ profile: CureWoundsSpellProfile })),
+      assert(not(later.readiedSpell.reaction.reactor.turn.reactionAvailable)),
+      assert(not(readiedSpellTargetIsOutOfReach(NoReadiedSpellTargetReport))),
+    }
+  }
+
   run readied_spell_creature_or_object_release_chooses_one_domain = {
     all {
       assert(readiedSpellTargetSelection(true, false) == ReadiedSpellTargetSelected({ domain: ReadiedSpellCreatureTarget })),

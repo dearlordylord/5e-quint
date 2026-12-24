@@ -1,5 +1,5 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1D2-WARLOCK-ELDRITCH-INVOCATIONS warlock_eldritch_invocations
-// UNIT-IDENTITY-REPLAY: L1D2-WARLOCK-ELDRITCH-INVOCATIONS warlock_eldritch_invocations doSelectLevelOneArmorOfShadows doGainLevelTwoInvocations doReplaceArmorWithEldritchMindOnWarlockLevelGain doReplaceRepeatableInvocationByChoice doRejectPrerequisiteRetainedInvocationReplacement doRejectDuplicateInvocationSelections
+// UNIT-IDENTITY-REPLAY: L1D2-WARLOCK-ELDRITCH-INVOCATIONS warlock_eldritch_invocations doSelectLevelOneArmorOfShadows doCreateLevelTwoWithRepeatableInvocations doGainLevelTwoInvocations doReplaceArmorWithEldritchMindOnWarlockLevelGain doReplaceRepeatableInvocationByChoice doRejectPrerequisiteRetainedInvocationReplacement doRejectDuplicateInvocationSelections
 // KERNEL-COVERAGE: parity-witness CREATION.SPELL_ACCESS.PACT_MAGIC_PROGRESSION CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import * as path from "node:path";
@@ -15,7 +15,6 @@ import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { parseCharacterProgressionShape } from "./character-progression-algebra.ts";
 import {
   abilityScoreAssignment,
   advanceCharacterBuildClassLevel,
@@ -47,7 +46,10 @@ import {
   type UnitChoiceKey,
 } from "./index.ts";
 import { progressionClassPath } from "./character-progression-types.ts";
-import { progressionFill } from "./supported-progression-fill.test-support.ts";
+import {
+  progressionFill,
+  testProgression,
+} from "./supported-progression-fill.test-support.ts";
 import {
   CLASS_CANTRIP_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
@@ -78,6 +80,18 @@ const LEVEL_ONE_PREPARED_SPELL_UNIT_IDS = [
   authoredUnitId("charm_person"),
   authoredUnitId("hellish_rebuke"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
+type WarlockCreation = {
+  readonly level: number;
+  readonly cantripIds: readonly UnitRecord["id"][];
+  readonly preparedSpellIds: readonly UnitRecord["id"][];
+  readonly invocationOptionIds: readonly string[];
+};
+const LEVEL_ONE_CREATION: WarlockCreation = {
+  level: 1,
+  cantripIds: LEVEL_ONE_CANTRIP_UNIT_IDS,
+  preparedSpellIds: LEVEL_ONE_PREPARED_SPELL_UNIT_IDS,
+  invocationOptionIds: [ARMOR_OF_SHADOWS_INVOCATION_ID],
+};
 const WARLOCK_FIXTURE_PURCHASE_UNIT_IDS = [
   authoredUnitId("weapon_quarterstaff"),
 ] as const satisfies ReadonlyArray<UnitRecord["id"]>;
@@ -93,6 +107,7 @@ const POISON_SPRAY_CHOICE = {
 type WarlockInvocationSelectedIdentityResult =
   | "init"
   | "levelOneSelected"
+  | "levelTwoCreated"
   | "levelTwoGained"
   | "nonRepeatableReplaced"
   | "repeatableReplaced"
@@ -148,6 +163,7 @@ type SelectedUnitIdentityReplay = {
 const warlockEldritchInvocationsSelectedIdentityDriverSchema = {
   init: {},
   doSelectLevelOneArmorOfShadows: {},
+  doCreateLevelTwoWithRepeatableInvocations: {},
   doGainLevelTwoInvocations: {},
   doReplaceArmorWithEldritchMindOnWarlockLevelGain: {},
   doReplaceRepeatableInvocationByChoice: {},
@@ -216,6 +232,23 @@ const warlockEldritchInvocationsSelectedIdentityProjectionSchema =
       pactMagicSlotCount: z.literal(1),
       pactMagicSlotLevel: z.literal(1),
       totalLevel: z.literal(1),
+      ...noRejectedInvocationLifecycleSchema,
+    }),
+    z.object({
+      outcome: z.literal("levelTwoCreated"),
+      ...selectedInvocationContainerSchema,
+      selectedInvocationCount: z.literal(3),
+      armorOfShadowsInvocationPresent: z.literal(true),
+      ...noDependentBladeInvocationSchema,
+      devilsSightInvocationPresent: z.literal(false),
+      eldritchMindInvocationPresent: z.literal(false),
+      repellingBlastEldritchBlastPresent: z.literal(true),
+      repellingBlastPoisonSprayPresent: z.literal(true),
+      pactMagicCantripCount: z.literal(2),
+      pactMagicPreparedSpellCount: z.literal(3),
+      pactMagicSlotCount: z.literal(2),
+      pactMagicSlotLevel: z.literal(1),
+      totalLevel: z.literal(2),
       ...noRejectedInvocationLifecycleSchema,
     }),
     z.object({
@@ -327,6 +360,7 @@ const selectedUnitIdentityReplays = [
     unitId: "warlock_eldritch_invocations",
     actions: [
       "doSelectLevelOneArmorOfShadows",
+      "doCreateLevelTwoWithRepeatableInvocations",
       "doGainLevelTwoInvocations",
       "doReplaceArmorWithEldritchMindOnWarlockLevelGain",
       "doReplaceRepeatableInvocationByChoice",
@@ -338,6 +372,11 @@ const selectedUnitIdentityReplays = [
         name: "warlock-one-finalizes-selected-armor-of-shadows",
         actions: ["doSelectLevelOneArmorOfShadows"],
         expected: levelOneArmorOfShadowsProjection(),
+      },
+      {
+        name: "warlock-created-at-two-ties-one-repeatable-invocation-to-two-cantrips",
+        actions: ["doCreateLevelTwoWithRepeatableInvocations"],
+        expected: levelTwoCreationProjection(),
       },
       {
         name: "warlock-two-gains-two-invocations-from-the-warlock-table",
@@ -399,6 +438,8 @@ const qntOutcomeByVariant = {
   CharacterCreationWarlockEldritchInvocationsSelectedIdentityInit: "init",
   CharacterCreationWarlockEldritchInvocationsSelectedIdentityLevelOneSelected:
     "levelOneSelected",
+  CharacterCreationWarlockEldritchInvocationsSelectedIdentityLevelTwoCreated:
+    "levelTwoCreated",
   CharacterCreationWarlockEldritchInvocationsSelectedIdentityLevelTwoGained:
     "levelTwoGained",
   CharacterCreationWarlockEldritchInvocationsSelectedIdentityNonRepeatableReplaced:
@@ -501,6 +542,9 @@ function createWarlockEldritchInvocationsSelectedIdentityDriver() {
         doSelectLevelOneArmorOfShadows: () => {
           projection = levelOneArmorOfShadowsProjection();
         },
+        doCreateLevelTwoWithRepeatableInvocations: () => {
+          projection = levelTwoCreationProjection();
+        },
         doGainLevelTwoInvocations: () => {
           projection = levelTwoInvocationGainProjection();
         },
@@ -553,6 +597,29 @@ function levelOneArmorOfShadowsProjection(): WarlockEldritchInvocationsSelectedI
   return projectionFromBuild({
     outcome: "levelOneSelected",
     build: finalizedWarlockBuild("warlock-eldritch-invocations-level-one"),
+    issueFlags: NO_REJECTED_INVOCATION_LIFECYCLE,
+  });
+}
+
+function levelTwoCreationProjection(): WarlockEldritchInvocationsSelectedIdentityProjection {
+  return projectionFromBuild({
+    outcome: "levelTwoCreated",
+    build: finalizedWarlockBuild("warlock-eldritch-invocations-created-two", {
+      level: 2,
+      cantripIds: [
+        authoredUnitId(ELDRITCH_BLAST_CANTRIP_UNIT_ID),
+        authoredUnitId(POISON_SPRAY_CANTRIP_UNIT_ID),
+      ],
+      preparedSpellIds: [
+        ...LEVEL_ONE_PREPARED_SPELL_UNIT_IDS,
+        authoredUnitId("hex"),
+      ],
+      invocationOptionIds: [
+        ARMOR_OF_SHADOWS_INVOCATION_ID,
+        `${REPELLING_BLAST_INVOCATION_ID}:${ELDRITCH_BLAST_CANTRIP_UNIT_ID}`,
+        `${REPELLING_BLAST_INVOCATION_ID}:${POISON_SPRAY_CANTRIP_UNIT_ID}`,
+      ],
+    }),
     issueFlags: NO_REJECTED_INVOCATION_LIFECYCLE,
   });
 }
@@ -722,9 +789,12 @@ function projectionFromBuild(input: {
   });
 }
 
-function finalizedWarlockBuild(draftId: string): CharacterBuild {
+function finalizedWarlockBuild(
+  draftId: string,
+  creation = LEVEL_ONE_CREATION,
+): CharacterBuild {
   const result = finalizeCharacterDraft({
-    draft: completeWarlockDraft(draftId),
+    draft: completeWarlockDraft(draftId, creation),
     unitLibrary,
   });
   if (result.tag !== "ready") {
@@ -962,13 +1032,21 @@ function warlockLevelFiveBuildWithThirstingBlade(): CharacterBuild {
   );
 }
 
-function completeWarlockDraft(draftId: string): CharacterDraft {
+function completeWarlockDraft(
+  draftId: string,
+  creation: WarlockCreation,
+): CharacterDraft {
   let draft = createCharacterDraft({
     unitLibrary,
     draftId: characterDraftId(draftId),
   });
-  const progression = warlockProgression();
-  const preferredOptionIdsBySource = preferredWarlockOptionIdsBySource();
+  const progression = testProgression(
+    unitLibrary,
+    authoredUnitId(WARLOCK_CLASS_UNIT_ID),
+    creation.level,
+  );
+  const preferredOptionIdsBySource =
+    preferredWarlockOptionIdsBySource(creation);
 
   for (let pass = 0; pass < 8; pass += 1) {
     const holes = fillableHolesForPass(
@@ -1023,16 +1101,18 @@ function fillableHolesForPass(
   });
 }
 
-function preferredWarlockOptionIdsBySource(): PreferredOptionIdsBySource {
+function preferredWarlockOptionIdsBySource(
+  creation: WarlockCreation,
+): PreferredOptionIdsBySource {
   return {
     [choiceSourceKey(WARLOCK_CLASS_UNIT_ID, CLASS_CANTRIP_CHOICE_KEY)]:
-      LEVEL_ONE_CANTRIP_UNIT_IDS.map(creationChoiceOptionId),
+      creation.cantripIds.map(creationChoiceOptionId),
     [choiceSourceKey(WARLOCK_CLASS_UNIT_ID, CLASS_PREPARED_SPELL_CHOICE_KEY)]:
-      LEVEL_ONE_PREPARED_SPELL_UNIT_IDS.map(creationChoiceOptionId),
+      creation.preparedSpellIds.map(creationChoiceOptionId),
     [choiceSourceKey(
       WARLOCK_ELDRITCH_INVOCATIONS_UNIT_ID,
       ELDRITCH_INVOCATIONS_CHOICE_KEY,
-    )]: [creationChoiceOptionId(ARMOR_OF_SHADOWS_INVOCATION_ID)],
+    )]: creation.invocationOptionIds.map(creationChoiceOptionId),
     [choiceSourceKey(WARLOCK_CLASS_UNIT_ID, EQUIPMENT_PURCHASE_CHOICE_KEY)]:
       WARLOCK_FIXTURE_PURCHASE_UNIT_IDS.map(creationChoiceOptionId),
   };
@@ -1117,29 +1197,6 @@ function preferredOptionIdsForHole(input: {
       choiceSourceKey(source.unitId, source.choiceKey)
     ] ?? soldierBackgroundFixtureOptionIds(source)
   );
-}
-
-function warlockProgression(): CharacterProgression {
-  const parsedClassUnitId = classUnitIdFromUnitId({
-    unitLibrary,
-    classUnitId: authoredUnitId(WARLOCK_CLASS_UNIT_ID),
-  });
-  if (Result.isFailure(parsedClassUnitId)) {
-    throw new Error(
-      `Invalid Warlock class Unit id: ${JSON.stringify(parsedClassUnitId.failure)}`,
-    );
-  }
-  const parsedProgression = parseCharacterProgressionShape({
-    startingClass: parsedClassUnitId.success,
-    advancements: [],
-  });
-  if (Result.isFailure(parsedProgression)) {
-    throw new Error(
-      `Invalid Warlock Eldritch Invocations selected identity progression: ${JSON.stringify(parsedProgression.failure)}`,
-    );
-  }
-
-  return parsedProgression.success;
 }
 
 function warlockClassUnitId() {
