@@ -12,6 +12,7 @@ import {
   type AvailableBattleAct,
   type BattleHole,
   type BattleRuntimeSession,
+  type BattleRuntimeTransactionResult,
   type CombatantId,
 } from "@dnd/battle-runtime";
 import { characterSheetCurrentHp } from "@dnd/character-sheet-runtime";
@@ -27,17 +28,24 @@ import {
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "../../battle-runtime/src/battle-reducer/battle-runtime-protocol.ts";
 import { characterRetainedSpellProcedureExecution } from "../../battle-runtime/src/character-execution-queries.ts";
 import {
+  allyId,
   chargePool,
   chargedItemBattle,
+  drops,
+  endTurn,
   enemyId,
+  fails,
+  failsInConeOf,
   heldItem,
   holderId,
   isCasting,
   itemCasts,
   nonCaster,
+  orders,
   ownCasting,
   roll,
   runtimeCommandAct,
+  targetsEnemy,
   wizard,
   type Holding,
 } from "./charged-item-sdk.test-support.ts";
@@ -47,6 +55,7 @@ import {
 } from "./index.ts";
 import { settle } from "./potion-sdk.test-support.ts";
 import {
+  levelFiveClericBuild,
   levelFiveDruidBuild,
   levelFiveDruidWildShapeKnownFormStatBlockIds,
   requireCharacterCombatant,
@@ -346,38 +355,118 @@ function reactionProcedure(
   )?.procedure;
 }
 
-/** The enemy's Reactions once the darts of a Magic Missile have targets. */
-function missileReactions(
-  session: BattleRuntimeSession,
-  { subject }: AvailableBattleAct,
-) {
-  const asked = settleBattleRuntimeTransaction({
-    session,
+type InterruptFrontier = Extract<
+  Extract<
+    BattleRuntimeTransactionResult,
+    { readonly tag: "needsHoles" }
+  >["resolution"]["envelope"]["frontier"],
+  { readonly kind: "interruptDecision" }
+>;
+type Reaction = Parameters<typeof interruptDecisionFill>[1];
+
+/**
+ * A casting that Reactions can interrupt, answered as far as these fills go.
+ * Without a Reaction to choose it stops at the Reactions.
+ */
+function castThroughReactions(
+  opening: BattleRuntimeSession,
+  { subject }: Pick<AvailableBattleAct, "subject">,
+  answers: readonly Parameters<typeof settle>[2][number][],
+  react?: (
+    frontier: InterruptFrontier,
+    session: BattleRuntimeSession,
+  ) => Reaction,
+): BattleRuntimeTransactionResult {
+  const remaining = [...answers];
+  let result = settleBattleRuntimeTransaction({
+    session: opening,
     transaction: null,
     operation: { kind: "ordinarySubject", subject, fills: [] },
   });
+  while (result.tag === "needsHoles") {
+    const { session, envelope } = result.resolution;
+    const { frontier } = envelope;
+    if (frontier.kind === "interruptDecision") {
+      if (react === undefined) return result;
+      result = settleBattleRuntimeTransaction({
+        session,
+        transaction: result.transaction,
+        operation: {
+          kind: "interruptDecision",
+          fill: interruptDecisionFill(
+            frontier.decisionHole,
+            react(frontier, session),
+          ),
+        },
+      });
+      continue;
+    }
+    const answer = remaining.shift();
+    if (answer === undefined) return result;
+    result = settleBattleRuntimeTransaction({
+      session,
+      transaction: result.transaction,
+      operation: {
+        kind: "ordinarySubject",
+        subject: frontier.replaySubject,
+        fills: [answer(frontier.holes)],
+      },
+    });
+  }
+  return result;
+}
+
+function interruptFrontier(
+  result: BattleRuntimeTransactionResult,
+): InterruptFrontier {
   if (
-    asked.tag !== "needsHoles" ||
-    asked.resolution.envelope.frontier.kind !== "holes"
+    result.tag !== "needsHoles" ||
+    result.resolution.envelope.frontier.kind !== "interruptDecision"
   )
-    throw new Error("Expected the darts' targets.");
-  const { holes } = asked.resolution.envelope.frontier;
-  const targeted = settleBattleRuntimeTransaction({
-    session: asked.resolution.session,
-    transaction: asked.transaction,
-    operation: { kind: "ordinarySubject", subject, fills: [darts(3)(holes)] },
-  });
-  if (
-    targeted.tag !== "needsHoles" ||
-    targeted.resolution.envelope.frontier.kind !== "interruptDecision"
-  )
-    throw new Error("Expected the enemy's Reactions.");
-  return targeted.resolution.envelope.frontier.choices.flatMap((choice) =>
+    throw new Error("Expected the Reactions to a casting.");
+  return result.resolution.envelope.frontier;
+}
+
+function settledSession(result: BattleRuntimeTransactionResult) {
+  if (result.tag !== "settled")
+    throw new Error(`Expected a settled casting, got ${result.tag}.`);
+  return result.session;
+}
+
+/** The enemy's Reactions once the darts of a Magic Missile have targets. */
+function missileReactions(
+  session: BattleRuntimeSession,
+  act: AvailableBattleAct,
+) {
+  return interruptFrontier(
+    castThroughReactions(session, act, [darts(3)]),
+  ).choices.flatMap((choice) =>
     choice.kind === "nestedProcedure" && "procedureRef" in choice.subject
       ? [reactionProcedure(session, choice.subject.procedureRef)]
       : [],
   );
 }
+
+/** The first spell this creature can answer the casting with. */
+const castsReaction =
+  (responderId: CombatantId) =>
+  ({ choices }: InterruptFrontier): Reaction => {
+    const [choice] = choices;
+    if (
+      choice?.kind !== "nestedProcedure" ||
+      choice.subject.command !== "castTriggeredReactionSpell"
+    )
+      throw new Error("Expected a Reaction spell.");
+    return {
+      kind: "resolve",
+      responderId,
+      choice: {
+        kind: "castTriggeredReactionSpell",
+        procedureRef: choice.subject.procedureRef,
+        fills: [],
+      },
+    };
+  };
 
 test("Shield answers a wand's Magic Missile, but Counterspell never sees it cast", () => {
   const { session } = chargedItemBattle(
@@ -407,63 +496,53 @@ test("Shield answers a wand's Magic Missile, but Counterspell never sees it cast
  * released as the enemy casts one of its own.
  */
 function releasedDamage(enemyTurn: BattleRuntimeSession): number {
-  const answers = [dartsFrom(enemyId, holderId, 3), darts(3), roll([1, 1, 1])];
-  let result = settleBattleRuntimeTransaction({
-    session: enemyTurn,
-    transaction: null,
-    operation: {
-      kind: "ordinarySubject",
-      subject: ownCasting(enemyTurn).subject,
-      fills: [],
-    },
-  });
-  while (result.tag === "needsHoles") {
-    const { session, envelope } = result.resolution;
-    const { frontier } = envelope;
-    if (frontier.kind === "interruptDecision") {
-      const readied = session.state.readiedSpells.get(holderId);
-      result = settleBattleRuntimeTransaction({
-        session,
-        transaction: result.transaction,
-        operation: {
-          kind: "interruptDecision",
-          fill: interruptDecisionFill(
-            frontier.decisionHole,
-            readied === undefined
-              ? { kind: "decline", responderId: enemyId }
-              : {
-                  kind: "resolve",
-                  responderId: holderId,
-                  choice: {
-                    kind: "releaseReadiedSpell",
-                    procedureRef: readied.procedureRef,
-                    fills: [],
-                  },
-                },
-          ),
-        },
-      });
-      continue;
-    }
-    const answer = answers.shift();
-    if (answer === undefined) break;
-    result = settleBattleRuntimeTransaction({
-      session,
-      transaction: result.transaction,
-      operation: {
-        kind: "ordinarySubject",
-        subject: frontier.replaySubject,
-        fills: [answer(frontier.holes)],
+  const { state } = settledSession(
+    castThroughReactions(
+      enemyTurn,
+      ownCasting(enemyTurn),
+      [
+        dartsFrom(enemyId, holderId, 3),
+        darts(3),
+        roll([1, 1, 1]),
+        roll([1, 1, 1]),
+      ],
+      (_, session) => {
+        const readied = session.state.readiedSpells.get(holderId);
+        return readied === undefined
+          ? { kind: "decline", responderId: enemyId }
+          : {
+              kind: "resolve",
+              responderId: holderId,
+              choice: {
+                kind: "releaseReadiedSpell",
+                procedureRef: readied.procedureRef,
+                fills: [],
+              },
+            };
       },
-    });
-  }
-  if (result.tag === "invalid") throw new Error(result.resolution.message);
-  const { state } = result.resolution.session;
+    ),
+  );
   return (
     requireCombatant(enemyTurn.state, enemyId).hp -
     requireCombatant(state, enemyId).hp
   );
 }
+
+/**
+ * The enemy's turn after the holder's own Fireball, cast with the last charge,
+ * killed the holder.
+ */
+function enemyTurnAfterHolderDied(session: BattleRuntimeSession) {
+  return startTurn(
+    settle(session, itemCastAt(session, 3).subject, [
+      failedSaveOf(holderId),
+      roll(Array<number>(8).fill(6)),
+    ]),
+  );
+}
+
+const ROLL_BEFORE_TURN_ENDS =
+  "A held item's last-charge destruction roll must be made before the turn ends.";
 
 describe("a wand's last charge", () => {
   test.each([
@@ -542,10 +621,7 @@ describe("a wand's last charge", () => {
     const readied = settle(session, readiedCasting(session).subject, []);
     expect(chargePool(readied)).toEqual({ kind: "lastChargeSpent" });
     const destroyed = rollForWand(readied, 1);
-    const endTurn = runtimeCommandAct(destroyed, "endTurn");
-    if (endTurn === undefined) throw new Error("Expected the turn's end.");
-    const enemyTurn = settle(destroyed, endTurn.subject, []);
-    expect(releasedDamage(enemyTurn)).toBe(6);
+    expect(releasedDamage(endTurn(destroyed))).toBe(6);
   });
 
   test.each([1, 2])(
@@ -584,10 +660,160 @@ describe("a wand's last charge", () => {
         }),
       ).toMatchObject({
         tag: "invalid",
-        message:
-          "A held item's last-charge destruction roll must be made before the turn ends.",
+        message: ROLL_BEFORE_TURN_ENDS,
       });
       expect(canEndTurn(rollForWand(enemyTurn, face))).toBe(true);
+    },
+  );
+
+  test.each([
+    { option: "grovel", command: "executeCompelledGrovel" },
+    { option: "drop", command: "executeCompelledDrop" },
+    { option: "flee", command: "executeCompelledFlee" },
+    { option: "approach", command: "executeCompelledApproach" },
+  ] as const)(
+    "a creature ordered to $option obeys, which can end its turn, after the roll",
+    ({ option, command }) => {
+      const { session } = chargedItemBattle(wizard("fireball"), fireballs(1), {
+        currentHp: 1,
+        ally: levelFiveClericBuild({ preparedSpells: [unitId("command")] }),
+      });
+      const enemyTurn = enemyTurnAfterHolderDied(
+        endTurn(
+          settle(session, ownCasting(session).subject, [
+            targetsEnemy("command", allyId),
+            orders(option),
+            fails,
+          ]),
+        ),
+      );
+      expect(runtimeCommandAct(enemyTurn, command)).toBeUndefined();
+
+      const rolled = rollForWand(enemyTurn, 2);
+      const obeys = runtimeCommandAct(rolled, command);
+      if (obeys === undefined) throw new Error("Expected the order.");
+      const obey = (battle: BattleRuntimeSession) =>
+        resolveBattleRuntimeSubject({
+          session: battle,
+          subject: obeys.subject,
+          fills: [],
+        });
+      expect(obey(enemyTurn)).toMatchObject({
+        tag: "invalid",
+        message: ROLL_BEFORE_TURN_ENDS,
+      });
+      expect(obey(rolled).tag).not.toBe("invalid");
+    },
+  );
+
+  test("a creature flees from Fear, which leaves it the rest of its turn, before the roll", () => {
+    const { session } = chargedItemBattle(wizard("fireball"), fireballs(1), {
+      currentHp: 1,
+      ally: wizard("fear"),
+    });
+    const enemyTurn = enemyTurnAfterHolderDied(
+      endTurn(
+        settle(session, ownCasting(session).subject, [
+          failsInConeOf(allyId),
+          drops,
+          drops,
+        ]),
+      ),
+    );
+    const flight = runtimeCommandAct(enemyTurn, "executeCompelledFlee");
+    if (flight === undefined) throw new Error("Expected the enemy to flee.");
+    const cornered = resolveBattleRuntimeSubject({
+      session: enemyTurn,
+      subject: flight.subject,
+      fills: [],
+    });
+    expect(cornered.tag).toBe("resolved");
+    expect(canEndTurn(cornered.session)).toBe(false);
+    expect(canEndTurn(rollForWand(cornered.session, 2))).toBe(true);
+  });
+
+  test("the roll waits for a spell that is half cast", () => {
+    const { session } = chargedItemBattle(wizard("fireball"), fireballs(1), {
+      currentHp: 1,
+      ally: wizard("shield"),
+      enemy: wizard("magic_missile"),
+    });
+    const enemyTurn = enemyTurnAfterHolderDied(endTurn(session));
+    const owed = destructionRoll(enemyTurn);
+    if (owed === undefined) throw new Error("Expected the wand's roll.");
+    const missile = ownCasting(enemyTurn);
+    const targets = dartsFrom(enemyId, allyId, 3);
+    const declines = () => ({ kind: "decline", responderId: allyId }) as const;
+    for (const halfCast of [
+      castThroughReactions(enemyTurn, missile, [targets]),
+      castThroughReactions(enemyTurn, missile, [targets], declines),
+    ]) {
+      if (halfCast.tag !== "needsHoles")
+        throw new Error("Expected an unfinished casting.");
+      const { session: during } = halfCast.resolution;
+      expect(destructionRoll(during)).toBeUndefined();
+      const fills = [roll([1])(owed.initialHoles)];
+      const early = resolveBattleRuntimeSubject({
+        session: during,
+        subject: owed.subject,
+        fills,
+      });
+      expect(early.tag).toBe("invalid");
+      expect(chargePool(early.session)).toEqual({ kind: "lastChargeSpent" });
+      expect(
+        settleBattleRuntimeTransaction({
+          session: during,
+          transaction: halfCast.transaction,
+          operation: { kind: "ordinarySubject", subject: owed.subject, fills },
+        }).tag,
+      ).toBe("invalid");
+    }
+
+    const cast = settledSession(
+      castThroughReactions(
+        enemyTurn,
+        missile,
+        [targets, roll([1, 1, 1])],
+        declines,
+      ),
+    );
+    expect(chargePool(rollForWand(cast, 1))?.kind).toBe("destroyed");
+  });
+
+  test.each([
+    { shield: "declined", damage: 6 },
+    { shield: "cast", damage: 0 },
+  ])(
+    "is spent once on a Magic Missile, with Shield $shield",
+    ({ shield, damage }) => {
+      const { session } = chargedItemBattle(nonCaster(), magicMissiles(1), {
+        enemy: wizard("shield"),
+      });
+      const cast = settledSession(
+        castThroughReactions(
+          session,
+          itemCastAt(session, 1),
+          [darts(3), roll([1, 1, 1])],
+          shield === "cast"
+            ? castsReaction(enemyId)
+            : () => ({ kind: "decline", responderId: enemyId }),
+        ),
+      );
+      expect(
+        requireCombatant(session.state, enemyId).hp -
+          requireCombatant(cast.state, enemyId).hp,
+      ).toBe(damage);
+      expect(chargePool(cast)).toEqual({ kind: "lastChargeSpent" });
+      expect(
+        discoverBattleActs(cast).filter(
+          ({ subject }) =>
+            subject.tag === "runtimeCommand" &&
+            subject.command === "rollHeldItemDestruction",
+        ),
+      ).toHaveLength(1);
+      const rolled = rollForWand(cast, 2);
+      expect(chargePool(rolled)).toEqual({ kind: "live", remaining: 0 });
+      expect(destructionRoll(rolled)).toBeUndefined();
     },
   );
 
