@@ -58,7 +58,7 @@ describe("battle runtime: Acid Splash", () => {
     expect(savingThrows).toMatchObject({
       label: "Spell point-origin Sphere Saving Throw outcomes",
       ability: "dex",
-      dc: { kind: "caster_spell_save_dc" },
+      dc: { kind: "fixed", dc: 13 },
       areaChoices: [],
     });
     const damage = requireHole(

@@ -10,6 +10,7 @@ import {
   savingThrowTargetModifiers,
   type SavingThrowContext,
 } from "./saving-throw-modifier-collector.ts";
+import { saveDcForQuestion } from "./spell-save-dc.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { Result, Match } from "effect";
 import {
@@ -842,7 +843,7 @@ export function persistentAreaSaveCompositeSavingThrowOutcomeHole(
       save: effect.save,
     },
     ability: effect.save.ability,
-    dc: effect.save.dc,
+    dc: saveDcForQuestion(state, effect, effect.save.dc),
     areaChoices: [],
     ...savingThrowTargetModifiers(
       state,

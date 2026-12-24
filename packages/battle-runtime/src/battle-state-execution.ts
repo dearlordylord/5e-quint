@@ -6595,7 +6595,7 @@ export type BattleObjectContactSavingThrowOutcomeHole = {
     readonly targetIds: readonly CombatantId[];
   };
   readonly ability: Extract<Ability, "con">;
-  readonly dc: Extract<DcSource, { readonly kind: "caster_spell_save_dc" }>;
+  readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];

@@ -395,6 +395,11 @@
   Fire damage since its last turn. Its Multiattack makes one Bite for each living
   head, and each head beyond the first gives it a Reaction for Opportunity
   Attacks, so it can make several against one creature (ASSUMPTIONS.md A157).
+- Breaking: a saving throw hole against a spell gives its DC as a number,
+  `dc: { kind: "fixed", dc: 16 }`, on the casting and on every later save. It
+  said only `caster_spell_save_dc`, and a caster with two spellcasting classes
+  has two. That form remains in a hole only when the battle can't tell the
+  number, as when the caster has left it.
 - In the ChatGPT app, `report_light_exposure` takes `inLight` and
   `report_aura_members` takes `memberIds` beside the Act's key. Both took the key
   alone, which could only repeat the last report, so a trait such as Sunlight

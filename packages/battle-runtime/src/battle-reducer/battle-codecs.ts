@@ -3695,7 +3695,7 @@ const BattleHolePayloadMembers = [
         targetIds: Schema.Array(CombatantId),
       }),
       ability: Schema.Literal("con"),
-      dc: Schema.Struct({ kind: Schema.Literal("caster_spell_save_dc") }),
+      dc: DcSourceSchema,
       areaChoices: Schema.Tuple([]),
       targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
       targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),

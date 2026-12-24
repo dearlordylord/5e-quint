@@ -1592,7 +1592,8 @@ function assertBurningHandsSavingThrowProfile(
   if (
     !("outcomeTargeting" in hole) ||
     hole.ability !== "dex" ||
-    hole.dc.kind !== "caster_spell_save_dc" ||
+    hole.dc.kind !== "fixed" ||
+    hole.dc.dc !== 13 ||
     hole.outcomeTargeting !== "area" ||
     "spell" in hole
   ) {
@@ -1669,7 +1670,8 @@ function assertIceKnifeBurstSavingThrowProfile(
   if (
     !("outcomeTargeting" in hole) ||
     hole.ability !== "dex" ||
-    hole.dc.kind !== "caster_spell_save_dc" ||
+    hole.dc.kind !== "fixed" ||
+    hole.dc.dc !== 13 ||
     hole.outcomeTargeting !== "area" ||
     "spell" in hole
   ) {
@@ -1735,7 +1737,8 @@ function assertSacredFlameSavingThrowProfile(
   if (
     !("outcomeTargeting" in hole) ||
     hole.ability !== "dex" ||
-    hole.dc.kind !== "caster_spell_save_dc" ||
+    hole.dc.kind !== "fixed" ||
+    hole.dc.dc !== 13 ||
     hole.outcomeTargeting !== "singleTarget" ||
     "spell" in hole
   ) {
@@ -1757,7 +1760,8 @@ function assertViciousMockerySavingThrowProfile(
   if (
     !("outcomeTargeting" in hole) ||
     hole.ability !== "wis" ||
-    hole.dc.kind !== "caster_spell_save_dc" ||
+    hole.dc.kind !== "fixed" ||
+    hole.dc.dc !== 13 ||
     hole.outcomeTargeting !== "singleTarget" ||
     "spell" in hole
   ) {

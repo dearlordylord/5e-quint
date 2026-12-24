@@ -2389,7 +2389,7 @@ function assertLevelOneBurningHands(input: {
   expect(save).toMatchObject({
     sourceProcedureRef: act.subject.procedureRef,
     ability: "dex",
-    dc: { kind: "caster_spell_save_dc" },
+    dc: { kind: "fixed", dc: 13 },
   });
 
   const saveFill = areaSavingThrowOutcomeFill(save, input.casterId, [
@@ -2486,7 +2486,7 @@ function assertLevelOneThunderwave(input: {
   expect(save).toMatchObject({
     sourceProcedureRef: act.subject.procedureRef,
     ability: "con",
-    dc: { kind: "caster_spell_save_dc" },
+    dc: { kind: "fixed", dc: input.expectedSpellSaveDc },
     outcomeTargeting: "area",
   });
 
@@ -2646,7 +2646,7 @@ function assertLevelOneDissonantWhispers(input: {
   expect(save).toMatchObject({
     sourceProcedureRef: act.subject.procedureRef,
     ability: "wis",
-    dc: { kind: "caster_spell_save_dc" },
+    dc: { kind: "fixed", dc: input.expectedSpellSaveDc },
   });
 
   const failedSaveFill = savingThrowOutcomeFill(save, [
@@ -2834,7 +2834,7 @@ function assertLevelOneViciousMockery(input: {
   expect(save).toMatchObject({
     sourceProcedureRef: act.subject.procedureRef,
     ability: "wis",
-    dc: { kind: "caster_spell_save_dc" },
+    dc: { kind: "fixed", dc: input.expectedSpellSaveDc },
   });
 
   const failedSaveFill = savingThrowOutcomeFill(save, [
@@ -3021,7 +3021,7 @@ function assertLevelOneAcidSplash(input: {
   expect(save).toMatchObject({
     sourceProcedureRef: act.subject.procedureRef,
     ability: "dex",
-    dc: { kind: "caster_spell_save_dc" },
+    dc: { kind: "fixed", dc: input.expectedSpellSaveDc },
     areaChoices: [],
   });
 
@@ -3736,7 +3736,7 @@ function assertLevelOneSacredFlame(input: {
   expect(save).toMatchObject({
     sourceProcedureRef: act.subject.procedureRef,
     ability: "dex",
-    dc: { kind: "caster_spell_save_dc" },
+    dc: { kind: "fixed", dc: input.expectedSpellSaveDc },
   });
 
   const failedSaveFill = savingThrowOutcomeFill(save, [
@@ -3965,7 +3965,7 @@ function assertLevelOneInflictWounds(input: {
   expect(save).toMatchObject({
     sourceProcedureRef: act.subject.procedureRef,
     ability: "con",
-    dc: { kind: "caster_spell_save_dc" },
+    dc: { kind: "fixed", dc: input.expectedSpellSaveDc },
   });
 
   const failedSaveFill = savingThrowOutcomeFill(save, [
@@ -4759,7 +4759,7 @@ function assertLevelOneAnimalFriendship(input: {
   expect(save).toMatchObject({
     sourceProcedureRef: act.subject.procedureRef,
     ability: "wis",
-    dc: { kind: "caster_spell_save_dc" },
+    dc: { kind: "fixed", dc: input.expectedSpellSaveDc },
   });
 
   const resolved = requireResolved(
