@@ -2,6 +2,11 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: a character who ends a battle Prone leaves it standing. Before, the
+  sheet kept Prone through a Long Rest, and the next battle started with the
+  character Prone. Prone stays only when the sheet also keeps a condition with
+  a Speed of 0: Grappled, Paralyzed, Petrified or Restrained. Other conditions
+  and Exhaustion stay on the sheet as before.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
   SDK, the operation `spendLimitedUse` with the result `limitedUseSpent` over MCP,
