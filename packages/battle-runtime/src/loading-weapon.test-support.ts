@@ -95,7 +95,8 @@ export function attackSubjects(state: BattleState) {
   return discoverBattleActCandidates(state).flatMap(({ subject }) =>
     subject.actorId === fighterId &&
     subject.tag === "action" &&
-    subject.action === "attack"
+    subject.action === "attack" &&
+    subject.attackAbility !== undefined
       ? [subject]
       : [],
   );

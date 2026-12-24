@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 import {
   holeId,
   holeInstanceKey,
@@ -101,6 +102,7 @@ function singleTargetSavingThrowProjections<Save extends HazardSavingThrow>(
   targetId: CombatantId,
   effect: SpellSaveEffect<Save>,
   heightenedRollMode?: BattleSavingThrowRollModeProjection,
+  automaticSuccessTargetIds: readonly CombatantId[] = [],
 ): SingleTargetSavingThrowProjections<Save> {
   const { save } = effect;
   return {
@@ -115,7 +117,7 @@ function singleTargetSavingThrowProjections<Save extends HazardSavingThrow>(
         procedureSources: {
           rollModes:
             heightenedRollMode === undefined ? [] : [heightenedRollMode],
-          automaticSuccessTargetIds: [],
+          automaticSuccessTargetIds,
           bonuses: [],
         },
       },
@@ -215,6 +217,7 @@ export function directionalPersistentAreaSavingThrowOutcomeHole(
       targetId,
       effect,
       directionalPersistentAreaHeightenedRollModeProjection(effect, targetId),
+      effect.featureProtectedTargetIds,
     ),
   };
 }

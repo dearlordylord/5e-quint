@@ -12,6 +12,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   battleContinuationFillEquals,
+  battleKeptAnswersWithSubmitted,
   battleResubmittedFillKeepsAcceptedFill,
   type BattleContinuationComparableFill,
 } from "./battle-reducer/battle-fill-equality.ts";
@@ -788,6 +789,20 @@ describe("resubmitted fill continuity", () => {
         attackRoll({ d20TestRerolls: [naturalOneReroll, inspirationReroll] }),
       ),
     ).toBe(true);
+  });
+
+  test("a kept roll that is asked again is answered once, by its new answer", () => {
+    const kept = attackRoll();
+    const decided = attackRoll({ d20TestRerolls: [naturalOneReroll] });
+    const other = { ...attackRoll(), holeId: holeId("continuity-hole:other") };
+    expect(battleKeptAnswersWithSubmitted([other, kept], [decided])).toEqual([
+      other,
+      decided,
+    ]);
+    expect(battleKeptAnswersWithSubmitted([kept], [kept, other])).toEqual([
+      kept,
+      other,
+    ]);
   });
 
   test("an attack roll may not change the accepted roll or decisions", () => {

@@ -1,5 +1,8 @@
 // An attack's follow-ups that turn out to have nobody to hit, on both surfaces.
+import { combatantId } from "@dnd/battle-runtime";
+import { Hp } from "@dnd/shared/types";
 import { describe, expect, it } from "vitest";
+import { battleRuntimeSessionForTest } from "../../battle-runtime/src/battle-runtime-session.test-support.ts";
 import {
   attacksFrom,
   declines,
@@ -15,12 +18,14 @@ import {
 } from "./attack-sequence-battle.test-support.ts";
 import {
   type Answer,
+  type Battle,
   type Json,
   MONK,
   OGRE,
   SECOND_OGRE,
   SURFACES,
   Table,
+  hitPointsOf,
   reactionIsAvailable,
   spendableOf,
 } from "./damage-reaction-table.test-support.ts";
@@ -37,6 +42,34 @@ const findsNobody: Answer = (hole) =>
     : undefined;
 
 const struck = [hits, keepsListedOrder, rollsTwos, declines];
+
+const kills: Answer = (hole) =>
+  hole.kind === "attackDamageDisposition"
+    ? { value: { kind: "ordinaryDamage" } }
+    : undefined;
+
+/** The battle with this creature down to so many Hit Points. */
+function withHitPoints(
+  { session, sheets }: Battle,
+  id: string,
+  hitPoints: number,
+): Battle {
+  const creature = session.state.combatants.get(combatantId(id));
+  if (creature === undefined) throw new Error(`${id} isn't in the battle.`);
+  return {
+    session: battleRuntimeSessionForTest({
+      ...session,
+      state: {
+        ...session.state,
+        combatants: new Map(session.state.combatants).set(
+          combatantId(id),
+          Object.assign({ ...creature }, { hp: Hp(hitPoints) }),
+        ),
+      },
+    }),
+    sheets,
+  };
+}
 
 const labels = (questions: readonly Json[]) =>
   questions.map(({ label }) => label);
@@ -65,6 +98,22 @@ describe.each(SURFACES)("a second attack on the %s surface", (surface) => {
 
     it("isn't offered with nobody else in the battle", async () => {
       await Table.play(surface, battle(OGRE), async (table) => {
+        const questions: Json[] = [];
+        await strike(table, [noting(questions)]);
+        expect(labels(questions)).toContain("Attack target");
+        expect(labels(questions)).not.toContain(use);
+        await table.goesOn();
+      });
+    });
+
+    it("isn't offered when the only other creature is dead", async () => {
+      const wounded = withHitPoints(battle(OGRE, SECOND_OGRE), SECOND_OGRE, 1);
+      await Table.play(surface, wounded, async (table) => {
+        const killed = await table.act(
+          ({ summary }) => summary.includes(weapon),
+          [attacksFrom(SECOND_OGRE, 5), ...struck, kills],
+        );
+        expect(hitPointsOf(killed, SECOND_OGRE)).toBe(0);
         const questions: Json[] = [];
         await strike(table, [noting(questions)]);
         expect(labels(questions)).toContain("Attack target");
@@ -119,8 +168,9 @@ describe.each(SURFACES)("a second attack on the %s surface", (surface) => {
         [attacksFrom(MONK, 10), hits],
       );
       const questions: Json[] = [];
-      const kept = await table.reducesDamage(
+      const kept = await table.reduces(
         offered,
+        "attackDamageReduction",
         MONK,
         [10],
         [

@@ -28,6 +28,11 @@ import {
   type BattleFill,
 } from "./battle-runtime.test-support.ts";
 import { releaseReadiedSpellAfterHit } from "./readied-object-spell.test-support.ts";
+import {
+  protectedCreaturesFill,
+  protectedCreaturesHole,
+  sculptSpellsUnitRef,
+} from "./sculpt-spells.test-support.ts";
 
 const INVOCATIONS = {
   fire_bolt: cantripSpellInvocationRef("fire_bolt", "spellAttackDamage"),
@@ -46,7 +51,13 @@ const INVOCATIONS = {
 type Spell = keyof typeof INVOCATIONS;
 
 /** The released spell, once its target is asked for. */
-function released(spell: Spell) {
+function released(
+  spell: Spell,
+  caster: Pick<
+    Parameters<typeof releaseReadiedSpellAfterHit>[0],
+    "characterUnitRefs"
+  > = {},
+) {
   const { releaseStart, releaseSubject } = releaseReadiedSpellAfterHit({
     battleIdValue: battleId("impossible-readied-spell"),
     spells: {
@@ -57,6 +68,7 @@ function released(spell: Spell) {
       ],
     },
     invocation: INVOCATIONS[spell],
+    ...caster,
   });
   const { state } = releaseStart;
   const earlier: BattleFill[] = [];
@@ -146,6 +158,25 @@ describe.each(["fire_bolt", "sacred_flame", "chromatic_orb"] as const)(
     });
   },
 );
+
+test("an Evoker's readied Sacred Flame ends at a target out of range, whatever is answered after it", () => {
+  const release = released("sacred_flame", {
+    characterUnitRefs: [sculptSpellsUnitRef()],
+  });
+  const near = targets("sacred_flame", release, skeletonId, {
+    distanceFeet: 5,
+  });
+  const protection = protectedCreaturesFill(
+    protectedCreaturesHole(
+      battleResolutionHolesForTest(requireNeedsHoles(release.answers(near))),
+    ),
+    [],
+  );
+  const far = targets("sacred_flame", release, skeletonId, {
+    distanceFeet: 130,
+  });
+  expectReleaseEnded(release.answers(far, protection));
+});
 
 test.each([
   ["out of range", { distanceFeet: movementFeet(130) }],

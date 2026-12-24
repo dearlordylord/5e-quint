@@ -1,7 +1,11 @@
 import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
 import { retainedAttunementIssue } from "./attunement-end.ts";
-import { isChosenAct, isOutcomeAnswer } from "./battle-action-cancellation.ts";
+import {
+  isChosenAct,
+  isOutcomeAnswer,
+  tellsOfNamedTarget,
+} from "./battle-action-cancellation.ts";
 import { attackBurstProgressIssue } from "./battle-reducer/attack-burst-progress.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 import {
@@ -248,6 +252,7 @@ export const BATTLE_ACTION_CANCELLATION_UNAVAILABLE_REASONS = [
   "interruptDecision",
   "checkpointProgress",
   "acceptedOutcome",
+  "revealedDefense",
 ] as const;
 export type BattleActionCancellationUnavailableReason =
   (typeof BATTLE_ACTION_CANCELLATION_UNAVAILABLE_REASONS)[number];
@@ -307,6 +312,8 @@ function actionCancellation(
           return { kind: "unavailable", reason: "checkpointProgress" };
         if (pending.fills.some(isOutcomeAnswer))
           return { kind: "unavailable", reason: "acceptedOutcome" };
+        if (tellsOfNamedTarget(pending.fills, pending.frontier.holes))
+          return { kind: "unavailable", reason: "revealedDefense" };
         return { kind: "available" };
       },
     ),

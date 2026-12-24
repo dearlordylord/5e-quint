@@ -365,12 +365,6 @@ export function useRangerTirelessTemporaryHitPoints<
     );
   }
   /* v8 ignore stop -- @preserve */
-  const { resource } = profile.success;
-  /* v8 ignore start -- @preserve -- Malformed Tireless input: the feature has no remaining use to spend. */
-  if (resource.expended + resourceCount(1) > resource.count) {
-    return characterSheetIssue("Tireless has no remaining uses.");
-  }
-  /* v8 ignore stop -- @preserve */
   const roll = Number(input.tirelessRoll);
   if (roll < 1 || roll > profile.success.dieSize) {
     return characterSheetIssue(
@@ -382,20 +376,42 @@ export function useRangerTirelessTemporaryHitPoints<
       profile.success.ability
     ],
   );
-  const grantedTemporaryHitPoints = Hp(Math.max(1, roll + abilityModifier));
+  return spendOneUse({
+    sheet: input.sheet,
+    resource: profile.success.resource,
+    name: "Tireless",
+    temporaryHitPoints: Hp(Math.max(1, roll + abilityModifier)),
+  });
+}
+
+/**
+ * Spends one use of a feature. Temporary Hit Points it grants replace smaller
+ * ones (ASSUMPTIONS.md A178).
+ */
+export function spendOneUse<History extends SheetBuildHistory>(input: {
+  readonly sheet: CharacterSheet<History>;
+  readonly resource: Extract<
+    CharacterSheetResourceState,
+    { readonly tag: "useCountResource" }
+  >;
+  readonly name: string;
+  readonly temporaryHitPoints: Hp;
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
+  const { sheet, resource, name, temporaryHitPoints } = input;
+  const expended = resourceCount(resource.expended + resourceCount(1));
+  if (expended > resource.count) {
+    return characterSheetIssue(`${name} has no remaining uses.`);
+  }
   return Result.succeed({
-    ...input.sheet,
-    hitPoints: {
-      ...input.sheet.hitPoints,
-      tempHp:
-        input.sheet.hitPoints.tempHp > grantedTemporaryHitPoints
-          ? input.sheet.hitPoints.tempHp
-          : grantedTemporaryHitPoints,
-    },
+    ...sheet,
+    hitPoints:
+      sheet.hitPoints.tempHp >= temporaryHitPoints
+        ? sheet.hitPoints
+        : { ...sheet.hitPoints, tempHp: temporaryHitPoints },
     resourceExpenditures: replaceUseCountResourceExpenditure({
-      expenditures: input.sheet.resourceExpenditures,
+      expenditures: sheet.resourceExpenditures,
       unitId: resource.unitId,
-      expended: resourceCount(resource.expended + resourceCount(1)),
+      expended,
     }),
   });
 }

@@ -199,8 +199,9 @@ describe.each(SURFACES)(
           declines,
         ],
       );
-      const settled = await table.reducesDamage(
+      const settled = await table.reduces(
         struck,
+        "attackDamageReduction",
         MONK,
         [10],
         [

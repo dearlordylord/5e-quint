@@ -109,7 +109,7 @@ export function announcingReleaseEnd(
  */
 export function releaseTargetIsOutOfReach(
   questions: readonly ReadiedSpellTargetQuestion[],
-  answer: BattleFill | undefined,
+  answer: BattleFill,
 ): boolean {
   return questions.some((question) =>
     question.kind === "spellTargetAllocation"
@@ -120,10 +120,10 @@ export function releaseTargetIsOutOfReach(
 
 function allocatesToNobody(
   { holeId }: BattleSpellTargetAllocationHole,
-  answer: BattleFill | undefined,
+  answer: BattleFill,
 ): boolean {
   return (
-    answer?.kind === "spellTargetAllocation" &&
+    answer.kind === "spellTargetAllocation" &&
     answer.holeId === holeId &&
     answer.value.allocations.length === 0
   );
@@ -131,7 +131,7 @@ function allocatesToNobody(
 
 function choosesUnreachableTarget(
   question: SingleTargetQuestion,
-  answer: BattleFill | undefined,
+  answer: BattleFill,
 ): boolean {
   const placement = chosenTargetPlacement(question, answer);
   return (
@@ -155,10 +155,9 @@ type ChosenTargetPlacement = {
 /** What the answer reports of the target it chooses, for this question's spell. */
 function chosenTargetPlacement(
   question: SingleTargetQuestion,
-  answer: BattleFill | undefined,
+  answer: BattleFill,
 ): ChosenTargetPlacement | undefined {
-  if (answer === undefined || answer.holeId !== question.holeId)
-    return undefined;
+  if (answer.holeId !== question.holeId) return undefined;
   if (question.kind === "targetChoice")
     return answer.kind === "targetChoice"
       ? chosenCreaturePlacement(question, answer)

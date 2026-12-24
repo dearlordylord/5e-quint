@@ -750,14 +750,42 @@ function stateAfterDamageDieReroll(input: {
     : resolutionInput.state;
 }
 
-function resolveD20TestRerollDecisionHole(input: {
+type D20TestRerollDecisionInput = {
   readonly resolutionInput: AdmittedBattleResolutionInput;
   readonly decision: Extract<
     D20TestRerollFillValidation,
     { readonly tag: "decisionsRequired" }
   >;
   readonly resolvePrefix: D20TestRerollPrefixResolver;
-}): BattleResolutionResult {
+};
+
+/**
+ * The refusal of a saving throw that doesn't answer its question, such as one
+ * of another creature or without its area. Its roller has nothing to decide:
+ * once it is asked, the answer is accepted, and no later one can correct it.
+ * The subject's owner, which checks the creatures and the area, reads the roll
+ * as it stands.
+ */
+function savingThrowRefusal({
+  resolutionInput,
+  decision: { fillIndex, state },
+  resolvePrefix,
+}: D20TestRerollDecisionInput): BattleResolutionResult | undefined {
+  const { fills } = resolutionInput;
+  if (fills[fillIndex]?.kind !== "savingThrowOutcome") return undefined;
+  const standing = resolvePrefix({
+    ...resolutionInput,
+    state,
+    fills: fills.slice(0, fillIndex + 1),
+  });
+  return standing.tag === "invalid"
+    ? invalidResult(resolutionInput.state, standing.reason, standing.message)
+    : undefined;
+}
+
+function resolveD20TestRerollDecisionHole(
+  input: D20TestRerollDecisionInput,
+): BattleResolutionResult {
   const pending = input.resolvePrefix({
     ...input.resolutionInput,
     state: input.decision.state,
@@ -836,12 +864,11 @@ export function resolveD20TestRerollFills(input: {
     };
   }
   if (validation.tag === "decisionsRequired") {
+    const asked = { ...input, decision: validation };
     return {
       tag: "settled",
-      result: resolveD20TestRerollDecisionHole({
-        ...input,
-        decision: validation,
-      }),
+      result:
+        savingThrowRefusal(asked) ?? resolveD20TestRerollDecisionHole(asked),
     };
   }
   const successWindow = abilityCheckSuccessWindow({

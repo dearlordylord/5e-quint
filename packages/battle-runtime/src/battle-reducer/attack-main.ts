@@ -82,6 +82,7 @@ import {
   attackRollHole,
   attackRollModeMatches,
   attackRollModeStands,
+  attackRollRerollMode,
   attackRollModeWithOptionalOngoingFeature,
   attackRollOngoingFeatureActivationProfile,
   attackRollOngoingFeatureActivations,
@@ -188,6 +189,7 @@ import {
 } from "./attack-resolvers.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenAttackHitReactionWindow,
   maybeOpenSightReactionWindow,
   maybeOpenSaveFailedAtPrimaryAttackDamageWindow,
   type SaveFailedAtDamage,
@@ -2366,10 +2368,14 @@ function resolveSelectedAttackBeforeDamage<
     activatedOngoingFeatureProfile,
   );
 
-  const resolvedRequiredRollMode = attackRollModeAfterBrutalStrike(
-    requiredRollMode,
-    brutalStrikeSelected,
-  );
+  const resolvedRequiredRollMode = attackRollRerollMode({
+    roll: fillSet.attackRoll,
+    requiredMode: attackRollModeAfterBrutalStrike(
+      requiredRollMode,
+      brutalStrikeSelected,
+    ),
+    hitReactionsAreDone: input.handledInterruptTrigger === "attackHit",
+  });
   const attackRollModeWasEstablishedBeforeReplay =
     input.replayingInterruptedProcedure === true ||
     replayingChosenBrutalStrikeRoll;
@@ -2457,15 +2463,16 @@ function resolveSelectedAttackBeforeDamage<
     input.attackHitOrderProgress === undefined &&
     input.handledInterruptTrigger !== "attackHit"
   ) {
-    const reactionWindow = maybeOpenSightReactionWindow(
-      stateWithThrownWeaponReleasedPendingContinuation({
+    const reactionWindow = maybeOpenAttackHitReactionWindow({
+      stateBeforeRoll: input.state,
+      stateAfterRoll: stateWithThrownWeaponReleasedPendingContinuation({
         state: attackRolledState,
         attackerId,
         attack,
         facts: fillSet.targetSpatialFacts,
         subject: input.subject,
       }),
-      {
+      frame: {
         trigger: "attackHit",
         attackRollHoleId: ATTACK_ROLL_HOLE_ID,
         attackRollDependentFillHoleIds: [],
@@ -2496,9 +2503,9 @@ function resolveSelectedAttackBeforeDamage<
           fills: attackFillsForAttackHitReplay(input.fills),
         },
       },
-      input.handledInterruptTrigger,
-      input.battleObserverSenses,
-    );
+      handledInterruptTrigger: input.handledInterruptTrigger,
+      battleObserverSenses: input.battleObserverSenses,
+    });
     if (reactionWindow !== null) {
       return reactionWindow;
     }
@@ -5663,6 +5670,7 @@ function resolveAdditionalWeaponAttackRoll(input: {
     };
   }
   const { requiredRollMode } = input;
+  const hitReactionsAreDone = input.handledInterruptTrigger === "attackHit";
   const { name } = additionalWeaponAttackMessages(input.family.kind);
   /* v8 ignore start -- @preserve -- Malformed fill: an additional-weapon-attack roll must satisfy the admitted d20 result schema. */
   if (!attackRollResultIsValid(attackRoll.value)) {
@@ -5692,7 +5700,7 @@ function resolveAdditionalWeaponAttackRoll(input: {
     !attackRollModeStands({
       roll: attackRoll.value,
       requiredMode: requiredRollMode,
-      handledInterruptTrigger: input.handledInterruptTrigger,
+      hitReactionsAreDone,
     })
   ) {
     return {
@@ -5727,7 +5735,11 @@ function resolveAdditionalWeaponAttackRoll(input: {
     attackerId: input.subject.actorId,
     attackRollHoleId: input.attackRollHole.holeId,
     attackRoll: attackRoll.value,
-    requiredRollMode,
+    requiredRollMode: attackRollRerollMode({
+      roll: attackRoll.value,
+      requiredMode: requiredRollMode,
+      hitReactionsAreDone,
+    }),
     misses: (roll) => !hits(roll),
   });
   if (afterRoll.tag === "decisionsRequired") {
@@ -6368,9 +6380,10 @@ function followUpAttackHitReactionWindow(
   if (!rolled.hit || input.handledInterruptTrigger === "attackHit") {
     return null;
   }
-  return maybeOpenSightReactionWindow(
-    rolled.state,
-    {
+  return maybeOpenAttackHitReactionWindow({
+    stateBeforeRoll: input.state,
+    stateAfterRoll: rolled.state,
+    frame: {
       trigger: "attackHit",
       attackRollHoleId: prepared.attackRoll.fill.holeId,
       attackRollDependentFillHoleIds: [],
@@ -6411,9 +6424,9 @@ function followUpAttackHitReactionWindow(
         ),
       },
     },
-    input.handledInterruptTrigger,
-    input.battleObserverSenses,
-  );
+    handledInterruptTrigger: input.handledInterruptTrigger,
+    battleObserverSenses: input.battleObserverSenses,
+  });
 }
 
 /**

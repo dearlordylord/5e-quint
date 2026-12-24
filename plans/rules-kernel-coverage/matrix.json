@@ -21,16 +21,16 @@
     }
   },
   "battleHoleFrontierSummary": {
-    "total": 254,
+    "total": 256,
     "bySubject": {
-      "battle-hole-family": 131,
-      "battle-fill-kind": 76,
+      "battle-hole-family": 132,
+      "battle-fill-kind": 77,
       "battle-subject-kind": 47
     },
     "byClassification": {
       "semantic-frontier": 189,
       "deterministic-boundary-projection": 0,
-      "table-owned-fact": 65,
+      "table-owned-fact": 67,
       "unsupported-dead-branch": 0
     }
   },
@@ -10875,6 +10875,15 @@
       "classification": "table-owned-fact",
       "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
       "followUpTaskIds": [],
+      "holeKind": "targetSpatialFacts",
+      "id": "BattleNoSpellLeapTargetFactsHole",
+      "reason": "Whether any creature is within 30 feet of a leaping spell's last target is table spatial evidence. The answer that nobody is ends the spell after the damage it has dealt; the reducer measures no distance.",
+      "subject": "battle-hole-family"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": ["BATTLE.TABLE.HOLE_FACT_BOUNDARIES"],
+      "followUpTaskIds": [],
       "holeKind": "objectTargetChoice",
       "id": "BattleObjectTargetChoiceHole",
       "reason": "Object target identity, Armor Class, ignition, and object-damage disposition are caller/table object facts, not durable rules-kernel object-world state.",
@@ -13002,6 +13011,19 @@
       "followUpTaskIds": [],
       "id": "compelledDropPosition",
       "reason": "The Table gives the position for the identified item. Battle accepts one answer for that Command effect and item, grounds the held copy, and continues the compelled turn ending.",
+      "subject": "battle-fill-kind"
+    },
+    {
+      "classification": "table-owned-fact",
+      "coveredByObligationIds": [
+        "BATTLE.TABLE.HOLE_FACT_BOUNDARIES",
+        "BATTLE.COMMAND.OPTION_AND_NEXT_TURN",
+        "BATTLE.SPELL.SPIRITUAL_WEAPON_ATTACK_PROXY"
+      ],
+      "fillKind": "notTaken",
+      "followUpTaskIds": [],
+      "id": "notTaken",
+      "reason": "The table rules that a creature that has to move has nowhere to go, or that an optional spell attack isn't made.",
       "subject": "battle-fill-kind"
     },
     {

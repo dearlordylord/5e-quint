@@ -77,6 +77,9 @@ export function releaseReadiedSpellAfterHit(input: {
   readonly invocation: Parameters<
     typeof requireCharacterSpellProcedureRefForTest
   >[2];
+  readonly characterUnitRefs?: NonNullable<
+    Parameters<typeof characterSeed>[0]["characterUnitRefs"]
+  >;
 }) {
   const session = startBattleSessionRight({
     battleId: input.battleIdValue,
@@ -88,6 +91,9 @@ export function releaseReadiedSpellAfterHit(input: {
         attack: null,
         classLevel: 5,
         spellcasting: wizardSpellcasting(input.spells),
+        ...(input.characterUnitRefs === undefined
+          ? {}
+          : { characterUnitRefs: input.characterUnitRefs }),
       }),
       skeletonCreatureInit({ initiative: 10 }),
     ],

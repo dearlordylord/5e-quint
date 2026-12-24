@@ -415,7 +415,7 @@
       "module/binding:resolveSaveGateConditionSpellAct": 24,
       "module/binding:resolveSaveGateDamageSpellAct": 72,
       "module/binding:resolveSaveGatedConditionWithRepeatSpellAct": 14,
-      "module/binding:resolveSavingThrowOutcomes": 60,
+      "module/binding:resolveSavingThrowOutcomes": 47,
       "module/binding:saveMetamagicSelectionState": 30,
       "module/binding:validateForcedMovementCubeBurstAreaEffect": 13,
       "module/binding:validatePostSaveAreaEffect": 9,
@@ -571,8 +571,7 @@
     "packages/character-battle-runtime/src/battle-character-build-projection.ts": {
       "module/binding:bookOfShadowsSpellAccess": 15,
       "module/binding:characterBattleLoadoutFromBuild": 9,
-      "module/binding:characterPactBladeBondedWeaponItemId": 13,
-      "module/binding:featurePreparedSpellAccess": 11
+      "module/binding:characterPactBladeBondedWeaponItemId": 13
     },
     "packages/character-battle-runtime/src/battle-creature-init.ts": {
       "module/binding:battleCreatureInitFromCharacterBuild/call:Result.gen:argument-0": 28,
@@ -711,8 +710,7 @@
       "module/binding:characterSheetResources": 20,
       "module/binding:layOnHandsHealingPoolResourceForUnit": 16,
       "module/binding:recoverSorceryPointsWithSorcerousRestoration": 9,
-      "module/binding:resourceExpendituresFromInput": 13,
-      "module/binding:useRangerTirelessTemporaryHitPoints": 9
+      "module/binding:resourceExpendituresFromInput": 13
     },
     "packages/character-sheet-runtime/src/restoration-death-spells.ts": {
       "module/binding:raiseDeadProfileForSpell": 10,

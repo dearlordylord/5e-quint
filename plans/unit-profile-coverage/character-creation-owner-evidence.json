@@ -2978,13 +2978,13 @@
     "srd521:classes:level-1:class-feature-grant:warlock_eldritch_invocations": {
       "taskId": "L1C-WARLOCK-PACT-MAGIC-ADVANCEMENT",
       "profile": "all-level Warlock Eldritch Invocation choice and advancement support profile",
-      "summary": "Eldritch Invocations are discovered from the Warlock feature-choice Surface record and the runtime SRD invocation option catalog, filled through the eldritch_invocations support profile, finalized as selected invocation ownership, and advanced through the CharacterBuild class-level gain boundary. Warlock-level gains derive counts from the Surface Warlock Invocations column, replacement validates final prerequisites and prerequisite-retention lockout, non-Repeatable duplicate selections are rejected, and invocation options are not treated as retained Unit refs. Warlock cantrip prerequisites consume the CharacterBuild Pact Magic cantrip facts after Warlock class-level gains apply Pact Magic cantrip changes.",
+      "summary": "Eldritch Invocations are discovered from the Warlock feature-choice Surface record and the runtime SRD invocation option catalog, filled only with an option that the question offers at the Warlock level and for the chosen Warlock cantrips, finalized as selected invocation ownership, and advanced through the CharacterBuild class-level gain boundary. Warlock-level gains derive counts from the Surface Warlock Invocations column, replacement validates final prerequisites and prerequisite-retention lockout, non-Repeatable duplicate selections are rejected, and invocation options are not treated as retained Unit refs. Warlock cantrip prerequisites consume the CharacterBuild Pact Magic cantrip facts after Warlock class-level gains apply Pact Magic cantrip changes.",
       "discovery": [
         "packages/character-creation-runtime/src/discovery.ts:classFeatureGrantChoiceHoles",
         "packages/character-creation-runtime/src/eldritch-invocations.ts:eldritchInvocationCreationChoiceOptions"
       ],
       "fill": [
-        "packages/character-creation-runtime/src/support-gates.ts:CHARACTER_CREATION_SUPPORT_PROFILE.unitOptionIdsByChoiceKey",
+        "packages/character-creation-runtime/src/support-gates.ts:supportedHoleOptionIds",
         "packages/character-creation-runtime/src/fill-reducer.ts:applyUnitFill"
       ],
       "finalization": [
@@ -3006,7 +3006,7 @@
         "packages/character-creation-runtime/src/index.test.ts:enforces duplicate invocation selection identity for Repeatable and non-Repeatable invocations",
         "packages/character-creation-runtime/src/index.test.ts:checks invocation cantrip prerequisites against Pact Magic facts after a Warlock cantrip gain",
         "packages/character-creation-runtime/src/warlock-creation-invocations.test.ts:a Warlock created at level 7 advances to 8 and matches one created at 8",
-        "packages/character-creation-runtime/src/warlock-creation-invocations.test.ts:creation and advancement refuse Thirsting Blade without Pact of the Blade",
+        "packages/character-creation-runtime/src/warlock-creation-invocations.test.ts:finalization and advancement refuse Thirsting Blade without Pact of the Blade",
         "packages/character-creation-runtime/src/warlock-creation-invocations.test.ts:refuses to finalize a Warlock whose invocation count the question can't offer"
       ]
     },

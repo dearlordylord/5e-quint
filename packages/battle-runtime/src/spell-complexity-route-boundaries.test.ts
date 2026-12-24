@@ -27,6 +27,7 @@ import {
   GRAPPLE_OUTCOME_HOLE_ID,
 } from "./battle-reducer/battle-runtime-protocol.ts";
 import {
+  ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
   CUNNING_STRIKE_END_TURN_COVER_HOLE_ID,
   CUNNING_STRIKE_OPTION_HOLE_ID,
@@ -627,6 +628,28 @@ describe("battle replay and spell route frontiers", () => {
     });
   });
 
+  test("declines a redirect without a target, and not once its target is named", () => {
+    const state = fighterVsGoblinBattle();
+    const used = {
+      ...malformedUnitDecisionFill(
+        ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID,
+      ),
+      value: "use",
+    } as const;
+    const target = malformedTargetChoiceFill(
+      ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
+    );
+    const declined = malformedUnitDecisionFill(target.holeId);
+    expect(attackFillSet([used, declined], fighterId, state).tag).not.toBe(
+      "invalid",
+    );
+    expect(attackFillSet([used, target, declined], fighterId, state)).toEqual({
+      tag: "invalid",
+      message:
+        "Only a chosen use whose target isn't named yet can be declined at its target question.",
+    });
+  });
+
   test("rejects special attack parser duplicate and contradiction frontiers", () => {
     const state = fighterVsGoblinBattle();
 
@@ -1190,6 +1213,7 @@ describe("save-gate outcome validation frontiers", () => {
         metamagicApplications: undefined,
         targetId: undefined,
         storedGlyphRelease: false,
+        battleObserverSenses: undefined,
       }),
     ).toEqual({
       tag: "ok",
@@ -1206,6 +1230,7 @@ describe("save-gate outcome validation frontiers", () => {
         metamagicApplications: [careful],
         targetId: undefined,
         storedGlyphRelease: false,
+        battleObserverSenses: undefined,
       }),
     ).toMatchObject({ tag: "needsHoles" });
     expect(
@@ -1217,6 +1242,7 @@ describe("save-gate outcome validation frontiers", () => {
         metamagicApplications: [heightened],
         targetId: undefined,
         storedGlyphRelease: false,
+        battleObserverSenses: undefined,
       }),
     ).toMatchObject({ tag: "needsHoles" });
   });

@@ -28,20 +28,36 @@ export function tableFactInputInstructions(
 ): readonly string[] {
   return [
     ...requestedFactInstructions(hole),
-    ...("damageTakenReactionRequests" in hole &&
-    hole.damageTakenReactionRequests !== undefined
-      ? [DAMAGE_TAKEN_REACTION_INSTRUCTION]
-      : []),
-    ...(spellTargetRequest(hole)?.endsReactionIfImpossible === true
-      ? [IMPOSSIBLE_READIED_SPELL_INSTRUCTION]
-      : []),
-    ...("compelledRoute" in hole && hole.compelledRoute !== undefined
-      ? [COMPELLED_ROUTE_INSTRUCTION]
-      : []),
-    ...(battleHoleAcceptsNotTaken(hole) ? [NOT_TAKEN_INSTRUCTION] : []),
-    ...(targetQuestionAcceptsDecline(hole) ? [NO_TARGET_INSTRUCTION] : []),
+    ...FACT_INSTRUCTIONS.flatMap(({ applies, instruction }) =>
+      applies(hole) ? [instruction] : [],
+    ),
   ];
 }
+
+/** What a question of any kind can ask of the table beside its own facts. */
+const FACT_INSTRUCTIONS: readonly {
+  readonly applies: (hole: BattleHole) => boolean;
+  readonly instruction: string;
+}[] = [
+  {
+    applies: (hole) =>
+      "damageTakenReactionRequests" in hole &&
+      hole.damageTakenReactionRequests !== undefined,
+    instruction: DAMAGE_TAKEN_REACTION_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      spellTargetRequest(hole)?.endsReactionIfImpossible === true,
+    instruction: IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      "compelledRoute" in hole && hole.compelledRoute !== undefined,
+    instruction: COMPELLED_ROUTE_INSTRUCTION,
+  },
+  { applies: battleHoleAcceptsNotTaken, instruction: NOT_TAKEN_INSTRUCTION },
+  { applies: targetQuestionAcceptsDecline, instruction: NO_TARGET_INSTRUCTION },
+];
 
 /** Whether a use that was already chosen can still be declined here, for want of a target. */
 export function targetQuestionAcceptsDecline(hole: BattleHole): boolean {
