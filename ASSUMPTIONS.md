@@ -3527,7 +3527,10 @@ used. When the answer reports its d20 roll and a reroll, the reroll must keep th
 roll mode of the check's own ability if the reported roll shows that mode, and
 otherwise the roll mode of Strength if the reported roll shows that one. Armor
 that gives Disadvantage on Dexterity (Stealth) checks doesn't reach the Strength
-(Stealth) check.
+(Stealth) check. The question's roll modifiers are listed by skill, so a modifier
+that names another ability, such as Pass without Trace's +10 to Dexterity
+(Stealth) checks, is listed too; the host is told to leave it out of the Strength
+check.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md:284`, "Level 3: Primal
 Knowledge": "whenever you make an ability check using one of the following
@@ -3536,26 +3539,33 @@ ability". `.references/srd-5.2.1/classes.md:246`, "Rage": "You have Advantage on
 Strength checks". `.references/srd-5.2.1/equipment.md:457`: "the wearer has
 Disadvantage on Dexterity (Stealth) checks." The text doesn't say how the choice
 is reported. The table rolls and adds the modifier, so the model takes the
-choice from the roll it reports, as it does for a Grapple target's Strength or
-Dexterity save.
+choice from the roll it reports. It checks the roll mode only when a reroll is
+reported, as for any other check. A Grapple target's Strength or Dexterity save
+is also taken from its roll, but its roll mode is always checked.
 
 [Offer](packages/battle-runtime/src/battle-reducer/ability-check-ability-substitution.ts) ·
 [Admission](packages/battle-runtime/src/unit-feature-support.ts).
 
-## A185: Countercharm is offered on the failed save itself, and only where the save names its condition
+## A185: Countercharm is offered on the failed save itself, for a spell's first save, and rerolls it once
 
 **Assumption:** Countercharm is offered as a reroll on the saving throw's own
 outcome, after the table states the save failed and before the save's effect
-applies. It is offered only on a spell save whose failure surely applies
+applies. It is offered only on a spell's first save whose failure surely applies
 Charmed or Frightened (a fixed failed-save condition, as for Charm Person or
-Fear). Other saves, such as a repeat save at the end of a turn, an area control
-save (Hypnotic Pattern), a save where the caster later chooses the condition,
-or a stat block action, do not offer it yet. When the Bard is not the creature
-that failed, the Bard states that the creature is within 30 feet, because the
-battle has no positions. The new roll has Advantage, and a Disadvantage on the
-save cancels it, so the new roll is then one d20. The Bard takes one Reaction
-for one roll; other Bards can still take theirs for other creatures in the
-same area.
+Fear). These run in a battle and don't offer it yet: Hypnotic Pattern, Abjure
+Foes, Turn Undead, and the repeated saves of Fear, Dominate Beast and
+Compulsion. When the Bard is not the creature that failed, the Bard states that
+the creature is within 30 feet, because the battle has no positions.
+
+The whole save is rolled again: two d20s with Advantage, or one d20 when a
+Disadvantage on the save cancels it. The new roll stands.
+
+One save is rerolled this way at most once. The question lists every Bard who
+could react, and one of them takes it or all decline together. When the new roll
+fails too, a second Bard can't react to the same save, though the rules would
+let them. The Bard takes one Reaction for one roll; a second Bard can still take
+theirs for another creature in the same area. A Bard who declined and then spent
+the Reaction on something else has still declined.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md:914-916`, "Level 7:
 Countercharm": "If you or a creature within 30 feet of you fails a saving throw
@@ -3563,10 +3573,16 @@ against an effect that applies the Charmed or Frightened condition, you can take
 a Reaction to cause the save to be rerolled, and the new roll has Advantage."
 `.references/srd-5.2.1/playing-the-game.md:409`: "If circumstances cause a roll
 to have both Advantage and Disadvantage, the roll has neither of them, and you
-roll one d20." The text doesn't say whether the Reaction opens its own window
+roll one d20." `.references/srd-5.2.1/playing-the-game.md:413` lets a feature
+that rerolls a d20 replace only one die of a roll with Advantage. Countercharm
+says that "the save" is rerolled and that "the new roll has Advantage", so both
+dice are rolled. The text doesn't say whether the Reaction opens its own window
 or comes with the save, so the model offers it with the save's other rerolls
-(Indomitable, Heroic Inspiration). Only the save holes that state their failed
-condition can tell whether the effect applies Charmed or Frightened.
+(Indomitable, Heroic Inspiration). The engine also has a Reaction window for a
+failed save, which readied spells use; it doesn't name the conditions of the
+save, and the offer isn't made there yet. Only the first save of a spell says in
+its question which condition a failure surely applies, in the field that opens
+the offer.
 
 [Reroll](packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts) ·
 [Save conditions](packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts).

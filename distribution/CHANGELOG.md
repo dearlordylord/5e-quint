@@ -63,17 +63,23 @@
 - Added: a raging Barbarian of level 3 or higher is offered Strength, with Rage's
   Advantage, for a battle check with Acrobatics, Intimidation, Perception,
   Stealth or Survival (Primal Knowledge): Hide, Search, an Acrobatics check to
-  escape a Grapple, and any other check of those skills that a battle asks for. The question lists it under
-  `abilitySubstitutions`; the answer is still the total (ASSUMPTIONS A184).
+  escape a Grapple, and any other check of those skills that a battle asks for.
+  The question lists it under `abilitySubstitutions` with the roll mode it has
+  with Strength; the answer is still the total (ASSUMPTIONS A184). Over MCP only
+  the escape can be played yet: no tool input says where a creature can hide, so
+  a battle there offers neither Hide nor Search.
 - Added: a Bard of level 7 has Countercharm. When the Bard or another creature
   fails the save of a spell that makes it Charmed or Frightened, the save's
   question is asked again with the new `failedSavingThrowReactionRerolls`: the
   Bard can take a Reaction to reroll the save, and the new roll has Advantage
   unless a Disadvantage cancels it. The new roll stands. For another creature,
   the answer says `reactorWithinRange: true`, the table's word that it is within
-  30 feet. The question's new `failedSaveConditions` names the conditions a failed
-  save applies. Repeat saves, Hypnotic Pattern and stat block actions don't offer
-  it yet.
+  30 feet. One save is rerolled this way once, so a second Bard can't react to the
+  same save. The question's new `failedSaveConditions` names the conditions a
+  failed save surely applies; without it the question doesn't say, and the effect
+  can still apply one. Hypnotic Pattern, Abjure Foes, Turn Undead and the repeated
+  saves of Fear, Dominate Beast and Compulsion don't offer it yet (ASSUMPTIONS
+  A185).
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as
