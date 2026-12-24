@@ -12,7 +12,7 @@ import {
   greataxeBarbarianAndOgres,
   hordeBreakerRangerAndOgres,
   monkAndHillGiant,
-} from "./damage-reaction-battle.test-support.ts";
+} from "./attack-sequence-battle.test-support.ts";
 import {
   type Answer,
   type Json,

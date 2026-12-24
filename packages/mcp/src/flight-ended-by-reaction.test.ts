@@ -14,7 +14,7 @@ import {
   dragonbornAnd,
   fliesAwayFrom,
   flyCasterAndTwoOgres,
-} from "./damage-reaction-battle.test-support.ts";
+} from "./attack-sequence-battle.test-support.ts";
 import {
   type Answer,
   BARBARIAN,

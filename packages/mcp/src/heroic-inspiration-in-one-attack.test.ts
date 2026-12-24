@@ -8,7 +8,7 @@ import {
   noting,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
-import { inspiredFighterAndMonk } from "./damage-reaction-battle.test-support.ts";
+import { inspiredFighterAndMonk } from "./attack-sequence-battle.test-support.ts";
 import {
   type Answer,
   FIGHTER,
