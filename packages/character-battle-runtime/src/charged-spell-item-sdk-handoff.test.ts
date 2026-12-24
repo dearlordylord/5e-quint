@@ -17,7 +17,7 @@ import {
 } from "@dnd/battle-runtime";
 import { characterSheetCurrentHp } from "@dnd/character-sheet-runtime";
 import { unitId } from "@dnd/shared/game-facts";
-import { movementFeet } from "@dnd/shared/types";
+import { abilityScore, movementFeet } from "@dnd/shared/types";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import { Option, Result } from "effect";
@@ -280,10 +280,14 @@ describe("a wand that casts a spell for its charges", () => {
     ["magic_item_wand_of_fireballs", "fireball"],
     ["magic_item_wand_of_lightning_bolts", "lightning_bolt"],
   ])("%s uses its own DC and no Spell Slot", (wand, spellId) => {
-    const { session } = chargedItemBattle(wizard(spellId), {
-      ...fireballs(7),
-      item: wand,
-    });
+    const build = wizard(spellId);
+    const { session } = chargedItemBattle(
+      {
+        ...build,
+        abilityScores: { ...build.abilityScores, int: abilityScore(16) },
+      },
+      { ...fireballs(7), item: wand },
+    );
     expect(
       itemCasts(session).map(({ act, invocation }) => ({
         spellId: invocation.spellId,
@@ -309,7 +313,7 @@ describe("a wand that casts a spell for its charges", () => {
     expect(
       requireHoleFromList(ownCasting?.initialHoles ?? [], "savingThrowOutcome")
         .dc,
-    ).toEqual({ kind: "caster_spell_save_dc" });
+    ).toEqual({ kind: "fixed", dc: 14 });
   });
 
   test("a Fireball from the wand grows with its charges and leaves the Spell Slots alone", () => {

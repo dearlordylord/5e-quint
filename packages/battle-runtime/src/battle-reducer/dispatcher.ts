@@ -60,7 +60,11 @@ import {
   resolveFallDamageLandingSubject,
   resolveGrantedFlightEndSubject,
 } from "./environmental-fall-procedures.ts";
-import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
+import {
+  currentInterruptFrame,
+  isActiveInterruptSubject,
+  snapshotBattle,
+} from "./battle-snapshot.ts";
 import { resolveMeleeHitRetaliatoryDamage } from "./melee-hit-retaliatory-damage.ts";
 import { withEndedOngoingFeatureFlightFallCleanup } from "./ended-ongoing-feature-flight-fall-cleanup.ts";
 export {
@@ -1335,12 +1339,17 @@ function committedBattleSubjectContinuationMatchesSubject(
   );
 }
 
+/**
+ * An open Multiattack holds back what its monster would start next, not a
+ * Reaction taken meanwhile.
+ */
 function statBlockMultiattackObligationBlocksSubject(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): boolean {
   return (
     options.readiedActionActorId === undefined &&
+    !isActiveInterruptSubject(input.state, input.subject) &&
     currentActorHasOpenStatBlockMultiattackDispatch(input.state) &&
     !subjectAllowedDuringStatBlockMultiattackDispatch(
       input.state,

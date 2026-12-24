@@ -15,6 +15,10 @@ import {
   type HeroicInspiration,
   unitId as parseSharedUnitId,
 } from "@dnd/shared/game-facts";
+import {
+  magicSuppressionEmanationEffectTemplateForTest,
+  magicSuppressionEmanationMembershipForTest,
+} from "./antimagic-field.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   assertBattleSnapshotCodecRoundTripForTest,
@@ -99,7 +103,7 @@ import {
 } from "./battle-reducer/metamagic-support.ts";
 import {
   resolveAreaSaveMetamagicFills,
-  saveMetamagicSelectionState,
+  spellSaveSelectionState,
 } from "./battle-reducer/spells-resolve-save-gates.ts";
 import { supportedSpellActs } from "./battle-reducer/spells-profiles.ts";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
@@ -109,6 +113,7 @@ import {
   battleId,
   characterSeed,
   combatantId,
+  battleStateWithAllocatedEffectForTest,
   damageRollFillWithGroups,
   fighterId,
   fighterVsGoblinBattle,
@@ -116,6 +121,7 @@ import {
   goblinId,
   innateSorceryResource,
   requireCharacterSpellProcedureRefForTest,
+  requireHole,
   requireResolved,
   resolveBattleSubject,
   resolveBattleSubjectUncheckedForTest,
@@ -3994,7 +4000,7 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
 const SAVE_CONDITION_METAMAGIC_SORCERY_POINTS = resourceCount(2);
 const CAREFUL_SAVE_CONDITION_PROTECTED_TARGET_ID = fighterId;
 const CAREFUL_SPELL_PROTECTED_TARGET_MUST_SUCCEED_MESSAGE =
-  "Careful Spell protected targets must be non-caster spell targets that succeed on the saving throw without rolling.";
+  "Each protected creature the spell affects must succeed on the saving throw without rolling.";
 type SaveConditionExpectedEffect =
   | Pick<
       Extract<BattleActiveEffect, { readonly kind: "conditionImmunity" }>,
@@ -4123,6 +4129,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
         fills: [],
         metamagicApplications: [heightenedOption],
         savingThrowOutcomes: undefined,
+        storedGlyphRelease: false,
       }),
     ).toMatchObject({
       tag: "needsHoles",
@@ -4196,6 +4203,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
         fills: [heightenedTarget, savingThrow],
         metamagicApplications: [heightenedOption],
         savingThrowOutcomes: savingThrow.value,
+        storedGlyphRelease: false,
       }),
     ).toMatchObject({
       tag: "ready",
@@ -4283,18 +4291,20 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
     );
 
     expect(
-      saveMetamagicSelectionState({
+      spellSaveSelectionState({
         state: session.state,
         actorId: wizardId,
         invocation,
         fills: [],
         metamagicApplications: [carefulOption],
         targetId: undefined,
+        storedGlyphRelease: false,
       }),
     ).toEqual({
       tag: "ok",
       carefulSpellProtectedTargetIds: [],
       heightenedSpellTargetId: undefined,
+      featureProtectedTargetIds: [],
     });
     expect(targetHoles.map((hole) => hole.label)).toEqual(["Spell target"]);
     expect(act.initialHoles).not.toEqual(
@@ -4501,57 +4511,59 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
     ).toEqual({ targetId: skeletonId, rollMode: "normal" });
   });
 
-  test("Heightened Spell rejects a disadvantaged target outside the affected spell targets", () => {
+  test.each([
+    { name: "the caster", targetId: wizardId },
+    {
+      name: "a creature that isn't in the battle",
+      targetId: combatantId("ogre one"),
+    },
+  ])("Heightened Spell refuses $name as it is chosen", ({ targetId }) => {
     const session = saveMetamagicBattle({
       knownOptions: [heightenedMetamagicOption()],
     });
-    const state = session.state;
-    const act = heightenedBurningHandsAct(session);
-    const heightenedHole = findHole(act.initialHoles, "targetChoice");
-    const heightenedTarget = targetFill(heightenedHole, fighterId);
-    const awaitingSave = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [heightenedTarget],
-    });
-    const saveHole = findHole(
-      awaitingSave.tag === "needsHoles"
-        ? battleResolutionHolesForTest(awaitingSave)
-        : [],
-      "savingThrowOutcome",
-    );
-
+    const { subject, initialHoles } = heightenedBurningHandsAct(session);
     expect(
       resolveBattleSubject({
-        state,
-        subject: act.subject,
-        fills: [
-          heightenedTarget,
-          {
-            kind: "savingThrowOutcome",
-            holeId: saveHole.holeId,
-            value: {
-              area: {
-                originAnchorId: wizardId,
-                affectedTargetIds: [skeletonId],
-              },
-              outcomes: [
-                {
-                  targetId: skeletonId,
-                  succeeded: true,
-                  withoutRoll: true as const,
-                },
-              ],
-            },
-          },
-        ],
+        state: session.state,
+        subject,
+        fills: [targetFill(findHole(initialHoles, "targetChoice"), targetId)],
       }),
     ).toMatchObject({
       tag: "invalid",
-      message:
-        "Heightened Spell disadvantaged target must be one affected target from the selected spell.",
+      message: `Choose 1 creature from: ${fighterId}, ${skeletonId}.`,
     });
-    expect(sorceryPointsRemaining(state)).toBe(resourceCount(4));
+  });
+
+  // ASSUMPTIONS.md A164.
+  test("a Heightened Spell target the spell turns out not to affect leaves the cast to finish", () => {
+    const session = saveMetamagicBattle({
+      knownOptions: [heightenedMetamagicOption()],
+    });
+    const { state } = session;
+    const { subject, initialHoles } = heightenedBurningHandsAct(session);
+    const target = targetFill(
+      findHole(initialHoles, "targetChoice"),
+      fighterId,
+    );
+    const save = savingThrowOutcomeFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: [target] }),
+        "savingThrowOutcome",
+      ),
+      [{ targetId: skeletonId, succeeded: false, withoutRoll: true }],
+    );
+    const damage = requireHole(
+      resolveBattleSubject({ state, subject, fills: [target, save] }),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [target, save, damageRollFillWithGroups(damage, [[4, 3, 2]])],
+      }),
+    );
+    expect(sorceryPointsRemaining(resolved.state)).toBe(resourceCount(2));
   });
 
   // ASSUMPTIONS.md A75: Careful Spell's automatic success is the exception to
@@ -5161,162 +5173,121 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
     expect(sorceryPointsRemaining(resolved.state)).toBe(resourceCount(3));
   });
 
-  test("Careful Spell rejects protected-target over-selection", () => {
+  test.each([
+    { name: "a repeated creature", targetIds: [fighterId, fighterId] },
+    { name: "no creature", targetIds: [] },
+    { name: "the caster", targetIds: [wizardId] },
+    {
+      name: "a creature that isn't in the battle",
+      targetIds: [combatantId("ogre one")],
+    },
+  ])("Careful Spell refuses $name as it is chosen", ({ targetIds }) => {
     const session = saveMetamagicBattle({
       knownOptions: [carefulMetamagicOption()],
     });
-    const state = session.state;
-    const act = carefulBurningHandsAct(session);
-    const protectedTargetsHole = findHole(act.initialHoles, "spellTargetList");
-    const protectedTargetsFill = {
-      kind: "spellTargetList" as const,
-      holeId: protectedTargetsHole.holeId,
-      value: {
-        targetIds: [
-          fighterId,
-          skeletonId,
-          combatantId("combatant:careful-extra-target-a"),
-          combatantId("combatant:careful-extra-target-b"),
-        ],
-      },
-      spatialFacts: [],
-    };
-    const awaitingSave = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [protectedTargetsFill],
-    });
-    const saveHole = findHole(
-      awaitingSave.tag === "needsHoles"
-        ? battleResolutionHolesForTest(awaitingSave)
-        : [],
-      "savingThrowOutcome",
-    );
-
+    const { subject, initialHoles } = carefulBurningHandsAct(session);
     expect(
       resolveBattleSubject({
-        state,
-        subject: act.subject,
+        state: session.state,
+        subject,
         fills: [
-          protectedTargetsFill,
           {
-            kind: "savingThrowOutcome",
-            holeId: saveHole.holeId,
-            value: {
-              area: {
-                originAnchorId: wizardId,
-                affectedTargetIds: [fighterId, skeletonId],
-              },
-              outcomes: [
-                {
-                  targetId: fighterId,
-                  succeeded: true,
-                  withoutRoll: true as const,
-                },
-                {
-                  targetId: skeletonId,
-                  succeeded: true,
-                  withoutRoll: true as const,
-                },
-              ],
-            },
+            kind: "spellTargetList",
+            holeId: findHole(initialHoles, "spellTargetList").holeId,
+            value: { targetIds },
+            spatialFacts: [],
           },
         ],
       }),
     ).toMatchObject({
       tag: "invalid",
-      message:
-        "Careful Spell protected target count must be between one and the caster's spellcasting ability modifier.",
+      message: `Choose 1 to 3 different creatures from: ${fighterId}, ${skeletonId}.`,
     });
   });
 
-  test("Careful Spell rejects duplicate protected targets", () => {
-    const session = saveMetamagicBattle({
+  test("Careful Spell doesn't offer a creature in an Antimagic Field", () => {
+    const open = saveMetamagicBattle({
       knownOptions: [carefulMetamagicOption()],
     });
-    const state = session.state;
-    const act = carefulBurningHandsAct(session);
-    const protectedTargetsHole = findHole(act.initialHoles, "spellTargetList");
-    const protectedTargetsFill = {
-      kind: "spellTargetList" as const,
-      holeId: protectedTargetsHole.holeId,
-      value: { targetIds: [fighterId, fighterId] },
-      spatialFacts: [],
-    };
-    const awaitingSave = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [protectedTargetsFill],
+    const session = battleRuntimeSessionForTest({
+      ...open,
+      state: battleStateWithAllocatedEffectForTest({
+        state: open.state,
+        ownerId: fighterId,
+        effect: magicSuppressionEmanationEffectTemplateForTest({
+          areaId: battleAreaId("field"),
+          aura: magicSuppressionEmanationMembershipForTest({
+            sourceCombatantId: fighterId,
+            originIncluded: true,
+            nonOriginCombatantIds: [],
+          }),
+        }),
+      }),
     });
-    const saveHole = findHole(
-      awaitingSave.tag === "needsHoles"
-        ? battleResolutionHolesForTest(awaitingSave)
-        : [],
-      "savingThrowOutcome",
+    const { choices } = findHole(
+      carefulBurningHandsAct(session).initialHoles,
+      "spellTargetList",
     );
-
-    const resolved = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [
-        protectedTargetsFill,
-        {
-          kind: "savingThrowOutcome",
-          holeId: saveHole.holeId,
-          value: {
-            area: {
-              originAnchorId: wizardId,
-              affectedTargetIds: [fighterId, skeletonId],
-            },
-            outcomes: [
-              {
-                targetId: fighterId,
-                succeeded: true,
-                withoutRoll: true as const,
-              },
-              {
-                targetId: skeletonId,
-                succeeded: true,
-                withoutRoll: true as const,
-              },
-            ],
-          },
-        },
-      ],
-    });
-
-    expect(resolved).toMatchObject({
-      tag: "invalid",
-      message: "Careful Spell protected targets must not repeat.",
-    });
+    expect(choices).not.toContain(fighterId);
+    expect(choices).toContain(skeletonId);
   });
 
-  test("Careful Spell rejects explicitly empty protected-target selections before spending resources", () => {
+  // ASSUMPTIONS.md A164.
+  test("a creature Careful Spell protects that the spell turns out not to affect leaves the cast to finish", () => {
     const session = saveMetamagicBattle({
       knownOptions: [carefulMetamagicOption()],
     });
-    const state = session.state;
-    const act = carefulBurningHandsAct(session);
-    const protectedTargetsHole = findHole(act.initialHoles, "spellTargetList");
-    const resolved = resolveBattleSubject({
-      state,
-      subject: act.subject,
-      fills: [
-        {
-          kind: "spellTargetList",
-          holeId: protectedTargetsHole.holeId,
-          value: { targetIds: [] },
-          spatialFacts: [],
-        },
-      ],
-    });
+    const { state } = session;
+    const { subject, initialHoles } = carefulBurningHandsAct(session);
+    const protection = spellTargetListFill(
+      findHole(initialHoles, "spellTargetList"),
+      [fighterId],
+    );
+    const save = savingThrowOutcomeFill(
+      requireHole(
+        resolveBattleSubject({ state, subject, fills: [protection] }),
+        "savingThrowOutcome",
+      ),
+      [{ targetId: skeletonId, succeeded: false, withoutRoll: true }],
+    );
+    const damage = requireHole(
+      resolveBattleSubject({ state, subject, fills: [protection, save] }),
+      "rolledDice",
+    );
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject,
+        fills: [
+          protection,
+          save,
+          damageRollFillWithGroups(damage, [[4, 3, 2]]),
+        ],
+      }),
+    );
+    expect(sorceryPointsRemaining(resolved.state)).toBe(resourceCount(3));
+    expect(resolved.state.combatants.get(fighterId)?.hp).toBe(
+      state.combatants.get(fighterId)?.hp,
+    );
+  });
 
-    expect(resolved).toMatchObject({
+  test("a single-target Careful Spell refuses its caster as the target", () => {
+    const session = dissonantWhispersMetamagicBattle(carefulMetamagicOption());
+    const { subject, initialHoles } = carefulSpellAct(
+      session,
+      spellId("dissonant_whispers"),
+    );
+    expect(
+      resolveBattleSubject({
+        state: session.state,
+        subject,
+        fills: [targetFill(findHole(initialHoles, "targetChoice"), wizardId)],
+      }),
+    ).toMatchObject({
       tag: "invalid",
       message:
-        "Careful Spell protected target count must be between one and the caster's spellcasting ability modifier.",
+        "Careful Spell protects a creature other than the caster: choose another target.",
     });
-    expect(sorceryPointsRemaining(state)).toBe(resourceCount(4));
   });
 
   test("Careful Spell requires enough unexpended Sorcery Points", () => {

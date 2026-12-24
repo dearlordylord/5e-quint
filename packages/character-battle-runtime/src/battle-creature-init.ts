@@ -1546,12 +1546,12 @@ function characterBattlePersistedUsesRemaining(
   });
   if (maxUses === undefined) {
     return battleCreatureInitIssue(
-      "Class feature use-count expenditure requires a finite battle resource cap.",
+      "Use-count expenditure requires a finite battle resource cap.",
     );
   }
   if (useCountExpenditure.expended > maxUses) {
     return battleCreatureInitIssue(
-      "Class feature use-count expenditure exceeds its battle resource cap.",
+      "Use-count expenditure exceeds its battle resource cap.",
     );
   }
   return Result.succeed(Number(maxUses) - Number(useCountExpenditure.expended));

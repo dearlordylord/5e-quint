@@ -1,3 +1,5 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.feature-failed-save-damage-roll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
@@ -81,6 +83,7 @@ import type {
   PassiveMechanics,
   SpeciesLineageChoiceMechanics,
   SpellDamageRollAbilityModifierMechanics,
+  SpellSaveProtectedCreaturesMechanics,
   StandardActionKind,
   AuthoredUnitSource,
   DcSource,
@@ -168,6 +171,8 @@ export const PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE =
   "passiveDamageResistance";
 export const SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE =
   "spellDamageRollAbilityModifier";
+export const SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE =
+  "spellSaveProtectedCreatures";
 export const ACROBATIC_MOVEMENT_SUPPORT_PROFILE = "acrobaticMovement";
 export const D20_TEST_DIE_MINIMUM_SUPPORT_PROFILE = "d20TestDieMinimum";
 export const CREATURE_SPACE_MOVEMENT_PERMISSION_SUPPORT_PROFILE =
@@ -396,6 +401,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   POTENT_CANTRIP_SUPPORT_PROFILE,
   CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE,
   SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
+  SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE,
   GRAPPLER_SUPPORT_PROFILE,
   BRUTAL_STRIKE_SUPPORT_PROFILE,
   RETALIATION_REACTION_ATTACK_SUPPORT_PROFILE,
@@ -1273,6 +1279,21 @@ export type BattleSpellDamageRollAbilityModifierSupportProfile = {
   readonly kind: typeof SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE;
   readonly spellDamageRollAbilityModifier: SpellDamageRollAbilityModifierProfile;
 };
+/**
+ * The spells whose saves the caster can protect chosen creatures from, and how
+ * many creatures a cast protects (SRD 5.2.1 classes.md: Sculpt Spells).
+ */
+export type SpellSaveProtectedCreaturesProfile = {
+  readonly spellFilter: {
+    readonly kind: "spellSchool";
+    readonly school: SpellSaveProtectedCreaturesMechanics["spellFilter"]["school"];
+  };
+  readonly maxCreatures: "onePlusSpellLevel";
+};
+export type BattleSpellSaveProtectedCreaturesSupportProfile = {
+  readonly kind: typeof SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE;
+  readonly spellSaveProtectedCreatures: SpellSaveProtectedCreaturesProfile;
+};
 export type GrapplerProfile = {
   readonly punchAndGrab: {
     readonly trigger: "attackActionUnarmedStrikeHitOnTurn";
@@ -1370,6 +1391,7 @@ export type BattleUnitSupportProfile =
   | BattlePotentCantripSupportProfile
   | BattleClassCantripDamageModifierSupportProfile
   | BattleSpellDamageRollAbilityModifierSupportProfile
+  | BattleSpellSaveProtectedCreaturesSupportProfile
   | BattleGrapplerSupportProfile
   | BattleBrutalStrikeSupportProfile
   | BattleRetaliationReactionAttackSupportProfile
@@ -1426,6 +1448,7 @@ export type BattleUnitSupportProfile =
       | "potentCantrip"
       | "classCantripDamageModifier"
       | "spellDamageRollAbilityModifier"
+      | "spellSaveProtectedCreatures"
       | "brutalStrike"
       | "retaliationReactionAttack"
       | "grappler"
@@ -2131,6 +2154,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   }
   supportProfiles.push(
     ...battleSpellDamageRollAbilityModifierSupportsForUnit(input.unit),
+    ...battleSpellSaveProtectedCreaturesSupportsForUnit(input.unit),
   );
 
   const passiveSpeedBonusSupport = battlePassiveSpeedBonusSupportForUnit(
@@ -2200,17 +2224,22 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     supportProfiles.push(lightExtraAttackDamageAbilityModifierSupport);
   }
 
-  const martialArtsAttackProjectionSupport =
-    battleMartialArtsAttackProjectionSupportForUnit(input.unit);
-  /* v8 ignore start -- @preserve -- Each focused hook reader owns malformed-shape conformance; this branch only translates its unsupported sentinel into the aggregate typed issue. */
-  if (martialArtsAttackProjectionSupport === "unsupported") {
-    return battleUnitSupportProfileIssue(
-      `Unsupported battle Martial Arts attack projection Unit hook: ${input.unit.id}.`,
-    );
+  const martialArtsAttackProjectionSupport = focusedUnitHookSupportProfiles(
+    battleMartialArtsAttackProjectionSupportForUnit(input.unit),
+    `Unsupported battle Martial Arts attack projection Unit hook: ${input.unit.id}.`,
+  );
+  if (Result.isFailure(martialArtsAttackProjectionSupport)) {
+    return Result.fail(martialArtsAttackProjectionSupport.failure);
   }
-  /* v8 ignore stop -- @preserve */
-  if (martialArtsAttackProjectionSupport === "martialArtsAttackProjection") {
-    supportProfiles.push(MARTIAL_ARTS_ATTACK_PROJECTION_SUPPORT_PROFILE);
+  supportProfiles.push(...martialArtsAttackProjectionSupport.success);
+
+  if (
+    battleUnarmedStrikeDamageTypeChoiceSupportForUnit(input.unit) ===
+    "unsupported"
+  ) {
+    return battleUnitSupportProfileIssue(
+      `Unsupported battle Unarmed Strike damage type choice Unit hook: ${input.unit.id}.`,
+    );
   }
 
   const attackActionAttackCountScalingSupport =
@@ -6025,6 +6054,36 @@ export function battleSpellDamageRollAbilityModifierSupportsForUnit(
   );
 }
 
+/**
+ * The battle support profile of a class feature that protects chosen
+ * creatures from a spell's save (SRD 5.2.1 classes.md: Sculpt Spells).
+ */
+export function battleSpellSaveProtectedCreaturesSupportsForUnit(
+  unit: AuthoredUnitSource,
+): readonly BattleSpellSaveProtectedCreaturesSupportProfile[] {
+  if (unit.kind !== "class_feature") return [];
+  const parts =
+    unit.mechanics.family === "composite"
+      ? unit.mechanics.parts
+      : [unit.mechanics];
+  return parts.flatMap((part) =>
+    part.family === "spell_save_protected_creatures"
+      ? [
+          {
+            kind: SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE,
+            spellSaveProtectedCreatures: {
+              spellFilter: {
+                kind: "spellSchool" as const,
+                school: part.spellFilter.school,
+              },
+              maxCreatures: "onePlusSpellLevel" as const,
+            },
+          },
+        ]
+      : [],
+  );
+}
+
 function spellDamageRollAbilityModifierSpellFilter(
   filter: SpellDamageRollAbilityModifierMechanics["spellFilter"],
 ): SpellDamageRollAbilityModifierSpellFilter {
@@ -6534,6 +6593,33 @@ export function martialArtsAttackProjectionProfileForUnit(
       },
     },
   };
+}
+
+/**
+ * SRD 5.2.1 Monk "Empowered Strikes": a passive grant names the damage type an
+ * Unarmed Strike can deal in place of its normal damage type.
+ */
+export function unarmedStrikeAlternateDamageTypeForUnit(
+  unit: AuthoredUnitSource,
+): "force" | null {
+  const support = battleUnarmedStrikeDamageTypeChoiceSupportForUnit(unit);
+  return support === "unsupported" ? null : support;
+}
+
+function battleUnarmedStrikeDamageTypeChoiceSupportForUnit(
+  unit: AuthoredUnitSource,
+): "force" | "unsupported" | null {
+  if (unit.kind !== "class_feature" || unit.mechanics.family !== "passive") {
+    return null;
+  }
+  const { condition, grants } = unit.mechanics;
+  const choice = grants.find(
+    (grant) => grant.kind === "grant_unarmed_strike_damage_type_choice",
+  );
+  if (choice === undefined) return null;
+  return condition === undefined && grants.length === 1
+    ? choice.damageTypeChoice[0]
+    : "unsupported";
 }
 
 function martialArtsAttackProjectionMechanicsForUnit(

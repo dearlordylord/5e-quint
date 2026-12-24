@@ -9680,7 +9680,7 @@ describe("Character Sheet battle handoff", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Class feature use-count battle capacity must match Character Sheet resource capacity.",
+          "Use-count battle capacity must match Character Sheet resource capacity.",
       },
     });
     const focusResource = characterBattleResourceForUnit(focusUnit);
@@ -9722,7 +9722,7 @@ describe("Character Sheet battle handoff", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Class feature use-count remaining uses exceed the battle resource cap during battle handoff.",
+          "Use-count remaining uses exceed the battle resource cap during battle handoff.",
       },
     });
   });
@@ -10268,7 +10268,7 @@ describe("Character Sheet battle handoff", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Class feature use-count battle resource requires matching Character Sheet resource capacity.",
+          "Use-count battle resource requires matching Character Sheet resource capacity.",
       },
     });
     expect(
@@ -10311,7 +10311,7 @@ describe("Character Sheet battle handoff", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Class feature use-count resources must carry finite remaining uses during battle handoff.",
+          "Use-count resources must carry finite remaining uses during battle handoff.",
       },
     });
 
@@ -10382,7 +10382,7 @@ describe("Character Sheet battle handoff", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Class feature use-count battle resource requires matching Character Sheet resource capacity.",
+          "Use-count battle resource requires matching Character Sheet resource capacity.",
       },
     });
 
@@ -10415,6 +10415,52 @@ describe("Character Sheet battle handoff", () => {
         message:
           "Druid Wild Shape must use a Character Sheet use-count resource during battle handoff.",
       },
+    });
+
+    // #1109: a limited use the sheet does not list must not come back unspent.
+    const unlistedTrait = {
+      ...unitLibrary.requireUnit("orc_adrenaline_rush"),
+      id: authoredUnitId("synthetic_adrenaline_rush"),
+      name: "Synthetic Adrenaline Rush",
+    } satisfies UnitRecord;
+    const unlistedTraitResource = characterBattleResourceForUnit(unlistedTrait);
+    if (!hasLimitedCharacterBattleResourceCap(unlistedTraitResource)) {
+      throw new Error("Expected finite synthetic species-trait resource.");
+    }
+    expect(
+      settle(
+        unlistedTrait,
+        {
+          resourcePoolRef: battleResourcePoolExecutionRefForTest(
+            "unlisted-species-trait",
+          ),
+          resource: unlistedTraitResource,
+          usedThisTurn: false,
+          usesRemaining: resourceCount(1),
+        },
+        parsedClassLevelsForTest("fighter", 1),
+      ),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { check: "useCountCapacityMissing" },
+    });
+
+    // Retaliation has no use limit, so the sheet has nothing to track.
+    expect(
+      settle(
+        unitLibrary.requireUnit("barbarian_retaliation"),
+        {
+          resourcePoolRef: battleResourcePoolExecutionRefForTest(
+            "unlimited-retaliation",
+          ),
+          resource: { kind: "use_count", cap: { kind: "unlimited" } },
+          usedThisTurn: false,
+        },
+        parsedClassLevelsForTest("barbarian", 10),
+      ),
+    ).toMatchObject({
+      _tag: "Success",
+      success: { resourceExpenditures: [] },
     });
   });
 });
@@ -12089,7 +12135,7 @@ describe("Character Build battle projection", () => {
           unitId: authoredUnitId("monk_monks_focus"),
           expended: resourceCount(99),
         },
-        "use-count expenditure exceeds",
+        "Use-count expenditure exceeds",
       ],
     ] as const) {
       expect(
@@ -12170,7 +12216,7 @@ describe("Character Build battle projection", () => {
         "Druid Wild Shape expenditure exceeds",
       );
       expect(multiplyInvalidResources.failure.message).toContain(
-        "use-count expenditure exceeds",
+        "Use-count expenditure exceeds",
       );
     }
 

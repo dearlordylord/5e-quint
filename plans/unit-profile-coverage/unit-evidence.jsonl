@@ -216,6 +216,9 @@
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/ranger-expertise-level9.test.ts","tag":"selected-identity-replay","taskId":"L19C-02-RANGER-EXPERTISE-GENERIC-OWNER"},"unitId":"ranger_ability_score_improvement_l8"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/battle-runtime-favored-enemy.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-CLASS-PALADINS-SMITE"},"unitId":"paladin_paladins_smite"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"B5-CLASS-FEATURE-IDENTITY-BATCH-2"},"unitId":"paladin_paladins_smite"}
+{"evidence":{"ownerPath":"packages/character-sheet-runtime/src/paladin-faithful-steed.test.ts","tag":"deterministic-admission-projection","taskId":"GH561-PALADIN-FAITHFUL-STEED"},"unitId":"paladin_faithful_steed"}
+{"evidence":{"ownerPath":"packages/character-sheet-runtime/src/resources.test.ts","tag":"deterministic-admission-projection","taskId":"GH561-PALADIN-FAITHFUL-STEED"},"unitId":"paladin_faithful_steed"}
+{"evidence":{"ownerPath":"packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"GH561-PALADIN-FAITHFUL-STEED"},"unitId":"paladin_faithful_steed"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/contact-patron.test.ts","tag":"deterministic-admission-projection","taskId":"L19C-04-CONTACT-PATRON-SHEET-SESSION"},"unitId":"warlock_contact_patron"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/contact-patron.test.ts","tag":"deterministic-admission-projection","taskId":"L19C-04-CONTACT-PATRON-SHEET-SESSION"},"unitId":"contact_other_plane"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/contact-patron.test.ts","tag":"selected-identity-replay","taskId":"L19C-04-CONTACT-PATRON-SHEET-SESSION"},"unitId":"warlock_contact_patron"}
@@ -748,3 +751,6 @@
 {"unitId":"black_tentacles","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-BLACK-TENTACLES","ownerPath":"packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts"}}
 {"unitId":"wall_of_fire","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-WALL-OF-FIRE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts"}}
 {"unitId":"wind_wall","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-WIND-WALL","ownerPath":"packages/battle-runtime/src/unit-profile-admission-wind-wall.test.ts"}}
+{"unitId":"wizard_sculpt_spells","evidence":{"tag":"deterministic-admission-projection","taskId":"L6-WIZARD-SCULPT-SPELLS","ownerPath":"packages/battle-runtime/src/sculpt-spells-runtime.test.ts"}}
+{"evidence":{"ownerPath":"packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts","tag":"deterministic-admission-projection","taskId":"GH569-MONK-EMPOWERED-STRIKES"},"unitId":"monk_empowered_strikes"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"GH569-MONK-EMPOWERED-STRIKES"},"unitId":"monk_empowered_strikes"}

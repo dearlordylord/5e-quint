@@ -2468,6 +2468,31 @@ type PotentCantripMechanicsCodec = Schema.Struct<
 export const PotentCantripMechanicsSchema: PotentCantripMechanicsCodec =
   Schema.Struct(potentCantripMechanicsFields);
 
+/**
+ * When the caster casts a spell of the school that makes other creatures save,
+ * they can choose some of those creatures. A chosen creature succeeds on its
+ * save without rolling and takes no damage where a success would halve it
+ * (SRD 5.2.1 classes.md: Sculpt Spells).
+ */
+const spellSaveProtectedCreaturesMechanicsFields = codecFields({
+  family: Schema.Literal("spell_save_protected_creatures"),
+  spellFilter: Schema.Struct({
+    kind: Schema.Literal("spell_school"),
+    school: SpellSchoolSchema,
+  }),
+  maxCreatures: Schema.Struct({
+    kind: Schema.Literal("one_plus_spell_level"),
+  }),
+  creatures: Schema.Literal("other_affected_creatures_caster_sees"),
+  savingThrow: Schema.Literal("automatic_success"),
+  successDamage: Schema.Literal("none_instead_of_half"),
+});
+type SpellSaveProtectedCreaturesMechanicsCodec = Schema.Struct<
+  typeof spellSaveProtectedCreaturesMechanicsFields
+>;
+export const SpellSaveProtectedCreaturesMechanicsSchema: SpellSaveProtectedCreaturesMechanicsCodec =
+  Schema.Struct(spellSaveProtectedCreaturesMechanicsFields);
+
 const weaponMasteryChoiceMechanicsFields = codecFields({
   family: Schema.Literal("weapon_mastery_choice"),
   choose: Schema.Union([PositiveIntegerSchema, ClassLevelChoiceCountSchema]),
@@ -2952,6 +2977,7 @@ const classFeatureMechanicsMembers = codecMembers(
   D20TestDieMinimumMechanicsSchema,
   SavingThrowProficiencyGrantMechanicsSchema,
   PotentCantripMechanicsSchema,
+  SpellSaveProtectedCreaturesMechanicsSchema,
   ClassCantripDamageAbilityModifierMechanicsSchema,
   PreparedSpellListExpansionMechanicsSchema,
   ResourceExchangesMechanicsSchema,
@@ -3040,6 +3066,7 @@ const wizardClassFeatureMechanicsMembers = codecMembers(
   ResourceRecoveryMechanicsSchema,
   WizardSpellbookLearningMechanicsSchema,
   PotentCantripMechanicsSchema,
+  SpellSaveProtectedCreaturesMechanicsSchema,
 );
 type WizardClassFeatureMechanicsCodec = Schema.Union<
   typeof wizardClassFeatureMechanicsMembers

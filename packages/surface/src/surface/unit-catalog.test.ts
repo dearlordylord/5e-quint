@@ -9034,6 +9034,147 @@ describe("SRD Unit catalog boundary", () => {
     });
   });
 
+  test("installs Paladin Faithful Steed as prepared Find Steed with one Long Rest free cast", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+
+    expect(result.catalog.requireUnit("class_paladin")).toMatchObject({
+      featureGrants: expect.arrayContaining([
+        { level: 5, unitId: "paladin_faithful_steed" },
+      ]),
+    });
+    expect(result.catalog.requireUnit("paladin_faithful_steed")).toEqual({
+      acquiredAtLevel: 5,
+      className: "paladin",
+      id: "paladin_faithful_steed",
+      kind: "class_feature",
+      mechanics: {
+        family: "passive",
+        grants: [
+          {
+            kind: "grant_spell_access",
+            mode: "prepared",
+            spellId: "find_steed",
+          },
+          {
+            count: 1,
+            kind: "grant_spell_free_casts",
+            resetCadence: "long_rest",
+            spellId: "find_steed",
+          },
+        ],
+      },
+      name: "Faithful Steed",
+      provenance: {
+        kind: "srd-5.2.1",
+        section: "classes.md#Level 5: Faithful Steed",
+      },
+    });
+    expect(result.catalog.requireUnit("find_steed")).toMatchObject({
+      kind: "spell",
+      name: "Find Steed",
+    });
+  });
+
+  test("publishes only Find Steed facts that the SRD states without a condition", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+
+    const slamDealing = (damageType: string) => ({
+      attacks: [
+        expect.objectContaining({
+          name: "Otherworldly Slam",
+          onHit: [
+            {
+              kind: "damage",
+              damageType,
+              // 1d8 plus the spell's level
+              amount: {
+                kind: "linear_per_level",
+                axis: "slot",
+                base: { dice: 1, dieSize: 8, flat: 2 },
+                perLevel: { flat: 1 },
+                startingAtLevel: 2,
+              },
+            },
+          ],
+        }),
+      ],
+    });
+    const findSteed = result.catalog.requireUnit("find_steed");
+    expect(findSteed).toMatchObject({
+      mechanics: {
+        creature: {
+          statBlock: {
+            // AC 10 + 1 per spell level, HP 5 + 10 per spell level
+            ac: { base: 12, perLevel: 1, startingAtLevel: 2 },
+            hp: { base: 25, perLevel: 10, startingAtLevel: 2 },
+          },
+        },
+        mode: {
+          options: [
+            { id: "celestial", overrides: { actions: slamDealing("radiant") } },
+            { id: "fey", overrides: { actions: slamDealing("psychic") } },
+            { id: "fiend", overrides: { actions: slamDealing("necrotic") } },
+          ],
+        },
+      },
+    });
+    // Taking its turn after the caster's and acting on its own hold only while
+    // the caster is Incapacitated; 0 Hit Points aren't the caster's death.
+    expect(findSteed).toHaveProperty("mechanics.control", {
+      initiative: "shared_with_caster",
+      commandCost: { kind: "no_action_required" },
+      telepathy: { rangeFeet: 5280 },
+      oneAtATime: true,
+    });
+    expect(findSteed).toHaveProperty("mechanics.dismissal", {
+      onZeroHp: "disappears",
+      onSpellEnd: "persists",
+      leavesBehind: "equipment",
+    });
+  });
+
+  test("scales Summon Dragon's Draconic Spirit from its values at spell level 5", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+
+    expect(result.catalog.requireUnit("summon_dragon")).toMatchObject({
+      mechanics: {
+        creature: {
+          statBlock: {
+            // AC 14 + the spell's level, HP 50 + 10 per level above 5
+            ac: { base: 19, perLevel: 1, startingAtLevel: 5 },
+            hp: { base: 50, perLevel: 10, startingAtLevel: 5 },
+            actions: {
+              attacks: [
+                {
+                  name: "Rend",
+                  onHit: [
+                    {
+                      // 1d6 + 4 + the spell's level
+                      amount: {
+                        base: { dice: 1, dieSize: 6, flat: 9 },
+                        perLevel: { flat: 1 },
+                        startingAtLevel: 5,
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        },
+      },
+    });
+  });
+
   test("installs Rogue Fast Hands as delegated Bonus Action options", () => {
     const result = buildUnitCatalog({ collections: [srdUnitCollection] });
 

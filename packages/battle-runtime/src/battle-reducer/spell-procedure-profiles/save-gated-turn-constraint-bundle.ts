@@ -61,7 +61,10 @@ import {
   SaveGatedTurnConstraintMaxAttacksSchema,
 } from "../domain-constants.ts";
 import { extendSavingThrowOngoingFeatures } from "../attack-roll.ts";
-import { resolveAreaSaveMetamagicFills } from "../spells-resolve-save-gates.ts";
+import {
+  isStoredGlyphSpellRelease,
+  resolveAreaSaveMetamagicFills,
+} from "../spells-resolve-save-gates.ts";
 import {
   spendSpellCastResources,
   startSpellEffectConcentration,
@@ -1250,6 +1253,7 @@ function resolveSaveGatedTurnConstraintBundle(
     fills: input.input.fills,
     metamagicApplications: input.metamagicApplications,
     savingThrowOutcomes: input.fillSet.savingThrowOutcomes,
+    storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
   });
   if (areaSave.tag !== "ready") {
     return areaSave;

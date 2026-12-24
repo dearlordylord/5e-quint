@@ -14,6 +14,7 @@ import {
   withSpellCurseDamageRiders,
 } from "./spell-curse-damage.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import { saveDcForQuestion } from "./spell-save-dc.ts";
 import {
   nonEmptyArrayProperty,
   optionalProperty,
@@ -1283,7 +1284,16 @@ function objectContactSavingThrowOutcomeHole(input: {
       targetIds: input.targets.map((target) => target.combatantId),
     },
     ability: "con",
-    dc: { kind: "caster_spell_save_dc" },
+    dc: saveDcForQuestion(
+      input.state,
+      {
+        sourceCombatantId: input.actorId,
+        sourceProcedureRef: objectContactDamageSourceProcedureRef(
+          input.invocation,
+        ),
+      },
+      { kind: "caster_spell_save_dc" },
+    ),
     areaChoices: [],
     ...savingThrowTargetModifiers(
       input.state,

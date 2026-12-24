@@ -7,6 +7,7 @@ import {
 import { Schema } from "effect";
 import { ReadyBattleInterruptCallSchema } from "./battle-interrupt-call-guidance.ts";
 import { CHATGPT_TOOL_NAMES } from "./protocol-operation.ts";
+import { REPORTED_TABLE_FACT_NAMES } from "./reported-table-facts.ts";
 import type { ChatGptToolName } from "./tool-catalog.ts";
 import { BattleActionCancellationGuidanceSchema } from "../battle-action-cancellation-guidance.ts";
 import { BattleInputGuidanceSchema } from "./battle-input-guidance.ts";
@@ -81,7 +82,7 @@ export const ChatGptBattleGuidanceSchema = Schema.Union([
           arguments: Schema.Struct({ actKey: BattleActKeySchema }),
           routing: RoutingSchema.members[0],
           requiredArguments: Schema.Tuple([
-            Schema.Literal("reactionSpellTargetFacts"),
+            Schema.Literals(REPORTED_TABLE_FACT_NAMES),
           ]),
         }),
         Schema.Struct({

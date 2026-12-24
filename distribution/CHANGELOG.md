@@ -2,6 +2,50 @@
 
 ## 0.2.0 — unreleased
 
+- Paladins gain Faithful Steed (`paladin_faithful_steed`) at level 5: Find Steed
+  is always prepared, and the Character Sheet tracks one free cast of it (a
+  `spellAccessFreeCast` resource) that a Long Rest restores. Nothing casts Find
+  Steed yet, in battle or outside it, with the free cast or a Spell Slot:
+  spending the free cast only marks it as used, and the table plays the steed.
+  Find Steed (`find_steed`) joins the SRD unit catalog so the grant resolves.
+- Fixed in the SRD unit catalog: Summon Dragon's rules text no longer includes 38
+  other spells, and its Draconic Spirit has AC 19 and Rend 1d6 + 9 at spell level
+  5, as the Character Sheet's cast already did. The record no longer states a
+  command range or saving throw proficiencies, which the SRD doesn't give it.
+- Breaking: an Evoker gains Sculpt Spells at Wizard level 6
+  (`wizard_sculpt_spells`, family `spell_save_protected_creatures`). When the
+  Evoker casts an Evocation spell that makes the creatures in its area save, or
+  releases a Readied one, battle asks a `spellTargetList` hole before the
+  `savingThrowOutcome`: the creatures to protect, up to 1 plus the level the
+  spell is cast at. A client has to answer it, with empty `targetIds` to protect
+  none; a save outcome sent alone brings the question back. The hole's
+  `minTargets` is `0`, which was always `1` before. A choice outside the hole's
+  `choices`, a repeated one or too many are refused, and the question stays
+  open. A protected creature the spell affects succeeds with
+  `withoutRoll: true`, and takes no damage where a success halves it; one the
+  save outcome doesn't name changes nothing. Wall of Fire, Wind Wall, Moonbeam, a lasting
+  spell's later saves and a spell with a single target don't offer the choice
+  yet, and a spell a glyph releases has none (ASSUMPTIONS A164).
+- Fixed: a wrong answer to whom Careful Spell protects or Heightened Spell
+  hinders was accepted, and then no saving throw report was, so the cast could
+  be neither finished nor cancelled. The answer is now refused as it is given,
+  with what is allowed, and a creature in an Antimagic Field is no longer among
+  the `choices`. A chosen creature that the save outcome doesn't name changes
+  nothing, where it refused the outcome before (ASSUMPTIONS A164).
+- Fixed: Spirit Guardians accepted an area of another kind, or a damage type it
+  doesn't offer, and then refused every answer to its other question. Each is
+  now refused as it is given, and the question stays open.
+- A Monk of level 6 or higher has Empowered Strikes: each Unarmed Strike deals
+  Force damage or its normal damage type. Discovery offers one act for each type
+  on the Attack action, the Martial Arts Bonus Action and Flurry of Blows, and
+  names the type: "Unarmed Strike (force)". Opportunity Attacks, Retaliation and
+  readied attacks have the same choice, made when the attack is declared or
+  readied (ASSUMPTIONS A165). A `monkFocusFlurryOfBlowsStrike` subject carries
+  `attackDamageType` when there is a choice, and is refused without it; a Monk
+  below level 6 has no choice and leaves it out. The Unarmed Strike of a Wild
+  Shape form doesn't offer it yet. The Unarmed Strike in the battle init can have
+  `alternateDamageType: "force"`. The grant kind is
+  `grant_unarmed_strike_damage_type_choice`.
 - While a battle with a spellcasting monster waits for an answer, `end_turn`,
   `end_battle` and `list_characters` give their ordinary answers again, no
   longer "MCP operation output projection failed."
@@ -26,6 +70,10 @@
   text says which creature and which moment it reports. `discoverBattleActs`
   lists these acts for an SDK host too. The report is also taken before a
   creature follows Command's order.
+- Fixed: Sleet Storm's and Stinking Cloud's saves were not offered as acts
+  either, and are now (`persistentAreaSaveCompositeSave`). A creature moved into
+  Web or Sleet Storm on another creature's turn makes its save then; the battle
+  refused that save until now (ASSUMPTIONS A147).
 - Wind Wall joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage` with the new `hazard` kind
   `deflectingWindAfterAppearance`. Its cast takes the table's wall
@@ -52,6 +100,11 @@
 - Fixed: a battle no longer becomes impossible to load when the target of the
   Allosaurus's granted Bite leaves it, or when a wound or a spell's restraint
   ends while a creature holds a readied action against it.
+- Fixed: a Reaction offered during a monster's Multiattack can be taken. Shield,
+  Hellish Rebuke, Counterspell, Retaliation, an Opportunity Attack and a readied
+  response were offered there and then refused, while the monster still had
+  attacks left. The Multiattack goes on afterwards. `reportReadyTrigger` is taken
+  there too.
 - Fixed: a battle goes on when Haste runs out on the creature that acts first in
   Initiative. The turn kept the additional action of the spell that had ended,
   and `end_turn` failed. A Slow that ran out there still kept that turn to either
@@ -375,12 +428,17 @@
 - A Stat Block attack that knocks its target Prone on a hit (the Dire Wolf's
   Bite) now also does so as an Opportunity Attack or a readied attack.
 
-- A Fighter's Second Wind uses spent in a battle now stay spent afterwards.
-  Settling a battle, and `end_battle`, report them in `resourceExpenditures`, a
-  Fighter's sheet resources and `list_characters` show them, and the next battle
-  starts with the uses that are left. A Short Rest gives back one use and a Long
-  Rest all of them. Saved characters need no change: one saved before has all its
-  uses. Indomitable uses are still lost after a battle.
+- Limited uses that a character spends in a battle now stay spent afterwards: a
+  Fighter's Second Wind and Indomitable, a Barbarian's Rage, a Sorcerer's Innate
+  Sorcery, an Orc's Adrenaline Rush and Relentless Endurance, a Dragonborn's
+  Breath Weapon and Draconic Flight, and a Goliath's Large Form. Settling a
+  battle, and `end_battle`, report them in `resourceExpenditures`, the sheet
+  resources and `list_characters` show them, and the next battle starts with the
+  uses that are left. A Short Rest gives back one use of Second Wind and of Rage
+  and all uses of Adrenaline Rush. A Long Rest gives back all uses of each.
+  Settlement refuses a limited use that the sheet doesn't track, instead of
+  dropping it. Breaking: `characterBuildResources` needs the build's `species`,
+  because it now returns a species trait's uses too.
 - Breaking: a creature saves against Web at most once per turn. One that saved at
   the start of its turn is no longer offered a save for entering the webs later
   that turn, or the other way round. Sleet Storm already worked this way. A Web
@@ -418,6 +476,22 @@
   Fire damage since its last turn. Its Multiattack makes one Bite for each living
   head, and each head beyond the first gives it a Reaction for Opportunity
   Attacks, so it can make several against one creature (ASSUMPTIONS.md A157).
+- Breaking: a saving throw hole against a spell gives its DC as a number,
+  `dc: { kind: "fixed", dc: 16 }`, on the casting and on every later save. It
+  said only `caster_spell_save_dc`, and a caster with two spellcasting classes
+  has two. That form remains in a hole only when the battle can't tell the
+  number, as when the caster has left it.
+- In the ChatGPT app, castings of one spell that read the same now differ in
+  their summary: the slot level and whether it is a Spell Slot, a Pact Slot or a
+  free casting, and the class where a caster has several.
+- In the ChatGPT app, `report_light_exposure` takes `inLight` and
+  `report_aura_members` takes `memberIds` beside the Act's key. Both took the key
+  alone, which could only repeat the last report, so a trait such as Sunlight
+  Sensitivity never applied there and an aura such as Aura of Protection reached
+  only its owner. The summary of these acts now names the creature or the aura
+  and its last report.
+- An Opportunity Attack is no longer offered against a creature that an earlier
+  Reaction to the same movement left dead or Unconscious (ASSUMPTIONS.md A157).
 - Breaking: those traits have the new effect kinds `multiple_heads` and
   `opportunity_attack_reaction_per_head_beyond_first`, and a Multiattack can have
   `perLivingHead`. A Stat Block's mechanics in a battle have the new required

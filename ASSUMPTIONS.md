@@ -132,8 +132,10 @@ ordering of the SRD's damage adjustments.
 dispatches remain the open Attack action. Until the dispatches are spent or the
 turn ends, Movement (including Standing from Prone), voluntary Dropping Prone
 between completed attacks, and turn completion remain available; unrelated
-actions, Bonus Actions, spells, features, and unrelated reaction or Legendary
-Action subjects are not part of that continuation. Where the Multiattack lets
+actions, Bonus Actions, spells, features and Legendary Actions are not part of
+that continuation. A Reaction that the battle offers meanwhile, to a hit, to the
+monster's movement or to a readied trigger the table reports, is resolved in
+between, and the attacks left stay open. Where the Multiattack lets
 the creature choose among named attacks ("using Slam or Rock Launch in any
 combination"), each such attack is chosen when it is made, and it uses up one
 of those choice occurrences.
@@ -142,7 +144,8 @@ of those choice occurrences.
 attacks and abilities part of the Attack action. `rules-glossary.md`, Attack and
 Prone, and `playing-the-game.md`, Dropping Prone, supply between-attack movement,
 standing and voluntary prone rules; Bonus Actions normally leaves their timing
-to the creature. The SRD supplies no replay/interleaving protocol for a partially
+to the creature. "Reactions" there lets a Reaction occur "on your turn or on
+someone else's". The SRD supplies no replay/interleaving protocol for a partially
 resolved named Multiattack, and no time at which its choices are made. The narrower continuation above is explicit model
 policy, not a general RAW prohibition on Bonus Actions.
 
@@ -608,6 +611,7 @@ this spell-specific protection as the exception.
 [Blight](.references/srd-5.2.1/spells.md#blight) says “A Plant creature automatically
 fails the save.” Careful Spell's success wins over that failure too: Careful Spell
 is the casting's own exception to what the spell does, as it is to its damage.
+Sculpt Spells reads the same (A164).
 
 [Automatic-success precedence](packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts) ·
 [Protected/unprotected Unconscious-target witness](packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts) ·
@@ -2548,6 +2552,9 @@ Hydra):
   creature, one for each Reaction it has left. Each uses a head's extra Reaction
   before the ordinary one. The extra Reactions come back at the start of its
   turn, as the ordinary one does.
+- It makes no more of them once the creature is dead or Unconscious: that
+  creature no longer leaves its reach. The same goes for any other creature the
+  same movement provoked.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Hydra": "Whenever
 the hydra takes 25 damage or more on a single turn, one of its heads dies. The
@@ -2566,6 +2573,13 @@ damage". The last head dies from damage, and the creature from having no head.
 The official Sage Advice Compendium, written for the 2014 rules with the same
 trait, answers that a hydra can use Reactive Heads to make multiple Opportunity
 Attacks against one creature that provokes them.
+`.references/srd-5.2.1/rules-glossary.md`, "Opportunity Attacks", needs a creature
+that "leaves your reach using its action, its Bonus Action, its Reaction, or one
+of its speeds", and "Unconscious" leaves it none of these: "You have the
+Incapacitated and Prone conditions" and "Your Speed is 0 and can't increase."
+`.references/srd-5.2.1/playing-the-game.md`, "Falling Unconscious", gives that
+condition to a character who reaches 0 Hit Points and doesn't die. The rules
+don't say what becomes of an attack the movement had already provoked.
 
 [Heads](packages/battle-runtime/src/battle-reducer/multiple-heads.ts) ·
 [Damage](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
@@ -3168,7 +3182,8 @@ before the hit included, because the engine doesn't know how long that part was.
 The creature keeps the movement it had, to right itself or to crawl. A move
 declared as a crawl goes on. A second creature whose Opportunity Attack the same
 walk provoked still makes it: with Advantage against the Prone walker, and also
-when the first hit made the walker's Speed 0. A creature that was following
+when the first hit made the walker's Speed 0, but not when it left the walker
+dead or Unconscious (A157). A creature that was following
 Command's Approach or Flee, or fleeing from Fear or Turn Undead, is asked for its
 route again.
 
@@ -3181,3 +3196,75 @@ the rest of a declared move, or of another attack it had already provoked.
 
 [Movement](packages/battle-runtime/src/battle-reducer/battle-movement.ts) ·
 [Command, Fear and Turn Undead](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).
+
+## A164: Sculpt Spells counts the level a spell is cast at, and which saves offer its choice
+
+**Assumption:** Sculpt Spells protects up to 1 plus the level the spell is
+cast at: Burning Hands cast with a level 2 slot protects up to 3 creatures. The
+caster may choose none. A protected creature succeeds without rolling, even
+where a condition would fail the save for it, as A75 reads Careful Spell, and
+takes no damage where a success halves it. One that Careful Spell protects too
+is protected once. A creature in an Antimagic Field can't be chosen, since the
+spell can't affect it. The runtime has no sight check, so the table offers only
+creatures the caster can see, as it does for Careful Spell.
+
+The choice comes before the save, and so before the table says which creatures
+the spell affects. A protected creature the save outcome doesn't name wasn't
+affected: protecting it did nothing, the choice isn't made again, and the cast
+goes on. The choices of Careful Spell and Heightened Spell read the same, and
+the Sorcery Points stay spent. When Sculpt Spells asks:
+
+- an Evocation spell whose casting makes the creatures in its area save asks as
+  it is cast: Burning Hands, Fireball, Faerie Fire, Gust of Wind;
+- a Readied one asks as it is released, when its caster takes the Reaction and
+  the creatures it affects are known;
+- one stored in a glyph never asks: it affected no creature when it was cast,
+  and as it takes effect nobody casts it.
+
+The feature covers these saves too, but they offer no choice yet: the save as a
+Wall of Fire, a Wind Wall or a Moonbeam appears; a lasting spell's later saves,
+so a creature protected from Gust of Wind still rolls when it ends its turn in
+the Line; and the save of a spell with a single target.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Sculpt Spells":
+"When you cast an Evocation spell that affects other creatures that you can
+see, you can choose a number of them equal to 1 plus the spell's level. The
+chosen creatures automatically succeed on their saving throws against the
+spell". `.references/srd-5.2.1/spells.md`, "Using a Higher-Level Spell Slot":
+"When a spellcaster casts a spell using a slot that is of a higher level than
+the spell, the spell takes on the higher level for that casting." So "the
+spell's level" is the cast level. The feature doesn't say when the choice for a
+Readied or a stored spell is made. `.references/srd-5.2.1/rules-glossary.md`,
+"Ready": "you cast it as normal (expending any resources used to cast it) but
+hold its energy, which you release with your Reaction when the trigger occurs."
+`.references/srd-5.2.1/spells.md`, "Glyph of Warding": "The spell being stored
+has no immediate effect when cast in this way."
+
+[Choice](packages/battle-runtime/src/battle-reducer/spell-save-protected-creatures.ts) ·
+[Routes](packages/battle-runtime/src/battle-reducer/saving-throw-metamagic-holes.ts) ·
+[Save](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts).
+
+## A165: The damage type of an Empowered Strike is chosen when the attack is declared
+
+**Assumption:** A Monk with Empowered Strikes chooses Force or the normal damage
+type together with the attack, before the attack roll. Discovery offers one
+Unarmed Strike for each type. A Retaliation offers one attack for each type, and
+so does an Opportunity Attack when the table reports the Monk's threat with
+each. A readied strike names its type when it is readied. On the Monk's own turn
+this costs nothing: no roll or answer between the declaration and the damage
+tells the player more about the target's defenses. The type is also chosen for
+an attack that then misses. A readied strike does lose something. Its type is
+fixed before the trigger, when the player may not know which creature will be
+hit, so a strike readied as Bludgeoning can't turn to Force against a creature
+with Resistance to Bludgeoning.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:5204`, "Empowered
+Strikes": "Whenever you deal damage with your Unarmed Strike, it can deal your
+choice of Force damage or its normal damage type." The choice belongs to the
+moment the damage is dealt, so the assumption is stricter than the text for a
+readied strike. Shillelagh and Pact of the Blade offer their damage types the
+same way.
+
+[Options](packages/battle-runtime/src/battle-reducer/statblock-attacks.ts) ·
+[Flurry of Blows](packages/battle-runtime/src/battle-reducer/monk-focus-discovery.ts) ·
+[Ready](packages/battle-runtime/src/battle-reducer/ready.ts).

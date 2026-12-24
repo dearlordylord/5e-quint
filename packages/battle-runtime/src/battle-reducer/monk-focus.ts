@@ -39,7 +39,7 @@ import { applyTemporaryHitPoints } from "./damage-apply.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { clearPendingAttackRollMissToHitReplacementSelection } from "./statblock-attacks.ts";
 import {
-  flurryOfBlowsUnarmedStrikeForActor,
+  flurryOfBlowsStrikesForActor,
   heightenedPatientDefenseTemporaryHitPointsDiceExpr,
   heightenedPatientDefenseTemporaryHitPointsRollHole,
   heightenedStepOfTheWindCarryHole,
@@ -50,7 +50,7 @@ import {
 } from "./monk-focus-discovery.ts";
 import type { MonkFocusResourceFact } from "./monk-focus-discovery.ts";
 export {
-  flurryOfBlowsUnarmedStrikeForActor,
+  flurryOfBlowsStrikesForActor,
   isMonkFocusFlurryOfBlowsActionResource,
   monkFocusActs,
   monkFocusResourceForActor,
@@ -76,8 +76,8 @@ export function resolveMonkFocusOption(
   /* v8 ignore stop -- @preserve */
   if (
     input.subject.option === "flurryOfBlows" &&
-    flurryOfBlowsUnarmedStrikeForActor(input.state, input.subject.actorId) ===
-      undefined
+    flurryOfBlowsStrikesForActor(input.state, input.subject.actorId).length ===
+      0
   ) {
     return invalidResult(
       input.state,

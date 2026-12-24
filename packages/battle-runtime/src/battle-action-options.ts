@@ -118,7 +118,8 @@ export type CharacterWeaponAttackActionOption = {
 export type UnarmedStrikeDamageProfile =
   | {
       readonly kind: "base";
-      readonly damageType: "bludgeoning";
+      /** Bludgeoning, or Force from a feature such as Empowered Strikes. */
+      readonly damageType: "bludgeoning" | "force";
       readonly flat: 1;
     }
   | {
@@ -148,6 +149,11 @@ export type CharacterUnarmedStrikeActionOption = {
   readonly attackBonus: AttackBonus;
   readonly damageAbilityModifier: AbilityModifier;
   readonly damageBonus?: number;
+  /**
+   * A damage type the strike can deal in place of its normal one (SRD 5.2.1
+   * Monk Empowered Strikes).
+   */
+  readonly alternateDamageType?: "force";
 };
 
 export type CharacterAttackActionOption =

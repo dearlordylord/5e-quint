@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
@@ -37,6 +38,7 @@ import {
   type SavingThrowContext,
   type SavingThrowProcedureSources,
 } from "./saving-throw-modifier-collector.ts";
+import { saveDcForQuestion } from "./spell-save-dc.ts";
 import {
   directTargetCover,
   type DirectTargetCover,
@@ -96,6 +98,7 @@ import {
   signedModifier,
 } from "./statblock-attacks.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
+import { creaturesTheSpellCanAffect } from "./spell-save-protected-creatures.ts";
 import { spellTargetHasNonSpatialPrerequisites } from "./spell-target-prerequisites.ts";
 import { wornItemsNegateRepeatedDamageAllocation } from "./worn-items.ts";
 import {
@@ -1273,21 +1276,59 @@ export function spellSavingThrowOutcomeHoleId(
 }
 
 /**
- * The save-affecting Metamagic its caster selected for one cast: Careful
- * Spell's protected targets (none without Careful Spell) and Heightened
- * Spell's target. A cast can use both when it may use two Metamagic options.
+ * The procedures whose resolver reads what the caster selected for the cast's
+ * save (spellSaveSelectionState).
+ */
+export const SAVE_SELECTION_SPELL_PROCEDURES = [
+  "saveGatedDamage",
+  "saveGatedCondition",
+  "saveGatedConditionImmunity",
+  "saveGatedAttackRollAdvantage",
+  "saveGatedConditionWithRepeat",
+  "saveGatedAreaControl",
+  "saveGatedTurnConstraintBundle",
+  "saveGatedRolledTurnBehavior",
+  "compelledNextTurnBehavior",
+  "persistentAreaSaveCondition",
+  "directionalPersistentArea",
+] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
+export type SaveSelectionSpellProcedure =
+  (typeof SAVE_SELECTION_SPELL_PROCEDURES)[number];
+
+type SaveProtectedTargetIds = readonly [] | ReadonlyNonEmptyArray<CombatantId>;
+
+/**
+ * What the caster selected for one cast's save: Careful Spell's protected
+ * targets (none without Careful Spell), Heightened Spell's target, and the
+ * creatures a caster feature protects (Sculpt Spells; none without one). A
+ * cast can use several of them.
  */
 export type SaveMetamagicSelections = {
-  readonly carefulSpellProtectedTargetIds:
-    | readonly []
-    | ReadonlyNonEmptyArray<CombatantId>;
+  readonly carefulSpellProtectedTargetIds: SaveProtectedTargetIds;
   readonly heightenedSpellTargetId: CombatantId | undefined;
+  readonly featureProtectedTargetIds: SaveProtectedTargetIds;
 };
 
-/** A cast with no save-affecting Metamagic, or a save no Metamagic reaches. */
+/**
+ * The creatures that succeed on the cast's save without rolling. One that both
+ * Careful Spell and a feature protect is protected once.
+ */
+export function saveProtectedTargetIds(
+  selections: SaveMetamagicSelections,
+): readonly CombatantId[] {
+  return [
+    ...new Set([
+      ...selections.carefulSpellProtectedTargetIds,
+      ...selections.featureProtectedTargetIds,
+    ]),
+  ];
+}
+
+/** A cast whose caster selected nothing, or a save no selection reaches. */
 export const NO_SAVE_METAMAGIC_SELECTIONS: SaveMetamagicSelections = {
   carefulSpellProtectedTargetIds: [],
   heightenedSpellTargetId: undefined,
+  featureProtectedTargetIds: [],
 };
 
 /** What a cast's save-affecting Metamagic adds to each target's save. */
@@ -1301,8 +1342,7 @@ function saveMetamagicProcedureSources(
     rollModes: heightenedRollModeProjections(
       metamagicSelections.heightenedSpellTargetId,
     ),
-    automaticSuccessTargetIds:
-      metamagicSelections.carefulSpellProtectedTargetIds,
+    automaticSuccessTargetIds: saveProtectedTargetIds(metamagicSelections),
   };
 }
 
@@ -1439,7 +1479,14 @@ export function spellSavingThrowOutcomeHole(
         }
       : {}),
     ability,
-    dc: spellSavingThrowDc(invocation),
+    dc: saveDcForQuestion(
+      state,
+      {
+        sourceCombatantId: actorId,
+        sourceProcedureRef: invocation.sourceProcedureRef,
+      },
+      spellSavingThrowDc(invocation),
+    ),
     areaChoices: [],
     ...savingThrowTargetModifiers(
       state,
@@ -1638,9 +1685,7 @@ export function carefulSpellProtectedTargetsHole(
     minTargets: 1,
     maxTargets: maxProtectedTargets,
     spatialTargeting: { kind: "individualTargets" },
-    choices: combatantIdsOnBattlefield(state).filter(
-      (targetId) => targetId !== actorId,
-    ),
+    choices: creaturesTheSpellCanAffect(state, actorId),
     requiresTableSpatialFact: true,
   };
 }
@@ -1675,9 +1720,7 @@ export function heightenedSpellTargetChoiceHole(
     ),
     label: `Spell Heightened Spell target`,
     procedureRef: invocation.sourceProcedureRef,
-    choices: combatantIdsOnBattlefield(state).filter(
-      (targetId) => targetId !== actorId,
-    ),
+    choices: creaturesTheSpellCanAffect(state, actorId),
   };
 }
 
@@ -2639,12 +2682,12 @@ export function saveGateDamageResultForOutcome(
     { readonly procedure: "saveGatedDamage" }
   >,
   savingThrowSucceeded: boolean,
-  carefulSpellProtectedTargetIds: readonly CombatantId[] = [],
+  protectedTargetIds: readonly CombatantId[] = [],
 ): SaveDamageResult {
   if (
     savingThrowSucceeded &&
     invocation.successDamage === "half" &&
-    carefulSpellProtectedTargetIds.includes(targetId)
+    protectedTargetIds.includes(targetId)
   ) {
     return "none";
   }

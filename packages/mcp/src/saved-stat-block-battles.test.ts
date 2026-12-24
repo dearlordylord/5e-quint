@@ -18,13 +18,16 @@ import {
   battleActByLabel,
   battleCombatant,
   callTool,
+  createAndFinalizeElfWizardTwo,
   expectToolError,
   get,
+  jsonObjectArrayAt,
   resultHole,
   retainAcceptancePlaySessionAccess,
   rolledDiceFill,
   singleInitialHoleOfKind,
   statBlockCombatant,
+  testCharacterId,
 } from "../test-support/mcp-acceptance-scenarios.ts";
 import {
   createMcpApplicationServices,
@@ -438,5 +441,102 @@ describe("a question of a battle with a monster that casts spells", () => {
     expect(
       await expectToolError(table.client(), "end_battle", {}),
     ).toMatchObject({ details: { code: "BATTLE_FILLS_PENDING" } });
+  });
+});
+
+describe("Shield against a Multiattack on a server that restarts after every call", () => {
+  test.each([
+    // The Bite still hits and the Claw then misses the raised Armor Class.
+    {
+      slug: "brown_bear",
+      attacks: ["Bite", "Claw"],
+      over: 5,
+      dice: [1],
+      lost: 4,
+    },
+    {
+      slug: "lich",
+      attacks: ["Paralyzing Touch", "Paralyzing Touch"],
+      over: 4,
+    },
+  ])("lasts for the attacks the $slug has left", async (played) => {
+    const { over, dice, lost = 0 } = played;
+    const [first = "", second = ""] = played.attacks;
+    const table = await openTable("saved");
+    await createAndFinalizeElfWizardTwo(table.client(), "wizard");
+    const started = await table.play("start_battle", {
+      battleId: "battle:shield-against-a-multiattack",
+      initiativeMode: "direct",
+      companionAdmissions: [],
+      initialCombatants: [
+        {
+          ...statBlockCombatant("monster", `stat_block_${played.slug}`, 20, []),
+          inLair: false,
+        },
+        {
+          kind: "characterSession",
+          ammunitionStocks: [],
+          characterId: testCharacterId("wizard"),
+          combatantId: "wizard",
+          initiative: 10,
+        },
+      ],
+    });
+    const before = hpOf(started, "wizard");
+    const armorClass = Number(battleCombatant(started, "wizard").armorClass);
+    const attacked = async (acts: Arguments, name: string, total: number) => {
+      const subject = attackSubjectFromActs(acts, "monster", name);
+      await table.play("fill_battle_hole", {
+        subject,
+        fill: attackTargetFill(subject, "wizard"),
+      });
+      const rolled = await table.play("fill_battle_hole", {
+        subject,
+        fill: attackRollFill(total, 10),
+      });
+      return { subject, rolled };
+    };
+
+    const multiattack = battleActByLabel(started, "Multiattack");
+    if (multiattack === undefined) throw new Error("Expected Multiattack.");
+    const opened = await table.play("resolve_battle_act", {
+      subject: multiattack.subject,
+    });
+    const { subject, rolled } = await attacked(
+      opened,
+      first,
+      armorClass + over,
+    );
+    const [offered] = jsonObjectArrayAt(rolled, "envelope.frontier.choices");
+    const cast = await table.play("fill_battle_hole", {
+      subject,
+      fill: {
+        kind: "interruptDecision",
+        holeId: get(rolled, "envelope.frontier.decisionHole.holeId"),
+        value: {
+          kind: "resolve",
+          responderId: "wizard",
+          choice: {
+            kind: "castTriggeredReactionSpell",
+            procedureRef: get(offered, "choice.subject.procedureRef"),
+            fills: [],
+          },
+        },
+      },
+    });
+    const resolved =
+      dice === undefined
+        ? cast
+        : await table.play("fill_battle_hole", {
+            subject,
+            fill: rolledDiceFill(resultHole(cast, "rolledDice").holeId, [dice]),
+          });
+    expect(get(resolved, "result.tag")).toBe("resolved");
+    expect(hpOf(resolved, "wizard")).toBe(Number(before) - lost);
+    expect(battleCombatant(resolved, "wizard").armorClass).toBe(armorClass + 5);
+
+    const next = await attacked(resolved, second, armorClass + 4);
+    expect(get(next.rolled, "result.tag")).toBe("resolved");
+    expect(hpOf(next.rolled, "wizard")).toBe(Number(before) - lost);
   });
 });

@@ -265,7 +265,7 @@ describe("Dragon's Breath initial cast admission", () => {
         area: { kind: "attachedCreatureCone", lengthFeet: 15 },
       },
       ability: "dex",
-      dc: { kind: "caster_spell_save_dc" },
+      dc: { kind: "fixed", dc: 13 },
     });
     // A Cone picks no point, so it takes no view of one.
     expect(

@@ -100,7 +100,7 @@ describe("SRDINV30E deterministic Faerie Fire Spell Unit admission", () => {
       expect.objectContaining({
         label: "Spell point-origin Cube Saving Throw outcomes",
         ability: "dex",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: 13 },
       }),
     );
     expect(savingThrow).toMatchObject({ outcomeTargeting: "area" });

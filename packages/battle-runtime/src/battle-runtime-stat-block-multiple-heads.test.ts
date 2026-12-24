@@ -12,7 +12,7 @@
 // - "Multiattack": "The hydra makes as many Bite attacks as it has heads."
 // ASSUMPTIONS.md A157 says how these are read.
 import { statBlockId } from "@dnd/shared/game-facts";
-import { NonNegativeInteger } from "@dnd/shared/types";
+import { Hp, NonNegativeInteger } from "@dnd/shared/types";
 import type { DamageType } from "@dnd/surface/surface/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result } from "effect";
@@ -27,6 +27,7 @@ import { damageTakenByTarget } from "./battle-reducer/damage-helpers.ts";
 import type {
   BattleCreatureState,
   BattleFill,
+  BattleOpportunityAttackThreat,
   BattleResolutionResult,
   BattleState,
 } from "./battle-state-execution.ts";
@@ -709,6 +710,7 @@ describe("Reactive Heads", () => {
   function movePast(
     state: BattleState,
     moverId: typeof fighterId | typeof goblinId = fighterId,
+    otherThreats: readonly BattleOpportunityAttackThreat[] = [],
   ): BattleResolutionResult {
     const subject: BattleSubject = {
       tag: "runtimeCommand",
@@ -738,6 +740,7 @@ describe("Reactive Heads", () => {
                 ),
               ),
             },
+            ...otherThreats,
           ],
         }),
       ],
@@ -760,10 +763,10 @@ describe("Reactive Heads", () => {
     return { state: result.state, pending };
   }
 
-  /** A Bite that misses, or one that kills what it hits. */
+  /** A Bite that misses, or one whose damage would drop what it hits to 0. */
   function bite(
     offered: BattleResolutionResult,
-    outcome: "miss" | "kill" = "miss",
+    outcome: "miss" | "drop" | "knockOut" = "miss",
   ): BattleResolutionResult {
     const { state, pending } = decisionFor(offered);
     const choice = reactionChoiceWithSubject(pending.choices);
@@ -793,7 +796,7 @@ describe("Reactive Heads", () => {
     const damage = damageRollFill(requireHole(rolled, "rolledDice"), 10);
     const disposition = attackDamageDispositionFill(
       requireHole(resolve([roll, damage]), "attackDamageDisposition"),
-      { kind: "ordinaryDamage" },
+      { kind: outcome === "knockOut" ? "knockOut" : "ordinaryDamage" },
     );
     return resolve([roll, damage, disposition]);
   }
@@ -890,10 +893,58 @@ describe("Reactive Heads", () => {
 
   test("it stops when the creature that provoked it dies", () => {
     const goblinTurn = afterTurnOf(start(), fighterId);
-    const { state } = requireResolved(
-      bite(movePast(goblinTurn, goblinId), "kill"),
-    );
+    const bitten = bite(movePast(goblinTurn, goblinId), "drop");
+    const { state } = requireResolved(bitten);
     expect(Number(requireCombatant(state, goblinId).hp)).toBe(0);
+    expect(isOffered(bitten)).toBe(false);
     expect(headsOf(state).opportunityAttackReactionsSpent).toBe(1);
+    expect(reactionAvailable(state)).toBe(true);
+    expect(Number(requireCombatant(state, goblinId).movementSpentFeet)).toBe(0);
+  });
+
+  test.each([
+    ["dying", "drop", 0],
+    ["knocked out", "knockOut", 1],
+  ] as const)(
+    "it stops when its Bite leaves a character Unconscious, %s",
+    (_name, outcome, hitPoints) => {
+      const battle = start();
+      const healthy = requireCombatant(battle, fighterId);
+      if (healthy.positiveHpUnconscious !== null) {
+        throw new Error("Expected a conscious Fighter.");
+      }
+      const wounded: BattleState = {
+        ...battle,
+        combatants: new Map(battle.combatants).set(fighterId, {
+          ...healthy,
+          hp: Hp(5),
+        }),
+      };
+      const bitten = bite(movePast(wounded), outcome);
+      const { state } = requireResolved(bitten);
+      const fighter = requireCombatant(state, fighterId);
+      expect(Number(fighter.hp)).toBe(hitPoints);
+      expect(zeroHpLifecycleIsTerminal(fighter)).toBe(false);
+      expect(isOffered(bitten)).toBe(false);
+      expect(headsOf(state).opportunityAttackReactionsSpent).toBe(1);
+    },
+  );
+
+  test("nor is a second creature the same move provoked asked then", () => {
+    const goblinTurn = afterTurnOf(start(), fighterId);
+    const provoking = movePast(goblinTurn, goblinId, [
+      {
+        reactorId: fighterId,
+        distanceFeet: movementFeet(5),
+        ...attackExecutionSelectionForSubjectForTest(
+          fighterAttackSubject(goblinTurn),
+        ),
+      },
+    ]);
+    const asked = (result: BattleResolutionResult) =>
+      pendingReaction(result)?.decisionHole.eligibleResponders ?? [];
+    expect(asked(provoking)).toEqual([hydraId, fighterId]);
+    expect(asked(bite(provoking))).toEqual([hydraId, fighterId]);
+    expect(asked(bite(provoking, "drop"))).toEqual([]);
   });
 });

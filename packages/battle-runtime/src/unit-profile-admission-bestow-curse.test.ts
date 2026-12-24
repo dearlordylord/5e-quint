@@ -96,7 +96,7 @@ describe("casting Bestow Curse", () => {
     ]);
     expect(casting.saveHole).toMatchObject({
       ability: "wis",
-      dc: { kind: "caster_spell_save_dc" },
+      dc: { kind: "fixed", dc: 13 },
     });
     expect(casting.choiceHole().choices).toEqual([
       ...(["str", "dex", "con", "int", "wis", "cha"] as const).map(

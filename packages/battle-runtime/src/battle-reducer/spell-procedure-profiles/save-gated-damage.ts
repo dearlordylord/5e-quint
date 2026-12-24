@@ -1,14 +1,13 @@
 import { SpellCombiningKeySchema } from "../../procedure-execution/spell-combining-key.ts";
 import type { AdmittedSpellFacts } from "./profile.ts";
 import { DamageTakenReactionTriggerSchema } from "../../damage-taken-reaction-trigger.ts";
-import { NO_SAVE_METAMAGIC_SELECTIONS } from "../spells-damage-fills.ts";
 import {
   cantripSpellInvocationScalingFacts,
   leveledSpellInvocationOptions,
 } from "./profile.ts";
 import {
   discoverSavingThrowMetamagicCastActs,
-  savingThrowMetamagicHolesOr,
+  savingThrowOpeningHoles,
 } from "../saving-throw-metamagic-holes.ts";
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
@@ -79,7 +78,6 @@ import {
 } from "../../battle-state-execution.ts";
 import {
   spellAbilityChoiceHole,
-  spellSavingThrowOutcomeHole,
   spellTargetHole,
 } from "../spells-holes-fills.ts";
 import {
@@ -176,15 +174,7 @@ function discoverSingleTargetSaveGatedDamageCastActs(
       actor,
       invocation,
       baseCastAct,
-      initialHoles: (applications) =>
-        savingThrowMetamagicHolesOr(
-          state,
-          actorId,
-          invocation,
-          applications,
-          [targetHole],
-          saveGatedDamageAbilityChoiceHoles(invocation),
-        ),
+      initialHoles: () => baseCastAct.initialHoles,
     }),
   ];
 }
@@ -195,16 +185,14 @@ function discoverAreaSaveGatedDamageCastActs(
   actor: BattleCreatureState | undefined,
   invocation: BattleExecutableSpellInvocation<SaveGatedDamageSpellInvocation>,
 ): readonly BattleActDiscoveryCandidate[] {
-  const savingThrowHole = spellSavingThrowOutcomeHole(
-    state,
-    actorId,
-    invocation,
-    { metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS },
-  );
+  const abilityChoiceHoles = saveGatedDamageAbilityChoiceHoles(invocation);
   const baseCastAct = actionSpellCastCandidate(
     actorId,
     invocation.sourceProcedureRef,
-    [savingThrowHole, ...saveGatedDamageAbilityChoiceHoles(invocation)],
+    [
+      ...savingThrowOpeningHoles(state, actorId, invocation),
+      ...abilityChoiceHoles,
+    ],
   );
   return [
     baseCastAct,
@@ -214,15 +202,10 @@ function discoverAreaSaveGatedDamageCastActs(
       actor,
       invocation,
       baseCastAct,
-      initialHoles: (applications) =>
-        savingThrowMetamagicHolesOr(
-          state,
-          actorId,
-          invocation,
-          applications,
-          [savingThrowHole],
-          saveGatedDamageAbilityChoiceHoles(invocation),
-        ),
+      initialHoles: (applications) => [
+        ...savingThrowOpeningHoles(state, actorId, invocation, applications),
+        ...abilityChoiceHoles,
+      ],
     }),
   ];
 }

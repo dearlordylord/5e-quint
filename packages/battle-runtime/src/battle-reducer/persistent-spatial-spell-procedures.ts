@@ -10,6 +10,7 @@ import {
   savingThrowTargetModifiers,
   type SavingThrowContext,
 } from "./saving-throw-modifier-collector.ts";
+import { saveDcForQuestion } from "./spell-save-dc.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { Result, Match } from "effect";
 import {
@@ -312,7 +313,13 @@ export function isPersistentAreaSubjectAllowedOutsideCurrentActorTurn(
       Match.exhaustive,
     );
   }
-  return false;
+  if (subject.command === "persistentAreaSaveCompositeSave") {
+    return subject.areaMembershipTrigger.kind === "firstEntryOnTurn";
+  }
+  return (
+    subject.command === "persistentAreaSaveConditionEscapeSave" &&
+    subject.trigger === "entersArea"
+  );
 }
 
 export function resolvePersistentSpatialSpellProcedureCommand(
@@ -843,7 +850,7 @@ export function persistentAreaSaveCompositeSavingThrowOutcomeHole(
       save: effect.save,
     },
     ability: effect.save.ability,
-    dc: effect.save.dc,
+    dc: saveDcForQuestion(state, effect, effect.save.dc),
     areaChoices: [],
     ...savingThrowTargetModifiers(
       state,
@@ -969,6 +976,34 @@ function persistentAreaSaveCompositeSaveNotDueReason(
   }
   return persistentAreaSaveCompositeSaveAlreadyResolved(effect, actorId)
     ? "persistent-area save-composite save was already resolved for this target this turn."
+    : null;
+}
+
+/** The save the report asks for, or null when it isn't open. */
+export function persistentAreaSaveCompositeReportHole(
+  state: BattleState,
+  subject: Extract<
+    BattleSubject,
+    { readonly command: "persistentAreaSaveCompositeSave" }
+  >,
+): BattlePersistentAreaSaveCompositeSavingThrowOutcomeHole | null {
+  const effect = persistentAreaSaveCompositeEffectFor(state, subject);
+  if (effect === undefined) return null;
+  const { actorId, areaMembershipTrigger } = subject;
+  const trigger = persistentAreaSaveCompositeTriggerFromMembershipFact(
+    areaMembershipTrigger,
+  );
+  return persistentAreaSaveCompositeSaveNotDueReason(
+    effect,
+    actorId,
+    trigger,
+  ) === null
+    ? persistentAreaSaveCompositeSavingThrowOutcomeHole(
+        state,
+        actorId,
+        effect,
+        trigger,
+      )
     : null;
 }
 

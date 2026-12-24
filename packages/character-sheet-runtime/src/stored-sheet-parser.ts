@@ -442,7 +442,7 @@ function parseUseCountResourceExpenditureUnitId(
 ): Result.Result<UnitRecord["id"], CharacterSheetIssue> {
   if (typeof expenditure.unitId !== "string") {
     return characterSheetIssue(
-      "Character Sheet use-count expenditure requires a supported class feature Unit id.",
+      "Character Sheet use-count expenditure requires a supported Unit id.",
     );
   }
   return parseStoredUnitId(expenditure.unitId);

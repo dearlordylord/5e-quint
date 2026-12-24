@@ -1169,6 +1169,12 @@ function earnedFixtureFeatSelections(
   return selections;
 }
 
+/** The unspent limited uses of the level 1 Orc that `armorClassBuild` makes. */
+export const UNSPENT_ORC_RESOURCES = [
+  { unitId: "orc_adrenaline_rush", count: 2, expended: 0 },
+  { unitId: "orc_relentless_endurance", count: 1, expended: 0 },
+];
+
 export function armorClassBuild(input: {
   readonly startingClass: string;
   readonly advancements?: readonly string[];

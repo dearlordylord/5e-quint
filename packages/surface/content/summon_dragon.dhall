@@ -13,8 +13,8 @@
 --   per_spell_level StatBlockValue shape is linear (base + perLevel
 --   × (slot − startingAtLevel)) and cannot express floor(slot/2)
 --   exactly across slots 5..9. Encoded as base=2, perLevel=1,
---   startingAtLevel=5 which matches at slots 5, 6, 8 but over-counts
---   by 1 at slot 7 and slot 9. DEFERRED — pressure case for a
+--   startingAtLevel=5 which matches at slots 5 and 6 but over-counts
+--   by 1 at slots 7 and 8 and by 2 at slot 9. DEFERRED — pressure case for a
 --   StatBlockValue `half_spell_level_floor` variant (appears again
 --   in every XPHB summon that scales a dispatch count by half slot).
 --
@@ -36,7 +36,7 @@ let summonDragon =
       , name = "Summon Dragon"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "spells.md#Summon Dragon; spells.md#Draconic Spirit"
+          , section = "spells.md#Summon Dragon; spells.md:5275-5343"
           }
 
       , mechanics =
@@ -58,8 +58,9 @@ let summonDragon =
                 , size = "large"
                 , creatureType = "dragon"
                 , ac =
+                  -- 14 + the spell's level
                   { kind = "linear_per_level", axis = "slot"
-                  , base = 14
+                  , base = 19
                   , perLevel = 1
                   , startingAtLevel = 5
                   }
@@ -85,7 +86,6 @@ let summonDragon =
                   ]
               , abilityScores =
                   { str = 19, dex = 14, con = 17, int = 10, wis = 14, cha = 14 }
-              , saveProficiencies = [ "str", "dex", "con", "int", "wis", "cha" ]
               , resistances =
                   { kind = "choose_one_from"
                   , options =
@@ -142,7 +142,8 @@ let summonDragon =
                               , amount =
                                   { kind = "linear_per_level"
                                   , axis = "slot"
-                                  , base = { dice = 1, dieSize = 6, flat = 4 }
+                                  -- 1d6 + 4 + the spell's level
+                                  , base = { dice = 1, dieSize = 6, flat = 9 }
                                   , perLevel = { flat = 1 }
                                   , startingAtLevel = 5
                                   }
@@ -193,7 +194,6 @@ let summonDragon =
               { initiative = "shared_with_caster"
               , turnOrder = "immediately_after_caster"
               , commandCost = { kind = "no_action_required" }
-              , commandRangeFeet = 60
               , defaultBehavior = "dodge_and_avoid"
               }
           , dismissal =

@@ -1,5 +1,5 @@
 import { Option } from "effect";
-import type { ClassName } from "@dnd/surface/surface/types";
+import type { ClassName, DcSource } from "@dnd/surface/surface/types";
 import {
   creatureRetainedSpellProcedureExecution,
   creatureSpellProcedure,
@@ -22,7 +22,7 @@ import {
   activeOngoingFeatureOccurrencesForCombatant,
   isCharacterBattleCreatureState,
   ongoingFeatureProfileForSourceKey,
-} from "./creature-state-execution.ts";
+} from "./creature-state-queries.ts";
 
 /**
  * The caster's spell save DC for the procedure that asks for the save: a
@@ -40,6 +40,35 @@ export function spellSaveDcForCaster(
   return isCharacterBattleCreatureState(caster)
     ? characterSpellSaveDc(state, caster, sourceProcedureRef)
     : statBlockSpellSaveDc(caster, sourceProcedureRef);
+}
+
+/** The casting a save comes from. */
+type SpellSaveSource = {
+  readonly sourceCombatantId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+};
+
+/** An effect that asks for a save, with the casting it comes from. */
+export type SpellSaveEffect<Save> = SpellSaveSource & { readonly save: Save };
+
+/**
+ * The DC a save question shows. "The caster's spell save DC" isn't enough for
+ * the table to judge a roll by: a character with two spellcasting classes has
+ * two, and Innate Sorcery raises one of them. The authored source stays only
+ * where the battle can't tell the number, as for a caster that left it.
+ */
+export function saveDcForQuestion(
+  state: BattleState | undefined,
+  source: SpellSaveSource,
+  dc: DcSource,
+): DcSource {
+  if (dc.kind !== "caster_spell_save_dc" || state === undefined) return dc;
+  const number = spellSaveDcForCaster(
+    state,
+    source.sourceCombatantId,
+    source.sourceProcedureRef,
+  );
+  return number === null ? dc : { kind: "fixed", dc: number };
 }
 
 function statBlockSpellSaveDc(

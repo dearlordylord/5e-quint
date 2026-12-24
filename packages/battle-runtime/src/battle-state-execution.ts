@@ -6595,7 +6595,7 @@ export type BattleObjectContactSavingThrowOutcomeHole = {
     readonly targetIds: readonly CombatantId[];
   };
   readonly ability: Extract<Ability, "con">;
-  readonly dc: Extract<DcSource, { readonly kind: "caster_spell_save_dc" }>;
+  readonly dc: DcSource;
   readonly areaChoices: readonly [];
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
@@ -7089,7 +7089,8 @@ export type BattleSpellTargetListHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "spellTargetList";
   readonly label: string;
-  readonly minTargets: 1;
+  /** 0 when choosing no creature is a choice (Sculpt Spells). */
+  readonly minTargets: 0 | 1;
   readonly maxTargets: number;
   readonly spatialTargeting:
     | { readonly kind: "individualTargets" }

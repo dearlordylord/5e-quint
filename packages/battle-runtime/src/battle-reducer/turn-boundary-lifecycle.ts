@@ -53,6 +53,7 @@ import { battleAfterTurnSuffocating } from "./suffocation.ts";
 import { BURNING_TURN_START_DAMAGE, isBurningEffect } from "./burning.ts";
 import { applySpellHpHealing, woundEffects } from "./wounds.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
+import { saveDcForQuestion } from "./spell-save-dc.ts";
 import { savingThrowLineOfSightIssue } from "./saving-throw-outcome-check.ts";
 import { conditionSaveHoleFields } from "./condition-save-hole.ts";
 import { longCastingMustFailAtTurnEnd } from "./long-casting-progress.ts";
@@ -2392,7 +2393,7 @@ function spellTurnStartSavingThrowOutcomeHole(
       save: asked.save,
     },
     ability: asked.save.ability,
-    dc: asked.save.dc,
+    dc: saveDcForQuestion(state, asked, asked.save.dc),
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,
@@ -2567,7 +2568,7 @@ function hitPointBudgetConditionRepeatSavingThrowOutcomeHole(
       save,
     },
     ability: save.ability,
-    dc: save.dc,
+    dc: saveDcForQuestion(state, effect, save.dc),
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,
@@ -2726,7 +2727,7 @@ function conditionCountedEndTurnSavingThrowOutcomeHole(
       failureThreshold: effect.end.failureThreshold,
     },
     ability: effect.end.save.ability,
-    dc: effect.end.save.dc,
+    dc: saveDcForQuestion(state, effect, effect.end.save.dc),
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,
@@ -2792,7 +2793,7 @@ function turnConstraintEndTurnSavingThrowOutcomeHole(
       save: effect.save,
     },
     ability: effect.save.ability,
-    dc: effect.save.dc,
+    dc: saveDcForQuestion(state, effect, effect.save.dc),
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,
@@ -2890,7 +2891,7 @@ function d20RollModeEndTurnSavingThrowOutcomeHole(
       save: effect.save,
     },
     ability: effect.save.ability,
-    dc: effect.save.dc,
+    dc: saveDcForQuestion(state, effect, effect.save.dc),
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,

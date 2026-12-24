@@ -41,7 +41,7 @@ import { attackFillSet } from "./battle-reducer/attack-fill-set.ts";
 import { triggeredUseFollowUp } from "./battle-reducer/triggered-use-stage.ts";
 import { sourceDamageRollPenaltyRollHole } from "./battle-reducer/damage-helpers.ts";
 import {
-  saveMetamagicSelectionState,
+  spellSaveSelectionState,
   resolveSavingThrowOutcomes,
 } from "./battle-reducer/spells-resolve-save-gates.ts";
 import { supportedSpellActs } from "./battle-reducer/spells-profiles.ts";
@@ -90,7 +90,7 @@ type SavingThrowInvocation = Parameters<
   typeof resolveSavingThrowOutcomes
 >[0]["invocation"];
 type SaveMetamagicInvocation = Parameters<
-  typeof saveMetamagicSelectionState
+  typeof spellSaveSelectionState
 >[0]["invocation"];
 type SpellAct = ReturnType<typeof spellAct>;
 
@@ -1182,37 +1182,41 @@ describe("save-gate outcome validation frontiers", () => {
       sorceryPointCost: resourceCount(2),
     };
     expect(
-      saveMetamagicSelectionState({
+      spellSaveSelectionState({
         state: burningHands.session.state,
         actorId: spellCasterId,
         invocation: burningHandsInvocation,
         fills: [],
         metamagicApplications: undefined,
         targetId: undefined,
+        storedGlyphRelease: false,
       }),
     ).toEqual({
       tag: "ok",
       carefulSpellProtectedTargetIds: [],
       heightenedSpellTargetId: undefined,
+      featureProtectedTargetIds: [],
     });
     expect(
-      saveMetamagicSelectionState({
+      spellSaveSelectionState({
         state: burningHands.session.state,
         actorId: spellCasterId,
         invocation: burningHandsInvocation,
         fills: [],
         metamagicApplications: [careful],
         targetId: undefined,
+        storedGlyphRelease: false,
       }),
     ).toMatchObject({ tag: "needsHoles" });
     expect(
-      saveMetamagicSelectionState({
+      spellSaveSelectionState({
         state: burningHands.session.state,
         actorId: spellCasterId,
         invocation: burningHandsInvocation,
         fills: [],
         metamagicApplications: [heightened],
         targetId: undefined,
+        storedGlyphRelease: false,
       }),
     ).toMatchObject({ tag: "needsHoles" });
   });

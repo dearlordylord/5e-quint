@@ -112,6 +112,7 @@ import {
   characterWeaponAttackDeliveryOptions,
   attackCanCarryKnockOutChoice,
   attackDamageComponents,
+  unarmedStrikeDamageTypeOptions,
   weaponAttackDamageExpression,
 } from "./statblock-attacks.ts";
 import {
@@ -676,15 +677,24 @@ function characterAttackActionOptions(
   actor: CharacterBattleCreatureState,
   equipment: BattleEquipmentQuery,
 ): readonly BoundSupportedAttackActionOption[] {
-  const unarmedStrike = unarmedStrikeWithActiveSelfTransformationOverride(
-    actor,
-    unarmedStrikeWithRaisedStrength(state, actor),
-  );
   return [
     ...mainWeaponAttackOptions(state, actor, equipment),
     ...carriedThrownWeaponAttackOptions(state, actor, equipment),
-    unarmedStrike,
+    ...unarmedStrikeOptions(state, actor),
   ];
+}
+
+/** The character's Unarmed Strike now, once for each damage type it can deal. */
+function unarmedStrikeOptions(
+  state: BattleState,
+  actor: CharacterBattleCreatureState,
+): readonly BoundCharacterUnarmedStrikeActionOption[] {
+  return unarmedStrikeDamageTypeOptions(
+    unarmedStrikeWithActiveSelfTransformationOverride(
+      actor,
+      unarmedStrikeWithRaisedStrength(state, actor),
+    ),
+  );
 }
 
 /** The attacks a character's main weapon can make now. */
@@ -1806,22 +1816,19 @@ function characterLightExtraAttackDamageAbilityModifierSupportProcedureRefs(
   );
 }
 
-export function martialArtsBonusUnarmedStrikeActionOptionForActor(
+export function martialArtsBonusUnarmedStrikeActionOptionsForActor(
   state: BattleState,
   actorId: CombatantId,
-): BoundCharacterUnarmedStrikeActionOption | undefined {
+): readonly BoundCharacterUnarmedStrikeActionOption[] {
   const actor = state.combatants.get(actorId);
   if (
     !isCharacterBattleCreatureState(actor) ||
     martialArtsAttackProjectionForActor(actor) === undefined ||
     !martialArtsLoadoutEligible(state, actor.combatantId, actor.origin)
   ) {
-    return undefined;
+    return [];
   }
-  return unarmedStrikeWithActiveSelfTransformationOverride(
-    actor,
-    unarmedStrikeWithRaisedStrength(state, actor),
-  );
+  return unarmedStrikeOptions(state, actor);
 }
 
 function unarmedStrikeWithActiveSelfTransformationOverride(

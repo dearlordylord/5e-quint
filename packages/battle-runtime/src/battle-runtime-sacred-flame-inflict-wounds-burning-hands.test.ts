@@ -62,7 +62,7 @@ describe("battle runtime: Sacred Flame, Inflict Wounds, and Burning Hands", () =
     expect(savingThrows).toMatchObject({
       label: "Spell Saving Throw outcome",
       ability: "dex",
-      dc: { kind: "caster_spell_save_dc" },
+      dc: { kind: "fixed", dc: 13 },
     });
     const damage = requireHole(
       resolveBattleSubject({

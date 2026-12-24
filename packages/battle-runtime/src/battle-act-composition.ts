@@ -38,12 +38,18 @@ import {
   spellActiveEffectForExecutionRef,
   type ReplayAddressableActiveEffect,
 } from "./effect-execution-ref.ts";
-import { boundAttackExecutionSelectionMatchesOption } from "./battle-action-options.ts";
+import {
+  boundAttackExecutionSelectionMatchesOption,
+  type BattleTraitLight,
+} from "./battle-action-options.ts";
 import {
   attackActionOptionsForActor,
   offHandAttackActionOptionsForActor,
 } from "./battle-reducer/attack-damage-apply.ts";
-import { attackActionOptionPresentationName } from "./stat-block-presentation.ts";
+import {
+  attackActionOptionPresentationName,
+  unarmedStrikePresentationName,
+} from "./stat-block-presentation.ts";
 import { maxFixedCostMovementReplacementDistanceFeet } from "./battle-reducer/fixed-cost-movement-replacement.ts";
 import { boundFixedCostMovementReplacementEffect } from "./battle-reducer/spell-modifier-binding.ts";
 import {
@@ -336,7 +342,8 @@ function intrinsicSubjectPresentation(
       subject.command === "retaliationAttack")
   ) {
     const attack = attackActionOptionsForActor(state, subject.reactorId).find(
-      (candidate) => candidate.procedureRef === subject.procedureRef,
+      (candidate) =>
+        boundAttackExecutionSelectionMatchesOption(subject, candidate),
     );
     if (attack === undefined) return undefined;
     const name = attackActionOptionPresentationName(
@@ -498,8 +505,65 @@ function intrinsicActPresentationText(
     subject,
   );
   if (statBlockText !== undefined) return statBlockText;
-  const label = intrinsicActPresentationLabel(subject);
-  return { label, summary: `Use ${label}.` };
+  const label = intrinsicActPresentationLabel(state, subject);
+  return {
+    label,
+    summary: tableReportSummary(state, context, subject) ?? `Use ${label}.`,
+  };
+}
+
+const TRAIT_LIGHT_NAMES = {
+  sunlight: "sunlight",
+  brightLight: "Bright Light",
+} as const satisfies Record<BattleTraitLight, string>;
+
+/** Which creature or aura the table reports on, and what it last reported. */
+function tableReportSummary(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: IntrinsicBattleSubject,
+): string | undefined {
+  if (subject.tag !== "runtimeCommand") return undefined;
+  if (subject.command === "reportLightExposure") {
+    return `Report whether ${subject.creatureId} is in ${TRAIT_LIGHT_NAMES[subject.light]}. Last report: ${subject.inLight ? "it is" : "it isn't"}.`;
+  }
+  if (subject.command === "reportEmanationAuraMembers") {
+    const { originId, auraRef, memberIds } = subject;
+    const aura = emanationAuraPresentationName(
+      state,
+      context,
+      originId,
+      auraRef,
+    );
+    return `Report which creatures the ${aura} of ${originId} reaches. Last report: ${memberIds.length === 0 ? "none" : memberIds.join(", ")}.`;
+  }
+  return undefined;
+}
+
+/** The spell or feature an aura comes from; a Stat Block's aura is unnamed. */
+function emanationAuraPresentationName(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  originId: CombatantId,
+  auraRef: BattleProcedureExecutionRef,
+): string {
+  const origin = state.combatants.get(originId);
+  const spell = spellPresentationSourceForProcedure(
+    state,
+    context,
+    originId,
+    auraRef,
+  )?.invocation.spell;
+  if (spell !== undefined) return spell.name;
+  const unit = isCharacterBattleCreatureState(origin)
+    ? unitForProcedureRef(
+        origin,
+        context,
+        auraRef,
+        CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
+      )
+    : undefined;
+  return unit === undefined ? "aura" : battleUnitPresentationName(unit);
 }
 
 /** The words of a command that a spell stands behind, if any. */
@@ -508,7 +572,11 @@ function runtimeCommandPresentationText(
   context: BattleRuntimeContext,
   subject: RuntimeCommandSubject,
 ): { readonly label: string; readonly summary: string } | undefined {
-  if (subject.command === "persistentAreaSaveDamageSave") {
+  if (
+    subject.command === "persistentAreaSaveDamageSave" ||
+    subject.command === "persistentAreaSaveCompositeSave" ||
+    subject.command === "persistentAreaSaveConditionEscapeSave"
+  ) {
     return areaReportPresentationText(state, context, subject);
   }
   return subject.command === "fixedCostMovementReplacement"
@@ -586,8 +654,6 @@ const RUNTIME_SPELL_COMMAND_PRESENTATIONS = new Map<
   RuntimeSpellCommandPresentation
 >([
   ["persistentAreaSaveConditionSave", { kind: "savingThrow" }],
-  ["persistentAreaSaveConditionEscapeSave", { kind: "savingThrow" }],
-  ["persistentAreaSaveCompositeSave", { kind: "savingThrow" }],
   ["directionalPersistentAreaSave", { kind: "savingThrow" }],
   ["movableZoneSave", { kind: "savingThrow" }],
   ["endPersistentAreaSaveDamageForEnvironment", { kind: "disperse" }],
@@ -659,8 +725,19 @@ function runtimeSpellCommandPresentationText(
 
 type AreaReportSubject = Extract<
   RuntimeCommandSubject,
-  { readonly command: "persistentAreaSaveDamageSave" }
+  {
+    readonly command:
+      | "persistentAreaSaveDamageSave"
+      | "persistentAreaSaveCompositeSave"
+      | "persistentAreaSaveConditionEscapeSave";
+  }
 >;
+
+function areaReportMoment(subject: AreaReportSubject) {
+  return "trigger" in subject
+    ? subject.trigger
+    : subject.areaMembershipTrigger.kind;
+}
 
 /**
  * The text of a report about a standing area. Some hosts see nothing of an act
@@ -686,14 +763,19 @@ function areaReportPresentationText(
       ? invocation.targeting.damagingSideReachFeet
       : null;
   // The id the table gave the area tells two castings of one spell apart.
-  const casting = `${spell} (${subject.areaMembershipTrigger.areaId})`;
+  const casting = `${spell} (${runtimeCommandAreaId(subject)})`;
   const area =
     wallReachFeet === null ? `the area of ${casting}` : `${casting} itself`;
   const entry = {
     label: `${creature} Enters ${spell}`,
     summary: `Report that ${creature} entered ${area} for the first time this turn, by its own move or another's.`,
   };
-  return Match.value(subject.areaMembershipTrigger.kind).pipe(
+  const turnStart = {
+    label: `${creature} Starts Its Turn in ${spell}`,
+    summary: `Report that ${creature} started this turn in ${area}.`,
+  };
+  const onlyEnemies = "Only an enemy of its caster is affected.";
+  return Match.value(areaReportMoment(subject)).pipe(
     Match.when("appearsInArea", () => ({
       label: `${spell} Appears on ${creature}`,
       summary: `Report that ${creature} was in ${area} when it appeared this turn.`,
@@ -702,18 +784,19 @@ function areaReportPresentationText(
       label: `${spell} Moves onto ${creature}`,
       summary: `Report that ${area} moved into the space of ${creature} this turn.`,
     })),
-    Match.when("firstEntryOnTurn", () => entry),
+    Match.whenOr("firstEntryOnTurn", "entersArea", () => entry),
+    Match.whenOr("turnStartInArea", "startsTurnInArea", () => turnStart),
     Match.when("enemyFirstEntryOnTurn", () => ({
       ...entry,
-      summary: `${entry.summary} Only an enemy of its caster is affected.`,
+      summary: `${entry.summary} ${onlyEnemies}`,
     })),
     Match.when("turnEndInArea", () => ({
       label: `${creature} Ends Its Turn in ${spell}`,
       summary: `Report, before ending the turn, that ${creature} ends it in ${area}${wallReachFeet === null ? "" : ` or within ${wallReachFeet} feet of its damaging side`}.`,
     })),
     Match.when("enemyTurnStartInArea", () => ({
-      label: `${creature} Starts Its Turn in ${spell}`,
-      summary: `Report that ${creature} started this turn in ${area}. Only an enemy of its caster is affected.`,
+      ...turnStart,
+      summary: `${turnStart.summary} ${onlyEnemies}`,
     })),
     Match.exhaustive,
   );
@@ -969,6 +1052,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
 >;
 
 function intrinsicActPresentationLabel(
+  state: BattleState,
   subject: IntrinsicBattleSubject,
 ): string {
   return Match.value(subject).pipe(
@@ -985,7 +1069,7 @@ function intrinsicActPresentationLabel(
       value.action === "offHandAttack"
         ? "Light Property Bonus Action Attack"
         : value.action === "martialArtsUnarmedStrike"
-          ? "Martial Arts Bonus Unarmed Strike"
+          ? `Martial Arts Bonus ${unarmedStrikePresentationName(state, value.actorId, value.attackDamageType)}`
           : "Bonus Action",
     ),
     byTag("companionLifecycle", (value) =>
@@ -1000,7 +1084,8 @@ function intrinsicActPresentationLabel(
     byTag("attackActionOffHandAttack", () => "Nick Extra Attack"),
     byTag(
       "monkFocusFlurryOfBlowsStrike",
-      () => "Flurry of Blows Unarmed Strike",
+      (value) =>
+        `Flurry of Blows ${unarmedStrikePresentationName(state, value.actorId, value.attackDamageType)}`,
     ),
     Match.exhaustive,
   );
