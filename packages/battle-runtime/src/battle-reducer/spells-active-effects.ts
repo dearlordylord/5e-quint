@@ -93,7 +93,11 @@ import {
   breakBattleConcentration,
   breakConcentrationIfCombatantIsIncapacitated,
 } from "./damage-apply.ts";
-import type { CombatantOwnedSpellEffectHeightenedRepeatSaveRider } from "../active-effect/types.ts";
+import type {
+  CombatantOwnedSpellEffectHeightenedRepeatSaveRider,
+  DamagedWithoutSaveThisTurn,
+  DamageWithoutSaveTrigger,
+} from "../active-effect/types.ts";
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   conditionApplicationPreventedByConditionImmunity,
@@ -2774,7 +2778,7 @@ export function applyStationaryPersistentAreaAreaHazardCastEffect(input: {
       },
       areaId: input.areaId,
       savedThisTurn: [],
-      damagedWithoutSaveThisTurn: [],
+      damagedWithoutSaveThisTurn: NOBODY_DAMAGED_WITHOUT_SAVE,
       expiresAt: {
         kind: "concentration" as const,
         combatantId: input.actorId,
@@ -2996,6 +3000,11 @@ function withoutSavesThisTurn(
     : effect;
 }
 
+const NOBODY_DAMAGED_WITHOUT_SAVE: DamagedWithoutSaveThisTurn = {
+  firstEntryOnTurn: [],
+  turnEndInArea: [],
+};
+
 // A stationary area also limits the damage it deals without a save.
 function withoutSavesOrDamageThisTurn(
   effect: SingleSaveAreaActiveEffect,
@@ -3003,8 +3012,10 @@ function withoutSavesOrDamageThisTurn(
   const reset = withoutSavesThisTurn(effect);
   return reset.kind === "persistentAreaSaveDamage" &&
     reset.lifecycle === "stationary" &&
-    reset.damagedWithoutSaveThisTurn.length > 0
-    ? { ...reset, damagedWithoutSaveThisTurn: [] }
+    Object.values(reset.damagedWithoutSaveThisTurn).some(
+      (damaged) => damaged.length > 0,
+    )
+    ? { ...reset, damagedWithoutSaveThisTurn: NOBODY_DAMAGED_WITHOUT_SAVE }
     : reset;
 }
 
@@ -3290,6 +3301,7 @@ export function markStationaryPersistentAreaAreaHazardSavedThisTurn(
 export function markStationaryPersistentAreaDamagedWithoutSaveThisTurn(
   state: BattleState,
   targetId: CombatantId,
+  trigger: DamageWithoutSaveTrigger,
   locatedEffect: {
     readonly effectOwnerId: CombatantId;
     readonly effect: Pick<
@@ -3308,10 +3320,13 @@ export function markStationaryPersistentAreaDamagedWithoutSaveThisTurn(
         current.effectRef === locatedEffect.effect.effectRef
           ? {
               ...current,
-              damagedWithoutSaveThisTurn: appendCombatantIdOnce(
-                current.damagedWithoutSaveThisTurn,
-                targetId,
-              ),
+              damagedWithoutSaveThisTurn: {
+                ...current.damagedWithoutSaveThisTurn,
+                [trigger]: appendCombatantIdOnce(
+                  current.damagedWithoutSaveThisTurn[trigger],
+                  targetId,
+                ),
+              },
             }
           : current,
       ),

@@ -4,7 +4,11 @@
 module spellWallAreaSaveDamageExamples {
   import spellWallAreaSaveDamage.* from "./spell-wall-area-save-damage"
 
-  pure val CREATURE: Creature = { hitPoints: 60, burnedThisTurn: false }
+  pure val CREATURE: Creature = {
+    hitPoints: 60,
+    burnedOnEntryThisTurn: false,
+    burnedOnTurnEndThisTurn: false,
+  }
   pure val BURNED: Creature =
     creatureAfterMoment(WallStanding, CreatureMoves, InsideWall, CREATURE, 21)
 
@@ -46,25 +50,34 @@ module spellWallAreaSaveDamageExamples {
         creatureAfterMoment(WallStanding, moment, NearOtherSide, CREATURE, 21)
           == CREATURE))
 
-  run test_wall_burns_once_a_turn_over_entry_and_turn_end =
+  run test_wall_burns_once_on_entry_and_once_more_as_the_turn_ends = {
+    val ended =
+      creatureAfterMoment(WallStanding, CreatureEndsTurn, NearBurningSide, BURNED, 21)
     all {
       assert(PLACES.forall(place =>
         creatureAfterMoment(WallStanding, CreatureMoves, place, BURNED, 21)
-          == BURNED and
-        creatureAfterMoment(WallStanding, CreatureEndsTurn, place, BURNED, 21)
           == BURNED)),
+      assert(ended.hitPoints == 18),
+      assert(
+        creatureAfterMoment(WallStanding, CreatureEndsTurn, InsideWall, BURNED, 21)
+          == ended
+      ),
+      assert(PLACES.forall(place =>
+        Set(CreatureMoves, CreatureEndsTurn).forall(moment =>
+          creatureAfterMoment(WallStanding, moment, place, ended, 21) == ended))),
       assert(
         creatureAfterMoment(
           WallStanding,
-          CreatureEndsTurn,
-          NearBurningSide,
+          CreatureMoves,
+          InsideWall,
           creatureOnNextTurn(BURNED),
           21
         ).hitPoints == 18
       ),
     }
+  }
 
-  run test_wall_save_does_not_use_up_the_turns_burn = {
+  run test_wall_save_does_not_use_up_the_turns_burns = {
     val saved = creatureAfterSave(CREATURE, true, 21)
     all {
       assert(burnIsDue(WallStanding, CreatureEndsTurn, InsideWall, saved)),

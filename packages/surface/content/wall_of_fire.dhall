@@ -88,7 +88,7 @@ let Effect : Type =
       , amount : Optional DamageAmount
       }
 
-let UsageLimit : Type = { kind : Text, limitGroup : Text }
+let UsageLimit : Type = { kind : Text }
 
 let Operation : Type =
       { trigger : Trigger, effect : Effect, usageLimit : Optional UsageLimit }
@@ -109,14 +109,14 @@ let opaque : Operation =
 
 let burnsWhen =
       \(trigger : Trigger) ->
+      \(usageLimit : Optional UsageLimit) ->
         { trigger
         , effect =
             { kind = "damage"
             , damageType = Some "fire"
             , amount = Some fireAmount
             }
-        , usageLimit = Some
-            { kind = "once_per_turn", limitGroup = "wall_of_fire_burn" }
+        , usageLimit
         } : Operation
 
 let wallOfFire =
@@ -159,11 +159,13 @@ let wallOfFire =
                   , distanceFeet = None Natural
                   , side = None Text
                   }
+                  (Some { kind = "once_per_turn" })
               , burnsWhen
                   { kind = "on_creature_ends_turn_within_distance_of_area"
                   , distanceFeet = Some 10
                   , side = Some "chosen_at_casting"
                   }
+                  (None UsageLimit)
               ]
           }
       }

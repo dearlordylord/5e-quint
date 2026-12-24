@@ -102,6 +102,7 @@ function forgedEffectRef(
 
 const OUTRANKED = /more potent, or as potent and more recent/;
 const SAVED_THIS_TURN = /already saved this turn against another casting/;
+const ALREADY_DAMAGED = /already damaged it for the same reason this turn/;
 const NEEDS_FACTS = /supply sameSpellAreaMembership/;
 
 const CWB_4: Casting = ["conjure_woodland_beings", 4];
@@ -114,14 +115,18 @@ const WALL_4: Casting = ["wall_of_fire", 4];
 const WALL_5: Casting = ["wall_of_fire", 5];
 
 /** The damage a wall deals without a save, with every die rolling 1. */
-function burn(state: BattleState, subject: ReturnType<typeof saveSubject>) {
+function burn(
+  state: BattleState,
+  subject: ReturnType<typeof saveSubject>,
+  dice = 5,
+) {
   const asked = resolveBattleSubject({ state, subject, fills: [] });
   if (asked.tag !== "needsHoles") return asked;
   const damage = requireResultHole(asked, "rolledDice");
   return resolveBattleSubject({
     state,
     subject,
-    fills: [damageRollFillWithGroups(damage, [[1, 1, 1, 1, 1]])],
+    fills: [damageRollFillWithGroups(damage, [Array<number>(dice).fill(1)])],
   });
 }
 
@@ -329,7 +334,7 @@ describe("castings of one damage-area spell holding a creature don't combine", (
     ).toEqual([firstCasterId]);
   });
 
-  test("two walls of fire burn a creature once a turn, the more recent of equals", () => {
+  test("two walls of fire burn a creature once as its turn ends, the more recent of equals", () => {
     const { state } = castings(WALL_4, WALL_4);
     expect(burn(state, inBoth(state, firstCasterId))).toMatchObject({
       tag: "invalid",
@@ -342,12 +347,12 @@ describe("castings of one damage-area spell holding a creature don't combine", (
       burn(burned.state, inBoth(burned.state, firstCasterId)),
     ).toMatchObject({
       tag: "invalid",
-      message: expect.stringMatching(/already damaged it this turn/),
+      message: expect.stringMatching(ALREADY_DAMAGED),
     });
   });
 
-  test("a wall's burning side holds the creature whose turn ends near it", () => {
-    const { state } = castings(WALL_4, WALL_4);
+  // The creature walks into the second wall alone, and burns.
+  function enteredSecondWall(state: BattleState): BattleState {
     const entered = burn(
       state,
       saveSubject(
@@ -358,24 +363,44 @@ describe("castings of one damage-area spell holding a creature don't combine", (
       ),
     );
     if (entered.tag !== "resolved") throw new Error(entered.tag);
-    // It walked out of the second wall and ends its turn near the first one's
-    // burning side, with the second one's side near it or not.
+    expect(saverHp(entered.state)).toBe(TARGET_HP - 5);
+    return entered.state;
+  }
+
+  test("a wall's burning side holds the creature whose turn ends near it", () => {
+    const state = enteredSecondWall(castings(WALL_4, WALL_4).state);
+    // Its turn ends near the first wall's burning side, with the second one's
+    // side near it or not.
     const endsNearFirst = (nearSecond: boolean) =>
       burn(
-        entered.state,
+        state,
         saveSubject(
-          entered.state,
+          state,
           firstCasterId,
-          membership(entered.state, [[secondCasterId, nearSecond]]),
+          membership(state, [[secondCasterId, nearSecond]]),
         ),
       );
     expect(endsNearFirst(true)).toMatchObject({
       tag: "invalid",
-      message: expect.stringMatching(/already damaged it this turn/),
+      message: expect.stringMatching(OUTRANKED),
     });
     const burnedAgain = endsNearFirst(false);
     if (burnedAgain.tag !== "resolved") throw new Error(burnedAgain.tag);
     expect(saverHp(burnedAgain.state)).toBe(TARGET_HP - 10);
+  });
+
+  test("a burn on entering one wall blocks another's burn on entry, not at the end of the turn", () => {
+    const state = enteredSecondWall(castings(WALL_5, WALL_4).state);
+    const both = membership(state, [[secondCasterId, true]]);
+    expect(
+      burn(state, saveSubject(state, firstCasterId, both, "firstEntryOnTurn")),
+    ).toMatchObject({
+      tag: "invalid",
+      message: expect.stringMatching(ALREADY_DAMAGED),
+    });
+    const ended = burn(state, saveSubject(state, firstCasterId, both), 6);
+    if (ended.tag !== "resolved") throw new Error(ended.tag);
+    expect(saverHp(ended.state)).toBe(TARGET_HP - 5 - 6);
   });
 
   test("a more potent wall of fire burns over a more recent one", () => {

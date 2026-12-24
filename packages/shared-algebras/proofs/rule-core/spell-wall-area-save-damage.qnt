@@ -17,9 +17,10 @@
 // Scope: one wall and one creature. The table says where the creature is as the
 // wall appears, as it enters the wall and as it ends its turn, and rolls the
 // dice.
-// ASSUMPTIONS.md A152: the damage without a save comes once a turn at most,
-// whether the creature enters the wall or ends its turn by it. The save as the
-// wall appears is apart from that limit.
+// ASSUMPTIONS.md A152: entering the wall and ending a turn by it each deal the
+// damage once a turn, so a creature that does both burns twice. The end of a
+// turn inside the wall is one burn, though both sentences name it. The save as
+// the wall appears is apart from both.
 
 module spellWallAreaSaveDamage {
   type Wall =
@@ -40,7 +41,8 @@ module spellWallAreaSaveDamage {
 
   type Creature = {
     hitPoints: int,
-    burnedThisTurn: bool,
+    burnedOnEntryThisTurn: bool,
+    burnedOnTurnEndThisTurn: bool,
   }
 
   pure def wallDamageDice(slotLevel: int): int = 5 + (slotLevel - 4)
@@ -54,6 +56,13 @@ module spellWallAreaSaveDamage {
       (moment == CreatureEndsTurn and
         (place == InsideWall or place == NearBurningSide))
 
+  pure def alreadyBurned(moment: WallMoment, creature: Creature): bool =
+    match moment {
+      | CreatureMoves => creature.burnedOnEntryThisTurn
+      | CreatureEndsTurn => creature.burnedOnTurnEndThisTurn
+      | _ => false
+    }
+
   pure def burnIsDue(
     wall: Wall,
     moment: WallMoment,
@@ -62,7 +71,7 @@ module spellWallAreaSaveDamage {
   ): bool =
     wall == WallStanding and
       isExposed(moment, place) and
-      not(creature.burnedThisTurn)
+      not(alreadyBurned(moment, creature))
 
   pure def savedDamage(succeeded: bool, damageRoll: int): int =
     if (succeeded) damageRoll / 2 else damageRoll
@@ -70,7 +79,7 @@ module spellWallAreaSaveDamage {
   pure def hitPointsAfter(hitPoints: int, damage: int): int =
     if (damage > hitPoints) 0 else hitPoints - damage
 
-  // The save leaves the turn's one burn unspent.
+  // The save leaves the turn's burns unspent.
   pure def creatureAfterSave(
     creature: Creature,
     succeeded: bool,
@@ -92,9 +101,16 @@ module spellWallAreaSaveDamage {
     else
       {
         hitPoints: hitPointsAfter(creature.hitPoints, damageRoll),
-        burnedThisTurn: true,
+        burnedOnEntryThisTurn:
+          creature.burnedOnEntryThisTurn or moment == CreatureMoves,
+        burnedOnTurnEndThisTurn:
+          creature.burnedOnTurnEndThisTurn or moment == CreatureEndsTurn,
       }
 
   pure def creatureOnNextTurn(creature: Creature): Creature =
-    { ...creature, burnedThisTurn: false }
+    {
+      ...creature,
+      burnedOnEntryThisTurn: false,
+      burnedOnTurnEndThisTurn: false,
+    }
 }

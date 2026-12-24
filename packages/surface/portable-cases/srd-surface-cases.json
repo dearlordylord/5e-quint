@@ -18132,8 +18132,7 @@
                     }
                   },
                   "usageLimit": {
-                    "kind": "once_per_turn",
-                    "limitGroup": "wall_of_fire_burn"
+                    "kind": "once_per_turn"
                   }
                 },
                 {
@@ -18157,10 +18156,6 @@
                       },
                       "startingAtLevel": 4
                     }
-                  },
-                  "usageLimit": {
-                    "kind": "once_per_turn",
-                    "limitGroup": "wall_of_fire_burn"
                   }
                 }
               ]
