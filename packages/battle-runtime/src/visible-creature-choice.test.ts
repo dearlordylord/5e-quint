@@ -59,6 +59,11 @@ import {
   type SightCase,
 } from "./creature-sight-cases.test-support.ts";
 import {
+  chargedItemActs,
+  chargedItemSaveFill,
+  heldChargedItemSeed,
+} from "./held-charged-item.test-support.ts";
+import {
   battleActUnitPresentation,
   BattleFillSchema,
   BattleHoleSchema,
@@ -295,6 +300,38 @@ function abjureFoesBattle(sightCase: Conditions): BattleRuntimeSession {
   );
 }
 
+function wandOfParalysis(sightCase: Conditions): Choice | undefined {
+  const session = withSightConditions(
+    startBattleSessionRight({
+      battleId: battleId("battle:sight-choice-wand-of-paralysis"),
+      combatants: [
+        heldChargedItemSeed("magic_item_wand_of_paralysis", 7, {
+          combatantId: userId,
+          initiative: 20,
+          classLevels: [{ className: "fighter", level: 1 }],
+          attack: null,
+          characterUnitRefs: senseUnitRefs(sightCase.sense, "fighter"),
+        }),
+        targetSeed(),
+      ],
+    }),
+    sightCase,
+    { observerId: userId, targetId },
+  );
+  const [act] = chargedItemActs(session);
+  if (act === undefined) return undefined;
+  const { hole } = act;
+  return pendingChoice({
+    table: battleTable(session),
+    subject: act.subject,
+    hole,
+    targetIds: hole.targetIds,
+    sightRequest: hole.targetSightRequest,
+    fill: (sightFacts, chosenId = targetId) =>
+      chargedItemSaveFill(hole, chosenId, { succeeded: false, sightFacts }),
+  });
+}
+
 function abjureFoes(sightCase: Conditions): Choice | undefined {
   const session = abjureFoesBattle(sightCase);
   const table = battleTable(session);
@@ -517,6 +554,7 @@ function refusal(
 describe.each([
   { feature: "Deflect Attacks", prepare: deflectAttacks },
   { feature: "Abjure Foes", prepare: abjureFoes },
+  { feature: "Wand of Paralysis", prepare: wandOfParalysis },
   { feature: "Superior Hunter's Prey", prepare: superiorHuntersPrey },
 ] as const)("$feature targets a creature its user sees", ({ prepare }) => {
   test.each(SIGHT_CASES)("$name", (sightCase) => {
@@ -579,6 +617,11 @@ test.each([
     distances: { 60: undefined, 65: BEYOND_RANGE },
   },
   {
+    feature: "Wand of Paralysis",
+    choice: () => wandOfParalysis(OPEN),
+    distances: { 60: undefined, 65: BEYOND_RANGE },
+  },
+  {
     // Its range is measured from the marked creature, not from the Ranger.
     feature: "Superior Hunter's Prey",
     choice: () => superiorHuntersPrey(OPEN),
@@ -613,14 +656,19 @@ test("Deflect Attacks redirects past Total Cover it can see through only in mele
   ).toBeUndefined();
 });
 
-test.each([
-  { feature: "Deflect Attacks", prepare: deflectAttacks },
-  { feature: "Abjure Foes", prepare: abjureFoes },
-])("$feature's user is at its own place", ({ feature, prepare }) => {
-  const choice = prepare(OPEN);
-  expect(choice?.choose(undefined, userId).tag).toBe(
-    feature === "Abjure Foes" ? "settled" : "needsHoles",
+test("a Wand of Paralysis can't target past Total Cover, even one its holder sees through", () => {
+  expect(refusal(wandOfParalysis(OPEN)?.choose(at(5, LIT, "total")))).toBe(
+    "The sightFacts put the target behind Total Cover.",
   );
+});
+
+test.each([
+  { feature: "Deflect Attacks", prepare: deflectAttacks, then: "needsHoles" },
+  { feature: "Abjure Foes", prepare: abjureFoes, then: "settled" },
+  { feature: "Wand of Paralysis", prepare: wandOfParalysis, then: "settled" },
+])("$feature's user is at its own place", ({ prepare, then }) => {
+  const choice = prepare(OPEN);
+  expect(choice?.choose(undefined, userId).tag).toBe(then);
   expect(refusal(choice?.choose(at(0, LIT), userId))).toBe(SELF_NEEDS_NO_FACTS);
   expect(prepare({ blinded: true })?.targetIds ?? []).not.toContain(userId);
 });
@@ -629,6 +677,7 @@ test.each([
   { feature: "Deflect Attacks, melee", choice: deflectAttacks({}, "Scimitar") },
   { feature: "Deflect Attacks, ranged", choice: deflectAttacks({}) },
   { feature: "Abjure Foes", choice: abjureFoes({}) },
+  { feature: "Wand of Paralysis", choice: wandOfParalysis({}) },
   { feature: "Superior Hunter's Prey", choice: superiorHuntersPrey({}) },
   { feature: "Bardic Inspiration", choice: bardicInspiration({}) },
 ])("$feature's request and sightFacts survive the wire", ({ choice }) => {

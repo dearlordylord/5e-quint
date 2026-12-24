@@ -221,7 +221,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
     expect(savingThrow).toEqual(
       expect.objectContaining({
         ability: "wis",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: 13 },
       }),
     );
     const resolved = resolveBattleSubject({
@@ -1604,7 +1604,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
       expect.objectContaining({
         label: "Spell self-origin Cone Saving Throw outcomes",
         ability: "con",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: 13 },
       }),
     );
     expect(spellHoleInvocation(session, [savingThrow])).toEqual(
@@ -1661,7 +1661,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
       expect.objectContaining({
         label: "Spell point-origin Cube Saving Throw outcomes",
         ability: "str",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: 13 },
       }),
     );
     expect(spellHoleInvocation(session, [savingThrow])).toEqual(
@@ -1727,7 +1727,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
       expect.objectContaining({
         label: "Spell point-origin Sphere Saving Throw outcomes",
         ability: "wis",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: 13 },
       }),
     );
     expect(spellHoleInvocation(session, [savingThrow])).toEqual(

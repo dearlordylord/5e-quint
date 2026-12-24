@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
 import { combatantConditions } from "./combatant-conditions.ts";
 import { explicitThrownWeaponDelivery } from "../weapon-attack-delivery.ts";
@@ -6,7 +7,7 @@ import { explicitThrownWeaponDelivery } from "../weapon-attack-delivery.ts";
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-ATTACK-PROCEDURE-001 RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.attack-procedure
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hunters-prey
-// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE BATTLE.STAT_BLOCK.ALTERNATIVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.THROWN_WEAPON_ATTACK
 
 import { Match } from "effect";
@@ -43,6 +44,7 @@ import {
   UNARMED_STRIKE_NAME,
   type BoundSupportedAttackActionOption,
   type AdmittedThrownWeaponDelivery,
+  type BoundCharacterUnarmedStrikeActionOption,
   type CharacterUnarmedStrikeActionOption,
   type CharacterWeaponAttackActionOption,
   type SelectedStatBlockAttackDamage,
@@ -420,6 +422,42 @@ export function attackAbilityAndDamageTypeOptions(
   return characterWeaponAttackAbilityOptions(attack).flatMap(
     characterWeaponAttackDamageTypeOptions,
   );
+}
+
+/**
+ * SRD 5.2.1 Monk "Empowered Strikes": an Unarmed Strike "can deal your choice
+ * of Force damage or its normal damage type". Each damage type is its own
+ * option, the normal type first; an option without an alternate type is kept.
+ */
+export function unarmedStrikeDamageTypeOptions(
+  attack: BoundCharacterUnarmedStrikeActionOption,
+): readonly BoundCharacterUnarmedStrikeActionOption[];
+export function unarmedStrikeDamageTypeOptions(
+  attack: CharacterUnarmedStrikeActionOption,
+): readonly CharacterUnarmedStrikeActionOption[];
+export function unarmedStrikeDamageTypeOptions(
+  attack: CharacterUnarmedStrikeActionOption,
+): readonly CharacterUnarmedStrikeActionOption[] {
+  const { alternateDamageType, ...normal } = attack;
+  if (alternateDamageType === undefined) return [attack];
+  return attack.effect.damage.damageType === alternateDamageType
+    ? [normal]
+    : [normal, unarmedStrikeWithDamageType(normal, alternateDamageType)];
+}
+
+function unarmedStrikeWithDamageType(
+  attack: CharacterUnarmedStrikeActionOption,
+  damageType: NonNullable<
+    CharacterUnarmedStrikeActionOption["alternateDamageType"]
+  >,
+): CharacterUnarmedStrikeActionOption {
+  return {
+    ...attack,
+    effect: {
+      ...attack.effect,
+      damage: { ...attack.effect.damage, damageType },
+    },
+  };
 }
 
 /**
@@ -1331,23 +1369,12 @@ export function attackDamageComponents(
         : [{ expr, damageType: unarmedStrike.effect.damage.damageType }];
     }),
     Match.when({ kind: "statBlockAttack" }, (statBlockAttack) => {
-      const damage = statBlockAttackDamage(statBlockAttack);
-      const baseComponents = damage.baseComponents.flatMap((component) =>
+      return activeStatBlockDamageComponents(
+        statBlockAttack,
+        attackRoll,
+      ).flatMap((component) =>
         rolledStatBlockDamageComponent(component, critical),
       );
-      const advantageBonus = damage.advantageBonus;
-      if (
-        attackRoll === undefined ||
-        d20TestRollMode(attackRoll.d20TestRoll) !== "advantage" ||
-        advantageBonus === undefined
-      ) {
-        return baseComponents;
-      }
-
-      return [
-        ...baseComponents,
-        ...rolledStatBlockDamageComponent(advantageBonus, critical),
-      ];
     }),
     Match.exhaustive,
   );
@@ -1356,6 +1383,35 @@ export function attackDamageComponents(
     ...riderComponents,
     ...spellRiderComponents,
     ...markedRiderComponents,
+  ];
+}
+
+/**
+ * The components a hit deals: the base damage (its first component replaced by
+ * the alternative when that applies), the Advantage bonus when the roll had
+ * Advantage, and the straight-movement bonus when its rider applies.
+ */
+export function activeStatBlockDamageComponents(
+  attack: StatBlockAttackActionOption,
+  attackRoll: AttackRollResult | undefined,
+): readonly SelectedStatBlockAttackDamageComponent[] {
+  const { baseComponents, advantageBonus, straightMovementBonus, alternative } =
+    statBlockAttackDamage(attack);
+  const [printed, ...otherComponents] = baseComponents;
+  return [
+    attack.alternativeDamageApplies === true && alternative !== undefined
+      ? alternative.component
+      : printed,
+    ...otherComponents,
+    ...(attackRoll !== undefined &&
+    d20TestRollMode(attackRoll.d20TestRoll) === "advantage" &&
+    advantageBonus !== undefined
+      ? [advantageBonus]
+      : []),
+    ...(attack.straightMovementRiderApplies === true &&
+    straightMovementBonus !== undefined
+      ? [straightMovementBonus]
+      : []),
   ];
 }
 

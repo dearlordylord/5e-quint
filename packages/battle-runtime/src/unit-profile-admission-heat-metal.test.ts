@@ -889,7 +889,7 @@ describe("TASK11 Heat Metal object-contact damage admission", () => {
         targetIds: [spellTargetId],
       },
       ability: "con",
-      dc: { kind: "caster_spell_save_dc" },
+      dc: { kind: "fixed", dc: 13 },
     });
     const failedSaveFill = savingThrowOutcomeFill(saveHole, [
       { targetId: spellTargetId, succeeded: false, withoutRoll: true as const },

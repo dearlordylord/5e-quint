@@ -170,6 +170,7 @@ function projectMechanicalUnarmedStrikeActionOption(
     attackBonus: attack.attackBonus,
     damageAbilityModifier: attack.damageAbilityModifier,
     ...optionalProperty("damageBonus", attack.damageBonus),
+    ...optionalProperty("alternateDamageType", attack.alternateDamageType),
   };
 }
 

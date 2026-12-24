@@ -1,4 +1,6 @@
-{ challengeRating = 0.5
+let S = ./_stat_block_types.dhall
+
+in  { challengeRating = 0.5
 , id = "stat_block_warhorse_skeleton"
 , kind = "statBlock"
 , name = "Warhorse Skeleton"
@@ -8,14 +10,7 @@
   { abilityScores = { cha = 5, con = 15, dex = 12, int = 2, str = 18, wis = 8 }
   , ac.value = { kind = "literal", value = 13 }
   , actions =
-    [ { description =
-          "Melee Attack Roll: +6, reach 5 ft. Hit: 7 (1d6 + 4) Bludgeoning damage. If the target is a Large or smaller creature and the skeleton moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition."
-      , kind = "textOnly"
-      , name = "Hooves"
-      , procedureOrdinal = 1
-      , reason = "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
+    [ S.executable { procedureOrdinal = 1, procedure = S.meleeAttack { name = "Hooves", attackAbility = "str", attackBonus = +6, reachFeet = 5, onHit = { first = S.damage { damageType = "bludgeoning", dice = 1, dieSize = 6, flat = Some +4, static = 7 }, rest = [ S.straightMovementRider { minimumMovementFeet = 20, maxCreatureSize = "large", condition = "prone", extraDamage = None S.DamageInput } ] } } }
     ]
   , alignment = { morality = "evil", order = "lawful" }
   , communication.kind = "none"

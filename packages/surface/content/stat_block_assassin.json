@@ -24,21 +24,76 @@
     },
     "actions": [
       {
-        "description": "The assassin makes three attacks, using Shortsword or Light Crossbow in any combination.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 3
+              },
+              "procedureOrdinals": [
+                2,
+                3
+              ]
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
       },
       {
-        "description": "Melee Attack Roll: +7, reach 5 ft. Hit: 7 (1d6 + 4) Piercing damage plus 17 (5d6) Poison damage, and the target has the Poisoned condition until the start of the assassin's next turn.",
-        "kind": "textOnly",
-        "name": "Shortsword",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "dex",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 7
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Shortsword",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 6,
+                  "flat": 4
+                },
+                "kind": "fixed",
+                "static": 7
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "amount": {
+                "expr": {
+                  "dice": 5,
+                  "dieSize": 6
+                },
+                "kind": "fixed",
+                "static": 17
+              },
+              "damageType": "poison",
+              "kind": "damage"
+            },
+            {
+              "condition": "poisoned",
+              "expiresAt": {
+                "kind": "source_next_turn_start"
+              },
+              "kind": "apply_condition"
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

@@ -8,7 +8,7 @@ in  { challengeRating = 4
         { abilityScores = { str = 21, dex = 8, con = 17, int = 6, wis = 10, cha = 8 }
         , ac = { value = { kind = "literal", value = 12 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The ettin makes one Battleaxe attack and one Morningstar attack.", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +1 } }, rest = [ { procedureOrdinal = 3, count = { kind = "literal", value = +1 } } ] } } }
             , T.executable
                 { procedureOrdinal = 2
                 , procedure = T.meleeAttack
@@ -20,7 +20,7 @@ in  { challengeRating = 4
                         { first = T.damage { damageType = "slashing", dice = 2, dieSize = 8, flat = Some +5, static = 14 }, rest = [ T.conditionIfSize { condition = "prone", maxCreatureSize = "large" } ] }
                     }
                 }
-            , T.textOnly { procedureOrdinal = 3, name = "Morningstar", description = "Melee Attack Roll: +7, reach 5 ft. Hit: 14 (2d8 + 5) Piercing damage, and the target has Disadvantage on the next attack roll it makes before the end of its next turn.", reason = "unsupported_action_shape" }
+            , T.executable { procedureOrdinal = 3, procedure = T.meleeAttack { name = "Morningstar", attackAbility = "str", attackBonus = +7, reachFeet = 5, onHit = { first = T.damage { damageType = "piercing", dice = 2, dieSize = 8, flat = Some +5, static = 14 }, rest = [ T.nextAttackRollDisadvantage { expiresAt = T.targetNextTurnEnd } ] } } }
             ]
         , alignment = { order = "chaotic", morality = "evil" }
         , communication = { kind = "spoken_and_understood", languages = { kind = "named", languages = [ "Giant" ] } }

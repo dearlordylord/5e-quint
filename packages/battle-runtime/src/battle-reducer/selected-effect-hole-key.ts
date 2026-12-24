@@ -6,6 +6,24 @@ export function escapeSpellRestraintAbilityCheckHoleKey(
   return `battle:escape-spell-restraint:${effectRef}:athletics-check`;
 }
 
+export function stanchWoundAbilityCheckHoleKey(
+  effectRef: BattleEffectExecutionRef,
+): string {
+  return `battle:stanch-wound:${effectRef}:medicine-check`;
+}
+
+export function detachMonsterAbilityCheckHoleKey(
+  effectRef: BattleEffectExecutionRef,
+): string {
+  return `battle:detach-monster:${effectRef}:athletics-check`;
+}
+
+export function detachMonsterReachFactsHoleKey(
+  effectRef: BattleEffectExecutionRef,
+): string {
+  return `battle:detach-monster:${effectRef}:reach-facts`;
+}
+
 export function grantedAreaSaveDamageActionHoleKey(
   effectRef: BattleEffectExecutionRef,
   suffix: string,

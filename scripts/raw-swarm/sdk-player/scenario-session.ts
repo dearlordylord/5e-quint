@@ -2858,6 +2858,31 @@ export function scenarioTableSpatialFactFills(input: {
       });
     }
 
+    if (
+      fill.kind === "abilityCheck" &&
+      input.subject.tag === "action" &&
+      input.subject.action === "stanchWound" &&
+      input.subject.actorId !== input.subject.targetId
+    ) {
+      return Result.fail({
+        tag: "table-spatial-fact-projection",
+        message:
+          "Stanching another creature's wound is unsupported: the public Battle hole exposes no canonical reach constraint, so spatial facts cannot be player-authored.",
+      });
+    }
+
+    if (
+      input.subject.tag === "action" &&
+      input.subject.action === "detachCreature" &&
+      input.subject.actorId !== input.subject.targetId
+    ) {
+      return Result.fail({
+        tag: "table-spatial-fact-projection",
+        message:
+          "Detaching a monster from another creature is unsupported: the public Battle hole exposes no canonical reach constraint, so spatial facts cannot be player-authored.",
+      });
+    }
+
     if (fill.kind !== "targetChoice") {
       projectedFills.push(fill);
       continue;
@@ -3162,6 +3187,13 @@ export function scenarioObjectAttackFills(input: {
     });
   }
   const attack = targetHole.attack;
+  if (attack.requiresObjectFlammability === true) {
+    return Result.fail({
+      tag: "object-attack-projection",
+      message:
+        "The selected attack starts fires, and scenario objects don't state whether they can burn.",
+    });
+  }
   const relation = scenarioRelationForSpatialQuestion(input.session, {
     kind: "objectTarget",
     actorId: attack.actorId,

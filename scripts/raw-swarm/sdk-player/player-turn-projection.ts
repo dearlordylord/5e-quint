@@ -843,8 +843,14 @@ function activeEffectEvidenceNamesKnownConditions(
 ): boolean {
   if (isConditionActiveEffect(effect)) {
     // Evidence is untrusted JSON: a condition effect must name one or more.
+    // Which of them it gives can depend on how it ends.
     const conditions: unknown = effect.conditions;
+    const end: unknown = effect.end;
     return (
+      typeof end === "object" &&
+      end !== null &&
+      "kind" in end &&
+      typeof end.kind === "string" &&
       Array.isArray(conditions) &&
       conditions.length > 0 &&
       conditions.every(isKnownConditionEvidence)

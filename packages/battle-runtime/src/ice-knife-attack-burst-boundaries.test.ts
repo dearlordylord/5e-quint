@@ -240,8 +240,9 @@ describe("Ice Knife attack-burst boundaries", () => {
           kind: "targetingSaveInterdictionOutcome",
           holeId: sanctuary.holeId,
           value: {
-            saveSucceeded: false,
-            outcome: {
+            succeeded: false,
+            withoutRoll: true,
+            failedOutcome: {
               kind: "newTarget",
               targetId: replacementTargetId,
               replacementTargetKind: "attackRoll",

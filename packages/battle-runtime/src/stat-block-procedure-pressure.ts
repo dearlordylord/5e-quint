@@ -33,6 +33,10 @@ import {
   type AuthoredStatBlockProcedureExecutionDecision,
   type StatBlockProcedureExecutionFailedFact,
 } from "./procedure-admission/stat-block-procedure-execution-decision.ts";
+import {
+  procedureEntryWithAnyChosenDamageType,
+  statBlockWithAnyChosenDamageType,
+} from "./stat-block-damage-type-choice.ts";
 import { isArmorClassIncludedSpellInvocation } from "./procedure-admission/stat-block-spell-invocation-deltas.ts";
 import { statBlockTraitSupport } from "./statblock-action-execution-support.ts";
 import {
@@ -882,6 +886,7 @@ function addAuthoredSectionOccurrences(
   resourceContext: StatBlockProcedurePressureResourceContext,
   admissionEvidence: StatBlockSpellcastingPressureAdmissionEvidence,
 ): void {
+  const judgedStatBlock = statBlockWithAnyChosenDamageType(record.statBlock);
   for (const authoredSection of authoredProcedureSections(record)) {
     const { section, entries } = authoredSection;
     add(
@@ -890,22 +895,21 @@ function addAuthoredSectionOccurrences(
       sectionShape(authoredSection),
       sectionDisposition(authoredSection),
     );
+    const judgedEntries = entries.map((entry) => ({
+      entry,
+      decision: authoredStatBlockProcedureExecutionDecision(
+        judgedStatBlock,
+        section,
+        procedureEntryWithAnyChosenDamageType(record.statBlock, entry),
+      ),
+    }));
     const decisions = new Map(
-      entries.map((entry) => [
+      judgedEntries.map(({ entry, decision }) => [
         entry.procedureOrdinal,
-        authoredStatBlockProcedureExecutionDecision(
-          record.statBlock,
-          section,
-          entry,
-        ),
+        decision,
       ]),
     );
-    for (const entry of entries) {
-      const decision = authoredStatBlockProcedureExecutionDecision(
-        record.statBlock,
-        section,
-        entry,
-      );
+    for (const { entry, decision } of judgedEntries) {
       add(
         "procedure",
         {

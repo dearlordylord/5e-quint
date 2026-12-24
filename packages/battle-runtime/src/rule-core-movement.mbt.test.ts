@@ -662,7 +662,10 @@ function grappleOutcomeFill(
   return {
     kind: "grappleOutcome",
     holeId: hole.holeId,
-    value: { succeeded },
+    value:
+      hole.mode === "grappleSave"
+        ? { succeeded, withoutRoll: true }
+        : { succeeded },
   };
 }
 

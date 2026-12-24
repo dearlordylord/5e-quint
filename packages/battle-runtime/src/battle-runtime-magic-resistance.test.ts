@@ -21,6 +21,7 @@ import {
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
   characterSeed,
+  combatantId,
   endTurn,
   goblinId,
   magicSubject,
@@ -156,6 +157,20 @@ describe("Magic Resistance", () => {
     const hole = concentrationSavingThrowHole(base.state, concentrating, 4);
     expect(hole).toMatchObject({ kind: "concentrationSavingThrow" });
     expect(hole?.rollMode).toBeUndefined();
+  });
+
+  test("reaches the saving throw against a magical condition whose source has left the battle", () => {
+    const effect = {
+      sourceProcedureRef: blindnessProcedureRef,
+      sourceCombatantId: combatantId("departed caster"),
+    };
+    expect(
+      contributions({
+        kind: "activeEffect",
+        effect: { ...effect, magical: true },
+      }),
+    ).toEqual([magicResistance]);
+    expect(contributions({ kind: "activeEffect", effect })).toEqual([]);
   });
 
   test("reaches the saving throw that ends a spell's effect", () => {

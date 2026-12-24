@@ -4123,6 +4123,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
         fills: [],
         metamagicApplications: [heightenedOption],
         savingThrowOutcomes: undefined,
+        storedGlyphRelease: false,
       }),
     ).toMatchObject({
       tag: "needsHoles",
@@ -4196,6 +4197,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
         fills: [heightenedTarget, savingThrow],
         metamagicApplications: [heightenedOption],
         savingThrowOutcomes: savingThrow.value,
+        storedGlyphRelease: false,
       }),
     ).toMatchObject({
       tag: "ready",
@@ -4290,11 +4292,13 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
         fills: [],
         metamagicApplications: [carefulOption],
         targetId: undefined,
+        storedGlyphRelease: false,
       }),
     ).toEqual({
       tag: "ok",
       carefulSpellProtectedTargetIds: [],
       heightenedSpellTargetId: undefined,
+      featureProtectedTargetIds: [],
     });
     expect(targetHoles.map((hole) => hole.label)).toEqual(["Spell target"]);
     expect(act.initialHoles).not.toEqual(
@@ -5736,8 +5740,9 @@ function sanctuaryRetargetFill(
     kind: "targetingSaveInterdictionOutcome",
     holeId: hole.holeId,
     value: {
-      saveSucceeded: false,
-      outcome: {
+      succeeded: false,
+      withoutRoll: true,
+      failedOutcome: {
         kind: "newTarget",
         targetId,
         spatialFacts: [

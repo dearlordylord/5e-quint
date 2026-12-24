@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
@@ -37,6 +38,7 @@ import {
   type SavingThrowContext,
   type SavingThrowProcedureSources,
 } from "./saving-throw-modifier-collector.ts";
+import { saveDcForQuestion } from "./spell-save-dc.ts";
 import {
   directTargetCover,
   type DirectTargetCover,
@@ -53,6 +55,7 @@ import {
   type RolledDiceGroup,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
+import { applySpellHpHealing } from "./wounds.ts";
 import {
   type Condition,
   type DieRollResult,
@@ -87,8 +90,8 @@ import {
 import type { SpellCurseDamage } from "./spell-curse-damage.ts";
 import {
   applyBattleHitPointDamage,
-  applyHpHealing,
   type SaveGatedConditionDamageRepeatSaveContext,
+  type SharedDamageDispositions,
 } from "./damage-apply.ts";
 import {
   attackRollMissToHitReplacementHolePayload,
@@ -1272,21 +1275,59 @@ export function spellSavingThrowOutcomeHoleId(
 }
 
 /**
- * The save-affecting Metamagic its caster selected for one cast: Careful
- * Spell's protected targets (none without Careful Spell) and Heightened
- * Spell's target. A cast can use both when it may use two Metamagic options.
+ * The procedures whose resolver reads what the caster selected for the cast's
+ * save (saveMetamagicSelectionState).
+ */
+export const SAVE_SELECTION_SPELL_PROCEDURES = [
+  "saveGatedDamage",
+  "saveGatedCondition",
+  "saveGatedConditionImmunity",
+  "saveGatedAttackRollAdvantage",
+  "saveGatedConditionWithRepeat",
+  "saveGatedAreaControl",
+  "saveGatedTurnConstraintBundle",
+  "saveGatedRolledTurnBehavior",
+  "compelledNextTurnBehavior",
+  "persistentAreaSaveCondition",
+  "directionalPersistentArea",
+] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
+export type SaveSelectionSpellProcedure =
+  (typeof SAVE_SELECTION_SPELL_PROCEDURES)[number];
+
+type SaveProtectedTargetIds = readonly [] | ReadonlyNonEmptyArray<CombatantId>;
+
+/**
+ * What the caster selected for one cast's save: Careful Spell's protected
+ * targets (none without Careful Spell), Heightened Spell's target, and the
+ * creatures a caster feature protects (Sculpt Spells; none without one). A
+ * cast can use several of them.
  */
 export type SaveMetamagicSelections = {
-  readonly carefulSpellProtectedTargetIds:
-    | readonly []
-    | ReadonlyNonEmptyArray<CombatantId>;
+  readonly carefulSpellProtectedTargetIds: SaveProtectedTargetIds;
   readonly heightenedSpellTargetId: CombatantId | undefined;
+  readonly featureProtectedTargetIds: SaveProtectedTargetIds;
 };
 
-/** A cast with no save-affecting Metamagic, or a save no Metamagic reaches. */
+/**
+ * The creatures that succeed on the cast's save without rolling. One that both
+ * Careful Spell and a feature protect is protected once.
+ */
+export function saveProtectedTargetIds(
+  selections: SaveMetamagicSelections,
+): readonly CombatantId[] {
+  return [
+    ...new Set([
+      ...selections.carefulSpellProtectedTargetIds,
+      ...selections.featureProtectedTargetIds,
+    ]),
+  ];
+}
+
+/** A cast whose caster selected nothing, or a save no selection reaches. */
 export const NO_SAVE_METAMAGIC_SELECTIONS: SaveMetamagicSelections = {
   carefulSpellProtectedTargetIds: [],
   heightenedSpellTargetId: undefined,
+  featureProtectedTargetIds: [],
 };
 
 /** What a cast's save-affecting Metamagic adds to each target's save. */
@@ -1300,8 +1341,7 @@ function saveMetamagicProcedureSources(
     rollModes: heightenedRollModeProjections(
       metamagicSelections.heightenedSpellTargetId,
     ),
-    automaticSuccessTargetIds:
-      metamagicSelections.carefulSpellProtectedTargetIds,
+    automaticSuccessTargetIds: saveProtectedTargetIds(metamagicSelections),
   };
 }
 
@@ -1438,7 +1478,14 @@ export function spellSavingThrowOutcomeHole(
         }
       : {}),
     ability,
-    dc: spellSavingThrowDc(invocation),
+    dc: saveDcForQuestion(
+      state,
+      {
+        sourceCombatantId: actorId,
+        sourceProcedureRef: invocation.sourceProcedureRef,
+      },
+      spellSavingThrowDc(invocation),
+    ),
     areaChoices: [],
     ...savingThrowTargetModifiers(
       state,
@@ -1778,6 +1825,11 @@ export function spellAreaTargetingLabel(
     Match.when(
       { kind: "pointOriginGroundSquare" },
       () => "point-origin ground square",
+    ),
+    Match.when({ kind: "pointOriginWall" }, () => "point-origin wall"),
+    Match.when(
+      { kind: "pointOriginDeflectingWall" },
+      () => "point-origin deflecting wall",
     ),
     Match.when({ kind: "selfOriginCube" }, () => "self-origin Cube"),
     Match.when({ kind: "selfOriginCone" }, () => "self-origin Cone"),
@@ -2201,6 +2253,7 @@ type ResolvedSpellDamageContext = {
     | undefined;
   readonly saveGatedConditionDamageRepeatSave: SaveGatedConditionDamageRepeatSaveContext;
   readonly damageDisposition?: BattleAttackDamageDisposition | undefined;
+  readonly sharedDamageDispositions?: SharedDamageDispositions;
   readonly damageSourceId?: CombatantId | undefined;
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
   readonly relationshipDecisions?: BattleDamageRelationshipDecisions;
@@ -2255,6 +2308,7 @@ export function resolvedSpellDamageApplication(
     linkedDefenseResistanceDamageShareConcentrationSavingThrows,
     saveGatedConditionDamageRepeatSave,
     damageDisposition = { kind: "ordinaryDamage" },
+    sharedDamageDispositions,
     damageSourceId,
     spatialFacts,
     relationshipDecisions,
@@ -2275,9 +2329,16 @@ export function resolvedSpellDamageApplication(
     target,
     damageAmount: resolved.damageAmount,
     damageTypes: resolved.damageTypes,
-    hitPointMaximumDecrease,
+    ...optionalProperty(
+      "hitPointMaximumDecrease",
+      hitPointMaximumDecrease && {
+        floor: hitPointMaximumDecrease.floor,
+        damageTaken: resolved.damageAmount,
+      },
+    ),
     deathFailuresAtZeroHp: critical ? 2 : 1,
     damageDisposition,
+    ...optionalProperty("sharedDamageDispositions", sharedDamageDispositions),
     damageSourceId,
     spatialFacts,
     ...optionalProperty("relationshipDecisions", relationshipDecisions),
@@ -2296,7 +2357,11 @@ export function applyLinkedSpellSelfHealing(
 ): BattleState {
   const caster = state.combatants.get(healing.casterId);
   if (caster === undefined) return state;
-  const healed = applyHpHealing(caster, Math.floor(healing.dealtDamage / 2));
+  const healed = applySpellHpHealing(
+    state,
+    caster,
+    Math.floor(healing.dealtDamage / 2),
+  );
   return healed === caster
     ? state
     : {
@@ -2620,12 +2685,12 @@ export function saveGateDamageResultForOutcome(
     { readonly procedure: "saveGatedDamage" }
   >,
   savingThrowSucceeded: boolean,
-  carefulSpellProtectedTargetIds: readonly CombatantId[] = [],
+  protectedTargetIds: readonly CombatantId[] = [],
 ): SaveDamageResult {
   if (
     savingThrowSucceeded &&
     invocation.successDamage === "half" &&
-    carefulSpellProtectedTargetIds.includes(targetId)
+    protectedTargetIds.includes(targetId)
   ) {
     return "none";
   }

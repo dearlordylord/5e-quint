@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.CONDITION.PETRIFIED_DEFENSES
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 import {
@@ -26,6 +27,9 @@ import {
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-damage-defense
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { heldCreaturesSharingDamage } from "./monster-holds.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { emanationAuraResistsDamageType } from "./emanation-aura-membership.ts";
 import {
   DieRollResult,
@@ -33,7 +37,6 @@ import {
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import {
-  d20TestRollMode,
   holeId,
   holeInstanceKey,
   type AttackRollResult,
@@ -48,8 +51,7 @@ import type {
 import type {
   CharacterUnarmedStrikeActionOption,
   CharacterWeaponAttackActionOption,
-  SelectedStatBlockAttackDamage,
-  SelectedStatBlockAttackDamageComponent,
+  StatBlockAttackActionOption,
   SupportedAttackActionOption,
 } from "../battle-action-options.ts";
 import {
@@ -80,13 +82,13 @@ import {
 } from "./creature-state-execution.ts";
 import { combatantHasLinkedDefenseResistanceDamageShareResistance } from "./linked-defense-damage-share.ts";
 import {
+  activeStatBlockDamageComponents,
   attackDamageComponents,
   attackDamageModifier,
   attackOutcomeFactsForAttack,
   attackPotentialDamageTypes,
   eligibleAttackDamageDieFloorProcedureRefsForAttacker,
   selectedAttackDamageDieFloorChoice,
-  statBlockAttackDamage,
 } from "./statblock-attacks.ts";
 import type { ResolvedAttackDamageAbilityModifierChoice } from "./attack-damage-ability-modifier-choice.ts";
 import type { SpellCurseDamage } from "./spell-curse-damage.ts";
@@ -165,15 +167,18 @@ export function fixedAttackDamageByTypeEntries(
       ];
     }),
     Match.when({ kind: "statBlockAttack" }, (statBlockAttack) => {
-      const damage = statBlockAttackDamage(statBlockAttack);
+      if (statBlockAttack.smothersInsteadOfDamage === true) return [];
       if (
-        activeStatBlockDamageComponents(damage, attackRoll).some(
+        activeStatBlockDamageComponents(statBlockAttack, attackRoll).some(
           (component) => component.kind === "rolled",
         )
       ) {
         return null;
       }
-      const entries = selectedStatBlockFixedDamageEntries(damage, attackRoll);
+      const entries = selectedStatBlockFixedDamageEntries(
+        statBlockAttack,
+        attackRoll,
+      );
       return entries.length === 0 ? null : entries;
     }),
     Match.exhaustive,
@@ -206,10 +211,10 @@ function fixedAttackDamageEntry(
  * presence must not suppress the rolled-dice hole for a sibling expression.
  */
 function selectedStatBlockFixedDamageEntries(
-  damage: SelectedStatBlockAttackDamage,
+  attack: StatBlockAttackActionOption,
   attackRoll: AttackRollResult | undefined,
 ): readonly DamageAmountByTypeEntry[] {
-  return activeStatBlockDamageComponents(damage, attackRoll).flatMap(
+  return activeStatBlockDamageComponents(attack, attackRoll).flatMap(
     (component) =>
       Match.value(component).pipe(
         Match.discriminatorsExhaustive("kind")({
@@ -223,20 +228,6 @@ function selectedStatBlockFixedDamageEntries(
         }),
       ),
   );
-}
-
-function activeStatBlockDamageComponents(
-  damage: SelectedStatBlockAttackDamage,
-  attackRoll: AttackRollResult | undefined,
-): readonly SelectedStatBlockAttackDamageComponent[] {
-  return [
-    ...damage.baseComponents,
-    ...(attackRoll !== undefined &&
-    d20TestRollMode(attackRoll.d20TestRoll) === "advantage" &&
-    damage.advantageBonus !== undefined
-      ? [damage.advantageBonus]
-      : []),
-  ];
 }
 
 export function prospectiveAttackDamageTypes(
@@ -326,10 +317,7 @@ export function attackDamageByType(
   );
   const staticBaseDamageEntries =
     fixedBaseDamageEntries === null && attack.kind === "statBlockAttack"
-      ? selectedStatBlockFixedDamageEntries(
-          statBlockAttackDamage(attack),
-          attackRoll,
-        )
+      ? selectedStatBlockFixedDamageEntries(attack, attackRoll)
       : [];
   const damageDieFloorChoice = selectedDamageDieFloorChoice(
     attacker,
@@ -1151,7 +1139,11 @@ export function damageTakenByTarget(
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
 ): DamageTaken {
-  return damageTaken(adjustedDamageByType(state, target, damageByType));
+  return damageSharedWithHeldCreature(
+    state,
+    target,
+    damageTaken(damageByTypeAfterDefenses(state, target, damageByType)),
+  );
 }
 
 /** The same adjusted components supply both HP damage and a hit's linked effects. */
@@ -1161,14 +1153,18 @@ export function damageTakenWithLinkedAmount(
   damageByType: ReadonlyMap<DamageType, number>,
   linkedType: DamageType,
 ): { readonly taken: DamageTaken; readonly linked: number } {
-  const adjusted = adjustedDamageByType(state, target, damageByType);
+  const adjusted = damageByTypeAfterDefenses(state, target, damageByType);
   return {
-    taken: damageTaken(adjusted),
-    linked: adjusted.get(linkedType) ?? 0,
+    taken: damageSharedWithHeldCreature(state, target, damageTaken(adjusted)),
+    linked: damageAmountSharedWithHeldCreature(
+      state,
+      target,
+      adjusted.get(linkedType) ?? 0,
+    ),
   };
 }
 
-function adjustedDamageByType(
+function damageByTypeAfterDefenses(
   state: BattleState,
   target: BattleCreatureState,
   damageByType: ReadonlyMap<DamageType, number>,
@@ -1176,7 +1172,7 @@ function adjustedDamageByType(
   return new Map(
     [...damageByType].map(([damageType, amount]) => [
       damageType,
-      damageAmountAfterTargetAdjustments(state, target, amount, damageType),
+      damageAmountAfterDefenses(state, target, amount, damageType),
     ]),
   );
 }
@@ -1191,7 +1187,49 @@ function damageTaken(
   };
 }
 
+/** The whole damage is halved once, not each of its types. */
+function damageSharedWithHeldCreature(
+  state: BattleState,
+  target: BattleCreatureState,
+  taken: DamageTaken,
+): DamageTaken {
+  const damageAmount = damageAmountSharedWithHeldCreature(
+    state,
+    target,
+    taken.damageAmount,
+  );
+  return damageAmount === 0 ? NO_DAMAGE_TAKEN : { ...taken, damageAmount };
+}
+
+/** What the target takes of damage of one type. */
 export function damageAmountAfterTargetAdjustments(
+  state: BattleState,
+  target: BattleCreatureState,
+  amount: number,
+  damageType: DamageType,
+): number {
+  return damageTakenByTarget(state, target, new Map([[damageType, amount]]))
+    .damageAmount;
+}
+
+/**
+ * The damage taken by a monster that shares it with the creature it holds, a
+ * Cloaker or an Animated Rug: half of it, which that creature takes too.
+ * RAW: monsters-A-Z.md, Cloaker, "Attach": "the cloaker halves the damage it
+ * takes (round down), and the target takes the same amount of damage." The same
+ * amount is read as the halved one (ASSUMPTIONS A154).
+ */
+function damageAmountSharedWithHeldCreature(
+  state: BattleState,
+  target: BattleCreatureState,
+  amount: number,
+): number {
+  return heldCreaturesSharingDamage(state, target.combatantId).length === 0
+    ? amount
+    : Math.floor(amount / 2);
+}
+
+function damageAmountAfterDefenses(
   state: BattleState,
   target: BattleCreatureState,
   amount: number,
@@ -1224,8 +1262,7 @@ function combatantHasDamageImmunity(
   );
 }
 
-export function combatantHasDamageResistance(
-  state: BattleState,
+function statBlockOrEffectResistsDamageType(
   target: BattleCreatureState,
   damageType: DamageType,
 ): boolean {
@@ -1235,7 +1272,22 @@ export function combatantHasDamageResistance(
     target.activeEffects.some(
       (effect) =>
         effect.kind === "damageResistance" && effect.damageType === damageType,
-    ) ||
+    )
+  );
+}
+
+/**
+ * Whether the creature has Resistance to the damage type. RAW:
+ * rules-glossary.md, "Petrified": "You have Resistance to all damage."
+ */
+export function combatantHasDamageResistance(
+  state: BattleState,
+  target: BattleCreatureState,
+  damageType: DamageType,
+): boolean {
+  return (
+    statBlockOrEffectResistsDamageType(target, damageType) ||
+    hasCondition(combatantConditions(state, target), "petrified") ||
     combatantHasLinkedDefenseResistanceDamageShareResistance(target) ||
     characterExecutionGrantsPassiveDamageResistance(target, damageType) ||
     emanationAuraResistsDamageType(state, target.combatantId, damageType) ||

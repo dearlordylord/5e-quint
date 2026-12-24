@@ -25,6 +25,7 @@ import type {
   BattleSubject,
 } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
+import { targetingSaveInterdictionNewTarget } from "./d20-test-rolls-that-stand.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
 
 type CombatantsBattle = Pick<BattleState, "combatants">;
@@ -106,6 +107,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   reportEmanationAuraMembers: true,
   reportLightExposure: true,
   endPersistentAreaSaveDamageForEnvironment: true,
+  endBurningForEnvironment: true,
   endPersistentAreaSaveConditionEscapeForDeparture: true,
   endPersistentAreaSaveConditionEscapeForAreaRemoval: true,
   endPersistentAreaTraitForEnvironment: true,
@@ -137,6 +139,9 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   castTriggeredReactionSpell: false,
   releaseGrapple: false,
   escapeGrappleWithMovement: false,
+  // An attachment ends as soon as either creature leaves the battlefield.
+  detachFromCreature: false,
+  endAttachment: false,
   opportunityAttack: false,
   retaliationAttack: false,
   persistentAreaSaveConditionSave: false,
@@ -218,10 +223,10 @@ function fillCreatureIds(
         value.allocations.map(({ targetId }) => targetId),
       ongoingSpellTargetChoice: ({ value }) =>
         value.kind === "combatant" ? [value.combatantId] : [],
-      targetingSaveInterdictionOutcome: ({ value }) =>
-        !value.saveSucceeded && value.outcome.kind === "newTarget"
-          ? [value.outcome.targetId]
-          : [],
+      targetingSaveInterdictionOutcome: ({ value }) => {
+        const newTarget = targetingSaveInterdictionNewTarget(value);
+        return newTarget === undefined ? [] : [newTarget.targetId];
+      },
       persistentAreaSourceTurnTranslation: ({ value }) =>
         value.affectedCombatantIdsInResolutionOrder,
       savingThrowOutcome: (save) =>

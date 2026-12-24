@@ -24,11 +24,60 @@
     },
     "actions": [
       {
-        "description": "Melee or Ranged Attack Roll: +2, reach 5 ft. or range 20/60 ft. Hit: 3 (1d6) Piercing damage plus 2 (1d4) Cold damage. If the target is a creature, its Speed decreases by 10 feet until the end of its next turn. Hit or Miss: The spear magically returns to the merfolk's hand immediately after a ranged attack.",
-        "kind": "textOnly",
-        "name": "Ocean Spear",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 2
+          },
+          "attackType": "melee_or_ranged",
+          "kind": "attack_roll",
+          "name": "Ocean Spear",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 6
+                },
+                "kind": "fixed",
+                "static": 3
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 4
+                },
+                "kind": "fixed",
+                "static": 2
+              },
+              "damageType": "cold",
+              "kind": "damage"
+            },
+            {
+              "expiresAt": {
+                "kind": "target_next_turn_end"
+              },
+              "feet": 10,
+              "kind": "decrease_speed"
+            }
+          ],
+          "rangeFeet": {
+            "long": 60,
+            "normal": 20
+          },
+          "reachFeet": 5,
+          "thrownWeapon": {
+            "kind": "returns",
+            "to": "hand"
+          }
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

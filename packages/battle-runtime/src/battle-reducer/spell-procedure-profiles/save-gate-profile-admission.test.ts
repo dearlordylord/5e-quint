@@ -243,6 +243,30 @@ describe("save-gate static profile admission", () => {
   };
   test.each([
     {
+      name: "another level",
+      mechanics: { level: 3 },
+      phase: {},
+      failed: [["level", spellMechanicsHeaderPath("level")]],
+    },
+    {
+      name: "another creature type",
+      mechanics: {},
+      phase: {
+        attachment: {
+          kind: "hole",
+          holeId: "dominated_humanoid",
+          label: "target",
+          value: {
+            kind: "target",
+            selection: { mode: "one", typeFilter: ["humanoid"] },
+          },
+        },
+      },
+      failed: [
+        ["phaseAttachment", spellActivationAttachmentPath(PositiveInteger(1))],
+      ],
+    },
+    {
       name: "no duration tiers",
       mechanics: { duration: concentration },
       phase: {},

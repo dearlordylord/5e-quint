@@ -2,6 +2,7 @@ import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import { unitId } from "@dnd/shared/game-facts";
 import { spellMechanicsHeaderPath } from "@dnd/surface/surface/spell-mechanics-path";
+import type { SpellRecord } from "@dnd/surface/surface/types";
 
 import { spellBattleSupport } from "../consumer-protocol.ts";
 import { wizardSpellcasting } from "../battle-runtime.test-support.ts";
@@ -79,7 +80,105 @@ function expectRestorationProcedureIssues(
   ]);
 }
 
+const withFirstPhase =
+  (change: object) =>
+  ({ mechanics }: SpellRecord) => {
+    if (mechanics.family !== "activation") {
+      throw new Error("Expected an activation spell.");
+    }
+    const [first, ...rest] = mechanics.phases;
+    return { ...mechanics, phases: [{ ...first, ...change }, ...rest] };
+  };
+
+function withoutSaves({ mechanics }: SpellRecord) {
+  if (mechanics.family !== "ongoing_effect") {
+    throw new Error("Expected an ongoing spell.");
+  }
+  const { initialPhase: _initialPhase, ...rest } = mechanics;
+  return {
+    ...rest,
+    operations: rest.operations.filter(
+      ({ effect }) => effect.kind !== "save_gate",
+    ),
+  };
+}
+
 describe("character spell procedure admission result", () => {
+  // Each has one thing in common with a spell that no procedure runs, and is
+  // still a malformed record of its own spell.
+  test.each([
+    {
+      spellId: "longstrider",
+      fault: "no effect, like Telepathic Bond",
+      mechanics: withFirstPhase({ effects: [{ kind: "none" }] }),
+      procedure: "scalarBuff",
+    },
+    {
+      spellId: "fireball",
+      fault: "a minute of casting, like Contact Other Plane",
+      mechanics: ({ mechanics }: SpellRecord) => ({
+        ...mechanics,
+        castingTime: { kind: "minutes", amount: 1, ritual: true },
+      }),
+      procedure: "saveGatedDamage",
+    },
+    {
+      spellId: "cure_wounds",
+      fault: "a condition it ends, like Greater Restoration",
+      mechanics: withFirstPhase({
+        effects: [
+          {
+            kind: "remove_condition",
+            condition: { kind: "choose", from: ["charmed", "petrified"] },
+          },
+        ],
+      }),
+      procedure: "directHitPointRestoration",
+    },
+    {
+      spellId: "charm_person",
+      fault: "one target of any type, like Suggestion",
+      mechanics: withFirstPhase({
+        attachment: {
+          kind: "hole",
+          holeId: "charm_person_target",
+          value: {
+            kind: "target",
+            selection: { mode: "one", targetKinds: ["creature"] },
+          },
+        },
+      }),
+      procedure: "saveGatedCondition",
+    },
+    {
+      spellId: "cloudkill",
+      fault: "no saving throw, like Silence",
+      mechanics: withoutSaves,
+      procedure: "persistentAreaSaveDamage",
+    },
+    {
+      spellId: "flaming_sphere",
+      fault: "no saving throw, like Daylight",
+      mechanics: withoutSaves,
+      procedure: "persistentAreaSaveDamage",
+    },
+  ])(
+    "refuses a malformed $spellId with $fault",
+    ({ spellId, mechanics, procedure }) => {
+      const spell = spellRecord(spellId);
+      const malformed = decodeSpellRecordForTest({
+        ...spell,
+        mechanics: mechanics(spell),
+      });
+      expect(spellBattleSupport(malformed.mechanics)).toMatchObject({
+        tag: "rejected",
+        issues: expect.arrayContaining([
+          expect.objectContaining({ procedure }),
+        ]),
+      });
+    },
+  );
+
   test.each([
     {
       spellId: "cure_wounds",
@@ -87,15 +186,31 @@ describe("character spell procedure admission result", () => {
       support: { tag: "admitted" },
       invocationCount: 1,
     },
-    {
-      spellId: "identify",
-      className: "wizard",
+    // All but Identify look like a spell that runs: Fireball, Dominate Beast,
+    // Cure Wounds, Longstrider, Cloudkill or Flaming Sphere. None of them is a
+    // malformed one.
+    ...(
+      [
+        ["identify", "wizard"],
+        ["contact_other_plane", "wizard"],
+        ["dominate_person", "wizard"],
+        ["geas", "wizard"],
+        ["suggestion", "wizard"],
+        ["greater_restoration", "cleric"],
+        ["telepathic_bond", "wizard"],
+        ["silence", "cleric"],
+        ["daylight", "cleric"],
+        ["remove_curse", "cleric"],
+      ] as const
+    ).map(([spellId, className]) => ({
+      spellId,
+      className,
       support: {
         tag: "notBattleOwned",
         reason: { kind: "noMatchingBattleProcedure" },
       },
       invocationCount: 0,
-    },
+    })),
   ] as const)(
     "preflight predicts Battle spell availability: $spellId",
     ({ spellId, className, support, invocationCount }) => {

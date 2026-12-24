@@ -9,7 +9,7 @@ in  { challengeRating = 9
         , ac = { value = { kind = "literal", value = 14 } }
         , actions =
             [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The golem makes two Slam attacks, or it makes three Slam attacks if it used Hasten this turn.", reason = "unsupported_action_shape" }
-            , T.textOnly { procedureOrdinal = 2, name = "Slam", description = "Melee Attack Roll: +9, reach 5 ft. Hit: 10 (1d10 + 5) Bludgeoning damage plus 6 (1d12) Acid damage, and the target's Hit Point maximum decreases by an amount equal to the Acid damage taken.", reason = "unsupported_action_shape" }
+            , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Slam", attackAbility = "str", attackBonus = +9, reachFeet = 5, onHit = { first = T.damage { damageType = "bludgeoning", dice = 1, dieSize = 10, flat = Some +5, static = 10 }, rest = [ T.damage { damageType = "acid", dice = 1, dieSize = 12, flat = None Integer, static = 6 }, T.decreaseHitPointMaximumByDamageTaken { damageType = "acid" } ] } } }
             ]
         , bonusActions =
             [ T.resourceTextOnly { procedureOrdinal = 1, name = "Hasten", description = "The golem takes the Dash and Disengage actions.", reason = "unsupported_action_shape", resourceOrdinals = { first = 1, rest = [] : List Natural } }

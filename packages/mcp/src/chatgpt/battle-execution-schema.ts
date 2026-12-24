@@ -13,6 +13,10 @@ import {
 } from "@dnd/battle-runtime";
 import { Schema } from "effect";
 import { chatGptToolsForExposure } from "./exposure-tools.ts";
+import {
+  ReportedTableFactsSchema,
+  reportedTableFactOf,
+} from "./reported-table-facts.ts";
 import { shareToolSchemaDefinitions } from "../json-schema-sharing.ts";
 import {
   mcpObjectJsonSchema,
@@ -110,9 +114,7 @@ const ReactionSelectionArgsSchema = BattleFillArgsSchema.pipe(
 );
 export const ChatGptBattlePublicInitialArgsSchema = Schema.Struct({
   actKey: BattleActKeySchema,
-  reactionSpellTargetFacts: Schema.optionalKey(
-    Schema.Array(BattleFallingCreatureMitigationTriggerFactSchema),
-  ),
+  ...ReportedTableFactsSchema.fields,
 });
 export const ChatGptBattlePublicArgsSchema = Schema.Union([
   ChatGptBattlePublicInitialArgsSchema,
@@ -149,9 +151,7 @@ const selectionSchema: McpObjectInputSchema = {
       Schema.Struct({
         subject: Schema.optionalKey(BattleSubjectSchema),
         fill: Schema.optionalKey(BattleFillSchema),
-        reactionSpellTargetFacts: Schema.optionalKey(
-          Schema.Array(BattleFallingCreatureMitigationTriggerFactSchema),
-        ),
+        ...ReportedTableFactsSchema.fields,
       }),
     ),
   ),
@@ -203,7 +203,7 @@ export function chatGptBattleExecutionInputSchema(
     ...battleSelectionInputSchema(
       initialSchema,
       reactionSchema,
-      tool === "report_creature_fall",
+      reportedTableFactOf(tool),
     ),
     description:
       "Copy returned readyCalls arguments when present; otherwise use the current choice or tableFactsRequired arguments and requested facts. Add playSessionId; supply later facts through provide_battle_input.",
@@ -213,7 +213,7 @@ export function chatGptBattleExecutionInputSchema(
 function battleSelectionInputSchema(
   initialSchema: McpObjectInputSchema | null,
   reactionSchema: ReturnType<typeof battleFillInputSchemaForOperation> | null,
-  fallReport: boolean,
+  reportedFact: ReturnType<typeof reportedTableFactOf>,
 ): McpObjectInputSchema {
   const schema = {
     ...selectionSchema,
@@ -222,13 +222,13 @@ function battleSelectionInputSchema(
       ...(initialSchema === null
         ? {}
         : { actKey: generatedRecord(initialSchema.properties).actKey }),
-      ...(fallReport
-        ? {
-            reactionSpellTargetFacts: generatedRecord(
-              selectionSchema.properties,
-            ).reactionSpellTargetFacts,
-          }
-        : {}),
+      ...(reportedFact === undefined
+        ? {}
+        : {
+            [reportedFact]: generatedRecord(selectionSchema.properties)[
+              reportedFact
+            ],
+          }),
       ...(reactionSchema === null
         ? {}
         : { fill: generatedRecord(reactionSchema.properties).fill }),
@@ -243,7 +243,7 @@ function battleSelectionInputSchema(
                 {
                   required: [
                     "actKey",
-                    ...(fallReport ? ["reactionSpellTargetFacts"] : []),
+                    ...(reportedFact === undefined ? [] : [reportedFact]),
                   ],
                   properties: { fill: false },
                 },

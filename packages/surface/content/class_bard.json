@@ -462,6 +462,110 @@
         {
           "spellId": "tongues",
           "spellLevel": 3
+        },
+        {
+          "spellId": "charm_monster",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "compulsion",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "confusion",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "dimension_door",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "freedom_of_movement",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "greater_invisibility",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "locate_creature",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "phantasmal_killer",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "polymorph",
+          "spellLevel": 4
+        },
+        {
+          "spellId": "animate_objects",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "awaken",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "dominate_person",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "dream",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "geas",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "greater_restoration",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "hold_monster",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "legend_lore",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "mass_cure_wounds",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "mislead",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "modify_memory",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "planar_binding",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "raise_dead",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "scrying",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "seeming",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "telepathic_bond",
+          "spellLevel": 5
+        },
+        {
+          "spellId": "teleportation_circle",
+          "spellLevel": 5
         }
       ]
     },

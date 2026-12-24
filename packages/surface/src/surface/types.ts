@@ -1204,6 +1204,9 @@ export type ClassCantripDamageAbilityModifierMechanics = Schema.Schema.Type<
 export type PotentCantripMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.PotentCantripMechanicsSchema
 >;
+export type SpellSaveProtectedCreaturesMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.SpellSaveProtectedCreaturesMechanicsSchema
+>;
 export type ClassRecord = Schema.Schema.Type<
   typeof SurfaceSchema.ClassRecordSchema
 >;

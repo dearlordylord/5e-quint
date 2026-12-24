@@ -14,7 +14,7 @@ import {
   settleBattleRuntimeTransaction,
 } from "../battle-runtime-transaction.ts";
 import type { BattleRuntimeSession } from "../battle-runtime-context.ts";
-import type { BattleRolledDiceFill } from "../battle-state-execution.ts";
+import type { BattleFill } from "../battle-state-execution.ts";
 import type { HeldItemLastChargeDestruction } from "../held-item-charge-pool.ts";
 import type { BattleHeldItemChargeActivationSubject } from "./held-item-charge-activation.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
@@ -151,7 +151,7 @@ export function recovery(
 export function fillActivation(
   pending: ReturnType<typeof recovery>,
   subject: BattleHeldItemChargeActivationSubject,
-  fill: BattleRolledDiceFill,
+  fill: BattleFill,
 ) {
   return settleBattleRuntimeTransaction({
     ...pending,

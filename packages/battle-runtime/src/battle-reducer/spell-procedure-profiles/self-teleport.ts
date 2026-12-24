@@ -49,6 +49,7 @@ import {
   spellTeleportDestinationHole,
   spellTeleportDestinationHoleId,
 } from "../spells-targeting.ts";
+import { grapplePreventsTeleportation } from "../stat-block-grapple.ts";
 import { magicSuppressionTransitInvalidReason } from "../magic-suppression-transit-blocking.ts";
 import type {
   SpellAdmissionContext,
@@ -141,10 +142,23 @@ function selfTeleportMechanicsIssue(
   };
 }
 
+/**
+ * Dimension Door's header: a teleport cast as an action, to a point at range.
+ * It has no battle procedure, so this one doesn't claim it.
+ */
+function isActionCastAtPoint(
+  mechanics: Extract<SpellMechanics, { readonly family: "activation" }>,
+): boolean {
+  return (
+    mechanics.castingTime.kind === "action" && mechanics.range.kind === "point"
+  );
+}
+
 function selfTeleportMechanicsRepresentation(
   mechanics: SpellMechanics,
 ): mechanics is Extract<SpellMechanics, { readonly family: "activation" }> {
   if (mechanics.family !== "activation") return false;
+  if (isActionCastAtPoint(mechanics)) return false;
   const hasDistinctiveHeaders =
     mechanics.level === 2 &&
     mechanics.school === "conjuration" &&
@@ -565,10 +579,11 @@ function admitSelfTeleport(
 }
 
 function discoverSelfTeleportCastAct(
-  _state: BattleState,
+  state: BattleState,
   actorId: CombatantId,
   invocation: import("../../battle-state-execution.ts").BattleExecutableSpellInvocation<SelfTeleportInvocation>,
 ): readonly BattleActDiscoveryCandidate[] {
+  if (grapplePreventsTeleportation(state, actorId)) return [];
   return [
     {
       subject: {
@@ -585,6 +600,13 @@ function discoverSelfTeleportCastAct(
 function resolveSelfTeleport(
   input: SelfTeleportResolveInput,
 ): BattleResolutionResult {
+  if (grapplePreventsTeleportation(input.input.state, input.actorId)) {
+    return invalidResult(
+      input.input.state,
+      "staleSubject",
+      "The grapple on the caster keeps it from teleporting.",
+    );
+  }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !fillsBelongToSpellCastHoles(input.input.fills, [

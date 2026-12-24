@@ -561,6 +561,7 @@ describe("battle runtime: setup and discovery", () => {
           ]),
           shoveOutcomeFill(shoveOutcome, {
             succeeded: false,
+            withoutRoll: true,
             failedEffect: { kind: "prone" },
           }),
         ],

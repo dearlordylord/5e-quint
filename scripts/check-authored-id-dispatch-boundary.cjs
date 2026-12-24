@@ -1141,7 +1141,6 @@ const EXECUTION_IDENTITY_COLLISION_EXEMPTIONS = [
     "CHOSEN_ENERGY_RESISTANCE_DAMAGE_TYPES",
     "ChosenDamageResistanceResolveInput",
     "LinkedDefenseResistanceDamageShareInvocationSchema",
-    "afterLinkedDefenseResistanceDamageShareDamageShare",
     "afterResistance",
     "admitChosenDamageResistance",
     "admitLinkedDefenseResistanceDamageShare",
@@ -2963,9 +2962,9 @@ EXECUTION_IDENTITY_COLLISION_EXEMPTIONS.push(
 );
 
 const EXECUTION_IDENTITY_COLLISION_SITE_EVIDENCE = {
-  sha256: "2ca22daf1c962a8bb0eb0655912fe9b8e0e6347de0aa7889727d255a9a82d878",
-  siteCount: 1891,
-  violationCount: 2046,
+  sha256: "0f648a275c052c4aa8c139fbdfd639ef9ace41162092326ba12d8203825bccf2",
+  siteCount: 1905,
+  violationCount: 2067,
 };
 
 function escapeForRegExp(text) {

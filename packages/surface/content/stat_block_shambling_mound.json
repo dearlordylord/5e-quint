@@ -34,11 +34,55 @@
         }
       },
       {
-        "description": "Melee Attack Roll: +7, reach 10 ft. Hit: 7 (1d6 + 4) Bludgeoning damage plus 5 (2d4) Lightning damage. If the target is a Medium or smaller creature, the shambling mound pulls the target 5 feet straight toward itself.",
-        "kind": "textOnly",
-        "name": "Charged Tendril",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 7
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Charged Tendril",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 6,
+                  "flat": 4
+                },
+                "kind": "fixed",
+                "static": 7
+              },
+              "damageType": "bludgeoning",
+              "kind": "damage"
+            },
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 4
+                },
+                "kind": "fixed",
+                "static": 5
+              },
+              "damageType": "lightning",
+              "kind": "damage"
+            },
+            {
+              "direction": "straight_toward_source",
+              "distance": {
+                "feet": 5,
+                "kind": "exactly"
+              },
+              "kind": "forced_movement",
+              "maxCreatureSize": "medium"
+            }
+          ],
+          "reachFeet": 10
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

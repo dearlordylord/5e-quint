@@ -60,7 +60,7 @@ export function resolveWithFrightenedRollQualification(
   const accepted = acceptedSightWitnesses(input.state, input);
   const resolution: SightResolution = {
     input,
-    rollerId: sightRollerId(input),
+    rollerId: battleSubjectRollerId(input.subject),
     ordinaryFills: input.fills.filter(
       (fill) => fill.kind !== "frightenedSourceSight",
     ),
@@ -83,7 +83,14 @@ export function resolveWithFrightenedRollQualification(
   );
 }
 
-function sightRollerId({ subject }: AdmittedBattleResolutionInput) {
+/**
+ * The creature whose rolls a subject asks for. A Reaction's is the one that
+ * reacts, not the one whose turn it interrupts, which its subject names as the
+ * actor.
+ */
+export function battleSubjectRollerId(
+  subject: AdmittedBattleResolutionInput["subject"],
+): CombatantId {
   return subject.tag === "companionAttack"
     ? battleAttackHostParticipantId(subject)
     : "readiedSpellCasterId" in subject

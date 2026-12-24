@@ -6,8 +6,10 @@ import type { BattleObserverSenses } from "./battle-reducer/observer-sight.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
 import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.ts";
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
+import { isD20TestOutcome } from "./battle-reducer/d20-test-rolls-that-stand.ts";
 import { retainAcceptedHeroicInspirationDamageReroll } from "./battle-reducer/heroic-inspiration-weapon-damage.ts";
 import { needsHolesResultCommitsState } from "./battle-reducer/needs-holes-result.ts";
+import { continueWithPhaseObjectOutcomes } from "./battle-reducer/retained-object-outcomes.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.TABLE_CIRCUMSTANCE_DECISION
 import { optionalProperty } from "./optional-property.ts";
@@ -43,6 +45,7 @@ import {
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
   BattleActDiscoveryCandidate,
+  BattleD20TestOutcome,
   BattleFill,
   BattleFallingCreatureMitigationTriggerFact,
   BattleHole,
@@ -63,7 +66,7 @@ import { resolveWithSavingThrowOutcomeCheck } from "./battle-reducer/saving-thro
 import {
   admitTableD20TestCircumstanceDecisions,
   battleD20TestCircumstanceRequests,
-  retainAdmittedAttackRollTableSource,
+  retainAdmittedTableSource,
   type BattleD20TestCircumstanceRequest,
   type D20TestResolutionId,
   type TableD20TestCircumstanceDecision,
@@ -417,24 +420,39 @@ function rolledD20TestRequests(
   requests: readonly BattleD20TestCircumstanceRequest[],
   fill: BattleFill | undefined,
 ): readonly BattleD20TestCircumstanceRequest[] {
-  const rolledSavingThrowTargetIds =
-    fill?.kind === "concentrationSavingThrow" && fill.value.withoutRoll === true
-      ? new Set<CombatantId>()
-      : fill?.kind === "savingThrowOutcome"
-        ? new Set(
-            fill.value.outcomes.flatMap((outcome) =>
-              outcome.withoutRoll === true ? [] : [outcome.targetId],
-            ),
-          )
-        : undefined;
-  return rolledSavingThrowTargetIds === undefined
+  const rolledTargetIds =
+    fill === undefined ? undefined : rolledSavingThrowTargetIds(fill);
+  return rolledTargetIds === undefined
     ? requests
     : requests.filter(
         (request) =>
           request.testKind !== "savingThrow" ||
           (request.targetId !== undefined &&
-            rolledSavingThrowTargetIds.has(request.targetId)),
+            rolledTargetIds.has(request.targetId)),
       );
+}
+
+/**
+ * The creatures that rolled the saving throw a fill answers. Undefined when
+ * the fill doesn't say that a creature made its save without a roll.
+ */
+function rolledSavingThrowTargetIds(
+  fill: BattleFill,
+): ReadonlySet<CombatantId> | undefined {
+  if (fill.kind === "savingThrowOutcome") {
+    return new Set(
+      fill.value.outcomes.flatMap((outcome) =>
+        outcome.withoutRoll === true ? [] : [outcome.targetId],
+      ),
+    );
+  }
+  return (fill.kind === "concentrationSavingThrow" ||
+    fill.kind === "grappleOutcome" ||
+    fill.kind === "shoveOutcome" ||
+    fill.kind === "targetingSaveInterdictionOutcome") &&
+    fill.value.withoutRoll === true
+    ? new Set()
+    : undefined;
 }
 
 export function resolveBattleRuntimeSubject(
@@ -549,8 +567,79 @@ function retainAttackRollTableSourceForFrontier(input: {
       ? undefined
       : input.decisions.get(attackRequest.requestRef);
   if (decision?.testKind === "attackRoll") {
-    retainAdmittedAttackRollTableSource(input.fill.value, decision.source);
+    retainAdmittedTableSource(input.fill.value, decision.source);
   }
+}
+
+function decisionsByRequestRef(
+  decisions: readonly TableD20TestCircumstanceDecision[],
+): ReadonlyMap<
+  BattleD20TestCircumstanceRequest["requestRef"],
+  TableD20TestCircumstanceDecision
+> {
+  return new Map(decisions.map((decision) => [decision.requestRef, decision]));
+}
+
+/** Keeps the table's ruling with each outcome of the saving throw it was made for. */
+function retainSavingThrowTableSourcesForFrontier({
+  fill,
+  holes,
+  requests,
+  decisions,
+}: Parameters<typeof retainAttackRollTableSourceForFrontier>[0]): void {
+  const hole = holes.find((candidate) => candidate.holeId === fill?.holeId);
+  if (fill === undefined || hole === undefined) return;
+  for (const request of requests) {
+    const decision = decisions.get(request.requestRef);
+    if (
+      request.holeInstanceKey !== hole.holeInstanceKey ||
+      decision?.testKind !== "savingThrow"
+    )
+      continue;
+    const outcome = savingThrowOutcomeOfTarget(fill, request.targetId);
+    if (outcome !== undefined)
+      retainAdmittedTableSource(outcome, decision.source);
+  }
+}
+
+/** The outcome of a saving throw whose roll mode is checked, if the fill has it. */
+function savingThrowOutcomeOfTarget(
+  fill: BattleFill,
+  targetId: CombatantId | undefined,
+): BattleD20TestOutcome | undefined {
+  if (fill.kind === "savingThrowOutcome")
+    return fill.value.outcomes.find((outcome) => outcome.targetId === targetId);
+  if (
+    fill.kind === "shoveOutcome" ||
+    fill.kind === "targetingSaveInterdictionOutcome"
+  )
+    return fill.value;
+  return fill.kind === "grappleOutcome" && isD20TestOutcome(fill.value)
+    ? fill.value
+    : undefined;
+}
+
+/**
+ * The fill with values of its own, so that the table's ruling on this
+ * resolution's roll isn't kept with the caller's.
+ */
+function fillWithOwnRolls(fill: BattleFill): BattleFill {
+  if (fill.kind === "savingThrowOutcome")
+    return {
+      ...fill,
+      value: {
+        ...fill.value,
+        outcomes: fill.value.outcomes.map((outcome) => ({ ...outcome })),
+      },
+    };
+  if (fill.kind === "attackRoll") return { ...fill, value: { ...fill.value } };
+  if (fill.kind === "shoveOutcome")
+    return { ...fill, value: { ...fill.value } };
+  if (fill.kind === "targetingSaveInterdictionOutcome")
+    return { ...fill, value: { ...fill.value } };
+  return fill.kind === "grappleOutcome"
+    ? { ...fill, value: { ...fill.value } }
+    : fill;
 }
 
 function subjectD20TestRequests(input: {
@@ -580,12 +669,14 @@ function subjectD20TestRequests(input: {
       fill,
     );
     appendUnseenD20TestRequests(requests, frontierRequests);
-    retainAttackRollTableSourceForFrontier({
+    const ruled = {
       fill,
       holes: frontier.envelope.frontier.holes,
       requests: frontierRequests,
       decisions: input.decisions,
-    });
+    };
+    retainAttackRollTableSourceForFrontier(ruled);
+    retainSavingThrowTableSourcesForFrontier(ruled);
   }
   return requests;
 }
@@ -599,25 +690,12 @@ export function resolveBattleRuntimeSubjectWithTableD20TestCircumstances(
   const issue = heldChargeActivationSubmissionIssue(input.subject, input.fills);
   if (issue !== null)
     return invalidBattleRuntimeResult(input, "invalidFill", issue);
-  const fills = input.fills.map((fill) =>
-    fill.kind === "attackRoll"
-      ? {
-          ...fill,
-          value: { ...fill.value },
-        }
-      : fill,
-  );
-  const decisionByRequestRef = new Map(
-    input.tableD20TestCircumstanceDecisions.map((decision) => [
-      decision.requestRef,
-      decision,
-    ]),
-  );
+  const fills = input.fills.map(fillWithOwnRolls);
   const requests = subjectD20TestRequests({
     resolution: input,
     resolutionId: input.d20TestResolutionId,
     fills,
-    decisions: decisionByRequestRef,
+    decisions: decisionsByRequestRef(input.tableD20TestCircumstanceDecisions),
   });
   const admission = admitTableD20TestCircumstanceDecisions({
     requests,
@@ -820,13 +898,20 @@ function endBattleRuntimeTurnD20TestRequests(
       fill,
     );
     appendUnseenD20TestRequests(requests, frontierRequests);
+    retainSavingThrowTableSourcesForFrontier({
+      fill,
+      holes: frontier.envelope.frontier.holes,
+      requests: frontierRequests,
+      decisions: decisionsByRequestRef(input.tableD20TestCircumstanceDecisions),
+    });
   }
   return requests;
 }
 
 export function endBattleRuntimeTurnWithTableD20TestCircumstances(
-  input: BattleRuntimeTurnD20TestResolutionInput,
+  submitted: BattleRuntimeTurnD20TestResolutionInput,
 ): BattleRuntimeTableD20TestResolutionResult {
+  const input = { ...submitted, fills: submitted.fills.map(fillWithOwnRolls) };
   const requests = endBattleRuntimeTurnD20TestRequests(input);
   const admission = admitTableD20TestCircumstanceDecisions({
     requests,
@@ -986,7 +1071,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
         mechanical,
         input.state.subjectResolutionPhase,
       )
-    : mechanical;
+    : continueWithPhaseObjectOutcomes(phase, mechanical);
   const routeEvents = battleReducerRouteForResolution(admission.input, result);
   const routed =
     routeEvents === undefined ? result : { ...result, routeEvents };

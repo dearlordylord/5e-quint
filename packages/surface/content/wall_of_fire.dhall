@@ -14,68 +14,111 @@
 --    10 feet of that side or inside the wall. A creature takes the same
 --    damage when it enters the wall for the first time on a turn or
 --    ends its turn there. The other side of the wall deals no damage."
---
--- PARTIAL — surface_widening (see proposal-wall_of_fire.md):
---   • "One side" selector: the hot face is chosen at cast time; only
---     creatures on that face's side (≤10 ft) or inside the wall are
---     damaged. The cold side deals no damage. No directional/half-space
---     area concept exists in the surface. Omitted.
---   • "Within 10 feet of the hot side": the ongoing damage zone extends
---     10 ft beyond the hot face. The `on_creature_ends_turn_in_area`
---     trigger only covers creatures inside the 1-ft wall footprint,
---     not the extended 10-ft proximity zone. Omitted.
---   • Wall height (20 ft): the `line` AreaShapeDescriptor has no
---     heightFeet field. Height is cosmetically omitted; it does not
---     affect the footprint for damage computation on a standard grid.
+--   "The damage increases by 1d8 for each spell slot level above 4."
 --
 -- Encoded:
---   • Initial appearance: Dex save_gate, 5d8 fire, half on success.
---   • Ongoing enter: creature entering wall takes 5d8 fire.
---   • Ongoing end-turn: creature ending turn inside wall takes 5d8 fire.
---   • Slot scaling: +1d8 per slot above 4 on all three damage instances.
---   • Area choice: line (60 ft long, 1 ft wide) OR cylinder (ring,
---     radius 10 ft, height 20 ft).
+--   • Area choice: a straight wall, or a ringed one. The ring is the wall
+--     itself, not the Cylinder it stands around.
+--   • Opaque: a passive block on line of sight.
+--   • Appearance: Dexterity save, 5d8 Fire, half on a success.
+--   • Entering the wall, for the first time on a turn: 5d8 Fire, no save.
+--   • Ending a turn in the wall or within 10 feet of the side the caster
+--     chose: 5d8 Fire, no save. It has no limit in common with entering, so
+--     a creature that does both takes the damage twice (ASSUMPTIONS A152).
+--   • Slot scaling: +1d8 per slot above 4 on every damage instance.
 
--- Dhall requires homogeneous list element types. `line` and `cylinder`
--- have different fields, so both records are normalized with Optional
--- for non-shared dimensions. `dhall-to-json --omit-empty` drops the
--- None fields, yielding the correct discriminated-union JSON.
+-- Dhall list elements share one type, so fields that only one element has
+-- are Optional. `dhall-to-json --omit-empty` drops the None fields.
 let ShapeOption : Type =
       { kind : Text
-      , lengthFeet : Optional Natural
-      , widthFeet : Optional Natural
-      , radiusFeet : Optional Natural
-      , heightFeet : Optional Natural
+      , maxLengthFeet : Optional Natural
+      , maxDiameterFeet : Optional Natural
+      , maxHeightFeet : Natural
+      , thicknessFeet : Natural
       }
 
-let lineOption : ShapeOption =
-      { kind = "line"
-      , lengthFeet = Some 60
-      , widthFeet = Some 1
-      , radiusFeet = None Natural
-      , heightFeet = None Natural
+let straightWall : ShapeOption =
+      { kind = "wall_volume"
+      , maxLengthFeet = Some 60
+      , maxDiameterFeet = None Natural
+      , maxHeightFeet = 20
+      , thicknessFeet = 1
       }
 
-let cylinderOption : ShapeOption =
-      { kind = "cylinder"
-      , lengthFeet = None Natural
-      , widthFeet = None Natural
-      , radiusFeet = Some 10
-      , heightFeet = Some 20
+let ringedWall : ShapeOption =
+      { kind = "wall_ring"
+      , maxLengthFeet = None Natural
+      , maxDiameterFeet = Some 20
+      , maxHeightFeet = 20
+      , thicknessFeet = 1
       }
 
-let areaShape =
-      { kind = "choice"
-      , options = [ lineOption, cylinderOption ]
+let wall =
+      { kind = "hole"
+      , holeId = "wall_of_fire_point"
+      , label = "wall of fire"
+      , value =
+          { kind = "area"
+          , shape = { kind = "choice", options = [ straightWall, ringedWall ] }
+          , origin = { kind = "point_within_range" }
+          }
       }
 
-let fireAmount =
+let DamageAmount : Type =
+      { kind : Text
+      , axis : Text
+      , base : { dice : Natural, dieSize : Natural }
+      , perLevel : { dice : Natural }
+      , startingAtLevel : Natural
+      }
+
+let fireAmount : DamageAmount =
       { kind = "linear_per_level"
       , axis = "slot"
       , base = { dice = 5, dieSize = 8 }
       , perLevel = { dice = 1 }
       , startingAtLevel = 4
       }
+
+let Trigger : Type =
+      { kind : Text, distanceFeet : Optional Natural, side : Optional Text }
+
+let Effect : Type =
+      { kind : Text
+      , damageType : Optional Text
+      , amount : Optional DamageAmount
+      }
+
+let UsageLimit : Type = { kind : Text }
+
+let Operation : Type =
+      { trigger : Trigger, effect : Effect, usageLimit : Optional UsageLimit }
+
+let opaque : Operation =
+      { trigger =
+          { kind = "passive"
+          , distanceFeet = None Natural
+          , side = None Text
+          }
+      , effect =
+          { kind = "block_line_of_sight"
+          , damageType = None Text
+          , amount = None DamageAmount
+          }
+      , usageLimit = None UsageLimit
+      }
+
+let burnsWhen =
+      \(trigger : Trigger) ->
+      \(usageLimit : Optional UsageLimit) ->
+        { trigger
+        , effect =
+            { kind = "damage"
+            , damageType = Some "fire"
+            , amount = Some fireAmount
+            }
+        , usageLimit
+        } : Operation
 
 let wallOfFire =
       { kind = "spell"
@@ -97,28 +140,10 @@ let wallOfFire =
               { kind = "concentration"
               , upTo = { unit = "minute", amount = 1 }
               }
-          , attachment =
-              { kind = "hole"
-              , holeId = "wall_of_fire_point"
-              , label = "spell origin point"
-              , value =
-                  { kind = "area"
-                  , shape = areaShape
-                  , origin = { kind = "point_within_range" }
-                  }
-              }
+          , attachment = wall
           , initialPhase =
               { kind = "save_gate"
-              , attachment =
-                  { kind = "hole"
-                  , holeId = "wall_of_fire_point"
-                  , label = "spell origin point"
-                  , value =
-                      { kind = "area"
-                      , shape = areaShape
-                      , origin = { kind = "point_within_range" }
-                      }
-                  }
+              , attachment = wall
               , ability = "dex"
               , dc = { kind = "caster_spell_save_dc" }
               , onFail =
@@ -129,20 +154,19 @@ let wallOfFire =
               , onSuccess = { kind = "half_damage" }
               }
           , operations =
-              [ { trigger = { kind = "on_creature_enters_area" }
-                , effect =
-                    { kind = "damage"
-                    , damageType = "fire"
-                    , amount = fireAmount
-                    }
-                }
-              , { trigger = { kind = "on_creature_ends_turn_in_area" }
-                , effect =
-                    { kind = "damage"
-                    , damageType = "fire"
-                    , amount = fireAmount
-                    }
-                }
+              [ opaque
+              , burnsWhen
+                  { kind = "on_creature_enters_area"
+                  , distanceFeet = None Natural
+                  , side = None Text
+                  }
+                  (Some { kind = "once_per_turn" })
+              , burnsWhen
+                  { kind = "on_creature_ends_turn_within_distance_of_area"
+                  , distanceFeet = Some 10
+                  , side = Some "chosen_at_casting"
+                  }
+                  (None UsageLimit)
               ]
           }
       }

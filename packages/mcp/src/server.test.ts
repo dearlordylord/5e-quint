@@ -605,6 +605,18 @@ describe("MCP server route", () => {
             count: 2,
             expended: 0,
           },
+          {
+            tag: "useCountResource",
+            unitId: "orc_adrenaline_rush",
+            count: 2,
+            expended: 0,
+          },
+          {
+            tag: "useCountResource",
+            unitId: "orc_relentless_endurance",
+            count: 1,
+            expended: 0,
+          },
         ],
       }),
     ]);
@@ -1356,7 +1368,7 @@ describe("MCP server route", () => {
             ownerPath: ["characters", 0],
             characterId: testCharacterId(draftId),
             message:
-              "Class feature use-count resource requires an installed rest-reset class feature.",
+              "Use-count resource requires an installed rest-reset feature.",
           }),
         ],
       },
@@ -9105,6 +9117,18 @@ describe("MCP server route", () => {
             count: 2,
             expended: 0,
           },
+          {
+            tag: "useCountResource",
+            unitId: "orc_adrenaline_rush",
+            count: 2,
+            expended: 0,
+          },
+          {
+            tag: "useCountResource",
+            unitId: "orc_relentless_endurance",
+            count: 1,
+            expended: 0,
+          },
         ],
       }),
     ]);
@@ -9182,6 +9206,7 @@ describe("MCP server route", () => {
           holeId: shoveOutcome.holeId,
           value: {
             succeeded: false,
+            withoutRoll: true,
             failedEffect: {
               kind: "pushAway",
               disposition: {

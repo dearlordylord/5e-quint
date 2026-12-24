@@ -340,6 +340,13 @@ type DispelMagicClassAccessCase = {
   readonly build: FixtureBuild;
   readonly druidWildShapeKnownFormStatBlockIds?: readonly StatBlockRecord["id"][];
 };
+/** Proficiency Bonus 3, and an ability modifier of +4 for the Wizard, +3 for the rest. */
+const spellSaveDcOf = ({
+  sourceUnitId,
+}: {
+  readonly sourceUnitId: UnitRecord["id"];
+}) => (sourceUnitId === authoredUnitId("class_wizard") ? 15 : 14);
+
 type FireballClassAccessCase = {
   readonly sourceUnitId: UnitRecord["id"];
   readonly casterId: CombatantId;
@@ -1939,7 +1946,7 @@ describe("level 5 SDK tracer bullets", () => {
 
       expect(entrySave).toMatchObject({
         ability: "dex",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: spellSaveDcOf(sleetStormCase) },
         persistentAreaSaveComposite: {
           trigger: "entersArea",
           areaId: sleetStormAreaId,
@@ -2088,7 +2095,7 @@ describe("level 5 SDK tracer bullets", () => {
       expect(savingThrow).toMatchObject({
         sourceProcedureRef: act.subject.procedureRef,
         ability: "wis",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: spellSaveDcOf(slowCase) },
       });
       expect(
         requireSpellProcedureExecution(
@@ -2688,7 +2695,7 @@ describe("level 5 SDK tracer bullets", () => {
       expect(savingThrow).toMatchObject({
         sourceProcedureRef: act.subject.procedureRef,
         ability: "dex",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: spellSaveDcOf(fireballCase) },
       });
       expect(
         requireSpellProcedureExecution(
@@ -3016,7 +3023,7 @@ describe("level 5 SDK tracer bullets", () => {
       expect(savingThrow).toMatchObject({
         sourceProcedureRef: act.subject.procedureRef,
         ability: "wis",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: spellSaveDcOf(hypnoticPatternCase) },
       });
       expect(
         requireSpellProcedureExecution(
@@ -3166,7 +3173,7 @@ describe("level 5 SDK tracer bullets", () => {
       expect(savingThrow).toMatchObject({
         sourceProcedureRef: act.subject.procedureRef,
         ability: "dex",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: spellSaveDcOf(lightningBoltCase) },
       });
       expect(
         requireSpellProcedureExecution(

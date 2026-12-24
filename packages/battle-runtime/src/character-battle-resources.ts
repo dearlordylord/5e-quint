@@ -2103,7 +2103,6 @@ function classSpellcastingUseInitIssues(
   )[],
 ): readonly string[] {
   const classes = classSpellcastingInits(input);
-  if (classes.length === 0) return [];
   const isMissing = (className: ClassName) =>
     classSpellcastingFor(classes, className) === undefined;
   const castsAsWarlock =

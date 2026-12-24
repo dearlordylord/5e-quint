@@ -67,6 +67,7 @@ import {
 import {
   battleProcedureExecutionRefForTest,
   battleStateWithAllocatedEffectForTest,
+  concentrationSavingThrowFill,
   assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
   requireCharacterUnitProcedureRefForTest,
   requireCharacterSpellProcedureRefForTest,
@@ -264,7 +265,7 @@ describe("Dragon's Breath initial cast admission", () => {
         area: { kind: "attachedCreatureCone", lengthFeet: 15 },
       },
       ability: "dex",
-      dc: { kind: "caster_spell_save_dc" },
+      dc: { kind: "fixed", dc: 13 },
     });
     // A Cone picks no point, so it takes no view of one.
     expect(
@@ -1105,6 +1106,92 @@ describe("Dragon's Breath initial cast admission", () => {
       throw new Error("Expected zero-Hit-Point replacement to resolve.");
     }
     expect(requireCombatant(resolved.state, spellCasterId).hp).toBe(Hp(1));
+  });
+
+  test("exhale damage offers it to whoever shares the damage through Warding Bond", () => {
+    const relentlessEndurance = unitLibrary.requireUnit(
+      "orc_relentless_endurance",
+    );
+    const wardedId = combatantId("warded-by-the-caster");
+    const session = spellBattle({
+      preparedSpells: [grantedAreaSaveDamageActionSpell()],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+      extraTargetIds: [wardedId],
+      extraTargetHp: 50,
+      extraTargetMaxHp: 50,
+      casterHp: 2,
+      casterMaxHp: 50,
+      casterResources: [{ unit: relentlessEndurance }],
+      casterUnitRefs: [
+        {
+          unit: relentlessEndurance,
+          supportProfiles: [ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE],
+        },
+      ],
+    });
+    const cast = castDragonsBreath(session, "cold");
+    const breathersTurn = endTurn({ state: cast, actorId: spellCasterId });
+    if (breathersTurn.tag !== "resolved") {
+      throw new Error("Expected caster End Turn to resolve.");
+    }
+    const state = battleStateWithAllocatedEffectForTest({
+      state: breathersTurn.state,
+      ownerId: wardedId,
+      effect: {
+        kind: "linkedDefenseResistanceDamageShare",
+        sourceProcedureRef: battleProcedureExecutionRefForTest("warding-bond"),
+        sourceCombatantId: spellCasterId,
+        expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(100) },
+      },
+    });
+    const { subject, initialHoles } = grantedAreaSaveDamageActionAct(state);
+    const save = grantedAreaSaveDamageActionSavingThrowOutcomeFill(
+      requireHole(initialHoles, "savingThrowOutcome"),
+      {
+        originAnchorId: spellTargetId,
+        affectedTargetIds: [wardedId],
+        outcomes: [
+          { targetId: wardedId, succeeded: false, withoutRoll: true as const },
+        ],
+      },
+    );
+    const damage = damageRollFillWithGroups(
+      requireResultHole(
+        resolveBattleSubject({ state, subject, fills: [save] }),
+        "rolledDice",
+      ),
+      [[2, 2, 2]],
+    );
+    const concentration = concentrationSavingThrowFill(
+      requireResultHole(
+        resolveBattleSubject({ state, subject, fills: [save, damage] }),
+        "concentrationSavingThrow",
+      ),
+      true,
+    );
+    const fills = [save, damage, concentration];
+    const disposition = requireResultHole(
+      resolveBattleSubject({ state, subject, fills }),
+      "attackDamageDisposition",
+    );
+    const casterHpAfter = disposition.choices.map((choice) => {
+      const resolved = resolveBattleSubject({
+        state,
+        subject,
+        fills: [...fills, attackDamageDispositionFill(disposition, choice)],
+      });
+      if (resolved.tag !== "resolved") throw new Error("Expected the exhale.");
+      return [
+        choice.kind,
+        Number(requireCombatant(resolved.state, spellCasterId).hp),
+      ];
+    });
+
+    expect(disposition.targetId).toBe(spellCasterId);
+    expect(casterHpAfter).toEqual([
+      ["ordinaryDamage", 0],
+      ["zeroHitPointReplacement", 1],
+    ]);
   });
 
   test("rejects stale exhale state and spends the Magic action when the Cone affects no targets", () => {

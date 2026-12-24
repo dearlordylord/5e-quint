@@ -3568,6 +3568,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
     );
     const shoveOutcomeFillValue = shoveOutcomeFill(shoveOutcome, {
       succeeded: true,
+      withoutRoll: true,
     });
     expect(
       resolveBattleSubject({
@@ -3831,7 +3832,11 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
           targetFill(target, goblinId),
           shoveOutcomeFill(
             outcome,
-            { succeeded: false, failedEffect: { kind: "prone" } },
+            {
+              succeeded: false,
+              withoutRoll: true,
+              failedEffect: { kind: "prone" },
+            },
             [
               {
                 kind: "savingThrowTargetIsEnemy",
@@ -3863,6 +3868,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
           targetFill(target, goblinId),
           shoveOutcomeFill(outcome, {
             succeeded: false,
+            withoutRoll: true,
             failedEffect: { kind: "prone" },
           }),
         ],
@@ -3887,6 +3893,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
           targetFill(target, goblinId),
           shoveOutcomeFill(outcome, {
             succeeded: false,
+            withoutRoll: true,
             failedEffect: {
               kind: "pushAway",
               disposition: {
@@ -3918,7 +3925,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         subject,
         fills: [
           targetFill(target, goblinId),
-          shoveOutcomeFill(outcome, { succeeded: true }),
+          shoveOutcomeFill(outcome, { succeeded: true, withoutRoll: true }),
         ],
       }),
     );
@@ -4009,7 +4016,7 @@ describe("battle runtime: movement, Grapple, and Hide", () => {
         subject,
         fills: [
           targetSelection,
-          shoveOutcomeFill(outcome, { succeeded: true }, [
+          shoveOutcomeFill(outcome, { succeeded: true, withoutRoll: true }, [
             {
               kind: "savingThrowTargetIsEnemy",
               actorId: fighterId,

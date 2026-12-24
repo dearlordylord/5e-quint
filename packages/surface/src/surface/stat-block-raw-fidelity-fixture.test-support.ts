@@ -6,7 +6,10 @@ import { discoverSrdStatBlocks } from "../../../../scripts/srd521-stat-block-par
 
 import type { SrdStatBlockSourceOccurrence } from "./stat-block-parity-observation.ts";
 import type { SrdStatBlockRecord } from "./types.ts";
-import { projectRawStatBlocks } from "./stat-block-raw-projection.test-support.ts";
+import {
+  projectAuthoredStatBlocks,
+  projectRawStatBlocks,
+} from "./stat-block-raw-projection.test-support.ts";
 import { srdStatBlockCollection } from "./stat-block-catalog.ts";
 import { normalizeStatBlockIdentity } from "./stat-block-identity.ts";
 
@@ -109,3 +112,31 @@ export const loadRawStatBlockSourceFixture = (
     records,
   };
 };
+
+/** A stat block's procedure as the SRD text, or `source` instead, prints it. */
+export const rawProcedureProjection = (
+  fixture: RawStatBlockSourceFixture,
+  statBlock: string,
+  procedure: string,
+  source: string = fixture.source,
+) => {
+  const occurrence = fixture.occurrences.find(({ name }) => name === statBlock);
+  if (occurrence === undefined) {
+    throw new Error(`requires the RAW ${statBlock} fixture`);
+  }
+  return projectRawStatBlocks(
+    source,
+    [occurrence],
+    fixture.equipmentSource,
+  )[0]?.procedures.find(({ name }) => name === procedure);
+};
+
+/** A stat block's procedure as its authored record projects. */
+export const authoredProcedureProjection = (
+  fixture: RawStatBlockSourceFixture,
+  statBlock: string,
+  procedure: string,
+) =>
+  projectAuthoredStatBlocks(fixture.records, fixture.equipmentSource)
+    .find(({ name }) => name === statBlock)
+    ?.procedures.find(({ name }) => name === procedure);

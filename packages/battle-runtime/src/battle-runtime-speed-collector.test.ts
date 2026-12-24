@@ -1,5 +1,5 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.MOVEMENT.SPEED_COLLECTOR
-import { abilityScore } from "@dnd/shared/types";
+import { abilityScore, Round } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import type { FeatureSpeedModifier } from "./active-effect/speed-modifier.ts";
 import {
@@ -238,6 +238,44 @@ describe("Speed modifiers of features", () => {
         ]),
       ),
     ).toBe(baseSpeed - 15);
+  });
+
+  test("two Stat Block attacks each decrease Speed", () => {
+    const decrease = (casterId: CombatantId) => ({
+      casterId,
+      modifier: {
+        change: { kind: "delta" as const, deltaFeet: movementDeltaFeet(-10) },
+        overlap: {
+          kind: "eachApplies" as const,
+          feature: "statBlockAttack" as const,
+        },
+        expiresAt: {
+          kind: "endOfTurn" as const,
+          combatantId: goblinId,
+          round: Round(1),
+        },
+      },
+    });
+    const state = goblinWithFeatureModifiers([
+      decrease(fighterId),
+      decrease(wizardId),
+    ]);
+
+    expect(speedContributions(state, requireCreature(state, goblinId))).toEqual(
+      [
+        {
+          role: "delta",
+          source: "statBlockAttack",
+          deltaFeet: movementDeltaFeet(-10),
+        },
+        {
+          role: "delta",
+          source: "statBlockAttack",
+          deltaFeet: movementDeltaFeet(-10),
+        },
+      ],
+    );
+    expect(goblinSpeed(state)).toBe(baseSpeed - 20);
   });
 
   test("two Stunning Strikes each halve Speed, and a Hamstring Blow still applies", () => {

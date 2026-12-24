@@ -257,6 +257,33 @@ describe("MCP authored Stat Block battle admission boundary", () => {
     });
   });
 
+  test("starts a battle with the Half-Dragon's chosen Resistance", () => {
+    const root = createMcpPlaySessionRoot();
+    const halfDragon = assertStatBlockForTest(
+      root.statBlockCatalog,
+      statBlockId("stat_block_half_dragon"),
+    );
+    const combatant = statBlockCombatant(halfDragon);
+
+    const unresolved = admitStatBlockThroughStartBoundary({ root, combatant });
+    expect(Result.isFailure(unresolved)).toBe(true);
+    if (Result.isSuccess(unresolved)) return;
+    expectStatBlockProjectionIssue(unresolved.failure, {
+      reason: "unresolvedDamageTypeChoice",
+    });
+
+    const started = admitStatBlockThroughStartBoundary({
+      root,
+      combatant: { ...combatant, chosenDamageType: "lightning" },
+    });
+    expect(Result.isSuccess(started)).toBe(true);
+    expect(
+      root.sessionStore.battleSession?.state.combatants.get(
+        combatant.combatantId,
+      ),
+    ).toMatchObject({ origin: { mechanics: { resistances: ["lightning"] } } });
+  });
+
   test("needs the lair answer for uses that depend on it", () => {
     const baseRoot = createMcpPlaySessionRoot();
     const base = assertStatBlockForTest(

@@ -124,10 +124,11 @@ import type { BattleDruidWildShapeKnownFormRuntime } from "../druid-wild-shape-k
 import {
   boundUnitFeatureProcedureFactsFromProfile,
   characterExecutionFromUnits,
-  characterExecutionWithHeldConsumable,
+  characterExecutionWithHeldItem,
   type CharacterProcedureBinding,
 } from "../character-execution-admission.ts";
 import type { CharacterExecutionState } from "../character-execution-vocabulary.ts";
+import { heldItemProcedureKind } from "../held-item-procedure.ts";
 import type { BattleUnitSupportProfileIssue } from "../unit-feature-support.ts";
 import {
   type BattleCreatureKnockOutLifecycle,
@@ -939,7 +940,7 @@ export function battleCreatureStateAdmissionFromInit(
       origin: {
         kind: "character",
         characterId: creatureInit.characterId,
-        execution: characterExecutionWithSelectedConsumable(
+        execution: characterExecutionWithSelectedHeldItem(
           execution.success.execution,
           creatureInit,
         ),
@@ -1413,19 +1414,21 @@ function characterBattleLoadoutTwoHandedGripIssues(
   return [];
 }
 
-function characterExecutionWithSelectedConsumable(
+function characterExecutionWithSelectedHeldItem(
   execution: CharacterExecutionState,
-  {
-    heldConsumable,
-    selectedLoadout,
-  }: Pick<CharacterBattleCreatureInit, "heldConsumable" | "selectedLoadout">,
+  creatureInit: Pick<
+    CharacterBattleCreatureInit,
+    "heldConsumable" | "heldItemChargePool" | "selectedLoadout"
+  >,
 ): CharacterExecutionState {
-  return heldConsumable === undefined || selectedLoadout.heldItem === undefined
+  const { heldItem } = creatureInit.selectedLoadout;
+  const kind = heldItemProcedureKind(creatureInit);
+  return kind === undefined || heldItem === undefined
     ? execution
-    : characterExecutionWithHeldConsumable(
-        execution,
-        selectedLoadout.heldItem.instanceId,
-      );
+    : characterExecutionWithHeldItem(execution, {
+        kind,
+        instanceId: heldItem.instanceId,
+      });
 }
 
 function characterBattleHeldItemHandIssues(

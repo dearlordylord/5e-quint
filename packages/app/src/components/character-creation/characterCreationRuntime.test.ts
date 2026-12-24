@@ -101,6 +101,12 @@ describe("character creation runtime", () => {
         unitId: "druid_wild_shape",
         count: 2,
         expended: 0
+      }),
+      expect.objectContaining({
+        tag: "useCountResource",
+        unitId: "species_dragonborn_breath_weapon",
+        count: 2,
+        expended: 0
       })
     ])
   })

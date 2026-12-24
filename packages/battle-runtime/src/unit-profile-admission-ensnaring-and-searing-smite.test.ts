@@ -54,6 +54,7 @@ import {
   zeroAbilityWeaponAttack,
   zeroAbilityWeaponAttackWithSyntheticMastery,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import { pendingHolesRoundTrip } from "./stat-block-attack-rider.test-support.ts";
 import {
   counterspellSeesCasterFact,
   counterspellTargetSpellcasting,
@@ -201,6 +202,9 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       awaitingTurnStartDamage,
       "rolledDice",
     );
+    expect(pendingHolesRoundTrip(awaitingTurnStartDamage)).toEqual([
+      turnStartDamage,
+    ]);
     expect(turnStartDamage).toMatchObject({
       spellTurnStartDamage: {
         sourceProcedureRef: ensnaring.useRef,
@@ -306,7 +310,11 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       "abilityCheck",
     );
     expect(helperEscapeCheck).toMatchObject({
-      requiresTableSpatialFact: true,
+      helperReachRequest: {
+        kind: "spellRestraintEscapeActorWithinTargetReach",
+        actorId: ensnaringStrikeHelperId,
+        targetId: spellTargetId,
+      },
     });
     expect(
       resolveBattleSubject({

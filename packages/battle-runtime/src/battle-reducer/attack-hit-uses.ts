@@ -33,6 +33,7 @@ import { punchAndGrabHitUseEntry } from "./punch-and-grab.ts";
 import { remarkableAthleteHitUseEntry } from "./remarkable-athlete-critical-movement.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { emanationAuraMeleeHitSaveEntries } from "./emanation-aura-melee-hit-save.ts";
+import { statBlockAttackHitSaveEntry } from "./stat-block-hit-saving-throw.ts";
 import {
   weaponAttackMeleeHit,
   type MeleeHitOnCreature,
@@ -597,6 +598,15 @@ function attackHitUseEntries(
         fills: input.fills,
         reactionFacts: input.hitSpellCastReactionFacts,
         spellCastResume: input.spellCastResume,
+      },
+      point,
+    ),
+    statBlockAttackHitSaveEntry(
+      {
+        attack: input.attack,
+        attackerId: input.attacker.combatantId,
+        target: input.target,
+        fills: input.fills,
       },
       point,
     ),

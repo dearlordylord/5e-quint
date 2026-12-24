@@ -71,6 +71,10 @@ export function acceptedSubjectReplayEvidence(
       source.acceptedFailedSavingThrowSuccesses,
     ),
     ...optionalProperty(
+      "acceptedSavingThrowDecisions",
+      source.acceptedSavingThrowDecisions,
+    ),
+    ...optionalProperty(
       "acceptedBardicInspirationDice",
       source.acceptedBardicInspirationDice,
     ),
@@ -128,6 +132,7 @@ export function stateForSubjectContinuation(
     acceptedHeroicInspirationRerolls: _previousHeroicInspiration,
     acceptedFailedSavingThrowRerolls: _previousFailedSavingThrowRerolls,
     acceptedFailedSavingThrowSuccesses: _previousFailedSavingThrowSuccesses,
+    acceptedSavingThrowDecisions: _previousSavingThrowDecisions,
     acceptedBardicInspirationDice: _previousBardicInspirationDice,
     acceptedD20TestFeatureDice: _previousD20TestFeatureDice,
     acceptedOrdinaryObjectAttackRoll: _previousOrdinaryObjectAttack,

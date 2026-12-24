@@ -1,0 +1,23 @@
+{
+  "acquiredAtLevel": 6,
+  "className": "monk",
+  "id": "monk_empowered_strikes",
+  "kind": "class_feature",
+  "mechanics": {
+    "family": "passive",
+    "grants": [
+      {
+        "damageTypeChoice": [
+          "force",
+          "unarmed_strike_normal"
+        ],
+        "kind": "grant_unarmed_strike_damage_type_choice"
+      }
+    ]
+  },
+  "name": "Empowered Strikes",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:5202-5204"
+  }
+}

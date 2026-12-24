@@ -10,12 +10,25 @@ in  { challengeRating = 0.25
         { cha = 4, con = 10, dex = 15, int = 2, str = 5, wis = 12 }
       , ac.value = { kind = "literal", value = 12 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Bites"
-            , description =
-                "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Bites"
+                  , attackAbility = "dex"
+                  , attackBonus = +4
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        S.damageWithAlternative
+                          { damageType = "piercing"
+                          , printed = S.rolledAmount { dice = 2, dieSize = 4, flat = None Integer, static = 5 }
+                          , alternative = S.rolledAmount { dice = 1, dieSize = 4, flat = None Integer, static = 2 }
+                          , when = S.sourceIsBloodied
+                          }
+                    , rest = [] : List S.Effect
+                    }
+                  }
             }
         ]
       , alignment = "unaligned"

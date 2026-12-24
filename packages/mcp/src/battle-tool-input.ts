@@ -31,6 +31,12 @@ import {
   type BattleLifecycleToolInput,
 } from "./battle-lifecycle-tool-input.ts";
 
+import {
+  FORCED_MOVEMENT_INSTRUCTION,
+  PROJECTILE_DEFLECTION_INSTRUCTION,
+  STOPPED_WALK_INSTRUCTION,
+  STRAIGHT_MOVEMENT_INSTRUCTION,
+} from "./battle-table-fact-instructions.ts";
 import { CancelBattleActionArgsSchema } from "./battle-action-selection-id.ts";
 
 const CombatantIdTextSchema = Schema.Trimmed.check(Schema.isNonEmpty()).pipe(
@@ -84,7 +90,15 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
   {
     subject:
       "Copy the exact subject object returned by discover_battle_acts or the preceding needsHoles result.",
-    fill: 'Build one fill object from the current returned hole, preserving its kind and holeId. For an attack targetChoice, use the branch identified by hole.attack.selection: Character attacks require attackAbility and attackDamageType, copy weaponDelivery and ammunitionMagicBonus when the selection has them, and omit statBlockDamageSelection; Stat Block attacks require the complete statBlockDamageSelection, copy statBlockAttackType when the selection has it (the chosen type of a "Melee or Ranged" attack), and omit attackAbility and attackDamageType. Copy actorId from hole.attack.actorId and the branch fields from hole.attack.selection. For a ranged spell target hole whose spellTargetSpatialFactRequest.requiresExactDistance is true, include one spellTarget fact with distanceFeet set to the exact caster-to-target distance. A chained Spell Attack leap hole also requires the spellLeapTargetWithinRange fact named by spellLeapTargetSpatialFactRequest. When requiresEnemyProximityQualification is true, or an attack targetChoice\'s hole.attack.targetConstraint.kind is rangedRange, include one rangedAttackEnemyProximity fact scoped by attackerId (casterId or hole.attack.actorId) and procedureRef (sourceProcedureRef or hole.attack.selection.procedureRef) with enemies entries {enemyId, distanceFeet, enemyCanSeeAttacker}. Check contextual enemies independently of the target, including object targets and sequence parts. Supply enemies: [] only after checking none qualify; omission is rejected. When hole.attack.requiresThrownWeaponLanding is true, the attack throws its weapon: include one thrownWeaponLanding fact {attackerId: hole.attack.actorId, procedureRef: hole.attack.selection.procedureRef, positionId} naming the table position where the weapon comes to rest, hit or miss; the weapon then lies on the ground there until its owner picks it up. The engine checks Incapacitated.',
+    fill: [
+      'Build one fill object from the current returned hole, preserving its kind and holeId. For an attack targetChoice, use the branch identified by hole.attack.selection: Character attacks require attackAbility and attackDamageType, copy weaponDelivery and ammunitionMagicBonus when the selection has them, and omit statBlockDamageSelection; Stat Block attacks require the complete statBlockDamageSelection, copy statBlockAttackType when the selection has it (the chosen type of a "Melee or Ranged" attack), and omit attackAbility and attackDamageType. Copy actorId from hole.attack.actorId and the branch fields from hole.attack.selection. For a ranged spell target hole whose spellTargetSpatialFactRequest.requiresExactDistance is true, include one spellTarget fact with distanceFeet set to the exact caster-to-target distance. A chained Spell Attack leap hole also requires the spellLeapTargetWithinRange fact named by spellLeapTargetSpatialFactRequest. When requiresEnemyProximityQualification is true, or an attack targetChoice\'s hole.attack.targetConstraint.kind is rangedRange, include one rangedAttackEnemyProximity fact scoped by attackerId (casterId or hole.attack.actorId) and procedureRef (sourceProcedureRef or hole.attack.selection.procedureRef) with enemies entries {enemyId, distanceFeet, enemyCanSeeAttacker}. Check contextual enemies independently of the target, including object targets and sequence parts. Supply enemies: [] only after checking none qualify; omission is rejected. The engine checks Incapacitated. When hole.attack.requiresThrownWeaponLanding is true, the attack throws its weapon: include one thrownWeaponLanding fact {attackerId: hole.attack.actorId, procedureRef: hole.attack.selection.procedureRef, positionId} naming the table position where the weapon comes to rest, hit or miss; the weapon then lies on the ground there until its owner picks it up.',
+      STRAIGHT_MOVEMENT_INSTRUCTION,
+      "An Opportunity Attack doesn't ask for that move: send the fact in choice.fills, as a targetSpatialFacts fill with holeId battle:attack:target.",
+      FORCED_MOVEMENT_INSTRUCTION,
+      PROJECTILE_DEFLECTION_INSTRUCTION,
+      "Copy a hole's helperReachRequest or attachedMonsterReachRequest into spatialFacts when the table confirms it; without it the fill is refused.",
+      STOPPED_WALK_INSTRUCTION,
+    ].join(" "),
   },
 );
 export const resolveBattleActInputSchema = mcpObjectJsonSchemaWithCopiedObjects(

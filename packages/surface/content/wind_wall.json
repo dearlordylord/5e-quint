@@ -12,9 +12,10 @@
           "kind": "point_within_range"
         },
         "shape": {
-          "kind": "line",
-          "lengthFeet": 50,
-          "widthFeet": 1
+          "kind": "wall_volume",
+          "maxHeightFeet": 15,
+          "maxLengthFeet": 50,
+          "thicknessFeet": 1
         }
       }
     },
@@ -46,9 +47,10 @@
             "kind": "point_within_range"
           },
           "shape": {
-            "kind": "line",
-            "lengthFeet": 50,
-            "widthFeet": 1
+            "kind": "wall_volume",
+            "maxHeightFeet": 15,
+            "maxLengthFeet": 50,
+            "thicknessFeet": 1
           }
         }
       },
@@ -111,6 +113,6 @@
   "name": "Wind Wall",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "Spells/Descriptions-S-Z#Wind Wall"
+    "section": "spells.md#Wind Wall"
   }
 }

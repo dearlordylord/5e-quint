@@ -47,9 +47,17 @@ export type CharacterUnitProcedureExecution =
 export type CharacterEffectOccurrenceSourceProcedure =
   EffectOccurrenceSourceProcedure;
 
-/** The item in hand that the character can use up, as the source of its effects. */
-export type CharacterHeldConsumableProcedure = {
-  readonly kind: "heldConsumable";
+/**
+ * The item in hand as the source of its effects: one that the character can use
+ * up, or one with its own activations to spend charges on.
+ */
+export const CHARACTER_HELD_ITEM_PROCEDURE_KINDS = [
+  "heldConsumable",
+  "heldChargedItem",
+] as const;
+
+export type CharacterHeldItemProcedure = {
+  readonly kind: (typeof CHARACTER_HELD_ITEM_PROCEDURE_KINDS)[number];
   readonly instanceId: OwnedItemInstanceId;
 };
 
@@ -78,7 +86,7 @@ export type CharacterProcedureBinding =
     }
   | {
       readonly procedureRef: BattleProcedureExecutionRef;
-      readonly procedure: CharacterHeldConsumableProcedure;
+      readonly procedure: CharacterHeldItemProcedure;
     };
 
 export type CharacterProcedureBindingSnapshot =
@@ -103,7 +111,7 @@ export type CharacterProcedureBindingSnapshot =
     }
   | {
       readonly procedureRef: BattleProcedureExecutionRef;
-      readonly procedure: CharacterHeldConsumableProcedure;
+      readonly procedure: CharacterHeldItemProcedure;
     };
 
 type CharacterExecutionStateData = {

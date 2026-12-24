@@ -45,6 +45,7 @@ import type {
   BattleDirectedMoveMovementFact,
   BattleFill,
   BattleFixedCostMovementReplacementFact,
+  BattleHoleId,
   BattleMovementFillValue,
   BattleMovementFillValueCommon,
   BattleOpportunityAttackThreat,
@@ -70,7 +71,6 @@ import {
 } from "../identity.ts";
 import {
   attackActionOptionsForActor,
-  damageDispositionFillFor,
   damageDispositionFillsValidation,
   damageDispositionForTarget,
   zeroHitPointReplacementDispositionHole,
@@ -86,9 +86,14 @@ import {
   zeroHpLifecycleIsTerminal,
 } from "./creature-state-leaves.ts";
 import {
-  concentrationSavingThrowHole,
   resolveSaveGatedConditionDamageRepeatSave,
+  type BattleHitPointDamageApplication,
 } from "./damage-apply.ts";
+import {
+  damageLifecycleConcentrationAnswers,
+  type DamageConcentrationAnswers,
+} from "./damage-lifecycle-answers.ts";
+import { checkSharedDamageDispositions } from "./shared-damage-disposition.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { rolledDiceFillForHole } from "./fill-hole-protocol.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
@@ -117,6 +122,7 @@ import {
 import {
   battleMovementPathCostFeet,
   battleMovementPathDragsGrappledCreature,
+  battleMovementPathIsCrawled,
   plainStepMovementActivity,
   priceBattleMovementPath,
   type BattleMovementPathCost,
@@ -129,12 +135,12 @@ import {
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
 import { dropProneAvailable } from "./drop-prone-policy.ts";
+import { resolveDetachFromCreature } from "./detach-monster.ts";
 import { grappleMovementEscape } from "./grapple-movement-escape.ts";
 import { standFromProneCostFeet } from "./stand-from-prone-policy.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { applyPreparedSlotSpellDamage } from "./spells-damage-fills.ts";
-import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
 import { attackTargetIsLegal } from "./attack-spatial.ts";
@@ -143,6 +149,7 @@ const MOVEMENT_PROCEDURE_COMMANDS = [
   "move",
   "fixedCostMovementReplacement",
   "standFromProne",
+  "detachFromCreature",
   "dropProne",
   "escapeGrappleWithMovement",
 ] as const satisfies ReadonlyArray<BattleRuntimeCommand>;
@@ -182,6 +189,9 @@ export function resolveMovementProcedure(
     ),
     Match.when({ command: "standFromProne" }, (subject) =>
       resolveStandFromProneCommand({ ...input, subject }),
+    ),
+    Match.when({ command: "detachFromCreature" }, (subject) =>
+      resolveDetachFromCreature({ ...input, subject }),
     ),
     Match.when({ command: "dropProne" }, (subject) =>
       resolveDropProneCommand({ ...input, subject }),
@@ -777,13 +787,11 @@ export function parseBattleMovement(
       ),
       speedKind: fill.value.speedKind,
       movementCostFeet,
+      ...(battleMovementPathIsCrawled(fill.value.path)
+        ? { crawled: true as const }
+        : {}),
       provokedOpportunityAttacks: threats.threats,
-      spendsTurnMovement:
-        mode.kind === "budgetedMovement"
-          ? mode.spendsTurnMovement
-          : mode.kind === "brutalStrikeForcefulBlow"
-            ? false
-            : true,
+      spendsTurnMovement: movementSpendsTurnMovement(mode),
       ...optionalProperty("acrobaticMovement", fill.value.acrobaticMovement),
       ...optionalProperty(
         "areaDifficultTerrain",
@@ -803,6 +811,12 @@ export function parseBattleMovement(
       ),
     },
   };
+}
+
+function movementSpendsTurnMovement(mode: BattleMovementParseMode): boolean {
+  return mode.kind === "budgetedMovement"
+    ? mode.spendsTurnMovement
+    : mode.kind !== "brutalStrikeForcefulBlow";
 }
 
 /** Why the table's route is one the mover can't take, or carry another on. */
@@ -1207,42 +1221,130 @@ type MovementEffectsAfterMovementResult =
     }
   | Extract<BattleResolutionResult, { readonly tag: "invalid" | "needsHoles" }>;
 
-type MovementDamageConcentrationResolution =
-  | {
-      readonly tag: "resolved";
-      readonly fill:
-        | Extract<BattleFill, { readonly kind: "concentrationSavingThrow" }>
-        | undefined;
-    }
-  | {
-      readonly tag: "needsHole";
-      readonly hole: NonNullable<
-        ReturnType<typeof concentrationSavingThrowHole>
-      >;
-    };
+/** The first fill for each hole that no earlier damage has consumed. */
+function unconsumedMovementFills<Fill extends BattleFill>(
+  fills: readonly Fill[],
+  consumedFills: ReadonlySet<BattleFill>,
+): readonly Fill[] {
+  const unconsumed = fills.filter((fill) => !consumedFills.has(fill));
+  return unconsumed.filter(
+    ({ holeId }, index) =>
+      unconsumed.findIndex((fill) => fill.holeId === holeId) === index,
+  );
+}
 
-function resolveMovementDamageConcentration(
-  state: BattleState,
-  target: BattleCreatureState,
-  damageAmount: number,
-  fills: readonly Extract<
+type MovementDamage = {
+  readonly state: BattleState;
+  readonly subject: BattleSubject;
+  readonly target: BattleCreatureState;
+  readonly damageAmount: number;
+  /** The fills that this move's damage has used, which each damage adds to. */
+  readonly consumedFills: Set<BattleFill>;
+};
+
+type MovementDamagePending = Extract<
+  BattleResolutionResult,
+  { readonly tag: "invalid" | "needsHoles" }
+>;
+
+/** The Concentration saves that one damage of the move asks for. */
+function movementDamageConcentration(
+  { state, subject, target, damageAmount, consumedFills }: MovementDamage,
+  concentrationFills: readonly Extract<
     BattleFill,
     { readonly kind: "concentrationSavingThrow" }
   >[],
-  consumedFills: Set<BattleFill>,
-): MovementDamageConcentrationResolution {
-  const hole = concentrationSavingThrowHole(state, target, damageAmount);
-  if (hole === null) return { tag: "resolved", fill: undefined };
-  const fill = concentrationSavingThrowFillFor(
-    fills.filter(
-      (candidate) =>
-        candidate.holeId === hole.holeId && !consumedFills.has(candidate),
-    ),
-    hole,
+):
+  | { readonly tag: "answered"; readonly answers: DamageConcentrationAnswers }
+  | MovementDamagePending {
+  const fills = unconsumedMovementFills(concentrationFills, consumedFills);
+  const concentration = damageLifecycleConcentrationAnswers({
+    state,
+    target,
+    damageAmount,
+    fills,
+  });
+  /* v8 ignore start -- @preserve -- Internal invariant: unconsumedMovementFills keeps one fill for each hole. */
+  if (concentration.tag === "duplicateFill") {
+    return invalidResult(
+      state,
+      "invalidFill",
+      "Move received duplicate Concentration fills for movement damage.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  if (concentration.tag === "needsHoles") {
+    return needsHolesResult(state, subject, concentration.holes);
+  }
+  for (const fill of fills) {
+    if (concentration.holeIds.includes(fill.holeId)) consumedFills.add(fill);
+  }
+  return { tag: "answered", answers: concentration.answers };
+}
+
+/** What the mover, and whoever shares the damage, choose for a drop to 0. */
+function movementDamageDispositions(
+  { state, subject, target, damageAmount, consumedFills }: MovementDamage,
+  damagedState: BattleState,
+  source: {
+    readonly damageSourceId: CombatantId;
+    readonly damageEventHoleId: BattleHoleId;
+  },
+  dispositionFills: readonly Extract<
+    BattleFill,
+    { readonly kind: "attackDamageDisposition" }
+  >[],
+):
+  | {
+      readonly tag: "answered";
+      readonly answers: Pick<
+        BattleHitPointDamageApplication,
+        "damageDisposition" | "sharedDamageDispositions"
+      >;
+    }
+  | MovementDamagePending {
+  const hole = zeroHitPointReplacementDispositionHole({
+    state: damagedState,
+    damageSourceId: source.damageSourceId,
+    target,
+    damageAmount,
+  });
+  const holes = hole === null ? [] : [hole];
+  const fills = unconsumedMovementFills(dispositionFills, consumedFills).filter(
+    ({ holeId }) => holeId === hole?.holeId,
   );
-  if (fill === undefined) return { tag: "needsHole", hole };
-  consumedFills.add(fill);
-  return { tag: "resolved", fill };
+  const issue = damageDispositionFillsValidation({ holes, fills });
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (issue !== null) return invalidResult(state, "invalidFill", issue);
+  /* v8 ignore stop -- @preserve */
+  if (hole !== null && fills.length === 0) {
+    return needsHolesResult(state, subject, [hole]);
+  }
+  const shared = checkSharedDamageDispositions({
+    state: damagedState,
+    target,
+    damageAmount,
+    damageEventHoleId: source.damageEventHoleId,
+    fills: dispositionFills,
+  });
+  if (shared.tag === "invalid") {
+    return invalidResult(state, "invalidFill", shared.message);
+  }
+  if (shared.tag === "needsHoles") {
+    return needsHolesResult(state, subject, shared.holes);
+  }
+  for (const fill of [...fills, ...shared.fills]) consumedFills.add(fill);
+  return {
+    tag: "answered",
+    answers: {
+      damageDisposition: damageDispositionForTarget(
+        holes,
+        fills,
+        target.combatantId,
+      ),
+      sharedDamageDispositions: shared.dispositions,
+    },
+  };
 }
 
 function settledMovementDamageRequests(
@@ -1250,7 +1352,7 @@ function settledMovementDamageRequests(
   after: BattleState,
   movement: BattleResolvedMovement,
 ): readonly AreaMovementDistanceDamageRequest[] {
-  return after === before && movement.carriedCreaturePlacement !== undefined
+  return after === before
     ? []
     : areaMovementDistanceDamageRequests(after, movement);
 }
@@ -1378,77 +1480,34 @@ export function resolveMovementEffectsAfterMovement(input: {
     for (const fill of damageRepeatSave.context.fills) {
       consumedFills.add(fill);
     }
-    const concentrationResolution = resolveMovementDamageConcentration(
-      input.state,
+    const movementDamage = {
+      state: input.state,
+      subject: input.subject,
       target,
       damageAmount,
-      concentrationSavingThrowFills,
       consumedFills,
+    };
+    const concentration = movementDamageConcentration(
+      movementDamage,
+      concentrationSavingThrowFills,
     );
-    if (concentrationResolution.tag === "needsHole") {
-      return needsHolesResult(input.state, input.subject, [
-        concentrationResolution.hole,
-      ]);
-    }
-    const concentrationFill = concentrationResolution.fill;
-
-    const damageDispositionHole = zeroHitPointReplacementDispositionHole({
-      state: nextState,
-      damageSourceId: request.effect.sourceCombatantId,
-      target,
-      damageAmount,
-    });
-    const damageDispositionHoles =
-      damageDispositionHole === null ? [] : [damageDispositionHole];
-    const damageDispositionValidation = damageDispositionFillsValidation({
-      holes: damageDispositionHoles,
-      fills: damageDispositionFills.filter(
-        (fill) =>
-          !consumedFills.has(fill) &&
-          damageDispositionHoles.some((hole) => hole.holeId === fill.holeId),
-      ),
-    });
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (damageDispositionValidation !== null) {
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        damageDispositionValidation,
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    const missingDispositionHole = damageDispositionHoles.find(
-      (hole) =>
-        damageDispositionFillFor(
-          damageDispositionFills.filter((fill) => !consumedFills.has(fill)),
-          hole,
-        ) === undefined,
+    if (concentration.tag !== "answered") return concentration;
+    const dispositions = movementDamageDispositions(
+      movementDamage,
+      nextState,
+      {
+        damageSourceId: request.effect.sourceCombatantId,
+        damageEventHoleId: damageHole.holeId,
+      },
+      damageDispositionFills,
     );
-    if (missingDispositionHole !== undefined) {
-      return needsHolesResult(input.state, input.subject, [
-        missingDispositionHole,
-      ]);
-    }
-    for (const hole of damageDispositionHoles) {
-      const dispositionFill = damageDispositionFillFor(
-        damageDispositionFills.filter((fill) => !consumedFills.has(fill)),
-        hole,
-      );
-      if (dispositionFill !== undefined) {
-        consumedFills.add(dispositionFill);
-      }
-    }
+    if (dispositions.tag !== "answered") return dispositions;
 
     nextState = stateWithLaterSpellDamageRollAbilityModifierUses(
       applyPreparedSlotSpellDamage(nextState, request.targetId, damage, {
         damageSourceId: request.effect.sourceCombatantId,
-        concentrationSavingThrow: concentrationFill,
-        damageDisposition: damageDispositionForTarget(
-          damageDispositionHoles,
-          damageDispositionFills,
-          request.targetId,
-        ),
-        linkedDefenseResistanceDamageShareConcentrationSavingThrows: [],
+        ...concentration.answers,
+        ...dispositions.answers,
         saveGatedConditionDamageRepeatSave: damageRepeatSave.context,
         spatialFacts: [],
       }),
@@ -1526,9 +1585,18 @@ export function settledMoveResult(input: {
     tag: "resolved",
     state: movementEffects.state,
     snapshot: snapshotBattle(movementEffects.state),
-    movements: [
-      settledMoveOutcome(input.state, movementEffects.state, input.movement),
-    ],
+    // A move its interruption stopped left the battle as it was.
+    ...(movementEffects.state === input.state
+      ? {}
+      : {
+          movements: [
+            settledMoveOutcome(
+              input.state,
+              movementEffects.state,
+              input.movement,
+            ),
+          ],
+        }),
   };
 }
 

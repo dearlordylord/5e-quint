@@ -1188,12 +1188,22 @@ const sourceCorrespondence: readonly SourceCorrespondenceExpectation[] = [
       communication: spoken("Abyssal", "Common"),
       resources: [dailyResource(1, 1)],
       actions: [
-        textOnly(
-          1,
-          "Rend",
-          "Melee Attack Roll: +5, reach 5 ft. Hit: 5 (1d4 + 3) Slashing damage, and the target has the Poisoned condition until the start of the quasit's next turn.",
-          "unsupported_action_shape",
-        ),
+        attack({
+          procedureOrdinal: 1,
+          name: "Rend",
+          attackAbility: "dex",
+          attackBonus: 5,
+          attackType: "melee",
+          reachFeet: 5,
+          onHit: [
+            damage("slashing", 5, dice(1, 4, 3)),
+            {
+              kind: "apply_condition",
+              condition: "poisoned",
+              expiresAt: { kind: "source_next_turn_start" },
+            },
+          ],
+        }),
         textOnly(
           2,
           "Invisibility",
@@ -1265,12 +1275,26 @@ const sourceCorrespondence: readonly SourceCorrespondenceExpectation[] = [
           reachFeet: 5,
           onHit: [damage("piercing", 6, dice(1, 4, 4))],
         }),
-        textOnly(
-          2,
-          "Enchanting Bow",
-          "Ranged Attack Roll: +6, range 40/160 ft. Hit: 1 Piercing damage, and the target has the Charmed condition until the start of the sprite's next turn.",
-          "unsupported_action_shape",
-        ),
+        attack({
+          procedureOrdinal: 2,
+          name: "Enchanting Bow",
+          attackAbility: "dex",
+          attackBonus: 6,
+          attackType: "ranged",
+          rangeFeet: { normal: 40, long: 160 },
+          onHit: [
+            {
+              kind: "damage",
+              damageType: "piercing",
+              amount: { kind: "fixed", static: 1 },
+            },
+            {
+              kind: "apply_condition",
+              condition: "charmed",
+              expiresAt: { kind: "source_next_turn_start" },
+            },
+          ],
+        }),
         textOnly(
           3,
           "Heart Sight",

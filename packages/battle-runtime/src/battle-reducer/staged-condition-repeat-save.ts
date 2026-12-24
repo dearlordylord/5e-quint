@@ -5,6 +5,7 @@ import {
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
+import { saveDcForQuestion } from "./spell-save-dc.ts";
 import { Brand, Match } from "effect";
 import type {
   BattleCreatureState,
@@ -232,7 +233,7 @@ export function saveGatedConditionWithRepeatRepeatSavingThrowOutcomeHole(
       save: effect.end.save,
     },
     ability: effect.end.save.ability,
-    dc: effect.end.save.dc,
+    dc: saveDcForQuestion(state, effect, effect.end.save.dc),
     areaChoices: [],
     ...savingThrowTargetModifiersWhenStateKnown(
       state,

@@ -7,6 +7,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
+import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 import {
   appendObjectOutcomeAccumulation,
   mergeObjectOutcomeResult,
@@ -25,7 +26,9 @@ export function stateWithCurrentInterruptFrame(
 
 /**
  * Outcomes belong to the suspended work until it completes, even when its
- * next question or Reaction is owned by a different continuation kind.
+ * next question or Reaction is owned by a different continuation kind. A
+ * question with no frame, such as a resumed move's, is owned by its subject's
+ * continuation phase.
  */
 export function continueWithObjectOutcomes(
   result: BattleResolutionResult,
@@ -35,7 +38,29 @@ export function continueWithObjectOutcomes(
   if (result.tag === "resolved")
     return mergeObjectOutcomeResult(result, outcomes);
   const frame = result.state.interruptStack.at(-1);
-  /* v8 ignore start -- @preserve -- A suspended post-interrupt procedure must retain a durable owner before its completed outputs can be carried forward. */
+  if (frame === undefined && result.frontier.kind === "holes") {
+    const phase = subjectContinuationPhaseFor(
+      result.state,
+      result.frontier.replaySubject,
+    );
+    return {
+      ...result,
+      state: {
+        ...result.state,
+        subjectResolutionPhase: {
+          ...phase,
+          ...optionalProperty(
+            "objectOutcomes",
+            appendObjectOutcomeAccumulation(
+              outcomes,
+              phase.objectOutcomes ?? {},
+            ),
+          ),
+        },
+      },
+    };
+  }
+  /* v8 ignore start -- @preserve -- An open Reaction window is always the top frame of its state's stack. */
   if (frame === undefined) {
     throw new Error("Suspended object outcomes require a continuation owner.");
   }
@@ -43,6 +68,21 @@ export function continueWithObjectOutcomes(
   const updated = frameWithEarlierObjectOutcomes(frame, outcomes);
   const state = stateWithCurrentInterruptFrame(result.state, updated);
   return { ...result, state, snapshot: snapshotBattle(state) };
+}
+
+/**
+ * The result of answering a subject whose continuation phase kept outcomes:
+ * they are reported once it resolves, and pass to the frame that suspends it
+ * when it is interrupted again. A further question keeps them on the phase.
+ */
+export function continueWithPhaseObjectOutcomes(
+  phase: BattleState["subjectResolutionPhase"],
+  result: BattleResolutionResult,
+): BattleResolutionResult {
+  return phase.kind !== "subjectContinuation" ||
+    (result.tag === "needsHoles" && result.state.interruptStack.length === 0)
+    ? result
+    : continueWithObjectOutcomes(result, phase.objectOutcomes);
 }
 
 /** Keep earlier completed work before the outcomes already retained by its next owner. */

@@ -10,6 +10,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { savingThrowTargetModifiersWhenStateKnown } from "./saving-throw-modifier-collector.ts";
+import { saveDcForQuestion } from "./spell-save-dc.ts";
 
 type ConditionRepeatSaveEffect = Pick<BattleActiveEffect, "effectRef"> &
   ConditionActiveEffectEndingBy<"endTurnSave" | "directedMoveSave">;
@@ -45,7 +46,7 @@ export function conditionSaveHoleFields(input: {
     holeInstanceKey: holeInstanceKey(key),
     label: `${effect.conditions.join(" and ")} ${occasion}`,
     ability: save.ability,
-    dc: save.dc,
+    dc: saveDcForQuestion(state, effect, save.dc),
     areaChoices: [] as const,
     ...savingThrowTargetModifiersWhenStateKnown(
       state,

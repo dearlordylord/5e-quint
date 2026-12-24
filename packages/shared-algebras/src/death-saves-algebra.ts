@@ -248,16 +248,22 @@ export function deathSavingThrowRollFails(roll: DeathSavingThrowRoll): boolean {
   return roll.naturalD20 + roll.bonus < DEATH_SAVING_THROW_SUCCESS_TOTAL;
 }
 
+/**
+ * The Death Saving Throw's result. When something keeps the creature from
+ * regaining Hit Points, a 20 is only the success its roll of 10 or higher is
+ * (ASSUMPTIONS.md A69).
+ */
 export function resolveDeathSavingThrow(
   state: DeathSaveRuntimeState,
   roll: DeathSavingThrowRoll,
+  hitPointRegain: "possible" | "prevented" = "possible",
 ): DeathSavingThrowResult {
   const d20Roll = roll.naturalD20;
   return Match.value(state).pipe(
     Match.when({ tag: "dead" }, () => unchangedDeathSavingThrowResult(state)),
     Match.when({ tag: "stable" }, () => unchangedDeathSavingThrowResult(state)),
     Match.when({ tag: "dying" }, ({ deathSaves }) => {
-      if (d20Roll === 20) {
+      if (d20Roll === 20 && hitPointRegain === "possible") {
         return {
           state: resetDeathSaveRuntimeState(),
           outcome: REGAINED_HIT_POINT,

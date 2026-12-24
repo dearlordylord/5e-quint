@@ -58,7 +58,7 @@ export const lightningBoltSelectedIdentityReplay = {
               expect.objectContaining({
                 label: "Spell self-origin Line Saving Throw outcomes",
                 ability: "dex",
-                dc: { kind: "caster_spell_save_dc" },
+                dc: { kind: "fixed", dc: 13 },
               }),
             );
             expect(spellHoleInvocation(state, [savingThrow])).toEqual(

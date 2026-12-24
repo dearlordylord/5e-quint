@@ -152,23 +152,20 @@ import {
 } from "./spells-effective-level.ts";
 import {
   applyBattleHitPointDamage,
+  concentrationSavingThrowFillForDamagedTarget,
   damageLifecycleConcentrationSavingThrowFillCheck,
   damageLifecycleConcentrationSavingThrowHoles,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles,
   fillsMatchingHoleIds,
 } from "./damage-apply.ts";
+import { damageDispositionQuestions } from "./shared-damage-disposition.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
 import {
   battleDamageTargets,
   type BattleDamageTarget,
 } from "./damage-target-projection.ts";
-import {
-  damageDispositionFillFor,
-  damageDispositionFillsValidation,
-  damageDispositionForTarget,
-  zeroHitPointReplacementDispositionHole,
-} from "./attack-damage-apply.ts";
+import { damageDispositionFillsValidation } from "./attack-damage-apply.ts";
 import {
   addDamageAmountForType,
   applyAvailableSpellDamageReduction,
@@ -573,7 +570,6 @@ type GlyphExplosiveRuneDamageLifecycle = {
       | undefined;
   }[];
   readonly concentrationSavingThrowHoles: readonly BattleConcentrationSavingThrowHole[];
-  readonly damageDispositionHoles: readonly BattleAttackDamageDispositionHole[];
   readonly saveGatedConditionWithRepeatDamageRepeatSaveHoles: readonly BattleSaveGatedConditionRepeatSavingThrowOutcomeHole[];
 };
 type GlyphExplosiveRuneDamageLifecycleCheck =
@@ -1064,7 +1060,14 @@ function releasedGlyphExplosiveRune(input: {
     witness: input.witness,
     lifecycle: input.lifecycle,
   });
-  /* v8 ignore start -- @preserve -- Malformed release witness: validation above proves the explosive-rune target and damage facts consumed by the private apply step. */
+  if (applied.tag === "needsHoles") {
+    return {
+      tag: "needsHoles",
+      state: input.state,
+      sourceEffectId,
+      holes: applied.holes,
+    };
+  }
   if (applied.tag === "invalid") {
     return {
       tag: "invalidWitness",
@@ -1073,7 +1076,6 @@ function releasedGlyphExplosiveRune(input: {
       reason: applied.reason,
     };
   }
-  /* v8 ignore stop -- @preserve */
   return {
     tag: "released",
     state: applied.state,
@@ -2968,7 +2970,6 @@ function glyphExplosiveRuneDamageLifecycleCheck(input: {
         damageRollTotal: 0,
         damageTargets: [],
         concentrationSavingThrowHoles: [],
-        damageDispositionHoles: [],
         saveGatedConditionWithRepeatDamageRepeatSaveHoles: [],
       },
     };
@@ -3089,31 +3090,6 @@ function glyphExplosiveRuneDamageLifecycleCheck(input: {
     return { tag: "invalid", reason: "concentrationSavingThrowMismatch" };
   }
 
-  const damageDispositionHoles = damageLifecycleTargets.flatMap(
-    ({ target, damage }) => {
-      const hole = zeroHitPointReplacementDispositionHole({
-        state: input.state,
-        damageSourceId: input.effect.sourceCombatantId,
-        target,
-        damageAmount: damage.damageAmount,
-      });
-      return hole === null ? [] : [hole];
-    },
-  );
-  const damageDispositionValidation = damageDispositionFillsValidation({
-    holes: damageDispositionHoles,
-    fills: areaMembership.damageDispositions,
-  });
-  if (
-    hasUnexpectedOrDuplicateFills(
-      areaMembership.damageDispositions,
-      damageDispositionHoles,
-    ) ||
-    damageDispositionValidation !== null
-  ) {
-    return { tag: "invalid", reason: "damageDispositionMismatch" };
-  }
-
   const saveGatedConditionWithRepeatDamageRepeatSaveHoles =
     damageLifecycleTargets.flatMap(({ target, damage }) =>
       damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveHoles({
@@ -3185,11 +3161,6 @@ function glyphExplosiveRuneDamageLifecycleCheck(input: {
           (fill) => fill.holeId === hole.holeId,
         ),
     ),
-    ...damageDispositionHoles.filter(
-      (hole) =>
-        damageDispositionFillFor(areaMembership.damageDispositions, hole) ===
-        undefined,
-    ),
     ...saveGatedConditionWithRepeatDamageRepeatSaveHoles.filter(
       (hole) =>
         !areaMembership.saveGatedConditionWithRepeatDamageRepeatSaves.some(
@@ -3211,7 +3182,6 @@ function glyphExplosiveRuneDamageLifecycleCheck(input: {
         spellDamageReductionRoll: damage.spellDamageReductionRoll,
       })),
       concentrationSavingThrowHoles,
-      damageDispositionHoles,
       saveGatedConditionWithRepeatDamageRepeatSaveHoles,
     },
   };
@@ -3287,17 +3257,10 @@ function hasUnexpectedOrDuplicateFills(
   });
 }
 
-function concentrationSavingThrowFillForDamagedTarget(
-  fills: readonly GlyphExplosiveRuneConcentrationSavingThrowFill[],
-  holes: readonly BattleConcentrationSavingThrowHole[],
-  targetId: CombatantId,
-): GlyphExplosiveRuneConcentrationSavingThrowFill | undefined {
-  return fills.find((fill) => {
-    const hole = holes.find((candidate) => candidate.holeId === fill.holeId);
-    return hole?.combatantId === targetId;
-  });
-}
-
+/**
+ * Damages each creature in turn, and asks about a drop to 0 Hit Points when it
+ * comes: damage that a creature shares can come before or after its own.
+ */
 function applyGlyphExplosiveRuneDamage(input: {
   readonly state: BattleState;
   readonly effect: GlyphDurableOccurrenceActiveEffect;
@@ -3310,10 +3273,14 @@ function applyGlyphExplosiveRuneDamage(input: {
       readonly damageRollTotal: number;
     }
   | {
+      readonly tag: "needsHoles";
+      readonly holes: ReadonlyNonEmptyArray<BattleAttackDamageDispositionHole>;
+    }
+  | {
       readonly tag: "invalid";
       readonly reason: Extract<
         GlyphExplosiveRuneReleaseWitnessValidationFailure,
-        "spellDamageReductionMismatch"
+        "damageDispositionMismatch" | "spellDamageReductionMismatch"
       >;
     } {
   const areaMembership = input.witness.areaMembership;
@@ -3325,6 +3292,7 @@ function applyGlyphExplosiveRuneDamage(input: {
     };
   }
   let state = input.state;
+  const damageDispositionHoles: BattleAttackDamageDispositionHole[] = [];
   for (const damageTarget of input.lifecycle.damageTargets) {
     const { targetId, damageByType, spellDamageReductionRoll } = damageTarget;
     const target = state.combatants.get(targetId);
@@ -3349,6 +3317,18 @@ function applyGlyphExplosiveRuneDamage(input: {
       state = stateWithCombatant(state, targetId, spellReduction.target);
       continue;
     }
+    const dispositions = damageDispositionQuestions({
+      state,
+      target: spellReduction.target,
+      damageAmount,
+      damageSourceId: input.effect.sourceCombatantId,
+      damageEventHoleId: input.lifecycle.damageRollHoleId,
+      fills: areaMembership.damageDispositions,
+    });
+    if (isReadonlyArrayNonEmpty(dispositions.missing)) {
+      return { tag: "needsHoles", holes: dispositions.missing };
+    }
+    damageDispositionHoles.push(...dispositions.holes);
     const concentrationHoles = damageLifecycleConcentrationSavingThrowHoles({
       state,
       target: spellReduction.target,
@@ -3379,11 +3359,7 @@ function applyGlyphExplosiveRuneDamage(input: {
       target: spellReduction.target,
       ...damage,
       deathFailuresAtZeroHp: 1,
-      damageDisposition: damageDispositionForTarget(
-        input.lifecycle.damageDispositionHoles,
-        areaMembership.damageDispositions,
-        targetId,
-      ),
+      ...dispositions.answers,
       damageSourceId: input.effect.sourceCombatantId,
       concentrationSavingThrow: concentrationSavingThrowFillForDamagedTarget(
         concentrationFills,
@@ -3402,7 +3378,23 @@ function applyGlyphExplosiveRuneDamage(input: {
       },
     });
   }
-  return { tag: "ok", state, damageRollTotal: input.lifecycle.damageRollTotal };
+  return glyphExplosiveRuneDispositionsMatch(
+    areaMembership.damageDispositions,
+    damageDispositionHoles,
+  )
+    ? { tag: "ok", state, damageRollTotal: input.lifecycle.damageRollTotal }
+    : { tag: "invalid", reason: "damageDispositionMismatch" };
+}
+
+/** Whether each answer picks a choice of a different question that was asked. */
+function glyphExplosiveRuneDispositionsMatch(
+  fills: readonly GlyphExplosiveRuneDamageDispositionFill[],
+  holes: readonly BattleAttackDamageDispositionHole[],
+): boolean {
+  return (
+    !hasUnexpectedOrDuplicateFills(fills, holes) &&
+    damageDispositionFillsValidation({ holes, fills }) === null
+  );
 }
 
 function stateWithCombatant(

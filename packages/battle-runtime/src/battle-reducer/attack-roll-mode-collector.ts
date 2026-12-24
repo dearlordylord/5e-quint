@@ -4,9 +4,11 @@ import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ROLL_MODE_COLLECTOR
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_ADVANTAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE BATTLE.ATTACK.PRONE_ATTACKER_ROLL_MODE BATTLE.ATTACK.CONDITION_ROLL_MODE BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.grappler
+import { attachmentGivesAttackRollAdvantage } from "./attachments.ts";
 import {
   combatantConditions,
   type CombatantConditionsBattle,
@@ -53,6 +55,7 @@ import {
 import {
   combatantHasSeeInvisibleAndEtherealEffect,
   combatantInvisibleBenefitDenied,
+  targetIsGrappledBy,
 } from "./creature-state-leaves.ts";
 import {
   activeOngoingFeatureOccurrencesForCombatant,
@@ -93,6 +96,7 @@ import {
 } from "./ranged-attack-close-combat.ts";
 import { attackerIsCursedAgainst } from "./spell-curse.ts";
 import { spellInvocationIsSpellcasting } from "./spell-turn-resources.ts";
+import { statBlockAttackAdvantageApplies } from "./stat-block-attack-advantage.ts";
 import {
   attackTargetConstraint,
   targetHasAdjacentNonIncapacitatedAlly,
@@ -118,6 +122,8 @@ const ATTACK_ROLL_MODE_SOURCES = [
   "grapplerAgainstGrappledTarget",
   "helpedAttack",
   "statBlockTrait",
+  "statBlockAttack",
+  "attachedToTarget",
   "activeEffect",
   "ongoingFeature",
   "attackRollDefense",
@@ -315,11 +321,7 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
     forCreatureTarget(facts, (target) =>
       advantageIf(
         combatantHasGrapplerSupportProfile(facts.attacker) &&
-          facts.state.grapples.some(
-            (link) =>
-              link.grapplerId === facts.attackerId &&
-              link.targetId === target.combatantId,
-          ),
+          targetIsGrappledBy(facts.state, target.combatantId, facts.attackerId),
       ),
     ),
   helpedAttack: (facts) =>
@@ -342,6 +344,18 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
         targetStateTraitSources(facts, target),
       ),
     ].reduce(D20TestRollModeSourcesMonoid.combine, NO_SOURCES),
+  statBlockAttack: (facts) =>
+    advantageIf(statBlockAttackPrintsAdvantage(facts)),
+  attachedToTarget: (facts) =>
+    forCreatureTarget(facts, (target) =>
+      advantageIf(
+        attachmentGivesAttackRollAdvantage(
+          facts.state,
+          facts.attackerId,
+          target.combatantId,
+        ),
+      ),
+    ),
   activeEffect: (facts) => activeEffectSources(facts),
   ongoingFeature: (facts) => ongoingFeatureSources(facts),
   attackRollDefense: (facts) =>
@@ -766,6 +780,20 @@ function targetStateTraitSources(
     combatantStatBlockStateAttackRollModes(state, target).some(
       ({ predicate }) => predicate === "againstSelfUnlessIncapacitated",
     ) && !isIncapacitated(combatantConditions(state, target)),
+  );
+}
+
+/** The Advantage a stat block attack prints beside its attack bonus. */
+function statBlockAttackPrintsAdvantage(facts: CollectorFacts): boolean {
+  return (
+    facts.attack?.kind === "statBlockAttack" &&
+    facts.attack.attack.advantageWhen !== undefined &&
+    statBlockAttackAdvantageApplies({
+      state: facts.state,
+      attackerId: facts.attackerId,
+      target: facts.target.kind === "creature" ? facts.target.creature : null,
+      advantageWhen: facts.attack.attack.advantageWhen,
+    })
   );
 }
 

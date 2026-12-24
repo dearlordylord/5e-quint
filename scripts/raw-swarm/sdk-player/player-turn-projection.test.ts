@@ -788,6 +788,7 @@ describe("player current-turn projection", () => {
       {
         kind: "condition",
         conditions: ["blinded"],
+        end: { kind: "expiry" },
         turnStartDamage: null,
         turnRestriction: null,
         speed: null,
@@ -965,6 +966,7 @@ describe("player current-turn projection", () => {
     for (const malformedEffect of [
       {
         kind: "condition",
+        end: { kind: "expiry" },
         turnStartDamage: null,
         turnRestriction: null,
         speed: null,
@@ -972,6 +974,7 @@ describe("player current-turn projection", () => {
       {
         kind: "condition",
         conditions: [],
+        end: { kind: "expiry" },
         turnStartDamage: null,
         turnRestriction: null,
         speed: null,
@@ -979,6 +982,14 @@ describe("player current-turn projection", () => {
       {
         kind: "condition",
         conditions: ["dazed"],
+        end: { kind: "expiry" },
+        turnStartDamage: null,
+        turnRestriction: null,
+        speed: null,
+      },
+      {
+        kind: "condition",
+        conditions: ["blinded"],
         turnStartDamage: null,
         turnRestriction: null,
         speed: null,

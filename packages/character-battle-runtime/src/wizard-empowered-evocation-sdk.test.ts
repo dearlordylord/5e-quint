@@ -30,8 +30,8 @@ import {
   characterSheet,
   damageRollFillWithGroups,
   monsterBattleInput,
+  protectedCreaturesFill,
   requireHole,
-  requireHoleFromList,
   requireResolved,
   spellSlotActForProcedure,
   srdStatBlock,
@@ -161,8 +161,16 @@ function coneOfColdDamageRoll(session: Session) {
     5,
     "saveGatedDamage",
   );
+  const protectionFill = protectedCreaturesFill(act, wizardId);
   const saveFill = areaSavingThrowOutcomeFill(
-    requireHoleFromList(act.initialHoles, "savingThrowOutcome"),
+    requireHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [protectionFill],
+      }),
+      "savingThrowOutcome",
+    ),
     wizardId,
     [firstSkeletonId, secondSkeletonId].map((targetId) => ({
       targetId,
@@ -174,7 +182,7 @@ function coneOfColdDamageRoll(session: Session) {
     resolveBattleSubject({
       state: session.state,
       subject: act.subject,
-      fills: [saveFill],
+      fills: [protectionFill, saveFill],
     }),
     "rolledDice",
   );
@@ -182,7 +190,7 @@ function coneOfColdDamageRoll(session: Session) {
     resolveBattleSubject({
       state: session.state,
       subject: act.subject,
-      fills: [saveFill, damageRoll],
+      fills: [protectionFill, saveFill, damageRoll],
     });
   return { hole, resolve };
 }

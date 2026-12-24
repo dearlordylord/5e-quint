@@ -92,6 +92,7 @@ import {
 import {
   ATTACK_DAMAGE_DISPOSITION_HOLE_ID,
   ATTACK_DAMAGE_DISPOSITION_HOLE_INSTANCE,
+  type HpDamageProjection,
 } from "./battle-runtime-protocol.ts";
 import {
   hasStatBlockMultiattackContinuationResource,
@@ -111,6 +112,7 @@ import {
   characterWeaponAttackDeliveryOptions,
   attackCanCarryKnockOutChoice,
   attackDamageComponents,
+  unarmedStrikeDamageTypeOptions,
   weaponAttackDamageExpression,
 } from "./statblock-attacks.ts";
 import {
@@ -292,24 +294,42 @@ export function attackDamageDispositionHole(input: {
     : null;
 }
 
-export function zeroHitPointReplacementDispositionHole(input: {
+type ZeroHitPointReplacementDispositionInput = {
   readonly state: BattleState;
   /** The creature that deals the damage, if any does. */
   readonly damageSourceId?: CombatantId;
   readonly target: BattleCreatureState;
-  readonly damageAmount: number;
   readonly holeKey?: {
     readonly holeId: BattleHoleId;
     readonly holeInstanceKey: HoleInstanceKey;
     readonly label: string;
   };
+};
+
+export function zeroHitPointReplacementDispositionHole({
+  damageAmount,
+  ...input
+}: ZeroHitPointReplacementDispositionInput & {
+  readonly damageAmount: number;
 }): BattleAttackDamageDispositionHole | null {
+  return zeroHitPointReplacementDispositionHoleForProjection({
+    ...input,
+    projection: hpDamageProjection(input.target, damageAmount),
+  });
+}
+
+/** The same choice for any loss of Hit Points, damage or not. */
+export function zeroHitPointReplacementDispositionHoleForProjection(
+  input: ZeroHitPointReplacementDispositionInput & {
+    readonly projection: HpDamageProjection;
+  },
+): BattleAttackDamageDispositionHole | null {
   const choices: BattleAttackDamageDisposition[] = [
     { kind: "ordinaryDamage" },
-    ...zeroHitPointReplacementChoices(
+    ...zeroHitPointReplacementChoicesForProjection(
       input.state,
       input.target,
-      input.damageAmount,
+      input.projection,
     ),
   ];
   return choices.length > 1
@@ -447,7 +467,18 @@ export function zeroHitPointReplacementChoices(
   target: BattleCreatureState,
   damageAmount: number,
 ): readonly BattleAttackDamageDisposition[] {
-  const projection = hpDamageProjection(target, damageAmount);
+  return zeroHitPointReplacementChoicesForProjection(
+    state,
+    target,
+    hpDamageProjection(target, damageAmount),
+  );
+}
+
+function zeroHitPointReplacementChoicesForProjection(
+  state: BattleState,
+  target: BattleCreatureState,
+  projection: HpDamageProjection,
+): readonly BattleAttackDamageDisposition[] {
   if (
     projectPositiveHpDamageOutcome({ state, target, projection }).kind !==
       "ordinaryDropToZero" ||
@@ -646,15 +677,24 @@ function characterAttackActionOptions(
   actor: CharacterBattleCreatureState,
   equipment: BattleEquipmentQuery,
 ): readonly BoundSupportedAttackActionOption[] {
-  const unarmedStrike = unarmedStrikeWithActiveSelfTransformationOverride(
-    actor,
-    unarmedStrikeWithRaisedStrength(state, actor),
-  );
   return [
     ...mainWeaponAttackOptions(state, actor, equipment),
     ...carriedThrownWeaponAttackOptions(state, actor, equipment),
-    unarmedStrike,
+    ...unarmedStrikeOptions(state, actor),
   ];
+}
+
+/** The character's Unarmed Strike now, once for each damage type it can deal. */
+function unarmedStrikeOptions(
+  state: BattleState,
+  actor: CharacterBattleCreatureState,
+): readonly BoundCharacterUnarmedStrikeActionOption[] {
+  return unarmedStrikeDamageTypeOptions(
+    unarmedStrikeWithActiveSelfTransformationOverride(
+      actor,
+      unarmedStrikeWithRaisedStrength(state, actor),
+    ),
+  );
 }
 
 /** The attacks a character's main weapon can make now. */
@@ -1776,22 +1816,19 @@ function characterLightExtraAttackDamageAbilityModifierSupportProcedureRefs(
   );
 }
 
-export function martialArtsBonusUnarmedStrikeActionOptionForActor(
+export function martialArtsBonusUnarmedStrikeActionOptionsForActor(
   state: BattleState,
   actorId: CombatantId,
-): BoundCharacterUnarmedStrikeActionOption | undefined {
+): readonly BoundCharacterUnarmedStrikeActionOption[] {
   const actor = state.combatants.get(actorId);
   if (
     !isCharacterBattleCreatureState(actor) ||
     martialArtsAttackProjectionForActor(actor) === undefined ||
     !martialArtsLoadoutEligible(state, actor.combatantId, actor.origin)
   ) {
-    return undefined;
+    return [];
   }
-  return unarmedStrikeWithActiveSelfTransformationOverride(
-    actor,
-    unarmedStrikeWithRaisedStrength(state, actor),
-  );
+  return unarmedStrikeOptions(state, actor);
 }
 
 function unarmedStrikeWithActiveSelfTransformationOverride(

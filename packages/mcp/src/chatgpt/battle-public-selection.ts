@@ -12,6 +12,7 @@ import {
 } from "./battle-execution-schema.ts";
 import { chatGptBattleSubjectExposure } from "./battle-operation-routing.ts";
 import type { ChatGptBattleOperationToolName } from "./protocol-operation.ts";
+import { subjectWithReportedFacts } from "./reported-table-facts.ts";
 
 export function resolvePublicBattleSelection(
   root: McpPlaySessionRoot,
@@ -53,10 +54,12 @@ export function resolvePublicBattleSelection(
         allowedTools: route.success.tools,
       }),
     );
+  const subject = subjectWithReportedFacts(name, selection.subject, args);
+  if (Result.isFailure(subject)) return Result.fail(subject.failure);
   return decodeToolArgs(
     ChatGptBattleExecutionArgsSchema,
     {
-      subject: selection.subject,
+      subject: subject.success,
       ...(args.reactionSpellTargetFacts === undefined
         ? {}
         : {

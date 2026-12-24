@@ -72,6 +72,7 @@ import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import {
+  isStoredGlyphSpellRelease,
   saveMetamagicSelectionState,
   resolveSavingThrowOutcomes,
 } from "./spells-resolve-save-gates.ts";
@@ -97,6 +98,7 @@ type StoredGlyphCenteredSpellAreaChoice = Extract<
       | "anchoredPointOriginSphereArea"
       | "anchoredPointOriginCylinderArea"
       | "anchoredPointOriginGroundSquareArea"
+      | "anchoredPointOriginWallArea"
       | "pointOriginCubeArea";
   }
 >;
@@ -884,6 +886,18 @@ function stationaryPersistentAreaChoiceIssue(input: {
   if (input.invocation.targeting.kind === "pointOriginGroundSquare") {
     return visibleGroundSquareChoiceIssue(input);
   }
+  if (
+    input.invocation.targeting.kind === "pointOriginWall" ||
+    input.invocation.targeting.kind === "pointOriginDeflectingWall"
+  ) {
+    return areaChoice.kind === "anchoredPointOriginWallArea"
+      ? invalidStoredGlyphAreaCenterResult({
+          state,
+          areaChoice,
+          releaseResource: input.releaseResource,
+        })
+      : invalidResult(state, "invalidFill", "The area must be a wall.");
+  }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   return areaChoice.kind !== "anchoredPointOriginSphereArea" ||
     areaChoice.areaId.length === 0
@@ -1401,6 +1415,7 @@ export function resolveDirectionalPersistentAreaSpellAct(input: {
     fills: input.input.fills,
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
+    storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {

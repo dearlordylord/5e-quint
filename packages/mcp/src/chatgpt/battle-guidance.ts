@@ -1,4 +1,5 @@
 import { battleActSelections } from "./battle-act-selection.ts";
+import { actsWithCastingSummaries } from "./casting-act-summaries.ts";
 import type { PlaySessionId } from "../play-session.ts";
 import {
   INITIAL_INITIATIVE_GUIDANCE_TOOLS,
@@ -22,6 +23,7 @@ import type { McpPlaySessionRoot } from "../composition-root.ts";
 import { battleMechanicsEnvelopeForSession } from "../battle-tool-payloads.ts";
 import { readyBattleInterruptCalls } from "./battle-interrupt-call-guidance.ts";
 import { chatGptBattleSubjectExposure } from "./battle-operation-routing.ts";
+import { reportedTableFactOf } from "./reported-table-facts.ts";
 import {
   CHATGPT_OPERATION_EXPOSURE,
   CHATGPT_ORDINARY_BATTLE_CONTINUATION,
@@ -135,7 +137,9 @@ export function chatGptBattleGuidance(
   return Match.value(envelope.frontier).pipe(
     Match.when({ kind: "acts" }, (frontier) => ({
       kind: "acts" as const,
-      acts: presentBattleActs(battle.session, frontier.acts).map((act) => {
+      acts: actsWithCastingSummaries(
+        presentBattleActs(battle.session, frontier.acts),
+      ).map((act) => {
         const selection = selections.find(
           (candidate) =>
             JSON.stringify(candidate.subject) === JSON.stringify(act.subject),
@@ -156,19 +160,17 @@ export function chatGptBattleGuidance(
             subject: act.subject,
             issue: route.failure,
           };
-        if (
-          act.subject.tag === "runtimeCommand" &&
-          act.subject.command === "creatureFalls"
-        )
+        const [firstTool, ...otherTools] = route.success.tools;
+        const reportedFact = reportedTableFactOf(firstTool);
+        if (reportedFact !== undefined)
           return {
             kind: "tableFactsRequired" as const,
             label: act.label,
             summary: act.summary,
             arguments: { actKey: selection.actKey },
             routing: { kind: "available" as const, tools: route.success.tools },
-            requiredArguments: ["reactionSpellTargetFacts"] as const,
+            requiredArguments: [reportedFact] as const,
           };
-        const [firstTool, ...otherTools] = route.success.tools;
         return {
           kind: "ready" as const,
           label: act.label,

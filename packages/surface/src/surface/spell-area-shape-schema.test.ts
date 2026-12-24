@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import flamingSphere from "../../content/flaming_sphere.json";
 import fogCloud from "../../content/fog_cloud.json";
 import prismaticWall from "../../content/prismatic_wall.json";
+import wallOfFire from "../../content/wall_of_fire.json";
 import wallOfForce from "../../content/wall_of_force.json";
+import windWall from "../../content/wind_wall.json";
 import { AreaShapeDescriptorSchema, decodeUnitRecordSync } from "./schema.ts";
 
 const decodeArea = Schema.decodeUnknownResult(AreaShapeDescriptorSchema);
@@ -16,6 +18,12 @@ const wall = {
   maxLengthFeet: 100,
   maxHeightFeet: 10,
   thicknessFeet: 2.08333e-2,
+};
+const ring = {
+  kind: "wall_ring",
+  maxDiameterFeet: 20,
+  maxHeightFeet: 20,
+  thicknessFeet: 1,
 };
 const areaCluster = {
   kind: "sphere_cluster",
@@ -52,6 +60,25 @@ describe("spell area measurements", () => {
       },
     },
     {
+      input: wallOfFire,
+      shape: {
+        kind: "choice",
+        options: [
+          { ...wall, maxLengthFeet: 60, maxHeightFeet: 20, thicknessFeet: 1 },
+          ring,
+        ],
+      },
+    },
+    {
+      input: windWall,
+      shape: {
+        ...wall,
+        maxLengthFeet: 50,
+        maxHeightFeet: 15,
+        thicknessFeet: 1,
+      },
+    },
+    {
       input: wallOfForce,
       shape: {
         kind: "choice",
@@ -75,6 +102,7 @@ describe("spell area measurements", () => {
       maxHeightFeet: 30,
       thicknessFeet: 8.33333e-2,
     },
+    ring,
     { ...wholeDistance, lengthFeet: largest, widthFeet: 1 },
     { ...areaCluster, count: 1 },
     { ...areaCluster, count: largest },
@@ -98,6 +126,8 @@ describe("spell area measurements", () => {
     { kind: "sphere", radiusFeet: Infinity },
     { kind: "sphere", radiusFeet: 0 },
     { ...wall, thicknessFeet: 0 },
+    { ...ring, maxDiameterFeet: 0 },
+    { ...ring, maxHeightFeet: 2.5 },
     { ...wall, maxHeightFeet: 2.5 },
     { ...wall, thicknessFeet: largest + 1 },
     { ...areaCluster, count: -1 },

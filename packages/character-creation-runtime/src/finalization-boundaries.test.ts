@@ -690,16 +690,12 @@ describe("character finalization boundaries", () => {
     const resourceUnitIds = characterBuildResources(
       {
         progression: fighterBuild.progression,
+        species: authoredUnitId("species_orc"),
         features: [
           {
             kind: "selectedClassChoice",
             selectedFromUnitId: authoredUnitId("synthetic_feature_source"),
             unitId: missingFeatureUnitId,
-          },
-          {
-            kind: "selectedClassChoice",
-            selectedFromUnitId: authoredUnitId("species_orc"),
-            unitId: authoredUnitId("orc_relentless_endurance"),
           },
         ],
       },

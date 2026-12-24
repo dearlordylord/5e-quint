@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.EMANATION_AURA_CONDITION_IMMUNITY
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
@@ -18,7 +19,9 @@ import {
 import type {
   BattleActiveEffect,
   BattleCreatureState,
+  BattleState,
 } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
 import {
   emanationAuraConditionImmunities,
   type EmanationAuraBattle,
@@ -31,15 +34,17 @@ import { wornItemConditionImmunitiesInEffect } from "./worn-items.ts";
  * a worn magic item is still on its wearer.
  */
 export type CombatantConditionsBattle = EmanationAuraBattle &
-  BattleObjectCustodyQuery;
+  BattleObjectCustodyQuery &
+  Pick<BattleState, "grapples">;
 
 /**
- * Battle facts with no auras, and nothing on the ground: what a creature's
- * conditions read apart from the battle around it.
+ * Battle facts with no auras, no grapples and nothing on the ground: what a
+ * creature's conditions read apart from the battle around it.
  */
 export const BATTLE_WITHOUT_AURAS: CombatantConditionsBattle = {
   combatants: new Map(),
   emanationAuraMembers: [],
+  grapples: [],
   objectCustody: new Map(),
 };
 
@@ -56,9 +61,9 @@ function auraAndWornItemConditionImmunities(
 }
 
 /**
- * The combatant's conditions: its standalone conditions and those its active
- * effects give, less those an effect, an active aura it benefits from, or a
- * magic item it wears makes it immune to.
+ * The combatant's conditions: its standalone conditions, those its active
+ * effects give and those a grapple gives while it holds, less those an effect,
+ * an active aura it benefits from, or a magic item it wears makes it immune to.
  */
 export function combatantConditions(
   battle: CombatantConditionsBattle,
@@ -67,6 +72,24 @@ export function combatantConditions(
   return combatantConditionsUnderImmunities(
     creature,
     auraAndWornItemConditionImmunities(battle, creature),
+    conditionsWhileGrappled(battle, creature.combatantId),
+  );
+}
+
+/**
+ * The conditions the grapple on the creature gives it, besides Grappled
+ * itself: "it has the Restrained condition until the grapple ends".
+ */
+function conditionsWhileGrappled(
+  battle: CombatantConditionsBattle,
+  combatantId: CombatantId,
+): readonly Condition[] {
+  return battle.grapples.flatMap((grapple) =>
+    grapple.targetId === combatantId &&
+    "attackProcedureRef" in grapple &&
+    grapple.conditionWhileGrappled !== undefined
+      ? [grapple.conditionWhileGrappled]
+      : [],
   );
 }
 

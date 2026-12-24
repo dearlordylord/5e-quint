@@ -27,6 +27,21 @@ export type BattleSourceTurnActiveEffectExpiration = {
   readonly kind: "startOfSourceTurn";
 };
 
+/** Ends when the creature's fire is extinguished or goes out, at no set time. */
+export type BattleFireActiveEffectExpiration = {
+  readonly kind: "untilExtinguished";
+};
+
+/** Ends when the attached monster detaches or is detached, at no set time. */
+export type BattleAttachmentActiveEffectExpiration = {
+  readonly kind: "untilDetached";
+};
+
+/** Ends with the grapple that the effect comes with. */
+export type BattleGrappleActiveEffectExpiration = {
+  readonly kind: "untilGrappleEnds";
+};
+
 export type DurationBattleActiveEffectExpiration = {
   readonly kind: "duration";
   readonly durationTicks: ElapsedTimeTicks;

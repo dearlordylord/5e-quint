@@ -8,7 +8,7 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import { describe, expect, test } from "vitest";
 
 import { battleTablePositionId } from "./index.ts";
-import type { BattleShovePushOutcome } from "./battle-state-execution.ts";
+import type { BattlePushAwayOutcome } from "./battle-state-execution.ts";
 import {
   attackRollFill,
   battleId,
@@ -534,7 +534,7 @@ describe("battle runtime: Open Hand Technique", () => {
 function resolveOpenHandSave(
   choice: "pushAwayOnFailedSave" | "applyConditionOnFailedSave",
   succeeded: boolean,
-  push?: NonNullable<BattleShovePushOutcome>,
+  push?: NonNullable<BattlePushAwayOutcome>,
 ) {
   const window = openHandTechniqueHitWindow();
   const save = requireHole(
@@ -703,7 +703,7 @@ function openHandSubject(
 function openHandSavingThrowFill(
   hole: BattleHole,
   succeeded: boolean,
-  push?: NonNullable<BattleShovePushOutcome>,
+  push?: NonNullable<BattlePushAwayOutcome>,
 ): Extract<BattleFill, { readonly kind: "savingThrowOutcome" }> {
   const fill = savingThrowOutcomeFill(hole, [
     { targetId: goblinId, succeeded, withoutRoll: true as const },

@@ -1,3 +1,4 @@
+import { spellSaveProtectedCreaturesHoleId } from "./spell-save-protected-creatures.ts";
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 import { withoutSpellForcedDropFills } from "./spell-forced-drop.ts";
 import { withoutSpellEmanationTargetDamageTypeFills } from "./spell-emanation-target-damage.ts";
@@ -95,6 +96,7 @@ import {
   spellConditionChoices,
   spellInvocationHasConditionChoice,
   spellAreaChoiceHoleId,
+  SAVE_SELECTION_SPELL_PROCEDURES,
   carefulSpellProtectedTargetsHoleId,
   spellConditionChoiceHoleId,
   heightenedSpellTargetChoiceHoleId,
@@ -501,6 +503,20 @@ function spellActChoiceFillIssue(
   }
   /* v8 ignore stop -- @preserve */
   return earlierChoice === undefined ? undefined : `${label} was filled twice.`;
+}
+
+/** Whether a fill names the creatures this spell's caster protects from its save. */
+function fillsSaveProtectedTargets(
+  fill: BattleFill,
+  invocation: Parameters<typeof carefulSpellProtectedTargetsHoleId>[0],
+): boolean {
+  return (
+    SAVE_SELECTION_SPELL_PROCEDURES.some(
+      (procedure) => procedure === invocation.procedure,
+    ) &&
+    (fill.holeId === carefulSpellProtectedTargetsHoleId(invocation) ||
+      fill.holeId === spellSaveProtectedCreaturesHoleId(invocation))
+  );
 }
 
 export function spellFillSet(
@@ -1175,7 +1191,7 @@ export function spellFillSet(
     }
 
     if (fill.kind === "spellTargetList") {
-      if (fill.holeId === carefulSpellProtectedTargetsHoleId(invocation)) {
+      if (fillsSaveProtectedTargets(fill, invocation)) {
         continue;
       }
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */

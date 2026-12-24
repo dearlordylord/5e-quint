@@ -239,6 +239,73 @@ describe("Surface non-spell schema readers", () => {
       ).toThrow(issue);
   });
 
+  test("admits and traces an activation that one visible creature saves against", () => {
+    const { record, mechanics, activation, second } = sharedChargeItemFixture();
+    const phase = {
+      kind: "save_gate",
+      target: { kind: "one_visible_creature_within_range", rangeFeet: 30 },
+      ability: "wis",
+      dc: { kind: "fixed", dc: 13 },
+      onFail: {
+        kind: "apply_condition",
+        condition: "paralyzed",
+        duration: { kind: "timed", value: { unit: "minute", amount: 2 } },
+        repeatSave: {
+          cadence: "end_of_target_turn",
+          onSuccess: "ends_on_target",
+        },
+      },
+    };
+    const withPhase = (authored: unknown) => ({
+      ...record,
+      mechanics: {
+        ...mechanics,
+        activations: [activation, { ...second, phase: authored }],
+      },
+    });
+    const decoded = decodeMagicItemRecordSync(withPhase(phase));
+    expect(decoded).toMatchObject({
+      mechanics: { activations: [{ phase: activation.phase }, { phase }] },
+    });
+
+    const { nodes, edges } = traceMagicItemUnit(decoded);
+    const [, flare] = nodes.filter(({ atomKind }) => atomKind === "activate");
+    const reached = (from: string | undefined, relation: string) =>
+      edges.flatMap((edge) =>
+        edge.from === from && edge.relation === relation
+          ? nodes.filter(({ id }) => id === edge.to)
+          : [],
+      );
+    expect(reached(flare?.id, "attaches_to").map(({ label }) => label)).toEqual(
+      ["one_visible_creature_within_range\n30 ft"],
+    );
+    const [save, ...otherSaves] = reached(flare?.id, "applies");
+    expect(otherSaves).toEqual([]);
+    expect(save?.label).toBe("save_gate\nWIS save DC 13");
+    const [condition] = reached(save?.id, "branches_on_fail");
+    expect(condition?.label).toBe("apply_condition\nparalyzed");
+    expect(
+      reached(condition?.id, "grants").map(({ atomKind }) => atomKind),
+    ).toEqual(["persist"]);
+    expect(reached(save?.id, "repeats_as").map(({ label }) => label)).toEqual([
+      "repeat_save\ncadence: end_of_target_turn\non success: ends_on_target",
+    ]);
+
+    for (const [invalid, issue] of [
+      [{ ...phase, target: { ...phase.target, rangeFeet: 0 } }, /rangeFeet/],
+      [{ ...phase, target: { ...phase.target, kind: "self" } }, /target/],
+      [{ ...phase, dc: { kind: "fixed", dc: 0 } }, /dc/],
+      [
+        { ...phase, onFail: { ...phase.onFail, repeatSave: undefined } },
+        /repeatSave/,
+      ],
+      [{ ...phase, effects: activation.phase.effects }, /effects/],
+    ] as const)
+      expect(() => decodeMagicItemRecordSync(withPhase(invalid))).toThrow(
+        issue,
+      );
+  });
+
   test("admits and traces two held Magic activations spending from one charge Pool", () => {
     const { record, mechanics, activation, second } = sharedChargeItemFixture();
     const decoded = decodeMagicItemRecordSync(record);

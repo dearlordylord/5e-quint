@@ -1,0 +1,27 @@
+{
+  "acquiredAtLevel": 5,
+  "className": "paladin",
+  "id": "paladin_faithful_steed",
+  "kind": "class_feature",
+  "mechanics": {
+    "family": "passive",
+    "grants": [
+      {
+        "kind": "grant_spell_access",
+        "mode": "prepared",
+        "spellId": "find_steed"
+      },
+      {
+        "count": 1,
+        "kind": "grant_spell_free_casts",
+        "resetCadence": "long_rest",
+        "spellId": "find_steed"
+      }
+    ]
+  },
+  "name": "Faithful Steed",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md#Level 5: Faithful Steed"
+  }
+}

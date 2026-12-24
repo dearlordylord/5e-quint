@@ -1,3 +1,4 @@
+import { TIME_SPAN_UNITS } from "@dnd/shared/elapsed-time";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import { Match, Result, Schema } from "effect";
 
@@ -84,6 +85,8 @@ import type {
 } from "./stat-block-types.ts";
 import {
   multiattackDispatchProcedureOrdinals,
+  STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS,
+  STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES,
   STAT_BLOCK_THROWN_WEAPON_RETURNS,
   statBlockThrownWeaponProperty,
 } from "./stat-block-types.ts";
@@ -95,8 +98,6 @@ import {
  */
 
 const ABILITY_NAMES = ABILITIES;
-const ATTACK_ABILITY_NAMES = ["str", "dex", "int", "wis", "cha"] as const;
-type AttackAbility = (typeof ATTACK_ABILITY_NAMES)[number];
 type AbilityMatrixFact = {
   readonly ability: Ability;
   readonly score: AbilityScore;
@@ -384,7 +385,7 @@ const fallbackWalkSpeed: StandaloneStatBlockSpeedEntry = {
   feet: minimumStandaloneStatBlockValue,
 };
 const ProcedureSectionSchema = Schema.Literals(PROCEDURE_SECTIONS);
-const AttackAbilitySchema = Schema.Literals(ATTACK_ABILITY_NAMES);
+const AttackAbilitySchema = Schema.Literals(ABILITY_NAMES);
 const DEPENDENCY_FALLBACK_IMMUNITY = Schema.decodeUnknownSync(
   CreatureImmunityListSchema,
   STRICT_OBJECT_PARSE_OPTIONS,
@@ -436,10 +437,51 @@ const DamageProjectionSchema = Schema.Struct({
   kind: Schema.Literal("damage"),
   damageType: DamageTypeSchema,
   amount: DamageAmountProjectionSchema,
+  resistanceNotGrantedBy: exactOptional(Schema.Literal("being_underwater")),
 });
+
+const TurnConditionExpirationSchema = Schema.Literals([
+  "source_next_turn_start",
+  "source_next_turn_end",
+  "target_next_turn_end",
+]);
+type TurnConditionExpiration = Schema.Schema.Type<
+  typeof TurnConditionExpirationSchema
+>;
+
+const ConditionDurationProjectionSchema = Schema.Struct({
+  unit: Schema.Literals(TIME_SPAN_UNITS),
+  amount: PositiveIntegerSchema,
+});
+
+const AlternativeDamageConditionSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("source_is_bloodied") }),
+  Schema.Struct({ kind: Schema.Literal("target_is_bloodied") }),
+  Schema.Struct({ kind: Schema.Literal("target_is_grappled_by_source") }),
+  Schema.Struct({
+    kind: Schema.Literal("source_moved_straight_toward_target"),
+    minimumMovementFeet: PositiveIntegerSchema,
+  }),
+]);
+type AlternativeDamageCondition = Schema.Schema.Type<
+  typeof AlternativeDamageConditionSchema
+>;
 
 const AttackEffectProjectionSchema = Schema.Union([
   DamageProjectionSchema,
+  Schema.Struct({
+    kind: Schema.Literal("damage_of_chosen_resistance_type"),
+    amount: DamageAmountProjectionSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("damage_with_alternative"),
+    damageType: DamageTypeSchema,
+    amount: DamageAmountProjectionSchema,
+    alternative: Schema.Struct({
+      when: AlternativeDamageConditionSchema,
+      amount: DamageAmountProjectionSchema,
+    }),
+  }),
   Schema.Struct({
     kind: Schema.Literal("conditional_bonus_damage"),
     when: Schema.Literal("attack_roll_had_advantage"),
@@ -453,14 +495,215 @@ const AttackEffectProjectionSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("decrease_hit_point_maximum_by_damage_taken"),
+    damageType: exactOptional(DamageTypeSchema),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("straight_movement_rider"),
+    minimumMovementFeet: PositiveIntegerSchema,
+    maxCreatureSize: SizeSchema,
+    condition: ConditionSchema,
+    extraDamage: exactOptional(
+      Schema.Struct({
+        damageType: DamageTypeSchema,
+        amount: DamageAmountProjectionSchema,
+      }),
+    ),
+    grantedAttackName: exactOptional(Schema.String),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("grapple_target"),
+    escapeDc: PositiveIntegerSchema,
+    maxCreatureSize: exactOptional(SizeSchema),
+    creatureLimit: PositiveIntegerSchema,
+    conditionWhileGrappled: exactOptional(ConditionSchema),
+    barredAttackName: exactOptional(Schema.String),
+    escapeCheckRollMode: exactOptional(Schema.Literal("disadvantage")),
+    preventsTeleportation: exactOptional(Schema.Literal(true)),
+    smothering: exactOptional(
+      Schema.Struct({
+        replacesHitDamage: Schema.Literal("attacker_may_choose"),
+        sourceAttacks: Schema.Literal("cannot_repeat_this_attack"),
+        condition: ConditionSchema,
+        suffocating: Schema.Literal(true),
+        turnStartDamage: Schema.Struct({
+          damageType: DamageTypeSchema,
+          amount: DamageAmountProjectionSchema,
+        }),
+        halvesDamageAndTargetTakesTheSame: Schema.Literal(true),
+      }),
+    ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("forced_movement"),
+    direction: Schema.Literals([
+      "straight_away_from_source",
+      "straight_toward_source",
+    ]),
+    distance: Schema.Struct({
+      kind: Schema.Literals(["up_to", "exactly"]),
+      feet: PositiveIntegerSchema,
+    }),
+    maxCreatureSize: exactOptional(SizeSchema),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("next_attack_roll_disadvantage"),
+    expiresAt: Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("next_attack_roll_advantage"),
+    appliesTo: Schema.Literal("rolls_against_target"),
+    expiresAt: Schema.Struct({
+      kind: Schema.Literal("source_next_turn_start"),
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("next_attack_roll_advantage"),
+    appliesTo: Schema.Literal("rolls_by_source"),
+    expiresAt: Schema.Struct({ kind: Schema.Literal("current_turn_end") }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("prevent_reactions"),
+    expiresAt: Schema.Struct({
+      kind: Schema.Literal("source_next_turn_start"),
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("decrease_speed"),
+    feet: PositiveIntegerSchema,
+    expiresAt: Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("start_burning"),
+    creaturesAreUnaffected: exactOptional(Schema.Literal(true)),
+    flammableObjects: Schema.Literals(["any", "not_worn_or_carried"]),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("attach_to_target"),
+    maxCreatureSize: exactOptional(SizeSchema),
+    whileAttached: Schema.Struct({
+      sourceAttacks: Schema.Literals(STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS),
+      targetCondition: exactOptional(ConditionSchema),
+      turnStartDamage: exactOptional(
+        Schema.Struct({
+          damageType: DamageTypeSchema,
+          amount: DamageAmountProjectionSchema,
+        }),
+      ),
+      halvesDamageAndTargetTakesTheSame: exactOptional(Schema.Literal(true)),
+      coversTarget: exactOptional(
+        Schema.Struct({
+          when: Schema.Literal("attack_roll_had_advantage"),
+          maxCreatureSize: SizeSchema,
+          condition: ConditionSchema,
+          suffocating: Schema.Literal(true),
+        }),
+      ),
+      sourceMovesOnlyWithTarget: exactOptional(Schema.Literal(true)),
+    }),
+    detach: Schema.Struct({
+      sourceMovementFeet: PositiveIntegerSchema,
+      action: Schema.Struct({
+        actor: Schema.Literals(["target", "target_or_creature_within_5_feet"]),
+        check: exactOptional(
+          Schema.Struct({
+            ability: Schema.Literal("str"),
+            skill: Schema.Literal("athletics"),
+            dc: PositiveIntegerSchema,
+          }),
+        ),
+      }),
+    }),
   }),
   Schema.Struct({
     kind: Schema.Literal("apply_condition"),
     condition: ConditionSchema,
-    expiresAt: Schema.Literals([
-      "source_next_turn_end",
-      "target_next_turn_end",
+    expiresAt: TurnConditionExpirationSchema,
+    preventsHitPointRegain: exactOptional(Schema.Literal(true)),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("target_saving_throw"),
+    ability: AbilitySchema,
+    dc: PositiveIntegerSchema,
+    unaffectedCreatureTypes: exactOptional(nonEmpty(CreatureTypeSchema)),
+    elvesAreUnaffected: exactOptional(Schema.Literal(true)),
+    onFail: Schema.Union([
+      Schema.Struct({
+        kind: Schema.Literal("apply_condition"),
+        condition: ConditionSchema,
+        expiresAt: TurnConditionExpirationSchema,
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("apply_condition_until_repeated_save"),
+        condition: ConditionSchema,
+        repeatsSaveAt: Schema.Literal("target_next_turn_end"),
+        onSecondFailure: Schema.Struct({
+          condition: ConditionSchema,
+          duration: ConditionDurationProjectionSchema,
+        }),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("apply_condition_until_end_turn_save"),
+        condition: ConditionSchema,
+        repeatsSaveAt: Schema.Literal("target_each_turn_end"),
+        duration: ConditionDurationProjectionSchema,
+        whileAffected: Schema.Struct({
+          preventsHitPointRegain: Schema.Literal(true),
+          turnStartDamage: Schema.Struct({
+            damageType: DamageTypeSchema,
+            amount: DamageAmountProjectionSchema,
+          }),
+        }),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("receive_wound"),
+        wound: Schema.Literal("infernal"),
+        onePerCreature: Schema.Literal(true),
+        duration: ConditionDurationProjectionSchema,
+        turnStartHitPointLoss: DamageAmountProjectionSchema,
+        closesOnSpellHealing: Schema.Literal(true),
+        stanch: Schema.Struct({
+          cost: Schema.Literal("action"),
+          actor: Schema.Literal("target_or_creature_within_5_feet"),
+          ability: Schema.Literal("wis"),
+          skill: Schema.Literal("medicine"),
+          dc: PositiveIntegerSchema,
+        }),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("apply_condition_until_timed_save"),
+        condition: ConditionSchema,
+        repeatsSaveEvery: ConditionDurationProjectionSchema,
+        whileAffected: Schema.Struct({
+          longRestKeepsHitPointMaximumReduced: Schema.Literal(true),
+        }),
+        onSubsequentFailure: Schema.Struct({
+          hitPointMaximumDecrease: DamageAmountProjectionSchema,
+        }),
+      }),
     ]),
+    onFailByFiveOrMore: exactOptional(
+      Schema.Struct({
+        kind: Schema.Literal("apply_condition_for_duration"),
+        condition: ConditionSchema,
+        duration: ConditionDurationProjectionSchema,
+        whileAffected: Schema.Struct({
+          condition: ConditionSchema,
+          endsEarlyOn: Schema.Literal("any_damage"),
+        }),
+      }),
+    ),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("apply_condition_until_long_rest_save"),
+    condition: ConditionSchema,
+    savesAt: Schema.Literal("target_finishes_long_rest"),
+    ability: AbilitySchema,
+    dc: PositiveIntegerSchema,
+    onFail: Schema.Struct({
+      kind: Schema.Literal("decrease_hit_point_maximum"),
+      hitPointMaximumDecrease: DamageAmountProjectionSchema,
+      lastsUntil: Schema.Literal("condition_ends"),
+    }),
   }),
 ]);
 
@@ -539,6 +782,12 @@ const ThrownWeaponProjectionSchema = Schema.Union([
 ]);
 type ThrownWeaponProjection = typeof ThrownWeaponProjectionSchema.Type;
 
+const AttackAdvantageCircumstanceSchema = Schema.Literals(
+  STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES,
+);
+type AttackAdvantageCircumstance =
+  typeof AttackAdvantageCircumstanceSchema.Type;
+
 const ProcedureProjectionSchema = Schema.Union([
   Schema.Struct({
     ...ProcedureBaseFields,
@@ -551,6 +800,7 @@ const ProcedureProjectionSchema = Schema.Union([
     kind: Schema.Literal("attack_roll"),
     attackType: Schema.Literal("melee"),
     attackBonus: SignedIntegerSchema,
+    advantageWhen: exactOptional(AttackAdvantageCircumstanceSchema),
     attackAbilityEvidence: AttackAbilityEvidenceSchema,
     multiattackCount: exactOptional(PositiveIntegerSchema),
     reachFeet: PositiveIntegerSchema,
@@ -563,6 +813,7 @@ const ProcedureProjectionSchema = Schema.Union([
     kind: Schema.Literal("attack_roll"),
     attackType: Schema.Literal("ranged"),
     attackBonus: SignedIntegerSchema,
+    advantageWhen: exactOptional(AttackAdvantageCircumstanceSchema),
     attackAbilityEvidence: AttackAbilityEvidenceSchema,
     multiattackCount: exactOptional(PositiveIntegerSchema),
     rangeFeet: RangedAttackRangeSchema,
@@ -575,6 +826,7 @@ const ProcedureProjectionSchema = Schema.Union([
     kind: Schema.Literal("attack_roll"),
     attackType: Schema.Literal("melee_or_ranged"),
     attackBonus: SignedIntegerSchema,
+    advantageWhen: exactOptional(AttackAdvantageCircumstanceSchema),
     attackAbilityEvidence: AttackAbilityEvidenceSchema,
     multiattackCount: exactOptional(PositiveIntegerSchema),
     reachFeet: PositiveIntegerSchema,
@@ -831,20 +1083,24 @@ const normalizedProcedureName = (value: string): string =>
       qualifier === undefined ? "" : ` (${qualifier})`,
   );
 
-const isAttackAbility = (ability: Ability): ability is AttackAbility =>
-  ATTACK_ABILITY_NAMES.some((attackAbility) => attackAbility === ability);
-
+/**
+ * The abilities a Stat Block attack's printed bonus fits. Constitution counts
+ * only when no other ability fits (ASSUMPTIONS.md A113).
+ */
 const rawAttackAbilityCandidates = (
   abilityScores: Readonly<Record<Ability, number>>,
   challengeRating: ChallengeRating,
   attackBonus: number,
-): readonly AttackAbility[] =>
-  ATTACK_ABILITY_NAMES.filter(
+): readonly Ability[] => {
+  const fitting = ABILITY_NAMES.filter(
     (ability) =>
       Math.floor((abilityScores[ability] - 10) / 2) +
         statBlockProficiencyBonusForChallengeRating(challengeRating) ===
       attackBonus,
   );
+  const usual = fitting.filter((ability) => ability !== "con");
+  return usual.length === 0 ? fitting : usual;
+};
 
 type AuthoredAttackType = Extract<
   ProcedureProjection,
@@ -860,9 +1116,9 @@ type AuthoredAttackType = Extract<
  */
 const tiedAttackAbility = (
   attackType: AuthoredAttackType,
-  candidates: readonly AttackAbility[],
-): AttackAbility | undefined => {
-  const fits = (ability: AttackAbility) => candidates.includes(ability);
+  candidates: readonly Ability[],
+): Ability | undefined => {
+  const fits = (ability: Ability) => candidates.includes(ability);
   if (attackType !== "ranged") {
     return fits("str") ? "str" : fits("dex") ? "dex" : undefined;
   }
@@ -872,7 +1128,7 @@ const tiedAttackAbility = (
 };
 
 const attackAbilityEvidence = (
-  candidates: readonly AttackAbility[],
+  candidates: readonly Ability[],
 ): AttackAbilityEvidence | undefined => {
   const [first, second, ...rest] = candidates;
   if (first === undefined) return undefined;
@@ -3525,6 +3781,32 @@ const parsedDamageFlat = (
   return { flat: Number(match[5]) * sign };
 };
 
+const parsedDice = (
+  issueContext: ProjectionIssueContext,
+  dice: string,
+  dieSize: string,
+  field: string,
+) => ({
+  dice: decodeEvidenceValue(
+    issueContext,
+    PositiveIntegerSchema,
+    Number(dice),
+    dice,
+    `${field}.dice`,
+    "a positive integer damage die count",
+    1,
+  ),
+  dieSize: decodeEvidenceValue(
+    issueContext,
+    DamageDieSizeSchema,
+    Number(dieSize),
+    dieSize,
+    `${field}.dieSize`,
+    "a canonical damage die size",
+    4,
+  ),
+});
+
 const parsedDamageAmount = (
   issueContext: ProjectionIssueContext,
   match: RegExpMatchArray,
@@ -3538,24 +3820,7 @@ const parsedDamageAmount = (
     kind: "dice_expression",
     static: staticDamage,
     expr: {
-      dice: decodeEvidenceValue(
-        issueContext,
-        PositiveIntegerSchema,
-        Number(match[2]),
-        match[2],
-        `${field}.dice`,
-        "a positive integer damage die count",
-        1,
-      ),
-      dieSize: decodeEvidenceValue(
-        issueContext,
-        DamageDieSizeSchema,
-        Number(match[3]),
-        match[3],
-        `${field}.dieSize`,
-        "a canonical damage die size",
-        4,
-      ),
+      ...parsedDice(issueContext, match[2], match[3], field),
       ...parsedDamageFlat(match),
     },
   };
@@ -3769,17 +4034,80 @@ const parsedAttackDamages = (
   );
   /* v8 ignore next -- @preserve -- matchAll and parseDamage use the same complete damage-expression grammar */
   if (damages.some((damage) => damage === undefined)) return undefined;
-  const parsed = damages.filter(
-    (damage): damage is DamageProjection => damage !== undefined,
-  );
+  const underwaterResistanceExceptionType = hit
+    .match(UNDERWATER_RESISTANCE_EXCEPTION_TEXT)
+    ?.groups?.damageType?.toLowerCase();
+  const parsed = damages
+    .filter((damage): damage is DamageProjection => damage !== undefined)
+    .map((damage) =>
+      damage.damageType === underwaterResistanceExceptionType
+        ? { ...damage, resistanceNotGrantedBy: "being_underwater" as const }
+        : damage,
+    );
   const [first, ...rest] = parsed;
   return first === undefined ? undefined : [first, ...rest];
 };
 
+/**
+ * The second amount of a hit's first damage and when the hit deals it: ", or 2
+ * (1d4) Piercing damage if the swarm is Bloodied", or the same between dashes
+ * when more damage follows.
+ */
+const ALTERNATIVE_DAMAGE_TEXT =
+  /(?<=^\d+(?: \([^)]+\))? [A-Z][a-z]+ damage)(?:, |—)or \d+(?: \([^)]+\))? [A-Z][a-z]+ damage if the (?:(?<bloodied>[a-z]+) is Bloodied|(?<grappled>target is Grappled by the [a-z]+)|[a-z]+ moved (?<movedFeet>\d+)\+ feet straight toward the target immediately before the hit)(?:—(?=plus )|(?=\.|$))/;
+
+const alternativeDamageCondition = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): AlternativeDamageCondition | undefined => {
+  const groups = hit.match(ALTERNATIVE_DAMAGE_TEXT)?.groups;
+  if (groups === undefined) return undefined;
+  if (groups.movedFeet !== undefined) {
+    return {
+      kind: "source_moved_straight_toward_target",
+      minimumMovementFeet: positiveIntegerEvidence(
+        issueContext,
+        groups.movedFeet,
+        `procedures.${entryName}.alternativeDamage.minimumMovementFeet`,
+      ),
+    };
+  }
+  if (groups.grappled !== undefined) {
+    return { kind: "target_is_grappled_by_source" };
+  }
+  return {
+    kind:
+      groups.bloodied === "target"
+        ? "target_is_bloodied"
+        : "source_is_bloodied",
+  };
+};
+
 const projectedAttackOnHit = (
+  issueContext: ProjectionIssueContext,
   hit: string,
   damages: ReadonlyNonEmptyArray<DamageProjection>,
+  entryName: string,
 ): readonly AttackEffectProjection[] | undefined => {
+  const alternativeWhen = alternativeDamageCondition(
+    issueContext,
+    hit,
+    entryName,
+  );
+  if (alternativeWhen !== undefined) {
+    const [printed, alternative, ...rest] = damages;
+    return alternative?.damageType === printed.damageType
+      ? [
+          {
+            ...printed,
+            kind: "damage_with_alternative",
+            alternative: { when: alternativeWhen, amount: alternative.amount },
+          },
+          ...rest,
+        ]
+      : undefined;
+  }
   const advantageConditional =
     /if (?:the attack roll|the [A-Za-z ]+) had Advantage(?: on the attack roll)?$/i.test(
       hit,
@@ -3828,74 +4156,1060 @@ const sizeConditionalAttackEffect = (
   ];
 };
 
-const turnConditionalAttackEffect = (
+/**
+ * The conditions a hit gives until a turn, as its last sentence or the one
+ * before "the target can't regain Hit Points".
+ */
+const TURN_CONDITION_TEXT =
+  /(?:, )?and the target has the (?<condition>[A-Z][a-z]+)(?: and (?<otherCondition>[A-Z][a-z]+))? conditions? until the (?<turn>end of its|(?:start|end) of the [a-z]+(?: [a-z]+)*'s) next turn(?<preventsHitPointRegain>\. (?:Until this poison ends|While Poisoned), the target can't regain Hit Points)?$/;
+
+/** Whose next turn ends the condition, and at which end of it. */
+const turnConditionExpiration = (
+  turn: string | undefined,
+): TurnConditionExpiration => {
+  if (turn === "end of its") return "target_next_turn_end";
+  return turn?.startsWith("start") === true
+    ? "source_next_turn_start"
+    : "source_next_turn_end";
+};
+
+/** The hit's conditions until a turn, one effect for each. */
+const turnConditionAttackEffects = (
   issueContext: ProjectionIssueContext,
   hit: string,
   entryName: string,
-  timing: "target_next_turn_end" | "source_next_turn_end",
 ): readonly AttackEffectProjection[] => {
-  const condition = Match.value(timing).pipe(
-    Match.when("target_next_turn_end", () =>
-      hit.match(
-        /(?:and )?the target has the ([A-Za-z]+) condition until the end of its next turn$/,
-      ),
-    ),
-    Match.when("source_next_turn_end", () =>
-      hit.match(
-        /, and the target has the ([A-Za-z]+) condition until the end of the [A-Za-z]+(?: [A-Za-z]+)*'s next turn$/,
-      ),
-    ),
-    Match.exhaustive,
+  const groups = hit.match(TURN_CONDITION_TEXT)?.groups;
+  if (groups === undefined) return [];
+  const expiresAt = turnConditionExpiration(groups.turn);
+  return [groups.condition, groups.otherCondition].flatMap((condition) =>
+    condition === undefined
+      ? []
+      : [
+          {
+            kind: "apply_condition" as const,
+            condition: parsedLiteral(
+              issueContext,
+              CONDITIONS,
+              condition.toLowerCase(),
+              `procedures.${entryName}.condition`,
+            ),
+            expiresAt,
+            ...(groups.preventsHitPointRegain === undefined
+              ? {}
+              : { preventsHitPointRegain: true as const }),
+          },
+        ],
   );
-  if (condition === null) return [];
+};
+
+const STRAIGHT_MOVEMENT_RIDER_TEXT =
+  /If (?:the )?target is (?:a )?(Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller(?: creature)? and the [a-z]+ moved (\d+)\+ feet straight toward it immediately before the hit, the target (?:takes an extra (\d+(?: \(\d+d\d+\))? [A-Z][a-z]+ damage) and )?has the ([A-Za-z]+) condition(?:, and the [a-z]+ can make one ([A-Z][A-Za-z ]+) attack against it)?$/;
+
+/** A charge's sentence after the hit's damage. */
+const straightMovementAttackEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const rider = hit.match(STRAIGHT_MOVEMENT_RIDER_TEXT);
+  if (rider === null) return [];
+  const field = `procedures.${entryName}.straightMovement`;
+  const extraDamage =
+    rider[3] === undefined
+      ? undefined
+      : parseDamage(issueContext, rider[3], `${field}.extraDamage`);
+  const grantedAttackName = rider[5];
   return [
     {
-      kind: "apply_condition",
+      kind: "straight_movement_rider",
+      minimumMovementFeet: positiveIntegerEvidence(
+        issueContext,
+        matchCapture(rider, 2),
+        `${field}.minimumMovementFeet`,
+      ),
+      maxCreatureSize: parsedLiteral(
+        issueContext,
+        SIZES,
+        matchCapture(rider, 1).toLowerCase(),
+        `${field}.targetSize`,
+      ),
       condition: parsedLiteral(
         issueContext,
         CONDITIONS,
-        matchCapture(condition, 1).toLowerCase(),
-        `procedures.${entryName}.condition`,
+        matchCapture(rider, 4).toLowerCase(),
+        `${field}.condition`,
       ),
-      expiresAt: timing,
+      ...(extraDamage === undefined
+        ? {}
+        : {
+            extraDamage: {
+              damageType: extraDamage.damageType,
+              amount: extraDamage.amount,
+            },
+          }),
+      ...(grantedAttackName === undefined ? {} : { grantedAttackName }),
     },
   ];
 };
 
-const HIT_POINT_MAXIMUM_DECREASE_TEXT =
-  /If the target is a creature, its Hit Point maximum decreases by an amount equal to the damage taken/;
+const GRAPPLE_TARGET_TEXT =
+  /(?:If the target is a (Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller creature, it|The target|, and the target) has the Grappled condition \(escape DC (\d+)\)(?: from (?:one of (two|four|ten) [a-z]+|(?:both|all [a-z]+)(?: of the [a-z]+'s)?(?: [a-z]+)+))?(?:\. While Grappled, the target has the ([A-Z][a-z]+) condition(?: and can't be targeted by the [a-z]+'s ([A-Z][A-Za-z ]+))?|, and it has the ([A-Z][a-z]+) condition until the grapple ends|\. Until the grapple ends, the target has the ([A-Z][a-z]+) condition and can't teleport)?(\. Ability checks made to escape this grapple have Disadvantage)?$/;
 
-/** A Life Drain's sentence after the hit's damage. */
-const hitPointMaximumDecreaseAttackEffect = (
+/**
+ * How many creatures an attack holds when each takes one of its body parts.
+ * With no such count, all the parts it uses hold one creature.
+ */
+const GRAPPLING_BODY_PART_COUNTS: ReadonlyMap<string | undefined, number> =
+  new Map([
+    ["two", 2],
+    ["four", 4],
+    ["ten", 10],
+  ]);
+
+/** A grapple's sentences after the hit's damage. */
+const grappleTargetAttackEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const grapple = hit.match(GRAPPLE_TARGET_TEXT);
+  if (grapple === null) return [];
+  const field = `procedures.${entryName}.grapple`;
+  const [
+    ,
+    maxCreatureSize,
+    ,
+    bodyParts,
+    whileGrappled,
+    barredAttackName,
+    untilGrappleEnds,
+    whileUnableToTeleport,
+    escapeDisadvantage,
+  ] = grapple;
+  return [
+    {
+      kind: "grapple_target",
+      escapeDc: positiveIntegerEvidence(
+        issueContext,
+        matchCapture(grapple, 2),
+        `${field}.escapeDc`,
+      ),
+      creatureLimit: GRAPPLING_BODY_PART_COUNTS.get(bodyParts) ?? 1,
+      ...(maxCreatureSize === undefined
+        ? {}
+        : {
+            maxCreatureSize: parsedLiteral(
+              issueContext,
+              SIZES,
+              maxCreatureSize.toLowerCase(),
+              `${field}.targetSize`,
+            ),
+          }),
+      ...grappledConditionFields(
+        issueContext,
+        whileGrappled ?? untilGrappleEnds,
+        whileUnableToTeleport,
+        `${field}.condition`,
+      ),
+      ...(barredAttackName === undefined ? {} : { barredAttackName }),
+      ...(escapeDisadvantage === undefined
+        ? {}
+        : { escapeCheckRollMode: "disadvantage" as const }),
+    },
+  ];
+};
+
+/**
+ * The condition that a grapple gives with the Grappled condition, printed alone
+ * or with "and can't teleport".
+ */
+const grappledConditionFields = (
+  issueContext: ProjectionIssueContext,
+  aloneCondition: string | undefined,
+  conditionWithoutTeleporting: string | undefined,
+  field: string,
+) => {
+  const condition = aloneCondition ?? conditionWithoutTeleporting;
+  if (condition === undefined) return {};
+  return {
+    conditionWhileGrappled: parsedLiteral(
+      issueContext,
+      CONDITIONS,
+      condition.toLowerCase(),
+      field,
+    ),
+    ...(conditionWithoutTeleporting === undefined
+      ? {}
+      : { preventsTeleportation: true as const }),
+  };
+};
+
+/**
+ * "If the target is a Medium or smaller creature, the satyr pushes the target
+ * up to 10 feet straight away from itself", a pull "straight toward itself", or
+ * either with "and the target has the Prone condition".
+ */
+const SIZED_FORCED_MOVEMENT_TEXT =
+  /If the target is a (?<size>Tiny|Small|Medium|Large|Huge|Gargantuan) or smaller creature, the [a-z]+(?: [a-z]+)* (?:pushes|pulls) the target (?<upTo>up to )?(?<feet>\d+) feet straight (?<bearing>away from|toward) itself(?:, and the target has the (?<condition>[A-Z][a-z]+) condition)?$/;
+
+/**
+ * "The target is pushed up to 15 feet straight away from the giant", at the end
+ * of the hit or before its Disadvantage.
+ */
+const PUSHED_TARGET_TEXT =
+  /, and the target is pushed (?<upTo>up to )?(?<feet>\d+) feet straight away from the [a-z]+(?: [a-z]+)*?(?= and has Disadvantage|$)/;
+
+const forcedMovementDistance = (
+  issueContext: ProjectionIssueContext,
+  { upTo, feet = "" }: { readonly upTo?: string; readonly feet?: string },
+  field: string,
+) => ({
+  kind: upTo === undefined ? ("exactly" as const) : ("up_to" as const),
+  feet: positiveIntegerEvidence(issueContext, feet, `${field}.feet`),
+});
+
+/** A push or pull with a size limit, then the condition its sentence gives. */
+const sizedForcedMovementAttackEffects = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const groups = hit.match(SIZED_FORCED_MOVEMENT_TEXT)?.groups;
+  if (groups === undefined) return [];
+  const field = `procedures.${entryName}.forcedMovement`;
+  const { size = "", bearing, condition } = groups;
+  const maxCreatureSize = parsedLiteral(
+    issueContext,
+    SIZES,
+    size.toLowerCase(),
+    `${field}.targetSize`,
+  );
+  return [
+    {
+      kind: "forced_movement",
+      direction:
+        bearing === "toward"
+          ? "straight_toward_source"
+          : "straight_away_from_source",
+      distance: forcedMovementDistance(issueContext, groups, field),
+      maxCreatureSize,
+    },
+    ...(condition === undefined
+      ? []
+      : [
+          {
+            kind: "apply_condition_if_target_size_at_most" as const,
+            maxCreatureSize,
+            condition: parsedLiteral(
+              issueContext,
+              CONDITIONS,
+              condition.toLowerCase(),
+              `${field}.condition`,
+            ),
+          },
+        ]),
+  ];
+};
+
+/** A push of any target, whatever its size. */
+const pushedTargetAttackEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const groups = hit.match(PUSHED_TARGET_TEXT)?.groups;
+  return groups === undefined
+    ? []
+    : [
+        {
+          kind: "forced_movement",
+          direction: "straight_away_from_source",
+          distance: forcedMovementDistance(
+            issueContext,
+            groups,
+            `procedures.${entryName}.forcedMovement`,
+          ),
+        },
+      ];
+};
+
+const NEXT_ATTACK_ROLL_DISADVANTAGE_TEXT =
+  /(?:, and the target| and) has Disadvantage on the next attack roll it makes before the end of its next turn$/;
+
+/** The Disadvantage a hit gives its target's next attack roll. */
+const nextAttackRollDisadvantageEffect = (
   hit: string,
 ): readonly AttackEffectProjection[] =>
-  HIT_POINT_MAXIMUM_DECREASE_TEXT.test(hit)
-    ? [{ kind: "decrease_hit_point_maximum_by_damage_taken" }]
+  NEXT_ATTACK_ROLL_DISADVANTAGE_TEXT.test(hit)
+    ? [
+        {
+          kind: "next_attack_roll_disadvantage",
+          expiresAt: { kind: "target_next_turn_end" },
+        },
+      ]
     : [];
+
+/** The attacker as its own hit names it: "the balor", but never "the target". */
+const ATTACKER_TEXT = String.raw`the (?!target\b)[a-z]+(?: [a-z]+)*`;
+
+const NEXT_ATTACK_ROLL_ADVANTAGE_TEXT = new RegExp(
+  String.raw`, and (?:(?<againstTarget>the next attack roll made against the target before the start of ${ATTACKER_TEXT}'s next turn has Advantage)|${ATTACKER_TEXT} has Advantage on the next attack roll it makes before the end of this turn)$`,
+);
+
+/** The Advantage a hit gives the next attack roll against its target, or the attacker's. */
+const nextAttackRollAdvantageEffect = (
+  hit: string,
+): readonly AttackEffectProjection[] => {
+  const match = hit.match(NEXT_ATTACK_ROLL_ADVANTAGE_TEXT);
+  if (match === null) return [];
+  return match.groups?.againstTarget === undefined
+    ? [
+        {
+          kind: "next_attack_roll_advantage",
+          appliesTo: "rolls_by_source",
+          expiresAt: { kind: "current_turn_end" },
+        },
+      ]
+    : [
+        {
+          kind: "next_attack_roll_advantage",
+          appliesTo: "rolls_against_target",
+          expiresAt: { kind: "source_next_turn_start" },
+        },
+      ];
+};
+
+const PREVENTED_REACTIONS_TEXT = new RegExp(
+  String.raw`, and the target can't take Reactions until the start of ${ATTACKER_TEXT}'s next turn$`,
+);
+
+/** The hit's end to its target's Reactions for a time. */
+const preventedReactionsEffect = (
+  hit: string,
+): readonly AttackEffectProjection[] =>
+  PREVENTED_REACTIONS_TEXT.test(hit)
+    ? [
+        {
+          kind: "prevent_reactions",
+          expiresAt: { kind: "source_next_turn_start" },
+        },
+      ]
+    : [];
+
+const SPEED_DECREASE_TEXT =
+  /(?:, and the target's|If the target is a creature, its) Speed decreases by (?<feet>\d+) feet until the end of its next turn\.?$/;
+
+/** The hit's decrease of its target's Speed for a time. */
+const speedDecreaseEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const groups = hit.match(SPEED_DECREASE_TEXT)?.groups;
+  return groups === undefined
+    ? []
+    : [
+        {
+          kind: "decrease_speed",
+          feet: positiveIntegerEvidence(
+            issueContext,
+            groups.feet ?? "",
+            `procedures.${entryName}.speedDecrease.feet`,
+          ),
+          expiresAt: { kind: "target_next_turn_end" },
+        },
+      ];
+};
+
+const START_BURNING_TEXT =
+  /If the target is (?<creature>a creature or )?a flammable object(?<unattended> that isn't being worn or carried)?, it starts burning\.?$/;
+
+/** The hit's start of the Burning hazard. */
+const startBurningEffect = (hit: string): readonly AttackEffectProjection[] => {
+  const match = hit.match(START_BURNING_TEXT);
+  return match === null
+    ? []
+    : [
+        {
+          kind: "start_burning",
+          ...(match.groups?.creature === undefined
+            ? { creaturesAreUnaffected: true as const }
+            : {}),
+          flammableObjects:
+            match.groups?.unattended === undefined
+              ? "any"
+              : "not_worn_or_carried",
+        },
+      ];
+};
+
+type AttachProjection = Extract<
+  AttackEffectProjection,
+  { readonly kind: "attach_to_target" }
+>;
+
+/** The Stirge's Proboscis. */
+const ATTACH_AND_DRAIN_TEXT =
+  /, and the (?<source>[a-z]+) attaches to the target\. While attached, the \k<source> can't make (?<attack>[A-Z][A-Za-z ]*) attacks, and the target takes (?<turnStartDamage>\d+ \(\d+d\d+\) [A-Z][a-z]+ damage) at the start of each of the \k<source>'s turns\. The \k<source> can detach itself by spending (?<movementFeet>\d+) feet of its movement\. The target or a creature within 5 feet of it can detach the \k<source> as an action$/;
+
+/** The Cloaker's Attach. */
+const ATTACH_AND_SHARE_DAMAGE_TEXT =
+  /\. If the target is a (?<size>[A-Z][a-z]+) or smaller creature, the (?<source>[a-z]+) attaches to it\. While the \k<source> is attached, the target has the (?<condition>[A-Z][a-z]+) condition, and the \k<source> can't make (?<attack>[A-Z][A-Za-z ]*) attacks against other targets\. In addition, the \k<source> halves the damage it takes \(round down\), and the target takes the same amount of damage\. The \k<source> can detach itself by spending (?<movementFeet>\d+) feet of movement\. The target or a creature within 5 feet of it can take an action to try to detach the \k<source>, doing so by succeeding on a DC (?<dc>\d+) Strength \(Athletics\) check$/;
+
+/** The Darkmantle's Crush. */
+const ATTACH_AND_COVER_TEXT =
+  /, and the (?<source>[a-z]+) attaches to the target\. If the target is a (?<size>[A-Z][a-z]+) or smaller creature and the \k<source> had Advantage on the attack roll, it covers the target, which has the (?<condition>[A-Z][a-z]+) condition and is suffocating while the \k<source> is attached in this way\. While attached to a target, the \k<source> can attack only the target but has Advantage on its attack rolls\. Its Speed becomes 0, it can't benefit from any bonus to its Speed, and it moves with the target\. A creature can take an action to try to detach the \k<source> from itself, doing so with a successful DC (?<dc>\d+) Strength \(Athletics\) check\. On its turn, the \k<source> can detach itself by using (?<movementFeet>\d+) feet of movement$/;
+
+type AttachGroups = Partial<Readonly<Record<string, string>>>;
+
+const attachedTurnStartDamage = (
+  issueContext: ProjectionIssueContext,
+  { turnStartDamage = "" }: AttachGroups,
+  field: string,
+): Pick<AttachProjection["whileAttached"], "turnStartDamage"> => {
+  const damage = parseDamage(
+    issueContext,
+    turnStartDamage,
+    `${field}.turnStartDamage`,
+  );
+  /* v8 ignore next -- @preserve -- the attach text captures only a printed damage */
+  if (damage === undefined) return {};
+  const { damageType, amount } = damage;
+  return { turnStartDamage: { damageType, amount } };
+};
+
+const detachCheck = (
+  issueContext: ProjectionIssueContext,
+  { dc = "" }: AttachGroups,
+  field: string,
+): NonNullable<AttachProjection["detach"]["action"]["check"]> => ({
+  ability: "str",
+  skill: "athletics",
+  dc: positiveIntegerEvidence(issueContext, dc, `${field}.detach.dc`),
+});
+
+const printedCondition = (
+  issueContext: ProjectionIssueContext,
+  printed = "",
+  field: string,
+): Condition =>
+  parsedLiteral(issueContext, CONDITIONS, printed.toLowerCase(), field);
+
+const printedSize = (
+  issueContext: ProjectionIssueContext,
+  printed = "",
+  field: string,
+): (typeof SIZES)[number] =>
+  parsedLiteral(issueContext, SIZES, printed.toLowerCase(), field);
+
+/** The printed attachments, with what each one's sentences do. */
+const ATTACH_TEXTS: readonly {
+  readonly text: RegExp;
+  readonly effect: (
+    issueContext: ProjectionIssueContext,
+    groups: AttachGroups,
+    field: string,
+  ) => {
+    readonly sized: boolean;
+    readonly whileAttached: AttachProjection["whileAttached"];
+    readonly action: AttachProjection["detach"]["action"];
+  };
+}[] = [
+  {
+    text: ATTACH_AND_DRAIN_TEXT,
+    effect: (issueContext, groups, field) => ({
+      sized: false,
+      whileAttached: {
+        sourceAttacks: "cannot_repeat_this_attack",
+        ...attachedTurnStartDamage(issueContext, groups, field),
+      },
+      action: { actor: "target_or_creature_within_5_feet" },
+    }),
+  },
+  {
+    text: ATTACH_AND_SHARE_DAMAGE_TEXT,
+    effect: (issueContext, groups, field) => ({
+      sized: true,
+      whileAttached: {
+        sourceAttacks: "repeats_this_attack_only_against_target",
+        targetCondition: printedCondition(
+          issueContext,
+          groups.condition,
+          `${field}.targetCondition`,
+        ),
+        halvesDamageAndTargetTakesTheSame: true,
+      },
+      action: {
+        actor: "target_or_creature_within_5_feet",
+        check: detachCheck(issueContext, groups, field),
+      },
+    }),
+  },
+  {
+    text: ATTACH_AND_COVER_TEXT,
+    effect: (issueContext, groups, field) => ({
+      sized: false,
+      whileAttached: {
+        sourceAttacks: "attacks_only_target_with_advantage",
+        coversTarget: {
+          when: "attack_roll_had_advantage",
+          maxCreatureSize: printedSize(
+            issueContext,
+            groups.size,
+            `${field}.coversTarget.targetSize`,
+          ),
+          condition: printedCondition(
+            issueContext,
+            groups.condition,
+            `${field}.coversTarget.condition`,
+          ),
+          suffocating: true,
+        },
+        sourceMovesOnlyWithTarget: true,
+      },
+      action: {
+        actor: "target",
+        check: detachCheck(issueContext, groups, field),
+      },
+    }),
+  },
+];
+
+/**
+ * A hit's text split into what the hit does at once and how it attaches the
+ * monster. An attachment that limits another attack than the one that makes it
+ * isn't read, so its text stays in `immediate`.
+ */
+const splitAttachText = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): {
+  readonly immediate: string;
+  readonly attach: readonly AttachProjection[];
+} => {
+  const field = `procedures.${entryName}.attach`;
+  for (const { text, effect } of ATTACH_TEXTS) {
+    const groups: AttachGroups | undefined = hit.match(text)?.groups;
+    if (groups === undefined) continue;
+    if ((groups.attack ?? entryName) !== entryName) break;
+    const { sized, whileAttached, action } = effect(
+      issueContext,
+      groups,
+      field,
+    );
+    return {
+      immediate: hit.replace(text, ""),
+      attach: [
+        {
+          kind: "attach_to_target",
+          ...(sized
+            ? {
+                maxCreatureSize: printedSize(
+                  issueContext,
+                  groups.size,
+                  `${field}.targetSize`,
+                ),
+              }
+            : {}),
+          whileAttached,
+          detach: {
+            sourceMovementFeet: positiveIntegerEvidence(
+              issueContext,
+              groups.movementFeet ?? "",
+              `${field}.detach.sourceMovementFeet`,
+            ),
+            action,
+          },
+        },
+      ],
+    };
+  }
+  return { immediate: hit, attach: [] };
+};
+
+/** The Animated Rug's Smother. */
+const SMOTHER_TEXT =
+  /\. If the target is a (?<size>[A-Z][a-z]+) or smaller creature, the (?<source>[a-z]+) can give it the Grappled condition \(escape DC (?<escapeDc>\d+)\) instead of dealing damage\. Until the grapple ends, the target has the (?<condition>[A-Z][a-z]+) and (?<conditionWhileGrappled>[A-Z][a-z]+) conditions, is suffocating, and takes (?<turnStartDamage>\d+ \(\d+d\d+(?: [+−-] \d+)?\) [A-Z][a-z]+ damage) at the start of each of its turns\. The \k<source> can smother only one creature at a time\. While grappling the target, the \k<source> can't take this action, the \k<source> halves the damage it takes \(round down\), and the target takes the same amount of damage$/;
+
+/** A hit's text split into its damage and the grapple that can replace it. */
+const splitSmotherText = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): {
+  readonly immediate: string;
+  readonly smother: readonly AttackEffectProjection[];
+} => {
+  const groups = hit.match(SMOTHER_TEXT)?.groups;
+  if (groups === undefined) return { immediate: hit, smother: [] };
+  const field = `procedures.${entryName}.smother`;
+  const turnStartDamage = parseDamage(
+    issueContext,
+    groups.turnStartDamage ?? "",
+    `${field}.turnStartDamage`,
+  );
+  /* v8 ignore next -- @preserve -- the smother text captures only a printed damage */
+  if (turnStartDamage === undefined) return { immediate: hit, smother: [] };
+  return {
+    immediate: hit.replace(SMOTHER_TEXT, ""),
+    smother: [
+      {
+        kind: "grapple_target",
+        escapeDc: positiveIntegerEvidence(
+          issueContext,
+          groups.escapeDc ?? "",
+          `${field}.escapeDc`,
+        ),
+        maxCreatureSize: printedSize(
+          issueContext,
+          groups.size,
+          `${field}.targetSize`,
+        ),
+        creatureLimit: 1,
+        conditionWhileGrappled: printedCondition(
+          issueContext,
+          groups.conditionWhileGrappled,
+          `${field}.conditionWhileGrappled`,
+        ),
+        smothering: {
+          replacesHitDamage: "attacker_may_choose",
+          sourceAttacks: "cannot_repeat_this_attack",
+          condition: printedCondition(
+            issueContext,
+            groups.condition,
+            `${field}.condition`,
+          ),
+          suffocating: true,
+          turnStartDamage: {
+            damageType: turnStartDamage.damageType,
+            amount: turnStartDamage.amount,
+          },
+          halvesDamageAndTargetTakesTheSame: true,
+        },
+      },
+    ],
+  };
+};
+
+const HIT_POINT_MAXIMUM_DECREASE_TEXT =
+  /(?:If the target is a creature, its|, and the target's) Hit Point maximum decreases by an amount equal to the (?:(?<damageType>[A-Z][a-z]+) )?damage taken/;
+
+/** A Life Drain's sentence after the hit's damage, or its type's damage. */
+const hitPointMaximumDecreaseAttackEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const match = hit.match(HIT_POINT_MAXIMUM_DECREASE_TEXT);
+  if (match === null) return [];
+  const damageType = match.groups?.damageType;
+  return [
+    {
+      kind: "decrease_hit_point_maximum_by_damage_taken",
+      ...(damageType === undefined
+        ? {}
+        : {
+            damageType: parsedLiteral(
+              issueContext,
+              DAMAGE_TYPES,
+              damageType.toLowerCase(),
+              `procedures.${entryName}.hitPointMaximumDecrease.damageType`,
+            ),
+          }),
+    },
+  ];
+};
+
+/** The Half-Dragon's Claw. */
+const CHOSEN_RESISTANCE_TYPE_DAMAGE_TEXT =
+  /(\d+) \((\d+)d(\d+)(?: ([+−-]) (\d+))?\) damage of the type chosen for the [A-Z][A-Za-z ]+ trait$/;
+
+/** A hit's damage of the type its Stat Block's Resistance choice settles. */
+const chosenResistanceTypeDamageEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const match = hit.match(CHOSEN_RESISTANCE_TYPE_DAMAGE_TEXT);
+  if (match === null) return [];
+  const field = `procedures.${entryName}.chosenResistanceTypeDamage`;
+  return [
+    {
+      kind: "damage_of_chosen_resistance_type",
+      amount: parsedDamageAmount(
+        issueContext,
+        match,
+        field,
+        positiveIntegerEvidence(
+          issueContext,
+          matchCapture(match, 1),
+          `${field}.static`,
+        ),
+      ),
+    },
+  ];
+};
+
+/** The Dragon Turtle's Bite. */
+const UNDERWATER_RESISTANCE_EXCEPTION_TEXT =
+  /(?<=(?<damageType>[A-Z][a-z]+) damage\. )Being underwater doesn't grant Resistance to this \k<damageType> damage$/;
+
+const DURATION_TEXT = String.raw`(?:(?<DURATION>\d+) (?<UNIT>round|minute|hour|day)s?)`;
+const durationText = (amount: string, unit: string): string =>
+  DURATION_TEXT.replace("DURATION", amount).replace("UNIT", unit);
+
+/** "Failure: The target has the Paralyzed condition until the end of its next turn." */
+const FAILURE_UNTIL_TURN_TEXT = String.raw`Failure: The target has the (?<turnCondition>[A-Z][a-z]+) condition until the (?<turn>end of its|(?:start|end) of the [a-z]+(?: [a-z]+)*'s) next turn`;
+/** The Homunculus's Bite, after its lesser failure. */
+const FAILURE_BY_FIVE_OR_MORE_TEXT = String.raw`\. Failure by 5 or More: The target has the (?<lastingCondition>[A-Z][a-z]+) condition for ${durationText("lastingAmount", "lastingUnit")}\. While \k<lastingCondition>, the target has the (?<dependentCondition>[A-Z][a-z]+) condition, which ends early if the target takes any damage`;
+/** The Cockatrice's Petrifying Bite. */
+const FIRST_AND_SECOND_FAILURE_TEXT = String.raw`First Failure: The target has the (?<firstCondition>[A-Z][a-z]+) condition\. The target repeats the save at the end of its next turn if it is still \k<firstCondition>, ending the effect on itself on a success\. Second Failure: The target has the (?<secondCondition>[A-Z][a-z]+) condition, instead of the \k<firstCondition> condition, for ${durationText("secondAmount", "secondUnit")}`;
+
+/** The Pit Fiend's Bite. */
+const FAILURE_UNTIL_END_TURN_SAVE_TEXT = String.raw`Failure: The target has the (?<savedCondition>[A-Z][a-z]+) condition\. While \k<savedCondition>, the target can't regain Hit Points and takes (?<turnStartDamage>\d+ \(\d+d\d+\) [A-Z][a-z]+ damage) at the start of each of its turns, and it repeats the save at the end of each of its turns, ending the effect on itself on a success\. After ${durationText("savedAmount", "savedUnit")}, it succeeds automatically`;
+
+/** The Death Dog's Bite. */
+const FAILURE_UNTIL_TIMED_SAVE_TEXT = String.raw`First Failure: The target has the (?<timedCondition>[A-Z][a-z]+) condition\. While \k<timedCondition>, the target's Hit Point maximum doesn't return to normal when finishing a Long Rest, and it repeats the save every ${durationText("timedAmount", "timedUnit")} that elapse, ending the effect on itself on a success\. Subsequent Failures: The \k<timedCondition> target's Hit Point maximum decreases by (?<staticDecrease>\d+) \((?<decreaseDice>\d+)d(?<decreaseDieSize>\d+)\)`;
+
+const TARGET_SAVING_THROW_TEXT = new RegExp(
+  String.raw`(?:(?:, and the target is|If the target is a (?:non-(?<spared>[A-Z][a-z]+) creature|creature that isn't an? (?<except>[A-Z][a-z]+)(?<orElf> or elf)?|creature), it is) subjected to the following effect|If the target is a creature, it must make the following saving throw)\. (?<ability>[A-Z][a-z]+) Saving Throw: DC (?<dc>\d+)\. (?:${FAILURE_UNTIL_TURN_TEXT}(?:${FAILURE_BY_FIVE_OR_MORE_TEXT})?|${FIRST_AND_SECOND_FAILURE_TEXT}|${FAILURE_UNTIL_END_TURN_SAVE_TEXT}|${FAILURE_UNTIL_TIMED_SAVE_TEXT})$`,
+);
+
+/** The Bearded Devil's Infernal Glaive. */
+const WOUND_SAVING_THROW_TEXT = new RegExp(
+  String.raw`If the target is a creature and doesn't already have an infernal wound, it is subjected to the following effect\. (?<ability>[A-Z][a-z]+) Saving Throw: DC (?<dc>\d+)\. Failure: The target receives an infernal wound\. While wounded, the target loses (?<staticLoss>\d+) \((?<lossDice>\d+)d(?<lossDieSize>\d+)\) Hit Points at the start of each of its turns\. The wound closes after ${durationText("woundAmount", "woundUnit")}, after a spell restores Hit Points to the target, or after the target or a creature within 5 feet of it takes an action to stanch the wound, doing so by succeeding on a DC (?<stanchDc>\d+) Wisdom \(Medicine\) check$`,
+);
+
+/** The Otyugh's Bite, whose hit has no save of its own. */
+const LONG_REST_SAVE_TEXT = new RegExp(
+  String.raw`, and the target has the (?<condition>[A-Z][a-z]+) condition\. Whenever the \k<condition> target finishes a Long Rest, it is subjected to the following effect\. (?<ability>[A-Z][a-z]+) Saving Throw: DC (?<dc>\d+)\. Failure: The target's Hit Point maximum decreases by (?<staticDecrease>\d+) \((?<decreaseDice>\d+)d(?<decreaseDieSize>\d+)\) and doesn't return to normal until the \k<condition> condition ends on the target\. Success: The \k<condition> condition ends$`,
+);
+
+type TargetSavingThrowProjection = Extract<
+  AttackEffectProjection,
+  { readonly kind: "target_saving_throw" }
+>;
+type TargetSavingThrowGroups = NonNullable<RegExpMatchArray["groups"]>;
+type TargetSavingThrowText = {
+  readonly failure: "condition" | "wound";
+  readonly groups: TargetSavingThrowGroups;
+};
+
+const conditionDuration = (
+  issueContext: ProjectionIssueContext,
+  field: string,
+  amount = "",
+  unit = "",
+): Schema.Schema.Type<typeof ConditionDurationProjectionSchema> => ({
+  unit: parsedLiteral(issueContext, TIME_SPAN_UNITS, unit, field),
+  amount: positiveIntegerEvidence(issueContext, amount, field),
+});
+
+const targetSavingThrowCondition =
+  (issueContext: ProjectionIssueContext, field: string) =>
+  (printed = ""): Condition =>
+    parsedLiteral(
+      issueContext,
+      CONDITIONS,
+      printed.toLowerCase(),
+      `${field}.condition`,
+    );
+
+/** A printed "5 (1d10)" that isn't damage. */
+const printedDiceAmount = (
+  issueContext: ProjectionIssueContext,
+  printed: {
+    readonly static: string | undefined;
+    readonly dice: string | undefined;
+    readonly dieSize: string | undefined;
+  },
+  field: string,
+): DamageAmountProjection => ({
+  kind: "dice_expression",
+  static: positiveIntegerEvidence(
+    issueContext,
+    printed.static ?? "",
+    `${field}.static`,
+  ),
+  expr: parsedDice(
+    issueContext,
+    printed.dice ?? "",
+    printed.dieSize ?? "",
+    field,
+  ),
+});
+
+const hitPointMaximumDecreaseAmount = (
+  issueContext: ProjectionIssueContext,
+  groups: TargetSavingThrowGroups,
+  field: string,
+): DamageAmountProjection =>
+  printedDiceAmount(
+    issueContext,
+    {
+      static: groups.staticDecrease,
+      dice: groups.decreaseDice,
+      dieSize: groups.decreaseDieSize,
+    },
+    `${field}.hitPointMaximumDecrease`,
+  );
+
+const receivedWound = (
+  issueContext: ProjectionIssueContext,
+  groups: TargetSavingThrowGroups,
+  field: string,
+): TargetSavingThrowProjection["onFail"] => {
+  return {
+    kind: "receive_wound",
+    wound: "infernal",
+    onePerCreature: true,
+    duration: conditionDuration(
+      issueContext,
+      `${field}.duration`,
+      groups.woundAmount,
+      groups.woundUnit,
+    ),
+    turnStartHitPointLoss: printedDiceAmount(
+      issueContext,
+      {
+        static: groups.staticLoss,
+        dice: groups.lossDice,
+        dieSize: groups.lossDieSize,
+      },
+      `${field}.turnStartHitPointLoss`,
+    ),
+    closesOnSpellHealing: true,
+    stanch: {
+      cost: "action",
+      actor: "target_or_creature_within_5_feet",
+      ability: "wis",
+      skill: "medicine",
+      dc: positiveIntegerEvidence(
+        issueContext,
+        groups.stanchDc ?? "",
+        `${field}.stanchDc`,
+      ),
+    },
+  };
+};
+
+/** What the first printed failure does. */
+const targetSavingThrowFailure = (
+  issueContext: ProjectionIssueContext,
+  { failure, groups }: TargetSavingThrowText,
+  field: string,
+): TargetSavingThrowProjection["onFail"] => {
+  if (failure === "wound") return receivedWound(issueContext, groups, field);
+  const condition = targetSavingThrowCondition(issueContext, field);
+  const turnStartDamage = parseDamage(
+    issueContext,
+    groups.turnStartDamage ?? "",
+    `${field}.turnStartDamage`,
+  );
+  if (turnStartDamage !== undefined) {
+    return {
+      kind: "apply_condition_until_end_turn_save",
+      condition: condition(groups.savedCondition),
+      repeatsSaveAt: "target_each_turn_end",
+      duration: conditionDuration(
+        issueContext,
+        `${field}.duration`,
+        groups.savedAmount,
+        groups.savedUnit,
+      ),
+      whileAffected: {
+        preventsHitPointRegain: true,
+        turnStartDamage: {
+          damageType: turnStartDamage.damageType,
+          amount: turnStartDamage.amount,
+        },
+      },
+    };
+  }
+  if (groups.timedCondition !== undefined) {
+    return {
+      kind: "apply_condition_until_timed_save",
+      condition: condition(groups.timedCondition),
+      repeatsSaveEvery: conditionDuration(
+        issueContext,
+        `${field}.repeatsSaveEvery`,
+        groups.timedAmount,
+        groups.timedUnit,
+      ),
+      whileAffected: { longRestKeepsHitPointMaximumReduced: true },
+      onSubsequentFailure: {
+        hitPointMaximumDecrease: hitPointMaximumDecreaseAmount(
+          issueContext,
+          groups,
+          `${field}.onSubsequentFailure`,
+        ),
+      },
+    };
+  }
+  return groups.firstCondition === undefined
+    ? {
+        kind: "apply_condition",
+        condition: condition(groups.turnCondition),
+        expiresAt: turnConditionExpiration(groups.turn),
+      }
+    : {
+        kind: "apply_condition_until_repeated_save",
+        condition: condition(groups.firstCondition),
+        repeatsSaveAt: "target_next_turn_end",
+        onSecondFailure: {
+          condition: condition(groups.secondCondition),
+          duration: conditionDuration(
+            issueContext,
+            `${field}.duration`,
+            groups.secondAmount,
+            groups.secondUnit,
+          ),
+        },
+      };
+};
+
+/** What "Failure by 5 or More" does, when the save prints it. */
+const targetSavingThrowFailureByFiveOrMore = (
+  issueContext: ProjectionIssueContext,
+  groups: TargetSavingThrowGroups,
+  field: string,
+): Pick<TargetSavingThrowProjection, "onFailByFiveOrMore"> => {
+  if (groups.lastingCondition === undefined) return {};
+  const condition = targetSavingThrowCondition(issueContext, field);
+  return {
+    onFailByFiveOrMore: {
+      kind: "apply_condition_for_duration",
+      condition: condition(groups.lastingCondition),
+      duration: conditionDuration(
+        issueContext,
+        `${field}.duration`,
+        groups.lastingAmount,
+        groups.lastingUnit,
+      ),
+      whileAffected: {
+        condition: condition(groups.dependentCondition),
+        endsEarlyOn: "any_damage",
+      },
+    },
+  };
+};
+
+const targetSavingThrowText = (
+  hit: string,
+): TargetSavingThrowText | undefined => {
+  const condition = hit.match(TARGET_SAVING_THROW_TEXT)?.groups;
+  if (condition !== undefined) {
+    return { failure: "condition", groups: condition };
+  }
+  const wound = hit.match(WOUND_SAVING_THROW_TEXT)?.groups;
+  return wound === undefined ? undefined : { failure: "wound", groups: wound };
+};
+
+/** The saving throw a hit calls for, as its last sentences. */
+const targetSavingThrowAttackEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const text = targetSavingThrowText(hit);
+  if (text === undefined) return [];
+  const { groups } = text;
+  const field = `procedures.${entryName}.targetSavingThrow`;
+  const { ability = "", dc = "" } = groups;
+  const unaffectedCreatureType = groups.spared ?? groups.except;
+  return [
+    {
+      kind: "target_saving_throw",
+      ability: parsedAbility(issueContext, ability, `${field}.ability`),
+      dc: positiveIntegerEvidence(issueContext, dc, `${field}.dc`),
+      ...(unaffectedCreatureType === undefined
+        ? {}
+        : {
+            unaffectedCreatureTypes: [
+              parsedLiteral(
+                issueContext,
+                CREATURE_TYPES,
+                unaffectedCreatureType.toLowerCase(),
+                `${field}.unaffectedCreatureTypes`,
+              ),
+            ] as const,
+          }),
+      ...(groups.orElf === undefined
+        ? {}
+        : { elvesAreUnaffected: true as const }),
+      onFail: targetSavingThrowFailure(issueContext, text, field),
+      ...targetSavingThrowFailureByFiveOrMore(issueContext, groups, field),
+    },
+  ];
+};
+
+/** A condition whose saves come only at the target's Long Rests. */
+const longRestSaveAttackEffect = (
+  issueContext: ProjectionIssueContext,
+  hit: string,
+  entryName: string,
+): readonly AttackEffectProjection[] => {
+  const groups = hit.match(LONG_REST_SAVE_TEXT)?.groups;
+  if (groups === undefined) return [];
+  const field = `procedures.${entryName}.longRestSave`;
+  const { condition, ability = "", dc = "" } = groups;
+  return [
+    {
+      kind: "apply_condition_until_long_rest_save",
+      condition: targetSavingThrowCondition(issueContext, field)(condition),
+      savesAt: "target_finishes_long_rest",
+      ability: parsedAbility(issueContext, ability, `${field}.ability`),
+      dc: positiveIntegerEvidence(issueContext, dc, `${field}.dc`),
+      onFail: {
+        kind: "decrease_hit_point_maximum",
+        hitPointMaximumDecrease: hitPointMaximumDecreaseAmount(
+          issueContext,
+          groups,
+          `${field}.onFail`,
+        ),
+        lastsUntil: "condition_ends",
+      },
+    },
+  ];
+};
 
 const attackConditionEffects = (
   issueContext: ProjectionIssueContext,
   hit: string,
   entryName: string,
 ): readonly AttackEffectProjection[] => [
-  ...sizeConditionalAttackEffect(issueContext, hit, entryName),
-  ...hitPointMaximumDecreaseAttackEffect(hit),
-  ...turnConditionalAttackEffect(
+  ...sizeConditionalAttackEffect(
     issueContext,
-    hit,
+    hit.replace(GRAPPLE_TARGET_TEXT, ""),
     entryName,
-    "target_next_turn_end",
   ),
-  ...turnConditionalAttackEffect(
-    issueContext,
-    hit,
-    entryName,
-    "source_next_turn_end",
-  ),
+  ...grappleTargetAttackEffect(issueContext, hit, entryName),
+  ...hitPointMaximumDecreaseAttackEffect(issueContext, hit, entryName),
+  ...chosenResistanceTypeDamageEffect(issueContext, hit, entryName),
+  ...straightMovementAttackEffect(issueContext, hit, entryName),
+  ...turnConditionAttackEffects(issueContext, hit, entryName),
+  ...sizedForcedMovementAttackEffects(issueContext, hit, entryName),
+  ...pushedTargetAttackEffect(issueContext, hit, entryName),
+  ...nextAttackRollDisadvantageEffect(hit),
+  ...nextAttackRollAdvantageEffect(hit),
+  ...preventedReactionsEffect(hit),
+  ...speedDecreaseEffect(issueContext, hit, entryName),
+  ...startBurningEffect(hit),
+  ...targetSavingThrowAttackEffect(issueContext, hit, entryName),
+  ...longRestSaveAttackEffect(issueContext, hit, entryName),
 ];
 
 const attackHitResidual = (hit: string): string =>
   hit
+    .replace(UNDERWATER_RESISTANCE_EXCEPTION_TEXT, "")
+    .replace(TARGET_SAVING_THROW_TEXT, "")
+    .replace(WOUND_SAVING_THROW_TEXT, "")
+    .replace(LONG_REST_SAVE_TEXT, "")
+    .replace(ALTERNATIVE_DAMAGE_TEXT, "")
+    .replace(STRAIGHT_MOVEMENT_RIDER_TEXT, "")
+    .replace(GRAPPLE_TARGET_TEXT, "")
     .replace(
       /(\d+)(?: \((\d+)d(\d+)(?: ([+−-]) (\d+))?\))? ([A-Z][a-z]+) damage/g,
       "",
@@ -3905,14 +5219,15 @@ const attackHitResidual = (hit: string): string =>
       "",
     )
     .replace(HIT_POINT_MAXIMUM_DECREASE_TEXT, "")
-    .replace(
-      /(?:and )?the target has the [A-Za-z]+ condition until the end of its next turn/,
-      "",
-    )
-    .replace(
-      /, and the target has the [A-Za-z]+ condition until the end of the [A-Za-z]+(?: [A-Za-z]+)*'s next turn/,
-      "",
-    )
+    .replace(CHOSEN_RESISTANCE_TYPE_DAMAGE_TEXT, "")
+    .replace(TURN_CONDITION_TEXT, "")
+    .replace(SIZED_FORCED_MOVEMENT_TEXT, "")
+    .replace(PUSHED_TARGET_TEXT, "")
+    .replace(NEXT_ATTACK_ROLL_DISADVANTAGE_TEXT, "")
+    .replace(NEXT_ATTACK_ROLL_ADVANTAGE_TEXT, "")
+    .replace(PREVENTED_REACTIONS_TEXT, "")
+    .replace(SPEED_DECREASE_TEXT, "")
+    .replace(START_BURNING_TEXT, "")
     .replace(
       /if (?:the attack roll|the [A-Za-z ]+) had Advantage(?: on the attack roll)?/i,
       "",
@@ -4000,11 +5315,33 @@ const attackAmmunition = (
   return ammunitionByWeapon.get(procedureName);
 };
 
+/** What the parentheses after an attack roll's bonus say gives it Advantage. */
+const ATTACK_ROLL_ADVANTAGE_TEXT =
+  /(?<=^(?:Melee|Ranged|Melee or Ranged) Attack Roll: [+−-]\d+) \(with Advantage (?:(?<grappled>if the target is Grappled by the [a-z]+)|(?<hitPoints>if the target doesn't have all its Hit Points)|during the first round of each combat)\)/;
+
+const attackAdvantageCircumstance = (
+  description: string,
+): { readonly advantageWhen?: AttackAdvantageCircumstance } => {
+  const match = description.match(ATTACK_ROLL_ADVANTAGE_TEXT);
+  if (match === null) return {};
+  if (match.groups?.grappled !== undefined) {
+    return { advantageWhen: "target_is_grappled_by_source" };
+  }
+  return {
+    advantageWhen:
+      match.groups?.hitPoints === undefined
+        ? "first_round_of_combat"
+        : "target_is_missing_hit_points",
+  };
+};
+
 /**
- * The printed attack roll, its reach and range, and its hit text: `hit` is what
- * `hitText` says without the sentence that returns a thrown weapon.
+ * The printed attack roll, what gives it Advantage, its reach and range, and
+ * its hit text: `hit` is what `hitText` says without the sentence that returns
+ * a thrown weapon.
  */
-const matchedSimpleAttack = (description: string) => {
+const matchedSimpleAttack = (printed: string) => {
+  const description = printed.replace(ATTACK_ROLL_ADVANTAGE_TEXT, "");
   const match =
     description.match(
       /^(Melee|Ranged) Attack Roll: ([+−-]\d+)(?: to hit)?, (?:(?:reach (\d+) (?:ft|feet)\.)|(?:range (\d+)(?:\/(\d+))? (?:ft|feet)\.)) Hit: (.+)\.$/,
@@ -4019,7 +5356,13 @@ const matchedSimpleAttack = (description: string) => {
     attackType === "melee_or_ranged"
       ? hitText.replace(THROWN_WEAPON_RETURN_TEXT, "")
       : hitText;
-  return { match, attackType, hitText, hit };
+  return {
+    match,
+    attackType,
+    advantage: attackAdvantageCircumstance(printed),
+    hitText,
+    hit,
+  };
 };
 
 const parseSimpleAttack = (
@@ -4036,14 +5379,38 @@ const parseSimpleAttack = (
   if (section === undefined) return undefined;
   const attack = matchedSimpleAttack(entry.description);
   if (attack === undefined) return undefined;
-  const { match, attackType, hitText, hit } = attack;
-  const parsedDamages = parsedAttackDamages(issueContext, hit, entry.name);
+  const { match, attackType, advantage, hitText } = attack;
+  const { immediate, attach } = splitAttachText(
+    issueContext,
+    attack.hit,
+    entry.name,
+  );
+  const { immediate: hit, smother } = splitSmotherText(
+    issueContext,
+    immediate,
+    entry.name,
+  );
+  const parsedDamages = parsedAttackDamages(
+    issueContext,
+    hit
+      .replace(STRAIGHT_MOVEMENT_RIDER_TEXT, "")
+      .replace(TARGET_SAVING_THROW_TEXT, "")
+      .replace(WOUND_SAVING_THROW_TEXT, ""),
+    entry.name,
+  );
   if (parsedDamages === undefined) return undefined;
-  const projectedOnHit = projectedAttackOnHit(hit, parsedDamages);
+  const projectedOnHit = projectedAttackOnHit(
+    issueContext,
+    hit,
+    parsedDamages,
+    entry.name,
+  );
   if (projectedOnHit === undefined) return undefined;
   const onHit = [
     ...projectedOnHit,
     ...attackConditionEffects(issueContext, hit, entry.name),
+    ...smother,
+    ...attach,
   ];
   if (attackHitResidual(hit) !== "") return undefined;
   const attackAbility = attackAbilityEvidence(
@@ -4065,6 +5432,7 @@ const parseSimpleAttack = (
     name: procedureName,
     kind: "attack_roll" as const,
     attackBonus: signedNumber(matchCapture(match, 2)),
+    ...advantage,
     attackAbilityEvidence: attackAbility,
     onHit: nonEmptyValues(
       issueContext,
@@ -4191,27 +5559,40 @@ const parseSimpleSave = (
 const numberWordValue = (value: string | undefined): number | undefined =>
   NUMBER_WORDS.find(([word]) => word === value)?.[1];
 
-const parsePairedMultiattack = (
+/** One of the attacks a Multiattack lists: "two Devilish Claw attacks". */
+const listedMultiattackDispatches = (
+  attacks: string,
+): readonly { readonly procedureName: string; readonly count: number }[] => {
+  const match = attacks.match(/^(one|two|three) (.+?) attacks?$/);
+  const count = numberWordValue(match?.[1]);
+  return match === null || count === undefined
+    ? []
+    : [{ procedureName: matchCapture(match, 2), count }];
+};
+
+/** Projects "makes one X attack, two Y attacks, and one Z attack". */
+const parseListedMultiattack = (
   issueContext: ProjectionIssueContext,
   entry: RawEntry,
   section: ProcedureSection,
-  pair: RegExpMatchArray,
 ): ProcedureProjection | undefined => {
-  const firstCount = numberWordValue(pair[1]);
-  const secondCount = numberWordValue(pair[3]);
-  if (firstCount === undefined || secondCount === undefined) return undefined;
-  const firstProcedureName = matchCapture(pair, 2);
-  const secondProcedureName = matchCapture(pair, 4);
-  return {
-    section,
-    name: normalizedProcedureName(entry.name),
-    kind: "multiattack",
-    dispatches: [
-      { procedureName: firstProcedureName, count: firstCount },
-      { procedureName: secondProcedureName, count: secondCount },
-    ],
-    resourceLimits: parseRawResourceLimits(issueContext, entry.name),
-  };
+  const listed =
+    entry.description
+      .match(/^The [^,]+? makes (.+)\.$/)?.[1]
+      ?.split(/,? and |, /) ?? [];
+  const dispatches = listed.flatMap(listedMultiattackDispatches);
+  const [first, second, ...rest] = dispatches;
+  return first === undefined ||
+    second === undefined ||
+    dispatches.length < listed.length
+    ? undefined
+    : {
+        section,
+        name: normalizedProcedureName(entry.name),
+        kind: "multiattack",
+        dispatches: [first, second, ...rest],
+        resourceLimits: parseRawResourceLimits(issueContext, entry.name),
+      };
 };
 
 const parseSingleMultiattack = (
@@ -4220,7 +5601,7 @@ const parseSingleMultiattack = (
   section: ProcedureSection,
 ): ProcedureProjection | undefined => {
   const match = entry.description.match(
-    /^The .+ makes (one|two|three|four) (.+) attacks\.$/,
+    /^The [^,]+? makes (one|two|three|four) ([^,]+) attacks\.$/,
   );
   if (match === null || match[2]?.includes(" or ") === true) return undefined;
   const count = numberWordValue(match[1]);
@@ -4352,13 +5733,10 @@ const parseSimpleMultiattack = (
     parseChoiceMultiattack(issueContext, entry, section) ??
     parseMultiattackPerHead(issueContext, entry, section);
   if (choice !== undefined) return choice;
-  if (entry.description.includes(",")) return undefined;
-  const pair = entry.description.match(
-    /^The .+ makes (one|two|three) (.+?) attacks? and (one|two|three) (.+?) attacks?\.$/,
+  return (
+    parseListedMultiattack(issueContext, entry, section) ??
+    parseSingleMultiattack(issueContext, entry, section)
   );
-  return pair === null
-    ? parseSingleMultiattack(issueContext, entry, section)
-    : parsePairedMultiattack(issueContext, entry, section, pair);
 };
 
 const splitDelimiterLength = (value: string, index: number): 0 | 1 | 4 => {
@@ -5271,13 +6649,15 @@ type AttackConditionalDamage = Extract<
   { readonly kind: "conditional_bonus_damage" }
 >;
 
-const projectDamageFields = (
+/** An authored amount; `printed` says what it is an amount of. */
+const projectRolledAmount = (
   issueContext: ProjectionIssueContext,
-  damage: AttackDamage | AttackConditionalDamage,
+  amount: AttackDamage["amount"],
+  printed: string,
   field: string,
-): Omit<DamageProjection, "kind"> => {
-  const fixedAmount = Match.value(damage.amount).pipe(
-    Match.when({ kind: "fixed" }, (amount) => amount),
+): DamageAmountProjection => {
+  const fixedAmount = Match.value(amount).pipe(
+    Match.when({ kind: "fixed" }, (fixed) => fixed),
     Match.exhaustive,
   );
   const expression = "expr" in fixedAmount ? fixedAmount.expr : undefined;
@@ -5286,34 +6666,42 @@ const projectDamageFields = (
     return missingEvidence(
       issueContext,
       `${field}.static`,
-      `authored ${damage.damageType} static damage`,
-      { damageType: damage.damageType, amount: { kind: "static", static: 1 } },
+      `authored ${printed}`,
+      { kind: "static", static: 1 },
     );
   }
-  return {
-    damageType: damage.damageType,
-    amount:
-      expression === undefined
-        ? { kind: "static", static: staticDamage }
-        : {
-            kind: "dice_expression",
-            static: staticDamage,
-            expr: {
-              dice: expression.dice,
-              dieSize: expression.dieSize,
-              ...(expression.flat === undefined
-                ? {}
-                : { flat: expression.flat }),
-              ...(expression.spellcastingMod === undefined
-                ? {}
-                : { spellcastingMod: expression.spellcastingMod }),
-              ...(expression.abilityModifier === undefined
-                ? {}
-                : { abilityModifier: expression.abilityModifier }),
-            },
-          },
-  };
+  return expression === undefined
+    ? { kind: "static", static: staticDamage }
+    : {
+        kind: "dice_expression",
+        static: staticDamage,
+        expr: {
+          dice: expression.dice,
+          dieSize: expression.dieSize,
+          ...(expression.flat === undefined ? {} : { flat: expression.flat }),
+          ...(expression.spellcastingMod === undefined
+            ? {}
+            : { spellcastingMod: expression.spellcastingMod }),
+          ...(expression.abilityModifier === undefined
+            ? {}
+            : { abilityModifier: expression.abilityModifier }),
+        },
+      };
 };
+
+const projectDamageFields = (
+  issueContext: ProjectionIssueContext,
+  damage: Pick<AttackDamage | AttackConditionalDamage, "damageType" | "amount">,
+  field: string,
+): Omit<DamageProjection, "kind"> => ({
+  damageType: damage.damageType,
+  amount: projectRolledAmount(
+    issueContext,
+    damage.amount,
+    `${damage.damageType} static damage`,
+    field,
+  ),
+});
 
 const projectDamage = (
   issueContext: ProjectionIssueContext,
@@ -5322,16 +6710,107 @@ const projectDamage = (
 ): DamageProjection => ({
   kind: "damage",
   ...projectDamageFields(issueContext, damage, field),
+  ...(damage.resistanceNotGrantedBy === undefined
+    ? {}
+    : { resistanceNotGrantedBy: damage.resistanceNotGrantedBy }),
 });
+
+const projectSavingThrowFailure = (
+  issueContext: ProjectionIssueContext,
+  onFail: Extract<
+    AttackEffect,
+    { readonly kind: "target_saving_throw" }
+  >["onFail"],
+  field: string,
+): TargetSavingThrowProjection["onFail"] =>
+  Match.value(onFail).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      apply_condition: ({ kind, condition, expiresAt }) => ({
+        kind,
+        condition,
+        expiresAt: expiresAt.kind,
+      }),
+      apply_condition_until_repeated_save: (failure) => ({
+        ...failure,
+        repeatsSaveAt: failure.repeatsSaveAt.kind,
+      }),
+      apply_condition_until_end_turn_save: (failure) => ({
+        ...failure,
+        repeatsSaveAt: failure.repeatsSaveAt.kind,
+        whileAffected: {
+          ...failure.whileAffected,
+          turnStartDamage: projectDamageFields(
+            issueContext,
+            failure.whileAffected.turnStartDamage,
+            `${field}.turnStartDamage`,
+          ),
+        },
+      }),
+      apply_condition_until_timed_save: (failure) => ({
+        ...failure,
+        onSubsequentFailure: {
+          hitPointMaximumDecrease: projectRolledAmount(
+            issueContext,
+            failure.onSubsequentFailure.hitPointMaximumDecrease,
+            "static Hit Point maximum decrease",
+            `${field}.onSubsequentFailure`,
+          ),
+        },
+      }),
+      receive_wound: (failure) => ({
+        ...failure,
+        turnStartHitPointLoss: projectRolledAmount(
+          issueContext,
+          failure.turnStartHitPointLoss,
+          "static Hit Point loss",
+          `${field}.turnStartHitPointLoss`,
+        ),
+      }),
+    }),
+  );
+
+/** The printed name of the attack an authored hit effect refers to. */
+const referencedAttackName = (
+  issueContext: ProjectionIssueContext,
+  field: string,
+  procedureOrdinal: number,
+  namesByOrdinal: ReadonlyMap<number, string>,
+): string | undefined => {
+  const name = namesByOrdinal.get(procedureOrdinal);
+  return name === undefined
+    ? unresolvedReference(
+        issueContext,
+        field,
+        `procedure ordinal ${procedureOrdinal}`,
+        undefined,
+      )
+    : normalizedProcedureName(name);
+};
 
 const projectAttackEffect = (
   issueContext: ProjectionIssueContext,
   effect: AttackEffect,
   field: string,
+  namesByOrdinal: ReadonlyMap<number, string>,
 ): AttackEffectProjection | undefined => {
   return Match.value(effect).pipe(
     Match.when({ kind: "damage" }, (damage) =>
       projectDamage(issueContext, damage, field),
+    ),
+    Match.when(
+      { kind: "damage_with_alternative" },
+      ({ damageType, amount, alternative }) => ({
+        kind: "damage_with_alternative" as const,
+        ...projectDamageFields(issueContext, { damageType, amount }, field),
+        alternative: {
+          when: alternative.when,
+          amount: projectDamageFields(
+            issueContext,
+            { damageType, amount: alternative.amount },
+            `${field}.alternative`,
+          ).amount,
+        },
+      }),
     ),
     Match.when({ kind: "conditional_bonus_damage" }, (conditional) => ({
       kind: "conditional_bonus_damage" as const,
@@ -5358,25 +6837,145 @@ const projectAttackEffect = (
       condition: sized.condition,
       maxCreatureSize: sized.maxCreatureSize,
     })),
-    Match.when({ kind: "decrease_hit_point_maximum_by_damage_taken" }, () => ({
-      kind: "decrease_hit_point_maximum_by_damage_taken" as const,
+    Match.when(
+      { kind: "decrease_hit_point_maximum_by_damage_taken" },
+      (drain) => drain,
+    ),
+    Match.when(
+      { kind: "damage_of_chosen_resistance_type" },
+      ({ kind, amount }) => ({
+        kind,
+        amount: projectRolledAmount(
+          issueContext,
+          amount,
+          "chosen-type static damage",
+          field,
+        ),
+      }),
+    ),
+    Match.when({ kind: "straight_movement_rider" }, (rider) => {
+      const grantedAttackName =
+        rider.grantedAttackProcedureOrdinal === undefined
+          ? undefined
+          : referencedAttackName(
+              issueContext,
+              `${field}.grantedAttackProcedureOrdinal`,
+              rider.grantedAttackProcedureOrdinal,
+              namesByOrdinal,
+            );
+      return {
+        kind: "straight_movement_rider" as const,
+        minimumMovementFeet: rider.minimumMovementFeet,
+        maxCreatureSize: rider.maxCreatureSize,
+        condition: rider.condition,
+        ...(rider.extraDamage === undefined
+          ? {}
+          : {
+              extraDamage: projectDamageFields(
+                issueContext,
+                rider.extraDamage,
+                `${field}.extraDamage`,
+              ),
+            }),
+        ...(grantedAttackName === undefined ? {} : { grantedAttackName }),
+      };
+    }),
+    Match.when(
+      { kind: "grapple_target" },
+      ({ barredProcedureOrdinal, smothering, ...held }) => {
+        const grapple = {
+          ...held,
+          ...(smothering === undefined
+            ? {}
+            : {
+                smothering: {
+                  ...smothering,
+                  turnStartDamage: projectDamageFields(
+                    issueContext,
+                    smothering.turnStartDamage,
+                    `${field}.smothering.turnStartDamage`,
+                  ),
+                },
+              }),
+        };
+        if (barredProcedureOrdinal === undefined) return grapple;
+        const barredAttackName = referencedAttackName(
+          issueContext,
+          `${field}.barredProcedureOrdinal`,
+          barredProcedureOrdinal,
+          namesByOrdinal,
+        );
+        return barredAttackName === undefined
+          ? undefined
+          : { ...grapple, barredAttackName };
+      },
+    ),
+    Match.when({ kind: "forced_movement" }, (movement) => movement),
+    Match.when(
+      { kind: "next_attack_roll_disadvantage" },
+      (disadvantage) => disadvantage,
+    ),
+    Match.when(
+      { kind: "next_attack_roll_advantage" },
+      (advantage) => advantage,
+    ),
+    Match.when({ kind: "prevent_reactions" }, (prevented) => prevented),
+    Match.when({ kind: "decrease_speed" }, (decrease) => decrease),
+    Match.when({ kind: "start_burning" }, (burning) => burning),
+    Match.when(
+      { kind: "attach_to_target" },
+      ({
+        whileAttached: { turnStartDamage, ...whileAttached },
+        ...attach
+      }) => ({
+        ...attach,
+        whileAttached: {
+          ...whileAttached,
+          ...(turnStartDamage === undefined
+            ? {}
+            : {
+                turnStartDamage: projectDamageFields(
+                  issueContext,
+                  turnStartDamage,
+                  `${field}.turnStartDamage`,
+                ),
+              }),
+        },
+      }),
+    ),
+    Match.when({ kind: "target_saving_throw" }, ({ onFail, ...save }) => ({
+      ...save,
+      onFail: projectSavingThrowFailure(
+        issueContext,
+        onFail,
+        `${field}.onFail`,
+      ),
     })),
+    Match.when(
+      { kind: "apply_condition_until_long_rest_save" },
+      ({ onFail, savesAt, ...save }) => ({
+        ...save,
+        savesAt: savesAt.kind,
+        onFail: {
+          ...onFail,
+          hitPointMaximumDecrease: projectRolledAmount(
+            issueContext,
+            onFail.hitPointMaximumDecrease,
+            "static Hit Point maximum decrease",
+            `${field}.onFail`,
+          ),
+        },
+      }),
+    ),
     Match.when(
       { kind: "apply_condition", expiresAt: Match.defined },
       (condition) => ({
         kind: "apply_condition" as const,
         condition: condition.condition,
-        expiresAt: Match.value(condition.expiresAt).pipe(
-          Match.when(
-            { kind: "source_next_turn_end" },
-            () => "source_next_turn_end" as const,
-          ),
-          Match.when(
-            { kind: "target_next_turn_end" },
-            () => "target_next_turn_end" as const,
-          ),
-          Match.exhaustive,
-        ),
+        expiresAt: condition.expiresAt.kind,
+        ...(condition.preventsHitPointRegain === undefined
+          ? {}
+          : { preventsHitPointRegain: condition.preventsHitPointRegain }),
       }),
     ),
     Match.when({ kind: "apply_condition" }, () => {
@@ -5536,10 +7135,7 @@ const projectExecutableProcedure = (
             ? tiedAttackAbility(attack.attackType, candidates)
             : undefined;
         const allowed = ruled === undefined ? candidates : [ruled];
-        if (
-          !isAttackAbility(attack.attackAbility) ||
-          !allowed.includes(attack.attackAbility)
-        ) {
+        if (!allowed.includes(attack.attackAbility)) {
           return unsupportedEvidence(
             issueContext,
             `procedures.${attack.name}.attackAbility`,
@@ -5557,6 +7153,7 @@ const projectExecutableProcedure = (
             issueContext,
             effect,
             `procedures.${attack.name}.onHit.${index}`,
+            namesByOrdinal,
           ),
         );
         return projected === undefined ? [] : [projected];
@@ -5583,6 +7180,9 @@ const projectExecutableProcedure = (
         name: normalizedProcedureName(attack.name),
         kind: "attack_roll" as const,
         attackBonus: literalValue(attack.attackBonus),
+        ...(attack.advantageWhen === undefined
+          ? {}
+          : { advantageWhen: attack.advantageWhen }),
         attackAbilityEvidence: attackAbility,
         onHit,
         ...(attack.multiattackCount === undefined
@@ -5636,9 +7236,22 @@ const projectExecutableProcedure = (
           projectDamage(issueContext, damage, `procedures.${save.name}.onFail`),
         ),
         Match.whenOr(
+          { kind: "damage_of_chosen_resistance_type" },
+          { kind: "damage_with_alternative" },
           { kind: "conditional_bonus_damage" },
           { kind: "apply_condition_if_target_size_at_most" },
           { kind: "decrease_hit_point_maximum_by_damage_taken" },
+          { kind: "straight_movement_rider" },
+          { kind: "grapple_target" },
+          { kind: "forced_movement" },
+          { kind: "next_attack_roll_disadvantage" },
+          { kind: "next_attack_roll_advantage" },
+          { kind: "prevent_reactions" },
+          { kind: "decrease_speed" },
+          { kind: "start_burning" },
+          { kind: "attach_to_target" },
+          { kind: "target_saving_throw" },
+          { kind: "apply_condition_until_long_rest_save" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onFail", kind),
         ),
@@ -5648,9 +7261,22 @@ const projectExecutableProcedure = (
         Match.when({ kind: "half_damage" }, () => "half_damage" as const),
         Match.whenOr(
           { kind: "damage" },
+          { kind: "damage_of_chosen_resistance_type" },
+          { kind: "damage_with_alternative" },
           { kind: "conditional_bonus_damage" },
           { kind: "apply_condition_if_target_size_at_most" },
           { kind: "decrease_hit_point_maximum_by_damage_taken" },
+          { kind: "straight_movement_rider" },
+          { kind: "grapple_target" },
+          { kind: "forced_movement" },
+          { kind: "next_attack_roll_disadvantage" },
+          { kind: "next_attack_roll_advantage" },
+          { kind: "prevent_reactions" },
+          { kind: "decrease_speed" },
+          { kind: "start_burning" },
+          { kind: "attach_to_target" },
+          { kind: "target_saving_throw" },
+          { kind: "apply_condition_until_long_rest_save" },
           { kind: "apply_condition" },
           ({ kind }) => unsupportedSimpleDamageSave("onSuccess", kind),
         ),

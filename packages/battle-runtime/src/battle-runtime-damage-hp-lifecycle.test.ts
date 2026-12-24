@@ -239,10 +239,10 @@ describe("damage and hit point lifecycle helpers", () => {
       applyIsolatedHpDamageForTest(goblin, 0, { deathFailuresAtZeroHp: 1 }),
     ).toBe(goblin);
 
-    const healed = applyHpHealing({ ...goblin, hp: Hp(1) }, 3);
+    const healed = applyHpHealing(state, { ...goblin, hp: Hp(1) }, 3);
     expect(Number(healed.hp)).toBe(4);
-    expect(applyHpHealing(goblin, 0)).toBe(goblin);
-    expect(applyHpHealing(goblin, 100)).toBe(goblin);
+    expect(applyHpHealing(state, goblin, 0)).toBe(goblin);
+    expect(applyHpHealing(state, goblin, 100)).toBe(goblin);
 
     const regainPreventedEffect = allocateBattleEffectOccurrenceForCreature({
       owner: goblin,
@@ -266,12 +266,12 @@ describe("damage and hit point lifecycle helpers", () => {
       hp: Hp(1),
       activeEffects: [regainPreventedEffect.effect],
     };
-    expect(applyHpHealing(regainPrevented, 3)).toBe(regainPrevented);
+    expect(applyHpHealing(state, regainPrevented, 3)).toBe(regainPrevented);
 
     const terminalGoblin = applyIsolatedHpDamageForTest(goblin, 100, {
       deathFailuresAtZeroHp: 1,
     });
-    expect(applyHpHealing(terminalGoblin, 3)).toBe(terminalGoblin);
+    expect(applyHpHealing(state, terminalGoblin, 3)).toBe(terminalGoblin);
 
     const zeroFighter = applyIsolatedHpDamageForTest(
       fighter,
@@ -280,20 +280,20 @@ describe("damage and hit point lifecycle helpers", () => {
         deathFailuresAtZeroHp: 1,
       },
     );
-    const healedFromZero = applyHpHealing(zeroFighter, 1);
+    const healedFromZero = applyHpHealing(state, zeroFighter, 1);
     expect(healedFromZero.hp).toBe(Hp(1));
     expect(startTurnDeathSavingThrowRequired(zeroFighter)).toBe(true);
     expect(startTurnDeathSavingThrowRequired(undefined)).toBe(false);
 
     const recovered = applyStartTurnDeathSavingThrow(
-      new Map([[fighterId, zeroFighter]]),
+      { ...state, combatants: new Map([[fighterId, zeroFighter]]) },
       fighterId,
       unmodifiedDeathSavingThrowRoll(d20Roll(20)),
     ).get(fighterId);
     expect(recovered?.hp).toBe(Hp(1));
 
     const failedSave = applyStartTurnDeathSavingThrow(
-      new Map([[fighterId, zeroFighter]]),
+      { ...state, combatants: new Map([[fighterId, zeroFighter]]) },
       fighterId,
       unmodifiedDeathSavingThrowRoll(d20Roll(1)),
     ).get(fighterId);
@@ -506,7 +506,7 @@ describe("damage and hit point lifecycle helpers", () => {
 
     expect(
       applyStartTurnDeathSavingThrow(
-        state.combatants,
+        state,
         fighterId,
         unmodifiedDeathSavingThrowRoll(d20Roll(10)),
       ),
@@ -529,7 +529,7 @@ describe("damage and hit point lifecycle helpers", () => {
     expect(startTurnDeathSavingThrowRequired(stable)).toBe(false);
     expect(
       applyStartTurnDeathSavingThrow(
-        stableCombatants,
+        { ...state, combatants: stableCombatants },
         fighterId,
         unmodifiedDeathSavingThrowRoll(d20Roll(20)),
       ),
@@ -537,7 +537,8 @@ describe("damage and hit point lifecycle helpers", () => {
   });
 
   test("healing, but not Temporary Hit Points, ends a knocked-out rest", () => {
-    const target = fighterVsGoblinBattle().combatants.get(goblinId);
+    const state = fighterVsGoblinBattle();
+    const target = state.combatants.get(goblinId);
     if (target === undefined || target.positiveHpUnconscious !== null) {
       throw new Error("Expected the synthetic target.");
     }
@@ -550,7 +551,7 @@ describe("damage and hit point lifecycle helpers", () => {
     expect(buffered.positiveHpUnconscious).not.toBeNull();
     expect(Number(buffered.tempHp)).toBe(4);
 
-    const healed = applyHpHealing(buffered, 2);
+    const healed = applyHpHealing(state, buffered, 2);
     expect(Number(healed.hp)).toBe(3);
     expect(healed.positiveHpUnconscious).toBeNull();
   });

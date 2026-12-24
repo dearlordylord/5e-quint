@@ -10,19 +10,52 @@ in  { challengeRating = 3
         { cha = 3, con = 15, dex = 13, int = 1, str = 16, wis = 9 }
       , ac.value = { kind = "literal", value = 15 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Multiattack"
-            , description =
-                "The scorpion makes two Claw attacks and one Sting attack."
-            , reason = "unsupported_procedure_family"
+            , procedure =
+                S.multiattack
+                  { name = "Multiattack"
+                  , dispatches =
+                    { first =
+                      { count = { kind = "literal", value = +2 }
+                      , procedureOrdinal = 2
+                      }
+                    , rest =
+                      [ { count = { kind = "literal", value = +1 }
+                        , procedureOrdinal = 3
+                        }
+                      ]
+                    }
+                  }
             }
-        , S.textOnly
+        , S.executable
             { procedureOrdinal = 2
-            , name = "Claw"
-            , description =
-                "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 6 (1d6 + 3) Bludgeoning damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13) from one of two claws."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Claw"
+                  , attackAbility = "str"
+                  , attackBonus = +5
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        S.damage
+                          { damageType = "bludgeoning"
+                          , dice = 1
+                          , dieSize = 6
+                          , flat = Some +3
+                          , static = 6
+                          }
+                    , rest =
+                      [ S.grappleTarget
+                          (   S.defaultGrappleTarget
+                          //  { escapeDc = 13
+                              , maxCreatureSize = Some "large"
+                              , creatureLimit = 2
+                              }
+                          )
+                      ]
+                    }
+                  }
             }
         , S.executable
             { procedureOrdinal = 3

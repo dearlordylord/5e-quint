@@ -145,8 +145,8 @@ export type SpellSaveRollModeRuleContext = {
 /**
  * Sources that only the save's own procedure knows: Heightened Spell's
  * Disadvantage, a size or damage trigger's Advantage, the cover the table
- * ruled for a target, and Careful Spell's protected targets, which
- * automatically succeed.
+ * ruled for a target, and the targets Careful Spell or a caster feature such as
+ * Sculpt Spells protects, which automatically succeed.
  */
 export type SavingThrowProcedureSources = {
   readonly rollModes: readonly BattleSavingThrowRollModeProjection[];
@@ -170,7 +170,7 @@ export type SavingThrowAgainst =
       readonly effect: Pick<
         BattleActiveEffectSource,
         "sourceCombatantId" | "sourceProcedureRef"
-      >;
+      > & { readonly magical?: true };
     };
 
 /** A saving throw no rule labels magical: a weapon, a trait, damage taken. */
@@ -296,6 +296,7 @@ function savingThrowIsAgainstMagicalEffect(
       otherMagicalEffect: () => true,
       nonmagicalEffect: () => false,
       activeEffect: ({ effect }) => {
+        if (effect.magical === true) return true;
         const source = state.combatants.get(effect.sourceCombatantId);
         return (
           source !== undefined &&
@@ -615,8 +616,8 @@ function emanationAuraRollModeContributions(
 }
 
 // What makes the target succeed on this save without rolling: the save's own
-// procedure (Careful Spell), or a trait of its Stat Block (Greater Magic
-// Resistance).
+// procedure (Careful Spell, Sculpt Spells), or a trait of its Stat Block
+// (Greater Magic Resistance).
 function automaticSuccessContributions(
   state: BattleState,
   { combatantId, origin }: BattleCreatureState,

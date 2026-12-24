@@ -8,9 +8,11 @@ import {
   settleBattleRuntimeTransaction,
   type BattlePendingTransaction,
 } from "./battle-runtime-transaction.ts";
+import { movementFeet } from "@dnd/shared/types";
 import type {
   BattleFill,
   BattleResolutionResult,
+  BattleTargetSpatialFact,
 } from "./battle-state-execution.ts";
 import { battleObjectId } from "./identity.ts";
 import { battleStateWithRolledTurnBehavior } from "./battle-reducer/rolled-turn-behavior.ts";
@@ -746,6 +748,54 @@ test.each(["before", "after"] as const)(
     expect(settled.state.combatants.get(skeletonId)?.hp).toBe(6);
   },
 );
+
+test("Horde Breaker refuses a wrong Push fact with its target, and takes the right one", () => {
+  const { resolve, targetedHorde } = hordeBreakerWeaponAttack({
+    weaponId: "weapon_club",
+    masteryId: "mastery_slow",
+    tactical: true,
+    push: true,
+  });
+  const target = targetedHorde.at(-1);
+  if (target?.kind !== "targetChoice")
+    throw new Error("Expected Horde Breaker's target.");
+  const withPush = (
+    change: (
+      fact: Extract<
+        BattleTargetSpatialFact,
+        { readonly kind: "weaponMasteryPushDisposition" }
+      >,
+    ) => BattleTargetSpatialFact,
+  ) =>
+    resolve([
+      ...targetedHorde.slice(0, -1),
+      {
+        ...target,
+        spatialFacts: (target.spatialFacts ?? []).map((fact) =>
+          fact.kind === "weaponMasteryPushDisposition" ? change(fact) : fact,
+        ),
+      },
+    ]);
+
+  expect(
+    withPush((fact) => ({
+      ...fact,
+      disposition: { ...fact.disposition, distanceFeet: movementFeet(15) },
+    })),
+  ).toMatchObject({
+    tag: "invalid",
+    message: "Weapon Mastery Push distance must be from 0 to 10 feet.",
+  });
+  expect(withPush((fact) => ({ ...fact, targetId: goblinId }))).toMatchObject({
+    tag: "invalid",
+    message:
+      "A Weapon Mastery Push fact must name the attack, its attacker and its target.",
+  });
+  requireHole(
+    withPush((fact) => fact),
+    "unitFeatureDecision",
+  );
+});
 
 test("Horde Breaker restores the pending Slow choice with its paid attack and same damage", () => {
   const { resolve, session, subject, targetedHorde } = hordeBreakerWeaponAttack(

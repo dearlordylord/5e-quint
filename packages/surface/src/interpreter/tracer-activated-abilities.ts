@@ -1,9 +1,11 @@
 import { Match } from "effect";
 import type {
   ActivatedAbilityMechanics,
+  Ability,
   ActivationResource,
   ClassFeatureActivationCost,
   ClassFeatureMechanics,
+  Condition,
   ConsumableMagicItemMechanics,
   MagicItemMechanics,
   MagicItemSpawnedCreatureMechanics,
@@ -212,16 +214,37 @@ export function traceConsumablePoisonMagicItem(
     label: `damage\n${describeDiceAmount(damage.amount)} ${damage.damageType}`,
   });
   edges.push({ from: procId, to: damageId, relation: "applies" });
+  traceItemSaveGatedCondition(savingThrow, procId, nodes, edges, ids);
+  return procId;
+}
+
+type ItemSaveGatedCondition = {
+  readonly ability: Ability;
+  readonly dc: { readonly dc: number };
+  readonly onFail: {
+    readonly kind: "apply_condition";
+    readonly condition: Condition;
+    readonly duration: Parameters<typeof traceDuration>[0];
+  };
+};
+
+/** The save against an item's printed DC, and the condition a failed one gives. */
+function traceItemSaveGatedCondition(
+  { ability, dc, onFail }: ItemSaveGatedCondition,
+  procId: TraceNodeId,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId {
   const saveId = ids("save");
   nodes.push({
     id: saveId,
     category: "procedure",
     atomKind: "save_gate",
-    label: `save_gate\n${savingThrow.ability.toUpperCase()} save DC ${savingThrow.dc.dc}`,
+    label: `save_gate\n${ability.toUpperCase()} save DC ${dc.dc}`,
   });
   edges.push({ from: procId, to: saveId, relation: "applies" });
   const conditionId = ids("eff");
-  const { onFail } = savingThrow;
   nodes.push({
     id: conditionId,
     category: "effect",
@@ -230,7 +253,42 @@ export function traceConsumablePoisonMagicItem(
   });
   edges.push({ from: saveId, to: conditionId, relation: "branches_on_fail" });
   traceDuration(onFail.duration, conditionId, nodes, edges, ids);
-  return procId;
+  return saveId;
+}
+
+type SharedChargePoolActivation = Extract<
+  MagicItemMechanics,
+  { family: "shared_charge_pool" }
+>["activations"][number];
+
+function traceItemChargeSaveGate(
+  phase: Extract<
+    SharedChargePoolActivation["phase"],
+    { readonly kind: "save_gate" }
+  >,
+  procId: TraceNodeId,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): void {
+  const { target, onFail } = phase;
+  const targetId = ids("att");
+  nodes.push({
+    id: targetId,
+    category: "attachment",
+    atomKind: target.kind,
+    label: `${target.kind}\n${target.rangeFeet} ft`,
+  });
+  edges.push({ from: procId, to: targetId, relation: "attaches_to" });
+  const saveId = traceItemSaveGatedCondition(phase, procId, nodes, edges, ids);
+  const repeatId = ids("rep");
+  nodes.push({
+    id: repeatId,
+    category: "resolution",
+    atomKind: "repeat_save",
+    label: `repeat_save\ncadence: ${onFail.repeatSave.cadence}\non success: ${onFail.repeatSave.onSuccess}`,
+  });
+  edges.push({ from: saveId, to: repeatId, relation: "repeats_as" });
 }
 
 export function traceSharedChargePoolMagicItem(
@@ -259,13 +317,16 @@ export function traceSharedChargePoolMagicItem(
     }
     traceActivationCost(activation.activationCost, procId, nodes, edges, ids);
     edges.push({ from: procId, to: poolId, relation: "spends" });
-    tracePhases(
-      [activation.phase],
-      { procId, slotId: null, range: { kind: "self" } },
-      nodes,
-      edges,
-      ids,
-    );
+    if (activation.phase.kind === "save_gate")
+      traceItemChargeSaveGate(activation.phase, procId, nodes, edges, ids);
+    else
+      tracePhases(
+        [activation.phase],
+        { procId, slotId: null, range: { kind: "self" } },
+        nodes,
+        edges,
+        ids,
+      );
     return procId;
   });
 }

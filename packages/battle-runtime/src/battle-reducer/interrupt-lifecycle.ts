@@ -172,7 +172,7 @@ type InterruptLifecycleDecisionOutcome =
 
 type ResolvedObjectOutcomeSource = Pick<
   Extract<BattleResolutionResult, { readonly tag: "resolved" }>,
-  "objectDamages" | "objectIgnitions" | "droppedObjects"
+  "objectDamages" | "objectIgnitions" | "droppedObjects" | "shovePushes"
 >;
 
 function spendCommandedInterruptReaction(
@@ -1011,6 +1011,15 @@ function appendObjectOutcomesToCheckpoint<
       frame.continuation,
       source,
     ),
+    // Any interrupted work may resume after a push or pull, so the checkpoint
+    // keeps them, whatever its continuation.
+    ...optionalProperty(
+      "objectOutcomes",
+      appendObjectOutcomeAccumulation(
+        frame.objectOutcomes,
+        optionalProperty("shovePushes", source?.shovePushes),
+      ),
+    ),
   };
 }
 
@@ -1024,9 +1033,10 @@ function appendObjectOutcomesToContinuation<
     return continuation;
   }
   if (continuation.kind === "replay" || continuation.kind === "resolved") {
+    const { shovePushes: _keptByCheckpoint, ...objectSource } = source;
     const objectOutcomes = appendObjectOutcomeAccumulation(
       continuation.objectOutcomes,
-      source,
+      objectSource,
     );
     return objectOutcomes === undefined
       ? continuation

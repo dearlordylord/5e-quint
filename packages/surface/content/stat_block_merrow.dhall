@@ -11,13 +11,7 @@ in  { challengeRating = 2
         { str = 18, dex = 15, con = 15, int = 8, wis = 10, cha = 9 }
       , ac.value = { kind = "literal", value = 13 }
       , actions =
-        [ T.textOnly
-            { procedureOrdinal = 1
-            , name = "Multiattack"
-            , description =
-                "The merrow makes two attacks, using Bite, Claw, or Harpoon in any combination."
-            , reason = "unsupported_action_shape"
-            }
+        [ T.executable { procedureOrdinal = 1, procedure = T.multiattackWithChoices { name = "Multiattack", dispatches = { first = T.DispatchChoice.Choice { procedureOrdinals = { first = 2, second = 3, rest = [ 4 ] }, count = { kind = "literal", value = +2 } }, rest = [] : List T.DispatchChoice } } }
         , T.executable
             { procedureOrdinal = 2
             , procedure =
@@ -65,13 +59,7 @@ in  { challengeRating = 2
                     }
                   }
             }
-        , T.textOnly
-            { procedureOrdinal = 4
-            , name = "Harpoon"
-            , description =
-                "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 20/60 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Large or smaller creature, the merrow pulls the target up to 15 feet straight toward itself."
-            , reason = "unsupported_action_shape"
-            }
+        , T.executable { procedureOrdinal = 4, procedure = T.meleeOrRangedAttack { name = "Harpoon", attackAbility = "str", attackBonus = +6, reachFeet = 5, rangeFeet = { normal = 20, long = 60 }, thrownWeapon = None T.ThrownWeapon, onHit = { first = T.damage { damageType = "piercing", dice = 2, dieSize = 6, flat = Some +4, static = 11 }, rest = [ T.pullTarget { distance = T.upToFeet 15, maxCreatureSize = Some "large" } ] } } }
         ]
       , traits =
         [ T.trait

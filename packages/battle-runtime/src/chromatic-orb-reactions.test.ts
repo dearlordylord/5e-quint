@@ -170,10 +170,11 @@ function orbAnswers(chain: readonly ChainStep[]) {
             holeId: hole.holeId,
             value:
               attack === undefined || redirectedTo === undefined
-                ? { saveSucceeded: true as const }
+                ? { succeeded: true, withoutRoll: true as const }
                 : {
-                    saveSucceeded: false as const,
-                    outcome: {
+                    succeeded: false,
+                    withoutRoll: true as const,
+                    failedOutcome: {
                       kind: "newTarget" as const,
                       targetId: redirectedTo,
                       replacementTargetKind: "attackRoll" as const,

@@ -237,7 +237,8 @@ function positionChanged(call) {
   let changed = false;
   const visit = (value) => {
     if (!value || typeof value !== "object") return;
-    if (value.kind === "pushed" && value.distanceFeet > 0) changed = true;
+    if (["pushed", "pulled"].includes(value.kind) && value.distanceFeet > 0)
+      changed = true;
     for (const child of Object.values(value)) visit(child);
   };
   visit(fill);
