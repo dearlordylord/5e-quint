@@ -20,6 +20,7 @@ import {
   sorcererLevelGain,
   unitChoiceSourceKey,
   unitChoiceSourceUnitId,
+  warlockLevelGain,
   weaponMasteryLevelGain,
   type CharacterBuild,
   type CharacterBuildAdvancementIssue,
@@ -29,6 +30,7 @@ import {
   type CharacterBuildListPreparedSpellcastingLevelGain,
   type CharacterBuildProficiencies,
   type CharacterBuildSpellSlotPools,
+  type CharacterBuildWarlockPactMagicLevelGain,
   type CreationFill,
   type CreationHole,
   type UnitCatalog,
@@ -40,6 +42,7 @@ import {
   CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
   CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
   SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
   WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
 } from "./phase1-manifest.ts";
@@ -470,7 +473,8 @@ const isClassCantripSource = isClassSource(CLASS_CANTRIP_CHOICE_KEY);
 function preparedSpellcastingGain(
   scenario: ClassLevelPathScenario,
   decisions: ClassLevelDecisions,
-): CharacterBuildListPreparedSpellcastingLevelGain {
+): CharacterBuildListPreparedSpellcastingLevelGain &
+  Pick<CharacterBuildWarlockPactMagicLevelGain, "gainedCantrips"> {
   const [replacement, ...extraReplacements] = decisions.replacements ?? [];
   if (extraReplacements.length > 0)
     throw new Error("A level gain replaces at most one prepared spell.");
@@ -522,11 +526,23 @@ function gainedMetamagicOptions(
   return decision?.optionIds;
 }
 
+function gainedInvocations(decisions: ClassLevelDecisions) {
+  return decisions.choices
+    .filter(({ choiceKey }) => choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY)
+    .flatMap(({ optionIds }) =>
+      optionIds.map((invocationId) => ({
+        kind: "nonRepeatable" as const,
+        invocationId,
+      })),
+    );
+}
+
 const TRANSLATED_CHOICE_KEYS: readonly UnitChoiceKey[] = [
   CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
   WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
   SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
 ];
 
 function classLevelPathGain(
@@ -586,6 +602,17 @@ function classLevelPathGain(
       (gain) => ({ ...gain, ...gainedChoices }),
     );
   }
+  if (scenario.table[level].spellcasting.kind === "pact")
+    return Result.map(
+      warlockLevelGain({
+        unitLibrary,
+        classUnitId,
+        hitPointRule,
+        pactMagic: preparedSpellcastingGain(scenario, decisions),
+        gainedInvocations: gainedInvocations(decisions),
+      }),
+      (gain) => ({ ...gain, ...gainedChoices }),
+    );
   if (!listPrepared)
     return Result.succeed({
       tag: "classLevelGain",

@@ -261,7 +261,7 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
     "a Land Druid 10 takes half the damage of its land's type, moves the Resistance with a Long Rest and can't be Poisoned",
     { timeout: 120_000 },
     () =>
-      Table.playSaved(surface, undefined, async (table) => {
+      Table.openSaved(surface, async (table) => {
         const rest = rests(surface, table);
         const druid = await landDruid(table);
         await gainsLevel(
@@ -333,7 +333,7 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
     "a Fiend Warlock 10 chooses at its first rest, takes half of that damage, answers the hit with Hellish Rebuke and chooses again",
     { timeout: 120_000 },
     () =>
-      Table.playSaved(surface, undefined, async (table) => {
+      Table.openSaved(surface, async (table) => {
         const rest = rests(surface, table);
         const warlock = await fiendWarlock(table);
         await gainsLevel(

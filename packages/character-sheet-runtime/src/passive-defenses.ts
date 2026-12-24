@@ -66,7 +66,10 @@ const EMPOWERED_EVOCATION_UNIT_ID = authoredUnitId(
   "wizard_empowered_evocation",
 );
 const AURA_OF_COURAGE_CONDITION_IMMUNITIES = ["frightened"] as const;
-const FIENDISH_RESILIENCE_DAMAGE_TYPES = DAMAGE_TYPES.filter(
+const FIENDISH_RESILIENCE_DAMAGE_TYPES: readonly Exclude<
+  DamageType,
+  "force"
+>[] = DAMAGE_TYPES.filter(
   (damageType): damageType is Exclude<DamageType, "force"> =>
     damageType !== "force",
 );
@@ -94,6 +97,24 @@ export function fiendishResilienceFromInput(
     );
   }
   return fiendishResilienceSelection(input.fiendishResilience.damageType);
+}
+
+/**
+ * The damage types a build's Fiendish Resilience can resist, or undefined for
+ * a build without the feature.
+ */
+export function fiendishResilienceDamageTypeChoicesForBuild(input: {
+  readonly build: Pick<CharacterBuild, "progression" | "features">;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  typeof FIENDISH_RESILIENCE_DAMAGE_TYPES | undefined,
+  CharacterSheetIssue
+> {
+  return Result.map(
+    ownedClassFeature(input, FIENDISH_RESILIENCE_UNIT_ID),
+    (feature) =>
+      feature === undefined ? undefined : FIENDISH_RESILIENCE_DAMAGE_TYPES,
+  );
 }
 
 export function fiendishResilienceAfterShortRest(input: {

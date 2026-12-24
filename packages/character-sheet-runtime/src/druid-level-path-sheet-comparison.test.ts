@@ -7,12 +7,14 @@ import {
 import { expectClassLevelSheetsAgree } from "./class-level-path-sheet-comparison.test-support.ts";
 import { unitLibrary } from "./test-support.test-support.ts";
 
+const DRUID_SHEET = {
+  druidCircleLand: { land: "temperate" },
+  druidWildShapeKnownFormStatBlockIds: druidLevelEightKnownFormStatBlockIds,
+} as const;
+
 test("Druid 9 and 10 sheets agree on proficiency bonus and resource maximums whether created directly or advanced from 8", () => {
   expectClassLevelSheetsAgree(druidLevelPathScenario, unitLibrary, {
-    sheetState: {
-      druidCircleLand: { land: "temperate" },
-      druidWildShapeKnownFormStatBlockIds: druidLevelEightKnownFormStatBlockIds,
-    },
+    sheetInputs: { 9: DRUID_SHEET, 10: DRUID_SHEET },
     resourceMaximums: {
       // SRD 5.2.1 Druid table: 3 Wild Shape uses at 9 and 10
       // (classes.md:3264, 3283). Natural Recovery casts a Circle spell without

@@ -215,7 +215,7 @@ const CLASS_LEVEL_FRONTIERS = [
   },
   {
     classUnitId: authoredUnitId("class_warlock"),
-    throughClassLevel: characterClassLevel(8),
+    throughClassLevel: characterClassLevel(10),
   },
   {
     classUnitId: authoredUnitId(WIDTH_CLASS_WIZARD_UNIT_ID),

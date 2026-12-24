@@ -448,7 +448,7 @@ function catalogWithUnit(replacement: UnitRecord): UnitCatalog {
 }
 
 // SRD 5.2.1 classes.md:9034-9235, Eldritch Invocation Options: the Warlock level
-// that each invocation needs, through level 8. Lessons of the First Ones (level
+// that each invocation needs, through level 10. Lessons of the First Ones (level
 // 2) is left out on purpose.
 const OFFERED_FROM_WARLOCK_LEVEL: Readonly<Record<number, readonly string[]>> =
   {
@@ -480,6 +480,7 @@ const OFFERED_FROM_WARLOCK_LEVEL: Readonly<Record<number, readonly string[]>> =
       "thirsting_blade",
     ],
     7: ["whispers_of_the_grave"],
+    9: ["gift_of_the_protectors", "lifedrinker", "visions_of_distant_realms"],
   };
 
 const levelFourDecisions: WarlockDecisions = {
@@ -490,7 +491,7 @@ const levelFourDecisions: WarlockDecisions = {
 };
 
 describe("Warlock creation Eldritch Invocations", () => {
-  // SRD 5.2.1 classes.md:8756-8838, the Invocations column of Warlock Features.
+  // SRD 5.2.1 classes.md:8756-8858, the Invocations column of Warlock Features.
   test.each([
     { level: 1, count: 1 },
     { level: 2, count: 3 },
@@ -500,12 +501,19 @@ describe("Warlock creation Eldritch Invocations", () => {
     { level: 6, count: 5 },
     { level: 7, count: 6 },
     { level: 8, count: 6 },
+    { level: 9, count: 7 },
+    { level: 10, count: 7 },
   ])(
     "offers a Warlock created at level $level what the SRD allows there",
     ({ level, count }) => {
       const hole = openInvocationHole(
         draftAskingOnlyInvocations(level, {
-          [cantripsKey]: ["eldritch_blast", "mage_hand", "minor_illusion"],
+          [cantripsKey]: [
+            "eldritch_blast",
+            "mage_hand",
+            "minor_illusion",
+            "prestidigitation",
+          ],
         }),
       );
 

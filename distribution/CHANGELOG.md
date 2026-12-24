@@ -38,6 +38,11 @@
   `characterSheetPassiveDefenseProjection`, which reads rest choices, Aura of
   Courage and worn items. The Nature's Ward record
   (`druid_natures_ward`) now carries the Resistance of each land.
+- Fixed: `finalize_character` couldn't finish a Fiend Warlock 10, whose sheet
+  needs the damage type Fiendish Resilience resists. It now asks for it in the
+  new `fiendishResilience` argument, `{ damageType }` of any type but Force,
+  when the build has the feature, as it asks for `druidCircleLand`.
+  `fiendishResilienceDamageTypeChoicesForBuild` lists the choices.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight, Large Form or Stonecunning outside a battle:
   `spendCharacterSheetLimitedUse` in the SDK, the operation `spendLimitedUse`
