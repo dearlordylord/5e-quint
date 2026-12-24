@@ -5312,7 +5312,7 @@ export function resolveEndTurnCommand(
 /**
  * The turn boundary's result as its command's own. Before any Reaction window a
  * question shows the battle the command was given in; after one, the battle as
- * the turn boundary goes on in it.
+ * the turn boundary goes on in it. What a window asks isn't the command's.
  */
 function resolveForParent(
   parent: ReplayParentContinuation,
@@ -5321,6 +5321,7 @@ function resolveForParent(
 ): BattleResolutionResult {
   const windowsBefore = run.windowsPassed;
   const result = resolve();
+  if (run.stoppedAtWindow) return result;
   return projectReplayChildResult(
     run.windowsPassed === windowsBefore || result.tag !== "needsHoles"
       ? parent

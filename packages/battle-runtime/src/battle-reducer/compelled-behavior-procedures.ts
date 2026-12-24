@@ -400,9 +400,8 @@ function compelledMovementOpportunityAttacks(
 }
 
 export function resolveCompelledBehaviorFollowUp(
-  input: AdmittedBattleResolutionInput & {
-    readonly subject: CompelledBehaviorFollowUpSubject;
-  } & CompelledBehaviorReplayRoute,
+  input: BattleResolutionInputForSubject<CompelledBehaviorFollowUpSubject> &
+    CompelledBehaviorReplayRoute,
 ): BattleResolutionResult {
   return Match.value(input.subject).pipe(
     Match.when({ command: "executeCompelledGrovel" }, (subject) =>

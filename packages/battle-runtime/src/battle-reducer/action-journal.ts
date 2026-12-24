@@ -176,6 +176,7 @@ export class ActionJournalRun {
   private passedWindows = 0;
   private waiting = false;
   private asking = false;
+  private stopped = false;
   private objectOutcomes: BattleObjectOutcomeAccumulation | undefined;
 
   private readonly toRun: ActionJournalToRun;
@@ -219,6 +220,11 @@ export class ActionJournalRun {
 
   get battleBefore(): BattleState {
     return this.toRun.journal.before;
+  }
+
+  /** Whether the run ends at a window: its result is the window's, as it is. */
+  get stoppedAtWindow(): boolean {
+    return this.stopped;
   }
 
   /** How many windows the run has gone through so far. */
@@ -366,6 +372,7 @@ export class ActionJournalRun {
   }
 
   private stop(result: BattleResolutionResult): ActionJournalWindowOutcome {
+    this.stopped = true;
     return { tag: "stopped", result };
   }
 }
