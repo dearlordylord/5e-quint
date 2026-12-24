@@ -31,6 +31,7 @@ import {
   snapshotBattle,
   type BattleState,
   type BattleSubject,
+  type CombatantId,
 } from "./index.ts";
 import {
   afterMultiattack,
@@ -514,7 +515,82 @@ describe("battle runtime: what a Stat Block attack can target while it holds a c
 });
 
 describe("battle runtime: a saved battle with a Stat Block attack's grapple", () => {
-  const session = battleSessionWith("giant_crocodile");
+  const session = battleSessionWith("giant_crocodile", {
+    others: [monster("berserker", secondTargetId, 9)],
+  });
+  const holding = battleAfterAttack({
+    state: session.state,
+    attackName: "Bite",
+  });
+  const [link] = holding.grapples;
+  if (link === undefined || !("attackProcedureRef" in link)) {
+    throw new Error("Expected the Bite's grapple.");
+  }
+  const { conditionWhileGrappled: _restrained, ...unrestrained } = link;
+
+  test("reads back with the grapple, which still limits the Bite", () => {
+    const restored = Result.getOrThrow(readBack(session, holding));
+
+    expect(restored.grapples).toEqual(holding.grapples);
+    expect(combatantHasCondition(restored, "restrained")).toBe(true);
+    const nextTurn = { ...session.state, grapples: restored.grapples };
+    expect(offeredTargets(nextTurn, "Bite")).toEqual([fighterId]);
+    expect(offeredTargets(nextTurn, "Tail")).toEqual([secondTargetId]);
+  });
+
+  test.each<readonly [string, BattleState["grapples"]]>([
+    [
+      "held by an attack that doesn't grapple",
+      [
+        {
+          ...link,
+          attackProcedureRef: attackSubject(session.state, "Tail").procedureRef,
+        },
+      ],
+    ],
+    [
+      "held by a creature without the attack",
+      [{ ...link, grapplerId: secondTargetId }],
+    ],
+    ["at another reach", [{ ...link, reachFeet: movementFeet(30) }]],
+    ["without the attack's Restrained", [unrestrained]],
+    [
+      "that holds more creatures than the attack can",
+      [link, { ...link, targetId: secondTargetId }],
+    ],
+  ])("is refused with a grapple %s", (_defect, grapples) => {
+    expect(Result.isFailure(readBack(session, { ...holding, grapples }))).toBe(
+      true,
+    );
+  });
+
+  test("reads back with as many creatures as two claws hold, and no more", () => {
+    const crab = battleSessionWith("giant_crab", {
+      others: [
+        monster("berserker", secondTargetId, 9),
+        monster("berserker", thirdTargetId, 8),
+      ],
+    });
+    const clawed = battleAfterAttack({
+      state: crab.state,
+      attackName: "Claw",
+    });
+    const heldBy = (...targetIds: readonly CombatantId[]): BattleState => ({
+      ...clawed,
+      grapples: targetIds.flatMap((targetId) =>
+        clawed.grapples.map((claw) => ({ ...claw, targetId })),
+      ),
+    });
+
+    expect(
+      Result.isSuccess(readBack(crab, heldBy(fighterId, secondTargetId))),
+    ).toBe(true);
+    expect(
+      Result.isSuccess(
+        readBack(crab, heldBy(fighterId, secondTargetId, thirdTargetId)),
+      ),
+    ).toBe(false);
+  });
 
   test.each([
     ["holds half a creature", { creatureLimit: 0.5 }],

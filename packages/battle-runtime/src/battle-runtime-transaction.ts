@@ -111,6 +111,7 @@ import {
   spellProcedureBoundToOccurrenceSource,
 } from "./battle-reducer/spell-active-effect-binding.ts";
 import { spellEndTargetStateLethargyOwnershipIsValid } from "./battle-reducer/spell-end-target-state.ts";
+import { savedStatBlockGrappleIssue } from "./battle-reducer/stat-block-grapple.ts";
 import { optionalProperty } from "./optional-property.ts";
 import {
   chainedSpellAttackRollHoleId,
@@ -1805,6 +1806,9 @@ function validateRetainedSession(
     yield* validateRetainedLiveScopes(retained);
     yield* validateRetainedScopeCursors(retained);
     yield* validateRetainedProcedureBindings(retained);
+    // Reads the grapplers' attacks, which the checks above have admitted.
+    const grappleIssue = savedStatBlockGrappleIssue(retained.state);
+    if (grappleIssue !== null) return yield* Result.fail(grappleIssue);
     const deferredMarkedIssue = retainedDeferredMarkedDamageIssue(
       retained.state,
     );
