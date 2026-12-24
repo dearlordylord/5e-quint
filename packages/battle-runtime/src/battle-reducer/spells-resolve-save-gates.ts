@@ -471,7 +471,8 @@ function saveMetamagicSelectionState(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
-  const holes: SaveMetamagicSelectionHole[] = [];
+  let carefulSpellHole: SaveMetamagicSelectionHole | undefined;
+  let heightenedSpellHole: SaveMetamagicSelectionHole | undefined;
   const carefulSpellProtectedTargetIds =
     includesCareful && targeting.kind === "singleCombatant"
       ? fromNullishOr(input.targetId)
@@ -495,7 +496,7 @@ function saveMetamagicSelectionState(input: {
       input.invocation,
     );
     if (metamagicSelectionFills.carefulSpellProtectedTargetIds === undefined) {
-      const _holeCount: number = holes.push(hole);
+      carefulSpellHole = hole;
     } else {
       const issue = creatureSelectionIssue(
         hole,
@@ -534,7 +535,7 @@ function saveMetamagicSelectionState(input: {
       input.invocation,
     );
     if (metamagicSelectionFills.heightenedSpellTargetId === undefined) {
-      const _holeCount: number = holes.push(hole);
+      heightenedSpellHole = hole;
     } else {
       const issue = creatureSelectionIssue(
         { minTargets: 1, maxTargets: 1, choices: hole.choices },
@@ -543,6 +544,9 @@ function saveMetamagicSelectionState(input: {
       if (issue !== null) return { tag: "invalid", message: issue };
     }
   }
+  const holes = [carefulSpellHole, heightenedSpellHole].filter(
+    (hole) => hole !== undefined,
+  );
   return isReadonlyArrayNonEmpty(holes)
     ? { tag: "needsHoles", holes }
     : {
