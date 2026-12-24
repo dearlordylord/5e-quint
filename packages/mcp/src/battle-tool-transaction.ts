@@ -16,11 +16,8 @@ import { Result, Match, Option } from "effect";
 
 import { publishAdminProjectionBestEffort } from "./admin-mirror.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
-import {
-  attackTargetDistanceMessageForSelection,
-  battleToolNames,
-  type BattleToolCall,
-} from "./battle-tool-input.ts";
+import { attackTargetDistanceMessageForSelection } from "./attack-target-distance-message.ts";
+import { battleToolNames, type BattleToolCall } from "./battle-tool-input.ts";
 import { BattleResolutionOutputSchema } from "./battle-tool-output.ts";
 import {
   battleMechanicsEnvelopeForSession,
