@@ -120,9 +120,9 @@ describe("Bard 9: direct creation matches advancing from 8", () => {
 });
 
 describe("Bard 10 direct creation: Magical Secrets", () => {
-  test.todo(
-    "replace with expectClassLevelPathsAgree through 10 once advancement gains the fourth cantrip (dearlordylord/5e-quint#1102)",
-  );
+  test("both paths agree through 10, including the fourth cantrip, before and after retain/restore", () => {
+    expectClassLevelPathsAgree(bardThroughTen, unitLibrary, 10);
+  });
 
   test.each(["fireball", "cone_of_cold"])(
     "prepares %s and Revivify as Bard spells, matching advancement",
