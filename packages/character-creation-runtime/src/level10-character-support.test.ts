@@ -12,11 +12,18 @@ import {
 } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 import { classSpellListForClassName } from "@dnd/surface/surface/unit-catalog-core";
-import { buildFor } from "./repeated-feat-grants.test-support.ts";
+import {
+  buildFor,
+  listPreparedSpellGainForNextLevel,
+  preparedSpellsFor,
+  unpreparedListSpellsForNextLevel,
+} from "./repeated-feat-grants.test-support.ts";
 
 import {
   advanceCharacterBuildClassLevel,
   characterBuildProficiencies,
+  characterBuildSorcererMetamagicFacts,
+  sorcererLevelGain,
   restoreCharacterBuild,
   retainCharacterBuild,
   classUnitId,
@@ -24,6 +31,8 @@ import {
   finalizeCharacterDraft,
   parseUnitChoiceSourceKey,
   unitChoiceSourceKey,
+  type CharacterBuild,
+  type CharacterBuildListPreparedSpellcastingLevelGain,
   type CreationChoiceOptionId,
 } from "./index.ts";
 import {
@@ -51,6 +60,8 @@ export const bardMagicalSecretsLevelTenSpellAccessTestName =
   "Bard Magical Secrets widens level-10 prepared-spell gains and replacements";
 export const bardMagicalSecretsLevelTenSpellAccessGateTestName =
   "Bard level-10 advancement still rejects spells outside Magical Secrets lists";
+export const sorcererLevelTenJointGainTestName =
+  "Sorcerer 8 to 10 advancement accepts prepared-spell and Metamagic gains together";
 export const rogueAbilityScoreImprovementLevelTenTestName =
   "Rogue level-10 Ability Score Improvement finalizes through the existing repeated feat-choice owner";
 
@@ -135,6 +146,193 @@ describe("Level 10 character support", () => {
       _tag: "Failure",
       failure: { code: "invalidListPreparedSpellChoice", spellId: "hex" },
     });
+  });
+
+  test(sorcererLevelTenJointGainTestName, () => {
+    const sorcerer = classUnitId(authoredUnitId("class_sorcerer"));
+    const levelEight = buildFor("sorcerer", 8);
+    const levelNine = expectRight(
+      advanceCharacterBuildClassLevel({
+        build: levelEight,
+        unitLibrary,
+        levelGain: {
+          tag: "classLevelGainWithListPreparedSpellcasting",
+          classUnitId: sorcerer,
+          hitPointRule: { tag: "fixedHigherLevelGain" },
+          preparedSpellcasting: listPreparedSpellGainForNextLevel({
+            build: levelEight,
+            unitLibrary,
+            classUnitId: sorcerer,
+          }),
+        },
+      }),
+    );
+    const knownOptions: readonly string[] =
+      sorcererMetamagicOptionIds(levelNine);
+    expect(knownOptions).toHaveLength(2);
+    const [newOption, otherNewOption] = (
+      [
+        "sorcerer_careful_spell",
+        "sorcerer_distant_spell",
+        "sorcerer_empowered_spell",
+        "sorcerer_extended_spell",
+        "sorcerer_heightened_spell",
+      ] as const
+    ).filter((optionId) => !knownOptions.includes(optionId));
+    if (newOption === undefined || otherNewOption === undefined)
+      throw new Error(
+        "The Sorcerer fixture needs two unknown Metamagic options.",
+      );
+    const sorcererSpells = (build: CharacterBuild) =>
+      preparedSpellsFor({ build, unitLibrary, classUnitId: sorcerer });
+    const levelNineSpells = sorcererSpells(levelNine);
+    const [gainedSpell, selectedSpellId] = unpreparedListSpellsForNextLevel({
+      build: levelNine,
+      unitLibrary,
+      classUnitId: sorcerer,
+    });
+    const [replaceSpellId] = levelNineSpells;
+    if (
+      gainedSpell === undefined ||
+      replaceSpellId === undefined ||
+      selectedSpellId === undefined
+    )
+      throw new Error("The Sorcerer fixture needs spare prepared spells.");
+    const advanceTen = (input: {
+      readonly preparedSpellcasting?: CharacterBuildListPreparedSpellcastingLevelGain;
+      readonly gainedOptions: readonly string[];
+    }) =>
+      advanceCharacterBuildClassLevel({
+        build: levelNine,
+        unitLibrary,
+        levelGain: expectRight(
+          sorcererLevelGain({
+            unitLibrary,
+            classUnitId: sorcerer,
+            hitPointRule: { tag: "fixedHigherLevelGain" },
+            gainedOptions: input.gainedOptions,
+            ...(input.preparedSpellcasting === undefined
+              ? {}
+              : { preparedSpellcasting: input.preparedSpellcasting }),
+          }),
+        ),
+      });
+    const levelNineSnapshot = structuredClone(levelNine);
+
+    const levelTen = expectRight(
+      advanceTen({
+        preparedSpellcasting: {
+          gainedPreparedSpells: [gainedSpell],
+          preparedSpellReplacement: { replaceSpellId, selectedSpellId },
+        },
+        gainedOptions: [newOption, otherNewOption],
+      }),
+    );
+
+    expect(sorcererMetamagicOptionIds(levelTen)).toEqual([
+      ...knownOptions,
+      newOption,
+      otherNewOption,
+    ]);
+    expect(sorcererSpells(levelTen)).toEqual([
+      ...levelNineSpells.map((spellId) =>
+        spellId === replaceSpellId ? selectedSpellId : spellId,
+      ),
+      gainedSpell,
+    ]);
+    expect(sorcererSpells(levelTen)).toHaveLength(15);
+    expect(levelTen.spellcasting?.slotPools.spellcasting?.slots).toEqual([
+      { spellLevel: 1, count: 4 },
+      { spellLevel: 2, count: 3 },
+      { spellLevel: 3, count: 3 },
+      { spellLevel: 4, count: 3 },
+      { spellLevel: 5, count: 2 },
+    ]);
+    expect(
+      expectRight(
+        restoreCharacterBuild({
+          retained: expectRight(
+            retainCharacterBuild({ build: levelTen, unitLibrary }),
+          ),
+          unitLibrary,
+        }),
+      ),
+    ).toEqual(levelTen);
+
+    const rejected = [
+      {
+        input: {
+          preparedSpellcasting: { gainedPreparedSpells: [gainedSpell] },
+          gainedOptions: [knownOptions[0] ?? newOption, newOption],
+        },
+        failure: { code: "duplicateSorcererMetamagicOption" },
+      },
+      {
+        input: {
+          preparedSpellcasting: { gainedPreparedSpells: [gainedSpell] },
+          gainedOptions: [newOption],
+        },
+        failure: {
+          code: "invalidSorcererMetamagicGainCount",
+          expectedGains: 2,
+          actualGains: 1,
+        },
+      },
+      {
+        input: { gainedOptions: [newOption, otherNewOption] },
+        failure: {
+          code: "invalidListPreparedSpellGainCount",
+          expectedGains: 1,
+          actualGains: 0,
+        },
+      },
+      {
+        input: {
+          preparedSpellcasting: {
+            gainedPreparedSpells: [gainedSpell, selectedSpellId],
+          },
+          gainedOptions: [newOption, otherNewOption],
+        },
+        failure: {
+          code: "invalidListPreparedSpellGainCount",
+          expectedGains: 1,
+          actualGains: 2,
+        },
+      },
+      {
+        input: {
+          preparedSpellcasting: {
+            gainedPreparedSpells: [authoredUnitId("cure_wounds")],
+          },
+          gainedOptions: [newOption, otherNewOption],
+        },
+        failure: {
+          code: "invalidListPreparedSpellChoice",
+          spellId: "cure_wounds",
+        },
+      },
+      {
+        input: {
+          preparedSpellcasting: {
+            gainedPreparedSpells: [gainedSpell],
+            preparedSpellReplacement: {
+              replaceSpellId: selectedSpellId,
+              selectedSpellId: replaceSpellId,
+            },
+          },
+          gainedOptions: [newOption, otherNewOption],
+        },
+        failure: {
+          code: "missingListPreparedSpellReplacement",
+          spellId: selectedSpellId,
+        },
+      },
+    ];
+    for (const { input, failure } of rejected) {
+      expect(advanceTen(input)).toMatchObject({ _tag: "Failure", failure });
+    }
+    expect(levelNine).toEqual(levelNineSnapshot);
+    expect(sorcererMetamagicOptionIds(levelNine)).toEqual(knownOptions);
   });
 
   test(rogueAbilityScoreImprovementLevelTenTestName, () => {
@@ -288,6 +486,14 @@ function bardLevelNineBuild() {
   );
   expect(restored).toEqual(next);
   return restored;
+}
+
+function sorcererMetamagicOptionIds(build: CharacterBuild) {
+  return (
+    expectRight(
+      characterBuildSorcererMetamagicFacts({ build, unitLibrary }),
+    )?.knownOptions.map(({ optionId }) => optionId) ?? []
+  );
 }
 
 function expectRight<T, E>(result: Result.Result<T, E>): T {
