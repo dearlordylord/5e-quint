@@ -187,13 +187,21 @@ export function battleHoleAcceptsFill(
     holeKind === fillKind ||
     (holeKind === "spellcastingAbilityCheck" && fillKind === "abilityCheck") ||
     (fillKind === "notTaken" && battleHoleAcceptsNotTaken(hole)) ||
-    (fillKind === "objectTargetChoice" && acceptsObjectTarget(hole))
+    (hole.kind === "targetChoice" && targetQuestionAcceptsFill(hole, fill))
   );
 }
 
-function acceptsObjectTarget(hole: BattleHole): boolean {
+/** What answers a creature target question besides a creature. */
+function targetQuestionAcceptsFill(
+  hole: BattleTargetChoiceHole,
+  fill: BattleFill,
+): boolean {
+  if (fill.kind === "objectTargetChoice")
+    return hole.attack?.acceptsObjectTarget === true;
   return (
-    hole.kind === "targetChoice" && hole.attack?.acceptsObjectTarget === true
+    hole.acceptsDecline === true &&
+    fill.kind === "unitFeatureDecision" &&
+    fill.value === "decline"
   );
 }
 

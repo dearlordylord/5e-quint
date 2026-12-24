@@ -10,6 +10,7 @@ import {
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
+  NO_TARGET_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
@@ -38,7 +39,13 @@ export function tableFactInputInstructions(
       ? [COMPELLED_ROUTE_INSTRUCTION]
       : []),
     ...(battleHoleAcceptsNotTaken(hole) ? [NOT_TAKEN_INSTRUCTION] : []),
+    ...(targetQuestionAcceptsDecline(hole) ? [NO_TARGET_INSTRUCTION] : []),
   ];
+}
+
+/** Whether a use that was already chosen can still be declined here, for want of a target. */
+export function targetQuestionAcceptsDecline(hole: BattleHole): boolean {
+  return hole.kind === "targetChoice" && hole.acceptsDecline === true;
 }
 
 /** What a spell's question for its targets asks of the table. */

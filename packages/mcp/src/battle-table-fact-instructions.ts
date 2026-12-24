@@ -30,6 +30,10 @@ export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
 export const SPELL_LEAP_INSTRUCTION =
   "When a hole has spellLeapTargetSpatialFactRequest, the spell leaps to a creature within that request's rangeFeet of previousTargetId and not behind Total Cover from it; the spellTarget fact's distanceFeet is still the caster's exact distance, and here it can exceed the spell's rangeFeet. The caster can name itself. If no other creature can be leapt to, answer the hole with noLeapTargetRequest beside it instead: copy that object as the only spatialFacts entry. The spell then ends and keeps what it did.";
 
+/** Cleave, Horde Breaker and Deflect Attacks' redirect (SRD 5.2.1) once their use is chosen. */
+export const NO_TARGET_INSTRUCTION =
+  "When hole.acceptsDecline is true, this is the target of a use that was already chosen. If no creature can be the target, for example because the others are too far away, answer with the fill {kind: unitFeatureDecision, holeId: this hole's holeId, value: decline} instead of a target: the use counts as declined, nothing is spent, and the battle goes on.";
+
 /** A readied spell whose target the table places at its release (SRD 5.2.1 "Ready [Action]"). */
 export const IMPOSSIBLE_READIED_SPELL_INSTRUCTION =
   "When endsReactionIfImpossible is true in hole.spellTargetSpatialFactRequest or hole.spellObjectTargetSpatialFactRequest, a readied spell is being released: report the chosen target's distanceFeet and cover as they are now. A distance beyond rangeFeet, or cover total, is a valid answer: it ends the release with no effect, the Reaction stays unspent, the spell stays readied with its Concentration, and the battle goes on. If the caster chooses another target instead, name that one. When a spellTargetAllocation says it and no creature can be a target, the answer is value.allocations [] with spatialFacts []: it ends the release the same way.";

@@ -688,10 +688,52 @@ function processParsedTargetChoiceFill(input: {
   });
 }
 
+type UseDecisionWithTargetQuestion =
+  | "weaponMasteryCleaveDecision"
+  | "huntersPreyHordeBreakerDecision"
+  | "attackDamageReductionRedirectDecision";
+
+/** The uses whose target question takes a decline, by that question. */
+const DECISION_DECLINED_AT_TARGET_HOLE: ReadonlyMap<
+  BattleFill["holeId"],
+  UseDecisionWithTargetQuestion
+> = new Map([
+  [WEAPON_MASTERY_CLEAVE_TARGET_HOLE_ID, "weaponMasteryCleaveDecision"],
+  [
+    HUNTERS_PREY_HORDE_BREAKER_TARGET_HOLE_ID,
+    "huntersPreyHordeBreakerDecision",
+  ],
+  [
+    ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
+    "attackDamageReductionRedirectDecision",
+  ],
+]);
+
+/**
+ * A chosen use with nobody to target counts as declined, as if its own
+ * decision had said so: nothing is spent, and no later answer of the use fits.
+ */
+function declineUseWithoutTarget(
+  fill: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>,
+  usedDecision: UseDecisionWithTargetQuestion,
+  context: SelectedAttackFillContext,
+): SelectedAttackFillProcessingResult {
+  const decision = context[usedDecision];
+  if (fill.value !== "decline" || decision?.value !== "use")
+    return selectedAttackFillError(
+      "Only a chosen use can be declined at its target question.",
+    );
+  context[usedDecision] = { ...decision, value: "decline" };
+  return null;
+}
+
 function processUnitFeatureDecisionFill(
   fill: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
+  const usedDecision = DECISION_DECLINED_AT_TARGET_HOLE.get(fill.holeId);
+  if (usedDecision !== undefined)
+    return declineUseWithoutTarget(fill, usedDecision, context);
   if (
     fill.holeId ===
     ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID

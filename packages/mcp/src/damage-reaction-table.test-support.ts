@@ -20,6 +20,9 @@ export const OGRE = "ogre";
 export const SECOND_OGRE = "second-ogre";
 export const SATYR = "satyr";
 export const FIGHTER = "fighter";
+export const MONK = "monk";
+export const RANGER = "ranger";
+export const DRAGONBORN = "dragonborn";
 
 export const CASTER = "caster";
 export const WARLOCK = "warlock";
@@ -56,7 +59,11 @@ const PlayedSchema = Schema.Struct({
             Schema.Array(
               Schema.Struct({
                 choice: Schema.optionalKey(
-                  Schema.Struct({ subject: Schema.optionalKey(JsonSchema) }),
+                  Schema.Struct({
+                    subject: Schema.optionalKey(JsonSchema),
+                    modifier: Schema.optionalKey(JsonSchema),
+                    initialHoles: Schema.optionalKey(Schema.Array(JsonSchema)),
+                  }),
                 ),
               }),
             ),
@@ -70,8 +77,20 @@ const PlayedSchema = Schema.Struct({
               hp: Schema.Number,
               reactionAvailable: Schema.Boolean,
               movement: Schema.Struct({ speedFeet: Schema.Number }),
+              origin: Schema.Struct({
+                heroicInspiration: Schema.optionalKey(
+                  Schema.Struct({ tag: Schema.String }),
+                ),
+                resources: Schema.optionalKey(Schema.Array(JsonSchema)),
+              }),
             }),
           ),
+          turn: Schema.Struct({
+            weaponMasteryCleaveAttackersUsedThisTurn: Schema.Array(
+              Schema.String,
+            ),
+            huntersPreyHordeBreakerUsedThisTurn: Schema.Array(JsonSchema),
+          }),
         }),
       }),
       result: Schema.optionalKey(
@@ -99,11 +118,21 @@ const TakesReactionSchema = Schema.Struct({
   }),
 });
 
+const OtherSubjectPendingSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      details: Schema.Struct({ pendingSubject: JsonSchema }),
+    }),
+  }),
+});
+
 /** A battle, and the saved sheets its characters return to when it ends. */
 export type Battle = {
   readonly session: BattleRuntimeSession;
   readonly sheets: readonly CharacterSheet[];
 };
+
+const ATTACK_REDUCTION = "attackDamageReduction";
 
 /** A host that plays one battle through an MCP client. */
 export class Table {
@@ -194,12 +223,21 @@ export class Table {
   }
 
   /** Sends an answer to an open question as this surface does. */
-  answer(replaySubject: Json | undefined, fill: Json) {
+  async answer(replaySubject: Json | undefined, fill: Json): Promise<Played> {
+    if (this.#surface === "chatgpt")
+      return this.played("provide_battle_input", { fill });
     const subject = replaySubject ?? this.#subject;
     this.#subject = subject;
-    return this.#surface === "chatgpt"
-      ? this.played("provide_battle_input", { fill })
-      : this.played("fill_battle_hole", { subject, fill });
+    const { refused, json } = await this.call("fill_battle_hole", {
+      subject,
+      fill,
+    });
+    // A window of what a finished Reaction interrupted: the refusal names it.
+    if (refused && Schema.is(OtherSubjectPendingSchema)(json))
+      this.#subject = json.operation.result.details.pendingSubject;
+    return refused
+      ? this.played("fill_battle_hole", { subject: this.#subject, fill })
+      : Schema.decodeUnknownSync(PlayedSchema)(json);
   }
 
   /**
@@ -299,6 +337,46 @@ export class Table {
     );
   }
 
+  /** The creature hit lowers the damage with its Reaction, by these dice. */
+  async reducesDamage(
+    offered: Played,
+    responderId: string,
+    results: readonly number[],
+    answers: readonly Answer[],
+  ): Promise<Played> {
+    const { decisionHole, choices, replaySubject } =
+      offered.operation.result.envelope.frontier;
+    const choice = choices
+      ?.map((offer) => offer.choice)
+      .find((candidate) => candidate?.modifier?.kind === ATTACK_REDUCTION);
+    if (decisionHole === undefined || choice?.modifier === undefined)
+      throw new Error("No damage reduction is offered.");
+    const fill = {
+      kind: "interruptDecision",
+      holeId: decisionHole.holeId,
+      value: {
+        kind: "resolve",
+        responderId,
+        choice: {
+          kind: "reactionRollOrDamageReduction",
+          procedureRef: choice.modifier.procedureRef,
+          modifierKind: ATTACK_REDUCTION,
+          fills: (choice.initialHoles ?? []).map(({ kind, holeId }) => ({
+            kind,
+            holeId,
+            value: [{ results }],
+          })),
+        },
+      },
+    };
+    return this.settle(
+      this.#surface === "chatgpt"
+        ? await this.played("reduce_attack_damage", { fill })
+        : await this.answer(replaySubject, fill),
+      answers,
+    );
+  }
+
   async endTurn(): Promise<void> {
     await this.act(({ label }) => label === "End Turn", []);
   }
@@ -344,3 +422,9 @@ export const offeredCommands = (played: Played): readonly unknown[] =>
   (played.operation.result.envelope.frontier.choices ?? []).map(
     ({ choice }) => choice?.subject?.command,
   );
+
+/** What of the character's own the battle can spend: its limited uses and Heroic Inspiration. */
+export const spendableOf = (played: Played, id: string) =>
+  played.operation.result.envelope.checkpoint.combatants.find(
+    ({ combatantId: candidate }) => candidate === id,
+  )?.origin;

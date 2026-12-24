@@ -16,6 +16,7 @@ import {
 import { frightenedSourceInputInstructions } from "./frightened-source-input-instructions.ts";
 import { notTakenInputSchemas } from "./not-taken-input-schema.ts";
 import { tableFactInputInstructions } from "./table-fact-input-instructions.ts";
+import { declineAlternatives } from "./decline-at-target-input-schema.ts";
 import { targetSightInstructions } from "./target-sight-input-instructions.ts";
 import { targetInputSchemas } from "./battle-target-input-schema.ts";
 import {
@@ -396,7 +397,13 @@ export function battleInputGuidance(hole: BattleHole) {
       valuePath: "fill" as const,
       fillSchema: omitUnreferencedDefinitions({
         type: "object",
-        ...fillAlternatives(narrowed, distanceFirst),
+        ...fillAlternatives(
+          [
+            ...narrowed,
+            ...declineAlternatives(hole, canonical, canonicalDefinitions),
+          ],
+          distanceFirst,
+        ),
         $defs: definitions,
       }),
       instructions: [

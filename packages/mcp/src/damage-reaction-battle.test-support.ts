@@ -25,6 +25,7 @@ import {
   testUnitChoiceSourceKey,
 } from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
 import {
+  type ClassLevelPathScenario,
   classChoice,
   createClassLevelPathBuild,
 } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
@@ -51,6 +52,7 @@ import {
   type Battle,
   CASTER,
   FIGHTER,
+  type Json,
   OGRE,
   SATYR,
   SECOND_OGRE,
@@ -71,7 +73,37 @@ export const battleOf = (
   ),
 });
 
-const barbarian = (initiative: number, level: 9 | 10 = 10) =>
+/** The path of a character who bought a Longsword. */
+export const buyingLongsword = (scenario: ClassLevelPathScenario) => ({
+  ...scenario,
+  levels: {
+    ...scenario.levels,
+    8: {
+      choices: [
+        ...scenario.levels[8].choices,
+        classChoice(
+          scenario.classUnitId,
+          EQUIPMENT_PURCHASE_CHOICE_KEY,
+        )(["weapon_longsword"]),
+      ],
+    },
+  },
+});
+
+export const longswordFighterScenario = buyingLongsword(
+  fighterLevelPathScenario,
+);
+
+export const ogre = (id: string, initiative: number) =>
+  monsterBattleInput(
+    combatantId(id),
+    initiative,
+    srdStatBlock(statBlockId("stat_block_ogre")),
+  );
+
+export type Builder = Parameters<typeof characterSheet>[0]["build"];
+
+export const barbarian = (initiative: number, level: 9 | 10 = 10) =>
   characterSheet({
     characterIdText: "character:barbarian",
     combatantId: combatantId(BARBARIAN),
@@ -98,22 +130,6 @@ const satyr = (initiative: number) =>
     initiative,
     srdStatBlock(statBlockId("stat_block_satyr")),
   );
-
-const longswordFighterScenario = {
-  ...fighterLevelPathScenario,
-  levels: {
-    ...fighterLevelPathScenario.levels,
-    8: {
-      choices: [
-        ...fighterLevelPathScenario.levels[8].choices,
-        classChoice(
-          unitId("class_fighter"),
-          EQUIPMENT_PURCHASE_CHOICE_KEY,
-        )(["weapon_longsword"]),
-      ],
-    },
-  },
-};
 
 /** A Fighter 10 with a Longsword and Tactical Master beside a Berserker 10. */
 export const tacticalMasterAndBerserker = () =>
@@ -239,13 +255,16 @@ export type ReadiedCantrip = keyof typeof CANTRIP_CASTERS;
 
 /** A caster who knows the cantrip, on its turn before those of two Ogres. */
 export const casterAndTwoOgres = (cantrip: ReadiedCantrip) =>
+  twoOgresAnd(CANTRIP_CASTERS[cantrip]());
+
+export const twoOgresAnd = (build: Builder) =>
   battleOf({
     battleIdText: "battle:readied-spell",
     characters: [
       characterSheet({
         characterIdText: "character:caster",
         combatantId: combatantId(CASTER),
-        build: CANTRIP_CASTERS[cantrip](),
+        build,
         initiative: 20,
         unitLibrary,
       }),
@@ -294,26 +313,31 @@ const greatclubSelection = () =>
     ),
   );
 
+export const tenFeet = (
+  speedKind: "walk" | "fly",
+  threats: readonly Json[],
+): Json => ({
+  speedKind,
+  path: [
+    {
+      distanceFeet: 10,
+      activity: "ordinary",
+      difficultTerrain: "none",
+      movesCloserThroughDirectionalArea: false,
+      draggedGrappledTargetIds: [],
+    },
+  ],
+  provokedOpportunityAttacks: threats,
+});
+
 /** Walks 10 feet out of the creature's reach, which its Greatclub can answer. */
 export const walksAwayFrom =
   (reactorId: string): Answer =>
   (hole) =>
     hole.kind === "movement"
       ? {
-          value: {
-            speedKind: "walk",
-            path: [
-              {
-                distanceFeet: 10,
-                activity: "ordinary",
-                difficultTerrain: "none",
-                movesCloserThroughDirectionalArea: false,
-                draggedGrappledTargetIds: [],
-              },
-            ],
-            provokedOpportunityAttacks: [
-              { reactorId, distanceFeet: 5, ...greatclubSelection() },
-            ],
-          },
+          value: tenFeet("walk", [
+            { reactorId, distanceFeet: 5, ...greatclubSelection() },
+          ]),
         }
       : undefined;

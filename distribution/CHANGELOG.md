@@ -63,6 +63,19 @@
 - Fixed: Spiritual Weapon can appear or move without an attack: answer its target
   question with `notTaken`. The spell or its Bonus Action is spent.
 - Fixed: Disperse Cloudkill takes `notStrong` as an answer, and the fog stays.
+- Fixed: Cleave and Horde Breaker aren't offered when the battle has no other
+  living creature to target. The use could be taken, and the battle got stuck.
+- Fixed: a battle could get stuck when Cleave, Horde Breaker or Deflect Attacks'
+  redirect was used and nobody was within reach. The target question now also
+  takes a `unitFeatureDecision` fill with `decline`, and says so with the new
+  `acceptsDecline`: the use counts as declined and nothing is spent.
+- Fixed: a battle could get stuck when a Reaction's damage ended a flight, such as
+  an Opportunity Attack that dropped a flying Dragonborn to 0 Hit Points or broke
+  the Concentration on Fly. The Reaction and the move it interrupted finish first,
+  and then the table says how the creature falls.
+- Fixed: Heroic Inspiration spent on a damage die was offered again on the save
+  against Deflect Attacks' redirect, and taking it left the battle stuck. So did
+  using it on that save after keeping the damage roll.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.
