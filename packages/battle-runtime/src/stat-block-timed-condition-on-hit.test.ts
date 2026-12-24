@@ -40,6 +40,7 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
+  combatantId,
   discoverBattleActCandidates,
   spellSlotInvocationRef,
   type BattleState,
@@ -53,6 +54,7 @@ import {
   battleAfterReadiedAttack,
   battleWith,
   combatantHasCondition,
+  HIT,
   hpLost,
   MISS,
   monster,
@@ -222,6 +224,41 @@ describe("battle runtime: when a hit's timed condition ends", () => {
     expect(
       combatantHasCondition(afterTurnOf(second, goblinId), "poisoned"),
     ).toBe(true);
+  });
+});
+
+describe("battle runtime: the same condition from two monsters' hits", () => {
+  const wyvernId = combatantId("wyvern");
+
+  test("each lasts its own time, and the target has it until the last one ends", () => {
+    const start = battleWith("bone_devil", {
+      others: [monster("wyvern", wyvernId, 15)],
+    });
+    const stung = battleAfterAttack({
+      state: start,
+      attackName: "Infernal Sting",
+    });
+    const both = battleAfterAttack({
+      state: afterTurnOf(stung, goblinId),
+      attackerId: wyvernId,
+      attackName: "Sting",
+      roll: HIT,
+    });
+    const devilsTurn = afterTurnOf(afterTurnOf(both, wyvernId), fighterId);
+    const wyvernsTurn = afterTurnOf(devilsTurn, goblinId);
+
+    expect(timedConditions(both)).toMatchObject([
+      { conditions: ["poisoned"], sourceCombatantId: goblinId },
+      { conditions: ["poisoned"], sourceCombatantId: wyvernId },
+    ]);
+    expect(healedHp(both)).toBe(0);
+    // Only the devil's poison stops healing, and it has just ended.
+    expect(timedConditions(devilsTurn)).toMatchObject([
+      { sourceCombatantId: wyvernId },
+    ]);
+    expect(combatantHasCondition(devilsTurn, "poisoned")).toBe(true);
+    expect(healedHp(devilsTurn)).toBe(5);
+    expect(combatantHasCondition(wyvernsTurn, "poisoned")).toBe(false);
   });
 });
 

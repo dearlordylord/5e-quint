@@ -159,28 +159,30 @@ export const attackSubject = (
   state: BattleState,
   attackName: string,
   notation: StatBlockDamageComponentNotation = "static",
+  attackerId: CombatantId = goblinId,
 ) =>
   ({
     tag: "action",
-    actorId: goblinId,
+    actorId: attackerId,
     action: "attack",
-    ...attackSelection(state, attackName, notation),
+    ...attackSelection(state, attackName, notation, attackerId),
   }) as const satisfies BattleSubject;
 
 const attackSelection = (
   state: BattleState,
   attackName: string,
   notation: StatBlockDamageComponentNotation,
+  attackerId: CombatantId = goblinId,
 ) => {
   const names = new Map(
-    statBlockProcedurePresentationsForStateForTest(state, goblinId).flatMap(
+    statBlockProcedurePresentationsForStateForTest(state, attackerId).flatMap(
       (presentation) =>
         "name" in presentation
           ? [[presentation.procedureRef, presentation.name] as const]
           : [],
     ),
   );
-  const selection = attackActionOptionsForActor(state, goblinId)
+  const selection = attackActionOptionsForActor(state, attackerId)
     .flatMap((option) =>
       option.kind === "statBlockAttack" &&
       names.get(option.procedureRef) === attackName
@@ -222,6 +224,8 @@ type TestAttackRoll = Parameters<typeof attackRollFill>[1];
 export const rolledAttack = (input: {
   readonly state: BattleState;
   readonly attackName: string;
+  /** `goblinId`'s monster, unless another one attacks. */
+  readonly attackerId?: CombatantId;
   readonly targetId?: CombatantId;
   readonly facts?: readonly TargetFact[];
   readonly notation?: StatBlockDamageComponentNotation;
@@ -229,18 +233,19 @@ export const rolledAttack = (input: {
   /** How far apart the table says the two are, 5 feet when omitted. */
   readonly distanceFeet?: MovementFeet;
 }) => {
-  const { state } = input;
+  const { state, attackerId = goblinId } = input;
   const subject = attackSubject(
     state,
     input.attackName,
     input.notation ?? "rolled",
+    attackerId,
   );
   const target = attackTargetFill(
     requireHole(
       resolveBattleSubject({ state, subject, fills: [] }),
       "targetChoice",
     ),
-    goblinId,
+    attackerId,
     input.targetId ?? fighterId,
     undefined,
     input.facts ?? [],

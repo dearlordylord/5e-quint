@@ -16,6 +16,8 @@
 // - ASSUMPTIONS.md A129: a later hit of the same attack, and how long the
 //   creature can't regain Hit Points.
 // - ASSUMPTIONS.md A131: a condition whose saves come after the battle.
+// - Issue 425: conditions of the same kind from different sources don't stack,
+//   and the target has the condition until the last of them ends.
 module statBlockTimedConditionOnHit {
   type AttackOutcome = AttackMissed | AttackHit
 
@@ -105,4 +107,28 @@ module statBlockTimedConditionOnHit {
       | NoTimedCondition => true
       | HeldUntil(condition) => not(condition.rider.preventsHitPointRegain)
     }
+
+  /// Two monsters that each hit the target with an attack of their own. What
+  /// each one's hit gave is kept apart from the other's.
+  type Monster = FirstMonster | SecondMonster
+
+  pure def heldAfterHitBy(
+    held: Monster -> TimedCondition,
+    monster: Monster,
+    rider: TimedConditionRider,
+  ): Monster -> TimedCondition =
+    held.setBy(monster, own => timedConditionAfterAttack(own, rider, AttackHit, false))
+
+  /// A monster's turn is the attacker's turn for its own condition alone.
+  pure def heldAfterTurnStartOf(
+    held: Monster -> TimedCondition,
+    monster: Monster,
+  ): Monster -> TimedCondition =
+    held.setBy(monster, own => timedConditionAfterBoundary(own, TurnStart(Attacker)))
+
+  pure def targetHasConditionFromEither(held: Monster -> TimedCondition): bool =
+    held.keys().exists(monster => targetHasTimedCondition(held.get(monster)))
+
+  pure def targetCanRegainHitPointsUnderBoth(held: Monster -> TimedCondition): bool =
+    held.keys().forall(monster => targetCanRegainHitPoints(held.get(monster)))
 }
