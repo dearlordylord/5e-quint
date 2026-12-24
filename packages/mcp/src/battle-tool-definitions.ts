@@ -131,9 +131,9 @@ export const battleToolDefinitionsByName = {
   },
   [battleToolNames.cancelBattleAction]: {
     name: battleToolNames.cancelBattleAction,
-    title: "Cancel unanswered Battle action",
+    title: "Cancel Battle action",
     description:
-      "Cancel a selected Battle action before any input has been accepted or checkpoint progress committed. Answered actions, runtime event reports, and Reaction continuations must be completed instead. On success, read_battle_state returns the refreshed actions.",
+      "Cancel the selected Battle action and return to the battle as it was before the selection. Use it when an open question has no true answer, for example because no target is in range. It is possible while every accepted input is a choice or a fact, such as a damage type, a target or a position. After an accepted roll or creature movement, a spent resource or an offered Reaction, or once a question tells how the chosen target is defended (a save against a ward such as Sanctuary, the target's save, or Advantage or Disadvantage on the attack roll), complete the action instead. If a die was already rolled for the action, submit it instead of cancelling. Event reports, turn boundaries and Reactions can't be cancelled. On success, read_battle_state returns the refreshed actions.",
     inputSchema: cancelBattleActionInputSchema,
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpOutputJsonSchema(BattleActionCancelledOutputSchema),

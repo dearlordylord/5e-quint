@@ -168,6 +168,11 @@ export function battleHoleFamilyKind(hole: BattleHole): BattleHoleFamilyKind {
   return hole.kind;
 }
 
+/** Whether the hole also takes the answer that its move or attack isn't taken. */
+export function battleHoleAcceptsNotTaken(hole: BattleHole): boolean {
+  return "acceptsNotTaken" in hole && hole.acceptsNotTaken === true;
+}
+
 /**
  * Matches a fill to a Hole's protocol kind. Hole identity and fill value
  * validation remain owned by the procedure that consumes the pair.
@@ -181,9 +186,22 @@ export function battleHoleAcceptsFill(
   return (
     holeKind === fillKind ||
     (holeKind === "spellcastingAbilityCheck" && fillKind === "abilityCheck") ||
-    (fillKind === "objectTargetChoice" &&
-      hole.kind === "targetChoice" &&
-      hole.attack?.acceptsObjectTarget === true)
+    (fillKind === "notTaken" && battleHoleAcceptsNotTaken(hole)) ||
+    (hole.kind === "targetChoice" && targetQuestionAcceptsFill(hole, fill))
+  );
+}
+
+/** What answers a creature target question besides a creature. */
+function targetQuestionAcceptsFill(
+  hole: BattleTargetChoiceHole,
+  fill: BattleFill,
+): boolean {
+  if (fill.kind === "objectTargetChoice")
+    return hole.attack?.acceptsObjectTarget === true;
+  return (
+    hole.acceptsDecline === true &&
+    fill.kind === "unitFeatureDecision" &&
+    fill.value === "decline"
   );
 }
 

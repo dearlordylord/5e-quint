@@ -1,7 +1,9 @@
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import type { BattleMovementSpeedKind } from "../battle-subjects.ts";
 import type {
+  BattleFill,
   BattleMovementHole,
+  BattleNotTakenFill,
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
@@ -16,6 +18,13 @@ import {
   effectiveMovementSpeed,
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
+
+/** The table's answer that a creature that has to move has nowhere to go. */
+export function isMovementNotTaken(
+  fill: BattleFill,
+): fill is BattleNotTakenFill {
+  return fill.kind === "notTaken" && fill.holeId === MOVEMENT_HOLE_ID;
+}
 
 export function movementHole(
   state: BattleState,

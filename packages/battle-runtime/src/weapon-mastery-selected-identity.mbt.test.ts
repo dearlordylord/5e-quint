@@ -11,7 +11,7 @@ import {
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay weapon-mastery-properties mastery_sap mastery_topple mastery_cleave
 // UNIT-IDENTITY-REPLAY: weapon-mastery-properties mastery_sap doResolveSapMasteryPropertyHit
 // UNIT-IDENTITY-REPLAY: weapon-mastery-properties mastery_topple doResolveToppleMasteryPropertyFailedSavingThrow
-// UNIT-IDENTITY-REPLAY: weapon-mastery-properties mastery_cleave doResolveCleaveMasteryPropertySecondTargetHit
+// UNIT-IDENTITY-REPLAY: weapon-mastery-properties mastery_cleave doResolveCleaveMasteryPropertySecondTargetHit doResolveCleaveMasteryPropertyWithoutSecondTarget
 // RAW trace:
 // - .references/srd-5.2.1/equipment.md#Mastery Properties defines weapon
 //   mastery properties as weapon-carried properties unlocked by a feature.
@@ -23,7 +23,7 @@ import {
 //   once-per-turn second melee attack and weapon-damage rider.
 // - UBIQUITOUS_LANGUAGE.md: Mastery Property, Weapon Mastery, Attack Roll,
 //   Saving Throw, Condition, Rider, and Hit Points.
-import { it } from "vitest";
+import { expect, it } from "vitest";
 import {
   resolveBattleSubject,
   characterAttackSubjectForTest,
@@ -198,6 +198,10 @@ defineSelectedIdentityReplayAndQntReplay({
         {
           actionName: "doResolveCleaveMasteryPropertySecondTargetHit",
           discover: () => resolveCleaveMasteryPropertySecondTargetHit(),
+        },
+        {
+          actionName: "doResolveCleaveMasteryPropertyWithoutSecondTarget",
+          discover: () => resolveCleaveMasteryPropertyWithoutSecondTarget(),
         },
       ],
     },
@@ -685,6 +689,35 @@ function resolveToppleMasteryPropertyFailedSavingThrow(): WeaponMasteryProjectio
         useTopple,
         savingThrowOutcomeFill(savingThrow, primaryTargetId, false),
       ],
+    }),
+  );
+}
+
+function resolveCleaveMasteryPropertyWithoutSecondTarget(): WeaponMasteryProjection {
+  const state = weaponMasteryBattle("mastery_cleave");
+  const { attackName } = weaponMasteryPropertyScenarios.mastery_cleave;
+  const subject = attackSubject(state, attackName);
+  const primaryFills = primaryHitFills({
+    state,
+    subject,
+    attackName,
+    damageRoll: 1,
+  });
+  const decision = requireHole(
+    resolveBattleSubject({ state, subject, fills: primaryFills }),
+    "unitFeatureDecision",
+  );
+  const used = [...primaryFills, unitFeatureDecisionFill(decision, "use")];
+  const secondTarget = requireHole(
+    resolveBattleSubject({ state, subject, fills: used }),
+    "targetChoice",
+  );
+  expect(secondTarget).toMatchObject({ acceptsDecline: true });
+  return resultProjection(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [...used, unitFeatureDecisionFill(secondTarget, "decline")],
     }),
   );
 }

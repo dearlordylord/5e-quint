@@ -146,7 +146,15 @@ module battleRuntimeChainedSpellAttackTests {
         previousTarget: Goblin,
         targeted: Set(Goblin),
         leapsUsed: 0,
-      })) == Set(ChainedStepTargetChoice({ stepIndex: 1 }))),
+      })) == Set(ChainedStepTargetChoice({ stepIndex: 1 }), ChainedStepNobodyNear({ stepIndex: 1 }))),
+      assert(chainedSpellAttackDamageWithNobodyNear(ChainedNeedsLeapTarget({
+        slotLevel: 1,
+        selectedDamageType: ChromaticOrbLightning,
+        previousTarget: Goblin,
+        targeted: Set(Goblin),
+        leapsUsed: 0,
+      })) == ChainedComplete),
+      assert(chainedSpellAttackDamageWithNobodyNear(ChainedNeedsDamageType) == ChainedNeedsDamageType),
       assert(chainedSpellAttackDamageReplayHoles(ChromaticOrbChainedSpellAttack, true, ChainedNeedsLeapTarget({
         slotLevel: 1,
         selectedDamageType: ChromaticOrbLightning,

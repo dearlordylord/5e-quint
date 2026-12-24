@@ -47,6 +47,7 @@ import {
 } from "./schema.ts";
 import {
   classFeaturePreparedSpellFreeCastGrants,
+  classFeaturePreparedSpellIds,
   spellHasTopLevelCastingTime,
   spellHasTopLevelRitualTag,
   topLevelSpellCastingTime,
@@ -200,6 +201,33 @@ describe("SRD Surface publication schema", () => {
         },
       }),
     ).toEqual([]);
+  });
+
+  // classes.md:6008: "when you reach a Paladin level specified in the Oath of
+  // Devotion Spells table, you thereafter always have the listed spells prepared."
+  test("reads the spells a class feature always has prepared at a class level", () => {
+    const grantsOf = (id: string) => {
+      const unit = requireSrdUnit((candidate) => candidate.id === id, id);
+      if (unit.kind !== "class_feature" || unit.mechanics.family !== "passive")
+        throw new Error(`${id} changed shape`);
+      return unit.mechanics.grants;
+    };
+    const oathSpellsAt = (paladinLevel: number) =>
+      grantsOf("paladin_oath_of_devotion_spells").flatMap((grant) =>
+        classFeaturePreparedSpellIds(grant, paladinLevel),
+      );
+    expect(oathSpellsAt(2)).toEqual([]);
+    expect(oathSpellsAt(5)).toEqual([
+      "protection_from_evil_and_good",
+      "shield_of_faith",
+      "aid",
+      "zone_of_truth",
+    ]);
+    expect(
+      grantsOf("paladin_faithful_steed").flatMap((grant) =>
+        classFeaturePreparedSpellIds(grant, 5),
+      ),
+    ).toEqual(["find_steed"]);
   });
 
   test("reads Magic Initiate spell-access facts and rejects unrelated canonical Units", () => {

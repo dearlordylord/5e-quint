@@ -330,6 +330,13 @@ const SpendSpellAccessFreeCastOperationArgsSchema = Schema.Struct({
   sourceUnitId: UnitId,
   spellId: UnitId,
 });
+const SpendLimitedUseOperationArgsSchema = Schema.Struct({
+  kind: Schema.Literal("spendLimitedUse"),
+  unitId: UnitId.annotate({
+    description:
+      "The feature whose use to spend outside a Battle: barbarian_rage, sorcerer_innate_sorcery, orc_adrenaline_rush, species_dragonborn_draconic_flight or species_goliath_large_form. The sheet keeps Temporary Hit Points it grants; the table tracks its other benefits. They don't carry into a Battle: to have them there, start the Battle first and use the feature in it.",
+  }),
+});
 const UseMonkUncannyMetabolismWhenRollingInitiativeOperationArgsSchema =
   Schema.Struct({
     kind: Schema.Literal("useMonkUncannyMetabolismWhenRollingInitiative"),
@@ -363,6 +370,7 @@ export const CHARACTER_SESSION_OPERATION_SCHEMAS = {
   interruptLongRest: InterruptLongRestOperationArgsSchema,
   passCalendarTime: PassCalendarTimeOperationArgsSchema,
   spendSpellAccessFreeCast: SpendSpellAccessFreeCastOperationArgsSchema,
+  spendLimitedUse: SpendLimitedUseOperationArgsSchema,
   useMonkUncannyMetabolismWhenRollingInitiative:
     UseMonkUncannyMetabolismWhenRollingInitiativeOperationArgsSchema,
   convertFontOfMagicSpellSlotToSorceryPoints:

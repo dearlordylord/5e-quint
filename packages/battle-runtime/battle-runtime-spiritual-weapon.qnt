@@ -19,7 +19,7 @@ module battleRuntimeSpiritualWeapon {
   // RAW trace: .references/srd-5.2.1/spells.md:5164-5177.
   // The promoted model covers Spiritual Weapon's Bonus Action level-2 cast,
   // 60-foot force placement, Concentration up to 1 minute, immediate and later
-  // melee Spell Attacks within 5 feet of the force, 20-foot later-turn force
+  // optional melee Spell Attacks within 5 feet of the force, 20-foot later-turn force
   // movement, Force damage, and +1d8 damage per slot level above 2.
   pure val spiritualWeaponDurationTicks = spatialMeleeSpellAttackProxyDurationTicks
   pure val spiritualWeaponRangeFeet = spatialMeleeSpellAttackProxyCastRangeFeet
@@ -44,6 +44,11 @@ module battleRuntimeSpiritualWeapon {
     forcePositionId: int,
     reachFeet: int,
   }
+
+  // Placing or moving the force allows an attack; it doesn't require one.
+  type SpiritualWeaponTargeting =
+    | SpiritualWeaponMakesNoAttack
+    | SpiritualWeaponAttacks(SpiritualWeaponTargetReachFact)
 
   pure def spiritualWeaponDamageDice(slotLevel: int): int =
     spatialMeleeSpellAttackProxyDamageDice(slotLevel, 2)
@@ -98,6 +103,17 @@ module battleRuntimeSpiritualWeapon {
       fact.reachFeet,
       spiritualWeaponForceReachFeet,
     )
+
+  pure def spiritualWeaponTargetingLegal(
+    targeting: SpiritualWeaponTargeting,
+    target: Actor,
+    forcePositionId: int,
+  ): bool =
+    match targeting {
+      | SpiritualWeaponMakesNoAttack => true
+      | SpiritualWeaponAttacks(fact) =>
+          spiritualWeaponTargetReachFactMatches(fact, target, forcePositionId)
+    }
 
   pure def spiritualWeaponEffect(
     source: Actor,
@@ -277,7 +293,7 @@ module battleRuntimeSpiritualWeapon {
     state: BattleState,
     slotLevel: int,
     fill: SpiritualWeaponForcePositionFill,
-    targetReachFact: SpiritualWeaponTargetReachFact,
+    targeting: SpiritualWeaponTargeting,
   ): bool =
     spatialMeleeSpellAttackProxyCastAdmitted(
       currentActor(state) == Fighter,
@@ -287,8 +303,8 @@ module battleRuntimeSpiritualWeapon {
       slotLevel,
       2,
       spiritualWeaponForcePositionFillValid(fill, spiritualWeaponCastForcePositionHole),
-      spiritualWeaponTargetReachFactMatches(
-        targetReachFact,
+      spiritualWeaponTargetingLegal(
+        targeting,
         Goblin,
         spiritualWeaponForcePositionId(fill),
       ),
@@ -298,13 +314,13 @@ module battleRuntimeSpiritualWeapon {
     state: BattleState,
     slotLevel: int,
     fill: SpiritualWeaponForcePositionFill,
-    targetReachFact: SpiritualWeaponTargetReachFact,
+    targeting: SpiritualWeaponTargeting,
     attackHits: bool,
     damageDiceRoll: int,
     spellcastingAbilityModifier: int,
     concentrationSaveSucceeded: bool,
   ): BattleState =
-    if (not(fighterSpiritualWeaponCastAdmitted(state, slotLevel, fill, targetReachFact)))
+    if (not(fighterSpiritualWeaponCastAdmitted(state, slotLevel, fill, targeting)))
       state
     else {
       val forcePositionId = spiritualWeaponForcePositionId(fill)
@@ -325,7 +341,7 @@ module battleRuntimeSpiritualWeapon {
         },
         bonusActionAvailable: false,
       }, Fighter)
-      if (attackHits)
+      if (attackHits and targeting != SpiritualWeaponMakesNoAttack)
         {
           ...recorded,
           goblin: applyDamageFromSource(
@@ -344,15 +360,15 @@ module battleRuntimeSpiritualWeapon {
   pure def fighterSpiritualWeaponRepeatAdmitted(
     state: BattleState,
     fill: SpiritualWeaponForcePositionFill,
-    targetReachFact: SpiritualWeaponTargetReachFact,
+    targeting: SpiritualWeaponTargeting,
   ): bool =
     spatialMeleeSpellAttackProxyRepeatAdmitted(
       currentActor(state) == Fighter,
       state.bonusActionAvailable,
       activeEffectsContainLaterTurnSpiritualWeapon(state.fighter.activeEffects, Fighter, state),
       spiritualWeaponForcePositionFillValid(fill, spiritualWeaponRepeatForcePositionHole),
-      spiritualWeaponTargetReachFactMatches(
-        targetReachFact,
+      spiritualWeaponTargetingLegal(
+        targeting,
         Goblin,
         spiritualWeaponForcePositionId(fill),
       ),
@@ -361,12 +377,12 @@ module battleRuntimeSpiritualWeapon {
   pure def resolveFighterSpiritualWeaponRepeatAttack(
     state: BattleState,
     fill: SpiritualWeaponForcePositionFill,
-    targetReachFact: SpiritualWeaponTargetReachFact,
+    targeting: SpiritualWeaponTargeting,
     attackHits: bool,
     damageDiceRoll: int,
     concentrationSaveSucceeded: bool,
   ): BattleState =
-    if (not(fighterSpiritualWeaponRepeatAdmitted(state, fill, targetReachFact)))
+    if (not(fighterSpiritualWeaponRepeatAdmitted(state, fill, targeting)))
       state
     else {
       val forcePositionId = spiritualWeaponForcePositionId(fill)
@@ -380,7 +396,7 @@ module battleRuntimeSpiritualWeapon {
         fighter: { ...state.fighter, activeEffects: positionedEffects },
         bonusActionAvailable: false,
       }
-      if (attackHits)
+      if (attackHits and targeting != SpiritualWeaponMakesNoAttack)
         {
           ...positioned,
           goblin: applyDamageFromSource(

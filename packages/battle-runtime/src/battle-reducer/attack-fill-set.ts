@@ -688,10 +688,73 @@ function processParsedTargetChoiceFill(input: {
   });
 }
 
+type UseWithTargetQuestion = {
+  readonly decision:
+    | "weaponMasteryCleaveDecision"
+    | "huntersPreyHordeBreakerDecision"
+    | "attackDamageReductionRedirectDecision";
+  readonly target:
+    | "weaponMasteryCleaveTarget"
+    | "huntersPreyHordeBreakerTarget"
+    | "attackDamageReductionRedirectTarget";
+};
+
+/** The uses whose target question takes a decline, by that question. */
+const USE_DECLINED_AT_TARGET_HOLE: ReadonlyMap<
+  BattleFill["holeId"],
+  UseWithTargetQuestion
+> = new Map([
+  [
+    WEAPON_MASTERY_CLEAVE_TARGET_HOLE_ID,
+    {
+      decision: "weaponMasteryCleaveDecision",
+      target: "weaponMasteryCleaveTarget",
+    },
+  ],
+  [
+    HUNTERS_PREY_HORDE_BREAKER_TARGET_HOLE_ID,
+    {
+      decision: "huntersPreyHordeBreakerDecision",
+      target: "huntersPreyHordeBreakerTarget",
+    },
+  ],
+  [
+    ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
+    {
+      decision: "attackDamageReductionRedirectDecision",
+      target: "attackDamageReductionRedirectTarget",
+    },
+  ],
+]);
+
+/**
+ * A chosen use with nobody to target counts as declined, as if its own
+ * decision had said so: nothing is spent, and no later answer of the use fits.
+ */
+function declineUseWithoutTarget(
+  fill: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>,
+  use: UseWithTargetQuestion,
+  context: SelectedAttackFillContext,
+): SelectedAttackFillProcessingResult {
+  const decision = context[use.decision];
+  if (
+    fill.value !== "decline" ||
+    decision?.value !== "use" ||
+    context[use.target] !== undefined
+  )
+    return selectedAttackFillError(
+      "Only a chosen use whose target isn't named yet can be declined at its target question.",
+    );
+  context[use.decision] = { ...decision, value: "decline" };
+  return null;
+}
+
 function processUnitFeatureDecisionFill(
   fill: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
+  const use = USE_DECLINED_AT_TARGET_HOLE.get(fill.holeId);
+  if (use !== undefined) return declineUseWithoutTarget(fill, use, context);
   if (
     fill.holeId ===
     ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID

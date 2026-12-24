@@ -246,6 +246,7 @@ export function targetSpatialConstraints(
       const request = hole.spellTargetSpatialFactRequest;
       if (request !== undefined) {
         const { casterId, sourceProcedureRef } = request;
+        const leap = hole.spellLeapTargetSpatialFactRequest;
         const aboutTarget = { casterId, sourceProcedureRef, targetId };
         requiredFacts.push({
           ...fact("spellTarget", { kind: "spellTarget", ...aboutTarget }),
@@ -254,13 +255,12 @@ export function targetSpatialConstraints(
               ...(request.requiresExactDistance === true
                 ? { required: ["distanceFeet"] }
                 : {}),
-              properties: spellTargetDistance(request),
+              properties: spellTargetDistance(request, leap),
             },
           ],
         });
         for (const kind of targetAnswerKinds(request, targetId))
           requiredFacts.push(fact(kind, { kind, ...aboutTarget }));
-        const leap = hole.spellLeapTargetSpatialFactRequest;
         if (leap !== undefined)
           requiredFacts.push(
             fact("spellLeapTargetWithinRange", {

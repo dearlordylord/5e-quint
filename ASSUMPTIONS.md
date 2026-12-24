@@ -1148,7 +1148,7 @@ rolls, on its casting turn or later, with the damage type the spell then deals.
 **Assumption:** On each of its turns, a creature turned by Turn Undead must
 first move away from the Cleric along a route the table supplies. The route
 may be shorter than its remaining movement when that is as far as it can get,
-and the table may give no route when it can get no farther. Its turn then
+and the table may answer that it has nowhere to go. Its turn then
 ends. Damage that ends the effect partway, such as an Opportunity Attack,
 lets it finish the route and keep the rest of its turn. Its targets need no
 sight: any Undead of the Cleric's choice within 30 feet qualifies. A turned
@@ -3185,14 +3185,19 @@ walk provoked still makes it: with Advantage against the Prone walker, and also
 when the first hit made the walker's Speed 0, but not when it left the walker
 dead or Unconscious (A157). A creature that was following
 Command's Approach or Flee, or fleeing from Fear or Turn Undead, is asked for its
-route again.
+route again. A flying creature that such a hit makes Unconscious, or whose Fly
+Speed it ends, stops the same way, and falls once the attacks that the move had
+already provoked are over.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Prone": "Your
 only movement options are to crawl or to spend an amount of movement equal to
 half your Speed (round down) to right yourself and thereby end the condition."
 `.references/srd-5.2.1/playing-the-game.md`, "Opportunity Attacks": "The attack
-occurs right before it leaves your reach." The rules don't say what becomes of
-the rest of a declared move, or of another attack it had already provoked.
+occurs right before it leaves your reach." `.references/srd-5.2.1/rules-glossary.md`,
+"Flying": "you fall if you have the Incapacitated or Prone condition or your Fly
+Speed is reduced to 0." The rules don't say what becomes of the rest of a declared
+move, or of another attack it had already provoked, or whether that attack comes
+before the fall.
 
 [Movement](packages/battle-runtime/src/battle-reducer/battle-movement.ts) ·
 [Command, Fear and Turn Undead](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).
@@ -3205,28 +3210,55 @@ caster may choose none. A protected creature succeeds without rolling, even
 where a condition would fail the save for it, as A75 reads Careful Spell, and
 takes no damage where a success halves it. One that Careful Spell protects too
 is protected once. A creature in an Antimagic Field can't be chosen, since the
-spell can't affect it. The runtime has no sight check, so the table offers only
-creatures the caster can see, as it does for Careful Spell.
+spell can't affect it.
 
-The choice comes before the save, and so before the table says which creatures
+Only creatures the caster can see can be chosen, by the shared sight decision
+of A106 with the caster's own senses: with Darkvision it can protect an ally in
+the dark. Before the table places them, the choice leaves out a creature no
+place could let the caster see, such as an Invisible ally. With nobody left to
+choose there is no question: for a Blinded Evoker, or when a single-target
+spell's target is one the Evoker can't see. The table's sight facts on a chosen
+creature's `spellTarget` entry, with the Evoker as its caster, can rule it out
+too, and the question names the creatures that only those facts can settle.
+Sight counts when the question is asked, as the spell is cast or released, and
+not at a later save. Careful Spell asks for no sight: it still offers every
+creature the spell can affect.
+
+**Gap:** an area spell's opening question, as the battle lists the cast or the
+release, doesn't count Blindsight or Truesight. It can leave out a creature that
+only such a sense shows, or not be asked. The cast itself counts them: it accepts
+that creature, and asks for the choice even after the save. A creature whose
+rolled save was already given then can't be protected.
+
+An area spell asks before the save, and so before the table says which creatures
 the spell affects. A protected creature the save outcome doesn't name wasn't
 affected: protecting it did nothing, the choice isn't made again, and the cast
 goes on. The choices of Careful Spell and Heightened Spell read the same, and
-the Sorcery Points stay spent. Only Heightened Spell's can count later: its
+the Sorcery Points stay spent. Heightened Spell's choice can count later: its
 target still has Disadvantage on its later saves against that Grease or Gust of
-Wind. When Sculpt Spells asks:
+Wind. So can Sculpt Spells' choice, for Gust of Wind (below). When Sculpt
+Spells asks:
 
 - an Evocation spell whose casting makes the creatures in its area save asks as
   it is cast: Burning Hands, Fireball, Faerie Fire, Gust of Wind;
+- a single-target Evocation spell, Sacred Flame for one, asks after its target.
+  That is the one creature it affects, so it is the only choice: the caster may
+  spare the creature it aims at. The feature protects "other creatures", so a
+  caster that aims at itself isn't asked;
+- Gust of Wind keeps the choice for the later saves of its Line: a protected
+  creature that the cast affected succeeds without rolling when it ends a turn
+  in the Line, also after the Line changed direction. One the cast didn't affect
+  stays unprotected, and rolls. Careful Spell covers only the save of the cast:
+  it says "its saving throw against the spell", and Sculpt Spells "their saving
+  throws against the spell";
 - a Readied one asks as it is released, when its caster takes the Reaction and
   the creatures it affects are known;
 - one stored in a glyph never asks: it affected no creature when it was cast,
   and as it takes effect nobody casts it.
 
 The feature covers these saves too, but they offer no choice yet: the save as a
-Wall of Fire, a Wind Wall or a Moonbeam appears; a lasting spell's later saves,
-so a creature protected from Gust of Wind still rolls when it ends its turn in
-the Line; and the save of a spell with a single target.
+Wall of Fire, a Wind Wall or a Moonbeam appears, and their later saves; Hellish
+Rebuke's save, cast as a Reaction; and Searing Smite's saves.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Sculpt Spells":
 "When you cast an Evocation spell that affects other creatures that you can
@@ -3244,7 +3276,8 @@ has no immediate effect when cast in this way."
 
 [Choice](packages/battle-runtime/src/battle-reducer/spell-save-protected-creatures.ts) ·
 [Routes](packages/battle-runtime/src/battle-reducer/saving-throw-metamagic-holes.ts) ·
-[Save](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts).
+[Save](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts) ·
+[Sight](packages/battle-runtime/src/battle-reducer/visible-creature-choice.ts).
 
 ## A165: The damage type of an Empowered Strike is chosen when the attack is declared
 
@@ -3292,3 +3325,143 @@ one. The limit is on what a creature does on its turn, so the model counts it.
 
 [Limit](packages/battle-runtime/src/battle-reducer/turn-action-bar.ts) ·
 [Conditions](packages/battle-runtime/src/battle-reducer/combatant-conditions.ts).
+
+## A178: A limited use spent outside a battle keeps only its Temporary Hit Points
+
+**Assumption:** Outside a battle, the Character Sheet spends one use of a
+limited-use feature that a character uses on itself with a Bonus Action and whose
+other effects the table tracks: Rage, Innate Sorcery, Adrenaline Rush, Draconic
+Flight and Large Form. The use stays spent until the rest that restores it, and
+the next battle starts with the uses that are left. Of the benefits, the sheet
+keeps only Temporary Hit Points, which it sets to the higher of the old and the
+new amount. The Resistances, Speeds, size, Advantage and the like, and the Dash
+of Adrenaline Rush, are the table's. A benefit that still lasts doesn't carry
+into a battle: to have it there, start the battle first and use the feature in
+it. The sheet refuses a use the character can't make: none left, Heavy armor for
+Rage, or a character who is Incapacitated or at 0 Hit Points.
+
+These are limits of the sheet, not rules:
+
+- it can't do a feature with a target, a save, a transformation or healing yet
+  (Breath Weapon, Wild Shape, Second Wind). Nothing in the SRD keeps these in a
+  battle;
+- a Sorcerer of level 7 can use Innate Sorcery without a use left for 2 Sorcery
+  Points (Sorcery Incarnate). The sheet refuses that, and says that a battle can;
+- a Berserker of level 6 who enters a Rage loses the Charmed and Frightened
+  conditions (Mindless Rage). The sheet keeps them, and the table removes them;
+- Rage ends Concentration, but a Find Familiar Ritual under way stays on the
+  sheet;
+- it doesn't check that a Goliath has a big enough space for Large Form.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:236`, "Rage": "You can
+enter it as a Bonus Action if you aren't wearing Heavy armor."
+`.references/srd-5.2.1/classes.md:7629`, "Innate Sorcery": "As a Bonus Action,
+you can unleash that magic for 1 minute".
+`.references/srd-5.2.1/character-origins.md:160`, "Draconic Flight": "As a
+Bonus Action, you sprout spectral wings on your back that last for 10 minutes".
+`.references/srd-5.2.1/character-origins.md:275`, "Large Form": "you can change
+your size to Large as a Bonus Action if you're in a big enough space."
+`.references/srd-5.2.1/character-origins.md:317`, "Adrenaline Rush": "You can
+take the Dash action as a Bonus Action. When you do so, you gain a number of
+Temporary Hit Points equal to your Proficiency Bonus."
+`.references/srd-5.2.1/rules-glossary.md:927`, "Incapacitated": "You can't take
+any action, Bonus Action, or Reaction." `.references/srd-5.2.1/classes.md:7710`,
+"Sorcery Incarnate": "If you have no uses of Innate Sorcery left, you can use it
+if you spend 2 Sorcery Points when you take the Bonus Action to activate it."
+`.references/srd-5.2.1/classes.md:361`, "Mindless Rage": "If you're Charmed or
+Frightened when you enter your Rage, the condition ends on you." None of these
+needs a battle, but the sheet has no place for a timed effect outside one, so the
+table keeps it.
+`.references/srd-5.2.1/playing-the-game.md:1262`, "They Don't Stack": "you
+decide whether to keep the ones you have or to gain the new ones." The sheet
+keeps the higher amount, as Tireless does.
+
+[Spend](packages/character-sheet-runtime/src/limited-use-spend.ts) ·
+[Operation](packages/mcp/src/character-session-resource-operation.ts).
+
+## A179: A Chromatic Orb doesn't have to leap to its caster
+
+**Assumption:** When the orb's dice let it leap, and no creature but the caster is
+within 30 feet of the last target without Total Cover from it, the spell ends
+with the damage it dealt. The caster can still choose itself. A creature that
+this casting already targeted doesn't count.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md:979`, "Chromatic Orb":
+"the orb leaps to a different target of your choice within 30 feet of the
+target." The text doesn't say what happens when nobody is there, or when only the
+caster is. The target is the caster's choice, so the model doesn't make the
+caster attack itself.
+
+[Leap](packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts) ·
+[Rule](packages/battle-runtime/battle-runtime-chained-spell-attack.qnt).
+
+## A180: A ray aimed at a familiar that is gone is lost
+
+**Assumption:** The caster of Scorching Ray or Eldritch Blast names the target of
+every ray or beam before the first attack roll. When an earlier one drops a
+familiar to 0 Hit Points, it disappears, and the later ones aimed at it are lost
+without a roll. The same goes for any creature that disappears at 0 Hit Points,
+such as the steed of Find Steed or the insect of Giant Insect. A creature that
+stays where it is at 0 Hit Points can still be hit by the later ones.
+
+Ice Knife's shard still explodes where such a target was. The creatures within 5
+feet of that place make the save, and the target that is gone doesn't.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md:4720`, "Scorching Ray":
+"You can hurl them at one target within range or at several." "Eldritch Blast"
+says the same of its beams. Neither says whether the targets are chosen together
+or one after another. "Find Familiar": "When the familiar drops to 0 Hit Points,
+it disappears." "Ice Knife" (`spells.md:3268`): "Hit or miss, the shard then
+explodes. The target and each creature within 5 feet of it must succeed on a
+Dexterity saving throw". It doesn't say what happens when the hit makes the target
+disappear.
+
+[Rays](packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts) ·
+[Burst](packages/battle-runtime/src/battle-reducer/spell-area-origin.ts).
+
+## A181: A creature made to move goes as far as the table says it can, or stays where it is
+
+**Assumption:** Command, Dissonant Whispers, Fear and Turn Undead (A96, A116) make
+a creature move, and the table supplies the route. A creature with less room
+than its movement moves as far as it can. For Command's Flee, which would
+otherwise use all of the creature's movement, the table says that the route
+can go no farther. When the creature has nowhere to go, the table says so
+instead of giving a route, and the creature stays where it is:
+
+- Command's Flee and Turn Undead end its turn, as they do after a move.
+- Fear takes no Dash action, and the turn is the creature's own (A116).
+- Dissonant Whispers still uses its Reaction, as for a creature whose Speed is 0.
+- Command's Approach is over, and the creature's turn goes on. That covers a
+  creature that already stands within 5 feet of the caster: its turn ends only
+  when it moves there.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Command": "Approach.
+The target moves toward you by the shortest and most direct route, ending its
+turn if it moves within 5 feet of you" and "Flee. The target spends its turn
+moving away from you by the fastest available means"; "Dissonant Whispers": the
+target "must immediately use its Reaction, if available, to move as far away
+from you as it can". The rules don't say what a creature does that can't move
+away or needn't come closer. The model asks no more of it than the text does: a
+creature that didn't move within 5 feet doesn't meet Approach's condition for
+ending the turn, and one that spends its turn fleeing has nothing else to do
+with it. Dissonant Whispers takes the Reaction for the attempt.
+
+[Command, Fear and Turn Undead](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts) ·
+[Dissonant Whispers](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts).
+
+## A182: A Wild Shape form's readied attack can't be released once the form has ended
+
+**Assumption:** A Druid who readies an attack of its Wild Shape form can release
+that attack only while it is in the form. If the form ends first, the trigger
+offers no release, not even the Druid's own Unarmed Strike in place of the
+form's. The Reaction stays unspent, and the battle goes on.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md:1203`, "Ready":
+"you choose the action you will take in response to that trigger".
+`.references/srd-5.2.1/classes.md:3580`, "Wild Shape": "Your game statistics are
+replaced by the Beast's stat block". A Beast's Bite goes with the form. The text
+doesn't say whether a readied Unarmed Strike becomes the Druid's own. Battle
+readies one attack with its own bonus and damage, so the model holds that one.
+
+[Ready](packages/battle-runtime/src/battle-reducer/ready.ts) ·
+[Checkpoint](packages/battle-runtime/src/battle-reducer/battle-codecs.ts).

@@ -41,6 +41,10 @@ import {
   battleRuntimeSessionWithState,
 } from "../../../packages/battle-runtime/src/battle-runtime-context.ts";
 import {
+  assumeWolfForm,
+  wolfMonkBattle,
+} from "../../../packages/battle-runtime/src/wild-shape-empowered-strikes.test-support.ts";
+import {
   applyCondition,
   hasCondition,
 } from "../../../packages/shared-algebras/src/conditions-algebra.ts";
@@ -2497,10 +2501,35 @@ describe("scenario setup public-SDK boundary", () => {
         },
       },
     });
+    // The Unarmed Strike of a Monk's Wild Shape form names its damage type.
+    expect(
+      chosenTypeThreat("chosen-damage-type-threat", {
+        ...statBlockThreatFields,
+        attackDamageType: "force",
+      }),
+    ).toMatchObject({
+      _tag: "Success",
+      success: {
+        answer: {
+          provokedOpportunityAttacks: [
+            {
+              reactorId: sourceId,
+              distanceFeet: 5,
+              ...statBlockThreatFields,
+              attackDamageType: "force",
+            },
+          ],
+        },
+      },
+    });
     for (const [decisionId, threat] of [
       [
         "unknown-type-threat",
         { ...statBlockThreatFields, statBlockAttackType: "thrown" },
+      ],
+      [
+        "unknown-damage-type-threat",
+        { ...statBlockThreatFields, attackDamageType: "loud" },
       ],
       [
         "character-type-threat",
@@ -3425,6 +3454,115 @@ describe("scenario setup public-SDK boundary", () => {
       "placement",
     ]);
   }, 120_000);
+
+  /**
+   * Every offered Stat Block attack with this choice is played as the player
+   * chose it, on the turn and as a readied response. Returns the choices.
+   */
+  function expectChosenAttacksKept(
+    session: ScenarioSession,
+    choice: "statBlockAttackType" | "attackDamageType",
+  ) {
+    const acts = scenarioBattleActs(session);
+    const attacks = acts.flatMap(({ subject }) =>
+      subject.tag === "action" &&
+      subject.action === "attack" &&
+      subject.attackAbility === undefined &&
+      subject[choice] !== undefined
+        ? [subject]
+        : [],
+    );
+    for (const attack of attacks) {
+      expect(scenarioBattleSubject(session, attack)).toEqual(attack);
+    }
+    const ready = acts.find(
+      ({ subject }) => subject.tag === "action" && subject.action === "ready",
+    );
+    const declaration = ready?.initialHoles.find(
+      (hole) => hole.kind === "readyDeclaration",
+    );
+    if (ready === undefined || declaration === undefined) {
+      throw new Error("Expected the Ready action.");
+    }
+    const responses = declaration.responseChoices.filter(
+      (response) =>
+        response.kind === "attack" &&
+        response.selection.attackAbility === undefined &&
+        response.selection[choice] !== undefined,
+    );
+    expect(responses).toHaveLength(attacks.length);
+    for (const response of responses) {
+      const fills = [
+        {
+          kind: "readyDeclaration" as const,
+          holeId: declaration.holeId,
+          value: {
+            trigger: readyTriggerDescription("a target enters reach"),
+            response,
+          },
+        },
+      ];
+      expect(scenarioBattleFills(session, ready.subject, fills)).toEqual(fills);
+    }
+    return attacks.map((attack) => attack[choice]);
+  }
+
+  test("plays a Javelin as melee or thrown, whichever the player chose", async () => {
+    const directory = mkdtempSync(resolve(tmpdir(), "dnd-scenario-javelin-"));
+    try {
+      const setupPath = resolve(directory, "ogre-and-skeleton.setup.ts");
+      writeFileSync(
+        setupPath,
+        readFileSync(ADJACENT_STAT_BLOCK_SETUP, "utf8").replaceAll(
+          "stat_block_goblin_warrior",
+          "stat_block_ogre",
+        ),
+      );
+      const setup = await evaluateScenarioSetup(setupPath, []);
+      if (setup.tag !== "ready") throw new Error(JSON.stringify(setup));
+      expect(
+        expectChosenAttacksKept(setup.session, "statBlockAttackType"),
+      ).toEqual(["melee", "ranged"]);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }, 120_000);
+
+  test("plays the damage type the player chose for a form's Unarmed Strike", () => {
+    const monk = wolfMonkBattle(true);
+    const composed = createScenarioSession({
+      battle: battleRuntimeSessionWithState(monk, assumeWolfForm(monk)),
+      spatial: {
+        kind: "geometryDerived",
+        arena: {
+          cells: [0, 1].map((x) => ({
+            x,
+            y: 0,
+            terrain: "ordinary" as const,
+          })),
+          boundaries: [],
+        },
+        placements: [...monk.state.combatants.keys()].map((tokenId, x) => ({
+          tokenId,
+          coordinate: { x, y: 0 },
+        })),
+        spatialDecisions: [],
+      },
+      ambientIllumination: "brightLight",
+      statBlockDamageSelectionPolicy: { preferredComponentNotation: "rolled" },
+      environment: { overhead: { kind: "open" }, barrierHeights: [] },
+      initialRangedAttackEnemyRelationships: [],
+      movementAllyRelationships: [],
+      opportunityAttackEnemyRelationships: [],
+      objects: [],
+    });
+    if (Result.isFailure(composed)) {
+      throw new Error(JSON.stringify(composed.failure));
+    }
+    expect(
+      expectChosenAttacksKept(composed.success, "attackDamageType"),
+    ).toEqual(["bludgeoning", "force"]);
+  });
 
   test("projects object obstruction and attack facts from one scenario session", async () => {
     const setup = await evaluateScenarioSetup(ADJACENT_STAT_BLOCK_SETUP, []);

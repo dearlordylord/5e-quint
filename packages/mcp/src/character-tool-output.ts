@@ -84,6 +84,10 @@ const CharacterSessionResourceOperationResultSchema = Schema.Union([
     spellId: UnitId,
   }),
   Schema.Struct({
+    tag: Schema.Literal("limitedUseSpent"),
+    unitId: UnitId,
+  }),
+  Schema.Struct({
     tag: Schema.Literal("monkUncannyMetabolismUsed"),
     martialArtsRoll: PositiveIntegerSchema,
   }),

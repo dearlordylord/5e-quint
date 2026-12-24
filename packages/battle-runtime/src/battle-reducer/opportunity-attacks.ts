@@ -51,6 +51,7 @@ import {
 import {
   attackRollHole,
   attackRollModeMatches,
+  attackRollRerollMode,
   attackRollModeWithOptionalOngoingFeature,
   attackRollOngoingFeatureActivationProfile,
   attackRollOngoingFeatureActivations,
@@ -117,6 +118,7 @@ import {
 } from "./attack-damage-events.ts";
 import {
   maybeOpenInterruptWindow,
+  maybeOpenAttackHitReactionWindow,
   maybeOpenSightReactionWindow,
   primaryAttackAfterDamageWork,
 } from "./interrupt-execution.ts";
@@ -406,7 +408,7 @@ function reactionAttackRollIssue(input: {
   readonly ownTurnUses: ReactionAttackOwnTurnUses;
 }): string | null {
   const { attackRoll, ownTurnUses } = input;
-  const { state, subject } = input.context.input;
+  const { state, subject, handledInterruptTrigger } = input.context.input;
   if (!attackRollResultIsValid(attackRoll)) {
     return `${input.context.commandLabel} attack roll result is outside the d20 attack-roll protocol.`;
   }
@@ -418,6 +420,8 @@ function reactionAttackRollIssue(input: {
   ) {
     return "Attack-roll ongoing feature activation is not available for this attack roll.";
   }
+  // The roll was judged before the Reactions to its hit.
+  if (handledInterruptTrigger === "attackHit") return null;
   if (ownTurnUses.brutalStrike !== null) {
     return brutalStrikeAttackRollIssue({
       state,
@@ -640,10 +644,14 @@ function prepareRolledReactionAttack(
     context: input,
     attackRoll,
     reactor,
-    requiredRollMode: attackRollModeAfterBrutalStrike(
-      rollMode,
-      brutalStrikeChosen,
-    ),
+    requiredRollMode: attackRollRerollMode({
+      roll: attackRoll,
+      requiredMode: attackRollModeAfterBrutalStrike(
+        rollMode,
+        brutalStrikeChosen,
+      ),
+      hitReactionsAreDone: input.input.handledInterruptTrigger === "attackHit",
+    }),
     brutalStrikeChosen,
   });
   if (rerollResult.tag === "result") {
@@ -1223,9 +1231,10 @@ function resolveReactionAttackRolled(
     spellTargetDamageRiders,
   } = hitFacts;
   if (hit && input.handledInterruptTrigger !== "attackHit") {
-    const reactionWindow = maybeOpenSightReactionWindow(
-      attackRolledState,
-      {
+    const reactionWindow = maybeOpenAttackHitReactionWindow({
+      stateBeforeRoll: input.state,
+      stateAfterRoll: attackRolledState,
+      frame: {
         trigger: "attackHit",
         attackRollHoleId: ATTACK_ROLL_HOLE_ID,
         attackRollDependentFillHoleIds: [],
@@ -1256,9 +1265,9 @@ function resolveReactionAttackRolled(
           fills: attackFillsForAttackHitReplay(input.fills),
         },
       },
-      input.handledInterruptTrigger,
-      input.battleObserverSenses,
-    );
+      handledInterruptTrigger: input.handledInterruptTrigger,
+      battleObserverSenses: input.battleObserverSenses,
+    });
     if (reactionWindow !== null) {
       return reactionWindow;
     }
