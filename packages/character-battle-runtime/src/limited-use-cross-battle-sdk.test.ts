@@ -5,6 +5,7 @@ import {
   discoverBattleActs,
   type BattleRuntimeSession,
 } from "@dnd/battle-runtime";
+import { admitCharacterBattleResourceForUnit } from "@dnd/battle-runtime/consumer-protocol";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import {
   advanceCharacterBuildClassLevel,
@@ -36,6 +37,7 @@ import {
   battleSessionFromSheets,
   characterResources,
   characterSheet,
+  levelFiveLegalFighterBuild,
   monsterBattleInput,
   requireCharacterCombatant,
   resolvedRuntimeSubject,
@@ -413,3 +415,69 @@ test.each([
     ).toMatchObject({ usesRemaining: 2 });
   },
 );
+
+const POOLS_THE_SHEET_DOES_NOT_KEEP = {
+  barbarian_retaliation: "It has no use limit, so there is nothing to spend.",
+};
+
+// A battle that holds a pool the sheet does not keep refuses to settle, so a new
+// catalog record must be found here first. The pools come from the admission that
+// builds them for a battle. Free casts from a species' spells or Magic Initiate
+// have no pool of their own Unit: battle and sheet read them from the same build.
+test("the sheet keeps every battle use pool of a class feature, species trait or feat", () => {
+  const { sheet } = heroSheet(levelFiveLegalFighterBuild());
+  const notKept = unitLibrary.listUnits().flatMap((unit) => {
+    if (
+      unit.kind !== "class_feature" &&
+      unit.kind !== "species_trait" &&
+      unit.kind !== "feat"
+    )
+      return [];
+    const admission = admitCharacterBattleResourceForUnit(unit);
+    if (admission.tag === "notBattleOwned" || admission.tag === "rejected")
+      return [];
+    const resources = requireResultSuccess(
+      characterSheetResources(
+        {
+          ...sheet,
+          build: {
+            ...sheet.build,
+            ...(unit.kind === "class_feature"
+              ? { progression: levelTwentyProgression(unit.className) }
+              : {}),
+            features: [
+              {
+                kind: "selectedClassChoice",
+                selectedFromUnitId: unit.id,
+                unitId: unit.id,
+              },
+            ],
+          },
+        },
+        unitLibrary,
+      ),
+    );
+    return resources.some(
+      (resource) =>
+        (resource.tag === "spellAccessFreeCast"
+          ? resource.sourceUnitId
+          : resource.unitId) === unit.id,
+    )
+      ? []
+      : [unit.id];
+  });
+
+  expect(notKept).toEqual(Object.keys(POOLS_THE_SHEET_DOES_NOT_KEEP));
+});
+
+function levelTwentyProgression(className: string) {
+  const startingClass = classUnitId(unitId(`class_${className}`));
+  return {
+    startingClass,
+    advancements: Array.from({ length: 19 }, () => ({
+      classUnitId: startingClass,
+      hitPointRule: { tag: "fixedHigherLevelGain" as const },
+      constitutionModifierAtGain: 2,
+    })),
+  };
+}
