@@ -965,32 +965,6 @@ describe("QMBT14 deterministic Command movement option admission", () => {
       ),
     ).toBe(false);
     const endTurnSave = requireResultHole(afterDecline, "savingThrowOutcome");
-    const rejectedReplay = resolveBattleSubject({
-      state: afterDecline.state,
-      subject: fleeAct.subject,
-      fills: [
-        savingThrowOutcomeFill(endTurnSave, [
-          {
-            targetId: spellTargetId,
-            succeeded: true,
-            withoutRoll: true as const,
-          },
-        ]),
-        savingThrowOutcomeFill(endTurnSave, [
-          {
-            targetId: spellTargetId,
-            succeeded: true,
-            withoutRoll: true as const,
-          },
-        ]),
-      ],
-    });
-    expect(rejectedReplay).toMatchObject({
-      tag: "invalid",
-      reason: "staleSubject",
-      message: "compelled flee behavior is no longer pending for this actor.",
-      snapshot: snapshotBattle(afterDecline.state),
-    });
     const replayed = resolveBattleSubject({
       state: afterDecline.state,
       subject: fleeAct.subject,
@@ -1004,10 +978,10 @@ describe("QMBT14 deterministic Command movement option admission", () => {
         ]),
       ],
     });
+    // Before the journal this answer was refused, and the turn couldn't end.
     expect(replayed).toMatchObject({
-      tag: "invalid",
-      reason: "staleSubject",
-      message: "compelled flee behavior is no longer pending for this actor.",
+      tag: "resolved",
+      snapshot: { currentActorId: spellCasterId },
     });
 
     const choice = reactionChoiceWithSubject(
