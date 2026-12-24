@@ -151,7 +151,7 @@ export function resolveMartialArtsBonusUnarmedStrike(
 ): BattleResolutionResult {
   return resolveBonusActionAttack(input, {
     unavailableMessage:
-      "Martial Arts Bonus Unarmed Strike requires Martial Arts support and an unarmored, unshielded Monk loadout.",
+      "Martial Arts Bonus Unarmed Strike requires Martial Arts support, an unarmored, unshielded Monk loadout and an offered damage type.",
     attackForInput: (state, actorId, selection) =>
       martialArtsBonusUnarmedStrikeActionOptionsForActor(state, actorId).find(
         (attack) =>

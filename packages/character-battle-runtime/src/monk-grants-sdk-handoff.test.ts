@@ -8,15 +8,24 @@ import {
   combatantConditions,
   combatantId,
   discoverBattleActs,
+  presentBattleInterruptChoices,
+  readyTriggerDescription,
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+  settleBattleRuntimeTransaction,
   snapshotBattle,
   type BattleFill,
   type BattleHole,
+  type BattleInterruptProcedureSelection,
   type BattleRuntimeSession,
+  type BattleRuntimeTransactionResult,
 } from "@dnd/battle-runtime";
 import {
   battleTablePositionId,
+  opportunityAttackExecutionCandidates,
   ordinaryMovementPath,
   resolveBattleRuntimeSubject,
+  type BattleSubject,
 } from "@dnd/battle-runtime/consumer-protocol";
 import {
   advanceCharacterBuildClassLevel,
@@ -55,8 +64,10 @@ import {
   simultaneousEffectOrderFillInListedOrder,
   characterSheet,
   monsterBattleInput,
+  requireCharacterCombatant,
   requireCombatant,
   requireHoleFromList,
+  resolvedRuntimeSubject,
   srdStatBlock,
   unitLibrary,
 } from "./sdk-integration.test-support.ts";
@@ -737,189 +748,510 @@ function empoweredStrikesBattle(level: 5 | 6) {
   return { session, monkId, skeletonId };
 }
 
+/** The Unarmed Strikes the Monk is offered, without those after a weapon change. */
 function unarmedStrikeActs(
   session: BattleRuntimeSession,
   monkId: ReturnType<typeof combatantId>,
 ) {
-  return discoverBattleActs(session).flatMap((act) =>
-    act.subject.actorId === monkId &&
-    !("weaponChange" in act.subject) &&
-    ((act.subject.tag === "action" &&
-      act.subject.action === "attack" &&
-      act.presentation.kind === "attack" &&
-      act.presentation.name === "Unarmed Strike") ||
-      (act.subject.tag === "bonusAction" &&
-        act.subject.action === "martialArtsUnarmedStrike"))
-      ? [{ ...act, subject: act.subject }]
-      : [],
+  const { procedureRef } = requireCharacterCombatant(session.state, monkId)
+    .origin.unarmedStrike;
+  return discoverBattleActs(session).flatMap((act) => {
+    const { subject } = act;
+    return ((subject.tag === "action" &&
+      subject.action === "attack" &&
+      subject.attackAbility !== undefined &&
+      !("weaponChange" in subject)) ||
+      (subject.tag === "bonusAction" &&
+        subject.action === "martialArtsUnarmedStrike") ||
+      subject.tag === "monkFocusFlurryOfBlowsStrike") &&
+      subject.procedureRef === procedureRef
+      ? [{ ...act, subject }]
+      : [];
+  });
+}
+
+type UnarmedStrikeAct = ReturnType<typeof unarmedStrikeActs>[number];
+type UnarmedStrikeRoute = UnarmedStrikeAct["subject"]["tag"];
+
+/** What the player reads for a strike of this name on each route. */
+const UNARMED_STRIKE_TEXT: Record<
+  UnarmedStrikeRoute,
+  (name: string) => readonly [label: string, summary: string]
+> = {
+  action: (name) => ["Attack", `Take the Attack action with ${name}.`],
+  bonusAction: (name) => [
+    `Martial Arts Bonus ${name}`,
+    `Use Martial Arts Bonus ${name}.`,
+  ],
+  monkFocusFlurryOfBlowsStrike: (name) => [
+    `Flurry of Blows ${name}`,
+    `Use Flurry of Blows ${name}.`,
+  ],
+};
+const UNARMED_STRIKE_ROUTES = [
+  "action",
+  "bonusAction",
+  "monkFocusFlurryOfBlowsStrike",
+] as const satisfies readonly UnarmedStrikeRoute[];
+
+/** The battle once the route's strikes are offered: Flurry of Blows is begun. */
+function empoweredStrikesRouteBattle(level: 5 | 6, route: UnarmedStrikeRoute) {
+  const battle = empoweredStrikesBattle(level);
+  if (route !== "monkFocusFlurryOfBlowsStrike") return battle;
+  const flurry = discoverBattleActs(battle.session).find(
+    ({ subject }) =>
+      subject.tag === "monkFocusOption" &&
+      subject.actorId === battle.monkId &&
+      subject.option === "flurryOfBlows",
   );
+  if (flurry === undefined) throw new Error("Expected the Flurry act.");
+  return {
+    ...battle,
+    session: resolvedFocus(
+      resolveBattleRuntimeSubject({
+        session: battle.session,
+        subject: flurry.subject,
+        fills: [],
+      }),
+    ),
+  };
 }
 
-function unarmedStrikeDamageTypes(
-  session: BattleRuntimeSession,
-  monkId: ReturnType<typeof combatantId>,
-) {
-  return unarmedStrikeActs(session, monkId).map(({ subject }) => [
-    subject.tag,
-    subject.attackDamageType,
-  ]);
+function strikesOnRoute(level: 5 | 6, route: UnarmedStrikeRoute) {
+  const battle = empoweredStrikesRouteBattle(level, route);
+  return {
+    ...battle,
+    strikes: unarmedStrikeActs(battle.session, battle.monkId).filter(
+      ({ subject }) => subject.tag === route,
+    ),
+  };
 }
 
-test.each([
-  { level: 5, damageTypes: ["bludgeoning"] },
-  { level: 6, damageTypes: ["bludgeoning", "force"] },
-] as const)(
-  "Empowered Strikes offers Force Unarmed Strike damage at Monk $level",
-  ({ level, damageTypes }) => {
-    const { session, monkId } = empoweredStrikesBattle(level);
-    expect(unarmedStrikeDamageTypes(session, monkId)).toEqual([
-      ...damageTypes.map((type) => ["action", type]),
-      ...damageTypes.map((type) => ["bonusAction", type]),
+function strikeOfType(
+  strikes: readonly UnarmedStrikeAct[],
+  damageType: UnarmedStrikeAct["subject"]["attackDamageType"],
+): UnarmedStrikeAct {
+  const strike = strikes.find(
+    ({ subject }) => subject.attackDamageType === damageType,
+  );
+  if (strike === undefined)
+    throw new Error(`Expected a ${damageType} Unarmed Strike.`);
+  return strike;
+}
+
+test.each(UNARMED_STRIKE_ROUTES)(
+  "names the damage type of an Unarmed Strike only when a Monk can choose it: %s",
+  (route) => {
+    const text = UNARMED_STRIKE_TEXT[route];
+    const texts = (level: 5 | 6) =>
+      strikesOnRoute(level, route).strikes.map(({ label, summary }) => [
+        label,
+        summary,
+      ]);
+    expect(texts(5)).toEqual([text("Unarmed Strike")]);
+    expect(texts(6)).toEqual([
+      text("Unarmed Strike (bludgeoning)"),
+      text("Unarmed Strike (force)"),
     ]);
   },
 );
 
-/** Declines the hit's uses and rolls a 4 on the Martial Arts die. */
-function ordinaryStrikeFill(hole: BattleHole | undefined): BattleFill {
-  if (hole?.kind === "simultaneousEffectOrder")
+/** Saves the battle with its open question as JSON, and restores it. */
+function savedAndRestored(
+  asked: Extract<BattleRuntimeTransactionResult, { tag: "needsHoles" }>,
+) {
+  const saved = requireResultSuccess(
+    retainBattleRuntimeContinuation(
+      asked.resolution.session,
+      asked.transaction,
+    ),
+  );
+  const loaded: typeof saved = JSON.parse(
+    JSON.stringify(saved, (_key, value: unknown) =>
+      value instanceof Map
+        ? { testMapEntries: [...value] }
+        : value instanceof Set
+          ? { testSetValues: [...value] }
+          : value,
+    ),
+    (_key, value) =>
+      value?.testMapEntries !== undefined
+        ? new Map(value.testMapEntries)
+        : value?.testSetValues !== undefined
+          ? new Set(value.testSetValues)
+          : value,
+  );
+  return requireResultSuccess(restoreBattleRuntimeContinuation(loaded));
+}
+
+function openHoles(asked: BattleRuntimeTransactionResult) {
+  if (
+    asked.tag !== "needsHoles" ||
+    asked.resolution.envelope.frontier.kind !== "holes"
+  )
+    throw new Error(`Expected an open question, got ${asked.tag}.`);
+  return { asked, frontier: asked.resolution.envelope.frontier };
+}
+
+function openReactions(asked: BattleRuntimeTransactionResult) {
+  if (
+    asked.tag !== "needsHoles" ||
+    asked.resolution.envelope.frontier.kind !== "interruptDecision"
+  )
+    throw new Error(`Expected a Reaction window, got ${asked.tag}.`);
+  return { asked, frontier: asked.resolution.envelope.frontier };
+}
+
+function begin(
+  session: BattleRuntimeSession,
+  subject: BattleSubject,
+): BattleRuntimeTransactionResult {
+  return settleBattleRuntimeTransaction({
+    session,
+    transaction: null,
+    operation: { kind: "ordinarySubject", subject, fills: [] },
+  });
+}
+
+function answer(
+  open: ReturnType<typeof openHoles>,
+  fill: BattleFill,
+): BattleRuntimeTransactionResult {
+  return settleBattleRuntimeTransaction({
+    ...savedAndRestored(open.asked),
+    operation: {
+      kind: "ordinarySubject",
+      subject: open.frontier.replaySubject,
+      fills: [fill],
+    },
+  });
+}
+
+/** A hit that declines its other uses and rolls a 4 on the Martial Arts die. */
+function ordinaryStrikeFill(
+  hole: BattleHole,
+  monkId: ReturnType<typeof combatantId>,
+  targetId: ReturnType<typeof combatantId>,
+): BattleFill {
+  if (hole.kind === "targetChoice")
+    return attackTargetFill(hole, monkId, targetId, "Unarmed Strike");
+  if (hole.kind === "attackRoll")
+    return attackRollFill(hole, { total: 20, naturalD20: 15 });
+  if (hole.kind === "simultaneousEffectOrder")
     return simultaneousEffectOrderFillInListedOrder(hole);
-  if (hole?.kind === "triggeredUseDecision")
+  if (hole.kind === "triggeredUseDecision")
     return {
       kind: "triggeredUseDecision",
       holeId: hole.holeId,
       value: "decline",
     };
-  if (hole?.kind === "rolledDice") return damageRollFillWithGroups(hole, [[4]]);
-  if (hole?.kind === "attackDamageDisposition")
+  if (hole.kind === "rolledDice") return damageRollFillWithGroups(hole, [[4]]);
+  if (hole.kind === "attackDamageDisposition")
     return {
       kind: "attackDamageDisposition",
       holeId: hole.holeId,
       value: { kind: "ordinaryDamage" },
     };
-  throw new Error(`Unexpected Unarmed Strike hole: ${hole?.kind}.`);
+  throw new Error(`Unexpected Unarmed Strike hole: ${hole.kind}.`);
 }
 
-test.each([
-  { damageType: "bludgeoning", skeletonHp: 0 },
-  { damageType: "force", skeletonHp: 6 },
-] as const)(
-  "a Monk 6 Unarmed Strike deals $damageType damage to a Skeleton",
-  ({ damageType, skeletonHp }) => {
-    const { session, monkId, skeletonId } = empoweredStrikesBattle(6);
-    const act = unarmedStrikeActs(session, monkId).find(
-      ({ subject }) =>
-        subject.tag === "action" && subject.attackDamageType === damageType,
+/** Answers a strike's questions, saving and restoring the battle at each one. */
+function finishStrike(
+  begun: BattleRuntimeTransactionResult,
+  monkId: ReturnType<typeof combatantId>,
+  targetId: ReturnType<typeof combatantId>,
+): BattleRuntimeSession {
+  let latest = begun;
+  while (latest.tag === "needsHoles") {
+    const open = openHoles(latest);
+    latest = answer(
+      open,
+      ordinaryStrikeFill(open.frontier.holes[0], monkId, targetId),
     );
-    if (act === undefined)
-      throw new Error(`Expected a ${damageType} Unarmed Strike.`);
-    const target = attackTargetFill(
-      requireHoleFromList(act.initialHoles, "targetChoice"),
-      monkId,
-      skeletonId,
-      "Unarmed Strike",
-    );
-    const aimed = resolveBattleRuntimeSubject({
-      session,
-      subject: act.subject,
-      fills: [target],
-    });
-    if (aimed.tag !== "needsHoles")
-      throw new Error("Expected the Unarmed Strike attack roll.");
-    const holes = battleFrontierHoles(aimed.envelope);
-    if (holes === null) throw new Error("Expected the attack roll frontier.");
-    const roll = requireHoleFromList(holes.holes, "attackRoll");
-    let fills: BattleFill[] = [
-      target,
-      attackRollFill(roll, { total: 20, naturalD20: 15 }),
-    ];
-    let struck = resolveBattleRuntimeSubject({
-      session,
-      subject: act.subject,
-      fills,
-    });
-    while (struck.tag === "needsHoles") {
-      const [hole] = battleFrontierHoles(struck.envelope)?.holes ?? [];
-      fills = [...fills, ordinaryStrikeFill(hole)];
-      struck = resolveBattleRuntimeSubject({
-        session,
-        subject: act.subject,
-        fills,
-      });
-    }
-    if (struck.tag !== "resolved")
-      throw new Error(`Expected a resolved Unarmed Strike, got ${struck.tag}.`);
-    expect(requireCombatant(struck.session.state, skeletonId).hp).toBe(
-      skeletonHp,
+  }
+  if (latest.tag !== "settled")
+    throw new Error(`Expected a settled Unarmed Strike, got ${latest.tag}.`);
+  return latest.session;
+}
+
+// A Skeleton has 13 Hit Points and Vulnerability to Bludgeoning damage, and the
+// strike deals 4 + 3.
+const SKELETON_HP_AFTER_STRIKE = { bludgeoning: 0, force: 6 } as const;
+const STRIKE_DAMAGE_TYPES = ["bludgeoning", "force"] as const;
+
+test.each(
+  UNARMED_STRIKE_ROUTES.flatMap((route) =>
+    STRIKE_DAMAGE_TYPES.map((damageType) => ({ route, damageType })),
+  ),
+)(
+  "a Monk 6 strike keeps its $damageType damage through a save and restore: $route",
+  ({ route, damageType }) => {
+    const { session, monkId, skeletonId, strikes } = strikesOnRoute(6, route);
+    const { subject } = strikeOfType(strikes, damageType);
+    const struck = finishStrike(begin(session, subject), monkId, skeletonId);
+    expect(requireCombatant(struck.state, skeletonId).hp).toBe(
+      SKELETON_HP_AFTER_STRIKE[damageType],
     );
   },
 );
 
-test.each([
-  { level: 5, forged: "force" },
-  { level: 6, forged: "fire" },
-] as const)(
-  "a Monk $level Unarmed Strike rejects a forged $forged damage type",
-  ({ level, forged }) => {
-    const { session, monkId, skeletonId } = empoweredStrikesBattle(level);
-    const acts = unarmedStrikeActs(session, monkId).filter(
-      ({ subject }) => subject.attackDamageType === "bludgeoning",
+test.each(UNARMED_STRIKE_ROUTES)(
+  "a restored Force strike cannot be finished as a Bludgeoning one: %s",
+  (route) => {
+    const { session, monkId, skeletonId, strikes } = strikesOnRoute(6, route);
+    const chosen = openHoles(
+      begin(session, strikeOfType(strikes, "force").subject),
     );
-    expect(acts.map(({ subject }) => subject.tag)).toEqual([
-      "action",
-      "bonusAction",
-    ]);
-    for (const act of acts) {
-      const hole = requireHoleFromList(act.initialHoles, "targetChoice");
-      const selection = hole.attack?.selection;
-      if (selection === undefined)
-        throw new Error("Expected the Unarmed Strike selection.");
-      const result = resolveBattleRuntimeSubject({
+    const aimed = openHoles(
+      answer(
+        chosen,
+        ordinaryStrikeFill(chosen.frontier.holes[0], monkId, skeletonId),
+      ),
+    );
+    const restored = savedAndRestored(aimed.asked);
+    expect(aimed.frontier.replaySubject).toMatchObject({
+      attackDamageType: "force",
+    });
+    expect(
+      settleBattleRuntimeTransaction({
+        ...restored,
+        operation: {
+          kind: "ordinarySubject",
+          subject: strikeOfType(strikes, "bludgeoning").subject,
+          fills: [
+            ordinaryStrikeFill(aimed.frontier.holes[0], monkId, skeletonId),
+          ],
+        },
+      }).tag,
+    ).toBe("invalid");
+  },
+);
+
+test.each([
+  { level: 5, route: "action", damageType: "force" },
+  { level: 5, route: "bonusAction", damageType: "force" },
+  { level: 6, route: "action", damageType: "fire" },
+  { level: 6, route: "bonusAction", damageType: "fire" },
+] as const)(
+  "a Monk $level strike rejects $damageType damage it was not offered: $route",
+  ({ level, route, damageType }) => {
+    const { session, monkId, skeletonId, strikes } = strikesOnRoute(
+      level,
+      route,
+    );
+    const strike = strikeOfType(strikes, "bludgeoning");
+    const hole = requireHoleFromList(strike.initialHoles, "targetChoice");
+    const selection = hole.attack?.selection;
+    if (selection?.attackAbility === undefined)
+      throw new Error("Expected the Unarmed Strike selection.");
+    expect(
+      resolveBattleRuntimeSubject({
         session,
-        subject: { ...act.subject, attackDamageType: forged },
+        subject: { ...strike.subject, attackDamageType: damageType },
         fills: [
           attackTargetFill(hole, monkId, skeletonId, {
             ...selection,
-            attackDamageType: forged,
+            attackDamageType: damageType,
           }),
         ],
+      }).tag,
+    ).toBe("invalid");
+  },
+);
+
+// Discovery names the type only when there is one to choose, and the resolver
+// accepts exactly the strikes discovery offers.
+test.each([
+  {
+    level: 5,
+    offered: [undefined],
+    refused: ["bludgeoning", "force"],
+    message:
+      "This Flurry of Blows strike has no choice of damage type: leave out attackDamageType.",
+  },
+  {
+    level: 6,
+    offered: ["bludgeoning", "force"],
+    refused: [undefined, "fire"],
+    message:
+      "This Flurry of Blows strike needs its attackDamageType: bludgeoning or force.",
+  },
+] as const)(
+  "a Monk $level Flurry of Blows strike takes only the damage types it is offered",
+  ({ level, offered, refused, message }) => {
+    const { session, strikes } = strikesOnRoute(
+      level,
+      "monkFocusFlurryOfBlowsStrike",
+    );
+    expect(strikes.map(({ subject }) => subject.attackDamageType)).toEqual(
+      offered,
+    );
+    const strike = strikeOfType(strikes, offered[0]).subject;
+    if (strike.tag !== "monkFocusFlurryOfBlowsStrike")
+      throw new Error("Expected a Flurry of Blows strike.");
+    const { attackDamageType: _offered, ...subject } = strike;
+    for (const damageType of refused) {
+      expect(
+        resolveBattleRuntimeSubject({
+          session,
+          subject:
+            damageType === undefined
+              ? subject
+              : { ...subject, attackDamageType: damageType },
+          fills: [],
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        reason: "unsupportedActOption",
+        message,
       });
-      expect(result).toMatchObject({ tag: "invalid" });
     }
   },
 );
 
-test("a Monk 6 Flurry of Blows Strike chooses Force or Bludgeoning damage", () => {
-  const { session, monkId } = empoweredStrikesBattle(6);
-  const flurry = discoverBattleActs(session).find(
-    ({ subject }) =>
-      subject.tag === "monkFocusOption" &&
-      subject.actorId === monkId &&
-      subject.option === "flurryOfBlows",
+function skeletonTurn(
+  session: BattleRuntimeSession,
+  monkId: ReturnType<typeof combatantId>,
+): BattleRuntimeSession {
+  return resolvedRuntimeSubject(
+    session,
+    { tag: "runtimeCommand", command: "endTurn", actorId: monkId },
+    [],
   );
-  if (flurry === undefined) throw new Error("Expected the Flurry act.");
-  const active = resolvedFocus(
-    resolveBattleRuntimeSubject({
-      session,
-      subject: flurry.subject,
-      fills: [],
+}
+
+function strikeAsReaction(
+  window: ReturnType<typeof openReactions>,
+  monkId: ReturnType<typeof combatantId>,
+  targetId: ReturnType<typeof combatantId>,
+  choice: BattleInterruptProcedureSelection,
+): BattleRuntimeSession {
+  return finishStrike(
+    settleBattleRuntimeTransaction({
+      ...savedAndRestored(window.asked),
+      operation: {
+        kind: "interruptDecision",
+        fill: {
+          kind: "interruptDecision",
+          holeId: window.frontier.decisionHole.holeId,
+          value: { kind: "resolve", responderId: monkId, choice },
+        },
+      },
     }),
+    monkId,
+    targetId,
   );
-  const strikes = discoverBattleActs(active).flatMap(({ subject }) =>
-    subject.tag === "monkFocusFlurryOfBlowsStrike" && subject.actorId === monkId
-      ? [subject]
-      : [],
-  );
-  expect(strikes.map(({ attackDamageType }) => attackDamageType)).toEqual([
-    "bludgeoning",
-    "force",
-  ]);
-  const [strike] = strikes;
-  if (strike === undefined) throw new Error("Expected a Flurry Strike.");
-  expect(
-    resolveBattleRuntimeSubject({
-      session: active,
-      subject: { ...strike, attackDamageType: "fire" },
+}
+
+test.each(STRIKE_DAMAGE_TYPES)(
+  "a Monk 6 Opportunity Attack is named for and deals its %s damage",
+  (damageType) => {
+    const { session, monkId, skeletonId } = empoweredStrikesBattle(6);
+    const turn = skeletonTurn(session, monkId);
+    const threat = opportunityAttackExecutionCandidates(
+      turn.state,
+      monkId,
+      skeletonId,
+    ).find(({ selection }) => selection.attackDamageType === damageType);
+    if (threat === undefined)
+      throw new Error(`Expected a ${damageType} Opportunity Attack.`);
+    const move = openHoles(
+      begin(turn, {
+        tag: "runtimeCommand",
+        command: "move",
+        actorId: skeletonId,
+      }),
+    );
+    const window = openReactions(
+      answer(move, {
+        kind: "movement",
+        holeId: requireHoleFromList(move.frontier.holes, "movement").holeId,
+        value: {
+          speedKind: "walk",
+          path: ordinaryMovementPath(movementFeet(10)),
+          provokedOpportunityAttacks: [
+            {
+              reactorId: monkId,
+              distanceFeet: movementFeet(5),
+              ...threat.selection,
+            },
+          ],
+        },
+      }),
+    );
+    expect(
+      requireResultSuccess(
+        presentBattleInterruptChoices(
+          window.asked.resolution.session,
+          window.frontier.choices,
+        ),
+      ),
+    ).toEqual([
+      expect.objectContaining({
+        presentation: expect.objectContaining({
+          kind: "attack",
+          name: `Unarmed Strike (${damageType})`,
+        }),
+      }),
+    ]);
+    const struck = strikeAsReaction(window, monkId, skeletonId, {
+      kind: "opportunityAttack",
+      selection: threat.selection,
       fills: [],
-    }).tag,
-  ).toBe("invalid");
-});
+    });
+    expect(requireCombatant(struck.state, skeletonId).hp).toBe(
+      SKELETON_HP_AFTER_STRIKE[damageType],
+    );
+  },
+);
+
+test.each(STRIKE_DAMAGE_TYPES)(
+  "a Monk 6 readied strike deals the %s damage chosen when it was readied",
+  (damageType) => {
+    const { session, monkId, skeletonId } = empoweredStrikesBattle(6);
+    const { procedureRef } = requireCharacterCombatant(session.state, monkId)
+      .origin.unarmedStrike;
+    const ready = openHoles(
+      begin(session, { tag: "action", action: "ready", actorId: monkId }),
+    );
+    const declaration = requireHoleFromList(
+      ready.frontier.holes,
+      "readyDeclaration",
+    );
+    const response = declaration.responseChoices.find(
+      (choice) =>
+        choice.kind === "attack" &&
+        choice.selection.procedureRef === procedureRef &&
+        choice.selection.attackDamageType === damageType,
+    );
+    if (response === undefined)
+      throw new Error(`Expected a readied ${damageType} Unarmed Strike.`);
+    const readied = answer(ready, {
+      kind: "readyDeclaration",
+      holeId: declaration.holeId,
+      value: {
+        trigger: readyTriggerDescription("The Skeleton comes within reach"),
+        response,
+      },
+    });
+    if (readied.tag !== "settled")
+      throw new Error(`Expected a readied strike, got ${readied.tag}.`);
+    const window = openReactions(
+      begin(skeletonTurn(readied.session, monkId), {
+        tag: "runtimeCommand",
+        command: "reportReadyTrigger",
+        actorId: skeletonId,
+        readiedActorId: monkId,
+      }),
+    );
+    const struck = strikeAsReaction(window, monkId, skeletonId, {
+      kind: "releaseReadiedAttack",
+      targetId: skeletonId,
+      procedureRef,
+      fills: [],
+    });
+    expect(requireCombatant(struck.state, skeletonId).hp).toBe(
+      SKELETON_HP_AFTER_STRIKE[damageType],
+    );
+  },
+);

@@ -677,15 +677,24 @@ function characterAttackActionOptions(
   actor: CharacterBattleCreatureState,
   equipment: BattleEquipmentQuery,
 ): readonly BoundSupportedAttackActionOption[] {
-  const unarmedStrike = unarmedStrikeWithActiveSelfTransformationOverride(
-    actor,
-    unarmedStrikeWithRaisedStrength(state, actor),
-  );
   return [
     ...mainWeaponAttackOptions(state, actor, equipment),
     ...carriedThrownWeaponAttackOptions(state, actor, equipment),
-    ...unarmedStrikeDamageTypeOptions(unarmedStrike),
+    ...unarmedStrikeOptions(state, actor),
   ];
+}
+
+/** The character's Unarmed Strike now, once for each damage type it can deal. */
+function unarmedStrikeOptions(
+  state: BattleState,
+  actor: CharacterBattleCreatureState,
+): readonly BoundCharacterUnarmedStrikeActionOption[] {
+  return unarmedStrikeDamageTypeOptions(
+    unarmedStrikeWithActiveSelfTransformationOverride(
+      actor,
+      unarmedStrikeWithRaisedStrength(state, actor),
+    ),
+  );
 }
 
 /** The attacks a character's main weapon can make now. */
@@ -1819,12 +1828,7 @@ export function martialArtsBonusUnarmedStrikeActionOptionsForActor(
   ) {
     return [];
   }
-  return unarmedStrikeDamageTypeOptions(
-    unarmedStrikeWithActiveSelfTransformationOverride(
-      actor,
-      unarmedStrikeWithRaisedStrength(state, actor),
-    ),
-  );
+  return unarmedStrikeOptions(state, actor);
 }
 
 function unarmedStrikeWithActiveSelfTransformationOverride(

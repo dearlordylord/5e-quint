@@ -611,6 +611,16 @@ describe("BattleSubject identity", () => {
         },
       },
       {
+        name: "focused flurry strike of a chosen damage type",
+        subject: {
+          tag: "monkFocusFlurryOfBlowsStrike",
+          actorId,
+          focusProcedureRef: procedureRef,
+          procedureRef: attackProcedureRef,
+          attackDamageType: "force",
+        },
+      },
+      {
         name: "action spell cast",
         subject: {
           tag: "actionSpell",
