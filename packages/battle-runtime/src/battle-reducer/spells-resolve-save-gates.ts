@@ -495,7 +495,7 @@ function saveMetamagicSelectionState(input: {
       input.invocation,
     );
     if (metamagicSelectionFills.carefulSpellProtectedTargetIds === undefined) {
-      holes.push(hole);
+      const _holeCount: number = holes.push(hole);
     } else {
       const issue = creatureSelectionIssue(
         hole,
@@ -534,7 +534,7 @@ function saveMetamagicSelectionState(input: {
       input.invocation,
     );
     if (metamagicSelectionFills.heightenedSpellTargetId === undefined) {
-      holes.push(hole);
+      const _holeCount: number = holes.push(hole);
     } else {
       const issue = creatureSelectionIssue(
         { minTargets: 1, maxTargets: 1, choices: hole.choices },
