@@ -1,5 +1,9 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import {
+  BARD,
+  battleAmong,
+} from "./attack-roll-after-reaction-battle.test-support.ts";
 import { CANCEL_IMPOSSIBLE_ACTION } from "./battle-action-cancellation-guidance.ts";
 import {
   casterAndOgre,
@@ -35,6 +39,7 @@ import {
   casts,
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
+import { notTaken, placesForce } from "./nowhere-to-go-battle.test-support.ts";
 
 const AvailableSchema = Schema.Struct({
   kind: Schema.Literal("available"),
@@ -173,6 +178,33 @@ const listed =
           spatialFacts: spellTargets(hole, targetId, place),
         }
       : undefined;
+
+/** The caster of Dispel Magic aims at a magical effect within its range. */
+const dispelsEffect =
+  (casterId: string): Answer =>
+  (hole) => {
+    if (hole.kind !== "ongoingSpellTargetChoice") return undefined;
+    const { choices, procedureRef: sourceProcedureRef } =
+      Schema.decodeUnknownSync(
+        Schema.Struct({
+          choices: Schema.Array(JsonSchema),
+          procedureRef: Schema.String,
+        }),
+      )(hole);
+    const target = choices.find(({ kind }) => kind === "magicalEffect");
+    return {
+      value: target,
+      spatialFacts: [
+        {
+          kind: "ongoingSpellTargetWithinRange",
+          casterId,
+          sourceProcedureRef,
+          target,
+          rangeFeet: 120,
+        },
+      ],
+    };
+  };
 
 /** All darts of Magic Missile at one creature. */
 const dartsAt =
@@ -504,6 +536,43 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
       await refusesToCancel(table, selection(2), "revealedDefense");
       await table.settle(saving, [failsSave(SATYR), rollsSpellDamage(2, 2)]);
       await table.act(casts("End Concentration"), []);
+      await table.goesOn();
+    });
+  });
+
+  // .references/srd-5.2.1/spells.md, "Dispel Magic": "For each ongoing spell of
+  // level 4 or higher on the target, make an ability check using your
+  // spellcasting ability (DC 10 plus that spell's level)."
+  it("Dispel Magic can't be cancelled once its question tells the spell's level", async () => {
+    const battle = battleAmong(["cleric", "bard"]);
+    await Table.play(surface, battle, async (table) => {
+      // With the third of the Spell Slots it can use, one of level 4.
+      await table.act(nthOf(3, named("Spiritual Weapon")), [
+        placesForce("force"),
+        notTaken("targetChoice"),
+      ]);
+      await table.endTurn();
+      const checking = await leavesOpen(table, named("Dispel Magic"), [
+        dispelsEffect(BARD),
+      ]);
+      expect(checking.operation.result.envelope.frontier.holes).toMatchObject([
+        { kind: "spellcastingAbilityCheck", dc: 14 },
+      ]);
+      await refusesToCancel(table, selection(3), "revealedDefense");
+      const succeeded = await table.settle(checking, [
+        ({ kind }) =>
+          kind === "spellcastingAbilityCheck"
+            ? {
+                kind: "abilityCheck",
+                value: {
+                  total: 20,
+                  d20TestRoll: { tag: "single", naturalD20: 12 },
+                },
+              }
+            : undefined,
+      ]);
+      // The Bard could lower its own check with Cutting Words.
+      await table.passes(succeeded, []);
       await table.goesOn();
     });
   });

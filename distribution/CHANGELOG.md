@@ -114,6 +114,8 @@
   Inspiration, the SDK accepted answers to questions that weren't open yet, and
   the battle could get stuck. They are now refused, and the roll's question stays
   open. An answer to a question asked together with the roll is still accepted.
+- Fixed: Dispel Magic on a spell of a higher level than its Spell Slot couldn't be
+  finished with the ChatGPT tools: the question about the check was an error.
 - Fixed: a battle could get stuck when Command or Dissonant Whispers made a
   creature move that had less room than its Speed, or none. Where the question has
   the new `acceptsNotTaken`, `{kind: "notTaken", holeId}` says that the creature has

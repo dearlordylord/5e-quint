@@ -1,6 +1,7 @@
 import {
   BattleFillSchema,
   BattleHoleIdSchema,
+  type BattleFill,
   ALLOCATED_SPELL_DAMAGE_CHOICE_REJECTION_PRIORITY,
   type BattleHole,
   type BattleAllocatedSpellDamageRollHole,
@@ -329,9 +330,15 @@ function requestedSpatialFill(
   };
 }
 
+type AnsweredHole = Exclude<BattleHole, { readonly kind: "interruptDecision" }>;
+
+/** The kind of answer a question takes, which is its own except for the check of Dispel Magic. */
+const fillKindFor = ({ kind }: AnsweredHole): BattleFill["kind"] =>
+  kind === "spellcastingAbilityCheck" ? "abilityCheck" : kind;
+
 function narrowRequestedFill(
   requested: McpOutputSchema,
-  hole: BattleHole,
+  hole: AnsweredHole,
   definitions: McpOutputSchema,
   requestedRelationship: boolean,
 ): McpOutputSchema {
@@ -341,7 +348,7 @@ function narrowRequestedFill(
     ...spatial,
     properties: {
       ...properties,
-      kind: { const: hole.kind },
+      kind: { const: fillKindFor(hole) },
       holeId: { const: hole.holeId },
       ...requestedFillValue(properties, hole, definitions),
       ...("relationshipFacts" in properties && !requestedRelationship
@@ -371,7 +378,7 @@ export function battleInputGuidance(hole: BattleHole) {
   const canonical = mcpOutputJsonSchema(BattleFillSchema);
   const canonicalDefinitions = record(canonical.$defs);
   const members = alternatives(canonical, canonicalDefinitions).filter(
-    (branch) => hasKind(branch, hole.kind, canonicalDefinitions),
+    (branch) => hasKind(branch, fillKindFor(hole), canonicalDefinitions),
   );
   if (members.length === 0)
     throw new Error("The canonical fill must contain the requested hole kind.");
