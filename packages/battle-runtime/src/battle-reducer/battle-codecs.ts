@@ -1015,6 +1015,13 @@ const BattleReactionReductionRangeFactSchema = Schema.Struct({
   rangeFeet: MovementFeet,
 });
 
+const NoSpellLeapTargetFactFields = {
+  kind: Schema.Literal("noSpellLeapTargetWithinRange"),
+  casterId: CombatantId,
+  previousTargetId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  rangeFeet: MovementFeet,
+};
 const BattleTargetSpatialFactSchema = Schema.Union([
   BattleAttackObjectTargetSpatialFactSchema,
   BattleDamageSourceWithinReactionRangeFactSchema,
@@ -1305,6 +1312,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     rangeFeet: MovementFeet,
     cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
   }),
+  Schema.Struct(NoSpellLeapTargetFactFields),
   Schema.Struct({
     kind: Schema.Literal("spellTargetsInPointOriginSphere"),
     casterId: CombatantId,
@@ -3595,6 +3603,12 @@ const BattleHolePayloadMembers = [
       actorId: CombatantId,
       targetId: CombatantId,
     }),
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("targetSpatialFacts"),
+    noLeapTargetRequest: Schema.Struct(NoSpellLeapTargetFactFields),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
   pairedBattleHoleMember({
@@ -11114,6 +11128,12 @@ function serializedBattleHoleExecutionReferences(
             ),
           ]),
           Match.when({ attachedMonsterReachRequest: Match.any }, () => []),
+          Match.when({ noLeapTargetRequest: Match.any }, (hole) => [
+            source(
+              hole.noLeapTargetRequest.sourceProcedureRef,
+              hole.noLeapTargetRequest.casterId,
+            ),
+          ]),
           Match.when({ meleeAttackerDistanceRequest: Match.any }, () => []),
           Match.when({ linkedEffectSeparation: Match.any }, (hole) => [
             source(

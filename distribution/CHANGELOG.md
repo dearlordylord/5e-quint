@@ -35,6 +35,11 @@
   target.
 - Fixed: a readied Chromatic Orb that leapt dealt the damage of its first hit again
   with every answer that followed. It deals it once.
+- Fixed: a battle could get stuck when Chromatic Orb leapt and nobody was within
+  30 feet. The leap's target now has a question beside it, `targetSpatialFacts`
+  with the new `noLeapTargetRequest`: the table copies that fact, and the spell
+  ends with the damage it dealt. It isn't asked when every creature was hit. A
+  leap can also go to a creature that is out of the spell's own range.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.

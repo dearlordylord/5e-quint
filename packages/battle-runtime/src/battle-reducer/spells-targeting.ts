@@ -128,11 +128,11 @@ type WeaponAttackDamageEnhancementSpellExecution = Extract<
 export type SpellTargetLegalityOptions = {
   readonly spatialMeleeSpellAttackProxyPositionId?: BattleTablePositionId;
   /**
-   * Where the spell's attack originates for cover. A chained leap originates
-   * at the previous target (A59), so the caster's `spellTarget` cover doesn't
-   * refuse it; the leap fact's own cover does.
+   * Where the spell's attack originates. A chained leap originates at the
+   * previous target (A59), so the caster's `spellTarget` distance and cover
+   * don't refuse it; the leap fact's own range and cover do.
    */
-  readonly coverOrigin?: "caster" | "previousTarget";
+  readonly attackOrigin?: "caster" | "previousTarget";
 };
 export type ObjectLightTargetFact = Extract<
   BattleTargetSpatialFact,
@@ -1052,7 +1052,7 @@ function spellTargetNonDispositionAdmission(
   );
   if (fact === undefined) return null;
   const cover =
-    options.coverOrigin === "previousTarget"
+    options.attackOrigin === "previousTarget"
       ? "none"
       : directTargetCover("cover" in fact ? fact.cover : undefined);
   return cover === null ? null : { cover };
@@ -1073,13 +1073,14 @@ function spellTargetFactAdmitsTarget(
   actorId: CombatantId,
   targetId: CombatantId,
   sourceProcedureRef: BattleExecutableSpellInvocation["sourceProcedureRef"],
-  coverOrigin: SpellTargetLegalityOptions["coverOrigin"],
+  attackOrigin: SpellTargetLegalityOptions["attackOrigin"],
 ): boolean {
   return (
     fact.casterId === actorId &&
     fact.targetId === targetId &&
     fact.sourceProcedureRef === sourceProcedureRef &&
-    (coverOrigin === "previousTarget" || directTargetCover(fact.cover) !== null)
+    (attackOrigin === "previousTarget" ||
+      directTargetCover(fact.cover) !== null)
   );
 }
 
@@ -1119,17 +1120,18 @@ export function spellTargetSpatialFactMatches(
       actorId,
       targetId,
       sourceProcedureRef,
-      options.coverOrigin,
+      options.attackOrigin,
     )
   ) {
     return false;
   }
-  return spellTargetFactMatchesProcedureRange(fact, invocation);
+  return spellTargetFactMatchesProcedureRange(fact, invocation, options);
 }
 
 function spellTargetFactMatchesProcedureRange(
   fact: Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
   invocation: BattleExecutableSpellInvocation,
+  { attackOrigin }: SpellTargetLegalityOptions,
 ): boolean {
   if (
     spellAttackRequiresExactDistance(invocation) ||
@@ -1137,7 +1139,8 @@ function spellTargetFactMatchesProcedureRange(
   ) {
     return (
       fact.distanceFeet !== undefined &&
-      fact.distanceFeet <= invocation.rangeFeet
+      (attackOrigin === "previousTarget" ||
+        fact.distanceFeet <= invocation.rangeFeet)
     );
   }
   if (

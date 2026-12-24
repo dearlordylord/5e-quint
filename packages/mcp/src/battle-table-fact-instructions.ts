@@ -26,6 +26,10 @@ export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
 export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
   "When hole.attack.endsReactionIfImpossible is true, this is a Reaction attack and its target may have moved since, for example by a push that came with the damage: report the true distance and cover as they are now. A distance out of the attack's reach or range, or cover total, is a valid answer: it ends the Reaction with no attack, the Reaction stays unspent, and the battle goes on.";
 
+/** SRD 5.2.1 "Chromatic Orb" (ASSUMPTIONS A59, A167). */
+export const SPELL_LEAP_INSTRUCTION =
+  "When a hole has spellLeapTargetSpatialFactRequest, the spell leaps to a creature within that request's rangeFeet of previousTargetId and not behind Total Cover from it; the spellTarget fact's distanceFeet is still the caster's exact distance, and here it can exceed the spell's rangeFeet. The caster can name itself. If no other creature can be leapt to, answer the hole with noLeapTargetRequest beside it instead: copy that object as the only spatialFacts entry. The spell then ends and keeps what it did.";
+
 /** A readied spell whose target the table places at its release (SRD 5.2.1 "Ready [Action]"). */
 export const IMPOSSIBLE_READIED_SPELL_INSTRUCTION =
   "When endsReactionIfImpossible is true in hole.spellTargetSpatialFactRequest or hole.spellObjectTargetSpatialFactRequest, a readied spell is being released: report the chosen target's distanceFeet and cover as they are now. A distance beyond rangeFeet, or cover total, is a valid answer: it ends the release with no effect, the Reaction stays unspent, the spell stays readied with its Concentration, and the battle goes on. If the caster chooses another target instead, name that one. When a spellTargetAllocation says it and no creature can be a target, the answer is value.allocations [] with spatialFacts []: it ends the release the same way.";

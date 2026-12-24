@@ -303,6 +303,7 @@ module battleRuntimeModel {
   type ChainedSpellAttackDamageHole =
     | ChainedSpellDamageTypeChoice
     | ChainedStepTargetChoice({ stepIndex: int })
+    | ChainedStepNobodyNear({ stepIndex: int })
     | ChainedStepAttackRoll({ stepIndex: int })
     | ChainedStepDamageRoll({ stepIndex: int })
 

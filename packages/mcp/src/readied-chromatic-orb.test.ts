@@ -5,6 +5,7 @@ import {
   inTurn,
   keepsConcentration,
   leapsTo,
+  leapsToNobody,
   rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
@@ -28,7 +29,10 @@ import {
 describe.each(SURFACES)(
   "a readied Chromatic Orb on the %s surface",
   (surface) => {
-    it.each([["leaps on in", leapsTo(SECOND_OGRE, 30), 6]] as const)(
+    it.each([
+      ["ends", leapsToNobody, 0],
+      ["leaps on in", leapsTo(SECOND_OGRE, 30), 6],
+    ] as const)(
       "%s the release of a readied orb, which spends the Reaction",
       async (_what, leap, leapDamage) => {
         await Table.play(

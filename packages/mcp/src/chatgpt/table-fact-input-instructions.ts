@@ -6,6 +6,7 @@ import {
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
+  SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
@@ -44,8 +45,11 @@ function requestedFactInstructions(hole: BattleHole): readonly string[] {
   if (hole.kind === "movement") return [STOPPED_WALK_INSTRUCTION];
   if (hole.kind === "abilityCheck")
     return helperReachInstructions(hole.helperReachRequest);
+  if ("noLeapTargetRequest" in hole) return [SPELL_LEAP_INSTRUCTION];
   if (hole.kind === "targetChoice")
-    return attackTargetInstructions(hole.attack);
+    return hole.spellLeapTargetSpatialFactRequest === undefined
+      ? attackTargetInstructions(hole.attack)
+      : [SPELL_LEAP_INSTRUCTION];
   return hole.kind === "targetingSaveInterdictionOutcome" &&
     hole.replacementTargetKind === "attackRoll"
     ? attackTargetInstructions(hole.attack)

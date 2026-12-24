@@ -37,6 +37,7 @@ import {
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
+  SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
 } from "./battle-table-fact-instructions.ts";
@@ -102,6 +103,7 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
       DAMAGE_TAKEN_REACTION_INSTRUCTION,
       IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
       IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+      SPELL_LEAP_INSTRUCTION,
       "Copy a hole's helperReachRequest or attachedMonsterReachRequest into spatialFacts when the table confirms it; without it the fill is refused.",
       STOPPED_WALK_INSTRUCTION,
     ].join(" "),
