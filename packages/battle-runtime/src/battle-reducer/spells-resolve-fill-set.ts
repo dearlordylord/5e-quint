@@ -504,6 +504,18 @@ function spellActChoiceFillIssue(
   return earlierChoice === undefined ? undefined : `${label} was filled twice.`;
 }
 
+// Careful Spell's and Sculpt Spells' protected-creature holes, which the save
+// selections read.
+function isSaveProtectionHoleId(
+  holeId: BattleHoleId,
+  invocation: RuntimeSpellProcedure,
+): boolean {
+  return (
+    holeId === carefulSpellProtectedTargetsHoleId(invocation) ||
+    holeId === spellSaveProtectedCreaturesHoleId(invocation)
+  );
+}
+
 export function spellFillSet(
   fills: readonly BattleFill[],
   invocation: RuntimeSpellProcedure,
@@ -1176,10 +1188,7 @@ export function spellFillSet(
     }
 
     if (fill.kind === "spellTargetList") {
-      if (
-        fill.holeId === carefulSpellProtectedTargetsHoleId(invocation) ||
-        fill.holeId === spellSaveProtectedCreaturesHoleId(invocation)
-      ) {
+      if (isSaveProtectionHoleId(fill.holeId, invocation)) {
         continue;
       }
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */

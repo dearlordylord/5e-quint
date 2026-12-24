@@ -287,16 +287,16 @@ function carefulSpellProtectedTargetLimit(
   return Math.max(1, spellcastingAbilityModifier);
 }
 
-type SaveSelectionInput = Parameters<typeof metamagicSaveSelectionState>[0];
+type SaveSelectionInput = Parameters<typeof saveMetamagicSelectionState>[0];
 
 /**
  * The cast's save selections: its save-affecting Metamagic and the creatures a
  * caster feature protects from the save (Sculpt Spells).
  */
-export function saveMetamagicSelectionState(
+export function spellSaveSelectionState(
   input: SaveSelectionInput,
 ): SaveMetamagicSelectionState {
-  const metamagic = metamagicSaveSelectionState(input);
+  const metamagic = saveMetamagicSelectionState(input);
   if (metamagic.tag === "invalid") {
     return metamagic;
   }
@@ -381,7 +381,7 @@ function featureSaveProtectionState(input: SaveSelectionInput):
     : { tag: "invalid", message: issue };
 }
 
-function metamagicSaveSelectionState(input: {
+export function saveMetamagicSelectionState(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly invocation: Extract<
@@ -563,7 +563,7 @@ export function resolveAreaSaveMetamagicFills(input: {
   readonly subject: BattleSubject;
   readonly actorId: CombatantId;
   readonly invocation: Parameters<
-    typeof saveMetamagicSelectionState
+    typeof spellSaveSelectionState
   >[0]["invocation"];
   readonly fills: readonly BattleFill[];
   readonly metamagicApplications:
@@ -578,7 +578,7 @@ export function resolveAreaSaveMetamagicFills(input: {
       readonly carefulSpellProtectedTargetIds: readonly CombatantId[];
       readonly heightenedSpellTargetId: CombatantId | undefined;
     } {
-  const selection = saveMetamagicSelectionState({
+  const selection = spellSaveSelectionState({
     state: input.state,
     actorId: input.actorId,
     invocation: input.invocation,
@@ -759,7 +759,7 @@ export function resolvePersistentAreaSaveConditionSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const metamagicSelections = saveMetamagicSelectionState({
+  const metamagicSelections = spellSaveSelectionState({
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
@@ -1037,7 +1037,7 @@ export function resolveSaveGatedConditionWithRepeatSpellAct(input: {
     return invalidResult(input.input.state, "invalidFill", targetValidation);
   }
   /* v8 ignore stop -- @preserve */
-  const metamagicSelections = saveMetamagicSelectionState({
+  const metamagicSelections = spellSaveSelectionState({
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
@@ -1536,7 +1536,7 @@ export function resolveSaveGateDamageSpellAct(input: {
       });
     }
   }
-  const metamagicSelections = saveMetamagicSelectionState({
+  const metamagicSelections = spellSaveSelectionState({
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
@@ -2885,7 +2885,7 @@ export function resolveSaveGateConditionSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const metamagicSelections = saveMetamagicSelectionState({
+  const metamagicSelections = spellSaveSelectionState({
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
@@ -3089,7 +3089,7 @@ export function resolveSaveGateConditionImmunitySpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const metamagicSelections = saveMetamagicSelectionState({
+  const metamagicSelections = spellSaveSelectionState({
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
@@ -3327,7 +3327,7 @@ export function resolveCompelledNextTurnBehaviorSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const metamagicSelections = saveMetamagicSelectionState({
+  const metamagicSelections = spellSaveSelectionState({
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
@@ -3469,7 +3469,7 @@ export function resolveSaveGateAttackRollAdvantageSpellAct(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const metamagicSelections = saveMetamagicSelectionState({
+  const metamagicSelections = spellSaveSelectionState({
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,
@@ -4082,26 +4082,39 @@ function validateSavingThrowOutcomeSelections(input: {
       return "Careful Spell protected targets must be non-caster spell targets that succeed on the saving throw without rolling.";
     }
   }
+  return (
+    featureProtectedTargetsIssue(input) ??
+    heightenedSpellTargetIssue(heightenedSpellTargetId, input.allowedTargetIds)
+  );
+}
+
+function featureProtectedTargetsIssue(input: {
+  readonly outcomes: readonly BattleSavingThrowOutcome[];
+  readonly allowedTargetIds: ReadonlySet<CombatantId>;
+  readonly metamagicSelections: SaveMetamagicSelections;
+}): string | null {
   const featureProtectedTargetIds =
     input.metamagicSelections.featureProtectedTargetIds ?? [];
-  if (
-    !featureProtectedTargetIds.every(
-      (targetId) =>
-        input.allowedTargetIds.has(targetId) &&
-        input.outcomes.some(
-          (outcome) =>
-            outcome.targetId === targetId &&
-            outcome.succeeded &&
-            outcome.withoutRoll === true,
-        ),
-    )
-  ) {
-    return "Protected creatures must be creatures the spell affects that succeed on the saving throw without rolling.";
-  }
-  if (heightenedSpellTargetId === undefined) {
-    return null;
-  }
-  return input.allowedTargetIds.has(heightenedSpellTargetId)
+  return featureProtectedTargetIds.every(
+    (targetId) =>
+      input.allowedTargetIds.has(targetId) &&
+      input.outcomes.some(
+        (outcome) =>
+          outcome.targetId === targetId &&
+          outcome.succeeded &&
+          outcome.withoutRoll === true,
+      ),
+  )
+    ? null
+    : "Protected creatures must be creatures the spell affects that succeed on the saving throw without rolling.";
+}
+
+function heightenedSpellTargetIssue(
+  heightenedSpellTargetId: CombatantId | undefined,
+  allowedTargetIds: ReadonlySet<CombatantId>,
+): string | null {
+  return heightenedSpellTargetId === undefined ||
+    allowedTargetIds.has(heightenedSpellTargetId)
     ? null
     : "Heightened Spell disadvantaged target must be one affected target from the selected spell.";
 }
