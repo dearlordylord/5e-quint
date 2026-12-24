@@ -1148,7 +1148,7 @@ rolls, on its casting turn or later, with the damage type the spell then deals.
 **Assumption:** On each of its turns, a creature turned by Turn Undead must
 first move away from the Cleric along a route the table supplies. The route
 may be shorter than its remaining movement when that is as far as it can get,
-and the table may give no route when it can get no farther. Its turn then
+and the table may answer that it has nowhere to go. Its turn then
 ends. Damage that ends the effect partway, such as an Opportunity Attack,
 lets it finish the route and keep the rest of its turn. Its targets need no
 sight: any Undead of the Cleric's choice within 30 feet qualifies. A turned
@@ -3292,3 +3292,33 @@ one. The limit is on what a creature does on its turn, so the model counts it.
 
 [Limit](packages/battle-runtime/src/battle-reducer/turn-action-bar.ts) ·
 [Conditions](packages/battle-runtime/src/battle-reducer/combatant-conditions.ts).
+
+## A167: A creature made to move goes as far as the table says it can, or stays where it is
+
+**Assumption:** Command, Dissonant Whispers, Fear and Turn Undead (A96, A116) make
+a creature move, and the table supplies the route. A creature with less room
+than its movement moves as far as it can. For Command's Flee, which would
+otherwise use all of the creature's movement, the table says that the route
+can go no farther. When the creature has nowhere to go, the table says so
+instead of giving a route, and the creature stays where it is:
+
+- Command's Flee and Turn Undead end its turn, as they do after a move.
+- Fear takes no Dash action, and the turn is the creature's own (A116).
+- Dissonant Whispers still uses its Reaction, as for a creature whose Speed is 0.
+- Command's Approach is over, and the creature's turn goes on. That covers a
+  creature that already stands within 5 feet of the caster: its turn ends only
+  when it moves there.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Command": "Approach.
+The target moves toward you by the shortest and most direct route, ending its
+turn if it moves within 5 feet of you" and "Flee. The target spends its turn
+moving away from you by the fastest available means"; "Dissonant Whispers": the
+target "must immediately use its Reaction, if available, to move as far away
+from you as it can". The rules don't say what a creature does that can't move
+away or needn't come closer. The model asks no more of it than the text does: a
+creature that didn't move within 5 feet doesn't meet Approach's condition for
+ending the turn, and one that spends its turn fleeing has nothing else to do
+with it. Dissonant Whispers takes the Reaction for the attempt.
+
+[Command, Fear and Turn Undead](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts) ·
+[Dissonant Whispers](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts).

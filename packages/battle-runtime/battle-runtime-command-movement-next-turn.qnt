@@ -21,6 +21,7 @@ module battleRuntimeCommandMovementNextTurn {
     speedKind: MovementSpeedKind,
     movementCost: int,
     movedWithinFiveFeetOfCaster: bool,
+    hasNowhereToGo: bool,
   ): BattleState =
     if (commandPendingEffectsForActor(state, currentActor(state), CommandApproachOption).size() > 0) {
       val actor = currentActor(state)
@@ -29,6 +30,7 @@ module battleRuntimeCommandMovementNextTurn {
         commandActorHasMovementAvailable(state, actor),
         battleRuntimeCanSpendMovement(movementProjectionForActor(state, actor, speedKind), movementCost),
         movedWithinFiveFeetOfCaster,
+        hasNowhereToGo,
       ) {
         | CommandApproachNoMovement => withoutPending
         | CommandApproachMovementRejected => state
@@ -66,6 +68,7 @@ module battleRuntimeCommandMovementNextTurn {
     speedKind: MovementSpeedKind,
     movementCost: int,
     provokesOpportunityAttack: bool,
+    canGoNoFarther: bool,
   ): BattleState =
     if (commandPendingEffectsForActor(state, currentActor(state), CommandFleeOption).size() > 0) {
       val actor = currentActor(state)
@@ -76,6 +79,7 @@ module battleRuntimeCommandMovementNextTurn {
         commandFleeMovementRemaining(state, actor, speedKind),
         commandFleeCanSpendMovement(state, actor, speedKind, movementCost),
         provokesOpportunityAttack,
+        canGoNoFarther,
       ) {
         | CommandFleeNoMovementEndsTurn => endTurn(withoutPending)
         | CommandFleeMovementRejected => state
