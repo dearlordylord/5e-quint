@@ -1588,9 +1588,27 @@ function saveGatedConditionRepeatSaveFromFacts(
   return save;
 }
 
+/**
+ * A charm on one creature that needn't be a Beast: Dominate Person, Geas,
+ * Suggestion. Only Dominate Beast's has a Battle procedure, so a spell with
+ * another one is left without a Battle owner.
+ */
+function isUnownedSingleTargetCharm(phase: SaveGatePhase): boolean {
+  const { attachment } = phase;
+  if (attachment.kind !== "hole" || attachment.value.kind !== "target")
+    return false;
+  const { selection } = attachment.value;
+  return (
+    selection.mode === "one" &&
+    saveGatedConditionFailedCondition(phase) === "charmed" &&
+    !isSingleCreatureTypeFilter(targetSelectionTypeFilter(selection), "beast")
+  );
+}
+
 function isSaveGatedConditionRootShape(
   phase: SaveGatePhase,
 ): phase is SaveGatedConditionRootPhase {
+  if (isUnownedSingleTargetCharm(phase)) return false;
   return saveGateFailedEffects(phase).some(
     (effect) =>
       effect.kind === "compelled_dash_away_each_turn" ||
@@ -5468,6 +5486,9 @@ function representedSaveGatedDamage(
   const phase = spell.mechanics.phases[0];
   if (phase?.kind !== "save_gate") return null;
   if (!isSaveGatedDamageRootShape(phase)) return null;
+  // Contact Other Plane: the caster's own save against what its spell does to
+  // it. No Battle procedure rolls that, so the spell has no Battle owner.
+  if (phase.attachment.kind === "self") return null;
   return {
     phase,
     phaseCount: spell.mechanics.phases.length,

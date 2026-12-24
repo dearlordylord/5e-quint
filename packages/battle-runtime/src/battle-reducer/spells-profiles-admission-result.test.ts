@@ -96,6 +96,60 @@ describe("character spell procedure admission result", () => {
       },
       invocationCount: 0,
     },
+    {
+      spellId: "suggestion",
+      className: "bard",
+      support: {
+        tag: "notBattleOwned",
+        reason: { kind: "noMatchingBattleProcedure" },
+      },
+      invocationCount: 0,
+    },
+    {
+      spellId: "contact_other_plane",
+      className: "wizard",
+      support: {
+        tag: "notBattleOwned",
+        reason: { kind: "noMatchingBattleProcedure" },
+      },
+      invocationCount: 0,
+    },
+    {
+      spellId: "dominate_person",
+      className: "wizard",
+      support: {
+        tag: "notBattleOwned",
+        reason: { kind: "noMatchingBattleProcedure" },
+      },
+      invocationCount: 0,
+    },
+    {
+      spellId: "geas",
+      className: "wizard",
+      support: {
+        tag: "notBattleOwned",
+        reason: { kind: "noMatchingBattleProcedure" },
+      },
+      invocationCount: 0,
+    },
+    {
+      spellId: "greater_restoration",
+      className: "cleric",
+      support: {
+        tag: "notBattleOwned",
+        reason: { kind: "noMatchingBattleProcedure" },
+      },
+      invocationCount: 0,
+    },
+    {
+      spellId: "telepathic_bond",
+      className: "wizard",
+      support: {
+        tag: "notBattleOwned",
+        reason: { kind: "noMatchingBattleProcedure" },
+      },
+      invocationCount: 0,
+    },
   ] as const)(
     "preflight predicts Battle spell availability: $spellId",
     ({ spellId, className, support, invocationCount }) => {

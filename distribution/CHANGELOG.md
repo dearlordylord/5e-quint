@@ -2,6 +2,10 @@
 
 ## 0.2.0 — unreleased
 
+- A character can enter battle with Contact Other Plane, Dominate Person, Geas,
+  Greater Restoration, Suggestion or Telepathic Bond prepared. None of them has
+  a battle procedure, so they aren't offered there; until now each was taken
+  for an unsupported form of another spell and stopped the battle from starting.
 - A Fighter's Second Wind uses spent in a battle now stay spent afterwards.
   Settling a battle, and `end_battle`, report them in `resourceExpenditures`, a
   Fighter's sheet resources and `list_characters` show them, and the next battle

@@ -402,12 +402,24 @@ type DirectHitPointRestorationCandidate = {
   readonly phase: DirectHitPointRestorationActivationPhase;
 };
 
+/** Greater Restoration: it restores no Hit Points, so it isn't a healing spell. */
+function onlyRemovesConditions({
+  effects,
+}: DirectHitPointRestorationActivationPhase): boolean {
+  return (
+    effects !== undefined &&
+    effects.length > 0 &&
+    effects.every((effect) => effect.kind === "remove_condition")
+  );
+}
+
 function directHitPointRestorationCandidate(
   mechanics: Extract<SpellMechanics, { readonly family: "activation" }>,
 ): DirectHitPointRestorationCandidate | null {
   const phaseIndex = mechanics.phases.findIndex(
     (phase) =>
       phase.kind === "direct" &&
+      !onlyRemovesConditions(phase) &&
       directHitPointRestorationStablePhase(mechanics, phase),
   );
   const phase = phaseIndex < 0 ? undefined : mechanics.phases[phaseIndex];
