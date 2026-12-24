@@ -3161,15 +3161,18 @@ Wolf's Opportunity Attack) stops where it was hit, like one whose Speed the hit
 makes 0. The declared move isn't made and spends no movement, the part walked
 before the hit included, because the engine doesn't know how long that part was.
 The creature keeps the movement it had, to right itself or to crawl. A move
-declared as a crawl goes on. A creature that was following Command's Approach or
-Flee, or fleeing from Fear or Turn Undead, is asked for its route again.
+declared as a crawl goes on. A second creature whose Opportunity Attack the same
+walk provoked still makes it: with Advantage against the Prone walker, and also
+when the first hit made the walker's Speed 0. A creature that was following
+Command's Approach or Flee, or fleeing from Fear or Turn Undead, is asked for its
+route again.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Prone": "Your
 only movement options are to crawl or to spend an amount of movement equal to
 half your Speed (round down) to right yourself and thereby end the condition."
 `.references/srd-5.2.1/playing-the-game.md`, "Opportunity Attacks": "The attack
 occurs right before it leaves your reach." The rules don't say what becomes of
-the rest of a declared move.
+the rest of a declared move, or of another attack it had already provoked.
 
 [Movement](packages/battle-runtime/src/battle-reducer/battle-movement.ts) ·
 [Command, Fear and Turn Undead](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).
