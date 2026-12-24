@@ -119,14 +119,23 @@
 - Fixed: a Warlock created at level 7 or 8 now chooses its 6 Eldritch
   Invocations and can gain a level. Before, it got none, and every level gain
   was refused. Creation at any level offers every invocation whose
-  prerequisites the Warlock can meet, such as Devil's Sight from level 2, and
-  refuses one whose prerequisite is unmet, such as Thirsting Blade without
-  Pact of the Blade. A Repeatable invocation, such as Agonizing Blast, still
-  comes only with a level gain. In the SDK,
-  `LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS` and
-  `levelOneEldritchInvocationChoiceOptions` become
-  `CREATION_ELDRITCH_INVOCATION_OPTIONS` and
-  `eldritchInvocationCreationChoiceOptions`.
+  prerequisites the Warlock can meet, such as Devil's Sight from level 2. An
+  option that needs another invocation says so, as in "Thirsting Blade
+  (requires Pact of the Blade)". An answer without the needed invocation is
+  refused, and the question stays open. From level 2 the question comes after
+  the cantrips and offers Agonizing Blast, Eldritch Spear and Repelling Blast
+  once per known cantrip that fits, as in "Agonizing Blast (Eldritch Blast)"
+  (`agonizing_blast:eldritch_blast`), so that each can be chosen again for
+  another cantrip. Lessons of the First Ones still comes only with a level
+  gain, because the effect of its Origin feat isn't supported. In the SDK,
+  `CREATION_ELDRITCH_INVOCATION_OPTIONS` replaces
+  `LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS` with another meaning: no longer the
+  five invocations without a prerequisite, but every invocation that creation
+  offers at some Warlock level, so check `prerequisites` before you use one.
+  `eldritchInvocationCreationChoiceOptions` replaces
+  `levelOneEldritchInvocationChoiceOptions`; it takes the unit library, the
+  Warlock level and the known Warlock cantrips and returns the options of the
+  creation question.
 - While a battle with a spellcasting monster waits for an answer, `end_turn`,
   `end_battle` and `list_characters` give their ordinary answers again, no
   longer "MCP operation output projection failed."
