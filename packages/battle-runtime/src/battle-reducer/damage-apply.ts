@@ -764,7 +764,7 @@ function creatureAfterHitPointMaximumDecrease(
 }
 
 /** The creature with this reduction of its maximum, its Hit Points within it. */
-function creatureWithHitPointMaximumReduction(
+export function creatureWithHitPointMaximumReduction(
   creature: BattleCreatureState,
   hitPointMaximumReduction: Hp,
 ): BattleCreatureState {

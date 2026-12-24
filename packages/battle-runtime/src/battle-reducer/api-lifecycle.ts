@@ -86,6 +86,7 @@ import {
 } from "./domain-helpers.ts";
 
 import { removeCombatantsFromBattle } from "./combatant-removal.ts";
+import { applyHitPointMaximumIncreaseExpiration } from "./damage-apply.ts";
 import { battleAfterEmanationAuraSuppressionLapses } from "./emanation-aura-lapse.ts";
 import { admitInitialHandGrapples } from "./initial-grapples.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./melee-hit-retaliatory-damage.ts";
@@ -101,9 +102,33 @@ export function removeBattleCombatants(
 ): ReturnType<typeof removeCombatantsFromBattle> {
   return Result.map(removeCombatantsFromBattle(input), (state) =>
     stateWithDueMeleeHitRetaliatoryDamage(
-      battleAfterEmanationAuraSuppressionLapses(input.state, state),
+      battleAfterEmanationAuraSuppressionLapses(
+        input.state,
+        battleAfterHitPointMaximumIncreasesEnd(input.state, state),
+      ),
     ),
   );
+}
+
+/** Aid that ended with its removed caster takes its Hit Points along. */
+function battleAfterHitPointMaximumIncreasesEnd(
+  before: BattleState,
+  after: BattleState,
+): BattleState {
+  return {
+    ...after,
+    combatants: new Map(
+      [...after.combatants].map(([id, combatant]) => {
+        const lasting = new Set(
+          combatant.activeEffects.map(({ effectRef }) => effectRef),
+        );
+        const ended = (before.combatants.get(id)?.activeEffects ?? []).filter(
+          ({ effectRef }) => !lasting.has(effectRef),
+        );
+        return [id, applyHitPointMaximumIncreaseExpiration(combatant, ended)];
+      }),
+    ),
+  };
 }
 
 import type {

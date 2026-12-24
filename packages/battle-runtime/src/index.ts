@@ -211,6 +211,14 @@ export {
 export type { BattleStatBlockActDiscovery } from "./battle-act-composition.ts";
 
 export {
+  characterLeavesBattle,
+  type BattleHitPointsCut,
+  type BattleLastingEffect,
+  type BattleParticipant,
+  type CharacterBattleDeparture,
+} from "./battle-departure.ts";
+
+export {
   BattlePresentedCheckpointFrontierEnvelopeSchema,
   battlePresentedCheckpointFrontierEnvelope,
   presentBattleCheckpointFrontierEnvelope,
