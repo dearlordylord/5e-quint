@@ -2,15 +2,19 @@
 
 ## 0.2.0 — unreleased
 
-- An Evoker gains Sculpt Spells at Wizard level 6 (`wizard_sculpt_spells`,
-  family `spell_save_protected_creatures`). When the Evoker casts an Evocation
-  spell that makes several creatures save, battle first asks a
-  `spellTargetList` hole for the creatures to protect: none, or up to 1 plus
-  the level the spell is cast at (ASSUMPTIONS A164). A chosen creature must be
+- Breaking: an Evoker gains Sculpt Spells at Wizard level 6
+  (`wizard_sculpt_spells`, family `spell_save_protected_creatures`). When the
+  Evoker casts an Evocation spell that makes the creatures in its area save, or
+  releases a Readied one, battle asks a `spellTargetList` hole before the
+  `savingThrowOutcome`: the creatures to protect, up to 1 plus the level the
+  spell is cast at. A client has to answer it, with empty `targetIds` to protect
+  none; a save outcome sent alone brings the question back. The hole's
+  `minTargets` is `0`, which was always `1` before. A protected creature must be
   in the save outcome, succeeds with `withoutRoll: true`, and takes no damage
-  where a success halves it. A `spellTargetList` hole's `minTargets` may now be
-  `0`.
-
+  where a success halves it. Wall of Fire, Wind Wall, Moonbeam, a lasting spell's
+  later saves and a spell with a single target don't offer the choice yet, and a
+  spell a glyph releases has none (ASSUMPTIONS A164). A battle saved before this
+  change goes on without the feature; the Evoker's next battle has it.
 - The class spell lists of the Bard, Druid, Sorcerer and Warlock now have their
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure
