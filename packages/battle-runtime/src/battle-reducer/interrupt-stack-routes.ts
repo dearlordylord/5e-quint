@@ -10,6 +10,14 @@ import {
 import type { BattleReducerRouteEvent } from "./reducer-route-protocol.ts";
 import { reactionSpellRouteSubjectForInterruptFrame } from "./reaction-spell-routes.ts";
 
+/** Whether the battle waits on a question an action asked after a window. */
+export function waitsAfterWindow(
+  state: AdmittedBattleResolutionInput["state"],
+): boolean {
+  const kind = state.interruptStack.at(-1)?.kind;
+  return kind === "replayContinuation" || kind === "actionJournal";
+}
+
 export function interruptStackResumeDiscoveryRouteForResolution(
   input: AdmittedBattleResolutionInput,
   result: BattleResolutionResult,
@@ -20,7 +28,7 @@ export function interruptStackResumeDiscoveryRouteForResolution(
   const holes = battleReducerRouteHolesForResolution(result);
   const discoversInterruptDecision = holes.includes("interruptDecision");
   const discoversReplayContinuationHole =
-    input.state.interruptStack.at(-1)?.kind === "replayContinuation" &&
+    waitsAfterWindow(input.state) &&
     holes.includes("rolledDice");
   if (!discoversInterruptDecision && !discoversReplayContinuationHole) {
     return undefined;

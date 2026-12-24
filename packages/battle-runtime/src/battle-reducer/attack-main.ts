@@ -1293,23 +1293,6 @@ export function resolveSelectedAttackProcedure<
   );
 }
 
-/**
- * The answers as the attack reads them up to its hit's Reaction window: a roll
- * that has since got a decision (a die added to what became a miss) stands
- * there without it.
- */
-function fillSetAtHitWindow(
-  fillSet: ParsedAttackFillSet,
-  input: AttackProcedureResolutionInput,
-): ParsedAttackFillSet {
-  const rollThen = input.journalRun
-    ?.rollsAtNextWindow(input.fills)
-    .find((fill) => fill.holeId === ATTACK_ROLL_HOLE_ID);
-  return rollThen?.kind === "attackRoll"
-    ? { ...fillSet, attackRoll: rollThen.value }
-    : fillSet;
-}
-
 function selectedAttackFillsWithHeroicInspiration(
   input: AttackProcedureResolutionInput,
   attack: BoundSupportedAttackActionOption,
@@ -2104,17 +2087,26 @@ function redirectedAttackTargetIssue(
 function resolveSelectedAttackBeforeDamage<
   Attack extends BoundSupportedAttackActionOption,
 >(
-  input: AttackProcedureResolutionInput,
+  wholeInput: AttackProcedureResolutionInput,
   selectedAttack: Attack,
   spendSelectedAttackProcedure: SpendAttackProcedure<Attack>,
   settleDamage: SettleAttackDamage,
 ): BattleResolutionResult {
+  // Up to the hit's Reaction window the attack reads the answers it had then.
+  const { journalRun } = wholeInput;
+  const input =
+    journalRun === undefined
+      ? wholeInput
+      : {
+          ...wholeInput,
+          fills: journalRun.fillsAtNextWindow(wholeInput.fills),
+        };
   let attack = selectedAttack;
   const hostedSpellDamageAdditions = input.hostedSpellDamageAdditions ?? [];
 
   const attackerId = battleAttackHostParticipantId(input.subject);
   const grantedBy = attackGrantForHostSubject(input.subject);
-  const { heroicDamageFills, allowsHeroicDamage, parsedFillSet } =
+  const { allowsHeroicDamage, parsedFillSet } =
     selectedAttackFillsWithHeroicInspiration(input, attack, attackerId);
   const targetBranch = Match.value(parsedFillSet).pipe(
     Match.when({ tag: "invalid" }, (invalid) => ({
@@ -2140,7 +2132,7 @@ function resolveSelectedAttackBeforeDamage<
   if (targetBranch.tag === "result") {
     return targetBranch.result;
   }
-  const fillSet = fillSetAtHitWindow(targetBranch.fillSet, input);
+  const { fillSet } = targetBranch;
   if (fillSet.targetId == null) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (
@@ -2279,7 +2271,7 @@ function resolveSelectedAttackBeforeDamage<
       {
         ...input,
         fills: fillsWithMovedTarget({
-          fills: input.fills,
+          fills: wholeInput.fills,
           outcomeFill: interdictionCheck.outcomeFill,
           originalFill: originalTargetFill,
           movedFill: replacementTargetFill,
@@ -2542,12 +2534,25 @@ function resolveSelectedAttackBeforeDamage<
         });
   if (rollStage.tag !== "rolled") return rollStage;
   const { attackRolledState, settled } = rollStage;
+  const whole = selectedAttackFillsWithHeroicInspiration(
+    wholeInput,
+    attack,
+    attackerId,
+  );
+  if (whole.parsedFillSet.tag !== "ok")
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      whole.parsedFillSet.tag === "invalid"
+        ? whole.parsedFillSet.message
+        : "An attack can't change its target.",
+    );
   const afterHitWindow = {
-    fillSet: targetBranch.fillSet,
+    fillSet: whole.parsedFillSet,
     attack,
     attackerId,
     grantedBy,
-    heroicDamageFills,
+    heroicDamageFills: whole.heroicDamageFills,
     allowsHeroicDamage,
     spendAttackProcedure,
     brutalStrikePending,
@@ -2561,7 +2566,7 @@ function resolveSelectedAttackBeforeDamage<
   )
     return resolveSelectedAttackAfterHitWindow({
       ...afterHitWindow,
-      input,
+      input: wholeInput,
       target,
       rollStage,
       pendingAttackDamageReductions: input.pendingAttackDamageReductions ?? [],
@@ -2638,7 +2643,7 @@ function resolveSelectedAttackBeforeDamage<
   );
   const window = input.journalRun.passWindow(opened, attackRolledState);
   if (window.tag === "stopped") return window.result;
-  const inputAfter = { ...input, state: window.state };
+  const inputAfter = { ...wholeInput, state: window.state };
   const targetAfter = requireCurrentAttackParticipant(window.state, target);
   const rollStageAfter =
     opened === null
@@ -2648,8 +2653,8 @@ function resolveSelectedAttackBeforeDamage<
             ...rollStageInput,
             input: inputAfter,
             target: targetAfter,
-            fillSet: targetBranch.fillSet,
-            attackRoll: targetBranch.fillSet.attackRoll ?? fillSet.attackRoll,
+            fillSet: whole.parsedFillSet,
+            attackRoll: whole.parsedFillSet.attackRoll ?? fillSet.attackRoll,
           },
           settled.hiddenBeforeAttack,
         );
@@ -6612,7 +6617,7 @@ function makeFollowUpAttack(
     input.journalRun === undefined
       ? followUp
       : followUpAttackInput(
-          { ...input, fills: input.journalRun.rollsAtNextWindow(input.fills) },
+          { ...input, fills: input.journalRun.fillsAtNextWindow(input.fills) },
           procedure,
         );
   if (atHitWindow.tag === "result") return atHitWindow;
@@ -6742,6 +6747,7 @@ function resolveFollowUpAttackAfterRoll(
       : resolveFollowUpAttackAfterHitReactions(
           { ...input, state: window.state },
           procedure,
+          window.decided.attackDamageReductions ?? [],
         );
   }
   if (reactionWindow !== null) {
@@ -6756,6 +6762,18 @@ function resolveFollowUpAttackAfterRoll(
   });
 }
 
+function followUpAttackDamageAfterReductions<
+  Damage extends FollowUpAttackDamageRolled | FollowUpAttackFixedDamage,
+>(
+  damage: Damage,
+  reductions: readonly BattlePendingAttackDamageReduction[],
+): Damage {
+  return {
+    ...damage,
+    event: attackDamageEventAfterPendingReductions(damage.event, reductions),
+  };
+}
+
 /**
  * A journaled follow-up attack once the Reactions to its hit are done, on the
  * battle they left: its roll is judged against the target as it now is, with
@@ -6764,6 +6782,8 @@ function resolveFollowUpAttackAfterRoll(
 function resolveFollowUpAttackAfterHitReactions(
   input: BattleAttackContinuationResolutionInput,
   procedure: FollowUpAttackProcedure,
+  /** What the Reactions to the hit took off its damage. */
+  attackDamageReductions: readonly BattlePendingAttackDamageReduction[],
 ): FollowUpAttackOutcome {
   const followUp = followUpAttackInput(input, procedure);
   if (followUp.tag === "result") return followUp;
@@ -6783,6 +6803,7 @@ function resolveFollowUpAttackAfterHitReactions(
     prepared,
     rolled,
     riders,
+    attackDamageReductions,
   });
 }
 
@@ -6793,7 +6814,10 @@ function resolveFollowUpAttackAfterHitWindow({
   prepared,
   rolled,
   riders,
-}: FollowUpAttackHitStage): FollowUpAttackOutcome {
+  attackDamageReductions = [],
+}: FollowUpAttackHitStage & {
+  readonly attackDamageReductions?: readonly BattlePendingAttackDamageReduction[];
+}): FollowUpAttackOutcome {
   const afterHit = resolveFollowUpAttackHitUsesAndMiss({
     input,
     procedure,
@@ -6816,7 +6840,13 @@ function resolveFollowUpAttackAfterHitWindow({
     procedure,
     prepared,
     rolled: { ...rolled, state: damageRoll.state },
-    damage: damageRoll,
+    damage:
+      attackDamageReductions.length === 0
+        ? damageRoll
+        : followUpAttackDamageAfterReductions(
+            damageRoll,
+            attackDamageReductions,
+          ),
     shovePushesBeforeDamage: afterHit.shovePushes,
     ...optionalProperty(
       "hordeBreakerHitAfterDamage",

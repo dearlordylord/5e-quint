@@ -176,20 +176,23 @@ export class ActionJournalRun {
   }
 
   /**
-   * These answers with every roll as it stood when the next window opened: a
-   * roll that hit has none of the decisions its miss after the window brought.
+   * These answers as they stood when the next window opened: without the ones
+   * given since, and a roll that hit without the decisions its miss after the
+   * window brought. What runs before the window must not read later answers.
    */
-  rollsAtNextWindow(fills: readonly BattleFill[]): readonly BattleFill[] {
+  fillsAtNextWindow(fills: readonly BattleFill[]): readonly BattleFill[] {
     const { journal } = this.toRun;
     const next = journal.windows[this.passedWindows];
     if (next === undefined) return fills;
     const then = standingFills(journal.fills.slice(0, next.fillsBefore));
-    return fills.map(
-      (fill) =>
-        then.find(
-          (earlier) => recordedRollAnsweredAgain(earlier, fill) !== null,
-        ) ?? fill,
-    );
+    const since = new Set(journal.fills.slice(next.fillsBefore));
+    return fills.flatMap((fill) => {
+      const earlier = then.find(
+        (candidate) => recordedRollAnsweredAgain(candidate, fill) !== null,
+      );
+      if (earlier !== undefined) return [earlier];
+      return since.has(fill) ? [] : [fill];
+    });
   }
 
   /** A question the action waits on with its journal, window passed or not. */

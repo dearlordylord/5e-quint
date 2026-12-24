@@ -127,10 +127,29 @@ export function castReactionSpell(
   };
 }
 
+/** Told of each save and load, for measuring them. */
+export const reopenListener: {
+  current?: (event: {
+    readonly saved: SavedCast;
+    readonly asked: number;
+    readonly reopened: number;
+  }) => void;
+} = {};
+
 /** The pending battle after a host saved and restored it. */
 export function reopenedCast(pending: PendingCast): PendingCast {
-  return restoredCast(savedCast(pending));
+  const asked = performance.now();
+  const saved = savedCast(pending);
+  const restored = restoredCast(saved);
+  const listener = reopenListener.current;
+  if (listener !== undefined) {
+    listener({ saved, asked, reopened: performance.now() });
+    // The listener's own work is not the next answer's.
+    lastReopened.at = performance.now();
+  }
+  return restored;
 }
+export const lastReopened = { at: 0 };
 
 export type SavedCast = Parameters<typeof restoreBattleRuntimeContinuation>[0];
 

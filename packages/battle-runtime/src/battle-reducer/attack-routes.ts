@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.REDUCER_ROUTE_CONNECTOR
 
+import { waitsAfterWindow } from "./interrupt-stack-routes.ts";
 import type {
   BattleActDiscoveryCandidate,
   BattleFill,
@@ -187,7 +188,7 @@ export function weaponAttackRouteForResolution(
     );
   }
   if (
-    input.state.interruptStack.at(-1)?.kind === "replayContinuation" &&
+    waitsAfterWindow(input.state) &&
     result.tag === "resolved"
   ) {
     routeTail.push(
