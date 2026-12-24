@@ -486,7 +486,9 @@ function intrinsicActPresentationText(
   }
   if (
     subject.tag === "runtimeCommand" &&
-    subject.command === "persistentAreaSaveDamageSave"
+    (subject.command === "persistentAreaSaveDamageSave" ||
+      subject.command === "persistentAreaSaveCompositeSave" ||
+      subject.command === "persistentAreaSaveConditionEscapeSave")
   ) {
     return areaReportPresentationText(state, context, subject);
   }
@@ -590,8 +592,6 @@ const RUNTIME_SPELL_COMMAND_PRESENTATIONS = new Map<
   RuntimeSpellCommandPresentation
 >([
   ["persistentAreaSaveConditionSave", { kind: "savingThrow" }],
-  ["persistentAreaSaveConditionEscapeSave", { kind: "savingThrow" }],
-  ["persistentAreaSaveCompositeSave", { kind: "savingThrow" }],
   ["directionalPersistentAreaSave", { kind: "savingThrow" }],
   ["movableZoneSave", { kind: "savingThrow" }],
   ["endPersistentAreaSaveDamageForEnvironment", { kind: "disperse" }],
@@ -663,7 +663,12 @@ function runtimeSpellCommandPresentationText(
 
 type AreaReportSubject = Extract<
   RuntimeCommandSubject,
-  { readonly command: "persistentAreaSaveDamageSave" }
+  {
+    readonly command:
+      | "persistentAreaSaveDamageSave"
+      | "persistentAreaSaveCompositeSave"
+      | "persistentAreaSaveConditionEscapeSave";
+  }
 >;
 
 /**
@@ -690,14 +695,21 @@ function areaReportPresentationText(
       ? invocation.targeting.damagingSideReachFeet
       : null;
   // The id the table gave the area tells two castings of one spell apart.
-  const casting = `${spell} (${subject.areaMembershipTrigger.areaId})`;
+  const casting = `${spell} (${runtimeCommandAreaId(subject)})`;
   const area =
     wallReachFeet === null ? `the area of ${casting}` : `${casting} itself`;
   const entry = {
     label: `${creature} Enters ${spell}`,
     summary: `Report that ${creature} entered ${area} for the first time this turn, by its own move or another's.`,
   };
-  return Match.value(subject.areaMembershipTrigger.kind).pipe(
+  const turnStart = {
+    label: `${creature} Starts Its Turn in ${spell}`,
+    summary: `Report that ${creature} started this turn in ${area}.`,
+  };
+  const onlyEnemies = "Only an enemy of its caster is affected.";
+  return Match.value(
+    "trigger" in subject ? subject.trigger : subject.areaMembershipTrigger.kind,
+  ).pipe(
     Match.when("appearsInArea", () => ({
       label: `${spell} Appears on ${creature}`,
       summary: `Report that ${creature} was in ${area} when it appeared this turn.`,
@@ -706,18 +718,19 @@ function areaReportPresentationText(
       label: `${spell} Moves onto ${creature}`,
       summary: `Report that ${area} moved into the space of ${creature} this turn.`,
     })),
-    Match.when("firstEntryOnTurn", () => entry),
+    Match.whenOr("firstEntryOnTurn", "entersArea", () => entry),
+    Match.whenOr("turnStartInArea", "startsTurnInArea", () => turnStart),
     Match.when("enemyFirstEntryOnTurn", () => ({
       ...entry,
-      summary: `${entry.summary} Only an enemy of its caster is affected.`,
+      summary: `${entry.summary} ${onlyEnemies}`,
     })),
     Match.when("turnEndInArea", () => ({
       label: `${creature} Ends Its Turn in ${spell}`,
       summary: `Report, before ending the turn, that ${creature} ends it in ${area}${wallReachFeet === null ? "" : ` or within ${wallReachFeet} feet of its damaging side`}.`,
     })),
     Match.when("enemyTurnStartInArea", () => ({
-      label: `${creature} Starts Its Turn in ${spell}`,
-      summary: `Report that ${creature} started this turn in ${area}. Only an enemy of its caster is affected.`,
+      ...turnStart,
+      summary: `${turnStart.summary} ${onlyEnemies}`,
     })),
     Match.exhaustive,
   );

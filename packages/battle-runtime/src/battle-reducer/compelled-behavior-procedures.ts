@@ -468,13 +468,14 @@ function subjectFollowsPendingEffects(
 
 /**
  * Subjects discovery offers beside a compelled turn's follow-up: the table's
- * report of another creature's readied trigger, its report that a damaging area
+ * report of another creature's readied trigger, its report that a standing area
  * acts on a creature, and the creature's start-of-turn save to escape a
  * persistent area's condition.
  */
 const COMPELLED_TURN_SIDE_COMMANDS = [
   "reportReadyTrigger",
   "persistentAreaSaveDamageSave",
+  "persistentAreaSaveCompositeSave",
   "persistentAreaSaveConditionEscapeSave",
   "rollHeldItemDestruction",
 ] as const;

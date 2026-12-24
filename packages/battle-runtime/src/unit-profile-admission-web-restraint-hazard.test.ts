@@ -384,6 +384,7 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
         (act) =>
           act.subject.tag === "runtimeCommand" &&
           act.subject.command === "persistentAreaSaveConditionEscapeSave" &&
+          act.subject.actorId === spellTargetId &&
           act.subject.trigger === "entersArea",
       ),
     ).toBe(false);
@@ -753,7 +754,8 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
         ).filter(
           ({ subject }) =>
             subject.tag === "runtimeCommand" &&
-            subject.command === "persistentAreaSaveConditionEscapeSave",
+            subject.command === "persistentAreaSaveConditionEscapeSave" &&
+            subject.actorId === spellTargetId,
         ),
       ).toEqual([]);
       expect(

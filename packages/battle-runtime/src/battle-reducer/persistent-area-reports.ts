@@ -1,14 +1,16 @@
-// What the table can report about a standing damaging area: that it appeared on a
-// creature or moved into its space, or that the creature entered it, or starts or
-// ends its turn there. The battle knows no positions, so it offers a report for
+// What the table can report about a standing area that damages a creature or makes
+// it save: that it appeared on the creature or moved into its space, or that the
+// creature entered it, or starts or ends its turn there. The battle knows no positions, so it offers a report for
 // every creature the area could still act on now; the table makes the ones that
 // happened.
 import { Match } from "effect";
 import type { BattleActiveEffect } from "../active-effect/types.ts";
 import type {
   BattleActDiscoveryCandidate,
+  BattleHole,
   BattleState,
 } from "../battle-state-execution.ts";
+import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
@@ -23,7 +25,12 @@ import {
   translatingPersistentAreaReport,
   type PersistentAreaReport,
 } from "./persistent-area-save-damage.ts";
-import { isPersistentAreaSubjectAllowedOutsideCurrentActorTurn } from "./persistent-spatial-spell-procedures.ts";
+import { persistentAreaSaveConditionEscapeSavingThrowOutcomeHole } from "./persistent-spatial-spell-discovery.ts";
+import {
+  isPersistentAreaSubjectAllowedOutsideCurrentActorTurn,
+  persistentAreaSaveCompositeReportHole,
+} from "./persistent-spatial-spell-procedures.ts";
+import { boundPersistentAreaSaveConditionEscapeEffect } from "./persistent-spell-area-binding.ts";
 import { participantTakesNoTurns } from "./turn-order-advance.ts";
 
 const APPEARING_AREA_TRIGGERS = [
@@ -41,17 +48,38 @@ const MANIFESTATION_TRIGGERS = [
   "enemyTurnStartInArea",
 ] as const;
 
+const COMPOSITE_AREA_TRIGGERS = [
+  "firstEntryOnTurn",
+  "turnStartInArea",
+] as const;
+const ESCAPABLE_AREA_TRIGGERS = ["entersArea", "startsTurnInArea"] as const;
+
+type OfferedReport = {
+  readonly subject: Extract<
+    BattleSubject,
+    {
+      readonly command:
+        | "persistentAreaSaveDamageSave"
+        | "persistentAreaSaveCompositeSave"
+        | "persistentAreaSaveConditionEscapeSave";
+    }
+  >;
+  readonly hole: BattleHole | null;
+};
+
 // One report for each moment the area acts at. Flaming Sphere and Moonbeam have
 // a report of their own, `movableZoneSave`.
-function areaReports(
+function areaDamageReports(
   battle: Pick<
     PersistentAreaReport["resolution"],
     "state" | "battleObserverSenses"
   >,
-  effect: BattleActiveEffect,
+  effect: Extract<
+    BattleActiveEffect,
+    { readonly kind: "persistentAreaSaveDamage" }
+  >,
   actorId: CombatantId,
 ): readonly PersistentAreaReport[] {
-  if (effect.kind !== "persistentAreaSaveDamage") return [];
   const { areaId, effectRef } = effect;
   const reported = <const Kind extends string>(kind: Kind) => ({
     ...battle,
@@ -95,6 +123,55 @@ function areaReports(
   );
 }
 
+function areaReports(
+  battle: Parameters<typeof areaDamageReports>[0],
+  effect: BattleActiveEffect,
+  actorId: CombatantId,
+): readonly OfferedReport[] {
+  const { state } = battle;
+  if (effect.kind === "persistentAreaSaveDamage") {
+    return areaDamageReports(battle, effect, actorId).map((report) => ({
+      subject: report.resolution.subject,
+      hole: persistentAreaReportHole(report),
+    }));
+  }
+  if (effect.kind === "persistentAreaSaveComposite") {
+    const { areaId, effectRef } = effect;
+    return COMPOSITE_AREA_TRIGGERS.map((kind) => {
+      const subject = {
+        tag: "runtimeCommand",
+        actorId,
+        command: "persistentAreaSaveCompositeSave",
+        areaMembershipTrigger: { kind, areaId, effectRef },
+      } as const;
+      return {
+        subject,
+        hole: persistentAreaSaveCompositeReportHole(state, subject),
+      };
+    });
+  }
+  if (effect.kind !== "persistentAreaSaveConditionEscape") return [];
+  const area = boundPersistentAreaSaveConditionEscapeEffect(state, effect);
+  if (area === undefined || area.savedThisTurn.includes(actorId)) return [];
+  const { areaId, effectRef } = area;
+  return ESCAPABLE_AREA_TRIGGERS.map((trigger) => ({
+    subject: {
+      tag: "runtimeCommand",
+      actorId,
+      command: "persistentAreaSaveConditionEscapeSave",
+      areaId,
+      effectRef,
+      trigger,
+    },
+    hole: persistentAreaSaveConditionEscapeSavingThrowOutcomeHole(
+      state,
+      actorId,
+      area,
+      trigger,
+    ),
+  }));
+}
+
 /**
  * The reports open now. A creature can be moved on another's turn, so an entry
  * is offered for every creature; the start and end of a turn are the acting
@@ -117,15 +194,11 @@ export function persistentAreaReportActs(
     .flatMap((effect) =>
       creatureIds.flatMap((id) => areaReports(battle, effect, id)),
     )
-    .flatMap((report) => {
-      const { subject } = report.resolution;
-      if (
-        subject.actorId !== currentActorId(state) &&
-        !isPersistentAreaSubjectAllowedOutsideCurrentActorTurn(subject)
-      ) {
-        return [];
-      }
-      const hole = persistentAreaReportHole(report);
-      return hole === null ? [] : [{ subject, initialHoles: [hole] }];
-    });
+    .flatMap(({ subject, hole }) =>
+      hole !== null &&
+      (subject.actorId === currentActorId(state) ||
+        isPersistentAreaSubjectAllowedOutsideCurrentActorTurn(subject))
+        ? [{ subject, initialHoles: [hole] }]
+        : [],
+    );
 }
