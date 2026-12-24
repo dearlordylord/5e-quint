@@ -77,3 +77,11 @@ passing that fact through callers.
 [Battle proof checks](packages/battle-runtime/README.md#quint-mbt-and-raw-parity)
 and the [slice gate](scripts/check-mbt-driver-closure.cjs) retain their scoped
 executable checks.
+
+## Saved Data
+
+Saved characters and Play Sessions carry no compatibility promise. A change may
+make older saves fail to load. Contributors add no compatibility shims,
+migrations or legacy replay rules for them. Reviewers do not ask for any of
+these, or for a release note about the break, and do not hold a PR for them.
+Whoever deploys deletes or rewrites the saves that no longer load.
