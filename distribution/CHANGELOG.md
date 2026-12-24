@@ -305,6 +305,9 @@
 - A Reaction attack that asks for a damage roll or another answer after its attack
   roll keeps that roll. An answer used to be refused when the hit had already
   changed how the target is attacked, as when it knocked the target Prone.
+- After a Reaction to an attack's hit, the attack's next question comes with the
+  battle as it was before the hit. What the hit does, such as the Prone
+  condition, shows once the attack is over, and happens once.
 
 - Stat Block attacks that deal a second printed amount in one circumstance run
   ("5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is
