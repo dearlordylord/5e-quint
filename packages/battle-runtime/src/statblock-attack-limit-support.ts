@@ -1,8 +1,9 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SHORT_LIVED_EFFECT_ON_HIT
 // RAW: .references/srd-5.2.1/monsters-A-Z.md, Balor, "Lightning Blade": "the
 // target can't take Reactions until the start of the balor's next turn." Frost
-// Giant, "Great Bow": "If the target is a creature, its Speed decreases by 10
-// feet until the end of its next turn."
+// Giant, "Great Bow": "and the target's Speed decreases by 10 feet until the end
+// of its next turn." Merfolk Skirmisher, "Ocean Spear": "If the target is a
+// creature, its Speed decreases by 10 feet until the end of its next turn."
 import { movementFeet } from "@dnd/shared/types";
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
 import type {

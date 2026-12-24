@@ -1633,17 +1633,12 @@ the spellcasting ability for a spell attack. "Some features let you use
 different ability modifiers," such as Finesse (Strength or Dexterity), so the
 printed bonus overrides the default only when the default doesn't fit it: a
 melee attack Strength doesn't fit is taken as Finesse-like, and a ranged
-attack Dexterity doesn't fit as magic. `.references/srd-5.2.1/equipment.md`,
-"Thrown," has a thrown Melee weapon "use the same ability modifier for the attack
-and damage rolls that you use for a melee attack with that weapon." The ability
-matters only to rules that
-name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
-Tests.
-
 attack Dexterity doesn't fit as magic. No default names Constitution, so it is
-the last choice; the Stone Golem's Slow has it as its spellcasting ability. The
-ability matters only to rules that name it, such as Ray of Enfeeblement's
-Disadvantage on Strength-based D20 Tests.
+the last choice; the Stone Golem's Slow has it as its spellcasting ability.
+`.references/srd-5.2.1/equipment.md`, "Thrown," has a thrown Melee weapon "use the
+same ability modifier for the attack and damage rolls that you use for a melee
+attack with that weapon." The ability matters only to rules that name it, such as
+Ray of Enfeeblement's Disadvantage on Strength-based D20 Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
 
@@ -2624,13 +2619,16 @@ next turn" (the Bone Devil's Infernal Sting) gives it with the hit's damage, as
 one step. The target can still take a Reaction to the damage roll (Cutting
 Words) before it is Paralyzed or Incapacitated, but a Reaction to the damage
 dealt (Hellish Rebuke) comes after the whole step (A90), so a target the hit
-leaves Incapacitated can't take one. "The end of its next turn" is never the
-turn the hit lands in. When the same creature hits again with the same attack,
-the new condition replaces the earlier one. "Until this poison ends" and "While
-Poisoned, the target can't regain Hit Points" both last as long as that attack's
-own Poisoned condition: when it ends early, or the target becomes immune to it,
-the target can regain Hit Points again. Poisoned from another source doesn't
-prevent that.
+leaves Incapacitated can't take one. The same step gives what else limits the
+target: after the Balor's Lightning Blade it can't take Reactions, so it can't
+answer that hit with Hellish Rebuke, and the Speed decreases of A137 apply at
+once. "The end of its next turn" is never the turn the hit lands in. When the
+same creature hits again with the same attack, the new condition replaces the
+earlier one. "Until this poison ends" and "While Poisoned, the target can't
+regain Hit Points" both last as long as that attack's own Poisoned condition:
+when it ends early, or an effect, an aura or a worn item makes the target immune
+to it, the target can regain Hit Points again. Poisoned from another source
+doesn't prevent that.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md` gives the damage
 and the condition in one sentence. `.references/srd-5.2.1/playing-the-game.md`
@@ -2712,11 +2710,11 @@ the Guard) don't say which one they are.
   that stands, after any reroll and added dice. A target that fails without a
   roll has no total, so it gets the ordinary failure.
 - The Homunculus's Poisoned until a turn and its Poisoned for 1 minute can both
-  last. A later, lesser failure neither shortens the minute nor wakes the target;
-  a later failure by 5 or more starts the minute again and knocks the target out
-  again. Ending Poisoned ends the Unconscious that depends on it. A target immune
-  to Poisoned gets neither; one immune only to Unconscious is Poisoned for the
-  minute.
+  last. A later, lesser failure doesn't shorten the minute, and what wakes the
+  target is that Bite's damage, not the failure. A later failure by 5 or more
+  starts the minute again and knocks the target out again. Ending Poisoned ends
+  the Unconscious that depends on it. A target immune to Poisoned gets neither;
+  one immune only to Unconscious is Poisoned for the minute.
 - The target repeats the Cockatrice's save only while the first failure's
   Restrained lasts. A target bitten on its own turn repeats it at the end of its
   following turn. A dead creature takes no turn (A73), so one that dies before

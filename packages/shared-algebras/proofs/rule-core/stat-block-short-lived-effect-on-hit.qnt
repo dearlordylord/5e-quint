@@ -8,8 +8,10 @@
 //   next attack roll it makes before the end of this turn."
 // - monsters-A-Z.md, Balor, Lightning Blade: "the target can't take Reactions
 //   until the start of the balor's next turn."
-// - monsters-A-Z.md, Frost Giant, Great Bow: "If the target is a creature, its
-//   Speed decreases by 10 feet until the end of its next turn."
+// - monsters-A-Z.md, Frost Giant, Great Bow: "and the target's Speed decreases
+//   by 10 feet until the end of its next turn." Merfolk Skirmisher, Ocean Spear:
+//   "If the target is a creature, its Speed decreases by 10 feet until the end
+//   of its next turn."
 // - ASSUMPTIONS.md A129: the hit's damage and what limits the target come as
 //   one step, so a Reaction to the damage dealt comes too late.
 // - ASSUMPTIONS.md A137: each hit's Speed decrease applies.
