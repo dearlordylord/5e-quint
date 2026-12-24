@@ -2,6 +2,18 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: the damage type a Fiend Warlock 10 chooses for Fiendish Resilience,
+  and the one a Circle of the Land Druid 10's current land gives with Nature's
+  Ward, now halve that damage in a battle, and Nature's Ward keeps the Druid from
+  being Poisoned there. The battle's procedure bindings show the Resistance as a
+  `passiveDamageResistance` whose damage type is
+  `{ kind: "restChoice", holeId, value }`, and the immunity as the new
+  `passiveConditionImmunity`. `battleCreatureInitFromCharacterBuild` takes the
+  sheet's `fiendishResilience` as it takes `druidCircleLand`.
+- Added: an MCP character sheet projection lists the sheet's Resistances and
+  Immunities in the new `passiveDefenses`, and the SDK exports
+  `characterSheetPassiveDefenseProjection`. The Nature's Ward record
+  (`druid_natures_ward`) now carries the Resistance of each land.
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as

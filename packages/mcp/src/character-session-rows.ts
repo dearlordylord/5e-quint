@@ -5,6 +5,7 @@ import type { BattleCreatureInitIssue } from "@dnd/character-battle-runtime";
 import type { CharacterBuildDisplayNameIssues } from "@dnd/character-creation-runtime";
 import {
   characterSheetCompanion,
+  characterSheetPassiveDefenseProjection,
   findFamiliarRitualGeneration,
   characterSheetFindFamiliarRitualContract,
   characterSheetHitDice,
@@ -260,6 +261,20 @@ function availableCharacterSessionDetail(
           { readonly tag: "sheetProjectionUnavailable" }
         >
       > => {
+        const passiveDefenses = characterSheetPassiveDefenseProjection({
+          sheet,
+          unitLibrary: root.unitLibrary,
+        });
+        /* v8 ignore start -- @preserve -- The sheet's build, rest choices and worn items were admitted when it was built. */
+        if (Result.isFailure(passiveDefenses)) {
+          return Result.fail({
+            tag: "sheetProjectionUnavailable",
+            message: passiveDefenses.failure.message,
+          });
+        }
+        /* v8 ignore stop -- @preserve */
+        const { damageResistances, damageImmunities, conditionImmunities } =
+          passiveDefenses.success;
         const sheetProjection = parseCharacterSessionSheetProjection({
           equippedWeaponBattleBlockers,
           classSpellBattleSupport: characterBattleSpellSupportOutput({
@@ -273,6 +288,11 @@ function availableCharacterSessionDetail(
           ...(spellSlots === undefined ? {} : { spellSlots }),
           ...(pactSlots === undefined ? {} : { pactSlots }),
           resources: resources.success.map(characterSheetResourceDisplayRow),
+          passiveDefenses: {
+            damageResistances,
+            damageImmunities,
+            conditionImmunities,
+          },
         });
         if (Result.isFailure(sheetProjection)) {
           return Result.fail({
