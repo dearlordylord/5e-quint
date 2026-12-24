@@ -625,6 +625,7 @@
         "packages/battle-runtime/battle-runtime-fighter-rage-resistances.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
         "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
@@ -14640,6 +14641,10 @@
         "BATTLE.ATTACK.PROJECTILE_DEFLECTION"
       ],
       "profileId": "spell.invocation-wind-wall"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.ongoing-feature-sense-grant"
     }
   ],
   "qntOwnerRoles": [
@@ -19918,6 +19923,24 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt is the covered obligation QNT owner carrying an ongoing feature's Proficiency Bonus uses, Bonus Action activation, ten-minute duration and a Tremorsense grant that locates only within its range, on a shared surface and while touching stone, without importing authored Unit catalog rows.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.ongoing-feature-sense-grant"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt is assessed generator-readiness proofOnly example evidence for an ongoing feature's sense grant.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -21833,6 +21856,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
       "role": "proof-only"
     },
@@ -23573,6 +23606,16 @@
       ]
     },
     {
+      "profileId": "unit-feature.ongoing-feature-sense-grant",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.ongoing-feature-size-change",
       "qntOwners": [
         {
@@ -24328,6 +24371,7 @@
         "packages/battle-runtime/battle-runtime-brutal-strike-bridge-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt"
@@ -24371,6 +24415,7 @@
         "packages/battle-runtime/battle-runtime-fighter-rage-resistances.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-initiative-activation-movement-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
         "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
@@ -31287,6 +31332,7 @@
     "character-creation.origin-feat-proficiency-choice",
     "character-creation.saving-throw-proficiency-grant",
     "character-creation.skill-expertise-choice",
+    "character-creation.species-ancestry-benefit-choice",
     "character-creation.species-lineage-choice",
     "character-creation.species-origin-feat-choice",
     "character-creation.species-origin-feat-proficiency-choice",
@@ -31588,6 +31634,7 @@
     "unit-feature.ongoing-feature-condition-immunity",
     "unit-feature.ongoing-feature-fly-speed-grant",
     "unit-feature.ongoing-feature-metamagic-options-per-spell",
+    "unit-feature.ongoing-feature-sense-grant",
     "unit-feature.ongoing-feature-size-change",
     "unit-feature.open-hand-technique",
     "unit-feature.paladin-sacred-weapon",

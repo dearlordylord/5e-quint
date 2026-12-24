@@ -16,6 +16,7 @@ import {
   ARMOR_TRAINING_CATEGORIES,
   SKILLS,
   WEAPON_PROFICIENCY_CATEGORIES,
+  type SpeciesAncestryBenefitId,
 } from "@dnd/surface/surface/types";
 import {
   CHARACTER_DRAFT_CHOICE_PATHS,
@@ -249,6 +250,14 @@ const ORACLE_SPECIES_LINEAGE_IDS = [
   "chthonic",
   "infernal",
 ] as const satisfies readonly CharacterBuildSpeciesLineageId[];
+const ORACLE_GIANT_ANCESTRY_BENEFIT_IDS = [
+  "clouds_jaunt",
+  "fires_burn",
+  "frosts_chill",
+  "hills_tumble",
+  "stones_endurance",
+  "storms_thunder",
+] as const satisfies readonly SpeciesAncestryBenefitId[];
 const SpeciesChoiceFactsSchema = Schema.Union([
   Schema.Struct({
     draconicAncestry: Schema.Struct({
@@ -263,6 +272,12 @@ const SpeciesChoiceFactsSchema = Schema.Union([
       kind: Schema.Literal("speciesLineage"),
       lineageId: Schema.Literals(ORACLE_SPECIES_LINEAGE_IDS),
       spellcastingAbility: Schema.Literals(["int", "wis", "cha"]),
+    }),
+  }),
+  Schema.Struct({
+    giantAncestry: Schema.Struct({
+      kind: Schema.Literal("giantAncestry"),
+      benefitId: Schema.Literals(ORACLE_GIANT_ANCESTRY_BENEFIT_IDS),
     }),
   }),
 ]);
@@ -1145,10 +1160,23 @@ function speciesChoiceFactsFact(
     noUnprojectedFields(unprojectedAncestry);
     return { draconicAncestry: { kind, ancestorId } };
   }
+  if (facts.giantAncestry !== undefined) {
+    const {
+      giantAncestry,
+      draconicAncestry: _draconicAncestry,
+      speciesLineage: _speciesLineage,
+      ...unprojected
+    } = facts;
+    noUnprojectedFields(unprojected);
+    const { kind, benefitId, ...unprojectedAncestry } = giantAncestry;
+    noUnprojectedFields(unprojectedAncestry);
+    return { giantAncestry: { kind, benefitId } };
+  }
 
   const {
     speciesLineage,
     draconicAncestry: _draconicAncestry,
+    giantAncestry: _giantAncestry,
     ...unprojected
   } = facts;
   noUnprojectedFields(unprojected);

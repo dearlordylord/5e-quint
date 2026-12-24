@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-sense-grant
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // One observer-to-target sight decision. Gathering the facts (conditions,
 // effects, senses, the table's spatial facts), resolving sight from them, and
@@ -58,6 +59,8 @@ export type BattleObserverSense = {
   readonly rangeFeet: number;
   /** A Stat Block's Darkvision that magical Darkness doesn't impede. */
   readonly qualifier?: "unimpeded_by_magical_darkness";
+  /** The sense works only while the observer is on or touching this. */
+  readonly requiresContactWith?: "stone";
 };
 
 /**
@@ -441,7 +444,23 @@ function tremorsenseVerdict(facts: ObserverSightFacts): MeansVerdict {
   if (spatial === undefined) return "undecided";
   return verdict(
     spatial.sharedSurfaceContact === true &&
-      withinSense(facts.senses, "tremorsense", spatial.distanceFeet),
+      withinSense(
+        usableContactSenses(facts.senses, spatial),
+        "tremorsense",
+        spatial.distanceFeet,
+      ),
+  );
+}
+
+/** The senses that work where the observer is: some need it to touch stone. */
+function usableContactSenses(
+  senses: readonly BattleObserverSense[],
+  spatial: ObserverSightSpatialFacts,
+): readonly BattleObserverSense[] {
+  return senses.filter(
+    ({ requiresContactWith }) =>
+      requiresContactWith === undefined ||
+      spatial.observerTouchingStone === true,
   );
 }
 

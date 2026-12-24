@@ -28,6 +28,7 @@ import {
 // UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.class-feature-prepared-spell-access
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.grappler-general-feat character-creation.wizard-spellbook-learning-choice character-creation.origin-feat-proficiency-choice character-creation.species-trait-proficiency-choice character-creation.species-origin-feat-choice character-creation.species-origin-feat-proficiency-choice
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.hit-point-maximum-projection unit-feature.hunters-prey character-creation.species-lineage-choice
+// UNIT-PROFILE-COVERAGE: runtime-owner character-creation.species-ancestry-benefit-choice
 import {
   CHARACTER_CLASS_LEVELS,
   unitId as authoredUnitId,
@@ -68,6 +69,7 @@ import type {
   Skill,
   StartingEquipmentChoice,
   EffectAtom,
+  SpeciesAncestryBenefitChoiceMechanics,
   SpeciesLineageChoiceMechanics,
   PassiveMechanics,
   DragonbornSpeciesRecord,
@@ -79,6 +81,7 @@ import {
   originFeatGrantChoiceHoles,
   passiveGrantChoiceHoles,
   selectedClassFeatureAcquisitionGrantChoiceHoles,
+  speciesAncestryBenefitChoiceHoles,
   speciesLineageChoiceHoles,
   magicInitiateSpellListsForUnitIds,
 } from "./discovery.ts";
@@ -1559,7 +1562,7 @@ export function parseCharacterBuildSpeciesChoiceFacts(input: {
       ),
     );
     const draconicSource = draconicAncestryDamageTypeSource(species.facts);
-    const lineageSource = yield* speciesLineageChoiceSource(
+    const traitChoiceSource = yield* speciesTraitChoiceSource(
       species.unit,
       species.facts,
       input.unitLibrary,
@@ -1568,7 +1571,7 @@ export function parseCharacterBuildSpeciesChoiceFacts(input: {
         speciesChoiceFactsIssue(characterCreationIssueMessage(issues[0])),
       ),
     );
-    if (draconicSource !== undefined && lineageSource !== undefined) {
+    if (draconicSource !== undefined && traitChoiceSource !== undefined) {
       return yield* Result.fail(
         speciesChoiceFactsIssue(
           "Character Build species has conflicting species choice sources.",
@@ -1582,10 +1585,12 @@ export function parseCharacterBuildSpeciesChoiceFacts(input: {
               "Character Build requires selected Draconic Ancestry fact for species with a Draconic Ancestry source.",
             ),
           )
-        : lineageSource !== undefined
+        : traitChoiceSource !== undefined
           ? Result.fail(
               speciesChoiceFactsIssue(
-                "Character Build requires selected species lineage fact for species with a species lineage source.",
+                isSpeciesLineageChoiceSource(traitChoiceSource)
+                  ? "Character Build requires selected species lineage fact for species with a species lineage source."
+                  : "Character Build requires selected Giant Ancestry fact for species with a Giant Ancestry source.",
               ),
             )
           : Result.succeed(undefined);
@@ -1622,6 +1627,11 @@ export function parseCharacterBuildSpeciesChoiceFacts(input: {
         },
       ),
       Match.when({ speciesLineage: { kind: "speciesLineage" } }, (facts) => {
+        const lineageSource =
+          traitChoiceSource !== undefined &&
+          isSpeciesLineageChoiceSource(traitChoiceSource)
+            ? traitChoiceSource
+            : undefined;
         if (lineageSource === undefined) {
           return Result.fail(
             speciesChoiceFactsIssue(
@@ -1639,6 +1649,27 @@ export function parseCharacterBuildSpeciesChoiceFacts(input: {
           : Result.fail(
               speciesChoiceFactsIssue(
                 "Character Build species lineage fact must reference the selected species trait option and spellcasting ability rosters.",
+              ),
+            );
+      }),
+      Match.when({ giantAncestry: { kind: "giantAncestry" } }, (facts) => {
+        if (
+          traitChoiceSource === undefined ||
+          isSpeciesLineageChoiceSource(traitChoiceSource)
+        ) {
+          return Result.fail(
+            speciesChoiceFactsIssue(
+              "Character Build cannot carry Giant Ancestry fact for species without a Giant Ancestry source.",
+            ),
+          );
+        }
+        return traitChoiceSource.mechanics.options.some(
+          (option) => option.id === facts.giantAncestry.benefitId,
+        )
+          ? Result.succeed(facts)
+          : Result.fail(
+              speciesChoiceFactsIssue(
+                "Character Build Giant Ancestry fact must reference the selected species trait option roster.",
               ),
             );
       }),
@@ -1660,7 +1691,7 @@ function finalizedSpeciesChoiceFacts(
   FinalizationIssues
 > {
   const draconicSource = draconicAncestryDamageTypeSource(speciesFacts);
-  const lineageSource = speciesLineageChoiceSource(
+  const lineageSource = speciesTraitChoiceSource(
     species,
     speciesFacts,
     unitLibrary,
@@ -1685,10 +1716,9 @@ function finalizedSpeciesChoiceFacts(
     );
   }
   if (lineageSource.success !== undefined) {
-    return finalizedSpeciesLineageChoiceFacts(
-      selections,
-      lineageSource.success,
-    );
+    return isSpeciesLineageChoiceSource(lineageSource.success)
+      ? finalizedSpeciesLineageChoiceFacts(selections, lineageSource.success)
+      : finalizedGiantAncestryChoiceFacts(selections, lineageSource.success);
   }
 
   return selections.draconicAncestry === undefined
@@ -1734,11 +1764,27 @@ type SpeciesLineageChoiceSource = {
   readonly mechanics: SpeciesLineageChoiceMechanics;
 };
 
-function speciesLineageChoiceSource(
+type SpeciesAncestryBenefitChoiceSource = {
+  readonly traitUnitId: UnitRecord["id"];
+  readonly mechanics: SpeciesAncestryBenefitChoiceMechanics;
+};
+
+type SpeciesTraitChoiceSource =
+  | SpeciesLineageChoiceSource
+  | SpeciesAncestryBenefitChoiceSource;
+
+function isSpeciesLineageChoiceSource(
+  source: SpeciesTraitChoiceSource,
+): source is SpeciesLineageChoiceSource {
+  return source.mechanics.family === "species_lineage_choice";
+}
+
+/** The species trait whose option is chosen with the species: a lineage, legacy or Giant Ancestry. */
+function speciesTraitChoiceSource(
   species: UnitRecord,
   speciesFacts: SpeciesCreationFacts,
   unitLibrary: UnitCatalog,
-): Result.Result<SpeciesLineageChoiceSource | undefined, FinalizationIssues> {
+): Result.Result<SpeciesTraitChoiceSource | undefined, FinalizationIssues> {
   const traits = traverseValidation(
     Object.values(speciesFacts.traits),
     (traitUnitId) => {
@@ -1760,10 +1806,15 @@ function speciesLineageChoiceSource(
     },
   );
   if (Result.isFailure(traits)) return Result.fail(traits.failure);
-  const sources = traits.success.flatMap((trait) =>
-    trait.facts.mechanics.family === "species_lineage_choice"
-      ? [{ traitUnitId: trait.traitUnitId, mechanics: trait.facts.mechanics }]
-      : [],
+  const sources = traits.success.flatMap(
+    ({ traitUnitId, facts: { mechanics } }): SpeciesTraitChoiceSource[] => {
+      if (mechanics.family === "species_lineage_choice") {
+        return [{ traitUnitId, mechanics }];
+      }
+      return mechanics.family === "species_ancestry_benefit_choice"
+        ? [{ traitUnitId, mechanics }]
+        : [];
+    },
   );
   /* v8 ignore start -- @preserve -- The supported species catalog admits at most one trait carrying species lineage mechanics. */
   if (sources.length > 1) {
@@ -1805,6 +1856,34 @@ function finalizedSpeciesLineageChoiceFacts(
       lineageId,
       spellcastingAbility,
     },
+  });
+}
+
+function finalizedGiantAncestryChoiceFacts(
+  selections: Pick<FinalizedCharacterSelections, "choices">,
+  source: SpeciesAncestryBenefitChoiceSource,
+): Result.Result<CharacterBuildSpeciesChoiceFacts, FinalizationIssues> {
+  const selectedOptionId = selectedSingleUnitChoiceOptionId(
+    selections,
+    source.traitUnitId,
+    source.mechanics.choiceKey,
+  );
+  const benefitId = source.mechanics.options.find(
+    (option) => option.id === selectedOptionId,
+  )?.id;
+  /* v8 ignore start -- @preserve -- Support admission retains the benefit choice only after matching the installed trait's option roster. */
+  if (benefitId === undefined) {
+    return Result.fail([
+      illegalFinalizationIssue({
+        tag: "invalidSpeciesLineageSelection",
+        traitUnitId: source.traitUnitId,
+      }),
+    ]);
+  }
+  /* v8 ignore stop -- @preserve */
+
+  return Result.succeed({
+    giantAncestry: { kind: "giantAncestry", benefitId },
   });
 }
 
@@ -4447,6 +4526,12 @@ function speciesTraitGrantChoiceHolesForFinalization(
     if (trait.facts.mechanics.family === "species_lineage_choice") {
       return speciesLineageChoiceHoles(trait.unitId, trait.facts.mechanics);
     }
+    if (trait.facts.mechanics.family === "species_ancestry_benefit_choice") {
+      return speciesAncestryBenefitChoiceHoles(
+        trait.unitId,
+        trait.facts.mechanics,
+      );
+    }
 
     if (trait.facts.mechanics.family !== "passive") {
       return [];
@@ -6877,7 +6962,9 @@ function speciesTraitBuildResource(
   unitId: UnitRecord["id"],
   { mechanics }: CharacterCreationSpeciesTraitFacts,
 ): CharacterBuildResource | undefined {
-  return mechanics.family === "activation" && mechanics.resource !== undefined
+  return (mechanics.family === "activation" ||
+    mechanics.family === "species_ancestry_benefit_choice") &&
+    mechanics.resource !== undefined
     ? { unitId, resource: mechanics.resource }
     : undefined;
 }

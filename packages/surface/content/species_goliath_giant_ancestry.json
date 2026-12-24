@@ -1,0 +1,50 @@
+{
+  "id": "species_goliath_giant_ancestry",
+  "kind": "species_trait",
+  "mechanics": {
+    "choiceKey": "giant_ancestry",
+    "family": "species_ancestry_benefit_choice",
+    "options": [
+      {
+        "displayName": "Cloud's Jaunt",
+        "id": "clouds_jaunt"
+      },
+      {
+        "displayName": "Fire's Burn",
+        "id": "fires_burn"
+      },
+      {
+        "displayName": "Frost's Chill",
+        "id": "frosts_chill"
+      },
+      {
+        "displayName": "Hill's Tumble",
+        "id": "hills_tumble"
+      },
+      {
+        "displayName": "Stone's Endurance",
+        "id": "stones_endurance"
+      },
+      {
+        "displayName": "Storm's Thunder",
+        "id": "storms_thunder"
+      }
+    ],
+    "resetCadence": {
+      "kind": "long_rest"
+    },
+    "resource": {
+      "cap": {
+        "kind": "proficiency_bonus"
+      },
+      "kind": "use_count"
+    },
+    "timing": "species_selection"
+  },
+  "name": "Giant Ancestry",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "character-origins.md:261-273"
+  },
+  "species": "goliath"
+}

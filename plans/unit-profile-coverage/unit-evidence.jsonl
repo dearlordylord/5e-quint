@@ -754,3 +754,5 @@
 {"unitId":"wizard_sculpt_spells","evidence":{"tag":"deterministic-admission-projection","taskId":"L6-WIZARD-SCULPT-SPELLS","ownerPath":"packages/battle-runtime/src/sculpt-spells-runtime.test.ts"}}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts","tag":"deterministic-admission-projection","taskId":"GH569-MONK-EMPOWERED-STRIKES"},"unitId":"monk_empowered_strikes"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"GH569-MONK-EMPOWERED-STRIKES"},"unitId":"monk_empowered_strikes"}
+{"unitId":"species_dwarf_stonecunning","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-DWARF-STONECUNNING","ownerPath":"packages/character-battle-runtime/src/dwarf-stonecunning-sdk-handoff.test.ts"}}
+{"unitId":"species_goliath_giant_ancestry","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-GOLIATH-GIANT-ANCESTRY","ownerPath":"packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"}}

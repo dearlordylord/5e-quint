@@ -65,6 +65,16 @@
 - Breaking: `unitIsSupportedClassFeatureSpellFreeCastResource` is removed from
   `@dearlordylord/dnd-sdk/battle`. Use `characterBattleResourceSupportedForUnit`
   to ask whether battle supports a Unit's resource.
+- Added: Stonecunning for a Dwarf. As a Bonus Action the Dwarf gains Tremorsense
+  with a range of 60 feet for 10 minutes, Proficiency Bonus times per Long Rest.
+  The sheet lists the uses, and a use spent in battle stays spent until a Long
+  Rest. The Tremorsense works only while the Dwarf is on or touching stone: the
+  table says so with the new optional `observerTouchingStone` in the sight facts.
+  The trait has no early end, so the battle hands the sheet back only once its 10
+  minutes have passed.
+- Added: Giant Ancestry for a Goliath. Creation asks for one of the six benefits,
+  the build keeps it in `speciesChoiceFacts.giantAncestry`, and the sheet lists its
+  Proficiency Bonus uses per Long Rest. The benefits don't run in battle yet.
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as
