@@ -66,8 +66,8 @@ export type BattleHitPointsCut = {
   readonly on: BattleParticipant;
   readonly from: Hp;
   readonly to: Hp;
-  /** A drain took its own maximum: only Aid keeps it alive. */
-  readonly diesWhenAidEnds?: true;
+  /** A drain took its own maximum: only the increase that still lasts keeps it alive. */
+  readonly diesWhenIncreaseEnds?: true;
 };
 
 /** What a character has left of one kind of ammunition, which no sheet counts. */
@@ -139,7 +139,7 @@ export function battleDeparture(input: DepartureInput): BattleDeparture {
     hitPointsCut: departures
       .filter(
         (departure) =>
-          livesByAidAlone(departure) ||
+          livesByIncreaseAlone(departure) ||
           (departure.after.hp < departure.before.hp &&
             effectiveHitPointMaximum(departure.after) <
               effectiveHitPointMaximum(departure.before)),
@@ -148,7 +148,9 @@ export function battleDeparture(input: DepartureInput): BattleDeparture {
         on: participant(input.session, departure.before.combatantId),
         from: departure.before.hp,
         to: departure.after.hp,
-        ...(livesByAidAlone(departure) ? { diesWhenAidEnds: true } : {}),
+        ...(livesByIncreaseAlone(departure)
+          ? { diesWhenIncreaseEnds: true }
+          : {}),
       })),
     ammunitionLeft: departures.flatMap(({ before, leaves }) =>
       leaves && before.origin.kind === "character"
@@ -161,8 +163,8 @@ export function battleDeparture(input: DepartureInput): BattleDeparture {
   };
 }
 
-/** Whether less of a drain is left on the creature, so that Aid's absence doesn't kill it. */
-const livesByAidAlone = ({ before, after }: CreatureDeparture): boolean =>
+/** Whether less of a drain is left on the creature, so that losing the increase doesn't kill it. */
+const livesByIncreaseAlone = ({ before, after }: CreatureDeparture): boolean =>
   after.hitPointMaximumReduction < before.hitPointMaximumReduction;
 
 /** One spell, feature, item or hold that ran on a creature, with all it did there. */
@@ -288,7 +290,7 @@ const endedLights = (
   lightEmitters
     .filter(
       (light) =>
-        lightHostId(light) === combatantId &&
+        emitterHostId(light) === combatantId &&
         remaining?.lightEmitters.some(
           ({ effectRef }) => effectRef === light.effectRef,
         ) !== true,
@@ -300,7 +302,7 @@ const endedLights = (
       lights: [light],
     }));
 
-const lightHostId = (light: BattleStoredLightEmitter): CombatantId =>
+const emitterHostId = (light: BattleStoredLightEmitter): CombatantId =>
   light.kind === "spellLightEmitter" && light.attachment.kind === "combatant"
     ? light.attachment.combatantId
     : light.sourceCombatantId;

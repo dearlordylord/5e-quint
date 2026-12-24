@@ -56,10 +56,12 @@ export const LeftToTableSchema = Schema.Struct({
         on: ParticipantSchema,
         from: Schema.Number,
         to: Schema.Number,
-        diesWhenAidEnds: Schema.optionalKey(Schema.Literal(true)).annotate({
-          description:
-            "A drain took all of the creature's own Hit Point maximum. It keeps a maximum of 1 while Aid lasts, and dies when Aid ends unless the maximum is restored first, as by a Long Rest.",
-        }),
+        diesWhenIncreaseEnds: Schema.optionalKey(Schema.Literal(true)).annotate(
+          {
+            description:
+              "A drain took all of the creature's own Hit Point maximum. It keeps a maximum of 1 while Aid lasts, and dies when Aid ends unless the maximum is restored first, as by a Long Rest.",
+          },
+        ),
       }),
     ),
   ).annotate({

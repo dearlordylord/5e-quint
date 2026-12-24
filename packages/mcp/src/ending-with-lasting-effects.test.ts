@@ -770,7 +770,7 @@ describe.each(SURFACES)(
                 ? await endBattle(table)
                 : (await removes(surface, table, CLERIC)).result.leftToTable;
             expect(left?.hitPointsCut).toMatchObject([
-              { on: on(NOVICE), ...cut, diesWhenAidEnds: true },
+              { on: on(NOVICE), ...cut, diesWhenIncreaseEnds: true },
             ]);
             if (when !== "the battle ends") await endBattle(table);
             const { hitPoints } = await sheetOf(table, NOVICE);
