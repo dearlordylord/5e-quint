@@ -16,6 +16,7 @@ import type { BattleSheetHistory } from "./battle-creature-init.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner battle.spell-access-source-scoped-casting
 import {
   admitHeldConsumable,
+  cannotRightItselfAfterBattle,
   combatantKnockedOutUnconscious,
   battleObjectIsOnGround,
   characterAbilityScores,
@@ -2219,18 +2220,6 @@ function druidWildShapeExpenditureFromRemainingUses(input: {
   );
 }
 
-/**
- * The conditions the sheet keeps whose "Speed 0" stops a creature righting
- * itself (rules-glossary.md:828, 1129, 1155 and 1218). Unconscious never goes
- * to the sheet.
- */
-const SHEET_SPEED_ZERO_CONDITIONS: ReadonlySet<Condition> = new Set([
-  "grappled",
-  "paralyzed",
-  "petrified",
-  "restrained",
-]);
-
 function characterSheetConditionsFromBattle(
   combatant: BattleCreatureState,
 ): CharacterSheet["conditions"] {
@@ -2246,8 +2235,8 @@ function characterSheetConditionsFromBattle(
         : hasCondition(conditions, condition)),
   );
   // Out of combat it rights itself, unless a condition it keeps holds its
-  // Speed at 0 (ASSUMPTIONS A184).
-  return kept.some((condition) => SHEET_SPEED_ZERO_CONDITIONS.has(condition))
+  // Speed at 0 (ASSUMPTIONS A187).
+  return cannotRightItselfAfterBattle(combatant)
     ? kept
     : kept.filter((condition) => condition !== "prone");
 }

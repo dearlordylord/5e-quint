@@ -1,7 +1,7 @@
 // RAW: .references/srd-5.2.1/rules-glossary.md:1187, Prone: "spend an amount of
 // movement equal to half your Speed (round down) to right yourself and thereby
 // end the condition." Out of combat the character has the time to do it, so it
-// leaves the battle standing (ASSUMPTIONS A184).
+// leaves the battle standing (ASSUMPTIONS A187).
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { characterDraftId } from "@dnd/character-creation-runtime";

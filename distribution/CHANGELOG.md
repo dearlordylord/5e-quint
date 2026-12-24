@@ -45,9 +45,10 @@
   (`druid_natures_ward`) now carries the Resistance of each land.
 - Fixed: a character who ends a battle Prone leaves it standing. Before, the
   sheet kept Prone through a Long Rest, and the next battle started with the
-  character Prone. Prone stays only when the sheet also keeps a condition with
-  a Speed of 0: Grappled, Paralyzed, Petrified or Restrained. Other conditions
-  and Exhaustion stay on the sheet as before.
+  character Prone. `leftProne` in `leftToTable` names each such character, who
+  gets up as soon as nothing holds their Speed at 0. Prone stays only when the
+  sheet also keeps a condition with a Speed of 0: Paralyzed, Petrified or
+  Restrained. Other conditions and Exhaustion stay on the sheet as before.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight, Large Form or Stonecunning outside a battle:
   `spendCharacterSheetLimitedUse` in the SDK, the operation `spendLimitedUse`

@@ -219,6 +219,7 @@ export {
   type BattleLastingEffect,
   type BattleParticipant,
 } from "./battle-departure.ts";
+export { cannotRightItselfAfterBattle } from "./battle-reducer/battle-departure.ts";
 
 export {
   BattlePresentedCheckpointFrontierEnvelopeSchema,
