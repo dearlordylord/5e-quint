@@ -500,7 +500,7 @@ describe.each(SURFACES)("Countercharm on the %s surface", (surface) => {
       // Bard takes Countercharm with the range fact, and the battle ends.
       expect(await cancellationOf(table)).toEqual({
         kind: "unavailable",
-        reason: "acceptedInput",
+        reason: "acceptedOutcome",
       });
       expect(await answer({ ...fighterFails, d20TestRerolls: [reroll] })).toBe(
         "",
