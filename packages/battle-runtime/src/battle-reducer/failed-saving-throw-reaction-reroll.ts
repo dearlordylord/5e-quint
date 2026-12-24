@@ -65,7 +65,8 @@ export type FailedSavingThrowReactionRerollContext = {
   readonly committedReactorIds: readonly CombatantId[];
   /**
    * Whether a replayed subject had this answer before its Reaction window. A
-   * decline made then stands, whatever the Reaction was spent on since.
+   * decline made then stands, whatever the Reaction was spent on since, and so
+   * does the new roll, whatever changed the save's roll mode since.
    */
   readonly recorded: boolean;
 };
@@ -199,6 +200,7 @@ export function failedSavingThrowReactionRerollIssue(input: {
   );
   if (option === undefined)
     return FAILED_SAVING_THROW_REACTION_REROLL_UNAVAILABLE_MESSAGE;
+  if (input.recorded) return null;
   const statesRange = decision.reactorWithinRange === true;
   if (statesRange !== (option.reactorWithinRangeFact === "required"))
     return FAILED_SAVING_THROW_REACTION_REROLL_RANGE_MESSAGE;

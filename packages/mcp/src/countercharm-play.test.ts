@@ -51,15 +51,20 @@ const FIGHTER = "fighter";
 const SKELETON = "skeleton";
 const SECOND_WIZARD = "second-wizard";
 const SORCERER = "sorcerer";
+const CURSER = "curser";
 const REACTION_REROLL = "failed_saving_throw_reaction_reroll";
 
-/** A Wizard 5 with Charm Person and Shield. */
-const wizardAt = (id: string, initiative: number) =>
+/** A Wizard 5 with Charm Person and Shield, or the spells named. */
+const wizardAt = (
+  id: string,
+  initiative: number,
+  spells: readonly string[] = ["charm_person", "shield"],
+) =>
   characterSheet({
     characterIdText: `character:${id}`,
     combatantId: combatantId(id),
     build: levelFiveWizardBuild({
-      preparedSpells: [unitId("charm_person"), unitId("shield")],
+      preparedSpells: spells.map((spell) => unitId(spell)),
     }),
     initiative,
   });
@@ -593,6 +598,85 @@ describe.each(SURFACES)("Countercharm on the %s surface", (surface) => {
         expect(passed.operation.result.result?.tag).toBe("resolved");
         expect(reactionIsAvailable(passed, BARD)).toBe(false);
         expect(await conditionsOf(table, BARD)).toContain("charmed");
+        expect(await conditionsOf(table, FIGHTER)).toContain("charmed");
+        await table.goesOn();
+      },
+    );
+  });
+
+  // Bestow Curse gives the Fighter Disadvantage on Wisdom saves while its
+  // caster concentrates, so Countercharm's new roll is one d20.
+  it("keeps the new roll when the save's Disadvantage ends in the Reaction window", async () => {
+    await Table.play(
+      surface,
+      countercharmBattle({
+        others: [
+          wizardAt(CURSER, 26, ["bestow_curse"]),
+          wizardAt(SECOND_WIZARD, 25),
+        ],
+      }),
+      async (table) => {
+        await table.act(casts("Bestow Curse"), [
+          castsAt(FIGHTER),
+          (hole) =>
+            hole.kind === "savingThrowOutcome"
+              ? {
+                  value: {
+                    outcomes: [
+                      {
+                        targetId: FIGHTER,
+                        succeeded: false,
+                        d20TestRoll: rolledD20(3),
+                      },
+                    ],
+                  },
+                }
+              : undefined,
+          (hole) =>
+            hole.kind === "spellCurseChoice"
+              ? { value: { kind: "abilityDisadvantage", ability: "wis" } }
+              : undefined,
+        ]);
+        await table.endTurn();
+        await readiesForFailedSave(table, "Ray of Frost");
+        const fails = {
+          targetId: FIGHTER,
+          succeeded: false,
+          d20TestRoll: { ...twoD20s(3, 2), rollMode: "disadvantage" },
+        };
+        const reroll = {
+          ...countercharm(rolledD20(4), false),
+          reactorWithinRange: true,
+        };
+        const offered = await table.act(casts("Charm Person"), [
+          charms([FIGHTER], false),
+          (hole) =>
+            hole.kind === "savingThrowOutcome"
+              ? {
+                  value: {
+                    outcomes: [
+                      offersCountercharm(hole)
+                        ? { ...fails, d20TestRerolls: [reroll] }
+                        : fails,
+                    ],
+                  },
+                }
+              : undefined,
+        ]);
+        const released = await table.react(offered, "releaseReadiedSpell", [
+          castsAt(CURSER, undefined, { distanceFeet: 30 }),
+          attackRolls(19),
+          (hole) =>
+            hole.kind === "rolledDice"
+              ? { value: [{ results: [8, 8] }] }
+              : undefined,
+          (hole) =>
+            hole.kind === "concentrationSavingThrow"
+              ? { value: { succeeded: false, d20TestRoll: rolledD20(2) } }
+              : undefined,
+        ]);
+        expect(released.operation.result.result?.tag).toBe("resolved");
+        expect(reactionIsAvailable(released, BARD)).toBe(false);
         expect(await conditionsOf(table, FIGHTER)).toContain("charmed");
         await table.goesOn();
       },
