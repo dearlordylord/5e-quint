@@ -11768,59 +11768,55 @@ function serializedReadiedSpellOwnsInvocation(
   );
 }
 
-function serializedAttackProcedureRefIsBound(
-  combatants: readonly EncodedBattleCreatureSnapshot[],
-  combatantId: CombatantId,
-  procedureRef: BattleProcedureExecutionRef,
-): boolean {
-  const combatant = combatants.find(
-    (candidate) => candidate.combatantId === combatantId,
-  );
-  if (combatant === undefined) return false;
-  if (combatant.origin.kind === "character") {
-    return serializedCharacterAttackProcedureRefIsBound(
-      combatant,
-      procedureRef,
-    );
-  }
-  return combatant.origin.execution.procedureBindings.some(
-    (binding) =>
-      binding.procedureRef === procedureRef &&
-      (binding.procedure.kind === "attack" ||
-        binding.procedure.kind === "unarmedStrike"),
+type SerializedCombatantAttack = {
+  readonly kind: "characterAttack" | "statBlockAttack";
+  readonly procedureRef: BattleProcedureExecutionRef;
+};
+
+function serializedStatBlockAttacks(
+  execution: Schema.Schema.Type<typeof StatBlockExecutionSnapshotSchema>,
+): readonly SerializedCombatantAttack[] {
+  return execution.procedureBindings.flatMap(({ procedure, procedureRef }) =>
+    procedure.kind === "attack" || procedure.kind === "unarmedStrike"
+      ? [{ kind: "statBlockAttack" as const, procedureRef }]
+      : [],
   );
 }
 
-function serializedCharacterAttackProcedureRefIsBound(
-  combatant: EncodedBattleCreatureSnapshot | undefined,
-  procedureRef: BattleProcedureExecutionRef,
-): boolean {
-  if (combatant?.origin.kind !== "character") return false;
-  return characterAttackExecutionProcedureRefs(
-    combatant.origin.attackExecution,
-  ).some((reference) => reference === procedureRef);
-}
-
-function serializedOpportunityAttackProcedureRefIsBound(
+/**
+ * Every attack a combatant has: those of the Stat Block of a monster or a
+ * companion, or a character's own and those of each form its Wild Shape knows.
+ * The checkpoint doesn't name the active form, and an attack stays readied when
+ * its form ends: the trigger then offers no release.
+ */
+function serializedCombatantAttacks(
   combatants: readonly EncodedBattleCreatureSnapshot[],
   combatantId: CombatantId,
-  procedureRef: BattleProcedureExecutionRef,
-): boolean {
-  if (
-    serializedAttackProcedureRefIsBound(combatants, combatantId, procedureRef)
-  ) {
-    return true;
-  }
-  const combatant = combatants.find(
+): readonly SerializedCombatantAttack[] {
+  const origin = combatants.find(
     (candidate) => candidate.combatantId === combatantId,
-  );
-  if (combatant?.origin.kind !== "character") return false;
-  return combatant.origin.druidWildShapeAvailableForms.some((form) =>
-    form.execution.procedureBindings.some(
-      (binding) =>
-        binding.procedureRef === procedureRef &&
-        binding.procedure.kind === "attack",
+  )?.origin;
+  if (origin === undefined) return [];
+  if (origin.kind === "statBlock") {
+    return serializedStatBlockAttacks(origin.execution);
+  }
+  return [
+    ...characterAttackExecutionProcedureRefs(origin.attackExecution).map(
+      (procedureRef) => ({ kind: "characterAttack" as const, procedureRef }),
     ),
+    ...origin.druidWildShapeAvailableForms.flatMap(({ execution }) =>
+      serializedStatBlockAttacks(execution),
+    ),
+  ];
+}
+
+function serializedCombatantOwnsAttack(
+  combatants: readonly EncodedBattleCreatureSnapshot[],
+  combatantId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+): boolean {
+  return serializedCombatantAttacks(combatants, combatantId).some(
+    (attack) => attack.procedureRef === procedureRef,
   );
 }
 
@@ -11837,7 +11833,7 @@ function serializedReadiedResponseIsBound(
     Match.discriminatorsExhaustive("kind")({
       movement: () => true,
       attack: (response) =>
-        serializedAttackProcedureRefIsBound(
+        serializedCombatantOwnsAttack(
           combatants,
           readied.actorId,
           response.procedureRef,
@@ -12646,12 +12642,8 @@ function serializedBattleSubjectOwnsBoundProcedure(
       monkFocusFlurryOfBlowsStrike: (strike) =>
         serializedMonkFocusStrikeOwnsBoundProcedures(strike, combatants),
       monkFocusOption: actorOwnsProcedureRefs,
-      companionAttack: (attack) =>
-        serializedProcedureRefsBelongToCombatant(
-          attack.familiarId,
-          procedureRefs,
-          combatants,
-        ),
+      companionAttack: ({ familiarId, procedureRef }) =>
+        serializedCombatantOwnsAttack(combatants, familiarId, procedureRef),
       runtimeCommand: (command) =>
         serializedRuntimeCommandOwnsBoundProcedure({
           command,
@@ -12703,15 +12695,13 @@ function serializedRuntimeCommandOwnsBoundProcedure(input: {
             readied.procedureRef === procedureRef,
         ),
       opportunityAttackProcedureOwned: ({ ownerId, procedureRef }) =>
-        serializedOpportunityAttackProcedureRefIsBound(
-          combatants,
-          ownerId,
-          procedureRef,
-        ),
+        serializedCombatantOwnsAttack(combatants, ownerId, procedureRef),
+      // Retaliation is made with a character's weapon or its Unarmed Strike.
       retaliationAttackProcedureOwned: ({ ownerId, procedureRef }) =>
-        serializedCharacterAttackProcedureRefIsBound(
-          combatants.find((combatant) => combatant.combatantId === ownerId),
-          procedureRef,
+        serializedCombatantAttacks(combatants, ownerId).some(
+          (attack) =>
+            attack.kind === "characterAttack" &&
+            attack.procedureRef === procedureRef,
         ),
       spellInvocationOwned: ({ ownerId, procedureRef, executionFactsKind }) => {
         const binding = characterProcedureBinding(

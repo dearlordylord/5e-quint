@@ -3359,3 +3359,20 @@ with it. Dissonant Whispers takes the Reaction for the attempt.
 
 [Command, Fear and Turn Undead](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts) ·
 [Dissonant Whispers](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts).
+
+## A182: A Wild Shape form's readied attack can't be released once the form has ended
+
+**Assumption:** A Druid who readies an attack of its Wild Shape form can release
+that attack only while it is in the form. If the form ends first, the trigger
+offers no release, not even the Druid's own Unarmed Strike in place of the
+form's. The Reaction stays unspent, and the battle goes on.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md:1203`, "Ready":
+"you choose the action you will take in response to that trigger".
+`.references/srd-5.2.1/classes.md:3580`, "Wild Shape": "Your game statistics are
+replaced by the Beast's stat block". A Beast's Bite goes with the form. The text
+doesn't say whether a readied Unarmed Strike becomes the Druid's own. Battle
+readies one attack with its own bonus and damage, so the model holds that one.
+
+[Ready](packages/battle-runtime/src/battle-reducer/ready.ts) ·
+[Checkpoint](packages/battle-runtime/src/battle-reducer/battle-codecs.ts).

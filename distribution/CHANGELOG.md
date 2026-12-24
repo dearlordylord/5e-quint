@@ -76,6 +76,11 @@
 - Fixed: Heroic Inspiration spent on a damage die was offered again on the save
   against Deflect Attacks' redirect, and taking it left the battle stuck. So did
   using it on that save after keeping the damage roll.
+- Fixed: a battle became unreadable when a Druid in a Wild Shape form readied one
+  of the form's attacks: every call returned an error, and the battle couldn't
+  end. Each attack of a form can be readied, saved and released. A checkpoint also
+  accepts an Opportunity Attack with a form's Unarmed Strike, which made
+  `BattleCheckpointFrontierEnvelopeSchema` throw.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.
