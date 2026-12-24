@@ -481,9 +481,7 @@ describe("action-economy-algebra", () => {
     if (Result.isFailure(bonusActionSpent)) return;
     expect(canSpendUnlistedAction(bonusActionSpent.success)).toBe(false);
 
-    const moved = markMovementSpentForMovementActionBonusActionExclusion(
-      enableMovementActionBonusActionExclusion(turn),
-    );
+    const moved = enableMovementActionBonusActionExclusion(turn, true);
     expect(canSpendUnlistedAction(moved)).toBe(false);
     expect(Result.isFailure(spendUnlistedAction(moved))).toBe(true);
   });
