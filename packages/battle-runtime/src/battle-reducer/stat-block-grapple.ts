@@ -14,6 +14,7 @@ import type {
 } from "../battle-action-options.ts";
 import type {
   BattleCreatureState,
+  BattleGrappleHoldRejection,
   BattleGrappleLink,
   BattleState,
   BattleStatBlockAttackGrappleLink,
@@ -29,10 +30,30 @@ import { conditionApplicationPreventedByConditionImmunity } from "./spell-condit
 import { statBlockExecutionForActor } from "./stat-block-execution-for-actor.ts";
 
 /**
- * Whether a hit's grapple takes hold of the target. It doesn't on one that is
- * too large, immune to the Grappled condition, or already Grappled
- * (ASSUMPTIONS A128).
+ * Why no grapple can take hold of the target, however it begins, or null: the
+ * target is in one already (ASSUMPTIONS A128), or can't have the Grappled
+ * condition. How the grapple begins sets its other limits, such as size.
  */
+export function grappleTargetRejection(
+  state: BattleState,
+  target: BattleCreatureState,
+): Extract<
+  BattleGrappleHoldRejection,
+  "targetAlreadyGrappled" | "targetImmune"
+> | null {
+  if (grappledBy(state, target.combatantId) !== undefined) {
+    return "targetAlreadyGrappled";
+  }
+  return conditionApplicationPreventedByConditionImmunity(
+    state,
+    target,
+    "grappled",
+  )
+    ? "targetImmune"
+    : null;
+}
+
+/** Whether a hit's grapple takes hold of the target, one it isn't too large for. */
 export function attackGrappleTakesHold(
   state: BattleState,
   target: BattleCreatureState,
@@ -44,8 +65,7 @@ export function attackGrappleTakesHold(
         combatantEffectiveSize(state, target),
         targetSizePredicate.maxCreatureSize,
       )) &&
-    grappledBy(state, target.combatantId) === undefined &&
-    !conditionApplicationPreventedByConditionImmunity(state, target, "grappled")
+    grappleTargetRejection(state, target) === null
   );
 }
 
