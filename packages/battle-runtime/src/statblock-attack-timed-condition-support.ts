@@ -4,10 +4,10 @@
 // turn. While Poisoned, the target can't regain Hit Points." Otyugh, "Bite":
 // "the target has the Poisoned condition. Whenever the Poisoned target finishes
 // a Long Rest, it is subjected to the following effect."
+import { difficultyClass } from "@dnd/shared/types";
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
 import {
   STAT_BLOCK_ATTACK_TIMED_CONDITIONS,
-  type StatBlockAttackConditionUntilTimedSaveEffect,
   type StatBlockAttackTimedConditionEffect,
   type StatBlockAttackTimedConditionRider,
   type StatBlockAttackTimedConditions,
@@ -73,12 +73,20 @@ export function supportedStatBlockAttackTimedConditionRiders(
 
 /** The effect, of a hit or of a failed saving throw, as the attack's rider. */
 export function statBlockAttackTimedConditionRider(
-  effect:
-    | StatBlockAttackTimedConditionEffect
-    | StatBlockAttackConditionUntilTimedSaveEffect,
+  effect: StatBlockAttackTimedConditionEffect,
 ): StatBlockAttackTimedConditionRider {
-  if (effect.kind !== "apply_condition") {
-    return { condition: effect.condition, expiresAt: "after_battle" };
+  if (effect.kind === "apply_condition_until_long_rest_save") {
+    return {
+      condition: effect.condition,
+      expiresAt: "after_battle",
+      laterSave: {
+        ability: effect.ability,
+        dc: difficultyClass(effect.dc),
+        comes: { kind: "afterEachLongRest" },
+        failureHitPointMaximumDecrease:
+          effect.onFail.hitPointMaximumDecrease.expr,
+      },
+    };
   }
   return {
     condition: effect.condition,

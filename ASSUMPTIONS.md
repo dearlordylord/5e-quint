@@ -2831,9 +2831,11 @@ it finishes a Long Rest (the Otyugh's Bite).
   a target already Poisoned that fails it is no worse off: its Hit Point maximum
   doesn't decrease.
 - The later saves are for the table, and so is what their failures do. The
-  engine doesn't ask for them at a Long Rest or as days pass. A Character Sheet
-  keeps the Poisoned condition but not where it came from, and a completed Long
-  Rest restores the sheet's whole Hit Point maximum, which the table corrects.
+  attack says which save comes, its DC, when, and what a failure costs
+  (`laterSave`), but the engine doesn't ask for them at a Long Rest or as days
+  pass. A Character Sheet keeps the Poisoned condition but not where it came
+  from, and a completed Long Rest restores the sheet's whole Hit Point maximum,
+  which the table corrects.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Death Dog,"
 prints "First Failure: The target has the Poisoned condition. While Poisoned,

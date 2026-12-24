@@ -117,7 +117,7 @@ function statBlockAttackSavingThrowRider(
       effect.unaffectedCreatureTypes,
     ),
     ...optionalProperty("elvesAreUnaffected", effect.elvesAreUnaffected),
-    onFailure: savingThrowFailure(effect.onFail),
+    onFailure: savingThrowFailure(effect),
     ...(effect.onFailByFiveOrMore === undefined
       ? {}
       : {
@@ -128,27 +128,41 @@ function statBlockAttackSavingThrowRider(
   };
 }
 
-function savingThrowFailure(
-  failure: StatBlockAttackSavingThrowEffect["onFail"],
-): StatBlockAttackSavingThrowFailure {
-  return Match.value(failure).pipe(
+function savingThrowFailure({
+  ability,
+  dc,
+  onFail,
+}: StatBlockAttackSavingThrowEffect): StatBlockAttackSavingThrowFailure {
+  return Match.value(onFail).pipe(
     Match.discriminatorsExhaustive("kind")({
-      apply_condition: timedConditionFailure,
-      apply_condition_until_timed_save: timedConditionFailure,
+      apply_condition: (effect) => ({
+        kind: "timedCondition" as const,
+        timedCondition: statBlockAttackTimedConditionRider(effect),
+      }),
+      // "It repeats the save every 24 hours that elapse": the hit's own save.
+      apply_condition_until_timed_save: ({
+        condition,
+        repeatsSaveEvery: { amount, unit },
+        onSubsequentFailure,
+      }) => ({
+        kind: "timedCondition" as const,
+        timedCondition: {
+          condition,
+          expiresAt: "after_battle" as const,
+          laterSave: {
+            ability,
+            dc: difficultyClass(dc),
+            comes: { kind: "every" as const, amount, unit },
+            failureHitPointMaximumDecrease:
+              onSubsequentFailure.hitPointMaximumDecrease.expr,
+          },
+        },
+      }),
       apply_condition_until_repeated_save: conditionUntilRepeatedSave,
       apply_condition_until_end_turn_save: conditionUntilEndTurnSave,
       receive_wound: woundLeftByHit,
     }),
   );
-}
-
-function timedConditionFailure(
-  effect: Parameters<typeof statBlockAttackTimedConditionRider>[0],
-): StatBlockAttackSavingThrowFailure {
-  return {
-    kind: "timedCondition",
-    timedCondition: statBlockAttackTimedConditionRider(effect),
-  };
 }
 
 function conditionUntilEndTurnSave({

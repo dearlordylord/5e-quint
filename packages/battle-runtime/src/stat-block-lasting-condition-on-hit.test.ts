@@ -5,6 +5,7 @@
 // Saving Throw: DC 12. First Failure: The target has the Poisoned condition.
 // While Poisoned, the target's Hit Point maximum doesn't return to normal when
 // finishing a Long Rest, and it repeats the save every 24 hours that elapse".
+import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { effectiveHitPointMaximum } from "./battle-reducer/hit-point-maximum.ts";
@@ -13,6 +14,7 @@ import {
   battleAfterEndingConditionContributions,
 } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import {
+  attackTargetFill,
   concentrationSavingThrowFill,
   endTurn,
   fighterId,
@@ -23,11 +25,13 @@ import {
   savingThrowOutcomeFill,
 } from "./battle-runtime.test-support.ts";
 import {
+  BattleHoleSchema,
   discoverBattleActCandidates,
   type BattleResolutionResult,
   type BattleState,
 } from "./index.ts";
 import {
+  attackSubject,
   battleAfterAttack,
   battleAfterOpportunityAttack,
   battleAfterReadiedAttack,
@@ -122,6 +126,75 @@ describe("battle runtime: a hit's Poisoned that outlasts the battle", () => {
     expect(hpLost(hit, later)).toBe(0);
     expect(hitPointMaximum(later)).toBe(hitPointMaximum(state));
   });
+
+  test.each([
+    [
+      "otyugh",
+      {
+        timedConditionRiders: [
+          {
+            condition: "poisoned",
+            expiresAt: "after_battle",
+            laterSave: {
+              ability: "con",
+              dc: 15,
+              comes: { kind: "afterEachLongRest" },
+              failureHitPointMaximumDecrease: { dice: 1, dieSize: 10 },
+            },
+          },
+        ],
+      },
+    ],
+    [
+      "death_dog",
+      {
+        savingThrowRider: {
+          onFailure: {
+            timedCondition: {
+              condition: "poisoned",
+              expiresAt: "after_battle",
+              laterSave: {
+                ability: "con",
+                dc: 12,
+                comes: { kind: "every", amount: 24, unit: "hour" },
+                failureHitPointMaximumDecrease: { dice: 1, dieSize: 10 },
+              },
+            },
+          },
+        },
+      },
+    ],
+  ] as const)(
+    "the %s's attack roll tells the table which save comes after the battle",
+    (attacker, onHit) => {
+      const state = battleWith(attacker);
+      const subject = attackSubject(state, BITE);
+      const hole = requireHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [
+            attackTargetFill(
+              requireHole(
+                resolveBattleSubject({ state, subject, fills: [] }),
+                "targetChoice",
+              ),
+              goblinId,
+              fighterId,
+            ),
+          ],
+        }),
+        "attackRoll",
+      );
+
+      expect(hole).toMatchObject({ attack: { attack: { onHit } } });
+      expect(
+        Schema.decodeUnknownSync(BattleHoleSchema)(
+          Schema.encodeSync(BattleHoleSchema)(hole),
+        ),
+      ).toEqual(hole);
+    },
+  );
 
   test("a miss, or a success on the Death Dog's save, gives nothing", () => {
     const missed = battleAfterAttack({

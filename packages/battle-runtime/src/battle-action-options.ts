@@ -29,6 +29,7 @@ import type {
 import { Brand, Match } from "effect";
 import { optionalProperty } from "./optional-property.ts";
 import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import type { TimeSpanUnit } from "@dnd/shared/elapsed-time";
 import type { AttackRollAbility } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type {
   CharacterWeaponAttackExecutionWeapon,
@@ -586,14 +587,33 @@ export type StatBlockAttackTurnConditionRider = {
 };
 
 /**
+ * The saving throw a creature owes after the battle for as long as the
+ * condition lasts, a success at which ends it. The table asks for it and
+ * applies what each failure takes off the Hit Point maximum, which doesn't come
+ * back while the condition lasts (ASSUMPTIONS A131).
+ */
+export type StatBlockAttackLaterSave = {
+  readonly ability: Ability;
+  readonly dc: DifficultyClass;
+  readonly comes:
+    | { readonly kind: "afterEachLongRest" }
+    | {
+        readonly kind: "every";
+        readonly amount: PositiveInteger;
+        readonly unit: TimeSpanUnit;
+      };
+  readonly failureHitPointMaximumDecrease: DiceExpr;
+};
+
+/**
  * "The target has the Poisoned condition. Whenever the Poisoned target
  * finishes a Long Rest, it is subjected to the following effect." No turn ends
- * it: the saves that do come after the battle, and so does what their failures
- * do to the Hit Point maximum (ASSUMPTIONS A131).
+ * it: `laterSave` does, after the battle.
  */
 export type StatBlockAttackLastingConditionRider = {
   readonly condition: StatBlockAttackConditionUntilLongRestSaveEffect["condition"];
   readonly expiresAt: "after_battle";
+  readonly laterSave: StatBlockAttackLaterSave;
 };
 
 /** A condition a hit gives, and when it ends. */

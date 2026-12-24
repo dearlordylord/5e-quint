@@ -79,7 +79,16 @@ describe("Stat Block timed-condition-on-hit support", () => {
       kind: "supported",
     });
     expect(supportedStatBlockAttackTimedConditionRiders(attack)).toEqual([
-      { condition: "poisoned", expiresAt: "after_battle" },
+      {
+        condition: "poisoned",
+        expiresAt: "after_battle",
+        laterSave: {
+          ability: "con",
+          dc: 15,
+          comes: { kind: "afterEachLongRest" },
+          failureHitPointMaximumDecrease: { dice: 1, dieSize: 10 },
+        },
+      },
     ]);
   });
 
