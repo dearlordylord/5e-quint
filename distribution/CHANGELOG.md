@@ -21,9 +21,9 @@
   none; a save outcome sent alone brings the question back. The hole's
   `minTargets` is `0`, which was always `1` before. A choice outside the hole's
   `choices`, a repeated one or too many are refused, and the question stays
-  open. A protected creature the spell affects succeeds with `withoutRoll:
-true`, and takes no damage where a success halves it; one the save outcome
-  doesn't name changes nothing. Wall of Fire, Wind Wall, Moonbeam, a lasting
+  open. A protected creature the spell affects succeeds with
+  `withoutRoll: true`, and takes no damage where a success halves it; one the
+  save outcome doesn't name changes nothing. Wall of Fire, Wind Wall, Moonbeam, a lasting
   spell's later saves and a spell with a single target don't offer the choice
   yet, and a spell a glyph releases has none (ASSUMPTIONS A164).
 - Fixed: a wrong answer to whom Careful Spell protects or Heightened Spell
@@ -32,6 +32,9 @@ true`, and takes no damage where a success halves it; one the save outcome
   with what is allowed, and a creature in an Antimagic Field is no longer among
   the `choices`. A chosen creature that the save outcome doesn't name changes
   nothing, where it refused the outcome before (ASSUMPTIONS A164).
+- Fixed: Spirit Guardians accepted an area of another kind, or a damage type it
+  doesn't offer, and then refused every answer to its other question. Each is
+  now refused as it is given, and the question stays open.
 - A Monk of level 6 or higher has Empowered Strikes: each Unarmed Strike deals
   Force damage or its normal damage type. Discovery offers one act for each type
   on the Attack action, the Martial Arts Bonus Action and Flurry of Blows, and

@@ -15,6 +15,8 @@ import {
   wizardId,
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import { evokerBattle } from "../../battle-runtime/src/sculpt-spells.test-support.ts";
+import { spellBattle } from "../../battle-runtime/src/unit-profile-admission-spell-battle.test-support.ts";
+import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
 import { createMcpApplicationServices } from "./composition-root.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
@@ -132,7 +134,7 @@ async function castOver(
 
   return {
     /** Answers the cast's question of this kind. */
-    async answer(kind: string, value: Json | readonly Json[]) {
+    async answer(kind: string, value: Json | readonly Json[] | string) {
       const question = questions.find((hole) => hole.kind === kind);
       if (question === undefined) {
         throw new Error(
@@ -270,6 +272,39 @@ describe.each(SURFACES)("a wrong answer on the %s surface", (surface) => {
       const settled = await cast.answer("rolledDice", [{ results: [4, 3, 2] }]);
       expect(settled.tag).toBe("resolved");
       expect(settled.hp(skeletonId)).toBe(hpAtStart(battle, skeletonId) - 9);
+    } finally {
+      await cast.close();
+    }
+  });
+
+  it("Spirit Guardians names its area, and the cast finishes", async () => {
+    const cast = await castOver(
+      surface,
+      spellBattle({
+        preparedSpells: [spellRecord("spirit_guardians")],
+        spellSlots: [{ spellLevel: 3, count: 1 }],
+      }),
+      "Spirit Guardians",
+    );
+    try {
+      expect(
+        await cast.answer("spellAreaChoice", {
+          kind: "selfEmanationArea",
+          areaId: "guardians",
+        }),
+      ).toMatchObject({
+        tag: "invalid",
+        message:
+          "The spell's area is a casterDesignatedSelfEmanationArea: its areaId, and the unaffectedCreatureIds the caster designates.",
+      });
+      await cast.answer("spellAreaChoice", {
+        kind: "casterDesignatedSelfEmanationArea",
+        areaId: "guardians",
+        unaffectedCreatureIds: [],
+      });
+      expect(await cast.answer("damageTypeChoice", "radiant")).toMatchObject({
+        tag: "resolved",
+      });
     } finally {
       await cast.close();
     }

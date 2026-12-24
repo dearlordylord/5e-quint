@@ -9,6 +9,7 @@ import {
   combatantId,
   discoverBattleActs,
   snapshotBattle,
+  type BattleFill,
   type BattleRuntimeSession,
   type BattleSubject,
 } from "@dnd/battle-runtime";
@@ -168,5 +169,68 @@ test("a level 5 Cleric's Spirit Guardians damages a reported enemy as it enters 
   if (moved.tag !== "resolved") throw new Error(JSON.stringify(moved));
   expect(moved.movements).toEqual([
     expect.objectContaining({ moverId: fighterId, movementCostFeet: 20 }),
+  ]);
+});
+
+test("a wrong area or damage type is refused as it is given, while its question is open", () => {
+  const session = spiritGuardiansBattle();
+  const { subject } = spellSlotActForProcedure(
+    session,
+    "spirit_guardians",
+    3,
+    "persistentAreaSaveDamage",
+  );
+  const resolveWith = (fills: readonly BattleFill[]) =>
+    resolveBattleRuntimeSubject({ session, subject, fills });
+  const areaHole = runtimeResolutionHole(resolveWith([]), "spellAreaChoice");
+  const damageTypeHole = runtimeResolutionHole(
+    resolveWith([]),
+    "damageTypeChoice",
+  );
+  const area = (
+    value: Extract<BattleFill, { readonly kind: "spellAreaChoice" }>["value"],
+  ): BattleFill => ({
+    kind: "spellAreaChoice",
+    holeId: areaHole.holeId,
+    value,
+  });
+  const damageType = (value: "fire" | "radiant"): BattleFill => ({
+    kind: "damageTypeChoice",
+    holeId: damageTypeHole.holeId,
+    value,
+  });
+
+  expect(
+    resolveWith([area({ kind: "selfEmanationArea", areaId })]),
+  ).toMatchObject({
+    tag: "invalid",
+    message:
+      "The spell's area is a casterDesignatedSelfEmanationArea: its areaId, and the unaffectedCreatureIds the caster designates.",
+  });
+  expect(
+    resolveWith([
+      area({
+        kind: "casterDesignatedSelfEmanationArea",
+        areaId,
+        unaffectedCreatureIds: [combatantId("ogre one")],
+      }),
+    ]),
+  ).toMatchObject({
+    tag: "invalid",
+    message:
+      "Designate each unaffected creature once, among the battle's other creatures.",
+  });
+  expect(resolveWith([damageType("fire")])).toMatchObject({
+    tag: "invalid",
+    message: "The damage type must be one the spell offers.",
+  });
+
+  resolvedRuntimeSubject(session, subject, [
+    damageType("radiant"),
+    area({
+      kind: "casterDesignatedSelfEmanationArea",
+      areaId,
+      unaffectedCreatureIds: [fighterId],
+    }),
   ]);
 });
