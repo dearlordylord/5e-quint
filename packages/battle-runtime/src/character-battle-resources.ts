@@ -1731,21 +1731,28 @@ function unitHasSupportedAbilityModifierBattleResourceProfile(
   );
 }
 
-function admittedSpellWithFreeCastRefs(
+/**
+ * A class's spell, with the free casts of that class's own features. A feat or
+ * species trait gives its free cast to its own Spell Access instead, which has
+ * its own spellcasting ability (SRD 5.2.1 "Magic Initiate").
+ */
+function admittedClassSpell(
   spell: SpellRecord,
-  castingSource: CharacterBattleAdmittedSpell["castingSource"],
+  source: CharacterBattleClassSpellcasting,
   resources: readonly CharacterBattleResourceState[],
   resourceOwnership: readonly CharacterBattleResourceOwnership[],
   circleSpellSourceUnitId?: UnitRecord["id"],
 ): CharacterBattleAdmittedSpell {
   return {
     spell,
-    castingSource,
+    castingSource: classSpellcastingSource(source),
     spellAccessFreeCastResourcePoolRefs: resourceOwnership.flatMap((owner) => {
       const resource = resources.find(
         (candidate) => candidate.resourcePoolRef === owner.resourcePoolRef,
       );
       return resource !== undefined &&
+        owner.unit.kind === "class_feature" &&
+        owner.unit.className === source.className &&
         ((owner.purpose.tag === "spellAccessFreeCast" &&
           owner.purpose.spellId === spell.id) ||
           characterResourceIsSpellAccessFreeCastForSpell(owner, spell.id) ||
@@ -1794,6 +1801,7 @@ export function characterSpellcastingStateInitIssue(
     ...spellSlotInitIssues(input, classLevels),
     ...spellSlotExpenditureInitIssues(input),
     ...featurePreparedSpellAccessInitIssues(input, spellAccessUnits),
+    ...classSpellcastingUseInitIssues(input, spellAccessUnits),
   ];
   return issues.length === 0 ? null : [...new Set(issues)].join("; ");
 }
@@ -2079,6 +2087,43 @@ function featurePreparedSpellAccessInitIssues(
         undefined,
     )
       ? ["Feature-prepared spells require their class's Spellcasting."]
+      : []),
+  ];
+}
+
+/**
+ * Class features that use their class's Spellcasting, beside those that
+ * prepare a spell: another listed class can't stand in for theirs.
+ */
+function classSpellcastingUseInitIssues(
+  input: CharacterBattleSpellcastingInit,
+  spellAccessUnits: readonly (
+    | CharacterBattleResourceInit
+    | CharacterBattleFeatureInit
+  )[],
+): readonly string[] {
+  const classes = classSpellcastingInits(input);
+  if (classes.length === 0) return [];
+  const isMissing = (className: ClassName) =>
+    classSpellcastingFor(classes, className) === undefined;
+  const castsAsWarlock =
+    (input.bookOfShadowsSpellAccesses?.length ?? 0) > 0 ||
+    input.invocationSpellAccesses.some(
+      (access) => access.tag === "armorOfShadowsMageArmor",
+    );
+  return [
+    ...(spellAccessUnits.some(
+      (source) =>
+        "kind" in source &&
+        (source.kind === "magicActionAreaSaveDamageHealing"
+          ? isMissing(source.damageHealing.save.dc.className)
+          : source.kind === "magicActionSaveGatedCondition" &&
+            isMissing(source.condition.save.dc.className)),
+    )
+      ? ["A class feature's spell save DC requires that class's Spellcasting."]
+      : []),
+    ...(castsAsWarlock && isMissing("warlock")
+      ? ["Armor of Shadows and Book of Shadows require Warlock spellcasting."]
       : []),
   ];
 }
@@ -2556,12 +2601,6 @@ export function characterSpellcastingState(
   );
   const circleSpells = input.druidCircleLandSpells?.spells ?? [];
   const circleSourceUnitId = input.druidCircleLandSpells?.sourceUnitId;
-  const castsSpellsOf = (
-    source: CharacterBattleClassSpellcasting,
-    className: ClassName,
-  ): boolean =>
-    classSpellcastingFor(classSpellcastings, className)?.className ===
-    source.className;
   return {
     classSpellcastings,
     proficiencyBonus: input.proficiencyBonus,
@@ -2571,31 +2610,26 @@ export function characterSpellcastingState(
         ...source.cantrips,
         ...circleSpells.filter(
           (spell) =>
-            spell.mechanics.level === 0 && castsSpellsOf(source, "druid"),
+            spell.mechanics.level === 0 && source.className === "druid",
         ),
       ]).map((spell) =>
-        admittedSpellWithFreeCastRefs(
-          spell,
-          classSpellcastingSource(source),
-          resources,
-          resourceOwnership,
-        ),
+        admittedClassSpell(spell, source, resources, resourceOwnership),
       ),
     ),
     preparedSpells: classes.flatMap((source) => {
       const ownCircleSpells = circleSpells.filter(
-        (spell) => spell.mechanics.level > 0 && castsSpellsOf(source, "druid"),
+        (spell) => spell.mechanics.level > 0 && source.className === "druid",
       );
       return distinctSpellsById([
         ...source.preparedSpells,
         ...input.featurePreparedSpells.flatMap(({ className, spell }) =>
-          castsSpellsOf(source, className) ? [spell] : [],
+          className === source.className ? [spell] : [],
         ),
         ...ownCircleSpells,
       ]).map((spell) =>
-        admittedSpellWithFreeCastRefs(
+        admittedClassSpell(
           spell,
-          classSpellcastingSource(source),
+          source,
           resources,
           resourceOwnership,
           ownCircleSpells.some((candidate) => candidate.id === spell.id)

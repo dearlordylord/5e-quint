@@ -21,6 +21,7 @@ describe("battle runtime: Book of Shadows", () => {
           initiative: 20,
           attack: null,
           spellcasting: wizardSpellcasting({
+            className: "warlock",
             cantrips: [],
             preparedSpells: [],
             spellSlots: [{ spellLevel: 1, count: 1 }],
@@ -90,6 +91,7 @@ describe("battle runtime: Book of Shadows", () => {
           initiative: 20,
           attack: null,
           spellcasting: wizardSpellcasting({
+            className: "warlock",
             cantrips: [],
             preparedSpells: [],
             spellSlots: [{ spellLevel: 1, count: 1 }],

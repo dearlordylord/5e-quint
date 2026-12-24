@@ -757,6 +757,7 @@ describe("battle runtime: Mage Armor and Armor of Shadows", () => {
           attack: null,
           armorClass: unarmoredDex,
           spellcasting: wizardSpellcasting({
+            className: "warlock",
             preparedSpells: [],
             spellSlots: [{ spellLevel: 1, count: 1 }],
             invocationSpellAccesses: [
@@ -884,6 +885,7 @@ describe("battle runtime: Mage Armor and Armor of Shadows", () => {
             initiative: 20,
             attack: null,
             spellcasting: wizardSpellcasting({
+              className: "warlock",
               preparedSpells: [],
               spellSlots: [{ spellLevel: 1, count: 1 }],
               invocationSpellAccesses: [
@@ -1082,6 +1084,7 @@ describe("battle runtime: Mage Armor and Armor of Shadows", () => {
           attack: null,
           armorClass: armored,
           spellcasting: wizardSpellcasting({
+            className: "warlock",
             preparedSpells: [],
             spellSlots: [{ spellLevel: 1, count: 1 }],
             invocationSpellAccesses: [
