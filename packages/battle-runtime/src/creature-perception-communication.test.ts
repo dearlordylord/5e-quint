@@ -473,14 +473,10 @@ function expectShieldReplaysOrdinaryAttack(
       fills: [],
     },
   });
-  // The roll and its reroll were judged before Shield. What the attacker can see
-  // since then doesn't change their mode.
+  // The roll and its reroll were judged before Shield, so their mode stands even
+  // where nothing tells the session's senses.
   expect(
-    resolveBattleInterrupt({
-      state: reopened.session.state,
-      fill: decision,
-      battleObserverSenses: () => [],
-    }),
+    resolveBattleInterrupt({ state: reopened.session.state, fill: decision }),
   ).toMatchObject({ tag: "resolved" });
   const outcome = settleBattleRuntimeTransaction({
     ...reopened,
