@@ -21,6 +21,7 @@ import type {
   BattleSpellAreaChoice,
   BattleState,
 } from "./battle-state-execution.ts";
+import type { BattleSubject } from "./battle-subjects.ts";
 import {
   battleResolutionHolesForTest,
   characterBattleFeatureInitForTest,
@@ -32,6 +33,7 @@ import {
   fighterId,
   goblinId,
   requireHole,
+  requireNeedsHoles,
   requireResolved,
   resolveBattleSubject,
   savingThrowOutcomeFill,
@@ -65,8 +67,6 @@ import {
   gustOfWindNorthDirectionId,
 } from "./unit-profile-admission-catalog.test-support.ts";
 
-type Subject = Parameters<typeof resolveBattleSubject>[0]["subject"];
-
 // Burning Hands' 3d6 at level 1, and what a success leaves of its 9.
 const BURNING_HANDS_ROLL = [[4, 3, 2]] as const;
 const HALF = 4;
@@ -77,18 +77,18 @@ function labels(holes: readonly BattleHole[]) {
 
 function asked(
   state: BattleState,
-  subject: Subject,
+  subject: BattleSubject,
   fills: readonly BattleFill[] = [],
 ) {
   return battleResolutionHolesForTest(
-    resolveBattleSubject({ state, subject, fills }),
+    requireNeedsHoles(resolveBattleSubject({ state, subject, fills })),
   );
 }
 
 /** Resolves a spell with one damage roll, when anyone takes damage. */
 function resolvedSpell(
   state: BattleState,
-  subject: Subject,
+  subject: BattleSubject,
   fills: readonly BattleFill[],
   damage: readonly (readonly number[])[] = BURNING_HANDS_ROLL,
 ): BattleState {
@@ -324,7 +324,7 @@ describe("Sculpt Spells beside other rules", () => {
   test("the table is asked about the creatures that roll, not the protected ones", () => {
     const requestedTargets = (
       session: EvokerSession,
-      subject: Subject,
+      subject: BattleSubject,
       fills: readonly BattleFill[],
     ) => {
       const result = resolveBattleRuntimeSubjectWithTableD20TestCircumstances({

@@ -54,7 +54,10 @@ import {
   unitId,
 } from "@dnd/shared/game-facts";
 import { movementFeet } from "@dnd/shared/types";
+import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
+import { Option } from "effect";
 import { expect, test } from "vitest";
+import { characterBaseUnarmedStrikeActionOption } from "./index.ts";
 import { requireResultSuccess } from "./result.test-support.ts";
 import {
   attackRollFill,
@@ -1255,3 +1258,23 @@ test.each(STRIKE_DAMAGE_TYPES)(
     );
   },
 );
+
+test("a Monk 6 Unarmed Strike reports a missing Empowered Strikes Unit", () => {
+  const missingUnitId = unitId("monk_empowered_strikes");
+  const libraryWithoutEmpoweredStrikes: UnitCatalog = {
+    getUnit: (id) =>
+      id === missingUnitId ? Option.none() : unitLibrary.getUnit(id),
+    listUnits: () => unitLibrary.listUnits(),
+    requireUnit: (id) => unitLibrary.requireUnit(id),
+  };
+  expect(
+    characterBaseUnarmedStrikeActionOption(
+      monkBuild(6),
+      libraryWithoutEmpoweredStrikes,
+      [{ className: "monk", level: 6 }],
+    ),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { message: `Unknown Unit id: ${missingUnitId}` },
+  });
+});

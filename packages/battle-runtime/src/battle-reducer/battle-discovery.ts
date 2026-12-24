@@ -175,7 +175,6 @@ import {
 } from "../stat-block-execution-state.ts";
 import {
   persistentAreaSaveConditionSavingThrowOutcomeHole,
-  persistentAreaSaveConditionEscapeSavingThrowOutcomeHole,
   directionalPersistentAreaDirectionChoiceHole,
   directionalPersistentAreaSavingThrowOutcomeHole,
   ramMovablePersistentAreaRamMovementHole,
@@ -271,7 +270,6 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleExecutableSpellInvocation,
-  BattlePersistentAreaSaveConditionEscapeTrigger,
   BattleState,
   StatBlockBattleCreatureState,
 } from "../battle-state-execution.ts";
@@ -400,7 +398,6 @@ function compelledBehaviorPendingActs(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly tableEventActs: readonly BattleActDiscoveryCandidate[];
-  readonly startTurnAreaControlActs: readonly BattleActDiscoveryCandidate[];
 }): readonly BattleActDiscoveryCandidate[] | null {
   const pendingEffects = compelledNextTurnBehaviorEffectsForActor(
     input.state,
@@ -416,7 +413,6 @@ function compelledBehaviorPendingActs(input: {
   if (grovelEffects.length > 0) {
     return [
       ...input.tableEventActs,
-      ...input.startTurnAreaControlActs,
       ...grovelEffects.map((effect) => ({
         subject: {
           tag: "runtimeCommand" as const,
@@ -432,7 +428,6 @@ function compelledBehaviorPendingActs(input: {
   if (dropEffects.length > 0) {
     return [
       ...input.tableEventActs,
-      ...input.startTurnAreaControlActs,
       ...dropEffects.map((effect) => {
         const subject = {
           tag: "runtimeCommand" as const,
@@ -506,14 +501,12 @@ function compelledMovementActs(
     readonly state: BattleState;
     readonly actorId: CombatantId;
     readonly tableEventActs: readonly BattleActDiscoveryCandidate[];
-    readonly startTurnAreaControlActs: readonly BattleActDiscoveryCandidate[];
   },
   effects: readonly (BattleActiveEffect & ReplayAddressableActiveEffect)[],
   option: "approach" | "flee",
 ): readonly BattleActDiscoveryCandidate[] {
   return [
     ...input.tableEventActs,
-    ...input.startTurnAreaControlActs,
     ...effects.map((effect) => ({
       subject: {
         tag: "runtimeCommand" as const,
@@ -557,10 +550,8 @@ function compelledHaltActs(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly acts: BattleActDiscoveryCandidate[];
-  readonly startTurnAreaControlActs: readonly BattleActDiscoveryCandidate[];
 }): readonly BattleActDiscoveryCandidate[] | null {
   if (input.state.currentTurnResources.compelledHalt === null) return null;
-  input.acts.push(...input.startTurnAreaControlActs);
   input.acts.push(
     ...persistentAreaSaveConditionEndTurnActs(input.state, input.actorId),
   );
@@ -905,20 +896,13 @@ function discoverBattleActsWithoutRouteEvents(
   if (actor === undefined) {
     return acts;
   }
-  const startTurnAreaControlActs = persistentAreaSaveConditionEscapeSaveActs(
-    state,
-    actorId,
-    "startsTurnInArea",
-  );
   const compelledActs = compelledTurnActs({
     state,
     actorId,
     acts,
     tableEventActs,
-    startTurnAreaControlActs,
   });
   if (compelledActs !== null) return compelledActs;
-  acts.push(...startTurnAreaControlActs);
   acts.push(...selfTransformationModeReplacementActs(state, actorId));
   acts.push(...controlledVerticalSuspensionAltitudeControlActs(state, actorId));
   if (!combatantInsideActiveMagicSuppressionEmanation(state, actorId)) {
@@ -1091,9 +1075,6 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...designateDirectedMoveActs(state, actorId));
   acts.push(...movementActs(state, actorId));
   acts.push(...persistentAreaSaveConditionEntrySaveActs(state, actorId));
-  acts.push(
-    ...persistentAreaSaveConditionEscapeSaveActs(state, actorId, "entersArea"),
-  );
   acts.push(...persistentAreaSaveConditionEscapeDepartureActs(state, actorId));
   acts.push(...movablePersistentAreaExitActs(state, actorId));
   acts.push(...protectionRelevantEffectSaveActs(state, actorId));
@@ -1828,52 +1809,6 @@ function activePersistentAreaSaveConditionEscapeEffects(
   );
 }
 
-function persistentAreaSaveConditionEscapeSaveActs(
-  state: BattleState,
-  actorId: CombatantId,
-  trigger: BattlePersistentAreaSaveConditionEscapeTrigger,
-): readonly BattleActDiscoveryCandidate[] {
-  return activePersistentAreaSaveConditionEscapeEffects(state).flatMap(
-    (effect) =>
-      effect.savedThisTurn.includes(actorId)
-        ? []
-        : [
-            persistentAreaSaveConditionEscapeSaveAct(
-              state,
-              actorId,
-              effect,
-              trigger,
-            ),
-          ],
-  );
-}
-
-function persistentAreaSaveConditionEscapeSaveAct(
-  state: BattleState,
-  actorId: CombatantId,
-  effect: PersistentAreaSaveConditionEscapeEffect,
-  trigger: BattlePersistentAreaSaveConditionEscapeTrigger,
-): BattleActDiscoveryCandidate {
-  return {
-    subject: {
-      tag: "runtimeCommand",
-      actorId,
-      command: "persistentAreaSaveConditionEscapeSave",
-      areaId: effect.areaId,
-      effectRef: effect.effectRef,
-      trigger,
-    },
-    initialHoles: [
-      persistentAreaSaveConditionEscapeSavingThrowOutcomeHole(
-        state,
-        actorId,
-        effect,
-        trigger,
-      ),
-    ],
-  };
-}
-
 function persistentAreaSaveConditionEscapeDepartureActs(
   state: BattleState,
   actorId: CombatantId,
@@ -2603,6 +2538,8 @@ const STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS = [
   "detachFromCreature",
   "dropProne",
   "escapeGrappleWithMovement",
+  // The table's report of a readied trigger, not an act of the monster.
+  "reportReadyTrigger",
   ...OBJECT_INTERACTION_COMMANDS,
 ] as const satisfies readonly BattleRuntimeCommand[];
 

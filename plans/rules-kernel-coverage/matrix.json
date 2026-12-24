@@ -578,6 +578,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-passive-movement-defense-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-martial-arts-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-zero-hit-point-core.qnt",
         "packages/battle-runtime/battle-runtime-fighter-ongoing-feature-lifecycle.qnt",
         "packages/battle-runtime/battle-runtime-movement.qnt",
@@ -613,6 +614,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-preserve-life-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-open-hand-technique-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-remarkable-athlete-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rogue-steady-aim-core.qnt",
@@ -9198,9 +9200,13 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/faithful-steed.qnt"
       ],
-      "reason": "The formal Paladin level 5 grant supplies one source-and-spell keyed cast through existing resource and rest owners. Authored grant, Sheet and SDK admission, and runtime parity evidence remain open. Find Steed companion execution belongs to its own owner.",
+      "reason": "The formal Paladin level 5 grant supplies one source-and-spell keyed cast through existing resource and rest owners. The authored grant and its Character Sheet and SDK admission exist and have runtime tests; a replay that compares them with the formal model is still open. Find Steed companion execution belongs to its own owner.",
       "runtime": "character-sheet",
-      "runtimeOwners": [],
+      "runtimeOwners": [
+        "packages/character-sheet-runtime/src/class-feature-spells.ts",
+        "packages/character-sheet-runtime/src/resources.ts",
+        "packages/character-sheet-runtime/src/rests.ts"
+      ],
       "status": "needs-parity-witness",
       "surfaceEvidence": [
         ".references/srd-5.2.1/classes.md#Level 5: Faithful Steed"
@@ -13422,6 +13428,10 @@
     },
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.unarmed-strike-damage-type-choice"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.monk-focus-battle-options"
     },
     {
@@ -14201,6 +14211,10 @@
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.spell-damage-roll-ability-modifier"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.spell-save-protected-creatures"
     },
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
@@ -17225,6 +17239,24 @@
       "role": "proof-only"
     },
     {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt carries shared rule-core facts for unit-feature.spell-save-protected-creatures without importing authored Unit catalog rows or battle-runtime reducers.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.spell-save-protected-creatures"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core-examples.qnt is proof/example evidence for the shared rule-core facts of unit-feature.spell-save-protected-creatures.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt carries shared rule-core facts for unit-feature.class-cantrip-damage-modifier without importing authored Unit catalog rows or battle-runtime reducers.",
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt",
@@ -19835,6 +19867,24 @@
       "evidence": "Run-block evidence for the one moment and place of the save, its halved damage, dice that don't grow with the slot, every natural roll of a deflected arrow, the attacks the wall leaves alone, the added die that is offered and mends nothing, and the miss turned into a hit.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wind-wall-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt carries shared rule-core facts for unit-feature.unarmed-strike-damage-type-choice without importing authored Unit catalog rows or battle-runtime reducers.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.unarmed-strike-damage-type-choice"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt is proof/example evidence for the shared rule-core facts of unit-feature.unarmed-strike-damage-type-choice.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt",
       "role": "proof-only"
     }
   ],
@@ -22973,6 +23023,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-studied-attacks-core.qnt",
       "role": "semantic-core"
     },
@@ -22984,6 +23044,16 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-stunning-strike-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt",
       "role": "semantic-core"
     },
     {
@@ -23661,6 +23731,16 @@
       ]
     },
     {
+      "profileId": "unit-feature.spell-save-protected-creatures",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
       "profileId": "unit-feature.spell-slot-healing-modifier",
       "qntOwners": [
         {
@@ -23676,6 +23756,16 @@
         {
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-stunning-strike-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
+    {
+      "profileId": "unit-feature.unarmed-strike-damage-type-choice",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt",
           "role": "semantic-core"
         }
       ]
@@ -24180,6 +24270,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-passive-movement-defense-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-martial-arts-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-zero-hit-point-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt",
         "packages/battle-runtime/battle-runtime-monk-focus-tests.qnt",
@@ -24196,6 +24287,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-preserve-life-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-open-hand-technique-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-remarkable-athlete-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rogue-steady-aim-core-examples.qnt",
@@ -24220,6 +24312,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-reaction-reduction-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-passive-movement-defense-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-martial-arts-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-zero-hit-point-core.qnt",
         "packages/battle-runtime/battle-runtime-fighter-ongoing-feature-lifecycle.qnt",
         "packages/battle-runtime/battle-runtime-movement.qnt",
@@ -24236,6 +24329,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-preserve-life-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-open-hand-technique-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-remarkable-athlete-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rogue-steady-aim-core.qnt",
@@ -31483,10 +31577,12 @@
     "unit-feature.self-restoration-end-turn",
     "unit-feature.spell-concentration-damage-protection",
     "unit-feature.spell-damage-roll-ability-modifier",
+    "unit-feature.spell-save-protected-creatures",
     "unit-feature.spell-slot-feature-use-exchange",
     "unit-feature.spell-slot-healing-caster-recovery",
     "unit-feature.spell-slot-healing-modifier",
     "unit-feature.stunning-strike",
+    "unit-feature.unarmed-strike-damage-type-choice",
     "unit-feature.weapon-critical-range-19",
     "unit-feature.weapon-damage-dice-roll-choice",
     "unit-feature.weapon-mastery-cleave",
