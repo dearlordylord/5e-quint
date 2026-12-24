@@ -5,7 +5,11 @@
 // ASSUMPTIONS A160: a hit that knocks the walker Prone or takes its Speed stops
 // the walk; other attacks it provoked are still made; a flight that ends so
 // falls once they are over.
-import { classLevel, movementFeet } from "@dnd/shared/types";
+import {
+  HEROIC_INSPIRATION_AVAILABLE,
+  NO_HEROIC_INSPIRATION,
+} from "@dnd/shared/game-facts";
+import { classLevel, d20Roll, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -27,10 +31,12 @@ import {
   movementFill,
   opportunityAttackProcedureSelectionForTest,
   requireAttackDamageDice,
+  requireCharacterSpellProcedureRefForTest,
   requireResolved,
   resolveBattleSubject,
   savingThrowOutcomeFill,
   simultaneousEffectOrderFill,
+  spellSlotInvocationRef,
   startBattleSessionRight,
   statBlockAttackSubjectForTest,
   supportedBattleUnitRef,
@@ -47,7 +53,10 @@ import {
   battleRuntimeSessionWithState,
   type BattleRuntimeSession,
 } from "./battle-runtime-context.ts";
-import { interruptChoiceResponderId } from "./battle-state-execution.ts";
+import {
+  HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+  interruptChoiceResponderId,
+} from "./battle-state-execution.ts";
 import {
   discoverBattleActCandidates,
   endTurn,
@@ -64,6 +73,7 @@ import {
 import {
   combatantHasCondition,
   monster,
+  type TargetFact,
 } from "./stat-block-attack-rider.test-support.ts";
 import {
   flyUnitId,
@@ -164,6 +174,14 @@ const strikeOf = (
   ),
 });
 
+const HEROIC_INSPIRATION = HEROIC_INSPIRATION_REROLL_EFFECT_KIND;
+const single = (d20: number) =>
+  ({ tag: "single", naturalD20: d20Roll(d20) }) as const;
+const inspired = (state: BattleState) => {
+  const { origin } = creature(state, moverId);
+  return origin.kind === "character" ? origin.heroicInspiration : undefined;
+};
+
 type Choices = {
   readonly session: BattleRuntimeSession;
   readonly movement?: Movement;
@@ -172,6 +190,12 @@ type Choices = {
   readonly declines?: readonly CombatantId[];
   /** The total of every attack roll. */
   readonly total?: number;
+  /** The mover's own attack roll, if not that. */
+  readonly ownRoll?: (
+    hole: Extract<BattleHole, { readonly kind: "attackRoll" }>,
+  ) => BattleFill;
+  /** The facts about its damage that the first attacker's hit comes with. */
+  readonly facts?: readonly TargetFact[];
   readonly concentration?: (asked: number, hole: BattleHole) => BattleFill;
 };
 
@@ -182,6 +206,8 @@ const walked = ({
   threats,
   declines = [],
   total = 30,
+  ownRoll,
+  facts = [],
   concentration = (_asked, hole) => concentrationSavingThrowFill(hole, true),
 }: Choices) => {
   const asked: string[] = [];
@@ -201,6 +227,8 @@ const walked = ({
           ),
         });
       case "attackRoll":
+        if (ownRoll !== undefined && hole.label.includes("longsword"))
+          return ownRoll(hole);
         return attackRollFill(hole, {
           total,
           naturalD20: 9,
@@ -239,7 +267,11 @@ const walked = ({
     decide: (responderId, pending) =>
       declines.includes(responderId)
         ? { kind: "decline", responderId }
-        : reactionOf(responderId, pending),
+        : reactionOf(
+            responderId,
+            pending,
+            responderId === firstId ? facts : [],
+          ),
     reopen: reopenedCast,
   });
   if (outcome !== "settled") throw new Error(`The move is ${outcome}.`);
@@ -249,6 +281,7 @@ const walked = ({
 const reactionOf = (
   responderId: CombatantId,
   state: BattleState,
+  facts: readonly TargetFact[],
 ): BattleInterruptDecision => {
   const choice = battleFrontierInterruptDecisionForState(state)?.choices.find(
     (offered) => interruptChoiceResponderId(offered) === responderId,
@@ -266,12 +299,34 @@ const reactionOf = (
       },
     };
   const { subject } = choice;
-  if (subject.command === "opportunityAttack")
+  if (subject.command === "opportunityAttack") {
+    const plain = opportunityAttackProcedureSelectionForTest(choice);
     return {
       kind: "resolve",
       responderId,
-      choice: opportunityAttackProcedureSelectionForTest(choice),
+      choice:
+        facts.length === 0
+          ? plain
+          : {
+              ...plain,
+              fills: [
+                {
+                  kind: "targetSpatialFacts",
+                  holeId: ATTACK_TARGET_HOLE_ID,
+                  spatialFacts: [
+                    attackTargetDistanceSpatialFact(
+                      responderId,
+                      moverId,
+                      plain.selection,
+                      movementFeet(5),
+                    ),
+                    ...facts,
+                  ],
+                },
+              ],
+            },
     };
+  }
   if (subject.command === "castTriggeredReactionSpell")
     return {
       kind: "resolve",
@@ -421,11 +476,8 @@ describe("the walk stops where the hit took it", () => {
   });
 });
 
-const aloft = (seed: Seed = {}, ...enemies: readonly SessionSeed[]) => {
-  const session = battle(
-    mover({ ...caster([flyUnitId], 3), ...seed }),
-    ...enemies,
-  );
+/** The mover casts Fly on itself, which it concentrates on. */
+const withFly = (session: BattleRuntimeSession) => {
   const act = spellAct({ session, spellId: flyUnitId, slotLevel: 3 });
   const [hole] = act.initialHoles;
   if (hole?.kind !== "targetChoice" && hole?.kind !== "spellTargetList")
@@ -445,10 +497,13 @@ const aloft = (seed: Seed = {}, ...enemies: readonly SessionSeed[]) => {
   );
   return battleRuntimeSessionWithState(session, state);
 };
+const flier = caster([flyUnitId], 3);
+const aloft = (...enemies: readonly SessionSeed[]) =>
+  withFly(battle(mover(flier), ...enemies));
 
 describe("a flight whose Concentration an Opportunity Attack breaks", () => {
   test("stops, takes the second attack, and then the fall is asked", () => {
-    const session = aloft({}, ...twoOgres);
+    const session = aloft(...twoOgres);
     const { state, offered, asked } = walked({
       session,
       movement: { distanceFeet: 30, speedKind: "fly" },
@@ -482,7 +537,7 @@ describe("a flight whose Concentration an Opportunity Attack breaks", () => {
   });
 
   test("goes on when the Concentration holds", () => {
-    const session = aloft({}, ...twoOgres);
+    const session = aloft(...twoOgres);
     const { state } = walked({
       session,
       movement: { distanceFeet: 30, speedKind: "fly" },
@@ -507,7 +562,24 @@ describe("the mover strikes back after the damage", () => {
 
   test("Hellish Rebuke, and the walk goes on", () => {
     const session = battle(mover(caster(["hellish_rebuke"], 1)), ...twoOgres);
-    const { state, offered } = walked({ session, threats: bothClubs });
+    const { state, offered } = walked({
+      session,
+      threats: bothClubs,
+      facts: [
+        {
+          kind: "damageSourceWithinReactionRange",
+          reactorId: moverId,
+          damageSourceId: firstId,
+          sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
+            session,
+            moverId,
+            spellSlotInvocationRef("hellish_rebuke", 1, "saveGatedDamage"),
+          ),
+          rangeFeet: movementFeet(60),
+          reactorCanSeeSource: true,
+        },
+      ],
+    });
 
     expect(offered).toEqual([firstId, moverId, secondId]);
     expect(lost(session.state, state, firstId)).toBe(2 * DIE);
@@ -587,5 +659,91 @@ describe("Spike Growth's dice, asked after the window", () => {
 
     expect(asked).toEqual(["movement", "attackRoll", "rolledDice"]);
     expect(spent(state)).toBe(0);
+  });
+});
+
+// A saving throw's decision is paid for on the battle its roll was made in.
+describe("Heroic Inspiration on the Concentration save that Spike Growth asks", () => {
+  const failed = (hole: BattleHole) =>
+    concentrationSavingThrowFill(hole, {
+      succeeded: false,
+      d20TestRoll: single(2),
+    });
+  const rerolled = (hole: BattleHole) =>
+    concentrationSavingThrowFill(hole, {
+      succeeded: false,
+      d20TestRoll: single(2),
+      d20TestRerolls: [
+        {
+          kind: "reroll",
+          effectKind: HEROIC_INSPIRATION,
+          replacement: { succeeded: true, d20TestRoll: single(18) },
+        },
+      ],
+    });
+  const offersReroll = (hole: BattleHole) =>
+    "heroicInspirationRerolls" in hole &&
+    hole.heroicInspirationRerolls !== undefined;
+
+  test("isn't offered again when the save against the attack's damage spent it", () => {
+    const grown = inSpikeGrowth(
+      { ...flier, heroicInspiration: HEROIC_INSPIRATION_AVAILABLE },
+      enemy("ogre"),
+    );
+    const session = withFly(grown.session);
+    const offers: boolean[] = [];
+    const { state } = walked({
+      session,
+      movement: grown.movement,
+      threats: [[firstId, "Greatclub"]],
+      concentration: (_asked, hole) => {
+        offers.push(offersReroll(hole));
+        return offersReroll(hole) ? rerolled(hole) : failed(hole);
+      },
+    });
+
+    expect(offers).toEqual([false, true, false]);
+    expect(creature(state, moverId).concentration).toBeNull();
+    expect(inspired(state)).toEqual(NO_HEROIC_INSPIRATION);
+  });
+
+  test("is there when the mover's own Retaliation declined it", () => {
+    const grown = inSpikeGrowth(
+      {
+        ...flier,
+        ...retaliation,
+        heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+      },
+      enemy("ogre"),
+    );
+    const session = withFly(grown.session);
+    const offers: boolean[] = [];
+    const { state } = walked({
+      session,
+      movement: grown.movement,
+      threats: [[firstId, "Greatclub"]],
+      ownRoll: (hole) =>
+        attackRollFill(hole, {
+          total: 4,
+          naturalD20: 2,
+          ...(hole.heroicInspirationRerolls === undefined
+            ? {}
+            : {
+                d20TestRerolls: [
+                  { kind: "decline", effectKind: HEROIC_INSPIRATION },
+                ],
+              }),
+        }),
+      concentration: (_asked, hole) => {
+        offers.push(offersReroll(hole));
+        if (offers.length === 1) return concentrationSavingThrowFill(hole, true);
+        return offersReroll(hole) ? rerolled(hole) : failed(hole);
+      },
+    });
+
+    expect(offers).toEqual([false, false, true]);
+    expect(creature(state, moverId).concentration).not.toBeNull();
+    expect(inspired(state)).toEqual(NO_HEROIC_INSPIRATION);
+    expect(spent(state)).toBe(20);
   });
 });

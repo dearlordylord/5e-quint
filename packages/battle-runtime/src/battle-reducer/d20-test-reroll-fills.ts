@@ -840,6 +840,26 @@ export type D20TestRerollFills =
     };
 
 /**
+ * Resolves what reads these fills on the battle as it stands once the decisions
+ * on their rolls are paid for, or asks for a decision still to make.
+ */
+export function resolveAfterD20TestDecisions<
+  Input extends AdmittedBattleResolutionInput,
+>(
+  input: Input,
+  resolve: (at: Pick<Input, "state" | "fills">) => BattleResolutionResult,
+): BattleResolutionResult {
+  const decided = resolveD20TestRerollFills({
+    resolutionInput: input,
+    resolvePrefix: resolve,
+    interruptRouteOptions: {},
+  });
+  return decided.tag === "settled"
+    ? decided.result
+    : resolve({ state: decided.state, fills: input.fills });
+}
+
+/**
  * Checks the after-roll decisions on every rolled D20 Test outcome in the
  * fills. Settles with the hole asked again while a roller has a source to
  * decide on, with an ability check's success Reaction window, or with an

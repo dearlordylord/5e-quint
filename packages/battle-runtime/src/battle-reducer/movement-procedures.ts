@@ -98,7 +98,7 @@ import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { rolledDiceFillForHole } from "./fill-hole-protocol.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { ActionJournalRun, type ActionJournalToRun } from "./action-journal.ts";
-import type { BattleObserverSenses } from "./observer-sight.ts";
+import { resolveAfterD20TestDecisions } from "./d20-test-reroll-fills.ts";
 import { validateControlledVerticalSuspensionMovementFact } from "./controlled-vertical-suspension.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
@@ -161,6 +161,11 @@ type MoveSubject = Extract<
   { readonly tag: "runtimeCommand"; readonly command: "move" }
 >;
 
+type MoveInput = Extract<
+  AdmittedBattleResolutionInput,
+  { readonly admissionKind: "general" }
+> & { readonly subject: MoveSubject };
+
 type MovementProcedureSubject = Extract<
   BattleSubject,
   {
@@ -192,15 +197,9 @@ export function resolveMovementProcedure(
     Match.when({ command: "move" }, (subject) => {
       if (input.actionJournal === undefined)
         throw new Error("A move runs from its journal only.");
-      const run = new ActionJournalRun(input.actionJournal, input.state);
-      return run.finish(
-        resolveMoveCommand({
-          run,
-          subject,
-          fills: input.fills,
-          battleObserverSenses: input.battleObserverSenses,
-        }),
-      );
+      const { actionJournal, state, ...action } = input;
+      const run = new ActionJournalRun(actionJournal, state);
+      return run.finish(resolveMoveCommand(run, { ...action, subject }));
     }),
     Match.when({ command: "fixedCostMovementReplacement" }, (subject) =>
       resolveFixedCostMovementReplacementCommand({ ...input, subject }),
@@ -225,17 +224,11 @@ export function resolveMovementProcedure(
  * The mover's walk, from its declared route to where it ends. The Opportunity
  * Attacks it provokes are a call in the middle of it.
  */
-function resolveMoveCommand({
-  run,
-  subject,
-  fills,
-  battleObserverSenses,
-}: {
-  readonly run: ActionJournalRun;
-  readonly subject: MoveSubject;
-  readonly fills: readonly BattleFill[];
-  readonly battleObserverSenses: BattleObserverSenses | undefined;
-}): BattleResolutionResult {
+function resolveMoveCommand(
+  run: ActionJournalRun,
+  input: Omit<MoveInput, "state">,
+): BattleResolutionResult {
+  const { subject, fills } = input;
   if (!canSpendMovement(run.battle.currentTurnResources)) {
     return invalidResult(
       run.battle,
@@ -285,17 +278,16 @@ function resolveMoveCommand({
       windowState: battle,
       movement,
       continuation,
-      battleObserverSenses,
+      battleObserverSenses: input.battleObserverSenses,
       handledInterruptTrigger: undefined,
     }),
   );
   if (stopped !== null) return stopped;
-  return resolveMoveAfterMovement({
-    state: run.battle,
-    subject,
-    movement,
-    remainingFills: laterFills,
-  });
+  return resolveAfterD20TestDecisions(
+    { ...input, state: run.battle, fills: laterFills },
+    ({ state, fills: remainingFills }) =>
+      resolveMoveAfterMovement({ state, subject, movement, remainingFills }),
+  );
 }
 
 type FixedCostMovementReplacementEffect =

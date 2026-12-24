@@ -2059,12 +2059,8 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
         kind: "holes",
         holes: [expect.objectContaining({ kind: "rolledDice" })],
       },
-      state: {
-        subjectResolutionPhase: {
-          kind: "subjectContinuation",
-          handledInterruptTrigger: "opportunityAttack",
-        },
-      },
+      // The move waits on its journal, which knows the window it passed.
+      state: { interruptStack: [{ kind: "actionJournal" }] },
     });
     const damage = requireResultHole(awaitingDamage, "rolledDice");
     if (awaitingDamage.tag !== "needsHoles") {
@@ -2081,12 +2077,8 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
         kind: "holes",
         holes: [expect.objectContaining({ kind: "attackDamageDisposition" })],
       },
-      state: {
-        subjectResolutionPhase: {
-          kind: "subjectContinuation",
-          handledInterruptTrigger: "opportunityAttack",
-        },
-      },
+      // The move waits on its journal, which knows the window it passed.
+      state: { interruptStack: [{ kind: "actionJournal" }] },
     });
     const disposition = requireResultHole(
       awaitingDisposition,
@@ -2148,7 +2140,9 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
     if (declined.tag !== "needsHoles") {
       throw new Error("Expected runtime Spike Growth movement damage.");
     }
-    expect(declined.resolution.session.state.interruptStack).toEqual([]);
+    expect(declined.resolution.session.state.interruptStack).toMatchObject([
+      { kind: "actionJournal" },
+    ]);
     expect(declined.resolution.envelope.frontier).toMatchObject({
       kind: "holes",
       continuation: { kind: "runtimeOwnedInterrupt" },

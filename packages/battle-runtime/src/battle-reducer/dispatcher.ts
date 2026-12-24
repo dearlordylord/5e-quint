@@ -699,7 +699,9 @@ function resolveBattleSubjectThroughD20TestRerolls(
   if (
     subjectResumesActiveReplay(input, options) ||
     // The release of a readied action folds the decisions on the action's rolls.
-    options.readiedActionActorId !== undefined
+    options.readiedActionActorId !== undefined ||
+    // So does a journaled move, once its window has passed.
+    options.actionJournal?.subject.tag === "runtimeCommand"
   ) {
     return resolveBattleSubjectAfterD20TestRerolls(input, options);
   }
