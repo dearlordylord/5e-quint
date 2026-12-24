@@ -24,11 +24,11 @@
 // - .references/srd-5.2.1/rules-glossary.md, "Exhaustion [Condition]":
 //   "Your Speed is reduced by a number of feet equal to 5 times your
 //   Exhaustion level."
-import { attachmentsOf } from "./attachments.ts";
 // - .references/srd-5.2.1/spells.md, "Freedom of Movement": "spells and other
 //   magical effects can [not] reduce the target's Speed". Only the spells'
 //   sources below are magical (ASSUMPTIONS A127).
 import { isConditionActiveEffect } from "../active-effect/condition-ledger.ts";
+import { attachmentsOf } from "./attachments.ts";
 import {
   combatantConditionEffectHasCharmedConsequences,
   combatantConditions,

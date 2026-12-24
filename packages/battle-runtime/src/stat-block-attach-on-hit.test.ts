@@ -10,10 +10,7 @@ import { describe, expect, test } from "vitest";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { removeCombatantsFromBattle } from "./battle-reducer/combatant-removal.ts";
 import { battleAfterCreatureDies } from "./battle-reducer/damage-apply.ts";
-import {
-  damageAmountAfterTargetAdjustments,
-  damageTakenByTarget,
-} from "./battle-reducer/damage-helpers.ts";
+import { damageTakenByTarget } from "./battle-reducer/damage-helpers.ts";
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import {
   attackDamageDispositionFill,
@@ -571,11 +568,12 @@ describe("battle runtime: a cloaker on its target", () => {
     const turn = afterTurnOf(attached("cloaker"), goblinId);
     const cloaker = requireCombatant(turn, goblinId);
     const target = requireCombatant(turn, fighterId);
-    const adjusted = (state: BattleState) =>
-      damageAmountAfterTargetAdjustments(state, cloaker, full, "slashing");
+    const taken = (state: BattleState) =>
+      damageTakenByTarget(state, cloaker, new Map([["slashing", full]]))
+        .damageAmount;
 
-    expect(adjusted(turn)).toBe(Math.floor(full / 2));
-    expect(adjusted(battleAfterCreatureDies(turn, target))).toBe(full);
+    expect(taken(turn)).toBe(Math.floor(full / 2));
+    expect(taken(battleAfterCreatureDies(turn, target))).toBe(full);
   });
 
   test("the blow that kills it still hurts the target, then it is off", () => {
