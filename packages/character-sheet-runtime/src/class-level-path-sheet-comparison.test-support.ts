@@ -1,0 +1,110 @@
+import {
+  computeTotalLevel,
+  type CharacterBuild,
+  type UnitCatalog,
+} from "@dnd/character-creation-runtime";
+import { SURFACE_SKILLS } from "@dnd/shared/game-facts";
+import { characterLevel, Hp } from "@dnd/shared/types";
+import { expect } from "vitest";
+
+import {
+  advanceClassLevelPathBuild,
+  createClassLevelPathBuild,
+  type ClassLevelPathScenario,
+  type ComparedClassLevel,
+} from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import {
+  CHARACTER_SHEET_NO_OTHER_PROFICIENCY_BONUS,
+  characterSheetAbilityCheckProficiencyBonus,
+  characterSheetId,
+  characterSheetResources,
+  createFreshCharacterSheet,
+  requireSuccess,
+} from "./test-support.test-support.ts";
+import { characterSheetProficiencyBonusForCharacterLevel } from "./index.ts";
+import type { CharacterSheetResourceState } from "./sheet-types.ts";
+
+export type ClassLevelSheetValues = {
+  readonly proficiencyBonus: number;
+  readonly skillProficiencyBonuses: Readonly<Record<string, number>>;
+  readonly resourceMaximums: Readonly<Record<string, number>>;
+};
+
+const resourceKey = (resource: CharacterSheetResourceState): string =>
+  resource.tag === "spellAccessFreeCast"
+    ? `${resource.sourceUnitId}:${resource.spellId}`
+    : resource.unitId;
+
+export function classLevelSheetValues(
+  build: CharacterBuild,
+  unitLibrary: UnitCatalog,
+): ClassLevelSheetValues {
+  const sheet = requireSuccess(
+    createFreshCharacterSheet({
+      characterId: characterSheetId("character:class-level-path"),
+      build,
+      unitLibrary,
+      tempHp: Hp(0),
+      hitPointMaximumReduction: Hp(0),
+      conditions: [],
+    }),
+  );
+  return {
+    proficiencyBonus: characterSheetProficiencyBonusForCharacterLevel(
+      characterLevel(computeTotalLevel(sheet.build.progression)),
+    ),
+    skillProficiencyBonuses: Object.fromEntries(
+      SURFACE_SKILLS.map((skill) => [
+        skill,
+        requireSuccess(
+          characterSheetAbilityCheckProficiencyBonus({
+            build: sheet.build,
+            unitLibrary,
+            skill,
+            otherProficiencyBonus: CHARACTER_SHEET_NO_OTHER_PROFICIENCY_BONUS,
+          }),
+        ).bonus,
+      ]),
+    ),
+    resourceMaximums: Object.fromEntries(
+      requireSuccess(characterSheetResources(sheet, unitLibrary)).map(
+        (resource) => [resourceKey(resource), resource.count],
+      ),
+    ),
+  };
+}
+
+export type ClassLevelResourceMaximums = Readonly<
+  Partial<Record<ComparedClassLevel, Readonly<Record<string, number>>>>
+>;
+
+export function expectClassLevelSheetsAgree(
+  scenario: ClassLevelPathScenario,
+  unitLibrary: UnitCatalog,
+  expected: {
+    readonly comparedThrough?: ComparedClassLevel;
+    readonly resourceMaximums?: ClassLevelResourceMaximums;
+  } = {},
+): void {
+  const { comparedThrough = 10, resourceMaximums = {} } = expected;
+  let advanced = createClassLevelPathBuild(scenario, unitLibrary, 8);
+  for (const level of ([9, 10] as const).filter((l) => l <= comparedThrough)) {
+    advanced = requireSuccess(
+      advanceClassLevelPathBuild(scenario, unitLibrary, advanced, level),
+    );
+    const direct = classLevelSheetValues(
+      createClassLevelPathBuild(scenario, unitLibrary, level),
+      unitLibrary,
+    );
+    expect(
+      classLevelSheetValues(advanced, unitLibrary),
+      `${scenario.draftIdStem} ${level} advanced sheet`,
+    ).toEqual(direct);
+    const levelMaximums = resourceMaximums[level];
+    if (levelMaximums !== undefined)
+      expect(
+        direct.resourceMaximums,
+        `${scenario.draftIdStem} ${level} resource maximums`,
+      ).toEqual(levelMaximums);
+  }
+}
