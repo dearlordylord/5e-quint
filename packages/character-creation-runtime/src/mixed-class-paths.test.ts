@@ -1,3 +1,4 @@
+import { unitId } from "@dnd/shared/game-facts";
 import {
   buildUnitCatalog,
   srdUnitCollection,
@@ -5,8 +6,10 @@ import {
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
+  advanceCharacterBuildClassLevel,
   characterBuildHitPoints,
   characterBuildProficiencies,
+  classUnitId,
   restoreCharacterBuild,
   retainCharacterBuild,
 } from "./index.ts";
@@ -22,6 +25,17 @@ if (catalogResult.tag !== "ok") {
   throw new Error("SRD Unit catalog test fixture must build successfully.");
 }
 const unitLibrary = catalogResult.catalog;
+
+const gainFighterLevel = (...levels: Parameters<typeof mixedClassBuild>[0]) =>
+  advanceCharacterBuildClassLevel({
+    build: mixedClassBuild(levels),
+    unitLibrary,
+    levelGain: {
+      tag: "classLevelGain",
+      classUnitId: classUnitId(unitId("class_fighter")),
+      hitPointRule: { tag: "fixedHigherLevelGain" },
+    },
+  });
 
 const hitDice = (...levels: Parameters<typeof mixedClassBuild>[0]) =>
   Result.getOrThrow(
@@ -170,5 +184,16 @@ describe("a created character with several levels in each class", () => {
         unitLibrary,
       }),
     ).toEqual(Result.succeed(build));
+  });
+
+  test("a level 20 character can't gain a level", () => {
+    expect(
+      Result.isSuccess(
+        gainFighterLevel(["bard", 8], ["cleric", 7], ["fighter", 4]),
+      ),
+    ).toBe(true);
+    expect(
+      gainFighterLevel(["bard", 8], ["cleric", 8], ["fighter", 4]),
+    ).toMatchObject({ failure: { code: "invalidCharacterProgressionLevel" } });
   });
 });

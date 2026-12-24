@@ -626,7 +626,8 @@ module characterCreationRuntimeSlice {
         and classPath.foldl(true, (sameClass, classUnit) => sameClass and classUnit == startingClass)
     }
 
-  // One Wizard level more than creation supports, beside a Fighter level.
+  // The runtime refuses this path because its Wizard frontier is 9. This model
+  // refuses it, whatever its length, because it mixes classes.
   pure val mixedClassPathPastWizardFrontier: List[ProgressionClassUnit] =
     [
       FighterClassUnit,

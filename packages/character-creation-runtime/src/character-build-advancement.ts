@@ -1397,7 +1397,6 @@ export function applyCharacterBuildClassLevel(
     // Hit Points use the modifier before its own feats raise Constitution.
     constitutionModifierAtGain: abilityModifier(input.build.abilityScores.con),
   });
-  /* v8 ignore start -- @preserve -- A parsed level gain cannot make its already-valid progression nonconsecutive; this reports malformed direct inputs. */
   if (Result.isFailure(progression)) {
     return Result.fail({
       code: "invalidCharacterProgressionLevel",
@@ -1405,7 +1404,6 @@ export function applyCharacterBuildClassLevel(
       message: "Cannot add class level to CharacterBuild progression.",
     });
   }
-  /* v8 ignore stop -- @preserve */
 
   const classGains = isNewClass(input)
     ? applyNewClassChoices({
