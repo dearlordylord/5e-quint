@@ -1,5 +1,5 @@
-// What a host is told about the facts of an attack's target and of a walk that
-// only the table knows. The regular surface gives them all in the description
+// What a host is told about the facts of an attack's or a spell's target and of a
+// walk that only the table knows. The regular surface gives them all in the description
 // of `fill`; the ChatGPT surface gives each one with the hole that asks for it.
 
 /** SRD 5.2.1 Elk, "Ram" (ASSUMPTIONS A110). */
@@ -17,3 +17,11 @@ export const PROJECTILE_DEFLECTION_INSTRUCTION =
 /** SRD 5.2.1 "Prone" and "Opportunity Attacks" (ASSUMPTIONS A160). */
 export const STOPPED_WALK_INSTRUCTION =
   "When a Reaction's hit knocks a walking mover Prone or makes its Speed 0, it stops where it was hit, and the walk spends no movement.";
+
+/** SRD 5.2.1 "Retaliation" and "Hellish Rebuke". */
+export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
+  "When hole.damageTakenReactionRequests is present, each entry names a creature that could take a Reaction to this damage, such as Retaliation or Hellish Rebuke. For each reactorId that this answer targets, or that is in its area, if damageSourceId is within rangeFeet of it, include one damageSourceWithinReactionRange fact {reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource}; reactorCanSeeSource says whether the reactor sees it when the damage lands, which an attacker unseen for its attack roll can be, and an entry with requiresVisibleSource needs it to be true. Without the fact that Reaction isn't offered.";
+
+/** A Reaction attack that waits while its target is pushed (SRD 5.2.1 "Retaliation"). */
+export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
+  "When hole.attack.endsReactionIfImpossible is true, this is a Reaction attack and its target may have moved since, for example by a push that came with the damage: report the true distance and cover as they are now. A distance out of the attack's reach or range, or cover total, is a valid answer: it ends the Reaction with no attack, the Reaction stays unspent, and the battle goes on.";

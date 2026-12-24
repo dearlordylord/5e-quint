@@ -226,6 +226,7 @@ const selfAttackAdvantageFeature: Extract<
   speedGrants: [],
   wildShapeRetention: "retained",
   abilityCheckRollModes: [],
+  savingThrowRollModes: [],
   speedBonuses: [],
 };
 

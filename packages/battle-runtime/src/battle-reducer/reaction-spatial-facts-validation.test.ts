@@ -94,6 +94,29 @@ test("distinct Reaction questions retain independent range, procedure, creature 
   ).toBeNull();
 });
 
+test("a report of the damage source is refused with a distance that contradicts it", () => {
+  const spellTargetAt = (distanceFeet: number) => ({
+    kind: "spellTarget" as const,
+    casterId: creatureId,
+    targetId: reactorId,
+    sourceProcedureRef,
+    distanceFeet: movementFeet(distanceFeet),
+  });
+  expect(issue([spellTargetAt(65), damageFact])).toBe(
+    "reaction-facts-source is reported 65 feet from reaction-facts-reactor, so it can't be within 60 feet of it too. Correct the distance, or leave the damageSourceWithinReactionRange fact out.",
+  );
+  expect(issue([spellTargetAt(60), damageFact])).toBeNull();
+
+  // Hiding ends with the attack roll (rules-glossary.md:877), so an attacker
+  // unseen for its attack can be seen when the damage lands.
+  const unseen = {
+    kind: "attackTargetCannotSeeAttacker" as const,
+    attackerId: creatureId,
+    targetId: reactorId,
+  };
+  expect(issue([unseen, damageFact])).toBeNull();
+});
+
 test("absence and unrelated facts are left to their owning validators", () => {
   expect(issue([])).toBeNull();
   expect(

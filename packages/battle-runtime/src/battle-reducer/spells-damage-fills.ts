@@ -99,6 +99,7 @@ import {
 } from "./statblock-attacks.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
 import { creaturesTheSpellCanAffect } from "./spell-save-protected-creatures.ts";
+import { spellDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { spellTargetHasNonSpatialPrerequisites } from "./spell-target-prerequisites.ts";
 import { wornItemsNegateRepeatedDamageAllocation } from "./worn-items.ts";
 import {
@@ -635,6 +636,16 @@ export function chainedSpellTargetHole(input: {
   );
   const targeted = new Set(input.targeted);
   const previousTargetId = input.targeted[input.stepIndex - 1];
+  const choices = combatantIdsOnBattlefield(input.state).filter(
+    (targetId) =>
+      !targeted.has(targetId) &&
+      spellTargetHasNonSpatialPrerequisites(
+        input.state,
+        input.actorId,
+        targetId,
+        input.invocation,
+      ),
+  );
   return {
     kind: "targetChoice",
     holeId: holeId(protocolId),
@@ -676,16 +687,13 @@ export function chainedSpellTargetHole(input: {
           },
         }
       : {}),
-    choices: combatantIdsOnBattlefield(input.state).filter(
-      (targetId) =>
-        !targeted.has(targetId) &&
-        spellTargetHasNonSpatialPrerequisites(
-          input.state,
-          input.actorId,
-          targetId,
-          input.invocation,
-        ),
-    ),
+    ...spellDamageTakenReactionRequestsField(input.state, {
+      casterId: input.actorId,
+      invocation: input.invocation,
+      targetIds: choices,
+      distanceIsAsked: true,
+    }),
+    choices,
   };
 }
 
@@ -1465,6 +1473,13 @@ export function spellSavingThrowOutcomeHole(
         : {
             outcomeTargeting: "area" as const,
             areaInput: spellSavingThrowAreaInput(invocation),
+            // A target the spell chose was asked about when it was chosen.
+            ...spellDamageTakenReactionRequestsField(state, {
+              casterId: actorId,
+              invocation,
+              targetIds: combatantIdsOnBattlefield(state),
+              distanceIsAsked: false,
+            }),
           }),
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,

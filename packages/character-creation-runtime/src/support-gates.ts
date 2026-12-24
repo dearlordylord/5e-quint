@@ -174,7 +174,7 @@ export type CharacterCreationSupportProfile = {
 const CLASS_LEVEL_FRONTIERS = [
   {
     classUnitId: authoredUnitId("class_barbarian"),
-    throughClassLevel: characterClassLevel(8),
+    throughClassLevel: characterClassLevel(10),
   },
   {
     classUnitId: authoredUnitId(SRD_BARD_CLASS_UNIT_ID),

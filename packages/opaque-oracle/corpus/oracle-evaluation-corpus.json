@@ -2229,7 +2229,7 @@
                 "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_bard",
@@ -8724,7 +8724,7 @@
                 "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_bard",
@@ -9047,7 +9047,7 @@
                 "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_bard",
@@ -15542,7 +15542,7 @@
                 "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_bard",
@@ -22209,7 +22209,7 @@
                 "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_bard",
@@ -28569,7 +28569,7 @@
                 "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_bard",
@@ -35160,7 +35160,7 @@
                 "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_bard",
@@ -41753,7 +41753,7 @@
                 "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_bard",
@@ -48418,7 +48418,7 @@
                 "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_bard",
@@ -55163,7 +55163,7 @@
                 "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_bard",
@@ -61516,7 +61516,7 @@
                 "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_bard",
@@ -61847,7 +61847,7 @@
                 "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_bard",

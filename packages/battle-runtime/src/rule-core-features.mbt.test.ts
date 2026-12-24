@@ -79,6 +79,11 @@ import {
   type RuleCoreComponentRoutedProjection,
   withRuleCoreComponentRoute,
 } from "./rule-core-component-route.test-support.ts";
+import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
+import {
+  AGAINST_NONMAGICAL_EFFECT,
+  savingThrowTargetModifiers,
+} from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -204,6 +209,7 @@ type RuleCoreFeatureProjection = RuleCoreComponentRoutedProjection & {
   readonly disengaged: boolean;
   readonly hidden: boolean;
   readonly rageActive: boolean;
+  readonly strengthTestAdvantage: boolean;
   readonly recklessActive: boolean;
   readonly incomingAttackAdvantage: boolean;
   readonly sneakAttackUsedThisTurn: boolean;
@@ -422,6 +428,7 @@ const selectedUnitIdentityReplays = [
           featureUsesRemaining: 0,
           targetHp: 5,
           rageActive: true,
+          strengthTestAdvantage: true,
           lastDamageAmount: 7,
           lastResult: "resolved",
         }),
@@ -581,6 +588,7 @@ const selectedUnitIdentityReplays = [
           featureUsesRemaining: 0,
           targetHp: 7,
           rageActive: true,
+          strengthTestAdvantage: true,
           recklessActive: true,
           incomingAttackAdvantage: true,
           lastDamageAmount: 2,
@@ -778,6 +786,7 @@ function expectedProjection(
     disengaged: false,
     hidden: false,
     rageActive: false,
+    strengthTestAdvantage: false,
     recklessActive: false,
     incomingAttackAdvantage: false,
     sneakAttackUsedThisTurn: false,
@@ -3043,6 +3052,7 @@ function projectRuleCoreFeatureState(input: {
     rageActive:
       rageProcedureRef !== undefined &&
       activeOngoingFeatures?.has(rageProcedureRef) === true,
+    strengthTestAdvantage: strengthTestAdvantage(input.state),
     recklessActive:
       recklessProcedureRef !== undefined &&
       activeOngoingFeatures?.has(recklessProcedureRef) === true,
@@ -3066,6 +3076,19 @@ function projectRuleCoreFeatureState(input: {
     lastResult: input.lastResult,
     lastInvalidReason: input.lastInvalidReason,
   });
+}
+
+/** Whether the actor's Strength checks and Strength saving throws have Advantage. */
+function strengthTestAdvantage(state: BattleState): boolean {
+  const saves = savingThrowTargetModifiers(
+    state,
+    { ability: "str", against: AGAINST_NONMAGICAL_EFFECT },
+    [actorId],
+  ).targetRollModes;
+  return (
+    collectedAbilityCheckRollMode(state, actorId, "str") === "advantage" &&
+    saves.some(({ rollMode }) => rollMode === "advantage")
+  );
 }
 
 function combatProwessProcedureRefForProjection(
@@ -3240,6 +3263,7 @@ function normalizeRuleCoreFeatureQuintState(
     disengaged: booleanField(state, "qDisengaged"),
     hidden: booleanField(state, "qHidden"),
     rageActive: booleanField(state, "qRageActive"),
+    strengthTestAdvantage: booleanField(state, "qStrengthTestAdvantage"),
     recklessActive: booleanField(state, "qRecklessActive"),
     incomingAttackAdvantage: booleanField(state, "qIncomingAttackAdvantage"),
     sneakAttackUsedThisTurn: booleanField(state, "qSneakAttackUsedThisTurn"),

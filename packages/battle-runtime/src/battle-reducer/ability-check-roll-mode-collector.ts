@@ -8,7 +8,7 @@ import { frightenedRollHasDisadvantage } from "./frightened-source-sight.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-creature-size-change
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-ability-check-roll-mode
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.remarkable-athlete
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-size-change
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ongoing-feature-size-change unit-feature.bonus-action-ongoing-rage
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-initiative-roll-mode
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
@@ -174,7 +174,7 @@ function sizeChangeContributions(
 }
 
 // An active ongoing feature's roll mode on the roller's checks of the ability
-// (Large Form: "Advantage on Strength checks").
+// (Large Form and Rage: "Advantage on Strength checks").
 function ongoingFeatureContributions(
   state: BattleState,
   roller: BattleCreatureState,

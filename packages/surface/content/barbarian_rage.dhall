@@ -1,8 +1,8 @@
 -- Rage — SRD 5.2.1 Barbarian level 1.
 -- Bonus Action: enter Rage, spending one use.
 -- Active benefits: Bludgeoning/Piercing/Slashing Resistance, Strength weapon
--- or Unarmed Strike damage bonus,
--- Concentration break/prevention, and spellcasting restriction.
+-- or Unarmed Strike damage bonus, Advantage on Strength checks and Strength
+-- saving throws, Concentration break/prevention, and spellcasting restriction.
 -- Duration: end of next turn, extended by attack roll against an enemy,
 -- forcing an enemy Saving Throw, or Bonus Action, up to 10 minutes.
 -- Level 15 Persistent Rage changes this to fixed 10 minutes and Unconscious-only condition end.
@@ -19,6 +19,9 @@ let Effect =
             , sign : Text
             }
       , abilityFilter : Optional (List Text)
+      , mode : Optional Text
+      , on : Optional (List Text)
+      , saveAbilityFilter : Optional (List Text)
       }
 
 let resistance = \(damageType : Text) ->
@@ -33,6 +36,9 @@ let resistance = \(damageType : Text) ->
             , sign : Text
             }
       , abilityFilter = None (List Text)
+      , mode = None Text
+      , on = None (List Text)
+      , saveAbilityFilter = None (List Text)
       } : Effect
 
 let rageDamage =
@@ -50,6 +56,43 @@ let rageDamage =
             , sign = "+"
             }
       , abilityFilter = Some [ "str" ]
+      , mode = None Text
+      , on = None (List Text)
+      , saveAbilityFilter = None (List Text)
+      } : Effect
+
+let strengthCheckAdvantage =
+      { kind = "modify_roll_advantage"
+      , damageType = None Text
+      , delta =
+          None
+            { kind : Text
+            , axis : Text
+            , base : Natural
+            , tiers : List { atLevel : Natural, value : Natural }
+            , sign : Text
+            }
+      , abilityFilter = Some [ "str" ]
+      , mode = Some "advantage"
+      , on = Some [ "ability_check" ]
+      , saveAbilityFilter = None (List Text)
+      } : Effect
+
+let strengthSavingThrowAdvantage =
+      { kind = "modify_roll_advantage"
+      , damageType = None Text
+      , delta =
+          None
+            { kind : Text
+            , axis : Text
+            , base : Natural
+            , tiers : List { atLevel : Natural, value : Natural }
+            , sign : Text
+            }
+      , abilityFilter = None (List Text)
+      , mode = Some "advantage"
+      , on = Some [ "saving_throw" ]
+      , saveAbilityFilter = Some [ "str" ]
       } : Effect
 
 let rage =
@@ -119,6 +162,8 @@ let rage =
                     , resistance "piercing"
                     , resistance "slashing"
                     , rageDamage
+                    , strengthCheckAdvantage
+                    , strengthSavingThrowAdvantage
                     ]
                 }
               ]
