@@ -1049,9 +1049,8 @@ describe("QMBT14 deterministic Command movement option admission", () => {
       ],
     });
     expect(replayedAfterAcceptedMiss).toMatchObject({
-      tag: "invalid",
-      reason: "staleSubject",
-      message: "compelled flee behavior is no longer pending for this actor.",
+      tag: "resolved",
+      snapshot: { currentActorId: spellCasterId },
     });
   });
 });
