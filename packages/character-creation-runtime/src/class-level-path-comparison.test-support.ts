@@ -27,9 +27,9 @@ import {
   type CharacterBuildClassLevelGain,
   type CharacterBuildHitPoints,
   type CharacterBuildListPreparedSpellcastingLevelGain,
-  type CharacterBuildWarlockPactMagicLevelGain,
   type CharacterBuildProficiencies,
   type CharacterBuildSpellSlotPools,
+  type CharacterBuildWarlockPactMagicLevelGain,
   type CreationFill,
   type CreationHole,
   type UnitCatalog,
@@ -464,8 +464,6 @@ const isClassSource =
     source.unitId === scenario.classUnitId && source.choiceKey === choiceKey;
 const isPreparedSpellSource = isClassSource(CLASS_PREPARED_SPELL_CHOICE_KEY);
 const isClassCantripSource = isClassSource(CLASS_CANTRIP_CHOICE_KEY);
-const isEldritchInvocationSource = (source: ClassChoiceSource) =>
-  source.choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY;
 
 function preparedSpellcastingGain(
   scenario: ClassLevelPathScenario,
@@ -510,6 +508,24 @@ function weaponMasterySelection(
   };
 }
 
+function gainedInvocations(decisions: ClassLevelDecisions) {
+  return decisions.choices
+    .filter(({ choiceKey }) => choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY)
+    .flatMap(({ optionIds }) =>
+      optionIds.map((invocationId) => ({
+        kind: "nonRepeatable" as const,
+        invocationId,
+      })),
+    );
+}
+
+const TRANSLATED_CHOICE_KEYS: readonly UnitChoiceKey[] = [
+  CLASS_FEATURE_FEAT_CHOICE_KEY,
+  CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
+  WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
+];
+
 function classLevelPathGain(
   scenario: ClassLevelPathScenario,
   unitLibrary: UnitCatalog,
@@ -524,10 +540,7 @@ function classLevelPathGain(
       `No level gain carries a replacement for ${sourceKey(unsupported)}.`,
     );
   const isTranslatedKey = (decision: ClassChoiceDecision) =>
-    decision.choiceKey === CLASS_FEATURE_FEAT_CHOICE_KEY ||
-    decision.choiceKey === CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY ||
-    decision.choiceKey === WEAPON_MASTERY_OPTIONS_CHOICE_KEY ||
-    isEldritchInvocationSource(decision) ||
+    TRANSLATED_CHOICE_KEYS.includes(decision.choiceKey) ||
     isPreparedSpellSource(scenario, decision) ||
     isClassCantripSource(scenario, decision);
   const [firstChoice, ...otherChoices] = [
@@ -577,14 +590,7 @@ function classLevelPathGain(
         classUnitId,
         hitPointRule,
         pactMagic: preparedSpellcastingGain(scenario, decisions),
-        gainedInvocations: decisions.choices
-          .filter(isEldritchInvocationSource)
-          .flatMap(({ optionIds }) =>
-            optionIds.map((invocationId) => ({
-              kind: "nonRepeatable" as const,
-              invocationId,
-            })),
-          ),
+        gainedInvocations: gainedInvocations(decisions),
       }),
       (gain) => ({ ...gain, ...gainedChoices }),
     );
