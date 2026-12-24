@@ -1,0 +1,180 @@
+// A readied spell released at a target that the table places out of its reach
+// ends, as if its trigger had been ignored. The MCP tests play it on; these
+// cover what no surface shows.
+import { describe, expect, test } from "vitest";
+import {
+  battleId,
+  battleObjectId,
+  battleResolutionHolesForTest,
+  cantripSpellInvocationRef,
+  combatantId,
+  findHole,
+  movementFeet,
+  objectTargetFill,
+  requireHole,
+  requireNeedsHoles,
+  resolveBattleSubject,
+  skeletonId,
+  spellRecord,
+  spellSlotInvocationRef,
+  targetFill,
+  wizardId,
+  type BattleFill,
+} from "./battle-runtime.test-support.ts";
+import { releaseReadiedSpellAfterHit } from "./readied-object-spell.test-support.ts";
+
+const INVOCATIONS = {
+  fire_bolt: cantripSpellInvocationRef("fire_bolt", "spellAttackDamage"),
+  sacred_flame: cantripSpellInvocationRef("sacred_flame", "saveGatedDamage"),
+  chromatic_orb: spellSlotInvocationRef(
+    "chromatic_orb",
+    1,
+    "chainedSpellAttackDamage",
+  ),
+  magic_missile: spellSlotInvocationRef(
+    "magic_missile",
+    1,
+    "repeatedDamageAllocation",
+  ),
+};
+type Spell = keyof typeof INVOCATIONS;
+
+/** The released spell, once its target is asked for. */
+function released(spell: Spell) {
+  const { releaseStart, releaseSubject } = releaseReadiedSpellAfterHit({
+    battleIdValue: battleId("impossible-readied-spell"),
+    spells: {
+      cantrips: [spellRecord("fire_bolt"), spellRecord("sacred_flame")],
+      preparedSpells: [
+        spellRecord("chromatic_orb"),
+        spellRecord("magic_missile"),
+      ],
+    },
+    invocation: INVOCATIONS[spell],
+  });
+  const { state } = releaseStart;
+  const earlier: BattleFill[] = [];
+  const answers = (...fills: readonly BattleFill[]) =>
+    resolveBattleSubject({
+      state,
+      subject: releaseSubject,
+      fills: [...earlier, ...fills],
+    });
+  if (spell === "chromatic_orb") {
+    const damageType = requireHole(answers(), "damageTypeChoice");
+    earlier.push({
+      kind: "damageTypeChoice",
+      holeId: damageType.holeId,
+      value: "fire",
+    });
+  }
+  return { state, answers };
+}
+
+const nobody = combatantId("nobody");
+
+/** Names the target, and reports the facts of it that `place` gives. */
+function targets(
+  spell: Spell,
+  { answers }: ReturnType<typeof released>,
+  targetId: typeof nobody,
+  ...places: readonly {
+    readonly distanceFeet?: number;
+    readonly cover?: "none" | "total";
+  }[]
+): BattleFill {
+  const hole = requireHole(answers(), "targetChoice");
+  const request = hole.spellTargetSpatialFactRequest;
+  if (request === undefined) throw new Error(`${spell} asks for no facts.`);
+  const { casterId, sourceProcedureRef } = request;
+  return targetFill(
+    hole,
+    targetId,
+    places.map(({ distanceFeet, ...cover }) => ({
+      kind: "spellTarget" as const,
+      casterId,
+      targetId,
+      sourceProcedureRef,
+      ...cover,
+      ...(distanceFeet === undefined
+        ? {}
+        : { distanceFeet: movementFeet(distanceFeet) }),
+    })),
+  );
+}
+
+function expectReleaseEnded(result: ReturnType<typeof resolveBattleSubject>) {
+  if (result.tag === "invalid") throw new Error(result.message);
+  const caster = result.state.combatants.get(wizardId);
+  expect(caster?.reactionAvailable).toBe(true);
+  expect(caster?.concentration?.effectKind).toBe("readiedSpell");
+  expect(result.state.readiedSpells.has(wizardId)).toBe(true);
+}
+
+describe.each(["fire_bolt", "sacred_flame", "chromatic_orb"] as const)(
+  "a readied %s",
+  (spell) => {
+    test.each([
+      ["out of range", { distanceFeet: 130 }],
+      ["behind Total Cover", { distanceFeet: 5, cover: "total" }],
+    ] as const)("ends at a target %s, and stays readied", (_where, place) => {
+      const release = released(spell);
+      const caster = release.state.combatants.get(wizardId);
+      expect(caster?.reactionAvailable).toBe(false);
+      expect(requireHole(release.answers(), "targetChoice")).toMatchObject({
+        spellTargetSpatialFactRequest: { endsReactionIfImpossible: true },
+      });
+      expectReleaseEnded(
+        release.answers(targets(spell, release, skeletonId, place)),
+      );
+    });
+
+    test.each([
+      ["no fact", skeletonId, []],
+      ["a creature that isn't in the battle", nobody, [{ distanceFeet: 130 }]],
+    ] as const)("is refused with %s", (_what, targetId, places) => {
+      const release = released(spell);
+      expect(
+        release.answers(targets(spell, release, targetId, ...places)),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    });
+  },
+);
+
+test.each([
+  ["out of range", { distanceFeet: movementFeet(130) }],
+  ["behind Total Cover", { distanceFeet: movementFeet(5), cover: "total" }],
+] as const)("a readied Fire Bolt ends at an object %s", (_where, place) => {
+  const release = released("fire_bolt");
+  const hole = findHole(
+    battleResolutionHolesForTest(requireNeedsHoles(release.answers())),
+    "objectTargetChoice",
+  );
+  expect(hole).toMatchObject({
+    spellObjectTargetSpatialFactRequest: { endsReactionIfImpossible: true },
+  });
+  const inReach = objectTargetFill({
+    hole,
+    objectId: battleObjectId("a-door"),
+    rangeFeet: movementFeet(120),
+    distanceFeet: movementFeet(5),
+  });
+  expectReleaseEnded(
+    release.answers({
+      ...inReach,
+      spatialFacts: inReach.spatialFacts.map((fact) =>
+        fact.kind === "spellObjectTarget" ? { ...fact, ...place } : fact,
+      ),
+    }),
+  );
+});
+
+test("a spell with several targets doesn't announce an end", () => {
+  const hole = requireHole(
+    released("magic_missile").answers(),
+    "spellTargetAllocation",
+  );
+  expect(hole.spellTargetSpatialFactRequest).not.toHaveProperty(
+    "endsReactionIfImpossible",
+  );
+});

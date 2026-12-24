@@ -6383,6 +6383,12 @@ export type BattleSpellTargetSpatialFactRequest = {
   /** Ranged spell attacks must carry the exact caster-to-target distance. */
   readonly requiresExactDistance?: true;
   readonly requiresEnemyProximityQualification?: true;
+  /**
+   * A readied spell is being released: a true fact that rules the chosen
+   * target out (its distance, or Total Cover) ends the release. The Reaction
+   * stays unspent and the spell readied.
+   */
+  readonly endsReactionIfImpossible?: true;
 };
 /**
  * What the table has to report before a creature that this question can damage
@@ -6414,6 +6420,8 @@ export type BattleSpellObjectTargetSpatialFactRequest = {
   readonly rangeFeet: MovementFeet;
   /** Every spell attack against an object asks whether the caster sees it. */
   readonly requiresAttackerSight: true;
+  /** As for a creature, in {@link BattleSpellTargetSpatialFactRequest}. */
+  readonly endsReactionIfImpossible?: true;
 } & (
   | {
       readonly requiresExactDistance?: never;
@@ -11284,11 +11292,11 @@ export type BattleResolutionResult =
       readonly snapshot: BattleSnapshot;
       readonly routeEvents?: BattleReducerRouteEvents;
       /**
-       * The table placed the target of a Reaction attack where the attack can't
-       * be made. Once the Reaction was chosen, that ends it (the interrupt
-       * lifecycle reads this); before, the choice is refused.
+       * The table placed the target of a Reaction attack or of a readied spell
+       * where it can't be reached. Once the Reaction was chosen, that ends it
+       * (the interrupt lifecycle reads this); before, the choice is refused.
        */
-      readonly reactionAttackCannotBeMade?: true;
+      readonly reactionCannotReachTarget?: true;
     };
 /**
  * A result commits its state when it resolves, or when it stops for holes at a
