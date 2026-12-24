@@ -132,8 +132,10 @@ ordering of the SRD's damage adjustments.
 dispatches remain the open Attack action. Until the dispatches are spent or the
 turn ends, Movement (including Standing from Prone), voluntary Dropping Prone
 between completed attacks, and turn completion remain available; unrelated
-actions, Bonus Actions, spells, features, and unrelated reaction or Legendary
-Action subjects are not part of that continuation. Where the Multiattack lets
+actions, Bonus Actions, spells, features and Legendary Actions are not part of
+that continuation. A Reaction that the battle offers meanwhile, to a hit, to the
+monster's movement or to a readied trigger the table reports, is resolved in
+between, and the attacks left stay open. Where the Multiattack lets
 the creature choose among named attacks ("using Slam or Rock Launch in any
 combination"), each such attack is chosen when it is made, and it uses up one
 of those choice occurrences.
@@ -142,7 +144,8 @@ of those choice occurrences.
 attacks and abilities part of the Attack action. `rules-glossary.md`, Attack and
 Prone, and `playing-the-game.md`, Dropping Prone, supply between-attack movement,
 standing and voluntary prone rules; Bonus Actions normally leaves their timing
-to the creature. The SRD supplies no replay/interleaving protocol for a partially
+to the creature. "Reactions" there lets a Reaction occur "on your turn or on
+someone else's". The SRD supplies no replay/interleaving protocol for a partially
 resolved named Multiattack, and no time at which its choices are made. The narrower continuation above is explicit model
 policy, not a general RAW prohibition on Bonus Actions.
 
@@ -3198,14 +3201,17 @@ the rest of a declared move, or of another attack it had already provoked.
 
 **Assumption:** Sculpt Spells protects up to 1 plus the level the spell is
 cast at: Burning Hands cast with a level 2 slot protects up to 3 creatures. The
-caster may choose none. A protected creature must be one the save outcome then
-names as affected. It succeeds without rolling, even where a condition would
-fail the save for it, as A75 reads Careful Spell, and takes no damage where a
-success halves it. One that Careful Spell protects too is protected once. The
-runtime has no sight check, so the table offers only creatures the caster can
-see, as it does for Careful Spell.
+caster may choose none. A protected creature succeeds without rolling, even
+where a condition would fail the save for it, as A75 reads Careful Spell, and
+takes no damage where a success halves it. One that Careful Spell protects too
+is protected once. A creature in an Antimagic Field can't be chosen, since the
+spell can't affect it. The runtime has no sight check, so the table offers only
+creatures the caster can see, as it does for Careful Spell.
 
-The choice comes before the save:
+The choice comes before the save, and so before the table says which creatures
+the spell affects. A protected creature the save outcome doesn't name wasn't
+affected: protecting it did nothing, the choice isn't made again, and the cast
+goes on. When the choice is asked:
 
 - an Evocation spell whose casting makes the creatures in its area save asks as
   it is cast: Burning Hands, Fireball, Faerie Fire, Gust of Wind;

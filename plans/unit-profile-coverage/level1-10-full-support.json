@@ -4074,12 +4074,7 @@
       "unitId": "fear"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
+      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "companion-control-boundary"
@@ -4096,7 +4091,7 @@
       "sourceRows": [
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Paladin spell list Find Steed",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -6748,6 +6743,43 @@
       "status": "closed-runtime-detached-table-adjudication",
       "strictTargetClosed": true,
       "unitId": "nondetection"
+    },
+    {
+      "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
+        "companion-control-boundary"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "Nothing casts Find Steed, in battle or outside it, so spending the free use only marks it as spent. The find_steed Unit is closed at the same boundary.",
+      "selectedIdentity": {
+        "reason": "The Unit has selected-identity-replay evidence.",
+        "status": "witness-present"
+      },
+      "sourceRecordPath": "packages/surface/content/paladin_faithful_steed.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "class feature",
+          "concept": "Paladin Faithful Steed",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:level-5:class-feature-grant:paladin_faithful_steed",
+          "levelBand": "level-5",
+          "rowKind": "class-feature-grant",
+          "source": {
+            "lineEnd": 5695,
+            "lineStart": 5690,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-companion-control-boundary",
+      "strictTargetClosed": true,
+      "unitId": "paladin_faithful_steed"
     },
     {
       "catalogStatus": "installed",
@@ -10071,6 +10103,44 @@
     },
     {
       "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
+        "outside-battle-runtime"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "The table reports a creature in a lasting area after the cast has resolved, and the area's effect keeps no list of protected creatures, so those saves have no place yet for a choice made at the casting. Single-target procedures ask for no choice before their save. Until they do, the choice is not offered there (ASSUMPTIONS A164).",
+      "selectedIdentity": {
+        "owner": "unit-feature.spell-save-protected-creatures",
+        "reason": "Sculpt Spells is a passive class feature with no activation or invocation of its own to replay; it adds one choice to the castings of other spells. Deterministic battle tests decode the authored SRD Unit record and admit it through the generic protected-creatures owner, and an SDK test reaches it from a created Evoker.",
+        "status": "not-applicable"
+      },
+      "sourceRecordPath": "packages/surface/content/wizard_sculpt_spells.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "subclass feature",
+          "concept": "Wizard Sculpt Spells",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:level-6:subclass-feature-grant:wizard_sculpt_spells",
+          "levelBand": "level-6",
+          "rowKind": "subclass-feature-grant",
+          "source": {
+            "lineEnd": 11535,
+            "lineStart": 11532,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-outside-battle-runtime-boundary",
+      "strictTargetClosed": true,
+      "unitId": "wizard_sculpt_spells"
+    },
+    {
+      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "social-knowledge-effect"
@@ -10142,7 +10212,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 228,
+      "count": 229,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10272,6 +10342,7 @@
         "misty_step",
         "monk_ability_score_improvement_l4",
         "monk_deflect_attacks",
+        "monk_empowered_strikes",
         "monk_evasion",
         "monk_extra_attack",
         "monk_heightened_focus",
@@ -10481,7 +10552,7 @@
       ]
     },
     {
-      "count": 40,
+      "count": 41,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -10524,7 +10595,8 @@
         "sorcerer_metamagic",
         "stinking_cloud",
         "stoneskin",
-        "wizard_empowered_evocation"
+        "wizard_empowered_evocation",
+        "wizard_sculpt_spells"
       ]
     },
     {
@@ -10543,7 +10615,7 @@
       ]
     },
     {
-      "count": 6,
+      "count": 7,
       "description": "Companion lifecycle and control residuals are closed at the companion control boundary.",
       "status": "closed-companion-control-boundary",
       "unitIds": [
@@ -10551,6 +10623,7 @@
         "animate_objects",
         "druid_wild_companion",
         "find_steed",
+        "paladin_faithful_steed",
         "planar_binding",
         "summon_dragon"
       ]
@@ -10581,25 +10654,25 @@
       "numerator": 1092,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 745,
-        "accepted-no-battle-effect": 347,
+        "accepted": 748,
+        "accepted-no-battle-effect": 344,
         "owner-evidence-required": 3
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 150,
-      "numerator": 138,
-      "percent": "92%"
+      "denominator": 151,
+      "numerator": 139,
+      "percent": "92.1%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 150,
-      "numerator": 150,
+      "denominator": 151,
+      "numerator": 151,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 219,
-      "numerator": 174,
-      "percent": "79.5%"
+      "denominator": 221,
+      "numerator": 176,
+      "percent": "79.6%"
     },
     "strictFinalSupport": {
       "denominator": 399,
@@ -10607,13 +10680,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 384,
-      "numerator": 228,
-      "percent": "59.4%"
+      "denominator": 387,
+      "numerator": 229,
+      "percent": "59.2%"
     },
     "strictTargetClosure": {
-      "denominator": 384,
-      "numerator": 384,
+      "denominator": 387,
+      "numerator": 387,
       "percent": "100%"
     }
   },
@@ -11078,88 +11151,6 @@
         "inventoryAccounting": [
           {
             "battleReadinessClosure": {
-              "kind": "outside-battle-runtime",
-              "owner": "future-owner-before-SDK battle-runtime Unarmed Strike damage-type-choice owner plus selected Monk class-feature admission owner",
-              "reason": "SRD Empowered Strikes applies whenever the Monk deals damage with an Unarmed Strike, allowing a choice between Force damage and the strike's normal damage type. Existing Martial Arts support owns Unarmed Strike damage die replacement, Dexterity attack and damage projection, Grapple/Shove DC projection, and Bonus Action Unarmed Strike discovery, while existing spell and weapon-imbue damage-type-choice holes are scoped to their own host profiles. A future owner must consume typed Surface facts for the selected Empowered Strikes feature and the existing Unarmed Strike damage profile, then offer and validate the Force-or-normal damage type choice at attack damage resolution without adding duplicate Unarmed Strike state, Martial Arts state, class progression state, or authored-identity dispatch.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Monk Empowered Strikes",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-6",
-            "rowId": "srd521:classes:level-6:class-feature-grant:monk_empowered_strikes",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-6 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Monk Empowered Strikes",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-6:class-feature-grant:monk_empowered_strikes",
-            "levelBand": "level-6",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 5205,
-              "lineStart": 5202,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "monk_empowered_strikes"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "character-fact-and-runtime-detached-split",
-              "owner": "future character-sheet-runtime Paladin Faithful Steed prepared Spell Access and once-per-Long-Rest casting owner plus existing Find Steed companion-control boundary",
-              "reason": "SRD Faithful Steed grants a Paladin Find Steed as always prepared and one casting without expending a Spell Slot, recovered on a Long Rest. A future Character Sheet owner should derive the prepared Spell Access and Long Rest-cleared casting marker from the Paladin level-5 feature and existing Spell Slot and rest state, while the existing find_steed Unit remains closed at the companion-control boundary for summoned steed lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop handling. Paladin class state must not copy steed identity, companion lifecycle, or mount execution state, and generic runtime code must not dispatch on Paladin or Faithful Steed authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Paladin Faithful Steed",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-5",
-            "rowId": "srd521:classes:level-5:class-feature-grant:paladin_faithful_steed",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-5 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Paladin Faithful Steed",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-5:class-feature-grant:paladin_faithful_steed",
-            "levelBand": "level-5",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 5695,
-              "lineStart": 5690,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "paladin_faithful_steed"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
               "kind": "outside-runtime-presentation-exploration",
               "owner": "runtime-detached area ward, divination, teleport, and planar-travel interdiction owner",
               "reason": "A future owner must carry warded Cube identity, selected property set, duration/permanence, sound and sight barriers, Divination sensor and targeting interdiction, teleport blocking, planar-travel blocking, and slot-scaled size. Area geometry, sound, vision, sensors, teleport, and planes are table/presentation or broader procedure facts outside promoted battle spell reducers.",
@@ -11464,47 +11455,6 @@
           }
         ],
         "unitId": "unseen_servant"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "future-owner-before-SDK battle-runtime selected area spell save-damage exemption owner plus table/sight affected-creature witness owner",
-              "reason": "SRD Sculpt Spells lets the caster choose up to 1 plus the spell's level creatures the caster can see among the other creatures affected by an Evocation spell the caster casts. The chosen creatures automatically succeed on their Saving Throws against that spell and take no damage if they would normally take half damage on a successful save. Existing spell invocation owners can represent spell School of Magic, effective spell level for a casting, affected-creature or area witnesses, Saving Throw outcomes, half-damage success branches, and damage application, but they do not admit a selected class-feature pre-save exemption choice over visible affected creatures. A future owner must consume typed Surface facts for the selected Sculpt Spells feature, the existing Spell Definition school fact, the spell invocation's effective spell level for that casting, the existing spell affected-creature or area membership witnesses, caster sight witnesses, and the shared Saving Throw/save-damage boundary without duplicating spell identity, effective spell level, area membership, line-of-sight, target selection, Saving Throw result, damage state, subclass selection state, or dispatching on Wizard, Evoker, Sculpt Spells, or selected spell authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Wizard Sculpt Spells",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-6",
-            "rowId": "srd521:classes:level-6:subclass-feature-grant:wizard_sculpt_spells",
-            "rowKind": "subclass-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-6 SRD pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "subclass feature",
-            "concept": "Wizard Sculpt Spells",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-6:subclass-feature-grant:wizard_sculpt_spells",
-            "levelBand": "level-6",
-            "rowKind": "subclass-feature-grant",
-            "source": {
-              "lineEnd": 11535,
-              "lineStart": 11532,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "wizard_sculpt_spells"
       }
     ],
     "nonExecutableClassContainers": [
@@ -15641,9 +15591,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 219,
-        "numerator": 174,
-        "percent": "79.5%"
+        "denominator": 221,
+        "numerator": 176,
+        "percent": "79.6%"
       }
     },
     "units": [
@@ -16066,6 +16016,23 @@
       {
         "joinStatus": "covered",
         "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+              }
+            ],
+            "profileId": "character-sheet.class-feature-use-count-resource",
+            "profileKind": "character-sheet",
+            "qntOwners": [
+              "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+              "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+            ]
+          },
           {
             "joinStatus": "covered",
             "obligations": [
@@ -17924,6 +17891,29 @@
             "joinStatus": "covered",
             "obligations": [
               {
+                "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+              }
+            ],
+            "profileId": "character-sheet.class-feature-use-count-resource",
+            "profileKind": "character-sheet",
+            "qntOwners": [
+              "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+              "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+            ]
+          }
+        ],
+        "unitId": "fighter_indomitable"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
                 "obligationId": "BATTLE.ATTACK_OUTCOME.TRIGGERED_USE",
                 "runtime": "battle",
                 "status": "covered",
@@ -19269,6 +19259,28 @@
           }
         ],
         "unitId": "monk_deflect_attacks"
+      },
+      {
+        "joinStatus": "covered",
+        "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.unarmed-strike-damage-type-choice",
+            "profileKind": "passive",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt"
+            ]
+          }
+        ],
+        "unitId": "monk_empowered_strikes"
       },
       {
         "joinStatus": "covered",
@@ -21362,6 +21374,23 @@
             "joinStatus": "covered",
             "obligations": [
               {
+                "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+              }
+            ],
+            "profileId": "character-sheet.class-feature-use-count-resource",
+            "profileKind": "character-sheet",
+            "qntOwners": [
+              "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+              "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
                 "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                 "runtime": "battle",
                 "status": "covered",
@@ -22073,18 +22102,18 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 319,
-      "numerator": 319,
+      "denominator": 322,
+      "numerator": 322,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 70,
-      "witness-present": 249
+      "not-applicable": 71,
+      "witness-present": 251
     },
     "rowsByStatus": {
-      "not-applicable": 70,
+      "not-applicable": 71,
       "not-required": 65,
-      "witness-present": 249
+      "witness-present": 251
     }
   },
   "sourceArtifacts": {
@@ -22677,8 +22706,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 10",
         "metrics": {
-          "denominator": 117,
-          "numerator": 117,
+          "denominator": 119,
+          "numerator": 119,
           "percent": "100%"
         },
         "rows": [
@@ -23217,6 +23246,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_monk",
             "ready": true,
+            "relation": "class.featureGrants.level-6",
+            "sourceRecordPath": "packages/surface/content/monk_empowered_strikes.json",
+            "status": "installed",
+            "unitId": "monk_empowered_strikes"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_monk",
+            "ready": true,
             "relation": "class.featureGrants.level-7",
             "sourceRecordPath": "packages/surface/content/monk_evasion.json",
             "status": "installed",
@@ -23320,6 +23358,15 @@
             "sourceRecordPath": "packages/surface/content/paladin_extra_attack.json",
             "status": "installed",
             "unitId": "paladin_extra_attack"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_paladin",
+            "ready": true,
+            "relation": "class.featureGrants.level-5",
+            "sourceRecordPath": "packages/surface/content/paladin_faithful_steed.json",
+            "status": "installed",
+            "unitId": "paladin_faithful_steed"
           },
           {
             "kind": "class_feature",
@@ -23737,7 +23784,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 117
+          "installed": 119
         }
       },
       {
@@ -24033,8 +24080,8 @@
       }
     ],
     "metrics": {
-      "denominator": 193,
-      "numerator": 193,
+      "denominator": 195,
+      "numerator": 195,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -24043,20 +24090,20 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
-      "profile-subset-supported": 91,
-      "supported-profile": 228,
+      "profile-subset-supported": 93,
+      "supported-profile": 229,
       "unsupported-profile": 65
     },
     "groupsByStatus": {
       "blocked-follow-up-split": 8,
       "closed-character-fact-and-runtime-detached-split": 4,
-      "closed-companion-control-boundary": 6,
+      "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 40,
+      "closed-outside-battle-runtime-boundary": 41,
       "closed-runtime-detached-table-adjudication": 97,
-      "supported-profile": 228
+      "supported-profile": 229
     },
-    "nonSupportedFrontier": 156,
-    "strictDenominator": 384
+    "nonSupportedFrontier": 158,
+    "strictDenominator": 387
   }
 }

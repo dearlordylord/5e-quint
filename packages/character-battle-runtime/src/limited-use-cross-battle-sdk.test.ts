@@ -426,6 +426,8 @@ const POOLS_THE_SHEET_DOES_NOT_KEEP = {
 // have no pool of their own Unit: battle and sheet read them from the same build.
 test("the sheet keeps every battle use pool of a class feature, species trait or feat", () => {
   const { sheet } = heroSheet(levelFiveLegalFighterBuild());
+  if (sheet.spellSlotExpenditures !== undefined)
+    throw new Error("Expected a Fighter without spell slots.");
   const notKept = unitLibrary.listUnits().flatMap((unit) => {
     if (
       unit.kind !== "class_feature" &&

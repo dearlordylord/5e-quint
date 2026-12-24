@@ -13,6 +13,7 @@ import {
   type CombatantId,
 } from "@dnd/battle-runtime";
 import { characterBuildUnitRefs } from "@dnd/character-creation-runtime";
+import { characterSheetCurrentHp } from "@dnd/character-sheet-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { expect, test } from "vitest";
@@ -68,14 +69,21 @@ function savedAndRestored(pending: Pending) {
     ),
   );
   if (transaction === null) throw new Error("Expected the pending cast.");
+  return { session, transaction, holes: askedHoles(session, transaction) };
+}
+
+function askedHoles(
+  session: BattleRuntimeSession,
+  transaction: Pending["transaction"],
+) {
   const envelope = battlePendingTransactionEnvelopeForSession(
     transaction,
     session,
   );
   if (envelope.tag !== "valid" || envelope.envelope.frontier.kind !== "holes") {
-    throw new Error("Expected the restored cast's question.");
+    throw new Error("Expected the pending cast's question.");
   }
-  return { session, transaction, holes: envelope.envelope.frontier.holes };
+  return envelope.envelope.frontier.holes;
 }
 
 function answer(
@@ -100,7 +108,8 @@ function pending(result: BattleRuntimeTransactionResult): Pending {
   return result;
 }
 
-test("a created level 9 Evoker's Cone of Cold spares the ally it protects, saved and restored at each question", () => {
+/** A created level 9 Evoker, its ally and an Ogre: the opening of a Cone of Cold. */
+function coneOfColdOpening() {
   const evokerBuild = createClassLevelPathBuild(
     wizardLevelPathScenario,
     unitLibrary,
@@ -137,14 +146,24 @@ test("a created level 9 Evoker's Cone of Cold spares the ally it protects, saved
       ),
     ],
   });
-  const hp = (session: BattleRuntimeSession, id: CombatantId) =>
-    Number(session.state.combatants.get(id)?.hp);
-  const act = spellSlotActForProcedure(
+  return {
+    ally,
     opening,
-    "cone_of_cold",
-    5,
-    "saveGatedDamage",
-  );
+    act: spellSlotActForProcedure(
+      opening,
+      "cone_of_cold",
+      5,
+      "saveGatedDamage",
+    ),
+  };
+}
+
+function hp(session: BattleRuntimeSession, id: CombatantId) {
+  return Number(session.state.combatants.get(id)?.hp);
+}
+
+test("a created level 9 Evoker's Cone of Cold spares the ally it protects, saved and restored at each question", () => {
+  const { ally, opening, act } = coneOfColdOpening();
 
   const askedForChoice = savedAndRestored(
     pending(answer({ session: opening, transaction: null }, act.subject, [])),
@@ -186,13 +205,66 @@ test("a created level 9 Evoker's Cone of Cold spares the ally it protects, saved
   if (settled.tag !== "settled") throw new Error(settled.tag);
   expect(hp(settled.session, ogreId)).toBe(hp(opening, ogreId) - 8);
   expect(
-    requireResultSuccess(
-      settleCharacterSheetFromBattle({
-        battleSession: settled.session,
-        combatantId: allyId,
-        sheet: ally.sheet,
-        unitLibrary,
-      }),
-    ).currentHp,
-  ).toBe(ally.sheet.currentHp);
+    characterSheetCurrentHp(
+      requireResultSuccess(
+        settleCharacterSheetFromBattle({
+          battleSession: settled.session,
+          combatantId: allyId,
+          sheet: ally.sheet,
+          unitLibrary,
+        }),
+      ),
+    ),
+  ).toBe(characterSheetCurrentHp(ally.sheet));
+});
+
+/** What the cast asks now, and the session that takes the answer. */
+function asked(result: BattleRuntimeTransactionResult) {
+  const { resolution, transaction } = pending(result);
+  const { session } = resolution;
+  return { session, transaction, holes: askedHoles(session, transaction) };
+}
+
+test("a wrong choice is refused as it is given, and the question takes the right one", () => {
+  const { opening, act } = coneOfColdOpening();
+  const question = asked(
+    answer({ session: opening, transaction: null }, act.subject, []),
+  );
+  const choose = (...targetIds: readonly CombatantId[]) =>
+    answer(question, act.subject, [
+      protectedCreaturesFill(act, evokerId, targetIds),
+    ]);
+  for (const wrong of [
+    [combatantId("ogre one")],
+    [allyId, evokerId],
+    [allyId, allyId],
+  ]) {
+    expect(choose(...wrong)).toMatchObject({
+      tag: "invalid",
+      transaction: question.transaction,
+      resolution: {
+        message: `Choose 0 to 6 different creatures from: ${allyId}, ${ogreId}.`,
+      },
+    });
+  }
+
+  // The table then places the Cone with the ally outside it.
+  const save = asked(choose(allyId));
+  const damage = asked(
+    answer(save, act.subject, [
+      areaSavingThrowOutcomeFill(
+        requireHoleFromList(save.holes, "savingThrowOutcome"),
+        evokerId,
+        [{ targetId: ogreId, succeeded: false, withoutRoll: true }],
+      ),
+    ]),
+  );
+  const settled = answer(damage, act.subject, [
+    damageRollFillWithGroups(requireHoleFromList(damage.holes, "rolledDice"), [
+      [1, 1, 1, 1, 1, 1, 1, 1],
+    ]),
+  ]);
+  if (settled.tag !== "settled") throw new Error(settled.tag);
+  expect(hp(settled.session, ogreId)).toBe(hp(opening, ogreId) - 8);
+  expect(hp(settled.session, allyId)).toBe(hp(opening, allyId));
 });

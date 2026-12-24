@@ -73,7 +73,7 @@ import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import {
   isStoredGlyphSpellRelease,
-  saveMetamagicSelectionState,
+  spellSaveSelectionState,
   resolveSavingThrowOutcomes,
 } from "./spells-resolve-save-gates.ts";
 import { validateDirectionalPersistentAreaAreaPushFacts } from "./directional-area-push-facts.ts";
@@ -1408,7 +1408,7 @@ export function resolveDirectionalPersistentAreaSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
 
-  const metamagicSelections = saveMetamagicSelectionState({
+  const metamagicSelections = spellSaveSelectionState({
     state: input.input.state,
     actorId: input.actorId,
     invocation: input.invocation,

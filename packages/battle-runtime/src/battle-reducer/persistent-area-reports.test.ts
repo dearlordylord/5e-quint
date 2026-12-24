@@ -28,7 +28,12 @@ import {
 
 type AreaReport = Extract<
   BattleSubject,
-  { readonly command: "persistentAreaSaveDamageSave" }
+  {
+    readonly command:
+      | "persistentAreaSaveDamageSave"
+      | "persistentAreaSaveCompositeSave"
+      | "persistentAreaSaveConditionEscapeSave";
+  }
 >;
 type AreaChoice = Extract<
   BattleFill,
@@ -43,7 +48,7 @@ const CASTER = spellCasterId;
 const TARGET = spellTargetId;
 
 function battleWith(
-  spells: readonly (readonly [spellId: string, slotLevel: 1 | 3 | 4 | 5])[],
+  spells: readonly (readonly [spellId: string, slotLevel: 1 | 2 | 3 | 4 | 5])[],
 ): BattleRuntimeSession {
   return spellBattle({
     preparedSpells: spells.map(([spellId]) => spellRecord(spellId)),
@@ -96,50 +101,76 @@ function nextTurn(
   return at(session, requireResolved(endTurn({ state, actorId })).state);
 }
 
+function isAreaReport(subject: BattleSubject): subject is AreaReport {
+  return (
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "persistentAreaSaveDamageSave" ||
+      subject.command === "persistentAreaSaveCompositeSave" ||
+      subject.command === "persistentAreaSaveConditionEscapeSave")
+  );
+}
+
 function offeredReports(session: BattleRuntimeSession) {
   return discoverBattleActs(session).flatMap(({ subject, initialHoles }) =>
-    subject.tag === "runtimeCommand" &&
-    subject.command === "persistentAreaSaveDamageSave"
-      ? [{ subject, initialHoles }]
-      : [],
+    isAreaReport(subject) ? [{ subject, initialHoles }] : [],
   );
 }
 
 /** Every report about the area a table could make, open now or not. */
 function everyReport(session: BattleRuntimeSession): readonly AreaReport[] {
-  const [effectRef] = [...session.state.combatants.values()].flatMap(
+  const [area] = [...session.state.combatants.values()].flatMap(
     ({ activeEffects }) =>
-      activeEffects.flatMap((effect) =>
-        effect.kind === "persistentAreaSaveDamage" ? [effect.effectRef] : [],
+      activeEffects.filter(
+        (effect) => "areaId" in effect && effect.areaId === areaId,
       ),
   );
-  if (effectRef === undefined) throw new Error("Expected a standing area.");
-  return [...session.state.combatants.keys()].flatMap((actorId) => {
-    const report = {
-      tag: "runtimeCommand",
-      actorId,
-      command: "persistentAreaSaveDamageSave",
-    } as const;
-    return [
-      ...(
-        [
-          "appearsInArea",
-          "areaMovesIntoSpace",
-          "firstEntryOnTurn",
-          "turnEndInArea",
-        ] as const
-      ).map((kind) => ({
-        ...report,
-        areaMembershipTrigger: { kind, areaId, effectRef },
-      })),
-      ...(["enemyFirstEntryOnTurn", "enemyTurnStartInArea"] as const).map(
-        (kind) => ({
+  if (area === undefined) throw new Error("Expected a standing area.");
+  const { effectRef } = area;
+  return [...session.state.combatants.keys()].flatMap(
+    (actorId): readonly AreaReport[] => {
+      const report = { tag: "runtimeCommand", actorId } as const;
+      if (area.kind === "persistentAreaSaveConditionEscape") {
+        return (["entersArea", "startsTurnInArea"] as const).map((trigger) => ({
           ...report,
+          command: "persistentAreaSaveConditionEscapeSave",
+          areaId,
+          effectRef,
+          trigger,
+        }));
+      }
+      if (area.kind === "persistentAreaSaveComposite") {
+        return (["firstEntryOnTurn", "turnStartInArea"] as const).map(
+          (kind) => ({
+            ...report,
+            command: "persistentAreaSaveCompositeSave",
+            areaMembershipTrigger: { kind, areaId, effectRef },
+          }),
+        );
+      }
+      const command = "persistentAreaSaveDamageSave" as const;
+      return [
+        ...(
+          [
+            "appearsInArea",
+            "areaMovesIntoSpace",
+            "firstEntryOnTurn",
+            "turnEndInArea",
+          ] as const
+        ).map((kind) => ({
+          ...report,
+          command,
           areaMembershipTrigger: { kind, areaId, effectRef },
-        }),
-      ),
-    ];
-  });
+        })),
+        ...(["enemyFirstEntryOnTurn", "enemyTurnStartInArea"] as const).map(
+          (kind) => ({
+            ...report,
+            command,
+            areaMembershipTrigger: { kind, areaId, effectRef },
+          }),
+        ),
+      ] as const;
+    },
+  );
 }
 
 function expectOffersWhatResolves(session: BattleRuntimeSession): void {
@@ -172,11 +203,15 @@ const seenArea = <const Kind extends string>(kind: Kind) => ({
 });
 
 test.each<
-  readonly [string, 3 | 4 | 5, AreaChoice, onCast: number, onNext: number]
+  readonly [string, 2 | 3 | 4 | 5, AreaChoice, onCast: number, onNext: number]
 >([
   ["wall_of_fire", 4, pointArea("anchoredPointOriginWallArea"), 7, 4],
   ["wind_wall", 3, pointArea("anchoredPointOriginWallArea"), 3, 0],
   ["insect_plague", 5, pointArea("anchoredPointOriginSphereArea"), 7, 4],
+  ["web", 2, pointArea("pointOriginCubeArea"), 4, 4],
+  ["sleet_storm", 3, pointArea("anchoredPointOriginCylinderArea"), 4, 4],
+  // It asks only a creature that starts its turn there.
+  ["stinking_cloud", 3, pointArea("anchoredPointOriginSphereArea"), 1, 1],
   ["cloudkill", 5, pointArea("anchoredPointOriginSphereArea"), 7, 4],
   [
     "black_tentacles",
@@ -215,6 +250,46 @@ test.each<
     const targetsTurn = nextTurn(standing, CASTER);
     expectOffersWhatResolves(targetsTurn);
     expect(offeredReports(targetsTurn)).toHaveLength(onNext);
+  },
+);
+
+// ASSUMPTIONS.md A147: the limit is per turn, not per round.
+test.each<readonly [string, 2 | 3, AreaChoice]>([
+  ["web", 2, pointArea("pointOriginCubeArea")],
+  ["sleet_storm", 3, pointArea("anchoredPointOriginCylinderArea")],
+])(
+  "%s: a creature moved in on another's turn saves then, once, and again as its own turn starts",
+  (spellId, slotLevel, area) => {
+    const standing = cast(battleWith([[spellId, slotLevel]]), spellId, area);
+    const ofTarget = (battle: BattleRuntimeSession) =>
+      offeredReports(battle).filter(
+        ({ subject }) => subject.actorId === TARGET,
+      );
+    const [entry, ...others] = ofTarget(standing);
+    if (entry === undefined) throw new Error("Expected the target's entry.");
+    expect(others).toEqual([]);
+    const { state } = standing;
+    const saved = requireResolved(
+      resolveBattleSubject({
+        state,
+        subject: entry.subject,
+        fills: [
+          singleTargetSavingThrowOutcomeFill(
+            requireHole(entry.initialHoles, "savingThrowOutcome"),
+            TARGET,
+            false,
+          ),
+        ],
+      }),
+    ).state;
+    expect(saved.combatants.get(TARGET)).not.toEqual(
+      state.combatants.get(TARGET),
+    );
+    expect(ofTarget(at(standing, saved))).toEqual([]);
+    expect(
+      resolveBattleSubject({ state: saved, subject: entry.subject, fills: [] }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+    expect(ofTarget(nextTurn(at(standing, saved), CASTER))).toHaveLength(2);
   },
 );
 
@@ -292,8 +367,9 @@ test("a creature that must follow Command: Grovel still saves against an area it
   const targetsTurn = nextTurn(ordered, CASTER);
   expectOffersWhatResolves(targetsTurn);
   const report = offeredReports(targetsTurn).find(
-    ({ subject: { areaMembershipTrigger } }) =>
-      areaMembershipTrigger.kind === "enemyTurnStartInArea",
+    ({ subject: reported }) =>
+      reported.command === "persistentAreaSaveDamageSave" &&
+      reported.areaMembershipTrigger.kind === "enemyTurnStartInArea",
   );
   if (report === undefined) throw new Error("Expected the start of the turn.");
   const hurt = requireResolved(

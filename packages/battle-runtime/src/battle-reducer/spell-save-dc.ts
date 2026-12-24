@@ -22,7 +22,7 @@ import {
   activeOngoingFeatureOccurrencesForCombatant,
   isCharacterBattleCreatureState,
   ongoingFeatureProfileForSourceKey,
-} from "./creature-state-execution.ts";
+} from "./creature-state-queries.ts";
 
 /**
  * The caster's spell save DC for the procedure that asks for the save: a

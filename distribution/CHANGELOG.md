@@ -19,11 +19,13 @@
   `savingThrowOutcome`: the creatures to protect, up to 1 plus the level the
   spell is cast at. A client has to answer it, with empty `targetIds` to protect
   none; a save outcome sent alone brings the question back. The hole's
-  `minTargets` is `0`, which was always `1` before. A protected creature must be
-  in the save outcome, succeeds with `withoutRoll: true`, and takes no damage
-  where a success halves it. Wall of Fire, Wind Wall, Moonbeam, a lasting spell's
-  later saves and a spell with a single target don't offer the choice yet, and a
-  spell a glyph releases has none (ASSUMPTIONS A164).
+  `minTargets` is `0`, which was always `1` before. A choice outside the hole's
+  `choices`, a repeated one or too many are refused, and the question stays
+  open. A protected creature the spell affects succeeds with `withoutRoll:
+true`, and takes no damage where a success halves it; one the save outcome
+  doesn't name changes nothing. Wall of Fire, Wind Wall, Moonbeam, a lasting
+  spell's later saves and a spell with a single target don't offer the choice
+  yet, and a spell a glyph releases has none (ASSUMPTIONS A164).
 - A Monk of level 6 or higher has Empowered Strikes: each Unarmed Strike deals
   Force damage or its normal damage type. Discovery offers one act for each type
   on the Attack action, the Martial Arts Bonus Action and Flurry of Blows, and
@@ -58,6 +60,10 @@
   text says which creature and which moment it reports. `discoverBattleActs`
   lists these acts for an SDK host too. The report is also taken before a
   creature follows Command's order.
+- Fixed: Sleet Storm's and Stinking Cloud's saves were not offered as acts
+  either, and are now (`persistentAreaSaveCompositeSave`). A creature moved into
+  Web or Sleet Storm on another creature's turn makes its save then; the battle
+  refused that save until now (ASSUMPTIONS A147).
 - Wind Wall joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage` with the new `hazard` kind
   `deflectingWindAfterAppearance`. Its cast takes the table's wall
@@ -84,6 +90,11 @@
 - Fixed: a battle no longer becomes impossible to load when the target of the
   Allosaurus's granted Bite leaves it, or when a wound or a spell's restraint
   ends while a creature holds a readied action against it.
+- Fixed: a Reaction offered during a monster's Multiattack can be taken. Shield,
+  Hellish Rebuke, Counterspell, Retaliation, an Opportunity Attack and a readied
+  response were offered there and then refused, while the monster still had
+  attacks left. The Multiattack goes on afterwards. `reportReadyTrigger` is taken
+  there too.
 - Fixed: a battle goes on when Haste runs out on the creature that acts first in
   Initiative. The turn kept the additional action of the spell that had ended,
   and `end_turn` failed. A Slow that ran out there still kept that turn to either
@@ -337,6 +348,9 @@
 - A Reaction attack that asks for a damage roll or another answer after its attack
   roll keeps that roll. An answer used to be refused when the hit had already
   changed how the target is attacked, as when it knocked the target Prone.
+- After a Reaction to an attack's hit, the attack's next question comes with the
+  battle as it was before the hit. What the hit does, such as the Prone
+  condition, shows once the attack is over, and happens once.
 
 - Stat Block attacks that deal a second printed amount in one circumstance run
   ("5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is

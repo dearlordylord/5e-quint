@@ -99,7 +99,7 @@ import {
 } from "./battle-reducer/metamagic-support.ts";
 import {
   resolveAreaSaveMetamagicFills,
-  saveMetamagicSelectionState,
+  spellSaveSelectionState,
 } from "./battle-reducer/spells-resolve-save-gates.ts";
 import { supportedSpellActs } from "./battle-reducer/spells-profiles.ts";
 import { battleContinuationFillEquals } from "./battle-reducer/battle-fill-equality.ts";
@@ -4285,7 +4285,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
     );
 
     expect(
-      saveMetamagicSelectionState({
+      spellSaveSelectionState({
         state: session.state,
         actorId: wizardId,
         invocation,

@@ -21,6 +21,10 @@ import type {
 import { spellSaveProtectedCreatures } from "../character-execution-queries.ts";
 import type { CombatantId } from "../identity.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
+import {
+  magicalEffectTargetsInterdictionMessage,
+  SPELL_MAGICAL_EFFECT_SOURCE,
+} from "./magic-suppression-magical-effect-interdiction.ts";
 import { spellInvocationEffectiveSpellLevel } from "./spells-effective-level.ts";
 
 /** A caster feature's protection for one cast, and how many it protects. */
@@ -54,9 +58,25 @@ export function spellSaveProtectedCreaturesHoleId(invocation: {
   );
 }
 
+/** The other creatures on the battlefield that a spell can affect. */
+function creaturesTheSpellCanAffect(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly CombatantId[] {
+  return combatantIdsOnBattlefield(state).filter(
+    (targetId) =>
+      targetId !== actorId &&
+      magicalEffectTargetsInterdictionMessage({
+        state,
+        source: SPELL_MAGICAL_EFFECT_SOURCE,
+        targetIds: [targetId],
+      }) === null,
+  );
+}
+
 /**
  * The caster chooses none or up to the feature's count of the other creatures
- * the spell affects. The table rules which of them the caster can see; the
+ * the spell can affect. The table rules which of them the caster can see; the
  * save outcome later names which ones the spell affects.
  */
 export function spellSaveProtectedCreaturesHole(
@@ -76,26 +96,20 @@ export function spellSaveProtectedCreaturesHole(
     minTargets: 0,
     maxTargets: protection.maxCreatures,
     spatialTargeting: { kind: "individualTargets" },
-    choices: combatantIdsOnBattlefield(state).filter(
-      (targetId) => targetId !== actorId,
-    ),
+    choices: creaturesTheSpellCanAffect(state, actorId),
     requiresTableSpatialFact: true,
   };
 }
 
-/** Why the chosen creatures can't be protected, or null when they can. */
-export function spellSaveProtectedCreaturesSelectionIssue(input: {
-  readonly actorId: CombatantId;
-  readonly protection: SpellSaveProtectedCreaturesForCast;
-  readonly targetIds: readonly CombatantId[];
-}): string | null {
-  if (input.targetIds.length > input.protection.maxCreatures) {
-    return "Protected creatures must number at most 1 plus the spell's level.";
-  }
-  if (new Set(input.targetIds).size !== input.targetIds.length) {
-    return "Protected creatures must not repeat.";
-  }
-  return input.targetIds.includes(input.actorId)
-    ? "Protected creatures must be creatures other than the caster."
-    : null;
+/** Why the chosen creatures don't answer the question, or null when they do. */
+export function spellSaveProtectedCreaturesSelectionIssue(
+  { minTargets, maxTargets, choices }: BattleSpellTargetListHole,
+  targetIds: readonly CombatantId[],
+): string | null {
+  return targetIds.length >= minTargets &&
+    targetIds.length <= maxTargets &&
+    new Set(targetIds).size === targetIds.length &&
+    targetIds.every((targetId) => choices.includes(targetId))
+    ? null
+    : `Choose ${minTargets} to ${maxTargets} different creatures from: ${choices.join(", ") || "none"}.`;
 }
