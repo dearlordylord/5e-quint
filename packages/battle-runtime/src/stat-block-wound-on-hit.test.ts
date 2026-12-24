@@ -7,6 +7,7 @@
 // after 1 minute, after a spell restores Hit Points to the target, or after the
 // target or a creature within 5 feet of it takes an action to stanch the wound,
 // doing so by succeeding on a DC 12 Wisdom (Medicine) check."
+import { ATTACK_ONCE_OR_DASH_DISENGAGE_HIDE_UTILIZE_ACTION_RESTRICTION } from "@dnd/shared-algebras/action-economy-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { Hp } from "@dnd/shared/types";
 import { Schema } from "effect";
@@ -17,6 +18,7 @@ import { applyHpHealing } from "./battle-reducer/damage-apply.ts";
 import { applyLinkedSpellSelfHealing } from "./battle-reducer/spells-damage-fills.ts";
 import { applySpellHpHealing, woundEffects } from "./battle-reducer/wounds.ts";
 import {
+  actionSurgeResource,
   battleId,
   battleResolutionHolesForTest,
   characterSeed,
@@ -626,6 +628,58 @@ describe("battle runtime: stanching a wound", () => {
       ),
     ).toBe(false);
     expectNoLoss(toDevilsTurn(closed));
+  });
+
+  test("Action Surge's action stanches it too, but not an action limited to a list", () => {
+    const turn = fightersTurn(
+      afterGlaive(beardedDevil({ resources: [actionSurgeResource()] })),
+      5,
+    );
+    const dodged = requireResolved(
+      resolveBattleSubject({
+        state: turn,
+        subject: { tag: "action", actorId: fighterId, action: "dodge" },
+        fills: [],
+      }),
+    ).state;
+    const surge = discoverBattleActCandidates(dodged).find(
+      ({ subject }) => subject.tag === "unitFeature",
+    );
+    if (surge === undefined) throw new Error("Expected Action Surge.");
+    const surged = requireResolved(
+      resolveBattleSubject({
+        state: dodged,
+        subject: surge.subject,
+        fills: [],
+      }),
+    ).state;
+    const closed = requireResolved(stanched(surged, STANCH_DC)).state;
+    const hasted: BattleState = {
+      ...dodged,
+      currentTurnResources: {
+        ...dodged.currentTurnResources,
+        actionResources: [
+          {
+            kind: "action",
+            source: "spellEffect",
+            sourceEffectRef: wound(turn).effectRef,
+            restriction:
+              ATTACK_ONCE_OR_DASH_DISENGAGE_HIDE_UTILIZE_ACTION_RESTRICTION,
+          },
+        ],
+      },
+    };
+
+    expect(stanchActs(dodged)).toEqual([]);
+    expect(isWounded(closed)).toBe(false);
+    expect(closed.currentTurnResources.actionResources).toEqual([]);
+    expect(stanchActs(hasted)).toEqual([]);
+    expect(
+      discoverBattleActCandidates(hasted).some(
+        ({ subject }) =>
+          subject.tag === "action" && subject.action === "disengage",
+      ),
+    ).toBe(true);
   });
 
   /** The devil's next turn, with the Rogue ready to stanch the wound. */

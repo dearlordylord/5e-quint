@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.WOUND_ON_HIT
 // The action to stanch a wound, by the wounded creature or by one within 5 feet
 // of it (ASSUMPTIONS A124).
+import { spendUnlistedAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { Result } from "effect";
 import type {
   BattleAbilityCheckSpatialFact,
@@ -8,7 +9,6 @@ import type {
   StanchWoundBattleResolutionInput,
 } from "../battle-state-execution.ts";
 import { abilityCheckFill } from "./attack-resolution.ts";
-import { spendTurnAction } from "./battle-discovery.ts";
 import { stanchWoundSkillCheck } from "./hole-helpers.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
@@ -48,7 +48,7 @@ export function resolveStanchWound(
       "A creature that stanches another's wound must be within 5 feet of it by table-supplied fact.",
     );
   }
-  const spent = spendTurnAction(state.currentTurnResources);
+  const spent = spendUnlistedAction(state.currentTurnResources);
   if (Result.isFailure(spent)) {
     return invalidResult(
       state,

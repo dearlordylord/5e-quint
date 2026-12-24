@@ -5,6 +5,7 @@
 import {
   canSpendMovement,
   markMovementSpentForMovementActionBonusActionExclusion,
+  spendUnlistedAction,
 } from "@dnd/shared-algebras/action-economy-algebra";
 import { movementFeet } from "@dnd/shared/types";
 import { Match, Result } from "effect";
@@ -18,7 +19,6 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleAttachment } from "./attachments.ts";
 import { abilityCheckFill } from "./attack-resolution.ts";
-import { spendTurnAction } from "./battle-discovery.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import {
   canDetachByAction,
@@ -180,7 +180,7 @@ function battleAfterDetachAction(
   attachment: BattleAttachment,
   detached: boolean,
 ): BattleResolutionResult {
-  const spent = spendTurnAction(state.currentTurnResources);
+  const spent = spendUnlistedAction(state.currentTurnResources);
   if (Result.isFailure(spent)) {
     return invalidResult(
       state,

@@ -2138,6 +2138,32 @@ describe("battle runtime: Sleep", () => {
     }
   });
 
+  test("Sleep shake-awake can take the action Action Surge gives", () => {
+    const state = battleAfterFailedSleepInitialSave({
+      battle: "battle-sleep-shake-awake-action-surge",
+    });
+    const surged: BattleState = {
+      ...state,
+      currentTurnResources: {
+        ...state.currentTurnResources,
+        actionResources: [
+          {
+            kind: "action",
+            source: "unit",
+            sourceOwnerId: fighterId,
+            sourceProcedureRef:
+              battleProcedureExecutionRefForTest("action-surge"),
+            restriction: { kind: "exclude", actions: ["magic"] },
+          },
+        ],
+      },
+    };
+    const shaken = shakeAwakeGoblinFromSleep(surged);
+
+    expect(shaken.combatants.get(goblinId)?.activeEffects).toEqual([]);
+    expect(shaken.currentTurnResources.actionResources).toEqual([]);
+  });
+
   test("Sleep cannot be readied through direct reducer input", () => {
     const session = startBattleSessionRight({
       battleId: battleId("battle-sleep-ready-rejected"),

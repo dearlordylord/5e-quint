@@ -72,6 +72,7 @@ import {
   canSpendBonusAction,
   canSpendMovement,
   canSpendUnarmedStrikeActionResource,
+  canSpendUnlistedAction,
   spendActionResourceAtIndex,
 } from "@dnd/shared-algebras/action-economy-algebra";
 import {
@@ -981,7 +982,7 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...helpAbilityCheckActCandidates(state, actorId));
   if (
     combatantCanTakeActions(state, state.combatants.get(actorId)) &&
-    hasTurnActionResource(state.currentTurnResources) &&
+    canSpendUnlistedAction(state.currentTurnResources) &&
     conditionShakeTargetChoices(state, actorId, "within5Feet").length > 0
   ) {
     acts.push({
@@ -997,7 +998,7 @@ function discoverBattleActsWithoutRouteEvents(
   }
   if (
     combatantCanTakeActions(state, state.combatants.get(actorId)) &&
-    hasTurnActionResource(state.currentTurnResources) &&
+    canSpendUnlistedAction(state.currentTurnResources) &&
     conditionShakeTargetChoices(state, actorId, "physicalReach").length > 0
   ) {
     acts.push({
@@ -2659,7 +2660,7 @@ export function subjectAllowedDuringStatBlockMultiattackDispatch(
   );
 }
 
-/** Whether the actor still has its turn's action, for one that ends an effect. */
+/** Whether the actor still has an action for one that ends an effect. */
 function actorCanTakeEffectEndingAction(
   state: BattleState,
   actorId: CombatantId,
@@ -2667,7 +2668,7 @@ function actorCanTakeEffectEndingAction(
   return (
     combatantCanTakeActions(state, state.combatants.get(actorId)) &&
     !actorHasStatBlockMultiattackActionResource(state, actorId) &&
-    hasTurnActionResource(state.currentTurnResources)
+    canSpendUnlistedAction(state.currentTurnResources)
   );
 }
 

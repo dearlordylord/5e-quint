@@ -13,6 +13,7 @@ import { describe, expect, test } from "vitest";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { creatureIsBurning } from "./battle-reducer/burning.ts";
 import {
+  actionSurgeResource,
   attackRollFill,
   battleId,
   battleObjectId,
@@ -466,6 +467,36 @@ describe("battle runtime: extinguishing a fire", () => {
         "invalid",
       );
     }
+  });
+
+  test("Action Surge's action puts it out too", () => {
+    const turn = fightersTurn(
+      burnt(battle("fire_elemental", { resources: [actionSurgeResource()] })),
+      3,
+    );
+    const dodged = requireResolved(
+      resolveBattleSubject({
+        state: turn,
+        subject: { tag: "action", actorId: fighterId, action: "dodge" },
+        fills: [],
+      }),
+    ).state;
+    const surge = discoverBattleActCandidates(dodged).find(
+      ({ subject }) => subject.tag === "unitFeature",
+    );
+    if (surge === undefined) throw new Error("Expected Action Surge.");
+    const surged = requireResolved(
+      resolveBattleSubject({
+        state: dodged,
+        subject: surge.subject,
+        fills: [],
+      }),
+    ).state;
+    const out = done(surged, "extinguishFire");
+
+    expect(offers(dodged, "extinguishFire")).toEqual([]);
+    expect(isBurning(out)).toBe(false);
+    expect(out.currentTurnResources.actionResources).toEqual([]);
   });
 
   test("it asks for nothing, so it takes no fills", () => {

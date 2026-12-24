@@ -2,6 +2,7 @@
 // The two ways a creature stops burning: its own action, and a table ruling that
 // the fire was doused, submerged, or suffocated (ASSUMPTIONS A144).
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { spendUnlistedAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { Result } from "effect";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type {
@@ -9,7 +10,6 @@ import type {
   BattleResolutionResult,
   ExtinguishFireBattleResolutionInput,
 } from "../battle-state-execution.ts";
-import { spendTurnAction } from "./battle-discovery.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
 import { creatureWithFireOut } from "./burning.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-hit-point-state.ts";
@@ -31,7 +31,7 @@ export function resolveExtinguishFire(
     );
   }
   const actor = state.combatants.get(subject.actorId);
-  const spent = spendTurnAction(state.currentTurnResources);
+  const spent = spendUnlistedAction(state.currentTurnResources);
   if (
     actor === undefined ||
     !fireCanBeExtinguishedBy(state, actor) ||
