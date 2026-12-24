@@ -170,6 +170,10 @@ export class ActionJournalRun {
     this.toRun = toRun;
   }
 
+  get battleBefore(): BattleState {
+    return this.toRun.journal.before;
+  }
+
   /** How many windows the run has gone through so far. */
   get windowsPassed(): number {
     return this.passedWindows;

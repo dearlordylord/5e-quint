@@ -854,51 +854,17 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
     if (afterReduction.tag !== "needsHoles") {
       throw new Error("Expected the reduced damage to request Concentration.");
     }
-    const concentrationFrame = afterReduction.state.interruptStack.at(-1);
-    if (concentrationFrame?.kind !== "attackDamageContinuationConcentration") {
-      throw new Error("Expected an active Concentration continuation frame.");
-    }
-    const replayExecution = ReplayContinuationExecution.fromExecutionRegistry(
-      spellProcedureExecutionRegistry(),
-      () => ({
-        tag: "resolved" as const,
-        state: afterReduction.state,
-        snapshot: snapshotBattle(afterReduction.state),
-      }),
-    );
-    const routeResolvers = {
-      ...ATTACK_RESOLVERS,
-      resolveMonkFocusFlurryOfBlowsStrike: () => {
-        throw new Error("Unexpected Monk continuation resolution.");
-      },
-      resolvePactOfTheChainFamiliarReactionAttack: () => {
-        throw new Error("Unexpected Familiar continuation resolution.");
-      },
-    } satisfies BattleAttackRouteResolvers;
     expect(
-      resolveActiveInterruptContinuation({
+      resolveBattleSubject({
         state: afterReduction.state,
-        frame: concentrationFrame,
         subject: {
           tag: "runtimeCommand",
           actorId: goblinId,
           command: "endTurn",
         },
         fills: [],
-        execution: InterruptContinuationExecution.fromExecution(
-          replayExecution,
-          { resolvers: routeResolvers, battleObserverSenses: undefined },
-        ),
       }),
-    ).toMatchObject({
-      tag: "resolved",
-      result: {
-        tag: "invalid",
-        reason: "staleSubject",
-        message:
-          "Attack damage Concentration save must be resolved before other battle subjects.",
-      },
-    });
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
     const concentration = findHole(
       battleResolutionHolesForTest(afterReduction),
       "concentrationSavingThrow",
@@ -1084,7 +1050,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
       throw new Error("Expected a damage-triggered condition repeat save.");
     }
     expect(pendingRepeatSave.state.interruptStack.at(-1)?.kind).toBe(
-      "attackDamageContinuationRepeatSave",
+      "actionJournal",
     );
     const repeatSave = requireHole(pendingRepeatSave, "savingThrowOutcome");
     expect(repeatSave).toMatchObject({

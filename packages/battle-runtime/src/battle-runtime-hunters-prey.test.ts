@@ -642,9 +642,7 @@ describe("battle runtime: Hunter's Prey", () => {
     expect(horde.label).toBe("Use Horde Breaker");
     if (afterDamage.tag !== "needsHoles")
       throw new Error("Expected a retained Horde Breaker decision.");
-    expect(afterDamage.state.interruptStack.at(-1)?.kind).toBe(
-      "primaryAttackFollowUp",
-    );
+    expect(afterDamage.state.interruptStack.at(-1)?.kind).toBe("actionJournal");
     const mark = (battle: BattleState) =>
       battle.combatants
         .get(fighterId)
@@ -1647,9 +1645,7 @@ describe("battle runtime: Hunter's Prey", () => {
     }
     const hordeDamage = requireHole(afterAttackHit, "rolledDice");
     expect(afterAttackHit.state.interruptStack.at(-1)).toMatchObject({
-      kind: "followUpAttack",
-      continuation: { kind: "huntersPreyHordeBreaker" },
-      handledInterruptTrigger: "attackHit",
+      kind: "actionJournal",
     });
     expect(
       resolveBattleSubject({

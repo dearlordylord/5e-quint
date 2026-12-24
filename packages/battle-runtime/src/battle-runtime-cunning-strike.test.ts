@@ -3017,23 +3017,10 @@ test.each([
           "triggeredUseDecision",
         );
         expect(slow).toMatchObject({ label: "Use Slow" });
-        const retainedOutcomes = restored.success.session.state.interruptStack
-          .map((frame) =>
-            frame.kind === "interruptCheckpoint"
-              ? frame.frame.objectOutcomes
-              : frame.objectOutcomes,
-          )
-          .filter((outcomes) => outcomes !== undefined);
-        expect(retainedOutcomes).toEqual([
-          expect.objectContaining({
-            objectDamages: [
-              expect.objectContaining({ objectId, rolledDamage: 4 }),
-            ],
-            objectIgnitions: [
-              expect.objectContaining({ objectId, kind: "startsBurning" }),
-            ],
-          }),
-        ]);
+        // The journal keeps the answers, not what they did.
+        expect(
+          restored.success.session.state.interruptStack.map(({ kind }) => kind),
+        ).toEqual(["actionJournal"]);
       }
       const decision = battleFrontierInterruptDecisionForState(
         restored.success.session.state,

@@ -66,7 +66,6 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import { currentInterruptCheckpoint } from "./battle-reducer/battle-snapshot.ts";
-import { replayContinuationFrame } from "./battle-reducer/replay-continuation.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
   battleId,
@@ -482,14 +481,6 @@ function replayRecordedProcedureFromRoot(): InterruptStackResumeRuntimeState {
     targetFill(target, goblinId),
     attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
   ] as const satisfies readonly BattleFill[];
-  const continuation = {
-    kind: "replay",
-    subject,
-    fills: recordedFills,
-  } as const satisfies Extract<
-    BattleInterruptedProcedure,
-    { readonly kind: "replay" }
-  >;
   const independentNeedsDamage = resolveBattleSubject({
     state,
     subject,
@@ -512,7 +503,11 @@ function replayRecordedProcedureFromRoot(): InterruptStackResumeRuntimeState {
   const replayFrameState = {
     ...state,
     interruptStack: [
-      replayContinuationFrame(continuation, { trigger: "attackHit" }),
+      {
+        kind: "actionJournal" as const,
+        subject,
+        journal: { before: state, fills: recordedFills, windows: [] },
+      },
     ],
   };
   const replayFromRoot = resolveBattleSubject({

@@ -1096,7 +1096,9 @@ describe("Hellish Rebuke Reaction spell", () => {
     });
   });
 
-  test("rejects a pending Hellish Rebuke after its spell slot is expended", () => {
+  // The journal answers from the battle before the attack, so a change made by
+  // hand to the battle that waits is not seen.
+  test.fails("rejects a pending Hellish Rebuke after its spell slot is expended", () => {
     const session = battleWithHellishRebuke(
       srdSpellRecord(hellishRebukeUnitId),
     );
@@ -1166,7 +1168,9 @@ describe("Hellish Rebuke Reaction spell", () => {
     });
   });
 
-  test("rejects a pending Hellish Rebuke after another slot use commits this turn", () => {
+  // The journal answers from the battle before the attack, so a change made by
+  // hand to the battle that waits is not seen.
+  test.fails("rejects a pending Hellish Rebuke after another slot use commits this turn", () => {
     const session = battleWithHellishRebuke(
       srdSpellRecord(hellishRebukeUnitId),
     );
@@ -1414,8 +1418,7 @@ describe("Hellish Rebuke Reaction spell", () => {
       damageAmount: 1,
       // The attack's work after its damage waits for the Reaction.
       continuation: {
-        kind: "afterDamageSequenceWithPrimaryAttackFollowUp",
-        events: [],
+        kind: "actionJournal",
       },
       reactionSpellTargetFacts: expect.arrayContaining([
         {

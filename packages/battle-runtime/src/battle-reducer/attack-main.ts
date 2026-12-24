@@ -2759,7 +2759,7 @@ function resolveSelectedAttackAfterHitWindow<
   brutalStrikePending,
   brutalStrikeSupportSelection,
   settleDamage,
-  rollStage,
+  rollStage: hitRollStage,
   pendingAttackDamageReductions,
 }: {
   readonly input: AttackProcedureResolutionInput;
@@ -2782,7 +2782,9 @@ function resolveSelectedAttackAfterHitWindow<
 }): BattleResolutionResult {
   let attack = settledAttack;
   const brutalStrikeSelected = brutalStrikePending !== null;
-  const { attacker, attackRolledState, hit, settled } = rollStage;
+  let rollStage = hitRollStage;
+  let { attacker, attackRolledState } = rollStage;
+  const { hit, settled } = rollStage;
   const {
     attackRoll: effectiveAttackRoll,
     criticalHit: critical,
@@ -2858,6 +2860,23 @@ function resolveSelectedAttackAfterHitWindow<
     : orderedUses;
   if (hitUses.tag === "invalid")
     return invalidResult(input.state, "invalidFill", hitUses.message);
+  const stateAfterWindow = damageSpellCast.passedWindow
+    ? damageSpellCast.state
+    : orderedUses.stateAfterWindow;
+  if (stateAfterWindow !== undefined) {
+    // The damage reads the attacker and the target as the last window in the
+    // hit's order left them, not as the roll did.
+    const now = attackRollStageOfResumedHit({
+      input: { ...input, state: stateAfterWindow },
+      attack,
+      attackerId,
+      target: requireCurrentAttackParticipant(stateAfterWindow, target),
+      settled: { ...settled, hit: true },
+    });
+    if (now.tag !== "rolled") return now;
+    rollStage = now;
+    ({ attacker, attackRolledState } = now);
+  }
   const spellWeaponDamageRiders = spellWeaponDamageRidersWithHitSpell(
     settledSpellWeaponDamageRiders,
     damageSpellCast.damage,
@@ -4174,10 +4193,18 @@ function resolveAttackHitUsesWithFollowUpAttacks(
     readonly fillSet: ParsedAttackFillSet;
     readonly order: AttackHitOrder<TriggeredUseReactionWindow>;
   },
-): Exclude<
-  ReturnType<typeof resolveAttackHitUses<TriggeredUseReactionWindow>>,
-  { readonly tag: "useDoneAfterWindow" }
-> {
+):
+  | (Extract<
+      ReturnType<typeof resolveAttackHitUses<TriggeredUseReactionWindow>>,
+      { readonly tag: "ok" }
+    > & {
+      /** The battle as the last window in the order left it. */
+      readonly stateAfterWindow?: BattleState;
+    })
+  | Exclude<
+      ReturnType<typeof resolveAttackHitUses<TriggeredUseReactionWindow>>,
+      { readonly tag: "useDoneAfterWindow" | "ok" }
+    > {
   const { subject, fillSet, ...uses } = input;
   const result = resolveAttackHitUsesOnce(input, uses);
   if (result.tag !== "useDoneAfterWindow") return result;
@@ -4195,7 +4222,11 @@ function resolveAttackHitUsesWithFollowUpAttacks(
     },
   });
   return rest.tag === "ok"
-    ? { ...rest, shovePushes: [...shovePushes, ...rest.shovePushes] }
+    ? {
+        ...rest,
+        shovePushes: [...shovePushes, ...rest.shovePushes],
+        stateAfterWindow: rest.stateAfterWindow ?? state,
+      }
     : rest;
 }
 
@@ -6641,7 +6672,8 @@ function followUpAttackInput(
   const fillSet = attackFillSet(
     input.fills,
     battleAttackHostParticipantId(input.subject),
-    input.state,
+    // The answers were asked for in the battle before the action.
+    input.journalRun?.battleBefore ?? input.state,
     false,
     procedure === "huntersPreyHordeBreaker"
       ? { hordeBreakerTacticalMasterAllowed: true }

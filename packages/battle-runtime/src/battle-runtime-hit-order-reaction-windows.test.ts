@@ -731,7 +731,7 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
     expect(declined.state.interruptStack).toEqual([]);
   });
 
-  test("restoring a saved window refuses hit order progress that its attack's fills do not order before the damage", () => {
+  test("restoring a saved window refuses a journal without one of its attack's answers", () => {
     const hit = stunningStrikeHit();
     const window = settleBattleRuntimeTransaction({
       session: monkSessionWithReadiedRay(),
@@ -756,22 +756,18 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
     ).toBe(true);
 
     const corrupted = structuredClone(saved.success);
-    const progress = corrupted.sessions
+    const [journal] = corrupted.sessions
       .flatMap(({ state }) => state.interruptStack)
       .flatMap((entry) =>
         entry.kind === "interruptCheckpoint" &&
-        entry.frame.continuation.kind === "replay" &&
-        entry.frame.continuation.attackHitOrderProgress !== undefined
-          ? [entry.frame.continuation.attackHitOrderProgress]
+        entry.frame.continuation.kind === "actionJournal"
+          ? [entry.frame.continuation.journal]
           : [],
-      )[0];
-    if (progress === undefined)
-      throw new Error("Expected the saved hit's order progress.");
-    Reflect.set(progress.resumeAfter, "useRef", "not-a-use-in-the-order");
-    expect(restoreBattleRuntimeContinuation(corrupted)).toEqual(
-      Result.fail(
-        "Saved hit's order progress does not belong to its attack's fills.",
-      ),
+      );
+    if (journal === undefined) throw new Error("Expected the saved journal.");
+    Reflect.set(journal, "fills", journal.fills.slice(0, -1));
+    expect(Result.isFailure(restoreBattleRuntimeContinuation(corrupted))).toBe(
+      true,
     );
   });
 });

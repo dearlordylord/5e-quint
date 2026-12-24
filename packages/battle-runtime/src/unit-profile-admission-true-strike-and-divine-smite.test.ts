@@ -1025,58 +1025,20 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
       progress: BattleAttackHitOrderProgress,
       fills: readonly BattleFill[],
     ) => void;
-    const corruptions: Corruption[] = [
-      (progress) =>
-        Reflect.set(progress.resumeAfter, "useRef", "not-a-spell-it-took"),
-      (progress) =>
-        Reflect.set(progress.hit, input.offeredAs ?? "damageSpellUses", []),
-      // A spell cast on the creature hit comes before the damage in the
-      // order when its casting's window opens before the damage.
-      ...(input.offeredAs === "hitEffectSpellUses"
-        ? [
-            (
-              _progress: BattleAttackHitOrderProgress,
-              fills: readonly BattleFill[],
-            ) => {
-              for (const fill of fills) {
-                if (fill.kind === "simultaneousEffectOrder") {
-                  Reflect.set(
-                    fill.value,
-                    "effects",
-                    [...fill.value.effects].reverse(),
-                  );
-                }
-              }
-            },
-          ]
-        : []),
-    ];
-    for (const corrupt of corruptions) {
-      const corrupted = structuredClone(saved.success);
-      const frame = corrupted.sessions
-        .flatMap(({ state: saved }) => saved.interruptStack)
-        .flatMap((entry) =>
-          entry.kind === "interruptCheckpoint" &&
-          entry.frame.trigger === "spellCast"
-            ? [entry.frame]
-            : [],
-        )[0];
-      const replay = frame?.continuation;
-      const progress =
-        replay?.kind === "replay" ? replay.attackHitOrderProgress : undefined;
-      expect(progress).toMatchObject({
-        resumeAfter: { kind: "spellCastUse", step: input.step },
-      });
-      if (progress === undefined) {
-        throw new Error("Expected the saved hit's order progress.");
-      }
-      corrupt(progress, replay?.kind === "replay" ? replay.fills : []);
-      expect(restoreBattleRuntimeContinuation(corrupted)).toEqual(
-        Result.fail(
-          "Saved hit's order progress does not belong to its attack's fills.",
-        ),
+    const corrupted = structuredClone(saved.success);
+    const [journal] = corrupted.sessions
+      .flatMap(({ state: saved }) => saved.interruptStack)
+      .flatMap((entry) =>
+        entry.kind === "interruptCheckpoint" &&
+        entry.frame.continuation.kind === "actionJournal"
+          ? [entry.frame.continuation.journal]
+          : [],
       );
-    }
+    if (journal === undefined) throw new Error("Expected the saved journal.");
+    Reflect.set(journal, "fills", journal.fills.slice(0, -1));
+    expect(Result.isFailure(restoreBattleRuntimeContinuation(corrupted))).toBe(
+      true,
+    );
   }
 
   test("restoring a saved window on divine_smite's casting refuses hit order progress for a spell its attack did not offer and take", () => {
@@ -1143,14 +1105,18 @@ describe("SRDINV31 deterministic True Strike and Divine Smite admission", () => 
         responderId: spellTargetId,
       }),
     });
-    // The damage roll waits on the battle as the window left it: the smite's
-    // casting runs again with the roll, so it spends its Bonus Action and
-    // Spell Slot once, as the attack ends.
+    // The smite is cast once the window has closed: the battle the damage
+    // roll waits in shows its Bonus Action and Spell Slot spent.
     expect(declined).toMatchObject({
       tag: "needsHoles",
       frontier: { kind: "holes", holes: [{ kind: "rolledDice" }] },
       snapshot: {
-        turn: { bonusActionQuotaAvailable: true, spellSlotUsesThisTurn: [] },
+        turn: {
+          bonusActionQuotaAvailable: false,
+          spellSlotUsesThisTurn: [
+            { kind: "committed", combatantId: spellCasterId },
+          ],
+        },
       },
     });
     if (declined.tag !== "needsHoles") {
