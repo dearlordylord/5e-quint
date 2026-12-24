@@ -725,7 +725,6 @@ export function spellAttackSequenceHitReplay(
   const { subject } = replay;
   if (
     replay.glyphStoredSpellReleaseReplay !== undefined ||
-    replay.parentPosition !== undefined ||
     (subject.tag !== "actionSpell" && subject.tag !== "bonusActionSpell") ||
     subject.mode.tag !== "cast" ||
     subject.procedureRef !== procedureRef

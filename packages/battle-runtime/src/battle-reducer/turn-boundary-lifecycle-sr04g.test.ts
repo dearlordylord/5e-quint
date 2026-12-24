@@ -1,3 +1,4 @@
+import { withFirstJournalRun } from "./action-journal.test-support.ts";
 import { battleResolutionHolesForTest } from "../battle-runtime.test-support.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { Hp, Round } from "@dnd/shared/types";
@@ -54,11 +55,11 @@ describe("turn-boundary lifecycle SR-04G coverage", () => {
       command: "endTurn" as const,
     };
 
-    const orderFrontier = resolveEndTurnCommand({
+    const orderFrontier = resolveEndTurnCommand(withFirstJournalRun({
       state: allocated.state,
       subject,
       fills: [],
-    });
+    }));
     expect(orderFrontier.tag).toBe("needsHoles");
     if (orderFrontier.tag !== "needsHoles") return;
     const orderHole = battleResolutionHolesForTest(orderFrontier).find(
@@ -74,7 +75,7 @@ describe("turn-boundary lifecycle SR-04G coverage", () => {
       throw new Error("Expected two start-turn occurrences.");
     }
 
-    const choiceFrontier = resolveEndTurnCommand({
+    const choiceFrontier = resolveEndTurnCommand(withFirstJournalRun({
       state: allocated.state,
       subject,
       fills: [
@@ -86,7 +87,7 @@ describe("turn-boundary lifecycle SR-04G coverage", () => {
           },
         },
       ],
-    });
+    }));
     expect(choiceFrontier.tag).toBe("needsHoles");
     if (choiceFrontier.tag !== "needsHoles") return;
     const choiceHole = battleResolutionHolesForTest(choiceFrontier).find(
@@ -193,7 +194,7 @@ describe("turn-boundary lifecycle SR-04G coverage", () => {
       ],
     });
 
-    const result = resolveEndTurnCommand({
+    const result = resolveEndTurnCommand(withFirstJournalRun({
       state: allocated.state,
       subject: {
         tag: "runtimeCommand",
@@ -201,7 +202,7 @@ describe("turn-boundary lifecycle SR-04G coverage", () => {
         command: "endTurn",
       },
       fills: [],
-    });
+    }));
     expect(result.tag).toBe("resolved");
     if (result.tag !== "resolved") return;
     expect(

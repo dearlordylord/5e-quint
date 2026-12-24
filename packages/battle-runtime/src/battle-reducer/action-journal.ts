@@ -15,10 +15,12 @@ import type {
   BattleFill,
   BattleInterruptedProcedure,
   BattleJournaledActionSubject,
+  BattleJournaledTurnSubject,
   BattleObjectOutcomeAccumulation,
   BattleResolutionResult,
   BattleState,
 } from "../battle-state-execution.ts";
+import { BATTLE_JOURNALED_TURN_COMMANDS } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import { interruptDecisionFrontier, snapshotBattle } from "./battle-snapshot.ts";
 import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
@@ -75,9 +77,21 @@ export type ActionJournalWindowOutcome =
 export function journaledActionSubject(
   subject: BattleSubject,
 ): BattleJournaledActionSubject | null {
-  return subject.tag === "action" && subject.action === "attack"
+  return (subject.tag === "action" && subject.action === "attack") ||
+    isJournaledTurnSubject(subject)
     ? subject
     : null;
+}
+
+export function isJournaledTurnSubject(
+  subject: BattleSubject,
+): subject is BattleJournaledTurnSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    BATTLE_JOURNALED_TURN_COMMANDS.some(
+      (command) => command === subject.command,
+    )
+  );
 }
 
 /** The journaled action the battle waits in the middle of, if any. */
@@ -165,9 +179,42 @@ export class ActionJournalRun {
   private objectOutcomes: BattleObjectOutcomeAccumulation | undefined;
 
   private readonly toRun: ActionJournalToRun;
+  private battleNow: BattleState;
 
   constructor(toRun: ActionJournalToRun) {
     this.toRun = toRun;
+    this.battleNow = toRun.journal.before;
+  }
+
+  /**
+   * The battle as the action has brought it so far. An action that reads its
+   * battle only here can't go on with the one from before a window: a window
+   * moves this on, and nothing else holds a battle.
+   */
+  get battle(): BattleState {
+    return this.battleNow;
+  }
+
+  /** A step of the action is done and left this battle. */
+  moveTo(state: BattleState): void {
+    this.battleNow = state;
+  }
+
+  /**
+   * Lets the Reactions answer here, when `open` finds that somebody can. The
+   * battle they leave is `battle`; the call returns only what stops the action
+   * at the window, or null when the action goes on.
+   */
+  reactionsTo(
+    open: (
+      battle: BattleState,
+      continuation: ActionJournalWindowContinuation,
+    ) => BattleResolutionResult | null,
+  ): BattleResolutionResult | null {
+    const opened = open(this.battleNow, this.windowContinuation());
+    if (opened !== null && opened.tag !== "needsHoles") return opened;
+    const window = this.passWindow(opened, this.battleNow);
+    return window.tag === "stopped" ? window.result : null;
   }
 
   get battleBefore(): BattleState {
@@ -231,6 +278,7 @@ export class ActionJournalRun {
     state: BattleState,
   ): ActionJournalWindowOutcome {
     if (opened === null) {
+      this.battleNow = state;
       return { tag: "passed", state, decided: {} };
     }
     const { host, answeredIn, journal } = this.toRun;
@@ -257,6 +305,7 @@ export class ActionJournalRun {
         if (index !== answers.length - 1)
           throw new Error("A journaled window closed before its last answer.");
         this.passedWindows += 1;
+        this.battleNow = result.state;
         this.objectOutcomes = appendObjectOutcomeAccumulation(
           this.objectOutcomes,
           result,

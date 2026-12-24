@@ -21,7 +21,6 @@ import type {
   BattleInterruptedProcedure,
   BattleObjectOutcomeAccumulation,
   BattleReplayContinuationFrame,
-  BattleStartTurnOccurrenceSequenceCheckpoint,
   BattleResolutionResult,
   BattleState,
   GlyphStoredSpellReleaseReplayContext,
@@ -75,19 +74,6 @@ export function replayParentContinuationFor(
   >,
 ): ReplayParentContinuation {
   return { ...input, [replayParentContinuation]: true };
-}
-
-export function replayParentProcedureAt(
-  parent: ReplayParentContinuation,
-  position: BattleStartTurnOccurrenceSequenceCheckpoint,
-): Extract<BattleInterruptedProcedure, { readonly kind: "replay" }> {
-  return {
-    kind: "replay",
-    subject: parent.subject,
-    fills: parent.fills,
-    parentPosition: position,
-    ...optionalProperty("objectOutcomes", parent.objectOutcomes),
-  };
 }
 
 export function projectReplayChildResult(
@@ -456,7 +442,6 @@ function replayContinuationAfterSequencePart(
 ): ReplayContinuationResolutionInput["continuation"] {
   const progress = result.spellAttackSequenceProgress;
   return progress === undefined ||
-    input.continuation.parentPosition !== undefined ||
     input.continuation.glyphStoredSpellReleaseReplay !== undefined
     ? {
         ...input.continuation,
@@ -502,7 +487,6 @@ function replayInterruptRouteOptions(
     replayingInterruptedProcedure: true,
     ...handledInterruptRouteProjection(handledInterruptOccurrence),
     recordedFills: continuation.fills,
-    ...optionalProperty("replayParentPosition", continuation.parentPosition),
     ...optionalProperty(
       "spellAttackSequenceProgress",
       continuation.spellAttackSequenceProgress,

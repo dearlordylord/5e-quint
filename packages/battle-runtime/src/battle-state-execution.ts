@@ -1017,41 +1017,19 @@ export type BattleTurnStartStatus =
   | (typeof BATTLE_TURN_START_STATUSES)[number]
   | {
       readonly kind: "pendingAfterDeath";
-      readonly roundDurationCohort: BattleStartTurnOccurrenceSequenceCheckpoint["roundDurationCohort"];
+      readonly roundDurationCohort: BattleRoundDurationCohort;
     };
 
-export type BattleStartTurnOccurrenceSequenceCheckpoint = {
-  readonly kind: "startTurnOccurrenceSequence";
-  /** How the turn whose start-turn sequence this is was reached. */
-  readonly entry: BattleTurnStartEntry;
-  readonly sequence:
-    | {
-        readonly kind: "single";
-        readonly occurrenceId: BattleStartTurnOccurrenceOption["occurrenceId"];
-      }
-    | {
-        readonly kind: "ordered";
-        readonly occurrenceIds: readonly [
-          BattleStartTurnOccurrenceOption["occurrenceId"],
-          BattleStartTurnOccurrenceOption["occurrenceId"],
-          ...BattleStartTurnOccurrenceOption["occurrenceId"][],
-        ];
-      };
-  readonly sourceTurn: {
-    readonly actorId: CombatantId;
-    readonly round: RoundType;
-  };
-  /** Exact child holes completed before the current occurrence; fill values live only in the replay procedure. */
-  readonly completedPrefixHoleIds: readonly BattleHoleId[];
-  readonly roundDurationCohort: {
-    readonly activeEffectRefs: readonly BattleEffectExecutionRef[];
-    readonly lightEmitterRefs: readonly BattleEffectExecutionRef[];
-  };
-  readonly child: {
-    readonly kind: "persistentAreaTranslationSaveDamageSequence";
-    readonly effectRef: BattleEffectExecutionRef;
-    readonly targetId: CombatantId;
-  };
+/** The turn a start-turn or end-turn question belongs to. */
+export type BattleTurnSource = {
+  readonly actorId: CombatantId;
+  readonly round: RoundType;
+};
+
+/** The durations that tick at this turn boundary: those there when it began. */
+export type BattleRoundDurationCohort = {
+  readonly activeEffectRefs: readonly BattleEffectExecutionRef[];
+  readonly lightEmitterRefs: readonly BattleEffectExecutionRef[];
 };
 export type BattleSpatialMeleeSpellAttackProxyCommitCheckpoint = {
   readonly kind: "spatialMeleeSpellAttackProxyCommitApplied";
@@ -1290,9 +1268,35 @@ export type BattleActionJournalWindowDecisions = {
   readonly damageInput?: BattleAttackDamageEvent;
 };
 
-export type BattleJournaledActionSubject = Extract<
+export type BattleJournaledActionSubject =
+  | Extract<
+      BattleSubject,
+      { readonly tag: "action"; readonly action: "attack" }
+    >
+  | BattleJournaledTurnSubject;
+
+/** The commands that start a turn, or end one and start the next. */
+export const BATTLE_JOURNALED_TURN_COMMANDS = [
+  "startTurn",
+  "endTurn",
+  "executeCompelledGrovel",
+  "executeCompelledDrop",
+  "executeCompelledApproach",
+  "executeCompelledFlee",
+  "persistentAreaSaveConditionSave",
+  "persistentAreaSaveConditionEscapeSave",
+  "persistentAreaSaveCompositeSave",
+  "directionalPersistentAreaSave",
+  "movableZoneSave",
+  "movableZoneRam",
+] as const;
+
+export type BattleJournaledTurnSubject = Extract<
   BattleSubject,
-  { readonly tag: "action"; readonly action: "attack" }
+  {
+    readonly tag: "runtimeCommand";
+    readonly command: (typeof BATTLE_JOURNALED_TURN_COMMANDS)[number];
+  }
 >;
 
 /** A journaled action waiting on a question of its own after a Reaction window. */
@@ -1318,7 +1322,6 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
         readonly kind: "replay";
         readonly subject: BattleSubject;
         readonly fills: readonly BattleFill[];
-        readonly parentPosition?: never;
         readonly glyphStoredSpellReleaseReplay?: never;
         readonly attackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
@@ -1329,25 +1332,11 @@ export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
       }
     | {
         readonly kind: "replay";
-        readonly subject: BattleSubject;
-        readonly fills: readonly BattleFill[];
-        readonly parentPosition: BattleStartTurnOccurrenceSequenceCheckpoint;
-        readonly glyphStoredSpellReleaseReplay?: never;
-        readonly attackDamageReductions?: never;
-        readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
-        readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
-        readonly siphoningSpellCastCommitCheckpoint?: never;
-        readonly spellAttackSequenceProgress?: never;
-        readonly attackHitOrderProgress?: never;
-      }
-    | {
-        readonly kind: "replay";
         readonly subject: Extract<
           BattleSubject,
           { readonly tag: "actionSpell" }
         >;
         readonly fills: readonly BattleFill[];
-        readonly parentPosition?: never;
         readonly glyphStoredSpellReleaseReplay: GlyphStoredSpellReleaseReplayContext;
         readonly attackDamageReductions?: never;
         readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
@@ -1841,7 +1830,6 @@ export type BattleAttackHitReplayCheckpoint = Extract<
     BattleInterruptedProcedure,
     {
       readonly kind: "replay";
-      readonly parentPosition?: never;
       readonly glyphStoredSpellReleaseReplay?: never;
     }
   >;
@@ -11143,7 +11131,6 @@ export type BattleInterruptRouteOptions =
       readonly handledInterruptTrigger?: BattleInterruptTrigger;
       readonly handledInterruptOccurrence?: never;
       readonly recordedFills?: never;
-      readonly replayParentPosition?: never;
       readonly pendingAttackDamageReductions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
       readonly siphoningSpellCastCommitCheckpoint?: never;
@@ -11154,7 +11141,6 @@ export type BattleInterruptRouteOptions =
       readonly replayingInterruptedProcedure: true;
       /** The answers the interrupted procedure had accepted before its window. */
       readonly recordedFills?: readonly BattleFill[];
-      readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
       readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
@@ -11166,7 +11152,6 @@ export type BattleInterruptConsumerOptions =
   | {
       readonly replayingInterruptedProcedure?: never;
       readonly handledInterruptTrigger?: BattleInterruptTrigger;
-      readonly replayParentPosition?: never;
       readonly pendingAttackDamageReductions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
       readonly siphoningSpellCastCommitCheckpoint?: never;
@@ -11176,7 +11161,6 @@ export type BattleInterruptConsumerOptions =
   | {
       readonly replayingInterruptedProcedure: true;
       readonly handledInterruptTrigger: BattleInterruptTrigger;
-      readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: BattleSpatialMeleeSpellAttackProxyCommitCheckpoint;
       readonly siphoningSpellCastCommitCheckpoint?: BattleSiphoningSpellCastCommitCheckpoint;

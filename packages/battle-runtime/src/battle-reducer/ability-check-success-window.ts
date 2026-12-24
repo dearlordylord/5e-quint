@@ -141,15 +141,12 @@ function abilityCheckSucceededContinuation(
   if (options.replayingInterruptedProcedure !== true) {
     return { kind: "replay", subject: input.subject, fills: input.fills };
   }
-  const replay = {
+  return {
     kind: "replay" as const,
     subject: input.subject,
     fills: input.fills,
     ...optionalProperty("objectOutcomes", options.objectOutcomes),
   };
-  return options.replayParentPosition === undefined
-    ? replay
-    : { ...replay, parentPosition: options.replayParentPosition };
 }
 
 /**

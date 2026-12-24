@@ -791,7 +791,6 @@ export function interruptedProcedureSupportsAttackDamageChanges(
   BattleInterruptedProcedure,
   | {
       readonly kind: "replay";
-      readonly parentPosition?: never;
       readonly glyphStoredSpellReleaseReplay?: never;
     }
   | { readonly kind: "actionJournal" }
@@ -799,7 +798,6 @@ export function interruptedProcedureSupportsAttackDamageChanges(
   return (
     procedure.kind === "actionJournal" ||
     (procedure.kind === "replay" &&
-      procedure.parentPosition === undefined &&
       procedure.glyphStoredSpellReleaseReplay === undefined)
   );
 }

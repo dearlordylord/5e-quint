@@ -53,7 +53,6 @@ import type {
   BattleResolutionInput,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
-  BattleStartTurnOccurrenceSequenceCheckpoint,
   BattleSavingThrowOutcome,
   BattleSavingThrowOutcomeValue,
   BattleSpellAreaChoice,
@@ -75,7 +74,8 @@ import {
 } from "./fill-hole-protocol.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
-import { invalidResult } from "./result-helpers.ts";
+import type { ActionJournalRun } from "./action-journal.ts";
+import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { combatantCanTakeActions } from "./creature-state-execution.ts";
@@ -179,12 +179,19 @@ const PERSISTENT_SPATIAL_SPELL_PROCEDURE_COMMANDS = [
 type PersistentSpatialSpellProcedureCommand =
   (typeof PERSISTENT_SPATIAL_SPELL_PROCEDURE_COMMANDS)[number];
 
-type PersistentSpatialReplayRoute = {
+type PersistentSpatialRun = {
+  /** The run of the command, for one that asks for a save with Reactions to it. */
+  readonly journalRun: ActionJournalRun;
+  /** Its second part: the Reactions to its failed save are over. */
+  readonly reactionsOver?: true;
+};
+
+/** A report's own replay after a window: the failed save it has handled. */
+type PersistentAreaReportReplayRoute = {
   readonly handledSaveFailedOccurrence?: Extract<
     BattleHandledInterruptOccurrence,
     { readonly trigger: "saveFailed" }
   >;
-  readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
 };
 
 type PersistentSpatialSpellProcedureSubject = Extract<
@@ -213,7 +220,7 @@ type MovablePersistentAreaSaveSubject = Extract<
   { readonly trigger: BattleDirectedRepositionPersistentAreaSaveDamageTrigger }
 >;
 
-type PersistentSpatialSaveFailedReplaySubject = Extract<
+export type PersistentSpatialSaveFailedReplaySubject = Extract<
   PersistentSpatialSpellProcedureSubject,
   {
     readonly command:
@@ -242,48 +249,92 @@ function persistentSpatialReplayEffectRef(
   );
 }
 
-function maybeOpenPersistentSpatialSaveFailedReplayInterrupt(input: {
-  readonly state: BattleState;
-  readonly outcome: BattleSavingThrowOutcome;
-  readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly replaySubject: PersistentSpatialSaveFailedReplaySubject;
-  readonly replayFills: readonly BattleFill[];
-  readonly handledSaveFailedOccurrence:
-    | Extract<
-        BattleHandledInterruptOccurrence,
-        { readonly trigger: "saveFailed" }
-      >
-    | undefined;
-  readonly replayParentPosition:
-    | BattleStartTurnOccurrenceSequenceCheckpoint
-    | undefined;
-}): Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> | null {
-  if (input.outcome.succeeded) {
-    return null;
-  }
-  const effectRef = persistentSpatialReplayEffectRef(input.replaySubject);
-  const handledThisOccurrence =
-    input.handledSaveFailedOccurrence?.targetId === input.outcome.targetId &&
-    input.handledSaveFailedOccurrence.sourceProcedureRef ===
-      input.sourceProcedureRef &&
-    input.handledSaveFailedOccurrence.effectRef === effectRef;
-  return maybeOpenInterruptWindow(
-    input.state,
-    {
-      trigger: "saveFailed",
-      targetId: input.outcome.targetId,
-      sourceProcedureRef: input.sourceProcedureRef,
-      effectRef,
-      continuation: {
-        kind: "replay",
-        subject: input.replaySubject,
-        fills: input.replayFills,
-        ...(input.replayParentPosition === undefined
-          ? {}
-          : { parentPosition: input.replayParentPosition }),
+/**
+ * The Reactions to a save the area's command asked for. Null when nobody
+ * reacts and the command goes on as it was. Otherwise the command's result:
+ * what stops it at the window, or, once the window is over, its second part,
+ * read again from the battle the Reactions left (`goOn`), or what is left of it
+ * when they ended the area.
+ */
+function resultAfterSaveFailedReactions<
+  Input extends BattleResolutionInputForSubject<PersistentSpatialSaveFailedReplaySubject> &
+    PersistentSpatialRun,
+>(
+  input: Input,
+  save: {
+    readonly outcome: BattleSavingThrowOutcome;
+    readonly holeId: BattleHole["holeId"];
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  },
+  goOn: (input: Input) => BattleResolutionResult,
+): BattleResolutionResult | null {
+  if (save.outcome.succeeded || input.reactionsOver === true) return null;
+  const { journalRun: run, subject } = input;
+  const effectRef = persistentSpatialReplayEffectRef(subject);
+  const windowsBefore = run.windowsPassed;
+  run.moveTo(input.state);
+  const stopped = run.reactionsTo((battle, continuation) =>
+    maybeOpenInterruptWindow(
+      battle,
+      {
+        trigger: "saveFailed",
+        targetId: save.outcome.targetId,
+        sourceProcedureRef: save.sourceProcedureRef,
+        effectRef,
+        continuation,
       },
-    },
-    handledThisOccurrence ? "saveFailed" : undefined,
+      undefined,
+    ),
+  );
+  if (stopped !== null) return stopped;
+  if (run.windowsPassed === windowsBefore) return null;
+  return [...run.battle.combatants.values()].some(({ activeEffects }) =>
+    activeEffects.some((effect) => effect.effectRef === effectRef),
+  )
+    ? goOn({ ...input, state: run.battle, reactionsOver: true })
+    : resultWithoutEndedArea(input, save.holeId);
+}
+
+/** What is left of the command once a Reaction ended its area. */
+function resultWithoutEndedArea(
+  input: BattleResolutionInputForSubject<PersistentSpatialSaveFailedReplaySubject> &
+    PersistentSpatialRun,
+  saveHoleId: BattleHole["holeId"],
+): BattleResolutionResult {
+  const { battle } = input.journalRun;
+  if (areaCommandEndsTurn(input.subject)) {
+    return resolveDelegatedEndTurnCommand(input, {
+      state: battle,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: input.subject.actorId,
+        command: "endTurn",
+      },
+      fills: input.fills.filter(({ holeId }) => holeId !== saveHoleId),
+    });
+  }
+  const spent =
+    input.subject.command === "movableZoneRam"
+      ? spendActivationResource(battle.currentTurnResources, {
+          kind: "bonusAction",
+        })
+      : null;
+  return resolvedResult(
+    spent !== null && Result.isSuccess(spent)
+      ? { ...battle, currentTurnResources: spent.success }
+      : battle,
+  );
+}
+
+function areaCommandEndsTurn(
+  subject: PersistentSpatialSaveFailedReplaySubject,
+): boolean {
+  return (
+    subject.command === "directionalPersistentAreaSave" ||
+    ((subject.command === "persistentAreaSaveConditionSave" ||
+      subject.command === "movableZoneSave") &&
+      (subject.trigger === "endsTurnInArea" ||
+        subject.trigger === "endsTurnWithinFiveFeetOfSphere"))
   );
 }
 
@@ -322,103 +373,88 @@ export function isPersistentAreaSubjectAllowedOutsideCurrentActorTurn(
   );
 }
 
-export function resolvePersistentSpatialSpellProcedureCommand(
-  input: BattleResolutionInputForSubject<PersistentSpatialSpellProcedureSubject> &
-    PersistentSpatialReplayRoute,
+/** The commands whose save has Reactions to it, which run from a journal. */
+export function resolveJournaledPersistentSpatialCommand(
+  input: BattleResolutionInputForSubject<PersistentSpatialSaveFailedReplaySubject> &
+    PersistentSpatialRun,
 ): BattleResolutionResult {
   return Match.value(input.subject).pipe(
-    Match.when({ command: "persistentAreaSaveConditionSave" }, (subject) =>
-      resolvePersistentAreaSaveConditionSaveCommand({
-        ...input,
-        subject,
-      }),
-    ),
-    Match.when(
-      { command: "persistentAreaSaveConditionEscapeSave" },
-      (subject) =>
+    Match.discriminatorsExhaustive("command")({
+      persistentAreaSaveConditionSave: (subject) =>
+        resolvePersistentAreaSaveConditionSaveCommand({ ...input, subject }),
+      persistentAreaSaveConditionEscapeSave: (subject) =>
         resolvePersistentAreaSaveConditionEscapeSaveCommand({
           ...input,
           subject,
         }),
-    ),
-    Match.when({ command: "persistentAreaSaveCompositeSave" }, (subject) =>
-      resolvePersistentAreaSaveCompositeSaveCommand({ ...input, subject }),
-    ),
-    Match.when({ command: "persistentAreaSaveDamageSave" }, (subject) =>
-      resolvePersistentAreaSaveDamageCommand({ ...input, subject }),
-    ),
-    Match.when(
-      { command: "endPersistentAreaSaveConditionEscapeForDeparture" },
-      (subject) =>
+      persistentAreaSaveCompositeSave: (subject) =>
+        resolvePersistentAreaSaveCompositeSaveCommand({ ...input, subject }),
+      directionalPersistentAreaSave: (subject) =>
+        resolveDirectionalPersistentAreaSaveCommand({ ...input, subject }),
+      movableZoneSave: (subject) =>
+        subject.trigger === "endsTurnWithinFiveFeetOfSphere"
+          ? resolveRamMovablePersistentAreaSaveCommand({ ...input, subject })
+          : resolveMovablePersistentAreaSaveCommand({ ...input, subject }),
+      movableZoneRam: (subject) =>
+        resolveRamMovablePersistentAreaRamCommand({ ...input, subject }),
+    }),
+  );
+}
+
+export function resolvePersistentSpatialSpellProcedureCommand(
+  input: BattleResolutionInputForSubject<
+    Exclude<
+      PersistentSpatialSpellProcedureSubject,
+      PersistentSpatialSaveFailedReplaySubject
+    >
+  > &
+    PersistentAreaReportReplayRoute,
+): BattleResolutionResult {
+  return Match.value(input.subject).pipe(
+    Match.discriminatorsExhaustive("command")({
+      persistentAreaSaveDamageSave: (subject) =>
+        resolvePersistentAreaSaveDamageCommand({ ...input, subject }),
+      endPersistentAreaSaveConditionEscapeForDeparture: (subject) =>
         resolvePersistentAreaSaveConditionEscapeRestrainedNoLongerInAreaCommand(
-          {
-            ...input,
-            subject,
-          },
+          { ...input, subject },
         ),
-    ),
-    Match.when(
-      { command: "endPersistentAreaSaveConditionEscapeForAreaRemoval" },
-      (subject) =>
+      endPersistentAreaSaveConditionEscapeForAreaRemoval: (subject) =>
         resolvePersistentAreaSaveConditionEscapeAreaRemovedCommand({
           ...input,
           subject,
         }),
-    ),
-    Match.when({ command: "directionalPersistentAreaSave" }, (subject) =>
-      resolveDirectionalPersistentAreaSaveCommand({ ...input, subject }),
-    ),
-    Match.when(
-      { command: "directionalPersistentAreaDirectionChange" },
-      (subject) =>
+      directionalPersistentAreaDirectionChange: (subject) =>
         resolveDirectionalPersistentAreaDirectionChangeCommand({
           ...input,
           subject,
         }),
-    ),
-    Match.when({ command: "movableZoneSave" }, (subject) => {
-      if (subject.trigger === "endsTurnWithinFiveFeetOfSphere") {
-        return resolveRamMovablePersistentAreaSaveCommand({
+      movableZoneReposition: (subject) => {
+        const ramMovablePersistentArea = ramMovablePersistentAreaEffectFor(
+          input.state,
+          subject,
+        );
+        if (ramMovablePersistentArea !== undefined) {
+          return resolveRamMovablePersistentAreaRepositionCommand({
+            ...input,
+            subject,
+          });
+        }
+        const bound = boundPersistentAreaSaveDamageEffectForArea(
+          input.state,
+          subject.effectRef,
+          subject.areaId,
+        );
+        if (bound?.kind === "casterMoveReposition") {
+          return resolveCasterMovedPackReposition({ ...input, subject });
+        }
+        return resolveMovablePersistentAreaRepositionCommand({
           ...input,
           subject,
         });
-      }
-      return resolveMovablePersistentAreaSaveCommand({
-        ...input,
-        subject,
-      });
+      },
+      persistentAreaSaveDamageExit: (subject) =>
+        resolveMovablePersistentAreaCylinderExitCommand({ ...input, subject }),
     }),
-    Match.when({ command: "movableZoneReposition" }, (subject) => {
-      const ramMovablePersistentArea = ramMovablePersistentAreaEffectFor(
-        input.state,
-        subject,
-      );
-      if (ramMovablePersistentArea !== undefined) {
-        return resolveRamMovablePersistentAreaRepositionCommand({
-          ...input,
-          subject,
-        });
-      }
-      const bound = boundPersistentAreaSaveDamageEffectForArea(
-        input.state,
-        subject.effectRef,
-        subject.areaId,
-      );
-      if (bound?.kind === "casterMoveReposition") {
-        return resolveCasterMovedPackReposition({ ...input, subject });
-      }
-      return resolveMovablePersistentAreaRepositionCommand({
-        ...input,
-        subject,
-      });
-    }),
-    Match.when({ command: "movableZoneRam" }, (subject) =>
-      resolveRamMovablePersistentAreaRamCommand({ ...input, subject }),
-    ),
-    Match.when({ command: "persistentAreaSaveDamageExit" }, (subject) =>
-      resolveMovablePersistentAreaCylinderExitCommand({ ...input, subject }),
-    ),
-    Match.exhaustive,
   );
 }
 
@@ -501,7 +537,7 @@ function resolvePersistentAreaSaveConditionSaveCommand(
         readonly command: "persistentAreaSaveConditionSave";
       }
     >;
-  } & PersistentSpatialReplayRoute,
+  } & PersistentSpatialRun,
 ): BattleResolutionResult {
   if (input.subject.trigger === "endsTurnInArea") {
     return resolvePersistentAreaSaveConditionEndTurnSaveCommand(input);
@@ -518,7 +554,7 @@ function resolvePersistentAreaSaveConditionEntrySaveCommand(
         readonly command: "persistentAreaSaveConditionSave";
       }
     >;
-  } & PersistentSpatialReplayRoute,
+  } & PersistentSpatialRun,
 ): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed fill set: the discovered PersistentAreaSaveCondition hazard subject exposes at most its one Saving Throw outcome hole. */
   if (
@@ -572,19 +608,16 @@ function resolvePersistentAreaSaveConditionEntrySaveCommand(
   /* v8 ignore stop -- @preserve */
   const outcome = savingThrowOutcomesThatStand(savingThrowFill.value)
     .outcomes[0]!;
-  const saveFailedReactionWindow =
-    maybeOpenPersistentSpatialSaveFailedReplayInterrupt({
-      state: input.state,
+  const afterReactions = resultAfterSaveFailedReactions(
+    input,
+    {
       outcome,
+      holeId: hole.holeId,
       sourceProcedureRef: effect.sourceProcedureRef,
-      replaySubject: input.subject,
-      replayFills: input.fills,
-      handledSaveFailedOccurrence: input.handledSaveFailedOccurrence,
-      replayParentPosition: input.replayParentPosition,
-    });
-  if (saveFailedReactionWindow !== null) {
-    return saveFailedReactionWindow;
-  }
+    },
+    resolvePersistentAreaSaveConditionEntrySaveCommand,
+  );
+  if (afterReactions !== null) return afterReactions;
   const nextState = outcome.succeeded
     ? input.state
     : applyPersistentAreaSaveConditionProneToTarget(
@@ -671,21 +704,21 @@ function resolvePersistentAreaSaveConditionEscapeOutcome(input: {
         readonly command: "persistentAreaSaveConditionEscapeSave";
       }
     >;
-  } & PersistentSpatialReplayRoute;
+  } & PersistentSpatialRun;
   readonly effect: PersistentAreaSaveConditionEscapeEffect;
+  readonly saveHoleId: BattleHole["holeId"];
   readonly outcome: BattleSavingThrowOutcome;
 }): BattleResolutionResult {
-  const saveFailedReactionWindow =
-    maybeOpenPersistentSpatialSaveFailedReplayInterrupt({
-      state: input.resolution.state,
+  const afterReactions = resultAfterSaveFailedReactions(
+    input.resolution,
+    {
       outcome: input.outcome,
+      holeId: input.saveHoleId,
       sourceProcedureRef: input.effect.sourceProcedureRef,
-      replaySubject: input.resolution.subject,
-      replayFills: input.resolution.fills,
-      handledSaveFailedOccurrence: input.resolution.handledSaveFailedOccurrence,
-      replayParentPosition: input.resolution.replayParentPosition,
-    });
-  if (saveFailedReactionWindow !== null) return saveFailedReactionWindow;
+    },
+    resolvePersistentAreaSaveConditionEscapeSaveCommand,
+  );
+  if (afterReactions !== null) return afterReactions;
   const marked = markPersistentAreaSaveConditionEscapeSavedThisTurn(
     input.resolution.state,
     input.resolution.subject.actorId,
@@ -713,7 +746,7 @@ function resolvePersistentAreaSaveConditionEscapeSaveCommand(
         readonly command: "persistentAreaSaveConditionEscapeSave";
       }
     >;
-  } & PersistentSpatialReplayRoute,
+  } & PersistentSpatialRun,
 ): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed fill set: the discovered PersistentAreaSaveConditionEscape restraint subject exposes at most its one Saving Throw outcome hole. */
   if (!isSingleSavingThrowFillSet(input.fills)) {
@@ -783,6 +816,7 @@ function resolvePersistentAreaSaveConditionEscapeSaveCommand(
   return resolvePersistentAreaSaveConditionEscapeOutcome({
     resolution: input,
     effect,
+    saveHoleId: hole.holeId,
     outcome: savingThrowOutcomesThatStand(savingThrowFill.value).outcomes[0]!,
   });
 }
@@ -930,21 +964,21 @@ function resolvePersistentAreaSaveCompositeOutcome(input: {
         readonly command: "persistentAreaSaveCompositeSave";
       }
     >;
-  } & PersistentSpatialReplayRoute;
+  } & PersistentSpatialRun;
   readonly effect: ResolvedPersistentAreaSaveCompositeEffect;
+  readonly saveHoleId: BattleHole["holeId"];
   readonly outcome: BattleSavingThrowOutcome;
 }): BattleResolutionResult {
-  const saveFailedReactionWindow =
-    maybeOpenPersistentSpatialSaveFailedReplayInterrupt({
-      state: input.resolution.state,
+  const afterReactions = resultAfterSaveFailedReactions(
+    input.resolution,
+    {
       outcome: input.outcome,
+      holeId: input.saveHoleId,
       sourceProcedureRef: input.effect.sourceProcedureRef,
-      replaySubject: input.resolution.subject,
-      replayFills: input.resolution.fills,
-      handledSaveFailedOccurrence: input.resolution.handledSaveFailedOccurrence,
-      replayParentPosition: input.resolution.replayParentPosition,
-    });
-  if (saveFailedReactionWindow !== null) return saveFailedReactionWindow;
+    },
+    resolvePersistentAreaSaveCompositeSaveCommand,
+  );
+  if (afterReactions !== null) return afterReactions;
   const marked = markPersistentAreaSaveCompositeSavedThisTurn(
     input.resolution.state,
     input.resolution.subject.actorId,
@@ -1016,7 +1050,7 @@ function resolvePersistentAreaSaveCompositeSaveCommand(
         readonly command: "persistentAreaSaveCompositeSave";
       }
     >;
-  } & PersistentSpatialReplayRoute,
+  } & PersistentSpatialRun,
 ): BattleResolutionResult {
   /* v8 ignore start -- @preserve -- Malformed fill set: the discovered persistent-area save-composite subject exposes at most its one Saving Throw outcome hole. */
   if (!isSingleSavingThrowFillSet(input.fills)) {
@@ -1089,6 +1123,7 @@ function resolvePersistentAreaSaveCompositeSaveCommand(
   return resolvePersistentAreaSaveCompositeOutcome({
     resolution: input,
     effect,
+    saveHoleId: hole.holeId,
     outcome: savingThrowOutcomesThatStand(savingThrowFill.value).outcomes[0]!,
   });
 }
@@ -1126,7 +1161,7 @@ function persistentAreaSaveDamageLifecycleFor(
 function resolvePersistentAreaSaveDamageCommand(
   input: BattleResolutionInput & {
     readonly subject: PersistentAreaSaveDamageSubject;
-  } & PersistentSpatialReplayRoute,
+  } & PersistentAreaReportReplayRoute,
 ): BattleResolutionResult {
   const lifecycle = persistentAreaSaveDamageLifecycleFor(
     input.state,
@@ -1459,7 +1494,7 @@ function resolveDirectionalPersistentAreaSaveCommand(
         readonly command: "directionalPersistentAreaSave";
       }
     >;
-  } & PersistentSpatialReplayRoute,
+  } & PersistentSpatialRun,
 ): BattleResolutionResult {
   const effect = directionalPersistentAreaEffectFor(input.state, input.subject);
   if (effect === undefined) {
@@ -1527,19 +1562,16 @@ function resolveDirectionalPersistentAreaSaveCommand(
   /* v8 ignore stop -- @preserve */
   const outcome = savingThrowOutcomesThatStand(matchingGustFill.value)
     .outcomes[0]!;
-  const saveFailedReactionWindow =
-    maybeOpenPersistentSpatialSaveFailedReplayInterrupt({
-      state: input.state,
+  const afterReactions = resultAfterSaveFailedReactions(
+    input,
+    {
       outcome,
+      holeId: hole.holeId,
       sourceProcedureRef: effect.sourceProcedureRef,
-      replaySubject: input.subject,
-      replayFills: input.fills,
-      handledSaveFailedOccurrence: input.handledSaveFailedOccurrence,
-      replayParentPosition: input.replayParentPosition,
-    });
-  if (saveFailedReactionWindow !== null) {
-    return saveFailedReactionWindow;
-  }
+    },
+    resolveDirectionalPersistentAreaSaveCommand,
+  );
+  if (afterReactions !== null) return afterReactions;
   return resolveDelegatedEndTurnCommand(input, {
     state: input.state,
     subject: endTurnSubject,
@@ -1802,7 +1834,7 @@ function applyRamMovablePersistentAreaDamage(input: {
 
 type RamMovablePersistentAreaSaveInput = BattleResolutionInput & {
   readonly subject: RamMovablePersistentAreaSaveSubject;
-} & PersistentSpatialReplayRoute;
+} & PersistentSpatialRun;
 
 function ramMovablePersistentAreaSaveFillKindsAreValid(
   fills: readonly BattleFill[],
@@ -1973,6 +2005,7 @@ function resolveRamMovablePersistentAreaSaveDamage(input: {
 function resolveRamMovablePersistentAreaSaveAfterSavingThrow(input: {
   readonly resolution: RamMovablePersistentAreaSaveInput;
   readonly effect: RamMovablePersistentAreaEffect;
+  readonly saveHoleId: BattleHole["holeId"];
   readonly target: BattleCreatureState;
   readonly damageHole: BattleCollisionRepositionPersistentAreaSaveDamageRollHole;
   readonly damageFills: readonly Extract<
@@ -1982,17 +2015,16 @@ function resolveRamMovablePersistentAreaSaveAfterSavingThrow(input: {
   readonly saveOutcome: BattleSavingThrowOutcome;
   readonly candidateEndTurnFills: readonly BattleFill[];
 }): BattleResolutionResult {
-  const saveFailedReactionWindow =
-    maybeOpenPersistentSpatialSaveFailedReplayInterrupt({
-      state: input.resolution.state,
+  const afterReactions = resultAfterSaveFailedReactions(
+    input.resolution,
+    {
       outcome: input.saveOutcome,
+      holeId: input.saveHoleId,
       sourceProcedureRef: input.effect.sourceProcedureRef,
-      replaySubject: input.resolution.subject,
-      replayFills: input.resolution.fills,
-      handledSaveFailedOccurrence: input.resolution.handledSaveFailedOccurrence,
-      replayParentPosition: input.resolution.replayParentPosition,
-    });
-  if (saveFailedReactionWindow !== null) return saveFailedReactionWindow;
+    },
+    resolveRamMovablePersistentAreaSaveCommand,
+  );
+  if (afterReactions !== null) return afterReactions;
   return resolveRamMovablePersistentAreaSaveDamage(input);
 }
 
@@ -2089,6 +2121,7 @@ function resolveRamMovablePersistentAreaSaveCommand(
     resolution: input,
     target,
     effect,
+    saveHoleId: saveHole.holeId,
     damageHole,
     damageFills,
     saveOutcome,
@@ -2202,7 +2235,7 @@ type RamMovablePersistentAreaRamInput = BattleResolutionInput & {
       readonly command: "movableZoneRam";
     }
   >;
-} & PersistentSpatialReplayRoute;
+} & PersistentSpatialRun;
 
 function ramMovablePersistentAreaRamFillKindsAreValid(
   fills: readonly BattleFill[],
@@ -2449,17 +2482,16 @@ function resolveRamMovablePersistentAreaRamAfterSavingThrow(input: {
       input.damagePreparation.message,
     );
   }
-  const saveFailedReactionWindow =
-    maybeOpenPersistentSpatialSaveFailedReplayInterrupt({
-      state: input.resolution.state,
+  const afterReactions = resultAfterSaveFailedReactions(
+    input.resolution,
+    {
       outcome: input.saveOutcome,
+      holeId: input.saveHoleId,
       sourceProcedureRef: input.effect.sourceProcedureRef,
-      replaySubject: input.resolution.subject,
-      replayFills: input.resolution.fills,
-      handledSaveFailedOccurrence: input.resolution.handledSaveFailedOccurrence,
-      replayParentPosition: input.resolution.replayParentPosition,
-    });
-  if (saveFailedReactionWindow !== null) return saveFailedReactionWindow;
+    },
+    resolveRamMovablePersistentAreaRamCommand,
+  );
+  if (afterReactions !== null) return afterReactions;
   const { damageFill, concentration } = input.damagePreparation;
   if (damageFill === undefined || concentration === undefined) {
     return needsHolesResult(input.resolution.state, input.resolution.subject, [
@@ -2834,7 +2866,7 @@ function applyMovablePersistentAreaShapeShiftRider(input: {
 
 type MovablePersistentAreaSaveInput = BattleResolutionInput & {
   readonly subject: MovablePersistentAreaSaveSubject;
-} & PersistentSpatialReplayRoute;
+} & PersistentSpatialRun;
 
 function movablePersistentAreaSaveContextFor(
   input: MovablePersistentAreaSaveInput,
@@ -3093,17 +3125,16 @@ function resolveMovablePersistentAreaAfterSave(input: {
   readonly isEndTurn: boolean;
   readonly candidateEndTurnFills: readonly BattleFill[];
 }): BattleResolutionResult {
-  const saveFailedReactionWindow =
-    maybeOpenPersistentSpatialSaveFailedReplayInterrupt({
-      state: input.resolution.state,
+  const afterReactions = resultAfterSaveFailedReactions(
+    input.resolution,
+    {
       outcome: input.saveOutcome,
+      holeId: input.saveHoleId,
       sourceProcedureRef: input.effect.sourceProcedureRef,
-      replaySubject: input.resolution.subject,
-      replayFills: input.resolution.fills,
-      handledSaveFailedOccurrence: input.resolution.handledSaveFailedOccurrence,
-      replayParentPosition: input.resolution.replayParentPosition,
-    });
-  if (saveFailedReactionWindow !== null) return saveFailedReactionWindow;
+    },
+    resolveMovablePersistentAreaSaveCommand,
+  );
+  if (afterReactions !== null) return afterReactions;
   return resolveMovablePersistentAreaSaveDamage(input);
 }
 
@@ -3366,7 +3397,7 @@ function resolvePersistentAreaSaveConditionEndTurnSaveCommand(
         readonly command: "persistentAreaSaveConditionSave";
       }
     >;
-  } & PersistentSpatialReplayRoute,
+  } & PersistentSpatialRun,
 ): BattleResolutionResult {
   const effect = persistentAreaSaveConditionEffectFor(
     input.state,
@@ -3438,19 +3469,16 @@ function resolvePersistentAreaSaveConditionEndTurnSaveCommand(
   const outcome = savingThrowOutcomesThatStand(
     matchingPersistentAreaSaveConditionFill.value,
   ).outcomes[0]!;
-  const saveFailedReactionWindow =
-    maybeOpenPersistentSpatialSaveFailedReplayInterrupt({
-      state: input.state,
+  const afterReactions = resultAfterSaveFailedReactions(
+    input,
+    {
       outcome,
+      holeId: hole.holeId,
       sourceProcedureRef: effect.sourceProcedureRef,
-      replaySubject: input.subject,
-      replayFills: input.fills,
-      handledSaveFailedOccurrence: input.handledSaveFailedOccurrence,
-      replayParentPosition: input.replayParentPosition,
-    });
-  if (saveFailedReactionWindow !== null) {
-    return saveFailedReactionWindow;
-  }
+    },
+    resolvePersistentAreaSaveConditionEndTurnSaveCommand,
+  );
+  if (afterReactions !== null) return afterReactions;
   const nextState = outcome.succeeded
     ? input.state
     : applyPersistentAreaSaveConditionProneToTarget(

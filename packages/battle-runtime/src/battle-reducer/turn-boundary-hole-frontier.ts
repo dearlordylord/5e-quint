@@ -10,7 +10,7 @@ import type {
   BattleOrdinaryHole,
   BattleOrdinaryNeedsHolesResult,
   BattleHoleId,
-  BattleStartTurnOccurrenceSequenceCheckpoint,
+  BattleTurnSource,
   BattleState,
   BattleTurnStartEntry,
 } from "../battle-state-execution.ts";
@@ -42,17 +42,17 @@ export type BattleTurnBoundaryHoleRequest =
   | (BattleTurnBoundaryHoleRequestContext & {
       readonly kind: "outgoingEndTurn";
       readonly endingActorId: CombatantId;
-      readonly sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"];
+      readonly sourceTurn: BattleTurnSource;
     })
   | (BattleTurnBoundaryHoleRequestContext & {
       readonly kind: "startTurnOccurrenceOrder";
       readonly entry: BattleTurnStartEntry;
-      readonly sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"];
+      readonly sourceTurn: BattleTurnSource;
     })
   | (BattleTurnBoundaryHoleRequestContext & {
       readonly kind: "incomingStartTurnOccurrence";
       readonly entry: BattleTurnStartEntry;
-      readonly sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"];
+      readonly sourceTurn: BattleTurnSource;
       readonly occurrence: BattleTurnBoundaryStartTurnOccurrence;
     });
 
@@ -110,7 +110,7 @@ function pendingProcedureForTurnBoundaryRequest(
  */
 function pendingTurnStartProcedure(
   entry: BattleTurnStartEntry,
-  sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"],
+  sourceTurn: BattleTurnSource,
   request: BattlePendingTurnStartRequest,
 ): BattlePendingTurnProcedure {
   return Match.value(entry).pipe(

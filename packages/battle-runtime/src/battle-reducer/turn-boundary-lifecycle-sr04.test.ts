@@ -1,3 +1,4 @@
+import { withFirstJournalRun } from "./action-journal.test-support.ts";
 import { SpellCombiningKeySchema } from "../procedure-execution/spell-combining-key.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { movementFeet } from "@dnd/shared/types";
@@ -221,7 +222,7 @@ describe("turn-boundary lifecycle SR-04 coverage", () => {
       }),
     };
 
-    const result = resolveEndTurnCommand({
+    const result = resolveEndTurnCommand(withFirstJournalRun({
       state: stateBeforeEndTurn,
       subject: {
         tag: "runtimeCommand",
@@ -229,7 +230,7 @@ describe("turn-boundary lifecycle SR-04 coverage", () => {
         command: "endTurn",
       },
       fills: [],
-    });
+    }));
 
     expect(result.tag).toBe("resolved");
     if (result.tag !== "resolved") return;

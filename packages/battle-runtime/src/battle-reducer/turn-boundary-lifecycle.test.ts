@@ -1,3 +1,4 @@
+import { withFirstJournalRun } from "./action-journal.test-support.ts";
 import { optionalCombatantConditions } from "../condition-ledger.test-support.ts";
 import { isConditionActiveEffectEndingBy } from "../active-effect/condition-ledger.ts";
 import {
@@ -425,7 +426,7 @@ describe("turn-boundary active-effect occurrence updates", () => {
       occurrence.kind === "activeEffect" ? [occurrence.effect] : [],
     );
 
-    const result = resolveEndTurnCommand({
+    const result = resolveEndTurnCommand(withFirstJournalRun({
       state: allocated.state,
       subject: {
         tag: "runtimeCommand",
@@ -433,7 +434,7 @@ describe("turn-boundary active-effect occurrence updates", () => {
         command: "endTurn",
       },
       fills: [],
-    });
+    }));
 
     expect(result.tag).toBe("resolved");
     if (result.tag !== "resolved") return;
@@ -506,11 +507,11 @@ describe("turn-boundary active-effect occurrence updates", () => {
       actorId: spellTargetId,
       command: "endTurn" as const,
     };
-    const frontier = resolveEndTurnCommand({
+    const frontier = resolveEndTurnCommand(withFirstJournalRun({
       state: sleepingState,
       subject,
       fills: [],
-    });
+    }));
     expect(frontier.tag).toBe("needsHoles");
     if (frontier.tag !== "needsHoles") return;
     const saveHole = battleResolutionHolesForTest(frontier).find(
@@ -521,7 +522,7 @@ describe("turn-boundary active-effect occurrence updates", () => {
     if (saveHole === undefined) {
       throw new Error("Expected the sleep repeat-save hole.");
     }
-    const succeeded = resolveEndTurnCommand({
+    const succeeded = resolveEndTurnCommand(withFirstJournalRun({
       state: sleepingState,
       subject,
       fills: [
@@ -533,14 +534,14 @@ describe("turn-boundary active-effect occurrence updates", () => {
           },
         ]),
       ],
-    });
+    }));
     expect(succeeded.tag).toBe("resolved");
     if (succeeded.tag !== "resolved") return;
     expect(
       succeeded.state.combatants.get(spellTargetId)?.activeEffects,
     ).toEqual([]);
 
-    const failed = resolveEndTurnCommand({
+    const failed = resolveEndTurnCommand(withFirstJournalRun({
       state: sleepingState,
       subject,
       fills: [
@@ -552,7 +553,7 @@ describe("turn-boundary active-effect occurrence updates", () => {
           },
         ]),
       ],
-    });
+    }));
     expect(failed.tag).toBe("resolved");
     if (failed.tag !== "resolved") return;
     expect(failed.state.combatants.get(spellTargetId)?.activeEffects).toEqual([

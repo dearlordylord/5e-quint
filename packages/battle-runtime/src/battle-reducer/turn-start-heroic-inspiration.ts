@@ -9,7 +9,7 @@ import { Match } from "effect";
 
 import type {
   BattleCreatureState,
-  BattleStartTurnOccurrenceSequenceCheckpoint,
+  BattleTurnSource,
   CharacterBattleCreatureState,
   BattleState,
   BattleTurnStartHeroicInspirationChoice,
@@ -64,7 +64,7 @@ function isCharacterWithoutHeroicInspiration(
 
 /** The starting creature's choice whether to give itself Heroic Inspiration. */
 export function turnStartHeroicInspirationChoiceHole(input: {
-  readonly sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"];
+  readonly sourceTurn: BattleTurnSource;
   readonly occurrenceId: BattleTurnStartHeroicInspirationChoiceHole["occurrenceId"];
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
 }): BattleTurnStartHeroicInspirationChoiceHole {

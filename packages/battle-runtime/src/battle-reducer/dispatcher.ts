@@ -272,6 +272,7 @@ import {
 import {
   isPersistentSpatialSpellProcedureSubject,
   isPersistentAreaSubjectAllowedOutsideCurrentActorTurn,
+  resolveJournaledPersistentSpatialCommand,
   resolvePersistentSpatialSpellProcedureCommand,
 } from "./persistent-spatial-spell-procedures.ts";
 import { resolveEndConcentrationCommand } from "./concentration-procedures.ts";
@@ -284,6 +285,7 @@ import {
 import { resolveMonkFocusOption } from "./monk-focus.ts";
 import { resolveOpportunityAttackCommand } from "./opportunity-attacks.ts";
 import type {
+  BattleJournaledTurnSubject,
   AdmittedBattleResolutionInput,
   AdmittedBonusActionStandardActionBattleResolutionInput,
   BattleInterruptRouteOptions,
@@ -294,7 +296,11 @@ import type {
 } from "../battle-state-execution.ts";
 import { bonusActionDashTemporaryHitPointsProfilesForActor } from "./hole-helpers.ts";
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
-import type { ActionJournalToRun } from "./action-journal.ts";
+import {
+  ActionJournalRun,
+  type ActionJournalToRun,
+  isJournaledTurnSubject,
+} from "./action-journal.ts";
 import { stateWithAcceptedThrowInHand } from "./thrown-weapon-release.ts";
 import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
@@ -973,12 +979,6 @@ function handledInterruptTriggerForRoute(
     : options.handledInterruptTrigger;
 }
 
-function replayObjectOutcomesRouteOption(options: BattleInterruptRouteOptions) {
-  return options.replayingInterruptedProcedure === true
-    ? optionalProperty("replayObjectOutcomes", options.objectOutcomes)
-    : {};
-}
-
 type CharacterExtraAttackSubject = Extract<
   BattleSubject,
   CharacterExtraAttackSubjectShape
@@ -1013,12 +1013,6 @@ function interruptConsumerRouteOptions(
       ReturnType<typeof handledInterruptTriggerForRoute>
     >
   >,
-  replayParentRouteOption: ReturnType<
-    typeof optionalProperty<
-      "replayParentPosition",
-      BattleInterruptRouteOptions["replayParentPosition"]
-    >
-  >,
 ) {
   if (
     options.replayingInterruptedProcedure === true &&
@@ -1027,7 +1021,6 @@ function interruptConsumerRouteOptions(
     return {
       replayingInterruptedProcedure: true as const,
       handledInterruptTrigger: occurrence.trigger,
-      ...replayParentRouteOption,
       ...optionalProperty(
         "spellAttackSequenceProgress",
         options.spellAttackSequenceProgress,
@@ -1078,10 +1071,6 @@ function battleSubjectInterruptRouteProjection(
     "handledInterruptTrigger",
     handledInterruptTrigger,
   );
-  const replayParentRouteOption = optionalProperty(
-    "replayParentPosition",
-    options.replayParentPosition,
-  );
   const handledSaveFailedOccurrence = handledSaveFailedOccurrenceForRoute(
     handledInterruptOccurrence,
   );
@@ -1089,21 +1078,15 @@ function battleSubjectInterruptRouteProjection(
     handledInterruptOccurrence,
     handledInterruptTrigger,
     handledInterruptRouteOption,
-    replayParentRouteOption,
-    replayObjectOutcomesOption: replayObjectOutcomesRouteOption(options),
     interruptConsumerOptions: interruptConsumerRouteOptions(
       options,
       handledInterruptOccurrence,
       handledInterruptRouteOption,
-      replayParentRouteOption,
     ),
-    persistentSpatialReplayRouteOption: {
-      ...optionalProperty(
-        "handledSaveFailedOccurrence",
-        handledSaveFailedOccurrence,
-      ),
-      ...replayParentRouteOption,
-    },
+    persistentSpatialReplayRouteOption: optionalProperty(
+      "handledSaveFailedOccurrence",
+      handledSaveFailedOccurrence,
+    ),
   };
 }
 
@@ -1151,11 +1134,35 @@ function battleSubjectHasWrongActor(
   return (
     actorId !== currentActorId(input.state) &&
     actorId !== options.readiedActionActorId &&
-    options.interruptRouteOptions.replayParentPosition === undefined &&
     !isLegendaryAttackSubject(input.state, input.subject) &&
     !isReleaseGrappleSubject(input.subject) &&
     !isHeldItemDestructionRollSubject(input.subject) &&
     !isPersistentAreaSubjectAllowedOutsideCurrentActorTurn(input.subject)
+  );
+}
+
+/** A command that starts or ends a turn, or an area's save, from its journal. */
+function resolveJournaledTurnSubject(
+  input: AdmittedBattleResolutionInput,
+  subject: BattleJournaledTurnSubject,
+  journal: ActionJournalToRun | undefined,
+): BattleResolutionResult {
+  if (journal === undefined)
+    throw new Error(`${subject.command} runs from its journal only.`);
+  const journalRun = new ActionJournalRun(journal);
+  if (isTurnBoundarySubject(subject)) {
+    return journalRun.finish(
+      resolveTurnBoundarySubject({ ...input, subject, journalRun }),
+    );
+  }
+  return journalRun.finish(
+    isCompelledBehaviorFollowUpSubject(subject)
+      ? resolveCompelledBehaviorFollowUp({ ...input, subject, journalRun })
+      : resolveJournaledPersistentSpatialCommand({
+          ...input,
+          subject,
+          journalRun,
+        }),
   );
 }
 
@@ -1534,8 +1541,6 @@ function resolveBattleSubjectAfterD20TestRerolls(
   const {
     handledInterruptTrigger,
     handledInterruptRouteOption,
-    replayParentRouteOption,
-    replayObjectOutcomesOption,
     interruptConsumerOptions,
     persistentSpatialReplayRouteOption,
   } = route;
@@ -1712,22 +1717,12 @@ function resolveBattleSubjectAfterD20TestRerolls(
     if (subject.tag === "unitFeatureHeldWeaponActivation") {
       return resolveUnitFeatureHeldWeaponActivation({ ...input, subject });
     }
-    if (isTurnBoundarySubject(subject)) {
-      return resolveTurnBoundarySubject({
-        ...input,
+    if (isJournaledTurnSubject(subject)) {
+      return resolveJournaledTurnSubject(
+        input,
         subject,
-        ...handledInterruptRouteOption,
-        ...replayParentRouteOption,
-      });
-    }
-    if (isCompelledBehaviorFollowUpSubject(subject)) {
-      return resolveCompelledBehaviorFollowUp({
-        ...input,
-        subject,
-        ...handledInterruptRouteOption,
-        ...replayParentRouteOption,
-        ...replayObjectOutcomesOption,
-      });
+        options.actionJournal,
+      );
     }
     if (isMovementSubject(subject)) {
       return resolveMovementSubject({
@@ -2215,40 +2210,6 @@ export function resolveBattleInterrupt(
           outcome.result,
         ),
       };
-}
-
-export function endTurn(
-  input: {
-    readonly state: BattleState;
-    readonly actorId: CombatantId;
-    readonly fills?: readonly BattleFill[];
-  },
-  executionRegistry: SpellProcedureExecutionRegistry,
-  attackResolvers: BattleAttackRouteResolvers,
-): BattleResolutionResult {
-  const admission = admitBattleResolutionInput({
-    state: input.state,
-    subject: {
-      tag: "runtimeCommand",
-      actorId: input.actorId,
-      command: "endTurn",
-    },
-    fills: input.fills ?? [],
-  });
-  if (admission.tag === "staleCharacterProcedure") {
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "The End Turn procedure is unavailable.",
-    );
-  }
-  const result = resolveAdmittedBattleSubject(
-    admission.input,
-    executionRegistry,
-    attackResolvers,
-  );
-  const routeEvents = battleReducerRouteForResolution(admission.input, result);
-  return routeEvents === undefined ? result : { ...result, routeEvents };
 }
 
 export {

@@ -20,7 +20,6 @@ import type {
   BattleObjectOutcomeAccumulation,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
-  BattleStartTurnOccurrenceSequenceCheckpoint,
   BattleResolvedMovement,
   BattleState,
 } from "../battle-state-execution.ts";
@@ -75,13 +74,15 @@ import {
   isCompelledBehaviorFollowUpSubject,
   type CompelledBehaviorFollowUpSubject,
 } from "./compelled-behavior-follow-up.ts";
+import type { ActionJournalRun } from "./action-journal.ts";
 import type { FrightenedRouteLimit } from "./frightened-approach.ts";
 import { frightenedSourceIds } from "./frightened-source-sight.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 
 type CompelledBehaviorReplayRoute = {
+  /** Set once the move's Opportunity Attacks are over: the route was admitted. */
   readonly handledInterruptTrigger?: BattleInterruptTrigger;
-  readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
+  readonly journalRun: ActionJournalRun;
   readonly replayObjectOutcomes?: BattleObjectOutcomeAccumulation;
 };
 
@@ -344,7 +345,7 @@ function admitCompelledFleeMovement(
   return { tag: "ok", movement: movement.movement };
 }
 
-/** The Opportunity Attacks a compelled move provokes, before it is made. */
+/** The Opportunity Attacks a directed move provokes, before it is made. */
 export function compelledMovementOpportunityReactionWindow(
   input: Pick<
     AdmittedBattleResolutionInput,
@@ -368,16 +369,34 @@ export function compelledMovementOpportunityReactionWindow(
   });
 }
 
-type CompelledBehaviorReplayParentPositionFields =
-  | { readonly replayParentPosition?: never }
-  | {
-      readonly replayParentPosition: BattleStartTurnOccurrenceSequenceCheckpoint;
-    };
-
-function compelledBehaviorReplayParentPositionFields(
-  replayParentPosition: BattleStartTurnOccurrenceSequenceCheckpoint | undefined,
-): CompelledBehaviorReplayParentPositionFields {
-  return replayParentPosition === undefined ? {} : { replayParentPosition };
+/**
+ * The Opportunity Attacks a compelled move provokes, before it is made: what
+ * stops the move at them, or null, with whether anybody could make one.
+ */
+function compelledMovementOpportunityAttacks(
+  input: Pick<
+    AdmittedBattleResolutionInput,
+    "state" | "battleObserverSenses"
+  > &
+    CompelledBehaviorReplayRoute,
+  movement: BattleResolvedMovement,
+): { readonly stopped: BattleResolutionResult | null; readonly made: boolean } {
+  const { journalRun: run } = input;
+  if (input.handledInterruptTrigger !== undefined)
+    return { stopped: null, made: false };
+  run.moveTo(input.state);
+  const before = run.windowsPassed;
+  const stopped = run.reactionsTo((battle, continuation) =>
+    openOpportunityAttackWindow({
+      state: battle,
+      windowState: battle,
+      movement,
+      continuation,
+      battleObserverSenses: input.battleObserverSenses,
+      handledInterruptTrigger: undefined,
+    }),
+  );
+  return { stopped, made: run.windowsPassed > before };
 }
 
 export function resolveCompelledBehaviorFollowUp(
@@ -385,17 +404,6 @@ export function resolveCompelledBehaviorFollowUp(
     readonly subject: CompelledBehaviorFollowUpSubject;
   } & CompelledBehaviorReplayRoute,
 ): BattleResolutionResult {
-  if (input.replayParentPosition !== undefined) {
-    return resolveDelegatedEndTurnCommand(input, {
-      state: input.state,
-      subject: {
-        tag: "runtimeCommand",
-        actorId: input.subject.actorId,
-        command: "endTurn",
-      },
-      fills: input.fills.filter((fill) => isEndTurnFillKind(fill.kind)),
-    });
-  }
   return Match.value(input.subject).pipe(
     Match.when({ command: "executeCompelledGrovel" }, (subject) =>
       resolveExecuteCompelledGrovelCommand({ ...input, subject }),
@@ -994,11 +1002,17 @@ function resolveCompelledApproachCommand(
     return compelledMovementWithUnfitRoute(input, movementAdmission.result);
   }
   const extraFills = input.fills.filter((fill) => fill.kind !== "movement");
-  const reactionWindow = compelledMovementOpportunityReactionWindow(
+  const attacks = compelledMovementOpportunityAttacks(
     input,
     movementAdmission.movement,
   );
-  if (reactionWindow !== null) return reactionWindow;
+  if (attacks.stopped !== null) return attacks.stopped;
+  if (attacks.made)
+    return resolveCompelledApproachCommand({
+      ...input,
+      state: input.journalRun.battle,
+      handledInterruptTrigger: "opportunityAttack",
+    });
   return resolveCompelledApproachAfterMovement({
     state: input.state,
     subject: input.subject,
@@ -1006,7 +1020,7 @@ function resolveCompelledApproachCommand(
     movedWithinFiveFeetOfSource: movementAdmission.movedWithinFiveFeetOfSource,
     parentFills: input.fills,
     endTurnFills: extraFills,
-    ...compelledBehaviorReplayParentPositionFields(input.replayParentPosition),
+    journalRun: input.journalRun,
   });
 }
 
@@ -1023,7 +1037,7 @@ function resolveCompelledApproachAfterMovement(input: {
   readonly movedWithinFiveFeetOfSource: boolean;
   readonly parentFills: readonly BattleFill[];
   readonly endTurnFills: readonly BattleFill[];
-  readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
+  readonly journalRun: ActionJournalRun;
 }): BattleResolutionResult {
   const effect = compelledNextTurnBehaviorEffectForSubject(
     input.state,
@@ -1074,9 +1088,7 @@ function resolveCompelledApproachAfterMovement(input: {
       state: input.state,
       subject: input.subject,
       fills: input.parentFills,
-      ...compelledBehaviorReplayParentPositionFields(
-        input.replayParentPosition,
-      ),
+    journalRun: input.journalRun,
     },
     {
       state: withoutPending,
@@ -1161,18 +1173,24 @@ function resolveCompelledFleeCommand(
     );
   }
   const extraFills = input.fills.filter((fill) => fill.kind !== "movement");
-  const reactionWindow = compelledMovementOpportunityReactionWindow(
+  const attacks = compelledMovementOpportunityAttacks(
     fleeing,
     movementAdmission.movement,
   );
-  if (reactionWindow !== null) return reactionWindow;
+  if (attacks.stopped !== null) return attacks.stopped;
+  if (attacks.made)
+    return resolveCompelledFleeCommand({
+      ...input,
+      state: input.journalRun.battle,
+      handledInterruptTrigger: "opportunityAttack",
+    });
   return resolveCompelledFleeAfterMovement({
     state: fleeing.state,
     subject: input.subject,
     movement: movementAdmission.movement,
     parentFills: input.fills,
     endTurnFills: extraFills,
-    ...compelledBehaviorReplayParentPositionFields(input.replayParentPosition),
+    journalRun: input.journalRun,
   });
 }
 
@@ -1268,7 +1286,7 @@ function resolveCompelledFleeAfterMovement(input: {
   readonly movement: BattleResolvedMovement;
   readonly parentFills: readonly BattleFill[];
   readonly endTurnFills: readonly BattleFill[];
-  readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
+  readonly journalRun: ActionJournalRun;
 }): BattleResolutionResult {
   const movementEffects = resolveMovementEffectsAfterMovement({
     state: input.state,
@@ -1317,9 +1335,7 @@ function resolveCompelledFleeAfterMovement(input: {
       state: input.state,
       subject: input.subject,
       fills: input.parentFills,
-      ...compelledBehaviorReplayParentPositionFields(
-        input.replayParentPosition,
-      ),
+    journalRun: input.journalRun,
     },
     {
       state: withoutPending,

@@ -32,7 +32,6 @@ import {
   sameBattleSubject,
 } from "./battle-subjects.ts";
 import {
-  endTurn as endTurnWithRegistry,
   resolveAdmittedBattleSubject as resolveAdmittedBattleSubjectWithRegistry,
   resolveBattleInterrupt as resolveBattleInterruptWithRegistry,
   resolveAdmittedReplayContinuationSubject,
@@ -358,17 +357,21 @@ function invalidSavingThrowFill(
   };
 }
 
-function endTurnWithFills(input: {
+function endTurnWithFills({
+  state,
+  actorId,
+  fills,
+}: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
-  readonly fills?: readonly BattleFill[];
+  readonly fills: readonly BattleFill[];
 }): BattleResolutionResult {
   const subject = {
     tag: "runtimeCommand" as const,
-    actorId: input.actorId,
+    actorId,
     command: "endTurn" as const,
   };
-  const phase = input.state.subjectResolutionPhase;
+  const phase = state.subjectResolutionPhase;
   if (
     phase.kind === "subjectContinuation" &&
     !sameBattleSubject(phase.subject, subject)
@@ -378,25 +381,27 @@ function endTurnWithFills(input: {
       reason: "staleSubject",
       message:
         "The pending subject continuation must resolve before the turn can end.",
-      snapshot: snapshotBattle(input.state),
+      snapshot: snapshotBattle(state),
     };
   }
-  const dispatchState =
-    phase.kind === "subjectContinuation"
-      ? {
-          ...input.state,
-          subjectResolutionPhase: { kind: "subjectSelection" as const },
-        }
-      : input.state;
-  const executionRegistry = spellProcedureExecutionRegistry();
-  return battleResolutionWithExecutionSnapshot(
-    input.state,
-    endTurnWithRegistry(
-      { ...input, state: dispatchState },
-      executionRegistry,
-      BATTLE_ATTACK_ROUTE_RESOLVERS,
-    ),
-  );
+  const admission = admitBattleResolutionInput({
+    state:
+      phase.kind === "subjectContinuation"
+        ? {
+            ...state,
+            subjectResolutionPhase: { kind: "subjectSelection" as const },
+          }
+        : state,
+    subject,
+    fills,
+  });
+  return admission.tag === "staleCharacterProcedure"
+    ? invalidResult(
+        state,
+        "staleSubject",
+        "The End Turn procedure is unavailable.",
+      )
+    : resolveAdmittedBattleSubject(admission.input);
 }
 
 export function deliverTouchSpellThroughSpawnedCompanion(input: {

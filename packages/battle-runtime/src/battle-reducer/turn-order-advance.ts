@@ -8,14 +8,14 @@ import {
   nextInitiative,
 } from "@dnd/shared-algebras/initiative-algebra";
 import type {
-  BattleStartTurnOccurrenceSequenceCheckpoint,
+  BattleTurnSource,
   BattleState,
 } from "../battle-state-execution.ts";
 import { zeroHpLifecycleIsTerminal } from "./creature-state-leaves.ts";
 
 /** A participant's turn in the Initiative order: who takes it, in which round. */
 export type ParticipantTurn =
-  BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"];
+  BattleTurnSource;
 
 /**
  * The next turn End Turn starts: that of the next participant that takes

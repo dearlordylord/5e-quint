@@ -1,6 +1,6 @@
 import type {
   BattleStartTurnOccurrenceOption,
-  BattleStartTurnOccurrenceSequenceCheckpoint,
+  BattleTurnSource,
 } from "./battle-state-execution.ts";
 import type { CombatantId } from "./identity.ts";
 
@@ -37,12 +37,12 @@ export type BattlePendingProcedure =
       /** End Turn: the ending actor's outgoing work, then the next turn's start. */
       readonly kind: "turnBoundary";
       readonly endingActorId: CombatantId;
-      readonly sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"];
+      readonly sourceTurn: BattleTurnSource;
       readonly request: BattlePendingTurnBoundaryRequest;
     }
   | {
       /** The battle's opening turn start, reached with no earlier actor. */
       readonly kind: "turnStart";
-      readonly sourceTurn: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"];
+      readonly sourceTurn: BattleTurnSource;
       readonly request: BattlePendingTurnStartRequest;
     };
