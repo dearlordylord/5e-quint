@@ -166,7 +166,8 @@ const savesWith =
     return { value: { outcomes: [outcome] } };
   };
 
-const countercharm = (d20TestRoll: Json, succeeded: boolean): Json => ({
+/** Countercharm's reroll, with the new roll the Bard makes. */
+const countercharm = (d20TestRoll: Json, succeeded: boolean) => ({
   kind: "reroll",
   effectKind: REACTION_REROLL,
   reactorId: BARD,
