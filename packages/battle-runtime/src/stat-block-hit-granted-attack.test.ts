@@ -43,12 +43,15 @@ import {
   battleAfterAttack,
   battleAfterOpportunityAttack,
   battleAfterReadiedAttack,
+  battleSessionWith,
   battleWith,
   combatantHasCondition,
   HIT,
   hpLost,
   MISS,
   monster,
+  monsterHitEffects,
+  readBack,
   rolledAttack,
   snapshotRoundTrip,
   withImmunityTo,
@@ -521,4 +524,24 @@ describe("battle runtime: an attack a Stat Block hit grants", () => {
 
     expect(Result.isFailure(decoded)).toBe(true);
   });
+
+  test.each([
+    [1, true],
+    [0.5, false],
+    [0, false],
+  ])(
+    "a saved battle whose Claws grant attack number %d is restored: %s",
+    (grantedAttackProcedureOrdinal, restored) => {
+      const session = battleSessionWith("allosaurus");
+      const read = readBack(session, session.state, (saved) => {
+        for (const effect of monsterHitEffects(saved)) {
+          if (effect.kind === "straight_movement_rider") {
+            Object.assign(effect, { grantedAttackProcedureOrdinal });
+          }
+        }
+      });
+
+      expect(Result.isSuccess(read)).toBe(restored);
+    },
+  );
 });

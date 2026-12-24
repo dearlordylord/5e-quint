@@ -14,6 +14,7 @@ import {
   resolveLocalSchemaReference,
 } from "../json-schema-sharing.ts";
 import { frightenedSourceInputInstructions } from "./frightened-source-input-instructions.ts";
+import { tableFactInputInstructions } from "./table-fact-input-instructions.ts";
 import { targetSightInstructions } from "./target-sight-input-instructions.ts";
 import { targetInputSchemas } from "./battle-target-input-schema.ts";
 import {
@@ -181,6 +182,8 @@ function spatialFactRequest(hole: BattleHole) {
     return { request: hole.meleeAttackerDistanceRequest, count: exactly(1) };
   if ("attachedMonsterReachRequest" in hole)
     return { request: hole.attachedMonsterReachRequest, count: exactly(1) };
+  if (hole.kind === "abilityCheck")
+    return { request: hole.helperReachRequest, count: exactly(1) };
 
   return {
     request:
@@ -305,15 +308,16 @@ function requestedSpatialFill(
     : undefined;
   return {
     ...requested,
-    ...("targetSpatialFactRequest" in hole &&
-    hole.targetSpatialFactRequest !== undefined
-      ? {
+    ...(spatialFacts === undefined
+      ? {}
+      : {
           required: [
-            ...(Array.isArray(requested.required) ? requested.required : []),
-            "spatialFacts",
+            ...new Set([
+              ...(Array.isArray(requested.required) ? requested.required : []),
+              "spatialFacts",
+            ]),
           ],
-        }
-      : {}),
+        }),
     properties: {
       ...properties,
       ...(spatialFacts === undefined ? {} : { spatialFacts }),
@@ -402,6 +406,7 @@ export function battleInputGuidance(hole: BattleHole) {
         ...battleAreaInputInstructions(hole),
         ...spatialFactInstructions(hole),
         ...targetSightInstructions(hole),
+        ...tableFactInputInstructions(hole),
         ...frightenedSourceInputInstructions(hole),
         ...savingThrowInputInstructions(hole),
       ],

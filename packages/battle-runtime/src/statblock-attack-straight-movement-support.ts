@@ -9,6 +9,7 @@ import type {
   CreatureAttackRollMechanics,
   DamageType,
 } from "@dnd/surface/surface/types";
+import { Schema } from "effect";
 import type {
   FixedStatBlockDamageAmount,
   StatBlockAttackStraightMovementRider,
@@ -34,12 +35,20 @@ export type StatBlockAttackStraightMovementRiderEffect = Extract<
   readonly extraDamage?: StraightMovementExtraDamage;
 };
 
+/**
+ * A straight-movement rider the battle can apply. The Surface schema admits only
+ * whole ordinals from 1, but a saved battle can hold others.
+ */
 export function statBlockAttackHitEffectIsStraightMovementRider(
   effect: CreatureAttackHitEffect,
 ): effect is StatBlockAttackStraightMovementRiderEffect {
   return (
     effect.kind === "straight_movement_rider" &&
     effect.condition === "prone" &&
+    (effect.grantedAttackProcedureOrdinal === undefined ||
+      Schema.is(StatBlockProcedureOrdinalSchema)(
+        effect.grantedAttackProcedureOrdinal,
+      )) &&
     (effect.extraDamage === undefined ||
       (effect.extraDamage.amount.kind === "fixed" &&
         typeof effect.extraDamage.damageType === "string"))

@@ -3433,7 +3433,21 @@ const BattleAttackTargetRequestFields = {
   projectileDeflectingEffectRefs: Schema.optionalKey(
     Schema.NonEmptyArray(BattleEffectExecutionRef),
   ),
+  straightMovementRiderMinimumFeet: Schema.optionalKey(MovementFeet),
+  forcedMovementRider: Schema.optionalKey(
+    StatBlockAttackForcedMovementRiderSchema,
+  ),
 } as const;
+
+const BattleAbilityCheckSpatialFactSchema = Schema.Struct({
+  kind: Schema.Literals([
+    "spellRestraintEscapeActorWithinTargetReach",
+    "woundStancherWithin5Feet",
+    "monsterDetacherWithin5Feet",
+  ]),
+  actorId: CombatantId,
+  targetId: CombatantId,
+});
 
 const BattleHolePayloadMembers = [
   BattleInterruptDecisionHolePayloadMember,
@@ -3512,10 +3526,6 @@ const BattleHolePayloadMembers = [
         acceptsObjectTarget: Schema.optionalKey(Schema.Literal(true)),
         requiresObjectFlammability: Schema.optionalKey(Schema.Literal(true)),
         requiresThrownWeaponLanding: Schema.optionalKey(Schema.Literal(true)),
-        straightMovementRiderMinimumFeet: Schema.optionalKey(MovementFeet),
-        forcedMovementRider: Schema.optionalKey(
-          StatBlockAttackForcedMovementRiderSchema,
-        ),
       }),
     ),
   }),
@@ -4971,6 +4981,9 @@ const BattleHolePayloadMembers = [
       dc: DifficultyClass,
       rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
       ...BattleD20RollModifierTermsField,
+      helperReachRequest: Schema.optionalKey(
+        BattleAbilityCheckSpatialFactSchema,
+      ),
     },
     mergeBattleHoleFieldPairs(
       D20TestDieMinimumHoleOptionFields,
@@ -8184,17 +8197,7 @@ export const BattleFillSchema: Schema.Codec<
         ),
       }),
       spatialFacts: Schema.optionalKey(
-        Schema.Array(
-          Schema.Struct({
-            kind: Schema.Literals([
-              "spellRestraintEscapeActorWithinTargetReach",
-              "woundStancherWithin5Feet",
-              "monsterDetacherWithin5Feet",
-            ]),
-            actorId: CombatantId,
-            targetId: CombatantId,
-          }),
-        ),
+        Schema.Array(BattleAbilityCheckSpatialFactSchema),
       ),
       reactionReductionRangeFacts: Schema.optionalKey(
         Schema.Array(BattleReactionReductionRangeFactSchema),

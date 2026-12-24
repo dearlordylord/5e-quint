@@ -99,6 +99,12 @@
   `attachedMonsterDamage`; a `targetSpatialFacts` hole can have an
   `attachedMonsterReachRequest`; a spatial fact's `kind` can be
   `monsterDetacherWithin5Feet`; and the new action and commands are subjects.
+- The ability check of a creature that helps another (stanching its wound,
+  detaching a monster from it, or ending a spell's hold on it) names the table's
+  fact that it needs in `helperReachRequest`. Breaking: on an `abilityCheck` hole
+  this field replaces `requiresTableSpatialFact`. When Sanctuary can move an
+  attack, its question carries the attack's `straightMovementRiderMinimumFeet`
+  and `forcedMovementRider` too.
 - Creatures that take the same damage as another (through Warding Bond, a
   Cloaker or an Animated Rug) are asked about it themselves. Moonbeam, Flaming
   Sphere, Spike Growth, Eldritch Blast, Scorching Ray, Cloudkill, Insect Plague
@@ -1124,8 +1130,9 @@
   `spellcastingSource.otherClasses` lists the further classes. Turn Undead,
   Abjure Foes, Land's Aid, a spell that a class feature prepares, Armor of
   Shadows and Book of Shadows need their own class listed there; an init that
-  lists only another class is refused. The free cast of a feat or species spell
-  uses that spell's own ability: a class that prepares the same spell no longer
+  lists only another class is refused, and so is one with `spellAccessOnly`,
+  except for a prepared spell. The free cast of a feat or species spell uses
+  that spell's own ability: a class that prepares the same spell no longer
   offers it too. The Explosive Rune of a two-class caster's Glyph of Warding is
   refused at its release, since the glyph doesn't record which class cast it. A
   battle character's spellcasting state holds `classSpellcastings`, one entry

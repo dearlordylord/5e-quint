@@ -787,7 +787,15 @@ describe("battle runtime: stanching a wound", () => {
     );
 
     expect(stanchActs(turn)).toMatchObject([
-      { hole: { requiresTableSpatialFact: true } },
+      {
+        hole: {
+          helperReachRequest: {
+            kind: "woundStancherWithin5Feet",
+            actorId: rogueId,
+            targetId: fighterId,
+          },
+        },
+      },
     ]);
     for (const claimant of [undefined, goblinId]) {
       expect(stanched(turn, 20, claimant)).toMatchObject({

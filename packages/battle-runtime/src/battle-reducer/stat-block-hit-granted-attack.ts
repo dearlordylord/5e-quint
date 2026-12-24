@@ -34,9 +34,10 @@ type HitGrantedAttackResource = Extract<
 type AttackProcedure = { readonly procedureRef: BattleProcedureExecutionRef };
 
 /**
- * The battle once a hit lets its attacker make another of its attacks against
- * the target, on the attacker's own turn (ASSUMPTIONS A145). A creature that
- * can make only one attack (Slow) gets none.
+ * The battle once an attack that hit is over and lets its attacker make another
+ * of its attacks against the target, on the attacker's own turn (ASSUMPTIONS
+ * A145). A creature that can make only one attack (Slow) gets none, and a
+ * target that has left the battle can't be attacked.
  */
 export function battleWithHitGrantedAttack(input: {
   readonly state: BattleState;
@@ -48,7 +49,8 @@ export function battleWithHitGrantedAttack(input: {
   if (
     attack.kind !== "statBlockAttack" ||
     attack.straightMovementRiderApplies !== true ||
-    attackerId !== currentActorId(state)
+    attackerId !== currentActorId(state) ||
+    !state.combatants.has(targetId)
   ) {
     return state;
   }

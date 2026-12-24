@@ -11,6 +11,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   admittedWeaponMasteryUnitRef,
+  attackDamageDispositionFill,
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
   attackTargetDistanceSpatialFact,
@@ -297,6 +298,7 @@ function table(start: BattleRuntimeSession) {
   };
   return {
     settle,
+    frontierOf,
     answer,
     walkAway,
     isOffered,
@@ -805,5 +807,129 @@ describe("a Hydra struck by Lightning Blade", () => {
   test("makes no Opportunity Attack with any head", () => {
     expect(heads(false)).toBe(true);
     expect(heads(true)).toBe(false);
+  });
+});
+
+describe("Claws whose hit a Reaction could answer", () => {
+  /**
+   * The attacks an Allosaurus's Claws grant against a wizard with Shield, when
+   * each question is answered on its own after the battle is saved and loaded.
+   */
+  const granted = (
+    hp: number,
+    answersHit: "shield" | "decline",
+    total: number,
+  ) => {
+    const session = startBattleSessionRight({
+      battleId: battleId("claws-against-shield"),
+      combatants: [
+        monster("allosaurus", goblinId, 20),
+        characterSeed({
+          initiative: 10,
+          currentHp: hp,
+          maxHp: 200,
+          attack: null,
+          spellcasting: wizardSpellcasting({
+            cantrips: [],
+            preparedSpells: [spellRecord("shield")],
+            spellSlots: [{ spellLevel: 1, count: 1 }],
+          }),
+        }),
+      ],
+    });
+    const host = table(session);
+    let asked = host.settle({
+      kind: "ordinarySubject",
+      subject: {
+        tag: "action",
+        actorId: goblinId,
+        action: "attack",
+        ...monsterAttack(session.state, "Claws"),
+      },
+      fills: [],
+    });
+    const target = transactionHoleForTest(asked, "targetChoice");
+    asked = host.answer(
+      asked,
+      attackTargetFill(target, goblinId, fighterId, undefined, [
+        {
+          kind: "attackerMovedStraightTowardTarget",
+          attackerId: goblinId,
+          targetId: fighterId,
+          movedFeet: movementFeet(30),
+        },
+      ]),
+    );
+    const offered = host.answer(
+      asked,
+      attackRollFill(transactionHoleForTest(asked, "attackRoll"), {
+        total,
+        naturalD20: 15,
+      }),
+    );
+    host.reload();
+    const frontier = host.frontierOf(offered);
+    if (frontier.kind !== "interruptDecision")
+      throw new Error("Expected Shield to be offered.");
+    const [choice] = frontier.choices;
+    if (
+      choice?.kind !== "nestedProcedure" ||
+      choice.subject.command !== "castTriggeredReactionSpell"
+    )
+      throw new Error("Expected Shield.");
+    const rolls = host.settle({
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(
+        frontier.decisionHole,
+        answersHit === "decline"
+          ? { kind: "decline", responderId: fighterId }
+          : {
+              kind: "resolve",
+              responderId: fighterId,
+              choice: {
+                kind: "castTriggeredReactionSpell",
+                procedureRef: choice.subject.procedureRef,
+                fills: [],
+              },
+            },
+      ),
+    });
+    if (rolls.tag === "needsHoles") {
+      host.reload();
+      const damaged = host.answer(
+        rolls,
+        lowestDamage(transactionHoleForTest(rolls, "rolledDice")),
+      );
+      if (damaged.tag === "needsHoles") {
+        host.reload();
+        host.answer(
+          damaged,
+          attackDamageDispositionFill(
+            transactionHoleForTest(damaged, "attackDamageDisposition"),
+            { kind: "ordinaryDamage" },
+          ),
+        );
+      }
+    }
+    return host
+      .state()
+      .currentTurnResources.actionResources.map(({ source }) => source);
+  };
+
+  test.each([
+    ["one Bite when Shield is declined", 200, "decline", 30, 1],
+    [
+      "one Bite when Shield is declined and they drop the target to 0",
+      1,
+      "decline",
+      30,
+      1,
+    ],
+    ["one Bite when they hit through Shield", 200, "shield", 30, 1],
+    ["no Bite when Shield makes them miss", 200, "shield", 13, 0],
+  ] as const)("grant %s", (_case, hp, answersHit, total, bites) => {
+    expect(granted(hp, answersHit, total)).toEqual(
+      Array.from({ length: bites }, () => "statBlockHitGrantedAttack"),
+    );
   });
 });

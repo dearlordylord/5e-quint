@@ -886,6 +886,9 @@ describe("battle runtime: detaching a monster", () => {
         skill: "athletics",
         dc,
       });
+      expect(requireHole(pending, "abilityCheck")).not.toHaveProperty(
+        "helperReachRequest",
+      );
       expect(pendingHolesRoundTrip(pending)).toEqual(
         offer(turn, "detachCreature").initialHoles,
       );
@@ -901,12 +904,14 @@ describe("battle runtime: detaching a monster", () => {
       fighterId,
     );
     const dc = DETACH_DC.cloaker;
-    const fill = abilityCheckFill(
-      requireHole(taken(turn, "detachCreature"), "abilityCheck"),
-      dc,
-      [detacherInReach(helperId)],
-    );
+    const pending = requireNeedsHoles(taken(turn, "detachCreature"));
+    const hole = requireHole(pending, "abilityCheck");
+    const fill = abilityCheckFill(hole, dc, [detacherInReach(helperId)]);
 
+    expect(hole).toMatchObject({
+      helperReachRequest: detacherInReach(helperId),
+    });
+    expect(pendingHolesRoundTrip(pending)).toEqual([hole]);
     expect(
       Schema.decodeUnknownSync(BattleFillSchema)(
         Schema.encodeSync(BattleFillSchema)(fill),

@@ -310,7 +310,11 @@ describe("SRDINV31 deterministic Ensnaring Strike and Searing Smite admission", 
       "abilityCheck",
     );
     expect(helperEscapeCheck).toMatchObject({
-      requiresTableSpatialFact: true,
+      helperReachRequest: {
+        kind: "spellRestraintEscapeActorWithinTargetReach",
+        actorId: ensnaringStrikeHelperId,
+        targetId: spellTargetId,
+      },
     });
     expect(
       resolveBattleSubject({
