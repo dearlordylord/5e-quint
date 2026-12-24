@@ -22,12 +22,14 @@ import {
   wornItemDamageImmunities,
   wornItemDamageResistances,
 } from "@dnd/shared-algebras/worn-item-algebra";
-import type {
-  ClassSpellSchoolSpellFilter,
-  DamageType,
-  DruidCircleLandChoice,
-  SpellDamageRollAbilityModifierMechanics,
-  UnitRecord,
+import {
+  DRUID_CIRCLE_LAND_HOLE_ID,
+  restChoiceResistance,
+  type ClassSpellSchoolSpellFilter,
+  type DamageType,
+  type DruidCircleLandChoice,
+  type SpellDamageRollAbilityModifierMechanics,
+  type UnitRecord,
 } from "@dnd/surface/surface/types";
 import { Result, Option } from "effect";
 
@@ -62,19 +64,11 @@ const SELF_RESTORATION_UNIT_ID = authoredUnitId("monk_self_restoration");
 const EMPOWERED_EVOCATION_UNIT_ID = authoredUnitId(
   "wizard_empowered_evocation",
 );
-const NATURES_WARD_CONDITION_IMMUNITIES = ["poisoned"] as const;
 const AURA_OF_COURAGE_CONDITION_IMMUNITIES = ["frightened"] as const;
 const FIENDISH_RESILIENCE_DAMAGE_TYPES = DAMAGE_TYPES.filter(
   (damageType): damageType is Exclude<DamageType, "force"> =>
     damageType !== "force",
 );
-const NATURES_WARD_RESISTANCE_BY_LAND = {
-  arid: "fire",
-  polar: "cold",
-  temperate: "lightning",
-  tropical: "poison",
-} as const satisfies Record<DruidCircleLandChoice, DamageType>;
-
 export function fiendishResilienceFromInput(
   input: Pick<
     CharacterSheetInput<SheetBuildHistory>,
@@ -416,14 +410,44 @@ function naturesWardForSheet(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
+  return naturesWardForLand(
+    featureOwned.success.mechanics,
+    input.sheet.druidCircleLand.land,
+  );
+}
+
+/**
+ * The condition immunities Nature's Ward's record grants, and the Resistance
+ * its table gives the current land.
+ */
+function naturesWardForLand(
+  mechanics: CharacterSheetClassFeatureFacts["mechanics"],
+  land: DruidCircleLandChoice,
+): Result.Result<CharacterSheetNatureWard, CharacterSheetIssue> {
+  const grants = mechanics.family === "passive" ? mechanics.grants : [];
+  const [damageType] = grants.flatMap((grant) => {
+    if (grant.kind !== "grant_resistance") return [];
+    const resistance = restChoiceResistance(grant.damageType, {
+      [DRUID_CIRCLE_LAND_HOLE_ID]: land,
+    });
+    return resistance.tag === "chosen" ? [resistance.damageType] : [];
+  });
+  /* v8 ignore start -- @preserve -- The published Nature's Ward record gives every Circle Spells land a Resistance. */
+  if (damageType === undefined) {
+    return characterSheetIssue(
+      "Nature's Ward requires a Resistance for the current Circle Spells land.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
   return Result.succeed({
     sourceUnitId: NATURES_WARD_UNIT_ID,
-    conditionImmunities: NATURES_WARD_CONDITION_IMMUNITIES,
-    resistance: {
-      land: input.sheet.druidCircleLand.land,
-      damageType:
-        NATURES_WARD_RESISTANCE_BY_LAND[input.sheet.druidCircleLand.land],
-    },
+    conditionImmunities: grants.flatMap((grant) =>
+      grant.kind === "grant_condition_immunity" &&
+      grant.condition !== "unconscious"
+        ? [grant.condition]
+        : [],
+    ),
+    resistance: { land, damageType },
   });
 }
 

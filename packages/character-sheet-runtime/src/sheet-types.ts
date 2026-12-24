@@ -689,7 +689,7 @@ export type CharacterSheetFiendishResilience = {
 
 export type CharacterSheetNatureWard = {
   readonly sourceUnitId: UnitRecord["id"];
-  readonly conditionImmunities: readonly ["poisoned"];
+  readonly conditionImmunities: readonly CharacterSheetCondition[];
   readonly resistance: {
     readonly damageType: DamageType;
     readonly land: DruidCircleLandChoice;

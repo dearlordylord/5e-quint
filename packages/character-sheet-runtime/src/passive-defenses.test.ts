@@ -324,6 +324,44 @@ describe("Character Sheet runtime / passive defenses", () => {
     });
   });
 
+  // SRD 5.2.1 classes.md:4546-4570, the Nature's Ward table.
+  test.each([
+    ["arid", "fire"],
+    ["polar", "cold"],
+    ["temperate", "lightning"],
+    ["tropical", "poison"],
+  ] as const)(
+    "Nature's Ward gives a %s Druid Resistance to %s damage",
+    (land, damageType) => {
+      const sheet = requireSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId(`character:natures-ward-${land}`),
+          build: druidCircleLandBuild({ druidLevel: 10 }),
+          currentHp: Hp(58),
+          tempHp: Hp(0),
+          unitLibrary,
+          druidWildShapeKnownFormStatBlockIds: [
+            ...druidWildShapeFixtureKnownFormStatBlockIds,
+            authoredStatBlockId("stat_block_cat"),
+            authoredStatBlockId("stat_block_frog"),
+            authoredStatBlockId("stat_block_lizard"),
+            authoredStatBlockId("stat_block_weasel"),
+          ],
+          druidCircleLand: { land },
+          statBlockCatalog,
+        }),
+      );
+      expect(
+        requireSuccess(
+          characterSheetPassiveDefenseProjection({ sheet, unitLibrary }),
+        ),
+      ).toMatchObject({
+        damageResistances: [damageType],
+        conditionImmunities: ["poisoned"],
+      });
+    },
+  );
+
   describe("worn magic items", () => {
     const ring = ownedWornItem(
       "ring:one",
