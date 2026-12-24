@@ -10,8 +10,8 @@ import {
 } from "./creature-size-change-effects.ts";
 
 /**
- * Enlarges or reduces a creature. A size change already on it ends, and so does
- * the Concentration that kept that one going (ASSUMPTIONS A49).
+ * Enlarges or reduces a creature. A casting already on it ends, and so does the
+ * Concentration that kept that one going (ASSUMPTIONS A49).
  */
 export function battleStateWithCreatureSizeChange(
   state: BattleState,

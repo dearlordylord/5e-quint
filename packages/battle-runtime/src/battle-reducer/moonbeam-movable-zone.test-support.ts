@@ -10,7 +10,7 @@ import {
 import { expendActionSpellSlot } from "./action-spell-slot-expenditure.ts";
 import { applyDamageToPositiveHitPoints } from "./focused-spell-hazard-damage.ts";
 import { applySaveDamageResult } from "./save-damage-result.ts";
-import { movablePersistentAreaMoveDistanceAccepted } from "./directed-reposition-area.ts";
+import { movableZoneDistanceIssue } from "./reposition-movement-fill.ts";
 
 const byTag = Match.discriminator("tag");
 
@@ -170,10 +170,11 @@ export function resolveMovablePersistentAreaReposition(
     byTag("absent", () => state),
     byTag("active", (zone) =>
       !state.actionAvailable ||
-      !movablePersistentAreaMoveDistanceAccepted({
+      movableZoneDistanceIssue({
+        movement: "reposition",
         moveFeet,
         maxMoveFeet: zone.repositionMaxMoveFeet,
-      })
+      }) !== null
         ? state
         : { ...state, actionAvailable: false },
     ),

@@ -112,8 +112,7 @@ export type CharacterBattleClassSpellcasting = {
 /**
  * The class a spell bound to `className` is cast through. Each prepared spell
  * belongs to one of the character's classes and uses that class's ability
- * (SRD 5.2.1 "Multiclassing"), so with several classes only `className`'s own
- * will do; a character with one casts all its class spells through it.
+ * (SRD 5.2.1 "Multiclassing"), so another class never stands in for it.
  */
 export function classSpellcastingFor<
   Source extends { readonly className: ClassName },
@@ -121,10 +120,7 @@ export function classSpellcastingFor<
   classSpellcastings: readonly Source[],
   className: ClassName,
 ): Source | undefined {
-  return (
-    classSpellcastings.find((source) => source.className === className) ??
-    soleClassSpellcasting(classSpellcastings)
-  );
+  return classSpellcastings.find((source) => source.className === className);
 }
 
 /** The character's class Spellcasting, when only one class gives it spells. */

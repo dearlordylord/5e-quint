@@ -188,6 +188,10 @@ replaces the target's existing Enlarge/Reduce size-change effect, including when
 it switches between Enlarge and Reduce. At most one such effect contributes
 active Size, Strength roll modes, and attack damage adjustment for a target.
 
+A size change that nobody concentrates on, such as a potion's or the one a
+Glyph of Warding stored, isn't replaced. It stays stored under the newer one,
+its time keeps running, and it applies again if the newer one ends first.
+
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`,
 "Combining Spell Effects" says that effects of the same spell cast multiple
 times do not combine, and that the most recent effect applies when the castings
@@ -195,7 +199,9 @@ are equally potent. `.references/srd-5.2.1/spells.md`,
 "Enlarge/Reduce" defines the distinct Enlarge and Reduce creature projections
 but does not specify how opposite-mode castings are compared or how their
 active projections transition, so the target-exclusive replacement rule is an
-explicit model choice for that gap.
+explicit model choice for that gap. The same section says of two overlapping
+castings that "the effect continues until the duration of the second" ends, so
+a minute's casting doesn't use up a potion that lasts for hours.
 
 ## A50: Mixed-damage Frenzy is a Table Decision
 
@@ -2025,8 +2031,9 @@ A Potion of Speed counts as one more casting of Haste in the same way: with
 both, Speed doubles once, Armor Class rises by 2, and the creature gets one
 additional action a turn. If the spell ends first, its lethargy still comes. A
 Potion of Growth or Diminution counts as one more casting of Enlarge/Reduce, so
-it replaces a size change the creature is already under (A49), and ends the
-Concentration that kept that one going.
+it replaces a casting the creature is already under (A49), and ends the
+Concentration that kept that one going. A later casting, or a later potion,
+applies in place of the potion while both last; the potion goes on after it.
 
 The engine doesn't mix potions. A creature that drinks a second potion while
 the first still works gets both effects as written; the table rolls on the
@@ -2227,15 +2234,18 @@ most once per turn, whichever comes first. A creature that saves against Web at
 the start of its turn doesn't save again when it leaves the webs and comes back
 on the same turn. The limit is per turn, not per round: a creature moved into the
 area on another creature's turn saves then, and again at the start of its own
-turn if it is still there. Web and Sleet Storm read this way.
+turn if it is still there. Web and Sleet Storm read this way, and A146 reads
+Guardian of Faith the same.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Web": "The first time
 a creature enters the webs on a turn or starts its turn there, it must succeed on
 a Dexterity saving throw"; "Sleet Storm" has the same two triggers. The text
 doesn't say whether the two add up. "The first time on a turn" reads as a limit
-to one save per turn. Other areas, such as Insect Plague, state that limit
-outright ("A creature makes this save only once per turn"), and these two don't,
-so counting the triggers separately is the other possible reading.
+to one save per turn. That areas such as Insect Plague add "A creature makes
+this save only once per turn" is no argument against it. They save when a
+creature enters or ends its turn there, so one that walks in and stays would
+otherwise save twice on that turn. A creature that starts its turn in an area is
+already inside, and no area that saves at a turn's start has that sentence.
 
 [Shared limit](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts) ·
 [Trigger timing](packages/battle-runtime/battle-runtime-area-trigger-timing.qnt).
@@ -2300,21 +2310,31 @@ turn counts for that turn. The table says who is an enemy and reports both
 moments. A creature already within 10 feet when the guardian appears doesn't
 save for that.
 
-The damage counted towards 60 is the Radiant damage the guardian deals after
-the save and the creature's Resistance, Immunity or Vulnerability. What
-Temporary Hit Points absorb and what is left over at 0 Hit Points count too. The
-extra damage of the caster's Bestow Curse on the creature doesn't: the curse
-deals it. The damage that brings the total to 60 or past it is dealt in full, and
-the guardian vanishes after it. When two guardians hold a creature, A107 decides
-which one it saves against, and only that one's total rises.
+The damage counted towards 60 is what the guardian deals, not what the creature
+takes: 20 on a failed save and 10 on a successful one, or 10 and none against
+Evasion, which changes what the save gives. The creature's Resistance,
+Vulnerability, Immunity and other reductions don't change the count. An Immune
+creature loses no Hit Points and still adds 20, a Resistant one loses 10 and a
+Vulnerable one 40. What Temporary Hit Points absorb and what is left over at 0
+Hit Points count too. The extra damage of the caster's Bestow Curse on the
+creature doesn't: the curse deals it. The damage that brings the total to 60 or
+past it is dealt in full, and the guardian vanishes after it. When two guardians
+hold a creature, A107 decides which one it saves against, and only that one's
+total rises.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Guardian of Faith":
 "Any enemy that moves to a space within 10 feet of the guardian for the first
 time on a turn or starts its turn there makes a Dexterity saving throw", and
 "The guardian vanishes when it has dealt a total of 60 damage." The entry
 doesn't say how its two moments combine on one turn. It has no save for the
-guardian's appearance, where other areas name one. It doesn't say which damage
-counts, or cap the last hit.
+guardian's appearance, where other areas name one. It doesn't say how a
+creature's defenses bear on the 60, or cap the last hit. Elsewhere the rules tell
+damage dealt from damage taken. The Clay, Flesh and Iron Golem and the Shambling
+Mound are Immune to a type and regain Hit Points equal to its damage "dealt":
+`monsters-A-Z.md`, "Clay Golem", "it takes no damage and instead regains a number
+of Hit Points equal to the Acid damage dealt". `rules-glossary.md`, "Damage
+Threshold", has an object that "takes no damage if 9 damage is dealt to it".
+Counting the damage taken is the other reading.
 
 [Save and damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Total and vanishing](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts).
@@ -2449,8 +2469,8 @@ the light its trait names, and reports again when that changes:
 - until the table reports it, a creature is in neither light, so a battle that
   starts in sunlight needs the report before the first roll, and so does a
   Druid that takes a new Wild Shape form with such a trait;
-- sunlight and Bright Light are reported separately, and neither one implies
-  the other;
+- sunlight and Bright Light are reported separately, and the battle derives
+  neither from the other, though sunlight can be Bright Light, as Daylight's is;
 - whether a creature that is only partly in the light counts as in it is the
   table's call;
 - Initiative is rolled before the battle takes any report, so the table applies
@@ -2461,9 +2481,10 @@ Warrior", Sunlight Sensitivity: "While in sunlight, the kobold has Disadvantage
 on ability checks and attack rolls"; "Shadow", Sunlight Weakness: "While in
 sunlight, the shadow has Disadvantage on D20 Tests"; "Cloaker", Light
 Sensitivity: "While in Bright Light, the cloaker has Disadvantage on attack
-rolls". The rules don't say what being partly in sunlight does. The battle has
-no positions, weather or light sources, so it can't tell which light reaches a
-creature, or whether that light is sunlight.
+rolls". The rules don't say what being partly in sunlight does.
+`.references/srd-5.2.1/spells.md`, "Daylight": "The sunlight's area is Bright
+Light". The battle stores the lights its effects shed, but no positions, weather
+or other light, so it can't tell which light reaches a creature.
 
 [Whether a creature is in a light](packages/battle-runtime/src/battle-reducer/light-exposure.ts) ·
 [Light report](packages/battle-runtime/src/battle-reducer/light-exposure-report.ts).
@@ -2515,6 +2536,9 @@ Hydra):
 - When its last head dies the creature dies, whatever Hit Points it had. The
   battle records it at 0 Hit Points and treats it as dropped to 0. Returned to
   life, it has that head again, and the others stay dead until they grow back.
+  Death Ward doesn't prevent that death. If the same damage would also drop the
+  creature to 0 Hit Points, the spell answers that drop and ends, and the
+  creature still dies.
 - "Since its last turn" runs from the end of its previous turn, or from the start
   of the battle, to the end of the turn it is ending. Heads that Fire damage
   kept from growing back don't grow back on a later turn. Fire damage counts
@@ -2540,6 +2564,9 @@ Attacks"; "The hydra makes as many Bite attacks as it has heads." The trait
 doesn't say whether 50 damage kills two heads, and names one. No spell that
 returns a creature to life says what becomes of its heads, but the hydra can't
 live without one. The rules don't rank its death against Hit Points left over.
+`.references/srd-5.2.1/spells.md`, "Death Ward", answers a target that "would
+drop to 0 Hit Points", or "an effect that would kill it instantly without dealing
+damage". The last head dies from damage, and the creature from having no head.
 The official Sage Advice Compendium, written for the 2014 rules with the same
 trait, answers that a hydra can use Reactive Heads to make multiple Opportunity
 Attacks against one creature that provokes them.

@@ -44,25 +44,36 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import { allocateBattleEffectOccurrenceForCreature } from "./effect-execution-ref.ts";
 
 const blessedHealer = unitLibrary.requireUnit("cleric_blessed_healer");
+const discipleOfLife = unitLibrary.requireUnit("cleric_disciple_of_life");
 const clericLevels = [{ className: "cleric", level: classLevel(6) }] as const;
 
-function healingBattle(
-  input: Parameters<typeof spellBattle>[0],
-  extraUnitRefs: readonly BattleUnitRef[] = [],
-) {
+function supportedUnitRef(unit: UnitRecord): BattleUnitRef {
   const unitRef = battleUnitRefWithSupportProfiles({
-    unitRef: { unitId: blessedHealer.id },
-    unit: blessedHealer,
+    unitRef: { unitId: unit.id },
+    unit,
   });
   if (Result.isFailure(unitRef)) {
     throw new Error(unitRef.failure.message);
   }
+  return unitRef.success;
+}
+
+function healingBattle(
+  input: Parameters<typeof spellBattle>[0],
+  {
+    features = [blessedHealer],
+    extraUnitRefs = [],
+  }: {
+    readonly features?: readonly UnitRecord[];
+    readonly extraUnitRefs?: readonly BattleUnitRef[];
+  } = {},
+) {
   return spellBattle({
     casterClassLevels: clericLevels,
-    casterUnitRefs: [unitRef.success, ...extraUnitRefs],
-    casterUnitFeatures: [
-      characterBattleFeatureInitForTest(blessedHealer, [...clericLevels]),
-    ],
+    casterUnitRefs: [...features.map(supportedUnitRef), ...extraUnitRefs],
+    casterUnitFeatures: features.map((feature) =>
+      characterBattleFeatureInitForTest(feature, [...clericLevels]),
+    ),
     casterHp: 1,
     casterMaxHp: 20,
     targetHp: 1,
@@ -163,7 +174,7 @@ test("Mass Healing Word grants one caster recovery across two wounded targets", 
   expect(combatants.get(spellCasterId)?.hp).toBe(6);
 });
 
-test("an actual Cure Wounds cast without a Spell Slot does not restore the caster", () => {
+test("a Cure Wounds cast without a Spell Slot gets nothing from Disciple of Life or Blessed Healer", () => {
   const spell = spellRecord(cureWoundsUnitId);
   const source = {
     acquiredAtLevel: 3,
@@ -197,7 +208,10 @@ test("an actual Cure Wounds cast without a Spell Slot does not restore the caste
       ],
       casterFeaturePreparedSpells: [{ sourceUnitId: source.id, spell }],
     },
-    [{ unit: source, supportProfiles: [] }],
+    {
+      features: [discipleOfLife, blessedHealer],
+      extraUnitRefs: [{ unit: source, supportProfiles: [] }],
+    },
   );
   const act = spellAct({ session, spellId: cureWoundsUnitId });
   expect(battleActSpellPresentation(act)?.invocation.tag).toBe(

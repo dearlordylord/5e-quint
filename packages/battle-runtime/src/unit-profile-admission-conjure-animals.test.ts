@@ -15,9 +15,12 @@
 // saves are read is ASSUMPTIONS.md A150.
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import { statBlockId } from "@dnd/shared/game-facts";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
+import { mediumAssassin } from "./assassin.test-support.ts";
 import {
   castConfusion,
   confusionUnitId,
@@ -34,6 +37,7 @@ import {
   battleResolutionHolesForTest,
   damageRollFillWithGroups,
   movementFill,
+  statBlockCatalog,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { mediumAssassin } from "./assassin.test-support.ts";
@@ -58,6 +62,11 @@ import type {
   BattleSubject,
   CombatantId,
 } from "./index.ts";
+import {
+  headGrowthPrevented,
+  hydraStatBlock,
+  withHeadGrowthPreventedBy,
+} from "./multiple-heads-damage-type.test-support.ts";
 import { glyphStoredSpellRelease } from "./procedure-execution/glyph-stored-spell.ts";
 import {
   breakBattleConcentration,
@@ -498,13 +507,31 @@ describe("Conjure Animals' saves", () => {
     expect(pack(after).savedThisTurn).toEqual([spellTargetId]);
   });
 
-  test("Evasion halves nothing on a failure, as a success isn't for half", () => {
+  // RAW: classes.md, "Evasion", is about a save "to take only half damage",
+  // and a save against the pack is for none.
+  test("Evasion leaves a failed save's damage whole", () => {
     const state = nextTurn(
       withPack(battle({ targetStatBlock: mediumAssassin })),
     );
-    expect(hp(failedSave(state, "firstEntryOnTurn", [10, 7, 4]))).toBe(
-      hp(state) - 21,
+    const failed = failedSave(state, "firstEntryOnTurn", [10, 7, 4]);
+    expect(hp(state) - hp(failed)).toBe(21);
+  });
+
+  test("its damage is Slashing damage to a creature that takes it", () => {
+    const state = nextTurn(
+      withPack(battle({ targetStatBlock: hydraStatBlock })),
     );
+    const noted = (damageType: "slashing" | "fire") =>
+      headGrowthPrevented(
+        failedSave(
+          withHeadGrowthPreventedBy(state, spellTargetId, damageType),
+          "firstEntryOnTurn",
+          [10, 7, 4],
+        ),
+        spellTargetId,
+      );
+    expect(noted("slashing")).toBe(true);
+    expect(noted("fire")).toBe(false);
   });
 
   test("a higher slot adds 1d10 per level above 3", () => {
@@ -952,6 +979,39 @@ describe("the pack's part of the protocol", () => {
       ),
     ).toEqual(move);
   });
+
+  test.each([
+    { id: "stat_block_rakshasa", automaticSuccesses: [spellTargetId] },
+    { id: "stat_block_ogre", automaticSuccesses: undefined },
+  ])(
+    "the pending save of $id says whether it succeeds without rolling",
+    ({ id, automaticSuccesses }) => {
+      const state = nextTurn(
+        withPack(
+          battle({
+            targetStatBlock: assertStatBlockForTest(
+              statBlockCatalog,
+              statBlockId(id),
+            ),
+          }),
+        ),
+      );
+      const save = requireResultHole(
+        resolveBattleSubject({
+          state,
+          subject: saveSubject(state, "firstEntryOnTurn"),
+          fills: [],
+        }),
+        "savingThrowOutcome",
+      );
+      expect(save.targetAutomaticSuccesses).toEqual(automaticSuccesses);
+      expect(
+        Schema.decodeUnknownSync(BattleHoleSchema)(
+          Schema.encodeSync(BattleHoleSchema)(save),
+        ),
+      ).toEqual(save);
+    },
+  );
 });
 
 describe("Advantage on Strength saves near the pack", () => {

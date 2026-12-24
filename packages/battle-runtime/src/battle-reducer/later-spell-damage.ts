@@ -127,9 +127,9 @@ export function laterFixedSpellDamageIssue(
 }
 
 /**
- * What a lasting spell's fixed damage comes to on the creature after its save
- * and its defences: all the damage, and the spell's own part without the
- * curses'.
+ * What a lasting spell's fixed damage comes to after the creature's save: what
+ * the spell deals, and what the creature takes of that and of the curses'
+ * damage. Its defences change only what it takes (ASSUMPTIONS.md A146).
  */
 export function laterFixedSpellDamageAmounts(input: {
   readonly state: BattleState;
@@ -137,13 +137,9 @@ export function laterFixedSpellDamageAmounts(input: {
   readonly fixedDamage: LaterFixedSpellDamage;
   readonly curseFill: BattleRolledDiceFill | null;
   readonly afterSave: (damage: number) => number;
-}): { readonly total: DamageTaken; readonly own: number } {
+}): { readonly dealt: number; readonly taken: DamageTaken } {
   const { state, target, fixedDamage, curseFill } = input;
-  const own = addDamageAmountForType(
-    new Map(),
-    fixedDamage.damage.damageType,
-    input.afterSave(fixedDamage.damage.amount),
-  );
+  const dealt = input.afterSave(fixedDamage.damage.amount);
   const curseDamage =
     curseFill === null
       ? []
@@ -156,12 +152,16 @@ export function laterFixedSpellDamageAmounts(input: {
           ),
         );
   return {
-    total: damageTakenByTarget(
+    dealt,
+    taken: damageTakenByTarget(
       state,
       target,
-      damageByTypeWithCurseDamage(state, own, curseDamage),
+      damageByTypeWithCurseDamage(
+        state,
+        addDamageAmountForType(new Map(), fixedDamage.damage.damageType, dealt),
+        curseDamage,
+      ),
     ),
-    own: damageTakenByTarget(state, target, own).damageAmount,
   };
 }
 

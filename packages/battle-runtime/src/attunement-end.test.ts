@@ -372,6 +372,44 @@ test("retained item-end facts reject a foreign binding and unknown fields before
   expect(wearer(jsonRestored(session))).toEqual(actor);
 });
 
+test("retained item-end facts reject other spellcasting classes than the wearer's", () => {
+  const session = fixture(true);
+  const retained = Result.getOrThrow(
+    retainBattleRuntimeContinuation(session, null),
+  );
+  const actor = wearer(session);
+  const attunement = actor.origin.attunement;
+  if (attunement?.kind !== "available")
+    throw new Error("Expected an available Attunement.");
+  const [wizard, cleric] = attunement.end.classSpellcastings ?? [];
+  if (wizard === undefined || cleric === undefined)
+    throw new Error("Expected both classes' recalculated Spellcasting.");
+  const issueWith = (classSpellcastings: readonly (typeof wizard)[]) => {
+    const saved = structuredClone(retained);
+    const end = { ...attunement.end, classSpellcastings };
+    for (const entry of saved.sessions)
+      Object.assign(entry.state, {
+        combatants: new Map(entry.state.combatants).set(wearerId, {
+          ...actor,
+          origin: { ...actor.origin, attunement: { kind: "available", end } },
+        }),
+      });
+    const restored = restoreBattleRuntimeContinuation(saved);
+    return Result.isFailure(restored) ? restored.failure : null;
+  };
+
+  expect(issueWith([wizard, cleric])).toBeNull();
+  for (const other of [
+    [wizard],
+    [cleric, wizard],
+    [wizard, cleric, cleric],
+    [wizard, { ...cleric, className: "druid" as const }],
+  ])
+    expect(issueWith(other)).toBe(
+      "Saved Attunement spellcasting replacement changes the wearer's classes.",
+    );
+});
+
 test("a paid burst resumes after terminal readied damage ends the caster's item bond at a JSON checkpoint", () => {
   const seed = wearerSeed(true);
   const { zeroHpLifecycle: _openingDying, ...alive } = seed.creatureInit;

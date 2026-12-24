@@ -277,9 +277,13 @@
 - A Stat Block attack that knocks its target Prone on a hit (the Dire Wolf's
   Bite) now also does so as an Opportunity Attack or a readied attack.
 
-- A creature saves against Web at most once per turn. One that saved at the start
-  of its turn is no longer offered a save for entering the webs later that turn,
-  or the other way round. Sleet Storm already worked this way.
+- Breaking: a creature saves against Web at most once per turn. One that saved at
+  the start of its turn is no longer offered a save for entering the webs later
+  that turn, or the other way round. Sleet Storm already worked this way. A Web
+  effect lists the creatures that saved in `savedThisTurn`, which replaces
+  `entrySavedThisTurn` and `startTurnSavedThisTurn`. Saved battles and Play
+  Session continuations with an active Web fail to load and must be migrated by
+  hand, by putting the creatures of both old lists in the new one.
 
 - Conjure Animals works in battle. Its cast asks for a `spellAreaChoice` whose
   area is `unoccupiedSpaceOriginEmanation`, answered like Guardian of Faith's.
@@ -302,7 +306,8 @@
   new triggers `enemyFirstEntryOnTurn` and `enemyTurnStartInArea`. A creature
   makes one save on a turn at most. The damage is fixed, so no damage roll is
   asked unless the caster's Bestow Curse adds its die. The area is gone from the
-  caster's effects once the guardian has dealt 60 damage.
+  caster's effects once the guardian has dealt 60 damage, counted before the
+  creatures' Resistance, Vulnerability and Immunity (ASSUMPTIONS A146).
 - The Hydra's heads run in battles. A head dies when the damage of one turn
   reaches 25, and the Hydra dies with its last one. At the end of its turn it
   grows two heads for each that died and regains 20 Hit Points, unless it took
@@ -796,9 +801,11 @@
 - The Potions of Growth, Diminution and Speed are published and used the same
   way. Growth gives the "enlarge" effect of Enlarge/Reduce for 10 minutes.
   Diminution gives its "reduce" effect for 1d4 hours, and asks for that roll.
-  Each replaces a size change the creature is already under. Speed gives the
-  effects of Haste for 1 minute with no lethargy after them, and they don't add
-  up with a casting of Haste (ASSUMPTIONS A123).
+  Each ends a casting of Enlarge/Reduce the creature is already under. A later
+  casting applies in its place, and the potion goes on when that casting ends
+  (ASSUMPTIONS A49). Speed gives the effects of Haste for 1 minute with no
+  lethargy after them, and they don't add up with a casting of Haste
+  (ASSUMPTIONS A123).
 - The Wands of Magic Missiles, Fireballs and Lightning Bolts are published. Each
   is an owned `itemInstance` with its charges in `remaining`. The spell of a wand
   in hand is offered like any other, once for each level its charges pay for,
@@ -825,7 +832,10 @@
 - Magic Resistance applies to a repeated save against a magical condition even
   after the creature that caused it has left the battle.
 - A repeated save against a condition from an item's spell keeps the DC that the
-  item prints.
+  item prints. A battle refuses an item that prints a save DC for a spell it
+  can't keep that DC for, such as Slow.
+- Disciple of Life adds nothing to a healing spell cast without a Spell Slot,
+  such as Magic Initiate's. It used to add 2 plus the spell's level.
 - A character attuned to an item can start a battle when Magic Initiate or a
   species trait gives it a spell it casts once without a Spell Slot.
   Initialization used to throw.
@@ -838,7 +848,9 @@
 - Breaking: the active effect `spellGrantedActionResource` has the new field
   `spellCombiningKey`. In a battle's `heldConsumable`, an outcome of kind
   `timedEffects` has `duration` (was `durationTicks`), which is `fixed` or
-  `rolled`.
+  `rolled`. A battle saved before this change no longer loads when a creature in
+  it can cast Haste or is under it, or when a character started it with a potion
+  with lasting effects in hand, such as a Potion of Heroism.
 - Surface: a `consumable_effects` duration can be `rolled_time`, and
   `effect_of_spell` can name the spell's `modeId`, or say that the spell's
   `aftermath` is `none`.
@@ -954,9 +966,23 @@
   `newClassLevelGainChoiceHoles` lists them with their options, and a gain that
   misses one fails with `invalidClassLevelChoices`, naming it. A skill, tool or
   feat the character already has isn't offered. The other level gain tags fail
-  with `firstClassLevelTakesGainedChoices`. Breaking: a first level in Barbarian
-  needs its Weapon Mastery choice, which was silently left out before, so a
-  character saved after such a gain no longer restores.
+  with `firstClassLevelTakesGainedChoices`. Breaking: an earlier version let a
+  character gain its first level in Barbarian, Fighter, Rogue or Sorcerer
+  without all of that level's choices: Weapon Mastery for the first three, a
+  skill and a language too for Rogue, and spells for Sorcerer. A character saved
+  after such a gain no longer restores.
+- A Sorcerer's Metamagic level gain (`sorcererLevelGain`) also gains the
+  prepared spells and spell slots of the new level, as for Sorcerer 9 to 10.
+  Before, from Sorcerer level 2 such a gain kept the old spells and slots, and
+  naming the new spells failed with
+  `unsupportedSorcererPreparedSpellcastingGain`. Breaking: that issue code is
+  gone, and `preparedSpellcasting` is required on
+  `CharacterBuildSorcererMetamagicLevelGain`. A saved character with a
+  Metamagic level gain taken at Sorcerer level 2 or higher no longer restores:
+  it fails with `invalidListPreparedSpellGainCount`, and in MCP its Play
+  Session doesn't restore. Add the missing spells to that gain's
+  `preparedSpellcasting.gainedPreparedSpells` by hand. There is no automatic
+  migration.
 - A character with Spellcasting from two classes gets the shared spell slots of
   the SRD's Multiclass Spellcaster table, at creation and at each later level:
   a Cleric 1 / Wizard 2 has four level 1 and two level 2 slots, and still
@@ -973,45 +999,51 @@
   `supportProfile`'s `progressionCapabilities`, `classLevelFrontiers` replaces
   `singleClassLevelFrontiers`, and `firstMulticlassLevelGains` is gone: a class
   the profile lists may be mixed with any other it lists. The new export
-  `isSupportedClassPath` checks a path against those capabilities. A class
-  level gain still can't bring a new class's proficiencies or first-level
-  choices.
-- A character with Spellcasting from two classes enters battle, and settles
-  back to its sheet. Each spell uses the ability of the class it was prepared
-  for, for its attack rolls and its save DC, and all spend the same slots. A
-  spell prepared through both classes is offered once for each, and the
-  presentation's `invocation.source` then names the `className`. A class
-  feature's prepared spells, Circle Spells, Book of Shadows and Turn Undead use
-  the class they come from. `spellSaveDcForCaster` without a procedure gives
-  `null` for a character with two spellcasting classes, since it has no single
-  spell save DC; with the procedure of a Magic Initiate or species spell it now
-  uses that spell's own ability instead of the class's. In a battle character
-  init, `spellcastingSource.otherClasses` lists the further classes. A battle
-  character's spellcasting state holds `classSpellcastings`, one entry per
-  class, in place of `spellcastingSource`, as does the `attunement.end` of a
+  `isSupportedClassPath` checks a path against those capabilities.
+- A character with Spellcasting from two classes enters battle, and settles back
+  to its sheet. Each spell uses the ability of the class it was prepared for,
+  for its attack rolls and its save DC, and all spend the same slots. A spell
+  prepared through both classes is offered once for each, and the presentation's
+  `invocation.source` then names the `className`. A class feature's prepared
+  spells, Circle Spells, Book of Shadows and Turn Undead use the class they come
+  from. `spellSaveDcForCaster` without a procedure gives `null` for a character
+  with two spellcasting classes, since it has no single spell save DC; with the
+  procedure of a Magic Initiate or species spell it now uses that spell's own
+  ability instead of the class's. In a battle character init,
+  `spellcastingSource.otherClasses` lists the further classes. Turn Undead,
+  Abjure Foes, Land's Aid, a spell that a class feature prepares, Armor of
+  Shadows and Book of Shadows need their own class listed there; an init that
+  lists only another class is refused. The free cast of a feat or species spell
+  uses that spell's own ability: a class that prepares the same spell no longer
+  offers it too. The Explosive Rune of a two-class caster's Glyph of Warding is
+  refused at its release, since the glyph doesn't record which class cast it. A
+  battle character's spellcasting state holds `classSpellcastings`, one entry
+  per class, in place of `spellcastingSource`, as does the `attunement.end` of a
   character with attuned items. The `save.dc` of a bound Turn Undead, Abjure
-  Foes or Land's Aid is now `{ kind: "classSpellcastingSpellSaveDc", className }`.
-  Saved battles and Play Session continuations that hold one must be migrated
-  by hand.
+  Foes or Land's Aid is now
+  `{ kind: "classSpellcastingSpellSaveDc", className }`. Saved battles and Play
+  Session continuations that hold one must be migrated by hand.
 - A Warlock with another spellcasting class enters battle too, and settles back
   to its sheet. Battles now tell Pact Magic slots from the Spellcasting
-  feature's: each entry of a battle character's `spellSlots`, and the
-  `resource` of a spell cast with a slot, has a `slotPool`, `spellcasting` or
-  `pactMagic`. Either class's spells can be cast from either pool, each slot
-  is spent where it came from, and a Readied spell or a Reaction keeps its
-  slot through interruptions and saved battles. The two pools share the limit
-  of one Spell Slot to cast a spell each turn. For a character with both, a
-  spell is offered once for each pool and the presentation's `invocation`
-  names the `slotPool`. In a battle character init, `slotPool` on `spellSlots`
-  and `spellSlotExpenditures` is optional and means `spellcasting` when
-  absent, and a level may occur once in each pool. The
+  feature's: each entry of a battle character's `spellSlots`, and the `resource`
+  of a spell cast with a slot, has a `slotPool`, `spellcasting` or `pactMagic`.
+  Either class's spells can be cast from either pool, each slot is spent where
+  it came from, and a Readied spell or a Reaction keeps its slot through
+  interruptions and saved battles. The two pools share the limit of one Spell
+  Slot to cast a spell each turn. For a character with both, a spell is offered
+  once for each pool and the presentation's `invocation` names the `slotPool`.
+  In a battle character init, `slotPool` on `spellSlots` and
+  `spellSlotExpenditures` is optional and means `spellcasting` when absent, and
+  a level may occur once in each pool. A host that builds a Warlock's init
+  itself must add `slotPool: "pactMagic"` to both: without it the battle starts,
+  but doesn't settle to the Warlock's sheet. An init with `pactMagic` slots but
+  no Warlock level, or with such slots of two levels, is refused. The
   `exchangeSpellSlotForFeatureUse` subject carries `spellSlotPool` beside
   `spellSlotLevel`, and Wild Companion's `spellSlot` spend is now
   `{ kind, slotPool, slotLevel }`. The handoff check
-  `mixedSpellAndPactSlotState` is gone. A Warlock put into battle from its
-  build alone now has its Pact Magic slots; before it had none. Saved battles
-  and Play Session continuations with a spellcasting character must be migrated
-  by hand.
+  `mixedSpellAndPactSlotState` is gone. A Warlock put into battle from its build
+  alone now has its Pact Magic slots; before it had none. Saved battles and Play
+  Session continuations with a spellcasting character must be migrated by hand.
 - Compulsion joins the SRD unit catalog and runs in battle, through
   `saveGatedCondition` on any number of creatures within 30 feet
   (`spellTargetList`). While the caster concentrates, its Bonus Action

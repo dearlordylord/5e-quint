@@ -345,7 +345,7 @@ module attackRollModeCollectorCore {
     | DisadvantageWhileInLight(TraitLight)
     | DisadvantageAgainstSelfUnlessIncapacitated
 
-  // The table reports each light on its own: neither one implies the other.
+  // The table reports each light on its own: neither is derived from the other.
   type TraitLight = Sunlight | BrightLight
 
   type StateRollModeCreature = {

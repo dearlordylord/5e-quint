@@ -5,7 +5,7 @@ import { Match } from "effect";
 import { expendActionSpellSlot } from "./action-spell-slot-expenditure.ts";
 import { applyDamageToPositiveHitPoints } from "./focused-spell-hazard-damage.ts";
 import { applySaveDamageResult } from "./save-damage-result.ts";
-import { ramMovablePersistentAreaMoveDistanceAccepted } from "./collision-reposition-area-hazard.ts";
+import { movableZoneDistanceIssue } from "./reposition-movement-fill.ts";
 
 const byTag = Match.discriminator("tag");
 
@@ -142,10 +142,11 @@ export function resolveRamMovablePersistentAreaHazardRam(
         Match.when("ram", () => {
           if (
             !state.casterHasBonusAction ||
-            !ramMovablePersistentAreaMoveDistanceAccepted({
+            movableZoneDistanceIssue({
+              movement: "ram",
               moveFeet: fills.moveFeet,
               maxMoveFeet: sphere.ramMaxMoveFeet,
-            })
+            }) !== null
           ) {
             return state;
           }

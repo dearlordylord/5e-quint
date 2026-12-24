@@ -32,20 +32,25 @@ export function isSpellCreatureSizeChangeEffect(
   return effect.kind === "spellCreatureSizeChange";
 }
 
+/**
+ * The size change that applies to a creature: the most recent one, since they
+ * are equally potent (spells.md, "Combining Spell Effects"). Effects are in
+ * the order they began, and an earlier one applies again when a later one ends.
+ */
 export function activeCreatureSizeChangeEffect(
   combatant: BattleCreatureState | undefined,
 ): SpellCreatureSizeChangeEffect | null {
-  return combatant?.activeEffects.find(isSpellCreatureSizeChangeEffect) ?? null;
-}
-
-export function activeEffectsWithoutCreatureSizeChange(
-  activeEffects: readonly BattleActiveEffect[],
-): readonly BattleActiveEffect[] {
-  return activeEffects.filter(
-    (effect) => !isSpellCreatureSizeChangeEffect(effect),
+  return (
+    combatant?.activeEffects.filter(isSpellCreatureSizeChangeEffect).at(-1) ??
+    null
   );
 }
 
+/**
+ * Adds a size change over the ones a creature has. It displaces a casting that
+ * somebody concentrates on. One that lasts by itself, such as a potion's, stays
+ * stored under it (ASSUMPTIONS A49).
+ */
 export function activeEffectsWithCreatureSizeChangeReplaced(
   activeEffects: readonly BattleActiveEffect[],
   nextEffect: SpellCreatureSizeChangeEffect,
@@ -53,16 +58,22 @@ export function activeEffectsWithCreatureSizeChangeReplaced(
   readonly activeEffects: readonly BattleActiveEffect[];
   readonly displacedEffects: readonly SpellCreatureSizeChangeEffect[];
 } {
-  const displacedEffects = activeEffects.filter(
-    isSpellCreatureSizeChangeEffect,
-  );
   return {
     activeEffects: [
-      ...activeEffectsWithoutCreatureSizeChange(activeEffects),
+      ...activeEffects.filter((effect) => !isConcentrationSizeChange(effect)),
       nextEffect,
     ],
-    displacedEffects,
+    displacedEffects: activeEffects.filter(isConcentrationSizeChange),
   };
+}
+
+function isConcentrationSizeChange(
+  effect: BattleActiveEffect,
+): effect is SpellCreatureSizeChangeEffect {
+  return (
+    isSpellCreatureSizeChangeEffect(effect) &&
+    effect.expiresAt.kind === "concentration"
+  );
 }
 
 export function creatureSizeChangeStrengthRollMode(

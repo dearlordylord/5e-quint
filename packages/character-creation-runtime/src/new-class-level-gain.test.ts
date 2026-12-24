@@ -16,7 +16,9 @@ import {
   restoreCharacterBuild,
   retainCharacterBuild,
   sorcererLevelGain,
+  unitChoiceSourceKey,
   type CharacterBuild,
+  type CharacterBuildChoiceGain,
   type CharacterBuildClassLevelGain,
 } from "./index.ts";
 import {
@@ -24,7 +26,10 @@ import {
   newClassHoles,
   newClassLevelGain,
 } from "./new-class-level-gain.test-support.ts";
-import { CLASS_FEATURE_FEAT_CHOICE_KEY } from "./phase1-manifest.ts";
+import {
+  CLASS_FEATURE_FEAT_CHOICE_KEY,
+  CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
+} from "./phase1-manifest.ts";
 import { wizardSpellcastingGainChoicesForBuild } from "./repeated-feat-grants.test-support.ts";
 import { fixedProgressionForClassPath } from "./support-gates.ts";
 import {
@@ -150,50 +155,127 @@ function comparable({
   };
 }
 
+/** The choices of a created character and of its gain, to make again at creation. */
+function choicesAtCreation(
+  before: CharacterBuild,
+  gainedChoices: readonly CharacterBuildChoiceGain[],
+): PreferredSupportedFillOptionIdsBySource {
+  return Object.fromEntries([
+    ...before.development.creation.choices.flatMap(({ source, optionIds }) =>
+      source.tag === "unitChoice"
+        ? [[unitChoiceSourceKey(source), optionIds] as const]
+        : [],
+    ),
+    ...gainedChoices.flatMap((gain) =>
+      gain.kind === "unitChoice"
+        ? [
+            [
+              testUnitChoiceSourceKey(gain.featureUnitId, gain.choiceKey),
+              gain.optionIds,
+            ],
+          ]
+        : gain.kind === "feat"
+          ? [
+              [
+                testUnitChoiceSourceKey(
+                  gain.featureUnitId,
+                  CLASS_FEATURE_FEAT_CHOICE_KEY,
+                ),
+                [creationChoiceOptionId(gain.selectedFeatUnitId)],
+              ],
+            ]
+          : [],
+    ),
+  ]);
+}
+
+/** The character after its first level in a class, checked against creation and restoration. */
+function gainedLikeCreation(
+  heldPath: readonly [Name, ...Name[]],
+  gained: Name,
+  heldChoices: PreferredSupportedFillOptionIdsBySource = {},
+): CharacterBuild {
+  const names = [...new Set([...heldPath, gained])];
+  const before = created(heldPath, names, heldChoices);
+  const gainedChoices = newClassChoices(before, gained);
+  const after = advanced(before, newClassLevelGain(gained, gainedChoices));
+
+  expect(comparable(after)).toEqual(
+    comparable(
+      created(
+        [...heldPath, gained],
+        names,
+        choicesAtCreation(before, gainedChoices),
+      ),
+    ),
+  );
+  expect(
+    restoreCharacterBuild({
+      retained: Result.getOrThrow(
+        retainCharacterBuild({ build: after, unitLibrary }),
+      ),
+      unitLibrary,
+    }),
+  ).toEqual(Result.succeed(after));
+  return after;
+}
+
 // SRD 5.2.1 character-creation.md "Multiclassing".
 describe("a class level gain in a class the character doesn't have", () => {
   test.each(pairs)(
     "a %s who gains a level in %s is the character created with both, and restores",
     (held, gained) => {
-      const before = created([held], [held, gained]);
-      const gainedChoices = newClassChoices(before, gained);
-      const after = advanced(before, newClassLevelGain(gained, gainedChoices));
-
-      const sameChoices = Object.fromEntries(
-        gainedChoices.flatMap((gain) =>
-          gain.kind === "unitChoice"
-            ? [
-                [
-                  testUnitChoiceSourceKey(gain.featureUnitId, gain.choiceKey),
-                  gain.optionIds,
-                ],
-              ]
-            : gain.kind === "feat"
-              ? [
-                  [
-                    testUnitChoiceSourceKey(
-                      gain.featureUnitId,
-                      CLASS_FEATURE_FEAT_CHOICE_KEY,
-                    ),
-                    [creationChoiceOptionId(gain.selectedFeatUnitId)],
-                  ],
-                ]
-              : [],
-        ),
-      );
-      expect(comparable(after)).toEqual(
-        comparable(created([held, gained], [held, gained], sameChoices)),
-      );
-      expect(
-        restoreCharacterBuild({
-          retained: Result.getOrThrow(
-            retainCharacterBuild({ build: after, unitLibrary }),
-          ),
-          unitLibrary,
-        }),
-      ).toEqual(Result.succeed(after));
+      gainedLikeCreation([held], gained);
     },
   );
+
+  test("a Wizard 3 / Warlock 2 who gains a level in Cleric adds to the shared slots only", () => {
+    const { spellcasting } = gainedLikeCreation(
+      ["wizard", "wizard", "wizard", "warlock", "warlock"],
+      "cleric",
+    );
+
+    expect(
+      spellcasting?.sources.map(({ sourceUnitId }) => sourceUnitId),
+    ).toEqual(["class_wizard", "class_warlock", "class_cleric"]);
+    expect(spellcasting?.slotPools).toEqual({
+      // Level 4 of the Multiclass Spellcaster table.
+      spellcasting: {
+        kind: "spellcasting",
+        slots: [
+          { spellLevel: 1, count: 4 },
+          { spellLevel: 2, count: 3 },
+        ],
+      },
+      // Warlock 2.
+      pactMagic: { kind: "pactMagic", slotLevel: 1, count: 2 },
+    });
+  });
+
+  test("a Bard 2 who gains a level in Rogue has the Expertise of both", () => {
+    const bardExpertise = {
+      [testUnitChoiceSourceKey(
+        unitId("bard_expertise"),
+        CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
+      )]: ["acrobatics", "animal_handling"].map(creationChoiceOptionId),
+    };
+    const offered = optionIds(
+      newClassHoles(
+        created(["bard", "bard"], ["bard", "rogue"], bardExpertise),
+        "rogue",
+      ),
+      CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
+    );
+    const rogue = gainedLikeCreation(["bard", "bard"], "rogue", bardExpertise);
+
+    expect(offered).toContain("athletics");
+    expect(offered).not.toContain("acrobatics");
+    expect(offered).not.toContain("animal_handling");
+    expect(
+      Result.getOrThrow(characterBuildProficiencies(rogue, unitLibrary))
+        .expertise,
+    ).toEqual(["acrobatics", "animal_handling", "athletics", "intimidation"]);
+  });
 
   test("a Fighter who becomes a Wizard learns its spells and later gains Wizard 2", () => {
     const fighter = created(["fighter"], ["fighter", "wizard"]);
@@ -363,6 +445,98 @@ describe("a gained class's languages", () => {
         message: expect.stringContaining("secret_tree_talk"),
       },
     });
+  });
+});
+
+// The gains that were accepted before every first-level choice was asked for.
+describe("a character saved after an incomplete first level", () => {
+  const restored = (gained: Name, levelGain: CharacterBuildClassLevelGain) => {
+    const retained = Result.getOrThrow(
+      retainCharacterBuild({
+        build: created(["wizard"], ["wizard", gained]),
+        unitLibrary,
+      }),
+    );
+    return restoreCharacterBuild({
+      retained: {
+        ...retained,
+        development: {
+          ...retained.development,
+          levelGains: [{ gain: levelGain }],
+        },
+      },
+      unitLibrary,
+    });
+  };
+  const onlyFrom = (gained: Name, sourceUnitId: string) =>
+    newClassLevelGain(
+      gained,
+      newClassChoices(created(["wizard"], ["wizard", gained]), gained).filter(
+        ({ featureUnitId }) => featureUnitId === sourceUnitId,
+      ),
+    );
+
+  test.each([
+    {
+      gained: "barbarian",
+      levelGain: newClassLevelGain("barbarian", []),
+      missing: ["barbarian_weapon_mastery"],
+    },
+    {
+      gained: "fighter",
+      levelGain: onlyFrom("fighter", "fighter_fighting_style"),
+      missing: ["fighter_weapon_mastery"],
+    },
+    {
+      gained: "rogue",
+      levelGain: onlyFrom("rogue", "rogue_expertise"),
+      missing: [
+        "rogue_multiclass_skill_proficiency",
+        "rogue_thieves_cant",
+        "rogue_weapon_mastery",
+      ],
+    },
+  ] as const)(
+    "does not restore with a first $gained level that lacks $missing",
+    ({ gained, levelGain, missing }) => {
+      const result = restored(gained, levelGain);
+
+      expect(result).toMatchObject({
+        failure: {
+          tag: "invalidLevelGain",
+          cause: { code: "invalidClassLevelChoices" },
+        },
+      });
+      for (const choice of missing)
+        expect(JSON.stringify(result)).toContain(choice);
+    },
+  );
+
+  test("does not restore with a first Sorcerer level that lacks spells", () => {
+    expect(
+      restored(
+        "sorcerer",
+        Result.getOrThrow(
+          sorcererLevelGain({
+            unitLibrary,
+            classUnitId: classId("sorcerer"),
+            hitPointRule: { tag: "fixedHigherLevelGain" },
+            gainedOptions: [],
+          }),
+        ),
+      ),
+    ).toMatchObject({
+      failure: {
+        tag: "invalidLevelGain",
+        cause: { code: "firstClassLevelTakesGainedChoices" },
+      },
+    });
+  });
+
+  test("restores with a first Monk level, which asks for nothing", () => {
+    expect(
+      Result.isSuccess(restored("monk", newClassLevelGain("monk", []))),
+    ).toBe(true);
   });
 });
 

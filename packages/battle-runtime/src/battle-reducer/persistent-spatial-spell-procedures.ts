@@ -77,9 +77,11 @@ import { invalidResult } from "./result-helpers.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { combatantCanTakeActions } from "./creature-state-execution.ts";
-import { ramMovablePersistentAreaMoveDistanceAccepted } from "./collision-reposition-area-hazard.ts";
 import { resolveCasterMovedPackReposition } from "./caster-move-reposition.ts";
-import { repositionMovementFillIssue } from "./reposition-movement-fill.ts";
+import {
+  movableZoneDistanceIssue,
+  repositionMovementFillIssue,
+} from "./reposition-movement-fill.ts";
 import {
   resolveCasterMoveRepositionPersistentAreaSaveDamage,
   resolveOriginAttachedPersistentAreaAreaSaveDamage,
@@ -1689,24 +1691,6 @@ function validateRamMovablePersistentAreaSavingThrowOutcome(
   return "Movable zone saving throw outcome must match the triggering target.";
 }
 
-function validateRamMovablePersistentAreaRamMovement(
-  fill: Extract<BattleFill, { readonly kind: "movableZoneRamMovement" }>,
-  hole: BattlePersistentAreaSaveDamageRamMovementHole,
-): string | null {
-  if (
-    Number(fill.value.moveFeet) <= 0 ||
-    !Number.isInteger(fill.value.moveFeet)
-  ) {
-    return "Movable zone ram movement distance must be a positive integer.";
-  }
-  return ramMovablePersistentAreaMoveDistanceAccepted({
-    moveFeet: Number(fill.value.moveFeet),
-    maxMoveFeet: Number(hole.movableZone.maxMoveFeet),
-  })
-    ? null
-    : "Movable zone ram movement distance exceeds the spell's maximum.";
-}
-
 function ramMovablePersistentAreaAdjustedDamage(input: {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
@@ -2540,10 +2524,11 @@ function resolveRamMovablePersistentAreaMovementAndSave(input: {
       input.movementHole,
     ]);
   }
-  const movementValidation = validateRamMovablePersistentAreaRamMovement(
-    movementFill,
-    input.movementHole,
-  );
+  const movementValidation = movableZoneDistanceIssue({
+    movement: "ram",
+    moveFeet: Number(movementFill.value.moveFeet),
+    maxMoveFeet: Number(input.movementHole.movableZone.maxMoveFeet),
+  });
   if (movementValidation !== null) {
     return invalidResult(
       input.resolution.state,

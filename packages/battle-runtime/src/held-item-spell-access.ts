@@ -18,7 +18,9 @@ import {
 } from "@dnd/surface/surface/schema";
 import type { SpellRecord, UnitRecord } from "@dnd/surface/surface/types";
 
+import { admitRegisteredSpellProcedureMechanics } from "./battle-reducer/spell-procedure-profiles/admission-registry.ts";
 import type { HeldItemChargePoolInit } from "./held-item-charge-pool.ts";
+import { projectSpellDefinitionRuleFacts } from "./procedure-admission/spell-definition-rule-facts.ts";
 import type {
   CharacterSpellCastingSource,
   SpellDefinitionRuleFacts,
@@ -170,9 +172,42 @@ function heldItemSpellsIssue(
     )
   )
     return "A held item can't cast a spell below the spell's own level.";
+  if (
+    !everyCasting(
+      ({ saveDc }, spell) =>
+        saveDc === undefined || battleKeepsPrintedSaveDc(spell),
+    )
+  )
+    return "Battle doesn't support a save DC that an item prints for this spell.";
   return everyCasting(spellHasWhatItemChanges)
     ? null
     : "A held item can only change the Cone or the options that its spell has.";
+}
+
+/**
+ * Whether Battle uses the DC an item prints for every save of this spell. The
+ * first save of a casting has it, and a save-gated condition keeps it for the
+ * saves that follow. Other procedures store the caster's own DC for later saves.
+ * A spell that Battle doesn't cast asks for no save.
+ */
+function battleKeepsPrintedSaveDc({ mechanics }: SpellRecord): boolean {
+  const admission = admitRegisteredSpellProcedureMechanics({
+    mechanics,
+    spellDefinitionRuleFacts: projectSpellDefinitionRuleFacts(mechanics),
+  });
+  if (admission.tag !== "admitted") return true;
+  const repeatsItsSave =
+    mechanics.family === "activation" &&
+    mechanics.phases.some(
+      (phase) => phase.kind === "save_gate" && phase.repeatSaves !== undefined,
+    );
+  return admission.procedures.every(
+    ({ procedure }) =>
+      procedure === "saveGatedCondition" ||
+      ((procedure === "saveGatedDamage" ||
+        procedure === "compelledNextTurnBehavior") &&
+        !repeatsItsSave),
+  );
 }
 
 function spellHasWhatItemChanges(

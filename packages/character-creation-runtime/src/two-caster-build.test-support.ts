@@ -108,7 +108,7 @@ export function twoCasterBuild(
   return result.build;
 }
 
-type ClassName = CasterName | "fighter";
+type ClassName = CasterName | "barbarian" | "fighter" | "monk" | "rogue";
 
 /** A created character with these class levels, gained in this order. */
 export function mixedClassBuild(

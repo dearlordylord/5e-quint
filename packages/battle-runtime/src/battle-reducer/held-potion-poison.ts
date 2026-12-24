@@ -5,14 +5,13 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import {
-  validateRolledDiceFillForDiceExpr,
-  type BattleCreatureState,
-  type BattleFill,
-  type BattleHoleId,
-  type BattleState,
-  type BattleUnitFeatureRollHole,
-  type BattleUnitFeatureSavingThrowOutcomeHole,
+import { Result } from "effect";
+import type {
+  BattleCreatureState,
+  BattleFill,
+  BattleHoleId,
+  BattleState,
+  BattleUnitFeatureSavingThrowOutcomeHole,
 } from "../battle-state-execution.ts";
 import type { HeldConsumableOutcome } from "../held-consumable.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
@@ -39,6 +38,8 @@ import {
   creatureWithPotionEffect,
   invalidPotionFill,
   potionOutcomeResult,
+  potionRoll,
+  potionRollHole,
   stateWithCreature,
   type PotionOutcomeInput,
   type PotionOutcomeResolution,
@@ -92,35 +93,23 @@ export function resolvePotionPoison(
     : unexpectedPoisonFill(input);
 }
 
-function poisonDamageRollHole({
-  outcome: {
-    damage: { amount, damageType },
-  },
-  holeKey,
-}: PoisonInput): BattleUnitFeatureRollHole {
-  const key = holeKey("poison-damage");
-  return {
-    kind: "rolledDice",
-    holeId: holeId(key),
-    holeInstanceKey: holeInstanceKey(key),
-    label: `Potion ${damageType} damage (${amount.dice}d${amount.dieSize})`,
-  };
-}
-
 function poisonDamage(input: PoisonInput): Resolved<PoisonDamaged> {
   const { opening, subject, fills, outcome } = input;
+  const { amount, damageType } = outcome.damage;
   const rolls = fillsOfKind(fills, "rolledDice");
-  const rollHole = poisonDamageRollHole(input);
-  const roll = rolledDiceFillForHole(rolls, rollHole);
-  if (roll === undefined)
+  const rollHole = potionRollHole(
+    input,
+    "poison-damage",
+    `Potion ${damageType} damage (${amount.dice}d${amount.dieSize})`,
+  );
+  const rollFill = rolledDiceFillForHole(rolls, rollHole);
+  if (rollFill === undefined)
     return potionOutcomeResult(needsHolesResult(opening, subject, [rollHole]));
-  if (roll.weaponDamageDiceRollChoice !== undefined)
-    return unexpectedPoisonFill(input);
-  const issue = validateRolledDiceFillForDiceExpr(roll, outcome.damage.amount);
-  if (issue !== null) return invalidPotionFill(input, issue);
-  const reduced = reducedPoisonDamage(input, rolls, roll);
+  const roll = potionRoll(rollFill, rollHole, amount);
+  if (Result.isFailure(roll)) return invalidPotionFill(input, roll.failure);
+  const reduced = reducedPoisonDamage(input, rolls, roll.success);
   return reduced.tag === "ok"
-    ? appliedPoisonDamage(input, reduced, roll)
+    ? appliedPoisonDamage(input, reduced, roll.success)
     : reduced;
 }
 

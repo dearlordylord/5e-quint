@@ -8,10 +8,10 @@
 //   cast at the lowest possible spell and caster level, doesn't expend any of
 //   the user's spell slots, and requires no components unless the item's
 //   description notes otherwise."
-// - .references/srd-5.2.1/magic-items.md#Wand of Fireballs: "While holding the
-//   wand, you can expend no more than 3 charges to cast Fireball (save DC 15)
-//   from it. For 1 charge, you cast the level 3 version of the spell. You can
-//   increase the spell's level by 1 for each additional charge you expend."
+// - .references/srd-5.2.1/magic-items.md#Wand of Fireballs: "While holding it,
+//   you can expend no more than 3 charges to cast Fireball (save DC 15) from it.
+//   For 1 charge, you cast the level 3 version of the spell. You can increase
+//   the spell's level by 1 for each additional charge you expend."
 //   "If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles
 //   into ashes and is destroyed."
 // - .references/srd-5.2.1/magic-items.md#Wand of Fear: "Command (flee or grovel

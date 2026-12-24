@@ -263,7 +263,7 @@ export function CreatureToken(props: CreatureLayout) {
       )}
 
       {props.slotRows.map((row) => (
-        <g key={row.level}>
+        <g key={`${row.slotPool}:${row.level}`}>
           <text
             x={row.x - SLOT_LABEL_X_OFFSET}
             y={row.y + SLOT_LABEL_Y_OFFSET}
@@ -272,7 +272,7 @@ export function CreatureToken(props: CreatureLayout) {
             textAnchor="end"
             fontFamily="monospace"
           >
-            {row.level}
+            {row.slotPool === "pactMagic" ? `P${row.level}` : row.level}
           </text>
           {Array.from({ length: row.total }, (_, index) => {
             const filled = index < row.filled

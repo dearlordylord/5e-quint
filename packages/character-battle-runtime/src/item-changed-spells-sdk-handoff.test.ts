@@ -2,47 +2,53 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.held-charge-spellcasting
 import {
   battleActSpellPresentation,
-  battleTablePositionId,
   resolveBattleRuntimeSubject,
+  spellSaveDcForCaster,
   type AvailableBattleAct,
-  type BattleFill,
   type BattleRuntimeSession,
 } from "@dnd/battle-runtime";
 import { unitId } from "@dnd/shared/game-facts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { abilityScore } from "@dnd/shared/types";
+import { Option } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   spellConditionChoiceFill,
   spellHoleInvocation,
   spellTargetFill,
-  spellTargetListFill,
 } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
+import { twoCasterBuild } from "../../character-creation-runtime/src/two-caster-build.test-support.ts";
 import {
   chargePool,
   chargedItemBattle,
+  drops,
+  endTurn,
   enemyId,
+  fails,
+  failsInConeOf,
   holderId,
   itemCasts,
+  nonCaster,
+  orders,
+  outcome,
   ownCasting,
   roll,
   runtimeCommandAct,
+  targetsEnemy,
   wizard,
   type Holding,
 } from "./charged-item-sdk.test-support.ts";
 import { settle } from "./potion-sdk.test-support.ts";
 import {
-  areaSavingThrowOutcomeFill,
   levelFiveBardBuild,
   levelFiveClericBuild,
   lifeDomainClericBuild,
   requireCombatant,
   requireHoleFromList,
   savingThrowOutcomeFill,
+  unitLibrary,
   type FixtureBuild,
 } from "./sdk-integration.test-support.ts";
-
-type Answer = Parameters<typeof settle>[2][number];
 
 const fearWand = (charges = 7): Holding => ({
   item: "magic_item_wand_of_fear",
@@ -78,63 +84,6 @@ function itemCast(
   if (cast === undefined)
     throw new Error(`Expected ${spellId} from the item in hand.`);
   return cast.act;
-}
-
-const outcome = (succeeded: boolean) => ({
-  targetId: enemyId,
-  succeeded,
-  withoutRoll: true as const,
-});
-
-const fails: Answer = (holes) =>
-  savingThrowOutcomeFill(requireHoleFromList(holes, "savingThrowOutcome"), [
-    outcome(false),
-  ]);
-
-const failsInCone: Answer = (holes) =>
-  areaSavingThrowOutcomeFill(
-    requireHoleFromList(holes, "savingThrowOutcome"),
-    holderId,
-    [outcome(false)],
-  );
-
-/** Where one of the frightened Fighter's weapon and Shield lands. */
-const drops: Answer = (holes) => ({
-  kind: "compelledDropPosition",
-  holeId: requireHoleFromList(holes, "compelledDropPosition").holeId,
-  value: { positionId: battleTablePositionId("wand:enemy-space") },
-});
-
-const targetsEnemy =
-  (spellId: string): Answer =>
-  (holes) =>
-    spellTargetListFill(
-      requireHoleFromList(holes, "spellTargetList"),
-      holderId,
-      spellId,
-      [enemyId],
-    );
-
-function orders(
-  value: Extract<
-    BattleFill,
-    { readonly kind: "compelledBehaviorOptionChoice" }
-  >["value"],
-): Answer {
-  return (holes) => ({
-    kind: "compelledBehaviorOptionChoice",
-    holeId: requireHoleFromList(holes, "compelledBehaviorOptionChoice").holeId,
-    value,
-  });
-}
-
-function endTurn(
-  session: BattleRuntimeSession,
-  ...answers: readonly Answer[]
-): BattleRuntimeSession {
-  const act = runtimeCommandAct(session, "endTurn");
-  if (act === undefined) throw new Error("Expected the turn to end.");
-  return settle(session, act.subject, answers);
 }
 
 const conditionsOf = (session: BattleRuntimeSession) =>
@@ -187,7 +136,7 @@ describe("a Wand of Fear", () => {
   test("its Fear keeps the wand's DC for the save at the end of a turn", () => {
     const { session } = chargedItemBattle(wizard("fear"), fearWand());
     const cast = settle(session, itemCast(session, "fear").subject, [
-      failsInCone,
+      failsInConeOf(holderId),
       drops,
       drops,
     ]);
@@ -235,11 +184,88 @@ describe("a Wand of Fear", () => {
       message: expect.stringContaining("one of the options the spell offers"),
     });
 
-    const cast = settle(session, subject, [command, orders("grovel"), fails]);
+    const cast = settle(session, subject, [
+      command,
+      orders("grovel"),
+      (holes) => {
+        expect(requireHoleFromList(holes, "savingThrowOutcome").dc).toEqual({
+          kind: "fixed",
+          dc: 15,
+        });
+        return fails(holes);
+      },
+    ]);
     expect(chargePool(cast)).toEqual({ kind: "live", remaining: 6 });
     expect(
       runtimeCommandAct(endTurn(cast), "executeCompelledGrovel"),
     ).toBeDefined();
+  });
+});
+
+/** A wand that isn't in the SRD, which casts Hideous Laughter. */
+function laughterWand(printed: { readonly saveDc?: 15 } = {}) {
+  const wand = unitLibrary.requireUnit("magic_item_wand_of_fireballs");
+  if (
+    wand.kind !== "magic_item" ||
+    !("mechanics" in wand) ||
+    wand.mechanics.family !== "spellcasting_charge_pool"
+  )
+    throw new Error("Expected a wand that casts a spell.");
+  const [{ saveDc: _saveDc, ...casting }] = wand.mechanics.castings;
+  const changed = {
+    ...wand,
+    mechanics: {
+      ...wand.mechanics,
+      castings: [
+        {
+          ...casting,
+          spellId: unitId("hideous_laughter"),
+          ...(printed.saveDc === undefined
+            ? {}
+            : { saveDc: { kind: "fixed" as const, dc: printed.saveDc } }),
+        },
+      ] as const,
+    },
+  };
+  return {
+    ...unitLibrary,
+    getUnit: (id: string) =>
+      id === wand.id ? Option.some(changed) : unitLibrary.getUnit(id),
+  };
+}
+
+describe("an item whose spell has a save that a creature repeats", () => {
+  const wand: Holding = {
+    item: "magic_item_wand_of_fireballs",
+    charges: 7,
+    attuned: true,
+  };
+
+  test("asks for each save against its holder's DC when it prints none", () => {
+    const dcFor = (holder: FixtureBuild) => {
+      const { session } = chargedItemBattle(holder, wand, {
+        unitLibrary: laughterWand(),
+      });
+      return spellSaveDcForCaster(
+        session.state,
+        holderId,
+        battleActSpellPresentation(itemCast(session, "hideous_laughter"))
+          ?.procedureRef,
+      );
+    };
+    // 8 + Proficiency Bonus 3, and Wisdom 16 or no spellcasting ability.
+    expect(dcFor(cleric())).toBe(14);
+    expect(dcFor(nonCaster())).toBe(11);
+  });
+
+  test("can't enter battle with a DC that the repeated save wouldn't use", () => {
+    expect(() =>
+      chargedItemBattle(cleric(), wand, {
+        unitLibrary: laughterWand({ saveDc: 15 }),
+      }),
+    ).toThrow(
+      "Battle doesn't support a save DC that an item prints for this spell.",
+    );
   });
 });
 
@@ -311,6 +337,26 @@ describe("a Staff of Healing", () => {
     expect(curedBy(withMagicInitiate(18), 1)).toBe(2 + 4);
     expect(curedBy(withMagicInitiate(8), 1)).toBe(2 + 3);
   });
+
+  test.each([
+    { starting: "cleric", gained: "wizard" },
+    { starting: "wizard", gained: "cleric" },
+  ] as const)(
+    "uses the best ability of either class of a $starting / $gained",
+    ({ starting, gained }) => {
+      const curedWith = (scores: { wis: number; int: number }) => {
+        const build = twoCasterBuild(starting, gained);
+        const abilityScores = {
+          ...build.abilityScores,
+          wis: abilityScore(scores.wis),
+          int: abilityScore(scores.int),
+        };
+        return curedBy({ ...build, abilityScores }, 1);
+      };
+      expect(curedWith({ wis: 14, int: 18 })).toBe(2 + 4);
+      expect(curedWith({ wis: 18, int: 14 })).toBe(2 + 4);
+    },
+  );
 
   test("its healing spends no Spell Slot, so a Life Domain Cleric adds nothing", () => {
     const build = lifeDomainClericBuild(6);
