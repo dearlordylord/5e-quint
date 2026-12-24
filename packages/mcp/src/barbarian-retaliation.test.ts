@@ -773,6 +773,31 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
     });
   });
 
+  it("leaves no Reckless Attack for the turn's later attacks when that first roll went without it", async () => {
+    await Table.play(surface, berserkerAndOgre("barbarian"), async (table) => {
+      const provoked = await table.act(
+        ({ label }) => label === "Move",
+        [walksAwayFrom(OGRE)],
+      );
+      const plainly = [attacksFrom(BARBARIAN, 5), hits, rollsTwos, declines];
+      const hit = await table.react(provoked, "opportunityAttack", plainly);
+      await table.react(hit, "retaliationAttack", [
+        attacksFrom(OGRE, 5),
+        hits,
+        rollsTwos,
+        declines,
+      ]);
+      const questions: Json[] = [];
+      await table.act(
+        ({ summary }) => summary.includes("with Longsword"),
+        [noting(questions), attacksFrom(OGRE, 5), misses, declines],
+      );
+      const roll = questions.find(({ kind }) => kind === "attackRoll");
+      expect(roll).not.toHaveProperty("ongoingFeatureActivations");
+      expect(roll).not.toHaveProperty("rollMode");
+    });
+  });
+
   it("does not take Reckless Attack off the Barbarian's turn", async () => {
     await Table.play(surface, berserkerAndOgre("ogre"), async (table) => {
       const offered = await ogreAttacks(table, "with Greatclub", 5);
