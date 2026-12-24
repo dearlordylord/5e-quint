@@ -1480,7 +1480,8 @@ not replace the independent range, path, cover or area-membership checks.
 **Assumption:** When the areas of two or more castings of the same spell hold
 a creature at the moment one of them would make it save (Conjure Woodland
 Beings, Spirit Guardians, Cloudkill, Insect Plague, Black Tentacles, Guardian of
-Faith, Conjure Animals), only one casting applies:
+Faith, Conjure Animals), or would damage it without one (Wall of Fire), only one
+casting applies:
 the most potent, which for a damage area is the one with more damage (more or
 bigger dice), or the most recent of equally potent castings. Recency is the
 round and turn order of the turns they were cast on; two castings of one turn
@@ -1489,6 +1490,12 @@ at once share one save per turn, so a creature that saved against one of them
 this turn and is still in its area doesn't save against another. A casting
 whose area doesn't hold the creature at that moment doesn't matter, so moving
 out of one area and into another on the same turn gives a save from each.
+Damage that comes without a save is shared in the same way for each trigger: a
+creature that one Wall of Fire burned on entry this turn and still holds isn't
+burned for entering another, but the end of its turn still burns it, once.
+An area holds a creature when its casting would affect it at that moment, so a
+Wall of Fire holds a creature near its burning side when the creature's turn
+ends there, but not when the creature moves there.
 The runtime owns no positions: the table says, for every other casting of the
 spell that could affect the creature, whether its area holds it, and a casting
 it doesn't speak to is never assumed empty. Membership is distinct from
@@ -3025,3 +3032,38 @@ say which comes first, or what a second failed save does.
 [Save](packages/battle-runtime/src/battle-reducer/held-item-saving-throw.ts) ·
 [Charge](packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt).
+
+## A152: Wall of Fire burns a creature on entering the wall and again when its turn ends by it
+
+**Assumption:** After Wall of Fire has appeared, a creature takes its damage
+when it enters the wall for the first time on a turn, and again when it ends
+its turn inside the wall or within 10 feet of the side that burns. So a
+creature that enters the wall and ends the same turn by it burns twice, whether
+it stops inside the wall or past it on the burning side. Each of the two happens
+once a turn at most: leaving the wall and entering it again on the same turn
+adds nothing, and the end of a turn inside the wall is one burn although both
+sentences name it. A move on another creature's turn counts separately. The save
+as the wall appears is apart from both, so a creature that made it can still be
+burned later on the same turn. Entering the space near the burning side does
+nothing until the turn ends; only the wall itself burns on entry. The damage
+after the wall has appeared comes without a save, so Evasion doesn't reduce it.
+The table knows where the wall stands, whether it is straight or a ring, which
+side burns, and that it is opaque when it says who sees whom. A Glyph of Warding
+that stores the spell centers the wall on the creature that set it off.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Wall of Fire": "One
+side of the wall ... deals 5d8 Fire damage to each creature that ends its turn
+within 10 feet of that side or inside the wall. A creature takes the same damage
+when it enters the wall for the first time on a turn or ends its turn there."
+The entry doesn't say how the two add up. "For the first time on a turn" limits
+entering the wall. Insect Plague has the same words and still adds "A creature
+makes this save only once per turn"; Wall of Fire has no such sentence, so the
+two triggers stack. Both sentences name the same moment, the end of a turn
+inside the wall, so they are one burn there. "Evasion" applies to an effect
+"that allows you to make a Dexterity saving throw to take only half damage".
+"Glyph of Warding": "If the spell affects an area, the area is centered on that
+creature."
+
+[Damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Limit](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
+[Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).

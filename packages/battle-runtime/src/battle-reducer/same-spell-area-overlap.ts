@@ -22,7 +22,11 @@ import {
 } from "./caster-sight.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { initiativeOrder } from "@dnd/shared-algebras/initiative-algebra";
-import type { BattleTurnAnchor } from "../active-effect/types.ts";
+import type {
+  BattleTurnAnchor,
+  DamagedWithoutSaveThisTurn,
+  DamageWithoutSaveTrigger,
+} from "../active-effect/types.ts";
 import type { BattleState } from "../battle-state-execution.ts";
 import type { SameSpellAreaMembership } from "../battle-subjects.ts";
 import {
@@ -57,6 +61,8 @@ type AreaCasting = {
     readonly casterRadiusFeet: MovementFeet | null;
   };
   readonly savedThisTurn: readonly CombatantId[];
+  /** Missing for an area that only damages on a save. */
+  readonly damagedWithoutSaveThisTurn?: DamagedWithoutSaveThisTurn;
   /** Its origin and the creatures its caster left unaffected: it never affects them. */
   readonly unaffectedIds: readonly CombatantId[];
 };
@@ -74,6 +80,7 @@ function areaCastingOf(
         castOn: effect.appearanceOccurrence,
         damage: facts.damage.expr,
         savedThisTurn: effect.savedThisTurn,
+        damagedWithoutSaveThisTurn: effect.damagedWithoutSaveThisTurn,
         unaffectedIds: [],
       }),
       sourceTurnTranslation: ({ effect, facts }) => ({
@@ -226,7 +233,8 @@ function holdingRivals(
 
 /**
  * Whether this casting's area makes the saver save now, given the other
- * castings of its spell. `factsMissing`: the table hasn't said, or said
+ * castings of its spell, or damages it when the area does that without a save.
+ * `factsMissing`: the table hasn't said, or said
  * wrongly, whether their areas hold the creature. `setAside`: one of the
  * areas that holds it already made it save this turn, or one of them is more
  * potent, or as potent and more recent, so this casting makes no save. A
@@ -243,6 +251,12 @@ type OverlapInput = {
   readonly effectRef: BattleEffectExecutionRef;
   readonly saverId: CombatantId;
   readonly membership: SameSpellAreaMembership | undefined;
+  /**
+   * What makes the area damage the creature without a save now (Wall of Fire
+   * after it appeared): each such trigger has its own limit a turn, apart from
+   * the saves'.
+   */
+  readonly withoutSaveTrigger?: DamageWithoutSaveTrigger;
   readonly battleObserverSenses?: BattleObserverSenses;
 };
 
@@ -279,6 +293,17 @@ function rivalEligibility(
   return location.tag === "bySight" ? "eligible" : "unseen";
 }
 
+// Which creatures a casting already affected this turn, by what the trigger
+// does: ask for a save, or damage the creature without one.
+function affectedThisTurn(
+  casting: AreaCasting,
+  withoutSaveTrigger: DamageWithoutSaveTrigger | undefined,
+): readonly CombatantId[] {
+  return withoutSaveTrigger === undefined
+    ? casting.savedThisTurn
+    : (casting.damagedWithoutSaveThisTurn?.[withoutSaveTrigger] ?? []);
+}
+
 export function sameSpellAreaOverlap(
   input: OverlapInput,
 ): SameSpellAreaOverlap {
@@ -306,12 +331,16 @@ export function sameSpellAreaOverlap(
   // A107 counts a previous save while the creature remains in that area,
   // even if its caster no longer sees the creature.
   if (
-    holding.some(({ rival }) => rival.savedThisTurn.includes(input.saverId))
+    holding.some(({ rival }) =>
+      affectedThisTurn(rival, input.withoutSaveTrigger).includes(input.saverId),
+    )
   ) {
     return {
       tag: "setAside",
       message:
-        "This creature already saved this turn against another casting of this spell whose area still holds it.",
+        input.withoutSaveTrigger === undefined
+          ? "This creature already saved this turn against another casting of this spell whose area still holds it."
+          : "Another casting of this spell whose area still holds this creature already damaged it for the same reason this turn.",
     };
   }
   return compareEligibleRivals(input, casting, holding);

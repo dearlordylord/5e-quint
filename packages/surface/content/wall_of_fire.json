@@ -5,7 +5,7 @@
     "attachment": {
       "holeId": "wall_of_fire_point",
       "kind": "hole",
-      "label": "spell origin point",
+      "label": "wall of fire",
       "value": {
         "kind": "area",
         "origin": {
@@ -15,14 +15,16 @@
           "kind": "choice",
           "options": [
             {
-              "kind": "line",
-              "lengthFeet": 60,
-              "widthFeet": 1
+              "kind": "wall_volume",
+              "maxHeightFeet": 20,
+              "maxLengthFeet": 60,
+              "thicknessFeet": 1
             },
             {
-              "heightFeet": 20,
-              "kind": "cylinder",
-              "radiusFeet": 10
+              "kind": "wall_ring",
+              "maxDiameterFeet": 20,
+              "maxHeightFeet": 20,
+              "thicknessFeet": 1
             }
           ]
         }
@@ -49,7 +51,7 @@
       "attachment": {
         "holeId": "wall_of_fire_point",
         "kind": "hole",
-        "label": "spell origin point",
+        "label": "wall of fire",
         "value": {
           "kind": "area",
           "origin": {
@@ -59,14 +61,16 @@
             "kind": "choice",
             "options": [
               {
-                "kind": "line",
-                "lengthFeet": 60,
-                "widthFeet": 1
+                "kind": "wall_volume",
+                "maxHeightFeet": 20,
+                "maxLengthFeet": 60,
+                "thicknessFeet": 1
               },
               {
-                "heightFeet": 20,
-                "kind": "cylinder",
-                "radiusFeet": 10
+                "kind": "wall_ring",
+                "maxDiameterFeet": 20,
+                "maxHeightFeet": 20,
+                "thicknessFeet": 1
               }
             ]
           }
@@ -100,23 +104,10 @@
     "operations": [
       {
         "effect": {
-          "amount": {
-            "axis": "slot",
-            "base": {
-              "dice": 5,
-              "dieSize": 8
-            },
-            "kind": "linear_per_level",
-            "perLevel": {
-              "dice": 1
-            },
-            "startingAtLevel": 4
-          },
-          "damageType": "fire",
-          "kind": "damage"
+          "kind": "block_line_of_sight"
         },
         "trigger": {
-          "kind": "on_creature_enters_area"
+          "kind": "passive"
         }
       },
       {
@@ -137,7 +128,33 @@
           "kind": "damage"
         },
         "trigger": {
-          "kind": "on_creature_ends_turn_in_area"
+          "kind": "on_creature_enters_area"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn"
+        }
+      },
+      {
+        "effect": {
+          "amount": {
+            "axis": "slot",
+            "base": {
+              "dice": 5,
+              "dieSize": 8
+            },
+            "kind": "linear_per_level",
+            "perLevel": {
+              "dice": 1
+            },
+            "startingAtLevel": 4
+          },
+          "damageType": "fire",
+          "kind": "damage"
+        },
+        "trigger": {
+          "distanceFeet": 10,
+          "kind": "on_creature_ends_turn_within_distance_of_area",
+          "side": "chosen_at_casting"
         }
       }
     ],

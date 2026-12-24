@@ -278,3 +278,4 @@
 {"profileId":"spell.invocation-spatial-manifestation-save-damage","obligationIds":["BATTLE.SPELL.SPATIAL_MANIFESTATION_SAVE_DAMAGE"]}
 {"profileId":"spell.invocation-caster-move-reposition-save-damage","obligationIds":["BATTLE.SPELL.CASTER_MOVE_REPOSITION_SAVE_DAMAGE"]}
 {"profileId":"spell.invocation-restraining-area-save-damage","obligationIds":["BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"]}
+{"profileId":"spell.invocation-wall-area-save-damage","obligationIds":["BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"]}

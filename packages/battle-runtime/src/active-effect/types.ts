@@ -309,6 +309,12 @@ export type BattleTurnAnchor = {
   readonly actorId: CombatantId;
   readonly round: RoundType;
 };
+/** What makes an area damage a creature without a save. */
+export type DamageWithoutSaveTrigger = "firstEntryOnTurn" | "turnEndInArea";
+/** The creatures each trigger damaged this turn; one doesn't use up the other. */
+export type DamagedWithoutSaveThisTurn = {
+  readonly [Trigger in DamageWithoutSaveTrigger]: readonly CombatantId[];
+};
 export type MarkedDamageRiderTransferState =
   | {
       readonly kind: "awaitingTargetDrop";
@@ -1047,6 +1053,11 @@ export type BattleActiveEffect = (
         readonly appearanceOccurrence: BattleTurnAnchor;
         readonly areaId: BattleAreaId;
         readonly savedThisTurn: readonly CombatantId[];
+        /**
+         * The creatures the area damaged this turn without a save, apart from
+         * its saves. Always empty for an area that only damages on a save.
+         */
+        readonly damagedWithoutSaveThisTurn: DamagedWithoutSaveThisTurn;
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       })
   | (BattleSpellEffectBase &

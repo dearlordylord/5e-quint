@@ -113,7 +113,7 @@ describe("profiled Stat Block spell corpus production admission", () => {
     const profiledRows = inventory.spellReferenceClassifications.filter(
       (row) => row.profileStatus === "profiled",
     );
-    expect(profiledRows).toHaveLength(114);
+    expect(profiledRows).toHaveLength(115);
     const failures: string[] = [];
     let executableCount = 0;
     let unprofiledUnsupportedCount = 0;
@@ -176,8 +176,8 @@ describe("profiled Stat Block spell corpus production admission", () => {
       failures.filter((failure) => !failure.includes("missingCaster")),
     ).toEqual([]);
     expect(failures).toHaveLength(3);
-    expect(executableCount).toBe(111);
-    expect(unprofiledUnsupportedCount).toBe(172);
+    expect(executableCount).toBe(112);
+    expect(unprofiledUnsupportedCount).toBe(171);
     expect(
       failures.filter((failure) =>
         failure.endsWith("missingCasterAttackBonus"),

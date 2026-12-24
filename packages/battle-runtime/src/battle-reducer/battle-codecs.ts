@@ -266,6 +266,7 @@ import {
   SpellSlotLevel,
   StatBlockAttackForcedMovementRiderSchema,
   SupportedAttackActionOptionSchema,
+  PointOriginWallTargetingSchema,
 } from "./codec-building-blocks.ts";
 import { BattleSpellEffectLevel } from "./spells-effective-level.ts";
 import {
@@ -2679,11 +2680,11 @@ const GenericSavingThrowHoleBaseMembers = [
         "endsTurnInArea",
       ]),
       save: Schema.Struct({
-        ability: Schema.Literals(["con", "str"]),
+        ability: Schema.Literals(["con", "str", "dex"]),
         dc: DcSourceSchema,
       }),
     }),
-    ability: Schema.Literals(["con", "str"]),
+    ability: Schema.Literals(["con", "str", "dex"]),
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
     targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
@@ -4150,7 +4151,7 @@ const BattleHolePayloadMembers = [
         ]),
         damage: Schema.Struct({
           expr: DiceExprSchema,
-          damageType: Schema.Literals(["piercing", "bludgeoning"]),
+          damageType: Schema.Literals(["piercing", "bludgeoning", "fire"]),
         }),
       }),
       critical: Schema.Literal(false),
@@ -4340,6 +4341,7 @@ const BattleHolePayloadMembers = [
         kind: Schema.Literal("pointOriginGroundSquare"),
         sideFeet: MovementFeet,
       }),
+      PointOriginWallTargetingSchema,
       Schema.Struct({
         kind: Schema.Literal("selfOriginEmanation"),
         radiusFeet: MovementFeet,
@@ -6100,7 +6102,9 @@ type BattleFillEncoded =
             >;
           }
         | {
-            readonly kind: "anchoredPointOriginGroundSquareArea";
+            readonly kind:
+              | "anchoredPointOriginGroundSquareArea"
+              | "anchoredPointOriginWallArea";
             readonly areaId: string;
             readonly originAnchor:
               | { readonly kind: "tableSelectedPoint" }
@@ -7578,6 +7582,11 @@ export const BattleFillSchema: Schema.Codec<
         }),
         Schema.Struct({
           kind: Schema.Literal("anchoredPointOriginGroundSquareArea"),
+          areaId: BattleAreaId,
+          originAnchor: BattleSpellAreaOriginAnchorSchema,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("anchoredPointOriginWallArea"),
           areaId: BattleAreaId,
           originAnchor: BattleSpellAreaOriginAnchorSchema,
         }),

@@ -708,6 +708,10 @@ function codecFixture() {
           },
           areaId: battleAreaId("area:codec-insect-plague"),
           savedThisTurn: [],
+          damagedWithoutSaveThisTurn: {
+            firstEntryOnTurn: [],
+            turnEndInArea: [],
+          },
           expiresAt: {
             kind: "concentration",
             combatantId: wizardId,
