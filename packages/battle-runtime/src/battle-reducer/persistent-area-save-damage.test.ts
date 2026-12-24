@@ -12,8 +12,9 @@ import {
 import type { BattleFill } from "../battle-state-execution.ts";
 import { battleAreaId, type BattleAreaId } from "../identity.ts";
 import {
-  resolveStationaryPersistentAreaAreaSaveDamage,
-  resolveTranslatingPersistentAreaAreaSaveDamage,
+  resolvePersistentAreaReport,
+  stationaryPersistentAreaReport,
+  translatingPersistentAreaReport,
 } from "./persistent-area-save-damage.ts";
 import { isPersistentAreaSubjectAllowedOutsideCurrentActorTurn } from "./persistent-spatial-spell-procedures.ts";
 
@@ -99,18 +100,20 @@ describe("persistent-area save/damage protocol", () => {
 
   test("rejects an unsupported stationary-area fill before stale-effect parsing", () => {
     const state = persistentAreaBattle();
-    const result = resolveStationaryPersistentAreaAreaSaveDamage({
-      state,
-      subject: {
-        tag: "runtimeCommand",
-        actorId: fighterId,
-        command: "persistentAreaSaveDamageSave",
-        areaMembershipTrigger: appearanceTrigger(
-          battleAreaId("test-stationary-persistent-area"),
-        ),
-      },
-      fills: [unrelatedFill],
-    });
+    const result = resolvePersistentAreaReport(
+      stationaryPersistentAreaReport({
+        state,
+        subject: {
+          tag: "runtimeCommand",
+          actorId: fighterId,
+          command: "persistentAreaSaveDamageSave",
+          areaMembershipTrigger: appearanceTrigger(
+            battleAreaId("test-stationary-persistent-area"),
+          ),
+        },
+        fills: [unrelatedFill],
+      }),
+    );
 
     expect(result).toMatchObject({
       tag: "invalid",
@@ -122,18 +125,20 @@ describe("persistent-area save/damage protocol", () => {
 
   test("rejects an unsupported translating-area fill before stale-effect parsing", () => {
     const state = persistentAreaBattle();
-    const result = resolveTranslatingPersistentAreaAreaSaveDamage({
-      state,
-      subject: {
-        tag: "runtimeCommand",
-        actorId: fighterId,
-        command: "persistentAreaSaveDamageSave",
-        areaMembershipTrigger: appearanceTrigger(
-          battleAreaId("test-translating-persistent-area"),
-        ),
-      },
-      fills: [unrelatedFill],
-    });
+    const result = resolvePersistentAreaReport(
+      translatingPersistentAreaReport({
+        state,
+        subject: {
+          tag: "runtimeCommand",
+          actorId: fighterId,
+          command: "persistentAreaSaveDamageSave",
+          areaMembershipTrigger: appearanceTrigger(
+            battleAreaId("test-translating-persistent-area"),
+          ),
+        },
+        fills: [unrelatedFill],
+      }),
+    );
 
     expect(result).toMatchObject({
       tag: "invalid",

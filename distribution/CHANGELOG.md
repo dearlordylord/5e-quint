@@ -18,6 +18,14 @@
   procedure, so none is offered there; until now each was taken for an
   unsupported form of a spell that has one, and stopped the battle from
   starting.
+- Fixed: over MCP, a standing area of Black Tentacles, Cloudkill, Conjure
+  Animals, Conjure Woodland Beings, Guardian of Faith, Insect Plague, Spirit
+  Guardians, Wall of Fire or Wind Wall could be cast and then hurt nobody. The
+  battle now offers `persistentAreaSaveDamageSave` among its acts, for each
+  creature and each `areaMembershipTrigger` still open this turn, and the act's
+  text says which creature and which moment it reports. `discoverBattleActs`
+  lists these acts for an SDK host too. The report is also taken before a
+  creature follows Command's order.
 - Wind Wall joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage` with the new `hazard` kind
   `deflectingWindAfterAppearance`. Its cast takes the table's wall
