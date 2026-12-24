@@ -27,14 +27,10 @@ import type {
 import {
   type BattleMovementSpeedKind,
   type BattleSubject,
-  sameBattleSubject,
 } from "../battle-subjects.ts";
 import { CombatantId } from "../identity.ts";
 import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
-import {
-  currentInterruptCheckpoint,
-  snapshotBattle,
-} from "./battle-snapshot.ts";
+import { isActiveInterruptSubject, snapshotBattle } from "./battle-snapshot.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { movementHole } from "./movement-holes.ts";
@@ -494,18 +490,6 @@ function compelledBehaviorObligationDoesNotBind(
     isActiveInterruptSubject(state, subject) ||
     (subject.tag === "runtimeCommand" &&
       COMPELLED_TURN_SIDE_COMMANDS.some((side) => side === subject.command))
-  );
-}
-
-function isActiveInterruptSubject(
-  state: BattleState,
-  subject: BattleSubject,
-): boolean {
-  const activeInterruptSubject =
-    currentInterruptCheckpoint(state)?.activeInterrupt?.subject;
-  return (
-    activeInterruptSubject !== undefined &&
-    sameBattleSubject(subject, activeInterruptSubject)
   );
 }
 

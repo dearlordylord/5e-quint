@@ -88,6 +88,11 @@
 - Fixed: a battle no longer becomes impossible to load when the target of the
   Allosaurus's granted Bite leaves it, or when a wound or a spell's restraint
   ends while a creature holds a readied action against it.
+- Fixed: a Reaction offered during a monster's Multiattack can be taken. Shield,
+  Hellish Rebuke, Counterspell, Retaliation, an Opportunity Attack and a readied
+  response were offered there and then refused, while the monster still had
+  attacks left. The Multiattack goes on afterwards. `reportReadyTrigger` is taken
+  there too.
 - Fixed: a battle goes on when Haste runs out on the creature that acts first in
   Initiative. The turn kept the additional action of the spell that had ended,
   and `end_turn` failed. A Slow that ran out there still kept that turn to either
