@@ -311,7 +311,10 @@ import {
 } from "./spell-curse.ts";
 import { battleStateAfterDodgeAction } from "./dodge-action.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
-import { spellGrantedActionResourceTurnResources } from "./spell-granted-action-resource.ts";
+import {
+  battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffects,
+  spellGrantedActionResourceTurnResources,
+} from "./spell-granted-action-resource.ts";
 import {
   combatantsWithoutEndedAreaRestraints,
   expireBattleLightEmitters,
@@ -1743,6 +1746,11 @@ function roundDurationCohort(
   };
 }
 
+/**
+ * The round that just ended counts down the effects that last some rounds. The
+ * first turn of the new round has started by now, so what an effect that ends
+ * here did to that turn's resources is undone.
+ */
 function applyRoundDurationTickAfterStartTurnOccurrences(
   state: BattleState,
   cohort: BattleStartTurnOccurrenceSequenceCheckpoint["roundDurationCohort"],
@@ -1775,9 +1783,28 @@ function applyRoundDurationTickAfterStartTurnOccurrences(
     },
     durationTick.grantedFlightEndFallCleanupFrames,
   );
-  return battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
-    stateAfterTick,
-    durationTick.spellEndTargetStatePromotionIds,
+  return battleStateWithReconciledCurrentActorTurnConstraint(
+    battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
+      battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffects(
+        stateAfterTick,
+        currentActorEffectsEndedSince(state, stateAfterTick),
+      ),
+      durationTick.spellEndTargetStatePromotionIds,
+    ),
+  );
+}
+
+function currentActorEffectsEndedSince(
+  before: BattleState,
+  after: BattleState,
+): readonly BattleActiveEffect[] {
+  const effectsOfActor = ({ combatants }: BattleState) =>
+    combatants.get(currentActorId(after))?.activeEffects ?? [];
+  const lasting = new Set(
+    effectsOfActor(after).map(({ effectRef }) => effectRef),
+  );
+  return effectsOfActor(before).filter(
+    ({ effectRef }) => !lasting.has(effectRef),
   );
 }
 
