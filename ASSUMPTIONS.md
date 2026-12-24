@@ -3319,16 +3319,24 @@ caster attack itself.
 **Assumption:** The caster of Scorching Ray or Eldritch Blast names the target of
 every ray or beam before the first attack roll. When an earlier one drops a
 familiar to 0 Hit Points, it disappears, and the later ones aimed at it are lost
-without a roll. Another creature stays where it is at 0 Hit Points, so the later
-ones are still rolled against it.
+without a roll. The same goes for any creature that disappears at 0 Hit Points,
+such as the steed of Find Steed or the insect of Giant Insect. A creature that
+stays where it is at 0 Hit Points can still be hit by the later ones.
+
+Ice Knife's shard still explodes where such a target was. The creatures within 5
+feet of that place make the save, and the target that is gone doesn't.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md:4720`, "Scorching Ray":
 "You can hurl them at one target within range or at several." "Eldritch Blast"
 says the same of its beams. Neither says whether the targets are chosen together
 or one after another. "Find Familiar": "When the familiar drops to 0 Hit Points,
-it disappears."
+it disappears." "Ice Knife" (`spells.md:3268`): "Hit or miss, the shard then
+explodes. The target and each creature within 5 feet of it must succeed on a
+Dexterity saving throw". It doesn't say what happens when the hit makes the target
+disappear.
 
-[Rays](packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts).
+[Rays](packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts) ·
+[Burst](packages/battle-runtime/src/battle-reducer/spell-area-origin.ts).
 
 ## A181: A creature made to move goes as far as the table says it can, or stays where it is
 

@@ -53,6 +53,9 @@
   Total Cover for a ray, and then refused every roll. The target is now refused
   as it is named, and its question stays open. A ray aimed at a familiar that an
   earlier ray dropped is lost, and the spell goes on; that damage was refused.
+- Fixed: a battle could get stuck when Ice Knife's hit dropped a familiar to 0 Hit
+  Points; its damage was refused. The shard now bursts where the familiar was, and
+  the familiar makes no save.
 - Fixed: a battle could get stuck when Command or Dissonant Whispers made a
   creature move that had less room than its Speed, or none. Where the question has
   the new `acceptsNotTaken`, `{kind: "notTaken", holeId}` says that the creature has
