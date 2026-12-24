@@ -21,11 +21,20 @@
   none; a save outcome sent alone brings the question back. The hole's
   `minTargets` is `0`, which was always `1` before. A choice outside the hole's
   `choices`, a repeated one or too many are refused, and the question stays
-  open. A protected creature the spell affects succeeds with `withoutRoll:
-true`, and takes no damage where a success halves it; one the save outcome
-  doesn't name changes nothing. Wall of Fire, Wind Wall, Moonbeam, a lasting
+  open. A protected creature the spell affects succeeds with
+  `withoutRoll: true`, and takes no damage where a success halves it; one the
+  save outcome doesn't name changes nothing. Wall of Fire, Wind Wall, Moonbeam, a lasting
   spell's later saves and a spell with a single target don't offer the choice
   yet, and a spell a glyph releases has none (ASSUMPTIONS A164).
+- Fixed: a wrong answer to whom Careful Spell protects or Heightened Spell
+  hinders was accepted, and then no saving throw report was, so the cast could
+  be neither finished nor cancelled. The answer is now refused as it is given,
+  with what is allowed, and a creature in an Antimagic Field is no longer among
+  the `choices`. A chosen creature that the save outcome doesn't name changes
+  nothing, where it refused the outcome before (ASSUMPTIONS A164).
+- Fixed: Spirit Guardians accepted an area of another kind, or a damage type it
+  doesn't offer, and then refused every answer to its other question. Each is
+  now refused as it is given, and the question stays open.
 - A Monk of level 6 or higher has Empowered Strikes: each Unarmed Strike deals
   Force damage or its normal damage type. Discovery offers one act for each type
   on the Attack action, the Martial Arts Bonus Action and Flurry of Blows, and
@@ -33,8 +42,9 @@ true`, and takes no damage where a success halves it; one the save outcome
   readied attacks have the same choice, made when the attack is declared or
   readied (ASSUMPTIONS A165). A `monkFocusFlurryOfBlowsStrike` subject carries
   `attackDamageType` when there is a choice, and is refused without it; a Monk
-  below level 6 has no choice and leaves it out. The Unarmed Strike in the
-  battle init can have `alternateDamageType: "force"`. The grant kind is
+  below level 6 has no choice and leaves it out. The Unarmed Strike of a Wild
+  Shape form doesn't offer it yet. The Unarmed Strike in the battle init can have
+  `alternateDamageType: "force"`. The grant kind is
   `grant_unarmed_strike_damage_type_choice`.
 - While a battle with a spellcasting monster waits for an answer, `end_turn`,
   `end_battle` and `list_characters` give their ordinary answers again, no

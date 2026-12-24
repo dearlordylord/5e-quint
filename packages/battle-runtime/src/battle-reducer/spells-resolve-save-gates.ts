@@ -190,7 +190,7 @@ import {
   spellSaveProtectedCreaturesForCast,
   spellSaveProtectedCreaturesHole,
   spellSaveProtectedCreaturesHoleId,
-  spellSaveProtectedCreaturesSelectionIssue,
+  creatureSelectionIssue,
 } from "./spell-save-protected-creatures.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { isTargetListSpellInvocation } from "./spells-invocation-guards.ts";
@@ -285,12 +285,6 @@ function metamagicApplicationsIncludeHeightened(
         application.effectKind === HEIGHTENED_METAMAGIC_EFFECT_KIND,
     ) ?? false
   );
-}
-
-function carefulSpellProtectedTargetLimit(
-  spellcastingAbilityModifier: number,
-): number {
-  return Math.max(1, spellcastingAbilityModifier);
 }
 
 type SaveSelectionInput = Parameters<typeof saveMetamagicSelectionState>[0] & {
@@ -396,10 +390,7 @@ function featureSaveProtectionState(input: SaveSelectionInput):
         "Protected creatures must fill the protected-creatures target-list hole once.",
     };
   }
-  const issue = spellSaveProtectedCreaturesSelectionIssue(
-    hole,
-    fill.value.targetIds,
-  );
+  const issue = creatureSelectionIssue(hole, fill.value.targetIds);
   return issue === null
     ? { tag: "ok", protectedTargetIds: fill.value.targetIds }
     : { tag: "invalid", message: issue };
@@ -497,35 +488,29 @@ function saveMetamagicSelectionState(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
-  if (
-    includesCareful &&
-    targeting.kind !== "singleCombatant" &&
-    metamagicSelectionFills.carefulSpellProtectedTargetIds === undefined
-  ) {
-    const _holesLength: number = holes.push(
-      carefulSpellProtectedTargetsHole(
-        input.state,
-        input.actorId,
-        input.invocation,
-      ),
+  if (includesCareful && targeting.kind !== "singleCombatant") {
+    const hole = carefulSpellProtectedTargetsHole(
+      input.state,
+      input.actorId,
+      input.invocation,
     );
-    void _holesLength;
+    if (metamagicSelectionFills.carefulSpellProtectedTargetIds === undefined) {
+      const _holeCount: number = holes.push(hole);
+    } else {
+      const issue = creatureSelectionIssue(
+        hole,
+        metamagicSelectionFills.carefulSpellProtectedTargetIds,
+      );
+      if (issue !== null) return { tag: "invalid", message: issue };
+    }
   }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    includesCareful &&
-    targeting.kind !== "singleCombatant" &&
-    metamagicSelectionFills.carefulSpellProtectedTargetIds !== undefined &&
-    metamagicSelectionFills.carefulSpellProtectedTargetIds.length === 0
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed save-gate fill set: this parser rejection handles a duplicate, wrong-kind, wrong-hole, or contradictory Metamagic selection. */
+  if (carefulSpellProtectedTargetIds.includes(input.actorId)) {
     return {
       tag: "invalid",
       message:
-        "Careful Spell protected target count must be between one and the caster's spellcasting ability modifier.",
+        "Careful Spell protects a creature other than the caster: choose another target.",
     };
   }
-  /* v8 ignore stop -- @preserve */
   const heightenedSpellTargetId =
     includesHeightened && targeting.kind === "singleCombatant"
       ? input.targetId
@@ -542,19 +527,21 @@ function saveMetamagicSelectionState(input: {
     };
   }
   /* v8 ignore stop -- @preserve */
-  if (
-    includesHeightened &&
-    targeting.kind !== "singleCombatant" &&
-    metamagicSelectionFills.heightenedSpellTargetId === undefined
-  ) {
-    const _holesLength: number = holes.push(
-      heightenedSpellTargetChoiceHole(
-        input.state,
-        input.actorId,
-        input.invocation,
-      ),
+  if (includesHeightened && targeting.kind !== "singleCombatant") {
+    const hole = heightenedSpellTargetChoiceHole(
+      input.state,
+      input.actorId,
+      input.invocation,
     );
-    void _holesLength;
+    if (metamagicSelectionFills.heightenedSpellTargetId === undefined) {
+      const _holeCount: number = holes.push(hole);
+    } else {
+      const issue = creatureSelectionIssue(
+        { minTargets: 1, maxTargets: 1, choices: hole.choices },
+        [metamagicSelectionFills.heightenedSpellTargetId],
+      );
+      if (issue !== null) return { tag: "invalid", message: issue };
+    }
   }
   return isReadonlyArrayNonEmpty(holes)
     ? { tag: "needsHoles", holes }
@@ -3580,9 +3567,7 @@ type SavingThrowValidationInvocation = Parameters<
 
 type SavingThrowSelectionValidationContext = {
   readonly state: BattleState;
-  readonly actorId: CombatantId;
   readonly metamagicSelections: SaveMetamagicSelections;
-  readonly spellcastingAbilityModifier: SavingThrowValidationInvocation["spellRuleFacts"]["castingSource"]["abilityModifier"];
 };
 
 function validateRollModifierSavingThrowOutcomeIdentities(input: {
@@ -3658,13 +3643,10 @@ function validateSingleCombatantSavingThrowOutcomes(input: {
   if (!input.context.state.combatants.has(input.targetId)) {
     return "Save-gate spell target must be a combatant in this battle.";
   }
-  return validateSavingThrowOutcomeSelections({
+  return validateProtectedCreatureOutcomes({
     outcomes,
-    state: input.context.state,
-    actorId: input.context.actorId,
     allowedTargetIds: new Set([input.targetId]),
     metamagicSelections: input.context.metamagicSelections,
-    spellcastingAbilityModifier: input.context.spellcastingAbilityModifier,
   });
 }
 
@@ -3736,13 +3718,10 @@ function validateTargetListSavingThrowOutcomes(input: {
   if (identityIssue !== null) {
     return identityIssue;
   }
-  return validateSavingThrowOutcomeSelections({
+  return validateProtectedCreatureOutcomes({
     outcomes,
-    state: input.context.state,
-    actorId: input.context.actorId,
     allowedTargetIds: selectedTargets,
     metamagicSelections: input.context.metamagicSelections,
-    spellcastingAbilityModifier: input.context.spellcastingAbilityModifier,
   });
 }
 
@@ -3820,10 +3799,7 @@ export function resolveSavingThrowOutcomes(
   }
   const selectionValidationContext: SavingThrowSelectionValidationContext = {
     state,
-    actorId,
     metamagicSelections,
-    spellcastingAbilityModifier:
-      invocation.spellRuleFacts.castingSource.abilityModifier,
   };
   if (invocation.procedure === "persistentAreaSaveCondition") {
     return validatePersistentAreaSaveConditionSavingThrowOutcomes({
@@ -4031,93 +4007,36 @@ export function resolveSavingThrowOutcomes(
       "Save-gate spell Saving Throw outcomes must cover every table-supplied area affected target.",
     );
   }
-  const issue = validateSavingThrowOutcomeSelections({
+  const issue = validateProtectedCreatureOutcomes({
     outcomes,
-    state: selectionValidationContext.state,
-    actorId: selectionValidationContext.actorId,
     allowedTargetIds: affectedTargets,
-    metamagicSelections: selectionValidationContext.metamagicSelections,
-    spellcastingAbilityModifier:
-      selectionValidationContext.spellcastingAbilityModifier,
+    metamagicSelections,
   });
   return savingThrowOutcomeResult(value, issue);
 }
 
-/** Whether the spell affects each protected creature, and each succeeds unrolled. */
-function affectedAndSucceedWithoutRoll(
-  input: {
-    readonly outcomes: readonly BattleSavingThrowOutcome[];
-    readonly allowedTargetIds: ReadonlySet<CombatantId>;
-  },
-  protectedTargetIds: readonly CombatantId[],
-): boolean {
+function validateProtectedCreatureOutcomes(input: {
+  readonly outcomes: readonly BattleSavingThrowOutcome[];
+  readonly allowedTargetIds: ReadonlySet<CombatantId>;
+  readonly metamagicSelections: SaveMetamagicSelections;
+}): string | null {
   const successesWithoutRoll = new Set(
     input.outcomes
       .filter((outcome) => outcome.succeeded && outcome.withoutRoll === true)
       .map((outcome) => outcome.targetId),
   );
-  return protectedTargetIds.every(
-    (targetId) =>
-      input.allowedTargetIds.has(targetId) &&
-      successesWithoutRoll.has(targetId),
-  );
-}
-
-function validateSavingThrowOutcomeSelections(input: {
-  readonly outcomes: readonly BattleSavingThrowOutcome[];
-  readonly state: BattleState;
-  readonly actorId: CombatantId;
-  readonly allowedTargetIds: ReadonlySet<CombatantId>;
-  readonly metamagicSelections: SaveMetamagicSelections;
-  readonly spellcastingAbilityModifier: number;
-}): string | null {
-  const {
-    carefulSpellProtectedTargetIds,
-    featureProtectedTargetIds,
-    heightenedSpellTargetId,
-  } = input.metamagicSelections;
-  if (isReadonlyArrayNonEmpty(carefulSpellProtectedTargetIds)) {
-    const maxProtectedTargets = carefulSpellProtectedTargetLimit(
-      input.spellcastingAbilityModifier,
-    );
-    if (carefulSpellProtectedTargetIds.length > maxProtectedTargets) {
-      return "Careful Spell protected target count must be between one and the caster's spellcasting ability modifier.";
-    }
-    if (
-      new Set(carefulSpellProtectedTargetIds).size !==
-      carefulSpellProtectedTargetIds.length
-    ) {
-      return "Careful Spell protected targets must not repeat.";
-    }
-    if (
-      carefulSpellProtectedTargetIds.includes(input.actorId) ||
-      !affectedAndSucceedWithoutRoll(input, carefulSpellProtectedTargetIds)
-    ) {
-      return "Careful Spell protected targets must be non-caster spell targets that succeed on the saving throw without rolling.";
-    }
-  }
   // The choice came before the area: a creature outside it needed no
   // protection, and the cast goes on (ASSUMPTIONS A164).
-  const affectedProtectedTargetIds = featureProtectedTargetIds.filter(
-    (targetId) => input.allowedTargetIds.has(targetId),
+  const everyAffectedProtectedCreatureSucceeds = saveProtectedTargetIds(
+    input.metamagicSelections,
+  ).every(
+    (targetId) =>
+      !input.allowedTargetIds.has(targetId) ||
+      successesWithoutRoll.has(targetId),
   );
-  if (!affectedAndSucceedWithoutRoll(input, affectedProtectedTargetIds)) {
-    return "Each protected creature the spell affects must succeed on the saving throw without rolling.";
-  }
-  return heightenedSpellTargetIssue(
-    heightenedSpellTargetId,
-    input.allowedTargetIds,
-  );
-}
-
-function heightenedSpellTargetIssue(
-  heightenedSpellTargetId: CombatantId | undefined,
-  allowedTargetIds: ReadonlySet<CombatantId>,
-): string | null {
-  return heightenedSpellTargetId === undefined ||
-    allowedTargetIds.has(heightenedSpellTargetId)
+  return everyAffectedProtectedCreatureSucceeds
     ? null
-    : "Heightened Spell disadvantaged target must be one affected target from the selected spell.";
+    : "Each protected creature the spell affects must succeed on the saving throw without rolling.";
 }
 
 function saveGatedDamageSpellCastTargetIds(
@@ -4511,13 +4430,10 @@ function validatePersistentAreaSaveConditionSavingThrowOutcomes(input: {
       area: area,
       state: state,
     }) ??
-    validateSavingThrowOutcomeSelections({
+    validateProtectedCreatureOutcomes({
       outcomes: input.value.outcomes,
-      state,
-      actorId: input.context.actorId,
       allowedTargetIds: new Set(area.affectedTargetIds),
       metamagicSelections: input.context.metamagicSelections,
-      spellcastingAbilityModifier: input.context.spellcastingAbilityModifier,
     });
   return issue === null
     ? Result.succeed({ ...input.value, area: area })

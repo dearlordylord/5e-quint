@@ -1088,7 +1088,7 @@ function parsedCasterDesignatedSelfEmanation(
     return {
       tag: "invalid",
       message:
-        "A moving Emanation uses one caster-designated self-Emanation area fill.",
+        "The spell's area is a casterDesignatedSelfEmanationArea: its areaId, and the unaffectedCreatureIds the caster designates.",
     };
   const ids = area.unaffectedCreatureIds;
   return new Set(ids).size === ids.length &&
@@ -1202,17 +1202,16 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
     input.invocation,
     input.fillSet.damageTypeChoice,
   );
+  // Each answer is judged as it is given, before the other question is asked:
+  // once accepted it can't be given again.
+  if (damageType.tag === "invalid")
+    return invalidResult(state, "invalidFill", damageType.message);
   if (areaChoice === undefined) {
     return needsHolesResult(state, input.input.subject, [
       spellAreaChoiceHole(input.invocation),
       ...(damageType.tag === "needsChoice" ? [damageType.hole] : []),
     ]);
   }
-  if (damageType.tag === "needsChoice") {
-    return needsHolesResult(state, input.input.subject, [damageType.hole]);
-  }
-  if (damageType.tag === "invalid")
-    return invalidResult(state, "invalidFill", damageType.message);
   const area = parsedOriginAttachedSelfEmanation(
     state,
     input.actorId,
@@ -1221,6 +1220,9 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
   );
   if (area.tag === "invalid")
     return invalidResult(state, "invalidFill", area.message);
+  if (damageType.tag === "needsChoice") {
+    return needsHolesResult(state, input.input.subject, [damageType.hole]);
+  }
   return resolveAreaOngoingSpellEffect({
     state,
     actorId: input.actorId,
