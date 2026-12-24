@@ -7928,6 +7928,44 @@
     },
     {
       "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
+        "table-spatial-derivation"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "The choice is asked with the casting's own save on multi-target save procedures; later saves of a lasting spell and single-target saves offer no protected-creature choice yet.",
+      "selectedIdentity": {
+        "owner": "battle-runtime deterministic Sculpt Spells runtime owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
+      },
+      "sourceRecordPath": "packages/surface/content/wizard_sculpt_spells.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "subclass feature",
+          "concept": "Wizard Sculpt Spells",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:level-6:subclass-feature-grant:wizard_sculpt_spells",
+          "levelBand": "level-6",
+          "rowKind": "subclass-feature-grant",
+          "source": {
+            "lineEnd": 11535,
+            "lineStart": 11532,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-runtime-detached-table-adjudication",
+      "strictTargetClosed": true,
+      "unitId": "wizard_sculpt_spells"
+    },
+    {
+      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "social-knowledge-effect"
@@ -8211,7 +8249,7 @@
       ]
     },
     {
-      "count": 69,
+      "count": 70,
       "description": "The Unit claim records a runtime-detached presentation, exploration, table/perception, or durable social/knowledge closure.",
       "status": "closed-runtime-detached-table-adjudication",
       "unitIds": [
@@ -8283,6 +8321,7 @@
         "vitriolic_sphere",
         "water_breathing",
         "water_walk",
+        "wizard_sculpt_spells",
         "zone_of_truth"
       ]
     },
@@ -8379,8 +8418,8 @@
       "numerator": 924,
       "percent": "99.4%",
       "rowsByStatus": {
-        "accepted": 608,
-        "accepted-no-battle-effect": 316,
+        "accepted": 609,
+        "accepted-no-battle-effect": 315,
         "owner-evidence-required": 2,
         "partial-battle-runtime": 4
       }
@@ -8406,13 +8445,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 325,
+      "denominator": 326,
       "numerator": 205,
-      "percent": "63.1%"
+      "percent": "62.9%"
     },
     "strictTargetClosure": {
-      "denominator": 325,
-      "numerator": 325,
+      "denominator": 326,
+      "numerator": 326,
       "percent": "100%"
     }
   },
@@ -9263,47 +9302,6 @@
           }
         ],
         "unitId": "unseen_servant"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "future-owner-before-SDK battle-runtime selected area spell save-damage exemption owner plus table/sight affected-creature witness owner",
-              "reason": "SRD Sculpt Spells lets the caster choose up to 1 plus the spell's level creatures the caster can see among the other creatures affected by an Evocation spell the caster casts. The chosen creatures automatically succeed on their Saving Throws against that spell and take no damage if they would normally take half damage on a successful save. Existing spell invocation owners can represent spell School of Magic, effective spell level for a casting, affected-creature or area witnesses, Saving Throw outcomes, half-damage success branches, and damage application, but they do not admit a selected class-feature pre-save exemption choice over visible affected creatures. A future owner must consume typed Surface facts for the selected Sculpt Spells feature, the existing Spell Definition school fact, the spell invocation's effective spell level for that casting, the existing spell affected-creature or area membership witnesses, caster sight witnesses, and the shared Saving Throw/save-damage boundary without duplicating spell identity, effective spell level, area membership, line-of-sight, target selection, Saving Throw result, damage state, subclass selection state, or dispatching on Wizard, Evoker, Sculpt Spells, or selected spell authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Wizard Sculpt Spells",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-6",
-            "rowId": "srd521:classes:level-6:subclass-feature-grant:wizard_sculpt_spells",
-            "rowKind": "subclass-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-6 SRD pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "subclass feature",
-            "concept": "Wizard Sculpt Spells",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-6:subclass-feature-grant:wizard_sculpt_spells",
-            "levelBand": "level-6",
-            "rowKind": "subclass-feature-grant",
-            "source": {
-              "lineEnd": 11535,
-              "lineStart": 11532,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "wizard_sculpt_spells"
       }
     ],
     "nonExecutableClassContainers": [
@@ -18889,16 +18887,16 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 258,
-      "numerator": 258,
+      "denominator": 259,
+      "numerator": 259,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 52,
+      "not-applicable": 53,
       "witness-present": 206
     },
     "rowsByStatus": {
-      "not-applicable": 52,
+      "not-applicable": 53,
       "not-required": 67,
       "witness-present": 206
     }
@@ -20616,7 +20614,7 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 353,
     "groupsByClaimTag": {
-      "profile-subset-supported": 53,
+      "profile-subset-supported": 54,
       "supported-profile": 205,
       "unsupported-profile": 67
     },
@@ -20626,10 +20624,10 @@
       "closed-companion-control-boundary": 3,
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 35,
-      "closed-runtime-detached-table-adjudication": 69,
+      "closed-runtime-detached-table-adjudication": 70,
       "supported-profile": 205
     },
-    "nonSupportedFrontier": 120,
-    "strictDenominator": 325
+    "nonSupportedFrontier": 121,
+    "strictDenominator": 326
   }
 }

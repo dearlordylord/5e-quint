@@ -161,8 +161,25 @@ function coneOfColdDamageRoll(session: Session) {
     5,
     "saveGatedDamage",
   );
+  const protectionHole = requireHoleFromList(
+    act.initialHoles,
+    "spellTargetList",
+  );
+  const protectionFill = {
+    kind: "spellTargetList",
+    holeId: protectionHole.holeId,
+    value: { targetIds: [] },
+    spatialFacts: [],
+  } as const;
   const saveFill = areaSavingThrowOutcomeFill(
-    requireHoleFromList(act.initialHoles, "savingThrowOutcome"),
+    requireHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [protectionFill],
+      }),
+      "savingThrowOutcome",
+    ),
     wizardId,
     [firstSkeletonId, secondSkeletonId].map((targetId) => ({
       targetId,
@@ -174,7 +191,7 @@ function coneOfColdDamageRoll(session: Session) {
     resolveBattleSubject({
       state: session.state,
       subject: act.subject,
-      fills: [saveFill],
+      fills: [protectionFill, saveFill],
     }),
     "rolledDice",
   );
@@ -182,7 +199,7 @@ function coneOfColdDamageRoll(session: Session) {
     resolveBattleSubject({
       state: session.state,
       subject: act.subject,
-      fills: [saveFill, damageRoll],
+      fills: [protectionFill, saveFill, damageRoll],
     });
   return { hole, resolve };
 }

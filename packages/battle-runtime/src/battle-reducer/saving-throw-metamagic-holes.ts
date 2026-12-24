@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 import type {
   BattleActDiscoveryCandidate,
   BattleCreatureState,
@@ -19,6 +20,10 @@ import {
   spellSavingThrowTargeting,
 } from "./spells-holes-fills.ts";
 import { actionSpellCastCandidate } from "./spell-cast-candidate.ts";
+import {
+  spellSaveProtectedCreaturesForCast,
+  spellSaveProtectedCreaturesHole,
+} from "./spell-save-protected-creatures.ts";
 import {
   NO_SAVE_METAMAGIC_SELECTIONS,
   spellSavingThrowOutcomeHole,
@@ -120,6 +125,27 @@ export function savingThrowMetamagicHoles(
   }
 
   return holes;
+}
+
+/**
+ * The hole a caster feature asks before a cast's save: the creatures it
+ * protects from the save (Sculpt Spells). A single-target save has none.
+ */
+export function savingThrowFeatureProtectionHoles(
+  state: BattleState,
+  actorId: CombatantId,
+  invocation: SavingThrowInvocation,
+): readonly BattleHole[] {
+  if (spellSavingThrowTargeting(invocation).kind === "singleCombatant") {
+    return [];
+  }
+  const protection = spellSaveProtectedCreaturesForCast(
+    state.combatants.get(actorId),
+    invocation,
+  );
+  return protection === null
+    ? []
+    : [spellSaveProtectedCreaturesHole(state, actorId, invocation, protection)];
 }
 
 export function discoverSavingThrowMetamagicCastActs(input: {

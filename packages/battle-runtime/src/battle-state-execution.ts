@@ -6891,7 +6891,8 @@ export type BattleSpellTargetListHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "spellTargetList";
   readonly label: string;
-  readonly minTargets: 1;
+  /** 0 when choosing no creature is a choice (Sculpt Spells). */
+  readonly minTargets: 0 | 1;
   readonly maxTargets: number;
   readonly spatialTargeting:
     | { readonly kind: "individualTargets" }

@@ -105,8 +105,21 @@ function evocationSpellDamageRollAfterFailedSave(session: Session) {
     5,
     "saveGatedDamage",
   );
+  const protectionFill = {
+    kind: "spellTargetList",
+    holeId: requireHoleFromList(act.initialHoles, "spellTargetList").holeId,
+    value: { targetIds: [] },
+    spatialFacts: [],
+  } as const;
   const saveFill = areaSavingThrowOutcomeFill(
-    requireHoleFromList(act.initialHoles, "savingThrowOutcome"),
+    requireHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [protectionFill],
+      }),
+      "savingThrowOutcome",
+    ),
     wizardId,
     [{ targetId: ogreId, succeeded: false, withoutRoll: true }],
   );
@@ -114,11 +127,11 @@ function evocationSpellDamageRollAfterFailedSave(session: Session) {
     resolveBattleSubject({
       state: session.state,
       subject: act.subject,
-      fills: [saveFill],
+      fills: [protectionFill, saveFill],
     }),
     "rolledDice",
   );
-  return { act, hole, fills: [saveFill] as const };
+  return { act, hole, fills: [protectionFill, saveFill] as const };
 }
 
 function otherSchoolSpellDamageRollAfterFailedSave(session: Session) {

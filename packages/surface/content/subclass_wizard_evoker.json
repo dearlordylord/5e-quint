@@ -10,6 +10,10 @@
       "unitId": "wizard_potent_cantrip"
     },
     {
+      "level": 6,
+      "unitId": "wizard_sculpt_spells"
+    },
+    {
       "level": 10,
       "unitId": "wizard_empowered_evocation"
     }

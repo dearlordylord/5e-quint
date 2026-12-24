@@ -70,6 +70,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   passiveArmorClassBonus: internal(),
   passiveDamageResistance: internal(),
   spellDamageRollAbilityModifier: internal(),
+  spellSaveProtectedCreatures: internal(),
   passiveRangedAttackRollBonus: internal(),
   passiveSavingThrowRollMode: internal(),
   passiveSpeedBonus: internal(),
@@ -226,6 +227,8 @@ export const UNIT_SUPPORT_EXPOSURE = {
   passiveDamageResistance: UNIT_PROCEDURE_EXPOSURE["passiveDamageResistance"],
   spellDamageRollAbilityModifier:
     UNIT_PROCEDURE_EXPOSURE["spellDamageRollAbilityModifier"],
+  spellSaveProtectedCreatures:
+    UNIT_PROCEDURE_EXPOSURE["spellSaveProtectedCreatures"],
   spellConcentrationDamageProtection:
     UNIT_PROCEDURE_EXPOSURE["spellConcentrationDamageProtection"],
   tacticalMasterReplacement:

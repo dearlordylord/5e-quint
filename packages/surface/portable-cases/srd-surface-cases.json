@@ -7071,6 +7071,10 @@
                 "level": 3
               },
               {
+                "unitId": "wizard_sculpt_spells",
+                "level": 6
+              },
+              {
                 "unitId": "wizard_empowered_evocation",
                 "level": 10
               }
@@ -12619,6 +12623,31 @@
               "section": "classes.md:11528-11531"
             },
             "rulesExcerpt": "#### Level 3: Potent Cantrip\n\nYour damaging cantrips affect even creatures that avoid the brunt of the effect. When you cast a cantrip at a creature and you miss with the attack roll or the target succeeds on a saving throw against the cantrip, the target takes half the cantrip's damage (if any) but suffers no additional effect from the cantrip."
+          },
+          {
+            "id": "wizard_sculpt_spells",
+            "name": "Sculpt Spells",
+            "kind": "class_feature",
+            "acquiredAtLevel": 6,
+            "className": "wizard",
+            "mechanics": {
+              "family": "spell_save_protected_creatures",
+              "spellFilter": {
+                "kind": "spell_school",
+                "school": "evocation"
+              },
+              "maxCreatures": {
+                "kind": "one_plus_spell_level"
+              },
+              "creatures": "other_affected_creatures_caster_sees",
+              "savingThrow": "automatic_success",
+              "successDamage": "none_instead_of_half"
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "classes.md:11532-11535"
+            },
+            "rulesExcerpt": "#### Level 6: Sculpt Spells\n\nYou can create pockets of relative safety within the effects of your evocations. When you cast an Evocation spell that affects other creatures that you can see, you can choose a number of them equal to 1 plus the spell's level. The chosen creatures automatically succeed on their saving throws against the spell, and they take no damage if they would normally take half damage on a successful save."
           },
           {
             "id": "feat_ability_score_improvement",
@@ -120366,6 +120395,10 @@
                 "level": 3
               },
               {
+                "unitId": "wizard_sculpt_spells",
+                "level": 6
+              },
+              {
                 "unitId": "wizard_empowered_evocation",
                 "level": 10
               }
@@ -124700,6 +124733,13 @@
               "code": "dangling-authored-dependency",
               "path": "$.units[27].featureGrants[2].unitId",
               "targetKind": "unit",
+              "targetId": "wizard_sculpt_spells",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[27].featureGrants[3].unitId",
+              "targetKind": "unit",
               "targetId": "wizard_empowered_evocation",
               "relation": "unit-reference"
             },
@@ -126440,6 +126480,13 @@
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[27].featureGrants[2].unitId",
+              "targetKind": "unit",
+              "targetId": "wizard_sculpt_spells",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[27].featureGrants[3].unitId",
               "targetKind": "unit",
               "targetId": "wizard_empowered_evocation",
               "relation": "unit-reference"
