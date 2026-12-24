@@ -6,6 +6,28 @@
   of its turn is no longer offered a save for entering the webs later that turn,
   or the other way round. Sleet Storm already worked this way.
 
+- Conjure Animals works in battle. Its cast asks for a `spellAreaChoice` whose
+  area is `unoccupiedSpaceOriginEmanation`, answered like Guardian of Faith's.
+  Once the caster has spent movement on its turn, `movableZoneReposition` moves
+  the pack, up to 30 feet over the turn: its hole's `movableZone.destination` is
+  `unoccupiedSpaceCasterSees`, and its fill then needs `casterSightFacts` for the
+  space the pack ends in. When the pack comes within 10 feet of a creature, or a
+  creature enters that area or ends its turn there, the caster can force a save
+  with `persistentAreaSaveDamageSave` and the triggers `areaMovesIntoSpace`,
+  `firstEntryOnTurn` and `turnEndInArea`, on a creature it sees
+  (`casterSightFacts`), once per turn. A snapshot's `emanationAuras` lists the
+  area within 5 feet of the pack, with the new `aroundAreaId`: report the caster
+  there with `reportEmanationAuraMembers` for its Advantage on Strength saves.
+- Guardian of Faith works in battle. Its cast asks for a `spellAreaChoice` whose
+  area is `unoccupiedSpaceOriginEmanation`: place the Large guardian in an
+  unoccupied space and answer with `unoccupiedSpaceOriginEmanationArea`, an
+  `areaId` that no other guardian of the caster has, and `casterSightFacts` for
+  that space. Report an enemy of the caster that comes within 10 feet of the
+  guardian, or starts its turn there, with `persistentAreaSaveDamageSave` and the
+  new triggers `enemyFirstEntryOnTurn` and `enemyTurnStartInArea`. A creature
+  makes one save on a turn at most. The damage is fixed, so no damage roll is
+  asked unless the caster's Bestow Curse adds its die. The area is gone from the
+  caster's effects once the guardian has dealt 60 damage.
 - Breaking: Black Tentacles joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage`. Its cast takes the table's 20-foot square of
   ground with the caster's view of it (`unanchoredPointOriginGroundSquareArea`,

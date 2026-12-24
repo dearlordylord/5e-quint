@@ -932,6 +932,37 @@ export type BattleActiveEffect = (
         readonly damageType: DamageType;
         readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
       })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "persistentAreaSaveDamage";
+        // Something the spell put in a space, and the area around it (Guardian
+        // of Faith).
+        readonly lifecycle: "spatialManifestation";
+        /** The turn the spell was cast on: with its procedure, its casting. */
+        readonly castOn: BattleTurnAnchor;
+        readonly areaId: BattleAreaId;
+        readonly savedThisTurn: readonly CombatantId[];
+        /** The spell's own damage dealt so far: it ends once this reaches its total. */
+        readonly damageDealt: number;
+        readonly expiresAt: Extract<
+          BattleActiveEffectExpiration,
+          { readonly kind: "duration" }
+        >;
+      })
+  | (BattleSpellEffectBase &
+      BattleReplayAddressableEffect & {
+        readonly kind: "persistentAreaSaveDamage";
+        // Something the spell put in a space, and the area around it, which
+        // its caster moves when they move on their turn (Conjure Animals).
+        readonly lifecycle: "casterMoveReposition";
+        /** The turn the spell was cast on: with its procedure, its casting. */
+        readonly castOn: BattleTurnAnchor;
+        readonly areaId: BattleAreaId;
+        readonly savedThisTurn: readonly CombatantId[];
+        /** How far its caster has moved it this turn. */
+        readonly movedFeetThisTurn: MovementFeet;
+        readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
+      })
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveDamage";
       readonly lifecycle: "collisionReposition";
@@ -1559,5 +1590,23 @@ export type OriginAttachedPersistentAreaSaveDamageActiveEffect = Extract<
   {
     readonly kind: "persistentAreaSaveDamage";
     readonly lifecycle: "originAttached";
+  }
+>;
+
+/** A Guardian of Faith-shaped manifestation's active effect: a persistent save-damage area around something the spell put in a space. */
+export type SpatialManifestationPersistentAreaSaveDamageActiveEffect = Extract<
+  BattleActiveEffect,
+  {
+    readonly kind: "persistentAreaSaveDamage";
+    readonly lifecycle: "spatialManifestation";
+  }
+>;
+
+/** A Conjure Animals-shaped pack's active effect: a persistent save-damage area around something its caster moves along with their own movement. */
+export type CasterMoveRepositionPersistentAreaSaveDamageActiveEffect = Extract<
+  BattleActiveEffect,
+  {
+    readonly kind: "persistentAreaSaveDamage";
+    readonly lifecycle: "casterMoveReposition";
   }
 >;

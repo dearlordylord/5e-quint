@@ -1,0 +1,127 @@
+{
+  "id": "guardian_of_faith",
+  "kind": "spell",
+  "mechanics": {
+    "attachment": {
+      "holeId": "guardian_of_faith_guardian",
+      "kind": "hole",
+      "label": "Large spectral guardian",
+      "value": {
+        "kind": "spell_spatial_manifestation",
+        "manifestation": {
+          "appearance": "spectral_guardian",
+          "creatureSize": "large",
+          "durability": "invulnerable",
+          "form": "appropriate_for_caster_deity_or_pantheon",
+          "motion": "hovers",
+          "occupancy": "occupies_its_space"
+        },
+        "placement": {
+          "chooser": "caster",
+          "kind": "visible_unoccupied_space_within_range"
+        }
+      }
+    },
+    "castingTime": {
+      "kind": "action"
+    },
+    "components": {
+      "m": false,
+      "s": false,
+      "v": true
+    },
+    "duration": {
+      "earlyEnd": [
+        {
+          "amount": 60,
+          "kind": "spell_has_dealt_total_damage"
+        }
+      ],
+      "kind": "timed",
+      "value": {
+        "amount": 8,
+        "unit": "hour"
+      }
+    },
+    "family": "ongoing_effect",
+    "level": 4,
+    "operations": [
+      {
+        "effect": {
+          "ability": "dex",
+          "dc": {
+            "kind": "caster_spell_save_dc"
+          },
+          "kind": "save_gate",
+          "onFail": {
+            "amount": {
+              "expr": {
+                "dice": 0,
+                "dieSize": 1,
+                "flat": 20
+              },
+              "kind": "fixed"
+            },
+            "damageType": "radiant",
+            "kind": "damage"
+          },
+          "onSuccess": {
+            "kind": "half_damage"
+          }
+        },
+        "trigger": {
+          "creatureDispositionFilter": "hostile_to_source",
+          "distanceFeet": 10,
+          "kind": "on_creature_enters_distance_of_spatial_manifestation"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn",
+          "limitGroup": "guardian_of_faith_save"
+        }
+      },
+      {
+        "effect": {
+          "ability": "dex",
+          "dc": {
+            "kind": "caster_spell_save_dc"
+          },
+          "kind": "save_gate",
+          "onFail": {
+            "amount": {
+              "expr": {
+                "dice": 0,
+                "dieSize": 1,
+                "flat": 20
+              },
+              "kind": "fixed"
+            },
+            "damageType": "radiant",
+            "kind": "damage"
+          },
+          "onSuccess": {
+            "kind": "half_damage"
+          }
+        },
+        "trigger": {
+          "creatureDispositionFilter": "hostile_to_source",
+          "distanceFeet": 10,
+          "kind": "on_creature_starts_turn_within_distance_of_spatial_manifestation"
+        },
+        "usageLimit": {
+          "kind": "once_per_turn",
+          "limitGroup": "guardian_of_faith_save"
+        }
+      }
+    ],
+    "range": {
+      "feet": 30,
+      "kind": "point"
+    },
+    "school": "conjuration"
+  },
+  "name": "Guardian of Faith",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "spells.md#Guardian of Faith"
+  }
+}

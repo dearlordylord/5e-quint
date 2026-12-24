@@ -31,7 +31,9 @@ import type {
   BattleDamageTypeChoiceHole,
   BattleSelfEmanationAreaChoice,
   BattleExecutableSpellInvocation,
+  BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation,
   BattleOriginAttachedPersistentAreaSaveDamageInvocation,
+  BattleSpatialManifestationPersistentAreaSaveDamageInvocation,
   BattleSpellAreaIdentityChoice,
   BattleSpellAreaChoice,
   BattleResolutionResult,
@@ -39,7 +41,7 @@ import type {
   BattleTrackedOngoingSpellLightEmitter,
 } from "../battle-state-execution.ts";
 import type { GlyphStoredAreaOngoingProcedure } from "../glyph-stored-spell-invocation.ts";
-import type { CombatantId } from "../identity.ts";
+import type { BattleAreaId, CombatantId } from "../identity.ts";
 
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -51,6 +53,8 @@ import {
   applyMagicalDarknessPointOriginCastEffect,
   applyTranslatingPersistentAreaAreaHazardCastEffect,
   applyOriginAttachedPersistentAreaAreaHazardCastEffect,
+  applyCasterMoveRepositionPersistentAreaCastEffect,
+  applySpatialManifestationPersistentAreaCastEffect,
   applyStationaryPersistentAreaAreaHazardCastEffect,
   applyMovablePersistentAreaCastEffect,
   applyPersistentAreaSaveCompositeCastEffect,
@@ -62,6 +66,7 @@ import {
 } from "./spells-damage-fills.ts";
 import { spellAreaChoiceHole } from "./spells-holes-fills.ts";
 import { spendSpellCastResources } from "./spells-resolve-resources.ts";
+import { maybeOpenSpellCastReactionWindow } from "./spell-cast-reaction-window.ts";
 import { casterSeesPoint } from "./caster-sight.ts";
 import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -254,6 +259,18 @@ export function resolveStoredGlyphAreaOngoingSpellRelease(input: {
           "unsupportedSubject",
           "A glyph can't release a spell whose Emanation moves with its caster.",
         ),
+      ),
+      // A glyph stores no such spell: a manifestation stands in a space its
+      // caster picks, not around the creature that triggered the glyph.
+      Match.whenOr(
+        { lifecycle: { kind: "spatialManifestation" } },
+        { lifecycle: { kind: "casterMoveReposition" } },
+        () =>
+          invalidResult(
+            input.input.state,
+            "unsupportedSubject",
+            "A glyph can't release a spell that puts a manifestation in a space.",
+          ),
       ),
       Match.when(
         {
@@ -1204,6 +1221,135 @@ export function resolveOriginAttachedPersistentAreaAreaHazardSpellAct(input: {
         invocation: input.invocation,
       }),
   });
+}
+
+// Without Concentration a caster can have several manifestations standing, so
+// each needs an area id of its own: an effect replaces its caster's earlier one
+// of the same casting and area id.
+function casterManifestationHoldsArea(
+  state: BattleState,
+  casterId: CombatantId,
+  areaId: BattleAreaId,
+): boolean {
+  return (
+    state.combatants
+      .get(casterId)
+      ?.activeEffects.some(
+        (effect) =>
+          effect.kind === "persistentAreaSaveDamage" &&
+          effect.lifecycle === "spatialManifestation" &&
+          effect.areaId === areaId,
+      ) === true
+  );
+}
+
+/**
+ * Casts a spell that puts a manifestation in an unoccupied space its caster
+ * can see (Guardian of Faith, Conjure Animals). The table places it, and says
+ * what the caster's view of the space is.
+ */
+export function resolveSpatialManifestationPersistentAreaSpellAct(input: {
+  readonly input:
+    | ActionSpellBattleResolutionInput
+    | BonusActionSpellBattleResolutionInput;
+  readonly actorId: CombatantId;
+  readonly invocation:
+    | BattleSpatialManifestationPersistentAreaSaveDamageInvocation
+    | BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation;
+  readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+}): BattleResolutionResult {
+  const { state, battleObserverSenses } = input.input;
+  const { areaChoice } = input.fillSet;
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (areaOngoingSpellFillSetHasUnrelatedFills(input.fillSet)) {
+    return invalidResult(
+      state,
+      "invalidFill",
+      "A manifestation in a space uses its area fill alone.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  if (areaChoice === undefined) {
+    return needsHolesResult(state, input.input.subject, [
+      spellAreaChoiceHole(input.invocation),
+    ]);
+  }
+  if (areaChoice.kind !== "unoccupiedSpaceOriginEmanationArea") {
+    return invalidResult(
+      state,
+      "invalidFill",
+      "A manifestation in a space uses one unoccupied-space-origin Emanation area fill.",
+    );
+  }
+  if (
+    !casterSeesPoint({
+      state,
+      casterId: input.actorId,
+      battleObserverSenses,
+      sightFacts: areaChoice.casterSightFacts,
+    })
+  ) {
+    return invalidResult(
+      state,
+      "invalidFill",
+      "The caster must see the unoccupied space the manifestation appears in.",
+    );
+  }
+  if (casterManifestationHoldsArea(state, input.actorId, areaChoice.areaId)) {
+    return invalidResult(
+      state,
+      "invalidFill",
+      "Another manifestation of the caster already has this area id.",
+    );
+  }
+  const reactionWindow = maybeOpenSpellCastReactionWindow(
+    input,
+    [],
+    { kind: "magicAction" },
+    undefined,
+  );
+  if (reactionWindow !== null) return reactionWindow;
+  return resolveAreaOngoingSpellEffect({
+    state,
+    actorId: input.actorId,
+    invocation: input.invocation,
+    resource: ordinarySpellCastResource(),
+    applyEffect: (next) =>
+      stateWithCastManifestation({
+        state: next,
+        actorId: input.actorId,
+        areaId: areaChoice.areaId,
+        invocation: input.invocation,
+      }),
+  });
+}
+
+function stateWithCastManifestation({
+  invocation,
+  ...cast
+}: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly areaId: BattleAreaId;
+  readonly invocation:
+    | BattleSpatialManifestationPersistentAreaSaveDamageInvocation
+    | BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation;
+}): BattleState {
+  return Match.value(invocation).pipe(
+    Match.when({ lifecycle: { kind: "spatialManifestation" } }, (guardian) =>
+      applySpatialManifestationPersistentAreaCastEffect({
+        ...cast,
+        invocation: guardian,
+      }),
+    ),
+    Match.when({ lifecycle: { kind: "casterMoveReposition" } }, (pack) =>
+      applyCasterMoveRepositionPersistentAreaCastEffect({
+        ...cast,
+        invocation: pack,
+      }),
+    ),
+    Match.exhaustive,
+  );
 }
 
 export function resolveDirectionalPersistentAreaSpellAct(input: {

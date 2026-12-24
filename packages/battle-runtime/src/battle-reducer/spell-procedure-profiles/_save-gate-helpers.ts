@@ -6089,6 +6089,9 @@ export function areaSaveGateSpellRangeFeet(
     Match.when({ kind: "primaryTargetOriginEmanation" }, () =>
       fixedPointRangeFeet(range),
     ),
+    Match.when({ kind: "unoccupiedSpaceOriginEmanation" }, () =>
+      fixedPointRangeFeet(range),
+    ),
     Match.when({ kind: "pointOriginCylinder" }, () =>
       fixedPointRangeFeet(range),
     ),

@@ -2683,6 +2683,58 @@ const GenericSavingThrowHoleBaseMembers = [
     ...BattleHoleBaseSchema,
     kind: Schema.Literal("savingThrowOutcome"),
     label: Schema.String,
+    persistentAreaSaveDamage: Schema.Struct({
+      topology: Schema.Literal("casterMoveReposition"),
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      trigger: Schema.Literals([
+        "movesIntoSpace",
+        "entersArea",
+        "endsTurnInArea",
+      ]),
+      save: Schema.Struct({
+        ability: Schema.Literal("dex"),
+        dc: DcSourceSchema,
+      }),
+    }),
+    ability: Schema.Literal("dex"),
+    dc: DcSourceSchema,
+    areaChoices: EmptySpellAreaChoicesSchema,
+    targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
+    targetAutomaticFailures: Schema.Array(
+      BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+  }),
+  Schema.Struct({
+    ...BattleHoleBaseSchema,
+    kind: Schema.Literal("savingThrowOutcome"),
+    label: Schema.String,
+    persistentAreaSaveDamage: Schema.Struct({
+      topology: Schema.Literal("spatialManifestation"),
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      trigger: Schema.Literals(["entersArea", "startsTurnInArea"]),
+      save: Schema.Struct({
+        ability: Schema.Literal("dex"),
+        dc: DcSourceSchema,
+      }),
+    }),
+    ability: Schema.Literal("dex"),
+    dc: DcSourceSchema,
+    areaChoices: EmptySpellAreaChoicesSchema,
+    targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
+    targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
+    targetAutomaticFailures: Schema.Array(
+      BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+  }),
+  Schema.Struct({
+    ...BattleHoleBaseSchema,
+    kind: Schema.Literal("savingThrowOutcome"),
+    label: Schema.String,
     directionalPersistentArea: Schema.Struct({
       ...BattleProcedureSourceSchema,
       effectRef: BattleEffectExecutionRef,
@@ -2853,6 +2905,12 @@ const GenericSavingThrowHolePayloadMembers = [
   withSavingThrowAfterRollLabeledHoleOptions(
     GenericSavingThrowHoleBaseMembers[14],
   ),
+  withSavingThrowAfterRollLabeledHoleOptions(
+    GenericSavingThrowHoleBaseMembers[15],
+  ),
+  withSavingThrowAfterRollLabeledHoleOptions(
+    GenericSavingThrowHoleBaseMembers[16],
+  ),
 ] as const satisfies {
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
 };
@@ -2902,6 +2960,12 @@ const GenericSavingThrowMechanicalHolePayloadMembers = [
   ),
   withSavingThrowAfterRollMechanicalHoleOptions(
     GenericSavingThrowHoleBaseMembers[14],
+  ),
+  withSavingThrowAfterRollMechanicalHoleOptions(
+    GenericSavingThrowHoleBaseMembers[15],
+  ),
+  withSavingThrowAfterRollMechanicalHoleOptions(
+    GenericSavingThrowHoleBaseMembers[16],
   ),
 ] as const satisfies {
   readonly length: (typeof GenericSavingThrowHoleBaseMembers)["length"];
@@ -3992,6 +4056,29 @@ const BattleHolePayloadMembers = [
       ...BattleHoleBaseFieldsSchema,
       kind: Schema.Literal("rolledDice"),
       persistentAreaSaveDamage: Schema.Struct({
+        topology: Schema.Literal("casterMoveReposition"),
+        ...BattleProcedureSourceSchema,
+        effectRef: BattleEffectExecutionRef,
+        areaId: BattleAreaId,
+        trigger: Schema.Literals([
+          "movesIntoSpace",
+          "entersArea",
+          "endsTurnInArea",
+        ]),
+        damage: Schema.Struct({
+          expr: DiceExprSchema,
+          damageType: DamageTypeSchema,
+        }),
+      }),
+      critical: Schema.Literal(false),
+    },
+    SpellDamageRollWithCursesHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("rolledDice"),
+      persistentAreaSaveDamage: Schema.Struct({
         topology: Schema.Literal("originAttached"),
         ...BattleProcedureSourceSchema,
         effectRef: BattleEffectExecutionRef,
@@ -4010,6 +4097,23 @@ const BattleHolePayloadMembers = [
     },
     SpellDamageRollWithCursesHoleOptionsFields,
   ),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("rolledDice"),
+    persistentAreaSaveDamage: Schema.Struct({
+      topology: Schema.Literal("spatialManifestation"),
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      areaId: BattleAreaId,
+      trigger: Schema.Literals(["entersArea", "startsTurnInArea"]),
+      damage: Schema.Struct({
+        amount: PositiveIntegerSchema,
+        damageType: DamageTypeSchema,
+      }),
+    }),
+    critical: Schema.Literal(false),
+    spellTargetDamageRiders: Schema.Array(SpellCurseDamageRiderSchema),
+  }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("rolledDice"),
@@ -4108,6 +4212,11 @@ const BattleHolePayloadMembers = [
       }),
       Schema.Struct({
         kind: Schema.Literal("selfOriginEmanation"),
+        radiusFeet: MovementFeet,
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("unoccupiedSpaceOriginEmanation"),
+        occupantSize: Schema.Literal("large"),
         radiusFeet: MovementFeet,
       }),
     ]),
@@ -4374,6 +4483,9 @@ const BattleHolePayloadMembers = [
       effectRef: BattleEffectExecutionRef,
       areaId: BattleAreaId,
       maxMoveFeet: MovementFeet,
+      destination: Schema.optionalKey(
+        Schema.Literal("unoccupiedSpaceCasterSees"),
+      ),
     }),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
@@ -5774,6 +5886,13 @@ type BattleFillEncoded =
             readonly areaId: string;
           }
         | {
+            readonly kind: "unoccupiedSpaceOriginEmanationArea";
+            readonly areaId: string;
+            readonly casterSightFacts: Schema.Codec.Encoded<
+              typeof ObserverSightSpatialFactsSchema
+            >;
+          }
+        | {
             readonly kind: "unanchoredPointOriginGroundSquareArea";
             readonly areaId: string;
             readonly casterSightFacts: Schema.Codec.Encoded<
@@ -5840,6 +5959,9 @@ type BattleFillEncoded =
       readonly holeId: string;
       readonly value: {
         readonly moveFeet: number;
+        readonly casterSightFacts?: Schema.Codec.Encoded<
+          typeof ObserverSightSpatialFactsSchema
+        >;
       };
     }
   | {
@@ -7242,6 +7364,11 @@ export const BattleFillSchema: Schema.Codec<
           areaId: BattleAreaId,
         }),
         Schema.Struct({
+          kind: Schema.Literal("unoccupiedSpaceOriginEmanationArea"),
+          areaId: BattleAreaId,
+          casterSightFacts: ObserverSightSpatialFactsSchema,
+        }),
+        Schema.Struct({
           kind: Schema.Literal("unanchoredPointOriginGroundSquareArea"),
           areaId: BattleAreaId,
           casterSightFacts: ObserverSightSpatialFactsSchema,
@@ -7299,6 +7426,7 @@ export const BattleFillSchema: Schema.Codec<
       holeId: BattleHoleIdSchema,
       value: Schema.Struct({
         moveFeet: MovementFeet,
+        casterSightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
       }),
     }),
     Schema.Struct({
@@ -12284,6 +12412,7 @@ const BattleSnapshotCommonFields = {
       originId: CombatantId,
       auraRef: BattleProcedureExecutionRef,
       radiusFeet: MovementFeet,
+      aroundAreaId: Schema.optionalKey(BattleAreaId),
       active: Schema.Boolean,
       memberIds: Schema.Array(CombatantId),
     }),

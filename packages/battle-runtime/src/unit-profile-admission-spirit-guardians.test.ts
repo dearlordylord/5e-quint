@@ -497,7 +497,7 @@ describe("Spirit Guardians moving Emanation", () => {
     ).toMatchObject({
       tag: "invalid",
       message: expect.stringContaining(
-        "Caster sight facts apply only to an Emanation whose save targets the caster must see.",
+        "Caster sight facts apply only to an area whose save targets the caster must see.",
       ),
     });
   });

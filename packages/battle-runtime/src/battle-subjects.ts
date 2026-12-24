@@ -413,6 +413,28 @@ export const BattleTranslatingPersistentAreaSaveDamageTriggerSchema =
 export type BattleTranslatingPersistentAreaSaveDamageTrigger =
   typeof BattleTranslatingPersistentAreaSaveDamageTriggerSchema.Type;
 
+/**
+ * A trigger that only an enemy of the area's caster gives (Guardian of Faith).
+ * The runtime holds no allegiance facts, so naming the trigger is the table's
+ * word that the saver is an enemy.
+ */
+export const BattleEnemyPersistentAreaSaveDamageTriggerSchema = Schema.Union([
+  Schema.Struct({
+    ...RejectRedundantSpellSourceFields,
+    kind: Schema.Literal("enemyFirstEntryOnTurn"),
+    areaId: BattleAreaId,
+    effectRef: BattleEffectExecutionRef,
+  }),
+  Schema.Struct({
+    ...RejectRedundantSpellSourceFields,
+    kind: Schema.Literal("enemyTurnStartInArea"),
+    areaId: BattleAreaId,
+    effectRef: BattleEffectExecutionRef,
+  }),
+]);
+export type BattleEnemyPersistentAreaSaveDamageTrigger =
+  typeof BattleEnemyPersistentAreaSaveDamageTriggerSchema.Type;
+
 export const CANTRIP_SPELL_PROCEDURES = [
   "heldLight",
   "objectLight",
@@ -1472,6 +1494,14 @@ export const BattleSubjectSchema = Schema.Union([
      * save targets the caster must see.
      */
     casterSightFacts: Schema.optionalKey(ObserverSightSpatialFactsSchema),
+    sameSpellAreaMembership: Schema.optionalKey(SameSpellAreaMembershipSchema),
+  }),
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
+    command: Schema.Literal("persistentAreaSaveDamageSave"),
+    areaMembershipTrigger: BattleEnemyPersistentAreaSaveDamageTriggerSchema,
+    casterSightFacts: Schema.optionalKey(Schema.Never),
     sameSpellAreaMembership: Schema.optionalKey(SameSpellAreaMembershipSchema),
   }),
   Schema.Struct({

@@ -50,9 +50,11 @@ type AreaCasting = {
     readonly dieSize: number;
     readonly flat?: number;
   };
+  /** Set when only creatures its caster sees save against it. */
   readonly sightRequirement?: {
     readonly casterId: CombatantId;
-    readonly radiusFeet: MovementFeet;
+    /** The radius of an area around the caster itself; none around a pack it moves. */
+    readonly casterRadiusFeet: MovementFeet | null;
   };
   readonly savedThisTurn: readonly CombatantId[];
   /** Its origin and the creatures its caster left unaffected: it never affects them. */
@@ -92,7 +94,7 @@ function areaCastingOf(
           ? {
               sightRequirement: {
                 casterId: effect.sourceCombatantId,
-                radiusFeet: facts.targeting.radiusFeet,
+                casterRadiusFeet: facts.targeting.radiusFeet,
               },
             }
           : {}),
@@ -102,6 +104,28 @@ function areaCastingOf(
           effect.sourceCombatantId,
           ...effect.unaffectedCreatureIds,
         ],
+      }),
+      casterMoveReposition: ({ effect, facts }) => ({
+        effectRef: effect.effectRef,
+        spellCombiningKey: facts.spellCombiningKey,
+        castOn: effect.castOn,
+        sightRequirement: {
+          casterId: effect.sourceCombatantId,
+          casterRadiusFeet: null,
+        },
+        damage: facts.damage.expr,
+        savedThisTurn: effect.savedThisTurn,
+        unaffectedIds: [],
+      }),
+      // Its caster is never its own enemy. The table says whether another
+      // casting's area holds the creature as an enemy of that caster.
+      spatialManifestation: ({ effect, facts }) => ({
+        effectRef: effect.effectRef,
+        spellCombiningKey: facts.spellCombiningKey,
+        castOn: effect.castOn,
+        damage: { dice: 0, dieSize: 1, flat: facts.damage.amount },
+        savedThisTurn: effect.savedThisTurn,
+        unaffectedIds: [effect.sourceCombatantId],
       }),
       collisionReposition: () => undefined,
       directedReposition: () => undefined,
@@ -232,10 +256,10 @@ function rivalSightIssue(
   if (!fact.holdsSaver || rival.sightRequirement === undefined) {
     return "Rival caster sight facts require an Emanation holding the saver whose caster must see it.";
   }
-  return casterSightSpatialIssue(
-    fact.casterSightFacts,
-    rival.sightRequirement.radiusFeet,
-  );
+  const { casterRadiusFeet } = rival.sightRequirement;
+  return casterRadiusFeet === null
+    ? null
+    : casterSightSpatialIssue(fact.casterSightFacts, casterRadiusFeet);
 }
 
 function rivalEligibility(

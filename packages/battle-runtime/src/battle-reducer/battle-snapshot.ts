@@ -110,6 +110,7 @@ function battleSnapshotProjectionFromCommittedState(state: BattleState): {
       originId: aura.originId,
       auraRef: aura.auraRef,
       radiusFeet: aura.radiusFeet,
+      ...optionalProperty("aroundAreaId", aura.aroundAreaId),
       active: emanationAuraIsActive(state, aura),
       memberIds: reportedEmanationAuraMemberIds(state, aura),
     })),

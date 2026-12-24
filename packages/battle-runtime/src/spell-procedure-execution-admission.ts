@@ -376,6 +376,36 @@ export function spellProcedureExecution(
             }),
           ),
           Match.when(
+            { lifecycle: { kind: "spatialManifestation" } },
+            (manifestation) => ({
+              ability: manifestation.ability,
+              damage: manifestation.damage,
+              dc: manifestation.dc,
+              durationTicks: manifestation.durationTicks,
+              lifecycle: manifestation.lifecycle,
+              procedure: manifestation.procedure,
+              rangeFeet: manifestation.rangeFeet,
+              spellCombiningKey: manifestation.spell.spellCombiningKey,
+              targeting: manifestation.targeting,
+              ...projectCastingFacts(manifestation),
+            }),
+          ),
+          Match.when(
+            { lifecycle: { kind: "casterMoveReposition" } },
+            (pack) => ({
+              ability: pack.ability,
+              damage: pack.damage,
+              dc: pack.dc,
+              durationTicks: pack.durationTicks,
+              lifecycle: pack.lifecycle,
+              procedure: pack.procedure,
+              rangeFeet: pack.rangeFeet,
+              spellCombiningKey: pack.spell.spellCombiningKey,
+              targeting: pack.targeting,
+              ...projectCastingFacts(pack),
+            }),
+          ),
+          Match.when(
             { lifecycle: { kind: "sourceTurnTranslation" } },
             (translation) => ({
               ability: translation.ability,

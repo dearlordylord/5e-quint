@@ -749,14 +749,6 @@ const spellUnitMissingClassifications = new Map([
     },
   ],
   [
-    "guardian_of_faith",
-    {
-      kind: missingAuthoredRuntimeClosureKind,
-      reason:
-        "Placed invulnerable guardian occupancy, enemy proximity triggers, Dexterity save Radiant damage, cumulative damage dealt, and vanish threshold require a future placed hazard Spell Effect plus table/spatial membership owner.",
-    },
-  ],
-  [
     "hallucinatory_terrain",
     {
       kind: missingAuthoredRuntimeClosureKind,

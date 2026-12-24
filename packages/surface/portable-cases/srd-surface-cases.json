@@ -40615,6 +40615,134 @@
               "section": "spells.md#Black Tentacles"
             },
             "rulesExcerpt": "## Spell Descriptions\n#### Black Tentacles\n\n_Level 4 Conjuration (Wizard)_\n\n**Casting Time:** Action\n**Range:** 90 feet\n**Components:** V, S, M (a tentacle)\n**Duration:** Concentration, up to 1 minute\n\nSquirming, ebony tentacles fill a 20-foot square on ground that you can see within range. For the duration, these tentacles turn the ground in that area into Difficult Terrain.\n\nEach creature in that area makes a Strength saving throw. On a failed save, it takes 3d6 Bludgeoning damage, and it has the Restrained condition until the spell ends. A creature also makes that save if it enters the area or ends it turn there. A creature makes that save only once per turn.\n\nA Restrained creature can take an action to make a Strength (Athletics) check against your spell save DC, ending the condition on itself on a success."
+          },
+          {
+            "id": "guardian_of_faith",
+            "name": "Guardian of Faith",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "conjuration",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": false,
+                "m": false
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 8
+                },
+                "earlyEnd": [
+                  {
+                    "kind": "spell_has_dealt_total_damage",
+                    "amount": 60
+                  }
+                ]
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "hole",
+                "holeId": "guardian_of_faith_guardian",
+                "value": {
+                  "kind": "spell_spatial_manifestation",
+                  "manifestation": {
+                    "creatureSize": "large",
+                    "appearance": "spectral_guardian",
+                    "form": "appropriate_for_caster_deity_or_pantheon",
+                    "occupancy": "occupies_its_space",
+                    "durability": "invulnerable",
+                    "motion": "hovers"
+                  },
+                  "placement": {
+                    "kind": "visible_unoccupied_space_within_range",
+                    "chooser": "caster"
+                  }
+                },
+                "label": "Large spectral guardian"
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "on_creature_enters_distance_of_spatial_manifestation",
+                    "distanceFeet": 10,
+                    "creatureDispositionFilter": "hostile_to_source"
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "dex",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "damage",
+                      "damageType": "radiant",
+                      "amount": {
+                        "kind": "fixed",
+                        "expr": {
+                          "dice": 0,
+                          "dieSize": 1,
+                          "flat": 20
+                        }
+                      }
+                    },
+                    "onSuccess": {
+                      "kind": "half_damage"
+                    }
+                  },
+                  "usageLimit": {
+                    "kind": "once_per_turn",
+                    "limitGroup": "guardian_of_faith_save"
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_creature_starts_turn_within_distance_of_spatial_manifestation",
+                    "distanceFeet": 10,
+                    "creatureDispositionFilter": "hostile_to_source"
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "dex",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "damage",
+                      "damageType": "radiant",
+                      "amount": {
+                        "kind": "fixed",
+                        "expr": {
+                          "dice": 0,
+                          "dieSize": 1,
+                          "flat": 20
+                        }
+                      }
+                    },
+                    "onSuccess": {
+                      "kind": "half_damage"
+                    }
+                  },
+                  "usageLimit": {
+                    "kind": "once_per_turn",
+                    "limitGroup": "guardian_of_faith_save"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Guardian of Faith"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Guardian of Faith\n\n_Level 4 Conjuration (Cleric)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V\n**Duration:** 8 hours\n\nA Large spectral guardian appears and hovers for the duration in an unoccupied space that you can see within range. The guardian occupies that space and is invulnerable, and it appears in a form appropriate for your deity or pantheon.\n\nAny enemy that moves to a space within 10 feet of the guardian for the first time on a turn or starts its turn there makes a Dexterity saving throw, taking 20 Radiant damage on a failed save or half as much damage on a successful one. The guardian vanishes when it has dealt a total of 60 damage."
           }
         ],
         "statBlocks": [

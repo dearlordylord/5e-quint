@@ -389,6 +389,45 @@ export function traceOngoingPredicateGate(
   return id;
 }
 
+type SpatialManifestationTrigger = Extract<
+  Parameters<typeof traceOngoingTrigger>[0],
+  {
+    readonly kind:
+      | "on_spatial_manifestation_moves_within_distance_of_creature"
+      | "on_creature_enters_distance_of_spatial_manifestation"
+      | "on_creature_starts_turn_within_distance_of_spatial_manifestation"
+      | "on_creature_ends_turn_within_distance_of_spatial_manifestation";
+  }
+>;
+
+function describeTriggeringCreature(
+  trigger: SpatialManifestationTrigger,
+): string {
+  const creature =
+    "creatureDispositionFilter" in trigger ? "enemy" : "creature";
+  return "requiresVisibleCreature" in trigger &&
+    trigger.requiresVisibleCreature === true
+    ? `visible ${creature}`
+    : creature;
+}
+
+function describeSpatialManifestationTrigger(
+  trigger: SpatialManifestationTrigger,
+): string {
+  const creature = describeTriggeringCreature(trigger);
+  const within = `within ${trigger.distanceFeet} ft of`;
+  switch (trigger.kind) {
+    case "on_spatial_manifestation_moves_within_distance_of_creature":
+      return `spatial manifestation moves ${within} ${creature}`;
+    case "on_creature_enters_distance_of_spatial_manifestation":
+      return `${creature} enters ${within} spatial manifestation`;
+    case "on_creature_starts_turn_within_distance_of_spatial_manifestation":
+      return `${creature} starts turn ${within} spatial manifestation`;
+    case "on_creature_ends_turn_within_distance_of_spatial_manifestation":
+      return `${creature} ends turn ${within} spatial manifestation`;
+  }
+}
+
 export function traceOngoingTrigger(
   trigger: import("../surface/types.ts").OngoingTrigger,
   procId: TraceNodeId,
@@ -634,41 +673,16 @@ export function traceOngoingTrigger(
       edges.push({ from: procId, to: winId, relation: "opens_window" });
       return { hostId: winId, hostRelation: "grants" };
     }
-    case "on_spatial_manifestation_moves_within_distance_of_creature": {
-      const winId = ids("win");
-      const visible =
-        trigger.requiresVisibleCreature === true ? " visible" : "";
-      nodes.push({
-        id: winId,
-        category: "window",
-        atomKind: "post_action_window",
-        label: `post_action_window\n(spatial manifestation moves within ${trigger.distanceFeet} ft of${visible} creature)`,
-      });
-      edges.push({ from: procId, to: winId, relation: "opens_window" });
-      return { hostId: winId, hostRelation: "grants" };
-    }
-    case "on_creature_enters_distance_of_spatial_manifestation": {
-      const winId = ids("win");
-      const visible =
-        trigger.requiresVisibleCreature === true ? "visible " : "";
-      nodes.push({
-        id: winId,
-        category: "window",
-        atomKind: "post_action_window",
-        label: `post_action_window\n(${visible}creature enters within ${trigger.distanceFeet} ft of spatial manifestation)`,
-      });
-      edges.push({ from: procId, to: winId, relation: "opens_window" });
-      return { hostId: winId, hostRelation: "grants" };
-    }
+    case "on_spatial_manifestation_moves_within_distance_of_creature":
+    case "on_creature_enters_distance_of_spatial_manifestation":
+    case "on_creature_starts_turn_within_distance_of_spatial_manifestation":
     case "on_creature_ends_turn_within_distance_of_spatial_manifestation": {
       const winId = ids("win");
-      const visible =
-        trigger.requiresVisibleCreature === true ? "visible " : "";
       nodes.push({
         id: winId,
         category: "window",
         atomKind: "post_action_window",
-        label: `post_action_window\n(${visible}creature ends turn within ${trigger.distanceFeet} ft of spatial manifestation)`,
+        label: `post_action_window\n(${describeSpatialManifestationTrigger(trigger)})`,
       });
       edges.push({ from: procId, to: winId, relation: "opens_window" });
       return { hostId: winId, hostRelation: "grants" };

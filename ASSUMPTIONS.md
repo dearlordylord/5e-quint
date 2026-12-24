@@ -1472,8 +1472,8 @@ not replace the independent range, path, cover or area-membership checks.
 
 **Assumption:** When the areas of two or more castings of the same spell hold
 a creature at the moment one of them would make it save (Conjure Woodland
-Beings, Spirit Guardians, Cloudkill, Insect Plague, Black Tentacles), only one
-casting applies:
+Beings, Spirit Guardians, Cloudkill, Insect Plague, Black Tentacles, Guardian of
+Faith, Conjure Animals), only one casting applies:
 the most potent, which for a damage area is the one with more damage (more or
 bigger dice), or the most recent of equally potent castings. Recency is the
 round and turn order of the turns they were cast on; two castings of one turn
@@ -2260,3 +2260,71 @@ remains; its caster may be nowhere near.
 
 [Hold](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).
+
+## A146: Guardian of Faith asks for one save on a turn at most, and vanishes by the damage it deals
+
+**Assumption:** An enemy saves against the guardian once on a turn at most,
+whichever comes first: entering the space within 10 feet of it, or starting its
+turn there. A creature that saved as its turn started doesn't save again for
+leaving and coming back that turn, but being moved in on another creature's
+turn counts for that turn. The table says who is an enemy and reports both
+moments. A creature already within 10 feet when the guardian appears doesn't
+save for that.
+
+The damage counted towards 60 is the Radiant damage the guardian deals after
+the save and the creature's Resistance, Immunity or Vulnerability. What
+Temporary Hit Points absorb and what is left over at 0 Hit Points count too. The
+extra damage of the caster's Bestow Curse on the creature doesn't: the curse
+deals it. The damage that brings the total to 60 or past it is dealt in full, and
+the guardian vanishes after it. When two guardians hold a creature, A107 decides
+which one it saves against, and only that one's total rises.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Guardian of Faith":
+"Any enemy that moves to a space within 10 feet of the guardian for the first
+time on a turn or starts its turn there makes a Dexterity saving throw", and
+"The guardian vanishes when it has dealt a total of 60 damage." The entry
+doesn't say how its two moments combine on one turn. It has no save for the
+guardian's appearance, where other areas name one. It doesn't say which damage
+counts, or cap the last hit.
+
+[Save and damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Total and vanishing](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts).
+
+## A150: Conjure Animals' pack moves 30 feet over its caster's turn, once the caster has moved
+
+**Assumption:** The caster can move the pack on its own turn only after spending
+some movement on that turn. Movement spent without going anywhere counts too,
+such as standing up. A move that spends none (Withdraw, a teleport, being
+carried) doesn't count. The distance is the turn's: up to 30 feet in all, in one
+go or in parts between the caster's own steps, however often it moves. The
+pack's move takes no action and none of the caster's movement. Each part ends in
+an unoccupied space the caster sees, and the table measures it.
+
+The pack "moves within 10 feet of a creature" when its move brings it to within
+10 feet of a creature that was farther away, also in passing. Only a pack moved
+on this turn can do so. A creature that was already that near isn't reached
+again by the pack shifting about, and the pack's appearance beside a creature
+asks for no save. A creature saves once on a turn at most, whichever of the
+three moments comes first, and the caster may let one pass to force a later one.
+The caster must see the creature at that moment, whether or not it is near the
+caster.
+
+The table reports when the caster is within 5 feet of the pack. The report
+stands until the next one, so the table reports again when either has moved.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Conjure Animals":
+"when you move on your turn, you can also move the pack up to 30 feet to an
+unoccupied space you can see. Whenever the pack moves within 10 feet of a
+creature you can see and whenever a creature you can see enters a space within
+10 feet of the pack or ends its turn there, you can force that creature to make
+a Dexterity saving throw", and "A creature makes this save only once per turn."
+The entry doesn't say whether a turn's move split into parts moves the pack once
+or each time, what counts as moving, or whether a pack that starts near a
+creature moves within 10 feet of it again. On moving, `rules-glossary.md`,
+"Prone [Condition]" counts righting yourself among a creature's "movement
+options". The entry has no save for the pack's appearance, where other areas
+name one.
+
+[Pack's move](packages/battle-runtime/src/battle-reducer/caster-move-reposition.ts) ·
+[Save and damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Advantage near the pack](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts).
