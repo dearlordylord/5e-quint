@@ -41,7 +41,6 @@ import {
   characterUnitProcedure,
 } from "../character-execution-queries.ts";
 import {
-  enableMovementActionBonusActionExclusion,
   grantUnitActionResource,
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
@@ -75,10 +74,7 @@ import {
   allocateBattleEffectOccurrenceForCreature,
   allocateBattleEffectOccurrencesForCreature,
 } from "../effect-execution-ref.ts";
-import {
-  currentActorId,
-  normalizeBattleGrapples,
-} from "./creature-state-leaves.ts";
+import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
 import {
   activeOngoingFeatureOccurrencesForCombatant,
   isCharacterBattleCreatureState,
@@ -2925,7 +2921,6 @@ function applyMagicActionSaveGatedConditionFailures(
   targetIds: readonly CombatantId[],
 ): BattleState {
   const combatants = new Map(state.combatants);
-  let currentTurnResources = state.currentTurnResources;
   const effectFields = magicActionSaveGatedConditionEffectFields(
     unitFeature.condition.onFail,
   );
@@ -2965,19 +2960,9 @@ function applyMagicActionSaveGatedConditionFailures(
       allocation.effect,
     ]);
     combatants.set(targetId, nextTarget);
-    if (
-      targetId === currentActorId(state) &&
-      effectFields.turnRestriction?.kind === "moveActionOrBonusAction"
-    ) {
-      currentTurnResources = enableMovementActionBonusActionExclusion(
-        currentTurnResources,
-        Number(target.movementSpentFeet) > 0,
-      );
-    }
   }
   return targetIds.reduce(breakConcentrationIfCombatantIsIncapacitated, {
     ...state,
-    currentTurnResources,
     combatants,
   });
 }

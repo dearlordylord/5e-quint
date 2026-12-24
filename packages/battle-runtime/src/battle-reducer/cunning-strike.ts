@@ -702,6 +702,7 @@ function resolveCunningStrikeSizeGatedConditionSave(
       holes: [
         cunningStrikeSavingThrowHole(state, context, {
           ability: effect.save.ability,
+          condition: effect.onFail.condition,
         }),
       ],
     };
@@ -866,7 +867,7 @@ function cunningStrikeSavingThrowHole(
   context: CunningStrikeContext,
   save: {
     readonly ability: Ability;
-    readonly condition?: "poisoned";
+    readonly condition: "poisoned" | "prone";
   },
 ): BattleUnitFeatureSavingThrowOutcomeHole {
   return {
@@ -894,9 +895,7 @@ function cunningStrikeSavingThrowHole(
       {
         ability: save.ability,
         against: AGAINST_NONMAGICAL_EFFECT,
-        ...(save.condition === undefined
-          ? {}
-          : { avoidsConditions: [save.condition] }),
+        avoidsConditions: [save.condition],
       },
       [context.targetId],
     ),

@@ -1094,6 +1094,7 @@ export function magicActionSaveGatedConditionSavingThrowHole(
       {
         ability: unitFeature.condition.save.ability,
         against: OTHER_MAGICAL_EFFECT_SOURCE,
+        avoidsConditions: unitFeature.condition.onFail.conditions,
       },
       targetIds,
     ),
