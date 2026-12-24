@@ -100,6 +100,20 @@ describe("Stat Block straight-movement rider support", () => {
     );
   });
 
+  test.each([0.5, 0, -1])(
+    "refuses a rider that grants an attack no section can number (%d)",
+    (grantedAttackProcedureOrdinal) => {
+      expect(
+        statBlockAttackMechanicsSupport(
+          attackWith([
+            damage,
+            { ...proneOnlyRider, grantedAttackProcedureOrdinal },
+          ]),
+        ).kind,
+      ).toBe("unsupported");
+    },
+  );
+
   test("refuses another condition and names the effect", () => {
     expect(
       statBlockAttackMechanicsSupport(
