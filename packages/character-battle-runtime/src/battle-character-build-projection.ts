@@ -31,7 +31,7 @@ import {
   martialArtsAttackProjectionProfileForUnit,
   unarmedStrikeAlternateDamageTypeForUnit,
   passiveArmorClassBonusProfileForUnit,
-  unitIsSupportedClassFeatureSpellFreeCastResource,
+  spellBattleSupport,
   bindCharacterWeaponExecutionWeapon,
   admitVersatileMeleeDamage,
   battleObjectId,
@@ -61,6 +61,7 @@ import {
   characterBuildProficiencies,
   characterCreationIssueMessage,
   characterBuildFeatureUnitIds,
+  classFeaturePreparedSpellAccessesWithSpellcastingSource,
   characterBuildSpellcastingSlotCapacity,
   characterBuildSpeciesTraitSpellAccesses,
   equipmentIsAttunedToItem,
@@ -2919,42 +2920,41 @@ function featurePreparedSpellAccess(input: {
   BattleCreatureInitIssue
 > {
   const featurePreparedSpells: CharacterBattleFeaturePreparedSpellInit[] = [];
-  for (const featureUnitId of characterBuildFeatureUnitIds(
-    input.build,
-    input.unitLibrary,
-  )) {
-    const unit = input.unitLibrary.getUnit(featureUnitId);
-    if (Option.isNone(unit)) {
+  for (const {
+    access,
+  } of classFeaturePreparedSpellAccessesWithSpellcastingSource(input)) {
+    if (!grantedByPassiveClassFeature(input.unitLibrary, access.sourceUnitId)) {
       continue;
     }
-    if (
-      unit.value.kind !== "class_feature" ||
-      unit.value.mechanics.family !== "passive" ||
-      !unitIsSupportedClassFeatureSpellFreeCastResource(unit.value)
-    ) {
-      continue;
-    }
-    for (const grant of unit.value.mechanics.grants) {
-      if (grant.kind !== "grant_spell_access" || grant.mode !== "prepared") {
-        continue;
-      }
-      const spell = getRequiredUnit(
-        input.unitLibrary,
-        authoredUnitId(grant.spellId),
-      );
+    for (const spellId of access.spellIds) {
+      const spell = getRequiredUnit(input.unitLibrary, spellId);
       if (Result.isFailure(spell)) {
         return battleCreatureInitIssue(spell.failure.message);
       }
       if (spell.success.kind !== "spell") {
-        return battleCreatureInitIssue(`Expected spell Unit: ${grant.spellId}`);
+        return battleCreatureInitIssue(`Expected spell Unit: ${spellId}`);
       }
-      featurePreparedSpells.push({
-        sourceUnitId: unit.value.id,
-        spell: spell.success,
-      });
+      if (battleCanAdmitSpell(spell.success)) {
+        featurePreparedSpells.push({
+          sourceUnitId: access.sourceUnitId,
+          spell: spell.success,
+        });
+      }
     }
   }
   return Result.succeed(featurePreparedSpells);
+}
+
+function grantedByPassiveClassFeature(
+  unitLibrary: UnitCatalog,
+  unitId: UnitRecord["id"],
+): boolean {
+  const unit = Option.getOrUndefined(unitLibrary.getUnit(unitId));
+  return unit?.kind === "class_feature" && unit.mechanics.family === "passive";
+}
+
+function battleCanAdmitSpell(spell: SpellRecord): boolean {
+  return spellBattleSupport(spell.mechanics).tag !== "rejected";
 }
 
 function characterBuildLevel(build: CharacterBuildProjection) {

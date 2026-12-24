@@ -12664,12 +12664,12 @@ describe("Character Build battle projection", () => {
           extraFeatures: [
             {
               kind: "selectedClassChoice",
-              selectedFromUnitId: authoredUnitId("class_ranger"),
-              unitId: authoredUnitId("ranger_favored_enemy"),
+              selectedFromUnitId: authoredUnitId("class_warlock"),
+              unitId: authoredUnitId("warlock_contact_patron"),
             },
           ],
           bookOfShadowsCantrips: [
-            "hunters_mark",
+            "contact_other_plane",
             "spare_the_dying",
             "minor_illusion",
           ],
@@ -13016,7 +13016,8 @@ describe("Character Build battle projection", () => {
     });
   });
 
-  test("does not promote unrelated passive prepared Spell Access during Favored Enemy projection", () => {
+  // classes.md:3517, Druidic: "you always have the Speak with Animals spell prepared."
+  test("projects Druidic's always-prepared Speak with Animals as feature-prepared Spell Access", () => {
     const spellcasting = expectSuccess(
       characterSpellcasting({
         build: druidDruidicBuild(),
@@ -13025,7 +13026,12 @@ describe("Character Build battle projection", () => {
     );
 
     expect(spellcasting.preparedSpells).toEqual([]);
-    expect(spellcasting.featurePreparedSpells).toEqual([]);
+    expect(spellcasting.featurePreparedSpells).toEqual([
+      {
+        sourceUnitId: "druid_druidic",
+        spell: unitLibrary.requireUnit("speak_with_animals"),
+      },
+    ]);
 
     expect(
       expectSuccess(
