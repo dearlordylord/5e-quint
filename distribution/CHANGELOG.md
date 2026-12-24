@@ -12,6 +12,9 @@
   for is enough, also for an Opportunity Attack and for the damage Fire Shield
   deals back; before, the offer came only if the client added a
   `damageSourceWithinReactionRange` fact that no question mentions.
+- Fixed: an answer that reports a creature 10 feet away and also within 5 feet, or
+  unseen and also seen, is refused with the two facts named, and the question
+  stays open. The Reaction was offered before.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.

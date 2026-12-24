@@ -825,6 +825,46 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
       expect(offeredCommands(offered)).toContain("retaliationAttack");
     });
   });
+
+  it("refuses a source within 5 feet that the attack reports 10 feet away, and stays open", async () => {
+    await Table.play(surface, berserkerAndOgre("ogre"), async (table) => {
+      const near = (hole: Json): readonly Json[] => [
+        {
+          kind: "damageSourceWithinReactionRange",
+          reactorId: BARBARIAN,
+          damageSourceId: OGRE,
+          sourceProcedureRef: Schema.decodeUnknownSync(
+            Schema.Struct({
+              attack: Schema.Struct({
+                selection: Schema.Struct({ procedureRef: Schema.String }),
+              }),
+            }),
+          )(hole).attack.selection.procedureRef,
+          rangeFeet: 5,
+          reactorCanSeeSource: true,
+        },
+      ];
+      const throwsFromTenFeet = (reports: (hole: Json) => readonly Json[]) => [
+        attacksFrom(BARBARIAN, 10, reports),
+        hits,
+        rollsTwos,
+        declines,
+      ];
+      await expect(
+        table.act(
+          ({ summary }) => summary.includes("with Javelin as a ranged attack"),
+          throwsFromTenFeet(near),
+        ),
+      ).rejects.toThrow(
+        "ogre is reported 10 feet from barbarian, so it can't be within 5 feet",
+      );
+      const thrown = await table.settle(
+        await table.played("read_battle_state", {}),
+        throwsFromTenFeet(() => []),
+      );
+      expect(thrown.operation.result.result?.tag).toBe("resolved");
+    });
+  });
 });
 
 // .references/srd-5.2.1/spells.md (Hellish Rebuke): a Reaction "which you take in
