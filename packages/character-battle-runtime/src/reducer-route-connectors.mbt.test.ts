@@ -308,7 +308,7 @@ const settlementRouteDriverSchema = {
   doSettlePurePactMagicSlotExpenditure: {},
   doSettleMixedSpellAndPactSlotExpenditure: {},
   doSettleFeatureResourceExpenditure: {},
-  doRejectAmbiguousCreatedSpellSlotSource: {},
+  doSettleOrdinarySpellSlotBeforeCreated: {},
   doRejectMismatchedCharacterIdentity: {},
   doRejectMaximumHpDrift: {},
   doRejectActiveWildShapeHandoff: {},

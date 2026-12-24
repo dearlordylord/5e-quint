@@ -1071,22 +1071,14 @@ function spellSlotSourceSpendForBattleDelta(input: {
   const ordinaryAvailable = ordinaryCount - ordinaryExpended;
   const createdAvailable = createdCount - createdExpended;
   const minimumCreatedSpend = Math.max(0, input.delta - ordinaryAvailable);
-  const maximumCreatedSpend = Math.min(input.delta, createdAvailable);
-  if (minimumCreatedSpend > maximumCreatedSpend) {
+  if (minimumCreatedSpend > createdAvailable) {
     return characterBattleHandoffValidationIssue(
       "battleSpellSlotExpenditureExceedsAvailable",
       "Battle handoff Spell Slot expenditure exceeds available Character Sheet Spell Slots.",
     );
   }
-  if (minimumCreatedSpend < maximumCreatedSpend) {
-    return characterSheetBattleHandoffIssue(
-      {
-        handoffReason: "spellSlotSourceAmbiguous",
-        spellLevel: input.spellLevel,
-      },
-      `Battle handoff Spell Slot expenditure is source-ambiguous for level ${input.spellLevel}.`,
-    );
-  }
+  // Slots of one level are alike in a battle, so the ordinary ones go first: a
+  // rest can give those back, but not a created one (ASSUMPTIONS.md A183).
   const createdSpend = resourceCount(minimumCreatedSpend);
   const ordinarySpend = resourceCount(input.delta - createdSpend);
   return Result.succeed({
@@ -2234,7 +2226,11 @@ function characterSheetConditionsFromBattle(
   const conditions = combatantOwnConditions(combatant);
   return CONDITIONS.filter(
     (condition): condition is Exclude<Condition, "unconscious"> =>
-      condition !== "unconscious" && hasCondition(conditions, condition),
+      condition !== "unconscious" &&
+      // Petrified or 0 Hit Points bring Incapacitated along, and end it too.
+      (condition === "incapacitated"
+        ? conditions.directIncapacitated
+        : hasCondition(conditions, condition)),
   );
 }
 

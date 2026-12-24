@@ -22,7 +22,15 @@ import {
   requireSuccess,
 } from "./test-support.test-support.ts";
 import { characterSheetProficiencyBonusForCharacterLevel } from "./index.ts";
-import type { CharacterSheetResourceState } from "./sheet-types.ts";
+import type {
+  CharacterSheetInput,
+  CharacterSheetResourceState,
+} from "./sheet-types.ts";
+
+export type ClassLevelSheetState = Pick<
+  CharacterSheetInput,
+  "druidCircleLand" | "druidWildShapeKnownFormStatBlockIds"
+>;
 
 export type ClassLevelSheetValues = {
   readonly proficiencyBonus: number;
@@ -47,9 +55,11 @@ const ORC_RESOURCE_MAXIMUMS = {
 export function classLevelSheetValues(
   build: CharacterBuild,
   unitLibrary: UnitCatalog,
+  sheetState: ClassLevelSheetState = {},
 ): ClassLevelSheetValues {
   const sheet = requireSuccess(
     createFreshCharacterSheet({
+      ...sheetState,
       characterId: characterSheetId("character:class-level-path"),
       build,
       unitLibrary,
@@ -93,9 +103,10 @@ export function expectClassLevelSheetsAgree(
   expected: {
     readonly comparedThrough?: ComparedClassLevel;
     readonly resourceMaximums?: ClassLevelResourceMaximums;
+    readonly sheetState?: ClassLevelSheetState;
   } = {},
 ): void {
-  const { comparedThrough = 10, resourceMaximums = {} } = expected;
+  const { comparedThrough = 10, resourceMaximums = {}, sheetState } = expected;
   let advanced = createClassLevelPathBuild(scenario, unitLibrary, 8);
   for (const level of ([9, 10] as const).filter((l) => l <= comparedThrough)) {
     advanced = requireSuccess(
@@ -104,9 +115,10 @@ export function expectClassLevelSheetsAgree(
     const direct = classLevelSheetValues(
       createClassLevelPathBuild(scenario, unitLibrary, level),
       unitLibrary,
+      sheetState,
     );
     expect(
-      classLevelSheetValues(advanced, unitLibrary),
+      classLevelSheetValues(advanced, unitLibrary, sheetState),
       `${scenario.draftIdStem} ${level} advanced sheet`,
     ).toEqual(direct);
     const levelMaximums = resourceMaximums[level];

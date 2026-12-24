@@ -4067,7 +4067,7 @@
         "packages/character-sheet-runtime/src/resource-exchange.ts",
         "packages/character-battle-runtime/src/index.ts"
       ],
-      "sourceBoundary": "Character Sheet makes the Font of Magic record's point exchange through the shared resource exchange, consuming the shared Sorcery Point point-pool expenditure and the exchange's Creating Spell Slots cost table from the installed Surface feature. This is a Character Sheet conversion-state boundary: it spends the table cost, enforces the Sorcerer-level minimum and level-5 table cap, stores only created Spell Slot delta state, exposes aggregate Spell Slot capacity to Character Battle init, rejects source-ambiguous battle handoff expenditure for levels with both ordinary and created slots, and clears created slots on Long Rest. Character Battle does not advertise this conversion as a Unit feature Bonus Action or duplicate ordinary-vs-created source pools; battle use remains aggregate and source-ambiguous settlement is rejected.",
+      "sourceBoundary": "Character Sheet makes the Font of Magic record's point exchange through the shared resource exchange, consuming the shared Sorcery Point point-pool expenditure and the exchange's Creating Spell Slots cost table from the installed Surface feature. This is a Character Sheet conversion-state boundary: it spends the table cost, enforces the Sorcerer-level minimum and level-5 table cap, stores only created Spell Slot delta state, exposes aggregate Spell Slot capacity to Character Battle init, settles battle expenditure as ordinary slots before created ones of the same level, and clears created slots on Long Rest. Character Battle does not advertise this conversion as a Unit feature Bonus Action or duplicate ordinary-vs-created source pools; battle use remains aggregate.",
       "taskRefs": [
         "L12G-FOLLOWUP-SORCERER-FONT-POINTS-TO-SLOTS"
       ],
@@ -41185,9 +41185,9 @@
             "battleReadinessClosure": {
               "kind": "character-fact-and-runtime-detached-split",
               "owner": "Character Sheet Font of Magic conversion state plus Character Battle aggregate Spell Slot handoff",
-              "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, rejects source-ambiguous handoff when both ordinary and created slots of the same level could have been spent, and does not introduce a second battle-local Spell Slot source pool or source ledger."
+              "reason": "RAW distinguishes the Bonus Action resource conversion from spell execution, and the existing Character Sheet boundary is the canonical owner of ordinary-vs-created Spell Slot source state. Character Battle intentionally carries only aggregate Spell Slot capacity and the shared Sorcery Point pool, settles spent slots as ordinary before created ones, and does not introduce a second battle-local Spell Slot source pool or source ledger."
             },
-            "mechanic": "Font of Magic Creating Spell Slots Bonus Action action-economy execution and source-aware battle Spell Slot spending/handoff when ordinary and created slots of the same level coexist"
+            "mechanic": "Font of Magic Creating Spell Slots Bonus Action action-economy execution and a choice between ordinary and created slots of the same level when a spell is cast in battle"
           }
         ],
         "profileIds": [
@@ -41202,9 +41202,9 @@
           "Character Sheet tracks Sorcery Point expenditure, derives the Sorcerer-level cap, and restores expended Sorcery Points on Long Rest",
           "Character Sheet converts a source-aware ordinary or created Spell Slot into Sorcery Points, requiring explicit source selection when both sources of the same level are available",
           "Character Sheet transforms Sorcery Points into created Spell Slot delta state from the Creating Spell Slots table, enforcing point cost, minimum Sorcerer level, and level-5 cap",
-          "Created Spell Slot delta state is aggregated for Character Battle init, preserved exactly when handoff is source-unambiguous, rejected when handoff is source-ambiguous, and cleared on Long Rest",
+          "Created Spell Slot delta state is aggregated for Character Battle init, spent only once the ordinary slots of its level are (ASSUMPTIONS.md A183), and cleared on Long Rest",
           "Character Battle carries the existing Font of Magic Sorcery Point point-pool into battle state for Metamagic, exposes remaining points without a Metamagic-local pool, and persists battle point spending back to the Character Sheet pointPoolResource expenditure",
-          "Character Battle keeps Font of Magic Creating Spell Slots at the Character Sheet conversion boundary during battle: no battle Unit feature action is advertised, aggregate Spell Slot capacity is consumed without duplicating ordinary-vs-created source pools, and source-ambiguous settlement remains rejected"
+          "Character Battle keeps Font of Magic Creating Spell Slots at the Character Sheet conversion boundary during battle: no battle Unit feature action is advertised, aggregate Spell Slot capacity is consumed without duplicating ordinary-vs-created source pools, and settlement spends ordinary slots before created ones"
         ],
         "tag": "profile-subset-supported"
       },
@@ -41322,7 +41322,7 @@
             "packages/character-sheet-runtime/src/resource-exchange.ts",
             "packages/character-battle-runtime/src/index.ts"
           ],
-          "sourceBoundary": "Character Sheet makes the Font of Magic record's point exchange through the shared resource exchange, consuming the shared Sorcery Point point-pool expenditure and the exchange's Creating Spell Slots cost table from the installed Surface feature. This is a Character Sheet conversion-state boundary: it spends the table cost, enforces the Sorcerer-level minimum and level-5 table cap, stores only created Spell Slot delta state, exposes aggregate Spell Slot capacity to Character Battle init, rejects source-ambiguous battle handoff expenditure for levels with both ordinary and created slots, and clears created slots on Long Rest. Character Battle does not advertise this conversion as a Unit feature Bonus Action or duplicate ordinary-vs-created source pools; battle use remains aggregate and source-ambiguous settlement is rejected.",
+          "sourceBoundary": "Character Sheet makes the Font of Magic record's point exchange through the shared resource exchange, consuming the shared Sorcery Point point-pool expenditure and the exchange's Creating Spell Slots cost table from the installed Surface feature. This is a Character Sheet conversion-state boundary: it spends the table cost, enforces the Sorcerer-level minimum and level-5 table cap, stores only created Spell Slot delta state, exposes aggregate Spell Slot capacity to Character Battle init, settles battle expenditure as ordinary slots before created ones of the same level, and clears created slots on Long Rest. Character Battle does not advertise this conversion as a Unit feature Bonus Action or duplicate ordinary-vs-created source pools; battle use remains aggregate.",
           "taskRefs": [
             "L12G-FOLLOWUP-SORCERER-FONT-POINTS-TO-SLOTS"
           ],

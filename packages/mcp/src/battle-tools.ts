@@ -10,6 +10,7 @@ import {
 import { Result, Match } from "effect";
 
 import { publishAdminProjectionBestEffort } from "./admin-mirror.ts";
+import { leftToTable } from "./character-departure.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import { battleToolNames, type BattleToolCall } from "./battle-tool-input.ts";
 export {
@@ -171,6 +172,10 @@ export function handleBattleToolCall(
       return schemaJsonContent(EndBattleOutputSchema, {
         endedBattleId: state.success.state.battleId,
         closedAt: battleInitiativePosition(state.success.state),
+        ...leftToTable({
+          battleSession: state.success,
+          unitLibrary: root.unitLibrary,
+        }),
         characters: Array.from(root.sessionStore.characters.entries()).map(
           ([characterId, session]) => ({
             characterId,

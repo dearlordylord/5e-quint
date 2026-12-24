@@ -2046,6 +2046,13 @@ export function stateWithActiveOngoingFeatureOccurrence(
   };
 }
 
+/**
+ * Whether a roll has the mode its question states. Without a mode the battle
+ * knows nothing that gives the roll one, and the table may still say that it has
+ * Advantage or Disadvantage: "The GM can also decide that circumstances grant
+ * Advantage or impose Disadvantage" (.references/srd-5.2.1/playing-the-game.md).
+ * Over MCP the roll itself is the only place to say so.
+ */
 export function attackRollModeMatches(
   roll: BattleAttackRollResult,
   requiredMode: AttackRollMode | undefined,

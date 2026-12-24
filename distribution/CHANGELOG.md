@@ -2,6 +2,16 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: a battle couldn't be ended, and a character couldn't be taken out of it,
+  while anything still lasted, such as Mage Armor, Aid, Rage, Innate Sorcery or a
+  Petrified character. `end_battle` and `removeCombatant` now work whenever no
+  question is open. The new `leftToTable` lists each effect that still ran, on
+  whom, who caused it and how long it had left; the battle no longer tracks
+  these, the table does. That includes grapples, potions, conditions with a time
+  limit and what a removed combatant gave to others. `ammunitionLeft` says how
+  much ammunition each character has left.
+- Fixed: a Sorcerer who spent a spell slot of a level that also had a slot created
+  with Font of Magic couldn't end the battle. The ordinary slots are spent first.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
   SDK, the operation `spendLimitedUse` with the result `limitedUseSpent` over MCP,
@@ -83,8 +93,8 @@
   includes acts such as Move or Levitate's Altitude Control. Each open question says
   so in its cancellation's new `instruction`. Breaking: the reason `acceptedInput`
   is now `acceptedOutcome`. An act can't be cancelled while a question tells how
-  the chosen target is defended, such as the save against Sanctuary: the new reason
-  is `revealedDefense`.
+  the chosen target is defended, such as the save against Sanctuary or against a
+  ram of Flaming Sphere: the new reason is `revealedDefense`.
 - Fixed: a battle could get stuck when a readied Magic Missile was released and
   nobody could be a target, for example with everybody behind Total Cover. An
   allocation to nobody now ends the release in the same way, and the question says
@@ -109,8 +119,15 @@
   such as Legendary Resistance. Such a save is now refused with its question open.
 - Fixed: Cleave, Horde Breaker and Deflect Attacks' redirect can't be declined any
   more once their target is named. The SDK accepted that, and the battle could get
-  stuck. It still accepts a decline of Deflect Attacks' redirect that is sent
-  after a save which is asked again.
+  stuck.
+- Fixed: while a roll is asked again for a decision after it, such as Heroic
+  Inspiration, the SDK accepted answers to questions that weren't open yet, and
+  the battle could get stuck. They are now refused, and the roll's question stays
+  open. An answer to a question asked together with the roll is still accepted.
+- Fixed: Dispel Magic on a spell of a higher level than its Spell Slot couldn't be
+  finished with the ChatGPT tools: the question about the check was an error.
+- A call in a saved game is faster, because the check of the saved state takes less
+  time.
 - Fixed: a battle could get stuck when Command or Dissonant Whispers made a
   creature move that had less room than its Speed, or none. Where the question has
   the new `acceptsNotTaken`, `{kind: "notTaken", holeId}` says that the creature has
