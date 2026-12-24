@@ -1452,7 +1452,7 @@ describe("Character Sheet battle handoff", () => {
     };
     /** The sheet after the Battle, stored and loaded again. */
     const settledSheet = (
-      sheet: CharacterSheet<FixtureHistory>,
+      sheet: CharacterSheet,
       session: BattleRuntimeSession,
       state: BattleRuntimeSession["state"],
     ) => {

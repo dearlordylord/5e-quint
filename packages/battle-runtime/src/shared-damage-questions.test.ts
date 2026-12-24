@@ -6,6 +6,7 @@
 // "Concentration", "Damage"; character-origins.md, "Relentless Endurance".
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { Hp, movementFeet } from "@dnd/shared/types";
+import { Match } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
@@ -27,6 +28,7 @@ import {
   requireResolved,
   resolveBattleSubject,
   startBattleSessionRight,
+  supportedBattleUnitRef,
   targetFill,
   testMovementPath,
   unitFeatureDecisionFill,
@@ -46,7 +48,6 @@ import {
   monster,
   rolledAttack,
 } from "./stat-block-attack-rider.test-support.ts";
-import { ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE } from "./unit-profile-admission.test-support.ts";
 import {
   cloudkillUnitId,
   eldritchBlastUnitId,
@@ -120,42 +121,45 @@ const played = (
   { state, subject, given = [], damagedId = spellTargetId, dice }: Damage,
   { concentration, disposition }: Answers,
 ) => {
-  const answer = (hole: BattleHole): BattleFill => {
-    switch (hole.kind) {
-      case "savingThrowOutcome":
-        return singleTargetSavingThrowOutcomeFill(hole, damagedId, false);
-      case "rolledDice":
-        return damageRollFillWithGroups(hole, [dice]);
-      case "attackRoll":
-        return attackRollFill(hole, {
-          total: 25,
-          naturalD20: 15,
-          ...(hole.rollMode === undefined ? {} : { rollMode: hole.rollMode }),
-        });
-      case "targetChoice":
-        return inPlainView(targetFill(hole, damagedId));
-      case "movableZoneRamMovement":
-        return flamingSphereRamMovementFill(hole);
-      case "persistentAreaSourceTurnTranslation":
-        return {
-          kind: hole.kind,
-          holeId: hole.holeId,
+  const answer = (question: BattleHole): BattleFill =>
+    Match.value(question).pipe(
+      Match.discriminators("kind")({
+        savingThrowOutcome: (hole): BattleFill =>
+          singleTargetSavingThrowOutcomeFill(hole, damagedId, false),
+        rolledDice: (hole): BattleFill =>
+          damageRollFillWithGroups(hole, [dice]),
+        attackRoll: (hole): BattleFill =>
+          attackRollFill(hole, {
+            total: 25,
+            naturalD20: 15,
+            ...(hole.rollMode === undefined ? {} : { rollMode: hole.rollMode }),
+          }),
+        targetChoice: (hole): BattleFill =>
+          inPlainView(targetFill(hole, damagedId)),
+        movableZoneRamMovement: (hole): BattleFill =>
+          flamingSphereRamMovementFill(hole),
+        persistentAreaSourceTurnTranslation: ({
+          kind,
+          holeId,
+        }): BattleFill => ({
+          kind,
+          holeId,
           value: { affectedCombatantIdsInResolutionOrder: [damagedId] },
-        };
-      case "concentrationSavingThrow":
-        return concentrationSavingThrowFill(hole, concentration);
-      // The Orc that fell starts its next turn with one.
-      case "deathSavingThrow":
-        return deathSavingThrowFill(hole, 10);
-      case "attackDamageDisposition":
-        return attackDamageDispositionFill(
-          hole,
-          disposition?.(hole) ?? { kind: "ordinaryDamage" },
-        );
-      default:
+        }),
+        concentrationSavingThrow: (hole): BattleFill =>
+          concentrationSavingThrowFill(hole, concentration),
+        // The Orc that fell starts its next turn with one.
+        deathSavingThrow: (hole): BattleFill => deathSavingThrowFill(hole, 10),
+        attackDamageDisposition: (hole): BattleFill =>
+          attackDamageDispositionFill(
+            hole,
+            disposition?.(hole) ?? { kind: "ordinaryDamage" },
+          ),
+      }),
+      Match.orElse((hole) => {
         throw new Error(`Unexpected question: ${hole.kind}.`);
-    }
-  };
+      }),
+    );
   const fills = [...given];
   const asked: BattleHole[] = [];
   for (;;) {
@@ -175,10 +179,9 @@ const played = (
 const relentlessEndurance = {
   resources: [{ unit: unitLibrary.requireUnit(orcRelentlessEnduranceUnitId) }],
   characterUnitRefs: [
-    {
-      unit: unitLibrary.requireUnit(orcRelentlessEnduranceUnitId),
-      supportProfiles: [ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE],
-    },
+    supportedBattleUnitRef(
+      unitLibrary.requireUnit(orcRelentlessEnduranceUnitId),
+    ),
   ],
 };
 
@@ -412,6 +415,7 @@ const SOURCES: Readonly<Record<string, (casterHp: number) => Damage>> = {
       kind: "burning",
       sourceProcedureRef: battleProcedureExecutionRefForTest("fire-source"),
       sourceCombatantId: spellTargetId,
+      outlivesSource: true,
       expiresAt: { kind: "untilExtinguished" },
     })),
   "Acid Arrow, as its turn ends,": (hp) =>

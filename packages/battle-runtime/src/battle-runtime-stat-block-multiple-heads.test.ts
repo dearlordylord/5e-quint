@@ -469,6 +469,7 @@ describe("heads grow back at the end of its turn", () => {
         kind: "burning",
         sourceProcedureRef: battleProcedureExecutionRefForTest("fire-source"),
         sourceCombatantId: fighterId,
+        outlivesSource: true,
         expiresAt: { kind: "untilExtinguished" },
       },
     });

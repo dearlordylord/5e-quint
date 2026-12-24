@@ -210,7 +210,7 @@ function activeEffectsAfterRemoval(
   activeEffects: readonly BattleActiveEffect[],
   removeIds: ReadonlySet<CombatantId>,
 ): readonly BattleActiveEffect[] {
-  return activeEffects.flatMap((effect) => {
+  return activeEffects.flatMap((effect): readonly BattleActiveEffect[] => {
     if (
       removeIds.has(effect.sourceCombatantId) &&
       !activeEffectOutlivesSource(effect)

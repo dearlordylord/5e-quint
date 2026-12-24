@@ -30,6 +30,7 @@ import {
   initiativeScore,
   rageResource,
   requireCharacterUnitProcedureRefForTest,
+  requireNeedsHoles,
   resolveBattleSubject,
   startBattleSessionRight,
   statBlockCatalog,
@@ -346,11 +347,13 @@ describe("a Wand of Paralysis", () => {
     const { success: alone } = left;
     const saved = retainBattleRuntimeContinuation(alone, null);
     if (Result.isFailure(saved)) throw new Error(saved.failure);
-    const pending = resolveBattleSubject({
-      state: alone.state,
-      subject: { tag: "runtimeCommand", actorId: id, command: "endTurn" },
-      fills: [],
-    });
+    const pending = requireNeedsHoles(
+      resolveBattleSubject({
+        state: alone.state,
+        subject: { tag: "runtimeCommand", actorId: id, command: "endTurn" },
+        fills: [],
+      }),
+    );
 
     expect(isParalyzed(alone.state, id)).toBe(true);
     expect(snapshotRoundTrip(alone.state)).toEqual(snapshotBattle(alone.state));

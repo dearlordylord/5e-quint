@@ -678,8 +678,10 @@ describe("a push by an Opportunity Attack is reported once", () => {
 
   const byToughBoss = {
     attacker: () => monsterAfter("tough_boss"),
-    attack: (state: BattleState) => monsterAttack(state, "Warhammer"),
-    choiceFills: () => [],
+    attack: (state: BattleState) => ({
+      selection: monsterAttack(state, "Warhammer"),
+      choiceFills: [],
+    }),
     facts: [
       {
         kind: "attackForcedMovement",
@@ -691,12 +693,11 @@ describe("a push by an Opportunity Attack is reported once", () => {
   };
   const byPushMastery = {
     attacker: pushMaster,
-    attack: (state: BattleState) =>
-      attackExecutionSelectionForSubjectForTest(
+    attack: (state: BattleState) => {
+      const selection = attackExecutionSelectionForSubjectForTest(
         characterAttackSubjectForTest(state, goblinId, "Warhammer"),
-      ),
-    choiceFills: (selection: AttackSelection): readonly BattleFill[] => [
-      {
+      );
+      const choices: BattleFill = {
         kind: "targetSpatialFacts",
         holeId: ATTACK_TARGET_HOLE_ID,
         spatialFacts: [
@@ -714,8 +715,9 @@ describe("a push by an Opportunity Attack is reported once", () => {
             disposition,
           },
         ],
-      },
-    ],
+      };
+      return { selection, choiceFills: [choices] };
+    },
     facts: [],
   };
 
@@ -725,11 +727,11 @@ describe("a push by an Opportunity Attack is reported once", () => {
   ])("%s", (_name, by) => {
     const struck = (session: BattleRuntimeSession, movement?: Movement) => {
       const host = table(session);
-      const selection = by.attack(session.state);
+      const { selection, choiceFills } = by.attack(session.state);
       const pushed = host.hit(
         host.takeOpportunity(
           host.walkAway([[goblinId, selection]], movement),
-          by.choiceFills(selection),
+          choiceFills,
         ),
         by.facts,
       );
