@@ -1,4 +1,5 @@
 import { Result, Schema } from "effect";
+import { isReadonlyArrayNonEmpty } from "effect/Array";
 import { traverseValidation } from "@dnd/shared/validation";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
@@ -26,6 +27,8 @@ import {
 } from "./battle-act-composition.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
+import { isPersistentAreaReportSubject } from "./battle-reducer/persistent-area-reports.ts";
+import { CombatantId } from "./identity.ts";
 import { battleCreaturePresentationDisplayName } from "./stat-block-presentation.ts";
 import { BattleCreatureDisplayNameSchema } from "./battle-creature-display-name.ts";
 import {
@@ -48,6 +51,9 @@ type BattleAvailableActCodec = Schema.Struct<
     readonly label: typeof NonEmptyTrimmedStringSchema;
     readonly summary: typeof NonEmptyTrimmedStringSchema;
     readonly presentation: typeof BattleActPresentationSchema;
+    readonly otherActorIds: Schema.optionalKey<
+      Schema.NonEmptyArray<typeof CombatantId>
+    >;
   }
 >;
 
@@ -56,6 +62,7 @@ const BattleAvailableActSchema: BattleAvailableActCodec = Schema.Struct({
   label: NonEmptyTrimmedStringSchema,
   summary: NonEmptyTrimmedStringSchema,
   presentation: BattleActPresentationSchema,
+  otherActorIds: Schema.optionalKey(Schema.NonEmptyArray(CombatantId)),
 });
 
 type BattlePresentedInterruptModifierChoiceCodec = Schema.Struct<{
@@ -147,12 +154,21 @@ export type BattlePresentedInterruptChoice =
       readonly presentation: BattleActPresentation;
     };
 
+type BattlePresentedAct = Omit<AvailableBattleAct, "routeEvents"> & {
+  /**
+   * Set by `withAreaReportsGrouped`: the other creatures this report is open
+   * for, each with its own id as the subject's `actorId` and the answer's
+   * `targetId`.
+   */
+  readonly otherActorIds?: ReadonlyNonEmptyArray<CombatantId>;
+};
+
 export type BattlePresentedCheckpointFrontierEnvelope = {
   readonly checkpoint: BattlePresentedSnapshot;
   readonly frontier:
     | {
         readonly kind: "acts";
-        readonly acts: readonly Omit<AvailableBattleAct, "routeEvents">[];
+        readonly acts: readonly BattlePresentedAct[];
       }
     | Extract<BattleCheckpointFrontierEnvelope["frontier"], { kind: "holes" }>
     | (Omit<BattleInterruptDecisionFrontier, "choices"> & {
@@ -209,6 +225,53 @@ export function battlePresentedCheckpointFrontierEnvelope(
   return presentBattleCheckpointFrontierEnvelope(
     session,
     currentBattleCheckpointFrontierEnvelope(session),
+  );
+}
+
+/**
+ * The same envelope for a host that pays for each byte it reads: the reports of
+ * one moment in one standing area that ask the same question become one act,
+ * which names a creature and lists the others.
+ */
+export function withAreaReportsGrouped(
+  envelope: BattlePresentedCheckpointFrontierEnvelope,
+): BattlePresentedCheckpointFrontierEnvelope {
+  const { frontier } = envelope;
+  if (frontier.kind !== "acts") return envelope;
+  const groups = new Map<unknown, [BattlePresentedAct, ...CombatantId[]]>();
+  for (const act of frontier.acts) {
+    const question = areaReportQuestion(act) ?? act;
+    const group = groups.get(question);
+    if (group === undefined) groups.set(question, [act]);
+    else group.push(act.subject.actorId);
+  }
+  return {
+    ...envelope,
+    frontier: {
+      ...frontier,
+      acts: [...groups.values()].map(([act, ...otherActorIds]) =>
+        isReadonlyArrayNonEmpty(otherActorIds)
+          ? {
+              ...act,
+              summary: `${act.summary} To report one of otherActorIds instead, send its id as the subject's actorId and as targetId in a saving throw's outcome; leave effectRef and holeId as they are.`,
+              otherActorIds,
+            }
+          : act,
+      ),
+    },
+  };
+}
+
+/** What a report asks, whichever creature it is about. */
+function areaReportQuestion({
+  subject,
+  initialHoles,
+}: BattlePresentedAct): string | undefined {
+  if (!isPersistentAreaReportSubject(subject)) return undefined;
+  return JSON.stringify([subject, initialHoles], (key, value: unknown) =>
+    (key === "actorId" || key === "targetId") && value === subject.actorId
+      ? null
+      : value,
   );
 }
 

@@ -231,6 +231,7 @@ function stunningStrikeSavingThrowHole(
       actorId: hit.actorId,
       targetId: hit.targetId,
       ability,
+      avoidsConditions: [hit.execution.stunningStrike.onFail.condition],
       against: AGAINST_NONMAGICAL_EFFECT,
       dc: {
         kind: "fixed",

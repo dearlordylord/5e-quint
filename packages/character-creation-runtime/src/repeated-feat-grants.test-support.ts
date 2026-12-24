@@ -184,6 +184,8 @@ function listPreparedAccessAtLevel(input: ListPreparedClass, level: number) {
     spellIds: row.preparedAccess.spells
       .filter(({ spellLevel }) => spellLevel <= highest)
       .map(({ spellId }) => unitId(spellId)),
+    cantripCount: row.cantripAccess?.choose ?? 0,
+    cantripIds: (row.cantripAccess?.spellIds ?? []).map(unitId),
   };
 }
 
@@ -213,13 +215,16 @@ export function listPreparedSpellGainForNextLevel(
   input: ListPreparedClass,
 ): CharacterBuildListPreparedSpellcastingLevelGain {
   const level = classLevelForUnit(input.build.progression, input.classUnitId);
-  const count =
-    listPreparedAccessAtLevel(input, level + 1).count -
-    listPreparedAccessAtLevel(input, level).count;
+  const current = listPreparedAccessAtLevel(input, level);
+  const next = listPreparedAccessAtLevel(input, level + 1);
+  const { cantrips } = listPreparedSource(input).source;
   return {
+    gainedCantrips: next.cantripIds
+      .filter((cantripId) => !cantrips.includes(cantripId))
+      .slice(0, next.cantripCount - current.cantripCount),
     gainedPreparedSpells: unpreparedListSpellsForNextLevel(input).slice(
       0,
-      count,
+      next.count - current.count,
     ),
   };
 }

@@ -71,14 +71,20 @@ describe("Level 10 character support", () => {
     const removedSpellId = build.spellcasting?.sources[0].preparedSpells[0];
     if (removedSpellId === undefined)
       throw new Error("The Bard fixture needs a prepared spell to replace.");
+    const bard = classUnitId(authoredUnitId("class_bard"));
     const result = advanceCharacterBuildClassLevel({
       build,
       unitLibrary,
       levelGain: {
         tag: "classLevelGainWithListPreparedSpellcasting",
-        classUnitId: classUnitId(authoredUnitId("class_bard")),
+        classUnitId: bard,
         hitPointRule: { tag: "fixedHigherLevelGain" },
         preparedSpellcasting: {
+          ...listPreparedSpellGainForNextLevel({
+            build,
+            unitLibrary,
+            classUnitId: bard,
+          }),
           gainedPreparedSpells: [authoredUnitId("fireball")],
           preparedSpellReplacement: {
             replaceSpellId: removedSpellId,
@@ -117,6 +123,7 @@ describe("Level 10 character support", () => {
         (source) => source.sourceUnitId === "class_bard",
       );
       expect(bardSource?.preparedSpells).toHaveLength(15);
+      expect(bardSource?.cantrips).toHaveLength(4);
       expect(bardSource?.preparedSpells).not.toContain(removedSpellId);
       const restored = restoreCharacterBuild({
         retained: Result.getOrThrow(
@@ -185,6 +192,11 @@ describe("Level 10 character support", () => {
       );
     const sorcererSpells = (build: CharacterBuild) =>
       preparedSpellsFor({ build, unitLibrary, classUnitId: sorcerer });
+    const levelTenGain = listPreparedSpellGainForNextLevel({
+      build: levelNine,
+      unitLibrary,
+      classUnitId: sorcerer,
+    });
     const levelNineSpells = sorcererSpells(levelNine);
     const [gainedSpell, selectedSpellId] = unpreparedListSpellsForNextLevel({
       build: levelNine,
@@ -222,6 +234,7 @@ describe("Level 10 character support", () => {
     const levelTen = expectRight(
       advanceTen({
         preparedSpellcasting: {
+          ...levelTenGain,
           gainedPreparedSpells: [gainedSpell],
           preparedSpellReplacement: { replaceSpellId, selectedSpellId },
         },
@@ -241,6 +254,11 @@ describe("Level 10 character support", () => {
       gainedSpell,
     ]);
     expect(sorcererSpells(levelTen)).toHaveLength(15);
+    expect(
+      levelTen.spellcasting?.sources.find(
+        ({ sourceUnitId }) => sourceUnitId === sorcerer,
+      )?.cantrips,
+    ).toHaveLength(6);
     expect(levelTen.spellcasting?.slotPools.spellcasting?.slots).toEqual([
       { spellLevel: 1, count: 4 },
       { spellLevel: 2, count: 3 },
@@ -262,14 +280,20 @@ describe("Level 10 character support", () => {
     const rejected = [
       {
         input: {
-          preparedSpellcasting: { gainedPreparedSpells: [gainedSpell] },
+          preparedSpellcasting: {
+            ...levelTenGain,
+            gainedPreparedSpells: [gainedSpell],
+          },
           gainedOptions: [knownOptions[0] ?? newOption, newOption],
         },
         failure: { code: "duplicateSorcererMetamagicOption" },
       },
       {
         input: {
-          preparedSpellcasting: { gainedPreparedSpells: [gainedSpell] },
+          preparedSpellcasting: {
+            ...levelTenGain,
+            gainedPreparedSpells: [gainedSpell],
+          },
           gainedOptions: [newOption],
         },
         failure: {

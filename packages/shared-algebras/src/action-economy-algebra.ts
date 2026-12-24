@@ -178,6 +178,8 @@ export type MovementActionBonusActionExclusion =
   | { readonly kind: "notRestricted" }
   | {
       readonly kind: "restricted";
+      // As above: what the choice leaves unspent is back if the limit ends
+      // during the turn.
       readonly choice: MovementActionBonusActionExclusionChoice;
     };
 
@@ -409,12 +411,15 @@ export function unarmedStrikeActionResourceAllows(
 
 /** The resource to spend: the turn's own action only when no other one pays. */
 function actionResourceIndexThatPays(
-  resources: ReadonlyArray<RuntimeActionResource>,
+  state: ActionEconomyState,
   pays: (resource: RuntimeActionResource) => boolean,
 ): number | null {
-  const compatible = resources
+  const compatible = state.actionResources
     .map((resource, index) => ({ resource, index }))
-    .filter(({ resource }) => pays(resource));
+    .filter(
+      ({ resource }) =>
+        actionResourceIsSpendable(state, resource) && pays(resource),
+    );
   const restricted = compatible.find(
     ({ resource }) => resource.source !== "turn",
   );
@@ -422,39 +427,48 @@ function actionResourceIndexThatPays(
 }
 
 function compatibleActionResourceIndex(
-  resources: ReadonlyArray<RuntimeActionResource>,
+  state: ActionEconomyState,
   action: StandardActionKind,
 ): number | null {
-  return actionResourceIndexThatPays(resources, (resource) =>
+  return actionResourceIndexThatPays(state, (resource) =>
     actionResourceAllows(resource, action),
   );
 }
 
 function compatibleUnarmedStrikeActionResourceIndex(
-  resources: ReadonlyArray<RuntimeActionResource>,
+  state: ActionEconomyState,
 ): number | null {
-  return actionResourceIndexThatPays(
-    resources,
-    unarmedStrikeActionResourceAllows,
-  );
+  return actionResourceIndexThatPays(state, unarmedStrikeActionResourceAllows);
 }
 
 function matchingActionResourceIndex(
-  resources: ReadonlyArray<RuntimeActionResource>,
+  state: ActionEconomyState,
   action: StandardActionKind,
   resourceMatches: (resource: RuntimeActionResource) => boolean,
 ): number | null {
-  const index = resources.findIndex(
+  const index = state.actionResources.findIndex(
     (resource) =>
-      actionResourceAllows(resource, action) && resourceMatches(resource),
+      actionResourceIsSpendable(state, resource) &&
+      actionResourceAllows(resource, action) &&
+      resourceMatches(resource),
   );
   return index === -1 ? null : index;
 }
 
-function spendableActionResources(
+/**
+ * Whether no effect keeps the creature from the resource. Once it has done its
+ * one of move, action or Bonus Action, only what goes on with that action or
+ * Bonus Action is left, such as the rest of a Multiattack.
+ */
+function actionResourceIsSpendable(
   state: ActionEconomyState,
-): readonly RuntimeActionResource[] {
-  return state.actionAndBonusActionBarred ? [] : state.actionResources;
+  resource: RuntimeActionResource,
+): boolean {
+  return (
+    !state.actionAndBonusActionBarred &&
+    (movementActionBonusActionExclusionAllowsAction(state) ||
+      !actionResourceConsumptionTakesAction(resource))
+  );
 }
 
 function actionOrBonusActionExclusionAllowsAction(
@@ -537,8 +551,6 @@ function markActionSpentForMovementActionBonusActionExclusion<
     ? state
     : {
         ...state,
-        actionResources: [],
-        currentHasBonusAction: false,
         movementActionBonusActionExclusion: {
           kind: "restricted",
           choice: "action",
@@ -553,8 +565,6 @@ function markBonusActionSpentForMovementActionBonusActionExclusion<
     ? state
     : {
         ...state,
-        actionResources: [],
-        currentHasBonusAction: false,
         movementActionBonusActionExclusion: {
           kind: "restricted",
           choice: "bonusAction",
@@ -569,8 +579,6 @@ export function markMovementSpentForMovementActionBonusActionExclusion<
     ? state
     : {
         ...state,
-        actionResources: [],
-        currentHasBonusAction: false,
         movementActionBonusActionExclusion: {
           kind: "restricted",
           choice: "movement",
@@ -670,6 +678,17 @@ export function enableMovementActionBonusActionExclusion<
   return restricted;
 }
 
+export function disableMovementActionBonusActionExclusion<
+  T extends ActionEconomyState,
+>(state: T): T {
+  return state.movementActionBonusActionExclusion.kind === "notRestricted"
+    ? state
+    : {
+        ...state,
+        movementActionBonusActionExclusion: { kind: "notRestricted" },
+      };
+}
+
 export function spendActionResourceAtIndex<T extends ActionEconomyState>(
   state: T,
   actionResourceIndex: number,
@@ -735,18 +754,14 @@ export function canSpendAction(
   return (
     actionOrBonusActionExclusionAllowsAction(state) &&
     movementActionBonusActionExclusionAllowsAction(state) &&
-    compatibleActionResourceIndex(spendableActionResources(state), action) !==
-      null
+    compatibleActionResourceIndex(state, action) !== null
   );
 }
 
 function unlistedActionResourceIndex(state: ActionEconomyState): number | null {
   return actionOrBonusActionExclusionAllowsAction(state) &&
     movementActionBonusActionExclusionAllowsAction(state)
-    ? actionResourceIndexThatPays(
-        spendableActionResources(state),
-        actionResourceAllowsUnlistedAction,
-      )
+    ? actionResourceIndexThatPays(state, actionResourceAllowsUnlistedAction)
     : null;
 }
 
@@ -770,9 +785,7 @@ export function canSpendUnarmedStrikeActionResource(
   return (
     actionOrBonusActionExclusionAllowsAction(state) &&
     movementActionBonusActionExclusionAllowsAction(state) &&
-    compatibleUnarmedStrikeActionResourceIndex(
-      spendableActionResources(state),
-    ) !== null
+    compatibleUnarmedStrikeActionResourceIndex(state) !== null
   );
 }
 
@@ -840,10 +853,7 @@ export function spendAction<T extends ActionEconomyState>(
   state: T,
   action: StandardActionKind,
 ): Result.Result<T, ActionEconomySpendError> {
-  const actionResourceIndex = compatibleActionResourceIndex(
-    spendableActionResources(state),
-    action,
-  );
+  const actionResourceIndex = compatibleActionResourceIndex(state, action);
   if (actionResourceIndex === null) {
     return Result.fail("no action resource available");
   }
@@ -865,9 +875,7 @@ export function spendUnarmedStrikeActionResource<T extends ActionEconomyState>(
   { readonly state: T; readonly spentResource: RuntimeActionResource },
   ActionEconomySpendError
 > {
-  const actionResourceIndex = compatibleUnarmedStrikeActionResourceIndex(
-    spendableActionResources(state),
-  );
+  const actionResourceIndex = compatibleUnarmedStrikeActionResourceIndex(state);
   const spentResource =
     actionResourceIndex === null
       ? undefined
@@ -888,7 +896,7 @@ export function spendMatchingActionResource<T extends ActionEconomyState>(
   resourceMatches: (resource: RuntimeActionResource) => boolean,
 ): Result.Result<T, ActionEconomySpendError> {
   const actionResourceIndex = matchingActionResourceIndex(
-    spendableActionResources(state),
+    state,
     action,
     resourceMatches,
   );

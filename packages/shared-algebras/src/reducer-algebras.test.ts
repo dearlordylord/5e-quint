@@ -32,6 +32,7 @@ import {
   chargeObjectInteraction,
   disableActionOrBonusActionExclusion,
   enableActionOrBonusActionExclusion,
+  disableMovementActionBonusActionExclusion,
   enableMovementActionBonusActionExclusion,
   grantSpellEffectActionResource,
   grantUnitActionResource,
@@ -782,7 +783,41 @@ describe("action-economy-algebra", () => {
     });
     expect(canSpendMovement(spentMovement)).toBe(false);
     expect(canSpendAction(spentMovement, "attack")).toBe(false);
+    expect(Result.isFailure(spendAction(spentMovement, "attack"))).toBe(true);
     expect(canSpendBonusAction(spentMovement)).toBe(false);
+
+    const lifted = disableMovementActionBonusActionExclusion(spentMovement);
+    expect(disableMovementActionBonusActionExclusion(lifted)).toBe(lifted);
+    expect(canSpendMovement(lifted)).toBe(true);
+    expect(canSpendAction(lifted, "attack")).toBe(true);
+    expect(canSpendBonusAction(lifted)).toBe(true);
+  });
+
+  it("lets a Multiattack taken as the turn's one activity make all its attacks", () => {
+    const taken = spendAction(
+      enableMovementActionBonusActionExclusion(
+        resetTurnActionEconomy(emptyActionEconomyState()),
+        false,
+      ),
+      "attack",
+    );
+    if (Result.isFailure(taken)) throw new Error(taken.failure);
+    const spendAttack = (state: ActionEconomyState) =>
+      spendMatchingActionResource(
+        state,
+        "attack",
+        (resource) => resource.source === "statBlockMultiattack",
+      );
+    const first = spendAttack({
+      ...taken.success,
+      actionResources: [
+        statBlockMultiattackActionResource,
+        statBlockMultiattackActionResource,
+      ],
+    });
+    if (Result.isFailure(first)) throw new Error(first.failure);
+    expect(Result.isSuccess(spendAttack(first.success))).toBe(true);
+    expect(canSpendMovement(first.success)).toBe(false);
   });
 
   it("rejects duplicate unit-granted action resources by owner and unit id", () => {

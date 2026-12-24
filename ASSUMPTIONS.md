@@ -3212,7 +3212,9 @@ The choice comes before the save, and so before the table says which creatures
 the spell affects. A protected creature the save outcome doesn't name wasn't
 affected: protecting it did nothing, the choice isn't made again, and the cast
 goes on. The choices of Careful Spell and Heightened Spell read the same, and
-the Sorcery Points stay spent. When Sculpt Spells asks:
+the Sorcery Points stay spent. Only Heightened Spell's can count later: its
+target still has Disadvantage on its later saves against that Grease or Gust of
+Wind. When Sculpt Spells asks:
 
 - an Evocation spell whose casting makes the creatures in its area save asks as
   it is cast: Burning Hands, Fireball, Faerie Fire, Gust of Wind;
@@ -3268,3 +3270,25 @@ same way.
 [Options](packages/battle-runtime/src/battle-reducer/statblock-attacks.ts) ·
 [Flurry of Blows](packages/battle-runtime/src/battle-reducer/monk-focus-discovery.ts) ·
 [Ready](packages/battle-runtime/src/battle-reducer/ready.ts).
+
+## A166: What a creature did in Aura of Courage counts once Abjure Foes limits it again
+
+**Assumption:** Abjure Foes limits a creature to one of move, action or Bonus
+Action while its Frightened condition has an effect. In Aura of Courage, or with
+any other Immunity to Frightened, the creature has all three, even when it did
+its one before it entered the aura that turn. If it leaves the aura while Abjure
+Foes lasts, the limit is back at once. What it already did that turn then counts:
+a creature that moved or acted in the aura does nothing more that turn, and one
+that did neither still has its one.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:5706`, "Abjure Foes":
+"While Frightened in this way, a target can do only one of the following on its
+turns: move, take an action, or take a Bonus Action."
+`.references/srd-5.2.1/classes.md:5710`, "Aura of Courage": "If a Frightened ally
+enters the aura, that condition has no effect on that ally while there." So the
+condition stays on the ally, and the limit follows its effect. The text doesn't
+say whether what the ally did while the condition had no effect counts toward the
+one. The limit is on what a creature does on its turn, so the model counts it.
+
+[Limit](packages/battle-runtime/src/battle-reducer/turn-action-bar.ts) ·
+[Conditions](packages/battle-runtime/src/battle-reducer/combatant-conditions.ts).

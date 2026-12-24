@@ -35,6 +35,7 @@ import {
   type UnitChoiceSource,
 } from "./index.ts";
 import {
+  CLASS_CANTRIP_CHOICE_KEY,
   CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
   CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
@@ -447,12 +448,12 @@ function featGains(
   return gains;
 }
 
-const isPreparedSpellSource = (
-  scenario: ClassLevelPathScenario,
-  source: ClassChoiceSource,
-) =>
-  source.unitId === scenario.classUnitId &&
-  source.choiceKey === CLASS_PREPARED_SPELL_CHOICE_KEY;
+const isClassSource =
+  (choiceKey: UnitChoiceKey) =>
+  (scenario: ClassLevelPathScenario, source: ClassChoiceSource) =>
+    source.unitId === scenario.classUnitId && source.choiceKey === choiceKey;
+const isPreparedSpellSource = isClassSource(CLASS_PREPARED_SPELL_CHOICE_KEY);
+const isClassCantripSource = isClassSource(CLASS_CANTRIP_CHOICE_KEY);
 
 function preparedSpellcastingGain(
   scenario: ClassLevelPathScenario,
@@ -461,10 +462,13 @@ function preparedSpellcastingGain(
   const [replacement, ...extraReplacements] = decisions.replacements ?? [];
   if (extraReplacements.length > 0)
     throw new Error("A level gain replaces at most one prepared spell.");
+  const gained = (isSource: typeof isPreparedSpellSource) =>
+    decisions.choices
+      .filter((decision) => isSource(scenario, decision))
+      .flatMap(({ optionIds }) => optionIds.map(unitId));
   return {
-    gainedPreparedSpells: decisions.choices
-      .filter((decision) => isPreparedSpellSource(scenario, decision))
-      .flatMap(({ optionIds }) => optionIds.map(unitId)),
+    gainedCantrips: gained(isClassCantripSource),
+    gainedPreparedSpells: gained(isPreparedSpellSource),
     ...(replacement === undefined
       ? {}
       : {
@@ -510,7 +514,8 @@ function classLevelPathGain(
     decision.choiceKey === CLASS_FEATURE_FEAT_CHOICE_KEY ||
     decision.choiceKey === CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY ||
     decision.choiceKey === WEAPON_MASTERY_OPTIONS_CHOICE_KEY ||
-    isPreparedSpellSource(scenario, decision);
+    isPreparedSpellSource(scenario, decision) ||
+    isClassCantripSource(scenario, decision);
   const [firstChoice, ...otherChoices] = [
     ...featGains(decisions.choices, level),
     ...decisions.choices
