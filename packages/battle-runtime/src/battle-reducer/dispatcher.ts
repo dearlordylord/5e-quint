@@ -215,6 +215,11 @@ import {
 import { compelledHaltSuppressionIssue } from "./compelled-behavior-halt.ts";
 import { pendingDirectedMoveObligationIssue } from "./directed-move-discovery.ts";
 import {
+  isHeldItemDestructionRollSubject,
+  owedDestructionRollIssue,
+  resolveHeldItemDestructionRoll,
+} from "./held-item-spell-destruction.ts";
+import {
   type DirectedMoveSubject,
   isDirectedMoveSubject,
   resolveDirectedMoveSubject,
@@ -1005,6 +1010,7 @@ function battleSubjectHasWrongActor(
     options.interruptRouteOptions.replayParentPosition === undefined &&
     !isLegendaryAttackSubject(input.state, input.subject) &&
     !isReleaseGrappleSubject(input.subject) &&
+    !isHeldItemDestructionRollSubject(input.subject) &&
     !isPersistentAreaSubjectAllowedOutsideCurrentActorTurn(input.subject)
   );
 }
@@ -1082,9 +1088,13 @@ function battleSubjectObligationAdmissionResult(
   input: AdmittedBattleResolutionInput,
   options: ResolveBattleSubjectInternalOptions,
 ): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
-  const turnStartIssue = pendingTurnStartIssue(input);
-  if (turnStartIssue !== null) {
-    return invalidResult(input.state, "staleSubject", turnStartIssue);
+  // An item rolls for its last charge whatever its holder or the turn owes.
+  if (isHeldItemDestructionRollSubject(input.subject)) return null;
+  const turnIssue =
+    pendingTurnStartIssue(input) ??
+    owedDestructionRollIssue(input.state, input.subject);
+  if (turnIssue !== null) {
+    return invalidResult(input.state, "staleSubject", turnIssue);
   }
   const awayFromBattlefieldIssue = awayFromBattlefieldAdmissionResult(input);
   if (awayFromBattlefieldIssue !== null) return awayFromBattlefieldIssue;
@@ -1303,6 +1313,12 @@ function routeImmediateBattleSubject(
           subject,
           resolveHeldItemChargeActivation({ ...input, subject }),
         ),
+      } as const;
+    }
+    if (isHeldItemDestructionRollSubject(subject)) {
+      return {
+        kind: "immediate",
+        result: resolveHeldItemDestructionRoll({ ...input, subject }),
       } as const;
     }
     if (subject.command === "resolveFallDamageLanding") {

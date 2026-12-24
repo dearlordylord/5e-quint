@@ -4,6 +4,7 @@
 
 import {
   armorOfShadowsSpellInvocationRef,
+  heldItemChargesSpellInvocationRef,
   scopedCantripSpellInvocationRef,
   scopedSpellAccessFreeCastSpellInvocationRef,
   spellEffectInvocationRef,
@@ -69,6 +70,17 @@ function invocationSlotPool(
     : undefined;
 }
 
+/** The length of the Cone the spell is cast in, where its item prints one. */
+function itemPrintedConeLengthFeet(invocation: AuthoredSpellInvocation) {
+  const { castingSource } = invocation.spell;
+  return castingSource.tag === "spellAccess" &&
+    castingSource.printedConeLengthFeet !== undefined &&
+    "targeting" in invocation &&
+    invocation.targeting.kind === "selfOriginCone"
+    ? invocation.targeting.lengthFeet
+    : undefined;
+}
+
 export function supportedSpellInvocationRef(
   invocation: AuthoredSpellInvocation,
   caster: BattleCreatureState | undefined,
@@ -96,6 +108,15 @@ export function supportedSpellInvocationRef(
             resource.resourcePoolRef,
             value.procedure,
             invocationSourceRef(value, caster),
+          ),
+        ),
+        Match.when({ tag: "heldItemCharges" }, ({ castLevel }) =>
+          heldItemChargesSpellInvocationRef(
+            value.spell.id,
+            castLevel,
+            value.procedure,
+            invocationSourceRef(value, caster),
+            itemPrintedConeLengthFeet(value),
           ),
         ),
         Match.when({ tag: "spellSlot" }, (resource) =>

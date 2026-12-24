@@ -134,6 +134,111 @@ describe("Surface non-spell schema readers", () => {
     ).toThrow(/pool/);
   });
 
+  test("admits and traces an item's spells cast with charges from one Pool", () => {
+    const { record, mechanics } = sharedChargeItemFixture();
+    const pool = {
+      ...mechanics.pool,
+      recharge: {
+        kind: "dawn",
+        regain: { kind: "fixed", expr: { dice: 1, dieSize: 3, flat: 1 } },
+      },
+    };
+    const ranged = {
+      spellId: "synthetic_bolt",
+      condition: { kind: "holding_item" },
+      castLevels: { minimum: 2, maximum: 4 },
+      chargeCost: { atMinimumLevel: 1, perHigherLevel: 1 },
+      saveDc: { kind: "fixed", dc: 13 },
+    };
+    const single = {
+      spellId: "synthetic_glow",
+      condition: { kind: "holding_item" },
+      castLevels: { minimum: 1, maximum: 1 },
+      chargeCost: { atMinimumLevel: 4 },
+      areaOverride: { kind: "cone", lengthFeet: 45 },
+      allowedOptions: ["drop", "halt"],
+    };
+    const withCastings = (...castings: readonly unknown[]) => ({
+      ...record,
+      mechanics: { family: "spellcasting_charge_pool", pool, castings },
+    });
+    const decoded = decodeMagicItemRecordSync(withCastings(ranged, single));
+    expect(decoded).toEqual(withCastings(ranged, single));
+
+    const trace = traceMagicItemUnit(decoded);
+    const casts = trace.nodes.filter(
+      ({ atomKind }) => atomKind === "cast_spell_from_item",
+    );
+    expect(casts.map(({ label }) => label)).toEqual([
+      "cast_spell_from_item\nsynthetic_bolt\nlevels 2-4\ncharge cost 1-3\nsave DC 13",
+      "cast_spell_from_item\nsynthetic_glow\nlevels 1-1\ncharge cost 4-4\narea cone 45 ft\noptions drop, halt",
+    ]);
+    const chargePools = trace.nodes.filter(
+      ({ atomKind }) => atomKind === "charge",
+    );
+    expect(chargePools).toHaveLength(1);
+    expect(trace.edges.filter(({ relation }) => relation === "spends")).toEqual(
+      casts.map(({ id }) => ({
+        from: id,
+        to: chargePools[0]?.id,
+        relation: "spends",
+      })),
+    );
+    expect(
+      trace.nodes.find(({ atomKind }) => atomKind === "duration_window")?.label,
+    ).toBe("duration_window\ndaily at dawn (refill 1d3+1)");
+    const withoutRecharge = traceMagicItemUnit(
+      decodeMagicItemRecordSync({
+        ...withCastings(single),
+        mechanics: {
+          family: "spellcasting_charge_pool",
+          pool: mechanics.pool,
+          castings: [single],
+        },
+      }),
+    );
+    expect(
+      withoutRecharge.nodes.filter(
+        ({ atomKind }) => atomKind === "duration_window",
+      ),
+    ).toEqual([]);
+
+    for (const [invalid, issue] of [
+      [{ ...single, spellId: ranged.spellId }, /Duplicate item spell/],
+      [
+        { ...single, castLevels: { minimum: 3, maximum: 2 } },
+        /Highest cast level is below the lowest/,
+      ],
+      [
+        { ...single, castLevels: { minimum: 1, maximum: 2 } },
+        /needs a range of cast levels/,
+      ],
+      [
+        { ...single, chargeCost: { atMinimumLevel: 1, perHigherLevel: 1 } },
+        /needs a range of cast levels/,
+      ],
+      [
+        { ...single, chargeCost: { atMinimumLevel: 5 } },
+        /exceeds the Pool cap/,
+      ],
+      [{ ...single, allowedOptions: [] }, /allowedOptions/],
+      [{ ...single, allowedOptions: ["halt", "halt"] }, /allowedOptions/],
+      [{ ...single, allowedOptions: ["sing"] }, /allowedOptions/],
+      [{ ...single, areaOverride: { kind: "cone", lengthFeet: 0 } }, /length/],
+      [
+        {
+          ...single,
+          castLevels: { minimum: 1, maximum: 3 },
+          chargeCost: { atMinimumLevel: 1, perHigherLevel: 2 },
+        },
+        /exceeds the Pool cap/,
+      ],
+    ] as const)
+      expect(() =>
+        decodeMagicItemRecordSync(withCastings(ranged, invalid)),
+      ).toThrow(issue);
+  });
+
   test("admits and traces two held Magic activations spending from one charge Pool", () => {
     const { record, mechanics, activation, second } = sharedChargeItemFixture();
     const decoded = decodeMagicItemRecordSync(record);
@@ -175,7 +280,7 @@ describe("Surface non-spell schema readers", () => {
       },
       {
         ...recharge,
-        regain: { ...recharge.regain, expr: { dice: 1, dieSize: 3, flat: 2 } },
+        regain: { ...recharge.regain, expr: { dice: 1, dieSize: 3, flat: 0 } },
       },
     ])
       expect(() => decodeMagicItemRecordSync(withRecharge(malformed))).toThrow(

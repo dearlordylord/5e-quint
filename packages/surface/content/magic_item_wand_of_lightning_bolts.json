@@ -10,56 +10,45 @@
   "id": "magic_item_wand_of_lightning_bolts",
   "kind": "magic_item",
   "mechanics": {
-    "activationCost": {
-      "action": "magic",
-      "kind": "standard_action"
-    },
-    "condition": {
-      "kind": "holding_item"
-    },
-    "family": "activation",
-    "phases": [
+    "castings": [
       {
-        "attachment": {
-          "kind": "self"
+        "castLevels": {
+          "maximum": 5,
+          "minimum": 3
         },
-        "effects": [
-          {
-            "dcOverride": {
-              "dc": 15,
-              "kind": "fixed"
-            },
-            "kind": "grant_spell_access",
-            "mode": {
-              "baseCharges": 1,
-              "kind": "charge_cast",
-              "maxLevel": 5,
-              "minLevel": 3,
-              "perLevelCharges": 1
-            },
-            "spellId": "lightning_bolt"
-          }
-        ],
-        "kind": "direct"
+        "chargeCost": {
+          "atMinimumLevel": 1,
+          "perHigherLevel": 1
+        },
+        "condition": {
+          "kind": "holding_item"
+        },
+        "saveDc": {
+          "dc": 15,
+          "kind": "fixed"
+        },
+        "spellId": "lightning_bolt"
       }
     ],
-    "resetCadence": {
-      "kind": "dawn",
-      "regain": {
-        "expr": {
-          "dice": 1,
-          "dieSize": 6,
-          "flat": 1
-        },
-        "kind": "fixed"
-      }
-    },
-    "resource": {
+    "family": "spellcasting_charge_pool",
+    "pool": {
       "cap": {
         "kind": "fixed",
         "uses": 7
       },
-      "kind": "charge_pool"
+      "kind": "charge_pool",
+      "poolId": "charges",
+      "recharge": {
+        "kind": "dawn",
+        "regain": {
+          "expr": {
+            "dice": 1,
+            "dieSize": 6,
+            "flat": 1
+          },
+          "kind": "fixed"
+        }
+      }
     }
   },
   "name": "Wand of Lightning Bolts",

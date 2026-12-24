@@ -559,15 +559,22 @@ function settleWornItemsFromBattle<History extends BattleSheetHistory>(input: {
   );
 }
 
+type HeldItemChargePool = NonNullable<
+  CharacterBattleCreatureState["origin"]["heldItemChargePool"]
+>;
+/** An item that still owes its last-charge roll can't leave the battle. */
+type SettledChargeDisposition = Exclude<
+  HeldItemChargePool["disposition"],
+  { readonly kind: "lastChargeSpent" }
+>;
+
 type HeldItemSettlement = {
   readonly copy: Extract<
     CharacterBuildEquipment["owned"][number],
     { kind: "itemInstance" }
   >;
   readonly disposition:
-    | NonNullable<
-        CharacterBattleCreatureState["origin"]["heldItemChargePool"]
-      >["disposition"]
+    | SettledChargeDisposition
     | NonNullable<
         CharacterBattleCreatureState["origin"]["heldConsumable"]
       >["disposition"];
@@ -626,6 +633,12 @@ function selectedOwnedCopy(
     : undefined;
 }
 
+function owesLastChargeRoll({
+  heldItemChargePool,
+}: CharacterBattleCreatureState["origin"]): boolean {
+  return heldItemChargePool?.disposition.kind === "lastChargeSpent";
+}
+
 export function validateCharacterBattleHeldItem(input: {
   readonly origin: CharacterBattleCreatureState["origin"];
   readonly equipment: CharacterBuildEquipment;
@@ -653,6 +666,11 @@ export function validateCharacterBattleHeldItem(input: {
       origin.heldConsumable === undefined
       ? Result.succeed(undefined)
       : invalid();
+  if (owesLastChargeRoll(origin))
+    return characterBattleHandoffValidationIssue(
+      "activeBattleLocalState",
+      "Battle handoff is blocked until the held item's last-charge destruction roll is made.",
+    );
   const copy = selectedOwnedCopy(equipment, held.instanceId);
   if (copy === undefined) return invalid();
   const disposition = heldItemDispositionFromOpeningCopy(
@@ -672,14 +690,9 @@ function heldItemDispositionFromOpeningCopy(
 ): HeldItemSettlement["disposition"] | undefined {
   const { heldItemChargePool, heldConsumable } = origin;
   if (heldConsumable === undefined)
-    return heldItemChargePool !== undefined &&
-      heldChargePoolSettlesFromOpeningCopy(
-        copy,
-        heldItemChargePool,
-        unitLibrary,
-      )
-      ? heldItemChargePool.disposition
-      : undefined;
+    return heldItemChargePool === undefined
+      ? undefined
+      : settledChargeDisposition(copy, heldItemChargePool, unitLibrary);
   if (heldItemChargePool !== undefined) return undefined;
   const { disposition, ...binding } = heldConsumable;
   const admitted = ownedConsumableForBattle(copy, unitLibrary);
@@ -707,13 +720,12 @@ function ownedConsumableForBattle(
   );
 }
 
-function heldChargePoolSettlesFromOpeningCopy(
+/** How the pool settles, or undefined if this copy can't have become it. */
+function settledChargeDisposition(
   copy: HeldItemSettlement["copy"],
-  pool: NonNullable<
-    CharacterBattleCreatureState["origin"]["heldItemChargePool"]
-  >,
+  pool: HeldItemChargePool,
   unitLibrary: UnitCatalog,
-): boolean {
+): SettledChargeDisposition | undefined {
   const admitted = Option.getOrUndefined(
     Option.map(
       unitLibrary.getUnit(copy.definitionId),
@@ -731,15 +743,31 @@ function heldChargePoolSettlesFromOpeningCopy(
     admitted === undefined ||
     copy.definitionId !== pool.definitionId ||
     copy.remaining > admitted.mechanics.pool.cap.uses ||
-    canonicalStructuralKey(admitted) !== canonicalStructuralKey(boundPool)
+    canonicalStructuralKey(admitted) !== canonicalStructuralKey(boundPool) ||
+    disposition.kind === "lastChargeSpent"
   )
-    return false;
+    return undefined;
+  return chargeDispositionIsReachable(admitted.mechanics, disposition, copy)
+    ? disposition
+    : undefined;
+}
+
+/** Whether spending this copy's charges can have left it like this. */
+function chargeDispositionIsReachable(
+  mechanics: HeldItemChargePool["mechanics"],
+  disposition: SettledChargeDisposition,
+  copy: HeldItemSettlement["copy"],
+): boolean {
   if (disposition.kind === "live")
     return disposition.remaining <= copy.remaining;
+  if (!("activationId" in disposition))
+    return (
+      mechanics.family === "spellcasting_charge_pool" && copy.remaining > 0
+    );
   return (
-    admitted.lastChargeDestruction !== undefined &&
+    mechanics.family === "shared_charge_pool" &&
     disposition.preSpendRemaining <= copy.remaining &&
-    admitted.mechanics.activations.some(
+    mechanics.activations.some(
       (activation) =>
         activation.activationId === disposition.activationId &&
         activation.chargeCost === disposition.preSpendRemaining,

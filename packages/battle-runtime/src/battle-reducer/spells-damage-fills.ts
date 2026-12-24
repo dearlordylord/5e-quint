@@ -56,7 +56,12 @@ import {
   type DieRollResult,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
-import type { Ability, DamageType, DiceExpr } from "@dnd/surface/surface/types";
+import type {
+  Ability,
+  DamageType,
+  DcSource,
+  DiceExpr,
+} from "@dnd/surface/surface/types";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
   scalarBuffTemporaryHitPointsExpression,
@@ -136,7 +141,10 @@ import {
   type SupportedDamageSpellInvocation,
   validateRolledDiceFillForDiceExpr,
 } from "../battle-state-execution.ts";
-import type { SpellRuleExecutionFacts } from "../procedure-execution/spell-rule-facts.ts";
+import {
+  castingSaveDc,
+  type SpellRuleExecutionFacts,
+} from "../procedure-execution/spell-rule-facts.ts";
 import {
   ATTACK_ROLL_HOLE_ID,
   ATTACK_ROLL_HOLE_INSTANCE,
@@ -1312,6 +1320,20 @@ function spellSaveAutomaticSuccessTargets(
     : metamagicTargets;
 }
 
+/** The DC of a casting's save, which a magic item may print for its spell. */
+function spellSavingThrowDc(
+  invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
+): DcSource {
+  return castingSaveDc(
+    invocation.spellRuleFacts.castingSource,
+    invocation.procedure === "attackBurstSaveDamage"
+      ? invocation.burst.dc
+      : invocation.procedure === "rollModifier"
+        ? (invocation.saveGate?.dc ?? { kind: "caster_spell_save_dc" })
+        : invocation.dc,
+  );
+}
+
 export function spellSavingThrowOutcomeHole(
   state: BattleState,
   actorId: CombatantId,
@@ -1417,12 +1439,7 @@ export function spellSavingThrowOutcomeHole(
         }
       : {}),
     ability,
-    dc:
-      invocation.procedure === "attackBurstSaveDamage"
-        ? invocation.burst.dc
-        : invocation.procedure === "rollModifier"
-          ? (invocation.saveGate?.dc ?? { kind: "caster_spell_save_dc" })
-          : invocation.dc,
+    dc: spellSavingThrowDc(invocation),
     areaChoices: [],
     ...savingThrowTargetModifiers(
       state,

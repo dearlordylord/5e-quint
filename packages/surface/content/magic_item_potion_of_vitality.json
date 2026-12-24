@@ -1,0 +1,47 @@
+{
+  "destruction": {
+    "kind": "permanent_on_empty"
+  },
+  "id": "magic_item_potion_of_vitality",
+  "kind": "magic_item",
+  "mechanics": {
+    "activationCost": {
+      "kind": "bonus_action"
+    },
+    "effects": [
+      {
+        "kind": "remove_exhaustion",
+        "levels": "all"
+      },
+      {
+        "condition": [
+          "poisoned"
+        ],
+        "kind": "remove_condition"
+      },
+      {
+        "duration": {
+          "kind": "timed",
+          "value": {
+            "amount": 24,
+            "unit": "hour"
+          }
+        },
+        "kind": "maximize_hit_point_dice"
+      }
+    ],
+    "family": "consumable_restoration",
+    "recipient": {
+      "administerRangeFeet": 5,
+      "kind": "drink_or_administer",
+      "requirement": "swallow"
+    }
+  },
+  "name": "Potion of Vitality",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "magic-items.md#Potion of Vitality"
+  },
+  "rarity": "very_rare",
+  "requiresAttunement": false
+}

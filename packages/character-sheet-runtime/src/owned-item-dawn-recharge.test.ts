@@ -3,7 +3,13 @@ import {
   decodeStoredCharacterBuild,
   retainCharacterBuild,
 } from "@dnd/character-creation-runtime";
-import { DieRollResult, Hp, resourceCount } from "@dnd/shared/types";
+import { unitId } from "@dnd/shared/game-facts";
+import {
+  DieRollResult,
+  Hp,
+  OwnedItemInstanceIdSchema,
+  resourceCount,
+} from "@dnd/shared/types";
 import { type FilledHoleValue } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { decodeMagicItemRecordSync } from "@dnd/surface/surface/schema";
 import { Option, Schema } from "effect";
@@ -316,4 +322,58 @@ test("Sheet saves per-copy consumption, including at full cap, and rejects resto
       failure,
     );
   }
+});
+
+test("a wand regains 1d6 plus 1 charges at dawn, up to its cap", () => {
+  const instanceId = OwnedItemInstanceIdSchema.make("wand:dawn");
+  const build = buildFor("fighter", 1);
+  const wandWith = (charges: number) =>
+    success(
+      createFreshCharacterSheet({
+        characterId: characterSheetId("character:wand-dawn"),
+        build: {
+          ...build,
+          equipment: {
+            ...build.equipment,
+            owned: [
+              ...build.equipment.owned,
+              {
+                kind: "itemInstance",
+                instanceId,
+                definitionId: unitId("magic_item_wand_of_magic_missiles"),
+                remaining: resourceCount(charges),
+              },
+            ],
+          },
+        },
+        hitPointMaximumReduction: Hp(0),
+        tempHp: Hp(0),
+        conditions: [],
+        unitLibrary,
+      }),
+    );
+  const chargesAfterDawn = (charges: number, face: number) => {
+    const input = {
+      sheet: wandWith(charges),
+      unitLibrary,
+      instanceId,
+      occurrence: dawn,
+    };
+    const { hole } = success(
+      discoverCharacterSheetOwnedItemDawnRecharge(input),
+    );
+    expect(hole.expr).toEqual({ dice: 1, dieSize: 6, flat: 1 });
+    const { owned } = success(
+      applyCharacterSheetOwnedItemDawnRecharge({
+        ...input,
+        fill: rolled(hole, face),
+      }),
+    ).build.equipment;
+    return owned.flatMap((item) =>
+      item.kind === "itemInstance" ? [item.remaining] : [],
+    );
+  };
+  expect(chargesAfterDawn(0, 1)).toEqual([2]);
+  expect(chargesAfterDawn(2, 3)).toEqual([6]);
+  expect(chargesAfterDawn(5, 6)).toEqual([7]);
 });

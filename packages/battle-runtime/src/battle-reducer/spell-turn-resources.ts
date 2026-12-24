@@ -19,6 +19,8 @@ import type {
 } from "../battle-state-execution.ts";
 import { resourceHasUsesRemaining } from "../character-battle-resource-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
+import { heldItemSpellcastingPool } from "./held-item-spell-charges.ts";
 import type {
   BattleStoredSpellProcedureExecution,
   RuntimeSpellProcedureExecution,
@@ -27,6 +29,7 @@ import type {
 type RuntimeSpellProcedure = RuntimeSpellProcedureExecution;
 
 export function spellHasAvailableSpend(
+  state: CombatantConditionsBattle,
   actor: BattleCreatureState,
   invocation: RuntimeSpellProcedure,
 ): boolean {
@@ -46,6 +49,8 @@ export function spellHasAvailableSpend(
             candidate.resourcePoolRef === resourcePoolRef &&
             resourceHasUsesRemaining(candidate),
         ),
+      heldItemCharges: ({ chargeCost }) =>
+        heldItemSpellcastingPool(state, actor, chargeCost) !== undefined,
       spellSlot: (slot) =>
         origin.kind === "character" &&
         origin.spellcasting?.spellSlots.some((capacity) =>

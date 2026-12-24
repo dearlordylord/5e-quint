@@ -5608,7 +5608,10 @@ type BattleCreatureStateCommon = {
   readonly zeroHpLifecycle: ZeroHpLifecycle;
   /** When the creature died, or null while it lives. */
   readonly deathTime: BattleCreatureDeathTime | null;
-  /** The creature's Exhaustion level, which only returning to life changes. */
+  /**
+   * The creature's Exhaustion level, which only returning to life or an item
+   * changes in a battle.
+   */
   readonly exhaustionLevel: BattleExhaustionLevel;
   readonly reactionAvailable: boolean;
   readonly movementSpentFeet: MovementFeet;
@@ -9595,7 +9598,8 @@ export type BattleAttackDamageDispositionHole = {
   readonly kind: "attackDamageDisposition";
   readonly label: string;
   readonly damageOccurrence: BattleDamageOccurrenceSource;
-  readonly attackerId: CombatantId;
+  /** The creature that deals the damage. Absent when none does. */
+  readonly attackerId?: CombatantId;
   readonly targetId: CombatantId;
   readonly choices: readonly BattleAttackDamageDisposition[];
 };

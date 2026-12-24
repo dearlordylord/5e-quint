@@ -5,6 +5,7 @@ import {
   HELD_ITEM_LAST_CHARGE_DESTRUCTION,
   ItemChargeActivationIdSchema,
   SharedChargePoolMagicItemMechanicsSchema,
+  SpellcastingChargePoolMagicItemMechanicsSchema,
 } from "@dnd/surface/surface/schema";
 import { Result, Schema } from "effect";
 import { BattleRoundSchema } from "./active-effect/round-codec.ts";
@@ -18,12 +19,15 @@ const LastChargeDestructionSchema = Schema.Struct({
 export type HeldItemLastChargeDestruction =
   typeof LastChargeDestructionSchema.Type;
 
-const poolFacts = {
+const activationPoolFacts = {
   definitionId: UnitId,
   mechanics: SharedChargePoolMagicItemMechanicsSchema,
 };
-const livePoolFields = {
-  ...poolFacts,
+const spellcastingPoolFacts = {
+  definitionId: UnitId,
+  mechanics: SpellcastingChargePoolMagicItemMechanicsSchema,
+};
+const intactPoolFields = {
   lastChargeDestruction: Schema.optionalKey(LastChargeDestructionSchema),
   /**
    * Present when the item requires Attunement its holder lacks: the item keeps
@@ -33,42 +37,109 @@ const livePoolFields = {
   unattuned: Schema.optionalKey(Schema.Literal(true)),
 };
 const HeldItemChargePoolInitSchema = Schema.Struct({
-  ...livePoolFields,
+  definitionId: UnitId,
+  mechanics: Schema.Union([
+    SharedChargePoolMagicItemMechanicsSchema,
+    SpellcastingChargePoolMagicItemMechanicsSchema,
+  ]),
+  ...intactPoolFields,
   remaining: ResourceCount,
 });
 export type HeldItemChargePoolInit = typeof HeldItemChargePoolInitSchema.Type;
 
-const HeldItemChargePoolSchema = Schema.Union([
+const LiveDispositionSchema = Schema.Struct({
+  kind: Schema.Literal("live"),
+  remaining: ResourceCount,
+});
+const destructionRollFields = {
+  kind: Schema.Literal("destroyed"),
+  round: BattleRoundSchema,
+  result: Schema.Literal(HELD_ITEM_LAST_CHARGE_DESTRUCTION.destroyOn),
+  holeId: BattleHoleIdSchema,
+};
+
+const HeldItemActivationPoolSchema = Schema.Union([
   Schema.Struct({
-    ...livePoolFields,
-    disposition: Schema.Struct({
-      kind: Schema.Literal("live"),
-      remaining: ResourceCount,
-    }),
+    ...activationPoolFacts,
+    ...intactPoolFields,
+    disposition: LiveDispositionSchema,
   }),
   Schema.Struct({
-    ...poolFacts,
+    ...activationPoolFacts,
     lastChargeDestruction: LastChargeDestructionSchema,
     disposition: Schema.Struct({
-      kind: Schema.Literal("destroyed"),
+      ...destructionRollFields,
       activationId: ItemChargeActivationIdSchema,
-      round: BattleRoundSchema,
       preSpendRemaining: ResourceCount,
-      result: Schema.Literal(HELD_ITEM_LAST_CHARGE_DESTRUCTION.destroyOn),
-      holeId: BattleHoleIdSchema,
     }),
   }),
+]);
+export type HeldItemActivationPool = typeof HeldItemActivationPoolSchema.Type;
+
+const HeldItemSpellcastingPoolSchema = Schema.Union([
+  Schema.Struct({
+    ...spellcastingPoolFacts,
+    ...intactPoolFields,
+    disposition: LiveDispositionSchema,
+  }),
+  Schema.Struct({
+    ...spellcastingPoolFacts,
+    ...intactPoolFields,
+    lastChargeDestruction: LastChargeDestructionSchema,
+    /** A spell took the last charge, and the item's destruction roll is owed. */
+    disposition: Schema.Struct({ kind: Schema.Literal("lastChargeSpent") }),
+  }),
+  Schema.Struct({
+    ...spellcastingPoolFacts,
+    lastChargeDestruction: LastChargeDestructionSchema,
+    disposition: Schema.Struct(destructionRollFields),
+  }),
+]);
+export type HeldItemSpellcastingPool =
+  typeof HeldItemSpellcastingPoolSchema.Type;
+
+const HeldItemChargePoolSchema = Schema.Union([
+  HeldItemActivationPoolSchema,
+  HeldItemSpellcastingPoolSchema,
 ]);
 export type HeldItemChargePool = typeof HeldItemChargePoolSchema.Type;
 export const equivalentHeldItemChargePools = Schema.toEquivalence(
   HeldItemChargePoolSchema,
 );
 
+export function isHeldItemActivationPool(
+  pool: HeldItemChargePool,
+): pool is HeldItemActivationPool {
+  return pool.mechanics.family === "shared_charge_pool";
+}
+
+export function isHeldItemSpellcastingPool(
+  pool: HeldItemChargePool,
+): pool is HeldItemSpellcastingPool {
+  return pool.mechanics.family === "spellcasting_charge_pool";
+}
+
+/** A pool whose item is still there. */
+type IntactHeldItemChargePool = Exclude<
+  HeldItemChargePool,
+  { readonly disposition: { readonly kind: "destroyed" } }
+>;
+
+export function isIntactHeldItemPool(
+  pool: HeldItemChargePool,
+): pool is IntactHeldItemChargePool {
+  return pool.disposition.kind !== "destroyed";
+}
+
 export function initializeHeldItemChargePool({
   remaining,
-  ...pool
+  mechanics,
+  ...facts
 }: HeldItemChargePoolInit): HeldItemChargePool {
-  return { ...pool, disposition: { kind: "live", remaining } };
+  const pool = { ...facts, disposition: { kind: "live", remaining } } as const;
+  return mechanics.family === "shared_charge_pool"
+    ? { ...pool, mechanics }
+    : { ...pool, mechanics };
 }
 
 export function heldItemChargePoolInitIssue(
@@ -95,21 +166,21 @@ export function heldItemChargePoolIssue(
     return "Battle charge Pool is missing its held item binding.";
   if (Result.isFailure(decodeHeldItemChargePool(pool)))
     return "Battle held item charge Pool facts are invalid.";
-  const { disposition, mechanics } = pool;
+  const { disposition } = pool;
   if (disposition.kind === "live")
-    return disposition.remaining > mechanics.pool.cap.uses
+    return disposition.remaining > pool.mechanics.pool.cap.uses
       ? "Battle held item balance exceeds its charge Pool cap."
       : null;
-  return heldItemDestructionActivationIssue(mechanics, disposition);
+  return isHeldItemActivationPool(pool)
+    ? heldItemDestructionActivationIssue(pool)
+    : null;
 }
 
-function heldItemDestructionActivationIssue(
-  mechanics: HeldItemChargePool["mechanics"],
-  disposition: Extract<
-    HeldItemChargePool["disposition"],
-    { kind: "destroyed" }
-  >,
-): string | null {
+function heldItemDestructionActivationIssue({
+  mechanics,
+  disposition,
+}: HeldItemActivationPool): string | null {
+  if (disposition.kind !== "destroyed") return null;
   const activation = mechanics.activations.find(
     ({ activationId }) => activationId === disposition.activationId,
   );

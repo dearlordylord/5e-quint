@@ -1,44 +1,46 @@
-// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.OWNED_CONSUMABLE_HEALING BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS
-// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.owned-consumable-healing magic-item.owned-consumable-effects
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.OWNED_CONSUMABLE_HEALING BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION BATTLE.ITEM.OWNED_CONSUMABLE_POISON
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.owned-consumable-healing magic-item.owned-consumable-effects magic-item.owned-consumable-restoration magic-item.owned-consumable-poison
 import {
   elapsedTimeTicksFromTimeSpanDuration,
   parsePositiveElapsedTimeTicks,
 } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
   DAMAGE_TYPES,
+  difficultyClass,
   movementFeet,
   type DamageType,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
-import type { MagicItemMechanics } from "@dnd/surface/surface/types";
+import type { ConsumableMagicItemMechanics } from "@dnd/surface/surface/types";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
-import { Array as EffectArray, Match, Option, Result, Schema } from "effect";
+import { Array as EffectArray, Match, Result } from "effect";
 
-import {
-  BATTLE_D20_ROLL_MODIFIER_DIE_SIZES,
-  BATTLE_D20_ROLL_MODIFIER_KINDS,
-} from "../battle-reducer/domain-constants.ts";
 import type {
+  HeldConsumableDuration,
   HeldConsumableInit,
   HeldConsumableOutcome,
   HeldConsumableTimedEffect,
 } from "../held-consumable.ts";
-import { spellAdmissionIdentity } from "../procedure-execution/spell-combining-key.ts";
+import { spellEffectsWithoutCasting } from "./spell-effect-without-casting.ts";
 
-type ConsumableMechanics = Extract<
-  MagicItemMechanics,
-  { readonly family: "consumable_healing" | "consumable_effects" }
->;
 type ConsumableEffectsMechanics = Extract<
-  ConsumableMechanics,
+  ConsumableMagicItemMechanics,
   { readonly family: "consumable_effects" }
+>;
+type ConsumableRestorationMechanics = Extract<
+  ConsumableMagicItemMechanics,
+  { readonly family: "consumable_restoration" }
+>;
+type ConsumablePoisonMechanics = Extract<
+  ConsumableMagicItemMechanics,
+  { readonly family: "consumable_poison" }
 >;
 type ConsumableEffect = ConsumableEffectsMechanics["effects"][number];
 
 /** An owned item that is used up, and the choice the GM made for this copy. */
 export type HeldConsumableSource = {
   readonly definitionId: HeldConsumableInit["definitionId"];
-  readonly mechanics: ConsumableMechanics;
+  readonly mechanics: ConsumableMagicItemMechanics;
   /** The copy's damage type, for an item that leaves one to the GM. */
   readonly damageType?: DamageType | undefined;
 };
@@ -74,66 +76,7 @@ export function heldConsumableAdmissionIssueMessage(
   );
 }
 
-/**
- * The spell effects an item can give without a casting: a bonus or penalty in
- * dice on the target's own rolls, lasting for as long as the spell does.
- */
-const SpellRollModifierOperationsSchema = Schema.Tuple([
-  Schema.Struct({
-    trigger: Schema.Struct({ kind: Schema.Literal("passive") }),
-    effect: Schema.Struct({
-      kind: Schema.Literal("modify_roll_numeric"),
-      on: Schema.NonEmptyArray(Schema.Literals(BATTLE_D20_ROLL_MODIFIER_KINDS)),
-      delta: Schema.Struct({
-        kind: Schema.Literal("fixed_dice"),
-        dice: Schema.Int,
-        dieSize: Schema.Literals(BATTLE_D20_ROLL_MODIFIER_DIE_SIZES),
-        sign: Schema.Literals(["+", "-"]),
-      }),
-    }),
-  }),
-]);
-const decodeSpellRollModifierOperations = Schema.decodeUnknownOption(
-  SpellRollModifierOperationsSchema,
-  { onExcessProperty: "error" },
-);
-
 type TimedEffects = ReadonlyNonEmptyArray<HeldConsumableTimedEffect>;
-
-// The spell gives only its effect: the item sets how long it lasts, and no one
-// concentrates on it. The spell's combining key comes along, so the item and a
-// casting of the same spell don't add up (ASSUMPTIONS A123).
-function effectOfSpell(
-  spellId: string,
-  unitCatalog: Pick<UnitCatalog, "getUnit">,
-): Result.Result<TimedEffects, HeldConsumableAdmissionIssue> {
-  return Result.fromOption(
-    unitCatalog.getUnit(spellId).pipe(
-      Option.flatMap((unit) =>
-        unit.kind === "spell" && unit.mechanics.family === "ongoing_effect"
-          ? decodeSpellRollModifierOperations(unit.mechanics.operations).pipe(
-              Option.map(
-                ([{ effect }]): TimedEffects => [
-                  {
-                    kind: "d20RollModifier",
-                    spellCombiningKey:
-                      spellAdmissionIdentity(unit).spellCombiningKey,
-                    on: effect.on,
-                    delta: {
-                      dice: effect.delta.dice,
-                      dieSize: effect.delta.dieSize,
-                      sign: effect.delta.sign,
-                    },
-                  },
-                ],
-              ),
-            )
-          : Option.none(),
-      ),
-    ),
-    () => ({ tag: "spellEffectUnsupported" as const, spellId }),
-  );
-}
 
 function resistances(
   { damageType }: Extract<ConsumableEffect, { kind: "grant_resistance" }>,
@@ -165,8 +108,11 @@ function timedEffects(
         { kind: "temporaryHitPoints", amount: amount.expr.flat },
       ]),
     ),
-    Match.when({ kind: "effect_of_spell" }, ({ spellId }) =>
-      effectOfSpell(spellId, unitCatalog),
+    Match.when({ kind: "effect_of_spell" }, (grant) =>
+      Result.fromOption(spellEffectsWithoutCasting(grant, unitCatalog), () => ({
+        tag: "spellEffectUnsupported" as const,
+        spellId: grant.spellId,
+      })),
     ),
     Match.when({ kind: "apply_condition" }, () =>
       Result.succeed<TimedEffects>([{ kind: "invisibleUntilTargetAction" }]),
@@ -192,9 +138,39 @@ function earlyEndIsSupported({
   duration,
   effects,
 }: ConsumableEffectsMechanics): boolean {
+  const endsEarly =
+    duration.kind === "timed" && duration.earlyEnd !== undefined;
   return effects.every(
-    ({ kind }) =>
-      (kind === "apply_condition") === (duration.earlyEnd !== undefined),
+    ({ kind }) => (kind === "apply_condition") === endsEarly,
+  );
+}
+
+type SetDuration = Extract<
+  ConsumableEffectsMechanics["duration"],
+  { readonly kind: "timed" }
+>;
+
+function admittedDurationTicks({ value }: Pick<SetDuration, "value">) {
+  return elapsedTimeTicksFromTimeSpanDuration(value).pipe(
+    Result.flatMap(parsePositiveElapsedTimeTicks),
+    Result.mapError(() => ({ tag: "durationUnsupported" as const })),
+  );
+}
+
+function admittedDuration(
+  duration: ConsumableEffectsMechanics["duration"],
+): Result.Result<HeldConsumableDuration, HeldConsumableAdmissionIssue> {
+  return Match.value(duration).pipe(
+    Match.when({ kind: "timed" }, (timed) =>
+      Result.map(admittedDurationTicks(timed), (ticks) => ({
+        kind: "fixed" as const,
+        ticks,
+      })),
+    ),
+    Match.when({ kind: "rolled_time" }, ({ amount, unit }) =>
+      Result.succeed({ kind: "rolled" as const, amount, unit }),
+    ),
+    Match.exhaustive,
   );
 }
 
@@ -205,11 +181,8 @@ function timedOutcome(
 ): Result.Result<HeldConsumableOutcome, HeldConsumableAdmissionIssue> {
   if (!earlyEndIsSupported(mechanics))
     return Result.fail({ tag: "earlyEndUnsupported" });
-  const durationTicks = elapsedTimeTicksFromTimeSpanDuration(
-    mechanics.duration.value,
-  ).pipe(Result.flatMap(parsePositiveElapsedTimeTicks));
-  if (Result.isFailure(durationTicks))
-    return Result.fail({ tag: "durationUnsupported" });
+  const duration = admittedDuration(mechanics.duration);
+  if (Result.isFailure(duration)) return Result.fail(duration.failure);
   return Result.map(
     Result.all(
       EffectArray.map(mechanics.effects, (effect) =>
@@ -218,9 +191,67 @@ function timedOutcome(
     ),
     (effects) => ({
       kind: "timedEffects" as const,
-      durationTicks: durationTicks.success,
+      duration: duration.success,
       effects: EffectArray.flatten(effects),
     }),
+  );
+}
+
+/**
+ * What the item ends on whoever takes it. The rest happens outside a battle and
+ * is left to the table: curing magical contagions, and the most Hit Points from
+ * each Hit Point Die spent on a rest (ASSUMPTIONS A138).
+ */
+function restorationOutcome({
+  effects,
+}: ConsumableRestorationMechanics): HeldConsumableOutcome {
+  return {
+    kind: "restoration",
+    conditions: effects.flatMap((effect) =>
+      effect.kind === "remove_condition" ? effect.condition : [],
+    ),
+    allExhaustion: effects.some(({ kind }) => kind === "remove_exhaustion"),
+  };
+}
+
+function poisonOutcome({
+  damage,
+  savingThrow: { ability, dc, onFail },
+}: ConsumablePoisonMechanics): Result.Result<
+  HeldConsumableOutcome,
+  HeldConsumableAdmissionIssue
+> {
+  return Result.map(
+    admittedDurationTicks(onFail.duration),
+    (durationTicks) => ({
+      kind: "poison" as const,
+      damage: { amount: damage.amount.expr, damageType: damage.damageType },
+      savingThrow: { ability, dc: difficultyClass(dc.dc) },
+      condition: onFail.condition,
+      durationTicks,
+    }),
+  );
+}
+
+function admittedOutcome(
+  source: HeldConsumableSource,
+  unitCatalog: Pick<UnitCatalog, "getUnit">,
+): Result.Result<HeldConsumableOutcome, HeldConsumableAdmissionIssue> {
+  return Match.value(source.mechanics).pipe(
+    Match.when({ family: "consumable_healing" }, ({ amount }) =>
+      Result.succeed<HeldConsumableOutcome>({
+        kind: "healing",
+        amount: amount.expr,
+      }),
+    ),
+    Match.when({ family: "consumable_effects" }, (mechanics) =>
+      timedOutcome(mechanics, source, unitCatalog),
+    ),
+    Match.when({ family: "consumable_restoration" }, (mechanics) =>
+      Result.succeed(restorationOutcome(mechanics)),
+    ),
+    Match.when({ family: "consumable_poison" }, poisonOutcome),
+    Match.exhaustive,
   );
 }
 
@@ -230,16 +261,9 @@ export function admitHeldConsumable(
   unitCatalog: Pick<UnitCatalog, "getUnit">,
 ): Result.Result<HeldConsumableInit, HeldConsumableAdmissionIssue> {
   const { definitionId, mechanics } = source;
-  const outcome =
-    mechanics.family === "consumable_healing"
-      ? Result.succeed<HeldConsumableOutcome>({
-          kind: "healing",
-          amount: mechanics.amount.expr,
-        })
-      : timedOutcome(mechanics, source, unitCatalog);
-  return Result.map(outcome, (admitted) => ({
+  return Result.map(admittedOutcome(source, unitCatalog), (outcome) => ({
     definitionId,
     administerRangeFeet: movementFeet(mechanics.recipient.administerRangeFeet),
-    outcome: admitted,
+    outcome,
   }));
 }

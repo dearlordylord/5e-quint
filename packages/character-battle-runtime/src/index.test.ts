@@ -119,6 +119,8 @@ import {
 } from "@dnd/battle-runtime";
 import { spawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
 import {
+  characterResources,
+  requireCharacterCombatant,
   attackDamageUsesDecided,
   battleResourcePoolExecutionRefForTest,
   simultaneousEffectOrderFillInListedOrder,
@@ -1566,6 +1568,9 @@ describe("Character Sheet battle handoff", () => {
         ...input(),
       }),
     );
+    const { exhaustionLevel } = sheet;
+    if (exhaustionLevel === 6)
+      throw new Error("Expected a creature that Exhaustion hasn't killed.");
     const settled = expectSuccess(
       settleHandoffBranchToCharacterSheet({
         sheet,
@@ -1579,6 +1584,7 @@ describe("Character Sheet battle handoff", () => {
           hp: Hp(8),
           maxHp: sheetMaximumHp(sheet),
           tempHp: Hp(3),
+          exhaustionLevel,
           positiveHpUnconscious: null,
         }),
       }),
@@ -1774,6 +1780,48 @@ describe("Character Sheet battle handoff", () => {
         (ref) => JSON.parse(ref).tag === "spellAccessFreeCast",
       ),
     ).toHaveLength(1);
+  });
+
+  test("Readying a spell cast without a Spell Slot uses up its free cast at once", () => {
+    const actorId = combatantId("magic-initiate-monk");
+    const battle = expectSuccess(
+      startBattleFromProjectedRosterFixture({
+        battleId: battleId("magic-initiate-readied"),
+        projections: [
+          battleCreatureInitFromCharacterBuild({
+            combatantId: actorId,
+            characterId: characterId("character:magic-initiate-monk"),
+            displayName: "Magic Initiate Monk",
+            build: magicInitiateMonkBuild(),
+            initiative: initiativeScore(20),
+            ammunitionStocks: [],
+            unitLibrary,
+          }),
+        ],
+      }),
+    );
+    const readied = discoverBattleActs(battle).find(
+      (act) =>
+        act.subject.tag === "actionSpell" &&
+        act.subject.mode.tag === "ready" &&
+        battleActSpellPresentation(act)?.invocation.tag ===
+          "spellAccessFreeCast",
+    );
+    if (readied === undefined) throw new Error("Expected a Readied spell.");
+    const { state } = requireResolvedBattleSubject(
+      resolveBattleSubject({
+        state: battle.state,
+        subject: readied.subject,
+        fills: [],
+      }),
+    );
+    const usesLeft = (at: typeof state) =>
+      characterResources(requireCharacterCombatant(at, actorId)).map(
+        (pool) => "usesRemaining" in pool && pool.usesRemaining,
+      );
+    // The free cast comes after the Monk's own pools.
+    expect(usesLeft(battle.state)).toEqual([2, 1, 1]);
+    expect(usesLeft(state)).toEqual([2, 1, 0]);
   });
 
   test("settles the exact Magic Initiate source and spell free-cast expenditure", () => {

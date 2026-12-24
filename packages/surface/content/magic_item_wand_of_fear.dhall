@@ -1,44 +1,23 @@
 -- Wand of Fear — SRD 5.2.1 magic item (rare, attunement).
 --
--- Honest fit to the existing charge-cast magic-item surface for the
--- core item mechanics:
---   • ActivationResource.charge_pool (7 charges)
---   • RestResetCadence.dawn with regain = 1d6 + 1
---   • multiple grant_spell_access effects using charge_cast
---   • grant_spell_access.dcOverride (fixed DC 15)
---   • grant_spell_access.areaOverride (Fear forced to a 60-foot cone)
---   • ItemDestructionPolicy.last_charge_roll (d20, destroyOn=1)
+-- RAW (magic-items.md):
+--   "This wand has 7 charges."
+--   "Spells. While holding the wand, you can cast one of the spells (save
+--    DC 15) on the following table from it."
+--   "Command (flee or grovel only): 1." "Fear (60-foot Cone): 3."
+--   "Regaining Charges. The wand regains 1d6 + 1 expended charges daily at
+--    dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand
+--    crumbles into ashes and is destroyed."
 --
--- Known omission recorded in proposal/result:
---   • Command is restricted to the words "flee" or "grovel" only.
---     grant_spell_access can currently override DC / area / target /
---     duration, but not spell-specific mode or option restrictions.
+-- magic-items.md "Spells Cast from Items": each spell is cast at its lowest
+-- level, keeps its own casting time, range and duration, and uses no spell slot
+-- and no components.
 
-let FixedDc = { kind : Text, dc : Natural }
+let Cone = { kind : Text, lengthFeet : Natural }
 
-let ChargeCast =
-      { kind : Text
-      , baseCharges : Natural
-      , perLevelCharges : Natural
-      , minLevel : Natural
-      , maxLevel : Natural
-      }
+let holding = { kind = "holding_item" }
 
-let AreaOverride = { kind : Text, lengthFeet : Natural }
-
-let GrantSpellAccess =
-      { kind : Text
-      , spellId : Text
-      , mode : ChargeCast
-      , dcOverride : Optional FixedDc
-      , areaOverride : Optional AreaOverride
-      }
-
-let DirectPhase =
-      { kind : Text
-      , attachment : { kind : Text }
-      , effects : List GrantSpellAccess
-      }
+let saveDc = { kind = "fixed", dc = 15 }
 
 let wand =
       { kind = "magic_item"
@@ -52,51 +31,35 @@ let wand =
           }
 
       , mechanics =
-          { family = "activation"
-          , condition = { kind = "holding_item" }
-          , activationCost = { kind = "standard_action", action = "magic" }
-          , resource =
+          { family = "spellcasting_charge_pool"
+          , pool =
               { kind = "charge_pool"
+              , poolId = "charges"
               , cap = { kind = "fixed", uses = 7 }
-              }
-          , resetCadence =
-              { kind = "dawn"
-              , regain =
-                  Some
-                    { kind = "fixed"
-                    , expr = { dice = 1, dieSize = 6, flat = 1 }
-                    }
-              }
-          , phases =
-              [ { kind = "direct"
-                , attachment = { kind = "self" }
-                , effects =
-                    [ { kind = "grant_spell_access"
-                      , spellId = "command"
-                      , mode =
-                          { kind = "charge_cast"
-                          , baseCharges = 1
-                          , perLevelCharges = 0
-                          , minLevel = 1
-                          , maxLevel = 1
-                          }
-                      , dcOverride = Some { kind = "fixed", dc = 15 }
-                      , areaOverride = None AreaOverride
+              , recharge =
+                  { kind = "dawn"
+                  , regain =
+                      { kind = "fixed"
+                      , expr = { dice = 1, dieSize = 6, flat = 1 }
                       }
-                    , { kind = "grant_spell_access"
-                      , spellId = "fear"
-                      , mode =
-                          { kind = "charge_cast"
-                          , baseCharges = 3
-                          , perLevelCharges = 0
-                          , minLevel = 3
-                          , maxLevel = 3
-                          }
-                      , dcOverride = Some { kind = "fixed", dc = 15 }
-                      , areaOverride =
-                          Some { kind = "cone", lengthFeet = 60 }
-                      }
-                    ]
+                  }
+              }
+          , castings =
+              [ { spellId = "command"
+                , condition = holding
+                , castLevels = { minimum = 1, maximum = 1 }
+                , chargeCost = { atMinimumLevel = 1 }
+                , saveDc
+                , allowedOptions = Some [ "flee", "grovel" ]
+                , areaOverride = None Cone
+                }
+              , { spellId = "fear"
+                , condition = holding
+                , castLevels = { minimum = 3, maximum = 3 }
+                , chargeCost = { atMinimumLevel = 3 }
+                , saveDc
+                , allowedOptions = None (List Text)
+                , areaOverride = Some { kind = "cone", lengthFeet = 60 }
                 }
               ]
           }

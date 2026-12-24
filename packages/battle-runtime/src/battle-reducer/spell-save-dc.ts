@@ -62,6 +62,8 @@ function characterSpellSaveDc(
 ): DifficultyClass | null {
   const spellcasting = caster.origin.spellcasting;
   const source = characterCastingSourceForProcedure(caster, sourceProcedureRef);
+  if (source?.tag === "spellAccess" && source.printedSaveDc !== undefined)
+    return source.printedSaveDc;
   if (spellcasting === undefined || source === undefined) return null;
   return difficultyClass(
     8 +

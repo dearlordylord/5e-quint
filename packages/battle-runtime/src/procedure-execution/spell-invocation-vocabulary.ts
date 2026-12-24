@@ -1,5 +1,6 @@
 import type {
   MovementFeet,
+  ResourceCount,
   SpellSlotLevel,
   SpellSlotPool,
 } from "@dnd/shared/types";
@@ -90,10 +91,20 @@ export type SpellAccessFreeCastInvocationResource = {
   readonly castLevel: SpellSlotLevel;
   readonly resourcePoolRef: BattleResourcePoolExecutionRef;
 };
+/** Charges the item in the caster's hand expends to cast its spell. */
+export type HeldItemChargesInvocationResource = {
+  readonly tag: "heldItemCharges";
+  readonly castLevel: SpellSlotLevel;
+  readonly chargeCost: ResourceCount;
+};
+/** A spend that comes with the caster's access to one spell. */
+export type SpellAccessInvocationResource =
+  | SpellAccessFreeCastInvocationResource
+  | HeldItemChargesInvocationResource;
 export type LeveledSpellInvocationResource =
   | StatBlockSpellInvocationResource<SpellSlotLevel>
   | SpellSlotInvocationResource
-  | SpellAccessFreeCastInvocationResource;
+  | SpellAccessInvocationResource;
 
 export type SpellInvocationResource =
   | CantripSpellInvocationResource

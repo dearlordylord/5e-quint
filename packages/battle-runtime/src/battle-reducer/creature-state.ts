@@ -11,6 +11,7 @@ import {
   heldItemChargePoolInitIssue,
   initializeHeldItemChargePool,
 } from "../held-item-charge-pool.ts";
+import { heldItemSpellAccessInitIssue } from "../held-item-spell-access.ts";
 import { traverseValidation } from "@dnd/shared/validation";
 import { admitVersatileMeleeDamage } from "../weapon-melee-grip-damage.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
@@ -99,6 +100,7 @@ import {
   characterBattleResourceInitFromAdmissionInput,
   characterBattleSpellbookRitualSpellAccessInitIssue,
   characterSpellcastingStateInitIssue,
+  isHeldItemSpellAccessInit,
   characterSpellcastingExecutionState,
   characterSpellcastingState,
   classSpellcastingInits,
@@ -633,6 +635,12 @@ function attunementResourceCapacityLoss(
   classLevels: CharacterBattleCreatureState["origin"]["classLevels"],
 ): number {
   if (before === undefined || after === undefined) return 0;
+  // A spell's free castings don't depend on what the creature is attuned to.
+  if (
+    before.spellAccessFreeCast !== undefined ||
+    after.spellAccessFreeCast !== undefined
+  )
+    return 0;
   const oldMaximum = characterBattleResourceMaxUses({ ...before, classLevels });
   const newMaximum = characterBattleResourceMaxUses({ ...after, classLevels });
   return oldMaximum === undefined || newMaximum === undefined
@@ -1353,7 +1361,19 @@ function characterBattleLoadoutIssues(
     ...characterBattleLoadoutTwoHandedGripIssues(creatureInit),
     ...characterBattleLoadoutHandStateIssues(creatureInit),
     ...characterBattleHeldItemHandIssues(creatureInit),
+    ...characterBattleHeldItemSpellAccessIssues(creatureInit),
   ];
+}
+
+function characterBattleHeldItemSpellAccessIssues({
+  heldItemChargePool,
+  spellcasting,
+}: CharacterBattleCreatureInit): BattleStateInitLeafIssue[] {
+  const message = heldItemSpellAccessInitIssue(
+    heldItemChargePool,
+    (spellcasting?.spellAccesses ?? []).filter(isHeldItemSpellAccessInit),
+  );
+  return message === null ? [] : [{ tag: "battleStateInitIssue", message }];
 }
 
 function characterBattleLoadoutShieldOffhandIssues(

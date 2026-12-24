@@ -47,7 +47,7 @@ import { applyTriggeredArmorDefenseSpellActiveEffect } from "../spells-active-ef
 import { fillsBelongToSpellCastHoles } from "../fill-hole-protocol.ts";
 import { completeReactionSpellSlotCast } from "../reaction-spell-resolution.ts";
 import { triggeredArmorDefenseSpellMatchesTrigger } from "../triggered-armor-defense-reaction.ts";
-import { spendSpellAccessFreeCastResource } from "../spells-resolve-resources.ts";
+import { spendSpellAccessResource } from "../spells-resolve-resources.ts";
 import type {
   SpellAdmissionContext,
   SpellProcedureDeclaration,
@@ -998,22 +998,26 @@ function resolveTriggeredArmorDefense(
     input.invocation,
   );
   return Match.value(input.invocation.resource).pipe(
-    Match.when({ tag: "spellAccessFreeCast" }, ({ resourcePoolRef }) => {
-      const resourced = spendSpellAccessFreeCastResource(
-        effected,
-        input.input.subject.reactorId,
-        resourcePoolRef,
-        input.invocation,
-        input.input.state,
-      );
-      return resourced.tag === "invalid"
-        ? resourced
-        : {
-            tag: "resolved" as const,
-            state: resourced.state,
-            snapshot: snapshotBattle(resourced.state),
-          };
-    }),
+    Match.whenOr(
+      { tag: "spellAccessFreeCast" },
+      { tag: "heldItemCharges" },
+      (resource) => {
+        const resourced = spendSpellAccessResource(
+          effected,
+          input.input.subject.reactorId,
+          resource,
+          input.invocation,
+          input.input.state,
+        );
+        return resourced.tag === "invalid"
+          ? resourced
+          : {
+              tag: "resolved" as const,
+              state: resourced.state,
+              snapshot: snapshotBattle(resourced.state),
+            };
+      },
+    ),
     Match.when({ tag: "spellSlot" }, (slot) =>
       completeReactionSpellSlotCast({
         effectedState: effected,

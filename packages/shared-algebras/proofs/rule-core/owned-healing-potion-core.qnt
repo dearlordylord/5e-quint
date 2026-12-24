@@ -2,8 +2,9 @@
 // -*- mode: Bluespec; -*-
 // KERNEL-COVERAGE: qnt-owner BATTLE.ITEM.OWNED_CONSUMABLE_HEALING
 
-// SRD 5.2.1, equipment.md: Potion of Healing; magic-items.md: Using a Potion
-// and Consumable Items; rules-glossary.md: Dead.
+// SRD 5.2.1, equipment.md: Potion of Healing; magic-items.md: Potions of
+// Healing (the dice and bonus of each kind), Using a Potion and Consumable
+// Items; rules-glossary.md: Dead.
 // The caller binds the authoritative current offer, owned stock and turn to
 // the administrator and supplies item access and table facts for the selected
 // recipient. A fill must echo the offer. This healing route admits living creatures.
@@ -36,10 +37,12 @@ module ownedHealingPotionCore {
     recipientUnconsciousRecovery: PositiveHitPointUnconsciousRecovery,
   }
 
+  // What one kind of healing potion restores: that many d4s and a bonus.
+  type HealingPotion = { d4Count: int, bonus: int }
+
   type HealingPotionRoll[v, t] = {
     offer: HealingPotionUseOffer[v, t],
-    firstD4: int,
-    secondD4: int,
+    d4s: List[int],
   }
 
   type HealingPotionUseResult[v, t] =
@@ -53,6 +56,7 @@ module ownedHealingPotionCore {
   pure def useOwnedHealingPotion(
     state: OwnedHealingPotionState[v],
     facts: HealingPotionUseFacts[v, t],
+    potion: HealingPotion,
     roll: HealingPotionRoll[v, t],
   ): HealingPotionUseResult[v, t] = {
     val factsQualified = all {
@@ -72,10 +76,8 @@ module ownedHealingPotionCore {
     }
     val rollQualified = all {
       roll.offer == facts.offer,
-      roll.firstD4 >= 1,
-      roll.firstD4 <= 4,
-      roll.secondD4 >= 1,
-      roll.secondD4 <= 4,
+      roll.d4s.length() == potion.d4Count,
+      roll.d4s.foldl(true, (legal, d4) => legal and d4 >= 1 and d4 <= 4),
     }
     if (not(factsQualified and rollQualified)) RejectedHealingPotionUse
     else ResolvedHealingPotionUse({
@@ -85,7 +87,7 @@ module ownedHealingPotionCore {
         facts.recipientVitals,
         facts.recipientDeathSavingThrows,
         facts.recipientUnconsciousRecovery,
-        roll.firstD4 + roll.secondD4 + 2,
+        roll.d4s.foldl(potion.bonus, (total, d4) => total + d4),
       ),
     })
   }

@@ -76,6 +76,8 @@ import { SpellOutcomeTriggerSchema } from "./schema-spell-outcome.ts";
 
 import {
   ActivationPhaseSchema,
+  AreaDistanceFeet,
+  COMMAND_TARGET_NEXT_TURN_OPTIONS,
   CreatureControlSchema,
   CreatureDismissalSchema,
   CreatureModeSchema,
@@ -89,6 +91,7 @@ import {
   RangeSchema,
   ReactionTriggerSchema,
   SpellSchoolSchema,
+  SpellSlotLevelSchema,
   SpellRecordSchema,
   SpawnedCreatureStatBlockSchema,
 } from "./schema-spell.ts";
@@ -6017,7 +6020,7 @@ export const CompositeMagicItemMechanicsSchema: CompositeMagicItemMechanicsCodec
 const ItemChargeCountSchema = PositiveIntegerSchema.check(
   Schema.isLessThanOrEqualTo(Number.MAX_SAFE_INTEGER),
 );
-const ItemRolledHealingAmountSchema = Schema.Struct({
+const ItemRolledDiceAmountSchema = Schema.Struct({
   kind: Schema.Literal("fixed"),
   expr: Schema.Struct({
     dice: ItemChargeCountSchema,
@@ -6053,6 +6056,7 @@ const SharedItemChargePoolSchema = Schema.Struct({
         expr: Schema.Struct({
           dice: ItemChargeCountSchema,
           dieSize: ItemChargeCountSchema,
+          flat: exactOptional(ItemChargeCountSchema),
         }),
       }),
     }),
@@ -6073,7 +6077,7 @@ const ItemChargeActivationSchema = Schema.Struct({
     effects: Schema.NonEmptyArray(
       Schema.Struct({
         ...HealHitPointsEffectSchema.fields,
-        amount: ItemRolledHealingAmountSchema,
+        amount: ItemRolledDiceAmountSchema,
         target: Schema.Literal("self"),
       }),
     ),
@@ -6113,6 +6117,116 @@ export const SharedChargePoolMagicItemMechanicsSchema = Schema.Struct({
   }),
 );
 
+/**
+ * A spell its holder casts from the item. The item gives the spell's levels,
+ * what each costs, the save DC where the item prints one, and the Cone or the
+ * options that it casts the spell with instead of the spell's own.
+ */
+const ItemChargeSpellCastingSchema = Schema.Struct({
+  spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
+  condition: Schema.Struct({ kind: Schema.Literal("holding_item") }),
+  castLevels: Schema.Struct({
+    minimum: SpellSlotLevelSchema,
+    maximum: SpellSlotLevelSchema,
+  }),
+  chargeCost: Schema.Struct({
+    atMinimumLevel: ItemChargeCountSchema,
+    perHigherLevel: exactOptional(ItemChargeCountSchema),
+  }),
+  saveDc: exactOptional(
+    Schema.Struct({ kind: Schema.Literal("fixed"), dc: ItemChargeCountSchema }),
+  ),
+  areaOverride: exactOptional(
+    Schema.Struct({
+      kind: Schema.Literal("cone"),
+      lengthFeet: AreaDistanceFeet,
+    }),
+  ),
+  allowedOptions: exactOptional(
+    Schema.NonEmptyArray(
+      Schema.Literals(COMMAND_TARGET_NEXT_TURN_OPTIONS),
+    ).check(
+      Schema.makeFilter((options) => new Set(options).size === options.length, {
+        message: "Allowed options must not repeat",
+        toJsonSchema: () => ({ uniqueItems: true }),
+      }),
+    ),
+  ),
+});
+export type ItemChargeSpellCasting = typeof ItemChargeSpellCastingSchema.Type;
+
+/** The charges that casting an item's spell at this level expends. */
+export function itemChargeSpellCastingCost(
+  { castLevels, chargeCost }: ItemChargeSpellCasting,
+  castLevel: ItemChargeSpellCasting["castLevels"]["minimum"],
+): number {
+  return (
+    chargeCost.atMinimumLevel +
+    (chargeCost.perHigherLevel ?? 0) * (castLevel - castLevels.minimum)
+  );
+}
+
+function itemChargeSpellCastingIssues(
+  casting: ItemChargeSpellCasting,
+  chargeCap: number,
+) {
+  const { castLevels, chargeCost } = casting;
+  const issues: { readonly path: string[]; readonly issue: string }[] = [];
+  if (castLevels.maximum < castLevels.minimum) {
+    issues.push({
+      path: ["castLevels", "maximum"],
+      issue: "Highest cast level is below the lowest",
+    });
+  }
+  if (
+    (chargeCost.perHigherLevel !== undefined) !==
+    castLevels.maximum > castLevels.minimum
+  ) {
+    issues.push({
+      path: ["chargeCost", "perHigherLevel"],
+      issue: "A charge cost per higher level needs a range of cast levels",
+    });
+  }
+  if (itemChargeSpellCastingCost(casting, castLevels.maximum) > chargeCap) {
+    issues.push({
+      path: ["chargeCost"],
+      issue: "Charge cost exceeds the Pool cap",
+    });
+  }
+  return issues;
+}
+
+/** SRD 5.2.1 magic-items.md "Spells Cast from Items". */
+export const SpellcastingChargePoolMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("spellcasting_charge_pool"),
+  pool: SharedItemChargePoolSchema,
+  castings: Schema.NonEmptyArray(ItemChargeSpellCastingSchema),
+}).check(
+  Schema.makeFilter(({ pool, castings }) => {
+    const spellIds = new Set<string>();
+    return castings.flatMap((casting, index) => {
+      const repeated = spellIds.has(casting.spellId);
+      spellIds.add(casting.spellId);
+      return [
+        ...(repeated
+          ? [
+              {
+                path: ["castings", index, "spellId"],
+                issue: "Duplicate item spell",
+              },
+            ]
+          : []),
+        ...itemChargeSpellCastingIssues(casting, pool.cap.uses).map(
+          ({ path, issue }) => ({
+            path: ["castings", index, ...path],
+            issue,
+          }),
+        ),
+      ];
+    });
+  }),
+);
+
 // SRD 5.2.1 magic-items.md "Using a Potion": "Drinking a potion or
 // administering it to another creature requires a Bonus Action."
 const potionUseFields = codecFields({
@@ -6124,34 +6238,53 @@ const potionUseFields = codecFields({
   }),
 });
 
+const ConsumableTimedDurationSchema = Schema.Struct({
+  kind: Schema.Literal("timed"),
+  value: Schema.Struct({
+    unit: TimeSpanDurationValueSchema.fields.unit,
+    amount: TimeSpanDurationValueSchema.fields.amount,
+  }),
+});
+
+// "for 1d4 hours": rolled when somebody takes the item.
+const ConsumableRolledDurationSchema = Schema.Struct({
+  kind: Schema.Literal("rolled_time"),
+  amount: Schema.Struct({
+    dice: ItemChargeCountSchema,
+    dieSize: DamageDieSizeSchema,
+  }),
+  unit: TimeSpanDurationValueSchema.fields.unit,
+});
+
 export const ConsumableHealingMagicItemMechanicsSchema = Schema.Struct({
   family: Schema.Literal("consumable_healing"),
   ...potionUseFields,
-  amount: ItemRolledHealingAmountSchema,
+  amount: ItemRolledDiceAmountSchema,
 });
 
 /**
  * A magic item consumed for effects that last a set time on whoever takes it.
  * `effect_of_spell` gives the effect of a spell without casting it: the item
- * sets the duration, and nobody concentrates.
+ * sets the duration, and nobody concentrates. `modeId` names the one effect the
+ * item gives of a spell whose caster chooses between several. `aftermath` is
+ * "none" when the item leaves out what the spell does as it ends.
  */
 export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
   family: Schema.Literal("consumable_effects"),
   ...potionUseFields,
-  duration: Schema.Struct({
-    kind: Schema.Literal("timed"),
-    value: Schema.Struct({
-      unit: TimeSpanDurationValueSchema.fields.unit,
-      amount: TimeSpanDurationValueSchema.fields.amount,
+  duration: Schema.Union([
+    Schema.Struct({
+      ...ConsumableTimedDurationSchema.fields,
+      earlyEnd: exactOptional(
+        Schema.Tuple([
+          Schema.Struct({ kind: Schema.Literal("target_makes_attack_roll") }),
+          Schema.Struct({ kind: Schema.Literal("target_deals_damage") }),
+          Schema.Struct({ kind: Schema.Literal("target_casts_spell") }),
+        ]),
+      ),
     }),
-    earlyEnd: exactOptional(
-      Schema.Tuple([
-        Schema.Struct({ kind: Schema.Literal("target_makes_attack_roll") }),
-        Schema.Struct({ kind: Schema.Literal("target_deals_damage") }),
-        Schema.Struct({ kind: Schema.Literal("target_casts_spell") }),
-      ]),
-    ),
-  }),
+    ConsumableRolledDurationSchema,
+  ]),
   effects: Schema.NonEmptyArray(
     Schema.Union([
       Schema.Struct({
@@ -6176,6 +6309,10 @@ export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
       Schema.Struct({
         kind: Schema.Literal("effect_of_spell"),
         spellId: surfaceDependency(NonEmptyStringSchema, "spell-reference"),
+        modeId: exactOptional(
+          surfaceProtocol(NonEmptyStringSchema, "optionId"),
+        ),
+        aftermath: exactOptional(Schema.Literal("none")),
       }),
       Schema.Struct({
         kind: Schema.Literal("apply_condition"),
@@ -6216,18 +6353,94 @@ export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
   ),
 });
 
+/**
+ * A magic item consumed to put right what is wrong with whoever takes it.
+ */
+export const ConsumableRestorationMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("consumable_restoration"),
+  ...potionUseFields,
+  effects: Schema.NonEmptyArray(
+    Schema.Union([
+      Schema.Struct({
+        kind: Schema.Literal("remove_condition"),
+        condition: Schema.NonEmptyArray(Schema.Literals(CONDITIONS)),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("remove_exhaustion"),
+        levels: Schema.Literal("all"),
+      }),
+      Schema.Struct({ kind: Schema.Literal("cure_magical_contagions") }),
+      // Each Hit Point Die the creature spends in this time restores the most
+      // it can.
+      Schema.Struct({
+        kind: Schema.Literal("maximize_hit_point_dice"),
+        duration: ConsumableTimedDurationSchema,
+      }),
+    ]),
+  ),
+});
+
+/**
+ * A magic item that harms whoever takes it: damage that no saving throw
+ * lessens, and a condition for a set time on a failed one.
+ */
+export const ConsumablePoisonMagicItemMechanicsSchema = Schema.Struct({
+  family: Schema.Literal("consumable_poison"),
+  ...potionUseFields,
+  damage: Schema.Struct({
+    amount: ItemRolledDiceAmountSchema,
+    damageType: DamageTypeSchema,
+  }),
+  savingThrow: Schema.Struct({
+    ability: AbilitySchema,
+    dc: Schema.Struct({
+      kind: Schema.Literal("fixed"),
+      dc: ItemChargeCountSchema,
+    }),
+    onFail: Schema.Struct({
+      kind: Schema.Literal("apply_condition"),
+      condition: Schema.Literal("poisoned"),
+      duration: ConsumableTimedDurationSchema,
+    }),
+  }),
+});
+
 const magicItemMechanicsMembers = codecMembers(
   MagicItemComponentMechanicsSchema,
   CompositeMagicItemMechanicsSchema,
   SharedChargePoolMagicItemMechanicsSchema,
+  SpellcastingChargePoolMagicItemMechanicsSchema,
   ConsumableHealingMagicItemMechanicsSchema,
   ConsumableEffectsMagicItemMechanicsSchema,
+  ConsumableRestorationMagicItemMechanicsSchema,
+  ConsumablePoisonMagicItemMechanicsSchema,
 );
 type MagicItemMechanicsCodec = Schema.Union<typeof magicItemMechanicsMembers>;
 export type MagicItemMechanics = Schema.Schema.Type<MagicItemMechanicsCodec>;
 export const MagicItemMechanicsSchema: MagicItemMechanicsCodec = Schema.Union(
   magicItemMechanicsMembers,
 );
+
+const CONSUMABLE_MAGIC_ITEM_FAMILIES = [
+  "consumable_healing",
+  "consumable_effects",
+  "consumable_restoration",
+  "consumable_poison",
+] as const satisfies readonly MagicItemMechanics["family"][];
+
+/** The mechanics of a magic item that a creature swallows and uses up. */
+export type ConsumableMagicItemMechanics = Extract<
+  MagicItemMechanics,
+  { readonly family: (typeof CONSUMABLE_MAGIC_ITEM_FAMILIES)[number] }
+>;
+
+export function isConsumableMagicItemMechanics(
+  mechanics: MagicItemMechanics,
+): mechanics is ConsumableMagicItemMechanics {
+  return CONSUMABLE_MAGIC_ITEM_FAMILIES.some(
+    (family) => family === mechanics.family,
+  );
+}
 
 const magicItemAttunementRestrictionMembers = codecMembers(
   Schema.Struct({ kind: Schema.Literal("spellcaster") }),

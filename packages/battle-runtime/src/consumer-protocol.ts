@@ -159,6 +159,7 @@ export {
   type CharacterBattleSpellListFact,
   type CharacterBattleSpellSlotState,
 } from "./character-battle-resources.ts";
+export type { CharacterBattleHeldItemSpellAccessInit } from "./held-item-spell-access.ts";
 export {
   parseCharacterBattleClassLevels,
   type CharacterBattleClassLevelInit,

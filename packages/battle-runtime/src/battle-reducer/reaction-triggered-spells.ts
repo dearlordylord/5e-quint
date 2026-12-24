@@ -95,7 +95,7 @@ export function triggeredReactionSpellChoices(
           const executableInvocation = invocation;
           if (
             !isTriggeredReactionSpellInvocation(executableInvocation) ||
-            !spellHasAvailableSpend(reactor, executableInvocation) ||
+            !spellHasAvailableSpend(state, reactor, executableInvocation) ||
             !triggeredReactionSpellTurnResourceAvailable(
               state,
               reactorId,

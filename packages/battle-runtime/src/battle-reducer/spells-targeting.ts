@@ -26,6 +26,7 @@ import {
   type BattleObjectContactTargetsHole,
   type BattleExecutableSpellInvocation,
   type BattleHoleId,
+  type BattleCompelledBehaviorOption,
   type BattleCompelledBehaviorOptionChoiceHole,
   type BattleMovableLightPlacementHole,
   type BattleSelfTransformationModeChoiceHole,
@@ -793,8 +794,24 @@ export function compelledBehaviorOptionChoiceHole(
     holeInstanceKey: holeInstanceKey(holeKey),
     label: `Compelled-behavior option`,
     sourceProcedureRef: invocation.sourceProcedureRef,
-    choices: COMPELLED_BEHAVIOR_OPTIONS,
+    choices: compelledBehaviorOptionChoices(invocation),
   };
+}
+
+/** The spell's options, or those that the item casting it is limited to. */
+function compelledBehaviorOptionChoices({
+  spellRuleFacts: { castingSource },
+}: Extract<
+  RuntimeSpellProcedure,
+  { readonly procedure: "compelledNextTurnBehavior" }
+>): readonly BattleCompelledBehaviorOption[] {
+  const printed =
+    castingSource.tag === "spellAccess"
+      ? castingSource.printedOptions
+      : undefined;
+  return printed === undefined
+    ? COMPELLED_BEHAVIOR_OPTIONS
+    : COMPELLED_BEHAVIOR_OPTIONS.filter((option) => printed.includes(option));
 }
 
 export function compelledBehaviorOptionChoiceHoleId(

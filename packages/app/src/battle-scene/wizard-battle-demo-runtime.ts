@@ -137,6 +137,7 @@ export function counterspellCastingResourceMatchesSlotLevel(
     Match.discriminatorsExhaustive("tag")({
       spellSlot: ({ slotLevel: selectedSlotLevel }) => Number(selectedSlotLevel) === slotLevel,
       spellAccessFreeCast: ({ castLevel }) => Number(castLevel) === slotLevel,
+      heldItemCharges: ({ castLevel }) => Number(castLevel) === slotLevel,
       statBlockAtWill: () => false,
       statBlockLimited: () => false
     })

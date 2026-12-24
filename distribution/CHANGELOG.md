@@ -435,6 +435,62 @@
   only if no other effect still gives the creature a Fly Speed.
 - A worn item that sets the Strength of a Wild Shape form also raises the saving
   throw and skill modifiers printed in the form's Stat Block.
+- The greater, superior and supreme Potions of Healing, the Elixir of Health,
+  the Potion of Vitality and the Potion of Poison are published and used the
+  same way. The healing potions ask for their own dice. The elixir ends
+  Blinded, Deafened, Paralyzed and Poisoned. Vitality ends Poisoned and removes
+  every Exhaustion level, on the Character Sheet too. The Potion of Poison asks
+  for 4d6 Poison damage, then for a DC 13 Constitution save against an hour of
+  Poisoned. A creature that gives it to another is the source of that damage
+  (ASSUMPTIONS A138). Magical contagions, and the most Hit Points from each Hit
+  Point Die for 24 hours after a Potion of Vitality, are left to the table.
+- The Potions of Growth, Diminution and Speed are published and used the same
+  way. Growth gives the "enlarge" effect of Enlarge/Reduce for 10 minutes.
+  Diminution gives its "reduce" effect for 1d4 hours, and asks for that roll.
+  Each replaces a size change the creature is already under. Speed gives the
+  effects of Haste for 1 minute with no lethargy after them, and they don't add
+  up with a casting of Haste (ASSUMPTIONS A123).
+- The Wands of Magic Missiles, Fireballs and Lightning Bolts are published. Each
+  is an owned `itemInstance` with its charges in `remaining`. The spell of a wand
+  in hand is offered like any other, once for each level its charges pay for,
+  with an invocation tagged `heldItemCharges`. It takes no Spell Slot and no
+  components, so Counterspell doesn't answer it, and uses the save DC the wand
+  prints. The last two wands work only for a holder attuned to them. When a
+  spell takes the last charge, the new command `rollHeldItemDestruction` asks
+  for the wand's d20 before the turn can end, whoever's turn it is (ASSUMPTIONS
+  A151), and a battle settles to the Character Sheet only once it is rolled. A
+  wand regains 1d6 + 1 charges at dawn.
+- The Wand of Fear and the Staff of Healing are published and work the same way,
+  each with several spells on one pool of charges. The wand casts Command with
+  only the options flee and grovel, and Fear in a 60-foot Cone: that
+  invocation's reference has `coneLengthFeet`, so a host can show it. The staff
+  needs Attunement by a Bard, Cleric or Druid. A spell from an item adds the
+  highest of its holder's spellcasting ability modifiers, which Magic Initiate
+  and a species trait can give too (ASSUMPTIONS A156).
+- A repeated save against a condition from an item's spell keeps the DC that the
+  item prints.
+- A character attuned to an item can start a battle when Magic Initiate or a
+  species trait gives it a spell it casts once without a Spell Slot.
+  Initialization used to throw.
+- A `compelledBehaviorOptionChoice` fill must be one of the `choices` its hole
+  offers.
+- Readying a spell that a feature casts without a Spell Slot, such as Magic
+  Initiate's, now uses up that casting. It used to stay available.
+- Two castings of Haste on one creature give it one additional action a turn,
+  not two.
+- Breaking: the active effect `spellGrantedActionResource` has the new field
+  `spellCombiningKey`. In a battle's `heldConsumable`, an outcome of kind
+  `timedEffects` has `duration` (was `durationTicks`), which is `fixed` or
+  `rolled`.
+- Surface: a `consumable_effects` duration can be `rolled_time`, and
+  `effect_of_spell` can name the spell's `modeId`, or say that the spell's
+  `aftermath` is `none`.
+- Breaking: the `attackDamageDisposition` hole's `attackerId` is optional. It is
+  absent when no creature deals the damage, as when a creature drinks a Potion
+  of Poison by itself.
+- A condition that ends when its creature takes any damage, like the Frightened
+  condition from Abjure Foes, now also ends on damage that no creature dealt,
+  such as a fall.
 - Breaking: the held potion's names no longer say healing. The subject command
   is `consumeHeldPotion` (was `consumeHeldHealingPotion`), the hole and fill
   kind is `consumableRecipient` (was `consumableHealingRecipient`), and the
@@ -443,7 +499,16 @@
   potion's `outcome` instead of its Surface mechanics; `admitHeldConsumable`
   makes it from an owned copy. A character's `procedureBindings` have the new
   kind `heldConsumable`, the source of a potion's effects.
-- Surface: magic items have the new mechanics family `consumable_effects`.
+- Surface: magic items have the new mechanics families `consumable_effects`,
+  `consumable_restoration` and `consumable_poison`. A held potion's `outcome` in
+  a battle has the matching kinds `timedEffects`, `restoration` and `poison`.
+- Surface: magic items have the new mechanics family `spellcasting_charge_pool`:
+  one charge pool, and `castings` that name a `spellId`, the `castLevels` it is
+  cast at, the `chargeCost` of each and the save DC the item prints. A casting can
+  also have an `areaOverride`, a Cone in place of the spell's, and
+  `allowedOptions`, the only options of Command it has.
+- Breaking: a character's spell access can come from a `heldItem`, and a battle's
+  `heldItemChargePool` can hold either family of charge pool.
 - Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending
   an Attunement can lower the Hit Point maximum. A host that changes worn items
   or Attunements itself calls the new `characterSheetAfterEquipmentChange`,

@@ -1,4 +1,5 @@
 import { OwnedItemInstanceIdSchema } from "@dnd/shared/types";
+import { optionalProperty } from "./optional-property.ts";
 import { ItemChargeActivationIdSchema } from "@dnd/surface/surface/schema";
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-ATTACK-PROCEDURE-001 RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.attack-procedure
@@ -215,6 +216,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "changeWeaponAfterAttack",
   "consumeHeldPotion",
   "activateHeldItemCharge",
+  "rollHeldItemDestruction",
   "changeWeaponGrip",
   "exchangeSpellSlotForFeatureUse",
   "releaseReadiedSpell",
@@ -585,6 +587,15 @@ export const SpellInvocationRefSchema = Schema.Union([
     procedure: Schema.Literals(SPELL_SLOT_PROCEDURES),
   }),
   Schema.Struct({
+    tag: Schema.Literal("heldItemCharges"),
+    spellId: SpellId,
+    source: SpellInvocationSourceRefSchema,
+    castLevel: SpellSlotLevel,
+    procedure: Schema.Literals(SPELL_SLOT_PROCEDURES),
+    /** The Cone the item casts the spell in, when it isn't the spell's own. */
+    coneLengthFeet: Schema.optionalKey(MovementFeet),
+  }),
+  Schema.Struct({
     tag: Schema.Literal("armorOfShadows"),
     spellId: SpellId,
     procedure: Schema.Literal("persistentArmorEffect"),
@@ -719,6 +730,23 @@ export function spellAccessFreeCastSpellInvocationRef(
     procedure,
     { tag: "classSpellcasting" },
   );
+}
+
+export function heldItemChargesSpellInvocationRef(
+  rawSpellId: string,
+  castLevel: SpellSlotLevel,
+  procedure: SpellSlotProcedure,
+  source: SpellInvocationSourceRef,
+  coneLengthFeet: MovementFeet | undefined,
+): SpellInvocationRef {
+  return {
+    tag: "heldItemCharges",
+    spellId: makeSpellId(rawSpellId),
+    source,
+    castLevel,
+    procedure,
+    ...optionalProperty("coneLengthFeet", coneLengthFeet),
+  };
 }
 
 export function armorOfShadowsSpellInvocationRef(
@@ -989,6 +1017,14 @@ const BattleHeldItemChargeActivationSubjectSchema = Schema.Struct({
   command: Schema.Literal("activateHeldItemCharge"),
   instanceId: OwnedItemInstanceIdSchema,
   activationId: ItemChargeActivationIdSchema,
+});
+
+/** The roll an item makes when a spell takes its last charge. */
+const BattleHeldItemDestructionRollSubjectSchema = Schema.Struct({
+  tag: Schema.Literal("runtimeCommand"),
+  actorId: CombatantId,
+  command: Schema.Literal("rollHeldItemDestruction"),
+  instanceId: OwnedItemInstanceIdSchema,
 });
 
 const BattleChangeWeaponAfterAttackSubjectSchema = Schema.Struct({
@@ -1435,6 +1471,7 @@ export const BattleSubjectSchema = Schema.Union([
   BattleChangeWeaponAfterAttackSubjectSchema,
   BattleHeldPotionSubjectSchema,
   BattleHeldItemChargeActivationSubjectSchema,
+  BattleHeldItemDestructionRollSubjectSchema,
   BattleChangeWeaponGripSubjectSchema,
   BattleSpellSlotForFeatureUseExchangeSubjectSchema,
   BattleInterruptReleaseReadiedSpellSubjectSchema,
@@ -1859,6 +1896,7 @@ function battleRuntimeCommandProcedureRefs(
       changeWeaponAfterAttack: noProcedureExecutionReferences,
       consumeHeldPotion: noProcedureExecutionReferences,
       activateHeldItemCharge: noProcedureExecutionReferences,
+      rollHeldItemDestruction: noProcedureExecutionReferences,
       changeWeaponGrip: noProcedureExecutionReferences,
       exchangeSpellSlotForFeatureUse: noProcedureExecutionReferences,
       releaseReadiedSpell: (value) => [value.procedureRef],
@@ -1965,6 +2003,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         changeWeaponAfterAttack: (v) => v.actorId,
         consumeHeldPotion: (v) => v.actorId,
         activateHeldItemCharge: (v) => v.actorId,
+        rollHeldItemDestruction: (v) => v.actorId,
         changeWeaponGrip: (v) => v.actorId,
         exchangeSpellSlotForFeatureUse: (v) => v.actorId,
         releaseReadiedSpell: (v) => v.readiedSpellCasterId,
@@ -2178,6 +2217,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       changeWeaponAfterAttack: noBoundExecutionReferences,
       consumeHeldPotion: noBoundExecutionReferences,
       activateHeldItemCharge: noBoundExecutionReferences,
+      rollHeldItemDestruction: noBoundExecutionReferences,
       changeWeaponGrip: noBoundExecutionReferences,
       exchangeSpellSlotForFeatureUse: noBoundExecutionReferences,
       releaseReadiedSpell: noBoundExecutionReferences,
@@ -2708,7 +2748,10 @@ function battleSubjectKey(subject: BattleSubject): string {
               ]),
           ),
           Match.when(
-            { tag: "runtimeCommand", command: "consumeHeldPotion" },
+            {
+              tag: "runtimeCommand",
+              command: Match.is("consumeHeldPotion", "rollHeldItemDestruction"),
+            },
             (command) =>
               JSON.stringify([
                 command.tag,

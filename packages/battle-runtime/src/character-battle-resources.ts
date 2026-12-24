@@ -82,7 +82,6 @@ import {
   battleSpellAccessExecutionRef,
   type BattleCharacterExecutionScopeRef,
   type BattleResourcePoolExecutionRef,
-  type BattleSpellAccessExecutionRef,
 } from "./identity.ts";
 import {
   inspectPersistentArmorEffectSpell,
@@ -112,6 +111,16 @@ import {
   type UnlimitedActivationResource,
 } from "./character-battle-resource-execution.ts";
 import type { BattleSpellAdmissionSource } from "./battle-state-execution.ts";
+import {
+  heldItemCastOptions,
+  heldItemPrintedCastingFacts,
+  heldItemSpellAccessEntries,
+  withoutSpellComponents,
+  type CharacterBattleHeldItemSpellAccessInit,
+  type HeldItemCastOption,
+} from "./held-item-spell-access.ts";
+import type { ItemChargeSpellCasting } from "@dnd/surface/surface/schema";
+import type { CharacterSpellCastingSource } from "./procedure-execution/spell-rule-facts.ts";
 import { projectSpellDefinitionRuleFacts } from "./procedure-admission/spell-definition-rule-facts.ts";
 import { readMagicInitiateSpellAccessSourceFacts } from "@dnd/surface/surface/character-creation-readers";
 export {
@@ -585,12 +594,19 @@ export type CharacterBattleSpellListFact = {
 };
 
 /**
- * Spells a character casts through a feat or a species trait rather than a
- * class's Spellcasting feature.
+ * Spells a character casts through a feat, a species trait or an item in hand
+ * rather than a class's Spellcasting feature.
  */
 export type CharacterBattleSpellAccessInit =
   | CharacterBattleFeatSpellAccessInit
+  | CharacterBattleHeldItemSpellAccessInit
   | CharacterBattleSpeciesTraitSpellAccessInit;
+
+export function isHeldItemSpellAccessInit(
+  access: CharacterBattleSpellAccessInit,
+): access is CharacterBattleHeldItemSpellAccessInit {
+  return access.source.tag === "heldItem";
+}
 
 /**
  * Magic Initiate's two cantrips and level 1 spell (SRD 5.2.1 feats.md).
@@ -740,18 +756,10 @@ export type CharacterBattleSpellSlotState = {
 
 export type CharacterBattleAdmittedSpell = {
   readonly spell: SpellRecord;
-  readonly castingSource:
-    | {
-        readonly tag: "classSpellcasting";
-        readonly className: ClassName;
-        readonly abilityModifier: AbilityModifier;
-      }
-    | {
-        readonly tag: "spellAccess";
-        readonly spellAccessRef: BattleSpellAccessExecutionRef;
-        readonly abilityModifier: AbilityModifier;
-      };
+  readonly castingSource: CharacterSpellCastingSource;
   readonly spellAccessFreeCastResourcePoolRefs: readonly BattleResourcePoolExecutionRef[];
+  /** Present when an item in hand casts the spell, and only for its charges. */
+  readonly heldItemCastOptions?: readonly HeldItemCastOption[];
 };
 
 /** A class that gives the character spells, its ability, and its spells. */
@@ -912,14 +920,18 @@ function distinctAdmittedSpellsById(
 export function admittedSpellToAdmissionSource(
   admitted: CharacterBattleAdmittedSpell,
 ): BattleSpellAdmissionSource & {
-  readonly castingSource: import("./procedure-execution/spell-rule-facts.ts").CharacterSpellCastingSource;
+  readonly castingSource: CharacterSpellCastingSource;
 } {
+  const definitionRuleFacts = projectSpellDefinitionRuleFacts(
+    admitted.spell.mechanics,
+  );
   return {
     ...spellAdmissionIdentity(admitted.spell),
     mechanics: admitted.spell.mechanics,
-    spellDefinitionRuleFacts: projectSpellDefinitionRuleFacts(
-      admitted.spell.mechanics,
-    ),
+    spellDefinitionRuleFacts:
+      admitted.heldItemCastOptions === undefined
+        ? definitionRuleFacts
+        : withoutSpellComponents(definitionRuleFacts),
     castingSource: admitted.castingSource,
     spellAccessFreeCastResourcePoolRefs:
       admitted.spellAccessFreeCastResourcePoolRefs,
@@ -930,7 +942,7 @@ export function spellRecordToAdmissionSource(
   spell: SpellRecord,
   castingSource: CharacterBattleAdmittedSpell["castingSource"],
 ): BattleSpellAdmissionSource & {
-  readonly castingSource: import("./procedure-execution/spell-rule-facts.ts").CharacterSpellCastingSource;
+  readonly castingSource: CharacterSpellCastingSource;
 } {
   return {
     ...spellAdmissionIdentity(spell),
@@ -2282,6 +2294,8 @@ function magicInitiateFreeCastEntryIssue(
 type CharacterBattleSpellAccessEntry = {
   readonly spell: SpellRecord;
   readonly preparation: "learnedCantrip" | "alwaysPrepared";
+  /** How an item in hand casts the spell. */
+  readonly itemCasting?: ItemChargeSpellCasting;
 };
 
 function spellAccessEntries(
@@ -2289,6 +2303,7 @@ function spellAccessEntries(
 ): readonly CharacterBattleSpellAccessEntry[] {
   return Match.value(source).pipe(
     Match.when({ source: { tag: "feat" } }, magicInitiateSpellAccessEntries),
+    Match.when({ source: { tag: "heldItem" } }, heldItemSpellAccessEntries),
     Match.when({ source: { tag: "speciesTrait" } }, (speciesTrait) => [
       ...speciesTrait.cantrips.map((spell) => ({
         spell,
@@ -2329,6 +2344,8 @@ function spellAccessSourceInitIssues(
     Match.when({ source: { tag: "speciesTrait" } }, (speciesTrait) =>
       speciesTraitSpellAccessSourceInitIssues(speciesTrait, context),
     ),
+    // Checked with the item in hand, whose charges the spells expend.
+    Match.when({ source: { tag: "heldItem" } }, () => []),
     Match.exhaustive,
   );
 }
@@ -2573,7 +2590,13 @@ export function characterSpellcastingState(
             NonNegativeInteger(ordinal),
           ),
           abilityModifier: abilityModifier(source.spellcastingAbilityModifier),
+          ...(access.itemCasting === undefined
+            ? {}
+            : heldItemPrintedCastingFacts(access.itemCasting)),
         },
+        ...(access.itemCasting === undefined
+          ? {}
+          : { heldItemCastOptions: heldItemCastOptions(access.itemCasting) }),
         spellAccessFreeCastResourcePoolRefs: resourceOwnership.flatMap(
           (owner) =>
             owner.unit.id === sourceUnitId &&

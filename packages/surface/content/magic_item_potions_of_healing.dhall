@@ -1,4 +1,4 @@
--- Potion of Healing — SRD 5.2.1 magic item (Common tier, representative).
+-- Potion of Healing — SRD 5.2.1 magic item (Common tier).
 --
 -- SRD 5.2.1 Equipment text:
 --   "As a Bonus Action, you can drink it or administer it to another
@@ -7,10 +7,9 @@
 --
 -- The Potions of Healing family has four tiers (Common/Uncommon/Rare/
 -- Very Rare); each tier is mechanically identical except for the dice
--- expression. This file encodes the base Common tier only.
--- The other three (greater/superior/supreme) would each be a separate
--- MagicItemRecord with the same family shape, differing only in rarity
--- and DiceExpr.
+-- expression. This file encodes the base Common tier only. The other three
+-- (greater/superior/supreme) are separate records made from
+-- _potion_of_healing.dhall.
 
 let potionOfHealing =
       { kind = "magic_item"

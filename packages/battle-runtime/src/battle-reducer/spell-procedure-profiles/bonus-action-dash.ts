@@ -43,7 +43,7 @@ import { representedMovementSpeedKinds } from "../movement-speed.ts";
 import { invalidResult } from "../result-helpers.ts";
 import { battleStateAfterTargetActionEarlyEndForActor } from "../targeting-save-interdiction.ts";
 import { expendSpellSlot } from "../spell-effects.ts";
-import { spendSpellAccessFreeCastResource } from "../spells-resolve-resources.ts";
+import { spendSpellAccessResource } from "../spells-resolve-resources.ts";
 import {
   markSpellSlotExpendedThisTurn,
   spellActTurnResourceAvailable,
@@ -577,7 +577,7 @@ function resolveGrantedAlternateActionCost(
     );
   }
   /* v8 ignore stop -- @preserve */
-  if (!spellHasAvailableSpend(actor, input.invocation)) {
+  if (!spellHasAvailableSpend(input.input.state, actor, input.invocation)) {
     return invalidResult(
       input.input.state,
       "staleSubject",
@@ -660,17 +660,20 @@ function resolveGrantedAlternateActionCost(
     subject.actorId,
   );
   const resourced = Match.value(input.invocation.resource).pipe(
-    Match.when({ tag: "spellAccessFreeCast" }, ({ resourcePoolRef }) =>
-      spendSpellAccessFreeCastResource(
-        {
-          ...afterPriorConcentration,
-          currentTurnResources: spent.success,
-        },
-        subject.actorId,
-        resourcePoolRef,
-        input.invocation,
-        input.input.state,
-      ),
+    Match.whenOr(
+      { tag: "spellAccessFreeCast" },
+      { tag: "heldItemCharges" },
+      (resource) =>
+        spendSpellAccessResource(
+          {
+            ...afterPriorConcentration,
+            currentTurnResources: spent.success,
+          },
+          subject.actorId,
+          resource,
+          input.invocation,
+          input.input.state,
+        ),
     ),
     Match.when({ tag: "spellSlot" }, (slot) => {
       const slotTurnResources = markSpellSlotExpendedThisTurn(

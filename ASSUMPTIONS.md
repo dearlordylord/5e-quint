@@ -2000,6 +2000,13 @@ drank the potion and was also blessed adds one d4, not two, and the other
 effect goes on when one ends. The potion's effect has no caster and no
 Concentration, and lasts as long as the potion says.
 
+A Potion of Speed counts as one more casting of Haste in the same way: with
+both, Speed doubles once, Armor Class rises by 2, and the creature gets one
+additional action a turn. If the spell ends first, its lethargy still comes. A
+Potion of Growth or Diminution counts as one more casting of Enlarge/Reduce, so
+it replaces a size change the creature is already under (A49), and ends the
+Concentration that kept that one going.
+
 The engine doesn't mix potions. A creature that drinks a second potion while
 the first still works gets both effects as written; the table rolls on the
 Potion Miscibility table and applies its result. The GM settles the damage type
@@ -2009,7 +2016,8 @@ drinks it.
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
 Effects": "the effects of the same spell cast multiple times don't combine."
 The rules don't say whether an item that gives a spell's effect without casting
-it counts. `magic-items.md`, "Potions": "When a character mixes two potions
+it counts. "Potion of Speed" leaves out the lethargy "that typically occurs when
+the effect ends" for its own effect only. `magic-items.md`, "Potions": "When a character mixes two potions
 together, roll on the Potion Miscibility table." "Potion of Resistance": "The
 GM chooses the type or determines it randomly".
 
@@ -2328,3 +2336,84 @@ name one.
 [Pack's move](packages/battle-runtime/src/battle-reducer/caster-move-reposition.ts) ·
 [Save and damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Advantage near the pack](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts).
+
+## A138: A Potion of Poison is damage from whoever gives it, and what outlasts a battle is the table's
+
+**Assumption:** A creature that swallows a Potion of Poison takes all of its
+damage, whether its saving throw succeeds or fails: the save decides only the
+Poisoned condition. The damage comes first, so a creature it kills makes no
+save.
+
+- A creature that gives the potion to another one deals that damage and forces
+  that save. Damaging a creature it charmed can end the charm, for example. A
+  creature that drinks the potion by itself is damaged by no creature.
+- The engine offers no Reaction to this damage.
+- What the potion passes for before somebody swallows it is left to the table.
+
+Two effects of the other potions happen outside a battle, and the table applies
+them. An Elixir of Health cures "all magical contagions", which the engine
+doesn't record. For the 24 hours after a Potion of Vitality, the table enters
+the highest number for each Hit Point Die the creature spends on a Short Rest.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Potion of
+Poison": "you take 4d6 Poison damage and must succeed on a DC 13 Constitution
+saving throw or have the Poisoned condition for 1 hour." "Elixir of Health":
+"you are cured of all magical contagions." "Potion of Vitality": "For the next
+24 hours, you regain the maximum number of Hit Points for any Hit Point Die you
+spend." The rules don't say which creature deals the damage of a potion that
+one creature administers to another.
+
+[Poison](packages/battle-runtime/src/battle-reducer/held-potion-poison.ts) ·
+[Admission](packages/battle-runtime/src/procedure-admission/held-consumable.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/owned-poison-potion-core.qnt).
+
+## A151: A spell that takes a wand's last charge is finished before the wand's d20 is rolled
+
+**Assumption:** When a creature casts a spell with an item's last charge, the
+spell runs to its end first, with every Reaction to it. Then the creature rolls
+for the item, and the current turn doesn't end until it has, even when the turn
+is another creature's. A 1 destroys the item and changes nothing about the
+spell: a Readied spell is still released, and an effect that lasts goes on. The
+roll needs no action, so it is still made for a creature that can no longer act
+or that its own spell killed. That creature's turn is over, so the roll then
+comes before the next creature's turn ends.
+
+A spell from an item has no components, so nobody can take the Reaction of
+Counterspell when it is cast. A Reaction with another trigger, such as Shield
+against Magic Missile, answers it as usual.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Wand of
+Fireballs": "If you expend the wand's last charge, roll 1d20. On a 1, the wand
+crumbles into ashes and is destroyed." It doesn't say whether that comes before
+the spell's effect. "Spells Cast from Items": the spell "requires no components
+unless the item's description notes otherwise." `.references/srd-5.2.1/spells.md`,
+"Counterspell": the Reaction is taken "when you see a creature within 60 feet of
+yourself casting a spell with Verbal, Somatic, or Material components".
+
+[Roll](packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts) ·
+[Charges](packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt).
+
+## A156: A spell from an item uses the best of its holder's spellcasting abilities
+
+**Assumption:** When a creature with more than one spellcasting ability casts a
+spell from an item that uses its own, the engine takes the ability with the
+highest modifier and asks nothing. Every spellcasting ability it has counts:
+those of its classes, of Magic Initiate and of a species trait. A creature with
+none uses +0.
+
+An item that prints a save DC, a Cone or a list of options changes the spell for
+as long as it lasts. A creature frightened by a Wand of Fear repeats its save
+against DC 15, whatever the holder's own spell save DC is.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Spells Cast from
+Items": "If the user has more than one spellcasting ability, the user chooses
+which one to use with the item. If the user doesn't have a spellcasting ability,
+their spellcasting ability modifier is +0 for the item". A higher modifier is
+never a worse choice for the spells these items cast. "Wand of Fear": "you can
+cast one of the spells (save DC 15) on the following table from it", with
+"_Command_ (flee or grovel only)" and "_Fear_ (60-foot Cone)".
+
+[Ability](packages/character-battle-runtime/src/battle-character-build-projection.ts) ·
+[Item's changes](packages/battle-runtime/src/held-item-spell-access.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt).

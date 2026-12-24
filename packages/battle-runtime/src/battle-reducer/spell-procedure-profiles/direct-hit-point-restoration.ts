@@ -1072,7 +1072,11 @@ function spellSlotHealingModifierAmount(
   invocation: DirectHitPointRestorationResolveInput["invocation"],
 ): number {
   const actor = state.combatants.get(actorId);
-  if (actor?.origin.kind !== "character") {
+  // A spell cast from an item expends its charges, not a Spell Slot.
+  if (
+    actor?.origin.kind !== "character" ||
+    invocation.resource.tag === "heldItemCharges"
+  ) {
     return 0;
   }
   const castLevel = Match.value(invocation.resource).pipe(

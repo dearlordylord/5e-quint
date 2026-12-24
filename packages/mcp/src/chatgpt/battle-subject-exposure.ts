@@ -54,6 +54,7 @@ export const BATTLE_SUBJECT_EXPOSURE = {
   "monkFocusOption.stepOfTheWind.freeDash": tool("dash"),
   "runtimeCommand.consumeHeldPotion": tool("activate_held_magic_item"),
   "runtimeCommand.activateHeldItemCharge": tool("activate_held_magic_item"),
+  "runtimeCommand.rollHeldItemDestruction": tool("activate_held_magic_item"),
   "runtimeCommand.startSpellCasting": tool("cast_spell"),
   "runtimeCommand.continueSpellCasting": tool("cast_spell"),
   "runtimeCommand.castTriggeredReactionSpell": tool("cast_spell"),

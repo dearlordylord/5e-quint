@@ -200,6 +200,10 @@ import {
   actsWithPendingDirectedMove,
   designateDirectedMoveActs,
 } from "./directed-move-discovery.ts";
+import {
+  actsWithOwedDestructionRolls,
+  destructionRollActs,
+} from "./held-item-spell-destruction.ts";
 import { boundFixedCostMovementReplacementEffect } from "./spell-modifier-binding.ts";
 import {
   canonicalHeldObjectIdsForActor,
@@ -316,13 +320,13 @@ function discoverBattleActCandidatesInternal(
       participantTakesNoTurns(state, actorId) &&
       endTurnAdvance(state).tag === "noLivingParticipant"
     ) {
-      return [];
+      return destructionRollActs(state);
     }
     if (state.currentTurnStart !== "started") {
-      return [startTurnAct(actorId)];
+      return [startTurnAct(actorId), ...destructionRollActs(state)];
     }
   }
-  return discoverBattleActsWithoutRouteEvents(
+  const acts = discoverBattleActsWithoutRouteEvents(
     state,
     executionRegistry,
     includeReady,
@@ -330,6 +334,10 @@ function discoverBattleActCandidatesInternal(
   ).filter(
     ({ subject }) => awayFromBattlefieldSubjectIssue(state, subject) === null,
   );
+  return state.interruptStack.length > 0 ||
+    state.subjectResolutionPhase.kind === "subjectContinuation"
+    ? acts
+    : actsWithOwedDestructionRolls(state, actorId, acts);
 }
 
 /** The act of a current frame that resolves on its own, resuming no procedure. */

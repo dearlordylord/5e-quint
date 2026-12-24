@@ -9,6 +9,8 @@ import {
   traceActivationCost,
   traceActivationResource,
   traceConsumableEffectsMagicItem,
+  traceConsumablePoisonMagicItem,
+  traceConsumableRestorationMagicItem,
   traceResetCadence,
 } from "./tracer-activated-abilities.ts";
 import { idGen } from "./tracer-rule-labels.ts";
@@ -37,6 +39,98 @@ describe("Surface activated-ability tracing", () => {
       "bonus_action_quota",
     ]);
     expect(edges).toHaveLength(2);
+  });
+
+  const potionUse = {
+    activationCost: { kind: "bonus_action" },
+    recipient: {
+      kind: "drink_or_administer",
+      administerRangeFeet: 5,
+      requirement: "swallow",
+    },
+  } as const;
+  const hours = (amount: number) =>
+    ({ kind: "timed", value: { amount, unit: "hour" } }) as const;
+
+  test("traces what a used up item ends", () => {
+    const { nodes, edges } = traceState();
+
+    const procedure = traceConsumableRestorationMagicItem(
+      {
+        family: "consumable_restoration",
+        ...potionUse,
+        effects: [
+          { kind: "cure_magical_contagions" },
+          { kind: "remove_condition", condition: ["blinded", "poisoned"] },
+          { kind: "remove_exhaustion", levels: "all" },
+          { kind: "maximize_hit_point_dice", duration: hours(24) },
+        ],
+      },
+      nodes,
+      edges,
+      idGen(),
+    );
+
+    const effects = nodes.filter(({ category }) => category === "effect");
+    expect(effects.map(({ label }) => label)).toEqual([
+      "cure_magical_contagions",
+      "remove_condition\nblinded, poisoned",
+      "remove_exhaustion\nall levels",
+      "maximize_hit_point_dice\nmost HP from each die spent",
+    ]);
+    for (const { id } of effects)
+      expect(edges).toContainEqual({
+        from: procedure,
+        to: id,
+        relation: "applies",
+      });
+    expect(edges.filter(({ from }) => from === effects[3]?.id)).toHaveLength(1);
+  });
+
+  test("traces a poison's damage, its save and what a failure does", () => {
+    const { nodes, edges } = traceState();
+
+    const procedure = traceConsumablePoisonMagicItem(
+      {
+        family: "consumable_poison",
+        ...potionUse,
+        damage: {
+          amount: { kind: "fixed", expr: { dice: 4, dieSize: 6 } },
+          damageType: "poison",
+        },
+        savingThrow: {
+          ability: "con",
+          dc: { kind: "fixed", dc: 13 },
+          onFail: {
+            kind: "apply_condition",
+            condition: "poisoned",
+            duration: hours(1),
+          },
+        },
+      },
+      nodes,
+      edges,
+      idGen(),
+    );
+
+    const labelled = (label: string) =>
+      nodes.find((node) => node.label === label)?.id;
+    const save = labelled("save_gate\nCON save DC 13");
+    expect(edges).toEqual(
+      expect.arrayContaining([
+        {
+          from: procedure,
+          to: labelled("damage\n4d6 poison"),
+          relation: "applies",
+        },
+        { from: procedure, to: save, relation: "applies" },
+        {
+          from: save,
+          to: labelled("apply_condition\npoisoned"),
+          relation: "branches_on_fail",
+        },
+      ]),
+    );
   });
 
   test("traces what a used up item gives and for how long", () => {
@@ -71,6 +165,16 @@ describe("Surface activated-ability tracing", () => {
             },
           },
           { kind: "effect_of_spell", spellId: unitId("bless") },
+          {
+            kind: "effect_of_spell",
+            spellId: unitId("enlarge_reduce"),
+            modeId: "reduce",
+          },
+          {
+            kind: "effect_of_spell",
+            spellId: unitId("haste"),
+            aftermath: "none",
+          },
           { kind: "apply_condition", condition: "invisible" },
           {
             kind: "grant_speed",
@@ -102,6 +206,8 @@ describe("Surface activated-ability tracing", () => {
       "grant_resistance\nall damage",
       "grant_resistance\none of cold, fire",
       "effect_of_spell\nbless",
+      "effect_of_spell\nenlarge_reduce, reduce",
+      "effect_of_spell\nhaste, nothing as it ends",
       "apply_condition\ninvisible",
       "grant_speed\nclimb equal to Speed",
       "modify_roll_advantage\nadvantage on athletics checks to climb",
@@ -121,6 +227,39 @@ describe("Surface activated-ability tracing", () => {
       edges.filter(({ from }) => from === procedure?.id).map((e) => e.relation),
     ).toEqual(
       expect.arrayContaining([...effects.map(() => "applies"), "grants"]),
+    );
+  });
+
+  test("traces a duration that is rolled", () => {
+    const { nodes, edges } = traceState();
+
+    const procedure = traceConsumableEffectsMagicItem(
+      {
+        family: "consumable_effects",
+        ...potionUse,
+        duration: {
+          kind: "rolled_time",
+          amount: { dice: 1, dieSize: 4 },
+          unit: "hour",
+        },
+        effects: [{ kind: "apply_condition", condition: "invisible" }],
+      },
+      nodes,
+      edges,
+      idGen(),
+    );
+
+    const lasting = nodes.filter(({ category }) => category === "lifecycle");
+    expect(lasting).toMatchObject([
+      { atomKind: "persist" },
+      { atomKind: "expire", label: "expire\n1d4 hours" },
+    ]);
+    const [persist, expire] = lasting;
+    expect(edges).toEqual(
+      expect.arrayContaining([
+        { from: procedure, to: persist?.id, relation: "grants" },
+        { from: persist?.id, to: expire?.id, relation: "persists_until" },
+      ]),
     );
   });
 

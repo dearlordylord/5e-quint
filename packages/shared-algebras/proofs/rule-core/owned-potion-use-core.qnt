@@ -1,7 +1,9 @@
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.owned-consumable-healing
 // UNIT-PROFILE-COVERAGE: qnt-owner magic-item.owned-consumable-effects
+// UNIT-PROFILE-COVERAGE: qnt-owner magic-item.owned-consumable-restoration
+// UNIT-PROFILE-COVERAGE: qnt-owner magic-item.owned-consumable-poison
 // -*- mode: Bluespec; -*-
-// KERNEL-COVERAGE: qnt-owner BATTLE.ITEM.OWNED_CONSUMABLE_HEALING BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS
+// KERNEL-COVERAGE: qnt-owner BATTLE.ITEM.OWNED_CONSUMABLE_HEALING BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION BATTLE.ITEM.OWNED_CONSUMABLE_POISON
 
 // RAW trace:
 // - .references/srd-5.2.1/magic-items.md#Potions: "Drinking a potion or

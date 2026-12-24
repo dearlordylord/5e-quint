@@ -1,0 +1,33 @@
+{
+  "destruction": {
+    "kind": "permanent_on_empty"
+  },
+  "id": "magic_item_potion_of_healing_superior",
+  "kind": "magic_item",
+  "mechanics": {
+    "activationCost": {
+      "kind": "bonus_action"
+    },
+    "amount": {
+      "expr": {
+        "dice": 8,
+        "dieSize": 4,
+        "flat": 8
+      },
+      "kind": "fixed"
+    },
+    "family": "consumable_healing",
+    "recipient": {
+      "administerRangeFeet": 5,
+      "kind": "drink_or_administer",
+      "requirement": "swallow"
+    }
+  },
+  "name": "Potion of Healing (superior)",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "magic-items.md#Potions of Healing"
+  },
+  "rarity": "rare",
+  "requiresAttunement": false
+}

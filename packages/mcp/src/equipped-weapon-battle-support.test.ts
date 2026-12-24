@@ -728,6 +728,9 @@ test("a held copy blocks a two-handed grip and keeps its own charges through Bat
       const { origin: openingOrigin } = combatant;
       const pool = openingOrigin.heldItemChargePool;
       assert(pool !== undefined);
+      const { mechanics, disposition } = pool;
+      assert(mechanics.family === "shared_charge_pool");
+      assert(disposition.kind === "live");
       const wrongCopies = [sibling, decodeOwnedItemId("copy:unowned")].map(
         (instanceId) => ({
           origin: {
@@ -748,11 +751,12 @@ test("a held copy blocks a two-handed grip and keeps its own charges through Bat
         },
         {
           ...pool,
+          disposition,
           mechanics: {
-            ...pool.mechanics,
+            ...mechanics,
             pool: {
-              ...pool.mechanics.pool,
-              cap: { ...pool.mechanics.pool.cap, uses: 5 },
+              ...mechanics.pool,
+              cap: { ...mechanics.pool.cap, uses: 5 },
             },
           },
         },

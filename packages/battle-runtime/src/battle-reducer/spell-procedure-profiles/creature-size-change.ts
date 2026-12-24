@@ -2,7 +2,7 @@ import { leveledSpellInvocationOptions } from "./profile.ts";
 import { fillsBelongToDeclaredHoles } from "../fill-hole-protocol.ts";
 import { selectSingleSpellTarget } from "../single-spell-target.ts";
 import { openReactionThenResolveWillingTargetSave } from "../willing-target-save-gate.ts";
-import { replaceTargetActiveEffectsEndingDisplacedConcentrations } from "../active-effect-replacement.ts";
+import { battleStateWithCreatureSizeChange } from "../creature-size-change-application.ts";
 import {
   ATTACK_TARGET_HOLE_ID,
   SPELL_CAST_REACTION_FACTS_HOLE_ID,
@@ -63,13 +63,11 @@ import type {
   CreatureSizeIncreaseSpellProcedureExecution,
 } from "../../character-execution.ts";
 import {
-  activeEffectsWithCreatureSizeChangeReplaced,
   CREATURE_SIZE_CHANGE_DAMAGE_DICE,
   CREATURE_SIZE_CHANGE_DAMAGE_DIE_SIZE,
   CREATURE_SIZE_CHANGE_MINIMUM_DAMAGE_TOTAL,
 } from "../creature-size-change-effects.ts";
 import { breakBattleConcentration } from "../damage-apply.ts";
-import { allocateBattleEffectExecutionRefForCreature } from "../../effect-execution-ref.ts";
 
 import {
   invalidResult,
@@ -308,16 +306,30 @@ function creatureSizeChangeIssue<Procedure extends CreatureSizeChangeProcedure>(
 
 function creatureSizeChangeModeDirections(
   phase: CreatureSizeChangeSaveGate | undefined,
+  modeId?: string,
 ): ReadonlySet<CreatureSizeChangeDirection> {
   return new Set(
     phase?.onFail.kind === "choose_effect_mode"
-      ? phase.onFail.options.flatMap((option) =>
-          option.effects.flatMap((effect) =>
-            effect.kind === "modify_size_category" ? [effect.direction] : [],
-          ),
-        )
+      ? phase.onFail.options
+          .filter(({ id }) => modeId === undefined || id === modeId)
+          .flatMap((option) =>
+            option.effects.flatMap((effect) =>
+              effect.kind === "modify_size_category" ? [effect.direction] : [],
+            ),
+          )
       : [],
   );
+}
+
+/** Which way one mode of a size-changing spell changes its target's size. */
+export function creatureSizeChangeDirectionOfMode(
+  mechanics: SpellMechanicsAdmissionSource["mechanics"],
+  modeId: string,
+): CreatureSizeChangeDirection | undefined {
+  if (!creatureSizeChangeRepresentation(mechanics)) return undefined;
+  const { phase } = creatureSizeChangePhaseSelection(mechanics);
+  const [direction] = creatureSizeChangeModeDirections(phase, modeId);
+  return direction;
 }
 
 function creatureSizeChangeTargetSelection(
@@ -1555,31 +1567,11 @@ function applyCreatureSizeChangeEffect(
     invocation.activeEffect,
     metamagicApplications,
   );
-  const target = state.combatants.get(targetId);
-  if (target === undefined) return state;
-  const allocation = allocateBattleEffectExecutionRefForCreature({
-    owner: target,
-  });
-  const nextEffect = {
+  return battleStateWithCreatureSizeChange(state, targetId, {
     ...activeEffect,
-    effectRef: allocation.effectRef,
     sourceProcedureRef: invocation.sourceProcedureRef,
     sourceCombatantId: actorId,
-  } as const;
-  const replacement = activeEffectsWithCreatureSizeChangeReplaced(
-    allocation.owner.activeEffects,
-    nextEffect,
-  );
-  const allocatedState = {
-    ...state,
-    combatants: new Map(state.combatants).set(targetId, allocation.owner),
-  };
-  return replaceTargetActiveEffectsEndingDisplacedConcentrations(
-    allocatedState,
-    targetId,
-    replacement.activeEffects,
-    replacement.displacedEffects,
-  );
+  });
 }
 
 function creatureSizeChangeEffectWithMetamagic(
