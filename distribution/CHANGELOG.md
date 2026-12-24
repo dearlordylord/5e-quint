@@ -2,6 +2,13 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: a level gain that takes a Bard, Cleric, Druid or Sorcerer to class
+  level 4 or 10 names the cantrip it learns in the new
+  `preparedSpellcasting.gainedCantrips`, as creation does. A wrong count, a
+  cantrip off the class list or one already known fails with
+  `invalidListPreparedCantripGainCount`, `invalidListPreparedCantripChoice` or
+  `duplicateListPreparedCantripSelection`.
+
 - A Fighter's Second Wind uses spent in a battle now stay spent afterwards.
   Settling a battle, and `end_battle`, report them in `resourceExpenditures`, a
   Fighter's sheet resources and `list_characters` show them, and the next battle

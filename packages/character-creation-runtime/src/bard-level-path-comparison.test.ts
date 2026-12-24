@@ -3,6 +3,7 @@ import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
+  bardCantrips,
   bardExpertise,
   bardLevelPathScenario as bard,
   bardLevelTenSwap as levelTenSwap,
@@ -79,19 +80,6 @@ const bardTenWith = (
     },
   }) satisfies ClassLevelPathScenario;
 
-function withoutCantripGain(
-  scenario: ReturnType<typeof bardTenWith>,
-): ClassLevelPathScenario {
-  const levelTen = scenario.levels[10];
-  return {
-    ...scenario,
-    levels: {
-      ...scenario.levels,
-      10: { ...levelTen, choices: [levelTen.choices[0]] },
-    },
-  };
-}
-
 describe("Bard 9: direct creation matches advancing from 8", () => {
   test("both paths agree with each other and the class table, before and after retain/restore", () => {
     expectClassLevelPathsAgree(bard, unitLibrary, 9);
@@ -124,18 +112,64 @@ describe("Bard 10 direct creation: Magical Secrets", () => {
     expectClassLevelPathsAgree(bardThroughTen, unitLibrary, 10);
   });
 
+  test.each([
+    {
+      gain: "no cantrip",
+      optionIds: [],
+      failure: {
+        code: "invalidListPreparedCantripGainCount",
+        expectedGains: 1,
+        actualGains: 0,
+      },
+      creationCode: "tooFewChoices",
+    },
+    {
+      gain: "two cantrips",
+      optionIds: ["mage_hand", "prestidigitation"],
+      failure: {
+        code: "invalidListPreparedCantripGainCount",
+        expectedGains: 1,
+        actualGains: 2,
+      },
+      creationCode: "tooManyChoices",
+    },
+    {
+      gain: "a cantrip it already knows",
+      optionIds: ["light"],
+      failure: {
+        code: "duplicateListPreparedCantripSelection",
+        cantripId: "light",
+      },
+      creationCode: "invalidChoice",
+    },
+    {
+      gain: "a cantrip outside the Bard list",
+      optionIds: ["eldritch_blast"],
+      failure: {
+        code: "invalidListPreparedCantripChoice",
+        cantripId: "eldritch_blast",
+      },
+      creationCode: "invalidChoice",
+    },
+  ])(
+    "both paths reject $gain at 10, keep the level-9 sheet, and accept a retry",
+    ({ optionIds, failure, creationCode }) => {
+      expectInvalidDecisionRejected(bardThroughTen, unitLibrary, {
+        level: 10,
+        decision: bardCantrips(optionIds),
+        failure,
+        creationFailure: { tag: "illegalFill", code: creationCode },
+      });
+    },
+  );
+
   test.each(["fireball", "cone_of_cold"])(
     "prepares %s and Revivify as Bard spells, matching advancement",
     (gainedSpell) => {
       const scenario = bardTenWith(gainedSpell);
       const direct = createClassLevelPathBuild(scenario, unitLibrary, 10);
       const advanced = Result.getOrThrow(
-        advanceClassLevelPathBuild(
-          withoutCantripGain(scenario),
-          unitLibrary,
-          advancedToNine(),
-          10,
-        ),
+        advanceClassLevelPathBuild(scenario, unitLibrary, advancedToNine(), 10),
       );
       const restored = Result.getOrThrow(
         restoreCharacterBuild({
