@@ -51,6 +51,18 @@
   Total Cover for a ray, and then refused every roll. The target is now refused
   as it is named, and its question stays open. A ray aimed at a familiar that an
   earlier ray dropped is lost, and the spell goes on; that damage was refused.
+- Fixed: a battle could get stuck when Command or Dissonant Whispers made a
+  creature move that had less room than its Speed, or none. Where the question has
+  the new `acceptsNotTaken`, `{kind: "notTaken", holeId}` says that the creature has
+  nowhere to go. A shorter flight from Command says so with the new
+  `compelledFlee.canGoNoFarther`.
+- Breaking: Fear, Turn Undead and Command now always ask for the route of a creature
+  that can move, on both tool sets. Starting that act without a route no longer means
+  that the creature has nowhere to go; `notTaken` does. The question names the field
+  the route needs in the new `compelledRoute`.
+- Fixed: Spiritual Weapon can appear or move without an attack: answer its target
+  question with `notTaken`. The spell or its Bonus Action is spent.
+- Fixed: Disperse Cloudkill takes `notStrong` as an answer, and the fog stays.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.

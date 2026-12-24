@@ -14,6 +14,7 @@ import {
   resolveLocalSchemaReference,
 } from "../json-schema-sharing.ts";
 import { frightenedSourceInputInstructions } from "./frightened-source-input-instructions.ts";
+import { notTakenInputSchemas } from "./not-taken-input-schema.ts";
 import { tableFactInputInstructions } from "./table-fact-input-instructions.ts";
 import { targetSightInstructions } from "./target-sight-input-instructions.ts";
 import { targetInputSchemas } from "./battle-target-input-schema.ts";
@@ -383,9 +384,12 @@ export function battleInputGuidance(hole: BattleHole) {
       ? targetInputSchemas(members, hole, canonicalDefinitions)
       : { members, definitions: canonicalDefinitions, distanceFirst: false };
   const { members: requestedMembers, definitions, distanceFirst } = target;
-  const narrowed = requestedMembers.map((requested) =>
-    narrowRequestedFill(requested, hole, definitions, requestedRelationship),
-  );
+  const narrowed = [
+    ...requestedMembers.map((requested) =>
+      narrowRequestedFill(requested, hole, definitions, requestedRelationship),
+    ),
+    ...notTakenInputSchemas(hole),
+  ];
   return [
     {
       holeId: hole.holeId,

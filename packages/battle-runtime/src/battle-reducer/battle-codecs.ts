@@ -558,6 +558,13 @@ const BattleMovementHoleCommonSchema = {
     }),
   ),
   frightenedSourceIds: Schema.optionalKey(Schema.NonEmptyArray(CombatantId)),
+  compelledRoute: Schema.optionalKey(
+    Schema.Struct({
+      sourceId: CombatantId,
+      fact: Schema.Literals(["compelledApproach", "compelledFlee"]),
+    }),
+  ),
+  acceptsNotTaken: Schema.optionalKey(Schema.Literal(true)),
 } as const;
 
 // Effect Schema infers branded ids as their encoded string representation;
@@ -3560,6 +3567,7 @@ const BattleHolePayloadMembers = [
       }),
     ),
     targetSightRequest: Schema.optionalKey(BattleTargetSightRequestSchema),
+    acceptsNotTaken: Schema.optionalKey(Schema.Literal(true)),
     visibleSecondaryDamageTargetRequest: Schema.optionalKey(
       VisibleSecondaryDamageTargetRequest,
     ),
@@ -5781,6 +5789,7 @@ type BattleOrdinaryMovementFillValueEncoded =
     };
     readonly compelledFlee?: {
       readonly kind: "compelledFleeFastestAvailableRouteAwayFromSource";
+      readonly canGoNoFarther?: true;
     };
     readonly directedMove?: {
       readonly kind: "directedMoveSafestRouteInDirection";
@@ -6721,6 +6730,10 @@ type BattleFillEncoded =
       };
     }
   | {
+      readonly kind: "notTaken";
+      readonly holeId: string;
+    }
+  | {
       readonly kind: "compelledDropPosition";
       readonly holeId: string;
       readonly value: {
@@ -7129,6 +7142,7 @@ const BattleOrdinaryMovementFillValueSchema = Schema.Struct({
   compelledFlee: Schema.optionalKey(
     Schema.Struct({
       kind: Schema.Literal("compelledFleeFastestAvailableRouteAwayFromSource"),
+      canGoNoFarther: Schema.optionalKey(Schema.Literal(true)),
     }),
   ),
   directedMove: Schema.optionalKey(
@@ -8063,6 +8077,10 @@ export const BattleFillSchema: Schema.Codec<
       value: Schema.Struct({
         requiresUtilize: Schema.Boolean,
       }),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("notTaken"),
+      holeId: BattleHoleIdSchema,
     }),
     Schema.Struct({
       kind: Schema.Literal("compelledDropPosition"),

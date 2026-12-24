@@ -1917,6 +1917,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    notTaken: account(
+      "continuation",
+      "notTaken",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     weaponDropPosition: account(
       "continuation",
       "weaponDropPosition",

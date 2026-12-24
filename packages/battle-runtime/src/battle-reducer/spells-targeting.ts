@@ -47,6 +47,8 @@ import {
   type BattleTargetSpatialFact,
   type BattleSpellCurseChoiceHole,
   type TargetListSpellInvocation,
+  type BattleFill,
+  type BattleNotTakenFill,
 } from "../battle-state-execution.ts";
 import {
   ATTACK_TARGET_HOLE_ID,
@@ -170,6 +172,28 @@ type ManufacturedMetalObjectTargetFact = Extract<
 >;
 type ObjectLightTargetSize = LightCantripObjectTargetFact["size"];
 
+/** The answer that a spell's attack, which its caster needn't make, isn't made. */
+export function isTargetNotTaken(fill: BattleFill): fill is BattleNotTakenFill {
+  return fill.kind === "notTaken" && fill.holeId === ATTACK_TARGET_HOLE_ID;
+}
+
+function spellTargetFactRequest(
+  actorId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+): Pick<
+  BattleTargetChoiceHole,
+  "spellTargetSpatialFactRequest" | "acceptsNotTaken"
+> {
+  if (invocation.procedure === "spatialMeleeSpellAttackProxy") {
+    // SRD 5.2.1 "Spiritual Weapon": "you can immediately make one melee spell
+    // attack against one creature within 5 feet of the force".
+    return { acceptsNotTaken: true };
+  }
+  return invocation.procedure === "fallingCreatureMitigationReaction"
+    ? {}
+    : ordinarySpellTargetSpatialFactRequest(actorId, invocation);
+}
+
 export function spellTargetHole(
   state: BattleState,
   actorId: CombatantId,
@@ -187,10 +211,7 @@ export function spellTargetHole(
     label: `Spell target`,
     procedureRef: invocation.sourceProcedureRef,
     requiresTableSpatialFact: true,
-    ...(invocation.procedure === "spatialMeleeSpellAttackProxy" ||
-    invocation.procedure === "fallingCreatureMitigationReaction"
-      ? {}
-      : ordinarySpellTargetSpatialFactRequest(actorId, invocation)),
+    ...spellTargetFactRequest(actorId, invocation),
     ...spellDamageTakenReactionRequestsField(state, {
       casterId: actorId,
       invocation,

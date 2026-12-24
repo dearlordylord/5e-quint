@@ -2273,6 +2273,8 @@ export type BattleCompelledApproachMovementFact = {
  */
 export type BattleCompelledFleeMovementFact = {
   readonly kind: "compelledFleeFastestAvailableRouteAwayFromSource";
+  /** The route ends short of the creature's movement because it can get no farther. */
+  readonly canGoNoFarther?: true;
 };
 /**
  * The table's ruling that the route goes in the designated direction by the
@@ -6505,6 +6507,8 @@ export type BattleTargetChoiceHole = Extract<
     readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
     readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
     readonly targetSightRequest?: BattleTargetSightRequest;
+    /** The attack is optional: `notTaken` says that none is made. */
+    readonly acceptsNotTaken?: true;
     readonly visibleSecondaryDamageTargetRequest?: {
       readonly observerId: CombatantId;
       readonly originalTargetId: CombatantId;
@@ -9742,6 +9746,15 @@ type BattleMovementHoleCommon = {
    * closer to: the movement needs a `frightenedSourceApproaches` fact for each.
    */
   readonly frightenedSourceIds?: ReadonlyNonEmptyArray<CombatantId>;
+  /** The route that an effect makes the mover take, toward or away from its source. */
+  readonly compelledRoute?: BattleCompelledRouteRequest;
+  /** The mover has to go as far as it can: `notTaken` says that it can't move at all. */
+  readonly acceptsNotTaken?: true;
+};
+export type BattleCompelledRouteRequest = {
+  readonly sourceId: CombatantId;
+  /** The field of the movement's value that states the table's ruling on the route. */
+  readonly fact: "compelledApproach" | "compelledFlee";
 };
 export type BattleMovementHole = BattleMovementHoleCommon &
   (
@@ -10391,6 +10404,15 @@ export type BattleBrutalStrikeForcefulBlowMovementFill = {
   readonly holeId: BattleHoleId;
   readonly value: BattleBrutalStrikeForcefulBlowMovementFillValue;
 };
+/**
+ * The move or the attack that the hole asks for isn't taken: a creature that has
+ * to move has nowhere to go, or an attack that a spell allows isn't made. Only a
+ * hole with `acceptsNotTaken` takes this answer.
+ */
+export type BattleNotTakenFill = {
+  readonly kind: "notTaken";
+  readonly holeId: BattleHoleId;
+};
 export type BattleFill =
   | {
       readonly kind: "fallDamageLanding";
@@ -10566,6 +10588,7 @@ export type BattleFill =
       readonly holeId: BattleHoleId;
       readonly value: ObjectInteractionRuling;
     }
+  | BattleNotTakenFill
   | {
       readonly kind: "compelledDropPosition";
       readonly holeId: BattleHoleId;

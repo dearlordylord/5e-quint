@@ -249,6 +249,7 @@ import {
   selectedAttackRollMissToHitReplacement,
 } from "./statblock-attacks.ts";
 import {
+  isTargetNotTaken,
   spatialMeleeSpellAttackProxyPositionHole,
   spatialMeleeSpellAttackProxyPositionInvalidReason,
   spellTargetInterdictionRequests,
@@ -2343,6 +2344,90 @@ function spellDamageOnlyFillsReceived(
   );
 }
 
+/**
+ * A spell attack whose target isn't named: the question for it, or the end of an
+ * act whose optional attack isn't made.
+ */
+function resolveSpellAttackWithoutTarget(cast: {
+  readonly act: SpellActInternalInput;
+  readonly castingState: BattleState;
+  readonly invocation: SharedSpellAttackDamageInvocation;
+  readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly actionCostOverride: "magicAction" | "bonusAction" | undefined;
+  readonly metamagicApplications:
+    | readonly SpellMetamagicApplicationFact[]
+    | undefined;
+}): BattleResolutionResult {
+  const { act, castingState, invocation } = cast;
+  if (
+    invocation.procedure === "spatialMeleeSpellAttackProxy" &&
+    act.fills.some(isTargetNotTaken)
+  ) {
+    return resolveSpectralForceWithoutAttack({ ...cast, invocation });
+  }
+  return needsHolesResult(castingState, act.subject, [
+    spellTargetHole(castingState, act.subject.actorId, invocation),
+    ...((invocation.procedure === "heldLightHurl" ||
+      invocation.procedure === "spellAttackDamage") &&
+    invocation.targeting.kind === "singleCreatureOrObject"
+      ? [spellObjectTargetHole(act.subject.actorId, invocation)]
+      : []),
+  ]);
+}
+
+/**
+ * The force appears or moves and attacks nobody. Its caster "can" attack (SRD
+ * 5.2.1 "Spiritual Weapon"), so the spell is cast and paid for all the same.
+ */
+function resolveSpectralForceWithoutAttack({
+  act,
+  castingState,
+  invocation,
+  fillSet,
+  actionCostOverride,
+  metamagicApplications,
+}: Parameters<typeof resolveSpellAttackWithoutTarget>[0] & {
+  readonly invocation: Extract<
+    SharedSpellAttackDamageInvocation,
+    { readonly procedure: "spatialMeleeSpellAttackProxy" }
+  >;
+}): BattleResolutionResult {
+  const { actorId } = act.subject;
+  const spellCastReactionWindow = spellInvocationIsSpellcasting(invocation)
+    ? maybeOpenSpellCastInterruptWindow(
+        castingState,
+        spellCastInterruptFrame({
+          casterId: actorId,
+          invocation,
+          targetIds: [],
+          reactionSpellTargetFacts: fillSet.reactionSpellTargetFacts,
+          castingResource: spellCastingTimeResourceForSpellCast({
+            invocation,
+            ...optionalProperty("actionCostOverride", actionCostOverride),
+          }),
+          ...spellCastMetamagicApplicationsInput(metamagicApplications ?? []),
+          continuation: spellReplayContinuation(act),
+        }),
+        act,
+      )
+    : null;
+  return (
+    spellCastReactionWindow ??
+    spendSpellActResolutionResources({
+      state: castingState,
+      actorId,
+      invocation,
+      errorState: act.state,
+      ...optionalProperty("actionCostOverride", actionCostOverride),
+      ...optionalProperty("metamagicApplications", metamagicApplications),
+      ...optionalProperty(
+        "spatialMeleeSpellAttackProxyPosition",
+        fillSet.spatialMeleeSpellAttackProxyPosition,
+      ),
+    })
+  );
+}
+
 function resolveSpellActInternal(
   unresolvedInput: SpellActInternalInput,
   executionRegistry: SpellProcedureExecutionRegistry,
@@ -2744,14 +2829,14 @@ function resolveSpellActInternal(
   }
   /* v8 ignore stop -- @preserve */
   if (fillSet.targetId == null && fillSet.objectTarget === undefined) {
-    return needsHolesResult(castingState, input.subject, [
-      spellTargetHole(castingState, subject.actorId, invocationForResolution),
-      ...((invocationForResolution.procedure === "heldLightHurl" ||
-        invocationForResolution.procedure === "spellAttackDamage") &&
-      invocationForResolution.targeting.kind === "singleCreatureOrObject"
-        ? [spellObjectTargetHole(subject.actorId, invocationForResolution)]
-        : []),
-    ]);
+    return resolveSpellAttackWithoutTarget({
+      act: input,
+      castingState,
+      invocation: invocationForResolution,
+      fillSet,
+      actionCostOverride: options.actionCostOverride,
+      metamagicApplications: metamagicApplicationsForResolution,
+    });
   }
   const objectTarget = fillSet.objectTarget;
   if (objectTarget !== undefined) {

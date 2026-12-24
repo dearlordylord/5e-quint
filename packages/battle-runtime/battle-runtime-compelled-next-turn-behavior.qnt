@@ -54,8 +54,9 @@ module battleRuntimeCompelledNextTurnBehavior {
     hasMovementAvailable: bool,
     movementCanBeSpent: bool,
     movedWithinRequiredDistance: bool,
+    hasNowhereToGo: bool,
   ): CompelledApproachOutcome =
-    if (not(hasMovementAvailable))
+    if (not(hasMovementAvailable) or hasNowhereToGo)
       CompelledApproachNoMovement
     else if (not(movementCanBeSpent))
       CompelledApproachMovementRejected
@@ -64,16 +65,22 @@ module battleRuntimeCompelledNextTurnBehavior {
     else
       CompelledApproachMovementContinues
 
+  // `canGoNoFarther` is the table's ruling that the route ends where it does.
+  // With no cost the creature has nowhere to go and stays where it is.
   pure def compelledFleeOutcome(
     hasMovementAvailable: bool,
     movementCost: int,
     movementRemaining: int,
     movementCanBeSpent: bool,
     opensReaction: bool,
+    canGoNoFarther: bool,
   ): CompelledFleeOutcome =
-    if (not(hasMovementAvailable))
+    if (not(hasMovementAvailable) or (canGoNoFarther and movementCost == 0))
       CompelledFleeNoMovementEndsTurn
-    else if (movementCost != movementRemaining or not(movementCanBeSpent))
+    else if (
+      (movementCost != movementRemaining and not(canGoNoFarther))
+        or not(movementCanBeSpent)
+    )
       CompelledFleeMovementRejected
     else if (opensReaction)
       CompelledFleeReactionContinuation
