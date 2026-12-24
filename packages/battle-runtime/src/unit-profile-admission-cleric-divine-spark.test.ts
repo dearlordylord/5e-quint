@@ -5,6 +5,7 @@ import {
   unitId as parseSharedUnitId,
 } from "@dnd/shared/game-facts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
   DieRollResult,
   PositiveInteger,
@@ -20,6 +21,7 @@ import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-state-execution.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
+import { SpellCombiningKeySchema } from "./procedure-execution/spell-combining-key.ts";
 import {
   attackDamageDispositionFill,
   ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE,
@@ -529,6 +531,96 @@ describe("Cleric Divine Spark", () => {
       requireCombatant(resolved(resolve(session, [...asked, rerolled])), allyId)
         .hp,
     ).toBe(20 - 4);
+  });
+
+  test("refuses an answer to a question the damage doesn't ask", () => {
+    const session = divineSparkBattle();
+    const fills = [
+      ...damageFills(session, "radiantDamage", goblinId, [5]),
+      saveFill(session, goblinId, false),
+    ];
+
+    expect(resolve(session, fills).tag).toBe("resolved");
+    expect(
+      resolve(session, [
+        ...fills,
+        {
+          kind: "rolledDice",
+          holeId: holeId("nobody-asked"),
+          value: rolledDiceGroups([[3]]),
+        },
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      message: "An answer does not match a question the damage asks.",
+    });
+  });
+
+  // spells.md, "Bestow Curse": "The target has Disadvantage on ability checks
+  // and saving throws made with that ability."
+  test.each([
+    ["con", [{ targetId: goblinId, rollMode: "disadvantage" }]],
+    ["wis", []],
+  ] as const)(
+    "tells the save of a target whose %s is cursed what reaches it",
+    (ability, targetRollModes) => {
+      const session = withEffect(divineSparkBattle(), goblinId, {
+        ...CAST_BY_ALLY,
+        kind: "spellCurse",
+        spellCombiningKey: SpellCombiningKeySchema.make("bestow_curse"),
+        curse: { kind: "abilityDisadvantage", ability },
+      });
+      const save = requireHole(
+        pending(
+          resolve(
+            session,
+            damageFills(session, "radiantDamage", goblinId, [4]),
+          ),
+        ),
+        "savingThrowOutcome",
+      );
+
+      expect(save).toMatchObject({ targetRollModes });
+    },
+  );
+
+  test("doesn't offer a dead creature as a target", () => {
+    const session = divineSparkBattle();
+    const goblin = requireCombatant(session.state, goblinId);
+    const withDeadGoblin = withState(session, {
+      ...session.state,
+      combatants: new Map(session.state.combatants).set(
+        goblinId,
+        applyIsolatedHpDamageForTest(goblin, Number(goblin.hp), {
+          deathFailuresAtZeroHp: 1,
+        }),
+      ),
+    });
+
+    expect(targetHole(withDeadGoblin, "restoreHitPoints").choices).toEqual([
+      allyId,
+      resistantId,
+    ]);
+  });
+
+  // spells.md, "Beacon of Hope": "regains the maximum number of Hit Points
+  // possible from any healing."
+  test("counts the healing die as 8 for a creature under Beacon of Hope", () => {
+    const session = divineSparkBattle();
+    const hopeful = withEffect(session, allyId, {
+      ...CAST_BY_ALLY,
+      kind: "hitPointRegainMaximized",
+    });
+    const downed = withDownedAlly(hopeful.state);
+    const healed = resolved(
+      resolve(withState(session, downed), [
+        effectFill(session, "restoreHitPoints"),
+        targetFill(session, divineSparkProcedureRef(session), allyId),
+        rollFill(session, [2]),
+      ]),
+    );
+
+    expect(requireCombatant(healed, allyId).hp).toBe(8 + 3);
   });
 
   test("lets an Orc's Relentless Endurance answer the damage that would drop it", () => {
