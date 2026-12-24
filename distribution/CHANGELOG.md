@@ -36,8 +36,10 @@
   hinders was accepted, and then no saving throw report was, so the cast could
   be neither finished nor cancelled. The answer is now refused as it is given,
   with what is allowed, and a creature in an Antimagic Field is no longer among
-  the `choices`. A chosen creature that the save outcome doesn't name changes
-  nothing, where it refused the outcome before (ASSUMPTIONS A164).
+  the `choices`. A chosen creature that the save outcome doesn't name no longer
+  refuses the outcome. The choice then changes nothing, except that Heightened
+  Spell's creature still has Disadvantage on its later saves against that Grease
+  or Gust of Wind (ASSUMPTIONS A164).
 - Fixed: Spirit Guardians accepted an area of another kind, or a damage type it
   doesn't offer, and then refused every answer to its other question. Each is
   now refused as it is given, and the question stays open.
@@ -76,12 +78,15 @@
   text says which creature and which moment it reports. `discoverBattleActs`
   lists these acts for an SDK host too. The report is also taken before a
   creature follows Command's order.
-- Breaking, on the regular MCP surface: the reports of one standing area about
-  one moment are one act for all the creatures the battle asks the same thing.
-  The act names one creature and lists the others in `otherActorIds`: to report
-  one of those, put its id in place of the first in the subject and in the
-  answer. A ChatGPT host still picks a report by its creature, and
-  `discoverBattleActs` still gives an SDK host one act for each.
+- Breaking, over MCP: the reports of one standing area about one moment are one
+  act for all the creatures the battle asks the same thing. The act names one
+  creature and lists the others in `otherActorIds`: to report one of those, send
+  its id as the subject's `actorId` and as `targetId` in a saving throw's
+  outcome, and leave `effectRef` and `holeId` as they are. A ChatGPT host still
+  picks a report by its creature in `chatGptBattleOperations.acts`, and
+  `discoverBattleActs` still gives an SDK host one act for each. The first
+  question of these acts now has one `holeId` for all the creatures, so an SDK
+  host that keeps questions by `holeId` must keep them by act as well.
 - Breaking, over MCP: `unresolvedInputs` no longer repeats the inputs of acts
   that aren't started, which makes an answer during a battle 15 to 25% shorter.
   Read them in each act's `initialHoles`. It still lists what a started act

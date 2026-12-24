@@ -5,6 +5,7 @@ import {
 import { unitId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
 
+import { paladinPreparedSpellPreference } from "../../character-creation-runtime/src/paladin-level-path-scenario.test-support.ts";
 import { initialProgressionFill } from "../test-support/creation-hole-ids.ts";
 import { createMcpPlaySessionRoot } from "./composition-root.ts";
 import { handleToolCall } from "./server.ts";
@@ -49,6 +50,7 @@ describe("MCP level 9 and 10 Paladin availability", () => {
         unitId("class_paladin"),
         level,
       ),
+      preferredOptionIdsBySource: paladinPreparedSpellPreference,
       standardArrayAssignment: {
         // The default choices raise Strength twice; 20 is its cap.
         str: 13,
@@ -66,7 +68,20 @@ describe("MCP level 9 and 10 Paladin availability", () => {
     });
 
     expect(jsonContentPayload(finalized)).toMatchObject({
-      finalization: { tag: "ready" },
+      finalization: {
+        tag: "ready",
+        build: {
+          spellcasting: {
+            sources: [
+              {
+                preparedSpells: Object.values(
+                  paladinPreparedSpellPreference,
+                ).flat(),
+              },
+            ],
+          },
+        },
+      },
     });
     expect(root.sessionStore.characters.size).toBe(1);
   });
