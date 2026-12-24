@@ -516,7 +516,7 @@ function fighterLevelTwoProgressionFills(): readonly CreationFill[] {
 function unsupportedMixedClassPathFills(): readonly CreationFill[] {
   // One Wizard level more than creation supports.
   return [
-    progressionFill([fighter, ...Array.from({ length: 10 }, () => wizard)]),
+    progressionFill([fighter, ...Array.from({ length: 11 }, () => wizard)]),
   ];
 }
 

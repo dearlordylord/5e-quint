@@ -632,6 +632,7 @@ module characterCreationRuntimeSlice {
       FighterClassUnit,
       WizardClassUnit, WizardClassUnit, WizardClassUnit, WizardClassUnit, WizardClassUnit,
       WizardClassUnit, WizardClassUnit, WizardClassUnit, WizardClassUnit, WizardClassUnit,
+      WizardClassUnit,
     ]
 
   pure def fillIssue(fill: Fill, fillIndex: int, open: Set[HoleId], previousFills: List[Fill]): Set[FillIssue] = {
