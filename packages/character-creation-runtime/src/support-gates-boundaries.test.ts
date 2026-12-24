@@ -52,7 +52,7 @@ import {
 } from "./support-gates.ts";
 
 const DEFAULT_CLASS_FRONTIERS = [
-  ["class_barbarian", 8],
+  ["class_barbarian", 10],
   ["class_bard", 9],
   ["class_cleric", 8],
   ["class_druid", 8],
