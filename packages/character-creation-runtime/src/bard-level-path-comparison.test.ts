@@ -38,8 +38,8 @@ const profileAheadOfBardFrontier = {
   ...CHARACTER_CREATION_SUPPORT_PROFILE,
   progressionCapabilities: {
     ...CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities,
-    singleClassLevelFrontiers:
-      CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.singleClassLevelFrontiers.map(
+    classLevelFrontiers:
+      CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.classLevelFrontiers.map(
         (frontier) =>
           frontier.classUnitId === bard.classUnitId
             ? { ...frontier, throughClassLevel: characterClassLevel(10) }
