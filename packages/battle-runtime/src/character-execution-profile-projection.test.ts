@@ -154,6 +154,10 @@ const UNIT_SUPPORT_EMPTY_CONTEXT_ADDITIONAL_FAILURES = [
     kind: "ongoingFeatureAugment",
   },
   {
+    unitId: unitId("barbarian_primal_knowledge"),
+    kind: "abilityCheckAbilitySubstitution",
+  },
+  {
     unitId: unitId("paladin_aura_expansion"),
     kind: "emanationAuraRadius",
   },

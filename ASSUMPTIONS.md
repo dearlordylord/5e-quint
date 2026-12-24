@@ -3516,3 +3516,28 @@ ends after the last one.
 [What a creature keeps](packages/battle-runtime/src/battle-reducer/battle-departure.ts) ·
 [What the table is told](packages/battle-runtime/src/battle-departure.ts) ·
 [Settlement](packages/mcp/src/character-departure.ts).
+
+## A184: Primal Knowledge's Strength check is answered with a total, and its rerolls keep the roll mode the roll shows
+
+**Assumption:** While Rage is active, a battle check with Acrobatics,
+Intimidation, Perception, Stealth or Survival that uses another ability lists
+Strength beside it, with the roll mode the check has with Strength. The answer is
+the check's total, as for any check, so it doesn't say which ability the roller
+used. When the answer reports its d20 roll and a reroll, the reroll must keep the
+roll mode of the check's own ability if the reported roll shows that mode, and
+otherwise the roll mode of Strength if the reported roll shows that one. Armor
+that gives Disadvantage on Dexterity (Stealth) checks doesn't reach the Strength
+(Stealth) check.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:284`, "Level 3: Primal
+Knowledge": "whenever you make an ability check using one of the following
+skills, you can make it as a Strength check even if it normally uses a different
+ability". `.references/srd-5.2.1/classes.md:246`, "Rage": "You have Advantage on
+Strength checks". `.references/srd-5.2.1/equipment.md:457`: "the wearer has
+Disadvantage on Dexterity (Stealth) checks." The text doesn't say how the choice
+is reported. The table rolls and adds the modifier, so the model takes the
+choice from the roll it reports, as it does for a Grapple target's Strength or
+Dexterity save.
+
+[Offer](packages/battle-runtime/src/battle-reducer/ability-check-ability-substitution.ts) ·
+[Admission](packages/battle-runtime/src/unit-feature-support.ts).

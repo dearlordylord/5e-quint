@@ -159,6 +159,7 @@ import {
   isCharacterBattleCreatureState,
 } from "./creature-state-execution.ts";
 import { conditionShakeTargetChoices } from "./spell-condition-effects-helpers.ts";
+import { abilityCheckAbilitySubstitutionsField } from "./ability-check-ability-substitution.ts";
 import { strengthOrDexteritySavingThrowChoices } from "./saving-throw-modifier-collector.ts";
 import { rolledTurnBehaviorAllowsOnlyOneMeleeAttack } from "./rolled-turn-behavior.ts";
 
@@ -258,6 +259,7 @@ export function skillCheck(
       skill: check.skill,
       dc: hole.dc,
       ...optionalProperty("rollMode", rollMode),
+      ...abilityCheckAbilitySubstitutionsField(state, actorId, check),
       ...abilityCheckD20RollModifierHoleField(
         state,
         state.combatants.get(actorId),
@@ -825,7 +827,7 @@ export function escapeGrappleCheck(
   readonly stateAfterCheck: BattleState;
 } {
   const ability = SKILL_ABILITIES[skill];
-  const { rollMode, stateAfterCheck } = abilityCheckRoll(state, actorId, {
+  const check: SkillAbilityCheckContext = {
     ability,
     skill,
     endingCondition: "grappled",
@@ -833,7 +835,8 @@ export function escapeGrappleCheck(
       ? optionalProperty("grappleRollMode", link.escapeCheckRollMode)
       : {}),
     frightenedRollHoleId: ESCAPE_GRAPPLE_OUTCOME_HOLE_ID,
-  });
+  };
+  const { rollMode, stateAfterCheck } = abilityCheckRoll(state, actorId, check);
   return {
     hole: {
       kind: "grappleOutcome",
@@ -845,6 +848,7 @@ export function escapeGrappleCheck(
       dc: link.escapeDc,
       mode: "escapeCheck",
       ...optionalProperty("rollMode", rollMode),
+      ...abilityCheckAbilitySubstitutionsField(state, actorId, check),
       ...abilityCheckD20RollModifierHoleField(
         state,
         state.combatants.get(actorId),

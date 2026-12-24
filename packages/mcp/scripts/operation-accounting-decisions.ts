@@ -5204,6 +5204,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    abilityCheckAbilitySubstitution: account(
+      "internal",
+      "abilityCheckAbilitySubstitution",
+      at(
+        "packages/battle-runtime/src/battle-reducer/ability-check-ability-substitution.ts",
+        "abilityCheckAbilitySubstitutionsField",
+      ),
+      REASONS.unitFact,
+    ),
     spellSaveProtectedCreatures: account(
       "internal",
       "spellSaveProtectedCreatures",

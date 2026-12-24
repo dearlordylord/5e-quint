@@ -9808,6 +9808,8 @@ export type BattleAbilityCheckHole = {
   readonly skill: Skill;
   readonly dc: DifficultyClass;
   readonly rollMode?: AttackRollMode;
+  /** Other abilities the roller can make the check with instead. */
+  readonly abilitySubstitutions?: ReadonlyNonEmptyArray<BattleAbilityCheckAbilitySubstitution>;
   /** The roll modifier effects that reach this roll, when any does. */
   readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
   /** Another creature makes the check: the fill's fact that it is close enough. */
@@ -9820,6 +9822,16 @@ export type BattleAbilityCheckHole = {
   ];
 } & BattleCheckOrSaveAddedDieHoleOptions &
   BattleAbilityCheckSuccessHoleOptions;
+/**
+ * An ability the roller can make a skill check with instead of the check's
+ * own, the feature that allows it, and the roll mode the check has with it
+ * (SRD 5.2.1 classes.md: Primal Knowledge).
+ */
+export type BattleAbilityCheckAbilitySubstitution = {
+  readonly ability: Ability;
+  readonly rollMode?: AttackRollMode;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+};
 /**
  * What an ability check's hole asks once the check stands successful and a
  * reactor could lower it.
@@ -9902,6 +9914,8 @@ export type BattleGrappleOutcomeHole = {
   | {
       readonly mode: "escapeCheck";
       readonly rollMode?: AttackRollMode;
+      /** Other abilities the roller can make the check with instead. */
+      readonly abilitySubstitutions?: ReadonlyNonEmptyArray<BattleAbilityCheckAbilitySubstitution>;
       /** The roll modifier effects that reach the check, when any does. */
       readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
       readonly targetSavingThrowChoices?: never;

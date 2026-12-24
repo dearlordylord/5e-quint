@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ability-check-ability-substitution
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
@@ -84,6 +85,7 @@ import type {
   SpeciesLineageChoiceMechanics,
   SpellDamageRollAbilityModifierMechanics,
   SpellSaveProtectedCreaturesMechanics,
+  Skill,
   StandardActionKind,
   AuthoredUnitSource,
   DcSource,
@@ -173,6 +175,8 @@ export const SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE =
   "spellDamageRollAbilityModifier";
 export const SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE =
   "spellSaveProtectedCreatures";
+export const ABILITY_CHECK_ABILITY_SUBSTITUTION_SUPPORT_PROFILE =
+  "abilityCheckAbilitySubstitution";
 export const ACROBATIC_MOVEMENT_SUPPORT_PROFILE = "acrobaticMovement";
 export const D20_TEST_DIE_MINIMUM_SUPPORT_PROFILE = "d20TestDieMinimum";
 export const CREATURE_SPACE_MOVEMENT_PERMISSION_SUPPORT_PROFILE =
@@ -402,6 +406,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   CLASS_CANTRIP_DAMAGE_MODIFIER_SUPPORT_PROFILE,
   SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
   SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE,
+  ABILITY_CHECK_ABILITY_SUBSTITUTION_SUPPORT_PROFILE,
   GRAPPLER_SUPPORT_PROFILE,
   BRUTAL_STRIKE_SUPPORT_PROFILE,
   RETALIATION_REACTION_ATTACK_SUPPORT_PROFILE,
@@ -1290,6 +1295,19 @@ export type SpellSaveProtectedCreaturesProfile = {
   };
   readonly maxCreatures: "onePlusSpellLevel";
 };
+/**
+ * An ability a check with one of the skills can use instead of its own while
+ * the feature it names is active (SRD 5.2.1 classes.md: Primal Knowledge).
+ */
+export type AbilityCheckAbilitySubstitutionProfile = {
+  readonly ability: Ability;
+  readonly skills: ReadonlyNonEmptyArray<Skill>;
+  readonly whileActiveFeatureUnitId: AuthoredUnitSource["id"];
+};
+export type BattleAbilityCheckAbilitySubstitutionSupportProfile = {
+  readonly kind: typeof ABILITY_CHECK_ABILITY_SUBSTITUTION_SUPPORT_PROFILE;
+  readonly substitution: AbilityCheckAbilitySubstitutionProfile;
+};
 export type BattleSpellSaveProtectedCreaturesSupportProfile = {
   readonly kind: typeof SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE;
   readonly spellSaveProtectedCreatures: SpellSaveProtectedCreaturesProfile;
@@ -1392,6 +1410,7 @@ export type BattleUnitSupportProfile =
   | BattleClassCantripDamageModifierSupportProfile
   | BattleSpellDamageRollAbilityModifierSupportProfile
   | BattleSpellSaveProtectedCreaturesSupportProfile
+  | BattleAbilityCheckAbilitySubstitutionSupportProfile
   | BattleGrapplerSupportProfile
   | BattleBrutalStrikeSupportProfile
   | BattleRetaliationReactionAttackSupportProfile
@@ -1449,6 +1468,7 @@ export type BattleUnitSupportProfile =
       | "classCantripDamageModifier"
       | "spellDamageRollAbilityModifier"
       | "spellSaveProtectedCreatures"
+      | "abilityCheckAbilitySubstitution"
       | "brutalStrike"
       | "retaliationReactionAttack"
       | "grappler"
@@ -2155,6 +2175,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   supportProfiles.push(
     ...battleSpellDamageRollAbilityModifierSupportsForUnit(input.unit),
     ...battleSpellSaveProtectedCreaturesSupportsForUnit(input.unit),
+    ...battleAbilityCheckAbilitySubstitutionSupportsForUnit(input.unit),
   );
 
   const passiveSpeedBonusSupport = battlePassiveSpeedBonusSupportForUnit(
@@ -6048,6 +6069,32 @@ export function battleSpellDamageRollAbilityModifierSupportsForUnit(
               spellFilter: spellDamageRollAbilityModifierSpellFilter(
                 part.spellFilter,
               ),
+            },
+          },
+        ]
+      : [],
+  );
+}
+
+/**
+ * The battle support profile of a class feature that lets checks with its
+ * skills use another ability while a feature is active (SRD 5.2.1 classes.md:
+ * Primal Knowledge).
+ */
+export function battleAbilityCheckAbilitySubstitutionSupportsForUnit(
+  unit: AuthoredUnitSource,
+): readonly BattleAbilityCheckAbilitySubstitutionSupportProfile[] {
+  if (unit.kind !== "class_feature") return [];
+  return (classFeaturePassiveGrants(unit) ?? []).flatMap((grant) =>
+    grant.kind === "offer_ability_substitution_for_ability_checks" &&
+    grant.requiredActiveFeature !== undefined
+      ? [
+          {
+            kind: ABILITY_CHECK_ABILITY_SUBSTITUTION_SUPPORT_PROFILE,
+            substitution: {
+              ability: grant.use,
+              skills: grant.skillFilter.skills,
+              whileActiveFeatureUnitId: grant.requiredActiveFeature.unitId,
             },
           },
         ]
