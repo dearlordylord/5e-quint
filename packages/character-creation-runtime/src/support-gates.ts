@@ -78,7 +78,7 @@ import {
   WIDTH_CLASS_WIZARD_UNIT_ID,
   abilityScoreIncreaseChoiceOptionIds,
 } from "./phase1-manifest.ts";
-import { LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS } from "./eldritch-invocations.ts";
+import { CREATION_ELDRITCH_INVOCATION_OPTIONS } from "./eldritch-invocations.ts";
 import { SORCERER_METAMAGIC_OPTION_IDS } from "@dnd/surface/surface/schema";
 import type {
   CharacterAlignment,
@@ -398,8 +398,9 @@ export const CHARACTER_CREATION_SUPPORT_PROFILE = {
       SUPPORTED_SKILL_PROFICIENCY_OPTION_IDS,
     [ROGUE_MULTICLASS_SKILL_PROFICIENCY_CHOICE_KEY]:
       SUPPORTED_SKILL_PROFICIENCY_OPTION_IDS,
-    [ELDRITCH_INVOCATIONS_CHOICE_KEY]:
-      LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS.map((option) => option.optionId),
+    [ELDRITCH_INVOCATIONS_CHOICE_KEY]: CREATION_ELDRITCH_INVOCATION_OPTIONS.map(
+      (option) => option.optionId,
+    ),
     [SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY]: SORCERER_METAMAGIC_OPTION_IDS.map(
       creationChoiceOptionId,
     ),

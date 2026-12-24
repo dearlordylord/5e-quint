@@ -1,5 +1,8 @@
 import { Result, Option } from "effect";
-import type { ClassFeatureRecord } from "@dnd/surface/surface/types";
+import type {
+  ClassFeatureRecord,
+  UnitRecord,
+} from "@dnd/surface/surface/types";
 import type { UnitCatalog } from "./types.ts";
 import type { CharacterBuild } from "./types.ts";
 import {
@@ -12,11 +15,27 @@ export type CharacterBuildClassFeatureOwnerLevelIssue = {
   readonly message: string;
 };
 
-export function characterBuildClassFeatureOwnerLevel(input: {
+type ClassFeatureOwnerInput = {
   readonly build: Pick<CharacterBuild, "progression">;
   readonly unitLibrary: UnitCatalog;
   readonly feature: Pick<ClassFeatureRecord, "className">;
-}): Result.Result<number, CharacterBuildClassFeatureOwnerLevelIssue> {
+};
+
+export function characterBuildClassFeatureOwnerLevel(
+  input: ClassFeatureOwnerInput,
+): Result.Result<number, CharacterBuildClassFeatureOwnerLevelIssue> {
+  return Result.map(
+    characterBuildClassFeatureOwner(input),
+    (owner) => owner.classLevel,
+  );
+}
+
+export function characterBuildClassFeatureOwner(
+  input: ClassFeatureOwnerInput,
+): Result.Result<
+  { readonly classUnitId: UnitRecord["id"]; readonly classLevel: number },
+  CharacterBuildClassFeatureOwnerLevelIssue
+> {
   for (const classUnitId of progressionClassUnitIds(input.build.progression)) {
     const classUnit = input.unitLibrary.getUnit(classUnitId);
     if (
@@ -24,9 +43,10 @@ export function characterBuildClassFeatureOwnerLevel(input: {
       classUnit.value.kind === "class" &&
       classUnit.value.className === input.feature.className
     ) {
-      return Result.succeed(
-        classLevelForUnit(input.build.progression, classUnitId),
-      );
+      return Result.succeed({
+        classUnitId,
+        classLevel: classLevelForUnit(input.build.progression, classUnitId),
+      });
     }
   }
   return Result.fail({
