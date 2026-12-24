@@ -80,6 +80,7 @@ module battleRuntimeCasterSightMbt {
       darkvisionUnimpededByMagicalDarkness: false,
       normalSightInTheDarkRange: normalSightInTheDarkRange,
       tremorsenseRange: tremorsenseRange,
+      stoneTremorsenseRange: 0,
       hasSpatialFacts: hasSpatialFacts,
       spatial: {
         distanceFeet: distanceFeet,
@@ -88,6 +89,7 @@ module battleRuntimeCasterSightMbt {
         illumination: illumination,
         obscuredBy: obscuredBy,
         sharedSurfaceContact: sharedSurfaceContact,
+        observerTouchingStone: false,
       },
     }
     qState' = { qOutcome: triggerOutcome(facts) }

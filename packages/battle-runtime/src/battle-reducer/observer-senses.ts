@@ -4,6 +4,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
+import type { OngoingFeatureSenseGrant } from "../unit-feature-execution-constants.ts";
 import { activeOngoingFeatureSenseGrants } from "./creature-state-queries.ts";
 import { activeDruidWildShapeForm } from "./druid-wild-shape.ts";
 import {
@@ -36,14 +37,27 @@ export function combatantStateSenses(
         ? [{ kind: feature.tag, rangeFeet: feature.rangeFeet }]
         : [],
     ),
-    ...activeOngoingFeatureSenseGrants(state, combatant).map(
-      ({ sense, rangeFeet, requiresContactWith }) => ({
-        kind: sense,
-        rangeFeet,
-        ...optionalProperty("requiresContactWith", requiresContactWith),
-      }),
-    ),
+    ...activeOngoingFeatureSenseGrants(state, combatant).map(grantedSense),
   ];
+}
+
+/** The sense a feature or trait grants, with what its bearer has to touch. */
+export function grantedSense(
+  grant:
+    | OngoingFeatureSenseGrant
+    | {
+        readonly sense: "blindsight" | "darkvision" | "truesight";
+        readonly rangeFeet: number;
+      },
+): BattleObserverSense {
+  const { rangeFeet } = grant;
+  return grant.sense === "tremorsense"
+    ? {
+        kind: grant.sense,
+        rangeFeet,
+        ...optionalProperty("requiresContactWith", grant.requiresContactWith),
+      }
+    : { kind: grant.sense, rangeFeet };
 }
 
 /**

@@ -367,11 +367,6 @@ export const ObserverSightSpatialFactsSchema = Schema.Struct({
   cover: Schema.Literals(COVER_TYPES),
   ...ObserverSightLineFactsSchema.fields,
   sharedSurfaceContact: Schema.optionalKey(Schema.Boolean),
-  /**
-   * Whether the observer is on or touching stone, which a Stonecunning
-   * Tremorsense needs.
-   */
-  observerTouchingStone: Schema.optionalKey(Schema.Boolean),
 });
 
 /**

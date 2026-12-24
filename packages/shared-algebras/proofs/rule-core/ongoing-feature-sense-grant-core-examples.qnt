@@ -4,23 +4,10 @@
 module ongoingFeatureSenseGrantCoreExamples {
   import ongoingFeatureSenseGrantCore.* from "./ongoing-feature-sense-grant-core"
 
-  pure val stonecunning: OngoingSenseFeature = {
-    rangeFeet: 60,
-    durationRounds: TEN_MINUTES_IN_ROUNDS,
-    requiresStone: true,
-  }
-
   pure def ready(level: int): OngoingSenseState = {
     usesRemaining: proficiencyBonusUses(level),
     hasBonusAction: true,
     roundsRemaining: 0,
-    active: false,
-  }
-
-  pure val onStoneAt30: SenseFacts = {
-    distanceFeet: 30,
-    sharedSurface: true,
-    touchingStone: true,
   }
 
   run test_uses_equal_proficiency_bonus = {
@@ -32,35 +19,33 @@ module ongoingFeatureSenseGrantCoreExamples {
   }
 
   run test_activation_spends_bonus_action_and_one_use = {
-    val sensing = activateSense(stonecunning, ready(5))
+    val sensing = activateSense(ready(5))
     all {
       assert(senseActive(sensing)),
       assert(not(sensing.hasBonusAction)),
       assert(sensing.usesRemaining == 2),
-      assert(not(senseFeatureAvailable(sensing))),
-      assert(not(senseActive(activateSense(stonecunning, { ...ready(5), usesRemaining: 0 })))),
+      assert(not(senseFeatureAvailable({ ...sensing, hasBonusAction: true }))),
+      assert(not(senseActive(activateSense({ ...ready(5), usesRemaining: 0 })))),
+      assert(not(senseActive(activateSense({ ...ready(5), hasBonusAction: false })))),
     }
   }
 
-  run test_tremorsense_locates_within_60_feet_on_stone_only = {
-    val sensing = activateSense(stonecunning, ready(5))
+  // 10 minutes are 100 rounds of 6 seconds: counted here on their own, so that
+  // a wrong duration in the core fails.
+  run test_sense_lasts_one_hundred_rounds = {
+    val sensing = activateSense(ready(5))
     all {
-      assert(not(senseLocates(stonecunning, ready(5), onStoneAt30))),
-      assert(senseLocates(stonecunning, sensing, onStoneAt30)),
-      assert(senseLocates(stonecunning, sensing, { ...onStoneAt30, distanceFeet: 60 })),
-      assert(not(senseLocates(stonecunning, sensing, { ...onStoneAt30, distanceFeet: 65 }))),
-      assert(not(senseLocates(stonecunning, sensing, { ...onStoneAt30, touchingStone: false }))),
-      assert(not(senseLocates(stonecunning, sensing, { ...onStoneAt30, sharedSurface: false }))),
+      assert(senseActive(elapseRounds(sensing, 99))),
+      assert(not(senseActive(elapseRounds(sensing, 100)))),
+      assert(senseFeatureAvailable({ ...elapseRounds(sensing, 100), hasBonusAction: true })),
     }
   }
 
-  run test_sense_lasts_ten_minutes_and_long_rest_restores_uses = {
-    val sensing = activateSense(stonecunning, ready(5))
-    val lastRound = { ...sensing, roundsRemaining: 1 }
+  run test_long_rest_restores_uses = {
+    val spent = activateSense(ready(5))
     all {
-      assert(senseActive(elapseRound(sensing))),
-      assert(not(senseActive(elapseRound(lastRound)))),
-      assert(finishLongRest(sensing, 5).usesRemaining == 3),
+      assert(spent.usesRemaining == 2),
+      assert(finishLongRest(spent, 5).usesRemaining == 3),
     }
   }
 }

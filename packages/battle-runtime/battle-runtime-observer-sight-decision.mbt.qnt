@@ -7,6 +7,7 @@ module battleRuntimeObserverSightDecisionMbt {
   // RAW anchors:
   // - .references/srd-5.2.1/rules-glossary.md: Blindsight, Truesight,
   //   Darkvision, Tremorsense, Blinded, Invisible, Unconscious.
+  // - .references/srd-5.2.1/character-origins.md: Stonecunning.
   // - .references/srd-5.2.1/classes.md#Devil's Sight
   // - .references/srd-5.2.1/spells.md: See Invisibility; Blur, "perceives you
   //   with Blindsight or Truesight".
@@ -43,6 +44,7 @@ module battleRuntimeObserverSightDecisionMbt {
     nondet darkvisionUnimpededByMagicalDarkness = Set(true, false).oneOf()
     nondet normalSightInTheDarkRange = Set(0, 120).oneOf()
     nondet tremorsenseRange = Set(0, 30).oneOf()
+    nondet stoneTremorsenseRange = Set(0, 60).oneOf()
     nondet hasSpatialFacts = Set(true, false).oneOf()
     nondet distanceFeet = Set(5, 30, 35, 65, 125).oneOf()
     nondet totalCover = Set(true, false).oneOf()
@@ -50,6 +52,7 @@ module battleRuntimeObserverSightDecisionMbt {
     nondet illumination = Set("brightLight", "dimLight", "darkness").oneOf()
     nondet obscuredBy = Set("none", "magicalDarkness", "heavyObscurement").oneOf()
     nondet sharedSurfaceContact = Set(true, false).oneOf()
+    nondet observerTouchingStone = Set(true, false).oneOf()
     val facts: ObserverSightFacts = {
       observerBlinded: observerCondition == "blinded",
       observerUnconscious: observerCondition == "unconscious",
@@ -63,6 +66,7 @@ module battleRuntimeObserverSightDecisionMbt {
       darkvisionUnimpededByMagicalDarkness: darkvisionUnimpededByMagicalDarkness,
       normalSightInTheDarkRange: normalSightInTheDarkRange,
       tremorsenseRange: tremorsenseRange,
+      stoneTremorsenseRange: stoneTremorsenseRange,
       hasSpatialFacts: hasSpatialFacts,
       spatial: {
         distanceFeet: distanceFeet,
@@ -71,6 +75,7 @@ module battleRuntimeObserverSightDecisionMbt {
         illumination: illumination,
         obscuredBy: obscuredBy,
         sharedSurfaceContact: sharedSurfaceContact,
+        observerTouchingStone: observerTouchingStone,
       },
     }
     qState' = {

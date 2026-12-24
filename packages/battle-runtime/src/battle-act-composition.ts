@@ -87,6 +87,10 @@ import {
   spellAttackHasSiphoningRepeat,
 } from "./creature-spell-procedure.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
+import type {
+  OngoingFeatureLifecycleProfile,
+  OngoingFeatureSenseGrant,
+} from "./unit-feature-execution-constants.ts";
 import { characterProcedureBinding } from "./character-execution-queries.ts";
 import type { UnitId } from "@dnd/shared/game-facts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
@@ -1378,7 +1382,53 @@ function procedurePresentationJoin(
       presentation,
     };
   }
-  return { label: name, summary: `Use ${name}.`, presentation };
+  return {
+    label: name,
+    summary: unitActSummary(actor, procedureRef, name),
+    presentation,
+  };
+}
+
+/** What the act of a Unit's procedure does, as far as its name doesn't say it. */
+function unitActSummary(
+  actor: CharacterBattleCreatureState,
+  procedureRef: BattleProcedureExecutionRef,
+  name: string,
+): string {
+  const procedure = characterProcedureBinding(
+    actor.origin.execution,
+    procedureRef,
+  )?.procedure;
+  const grant =
+    procedure?.kind === "unitFeature" &&
+    procedure.execution.kind === "ongoingFeature"
+      ? senseGrantSummary(procedure.execution)
+      : undefined;
+  return grant ?? `Use ${name}.`;
+}
+
+/** A round is about 6 seconds (SRD 5.2.1 playing-the-game.md). */
+const ROUNDS_PER_MINUTE = 10;
+
+/**
+ * What a feature that grants a sense gives, and what the table judges: no
+ * question of a battle uses a granted Tremorsense yet.
+ */
+function senseGrantSummary({
+  lifecycle,
+  senseGrants,
+}: {
+  readonly lifecycle: OngoingFeatureLifecycleProfile;
+  readonly senseGrants?: readonly OngoingFeatureSenseGrant[];
+}): string | undefined {
+  const grant = senseGrants?.[0];
+  if (grant === undefined || lifecycle.kind !== "fixedDuration")
+    return undefined;
+  const contact =
+    grant.requiresContactWith === undefined
+      ? ""
+      : `, while on or touching ${grant.requiresContactWith}`;
+  return `Gain Tremorsense with a range of ${grant.rangeFeet} feet for ${lifecycle.maximumDurationRounds / ROUNDS_PER_MINUTE} minutes${contact}. It isn't sight, and no question in a Battle uses it yet: the table judges which creatures touching the same surface it pinpoints.`;
 }
 
 function isPresentedSpellProcedureSubject(

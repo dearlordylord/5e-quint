@@ -6,7 +6,7 @@ import {
   discoverBattleActs,
   resolveBattleSubject,
   type AvailableBattleAct,
-  type ObserverSightSpatialFacts,
+  type ObserverLocationSpatialFacts,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import {
@@ -121,7 +121,7 @@ function afterStonecunning(session: DwarfSession): DwarfSession {
 }
 
 // The Skeleton stands 30 feet away behind a wall, on the same floor.
-const BEHIND_A_WALL: ObserverSightSpatialFacts = {
+const BEHIND_A_WALL: ObserverLocationSpatialFacts = {
   distanceFeet: movementFeet(30),
   cover: "total",
   hasSightLine: false,
@@ -131,7 +131,7 @@ const BEHIND_A_WALL: ObserverSightSpatialFacts = {
 
 function locates(
   session: DwarfSession,
-  spatial: ObserverSightSpatialFacts,
+  spatial: ObserverLocationSpatialFacts,
 ): string {
   return combatantSightOfTarget({
     session,

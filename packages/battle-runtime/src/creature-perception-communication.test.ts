@@ -22,6 +22,7 @@ import { expect, test } from "vitest";
 import {
   battleActDruidWildShapePresentation,
   combatantCanSeeWithBlindsight,
+  combatantSightOfTarget,
   combatantPerceptionCommunicationProjection,
   emptyBattleRuntimeContext,
   BattleFillSchema,
@@ -105,6 +106,59 @@ const syntheticDruidBlindsight = {
     grants: [{ kind: "grant_sense", sense: "blindsight", rangeFeet: 30 }],
   },
 } satisfies UnitRecord;
+
+test("a passive Tremorsense that needs stone locates only on stone", () => {
+  const syntheticStoneTremorsense = {
+    ...syntheticDruidBlindsight,
+    id: unitId("synthetic_druid_stone_tremorsense"),
+    name: "Synthetic Druid Stone Tremorsense",
+    mechanics: {
+      family: "passive",
+      grants: [
+        {
+          kind: "grant_sense",
+          sense: "tremorsense",
+          rangeFeet: 30,
+          requiresContactWith: "stone",
+        },
+      ],
+    },
+  } satisfies UnitRecord;
+  const session = startBattleSessionRight({
+    battleId: battleId("battle:stone-tremorsense"),
+    combatants: [
+      characterSeed({
+        combatantId: characterCombatantId,
+        initiative: 20,
+        classLevels: [{ className: "druid", level: 2 }],
+        conditions: ["blinded"],
+        characterUnitRefs: [
+          { unit: syntheticStoneTremorsense, supportProfiles: [] },
+        ],
+      }),
+      statBlockCreatureInit({
+        combatantId: statBlockCombatantId,
+        initiative: 10,
+      }),
+    ],
+  });
+  const locates = (observerTouchingStone: boolean) =>
+    combatantSightOfTarget({
+      session,
+      observerId: characterCombatantId,
+      targetId: statBlockCombatantId,
+      spatial: {
+        distanceFeet: movementFeet(30),
+        cover: "none",
+        hasSightLine: true,
+        illumination: "brightLight",
+        sharedSurfaceContact: true,
+        observerTouchingStone,
+      },
+    }).tag;
+  expect(locates(true)).toBe("byTremorsense");
+  expect(locates(false)).toBe("notLocated");
+});
 
 test.each([
   { circumstance: "Blinded", earned: true, mode: "disadvantage" },

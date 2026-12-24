@@ -387,6 +387,7 @@ export {
   type BattleObserverSenses,
   type ObserverLineOfSightDecision,
   type ObserverLocationDecision,
+  type ObserverLocationSpatialFacts,
   type ObserverSightDecision,
   type ObserverSightFacts,
   type ObserverSightLineFacts,

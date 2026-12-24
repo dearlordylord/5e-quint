@@ -20,7 +20,10 @@ import type {
 } from "./battle-state-execution.ts";
 import { collectedAbilityCheckRollMode } from "./battle-reducer/ability-check-roll-mode-collector.ts";
 import { passivePerceptionModifierDelta } from "./battle-reducer/hole-helpers.ts";
-import { combatantStateSenses } from "./battle-reducer/observer-senses.ts";
+import {
+  combatantStateSenses,
+  grantedSense,
+} from "./battle-reducer/observer-senses.ts";
 import {
   blindsightPerceivesAt,
   gatherObserverFacts,
@@ -29,7 +32,7 @@ import {
   type BattleObserverSense,
   type BattleObserverSenses,
   type ObserverLocationDecision,
-  type ObserverSightSpatialFacts,
+  type ObserverLocationSpatialFacts,
 } from "./battle-reducer/observer-sight.ts";
 import type {
   BattleRuntimeContext,
@@ -161,7 +164,7 @@ export function combatantSightOfTarget(input: {
   readonly session: BattleRuntimeSession;
   readonly observerId: CombatantId;
   readonly targetId: CombatantId;
-  readonly spatial?: ObserverSightSpatialFacts;
+  readonly spatial?: ObserverLocationSpatialFacts;
 }): ObserverLocationDecision {
   const { state } = input.session;
   const facts = gatherObserverSightFacts({
@@ -274,7 +277,7 @@ function passiveFeatureSenses(
   }
   return battleUnitPassiveGrants({ unit, speciesLineageId }).flatMap((grant) =>
     grant.kind === "grant_sense" && grant.rangeFeet > 0
-      ? [{ kind: grant.sense, rangeFeet: grant.rangeFeet }]
+      ? [grantedSense(grant)]
       : [],
   );
 }

@@ -237,7 +237,6 @@ import {
   type OngoingFeatureExtensionTrigger,
   type OngoingFeatureLifecycleProfile,
   type OngoingFeatureRollModifier,
-  ONGOING_FEATURE_SENSE_GRANT_KINDS,
   ONGOING_FEATURE_SPEED_GRANT_KINDS,
   type OngoingFeatureAbilityRollMode,
   type OngoingFeatureSenseGrant,
@@ -9174,27 +9173,26 @@ function speciesTraitSpeedGrant(
     : { kind: "speedGrant", grant: { speedKind, speed: "equalToSpeed" } };
 }
 
-// A special sense with a range, which may need stone to work (Stonecunning).
+// Tremorsense with a range, which may need stone to work (Stonecunning).
 function speciesTraitSenseGrant(
   effect: EffectAtom,
 ): SpeciesTraitBearerEffect | null {
-  if (effect.kind !== "grant_sense" || effect.rangeFeet <= 0) return null;
-  const sense = ONGOING_FEATURE_SENSE_GRANT_KINDS.find(
-    (kind) => kind === effect.sense,
-  );
-  return sense === undefined
-    ? null
-    : {
-        kind: "senseGrant",
-        grant: {
-          sense,
-          rangeFeet: effect.rangeFeet,
-          ...optionalProperty(
-            "requiresContactWith",
-            effect.requiresContactWith,
-          ),
-        },
-      };
+  if (
+    effect.kind !== "grant_sense" ||
+    effect.sense !== "tremorsense" ||
+    effect.rangeFeet <= 0
+  ) {
+    return null;
+  }
+  const { sense, rangeFeet, requiresContactWith } = effect;
+  return {
+    kind: "senseGrant",
+    grant: {
+      sense,
+      rangeFeet,
+      ...optionalProperty("requiresContactWith", requiresContactWith),
+    },
+  };
 }
 
 // The bearer's size changes to a named size (Large Form).

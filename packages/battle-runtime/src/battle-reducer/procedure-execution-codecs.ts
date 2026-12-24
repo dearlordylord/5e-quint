@@ -34,7 +34,6 @@ import {
   D20_TEST_ADDED_DIE_OFFER_WINDOWS,
   MARTIAL_ARTS_BASE_DIE_SIZE,
   MARTIAL_ARTS_DIE_TIERS,
-  ONGOING_FEATURE_SENSE_GRANT_KINDS,
   ONGOING_FEATURE_SPEED_GRANT_KINDS,
   ONGOING_FEATURE_WILD_SHAPE_RETENTIONS,
   PASSIVE_CONDITION_SAVING_THROW_ROLL_MODE_CONDITIONS,
@@ -1025,7 +1024,7 @@ export const OngoingFeatureProcedureExecutionSchema = Schema.Struct({
   senseGrants: Schema.optionalKey(
     Schema.Array(
       Schema.Struct({
-        sense: Schema.Literals(ONGOING_FEATURE_SENSE_GRANT_KINDS),
+        sense: Schema.Literal("tremorsense"),
         rangeFeet: Schema.Finite,
         requiresContactWith: Schema.optionalKey(Schema.Literal("stone")),
       }),

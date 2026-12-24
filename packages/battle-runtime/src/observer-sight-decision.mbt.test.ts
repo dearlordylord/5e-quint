@@ -2,6 +2,7 @@
 // RAW trace:
 // - .references/srd-5.2.1/rules-glossary.md: Blindsight, Truesight,
 //   Darkvision, Tremorsense, Blinded, Invisible, Unconscious.
+// - .references/srd-5.2.1/character-origins.md: Stonecunning.
 // - .references/srd-5.2.1/classes.md#Devil's Sight
 // - .references/srd-5.2.1/spells.md: See Invisibility, Blur.
 // - .references/srd-5.2.1/playing-the-game.md#Vision and Light
@@ -68,6 +69,7 @@ const driverSchema = {
     darkvisionUnimpededByMagicalDarkness: mbtPickSchemas.bool,
     normalSightInTheDarkRange: mbtPickSchemas.int,
     tremorsenseRange: mbtPickSchemas.int,
+    stoneTremorsenseRange: mbtPickSchemas.int,
     hasSpatialFacts: mbtPickSchemas.bool,
     distanceFeet: mbtPickSchemas.int,
     totalCover: mbtPickSchemas.bool,
@@ -83,6 +85,7 @@ const driverSchema = {
       "heavyObscurement",
     ),
     sharedSurfaceContact: mbtPickSchemas.bool,
+    observerTouchingStone: mbtPickSchemas.bool,
   },
   step: {},
 } as const;
@@ -97,6 +100,7 @@ type DecidePicks = {
   readonly darkvisionUnimpededByMagicalDarkness: boolean;
   readonly normalSightInTheDarkRange: number;
   readonly tremorsenseRange: number;
+  readonly stoneTremorsenseRange: number;
   readonly hasSpatialFacts: boolean;
   readonly distanceFeet: number;
   readonly totalCover: boolean;
@@ -104,6 +108,7 @@ type DecidePicks = {
   readonly illumination: "brightLight" | "dimLight" | "darkness";
   readonly obscuredBy: "none" | "magicalDarkness" | "heavyObscurement";
   readonly sharedSurfaceContact: boolean;
+  readonly observerTouchingStone: boolean;
 };
 
 function sensesFor(picks: DecidePicks): readonly BattleObserverSense[] {
@@ -122,6 +127,11 @@ function sensesFor(picks: DecidePicks): readonly BattleObserverSense[] {
       rangeFeet: picks.normalSightInTheDarkRange,
     },
     { kind: "tremorsense", rangeFeet: picks.tremorsenseRange },
+    {
+      kind: "tremorsense",
+      rangeFeet: picks.stoneTremorsenseRange,
+      requiresContactWith: "stone",
+    },
   ];
   return senses.filter((sense) => sense.rangeFeet > 0);
 }
@@ -145,6 +155,7 @@ function factsFor(picks: DecidePicks): ObserverSightFacts {
             ? {}
             : { obscuredBy: picks.obscuredBy }),
           sharedSurfaceContact: picks.sharedSurfaceContact,
+          observerTouchingStone: picks.observerTouchingStone,
         }
       : undefined,
   };

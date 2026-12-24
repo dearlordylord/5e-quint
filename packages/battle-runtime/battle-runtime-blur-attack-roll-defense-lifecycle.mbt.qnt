@@ -77,6 +77,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
     darkvisionUnimpededByMagicalDarkness: false,
     normalSightInTheDarkRange: 0,
     tremorsenseRange: 0,
+    stoneTremorsenseRange: 0,
     hasSpatialFacts: true,
     spatial: {
       distanceFeet: distanceFeet,
@@ -85,6 +86,7 @@ module battleRuntimeBlurAttackRollDefenseLifecycleMbt {
       illumination: "brightLight",
       obscuredBy: "none",
       sharedSurfaceContact: false,
+      observerTouchingStone: false,
     },
   }
 

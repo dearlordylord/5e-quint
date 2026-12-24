@@ -4,82 +4,49 @@
 // KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 
 module ongoingFeatureSenseGrantCore {
-  // RAW anchors:
-  // - character-origins.md: Stonecunning (a Bonus Action; Tremorsense with a
-  //   range of 60 feet for 10 minutes; only while on or touching a stone
-  //   surface; Proficiency Bonus uses per Long Rest).
-  // - rules-glossary.md: Tremorsense (pinpoints the location of creatures and
-  //   moving objects within a specific range, if they share a surface).
+  // RAW anchor: character-origins.md, Stonecunning (a Bonus Action gives
+  // Tremorsense for 10 minutes; Proficiency Bonus uses per Long Rest).
+  //
+  // This module says how long the bearer has the sense and what it costs.
+  // What a Tremorsense that needs stone locates is observer-sight.qnt's.
 
   /** Ten minutes in rounds of six seconds. */
   pure val TEN_MINUTES_IN_ROUNDS = 100
-
-  type OngoingSenseFeature = {
-    rangeFeet: int,
-    durationRounds: int,
-    requiresStone: bool,
-  }
 
   type OngoingSenseState = {
     usesRemaining: int,
     hasBonusAction: bool,
     roundsRemaining: int,
-    active: bool,
-  }
-
-  type SenseFacts = {
-    distanceFeet: int,
-    sharedSurface: bool,
-    touchingStone: bool,
   }
 
   pure def proficiencyBonusUses(characterLevel: int): int =
     2 + (characterLevel - 1) / 4
 
+  pure def senseActive(state: OngoingSenseState): bool =
+    state.roundsRemaining > 0
+
   pure def senseFeatureAvailable(state: OngoingSenseState): bool = and {
     state.usesRemaining > 0,
     state.hasBonusAction,
-    not(state.active),
+    not(senseActive(state)),
   }
 
   /** Starting the feature spends the Bonus Action and one use. */
-  pure def activateSense(
-    feature: OngoingSenseFeature,
-    state: OngoingSenseState
-  ): OngoingSenseState =
+  pure def activateSense(state: OngoingSenseState): OngoingSenseState =
     if (senseFeatureAvailable(state))
       {
-        ...state,
         usesRemaining: state.usesRemaining - 1,
         hasBonusAction: false,
-        roundsRemaining: feature.durationRounds,
-        active: true,
+        roundsRemaining: TEN_MINUTES_IN_ROUNDS,
       }
     else state
 
-  pure def senseActive(state: OngoingSenseState): bool =
-    state.active and state.roundsRemaining > 0
-
-  /** The granted sense locates a creature in range that shares its surface, on stone when the feature needs it. */
-  pure def senseLocates(
-    feature: OngoingSenseFeature,
-    state: OngoingSenseState,
-    facts: SenseFacts
-  ): bool = and {
-    senseActive(state),
-    facts.sharedSurface,
-    facts.distanceFeet <= feature.rangeFeet,
-    not(feature.requiresStone) or facts.touchingStone,
-  }
-
-  pure def elapseRound(state: OngoingSenseState): OngoingSenseState =
-    if (state.active)
-      {
-        ...state,
-        roundsRemaining: state.roundsRemaining - 1,
-        active: state.roundsRemaining - 1 > 0,
-      }
-    else state
+  pure def elapseRounds(state: OngoingSenseState, rounds: int): OngoingSenseState =
+    {
+      ...state,
+      roundsRemaining:
+        if (state.roundsRemaining > rounds) state.roundsRemaining - rounds else 0,
+    }
 
   /** A Long Rest restores every expended use. */
   pure def finishLongRest(state: OngoingSenseState, characterLevel: int): OngoingSenseState =

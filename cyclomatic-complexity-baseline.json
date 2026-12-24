@@ -18,7 +18,7 @@
     "packages/battle-runtime/src/battle-act-composition.ts": {
       "module/binding:directSpellProcedurePresentationText": 13,
       "module/binding:intrinsicActPresentation": 11,
-      "module/binding:intrinsicSubjectPresentation": 11,
+      "module/binding:intrinsicSubjectPresentation": 10,
       "module/binding:procedurePresentationJoin": 21
     },
     "packages/battle-runtime/src/battle-reducer/action-spell-slot-expenditure.ts": {
