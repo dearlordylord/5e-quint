@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import {
+  BattleHoleSchema,
   discoverBattleActs,
   type AvailableBattleAct,
   type BattleFill,
@@ -158,7 +159,9 @@ async function savedBattle(sheets: readonly Sheet[]) {
         ).operation.result.envelope;
         holes =
           frontier.kind === "holes"
-            ? (frontier.holes as unknown as readonly BattleHole[])
+            ? Schema.decodeUnknownSync(Schema.Array(BattleHoleSchema))(
+                frontier.holes,
+              )
             : [];
       }
     },

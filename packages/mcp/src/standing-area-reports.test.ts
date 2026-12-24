@@ -77,20 +77,25 @@ const ToolResultSchema = Schema.Struct({
 /** A server that saves its sessions there, or one that keeps them in memory. */
 async function connect(surface: Surface, databasePath: string | null) {
   const services = createMcpApplicationServices();
+  const [clientTransport, serverTransport] =
+    InMemoryTransport.createLinkedPair();
   const repository =
     databasePath === null
       ? undefined
       : Result.getOrThrow(
           openSqlitePlaySessionRepository(databasePath, services),
         );
-  const [clientTransport, serverTransport] =
-    InMemoryTransport.createLinkedPair();
-  const host = createDndMcpProtocolServer(services, undefined, {
-    toolSurface: surface,
-    ...(repository === undefined
-      ? { requestIdentity: LOCAL_HOST }
-      : { playSessionRepository: repository, requestIdentity: SAVING_HOST }),
-  });
+  const host =
+    repository === undefined
+      ? createDndMcpProtocolServer(services, undefined, {
+          toolSurface: surface,
+          requestIdentity: LOCAL_HOST,
+        })
+      : createDndMcpProtocolServer(services, undefined, {
+          toolSurface: surface,
+          requestIdentity: SAVING_HOST,
+          playSessionRepository: repository,
+        });
   const client = new Client({ name: "standing-areas", version: "0.1.0" });
   await host.server.connect(serverTransport);
   await client.connect(clientTransport);
