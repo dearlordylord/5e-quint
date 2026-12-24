@@ -49,6 +49,9 @@ import {
 } from "@dnd/shared/game-facts";
 import { movementFeet } from "@dnd/shared/types";
 import { expect, test } from "vitest";
+import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
+import { Option } from "effect";
+import { characterBaseUnarmedStrikeActionOption } from "./index.ts";
 import { requireResultSuccess } from "./result.test-support.ts";
 import {
   attackRollFill,
@@ -865,6 +868,26 @@ test.each([
     ]);
   },
 );
+
+test("a Monk 6 Unarmed Strike reports a missing Empowered Strikes Unit", () => {
+  const missingUnitId = unitId("monk_empowered_strikes");
+  const libraryWithoutEmpoweredStrikes: UnitCatalog = {
+    getUnit: (id) =>
+      id === missingUnitId ? Option.none() : unitLibrary.getUnit(id),
+    listUnits: () => unitLibrary.listUnits(),
+    requireUnit: (id) => unitLibrary.requireUnit(id),
+  };
+  expect(
+    characterBaseUnarmedStrikeActionOption(
+      monkBuild(6),
+      libraryWithoutEmpoweredStrikes,
+      [{ className: "monk", level: 6 }],
+    ),
+  ).toMatchObject({
+    _tag: "Failure",
+    failure: { message: `Unknown Unit id: ${missingUnitId}` },
+  });
+});
 
 /** Declines the hit's uses and rolls a 4 on the Martial Arts die. */
 function ordinaryStrikeFill(hole: BattleHole | undefined): BattleFill {
