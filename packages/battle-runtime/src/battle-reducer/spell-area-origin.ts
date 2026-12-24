@@ -18,15 +18,38 @@ export function combatantAnchoredAreaOriginIs(
   return "originAnchorId" in area && area.originAnchorId === combatantId;
 }
 
+/** Where the table says that an area starts, before anything checks it. */
+const spellAreaOriginAnchor = (
+  area: BattleSpellAreaChoice,
+): BattleSpellAreaOriginAnchor =>
+  "originAnchor" in area
+    ? area.originAnchor
+    : { kind: "combatant", combatantId: area.originAnchorId };
+
+/**
+ * Why this isn't the burst around the creature a spell's attack was made
+ * against. A familiar that the attack dropped to 0 Hit Points has disappeared:
+ * the burst still starts where it was, and it makes no save.
+ */
+export function primaryTargetBurstAreaIssue(
+  state: BattleState,
+  area: BattleSpellAreaChoice,
+  targetId: CombatantId | undefined,
+): string | null {
+  if (!spellAreaOriginMatchesCombatant(spellAreaOriginAnchor(area), targetId))
+    return "attack-burst damage burst area must originate from the primary target.";
+  return targetId !== undefined &&
+    state.combatants.has(targetId) &&
+    !area.affectedTargetIds.includes(targetId)
+    ? "attack-burst damage burst area must include the primary target."
+    : null;
+}
+
 export function admitSpellAreaOrigin(
   state: BattleState,
   area: BattleSpellAreaChoice,
 ): Result.Result<BattleSpellAreaOriginAnchor, string> {
-  const origin: BattleSpellAreaOriginAnchor =
-    "originAnchor" in area
-      ? area.originAnchor
-      : { kind: "combatant", combatantId: area.originAnchorId };
-  return Match.value(origin).pipe(
+  return Match.value(spellAreaOriginAnchor(area)).pipe(
     Match.when({ kind: "tableSelectedPoint" }, (anchor) =>
       Result.succeed(anchor),
     ),

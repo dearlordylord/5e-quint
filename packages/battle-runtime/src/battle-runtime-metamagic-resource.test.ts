@@ -4130,6 +4130,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
         metamagicApplications: [heightenedOption],
         savingThrowOutcomes: undefined,
         storedGlyphRelease: false,
+        battleObserverSenses: undefined,
       }),
     ).toMatchObject({
       tag: "needsHoles",
@@ -4204,6 +4205,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
         metamagicApplications: [heightenedOption],
         savingThrowOutcomes: savingThrow.value,
         storedGlyphRelease: false,
+        battleObserverSenses: undefined,
       }),
     ).toMatchObject({
       tag: "ready",
@@ -4299,6 +4301,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
         metamagicApplications: [carefulOption],
         targetId: undefined,
         storedGlyphRelease: false,
+        battleObserverSenses: undefined,
       }),
     ).toEqual({
       tag: "ok",

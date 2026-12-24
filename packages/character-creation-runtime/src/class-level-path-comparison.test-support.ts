@@ -352,7 +352,7 @@ function creationPreferences(
   );
 }
 
-function creationDraftInput(
+export function creationDraftInput(
   scenario: ClassLevelPathScenario,
   unitLibrary: UnitCatalog,
   level: DecisionLevel,

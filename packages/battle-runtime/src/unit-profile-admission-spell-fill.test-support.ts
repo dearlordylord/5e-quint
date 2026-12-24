@@ -1583,10 +1583,18 @@ export function executeCompelledApproachMovementFill(
   };
 }
 
+/** The move or the attack that the hole asks for isn't taken. */
+export function notTakenFill(
+  hole: Extract<BattleHole, { readonly kind: "movement" | "targetChoice" }>,
+): Extract<BattleFill, { readonly kind: "notTaken" }> {
+  return { kind: "notTaken", holeId: hole.holeId };
+}
+
 export function executeCompelledFleeMovementFill(
   hole: Extract<BattleHole, { readonly kind: "movement" }>,
   value: {
     readonly distanceFeet: number;
+    readonly canGoNoFarther?: true;
     readonly provokedOpportunityAttacks: Extract<
       BattleFill,
       { readonly kind: "movement" }
@@ -1602,6 +1610,7 @@ export function executeCompelledFleeMovementFill(
       provokedOpportunityAttacks: value.provokedOpportunityAttacks,
       compelledFlee: {
         kind: "compelledFleeFastestAvailableRouteAwayFromSource",
+        ...(value.canGoNoFarther === true ? { canGoNoFarther: true } : {}),
       },
     },
   };

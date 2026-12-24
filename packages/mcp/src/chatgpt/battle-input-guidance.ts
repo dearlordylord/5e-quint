@@ -14,7 +14,9 @@ import {
   resolveLocalSchemaReference,
 } from "../json-schema-sharing.ts";
 import { frightenedSourceInputInstructions } from "./frightened-source-input-instructions.ts";
+import { notTakenInputSchemas } from "./not-taken-input-schema.ts";
 import { tableFactInputInstructions } from "./table-fact-input-instructions.ts";
+import { declineAlternatives } from "./decline-at-target-input-schema.ts";
 import { targetSightInstructions } from "./target-sight-input-instructions.ts";
 import { targetInputSchemas } from "./battle-target-input-schema.ts";
 import {
@@ -32,6 +34,12 @@ import {
 } from "./battle-saving-throw-input-schema.ts";
 import { battleAreaInputInstructions } from "./battle-area-input-instructions.ts";
 import { d20RollModifierInstructions } from "./d20-roll-modifier-input-instructions.ts";
+import {
+  attackDiceInstructions,
+  candidateDiceInstructions,
+  damageDiceInstructions,
+  heroicInspirationDamageInstructions,
+} from "./dice-input-instructions.ts";
 import { savingThrowInputInstructions } from "./saving-throw-input-instructions.ts";
 
 export const BattleInputGuidanceSchema = Schema.Struct({
@@ -87,48 +95,6 @@ function allocatedDamageDiceValue(
   );
 }
 
-function attackDiceInstructions(hole: BattleHole): readonly string[] {
-  if (hole.kind !== "attackRoll" || hole.rollMode === undefined) return [];
-  return [
-    `The current attack roll mode is ${hole.rollMode}. Normal uses one natural d20; advantage/disadvantage uses two ordered natural d20 faces with that rollMode. Include the total after the attack bonus. Optional feature activations can change the mode; choose them before rolling.`,
-  ];
-}
-function damageDiceInstructions(hole: BattleHole): readonly string[] {
-  if (hole.kind !== "rolledDice" || !("damageDice" in hole)) return [];
-  return [
-    "Use exactly damageDice.groups in order as the groups for roll_dice, then return each group's natural faces in value[].results. These counts already include critical-hit doubling and the damage riders this hit gets (required ones and optional ones taken at the hit), and already leave out the Sneak Attack dice a chosen Cunning Strike effect removes: do not double them again, remove dice yourself, or add modifiers to faces.",
-    "If a fill is rejected, repair it using the existing sampled faces; inspect the current request before drawing any missing dice. A rejected fill is not permission to reroll the pending damage.",
-  ];
-}
-function candidateDiceInstructions(hole: BattleHole): readonly string[] {
-  if (
-    hole.kind !== "rolledDice" ||
-    !("weaponDamageDiceRollChoiceProcedureRefs" in hole) ||
-    hole.weaponDamageDiceRollChoiceProcedureRefs === undefined
-  )
-    return [];
-  return [
-    "The weapon damage dice-roll choice was taken at the hit, so supply its two candidate rolls and selected candidate together. The extra candidate rolls apply to the base weapon component; return the selected candidate as that component's value group and retain both candidates' actual faces.",
-  ];
-}
-
-function heroicInspirationDamageInstructions(
-  hole: BattleHole,
-): readonly string[] {
-  return [
-    ...(hole.kind === "heroicInspirationDamageDieDecision"
-      ? [
-          "Choose keep to use the accepted damage roll. To reroll one die, copy that die’s groupIndex and dieIndex from the offered dice. Wait for the replacement roll request before rolling.",
-        ]
-      : []),
-    ...(hole.kind === "heroicInspirationDamageDieReplacement"
-      ? [
-          `Roll one d${hole.dieSize} and submit its natural face as the value. Use that face even if it is lower or unchanged.`,
-        ]
-      : []),
-  ];
-}
-
 function contextualInputInstructions(
   hole: BattleHole,
   context: {
@@ -180,6 +146,8 @@ function spatialFactRequest(hole: BattleHole) {
     return { request: hole.sizeChangeSpaceRequest, count: exactly(1) };
   if ("meleeAttackerDistanceRequest" in hole)
     return { request: hole.meleeAttackerDistanceRequest, count: exactly(1) };
+  if ("noLeapTargetRequest" in hole)
+    return { request: hole.noLeapTargetRequest, count: exactly(1) };
   if ("attachedMonsterReachRequest" in hole)
     return { request: hole.attachedMonsterReachRequest, count: exactly(1) };
   if (hole.kind === "abilityCheck")
@@ -381,16 +349,25 @@ export function battleInputGuidance(hole: BattleHole) {
       ? targetInputSchemas(members, hole, canonicalDefinitions)
       : { members, definitions: canonicalDefinitions, distanceFirst: false };
   const { members: requestedMembers, definitions, distanceFirst } = target;
-  const narrowed = requestedMembers.map((requested) =>
-    narrowRequestedFill(requested, hole, definitions, requestedRelationship),
-  );
+  const narrowed = [
+    ...requestedMembers.map((requested) =>
+      narrowRequestedFill(requested, hole, definitions, requestedRelationship),
+    ),
+    ...notTakenInputSchemas(hole),
+  ];
   return [
     {
       holeId: hole.holeId,
       valuePath: "fill" as const,
       fillSchema: omitUnreferencedDefinitions({
         type: "object",
-        ...fillAlternatives(narrowed, distanceFirst),
+        ...fillAlternatives(
+          [
+            ...narrowed,
+            ...declineAlternatives(hole, canonical, canonicalDefinitions),
+          ],
+          distanceFirst,
+        ),
         $defs: definitions,
       }),
       instructions: [

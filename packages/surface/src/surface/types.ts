@@ -1566,6 +1566,21 @@ export function circleLandPreparedSpellIds(
     .flatMap((tier) => tier.spellIds);
 }
 
+export function classFeaturePreparedSpellIds(
+  grant: EffectAtom,
+  classLevel: number,
+): readonly string[] {
+  if (grant.kind === "grant_spell_access" && grant.mode === "prepared") {
+    return [grant.spellId];
+  }
+  if (grant.kind === "grant_class_level_prepared_spell_access") {
+    return grant.tiers
+      .filter((tier) => tier.minimumClassLevel <= classLevel)
+      .flatMap((tier) => tier.spellIds);
+  }
+  return [];
+}
+
 export type ClassFeaturePreparedSpellFreeCastGrants = {
   readonly preparedSpellGrant: PreparedSpellAccessGrant;
   readonly freeCastGrant: SpellFreeCastGrant;

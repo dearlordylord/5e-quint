@@ -124,6 +124,11 @@ export const CHATGPT_CHARACTER_TOOLS = {
     description:
       "Apply the selected armor, shield, and weapon loadout changes to an available Character Session.",
   },
+  spend_limited_use: {
+    family: "characterMutations",
+    description:
+      "Spend one use of Rage, Innate Sorcery, Adrenaline Rush, Draconic Flight or Large Form outside Battle. The next Battle starts with the uses that are left. The benefits don't carry into a Battle: to have them there, start the Battle first and use the feature in it.",
+  },
   spend_spell_access_free_cast: {
     family: "characterMutations",
     description:

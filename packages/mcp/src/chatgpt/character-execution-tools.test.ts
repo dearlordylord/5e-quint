@@ -155,6 +155,9 @@ const foreignCharacterCalls = {
   set_equipment_loadout: {
     operation: { kind: "setEquipmentLoadout", loadout: {} },
   },
+  spend_limited_use: {
+    operation: { kind: "spendLimitedUse", unitId: "synthetic-feature" },
+  },
   spend_spell_access_free_cast: {
     operation: {
       kind: "spendSpellAccessFreeCast",

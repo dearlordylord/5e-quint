@@ -8,6 +8,7 @@ import { mcpOutputJsonSchema } from "../schema-codec.ts";
 import { ReadyBattleInterruptCallSchema } from "./battle-interrupt-call-guidance.ts";
 import { errorContent } from "../tool-content.ts";
 import { productionBattleConsumerSeam } from "../../test-support/cross-boundary-battle.ts";
+import { CANCEL_IMPOSSIBLE_ACTION } from "../battle-action-cancellation-guidance.ts";
 import {
   ChatGptBattleGuidanceSchema,
   INITIAL_INITIATIVE_GUIDANCE_TOOLS,
@@ -119,6 +120,7 @@ describe("ChatGPT Battle guidance contract", () => {
           kind: "available",
           tool: "cancel_battle_action",
           arguments: { expectedSelectionId: "battle-action-selection:1" },
+          instruction: CANCEL_IMPOSSIBLE_ACTION,
         },
         inputs: [],
         movementInputs: [],
@@ -126,7 +128,7 @@ describe("ChatGPT Battle guidance contract", () => {
       {
         kind: "ordinaryContinuation",
         subject,
-        cancellation: { kind: "unavailable", reason: "acceptedInput" },
+        cancellation: { kind: "unavailable", reason: "acceptedOutcome" },
         inputs: [],
         movementInputs: [],
         routing: {

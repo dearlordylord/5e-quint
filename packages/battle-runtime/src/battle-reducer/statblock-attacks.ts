@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.OUTCOME_TRIGGER
+import { mapReadonlyNonEmptyArray } from "../readonly-non-empty-array.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 import { explicitThrownWeaponDelivery } from "../weapon-attack-delivery.ts";
 // The mutual import cycle with statblock.ts is tolerated
@@ -458,6 +459,44 @@ function unarmedStrikeWithDamageType(
       damage: { ...attack.effect.damage, damageType },
     },
   };
+}
+
+/**
+ * The same choice for the Unarmed Strike of a Wild Shape form, which keeps the
+ * character's class features. Both options name their damage type.
+ */
+export function statBlockUnarmedStrikeDamageTypeOptions(
+  attack: StatBlockAttackActionOption,
+  alternateDamageType: CharacterUnarmedStrikeActionOption["alternateDamageType"],
+): readonly StatBlockAttackActionOption[] {
+  const damage = attack.attack.onHit.damage;
+  const [{ damageType }] = damage.baseComponents;
+  if (alternateDamageType === undefined || damageType === alternateDamageType) {
+    return [attack];
+  }
+  return [
+    { ...attack, damageTypeIsChosen: true },
+    {
+      ...attack,
+      damageTypeIsChosen: true,
+      attack: {
+        ...attack.attack,
+        onHit: {
+          ...attack.attack.onHit,
+          damage: {
+            ...damage,
+            baseComponents: mapReadonlyNonEmptyArray(
+              damage.baseComponents,
+              (component) => ({
+                ...component,
+                damageType: alternateDamageType,
+              }),
+            ),
+          },
+        },
+      },
+    },
+  ];
 }
 
 /**

@@ -22,12 +22,12 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { spellId, type CombatantId } from "./identity.ts";
-import { discoverBattleActs } from "./index.ts";
+import { discoverBattleActs, type ObserverSightSpatialFacts } from "./index.ts";
 
 export const PROTECTED_CREATURES_LABEL =
   "Creatures the caster protects from the spell's save";
 
-const EVOKER_CANTRIPS = ["acid_splash"] as const;
+const EVOKER_CANTRIPS = ["acid_splash", "sacred_flame"] as const;
 const EVOKER_SPELLS = [
   "burning_hands",
   "command",
@@ -51,6 +51,7 @@ export function sculptSpellsUnitRef() {
 export function evokerBattle(
   input: {
     readonly evoker?: EvokerSeed;
+    readonly ally?: EvokerSeed;
     readonly enemies?: Combatants;
   } = {},
 ) {
@@ -80,6 +81,7 @@ export function evokerBattle(
         initiative: 9,
         currentHp: 12,
         maxHp: 20,
+        ...input.ally,
       }),
       ...(input.enemies ?? [
         skeletonCreatureInit({ initiative: 10 }),
@@ -129,9 +131,17 @@ export function protectedCreaturesHole(holes: readonly BattleHole[]) {
   return hole;
 }
 
+/** The table's word on sight, as a spellTarget entry carries it. */
+function spellTargetSight(sight: ObserverSightSpatialFacts) {
+  const { distanceFeet, cover, ...targetSightFacts } = sight;
+  return { distanceFeet, cover, targetSightFacts };
+}
+
+/** Protects the creatures, with what the table says of the caster's sight. */
 export function protectedCreaturesFill(
   hole: BattleHole,
   targetIds: readonly CombatantId[],
+  sight?: ObserverSightSpatialFacts,
 ): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
   return {
     kind: "spellTargetList",
@@ -142,6 +152,7 @@ export function protectedCreaturesFill(
       casterId: wizardId,
       targetId,
       sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(hole),
+      ...(sight === undefined ? {} : spellTargetSight(sight)),
     })),
   };
 }

@@ -147,6 +147,7 @@ export {
   spendCharacterSheetSpellAccessFreeCast,
   useMonkUncannyMetabolismWhenRollingInitiative,
 } from "./resources.ts";
+export { spendCharacterSheetLimitedUse } from "./limited-use-spend.ts";
 export {
   characterSheetLongRestCalendarGate,
   completeLongRestSpellSlotRecoveryResetWithRoute,

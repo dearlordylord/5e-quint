@@ -52,6 +52,7 @@ import {
 } from "../../battle-runtime/src/horde-breaker-weapon-mastery.test-support.ts";
 import { masteredLightAttack } from "../../battle-runtime/src/light-weapon-mastery.test-support.ts";
 import {
+  notTakenFill,
   spellAct,
   spellTargetFill,
 } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
@@ -308,7 +309,11 @@ describe("canonical Play Session continuation codec", () => {
         subject.command === "executeCompelledFlee",
     );
     assert(flee !== undefined);
-    expect(submitContinuationFill(root, flee.subject, [])).toBe("settled");
+    expect(
+      submitContinuationFill(root, flee.subject, [
+        notTakenFill(findHole(flee.initialHoles, "movement")),
+      ]),
+    ).toBe("settled");
     const attackSession = root.sessionStore.battleSession;
     assert(attackSession !== null);
     const attack = discoverBattleActs(attackSession).find(

@@ -13,6 +13,7 @@ import { abilityScore } from "@dnd/shared/types";
 import { Option } from "effect";
 import { describe, expect, test } from "vitest";
 import {
+  notTakenFill,
   spellConditionChoiceFill,
   spellHoleInvocation,
   spellTargetFill,
@@ -150,7 +151,9 @@ describe("a Wand of Fear", () => {
     const cornered = resolveBattleRuntimeSubject({
       session: enemyTurn,
       subject: flight.subject,
-      fills: [],
+      fills: [
+        notTakenFill(requireHoleFromList(flight.initialHoles, "movement")),
+      ],
     });
     if (cornered.tag !== "resolved") throw new Error("Expected no flight.");
     const saved = endTurn(cornered.session, (holes) => {

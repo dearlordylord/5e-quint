@@ -1,11 +1,11 @@
 // What the table answers to the questions of attacks, spells and their Reactions.
 import { Schema } from "effect";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   BARBARIAN,
   CASTER,
   type Json,
-  JsonSchema,
 } from "./damage-reaction-table.test-support.ts";
 
 const AttackTargetHoleSchema = Schema.Struct({
@@ -166,14 +166,20 @@ const hasAdvantage = (hole: Json, targetId: string): boolean =>
 export const hits: Answer = (hole) =>
   hole.kind === "attackRoll" ? { value: rolled(hole, 25, 15) } : undefined;
 
-/** The roll, with two equal dice when the question asks for Advantage. */
-const rolled = (hole: Json, total: number, face: number): Json => ({
+/** The roll, with two equal dice for Advantage and Disadvantage. */
+const rolled = ({ rollMode }: Json, total: number, face: number): Json => ({
   total,
   d20TestRoll:
-    hole.rollMode === "advantage"
-      ? { tag: "multiple", first: face, second: face, rollMode: "advantage" }
+    rollMode === "advantage" || rollMode === "disadvantage"
+      ? { tag: "multiple", first: face, second: face, rollMode }
       : { tag: "single", naturalD20: face },
 });
+
+/** Every attack roll comes to this total, on a 10. */
+export const rolls =
+  (total: number): Answer =>
+  (hole) =>
+    hole.kind === "attackRoll" ? { value: rolled(hole, total, 10) } : undefined;
 
 export const misses: Answer = (hole) =>
   hole.kind === "attackRoll" ? { value: rolled(hole, 5, 2) } : undefined;
@@ -282,6 +288,131 @@ export const keepsConcentration: Answer = (hole) =>
         },
       }
     : undefined;
+
+const ObjectTargetHoleSchema = Schema.Struct({
+  spellObjectTargetSpatialFactRequest: Schema.Struct({
+    casterId: Schema.String,
+    sourceProcedureRef: Schema.String,
+    rangeFeet: Schema.Number,
+  }),
+});
+
+/** Chooses a door in reach of the spell attack, or where `place` puts it. */
+export const castsAtDoor =
+  (place: { readonly cover?: string } = {}): Answer =>
+  (hole) => {
+    if (hole.kind !== "objectTargetChoice") return undefined;
+    const { spellObjectTargetSpatialFactRequest: asked } =
+      Schema.decodeUnknownSync(ObjectTargetHoleSchema)(hole);
+    const { casterId, sourceProcedureRef, rangeFeet } = asked;
+    const aboutDoor = { casterId, sourceProcedureRef, objectId: "door" };
+    return {
+      value: "door",
+      spatialFacts: [
+        {
+          kind: "spellObjectTarget",
+          ...aboutDoor,
+          rangeFeet,
+          distanceFeet: 30,
+          armorClass: 15,
+          damageDisposition: { kind: "hitPoints", hitPoints: 18 },
+          ...place,
+        },
+        {
+          kind: "spellObjectTargetSight",
+          ...aboutDoor,
+          attackerCanSeeObject: true,
+        },
+        {
+          kind: "rangedAttackEnemyProximity",
+          attackerId: casterId,
+          procedureRef: sourceProcedureRef,
+          enemies: [],
+        },
+      ],
+    };
+  };
+
+const LeapHoleSchema = Schema.Struct({
+  spellTargetSpatialFactRequest: Schema.Struct({
+    sourceProcedureRef: Schema.String,
+  }),
+  spellLeapTargetSpatialFactRequest: Schema.Struct({
+    previousTargetId: Schema.String,
+    rangeFeet: Schema.Number,
+  }),
+});
+
+/** Chromatic Orb leaps to a creature near its last target. */
+export const leapsTo =
+  (targetId: string, distanceFeet: number): Answer =>
+  (hole) =>
+    Schema.is(LeapHoleSchema)(hole)
+      ? castsAt(
+          targetId,
+          () => [
+            {
+              kind: "spellLeapTargetWithinRange",
+              targetId,
+              sourceProcedureRef:
+                hole.spellTargetSpatialFactRequest.sourceProcedureRef,
+              ...hole.spellLeapTargetSpatialFactRequest,
+            },
+          ],
+          { distanceFeet },
+        )(hole)
+      : undefined;
+
+/** Says what the question beside a leap's target asks: nobody else is near. */
+export const leapsToNobody: Answer = (hole) =>
+  hole.noLeapTargetRequest === undefined
+    ? undefined
+    : { spatialFacts: [hole.noLeapTargetRequest] };
+
+/** Gives each answer once, in this order. */
+export function inTurn(...answers: readonly Answer[]): Answer {
+  const left = [...answers];
+  return (hole) => {
+    const fill = left[0]?.(hole);
+    if (fill !== undefined) left.shift();
+    return fill;
+  };
+}
+
+const AllocationHoleSchema = Schema.Struct({
+  allocationCount: Schema.Number,
+  spellTargetSpatialFactRequest: Schema.Struct({
+    casterId: Schema.String,
+    sourceProcedureRef: Schema.String,
+  }),
+});
+
+/** Sends all of Magic Missile's darts at one creature, or none at all. */
+export const sendsDartsAt =
+  (
+    targetId: string | undefined,
+    place: { readonly cover?: string } = {},
+  ): Answer =>
+  (hole) => {
+    if (hole.kind !== "spellTargetAllocation") return undefined;
+    if (targetId === undefined)
+      return { value: { allocations: [] }, spatialFacts: [] };
+    const { allocationCount: count, spellTargetSpatialFactRequest: asked } =
+      Schema.decodeUnknownSync(AllocationHoleSchema)(hole);
+    const { casterId, sourceProcedureRef } = asked;
+    return {
+      value: { allocations: [{ targetId, count }] },
+      spatialFacts: [
+        {
+          kind: "spellTarget",
+          casterId,
+          targetId,
+          sourceProcedureRef,
+          ...place,
+        },
+      ],
+    };
+  };
 
 /** The questions of these answers' game, for what an attack offered. */
 export const noting =

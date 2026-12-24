@@ -120,15 +120,20 @@ module ruleCoreSpellReadiedResponseMbt {
       ReadiedSpellTargetPlaced({ distanceFeet: distanceFeet, rangeFeet: 60, totalCover: totalCover })
     )
 
-  action recordEndedRelease(ended: bool): bool = recordProjection(
+  action recordEndedRelease(ended: bool, level1SlotsRemaining: int): bool = recordProjection(
     false, true, ended, initialCasterHp - 1, initialTargetHp, initialTargetHp,
-    false, 0, 0, false, 2, noEffect, ended, not(ended), ended, "none", 0, 0,
-    Set(), WResolved
+    false, 0, 0, false, level1SlotsRemaining, noEffect, ended, not(ended), ended,
+    "none", 0, 0, Set(), WResolved
   )
 
-  action doReleaseReadiedSpellOutOfRange = recordEndedRelease(releaseEndsAt(65, false))
+  action doReleaseReadiedSpellOutOfRange = recordEndedRelease(releaseEndsAt(65, false), 2)
 
-  action doReleaseReadiedSpellBehindTotalCover = recordEndedRelease(releaseEndsAt(5, true))
+  action doReleaseReadiedSpellBehindTotalCover = recordEndedRelease(releaseEndsAt(5, true), 2)
+
+  // Nobody can be a target of a readied Magic Missile, whose slot stays spent.
+  action doReleaseReadiedSpellAtNobody = recordEndedRelease(
+    readiedSpellTargetIsOutOfReach(ReadiedSpellEffectsAllocated({ targetCount: 0 })), 1
+  )
 
   action doReadiedSpellCreatureTarget = recordProjection(
     true, true, true, initialCasterHp, initialTargetHp, initialTargetHp,
@@ -168,6 +173,7 @@ module ruleCoreSpellReadiedResponseMbt {
     doReleaseReadiedSpell,
     doReleaseReadiedSpellOutOfRange,
     doReleaseReadiedSpellBehindTotalCover,
+    doReleaseReadiedSpellAtNobody,
     doReadiedSpellCreatureTarget,
     doReadiedSpellObjectTarget,
     doReadiedSpellObjectOutcomeReplay,

@@ -375,16 +375,16 @@
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts": {
       "module/binding:resolveSpellAttackSequenceAct": 20,
-      "module/binding:resolveSpellAttackSequenceCreaturePart": 56,
-      "module/binding:resolveSpellAttackSequenceObjectPart": 19
+      "module/binding:resolveSpellAttackSequenceCreaturePart": 55,
+      "module/binding:resolveSpellAttackSequenceObjectPart": 18
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts": {
       "module/binding:chainedSpellFillSet": 35,
-      "module/binding:resolveChainedSpellAttackDamageAct": 61
+      "module/binding:resolveChainedSpellAttackDamageAct": 59
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-fill-set.ts": {
       "module/binding:spellAttackSequencePartIndexForHole": 12,
-      "module/binding:spellFillSet": 219,
+      "module/binding:spellFillSet": 217,
       "module/binding:spellFillSetSavingThrowTargeting": 19
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-object-contact-damage.ts": {
@@ -415,7 +415,7 @@
       "module/binding:resolveSaveGateConditionSpellAct": 24,
       "module/binding:resolveSaveGateDamageSpellAct": 72,
       "module/binding:resolveSaveGatedConditionWithRepeatSpellAct": 14,
-      "module/binding:resolveSavingThrowOutcomes": 60,
+      "module/binding:resolveSavingThrowOutcomes": 47,
       "module/binding:saveMetamagicSelectionState": 30,
       "module/binding:validateForcedMovementCubeBurstAreaEffect": 13,
       "module/binding:validatePostSaveAreaEffect": 9,
@@ -427,7 +427,7 @@
     "packages/battle-runtime/src/battle-reducer/spells-resolve.ts": {
       "module/binding:resolveBonusActionDashSpellAct": 11,
       "module/binding:resolveBonusActionSpellAct": 26,
-      "module/binding:resolveSpellActInternal": 158,
+      "module/binding:resolveSpellActInternal": 155,
       "module/binding:resolveSpellActInternal/call:iife:argument--1": 38
     },
     "packages/battle-runtime/src/battle-reducer/spells-targeting.ts": {
@@ -571,8 +571,7 @@
     "packages/character-battle-runtime/src/battle-character-build-projection.ts": {
       "module/binding:bookOfShadowsSpellAccess": 15,
       "module/binding:characterBattleLoadoutFromBuild": 9,
-      "module/binding:characterPactBladeBondedWeaponItemId": 13,
-      "module/binding:featurePreparedSpellAccess": 11
+      "module/binding:characterPactBladeBondedWeaponItemId": 13
     },
     "packages/character-battle-runtime/src/battle-creature-init.ts": {
       "module/binding:battleCreatureInitFromCharacterBuild/call:Result.gen:argument-0": 28,
@@ -711,8 +710,7 @@
       "module/binding:characterSheetResources": 20,
       "module/binding:layOnHandsHealingPoolResourceForUnit": 16,
       "module/binding:recoverSorceryPointsWithSorcerousRestoration": 9,
-      "module/binding:resourceExpendituresFromInput": 13,
-      "module/binding:useRangerTirelessTemporaryHitPoints": 9
+      "module/binding:resourceExpendituresFromInput": 13
     },
     "packages/character-sheet-runtime/src/restoration-death-spells.ts": {
       "module/binding:raiseDeadProfileForSpell": 10,

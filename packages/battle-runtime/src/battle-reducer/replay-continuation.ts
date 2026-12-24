@@ -17,7 +17,6 @@ import type {
   BattleFill,
   BattleHandledInterruptOccurrence,
   BattleHandledInterruptRouteProjection,
-  BattleInterruptCheckpoint,
   BattleInterruptRouteOptions,
   BattleInterruptedProcedure,
   BattleObjectOutcomeAccumulation,
@@ -38,8 +37,7 @@ import {
   currentInterruptFrame,
   snapshotBattle,
 } from "./battle-snapshot.ts";
-import { interruptCheckpointFrame } from "./interrupt-execution.ts";
-import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
+import { stateWithRevisedActiveInterrupt } from "./interrupt-execution.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
 import { invalidResult } from "./result-helpers.ts";
@@ -368,19 +366,21 @@ export function resolveReplayContinuationFromState(
       ? mergeObjectOutcomeResult(result, input.continuation.objectOutcomes)
       : result;
   }
-  const interruptCheckpoint = currentInterruptCheckpoint(result.state);
-  const activeInterrupt = interruptCheckpoint?.activeInterrupt;
+  const activeInterrupt = currentInterruptCheckpoint(
+    result.state,
+  )?.activeInterrupt;
   if (
-    interruptCheckpoint !== null &&
     activeInterrupt !== undefined &&
     sameBattleSubject(activeInterrupt.subject, input.continuation.subject)
   ) {
+    const { attackDamageReductions } = input.continuation;
     const pendingState =
-      activeInterruptWithReplayContinuationAttackDamageReductions(
-        result.state,
-        input.continuation,
-        { ...interruptCheckpoint, activeInterrupt },
-      );
+      attackDamageReductions === undefined
+        ? result.state
+        : stateWithRevisedActiveInterrupt(result.state, (active) => ({
+            ...active,
+            pendingAttackDamageReductions: attackDamageReductions,
+          }));
     return {
       ...result,
       state: pendingState,
@@ -626,39 +626,5 @@ function resolveGlyphStoredSpellReplayContinuationFromState(
     Match.exhaustive,
   );
   /* v8 ignore stop -- @preserve */
-}
-
-type ActiveInterruptCheckpoint = BattleInterruptCheckpoint & {
-  readonly activeInterrupt: NonNullable<
-    BattleInterruptCheckpoint["activeInterrupt"]
-  >;
-};
-
-function activeInterruptWithReplayContinuationAttackDamageReductions(
-  state: BattleState,
-  continuation: Extract<
-    BattleInterruptedProcedure,
-    { readonly kind: "replay" }
-  >,
-  frame: ActiveInterruptCheckpoint,
-): BattleState {
-  if (continuation.attackDamageReductions === undefined) {
-    return state;
-  }
-  const updatedFrame: ActiveInterruptCheckpoint = {
-    ...frame,
-    activeInterrupt: {
-      ...frame.activeInterrupt,
-      pendingAttackDamageReductions: continuation.attackDamageReductions,
-    },
-  };
-  copyInterruptCheckpointIdentity(frame, updatedFrame);
-  return {
-    ...state,
-    interruptStack: [
-      ...state.interruptStack.slice(0, -1),
-      interruptCheckpointFrame(updatedFrame),
-    ],
-  };
 }
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE

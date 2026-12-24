@@ -90,7 +90,7 @@ function classSpellBattleSupportInstructions(
 ): readonly string[] {
   if (support.length === 0) return [];
   return [
-    "Review classSpellBattleSupport before planning an encounter. It covers selected class cantrips and prepared spells, not execution outside Battle.",
+    "Review classSpellBattleSupport before planning an encounter. It covers selected class cantrips, prepared spells, and the spells a class feature always prepares, not execution outside Battle.",
     ...(support.some(({ tag }) => tag === "admitted")
       ? [
           "Admitted mechanics still require live targets, resources, timing, and other casting conditions; use available Battle acts during play.",

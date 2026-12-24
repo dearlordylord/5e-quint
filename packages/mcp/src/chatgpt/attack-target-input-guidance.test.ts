@@ -44,6 +44,7 @@ import {
   windWallUnitId,
 } from "../../../battle-runtime/src/wind-wall.test-support.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import { weaponMasteryCleaveTargetHole } from "../../../battle-runtime/src/battle-reducer/attack-roll.ts";
 import { attackActionOptionsForActor } from "../../../battle-runtime/src/battle-reducer/attack-damage-apply.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { createMcpPlaySessionRoot } from "../composition-root.ts";
@@ -52,6 +53,7 @@ import { jsonContentPayload } from "../tool-content.ts";
 import { CHATGPT_EXECUTION_TOOLS } from "./tool-surface.ts";
 import {
   FORCED_MOVEMENT_INSTRUCTION,
+  NO_TARGET_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
@@ -644,3 +646,30 @@ test.each([
     );
   },
 );
+
+test("a chosen Cleave's target question says how to answer that there is no target", () => {
+  const { state } = startBattleSessionRight({
+    battleId: battleId("synthetic-cleave-without-target"),
+    combatants: [
+      characterSeed({ initiative: 20 }),
+      statBlockCreatureInit({ initiative: 10 }),
+      statBlockCreatureInit({
+        combatantId: combatantId("distant-goblin"),
+        initiative: 5,
+      }),
+    ],
+  });
+  const hole = weaponMasteryCleaveTargetHole(state, fighterId, goblinId);
+  const [guidance] = battleInputGuidance(hole);
+  const validate = createDraft2020JsonSchemaValidator().getValidator(
+    requireJsonSchema(guidance?.fillSchema, "Cleave target fill"),
+  );
+  const decline = {
+    kind: "unitFeatureDecision",
+    holeId: hole.holeId,
+    value: "decline",
+  };
+  expect(validate(decline).valid).toBe(true);
+  expect(validate({ ...decline, value: "use" }).valid).toBe(false);
+  expect(guidance?.instructions).toContain(NO_TARGET_INSTRUCTION);
+});

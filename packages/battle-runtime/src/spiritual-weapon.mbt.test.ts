@@ -1,6 +1,5 @@
 import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SPIRITUAL_WEAPON_ATTACK_PROXY
-import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-spiritual-weapon-attack-proxy
 import { Result } from "effect";
 import { describe, expect, it } from "vitest";
@@ -102,6 +101,8 @@ const spatialMeleeSpellAttackProxySpell = spatialMeleeSpellAttackProxyUnit;
 const spatialMeleeSpellAttackProxyDriverSchema = {
   init: {},
   doFillCastTargetAndForce: {},
+  doFillCastForceWithoutAttack: {},
+  doMoveForceWithoutAttack: {},
   doFillCastAttackHit: {},
   doFillCastDamageLow: {},
   doAdvanceToLaterCasterTurn: {},
@@ -176,9 +177,40 @@ function createSpiritualWeaponDriver() {
       ]);
     }
 
+    function placeForceWithoutAttack(positionId: number): void {
+      submit([
+        spatialMeleeSpellAttackProxyPositionFill(
+          requireSpiritualWeaponHole(
+            holes,
+            "spatialMeleeSpellAttackProxyPosition",
+          ),
+          positionId,
+        ),
+        {
+          kind: "notTaken",
+          holeId: requireSpiritualWeaponHole(holes, "targetChoice").holeId,
+        },
+      ]);
+    }
+
+    function startRepeat(): void {
+      subject = spatialMeleeSpellAttackProxyRepeatSubject(state);
+      subjectStartState = state;
+      holes = discoverSpiritualWeaponHoles(
+        state,
+        "spatialMeleeSpellAttackProxy",
+      );
+      fills = [];
+    }
+
     return {
       init: reset,
       doFillCastTargetAndForce: () => fillTargetAndForce(1),
+      doFillCastForceWithoutAttack: () => placeForceWithoutAttack(1),
+      doMoveForceWithoutAttack: () => {
+        startRepeat();
+        placeForceWithoutAttack(2);
+      },
       doFillCastAttackHit: () => {
         const attackRoll = requireSpiritualWeaponHole(holes, "attackRoll");
         submit([
@@ -205,13 +237,7 @@ function createSpiritualWeaponDriver() {
         subjectStartState = state;
       },
       doFillRepeatTargetAndForce: () => {
-        subject = spatialMeleeSpellAttackProxyRepeatSubject(state);
-        subjectStartState = state;
-        holes = discoverSpiritualWeaponHoles(
-          state,
-          "spatialMeleeSpellAttackProxy",
-        );
-        fills = [];
+        startRepeat();
         fillTargetAndForce(2);
       },
       doFillRepeatAttackHit: () => {
@@ -246,7 +272,7 @@ const spatialMeleeSpellAttackProxyStateCheck = stateCheck(
 );
 
 describe("Spiritual Weapon MBT parity", () => {
-  it("replays force placement and later repeat attack", async () => {
+  it("replays force placement and movement, with an attack and without one", async () => {
     await run({
       spec: mbtSpecPath(
         import.meta.dirname,
@@ -524,6 +550,9 @@ function spatialMeleeSpellAttackProxyTargetFill(
   forcePositionId: number,
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
   const positionId = battleTablePositionId(String(forcePositionId));
+  if (hole.procedureRef === undefined) {
+    throw new Error("Expected the spell that the target hole asks for.");
+  }
   return {
     kind: "targetChoice",
     holeId: hole.holeId,
@@ -533,9 +562,7 @@ function spatialMeleeSpellAttackProxyTargetFill(
         kind: "spatialMeleeSpellAttackProxyTargetWithinReach",
         casterId: fighterId,
         targetId: skeletonId,
-        sourceProcedureRef: battleProcedureExecutionRefForTest(
-          String("spiritual_weapon"),
-        ),
+        sourceProcedureRef: hole.procedureRef,
         forcePositionId: positionId,
         reachFeet: movementFeet(5),
       },
@@ -621,7 +648,7 @@ function projectSpiritualWeaponHole(
   if (hole.kind === "attackRoll") {
     return ["AttackRoll"];
   }
-  if (hole.kind === "rolledDice" && "spell" in hole) {
+  if (hole.kind === "rolledDice") {
     return ["SpellDamageRoll"];
   }
 

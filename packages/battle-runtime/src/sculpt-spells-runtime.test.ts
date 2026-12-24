@@ -337,7 +337,7 @@ describe("Sculpt Spells runtime", () => {
     ).toMatchObject({
       tag: "invalid",
       message:
-        "Protected creatures require a caster feature that protects creatures from this spell's save.",
+        "Protected creatures require a caster feature that protects creatures from this spell's save, and another creature the spell can affect that the caster could see.",
     });
   });
 
@@ -362,7 +362,7 @@ describe("Sculpt Spells runtime", () => {
     expect(result).toMatchObject({
       tag: "invalid",
       message:
-        "Protected creatures require a caster feature that protects creatures from this spell's save.",
+        "Protected creatures require a caster feature that protects creatures from this spell's save, and another creature the spell can affect that the caster could see.",
     });
     expect(
       battleResolutionHolesForTest(
