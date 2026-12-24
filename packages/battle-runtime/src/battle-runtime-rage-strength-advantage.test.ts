@@ -5,6 +5,7 @@
 // Advantage on Strength checks and Strength saving throws." Duration: "The Rage
 // lasts until the end of your next turn".
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import { DieRollResult } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 import {
   abilityCheckFill,
@@ -20,7 +21,6 @@ import {
   resolveBattleSubject,
   savingThrowOutcomeFill,
   wizardId,
-  type BattleD20TestRoll,
   type BattleRuntimeSession,
 } from "./battle-runtime.test-support.ts";
 import type { EscapeGrappleSkill } from "./battle-subjects.ts";
@@ -41,6 +41,13 @@ import {
 import { directionalPersistentAreaEndTurnSaveAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const ADVANTAGE = [{ targetId: barbarianId, rollMode: "advantage" }];
+const rolledWithAdvantage = {
+  tag: "multiple",
+  first: DieRollResult(3),
+  second: DieRollResult(15),
+  rollMode: "advantage",
+} as const;
+const rolledOnce = { tag: "single", naturalD20: DieRollResult(4) } as const;
 
 function castSave(
   session: BattleRuntimeSession,
@@ -72,13 +79,8 @@ function entangled(session: BattleRuntimeSession): BattleRuntimeSession {
                 succeeded: false,
                 d20TestRoll:
                   rollMode?.rollMode === "advantage"
-                    ? {
-                        tag: "multiple",
-                        first: 2,
-                        second: 4,
-                        rollMode: "advantage",
-                      }
-                    : { tag: "single", naturalD20: 4 },
+                    ? rolledWithAdvantage
+                    : rolledOnce,
               },
             ]),
           ],
@@ -145,16 +147,16 @@ describe("Rage: Advantage on Strength saving throws", () => {
     expect(hole).toMatchObject({ ability: "str", targetRollModes: ADVANTAGE });
 
     const outcome = { targetId: barbarianId, succeeded: true };
-    const roll = (d20TestRoll: BattleD20TestRoll) =>
+    const roll = (
+      d20TestRoll: typeof rolledOnce | typeof rolledWithAdvantage,
+    ) =>
       resolveBattleSubject({
         state: session.state,
         subject,
         fills: [savingThrowOutcomeFill(hole, [{ ...outcome, d20TestRoll }])],
       }).tag;
-    expect(roll({ tag: "single", naturalD20: 15 })).toBe("invalid");
-    expect(
-      roll({ tag: "multiple", first: 3, second: 15, rollMode: "advantage" }),
-    ).toBe("resolved");
+    expect(roll(rolledOnce)).toBe("invalid");
+    expect(roll(rolledWithAdvantage)).toBe("resolved");
   });
 
   test("a Grapple's Strength save has it, and its Dexterity save doesn't", () => {
@@ -172,15 +174,7 @@ describe("Rage: Advantage on Strength saving throws", () => {
           target,
           {
             ...grappleOutcomeFill(hole, true),
-            value: {
-              succeeded: true,
-              d20TestRoll: {
-                tag: "multiple",
-                first: 3,
-                second: 15,
-                rollMode: "advantage",
-              },
-            },
+            value: { succeeded: true, d20TestRoll: rolledWithAdvantage },
           },
         ],
       }).tag,
