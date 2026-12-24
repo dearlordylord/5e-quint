@@ -597,9 +597,34 @@ export function resolvePersistentAreaReport(
     return allowedFillIssue;
   }
   const parsed = parsePersistentAreaSaveDamageProcedure(report);
-  return parsed.tag === "parsed"
-    ? resolveParsedPersistentAreaSaveDamage(parsed.procedure)
-    : invalidResult(resolution.state, "staleSubject", parsed.message);
+  if (parsed.tag !== "parsed") {
+    return invalidResult(resolution.state, "staleSubject", parsed.message);
+  }
+  return (
+    persistentAreaReportFirstFillIssue(report) ??
+    resolveParsedPersistentAreaSaveDamage(parsed.procedure)
+  );
+}
+
+/**
+ * A report's fills begin with the answer to its first question. Without it the
+ * others answer something else, such as the neighbouring report of the same
+ * area, and keeping them would refuse the right answers that follow.
+ */
+function persistentAreaReportFirstFillIssue(
+  report: PersistentAreaReport,
+): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
+  const { fills, state } = report.resolution;
+  const first = persistentAreaReportHole(report);
+  return fills.length === 0 ||
+    first === null ||
+    fills.some(({ holeId }) => holeId === first.holeId)
+    ? null
+    : invalidResult(
+        state,
+        "invalidFill",
+        `${persistentAreaProcedureName(report.kind)} save received a fill for an unrelated hole.`,
+      );
 }
 
 /**

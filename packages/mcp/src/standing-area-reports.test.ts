@@ -830,6 +830,39 @@ it("takes several reports from one list when they ask for a save first, and one 
 });
 
 // ASSUMPTIONS.md A107.
+// A regular host names the question it answers, so it can take the id of the
+// report beside it. That answer must not start this report: the battle could
+// never finish it.
+it.each([
+  ["Enters Wall of Fire", "Wall of Fire Appears on goblin-10"],
+  ["Wall of Fire Appears on", "goblin-10 Enters Wall of Fire"],
+])(
+  "refuses a report the question of the one beside it, and then takes the right answer: %s",
+  async (moment, beside) => {
+    await Table.withBattle("regular", wallOfFire(), async (table) => {
+      await table.act("Wall of Fire", wall("fire"));
+      const label = moment.startsWith("Wall")
+        ? `${moment} goblin-10`
+        : `goblin-10 ${moment}`;
+      const answers = {
+        savingThrowOutcome: failsSave("goblin-10"),
+        rolledDice: rolls(1, 1, 1, 1, 1),
+      };
+      const offer = await table.offer(label);
+      const { initialHoles = [] } = await table.offer(beside);
+
+      const wrong = await table.start({ ...offer, initialHoles }, answers);
+      expect(wrong.refused).toBe(true);
+      expect(wrong.text).toContain("BATTLE_FILL_HOLE_MISMATCH");
+      expect(await table.hp("goblin-10")).toBe(HERO_HP);
+
+      await table.act(label, answers);
+      expect(await table.hp("goblin-10")).toBe(HERO_HP - 5);
+      await table.endTurn(CASTER);
+    });
+  },
+);
+
 it("asks a regular host whether another casting of the spell holds the creature too", async () => {
   await Table.withMonsters(
     "regular",
