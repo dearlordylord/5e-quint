@@ -849,7 +849,7 @@ it.each([
         rolledDice: rolls(1, 1, 1, 1, 1),
       };
       const offer = await table.offer(label);
-      const { initialHoles } = await table.offer(beside);
+      const { initialHoles = [] } = await table.offer(beside);
 
       const wrong = await table.start({ ...offer, initialHoles }, answers);
       expect(wrong.refused).toBe(true);
