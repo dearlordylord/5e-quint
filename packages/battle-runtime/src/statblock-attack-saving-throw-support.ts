@@ -16,6 +16,7 @@
 // Poisoned, [...] it repeats the save every 24 hours that elapse".
 import {
   elapsedTimeTicksFromTimeSpanDuration,
+  timeSpanDuration,
   type ElapsedTimeTicks,
   type SurfaceTimeSpanDurationValue,
 } from "@dnd/shared/elapsed-time";
@@ -64,12 +65,14 @@ function failureIsSupported(
     Match.discriminatorsExhaustive("kind")({
       apply_condition: statBlockAttackEffectIsTurnCondition,
       apply_condition_until_repeated_save: ({ condition, onSecondFailure }) =>
-        condition === "restrained" && onSecondFailure.condition === "petrified",
-      apply_condition_until_end_turn_save: ({ condition }) =>
-        condition === "poisoned",
+        condition === "restrained" &&
+        onSecondFailure.condition === "petrified" &&
+        durationIsSupported(onSecondFailure.duration),
+      apply_condition_until_end_turn_save: ({ condition, duration }) =>
+        condition === "poisoned" && durationIsSupported(duration),
       apply_condition_until_timed_save: ({ condition }) =>
         condition === "poisoned",
-      receive_wound: () => true,
+      receive_wound: ({ duration }) => durationIsSupported(duration),
     }),
   );
 }
@@ -80,8 +83,17 @@ function failureByFiveOrMoreIsSupported(
   return (
     failure === undefined ||
     (failure.condition === "poisoned" &&
-      failure.whileAffected.condition === "unconscious")
+      failure.whileAffected.condition === "unconscious" &&
+      durationIsSupported(failure.duration))
   );
+}
+
+/**
+ * A positive whole amount of a time unit. The Surface schema admits no other,
+ * but a saved battle can hold one.
+ */
+function durationIsSupported(duration: SurfaceTimeSpanDurationValue): boolean {
+  return Result.isSuccess(timeSpanDuration(duration));
 }
 
 /**
@@ -210,7 +222,7 @@ function conditionForDuration({
   };
 }
 
-/** The Surface schema admits only positive whole amounts of a time unit. */
+/** The ticks of a duration that `durationIsSupported` admitted. */
 function authoredDurationTicks(
   duration: SurfaceTimeSpanDurationValue,
 ): ElapsedTimeTicks {

@@ -38,6 +38,7 @@ const petrifying: HitEffect = {
 const untilRepeatedSave = (
   first: "restrained" | "paralyzed",
   second: "petrified" | "stunned",
+  hours = 24,
 ): HitEffect => ({
   ...savingThrow,
   onFail: {
@@ -46,18 +47,21 @@ const untilRepeatedSave = (
     repeatsSaveAt: { kind: "target_next_turn_end" },
     onSecondFailure: {
       condition: second,
-      duration: { unit: "hour", amount: PositiveInteger(24) },
+      duration: { unit: "hour", amount: hours },
     },
   },
 });
 /** The Pit Fiend's Bite, with this condition in its place. */
-const untilEndTurnSave = (condition: "poisoned" | "charmed"): HitEffect => ({
+const untilEndTurnSave = (
+  condition: "poisoned" | "charmed",
+  minutes = 1,
+): HitEffect => ({
   ...savingThrow,
   onFail: {
     kind: "apply_condition_until_end_turn_save",
     condition,
     repeatsSaveAt: { kind: "target_each_turn_end" },
-    duration: { unit: "minute", amount: PositiveInteger(1) },
+    duration: { unit: "minute", amount: minutes },
     whileAffected: {
       preventsHitPointRegain: true,
       turnStartDamage: {
@@ -85,13 +89,13 @@ const untilTimedSave = (condition: "poisoned" | "charmed"): HitEffect => ({
   },
 });
 /** The Bearded Devil's Infernal Glaive. */
-const infernalWound: HitEffect = {
+const infernalWound = (minutes = 1): HitEffect => ({
   ...savingThrow,
   onFail: {
     kind: "receive_wound",
     wound: "infernal",
     onePerCreature: true,
-    duration: { unit: "minute", amount: PositiveInteger(1) },
+    duration: { unit: "minute", amount: minutes },
     turnStartHitPointLoss: {
       kind: "fixed",
       expr: { dice: PositiveInteger(1), dieSize: 10 },
@@ -106,17 +110,18 @@ const infernalWound: HitEffect = {
       dc: PositiveInteger(12),
     },
   },
-};
+});
 /** The Homunculus's Bite, with these conditions in their places. */
 const worseByFive = (
   lasting: "poisoned" | "charmed",
   dependent: "unconscious" | "blinded",
+  minutes = 1,
 ): HitEffect => ({
   ...savingThrow,
   onFailByFiveOrMore: {
     kind: "apply_condition_for_duration",
     condition: lasting,
-    duration: { unit: "minute", amount: PositiveInteger(1) },
+    duration: { unit: "minute", amount: minutes },
     whileAffected: { condition: dependent, endsEarlyOn: "any_damage" },
   },
 });
@@ -216,7 +221,7 @@ describe("Stat Block saving throw on a hit support", () => {
     ],
     [
       "one against a wound",
-      [damage, infernalWound],
+      [damage, infernalWound()],
       [
         {
           ...RIDER,
@@ -283,6 +288,19 @@ describe("Stat Block saving throw on a hit support", () => {
     [
       "against another dependent condition",
       [damage, worseByFive("poisoned", "blinded")],
+    ],
+    [
+      "against a second condition for half an hour",
+      [damage, untilRepeatedSave("restrained", "petrified", 0.5)],
+    ],
+    [
+      "against a condition that it repeats for no time",
+      [damage, untilEndTurnSave("poisoned", 0)],
+    ],
+    ["against a wound for half a minute", [damage, infernalWound(0.5)]],
+    [
+      "against a lasting condition for less than no time",
+      [damage, worseByFive("poisoned", "unconscious", -1)],
     ],
   ])("refuses a saving throw %s", (_place, onHit) => {
     expect(

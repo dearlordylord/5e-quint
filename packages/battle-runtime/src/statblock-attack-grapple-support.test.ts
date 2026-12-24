@@ -155,6 +155,19 @@ describe("Stat Block grapple-on-hit support", () => {
     ).toBe("unsupported");
   });
 
+  test.each<readonly [string, HitEffect]>([
+    ["holds part of a creature", { ...grapple, creatureLimit: 1.5 }],
+    ["holds no creature", { ...grapple, creatureLimit: 0 }],
+    [
+      "bars an attack no section can number",
+      { ...grapple, barredProcedureOrdinal: 0.5 },
+    ],
+  ])("refuses a grapple that %s", (_defect, malformed) => {
+    expect(
+      statBlockAttackMechanicsSupport(attackWith([damage, malformed])).kind,
+    ).toBe("unsupported");
+  });
+
   test("refuses a condition while Grappled that the battle can't apply", () => {
     expect(
       statBlockAttackMechanicsSupport(

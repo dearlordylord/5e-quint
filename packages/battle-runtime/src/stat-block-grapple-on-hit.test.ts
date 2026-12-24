@@ -4,6 +4,7 @@
 // DC 15). While Grappled, the target has the Restrained condition and can't be
 // targeted by the crocodile's Tail." Giant Crab, "Claw": "it has the Grappled
 // condition (escape DC 11) from one of two claws."
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
@@ -38,6 +39,7 @@ import {
   battleAfterAttack,
   battleAfterOpportunityAttack,
   battleAfterReadiedAttack,
+  battleSessionWith,
   battleWith,
   combatantHasCondition,
   HIT,
@@ -45,7 +47,9 @@ import {
   hpLost,
   MISS,
   monster,
+  monsterHitEffects,
   provokingMove,
+  readBack,
   rolledAttack,
   snapshotRoundTrip,
 } from "./stat-block-attack-rider.test-support.ts";
@@ -506,6 +510,28 @@ describe("battle runtime: what a Stat Block attack can target while it holds a c
     );
 
     expect(offeredTargets(holding, "Sting")).toHaveLength(3);
+  });
+});
+
+describe("battle runtime: a saved battle with a Stat Block attack's grapple", () => {
+  const session = battleSessionWith("giant_crocodile");
+
+  test.each([
+    ["holds half a creature", { creatureLimit: 0.5 }],
+    ["holds no creature", { creatureLimit: 0 }],
+    ["bars an attack that can't exist", { barredProcedureOrdinal: 1.5 }],
+  ])("is refused, not thrown at, if the attack %s", (_defect, malformed) => {
+    expect(
+      Result.isFailure(
+        readBack(session, session.state, (saved) => {
+          for (const effect of monsterHitEffects(saved)) {
+            if (effect.kind === "grapple_target") {
+              Object.assign(effect, malformed);
+            }
+          }
+        }),
+      ),
+    ).toBe(true);
   });
 });
 
