@@ -8,7 +8,9 @@ function SlotPips({ slots }: { readonly slots: InitiativeCreatureSnapshot["slots
     <div className="flex flex-wrap gap-x-2 gap-y-0.5 mt-0.5">
       {slots.map((slot, slotIndex) => (
         <div key={slotIndex} className="flex items-center gap-0.5">
-          <span className="text-gray-500 text-[9px]">L{slot.level}</span>
+          <span className="text-gray-500 text-[9px]">
+            {slot.slotPool === "pactMagic" ? "Pact " : ""}L{slot.level}
+          </span>
           {Array.from({ length: slot.max }, (_, pipIndex) => (
             <div
               key={pipIndex}

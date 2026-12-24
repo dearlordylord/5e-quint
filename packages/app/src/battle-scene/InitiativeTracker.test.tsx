@@ -18,7 +18,10 @@ describe("InitiativeTracker", () => {
             isActive: true,
             name: "Active Wizard",
             preparedSpells: ["counterspell", "magic_missile"],
-            slotsByLevel: [{ current: 1, level: 1, max: 2 }]
+            slotsByLevel: [
+              { current: 1, level: 1, max: 2, slotPool: "spellcasting" },
+              { current: 1, level: 1, max: 1, slotPool: "pactMagic" }
+            ]
           }),
           creature({
             id: "reacting",
@@ -44,6 +47,7 @@ describe("InitiativeTracker", () => {
     fireEvent.click(screen.getByRole("button", { name: /Active Wizard/ }))
     expect(screen.getByText("magic missile")).toBeTruthy()
     expect(screen.getByText("L1")).toBeTruthy()
+    expect(screen.getByText("Pact L1")).toBeTruthy()
 
     fireEvent.click(screen.getByRole("button", { name: /Active Wizard/ }))
     expect(screen.queryByText("magic missile")).toBeNull()

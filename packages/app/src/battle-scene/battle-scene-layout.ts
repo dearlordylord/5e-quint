@@ -1,4 +1,5 @@
 import type { BattlePresentedCreatureSnapshot, BattlePresentedSnapshot, CombatantId } from "@dnd/battle-runtime"
+import type { SpellSlotPool } from "@dnd/shared/types"
 import {
   deathSaveStateFailures,
   deathSaveStateIsDead,
@@ -48,6 +49,7 @@ export interface CreatureLayout {
     readonly x: number
     readonly y: number
     readonly level: number
+    readonly slotPool: SpellSlotPool
     readonly filled: number
     readonly total: number
   }>
@@ -110,7 +112,12 @@ export interface InitiativeCreatureSnapshot {
   readonly unconscious: boolean
   readonly dead: boolean
   readonly reactionAvailable: boolean
-  readonly slotsByLevel: ReadonlyArray<{ readonly current: number; readonly level: number; readonly max: number }>
+  readonly slotsByLevel: ReadonlyArray<{
+    readonly current: number
+    readonly level: number
+    readonly max: number
+    readonly slotPool: SpellSlotPool
+  }>
   readonly preparedSpells: ReadonlyArray<string>
   readonly isActive: boolean
   readonly isReacting: boolean
@@ -332,6 +339,7 @@ function slotRows(
   return combatant.origin.spellcasting.spellSlots.map((slot, index) => ({
     filled: Math.max(0, Number(slot.count) - Number(slot.expended)),
     level: Number(slot.spellLevel),
+    slotPool: slot.slotPool,
     total: Number(slot.count),
     x: barX,
     y:
@@ -368,7 +376,8 @@ function initiativeCreatureSnapshot(
         ? combatant.origin.spellcasting.spellSlots.map((slot) => ({
             current: Math.max(0, Number(slot.count) - Number(slot.expended)),
             level: Number(slot.spellLevel),
-            max: Number(slot.count)
+            max: Number(slot.count),
+            slotPool: slot.slotPool
           }))
         : [],
     team: combatantMeta?.team ?? "blue",

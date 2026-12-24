@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, render } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import type { CreatureLayout } from "./battle-scene-layout.ts"
 import { CreatureToken } from "./CreatureToken.tsx"
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 describe("CreatureToken", () => {
   it("renders the complete token presentation vocabulary", () => {
@@ -16,7 +19,7 @@ describe("CreatureToken", () => {
         floatingLabel: "Casting",
         labelTone: "positive",
         slotJustSpent: true,
-        slotRows: [{ filled: 1, level: 3, total: 2, x: 1, y: 2 }],
+        slotRows: [{ filled: 1, level: 3, slotPool: "spellcasting", total: 2, x: 1, y: 2 }],
         sprite: sprite()
       }),
       layout({
@@ -47,6 +50,27 @@ describe("CreatureToken", () => {
 
     expect(container.querySelector("circle")).toBeTruthy()
     expect(container.textContent).toContain("Wizard")
+  })
+
+  it("tells Pact Magic slots from Spell Slots of the same level", () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined)
+    const { container } = render(
+      <svg>
+        <CreatureToken
+          {...layout({
+            slotRows: [
+              { filled: 2, level: 1, slotPool: "spellcasting", total: 2, x: 1, y: 2 },
+              { filled: 1, level: 1, slotPool: "pactMagic", total: 1, x: 1, y: 8 }
+            ]
+          })}
+        />
+      </svg>
+    )
+
+    const labels = [...container.querySelectorAll("text")].map((text) => text.textContent)
+    expect(labels).toEqual(expect.arrayContaining(["1", "P1"]))
+    // React reports two rows with the same key as an error.
+    expect(consoleError).not.toHaveBeenCalled()
   })
 })
 
