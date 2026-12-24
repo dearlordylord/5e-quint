@@ -753,7 +753,6 @@ export function canSpendAction(
 ): boolean {
   return (
     actionOrBonusActionExclusionAllowsAction(state) &&
-    movementActionBonusActionExclusionAllowsAction(state) &&
     compatibleActionResourceIndex(state, action) !== null
   );
 }
@@ -784,7 +783,6 @@ export function canSpendUnarmedStrikeActionResource(
 ): boolean {
   return (
     actionOrBonusActionExclusionAllowsAction(state) &&
-    movementActionBonusActionExclusionAllowsAction(state) &&
     compatibleUnarmedStrikeActionResourceIndex(state) !== null
   );
 }

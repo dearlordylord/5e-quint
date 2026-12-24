@@ -42,8 +42,10 @@ import {
 import {
   boundAttackExecutionSelectionMatchesOption,
   type BattleTraitLight,
+  type BoundSupportedAttackActionOption,
 } from "./battle-action-options.ts";
 import {
+  attackActionOptionsAfterWeaponChange,
   attackActionOptionsForActor,
   offHandAttackActionOptionsForActor,
 } from "./battle-reducer/attack-damage-apply.ts";
@@ -365,12 +367,9 @@ function intrinsicSubjectPresentation(
   }
   const attackSubject = isWeaponAttackActSubject(subject) ? subject : undefined;
   if (attackSubject !== undefined) {
-    const attackOptions =
-      attackSubject.tag === "action"
-        ? attackActionOptionsForActor(state, attackSubject.actorId)
-        : offHandAttackActionOptionsForActor(state, attackSubject.actorId);
-    const attack = attackOptions.find((candidate) =>
-      boundAttackExecutionSelectionMatchesOption(attackSubject, candidate),
+    const attack = attackOptionsOfSubject(state, attackSubject).find(
+      (candidate) =>
+        boundAttackExecutionSelectionMatchesOption(attackSubject, candidate),
     );
     if (attack !== undefined) {
       const name = attackActionOptionPresentationName(
@@ -391,6 +390,22 @@ function intrinsicSubjectPresentation(
     return undefined;
   }
   return statBlockProcedureOrIntrinsicPresentation(state, context, subject);
+}
+
+/** The attacks the act can be among: those after its weapon change, if any. */
+function attackOptionsOfSubject(
+  state: BattleState,
+  subject: WeaponAttackActSubject,
+): readonly BoundSupportedAttackActionOption[] {
+  if (subject.tag !== "action")
+    return offHandAttackActionOptionsForActor(state, subject.actorId);
+  return "weaponChange" in subject && subject.weaponChange !== undefined
+    ? attackActionOptionsAfterWeaponChange(
+        state,
+        subject.actorId,
+        subject.weaponChange,
+      )
+    : attackActionOptionsForActor(state, subject.actorId);
 }
 
 function statBlockProcedureOrIntrinsicPresentation(
@@ -428,17 +443,19 @@ function statBlockProcedureOrIntrinsicPresentation(
   };
 }
 
+type WeaponAttackActSubject = Extract<
+  IntrinsicBattleSubject,
+  | { readonly tag: "action"; readonly action: "attack" }
+  | OffHandExtraAttackSubjectShape
+>;
+
 /**
  * An Attack action attack, or the Light property's extra attack as a Bonus
  * Action or, with Nick, as part of the Attack action.
  */
 function isWeaponAttackActSubject(
   subject: IntrinsicBattleSubject,
-): subject is Extract<
-  IntrinsicBattleSubject,
-  | { readonly tag: "action"; readonly action: "attack" }
-  | OffHandExtraAttackSubjectShape
-> {
+): subject is WeaponAttackActSubject {
   return (
     (subject.tag === "action" && subject.action === "attack") ||
     isOffHandExtraAttackSubject(subject)

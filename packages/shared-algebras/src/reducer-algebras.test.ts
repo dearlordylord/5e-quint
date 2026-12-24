@@ -754,6 +754,30 @@ describe("action-economy-algebra", () => {
     expect(canSpendBonusAction(restricted)).toBe(false);
   });
 
+  it("keeps what is left of the one action a restricted creature takes", () => {
+    const restricted = enableMovementActionBonusActionExclusion(
+      resetTurnActionEconomy(emptyActionEconomyState()),
+      false,
+    );
+    const attacked = Result.getOrThrow(spendAction(restricted, "attack"));
+    const owesAnAttack = {
+      ...attacked,
+      actionResources: [classFeatureExtraAttackActionResource],
+    };
+    expect(canSpendAction(owesAnAttack, "attack")).toBe(true);
+    expect(canSpendUnarmedStrikeActionResource(owesAnAttack)).toBe(true);
+    expect(canSpendAction(owesAnAttack, "magic")).toBe(false);
+    expect(canSpendMovement(owesAnAttack)).toBe(false);
+    expect(canSpendBonusAction(owesAnAttack)).toBe(false);
+
+    const withASecondAction = {
+      ...attacked,
+      actionResources: [turnActionResource],
+    };
+    expect(canSpendAction(withASecondAction, "attack")).toBe(false);
+    expect(canSpendUnarmedStrikeActionResource(withASecondAction)).toBe(false);
+  });
+
   it("restricts a turn to one of Movement, an Action, or a Bonus Action", () => {
     const restricted = enableMovementActionBonusActionExclusion(
       resetTurnActionEconomy(emptyActionEconomyState()),
