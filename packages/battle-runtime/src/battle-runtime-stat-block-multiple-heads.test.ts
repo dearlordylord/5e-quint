@@ -15,8 +15,10 @@ import { statBlockId } from "@dnd/shared/game-facts";
 import { NonNegativeInteger } from "@dnd/shared/types";
 import type { DamageType } from "@dnd/surface/surface/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import { statBlockMultiattackContinuationActionResourcesAreValid } from "./battle-reducer/action-resource-kinds.ts";
+import { zeroHpLifecycleIsTerminal } from "./battle-reducer/creature-state-leaves.ts";
 import {
   applyBattleHitPointDamage,
   resolveHpDamage,
@@ -28,6 +30,11 @@ import type {
   BattleResolutionResult,
   BattleState,
 } from "./battle-state-execution.ts";
+import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
+import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+} from "./battle-runtime-transaction.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import {
   assertBattleSnapshotCodecRoundTripForTest,
@@ -57,10 +64,16 @@ import {
   resolveBattleSubject,
   snapshotBattle,
   startBattleRight,
+  startBattleSessionRight,
   statBlockAttackSubjectForTest,
   statBlockCatalog,
   statBlockCreatureInit,
 } from "./battle-runtime.test-support.ts";
+import {
+  castDeathWard,
+  damageProtections,
+  deathWardClericSeed,
+} from "./death-ward.test-support.ts";
 import { combatantId } from "./identity.ts";
 import {
   statBlockExecutionSnapshot,
@@ -152,9 +165,20 @@ function withHeadCounts(
     },
   };
 }
+const withLivingHeads = (state: BattleState, heads: number): BattleState => ({
+  ...state,
+  combatants: new Map(state.combatants).set(
+    hydraId,
+    withHeadCounts(requireCombatant(state, hydraId), {
+      livingHeads: NonNegativeInteger(heads),
+    }),
+  ),
+});
 const livingHeads = (state: BattleState) => headsOf(state).livingHeads;
 const hitPoints = (state: BattleState) =>
   Number(requireCombatant(state, hydraId).hp);
+const isDead = (state: BattleState) =>
+  zeroHpLifecycleIsTerminal(requireCombatant(state, hydraId));
 
 function takeDamage(
   state: BattleState,
@@ -266,6 +290,70 @@ describe("a head dies", () => {
     expect(headsOf(takeDamage(killed, 25))).toEqual(headsOf(killed));
   });
 
+  // RAW: spells.md, "Death Ward": "The first time the target would drop to 0 Hit
+  // Points before the spell ends, the target instead drops to 1 Hit Point, and
+  // the spell ends. If the spell is still in effect when the target is subjected
+  // to an effect that would kill it instantly without dealing damage, that effect
+  // is negated".
+  test.each([
+    {
+      heads: 5,
+      currentHp: 20,
+      left: { heads: 4, hitPoints: 1, dead: false, wards: 0 },
+    },
+    {
+      heads: 1,
+      currentHp: 20,
+      left: { heads: 0, hitPoints: 0, dead: true, wards: 0 },
+    },
+    {
+      heads: 1,
+      currentHp: 184,
+      left: { heads: 0, hitPoints: 0, dead: true, wards: 1 },
+    },
+  ])(
+    "Death Ward answers a drop to 0 Hit Points, not the last head's death: $heads heads, $currentHp Hit Points",
+    ({ heads, currentHp, left }) => {
+      const start = startBattleRight({
+        battleId: battleId("battle:warded-hydra"),
+        combatants: [
+          deathWardClericSeed({ initiative: 20 }),
+          hydraInit(1, { currentHp }),
+        ],
+      });
+      const warded = castDeathWard(start, fighterId, hydraId).state;
+      const damaged = takeDamage(withLivingHeads(warded, heads), 25);
+      expect({
+        heads: livingHeads(damaged),
+        hitPoints: hitPoints(damaged),
+        dead: isDead(damaged),
+        wards: damageProtections(damaged, hydraId).length,
+      }).toEqual(left);
+    },
+  );
+
+  test("a saved battle can't have a living hydra without a head", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("battle:saved-hydra"),
+      combatants: [characterSeed({ initiative: 15 }), hydraInit(1)],
+    });
+    const isRestored = (state: BattleState) =>
+      Result.isSuccess(
+        restoreBattleRuntimeContinuation(
+          Result.getOrThrow(
+            retainBattleRuntimeContinuation(
+              battleRuntimeSessionWithState(session, state),
+              null,
+            ),
+          ),
+        ),
+      );
+    const lastHead = withLivingHeads(session.state, 1);
+    expect(isRestored(lastHead)).toBe(true);
+    expect(isRestored(takeDamage(lastHead, 25))).toBe(true);
+    expect(isRestored(withLivingHeads(session.state, 0))).toBe(false);
+  });
+
   test("a hydra that died with its last head has it again when it revives", () => {
     const session = revivifyBattle({ targetStatBlock: hydraStatBlock });
     const revivedWith = (heads: {
@@ -334,6 +422,13 @@ describe("heads grow back at the end of its turn", () => {
     expect(
       livingHeads(afterTurnOf(takeDamage(immune, 30, "fire"), hydraId)),
     ).toBe(7);
+  });
+
+  test("not on a hydra its Hit Points killed with heads left", () => {
+    const dead = takeDamage(wounded("cold"), 200);
+    expect([livingHeads(dead), isDead(dead)]).toEqual([3, true]);
+    const turnEnded = afterTurnOf(dead, hydraId);
+    expect([livingHeads(turnEnded), hitPoints(turnEnded)]).toEqual([3, 0]);
   });
 
   test("they grow without Hit Points while it can't regain any", () => {
@@ -552,6 +647,12 @@ describe("Multiattack", () => {
     expect(pendingBitesAreValid(taken, 1)).toBe(false);
     // The head that dies now had its Bite when the Multiattack was taken.
     expect(pendingBitesAreValid(takeDamage(taken, 25), 0)).toBe(true);
+    // A wound that kills no head leaves the four Bites it took.
+    expect(pendingBitesAreValid(takeDamage(taken, 1), 1)).toBe(false);
+    // So does a head that died earlier on the same turn.
+    const lostOnItsTurn = takeMultiattack(takeDamage(battle("hydraFirst"), 25));
+    expect(pendingBitesAreValid(lostOnItsTurn, 0)).toBe(true);
+    expect(pendingBitesAreValid(lostOnItsTurn, 1)).toBe(false);
   });
 
   test("a head that dies during it doesn't take a Bite away", () => {
@@ -572,15 +673,6 @@ describe("Reactive Heads", () => {
         hydraInit(1),
       ],
     });
-  const withHeads = (state: BattleState, heads: number): BattleState => ({
-    ...state,
-    combatants: new Map(state.combatants).set(
-      hydraId,
-      withHeadCounts(requireCombatant(state, hydraId), {
-        livingHeads: NonNegativeInteger(heads),
-      }),
-    ),
-  });
 
   function movePast(
     state: BattleState,
@@ -702,7 +794,7 @@ describe("Reactive Heads", () => {
     "with %i heads it makes as many Opportunity Attacks on one creature",
     (heads) => {
       const { count, state } = biteWhileOffered(
-        movePast(withHeads(start(), heads)),
+        movePast(withLivingHeads(start(), heads)),
       );
       expect(count).toBe(heads);
       expect(reactionAvailable(state)).toBe(false);
@@ -735,7 +827,7 @@ describe("Reactive Heads", () => {
 
   test("the ordinary Reaction is the last it uses", () => {
     const { state } = requireResolved(
-      decline(bite(movePast(withHeads(start(), 2)))),
+      decline(bite(movePast(withLivingHeads(start(), 2)))),
     );
     expect(reactionAvailable(state)).toBe(true);
   });

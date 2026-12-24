@@ -333,7 +333,10 @@ export type StatBlockTraitStateAttackRollMode =
     }
   | StatBlockTraitInLightRollMode;
 
-/** The lights a Stat Block trait can name. Neither one implies the other. */
+/**
+ * The lights a Stat Block trait can name. The table reports each separately;
+ * neither is derived from the other.
+ */
 export const BATTLE_TRAIT_LIGHTS = ["sunlight", "brightLight"] as const;
 export type BattleTraitLight = (typeof BATTLE_TRAIT_LIGHTS)[number];
 

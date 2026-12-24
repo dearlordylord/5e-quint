@@ -13,6 +13,8 @@
 //   Attacks."
 // - monsters-A-Z.md, "Hydra", Multiattack: "The hydra makes as many Bite attacks
 //   as it has heads."
+// - rules-glossary.md, "Dead": "A dead creature has no Hit Points and can't
+//   regain them unless it is first revived".
 module statBlockMultipleHeads {
   type HeadsTrait = {
     headDiesAtDamageInTurn: int,
@@ -68,16 +70,17 @@ module statBlockMultipleHeads {
   pure def creatureDies(before: Heads, after: Heads): bool =
     before.livingHeads > 0 and after.livingHeads == 0
 
-  pure def headsGrown(trait: HeadsTrait, heads: Heads): int =
-    if (heads.livingHeads == 0 or heads.growthPrevented) 0
+  /// None on a creature its Hit Points killed, though it has heads left.
+  pure def headsGrown(trait: HeadsTrait, heads: Heads, creatureIsDead: bool): int =
+    if (creatureIsDead or heads.livingHeads == 0 or heads.growthPrevented) 0
     else heads.headsDiedSinceLastTurn * trait.headsGrownPerDeadHead
 
   /// What a head that Fire kept from growing back lost, a later turn doesn't
   /// give back: each turn looks only at the heads that died since the last.
-  pure def afterOwnTurn(trait: HeadsTrait, heads: Heads): Heads =
-    if (heads.livingHeads == 0) heads
+  pure def afterOwnTurn(trait: HeadsTrait, heads: Heads, creatureIsDead: bool): Heads =
+    if (creatureIsDead or heads.livingHeads == 0) heads
     else {
-      livingHeads: heads.livingHeads + headsGrown(trait, heads),
+      livingHeads: heads.livingHeads + headsGrown(trait, heads, creatureIsDead),
       headsDiedSinceLastTurn: 0,
       damageTakenThisTurn: heads.damageTakenThisTurn,
       growthPrevented: false,
@@ -85,8 +88,8 @@ module statBlockMultipleHeads {
     }
 
   /// Once for the growth, however many heads grow.
-  pure def hitPointsRegained(trait: HeadsTrait, heads: Heads): int =
-    if (headsGrown(trait, heads) > 0) trait.hitPointsRegainedOnGrowth else 0
+  pure def hitPointsRegained(trait: HeadsTrait, heads: Heads, creatureIsDead: bool): int =
+    if (headsGrown(trait, heads, creatureIsDead) > 0) trait.hitPointsRegainedOnGrowth else 0
 
   /// Returned to life, a creature that died with its last head has it again.
   pure def afterRevival(heads: Heads): Heads =

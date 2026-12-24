@@ -2428,8 +2428,8 @@ the light its trait names, and reports again when that changes:
 - until the table reports it, a creature is in neither light, so a battle that
   starts in sunlight needs the report before the first roll, and so does a
   Druid that takes a new Wild Shape form with such a trait;
-- sunlight and Bright Light are reported separately, and neither one implies
-  the other;
+- sunlight and Bright Light are reported separately, and the battle derives
+  neither from the other, though sunlight can be Bright Light, as Daylight's is;
 - whether a creature that is only partly in the light counts as in it is the
   table's call;
 - Initiative is rolled before the battle takes any report, so the table applies
@@ -2440,9 +2440,10 @@ Warrior", Sunlight Sensitivity: "While in sunlight, the kobold has Disadvantage
 on ability checks and attack rolls"; "Shadow", Sunlight Weakness: "While in
 sunlight, the shadow has Disadvantage on D20 Tests"; "Cloaker", Light
 Sensitivity: "While in Bright Light, the cloaker has Disadvantage on attack
-rolls". The rules don't say what being partly in sunlight does. The battle has
-no positions, weather or light sources, so it can't tell which light reaches a
-creature, or whether that light is sunlight.
+rolls". The rules don't say what being partly in sunlight does.
+`.references/srd-5.2.1/spells.md`, "Daylight": "The sunlight's area is Bright
+Light". The battle stores the lights its effects shed, but no positions, weather
+or other light, so it can't tell which light reaches a creature.
 
 [Whether a creature is in a light](packages/battle-runtime/src/battle-reducer/light-exposure.ts) ·
 [Light report](packages/battle-runtime/src/battle-reducer/light-exposure-report.ts).
@@ -2494,6 +2495,9 @@ Hydra):
 - When its last head dies the creature dies, whatever Hit Points it had. The
   battle records it at 0 Hit Points and treats it as dropped to 0. Returned to
   life, it has that head again, and the others stay dead until they grow back.
+  Death Ward doesn't prevent that death. If the same damage would also drop the
+  creature to 0 Hit Points, the spell answers that drop and ends, and the
+  creature still dies.
 - "Since its last turn" runs from the end of its previous turn, or from the start
   of the battle, to the end of the turn it is ending. Heads that Fire damage
   kept from growing back don't grow back on a later turn. Fire damage counts
@@ -2519,6 +2523,9 @@ Attacks"; "The hydra makes as many Bite attacks as it has heads." The trait
 doesn't say whether 50 damage kills two heads, and names one. No spell that
 returns a creature to life says what becomes of its heads, but the hydra can't
 live without one. The rules don't rank its death against Hit Points left over.
+`.references/srd-5.2.1/spells.md`, "Death Ward", answers a target that "would
+drop to 0 Hit Points", or "an effect that would kill it instantly without dealing
+damage". The last head dies from damage, and the creature from having no head.
 The official Sage Advice Compendium, written for the 2014 rules with the same
 trait, answers that a hydra can use Reactive Heads to make multiple Opportunity
 Attacks against one creature that provokes them.
