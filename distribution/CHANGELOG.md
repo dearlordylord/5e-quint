@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: a level gain that takes a Bard, Cleric, Druid or Sorcerer to class
+  level 4 or 10 names the cantrip it learns in the new
+  `preparedSpellcasting.gainedCantrips`, as creation does. A wrong count, a
+  cantrip off the class list or one already known fails with
+  `invalidListPreparedCantripGainCount`, `invalidListPreparedCantripChoice` or
+  `duplicateListPreparedCantripSelection`.
 - Paladins gain Faithful Steed (`paladin_faithful_steed`) at level 5: Find Steed
   is always prepared, and the Character Sheet tracks one free cast of it (a
   `spellAccessFreeCast` resource) that a Long Rest restores. Nothing casts Find
