@@ -6376,6 +6376,25 @@ export type BattleSpellTargetSpatialFactRequest = {
   readonly requiresExactDistance?: true;
   readonly requiresEnemyProximityQualification?: true;
 };
+/**
+ * What the table has to report before a creature that this question can damage
+ * may react to it (Retaliation, Hellish Rebuke): a damageSourceWithinReactionRange
+ * fact, if the creature that deals the damage is within `rangeFeet` of the
+ * reactor and, with `requiresVisibleSource`, the reactor can see it. Without the
+ * fact the Reaction isn't offered.
+ */
+export type BattleDamageTakenReactionRequest = Omit<
+  Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "damageSourceWithinReactionRange" }
+  >,
+  "reactorCanSeeSource"
+> & {
+  readonly requiresVisibleSource: boolean;
+};
+type BattleDamageTakenReactionRequests = {
+  readonly damageTakenReactionRequests?: ReadonlyNonEmptyArray<BattleDamageTakenReactionRequest>;
+};
 export type BattleSpellLeapTargetSpatialFactRequest = {
   readonly previousTargetId: CombatantId;
   readonly rangeFeet: MovementFeet;
@@ -6444,30 +6463,31 @@ export type BattleTargetSightRequest = {
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "targetChoice" }
-> & {
-  readonly choices: readonly CombatantId[];
-  readonly procedureRef?: BattleProcedureExecutionRef;
-  readonly requiresTableSpatialFact?: boolean;
-  readonly relationshipFactRequest?: BattleTargetChoiceRelationshipFactRequest;
-  readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
-  readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
-  readonly targetSightRequest?: BattleTargetSightRequest;
-  readonly visibleSecondaryDamageTargetRequest?: {
-    readonly observerId: CombatantId;
-    readonly originalTargetId: CombatantId;
-    readonly rangeFromOriginalTargetFeet: MovementFeet;
+> &
+  BattleDamageTakenReactionRequests & {
+    readonly choices: readonly CombatantId[];
+    readonly procedureRef?: BattleProcedureExecutionRef;
+    readonly requiresTableSpatialFact?: boolean;
+    readonly relationshipFactRequest?: BattleTargetChoiceRelationshipFactRequest;
+    readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
+    readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+    readonly targetSightRequest?: BattleTargetSightRequest;
+    readonly visibleSecondaryDamageTargetRequest?: {
+      readonly observerId: CombatantId;
+      readonly originalTargetId: CombatantId;
+      readonly rangeFromOriginalTargetFeet: MovementFeet;
+    };
+    readonly attack?: BattleAttackTargetRequest & {
+      readonly acceptsObjectTarget?: true;
+      /**
+       * The attack starts fires: an object's attackObjectTarget fact needs its
+       * flammability.
+       */
+      readonly requiresObjectFlammability?: true;
+      /** The attack throws its weapon: the fill needs a thrownWeaponLanding fact. */
+      readonly requiresThrownWeaponLanding?: true;
+    };
   };
-  readonly attack?: BattleAttackTargetRequest & {
-    readonly acceptsObjectTarget?: true;
-    /**
-     * The attack starts fires: an object's attackObjectTarget fact needs its
-     * flammability.
-     */
-    readonly requiresObjectFlammability?: true;
-    /** The attack throws its weapon: the fill needs a thrownWeaponLanding fact. */
-    readonly requiresThrownWeaponLanding?: true;
-  };
-};
 export type BattleHelpAttackAllyDecisionHole = {
   readonly kind: "helpAttackAllyDecision";
   readonly holeId: BattleHoleId;
@@ -7065,25 +7085,26 @@ export type BattleSpellTargetListSpatialFact =
   | BattlePointOriginSphereSpellTargetsSpatialFact
   | BattleKnownWillingSpellTargetSpatialFact
   | BattleFallingCreatureTargetSpatialFact;
-export type BattleSpellTargetAllocationHole = {
-  readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly holeInstanceKey: HoleInstanceKey;
-  readonly holeId: BattleHoleId;
-  readonly kind: "spellTargetAllocation";
-  readonly label: string;
-  readonly allocationCount: number;
-  readonly choices: readonly CombatantId[];
-  readonly requiresTableSpatialFact: true;
-  readonly spellTargetSpatialFactRequest: {
-    readonly casterId: CombatantId;
+export type BattleSpellTargetAllocationHole =
+  BattleDamageTakenReactionRequests & {
     readonly sourceProcedureRef: BattleProcedureExecutionRef;
-    readonly rangeFeet: MovementFeet;
-    readonly visibility: "requiresSight";
-    readonly requiresExactDistance?: true;
-    readonly requiresEnemyProximityQualification?: true;
+    readonly holeInstanceKey: HoleInstanceKey;
+    readonly holeId: BattleHoleId;
+    readonly kind: "spellTargetAllocation";
+    readonly label: string;
+    readonly allocationCount: number;
+    readonly choices: readonly CombatantId[];
+    readonly requiresTableSpatialFact: true;
+    readonly spellTargetSpatialFactRequest: {
+      readonly casterId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly rangeFeet: MovementFeet;
+      readonly visibility: "requiresSight";
+      readonly requiresExactDistance?: true;
+      readonly requiresEnemyProximityQualification?: true;
+    };
   };
-};
-export type BattleSpellTargetListHole = {
+export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
@@ -8956,50 +8977,53 @@ export type BattleSpellSaveCover =
       readonly kind: "ruledOnSpellTargets";
       readonly targetIds: ReadonlyNonEmptyArray<CombatantId>;
     };
-export type BattleSpellSavingThrowOutcomeHole = {
-  readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly holeInstanceKey: HoleInstanceKey;
-  readonly holeId: BattleHoleId;
-  readonly kind: "savingThrowOutcome";
-  readonly label: string;
-  readonly ability: Ability;
-  readonly dc: DcSource;
-  readonly areaChoices: readonly BattleSpellAreaChoice[];
-  readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
-  readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
-  readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
-  /**
-   * Selected targets that succeed without rolling. Submit an explicit outcome
-   * with `withoutRoll: true` for each. Only in a staged condition area, keep a
-   * target that doesn't sleep or has Exhaustion Immunity in the area and omit
-   * its outcome.
-   */
-  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
-  /** Without it, cover adds to a Dexterity save on each target's outcome. */
-  readonly saveCover?: BattleSpellSaveCover;
-  readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
-  readonly heroicInspirationRerolls?: readonly [
-    BattleHeroicInspirationRerollOption,
-  ];
-  readonly failedSavingThrowRerolls?: readonly [
-    BattleFailedSavingThrowRerollOption,
-  ];
-  readonly failedSavingThrowSuccesses?: readonly [
-    BattleFailedSavingThrowSuccessOption,
-  ];
-  readonly bardicInspirationDice?: readonly [BattleBardicInspirationDieOption];
-  readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
-  readonly relationshipFactRequest?: BattleSavingThrowRelationshipFactRequest;
-} & (
-  | {
-      readonly outcomeTargeting: "singleTarget" | "targetList";
-      readonly areaInput?: never;
-    }
-  | {
-      readonly outcomeTargeting: "area";
-      readonly areaInput: BattleSpellAreaInputRequest;
-    }
-);
+export type BattleSpellSavingThrowOutcomeHole =
+  BattleDamageTakenReactionRequests & {
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly holeInstanceKey: HoleInstanceKey;
+    readonly holeId: BattleHoleId;
+    readonly kind: "savingThrowOutcome";
+    readonly label: string;
+    readonly ability: Ability;
+    readonly dc: DcSource;
+    readonly areaChoices: readonly BattleSpellAreaChoice[];
+    readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
+    readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
+    readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+    /**
+     * Selected targets that succeed without rolling. Submit an explicit outcome
+     * with `withoutRoll: true` for each. Only in a staged condition area, keep a
+     * target that doesn't sleep or has Exhaustion Immunity in the area and omit
+     * its outcome.
+     */
+    readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+    /** Without it, cover adds to a Dexterity save on each target's outcome. */
+    readonly saveCover?: BattleSpellSaveCover;
+    readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
+    readonly heroicInspirationRerolls?: readonly [
+      BattleHeroicInspirationRerollOption,
+    ];
+    readonly failedSavingThrowRerolls?: readonly [
+      BattleFailedSavingThrowRerollOption,
+    ];
+    readonly failedSavingThrowSuccesses?: readonly [
+      BattleFailedSavingThrowSuccessOption,
+    ];
+    readonly bardicInspirationDice?: readonly [
+      BattleBardicInspirationDieOption,
+    ];
+    readonly d20TestFeatureDice?: ReadonlyNonEmptyArray<BattleD20TestFeatureDieOption>;
+    readonly relationshipFactRequest?: BattleSavingThrowRelationshipFactRequest;
+  } & (
+      | {
+          readonly outcomeTargeting: "singleTarget" | "targetList";
+          readonly areaInput?: never;
+        }
+      | {
+          readonly outcomeTargeting: "area";
+          readonly areaInput: BattleSpellAreaInputRequest;
+        }
+    );
 /**
  * Where a granted area save-damage action's area falls; the table places it
  * and names the creatures in it:

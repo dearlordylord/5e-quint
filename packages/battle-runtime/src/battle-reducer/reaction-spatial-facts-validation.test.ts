@@ -94,6 +94,32 @@ test("distinct Reaction questions retain independent range, procedure, creature 
   ).toBeNull();
 });
 
+test("a report of the damage source gives way to no distance or sight that contradicts it", () => {
+  const spellTargetAt = (distanceFeet: number) => ({
+    kind: "spellTarget" as const,
+    casterId: creatureId,
+    targetId: reactorId,
+    sourceProcedureRef,
+    distanceFeet: movementFeet(distanceFeet),
+  });
+  expect(issue([spellTargetAt(65), damageFact])).toBe(
+    "reaction-facts-source is reported 65 feet from reaction-facts-reactor, so it can't be within 60 feet of it too. Correct the distance, or leave the damageSourceWithinReactionRange fact out.",
+  );
+  expect(issue([spellTargetAt(60), damageFact])).toBeNull();
+
+  const unseen = {
+    kind: "attackTargetCannotSeeAttacker" as const,
+    attackerId: creatureId,
+    targetId: reactorId,
+  };
+  expect(issue([unseen, damageFact])).toContain(
+    "reaction-facts-reactor is reported unable to see reaction-facts-source",
+  );
+  expect(
+    issue([unseen, { ...damageFact, reactorCanSeeSource: false }]),
+  ).toBeNull();
+});
+
 test("absence and unrelated facts are left to their owning validators", () => {
   expect(issue([])).toBeNull();
   expect(

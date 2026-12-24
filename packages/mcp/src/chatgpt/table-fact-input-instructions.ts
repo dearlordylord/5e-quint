@@ -1,6 +1,7 @@
 import type { BattleHole } from "@dnd/battle-runtime";
 import { Match } from "effect";
 import {
+  DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
@@ -12,10 +13,20 @@ type HelperReachRequest = NonNullable<
   Extract<BattleHole, { readonly kind: "abilityCheck" }>["helperReachRequest"]
 >;
 
-/** The facts that only the table knows of an attack's target, a walk or a helper. */
+/** The facts that only the table knows of a target, a walk or a helper. */
 export function tableFactInputInstructions(
   hole: BattleHole,
 ): readonly string[] {
+  return [
+    ...requestedFactInstructions(hole),
+    ...("damageTakenReactionRequests" in hole &&
+    hole.damageTakenReactionRequests !== undefined
+      ? [DAMAGE_TAKEN_REACTION_INSTRUCTION]
+      : []),
+  ];
+}
+
+function requestedFactInstructions(hole: BattleHole): readonly string[] {
   if (hole.kind === "movement") return [STOPPED_WALK_INSTRUCTION];
   if (hole.kind === "abilityCheck")
     return helperReachInstructions(hole.helperReachRequest);
