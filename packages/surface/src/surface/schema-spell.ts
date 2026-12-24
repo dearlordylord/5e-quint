@@ -2002,6 +2002,10 @@ type EffectAtom =
       readonly attack: "unarmed_strike";
     }
   | {
+      readonly kind: "grant_unarmed_strike_damage_type_choice";
+      readonly damageTypeChoice: readonly ["force", "unarmed_strike_normal"];
+    }
+  | {
       readonly kind: "replace_damage_die";
       readonly die: DiceAmount;
       readonly scope: "unarmed_or_monk_weapon";
@@ -4559,6 +4563,13 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
         Schema.Struct({
           kind: Schema.Literal("grant_bonus_action_attack"),
           attack: Schema.Literal("unarmed_strike"),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("grant_unarmed_strike_damage_type_choice"),
+          damageTypeChoice: Schema.Tuple([
+            Schema.Literal("force"),
+            Schema.Literal("unarmed_strike_normal"),
+          ]),
         }),
         Schema.Struct({
           kind: Schema.Literal("replace_damage_die"),

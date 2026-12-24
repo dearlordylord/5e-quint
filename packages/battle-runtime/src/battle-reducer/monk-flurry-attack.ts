@@ -29,6 +29,7 @@ export function resolveMonkFocusFlurryOfBlowsStrike(
   const unarmedStrike = flurryOfBlowsUnarmedStrikeForActor(
     input.state,
     input.subject.actorId,
+    input.subject.attackDamageType,
   );
   if (unarmedStrike === undefined) {
     return invalidResult(

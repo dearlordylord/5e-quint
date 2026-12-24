@@ -1,6 +1,7 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRD-029 monk_self_restoration
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.SELF_RESTORATION_END_TURN
-// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.self-restoration-end-turn
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH569-MONK-EMPOWERED-STRIKES monk_empowered_strikes
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.self-restoration-end-turn unit-feature.unarmed-strike-damage-type-choice
 import {
   battleFrontierHoles,
   BATTLE_WITHOUT_AURAS,
@@ -8,6 +9,8 @@ import {
   combatantId,
   discoverBattleActs,
   snapshotBattle,
+  type BattleFill,
+  type BattleHole,
   type BattleRuntimeSession,
 } from "@dnd/battle-runtime";
 import {
@@ -49,6 +52,7 @@ import {
   attackTargetFill,
   battleSessionFromSheets,
   damageRollFillWithGroups,
+  simultaneousEffectOrderFillInListedOrder,
   characterSheet,
   monsterBattleInput,
   requireCombatant,
@@ -708,3 +712,214 @@ test.each([9, 10] as const)(
     expect(focusUses(moved.session, monkId, procedureRef)).toBe(level - 1);
   },
 );
+
+function empoweredStrikesBattle(level: 5 | 6) {
+  const monkId = combatantId(`empowered-monk-${level}`);
+  const skeletonId = combatantId(`empowered-skeleton-${level}`);
+  const session = battleSessionFromSheets({
+    battleIdText: `battle:empowered-strikes-${level}`,
+    characters: [
+      characterSheet({
+        characterIdText: `character:empowered-monk-${level}`,
+        combatantId: monkId,
+        build: monkBuild(level),
+        initiative: 20,
+      }),
+    ],
+    monsters: [
+      monsterBattleInput(
+        skeletonId,
+        10,
+        srdStatBlock(statBlockId("stat_block_skeleton")),
+      ),
+    ],
+  });
+  return { session, monkId, skeletonId };
+}
+
+function unarmedStrikeActs(
+  session: BattleRuntimeSession,
+  monkId: ReturnType<typeof combatantId>,
+) {
+  return discoverBattleActs(session).flatMap((act) =>
+    act.subject.actorId === monkId &&
+    !("weaponChange" in act.subject) &&
+    ((act.subject.tag === "action" &&
+      act.subject.action === "attack" &&
+      act.presentation.kind === "attack" &&
+      act.presentation.name === "Unarmed Strike") ||
+      (act.subject.tag === "bonusAction" &&
+        act.subject.action === "martialArtsUnarmedStrike"))
+      ? [{ ...act, subject: act.subject }]
+      : [],
+  );
+}
+
+function unarmedStrikeDamageTypes(
+  session: BattleRuntimeSession,
+  monkId: ReturnType<typeof combatantId>,
+) {
+  return unarmedStrikeActs(session, monkId).map(({ subject }) => [
+    subject.tag,
+    subject.attackDamageType,
+  ]);
+}
+
+test.each([
+  { level: 5, damageTypes: ["bludgeoning"] },
+  { level: 6, damageTypes: ["bludgeoning", "force"] },
+] as const)(
+  "Empowered Strikes offers Force Unarmed Strike damage at Monk $level",
+  ({ level, damageTypes }) => {
+    const { session, monkId } = empoweredStrikesBattle(level);
+    expect(unarmedStrikeDamageTypes(session, monkId)).toEqual([
+      ...damageTypes.map((type) => ["action", type]),
+      ...damageTypes.map((type) => ["bonusAction", type]),
+    ]);
+  },
+);
+
+/** Declines the hit's uses and rolls a 4 on the Martial Arts die. */
+function ordinaryStrikeFill(hole: BattleHole | undefined): BattleFill {
+  if (hole?.kind === "simultaneousEffectOrder")
+    return simultaneousEffectOrderFillInListedOrder(hole);
+  if (hole?.kind === "triggeredUseDecision")
+    return {
+      kind: "triggeredUseDecision",
+      holeId: hole.holeId,
+      value: "decline",
+    };
+  if (hole?.kind === "rolledDice") return damageRollFillWithGroups(hole, [[4]]);
+  if (hole?.kind === "attackDamageDisposition")
+    return {
+      kind: "attackDamageDisposition",
+      holeId: hole.holeId,
+      value: { kind: "ordinaryDamage" },
+    };
+  throw new Error(`Unexpected Unarmed Strike hole: ${hole?.kind}.`);
+}
+
+test.each([
+  { damageType: "bludgeoning", skeletonHp: 0 },
+  { damageType: "force", skeletonHp: 6 },
+] as const)(
+  "a Monk 6 Unarmed Strike deals $damageType damage to a Skeleton",
+  ({ damageType, skeletonHp }) => {
+    const { session, monkId, skeletonId } = empoweredStrikesBattle(6);
+    const act = unarmedStrikeActs(session, monkId).find(
+      ({ subject }) =>
+        subject.tag === "action" && subject.attackDamageType === damageType,
+    );
+    if (act === undefined)
+      throw new Error(`Expected a ${damageType} Unarmed Strike.`);
+    const target = attackTargetFill(
+      requireHoleFromList(act.initialHoles, "targetChoice"),
+      monkId,
+      skeletonId,
+      "Unarmed Strike",
+    );
+    const aimed = resolveBattleRuntimeSubject({
+      session,
+      subject: act.subject,
+      fills: [target],
+    });
+    if (aimed.tag !== "needsHoles")
+      throw new Error("Expected the Unarmed Strike attack roll.");
+    const holes = battleFrontierHoles(aimed.envelope);
+    if (holes === null) throw new Error("Expected the attack roll frontier.");
+    const roll = requireHoleFromList(holes.holes, "attackRoll");
+    let fills: BattleFill[] = [
+      target,
+      attackRollFill(roll, { total: 20, naturalD20: 15 }),
+    ];
+    let struck = resolveBattleRuntimeSubject({
+      session,
+      subject: act.subject,
+      fills,
+    });
+    while (struck.tag === "needsHoles") {
+      const [hole] = battleFrontierHoles(struck.envelope)?.holes ?? [];
+      fills = [...fills, ordinaryStrikeFill(hole)];
+      struck = resolveBattleRuntimeSubject({
+        session,
+        subject: act.subject,
+        fills,
+      });
+    }
+    if (struck.tag !== "resolved")
+      throw new Error(`Expected a resolved Unarmed Strike, got ${struck.tag}.`);
+    expect(requireCombatant(struck.session.state, skeletonId).hp).toBe(
+      skeletonHp,
+    );
+  },
+);
+
+test.each([
+  { level: 5, forged: "force" },
+  { level: 6, forged: "fire" },
+] as const)(
+  "a Monk $level Unarmed Strike rejects a forged $forged damage type",
+  ({ level, forged }) => {
+    const { session, monkId, skeletonId } = empoweredStrikesBattle(level);
+    const acts = unarmedStrikeActs(session, monkId).filter(
+      ({ subject }) => subject.attackDamageType === "bludgeoning",
+    );
+    expect(acts.map(({ subject }) => subject.tag)).toEqual([
+      "action",
+      "bonusAction",
+    ]);
+    for (const act of acts) {
+      const hole = requireHoleFromList(act.initialHoles, "targetChoice");
+      const selection = hole.attack?.selection;
+      if (selection === undefined)
+        throw new Error("Expected the Unarmed Strike selection.");
+      const result = resolveBattleRuntimeSubject({
+        session,
+        subject: { ...act.subject, attackDamageType: forged },
+        fills: [
+          attackTargetFill(hole, monkId, skeletonId, {
+            ...selection,
+            attackDamageType: forged,
+          }),
+        ],
+      });
+      expect(result).toMatchObject({ tag: "invalid" });
+    }
+  },
+);
+
+test("a Monk 6 Flurry of Blows Strike chooses Force or Bludgeoning damage", () => {
+  const { session, monkId } = empoweredStrikesBattle(6);
+  const flurry = discoverBattleActs(session).find(
+    ({ subject }) =>
+      subject.tag === "monkFocusOption" &&
+      subject.actorId === monkId &&
+      subject.option === "flurryOfBlows",
+  );
+  if (flurry === undefined) throw new Error("Expected the Flurry act.");
+  const active = resolvedFocus(
+    resolveBattleRuntimeSubject({
+      session,
+      subject: flurry.subject,
+      fills: [],
+    }),
+  );
+  const strikes = discoverBattleActs(active).flatMap(({ subject }) =>
+    subject.tag === "monkFocusFlurryOfBlowsStrike" && subject.actorId === monkId
+      ? [subject]
+      : [],
+  );
+  expect(strikes.map(({ attackDamageType }) => attackDamageType)).toEqual([
+    "bludgeoning",
+    "force",
+  ]);
+  const [strike] = strikes;
+  if (strike === undefined) throw new Error("Expected a Flurry Strike.");
+  expect(
+    resolveBattleRuntimeSubject({
+      session: active,
+      subject: { ...strike, attackDamageType: "fire" },
+      fills: [],
+    }).tag,
+  ).toBe("invalid");
+});

@@ -109,7 +109,7 @@ import {
 import {
   attackActionOptionsForActor,
   attackActionOptionsAfterWeaponChange,
-  martialArtsBonusUnarmedStrikeActionOptionForActor,
+  martialArtsBonusUnarmedStrikeActionOptionsForActor,
   offHandAttackActionOptionsForActor,
   offHandAttackNickProcedureRef,
   offHandAttackPrerequisiteMet,
@@ -1067,26 +1067,7 @@ function discoverBattleActsWithoutRouteEvents(
     }
   }
   acts.push(...offHandExtraAttackActs(state, actorId));
-  const martialArtsUnarmedStrike =
-    martialArtsBonusUnarmedStrikeActionOptionForActor(state, actorId);
-  if (
-    martialArtsUnarmedStrike !== undefined &&
-    combatantCanTakeActions(state, state.combatants.get(actorId)) &&
-    canSpendBonusAction(state.currentTurnResources) &&
-    attackTargetChoices(state, actorId, martialArtsUnarmedStrike).length > 0
-  ) {
-    acts.push({
-      subject: {
-        tag: "bonusAction",
-        actorId,
-        action: "martialArtsUnarmedStrike",
-        ...attackExecutionSelectionForOption(martialArtsUnarmedStrike),
-      },
-      initialHoles: [
-        attackTargetHole(state, actorId, martialArtsUnarmedStrike),
-      ],
-    });
-  }
+  acts.push(...martialArtsBonusUnarmedStrikeActs(state, actorId));
   acts.push(...bonusActionStandardActionActs(state, actorId));
   acts.push(...monkFocusActs(state, actorId));
   acts.push(...statBlockBonusActionOptionActs(state, actorId));
@@ -2862,6 +2843,37 @@ function proneTransitionActs(
         },
       ]
     : [];
+}
+
+/** One Martial Arts Bonus Action Unarmed Strike for each damage type option. */
+function martialArtsBonusUnarmedStrikeActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  if (
+    !combatantCanTakeActions(state, state.combatants.get(actorId)) ||
+    !canSpendBonusAction(state.currentTurnResources)
+  ) {
+    return [];
+  }
+  return martialArtsBonusUnarmedStrikeActionOptionsForActor(
+    state,
+    actorId,
+  ).flatMap((strike) =>
+    attackTargetChoices(state, actorId, strike).length === 0
+      ? []
+      : [
+          {
+            subject: {
+              tag: "bonusAction" as const,
+              actorId,
+              action: "martialArtsUnarmedStrike" as const,
+              ...attackExecutionSelectionForOption(strike),
+            },
+            initialHoles: [attackTargetHole(state, actorId, strike)],
+          },
+        ],
+  );
 }
 
 /**

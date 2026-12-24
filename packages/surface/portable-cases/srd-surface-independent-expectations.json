@@ -760,33 +760,40 @@
             "code": "dangling-authored-dependency",
             "path": "$.units[5].featureGrants[10].unitId",
             "targetKind": "unit",
-            "targetId": "monk_evasion",
+            "targetId": "monk_empowered_strikes",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[5].featureGrants[11].unitId",
             "targetKind": "unit",
-            "targetId": "monk_ability_score_improvement_l4",
+            "targetId": "monk_evasion",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[5].featureGrants[12].unitId",
             "targetKind": "unit",
-            "targetId": "monk_acrobatic_movement",
+            "targetId": "monk_ability_score_improvement_l4",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[5].featureGrants[13].unitId",
             "targetKind": "unit",
-            "targetId": "monk_heightened_focus",
+            "targetId": "monk_acrobatic_movement",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[5].featureGrants[14].unitId",
+            "targetKind": "unit",
+            "targetId": "monk_heightened_focus",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[5].featureGrants[15].unitId",
             "targetKind": "unit",
             "targetId": "monk_self_restoration",
             "relation": "unit-reference"

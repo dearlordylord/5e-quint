@@ -2704,6 +2704,10 @@
                 "level": 5
               },
               {
+                "unitId": "monk_empowered_strikes",
+                "level": 6
+              },
+              {
                 "unitId": "monk_evasion",
                 "level": 7
               },
@@ -10492,6 +10496,30 @@
               "section": "classes.md#Level 5: Stunning Strike"
             },
             "rulesExcerpt": "# Classes\n## Monk\n### Monk Class Features\n#### Level 5: Stunning Strike\n\nOnce per turn when you hit a creature with a Monk weapon or an Unarmed Strike, you can expend 1 Focus Point to attempt a stunning strike. The target must make a Constitution saving throw. On a failed save, the target has the Stunned condition until the start of your next turn. On a successful save, the target's Speed is halved until the start of your next turn, and the next attack roll made against the target before then has Advantage."
+          },
+          {
+            "id": "monk_empowered_strikes",
+            "name": "Empowered Strikes",
+            "kind": "class_feature",
+            "acquiredAtLevel": 6,
+            "className": "monk",
+            "mechanics": {
+              "family": "passive",
+              "grants": [
+                {
+                  "kind": "grant_unarmed_strike_damage_type_choice",
+                  "damageTypeChoice": [
+                    "force",
+                    "unarmed_strike_normal"
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "classes.md:5202-5204"
+            },
+            "rulesExcerpt": "#### Level 6: Empowered Strikes\n\nWhenever you deal damage with your Unarmed Strike, it can deal your choice of Force damage or its normal damage type."
           },
           {
             "id": "monk_open_hand_technique",
@@ -116283,6 +116311,10 @@
                 "level": 5
               },
               {
+                "unitId": "monk_empowered_strikes",
+                "level": 6
+              },
+              {
                 "unitId": "monk_evasion",
                 "level": 7
               },
@@ -124056,33 +124088,40 @@
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[10].unitId",
               "targetKind": "unit",
-              "targetId": "monk_evasion",
+              "targetId": "monk_empowered_strikes",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[11].unitId",
               "targetKind": "unit",
-              "targetId": "monk_ability_score_improvement_l4",
+              "targetId": "monk_evasion",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[12].unitId",
               "targetKind": "unit",
-              "targetId": "monk_acrobatic_movement",
+              "targetId": "monk_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[13].unitId",
               "targetKind": "unit",
-              "targetId": "monk_heightened_focus",
+              "targetId": "monk_acrobatic_movement",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[14].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_heightened_focus",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[15].unitId",
               "targetKind": "unit",
               "targetId": "monk_self_restoration",
               "relation": "unit-reference"
@@ -125888,33 +125927,40 @@
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[10].unitId",
               "targetKind": "unit",
-              "targetId": "monk_evasion",
+              "targetId": "monk_empowered_strikes",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[11].unitId",
               "targetKind": "unit",
-              "targetId": "monk_ability_score_improvement_l4",
+              "targetId": "monk_evasion",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[12].unitId",
               "targetKind": "unit",
-              "targetId": "monk_acrobatic_movement",
+              "targetId": "monk_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[13].unitId",
               "targetKind": "unit",
-              "targetId": "monk_heightened_focus",
+              "targetId": "monk_acrobatic_movement",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[5].featureGrants[14].unitId",
+              "targetKind": "unit",
+              "targetId": "monk_heightened_focus",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[5].featureGrants[15].unitId",
               "targetKind": "unit",
               "targetId": "monk_self_restoration",
               "relation": "unit-reference"

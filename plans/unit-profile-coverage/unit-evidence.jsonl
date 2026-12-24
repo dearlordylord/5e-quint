@@ -748,3 +748,5 @@
 {"unitId":"black_tentacles","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-BLACK-TENTACLES","ownerPath":"packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts"}}
 {"unitId":"wall_of_fire","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-WALL-OF-FIRE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts"}}
 {"unitId":"wind_wall","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-WIND-WALL","ownerPath":"packages/battle-runtime/src/unit-profile-admission-wind-wall.test.ts"}}
+{"evidence":{"ownerPath":"packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts","tag":"deterministic-admission-projection","taskId":"GH569-MONK-EMPOWERED-STRIKES"},"unitId":"monk_empowered_strikes"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"GH569-MONK-EMPOWERED-STRIKES"},"unitId":"monk_empowered_strikes"}

@@ -112,6 +112,7 @@ import {
   characterWeaponAttackDeliveryOptions,
   attackCanCarryKnockOutChoice,
   attackDamageComponents,
+  unarmedStrikeDamageTypeOptions,
   weaponAttackDamageExpression,
 } from "./statblock-attacks.ts";
 import {
@@ -683,7 +684,7 @@ function characterAttackActionOptions(
   return [
     ...mainWeaponAttackOptions(state, actor, equipment),
     ...carriedThrownWeaponAttackOptions(state, actor, equipment),
-    unarmedStrike,
+    ...unarmedStrikeDamageTypeOptions(unarmedStrike),
   ];
 }
 
@@ -1806,21 +1807,23 @@ function characterLightExtraAttackDamageAbilityModifierSupportProcedureRefs(
   );
 }
 
-export function martialArtsBonusUnarmedStrikeActionOptionForActor(
+export function martialArtsBonusUnarmedStrikeActionOptionsForActor(
   state: BattleState,
   actorId: CombatantId,
-): BoundCharacterUnarmedStrikeActionOption | undefined {
+): readonly BoundCharacterUnarmedStrikeActionOption[] {
   const actor = state.combatants.get(actorId);
   if (
     !isCharacterBattleCreatureState(actor) ||
     martialArtsAttackProjectionForActor(actor) === undefined ||
     !martialArtsLoadoutEligible(state, actor.combatantId, actor.origin)
   ) {
-    return undefined;
+    return [];
   }
-  return unarmedStrikeWithActiveSelfTransformationOverride(
-    actor,
-    unarmedStrikeWithRaisedStrength(state, actor),
+  return unarmedStrikeDamageTypeOptions(
+    unarmedStrikeWithActiveSelfTransformationOverride(
+      actor,
+      unarmedStrikeWithRaisedStrength(state, actor),
+    ),
   );
 }
 
