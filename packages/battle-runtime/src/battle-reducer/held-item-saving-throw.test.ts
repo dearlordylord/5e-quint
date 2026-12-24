@@ -53,10 +53,16 @@ import {
   chargedItemSaveFill,
   heldChargedItemSeed,
 } from "../held-charged-item.test-support.ts";
+import {
+  pendingHolesRoundTrip,
+  snapshotRoundTrip,
+} from "../stat-block-attack-rider.test-support.ts";
 import { heldItemActivationOutcome } from "../held-item-activation-outcome.ts";
 import type { BattleRuntimeSession, CombatantId } from "../index.ts";
 import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
+import { removeBattleRuntimeCombatants } from "./api-lifecycle.ts";
+import { snapshotBattle } from "./battle-snapshot.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
 import {
@@ -317,6 +323,47 @@ describe("a Wand of Paralysis", () => {
       return true;
     });
     expect(isParalyzed(asked, id)).toBe(false);
+  });
+
+  test("paralyzes on after its holder has left the battle, with Magic Resistance on each save", () => {
+    const target = monster("stat_block_satyr");
+    const { combatantId: id } = target;
+    const session = wandSession({ target });
+    const paralyzed = afterRay(session, false, { at: id });
+    const left = removeBattleRuntimeCombatants({
+      session: battleRuntimeSessionWithState(
+        session,
+        endTurn(session, paralyzed, holderId),
+      ),
+      combatantIds: [holderId],
+    });
+    if (Result.isFailure(left)) throw new Error("Expected the holder to go.");
+    const { success: alone } = left;
+    const saved = retainBattleRuntimeContinuation(alone, null);
+    if (Result.isFailure(saved)) throw new Error(saved.failure);
+    const pending = resolveBattleSubject({
+      state: alone.state,
+      subject: { tag: "runtimeCommand", actorId: id, command: "endTurn" },
+      fills: [],
+    });
+
+    expect(isParalyzed(alone.state, id)).toBe(true);
+    expect(snapshotRoundTrip(alone.state)).toEqual(snapshotBattle(alone.state));
+    expect(
+      Result.isSuccess(
+        restoreBattleRuntimeContinuation(structuredClone(saved.success)),
+      ),
+    ).toBe(true);
+    expect(pendingHolesRoundTrip(pending)).toEqual(
+      battleResolutionHolesForTest(pending),
+    );
+    const freed = endTurn(alone, alone.state, id, (hole) => {
+      expect(hole).toMatchObject({
+        targetRollModes: [{ targetId: id, rollMode: "advantage" }],
+      });
+      return true;
+    });
+    expect(isParalyzed(freed, id)).toBe(false);
   });
 
   test("can't target a dead creature, or one inside an Antimagic Field", () => {

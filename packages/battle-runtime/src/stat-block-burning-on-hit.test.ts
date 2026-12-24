@@ -23,6 +23,7 @@ import {
   endTurn,
   fighterId,
   goblinId,
+  removeBattleCombatantsRight,
   requireHole,
   requireNeedsHoles,
   requireResolved,
@@ -212,12 +213,12 @@ describe("battle runtime: a burning creature's turn", () => {
       label: "Turn-start damage (1d4)",
       spellTurnStartDamage: {
         targetId: fighterId,
-        sourceProcedureRef: attackSubject(hit, BURN).procedureRef,
-        sourceCombatantId: goblinId,
         trigger: { kind: "burning" },
         damage: { expr: { dice: 1, dieSize: 4 }, damageType: "fire" },
       },
     });
+    // The damage is no creature's, so the question names none.
+    expect(asked).not.toHaveProperty("spellTurnStartDamage.sourceCombatantId");
     expect(pendingHolesRoundTrip(pending)).toEqual([asked]);
     const first = fightersTurn(hit, 3);
     const second = fightersTurn(toMonstersTurn(first), 4);
@@ -366,6 +367,31 @@ describe("battle runtime: a burning creature's turn", () => {
     };
 
     expect(hpLost(hit, fightersTurn(alone, 4))).toBe(4);
+  });
+
+  test("the fire outlasts that monster's place in the battle", () => {
+    const magminsTurn = afterTurnOf(fightersTurn(burnt(), 3), fighterId);
+    const left = removeBattleCombatantsRight({
+      state: magminsTurn,
+      combatantIds: [goblinId],
+    });
+    const pending = requireNeedsHoles(
+      endTurn({ state: left, actorId: magminId }),
+    );
+    const fills = [fireRoll(pending, 4)];
+
+    expect(burningEffects(left)).toEqual(burningEffects(magminsTurn));
+    expect(snapshotRoundTrip(left)).toEqual(snapshotBattle(left));
+    expect(pendingHolesRoundTrip(pending)).toEqual([
+      requireHole(pending, "rolledDice"),
+    ]);
+    expect(
+      hpLost(
+        left,
+        requireResolved(endTurn({ state: left, actorId: magminId, fills }))
+          .state,
+      ),
+    ).toBe(4);
   });
 });
 

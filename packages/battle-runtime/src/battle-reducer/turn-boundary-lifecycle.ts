@@ -31,6 +31,7 @@ import {
   combatantOwnConditions,
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
+import { activeEffectOutlivesSource } from "../active-effect/source.ts";
 import { combatantAfterTransportsLastedFullDuration } from "./away-from-battlefield.ts";
 import {
   combatantConditions,
@@ -146,6 +147,7 @@ import type {
   BattleConditionEndTurnSavingThrowOutcomeHole,
   BattleSpellTurnEndDamageRollHole,
   BattleSpellTurnStartDamageRollHole,
+  SpellTurnStartDamageOrigin,
   BattleWoundHitPointLossRollHole,
   BattleSpellTurnStartSavingThrowOutcomeHole,
   BattleStatBlockRechargeRollHole,
@@ -2137,23 +2139,32 @@ function spellTurnStartDamageForEffect(
   return { expr, damageType };
 }
 
-function spellTurnStartDamageTrigger(
+function spellTurnStartDamageOrigin(
   effect: SpellTurnStartDamageEffect,
-): BattleSpellTurnStartDamageRollHole["spellTurnStartDamage"]["trigger"] {
+): SpellTurnStartDamageOrigin {
+  // The Burning hazard's damage is no creature's (ASSUMPTIONS A144).
+  if (effect.kind === "burning") return { trigger: { kind: "burning" } };
+  const { sourceProcedureRef, sourceCombatantId } = effect;
+  const source = { sourceProcedureRef, sourceCombatantId };
   if (effect.kind === "condition") {
-    return { kind: "condition", conditions: effect.conditions };
+    return {
+      ...source,
+      trigger: { kind: "condition", conditions: effect.conditions },
+    };
   }
   if (
-    effect.kind === "burning" ||
     effect.kind === "attachedMonster" ||
     effect.kind === "smotheringGrapple"
   ) {
-    return { kind: effect.kind };
+    return { ...source, trigger: { kind: effect.kind } };
   }
   return {
-    kind: "saveToEnd",
-    ability: effect.save.ability,
-    dc: effect.save.dc,
+    ...source,
+    trigger: {
+      kind: "saveToEnd",
+      ability: effect.save.ability,
+      dc: effect.save.dc,
+    },
   };
 }
 
@@ -2231,9 +2242,7 @@ function spellTurnStartDamageRollHole(
       spellTurnStartDamage: {
         targetId,
         effectRef: effect.effectRef,
-        sourceProcedureRef: effect.sourceProcedureRef,
-        sourceCombatantId: effect.sourceCombatantId,
-        trigger: spellTurnStartDamageTrigger(effect),
+        ...spellTurnStartDamageOrigin(effect),
         damage,
       },
     },
@@ -2617,8 +2626,12 @@ function conditionEndTurnSavingThrowOutcomeHole(
     }),
     conditionEndTurnSave: {
       targetId,
-      sourceProcedureRef: effect.sourceProcedureRef,
-      sourceCombatantId: effect.sourceCombatantId,
+      ...(activeEffectOutlivesSource(effect)
+        ? { effectRef: effect.effectRef }
+        : {
+            sourceProcedureRef: effect.sourceProcedureRef,
+            sourceCombatantId: effect.sourceCombatantId,
+          }),
       conditions: effect.conditions,
       save: effect.end.save,
       ...optionalProperty(
@@ -4764,8 +4777,6 @@ function woundHitPointLossRollHole(
     woundHitPointLoss: {
       targetId: actorId,
       effectRef: wound.effectRef,
-      sourceProcedureRef: wound.sourceProcedureRef,
-      sourceCombatantId: wound.sourceCombatantId,
       expr: wound.turnStartHitPointLoss,
     },
   };
@@ -4799,19 +4810,20 @@ function woundHitPointLossRoll(
     : { tag: "invalid", message: issue };
 }
 
-/** What can answer a drop to 0 Hit Points from the wound, if anything can. */
+/**
+ * What can answer a drop to 0 Hit Points from the wound, if anything can. The
+ * loss is no creature's, so the question names none (ASSUMPTIONS A124).
+ */
 function woundDropToZeroDispositionHoles(input: {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
-  readonly wound: WoundActiveEffect;
   readonly rollHole: BattleWoundHitPointLossRollHole;
   readonly hitPoints: number;
 }): readonly BattleAttackDamageDispositionHole[] {
-  const { state, target, wound, rollHole, hitPoints } = input;
+  const { state, target, rollHole, hitPoints } = input;
   const key = `${rollHole.holeId}:disposition`;
   const hole = zeroHitPointReplacementDispositionHoleForProjection({
     state,
-    damageSourceId: wound.sourceCombatantId,
     target,
     projection: hitPointLossProjection(target, hitPoints),
     holeKey: {
@@ -4872,7 +4884,6 @@ function resolveOrderedWoundHitPointLossOccurrence(input: {
   const dispositionHoles = woundDropToZeroDispositionHoles({
     state,
     target,
-    wound,
     rollHole,
     hitPoints,
   });

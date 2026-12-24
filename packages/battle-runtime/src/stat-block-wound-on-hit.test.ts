@@ -60,6 +60,7 @@ import {
   concentrating,
   hpLost,
   monster,
+  pendingHolesRoundTrip,
   rolledAttack,
   rolledOpportunityAttack,
   rolledReadiedAttack,
@@ -243,11 +244,11 @@ describe("battle runtime: a wound's Hit Point loss", () => {
       woundHitPointLoss: {
         targetId: fighterId,
         effectRef: wound(hit).effectRef,
-        sourceProcedureRef: attackSubject(hit, GLAIVE).procedureRef,
-        sourceCombatantId: goblinId,
         expr: { dice: 1, dieSize: 10 },
       },
     });
+    // The loss is the wound's, not the devil's, so the question names none.
+    expect(asked).not.toHaveProperty("woundHitPointLoss.sourceCombatantId");
     expect(
       Schema.decodeUnknownSync(BattleHoleSchema)(
         Schema.encodeSync(BattleHoleSchema)(asked),
@@ -340,9 +341,9 @@ describe("battle runtime: a wound's Hit Point loss", () => {
     ).toEqual(["deathSavingThrow"]);
   });
 
-  test("Relentless Endurance can answer the drop to 0 Hit Points", () => {
+  const enduring = () => {
     const unit = unitLibrary.requireUnit("orc_relentless_endurance");
-    const hit = afterGlaive(
+    return afterGlaive(
       beardedDevil({
         currentHp: 12,
         maxHp: 12,
@@ -355,6 +356,10 @@ describe("battle runtime: a wound's Hit Point loss", () => {
         ],
       }),
     );
+  };
+
+  test("Relentless Endurance can answer the drop to 0 Hit Points", () => {
+    const hit = enduring();
     const { fills, result } = rolledLoss(hit, 10);
     const disposition = requireHole(result, "attackDamageDisposition");
     const [ordinary, replacement] = disposition.choices;
@@ -371,6 +376,7 @@ describe("battle runtime: a wound's Hit Point loss", () => {
       ).state;
 
     expect(replacement.kind).toBe("zeroHitPointReplacement");
+    expect(disposition).not.toHaveProperty("attackerId");
     expect(hitPoints(after(replacement))).toEqual([1, 0]);
     expect(hitPoints(after(ordinary))).toEqual([0, 0]);
     expect(
@@ -407,6 +413,44 @@ describe("battle runtime: a wound's Hit Point loss", () => {
     const deadDevil = withHitPoints(hit, { hp: 0 }, goblinId);
 
     expect(hpLost(hit, fightersTurn(deadDevil, 6))).toBe(6);
+  });
+
+  test("the wound outlasts the devil's place in the battle", () => {
+    const roguesTurn = afterTurnOf(fightersTurn(enduring(), 1), fighterId);
+    const left = removeBattleCombatantsRight({
+      state: roguesTurn,
+      combatantIds: [goblinId],
+    });
+    const start = (fills: readonly BattleFill[]) =>
+      endTurn({ state: left, actorId: rogueId, fills });
+    const pending = requireNeedsHoles(start([]));
+    const roll = lossRoll(pending, 10);
+    const dropping = requireNeedsHoles(start([roll]));
+
+    expect(wound(left)).toEqual(wound(roguesTurn));
+    expect(snapshotRoundTrip(left)).toEqual(snapshotBattle(left));
+    for (const asked of [pending, dropping])
+      expect(pendingHolesRoundTrip(asked)).toEqual(
+        battleResolutionHolesForTest(asked),
+      );
+    expect(
+      hitPoints(requireResolved(start([lossRoll(pending, 2)])).state),
+    ).toEqual([1, 0]);
+  });
+
+  test("what depends on the devil ends when it leaves the battle", () => {
+    const activated = activatedMultiattack(beardedDevil());
+    const hit = afterGlaive(
+      battleAfterAttack({ state: activated, attackName: "Beard" }),
+    );
+    const left = removeBattleCombatantsRight({
+      state: afterTurnOf(fightersTurn(hit, 1), fighterId),
+      combatantIds: [goblinId],
+    });
+
+    expect(combatantHasCondition(hit, "poisoned")).toBe(true);
+    expect(combatantHasCondition(left, "poisoned")).toBe(false);
+    expect(isWounded(left)).toBe(true);
   });
 });
 
@@ -490,6 +534,18 @@ const afterHealingWord = (state: BattleState): BattleState => {
       subject,
       fills: [target, damageRollFillWithGroups(roll, [[2, 2]])],
     }),
+  ).state;
+};
+
+/** The battle once the devil has taken its Multiattack action. */
+const activatedMultiattack = (state: BattleState): BattleState => {
+  const multiattack = discoverBattleActCandidates(state).find(
+    ({ subject }) =>
+      subject.tag === "action" && subject.action === "multiattack",
+  )?.subject;
+  if (multiattack === undefined) throw new Error("Expected Multiattack.");
+  return requireResolved(
+    resolveBattleSubject({ state, subject: multiattack, fills: [] }),
   ).state;
 };
 
@@ -666,14 +722,7 @@ describe("battle runtime: stanching a wound", () => {
 describe("battle runtime: the Bearded Devil's Multiattack", () => {
   test("gives one Beard and one Infernal Glaive", () => {
     const start = beardedDevil();
-    const multiattack = discoverBattleActCandidates(start).find(
-      ({ subject }) =>
-        subject.tag === "action" && subject.action === "multiattack",
-    )?.subject;
-    if (multiattack === undefined) throw new Error("Expected Multiattack.");
-    const activated = requireResolved(
-      resolveBattleSubject({ state: start, subject: multiattack, fills: [] }),
-    ).state;
+    const activated = activatedMultiattack(start);
     const after = afterGlaive(
       battleAfterAttack({ state: activated, attackName: "Beard" }),
     );

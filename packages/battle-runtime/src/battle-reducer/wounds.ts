@@ -72,6 +72,7 @@ export function battleWithStatBlockAttackWound(
       kind: "wound",
       sourceProcedureRef: hit.procedureRef,
       sourceCombatantId: hit.attackerId,
+      outlivesSource: true,
       woundKind,
       turnStartHitPointLoss,
       stanchCheck,

@@ -249,6 +249,7 @@ function stateWithFailedSaveCondition(
       speed: null,
       sourceCombatantId: actorId,
       sourceProcedureRef,
+      outlivesSource: true,
       expiresAt: { kind: "duration", durationTicks },
     },
   });

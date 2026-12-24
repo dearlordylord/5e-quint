@@ -104,7 +104,7 @@ export type {
   BattleActiveEffectExpiration,
   TurnAnchoredBattleActiveEffectExpiration,
 } from "./expiration.ts";
-import type { BattleActiveEffectSource } from "./source.ts";
+import type { BattleActiveEffectSource, OutlivesSource } from "./source.ts";
 
 export type AreaSpellEffectHeightenedRepeatSaveRider = null | {
   readonly kind: "heightenedSpellTargetDisadvantage";
@@ -665,6 +665,7 @@ export type SpellDemiplaneTransport = {
 };
 
 type ConditionActiveEffectFields = BattleActiveEffectSource &
+  Partial<OutlivesSource> &
   BattleReplayAddressableEffect & {
     readonly kind: "condition";
     /**
@@ -783,6 +784,7 @@ export type WoundFacts = {
  * the creature, or when a creature stanches it.
  */
 export type WoundActiveEffect = BattleActiveEffectSource &
+  OutlivesSource &
   BattleReplayAddressableEffect &
   WoundFacts & {
     readonly kind: "wound";
@@ -798,6 +800,7 @@ export type WoundActiveEffect = BattleActiveEffectSource &
  * extinguishes the fire on itself, or the table rules that it goes out.
  */
 export type BurningActiveEffect = BattleActiveEffectSource &
+  OutlivesSource &
   BattleReplayAddressableEffect & {
     readonly kind: "burning";
     readonly expiresAt: BattleFireActiveEffectExpiration;

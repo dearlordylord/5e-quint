@@ -58,6 +58,7 @@ export function battleWithCreatureBurning(
     effect: {
       kind: "burning",
       ...source,
+      outlivesSource: true,
       expiresAt: { kind: "untilExtinguished" },
     },
   });

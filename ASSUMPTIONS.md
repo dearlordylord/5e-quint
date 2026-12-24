@@ -2793,7 +2793,7 @@ Devil's Infernal Glaive).
   or printed.
 - A creature has one infernal wound at most, whichever devil gave it, and makes
   no saving throw against the Glaive while it has one. The wound doesn't depend
-  on the devil that gave it.
+  on the devil that gave it, and stays open when that devil leaves the battle.
 - "After a spell restores Hit Points to the target" means Hit Points that the
   target regains from the spell: a casting's healing, the healing from a spell's
   damage (Vampiric Touch) and Aura of Life's 1 Hit Point. A spell that restores
@@ -2896,11 +2896,11 @@ Elemental's Burn, the Magmin's Touch).
 - A creature is burning or it isn't. A second fire adds nothing to the first: the
   creature takes 1d4 Fire damage at the start of each of its turns, however many
   attacks set it on fire.
-- The fire doesn't depend on the monster that started it. It has no duration, and
-  it burns on when the creature has 0 Hit Points. Its later damage is no
-  creature's: it doesn't end an effect that ends when that monster or its allies
-  damage the target, and nobody counts as having reduced the target to 0 Hit
-  Points.
+- The fire doesn't depend on the monster that started it, and burns on when that
+  monster leaves the battle. It has no duration, and it burns on when the
+  creature has 0 Hit Points. Its later damage is no creature's: it doesn't end
+  an effect that ends when that monster or its allies damage the target, and
+  nobody counts as having reduced the target to 0 Hit Points.
 - Extinguishing the fire takes the whole action. A creature that is already Prone
   can do it too, and only rolls on the ground. A creature that can't have the
   Prone condition can't do it.
@@ -3038,7 +3038,8 @@ still spend a spell slot on a teleport that fails.
 60 feet, itself included, unless the creature is behind Total Cover, even cover
 that can be seen through. The save comes first, then the d20 of a last charge,
 and both take effect together. A 1 destroys the wand and leaves its target
-Paralyzed.
+Paralyzed. So does the holder's leaving the battle: the condition lasts its
+minute without the holder or the wand.
 
 When a creature that a wand has Paralyzed fails its save against the same wand
 again, the minute starts again and the earlier effect ends. Two wands each give
