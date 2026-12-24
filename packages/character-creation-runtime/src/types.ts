@@ -1425,6 +1425,7 @@ export type CreationFinalizationUnsupportedCause =
   | { readonly tag: "duplicateMagicInitiateSpellList" }
   | { readonly tag: "missingSpellcastingFacts" }
   | { readonly tag: "preparedSpellSelectionMismatch" }
+  | { readonly tag: "preparedSpellListExpansionExceeded" }
   | { readonly tag: "duplicateWizardSpellbookSelection" }
   | { readonly tag: "unsupportedEquipmentSelection" };
 

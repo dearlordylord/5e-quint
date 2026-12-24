@@ -178,7 +178,7 @@ const CLASS_LEVEL_FRONTIERS = [
   },
   {
     classUnitId: authoredUnitId(SRD_BARD_CLASS_UNIT_ID),
-    throughClassLevel: characterClassLevel(8),
+    throughClassLevel: characterClassLevel(9),
   },
   {
     classUnitId: authoredUnitId(SRD_CLERIC_CLASS_UNIT_ID),
@@ -190,7 +190,7 @@ const CLASS_LEVEL_FRONTIERS = [
   },
   {
     classUnitId: authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
-    throughClassLevel: characterClassLevel(8),
+    throughClassLevel: characterClassLevel(10),
   },
   {
     classUnitId: authoredUnitId(SRD_MONK_CLASS_UNIT_ID),
@@ -218,7 +218,7 @@ const CLASS_LEVEL_FRONTIERS = [
   },
   {
     classUnitId: authoredUnitId(WIDTH_CLASS_WIZARD_UNIT_ID),
-    throughClassLevel: characterClassLevel(9),
+    throughClassLevel: characterClassLevel(10),
   },
 ] as const satisfies ProgressionCapabilities["classLevelFrontiers"];
 

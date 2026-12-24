@@ -52,6 +52,7 @@ import {
 } from "@dnd/shared/game-facts";
 import { decodeAbilityScoreIncreaseOptionId } from "./choice-option-codecs.ts";
 import { projectClassDefinitionFacts } from "./character-definition-projection.ts";
+import { preparedSpellListExpansions } from "./prepared-spell-list-expansion.ts";
 import {
   projectCharacterCreationFeature,
   type CharacterCreationClassFeatureFacts,
@@ -273,7 +274,7 @@ export type CharacterBuildSorcererMetamagicLevelGain = {
   readonly tag: "sorcererLevelGain";
   readonly classUnitId: SorcererClassUnitId;
   readonly hitPointRule: HigherLevelClassHitPointRule;
-  readonly preparedSpellcasting?: CharacterBuildListPreparedSpellcastingLevelGain;
+  readonly preparedSpellcasting: CharacterBuildListPreparedSpellcastingLevelGain;
   readonly metamagic: {
     readonly gainedOptions: readonly SorcererMetamagicOptionId[];
     readonly replacement?: {
@@ -767,11 +768,6 @@ export type CharacterBuildAdvancementIssue =
       readonly sorcererLevel: number;
       readonly expectedCount: number;
       readonly actualCount: number;
-      readonly message: string;
-    }
-  | {
-      readonly code: "unsupportedSorcererPreparedSpellcastingGain";
-      readonly sorcererLevel: number;
       readonly message: string;
     }
   | {
@@ -1285,9 +1281,9 @@ export function sorcererLevelGain(input: {
     tag: "sorcererLevelGain",
     classUnitId: classUnitId.success,
     hitPointRule: input.hitPointRule,
-    ...(input.preparedSpellcasting === undefined
-      ? {}
-      : { preparedSpellcasting: input.preparedSpellcasting }),
+    preparedSpellcasting: input.preparedSpellcasting ?? {
+      gainedPreparedSpells: [],
+    },
     metamagic: {
       gainedOptions: gainedOptions.success,
       ...(replacement === undefined
@@ -1658,36 +1654,6 @@ function characterBuildWithSpellcasting(
     : { ...buildWithoutSpellcasting, spellcasting };
 }
 
-function updateSorcererSpellcasting(
-  input: SpellcastingLevelGainInput & {
-    readonly levelGain: CharacterBuildSorcererMetamagicLevelGain;
-  },
-): Result.Result<
-  CharacterBuildProjection["spellcasting"],
-  CharacterBuildAdvancementIssue
-> {
-  const { classUnitId, preparedSpellcasting } = input.levelGain;
-  const sorcererLevel = classLevelForUnit(input.build.progression, classUnitId);
-  if (sorcererLevel === 1) {
-    return updateListPreparedSpellcasting({
-      ...input,
-      classUnitId,
-      preparedSpellcasting: preparedSpellcasting ?? {
-        gainedPreparedSpells: [],
-      },
-    });
-  }
-  if (preparedSpellcasting !== undefined) {
-    return Result.fail({
-      code: "unsupportedSorcererPreparedSpellcastingGain",
-      sorcererLevel,
-      message:
-        "Combined Sorcerer Spellcasting and Metamagic advancement is supported from Sorcerer level 1.",
-    });
-  }
-  return Result.succeed(input.build.spellcasting);
-}
-
 function updateSpellcastingForClassLevelGain(
   input: SpellcastingLevelGainInput,
 ): Result.Result<
@@ -1710,16 +1676,15 @@ function updateSpellcastingForClassLevelGain(
     });
   }
 
-  if (input.levelGain.tag === "classLevelGainWithListPreparedSpellcasting") {
+  if (
+    input.levelGain.tag === "classLevelGainWithListPreparedSpellcasting" ||
+    input.levelGain.tag === "sorcererLevelGain"
+  ) {
     return updateListPreparedSpellcasting({
       ...input,
       classUnitId: input.levelGain.classUnitId,
       preparedSpellcasting: input.levelGain.preparedSpellcasting,
     });
-  }
-
-  if (input.levelGain.tag === "sorcererLevelGain") {
-    return updateSorcererSpellcasting({ ...input, levelGain: input.levelGain });
   }
 
   if (input.levelGain.tag !== "classLevelGain") {
@@ -2994,26 +2959,15 @@ type PreparedSpellListExpansionInput = {
 function listPreparedSpellEligibleSpellLists(
   input: PreparedSpellListExpansionInput,
 ): readonly ClassSpellListName[] {
-  const additionalSpellLists = characterBuildFeatureUnitIds(
-    input.build,
-    input.unitLibrary,
-  ).flatMap((featureUnitId) => {
-    const unit = input.unitLibrary.getUnit(featureUnitId);
-    if (Option.isNone(unit)) return [];
-    const projection = projectCharacterCreationFeature(unit.value);
-    if (
-      projection.tag !== "readable" ||
-      projection.value.kind !== "class_feature"
-    )
-      return [];
-    const facts = projection.value.facts;
-    return facts.className === input.className &&
-      facts.acquiredAtLevel <= input.nextClassLevel &&
-      facts.mechanics.family === "prepared_spell_list_expansion" &&
-      facts.mechanics.baseSpellList === input.className
-      ? facts.mechanics.additionalEligibleSpellLists
-      : [];
-  });
+  const additionalSpellLists = preparedSpellListExpansions({
+    featureUnitIds: characterBuildFeatureUnitIds(
+      input.build,
+      input.unitLibrary,
+    ),
+    className: input.className,
+    classLevel: input.nextClassLevel,
+    unitLibrary: input.unitLibrary,
+  }).flatMap((expansion) => expansion.additionalSpellLists);
   return [...new Set([input.className, ...additionalSpellLists])];
 }
 
