@@ -32,6 +32,7 @@ import {
   type BattleSubject,
 } from "./index.ts";
 import {
+  afterMultiattack,
   attackSubject,
   attackTargetHole,
   battleAfterAttack,
@@ -63,18 +64,16 @@ const grappling = (attacker: string, attackName: string, target?: string) =>
     attackName,
   });
 
+const releaseSubject = {
+  tag: "runtimeCommand",
+  actorId: goblinId,
+  command: "releaseGrapple",
+  targetId: fighterId,
+} as const satisfies BattleSubject;
+
 const release = (state: BattleState) =>
   requireResolved(
-    resolveBattleSubject({
-      state,
-      subject: {
-        tag: "runtimeCommand",
-        actorId: goblinId,
-        command: "releaseGrapple",
-        targetId: fighterId,
-      },
-      fills: [],
-    }),
+    resolveBattleSubject({ state, subject: releaseSubject, fills: [] }),
   ).state;
 
 /** The fighter's escape check, on its own turn. */
@@ -444,6 +443,61 @@ describe("battle runtime: what a Stat Block attack can target while it holds a c
       expect(swept.grapples).toEqual(bitten.grapples);
     },
   );
+
+  test("the Griffon can let go between the attacks of its Multiattack, and rend another creature", () => {
+    const rent = battleAfterAttack({
+      state: afterMultiattack(crowd("griffon")),
+      attackName: "Rend",
+    });
+    expect(offeredTargets(rent, "Rend")).toEqual([fighterId]);
+    expect(
+      discoverBattleActCandidates(rent).map(({ subject }) => subject),
+    ).toContainEqual(releaseSubject);
+
+    const released = release(rent);
+    expectNoGrapple(released);
+    expect(offeredTargets(released, "Rend")).toEqual([
+      fighterId,
+      secondTargetId,
+      thirdTargetId,
+    ]);
+    expect(
+      battleAfterAttack({
+        state: released,
+        attackName: "Rend",
+        targetId: secondTargetId,
+      }).grapples,
+    ).toMatchObject([{ grapplerId: goblinId, targetId: secondTargetId }]);
+  });
+
+  test("another grappler can let go during the Griffon's Multiattack too", () => {
+    const [held] = grappling("griffon", "Rend").grapples;
+    if (held === undefined) throw new Error("Expected the grapple.");
+    const state: BattleState = {
+      ...afterMultiattack(crowd("griffon")),
+      grapples: [
+        {
+          grapplerId: secondTargetId,
+          targetId: thirdTargetId,
+          escapeDc: held.escapeDc,
+          reachFeet: held.reachFeet,
+          hand: "left",
+        },
+      ],
+    };
+    const letGo = discoverBattleActCandidates(state).find(
+      ({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "releaseGrapple",
+    )?.subject;
+    if (letGo === undefined) throw new Error("Expected the release.");
+
+    expect(
+      requireResolved(
+        resolveBattleSubject({ state, subject: letGo, fills: [] }),
+      ).state.grapples,
+    ).toEqual([]);
+  });
 
   test("an attack that holds nothing isn't limited by another attack's grapple", () => {
     const holding = holdingAsIn(

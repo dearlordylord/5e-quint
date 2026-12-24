@@ -896,10 +896,10 @@ function discoverBattleActsWithoutRouteEvents(
     ...reportEmanationAuraMembersActs(state, actorId),
     ...reportLightExposureActs(state, actorId),
   ];
-  const acts: BattleActDiscoveryCandidate[] =
-    hasOpenStatBlockMultiattackDispatch
-      ? [...tableEventActs]
-      : [...releaseGrappleActs(state), ...tableEventActs];
+  const acts: BattleActDiscoveryCandidate[] = [
+    ...releaseGrappleActs(state),
+    ...tableEventActs,
+  ];
   acts.push(...spellMitigatedFallLandingActs(state, actorId));
   const actor = state.combatants.get(actorId);
   if (actor === undefined) {
@@ -2631,6 +2631,9 @@ export function subjectAllowedDuringStatBlockMultiattackDispatch(
 ): boolean {
   const actorId = currentActorId(state);
   if (subject.tag === "runtimeCommand") {
+    // SRD Grappling, "Ending a Grapple": "the grappler can release the target
+    // at any time (no action required)."
+    if (subject.command === "releaseGrapple") return true;
     return (
       subject.actorId === actorId &&
       STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS.some(
