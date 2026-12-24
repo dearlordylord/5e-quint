@@ -60,6 +60,7 @@ const ANSWER_KINDS = {
   frightenedSourceSight: "tableFact",
   grantedFlightEndDisposition: "tableFact",
   heldObjectFacts: "tableFact",
+  notTaken: "tableFact",
   objectInteractionRuling: "tableFact",
   persistentAreaSourceTurnTranslation: "tableFact",
   spawnedCompanionConnection: "tableFact",
