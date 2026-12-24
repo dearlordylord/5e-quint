@@ -285,7 +285,7 @@ describe("multiclass prerequisites", () => {
               ...creation,
               progression: fixedProgressionForClassPath([
                 fighter,
-                ...Array.from({ length: 8 }, () => fighter),
+                ...Array.from({ length: 10 }, () => fighter),
                 wizard,
               ]),
             },

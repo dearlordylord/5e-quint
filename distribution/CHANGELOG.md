@@ -1065,6 +1065,11 @@
   character saved without them no longer restores: it fails with
   `missingCreationChoices`, which names each missing choice. Later levels in
   that class add to its spells, Sorcerer level 2 included.
+- Creation asks for the subclass, and that subclass's choices, of every class
+  that is high enough for one. It asked only for the starting class's before, so
+  a Fighter 5 / Paladin 5 had no Paladin oath. A host that fills a draft from its
+  own list of holes must fill the new ones too: without them finalization fails
+  with `missingCreationChoices`.
 - An existing character can gain its first level in any class it qualifies for,
   with that class's multiclass proficiencies, level 1 feature choices, spells
   and spell slots, and matches a character created with both classes. It is a

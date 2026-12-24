@@ -102,12 +102,12 @@ describe("character creation support-profile boundaries", () => {
   );
 
   test("counts each class's levels in any order", () => {
-    const alternating = Array.from({ length: 7 }, () => [
+    const alternating = Array.from({ length: 9 }, () => [
       testClassUnitId("class_wizard"),
       testClassUnitId("class_fighter"),
     ]).flat();
 
-    // Fighter 8 / Wizard 7, then a ninth Fighter level.
+    // Fighter 10 / Wizard 9, then an eleventh Fighter level.
     expect(supportsClassLevels("class_fighter", alternating)).toBe(true);
     expect(
       supportsClassLevels("class_fighter", [
