@@ -905,9 +905,10 @@ function completeResolvedActiveInterruptIfPending(
 }
 
 /**
- * A Reaction attack's work after its damage, resumed from its own frame, ends
- * the attack: once it is resolved, the Reaction it was completes, so the
- * procedure it interrupted goes on.
+ * The end of a Reaction attack can come from any frame that suspended it, such
+ * as a Concentration save at its damage or its work after the damage: once it
+ * is resolved, the Reaction it was completes, so the procedure it interrupted
+ * goes on.
  */
 export function completeResolvedActiveInterruptForSubject(
   result: BattleResolutionResult,
