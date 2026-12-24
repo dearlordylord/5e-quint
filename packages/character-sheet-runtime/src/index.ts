@@ -116,6 +116,7 @@ export {
   characterSheetDruidWildShapeKnownForms,
   druidCircleLandChoicesForBuild,
 } from "./druid-features.ts";
+export { fiendishResilienceDamageTypeChoicesForBuild } from "./passive-defenses.ts";
 export {
   characterSheetCompanion,
   createRetainedFamiliarLikeCompanion,

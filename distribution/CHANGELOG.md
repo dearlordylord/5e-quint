@@ -2,6 +2,11 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: `finalize_character` couldn't finish a Fiend Warlock 10, whose sheet
+  needs the damage type Fiendish Resilience resists. It now asks for it in the
+  new `fiendishResilience` argument, `{ damageType }` of any type but Force,
+  when the build has the feature, as it asks for `druidCircleLand`.
+  `fiendishResilienceDamageTypeChoicesForBuild` lists the choices.
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as

@@ -19,6 +19,7 @@ import {
   retainCharacterBuild,
   unitChoiceSourceKey,
   unitChoiceSourceUnitId,
+  warlockLevelGain,
   weaponMasteryLevelGain,
   type CharacterBuild,
   type CharacterBuildAdvancementIssue,
@@ -39,6 +40,7 @@ import {
   CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
   CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
   WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import {
@@ -375,16 +377,23 @@ function creationDraftInput(
   };
 }
 
+export function completeClassLevelPathDraft(
+  scenario: ClassLevelPathScenario,
+  unitLibrary: UnitCatalog,
+  level: DecisionLevel,
+) {
+  return completeCreationDraftWithFill(
+    creationDraftInput(scenario, unitLibrary, level),
+  );
+}
+
 export function finalizeClassLevelPathDraft(
   scenario: ClassLevelPathScenario,
   unitLibrary: UnitCatalog,
   level: DecisionLevel,
 ) {
-  const draft = completeCreationDraftWithFill(
-    creationDraftInput(scenario, unitLibrary, level),
-  );
   return finalizeCharacterDraft({
-    draft,
+    draft: completeClassLevelPathDraft(scenario, unitLibrary, level),
     unitLibrary,
     ...supportProfileInput(scenario),
   });
@@ -454,6 +463,8 @@ const isClassSource =
     source.unitId === scenario.classUnitId && source.choiceKey === choiceKey;
 const isPreparedSpellSource = isClassSource(CLASS_PREPARED_SPELL_CHOICE_KEY);
 const isClassCantripSource = isClassSource(CLASS_CANTRIP_CHOICE_KEY);
+const isEldritchInvocationSource = (source: ClassChoiceSource) =>
+  source.choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY;
 
 function preparedSpellcastingGain(
   scenario: ClassLevelPathScenario,
@@ -514,6 +525,7 @@ function classLevelPathGain(
     decision.choiceKey === CLASS_FEATURE_FEAT_CHOICE_KEY ||
     decision.choiceKey === CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY ||
     decision.choiceKey === WEAPON_MASTERY_OPTIONS_CHOICE_KEY ||
+    isEldritchInvocationSource(decision) ||
     isPreparedSpellSource(scenario, decision) ||
     isClassCantripSource(scenario, decision);
   const [firstChoice, ...otherChoices] = [
@@ -556,6 +568,24 @@ function classLevelPathGain(
       (gain) => ({ ...gain, ...gainedChoices }),
     );
   }
+  if (scenario.table[level].spellcasting.kind === "pact")
+    return Result.map(
+      warlockLevelGain({
+        unitLibrary,
+        classUnitId,
+        hitPointRule,
+        pactMagic: preparedSpellcastingGain(scenario, decisions),
+        gainedInvocations: decisions.choices
+          .filter(isEldritchInvocationSource)
+          .flatMap(({ optionIds }) =>
+            optionIds.map((invocationId) => ({
+              kind: "nonRepeatable" as const,
+              invocationId,
+            })),
+          ),
+      }),
+      (gain) => ({ ...gain, ...gainedChoices }),
+    );
   if (!listPrepared)
     return Result.succeed({
       tag: "classLevelGain",
