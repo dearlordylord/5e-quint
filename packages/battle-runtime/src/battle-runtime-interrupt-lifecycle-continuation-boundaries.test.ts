@@ -21,7 +21,7 @@ import {
 import { ATTACK_RESOLVERS } from "./battle-reducer/attack-main.ts";
 import {
   maybeOpenInterruptWindow,
-  maybeOpenSightReactionWindow,
+  maybeOpenAttackHitReactionWindow,
   interruptCheckpointFrame,
   openPrimaryAttackAfterDamageSequenceInterruptWindow,
   spendReaction,
@@ -620,9 +620,10 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
       actorId: goblinId,
       command: "endTurn" as const,
     };
-    const opened = maybeOpenSightReactionWindow(
-      state,
-      {
+    const opened = maybeOpenAttackHitReactionWindow({
+      stateBeforeRoll: state,
+      stateAfterRoll: state,
+      frame: {
         trigger: "attackHit",
         attackRollHoleId: holeId("synthetic-non-replay-attack"),
         attackRollDependentFillHoleIds: [],
@@ -637,9 +638,9 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         damageTypes: ["slashing"],
         continuation: { kind: "resolved", subject: interruptedSubject },
       },
-      undefined,
-      undefined,
-    );
+      handledInterruptTrigger: undefined,
+      battleObserverSenses: undefined,
+    });
     if (opened === null) {
       throw new Error("Expected an attack-hit Reaction window.");
     }
@@ -689,9 +690,10 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         value: { succeeded: true, withoutRoll: true as const },
       },
     ] as const;
-    const opened = maybeOpenSightReactionWindow(
-      state,
-      {
+    const opened = maybeOpenAttackHitReactionWindow({
+      stateBeforeRoll: state,
+      stateAfterRoll: state,
+      frame: {
         trigger: "attackHit",
         attackRollHoleId: attackRoll.holeId,
         attackRollDependentFillHoleIds: [
@@ -709,9 +711,9 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
         damageTypes: ["slashing"],
         continuation: { kind: "replay", subject, fills: replayFills },
       },
-      undefined,
-      undefined,
-    );
+      handledInterruptTrigger: undefined,
+      battleObserverSenses: undefined,
+    });
     if (opened === null) {
       throw new Error("Expected an attack-hit Reaction window.");
     }

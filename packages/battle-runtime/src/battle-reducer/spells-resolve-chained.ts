@@ -51,7 +51,7 @@ import {
 import { spellAttackRollHitIsCritical } from "./attack-resolution.ts";
 import {
   maybeOpenSpellCastInterruptWindow,
-  maybeOpenSightReactionWindow,
+  maybeOpenAttackHitReactionWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -67,7 +67,8 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
-  attackRollModeMatches,
+  attackRollModeStands,
+  attackRollRerollMode,
   consumeHelpAttackForAttackRoll,
   recordAttackRollOngoingFeatures,
   replayingFirstAttackRollOfSequence,
@@ -139,6 +140,7 @@ import {
   spellAttackSequenceProgressDoesNotMatch,
   spellAttackSequenceRedirectedInput,
   spellAttackSequencePartHitWindowIsHandled,
+  spellAttackSequencePartRollWasJudged,
 } from "./spells-resolve-attack-sequence.ts";
 import {
   chainedSpellAttackRollHole,
@@ -352,6 +354,7 @@ function retainPendingChainedSpellStep<Result extends BattleResolutionResult>(
 /** The battle a step's hit opens its Reactions on, and how the cast resumes. */
 function chainedSpellHitWindow(step: {
   readonly input: ChainedSpellActInput;
+  readonly stateBeforeStep: BattleState;
   readonly stateAtHit: BattleState;
   readonly beforeStep: BattleSpellAttackSequenceProgress;
   readonly hitReactionsAreDone: boolean;
@@ -368,7 +371,12 @@ function chainedSpellHitWindow(step: {
     step.beforeStep.partIndex > 0;
   return {
     continuation,
-    state: dealsEarlierDamageAgain ? step.input.state : step.stateAtHit,
+    ...(dealsEarlierDamageAgain
+      ? { stateBeforeRoll: step.input.state, stateAfterRoll: step.input.state }
+      : {
+          stateBeforeRoll: step.stateBeforeStep,
+          stateAfterRoll: step.stateAtHit,
+        }),
     handledInterruptTrigger: step.hitReactionsAreDone
       ? ("attackHit" as const)
       : undefined,
@@ -775,7 +783,16 @@ export function resolveChainedSpellAttackDamageAct(
         ]),
     });
     if (rollInput.tag === "result") return pendingStep(rollInput.result);
-    const { requiredRollMode, attackRoll } = rollInput;
+    const { attackRoll } = rollInput;
+    const judgedRoll = {
+      roll: attackRoll.value,
+      requiredMode: rollInput.requiredRollMode,
+      hitReactionsAreDone: spellAttackSequencePartRollWasJudged({
+        input: input.input,
+        beforePart: beforeStep,
+      }),
+    };
+    const requiredRollMode = attackRollRerollMode(judgedRoll);
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (!attackRollResultIsValid(attackRoll.value)) {
       /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -800,7 +817,7 @@ export function resolveChainedSpellAttackDamageAct(
     }
     /* v8 ignore stop -- @preserve */
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (!attackRollModeMatches(attackRoll.value, requiredRollMode)) {
+    if (!attackRollModeStands(judgedRoll)) {
       /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
       return invalidResult(
         input.input.state,
@@ -949,13 +966,15 @@ export function resolveChainedSpellAttackDamageAct(
 
     const hitWindow = chainedSpellHitWindow({
       input: input.input,
+      stateBeforeStep,
       stateAtHit: replayState,
       beforeStep,
       hitReactionsAreDone,
     });
-    const attackHitReactionWindow = maybeOpenSightReactionWindow(
-      hitWindow.state,
-      {
+    const attackHitReactionWindow = maybeOpenAttackHitReactionWindow({
+      stateBeforeRoll: hitWindow.stateBeforeRoll,
+      stateAfterRoll: hitWindow.stateAfterRoll,
+      frame: {
         trigger: "attackHit",
         attackRollHoleId: chainedSpellAttackRollHoleId(
           input.invocation,
@@ -1003,9 +1022,9 @@ export function resolveChainedSpellAttackDamageAct(
         ],
         continuation: hitWindow.continuation,
       },
-      hitWindow.handledInterruptTrigger,
-      input.input.battleObserverSenses,
-    );
+      handledInterruptTrigger: hitWindow.handledInterruptTrigger,
+      battleObserverSenses: input.input.battleObserverSenses,
+    });
     if (attackHitReactionWindow !== null) {
       return attackHitReactionWindow;
     }

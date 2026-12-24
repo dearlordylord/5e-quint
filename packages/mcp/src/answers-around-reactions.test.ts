@@ -44,12 +44,12 @@ import {
   noting,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   BARBARIAN,
   type Battle,
   type Json,
-  JsonSchema,
   OGRE,
   SECOND_OGRE,
   SURFACES,
@@ -363,38 +363,6 @@ function offeredDuring(offered: Offered, replaySubject: Json): Offered {
   };
 }
 
-/**
- * Nobody takes the Reactions to the attack, and the table answers what follows,
- * until another creature is offered its Opportunity Attack.
- */
-async function passes(
-  surface: (typeof SURFACES)[number],
-  table: Table,
-  offered: Offered,
-  answers: readonly Answer[],
-): Promise<Offered> {
-  const { decisionHole, replaySubject } =
-    offered.operation.result.envelope.frontier;
-  if (
-    decisionHole === undefined ||
-    decisionHole.trigger === "opportunityAttack"
-  )
-    return offered;
-  const fill = {
-    kind: "interruptDecision",
-    holeId: decisionHole.holeId,
-    value: {
-      kind: "decline",
-      responderId: decisionHole.eligibleResponders[0],
-    },
-  };
-  const declined =
-    surface === "chatgpt"
-      ? await table.played("decline_reaction", { fill })
-      : await table.answer(replaySubject, fill);
-  return passes(surface, table, await table.settle(declined, answers), answers);
-}
-
 describe.each(SURFACES)(
   "answers around a Reaction on the %s surface",
   (surface) => {
@@ -461,15 +429,11 @@ describe.each(SURFACES)(
           keepsConcentrationWithoutLuck,
           declines,
         ];
-        const saved = await passes(
-          surface,
-          table,
+        const saved = await table.passes(
           await table.react(provoked, "opportunityAttack", strikes),
           strikes,
         );
-        const moved = await passes(
-          surface,
-          table,
+        const moved = await table.passes(
           await table.react(
             offeredDuring(saved, moveOf(WARLOCK)),
             "opportunityAttack",
@@ -506,9 +470,7 @@ describe.each(SURFACES)(
           keepsConcentrationWithoutLuck,
           declines,
         ];
-        const struck = await passes(
-          surface,
-          table,
+        const struck = await table.passes(
           await table.act(
             ({ summary }) => summary.includes("with Unarmed Strike"),
             answers,
@@ -586,9 +548,7 @@ describe.each(SURFACES)(
           usesHordeBreaker,
           declines,
         ];
-        const struck = await passes(
-          surface,
-          table,
+        const struck = await table.passes(
           await table.act(
             ({ summary }) => summary.includes("with Flail"),
             answers,
@@ -618,9 +578,7 @@ describe.each(SURFACES)(
           ({ label }) => label === "Move",
           [leaves([OGRE])],
         );
-        const struck = await passes(
-          surface,
-          table,
+        const struck = await table.passes(
           await table.react(provoked, "opportunityAttack", strikes),
           strikes,
         );

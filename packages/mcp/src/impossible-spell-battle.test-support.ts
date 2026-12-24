@@ -98,7 +98,7 @@ function levelFiveCaster(
 }
 
 /** Knows Chromatic Orb, Scorching Ray and Quickened Spell. */
-const sorcerer = () =>
+export const sorcerer = () =>
   levelFiveCaster("class_sorcerer", {
     cantrips: [
       "fire_bolt",
@@ -128,7 +128,7 @@ const sorcerer = () =>
   });
 
 /** Knows Eldritch Blast and Hellish Rebuke. */
-const warlock = () =>
+export const warlock = () =>
   levelFiveCaster("class_warlock", {
     cantrips: [
       "eldritch_blast",

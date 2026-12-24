@@ -131,7 +131,7 @@ import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
 import {
   maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
-  maybeOpenSightReactionWindow,
+  maybeOpenAttackHitReactionWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -150,6 +150,8 @@ import {
 } from "./attack-damage-apply.ts";
 import {
   attackRollModeMatches,
+  attackRollModeStands,
+  attackRollRerollMode,
   consumeHelpAttackForAttackRoll,
   recordAttackRollOngoingFeatures,
   requiredSpellAttackRollMode,
@@ -585,7 +587,13 @@ function resolveInitialSpellAttackRoll(input: {
       ]),
   });
   if (rollInput.tag === "result") return rollInput;
-  const { requiredRollMode, attackRoll } = rollInput;
+  const { attackRoll } = rollInput;
+  const judgedRoll = {
+    roll: attackRoll,
+    requiredMode: rollInput.requiredRollMode,
+    hitReactionsAreDone: input.replayingAcceptedOpeningRoll,
+  };
+  const requiredRollMode = attackRollRerollMode(judgedRoll);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (!attackRollResultIsValid(attackRoll)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -598,7 +606,7 @@ function resolveInitialSpellAttackRoll(input: {
       ),
     };
   }
-  if (!attackRollModeMatches(attackRoll, requiredRollMode)) {
+  if (!attackRollModeStands(judgedRoll)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return {
       tag: "result",
@@ -3441,9 +3449,10 @@ function resolveSpellActInternal(
             ),
           )
         : spellDamageTypes(invocationForResolution);
-      const reactionWindow = maybeOpenSightReactionWindow(
-        attackRolledStateBeforeHitContinuations,
-        {
+      const reactionWindow = maybeOpenAttackHitReactionWindow({
+        stateBeforeRoll: input.state,
+        stateAfterRoll: attackRolledStateBeforeHitContinuations,
+        frame: {
           trigger: "attackHit",
           attackRollHoleId: ATTACK_ROLL_HOLE_ID,
           attackRollDependentFillHoleIds: input.fills
@@ -3480,9 +3489,9 @@ function resolveSpellActInternal(
             metamagicApplicationsForDamageAndSpend,
           ),
         },
-        input.handledInterruptTrigger,
-        input.battleObserverSenses,
-      );
+        handledInterruptTrigger: input.handledInterruptTrigger,
+        battleObserverSenses: input.battleObserverSenses,
+      });
       if (reactionWindow !== null) {
         return reactionWindow;
       }

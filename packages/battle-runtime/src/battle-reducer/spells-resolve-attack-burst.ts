@@ -63,7 +63,7 @@ import {
 import {
   maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
-  maybeOpenSightReactionWindow,
+  maybeOpenAttackHitReactionWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
@@ -78,7 +78,8 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
-  attackRollModeMatches,
+  attackRollModeStands,
+  attackRollRerollMode,
   consumeHelpAttackForAttackRoll,
   recordAttackRollOngoingFeatures,
   requiredSpellAttackRollMode,
@@ -761,7 +762,13 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
       ]),
   });
   if (rollInput.tag === "result") return rollInput.result;
-  const { requiredRollMode, attackRoll } = rollInput;
+  const { attackRoll } = rollInput;
+  const judgedRoll = {
+    roll: attackRoll,
+    requiredMode: rollInput.requiredRollMode,
+    hitReactionsAreDone,
+  };
+  const requiredRollMode = attackRollRerollMode(judgedRoll);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (!attackRollResultIsValid(attackRoll)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -784,7 +791,7 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!attackRollModeMatches(attackRoll, requiredRollMode)) {
+  if (!attackRollModeStands(judgedRoll)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(
       input.input.state,
@@ -967,9 +974,10 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
   const spellTargetDamageRiders = targetDamage.riders;
 
   if (hitTarget && !hitReactionsAreDone) {
-    const reactionWindow = maybeOpenSightReactionWindow(
-      attackResolvedState,
-      {
+    const reactionWindow = maybeOpenAttackHitReactionWindow({
+      stateBeforeRoll: input.input.state,
+      stateAfterRoll: attackResolvedState,
+      frame: {
         trigger: "attackHit",
         attackRollHoleId: ATTACK_ROLL_HOLE_ID,
         attackRollDependentFillHoleIds: input.input.fills
@@ -997,9 +1005,9 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
         ],
         continuation: spellReplayContinuation(input.input),
       },
-      input.input.handledInterruptTrigger,
-      input.input.battleObserverSenses,
-    );
+      handledInterruptTrigger: input.input.handledInterruptTrigger,
+      battleObserverSenses: input.input.battleObserverSenses,
+    });
     if (reactionWindow !== null) {
       return reactionWindow;
     }

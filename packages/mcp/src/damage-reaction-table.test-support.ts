@@ -10,6 +10,13 @@ import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { Result, Schema } from "effect";
 import { expect } from "vitest";
 import { createMcpApplicationServices } from "./composition-root.ts";
+import {
+  ActSchema,
+  OtherSubjectPendingSchema,
+  PlayedSchema,
+  TakesReactionSchema,
+  type Played,
+} from "./damage-reaction-played.test-support.ts";
 import { decodePrincipalId } from "./play-session-access.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
@@ -36,104 +43,8 @@ export const DRAGONBORN = "dragonborn";
 export const CASTER = "caster";
 export const WARLOCK = "warlock";
 
-export const JsonSchema = Schema.Record(Schema.String, Schema.Unknown);
-const ReadyCallSchema = Schema.Struct({
-  tool: Schema.String,
-  arguments: JsonSchema,
-});
-const ActSchema = Schema.Struct({
-  label: Schema.String,
-  summary: Schema.String,
-  subject: Schema.optionalKey(JsonSchema),
-  initialHoles: Schema.optionalKey(Schema.Array(JsonSchema)),
-  readyCalls: Schema.optionalKey(Schema.Array(ReadyCallSchema)),
-});
-const PlayedSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      envelope: Schema.Struct({
-        frontier: Schema.Struct({
-          kind: Schema.String,
-          acts: Schema.optionalKey(Schema.Array(ActSchema)),
-          replaySubject: Schema.optionalKey(JsonSchema),
-          holes: Schema.optionalKey(Schema.Array(JsonSchema)),
-          decisionHole: Schema.optionalKey(
-            Schema.Struct({
-              holeId: Schema.String,
-              trigger: Schema.String,
-              eligibleResponders: Schema.Array(Schema.String),
-            }),
-          ),
-          choices: Schema.optionalKey(
-            Schema.Array(
-              Schema.Struct({
-                choice: Schema.optionalKey(
-                  Schema.Struct({
-                    subject: Schema.optionalKey(JsonSchema),
-                    modifier: Schema.optionalKey(JsonSchema),
-                    initialHoles: Schema.optionalKey(Schema.Array(JsonSchema)),
-                  }),
-                ),
-              }),
-            ),
-          ),
-        }),
-        checkpoint: Schema.Struct({
-          currentActorId: Schema.String,
-          combatants: Schema.Array(
-            Schema.Struct({
-              combatantId: Schema.String,
-              hp: Schema.Number,
-              reactionAvailable: Schema.Boolean,
-              movement: Schema.Struct({ speedFeet: Schema.Number }),
-              origin: Schema.Struct({
-                heroicInspiration: Schema.optionalKey(
-                  Schema.Struct({ tag: Schema.String }),
-                ),
-                resources: Schema.optionalKey(Schema.Array(JsonSchema)),
-              }),
-            }),
-          ),
-          turn: Schema.Struct({
-            weaponMasteryCleaveAttackersUsedThisTurn: Schema.Array(
-              Schema.String,
-            ),
-            huntersPreyHordeBreakerUsedThisTurn: Schema.Array(JsonSchema),
-          }),
-        }),
-      }),
-      result: Schema.optionalKey(
-        Schema.Struct({
-          tag: Schema.String,
-          message: Schema.optionalKey(Schema.String),
-        }),
-      ),
-    }),
-  }),
-  chatGptBattleOperations: Schema.optionalKey(
-    Schema.Struct({
-      acts: Schema.optionalKey(Schema.Array(ActSchema)),
-      readyCalls: Schema.optionalKey(Schema.Array(ReadyCallSchema)),
-    }),
-  ),
-});
-type Played = typeof PlayedSchema.Type;
 /** What the table answers to a question, or nothing if it isn't asked that. */
 export type Answer = (hole: Json) => Json | undefined;
-
-const TakesReactionSchema = Schema.Struct({
-  fill: Schema.Struct({
-    value: Schema.Struct({ choice: Schema.Struct({ kind: Schema.String }) }),
-  }),
-});
-
-const OtherSubjectPendingSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      details: Schema.Struct({ pendingSubject: JsonSchema }),
-    }),
-  }),
-});
 
 /** A battle, and the saved sheets its characters return to when it ends. */
 export type Battle = {
@@ -141,7 +52,11 @@ export type Battle = {
   readonly sheets: readonly CharacterSheet[];
 };
 
-const ATTACK_REDUCTION = "attackDamageReduction";
+/** The tool with which a ChatGPT host takes a Reaction that lowers this. */
+const REDUCTION_TOOLS = {
+  attackDamageReduction: "reduce_attack_damage",
+  attackRollReduction: "reduce_attack_roll",
+} as const;
 
 /** A server of this surface and its client, which saves games in a database. */
 async function connected(surface: Surface, databasePath?: string) {
@@ -416,9 +331,13 @@ export class Table {
     );
   }
 
-  /** The creature hit lowers the damage with its Reaction, by these dice. */
-  async reducesDamage(
+  /**
+   * A creature lowers the attack's damage or its roll with its Reaction, by
+   * these dice.
+   */
+  async reduces(
     offered: Played,
+    modifierKind: keyof typeof REDUCTION_TOOLS,
     responderId: string,
     results: readonly number[],
     answers: readonly Answer[],
@@ -427,9 +346,9 @@ export class Table {
       offered.operation.result.envelope.frontier;
     const choice = choices
       ?.map((offer) => offer.choice)
-      .find((candidate) => candidate?.modifier?.kind === ATTACK_REDUCTION);
+      .find((candidate) => candidate?.modifier?.kind === modifierKind);
     if (decisionHole === undefined || choice?.modifier === undefined)
-      throw new Error("No damage reduction is offered.");
+      throw new Error(`No ${modifierKind} is offered.`);
     const fill = {
       kind: "interruptDecision",
       holeId: decisionHole.holeId,
@@ -439,7 +358,7 @@ export class Table {
         choice: {
           kind: "reactionRollOrDamageReduction",
           procedureRef: choice.modifier.procedureRef,
-          modifierKind: ATTACK_REDUCTION,
+          modifierKind,
           fills: (choice.initialHoles ?? []).map(({ kind, holeId }) => ({
             kind,
             holeId,
@@ -450,10 +369,37 @@ export class Table {
     };
     return this.settle(
       this.#surface === "chatgpt"
-        ? await this.played("reduce_attack_damage", { fill })
+        ? await this.played(REDUCTION_TOOLS[modifierKind], { fill })
         : await this.answer(replaySubject, fill),
       answers,
     );
+  }
+
+  /**
+   * Nobody takes the Reactions to the attack, and the table answers what
+   * follows, until another creature is offered its Opportunity Attack.
+   */
+  async passes(offered: Played, answers: readonly Answer[]): Promise<Played> {
+    const { decisionHole, replaySubject } =
+      offered.operation.result.envelope.frontier;
+    if (
+      decisionHole === undefined ||
+      decisionHole.trigger === "opportunityAttack"
+    )
+      return offered;
+    const fill = {
+      kind: "interruptDecision",
+      holeId: decisionHole.holeId,
+      value: {
+        kind: "decline",
+        responderId: decisionHole.eligibleResponders[0],
+      },
+    };
+    const declined =
+      this.#surface === "chatgpt"
+        ? await this.played("decline_reaction", { fill })
+        : await this.answer(replaySubject, fill);
+    return this.passes(await this.settle(declined, answers), answers);
   }
 
   async endTurn(): Promise<void> {

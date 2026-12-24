@@ -48,7 +48,7 @@ import {
 } from "./attack-resolution.ts";
 import {
   maybeOpenSpellCastInterruptWindow,
-  maybeOpenSightReactionWindow,
+  maybeOpenAttackHitReactionWindow,
   openAfterDamageSequenceInterruptWindow,
 } from "./interrupt-execution.ts";
 import {
@@ -67,7 +67,8 @@ import {
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
-  attackRollModeMatches,
+  attackRollModeStands,
+  attackRollRerollMode,
   consumeHelpAttackForAttackRoll,
   consumeSelfAttackRollEffects,
   recordAttackRollOngoingFeatures,
@@ -631,6 +632,20 @@ export function spellAttackSequencePartHitWindowIsHandled(
   );
 }
 
+/**
+ * Whether this part's roll was judged before the Reactions to its hit. In a
+ * replay from the sequence's start only its opening roll can have been.
+ */
+export function spellAttackSequencePartRollWasJudged(
+  part: Parameters<typeof spellAttackSequencePartHitWindowIsHandled>[0],
+): boolean {
+  return (
+    spellAttackSequencePartHitWindowIsHandled(part) &&
+    (part.input.spellAttackSequenceProgress !== undefined ||
+      part.beforePart.partIndex === 0)
+  );
+}
+
 function openSpellAttackSequencePartHitWindow(input: {
   readonly part: Parameters<typeof resolveSpellAttackSequenceCreaturePart>[0];
   readonly hit: boolean;
@@ -653,9 +668,10 @@ function openSpellAttackSequencePartHitWindow(input: {
   if (spellAttackSequencePartHitWindowIsHandled(part)) return null;
 
   const continuation = spellReplayContinuation(part.input);
-  return maybeOpenSightReactionWindow(
-    attackRolledState,
-    {
+  return maybeOpenAttackHitReactionWindow({
+    stateBeforeRoll: part.state,
+    stateAfterRoll: attackRolledState,
+    frame: {
       trigger: "attackHit",
       attackRollHoleId: spellAttackSequencePartAttackRollHoleId(
         part.invocation,
@@ -696,9 +712,9 @@ function openSpellAttackSequencePartHitWindow(input: {
         part.beforePart,
       ),
     },
-    undefined,
-    part.input.battleObserverSenses,
-  );
+    handledInterruptTrigger: undefined,
+    battleObserverSenses: part.input.battleObserverSenses,
+  });
 }
 
 export function spellAttackSequenceHitReplay(
@@ -748,7 +764,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
   const admission = admittedSequenceCreatureTarget(input);
   if ("tag" in admission)
     return invalidResult(input.input.state, "invalidFill", admission.message);
-  const { target, cover, requiredRollMode } = admission;
+  const { target, cover } = admission;
   const originalTargetHole = spellAttackSequencePartTargetHole(
     input.state,
     input.actorId,
@@ -866,14 +882,17 @@ function resolveSpellAttackSequenceCreaturePart(input: {
         input.actorId,
         input.invocation,
         input.partIndex,
-        requiredRollMode,
+        admission.requiredRollMode,
       ),
     ]);
   }
-  const attackRollError = validateSpellAttackSequencePartAttackRoll(
-    input.partFill.attackRoll,
-    requiredRollMode,
-  );
+  const judgedRoll = {
+    roll: input.partFill.attackRoll,
+    requiredMode: admission.requiredRollMode,
+    hitReactionsAreDone: spellAttackSequencePartRollWasJudged(input),
+  };
+  const requiredRollMode = attackRollRerollMode(judgedRoll);
+  const attackRollError = validateSpellAttackSequencePartAttackRoll(judgedRoll);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (attackRollError !== null) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -1654,10 +1673,12 @@ function resolveSpellAttackSequenceObjectPart(input: {
   });
   if (rollInput.tag === "result") return rollInput.result;
   const { requiredRollMode, attackRoll } = rollInput;
-  const attackRollError = validateSpellAttackSequencePartAttackRoll(
-    attackRoll,
-    requiredRollMode,
-  );
+  const attackRollError = validateSpellAttackSequencePartAttackRoll({
+    roll: attackRoll,
+    requiredMode: requiredRollMode,
+    // Nobody reacts to a hit on an object.
+    hitReactionsAreDone: false,
+  });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (attackRollError !== null) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -1860,9 +1881,9 @@ function spellObjectPartHasDuplicateHitInterceptionRoll(
 }
 
 function validateSpellAttackSequencePartAttackRoll(
-  attackRoll: NonNullable<SpellAttackSequencePartFillSet["attackRoll"]>,
-  requiredRollMode: Parameters<typeof attackRollModeMatches>[1],
+  judgedRoll: Parameters<typeof attackRollModeStands>[0],
 ): string | null {
+  const { roll: attackRoll } = judgedRoll;
   /* v8 ignore start -- @preserve -- Malformed resolution input: decoded sequence attack rolls must satisfy the d20 result protocol attached to the emitted attack-roll hole. */
   if (!attackRollResultIsValid(attackRoll)) {
     return "Spell attack roll result is outside the d20 attack-roll protocol.";
@@ -1875,7 +1896,7 @@ function validateSpellAttackSequencePartAttackRoll(
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: the roll mode must match the Advantage and Disadvantage facts used to emit this sequence attack-roll hole. */
-  if (!attackRollModeMatches(attackRoll, requiredRollMode)) {
+  if (!attackRollModeStands(judgedRoll)) {
     return "Spell attack roll mode does not match the current attack-roll rule.";
   }
   /* v8 ignore stop -- @preserve */
