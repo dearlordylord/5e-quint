@@ -2492,7 +2492,10 @@ function stagedSaveConditionPendingRepeatEffects(
           end: {
             followUpSave: { at },
           },
-        }) => at.combatantId === actorId && at.round === round,
+        }) =>
+          // A dead creature's turn passes without the save (ASSUMPTIONS A73), so
+          // the first turn it takes after that one asks for it.
+          at.combatantId === actorId && Number(at.round) <= Number(round),
       );
 }
 

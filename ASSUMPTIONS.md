@@ -2719,8 +2719,10 @@ the Guard) don't say which one they are.
   minute.
 - The target repeats the Cockatrice's save only while the first failure's
   Restrained lasts. A target bitten on its own turn repeats it at the end of its
-  following turn. Another bite starts at its own first failure. A target immune to
-  Petrified is no longer Restrained after its second failure.
+  following turn. A dead creature takes no turn (A73), so one that dies before
+  that save and is revived repeats it at the end of the first turn it takes; so
+  does a creature under Sleep. Another bite starts at its own first failure. A
+  target immune to Petrified is no longer Restrained after its second failure.
 - A creature that was Poisoned before it was Petrified isn't affected by Poisoned
   while it is Petrified, and is again afterwards if the poison still lasts.
 

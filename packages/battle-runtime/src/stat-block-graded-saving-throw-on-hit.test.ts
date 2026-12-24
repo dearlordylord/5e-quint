@@ -21,6 +21,7 @@ import {
 } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import {
   battleId,
+  characterSeed,
   concentrationSavingThrowFill,
   endTurn,
   fighterId,
@@ -29,7 +30,10 @@ import {
   requireResolved,
   resolveBattleSubject,
   savingThrowOutcomeFill,
+  spellRecord,
   startBattleRight,
+  startBattleSessionRight,
+  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
   BattleFillSchema,
@@ -38,6 +42,12 @@ import {
   type BattleState,
   type CombatantId,
 } from "./index.ts";
+import {
+  castRevivify,
+  revivifyUnitId,
+  withKilledCreature,
+  withState,
+} from "./revivify.test-support.ts";
 import {
   attackSubject,
   battleWith,
@@ -54,6 +64,7 @@ import {
   snapshotRoundTrip,
   withImmunityTo,
 } from "./stat-block-attack-rider.test-support.ts";
+import { spellCasterId } from "./unit-profile-admission-catalog.test-support.ts";
 
 type Outcome = Parameters<typeof savingThrowOutcomeFill>[1][number];
 type Bite = "Bite" | "Petrifying Bite";
@@ -268,6 +279,8 @@ describe("battle runtime: a hit's saving throw that is worse on a failure by 5 o
     const hit = afterBite(homunculus(), "Bite", FAILED_BY_FIVE);
     const again = afterBite(afterRounds(hit, 1), "Bite", FAILED_BY_LESS);
 
+    // The Bite's own damage wakes the target, whatever the saving throw does.
+    expect(has(again, "poisoned", "unconscious")).toEqual([true, false]);
     expect(has(afterRounds(again, 8), "poisoned")).toEqual([true]);
     expect(has(afterRounds(again, 9), "poisoned")).toEqual([false]);
   });
@@ -425,6 +438,50 @@ describe("battle runtime: a hit's saving throw that the target repeats", () => {
       dc: { kind: "fixed", dc: 11 },
       stagedConditionRepeatSave: { targetId: fighterId },
     });
+    expect(
+      has(afterRepeatedSave(fightersTurn, true), "restrained", "petrified"),
+    ).toEqual([false, false]);
+    expect(
+      has(afterRepeatedSave(fightersTurn, false), "restrained", "petrified"),
+    ).toEqual([false, true]);
+  });
+
+  test("one that was dead at the end of that turn repeats the save at the end of the first turn it takes", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-repeated-save-after-revival"),
+      combatants: [
+        monster("cockatrice", goblinId, 20),
+        characterSeed({ initiative: 10, currentHp: 200, maxHp: 200 }),
+        characterSeed({
+          combatantId: spellCasterId,
+          displayName: "Cleric",
+          initiative: 5,
+          attack: null,
+          spellcasting: wizardSpellcasting({
+            cantrips: [],
+            preparedSpells: [spellRecord(revivifyUnitId)],
+            spellSlots: [{ spellLevel: 3, count: 1 }],
+          }),
+        }),
+      ],
+    });
+    const dead = withKilledCreature(
+      withState(session, afterBite(session.state, "Petrifying Bite", FAILED)),
+      fighterId,
+    );
+    const revived = castRevivify(
+      withState(session, afterTurnOf(dead.state, goblinId)),
+      fighterId,
+    ).state;
+    const fightersTurn = afterTurnOf(
+      afterTurnOf(revived, spellCasterId),
+      goblinId,
+    );
+
+    expect(has(fightersTurn, "restrained")).toEqual([true]);
+    expect(
+      saveHole(endTurn({ state: fightersTurn, actorId: fighterId })),
+    ).toMatchObject({ stagedConditionRepeatSave: { targetId: fighterId } });
     expect(
       has(afterRepeatedSave(fightersTurn, true), "restrained", "petrified"),
     ).toEqual([false, false]);

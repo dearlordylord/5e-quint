@@ -8,6 +8,19 @@ import type {
   BattleState,
   BattleSubject,
 } from "./battle-runtime.test-support.ts";
+import {
+  castRevivify,
+  revivifyAllyId,
+  revivifyBattle,
+  revivifyUnitId,
+  withKilledCreature,
+  withState,
+} from "./revivify.test-support.ts";
+import {
+  spellCasterId,
+  spellTargetId,
+} from "./unit-profile-admission-catalog.test-support.ts";
+import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { discoverBattleActCandidates } from "./index.ts";
 import { describe, expect, test } from "vitest";
 import {
@@ -2162,6 +2175,77 @@ describe("battle runtime: Sleep", () => {
 
     expect(shaken.combatants.get(goblinId)?.activeEffects).toEqual([]);
     expect(shaken.currentTurnResources.actionResources).toEqual([]);
+  });
+
+  test("a creature that was dead at the end of its next turn repeats the save once it takes a turn", () => {
+    const session = revivifyBattle({
+      preparedSpells: [spellRecord("sleep"), spellRecord(revivifyUnitId)],
+      spellSlots: [
+        { spellLevel: 1, count: 1 },
+        { spellLevel: 3, count: 1 },
+      ],
+    });
+    const { subject } = spellAct({ session, spellId: "sleep" });
+    const failed = [
+      { targetId: spellTargetId, succeeded: false, withoutRoll: true as const },
+    ];
+    const slept = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject,
+        fills: [
+          {
+            kind: "savingThrowOutcome",
+            holeId: requireHole(
+              resolveBattleSubject({
+                state: session.state,
+                subject,
+                fills: [],
+              }),
+              "savingThrowOutcome",
+            ).holeId,
+            value: {
+              area: {
+                originAnchorId: spellCasterId,
+                affectedTargetIds: [spellTargetId],
+              },
+              outcomes: failed,
+            },
+          },
+        ],
+      }),
+    ).state;
+    // Something other than damage kills it, which wouldn't wake it.
+    const dead = withKilledCreature(withState(session, slept), spellTargetId);
+    const nextRound = [spellCasterId, revivifyAllyId].reduce(
+      (state, actorId) => requireResolved(endTurn({ state, actorId })).state,
+      dead.state,
+    );
+    const revived = castRevivify(withState(session, nextRound), spellTargetId);
+    const targetsTurn = requireResolved(
+      endTurn({ state: revived.state, actorId: spellCasterId }),
+    ).state;
+    const asked = requireHole(
+      endTurn({ state: targetsTurn, actorId: spellTargetId }),
+      "savingThrowOutcome",
+    );
+
+    expect(asked).toMatchObject({
+      ability: "wis",
+      stagedConditionRepeatSave: { targetId: spellTargetId },
+    });
+    const asleep = requireResolved(
+      endTurn({
+        state: targetsTurn,
+        actorId: spellTargetId,
+        fills: [savingThrowOutcomeFill(asked, failed)],
+      }),
+    ).state;
+    expect(
+      withDerivedConditions(asleep.combatants.get(spellTargetId)),
+    ).toMatchObject({
+      conditions: expect.objectContaining({ unconscious: true }),
+    });
   });
 
   test("Sleep cannot be readied through direct reducer input", () => {
