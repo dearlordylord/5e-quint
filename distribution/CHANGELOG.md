@@ -34,6 +34,9 @@
   below level 6 has no choice and leaves it out. The Unarmed Strike in the
   battle init can have `alternateDamageType: "force"`. The grant kind is
   `grant_unarmed_strike_damage_type_choice`.
+- While a battle with a spellcasting monster waits for an answer, `end_turn`,
+  `end_battle` and `list_characters` give their ordinary answers again, no
+  longer "MCP operation output projection failed."
 - The class spell lists of the Bard, Druid, Sorcerer and Warlock now have their
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure
@@ -47,6 +50,14 @@
   procedure, so none is offered there; until now each was taken for an
   unsupported form of a spell that has one, and stopped the battle from
   starting.
+- Fixed: over MCP, a standing area of Black Tentacles, Cloudkill, Conjure
+  Animals, Conjure Woodland Beings, Guardian of Faith, Insect Plague, Spirit
+  Guardians, Wall of Fire or Wind Wall could be cast and then hurt nobody. The
+  battle now offers `persistentAreaSaveDamageSave` among its acts, for each
+  creature and each `areaMembershipTrigger` still open this turn, and the act's
+  text says which creature and which moment it reports. `discoverBattleActs`
+  lists these acts for an SDK host too. The report is also taken before a
+  creature follows Command's order.
 - Wind Wall joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage` with the new `hazard` kind
   `deflectingWindAfterAppearance`. Its cast takes the table's wall
@@ -73,6 +84,10 @@
 - Fixed: a battle no longer becomes impossible to load when the target of the
   Allosaurus's granted Bite leaves it, or when a wound or a spell's restraint
   ends while a creature holds a readied action against it.
+- Fixed: a battle goes on when Haste runs out on the creature that acts first in
+  Initiative. The turn kept the additional action of the spell that had ended,
+  and `end_turn` failed. A Slow that ran out there still kept that turn to either
+  an action or a Bonus Action.
 - Fixed: the action that Action Surge gives can stanch a wound, extinguish a
   fire, detach a monster or shake a creature awake.
 - Fixed: a creature that was dead at the end of the turn on which it had to

@@ -560,35 +560,73 @@ type PersistentAreaProcedureHoles =
       readonly damageHole: BattleSpatialManifestationPersistentAreaSaveDamageRollHole | null;
     };
 
+type PersistentAreaReportRefusal = {
+  readonly tag: "refused";
+  readonly message: string;
+};
+/** The report depends on a fact it lacks; the table can make it again with it. */
+type PersistentAreaReportFactsMissing = {
+  readonly tag: "tableFactsMissing";
+  readonly message: string;
+};
+
 type PersistentAreaProcedureParseResult =
   | {
       readonly tag: "parsed";
       readonly procedure: ParsedPersistentAreaSaveDamageProcedure;
     }
-  | {
-      readonly tag: "invalid";
-      readonly result: Extract<
-        BattleResolutionResult,
-        { readonly tag: "invalid" }
-      >;
-    };
+  | (PersistentAreaReportFactsMissing & {
+      readonly procedure: ParsedPersistentAreaSaveDamageProcedure;
+    })
+  | PersistentAreaReportRefusal;
 
-export function resolveStationaryPersistentAreaAreaSaveDamage(
-  resolution: StationaryPersistentAreaResolutionInput,
+/** What the table reports about a standing area, with the area it names. */
+export type PersistentAreaReport = PersistentAreaSaveDamageProcedureCandidate;
+
+export function resolvePersistentAreaReport(
+  report: PersistentAreaReport,
 ): BattleResolutionResult {
+  const { resolution } = report;
   const allowedFillIssue = persistentAreaAllowedFillIssue(
     resolution,
-    "stationary persistent area",
+    persistentAreaProcedureName(report.kind),
   );
   if (allowedFillIssue !== null) {
     return allowedFillIssue;
   }
+  const parsed = parsePersistentAreaSaveDamageProcedure(report);
+  return parsed.tag === "parsed"
+    ? resolveParsedPersistentAreaSaveDamage(parsed.procedure)
+    : invalidResult(resolution.state, "staleSubject", parsed.message);
+}
+
+/**
+ * What the report asks for first, or null when it isn't open: its trigger is
+ * spent this turn, say, or the area spares the creature.
+ */
+export function persistentAreaReportHole(
+  report: PersistentAreaReport,
+): PersistentAreaSaveDamageSaveHole | PersistentAreaSaveDamageRollHole | null {
+  const parsed = parsePersistentAreaSaveDamageProcedure(report);
+  if (parsed.tag === "refused") return null;
+  const { saveHole, damageHole } = persistentAreaProcedureHoles(
+    parsed.procedure,
+    { kind: "standalone" },
+  );
+  return persistentAreaDamageWithoutSaveTrigger(parsed.procedure) === undefined
+    ? saveHole
+    : damageHole;
+}
+
+export function stationaryPersistentAreaReport(
+  resolution: StationaryPersistentAreaResolutionInput,
+): PersistentAreaReport {
   const locatedEffect = persistentAreaSaveDamageEffectForRef(
     resolution.state,
     resolution.subject.areaMembershipTrigger.effectRef,
     "stationary",
   );
-  const parsed = parsePersistentAreaSaveDamageProcedure({
+  return {
     kind: "stationaryPersistentArea",
     resolution,
     target: resolution.state.combatants.get(resolution.subject.actorId),
@@ -596,28 +634,18 @@ export function resolveStationaryPersistentAreaAreaSaveDamage(
     trigger: persistentAreaTriggerFromMembershipFact(
       resolution.subject.areaMembershipTrigger,
     ),
-  });
-  return parsed.tag === "invalid"
-    ? parsed.result
-    : resolveParsedPersistentAreaSaveDamage(parsed.procedure);
+  };
 }
 
-export function resolveTranslatingPersistentAreaAreaSaveDamage(
+export function translatingPersistentAreaReport(
   resolution: TranslatingPersistentAreaResolutionInput,
-): BattleResolutionResult {
-  const allowedFillIssue = persistentAreaAllowedFillIssue(
-    resolution,
-    "translating persistent area",
-  );
-  if (allowedFillIssue !== null) {
-    return allowedFillIssue;
-  }
+): PersistentAreaReport {
   const locatedEffect = persistentAreaSaveDamageEffectForRef(
     resolution.state,
     resolution.subject.areaMembershipTrigger.effectRef,
     "sourceTurnTranslation",
   );
-  const parsed = parsePersistentAreaSaveDamageProcedure({
+  return {
     kind: "translatingPersistentArea",
     resolution,
     target: resolution.state.combatants.get(resolution.subject.actorId),
@@ -625,28 +653,18 @@ export function resolveTranslatingPersistentAreaAreaSaveDamage(
     trigger: persistentAreaTriggerFromMembershipFact(
       resolution.subject.areaMembershipTrigger,
     ),
-  });
-  return parsed.tag === "invalid"
-    ? parsed.result
-    : resolveParsedPersistentAreaSaveDamage(parsed.procedure);
+  };
 }
 
 /**
- * Resolves a creature's save against an Emanation attached to its caster, for
- * an occurrence the table reports: the Emanation moving into its space, the
+ * A creature's save against an Emanation attached to its caster, for an
+ * occurrence the table reports: the Emanation moving into its space, the
  * creature entering it, or the creature ending its turn there.
  */
-export function resolveOriginAttachedPersistentAreaAreaSaveDamage(
+export function originAttachedPersistentAreaReport(
   resolution: MovingWithoutAppearancePersistentAreaResolutionInput,
-): BattleResolutionResult {
-  const allowedFillIssue = persistentAreaAllowedFillIssue(
-    resolution,
-    "origin-attached persistent area",
-  );
-  if (allowedFillIssue !== null) {
-    return allowedFillIssue;
-  }
-  const parsed = parsePersistentAreaSaveDamageProcedure({
+): PersistentAreaReport {
+  return {
     kind: "originAttachedPersistentArea",
     resolution,
     target: resolution.state.combatants.get(resolution.subject.actorId),
@@ -658,30 +676,20 @@ export function resolveOriginAttachedPersistentAreaAreaSaveDamage(
     trigger: persistentAreaTriggerFromMembershipFact(
       resolution.subject.areaMembershipTrigger,
     ),
-  });
-  return parsed.tag === "invalid"
-    ? parsed.result
-    : resolveParsedPersistentAreaSaveDamage(parsed.procedure);
+  };
 }
 
 /**
- * Resolves the save a caster forces on a creature it sees against the pack it
- * moves, for an occurrence the table reports: the pack coming within reach of
+ * The save a caster forces on a creature it sees against the pack it moves,
+ * for an occurrence the table reports: the pack coming within reach of
  * the creature, the creature entering the area around the pack, or the
  * creature ending its turn there.
  */
-export function resolveCasterMoveRepositionPersistentAreaSaveDamage(
+export function casterMovedPersistentAreaReport(
   resolution: MovingWithoutAppearancePersistentAreaResolutionInput,
-): BattleResolutionResult {
-  const allowedFillIssue = persistentAreaAllowedFillIssue(
-    resolution,
-    "caster-moved persistent area",
-  );
-  if (allowedFillIssue !== null) {
-    return allowedFillIssue;
-  }
+): PersistentAreaReport {
   const { areaMembershipTrigger } = resolution.subject;
-  const parsed = parsePersistentAreaSaveDamageProcedure({
+  return {
     kind: "casterMoveRepositionPersistentArea",
     resolution,
     target: resolution.state.combatants.get(resolution.subject.actorId),
@@ -691,29 +699,19 @@ export function resolveCasterMoveRepositionPersistentAreaSaveDamage(
       "casterMoveReposition",
     ),
     trigger: persistentAreaTriggerFromMembershipFact(areaMembershipTrigger),
-  });
-  return parsed.tag === "invalid"
-    ? parsed.result
-    : resolveParsedPersistentAreaSaveDamage(parsed.procedure);
+  };
 }
 
 /**
- * Resolves an enemy's save against a manifestation its caster put in a space,
- * for an occurrence the table reports: the enemy entering the area for the
+ * An enemy's save against a manifestation its caster put in a space, for an
+ * occurrence the table reports: the enemy entering the area for the
  * first time on a turn, or starting its turn there.
  */
-export function resolveSpatialManifestationPersistentAreaAreaSaveDamage(
+export function spatialManifestationReport(
   resolution: SpatialManifestationPersistentAreaResolutionInput,
-): BattleResolutionResult {
-  const allowedFillIssue = persistentAreaAllowedFillIssue(
-    resolution,
-    "spatial-manifestation persistent area",
-  );
-  if (allowedFillIssue !== null) {
-    return allowedFillIssue;
-  }
+): PersistentAreaReport {
   const { areaMembershipTrigger } = resolution.subject;
-  const parsed = parsePersistentAreaSaveDamageProcedure({
+  return {
     kind: "spatialManifestationPersistentArea",
     resolution,
     target: resolution.state.combatants.get(resolution.subject.actorId),
@@ -733,10 +731,7 @@ export function resolveSpatialManifestationPersistentAreaAreaSaveDamage(
       ),
       Match.exhaustive,
     ),
-  });
-  return parsed.tag === "invalid"
-    ? parsed.result
-    : resolveParsedPersistentAreaSaveDamage(parsed.procedure);
+  };
 }
 
 function persistentAreaAppearanceTriggerMatchesCastOccurrence(
@@ -902,10 +897,13 @@ function resolveTranslatingPersistentAreaMovementSaveDamageRequest(input: {
       input.request.subject.areaMembershipTrigger,
     ),
   });
-  if (parsed.tag === "invalid") {
+  if (parsed.tag !== "parsed") {
     return {
       tag: "result",
-      result: projectReplayChildResult(requestParent, parsed.result),
+      result: projectReplayChildResult(
+        requestParent,
+        invalidResult(input.state, "staleSubject", parsed.message),
+      ),
     };
   }
   return resolvePersistentAreaSaveDamageStep({
@@ -1108,7 +1106,7 @@ function persistentAreaNeedsCasterSight(
  */
 function persistentAreaSaveTargetSightIssue(
   candidate: PersistentAreaSaveDamageProcedureCandidate,
-): string | null {
+): PersistentAreaReportRefusal | PersistentAreaReportFactsMissing | null {
   const sightFacts = persistentAreaCasterSightFacts(candidate);
   if (
     !persistentAreaNeedsCasterSight(candidate) ||
@@ -1116,13 +1114,15 @@ function persistentAreaSaveTargetSightIssue(
   ) {
     return sightFacts === undefined
       ? null
-      : "Caster sight facts apply only to an area whose save targets the caster must see.";
+      : refusedReport(
+          "Caster sight facts apply only to an area whose save targets the caster must see.",
+        );
   }
   const geometryIssue = persistentAreaCasterGeometryIssue(
     candidate,
     sightFacts,
   );
-  if (geometryIssue !== null) return geometryIssue;
+  if (geometryIssue !== null) return refusedReport(geometryIssue);
   const location = casterSightOfTarget({
     state: candidate.resolution.state,
     casterId: candidate.locatedEffect.effect.sourceCombatantId,
@@ -1133,9 +1133,11 @@ function persistentAreaSaveTargetSightIssue(
     ),
     sightFacts,
   });
-  return location.tag === "bySight"
-    ? null
-    : CASTER_SIGHT_REFUSALS[location.tag];
+  if (location.tag === "bySight") return null;
+  return {
+    tag: location.tag === "needsSpatialFacts" ? "tableFactsMissing" : "refused",
+    message: CASTER_SIGHT_REFUSALS[location.tag],
+  };
 }
 
 // Why the caster's view of the target contradicts the target being in the
@@ -1166,65 +1168,31 @@ function persistentAreaCasterGeometryIssue(
   return casterSightSpatialIssue(sightFacts, bound.facts.targeting.radiusFeet);
 }
 
+function refusedReport(message: string): PersistentAreaReportRefusal {
+  return { tag: "refused", message };
+}
+
 function parsePersistentAreaSaveDamageProcedure(
   candidate: PersistentAreaSaveDamageProcedureCandidate,
 ): PersistentAreaProcedureParseResult {
+  const name = persistentAreaProcedureName(candidate.kind);
   const membershipTrigger = candidate.resolution.subject.areaMembershipTrigger;
   if (
     candidate.locatedEffect === undefined ||
     candidate.locatedEffect.effect.areaId !== membershipTrigger.areaId
   ) {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        `${persistentAreaProcedureName(candidate.kind)} save is no longer available.`,
-      ),
-    };
+    return refusedReport(`${name} save is no longer available.`);
   }
   const sightIssue = persistentAreaSaveTargetSightIssue(candidate);
-  if (sightIssue !== null) {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        sightIssue,
-      ),
-    };
-  }
+  if (sightIssue?.tag === "refused") return sightIssue;
   const kindIssue = persistentAreaCandidateKindIssue(candidate);
-  if (kindIssue !== null) {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        `${persistentAreaProcedureName(candidate.kind)} ${kindIssue}`,
-      ),
-    };
-  }
+  if (kindIssue !== null) return refusedReport(`${name} ${kindIssue}`);
   if (!isParsedPersistentAreaSaveDamageProcedure(candidate)) {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        `${persistentAreaProcedureName(candidate.kind)} save target is no longer available.`,
-      ),
-    };
+    return refusedReport(`${name} save target is no longer available.`);
   }
   const alreadyAffectedIssue = persistentAreaAlreadyAffectedIssue(candidate);
   if (alreadyAffectedIssue !== null) {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        `${persistentAreaProcedureName(candidate.kind)} ${alreadyAffectedIssue}`,
-      ),
-    };
+    return refusedReport(`${name} ${alreadyAffectedIssue}`);
   }
   const overlap = sameSpellAreaOverlap({
     state: candidate.resolution.state,
@@ -1240,17 +1208,16 @@ function parsePersistentAreaSaveDamageProcedure(
       candidate.resolution.battleObserverSenses,
     ),
   });
-  if (overlap.tag !== "applies") {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        overlap.message,
-      ),
-    };
-  }
-  return { tag: "parsed", procedure: candidate };
+  if (overlap.tag === "setAside") return refusedReport(overlap.message);
+  const factsMissing =
+    sightIssue ?? (overlap.tag === "factsMissing" ? overlap : null);
+  return factsMissing === null
+    ? { tag: "parsed", procedure: candidate }
+    : {
+        tag: "tableFactsMissing",
+        procedure: candidate,
+        message: factsMissing.message,
+      };
 }
 
 // Wall of Fire asks for a save only as it appears. A creature that enters it,

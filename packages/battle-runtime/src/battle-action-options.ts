@@ -439,6 +439,7 @@ type SupportedStatBlockAttackEffectList =
         | StatBlockAttackNextAttackRollEffect
         | StatBlockAttackSavingThrowEffect
         | StatBlockAttackLimitEffect
+        | StatBlockAttackStartBurningEffect
         | StatBlockAttackAttachEffect
       ),
     ]
@@ -450,6 +451,10 @@ type SupportedStatBlockAttackEffectList =
         | SupportedStatBlockAttackHitTargetSizeConditionEffect
       ),
     ];
+
+/** One effect of a supported hit. */
+export type SupportedStatBlockAttackEffect =
+  SupportedStatBlockAttackEffectList[number];
 
 export type SupportedCreatureAttackRollMechanics = Omit<
   CreatureAttackRollMechanics,

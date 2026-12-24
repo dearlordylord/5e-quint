@@ -9762,7 +9762,6 @@ export type BattleSpellcastingAbilityCheckHole = {
         };
       }
   );
-  readonly requiresTableSpatialFact?: boolean;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,

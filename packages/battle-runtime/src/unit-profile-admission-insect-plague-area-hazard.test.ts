@@ -44,7 +44,10 @@ import {
   type BattleSubject,
 } from "./unit-profile-admission.test-support.ts";
 import type { BattleStationaryPersistentAreaSaveDamageTrigger } from "./battle-state-execution.ts";
-import { resolveStationaryPersistentAreaAreaSaveDamage } from "./battle-reducer/persistent-area-save-damage.ts";
+import {
+  resolvePersistentAreaReport,
+  stationaryPersistentAreaReport,
+} from "./battle-reducer/persistent-area-save-damage.ts";
 
 function castInsectPlague() {
   const spell = persistentAreaSaveDamageSpellRecord();
@@ -444,11 +447,13 @@ describe("L19E deterministic Insect Plague area-hazard admission", () => {
     combatantsWithoutTarget.delete(spellTargetId);
     const stateWithoutTarget = { ...cast, combatants: combatantsWithoutTarget };
     expect(
-      resolveStationaryPersistentAreaAreaSaveDamage({
-        state: stateWithoutTarget,
-        subject: appearanceAct.subject,
-        fills: [],
-      }),
+      resolvePersistentAreaReport(
+        stationaryPersistentAreaReport({
+          state: stateWithoutTarget,
+          subject: appearanceAct.subject,
+          fills: [],
+        }),
+      ),
     ).toMatchObject({
       tag: "invalid",
       reason: "staleSubject",
@@ -497,11 +502,13 @@ describe("L19E deterministic Insect Plague area-hazard admission", () => {
       spellTargetId,
       "entersArea",
     );
-    const duplicate = resolveStationaryPersistentAreaAreaSaveDamage({
-      state: appeared.state,
-      subject: entryAct.subject,
-      fills: [],
-    });
+    const duplicate = resolvePersistentAreaReport(
+      stationaryPersistentAreaReport({
+        state: appeared.state,
+        subject: entryAct.subject,
+        fills: [],
+      }),
+    );
     expect(duplicate).toMatchObject({
       tag: "invalid",
       reason: "staleSubject",

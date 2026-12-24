@@ -242,6 +242,7 @@ import {
 } from "./action-resource-kinds.ts";
 import { supportedUnitFeatureActs } from "./unit-feature-discovery.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
+import { persistentAreaReportActs } from "./persistent-area-reports.ts";
 import { monkFocusActs } from "./monk-focus-discovery.ts";
 import {
   isLinkedDefenseResistanceDamageShareEffect,
@@ -886,13 +887,14 @@ function discoverBattleActsWithoutRouteEvents(
   if (state.subjectResolutionPhase.kind === "subjectContinuation") {
     return interruptTableEventActs;
   }
-  // Aura members and the light a creature is in are reported only between
-  // subjects: a report changes the bonuses and roll modes that holes already
-  // offered would show.
+  // Aura members, the light a creature is in and what a standing area does to a
+  // creature are reported only between subjects: a report changes the bonuses,
+  // roll modes and creatures that holes already offered would show.
   const tableEventActs = [
     ...interruptTableEventActs,
     ...reportEmanationAuraMembersActs(state, actorId),
     ...reportLightExposureActs(state, actorId),
+    ...persistentAreaReportActs(state, battleObserverSenses),
   ];
   const acts: BattleActDiscoveryCandidate[] = [
     ...releaseGrappleActs(state),
