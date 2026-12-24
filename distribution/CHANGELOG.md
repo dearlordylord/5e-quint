@@ -66,6 +66,9 @@
   `addedSpellListOptions` with `max` and the `optionIds` it counts. An answer with
   more is refused with the number while the question is open. Before, it was
   accepted, and the character couldn't be finished or corrected.
+- The creation question for Metamagic and the Sorcerer's level gain say which
+  options a battle offers for only a few spells so far: Distant, Empowered,
+  Extended, Subtle and Twinned Spell.
 - Fixed: a Bard who took Alarm, Arcane Lock, Create or Destroy Water, Floating
   Disk, Gentle Repose, Goodberry, Phantom Steed or Purify Food and Drink through
   Magical Secrets couldn't enter any battle. The battle leaves such a spell out,
