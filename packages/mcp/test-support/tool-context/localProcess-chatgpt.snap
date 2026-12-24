@@ -1,4 +1,4 @@
-{"toolCount":148,"totalBytes":260424,"definitionCount":165,"responseBytes":260458}
+{"toolCount":149,"totalBytes":262638,"definitionCount":166,"responseBytes":262672}
 {"name":"activate_held_magic_item","totalBytes":1365,"inputBytes":651,"outputBytes":0,"descriptionBytes":423,"definitionCount":0,"sha256":"ed0a561ac7076931a7ae00f275f96527c9005db126a90655bd31503cdbe3acb6"}
 {"name":"add_combatant","totalBytes":4121,"inputBytes":3738,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"d6f8e43d8e4d82838228ea606a607f45713ea71a04098942b63ba57f52bad1bb"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -11,9 +11,9 @@
 {"name":"apply_lay_on_hands","totalBytes":1261,"inputBytes":842,"outputBytes":0,"descriptionBytes":140,"definitionCount":1,"sha256":"3b6f8b0c61fb96df63c87e2cecd8e1dbdbca5431e70f0eab1f44334ba1e9ca3d"}
 {"name":"apply_spell_rest_benefit","totalBytes":2861,"inputBytes":2436,"outputBytes":0,"descriptionBytes":134,"definitionCount":6,"sha256":"51e98e36ce7c6f49303c95291601ab172018d9518a4a934c711cb0a7cf46406b"}
 {"name":"assume_beast_form","totalBytes":1277,"inputBytes":651,"outputBytes":0,"descriptionBytes":349,"definitionCount":0,"sha256":"eb7fbabeb3b2f72a1edb90cbaa71180cae1c7cbdd5251971f7aafc8df12536f6"}
-{"name":"attack","totalBytes":5351,"inputBytes":4711,"outputBytes":0,"descriptionBytes":385,"definitionCount":14,"sha256":"a09343b5bc7d4113502c35829db3b481a28518d5deacb4e814712592b2541c82"}
+{"name":"attack","totalBytes":5419,"inputBytes":4779,"outputBytes":0,"descriptionBytes":385,"definitionCount":15,"sha256":"7d8671aefc77e1584b021b6573a76fc7ad42cfa0fa0859a216eee5afce3d3513"}
 {"name":"begin_flurry","totalBytes":1288,"inputBytes":651,"outputBytes":0,"descriptionBytes":370,"definitionCount":0,"sha256":"7692ad6ffc7357ad4ed95f2da19117c5343510cdc651c1ebbbbd4be53ae45d3b"}
-{"name":"cancel_battle_action","totalBytes":1032,"inputBytes":480,"outputBytes":0,"descriptionBytes":258,"definitionCount":0,"sha256":"1e37799bc0a73f53ad48de031c0adf734cadc2ac4ee6edb369f01a2843d91d91"}
+{"name":"cancel_battle_action","totalBytes":1547,"inputBytes":480,"outputBytes":0,"descriptionBytes":784,"definitionCount":0,"sha256":"d2e78c705634484970727031d3b7d39c2039b0326d7de7027ffbde28bebc285d"}
 {"name":"cast_find_familiar_ritual","totalBytes":4342,"inputBytes":3876,"outputBytes":0,"descriptionBytes":173,"definitionCount":4,"sha256":"9933760793207b814662ae24dc3b627b0ea0ad81f0743dad2c5d4d87f68fd106"}
 {"name":"cast_spell","totalBytes":2356,"inputBytes":1730,"outputBytes":0,"descriptionBytes":363,"definitionCount":2,"sha256":"a31844ca06429ba8404fd3cd52cbbd7159ad781ef1d120bab88d44224b577305"}
 {"name":"cast_spell_through_companion","totalBytes":1325,"inputBytes":651,"outputBytes":0,"descriptionBytes":375,"definitionCount":0,"sha256":"1ba3ba19715686b0ca37ad4623e93c9fb84bf2d220b99fa7f5dfb0d3a363fb71"}
@@ -78,7 +78,7 @@
 {"name":"move_spell_zone","totalBytes":1266,"inputBytes":651,"outputBytes":0,"descriptionBytes":342,"definitionCount":0,"sha256":"b12406981f41454b9b14b430c30df6cbe673034863eba243232cab1e12fe53df"}
 {"name":"multiattack","totalBytes":1286,"inputBytes":651,"outputBytes":0,"descriptionBytes":370,"definitionCount":0,"sha256":"6e46ec6e57de55ade8236874f04cd60edcb8dee6af57d8074f861d873d0ff6aa"}
 {"name":"pass_calendar_time","totalBytes":1779,"inputBytes":1375,"outputBytes":0,"descriptionBytes":125,"definitionCount":2,"sha256":"a423359a28882281a7becbf8c5c7102071ffde1dc1803f8aef946d170bd99fd5"}
-{"name":"provide_battle_input","totalBytes":3241,"inputBytes":2677,"outputBytes":0,"descriptionBytes":271,"definitionCount":0,"sha256":"9f926cde19724e8d99c77d11c308364cc0dc8ae6c234086b30d24ab1de736da8"}
+{"name":"provide_battle_input","totalBytes":3252,"inputBytes":2688,"outputBytes":0,"descriptionBytes":271,"definitionCount":0,"sha256":"deee7492a1ac92e4fbe5a0c75b3a39eb40f4accf5d60f50f0f6a587e0d3ed686"}
 {"name":"query_ability_check_ability","totalBytes":1520,"inputBytes":1099,"outputBytes":0,"descriptionBytes":125,"definitionCount":1,"sha256":"2511f04cd3001c7f2a3e7301775927e4e395c7eb368095fa22da138efe24ef43"}
 {"name":"query_ability_check_proficiency_bonus","totalBytes":1611,"inputBytes":1173,"outputBytes":0,"descriptionBytes":122,"definitionCount":0,"sha256":"eedd1b927f398762ba3f7b6a7715d02b0a8610465b8649d6ddf38fba2464a558"}
 {"name":"query_armor_class","totalBytes":1304,"inputBytes":924,"outputBytes":0,"descriptionBytes":104,"definitionCount":1,"sha256":"32d40fbd0e60fea8a4ded5e817933ded6a38eb56f294d4cbf35fd269fb53a4af"}
@@ -135,6 +135,7 @@
 {"name":"shake_awake","totalBytes":2228,"inputBytes":1666,"outputBytes":0,"descriptionBytes":297,"definitionCount":2,"sha256":"4d92fb1a53ff7ed28a152ccb69c1cea39badadf5ddc75c722e9d8eea2f08c646"}
 {"name":"share_companion_senses","totalBytes":1298,"inputBytes":651,"outputBytes":0,"descriptionBytes":360,"definitionCount":0,"sha256":"3786d3b37b063b54df0b29f0d0581acfac32ed1a5cd878fb1ca552d468ec712b"}
 {"name":"shove","totalBytes":2827,"inputBytes":2341,"outputBytes":0,"descriptionBytes":233,"definitionCount":4,"sha256":"531f7cfa887203e8f98452d90759080a69f0e2cdbe8e6ed93007b1b2720a3b96"}
+{"name":"spend_limited_use","totalBytes":1619,"inputBytes":1077,"outputBytes":0,"descriptionBytes":265,"definitionCount":0,"sha256":"b903a8d53d208878e8bde95b1b9a0a6696bfab64c6bd5c58a4263530f21d75bc"}
 {"name":"spend_spell_access_free_cast","totalBytes":1133,"inputBytes":748,"outputBytes":0,"descriptionBytes":86,"definitionCount":1,"sha256":"bda92117a8617064492fc02b247e41b95fdbb143c5f92694510c27ce37467a2a"}
 {"name":"spend_spell_slot_for_feature_use","totalBytes":1330,"inputBytes":651,"outputBytes":0,"descriptionBytes":372,"definitionCount":0,"sha256":"b2f24df56fa205e784cef4270502318c391d4693f7658088209bcf0056f2da75"}
 {"name":"stanch_wound","totalBytes":2267,"inputBytes":1666,"outputBytes":0,"descriptionBytes":334,"definitionCount":2,"sha256":"5a2be17589667c99dba48653140450215be1acb4e343d7b37ac247a314ef8b16"}

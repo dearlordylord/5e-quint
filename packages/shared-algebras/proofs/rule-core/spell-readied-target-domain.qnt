@@ -20,16 +20,19 @@ module spellReadiedTargetDomain {
     | ReadiedSpellTargetSelected({ domain: ReadiedSpellTargetDomain })
     | ConflictingReadiedSpellTargetSelection
 
-  // What the table reports of the one target that a release names.
+  // What the table reports of the one target that a release names, or how many
+  // creatures share the repeated effects of a spell such as Magic Missile.
   type ReadiedSpellTargetReport =
     | NoReadiedSpellTargetReport
     | ReadiedSpellTargetPlaced({ distanceFeet: int, rangeFeet: int, totalCover: bool })
+    | ReadiedSpellEffectsAllocated({ targetCount: int })
 
   pure def readiedSpellTargetIsOutOfReach(report: ReadiedSpellTargetReport): bool =
     match report {
       | NoReadiedSpellTargetReport => false
       | ReadiedSpellTargetPlaced(placed) =>
         placed.distanceFeet > placed.rangeFeet or placed.totalCover
+      | ReadiedSpellEffectsAllocated(allocated) => allocated.targetCount == 0
     }
 
   pure def readiedSpellTargetSelection(

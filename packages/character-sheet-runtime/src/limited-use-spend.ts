@@ -1,0 +1,248 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner character-sheet.class-feature-use-count-resource
+import {
+  characterBuildFeatureUnitIds,
+  computeTotalLevel,
+  type UnitCatalog,
+} from "@dnd/character-creation-runtime/consumer-protocol";
+import { Hp, characterLevel } from "@dnd/shared/types";
+import type { UnitRecord } from "@dnd/surface/surface/types";
+import { Result } from "effect";
+
+import { characterSheetProficiencyBonusForCharacterLevel } from "./ability-checks.ts";
+import { characterSheetArmorClassState } from "./armor-class.ts";
+import {
+  projectCharacterSheetFeature,
+  type CharacterSheetClassFeatureFacts,
+  type CharacterSheetSpeciesTraitFacts,
+} from "./character-feature-projection.ts";
+import { characterSheetResources, spendOneUse } from "./resources.ts";
+import {
+  characterSheetIsIncapacitated,
+  characterSheetIssue,
+  getRequiredUnit,
+  type CharacterSheet,
+  type CharacterSheetIssue,
+  type SheetBuildHistory,
+} from "./sheet-types.ts";
+
+type SelfActivation = Extract<
+  | CharacterSheetClassFeatureFacts["mechanics"]
+  | CharacterSheetSpeciesTraitFacts["mechanics"],
+  { readonly family: "activation" }
+>;
+type SelfActivationEffect = NonNullable<
+  Extract<
+    SelfActivation["phases"][number],
+    { readonly kind: "direct" }
+  >["effects"]
+>[number];
+
+// Effects that last until the feature ends and that the table tracks.
+// Temporary Hit Points are the one benefit the sheet records.
+const UNTRACKED_SELF_EFFECT_KINDS = [
+  "grant_resistance",
+  "modify_damage_numeric",
+  "modify_roll_advantage",
+  "modify_save_dc",
+  "grant_speed",
+  "modify_speed",
+  "set_size_category",
+] as const satisfies readonly SelfActivationEffect["kind"][];
+
+/** What the sheet does for a feature whose use it can spend. */
+type SheetSpendableFeature = {
+  readonly activation: SelfActivation;
+  /** Whether it grants Temporary Hit Points equal to the Proficiency Bonus. */
+  readonly grantsProficiencyBonusTemporaryHitPoints: boolean;
+};
+
+type SheetInCatalog = {
+  readonly sheet: CharacterSheet<SheetBuildHistory>;
+  readonly unitLibrary: UnitCatalog;
+};
+
+/**
+ * Spends one use of a limited-use feature that a character activates on
+ * itself with a Bonus Action, such as Rage or Large Form, outside a battle.
+ * Its timed benefits are the table's to track. Temporary Hit Points it grants
+ * replace smaller ones (ASSUMPTIONS.md A178).
+ */
+export function spendCharacterSheetLimitedUse<
+  History extends SheetBuildHistory,
+>(input: {
+  readonly sheet: CharacterSheet<History>;
+  readonly unitLibrary: UnitCatalog;
+  readonly unitId: UnitRecord["id"];
+}): Result.Result<CharacterSheet<History>, CharacterSheetIssue> {
+  const unit = getRequiredUnit(input.unitLibrary, input.unitId);
+  if (Result.isFailure(unit)) return Result.fail(unit.failure);
+  const { name } = unit.success;
+  const feature = sheetSpendableFeature(unit.success);
+  if (feature === undefined) {
+    return characterSheetIssue(
+      `${name} can't be used on the Character Sheet outside a battle.`,
+    );
+  }
+  const blocked = activationBlockedIssue(input, name, feature.activation);
+  if (blocked !== undefined) return Result.fail(blocked);
+  const resources = characterSheetResources(input.sheet, input.unitLibrary);
+  if (Result.isFailure(resources)) return Result.fail(resources.failure);
+  const resource = resources.success.find(
+    (candidate) =>
+      candidate.tag === "useCountResource" &&
+      candidate.unitId === unit.success.id,
+  );
+  if (resource?.tag !== "useCountResource") {
+    return characterSheetIssue(`The Character Sheet has no uses of ${name}.`);
+  }
+  return Result.mapError(
+    spendOneUse({
+      sheet: input.sheet,
+      resource,
+      name,
+      temporaryHitPoints: grantedTemporaryHitPoints(input.sheet, feature),
+    }),
+    (issue) =>
+      hasBattleOnlyCost(input, unit.success.id)
+        ? {
+            ...issue,
+            message: `${issue.message} The Character Sheet can't take its other cost yet; a Battle can.`,
+          }
+        : issue,
+  );
+}
+
+/**
+ * Whether another feature lets the character pay for this one differently once
+ * its uses are gone, as Sorcery Incarnate does for Innate Sorcery.
+ */
+function hasBattleOnlyCost(
+  { sheet, unitLibrary }: SheetInCatalog,
+  unitId: UnitRecord["id"],
+): boolean {
+  return characterBuildFeatureUnitIds(sheet.build, unitLibrary).some((id) => {
+    const owned = getRequiredUnit(unitLibrary, id);
+    return (
+      Result.isSuccess(owned) &&
+      owned.success.kind === "class_feature" &&
+      owned.success.mechanics.family === "feature_augment" &&
+      owned.success.mechanics.featureUnitId === unitId &&
+      owned.success.mechanics.additions.some(
+        ({ kind }) => kind === "activation_alternate_cost",
+      )
+    );
+  });
+}
+
+function sheetSpendableFeature(
+  unit: UnitRecord,
+): SheetSpendableFeature | undefined {
+  const projection = projectCharacterSheetFeature(unit);
+  if (
+    projection.tag !== "readable" ||
+    (projection.value.kind !== "class_feature" &&
+      projection.value.kind !== "species_trait")
+  ) {
+    return undefined;
+  }
+  const { mechanics } = projection.value.facts;
+  if (mechanics.family !== "activation") return undefined;
+  const effects = bonusActionSelfEffects(mechanics);
+  return effects?.every(isSheetSpendableSelfEffect) === true
+    ? {
+        activation: mechanics,
+        grantsProficiencyBonusTemporaryHitPoints: effects.some(
+          isProficiencyBonusTemporaryHitPoints,
+        ),
+      }
+    : undefined;
+}
+
+/** What a limited-use Bonus Action does to its own user, if it only does that. */
+function bonusActionSelfEffects(
+  activation: SelfActivation,
+): readonly SelfActivationEffect[] | undefined {
+  if (
+    activation.resource?.kind !== "use_count" ||
+    activation.activationCost.kind !== "bonus_action"
+  ) {
+    return undefined;
+  }
+  const effects: SelfActivationEffect[] = [];
+  for (const phase of activation.phases) {
+    if (
+      phase.kind !== "direct" ||
+      phase.attachment.kind !== "self" ||
+      phase.effects === undefined
+    ) {
+      return undefined;
+    }
+    effects.push(...phase.effects);
+  }
+  return effects;
+}
+
+function isSheetSpendableSelfEffect(effect: SelfActivationEffect): boolean {
+  return (
+    UNTRACKED_SELF_EFFECT_KINDS.some((kind) => kind === effect.kind) ||
+    isProficiencyBonusTemporaryHitPoints(effect)
+  );
+}
+
+function isProficiencyBonusTemporaryHitPoints(
+  effect: SelfActivationEffect,
+): boolean {
+  return (
+    effect.kind === "grant_temp_hp" &&
+    effect.amount.kind === "proficiency_bonus"
+  );
+}
+
+function activationBlockedIssue(
+  input: SheetInCatalog,
+  name: string,
+  activation: SelfActivation,
+): CharacterSheetIssue | undefined {
+  return characterSheetIsIncapacitated(input.sheet)
+    ? {
+        tag: "characterSheetIssue",
+        message: `${name} needs a Bonus Action, which an Incapacitated character can't take.`,
+      }
+    : forbiddenArmorIssue(input, name, activation);
+}
+
+function forbiddenArmorIssue(
+  input: SheetInCatalog,
+  name: string,
+  activation: SelfActivation,
+): CharacterSheetIssue | undefined {
+  const forbiddenArmor =
+    activation.ongoingFeature?.lifecycle.earlyEndArmorCategories ?? [];
+  if (forbiddenArmor.length === 0) return undefined;
+  const armorClass = characterSheetArmorClassState({
+    build: input.sheet.build,
+    unitLibrary: input.unitLibrary,
+  });
+  if (Result.isFailure(armorClass)) return armorClass.failure;
+  const { base } = armorClass.success;
+  return base.kind === "armor" &&
+    forbiddenArmor.some((category) => category === base.category)
+    ? {
+        tag: "characterSheetIssue",
+        message: `${name} can't be used while wearing ${base.category} armor.`,
+      }
+    : undefined;
+}
+
+function grantedTemporaryHitPoints(
+  sheet: CharacterSheet<SheetBuildHistory>,
+  { grantsProficiencyBonusTemporaryHitPoints }: SheetSpendableFeature,
+): Hp {
+  return Hp(
+    grantsProficiencyBonusTemporaryHitPoints
+      ? characterSheetProficiencyBonusForCharacterLevel(
+          characterLevel(computeTotalLevel(sheet.build.progression)),
+        )
+      : 0,
+  );
+}

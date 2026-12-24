@@ -33,7 +33,7 @@ import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { isActiveInterruptSubject, snapshotBattle } from "./battle-snapshot.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
-import { movementHole } from "./movement-holes.ts";
+import { isMovementNotTaken } from "./movement-holes.ts";
 import {
   parseBattleMovement,
   resolveMovementEffectsAfterMovement,
@@ -43,10 +43,7 @@ import {
   isEndTurnFillKind,
   resolveDelegatedEndTurnCommand,
 } from "./turn-boundary-lifecycle.ts";
-import {
-  battleMovementBudgetForActor,
-  combatantCanMoveInState,
-} from "./movement-speed.ts";
+import { battleMovementBudgetForActor } from "./movement-speed.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { applyExecuteCompelledGrovelProneToTarget } from "./spells-active-effects.ts";
@@ -67,6 +64,7 @@ import {
   compelledDropPositionHole,
   executeCompelledDropHeldObjectFactsHole,
   executeCompelledDropHeldObjectFactsHoleId,
+  compelledMovementHole,
   compelledNextTurnBehaviorEffectsForActor,
   moveAwayConditionEffectsForActor,
   pendingMoveAwayConditionEffectsForActor,
@@ -175,7 +173,7 @@ function admitCompelledApproachMovement(
       result: invalidResult(
         input.state,
         "invalidFill",
-        "compelled approach behavior requires caller-supplied shortest/direct route and proximity facts.",
+        "A compelled approach's movement requires value.compelledApproach, the table's ruling that the route is the shortest and most direct one, and whether it ends within 5 feet of the source.",
       ),
     };
   }
@@ -219,9 +217,10 @@ type CompelledFleeMovementAdmission =
 
 /**
  * How much of its remaining movement a compelled flee route spends: Command's
- * Flee spends the turn moving away by the fastest available means, while a
+ * Flee spends the turn moving away by the fastest available means, and ends
+ * sooner only where the table says that it can get no farther, while a
  * move-away condition (Turn Undead, Fear) moves as far from its source as it
- * can, which the table's route may show is less, down to not moving at all. A
+ * can, which the table's route may show is less. A
  * creature under both follows Command's Flee only as far as its Frightened
  * condition lets it (ASSUMPTIONS.md A96), and an interrupted route replays as
  * it was admitted.
@@ -297,13 +296,14 @@ function admitCompelledFleeMovement(
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed fill: a compelled flee behavior Movement value must carry the table's moving-away route facts. */
-  if (movementFill.value.compelledFlee === undefined) {
+  const fleeFact = movementFill.value.compelledFlee;
+  if (fleeFact === undefined) {
     return {
       tag: "invalid",
       result: invalidResult(
         input.state,
         "invalidFill",
-        "compelled flee behavior requires caller-supplied moving-away route facts.",
+        "A compelled flight's movement requires value.compelledFlee, the table's ruling that the route leads away from the source.",
       ),
     };
   }
@@ -327,9 +327,9 @@ function admitCompelledFleeMovement(
     };
   }
   /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed fill: Command's Flee requires the route to consume the selected remaining Movement budget exactly. */
   if (
     routeLength === "remainingMovement" &&
+    fleeFact.canGoNoFarther !== true &&
     movement.movement.movementCostFeet !== movementBudgetFeet
   ) {
     return {
@@ -337,11 +337,10 @@ function admitCompelledFleeMovement(
       result: invalidResult(
         input.state,
         "invalidFill",
-        "Command's Flee must spend the selected remaining Movement budget.",
+        "Command's Flee must spend the selected remaining Movement budget, unless value.compelledFlee.canGoNoFarther is true.",
       ),
     };
   }
-  /* v8 ignore stop -- @preserve */
   return { tag: "ok", movement: movement.movement };
 }
 
@@ -908,6 +907,60 @@ function placeCompelledHeldItem(
       };
 }
 
+/**
+ * A compelled move without a route: `notTaken` is the table's ruling that the
+ * creature has nowhere to go, and a creature that can't move isn't asked.
+ */
+type CompelledMoveWithoutRoute =
+  | { readonly tag: "needsRoute"; readonly result: BattleResolutionResult }
+  | { readonly tag: "staysPut"; readonly otherFills: readonly BattleFill[] };
+
+function compelledMoveWithoutRoute(
+  input: CompelledApproachInput | CompelledFleeInput,
+  effect: Parameters<typeof compelledMovementHole>[2],
+  option: "approach" | "flee",
+): CompelledMoveWithoutRoute {
+  const otherFills = input.fills.filter((fill) => !isMovementNotTaken(fill));
+  const hole = compelledMovementHole(
+    input.state,
+    input.subject.actorId,
+    effect,
+    option,
+  );
+  return hole === null || otherFills.length < input.fills.length
+    ? { tag: "staysPut", otherFills }
+    : {
+        tag: "needsRoute",
+        result: needsHolesResult(input.state, input.subject, [hole]),
+      };
+}
+
+/**
+ * An Approach with no closer place to go: the creature already stands beside
+ * its source, or something is in its way. It moves nowhere, so its turn goes on
+ * (ASSUMPTIONS.md A181).
+ */
+function resolveCompelledApproachWithoutRoute(
+  input: CompelledApproachInput,
+  effect: CompelledNextTurnBehaviorEffect,
+): BattleResolutionResult {
+  const move = compelledMoveWithoutRoute(input, effect, "approach");
+  if (move.tag === "needsRoute") return move.result;
+  return move.otherFills.length > 0
+    ? invalidResult(
+        input.state,
+        "invalidFill",
+        "compelled approach behavior without a route accepts no other fills.",
+      )
+    : resolvedResult(
+        stateWithoutCompelledNextTurnBehaviorEffect(
+          input.state,
+          input.subject.actorId,
+          effect,
+        ),
+      );
+}
+
 function resolveCompelledApproachCommand(
   input: CompelledApproachInput,
 ): BattleResolutionResult {
@@ -931,33 +984,7 @@ function resolveCompelledApproachCommand(
   );
   const nonEmptyMovementFills = nonEmptyCompelledMovementFills(movementFills);
   if (nonEmptyMovementFills === null) {
-    // A Frightened creature submitted without a route is the table's ruling
-    // that it can't approach without moving closer to what frightens it.
-    if (
-      !combatantCanMoveInState(input.state, input.subject.actorId) ||
-      frightenedLimitsCompelledRoute(input.state, input.subject.actorId)
-    ) {
-      if (input.fills.length > 0) {
-        return invalidResult(
-          input.state,
-          "invalidFill",
-          "compelled approach behavior without a route accepts no other fills.",
-        );
-      }
-      const withoutPending = stateWithoutCompelledNextTurnBehaviorEffect(
-        input.state,
-        input.subject.actorId,
-        effect,
-      );
-      return {
-        tag: "resolved",
-        state: withoutPending,
-        snapshot: snapshotBattle(withoutPending),
-      };
-    }
-    return needsHolesResult(input.state, input.subject, [
-      movementHole(input.state, input.subject.actorId),
-    ]);
+    return resolveCompelledApproachWithoutRoute(input, effect);
   }
   const movementAdmission = admitCompelledApproachMovement(
     input,
@@ -1071,41 +1098,30 @@ function staleCompelledFleeResult(state: BattleState): BattleResolutionResult {
   );
 }
 
+/** A creature with nowhere to flee to stays where it is. */
 function resolveCompelledFleeWithoutRoute(
   input: CompelledFleeInput,
   fleeEffect: CompelledFleeEffect | null,
 ): BattleResolutionResult {
   if (fleeEffect === null) return staleCompelledFleeResult(input.state);
+  const move = compelledMoveWithoutRoute(input, fleeEffect.effect, "flee");
+  if (move.tag === "needsRoute") return move.result;
   if (fleeEffect.kind === "dashAwayCondition") {
-    return resolveDashAwayWithoutRoute(input);
+    return resolveDashAwayWithoutRoute(input, move.otherFills);
   }
-  // A move-away condition submitted without a route is the table's ruling
-  // that the creature can get no farther from its source.
-  if (
-    compelledFleeRouteLength(input, fleeEffect) === "asFarAsItCan" ||
-    !combatantCanMoveInState(input.state, input.subject.actorId)
-  ) {
-    return resolveDelegatedEndTurnCommand(input, {
-      state: stateAfterCompelledFlee(
-        input.state,
-        input.subject.actorId,
-        fleeEffect,
-      ),
-      subject: {
-        tag: "runtimeCommand",
-        actorId: input.subject.actorId,
-        command: "endTurn",
-      },
-      fills: input.fills,
-    });
-  }
-  return needsHolesResult(input.state, input.subject, [
-    movementHole(
+  return resolveDelegatedEndTurnCommand(input, {
+    state: stateAfterCompelledFlee(
       input.state,
       input.subject.actorId,
-      fleeEffect.effect.sourceCombatantId,
+      fleeEffect,
     ),
-  ]);
+    subject: {
+      tag: "runtimeCommand",
+      actorId: input.subject.actorId,
+      command: "endTurn",
+    },
+    fills: move.otherFills,
+  });
 }
 
 function resolveCompelledFleeCommand(
@@ -1142,13 +1158,6 @@ function resolveCompelledFleeCommand(
       input,
       fleeEffect,
       movementAdmission.result,
-    );
-  }
-  if (flightGoesNowhere(fleeEffect, movementAdmission.movement)) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "A creature with nowhere to move is answered without a route.",
     );
   }
   const extraFills = input.fills.filter((fill) => fill.kind !== "movement");
@@ -1205,16 +1214,6 @@ function compelledFleeInputWithDash(
     : input;
 }
 
-function flightGoesNowhere(
-  fleeEffect: CompelledFleeEffect | null,
-  movement: BattleResolvedMovement,
-): boolean {
-  return (
-    fleeEffect?.kind === "dashAwayCondition" &&
-    Number(movement.movementCostFeet) <= 0
-  );
-}
-
 /**
  * A route the creature can't take. When an Opportunity Attack left a creature
  * unable to follow the route it had declared, it stays where it is, and is
@@ -1242,13 +1241,14 @@ function compelledFleeWithUnfitRoute(
 }
 
 /**
- * Without a route the table rules that the creature has nowhere to move: it
+ * The table rules that the creature has nowhere to move: it
  * doesn't take the Dash action, and the rest of its turn is its own.
  */
 function resolveDashAwayWithoutRoute(
   input: CompelledFleeInput,
+  otherFills: readonly BattleFill[],
 ): BattleResolutionResult {
-  return input.fills.length > 0
+  return otherFills.length > 0
     ? invalidResult(
         input.state,
         "invalidFill",

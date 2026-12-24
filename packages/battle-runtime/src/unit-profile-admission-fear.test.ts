@@ -62,6 +62,7 @@ import {
   elapsedTimeTicks,
   endTurn,
   executeCompelledFleeMovementFill,
+  notTakenFill,
   inspectRegisteredSpellMechanicsForTest,
   interruptDecisionFill,
   movementDeltaFeet,
@@ -213,7 +214,9 @@ function nowhereToMove(state: BattleState): BattleState {
     resolveBattleSubject({
       state,
       subject: fleeAct(state).subject,
-      fills: [],
+      fills: [
+        notTakenFill(requireHole(fleeAct(state).initialHoles, "movement")),
+      ],
     }),
   ).state;
 }

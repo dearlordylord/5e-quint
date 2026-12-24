@@ -11,7 +11,7 @@ module battleRuntimeCommandApproachNextTurnTests {
   run test_command_approach_spends_supplied_movement_and_continues_when_not_within_five_feet = {
     val resolved = resolveCommand(initialState, Set(Goblin), Set(Goblin), 1, CommandApproachOption)
     val goblinTurn = endTurn(resolved)
-    val followed = followCommandApproach(goblinTurn, WalkSpeedKind, 10, false)
+    val followed = followCommandApproach(goblinTurn, WalkSpeedKind, 10, false, false)
     all {
       assert(currentActor(followed) == Goblin),
       assert(followed.goblin.movementSpent == 10),
@@ -27,7 +27,7 @@ module battleRuntimeCommandApproachNextTurnTests {
   run test_command_approach_ends_turn_when_supplied_proximity_reached = {
     val resolved = resolveCommand(initialState, Set(Goblin), Set(Goblin), 1, CommandApproachOption)
     val goblinTurn = endTurn(resolved)
-    val followed = followCommandApproach(goblinTurn, WalkSpeedKind, 10, true)
+    val followed = followCommandApproach(goblinTurn, WalkSpeedKind, 10, true, false)
     all {
       assert(currentActor(followed) == Fighter),
       assert(followed.goblin.movementSpent == 10),
@@ -44,7 +44,7 @@ module battleRuntimeCommandApproachNextTurnTests {
     val resolved = resolveCommand(initialState, Set(Goblin), Set(Goblin), 1, CommandApproachOption)
     val goblinTurn = endTurn(resolved)
     val immobile = { ...goblinTurn, goblin: { ...goblinTurn.goblin, speed: 0 } }
-    val followed = followCommandApproach(immobile, WalkSpeedKind, 10, false)
+    val followed = followCommandApproach(immobile, WalkSpeedKind, 10, false, false)
     all {
       assert(currentActor(followed) == Goblin),
       assert(followed.goblin.movementSpent == 0),
@@ -57,4 +57,14 @@ module battleRuntimeCommandApproachNextTurnTests {
     }
   }
 
+  run test_command_approach_beside_the_caster_clears_pending_and_continues_turn = {
+    val resolved = resolveCommand(initialState, Set(Goblin), Set(Goblin), 1, CommandApproachOption)
+    val goblinTurn = endTurn(resolved)
+    val followed = followCommandApproach(goblinTurn, WalkSpeedKind, 0, false, true)
+    all {
+      assert(currentActor(followed) == Goblin),
+      assert(followed.goblin.movementSpent == 0),
+      assert(commandPendingEffectsForActor(followed, Goblin, CommandApproachOption) == Set()),
+    }
+  }
 }

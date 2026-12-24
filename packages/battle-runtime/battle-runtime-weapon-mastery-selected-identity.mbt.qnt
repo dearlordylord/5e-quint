@@ -62,9 +62,17 @@ module battleRuntimeWeaponMasterySelectedIdentityMbt {
     recordProjection(9, 9, false, false, false, true, Resolved),
   }
 
+  // Nobody else is within 5 feet of the first target and within reach: the
+  // table says so at the target question, and Cleave counts as declined.
+  action doResolveCleaveMasteryPropertyWithoutSecondTarget = all {
+    scenarioOutcome == Init,
+    recordProjection(9, 13, false, false, false, false, Resolved),
+  }
+
   action step = any {
     doResolveSapMasteryPropertyHit,
     doResolveToppleMasteryPropertyFailedSavingThrow,
     doResolveCleaveMasteryPropertySecondTargetHit,
+    doResolveCleaveMasteryPropertyWithoutSecondTarget,
   }
 }

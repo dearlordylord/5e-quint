@@ -837,18 +837,15 @@ function resolvePendingInterruptSubject(input: {
       ),
     });
     if (activeContinuation.tag === "resolved") {
-      return activeFrame.kind === "primaryAttackFollowUp" ||
-        activeFrame.kind === "followUpAttack"
-        ? completeResolvedActiveInterruptForSubject(
-            activeContinuation.result,
-            interruptLifecycleExecution(
-              input.options.executionRegistry,
-              input.options.attackResolvers,
-              input.input.battleObserverSenses,
-            ),
-            activeFrame.continuation.subject,
-          )
-        : activeContinuation.result;
+      return completeResolvedActiveInterruptForSubject(
+        activeContinuation.result,
+        interruptLifecycleExecution(
+          input.options.executionRegistry,
+          input.options.attackResolvers,
+          input.input.battleObserverSenses,
+        ),
+        input.input.subject,
+      );
     }
     const nonContinuationFrame = activeContinuation.frame;
     if (nonContinuationFrame.kind !== "interruptCheckpoint") {

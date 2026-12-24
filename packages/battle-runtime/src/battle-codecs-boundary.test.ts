@@ -766,6 +766,7 @@ function codecFixture() {
           areaId: battleAreaId("area:codec-gust"),
           directionId: battleLineDirectionId("direction:codec-gust"),
           heightenedSpellTargetDisadvantage: null,
+          featureProtectedTargetIds: [],
           castTurn: {
             actorId: wizardId,
             round: session.state.initiative.round,

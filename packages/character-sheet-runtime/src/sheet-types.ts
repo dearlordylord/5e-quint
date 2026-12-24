@@ -49,6 +49,11 @@ import type {
   ArmorClass,
   ArmorClassState,
 } from "@dnd/shared-algebras/armor-class-algebra";
+import {
+  applyCondition,
+  EMPTY_CONDITION_STATE,
+  isIncapacitated,
+} from "@dnd/shared-algebras/conditions-algebra";
 import type { DeathSaves } from "@dnd/shared-algebras/death-saves-algebra";
 import {
   RETAINED_COMPANION_PROTOCOL_TAGS,
@@ -1548,6 +1553,22 @@ export const CharacterSheetIssueSchema = Schema.Struct({
 export type CharacterSheetIssue = Schema.Schema.Type<
   typeof CharacterSheetIssueSchema
 >;
+
+/** Whether the character is Incapacitated, as one at 0 Hit Points is. */
+export function characterSheetIsIncapacitated({
+  hitPoints,
+  conditions,
+}: CharacterSheet<SheetBuildHistory>): boolean {
+  return (
+    hitPoints.tag !== "positive" ||
+    isIncapacitated(
+      conditions.reduce(
+        (state, condition) => applyCondition(state, condition),
+        EMPTY_CONDITION_STATE,
+      ),
+    )
+  );
+}
 
 export function characterSheetIssue(
   message: string,

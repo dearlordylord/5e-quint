@@ -39,17 +39,17 @@ module battleRuntimeSpatialMeleeSpellAttackProxy {
     slotLevel: int,
     baseSlotLevel: int,
     positionValid: bool,
-    targetInReach: bool,
+    targetInReachOrNoAttack: bool,
   ): bool =
     correctTurn and bonusActionAvailable and casterCanAct and castingAvailable and
-      slotLevel >= baseSlotLevel and positionValid and targetInReach
+      slotLevel >= baseSlotLevel and positionValid and targetInReachOrNoAttack
 
   pure def spatialMeleeSpellAttackProxyRepeatAdmitted(
     correctTurn: bool,
     bonusActionAvailable: bool,
     ongoingEffectAvailable: bool,
     positionValid: bool,
-    targetInReach: bool,
+    targetInReachOrNoAttack: bool,
   ): bool =
-    correctTurn and bonusActionAvailable and ongoingEffectAvailable and positionValid and targetInReach
+    correctTurn and bonusActionAvailable and ongoingEffectAvailable and positionValid and targetInReachOrNoAttack
 }

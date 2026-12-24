@@ -41,6 +41,7 @@ import {
 import {
   executeCompelledApproachMovementFill,
   executeCompelledFleeMovementFill,
+  notTakenFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 const move = {
@@ -219,9 +220,9 @@ describe("a Frightened creature under Command", () => {
   });
 
   test("ends Approach where it stands when every route comes closer", () => {
-    const { state, subject } = commanded("approach", wizardId);
+    const { state, subject, hole } = commanded("approach", wizardId);
     const stayed = requireResolved(
-      resolveBattleSubject({ state, subject, fills: [] }),
+      resolveBattleSubject({ state, subject, fills: [notTakenFill(hole)] }),
     ).state;
     expect(stayed.combatants.get(fighterId)).toMatchObject({
       movementSpentFeet: movementFeet(0),

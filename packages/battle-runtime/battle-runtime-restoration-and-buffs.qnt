@@ -186,8 +186,10 @@ module battleRuntimeRestorationAndBuffs {
   pure def grantedFlightEndFallCleanupFrame(target: Actor): InterruptFrame =
     PendingFlySpeedGrantEndFallCleanup({ target: target })
 
+  // The last frame is the current one. The fall goes below the open frames: a
+  // Reaction whose damage ended the flight finishes first (ASSUMPTIONS.md A160).
   pure def stateWithFlySpeedGrantEndFallCleanupFrame(state: BattleState, target: Actor): BattleState =
-    { ...state, interruptStack: state.interruptStack.append(grantedFlightEndFallCleanupFrame(target)) }
+    { ...state, interruptStack: List(grantedFlightEndFallCleanupFrame(target)).concat(state.interruptStack) }
 
   pure def interruptStackWithoutFrame(stack: List[InterruptFrame], frameToRemove: InterruptFrame): List[InterruptFrame] =
     stack.foldl(List(), (remaining, frame) =>

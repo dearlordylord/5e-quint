@@ -133,7 +133,7 @@ export function handleBattleToolCall(
         if (Result.isFailure(payload))
           return battlePresentationIssueContent(payload.failure);
         return errorContent(
-          "This Battle continuation cannot be cancelled. Complete its current input request; committed effects and accepted inputs are preserved.",
+          "This Battle continuation cannot be cancelled: a roll, a creature's movement, a spent resource or a Reaction stands, a question has told how the target is defended, or nobody chose it. Complete its current input request; committed effects and accepted inputs are preserved.",
           {
             code: "BATTLE_ACTION_CANCELLATION_UNAVAILABLE",
             reason: issue.reason,

@@ -138,6 +138,7 @@ import {
   type BattleSpellTargetAllocation,
   type BattleSpellTargetListHole,
   type BattleState,
+  type BattleNoSpellLeapTargetFactsHole,
   type BattleTargetChoiceHole,
   type BattleTargetSpatialFact,
   spellAttackDamagePayloadIsResolved,
@@ -658,8 +659,8 @@ export function chainedSpellTargetHole(input: {
     spellTargetSpatialFactRequest: {
       casterId: input.actorId,
       sourceProcedureRef: input.invocation.sourceProcedureRef,
-      // Every ranged Spell Attack step still targets from the caster. The
-      // leap range is a separate relation between consecutive targets.
+      // Every step's roll turns on the caster's distance. A leap's target only
+      // has to be within the leap's range of the previous one, not in this one.
       rangeFeet: input.invocation.rangeFeet,
       visibility: "notSpecifiedByProcedure",
       requiresExactDistance: true,
@@ -695,6 +696,56 @@ export function chainedSpellTargetHole(input: {
     }),
     choices,
   };
+}
+
+/** The leap's other answer: nobody but the caster is near enough. */
+export function noSpellLeapTargetHole(input: {
+  readonly actorId: CombatantId;
+  readonly invocation: ChainedSpellLeapInvocation;
+  readonly stepIndex: number;
+  readonly previousTargetId: CombatantId;
+}): BattleNoSpellLeapTargetFactsHole {
+  const protocolId = noSpellLeapTargetProtocolId(
+    input.invocation,
+    input.stepIndex,
+  );
+  return {
+    kind: "targetSpatialFacts",
+    holeId: holeId(protocolId),
+    holeInstanceKey: holeInstanceKey(protocolId),
+    label: `Nobody for spell leap ${input.stepIndex}`,
+    requiresTableSpatialFact: true,
+    noLeapTargetRequest: {
+      kind: "noSpellLeapTargetWithinRange",
+      casterId: input.actorId,
+      previousTargetId: input.previousTargetId,
+      sourceProcedureRef: input.invocation.sourceProcedureRef,
+      rangeFeet: input.invocation.leapRangeFeet,
+    },
+  };
+}
+
+const NO_SPELL_LEAP_TARGET_HOLE_ID_PREFIX = "battle:spell:chained-no-target:";
+
+function noSpellLeapTargetProtocolId(
+  invocation: Pick<ChainedSpellLeapInvocation, "procedure">,
+  stepIndex: number,
+): string {
+  return `${NO_SPELL_LEAP_TARGET_HOLE_ID_PREFIX}${invocation.procedure}:${stepIndex}`;
+}
+
+export type NoSpellLeapTargetFill = Extract<
+  BattleFill,
+  { readonly kind: "targetSpatialFacts" }
+>;
+
+export function isNoSpellLeapTargetFill(
+  fill: BattleFill,
+): fill is NoSpellLeapTargetFill {
+  return (
+    fill.kind === "targetSpatialFacts" &&
+    fill.holeId.startsWith(NO_SPELL_LEAP_TARGET_HOLE_ID_PREFIX)
+  );
 }
 
 export function chainedSpellAttackRollHole(
@@ -2587,8 +2638,7 @@ export function spellDamageByTypeForTarget(
   );
 }
 
-export function spellBurstDamageByTypeForTarget(
-  _target: BattleCreatureState,
+export function spellBurstDamageByType(
   invocation: Extract<
     RuntimeSpellProcedure,
     { readonly procedure: "attackBurstSaveDamage" }
