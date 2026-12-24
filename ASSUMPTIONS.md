@@ -188,6 +188,10 @@ replaces the target's existing Enlarge/Reduce size-change effect, including when
 it switches between Enlarge and Reduce. At most one such effect contributes
 active Size, Strength roll modes, and attack damage adjustment for a target.
 
+A size change that nobody concentrates on, such as a potion's or the one a
+Glyph of Warding stored, isn't replaced. It stays stored under the newer one,
+its time keeps running, and it applies again if the newer one ends first.
+
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`,
 "Combining Spell Effects" says that effects of the same spell cast multiple
 times do not combine, and that the most recent effect applies when the castings
@@ -195,7 +199,9 @@ are equally potent. `.references/srd-5.2.1/spells.md`,
 "Enlarge/Reduce" defines the distinct Enlarge and Reduce creature projections
 but does not specify how opposite-mode castings are compared or how their
 active projections transition, so the target-exclusive replacement rule is an
-explicit model choice for that gap.
+explicit model choice for that gap. The same section says of two overlapping
+castings that "the effect continues until the duration of the second" ends, so
+a minute's casting doesn't use up a potion that lasts for hours.
 
 ## A50: Mixed-damage Frenzy is a Table Decision
 
@@ -2004,8 +2010,9 @@ A Potion of Speed counts as one more casting of Haste in the same way: with
 both, Speed doubles once, Armor Class rises by 2, and the creature gets one
 additional action a turn. If the spell ends first, its lethargy still comes. A
 Potion of Growth or Diminution counts as one more casting of Enlarge/Reduce, so
-it replaces a size change the creature is already under (A49), and ends the
-Concentration that kept that one going.
+it replaces a casting the creature is already under (A49), and ends the
+Concentration that kept that one going. A later casting, or a later potion,
+applies in place of the potion while both last; the potion goes on after it.
 
 The engine doesn't mix potions. A creature that drinks a second potion while
 the first still works gets both effects as written; the table rolls on the

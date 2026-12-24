@@ -201,15 +201,27 @@ module ownedPotionEffectsCoreExamples {
     }
   }
 
-  run test_growth_and_diminution_replace_each_other = {
+  run test_the_latest_size_change_applies_and_an_earlier_one_comes_back = {
     val grown = afterSwallowing(untouched, growth)
     val shrunk = afterSwallowing(grown, diminution(1))
+    val grownAfterShrinking = afterSwallowing(afterSwallowing(untouched, diminution(1)), growth)
+    // A casting of Enlarge for a minute on a creature that a potion reduced.
+    val castUpon = {
+      val reduced = afterSwallowing(untouched, diminution(1))
+      { ...reduced, effects:
+        withLastingEffect(reduced.effects, SizeChange({ increases: true }), roundsPerMinute) }
+    }
     all {
       assert(sizeSteps(untouched) == 0),
       assert(sizeSteps(grown) == 1),
-      // The second of two size changes is the only one left.
       assert(sizeSteps(shrunk) == -1),
-      assert(shrunk.effects.length() == 1),
+      // The growth wore off under the diminution, so nothing comes back.
+      assert(sizeSteps(afterRounds(shrunk, roundsPerHour)) == 0),
+      assert(sizeSteps(grownAfterShrinking) == 1),
+      assert(sizeSteps(afterRounds(grownAfterShrinking, 10 * roundsPerMinute)) == -1),
+      assert(sizeSteps(afterRounds(grownAfterShrinking, roundsPerHour)) == 0),
+      assert(sizeSteps(castUpon) == 1),
+      assert(sizeSteps(afterRounds(castUpon, roundsPerMinute)) == -1),
       assert(sizeSteps(afterSwallowing(grown, growth)) == 1),
       assert(sizeSteps(afterRounds(grown, 10 * roundsPerMinute - 1)) == 1),
       assert(sizeSteps(afterRounds(grown, 10 * roundsPerMinute)) == 0),
