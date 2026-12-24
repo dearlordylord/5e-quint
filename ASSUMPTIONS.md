@@ -3523,3 +3523,26 @@ ends after the last one.
 [What a creature keeps](packages/battle-runtime/src/battle-reducer/battle-departure.ts) ·
 [What the table is told](packages/battle-runtime/src/battle-departure.ts) ·
 [Settlement](packages/mcp/src/character-departure.ts).
+
+## A186: Sacred Weapon starts the Attack action and leaves all of its attacks
+
+**Assumption:** A Paladin uses Sacred Weapon as the Attack action starts, before
+its first attack. Using it spends the action, and every attack of that action is
+still to make: one, or two with Extra Attack. Only attacks can follow. Grapple
+and Shove are Unarmed Strikes, so they count as attacks of the action. Sacred
+Weapon isn't offered once an attack of the action is made, and it isn't offered
+again on the attacks it left.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:6045`, "Sacred Weapon":
+"When you take the Attack action, you can expend one use of your Channel
+Divinity to imbue one Melee weapon that you are holding with positive energy."
+`.references/srd-5.2.1/rules-glossary.md:237`, "Attack [Action]": "When you take
+the Attack action, you can make one attack roll with a weapon or an Unarmed
+Strike." `.references/srd-5.2.1/classes.md:5688`, "Extra Attack": "You can attack
+twice instead of once whenever you take the Attack action on your turn." The
+feature makes no attack, so it can't use up one. The text doesn't say whether it
+can be used between the attacks of one action. The model takes "when you take
+the Attack action" as the moment the action starts.
+
+[Start](packages/battle-runtime/src/battle-reducer/attack-action-opening.ts) ·
+[Offer](packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts).

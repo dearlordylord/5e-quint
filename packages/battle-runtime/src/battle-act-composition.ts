@@ -1384,20 +1384,26 @@ function procedurePresentationJoin(
   }
   return {
     label: name,
-    summary: unitActSummary(actor, procedureRef, name),
+    summary: unitActSummary(actor, subject, name),
     presentation,
   };
 }
 
-/** What the act of a Unit's procedure does, as far as its name doesn't say it. */
+/**
+ * What the act of a Unit's procedure does, as far as its name doesn't say it.
+ * One that starts the Attack action (ASSUMPTIONS A186) says so, which also sets
+ * it apart from the act that ends the feature.
+ */
 function unitActSummary(
   actor: CharacterBattleCreatureState,
-  procedureRef: BattleProcedureExecutionRef,
+  subject: CharacterProcedureBattleSubject,
   name: string,
 ): string {
+  if (subject.tag === "unitFeatureHeldWeaponActivation")
+    return `Start the Attack action with ${name}.`;
   const procedure = characterProcedureBinding(
     actor.origin.execution,
-    procedureRef,
+    subject.procedureRef,
   )?.procedure;
   const grant =
     procedure?.kind === "unitFeature" &&

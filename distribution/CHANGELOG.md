@@ -85,6 +85,12 @@
   run in a battle yet. The question says so, and so does the sheet's inspection
   over MCP, in the new optional `benefitsLeftToTable`. The sheet counts no uses of
   a benefit until something can spend them.
+- Fixed: Sacred Weapon no longer uses up the Attack action. The Paladin still
+  has every attack of that action after it, one, or two with Extra Attack, and
+  they get the bonus. Only attacks can follow, and Sacred Weapon is offered only
+  before the first attack of the action. Its act now reads "Start the Attack
+  action with Sacred Weapon.", so it no longer has the same summary as the act
+  that ends it, "Use Sacred Weapon.".
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as

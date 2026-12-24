@@ -156,6 +156,7 @@ import type {
 import { characterAfterHeroicInspirationSpend } from "./heroic-inspiration-reroll.ts";
 import { resolveSelfHealingRoll } from "./self-healing-heroic-inspiration.ts";
 import type { UnitFeatureRolledDiceFill } from "./battle-runtime-protocol.ts";
+import { turnResourcesWithOpenedAttackAction } from "./attack-action-opening.ts";
 import { validateRolledDiceFillForDiceExpr } from "../battle-state-execution.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
 import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
@@ -386,18 +387,17 @@ export function resolveUnitFeatureHeldWeaponActivation(
       "Sacred Weapon has no Channel Divinity uses remaining.",
     );
   }
-  const spentAction = spendActivationResource(
-    input.state.currentTurnResources,
-    {
-      kind: "action",
-      action: unitFeature.sacredWeapon.activationCost.action,
-    },
-  );
+  // Sacred Weapon is used as the Attack action starts, and leaves its attacks.
+  const spentAction = turnResourcesWithOpenedAttackAction({
+    state: input.state,
+    actorId: actor.combatantId,
+    sourceProcedureRef: input.subject.procedureRef,
+  });
   if (Result.isFailure(spentAction)) {
     return invalidResult(
       input.state,
       "staleSubject",
-      "Sacred Weapon requires an available action.",
+      "Sacred Weapon is used as an Attack action starts, and no Attack action can start now.",
     );
   }
   const durationTicks = elapsedTimeTicksFromTimeSpanDuration({
