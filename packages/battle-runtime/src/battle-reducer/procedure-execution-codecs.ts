@@ -26,6 +26,10 @@ import {
   WeaponUsageSchema,
 } from "@dnd/surface/surface/schema";
 import {
+  DRUID_CIRCLE_LAND_HOLE_ID,
+  FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
+} from "@dnd/surface/surface/types";
+import {
   ATTACK_DAMAGE_RIDER_ROLL_ELIGIBILITIES,
   BATTLE_ATTACK_ACTION_ADDITIONAL_ATTACKS,
   BATTLE_CUNNING_STRIKE_OPTION_SELECTION_IDS,
@@ -673,8 +677,21 @@ export const PassiveDamageResistanceProcedureExecutionSchema = Schema.Struct({
         value: DamageTypeSchema,
       }),
       Schema.Struct({ kind: Schema.Literal("fixed"), value: DamageTypeSchema }),
+      Schema.Struct({
+        kind: Schema.Literal("restChoice"),
+        holeId: Schema.Literals([
+          FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
+          DRUID_CIRCLE_LAND_HOLE_ID,
+        ]),
+        value: DamageTypeSchema,
+      }),
     ]),
   }),
+});
+
+export const PassiveConditionImmunityProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("passiveConditionImmunity"),
+  conditions: Schema.NonEmptyArray(Schema.Literals(CONDITIONS)),
 });
 
 const PassiveSpeedBonusFactsSchema = Schema.Struct({
@@ -1736,6 +1753,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   PassiveSavingThrowRollModeProcedureExecutionSchema,
   PassiveAbilityCheckRollModeProcedureExecutionSchema,
   PassiveDamageResistanceProcedureExecutionSchema,
+  PassiveConditionImmunityProcedureExecutionSchema,
   SpellDamageRollAbilityModifierProcedureExecutionSchema,
   SpellSaveProtectedCreaturesProcedureExecutionSchema,
   AbilityCheckAbilitySubstitutionProcedureExecutionSchema,

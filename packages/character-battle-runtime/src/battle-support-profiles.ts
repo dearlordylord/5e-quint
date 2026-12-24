@@ -16,11 +16,18 @@ import {
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { traverseValidation } from "@dnd/shared/validation";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
-import type {
-  DragonbornSpeciesRecord,
-  UnitRecord,
-  WeaponMasteryName,
+import {
+  DRUID_CIRCLE_LAND_HOLE_ID,
+  FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
+  type DragonbornSpeciesRecord,
+  type RestChoiceResistanceFacts,
+  type UnitRecord,
+  type WeaponMasteryName,
 } from "@dnd/surface/surface/types";
+import type {
+  CharacterSheetDruidCircleLand,
+  CharacterSheetFiendishResilience,
+} from "@dnd/character-sheet-runtime/battle-init-protocol";
 import { type UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
 import { Match, Option, Result } from "effect";
 import { omitRuntimeDetachedClassSpellChoices } from "./class-spell-choice-projection.ts";
@@ -114,6 +121,7 @@ export function characterBattleSupportAdmission(
   unitLibrary: UnitCatalog,
   weaponMasteries?: readonly CharacterBattleWeaponMasterySelection[],
   classLevels?: CharacterBattleCreatureInit["classLevels"],
+  restChoices?: RestChoiceResistanceFacts,
 ): Result.Result<
   CharacterBattleSupportAdmission,
   ReadonlyNonEmptyArray<BattleSupportProfileIssue>
@@ -128,6 +136,7 @@ export function characterBattleSupportAdmission(
   const sourceFacts = battleSupportProfileSourceFactsForBuild(
     build,
     unitLibrary,
+    restChoices,
   );
   if (Result.isFailure(sourceFacts)) {
     return Result.fail([
@@ -340,6 +349,40 @@ function characterBattleResourceAdmission(
 }
 
 export function battleSupportProfileSourceFactsForBuild(
+  build: CharacterBuildProjection,
+  unitLibrary: UnitCatalog,
+  restChoices?: RestChoiceResistanceFacts,
+): Result.Result<
+  BattleUnitSupportProfileSourceFacts | undefined,
+  BattleSupportProfileIssue
+> {
+  return Result.map(
+    speciesChoiceSourceFactsForBuild(build, unitLibrary),
+    (speciesFacts) =>
+      restChoices === undefined
+        ? speciesFacts
+        : { ...speciesFacts, restChoices },
+  );
+}
+
+export function restChoiceResistanceFacts(input: {
+  readonly fiendishResilience?: CharacterSheetFiendishResilience | undefined;
+  readonly druidCircleLand?: CharacterSheetDruidCircleLand | undefined;
+}): RestChoiceResistanceFacts {
+  return {
+    ...(input.fiendishResilience === undefined
+      ? {}
+      : {
+          [FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID]:
+            input.fiendishResilience.damageType,
+        }),
+    ...(input.druidCircleLand === undefined
+      ? {}
+      : { [DRUID_CIRCLE_LAND_HOLE_ID]: input.druidCircleLand.land }),
+  };
+}
+
+function speciesChoiceSourceFactsForBuild(
   build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<

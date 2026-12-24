@@ -5204,6 +5204,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitFact,
     ),
+    passiveConditionImmunity: account(
+      "internal",
+      "passiveConditionImmunity",
+      at(
+        "packages/battle-runtime/src/battle-reducer/combatant-conditions.ts",
+        "characterFeatureConditionImmunities",
+      ),
+      REASONS.unitFact,
+    ),
     spellDamageRollAbilityModifier: account(
       "internal",
       "spellDamageRollAbilityModifier",

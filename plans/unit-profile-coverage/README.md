@@ -112,7 +112,7 @@ RAW scope
 ```
 
 The MCP scenario is always required, as
-[When A Capability Is Ready](../../ARCHITECTURE.md#when-a-capability-is-ready)
+[When A Capability Is Ready](../../CONTRIBUTING.md#when-a-capability-is-ready)
 says. A supported claim without one, whole or subset, is not ready. Claims that
 predate this rule and lack the scenario are debt, not a precedent.
 

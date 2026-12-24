@@ -2089,6 +2089,10 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         resistance: value.resistance,
       }),
+      passiveConditionImmunity: (value) => ({
+        kind: value.kind,
+        conditions: value.conditions,
+      }),
       spellDamageRollAbilityModifier: (value) => ({
         kind: value.kind,
         spellDamageRollAbilityModifier: value.spellDamageRollAbilityModifier,

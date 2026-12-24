@@ -340,6 +340,7 @@ export {
 } from "./font-of-magic-exchanges.ts";
 
 export { characterSheetWithEquipment } from "./equipment-loadout.ts";
+export { characterSheetPassiveDefenseProjection } from "./passive-defenses.ts";
 export {
   characterSheetAfterEquipmentChange,
   endCharacterSheetAttunement,

@@ -13,6 +13,7 @@ import {
   CharacterSheetRetainedCompanionId,
 } from "@dnd/character-sheet-runtime";
 import { UnitId } from "@dnd/shared/game-facts";
+import { CONDITIONS, DAMAGE_TYPES } from "@dnd/shared/types";
 import { Result, Schema } from "effect";
 
 import { McpSessionSummarySchema } from "./session-snapshot-output.ts";
@@ -256,6 +257,11 @@ export const CharacterSessionSheetProjectionSchema = Schema.Struct({
   ),
   pactSlots: Schema.optionalKey(CharacterSheetPactSlotDisplayRowSchema),
   resources: Schema.Array(CharacterSheetResourceDisplayRowSchema),
+  passiveDefenses: Schema.Struct({
+    damageResistances: Schema.Array(Schema.Literals(DAMAGE_TYPES)),
+    damageImmunities: Schema.Array(Schema.Literals(DAMAGE_TYPES)),
+    conditionImmunities: Schema.Array(Schema.Literals(CONDITIONS)),
+  }),
 });
 
 export type CharacterSessionSheetProjection = Schema.Schema.Type<

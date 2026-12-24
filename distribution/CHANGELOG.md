@@ -12,6 +12,18 @@
   much ammunition each character has left.
 - Fixed: a Sorcerer who spent a spell slot of a level that also had a slot created
   with Font of Magic couldn't end the battle. The ordinary slots are spent first.
+- Fixed: the damage type a Fiend Warlock 10 chooses for Fiendish Resilience,
+  and the one a Circle of the Land Druid 10's current land gives with Nature's
+  Ward, now halve that damage in a battle, and Nature's Ward keeps the Druid from
+  being Poisoned there. The battle's procedure bindings show the Resistance as a
+  `passiveDamageResistance` whose damage type is
+  `{ kind: "restChoice", holeId, value }`, and the immunity as the new
+  `passiveConditionImmunity`. `battleCreatureInitFromCharacterBuild` takes the
+  sheet's `fiendishResilience` as it takes `druidCircleLand`.
+- Added: an MCP character sheet projection lists the sheet's Resistances and
+  Immunities in the new `passiveDefenses`, and the SDK exports
+  `characterSheetPassiveDefenseProjection`. The Nature's Ward record
+  (`druid_natures_ward`) now carries the Resistance of each land.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
   SDK, the operation `spendLimitedUse` with the result `limitedUseSpent` over MCP,

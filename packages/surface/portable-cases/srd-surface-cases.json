@@ -10070,6 +10070,35 @@
                 {
                   "kind": "grant_condition_immunity",
                   "condition": "poisoned"
+                },
+                {
+                  "kind": "grant_resistance",
+                  "damageType": {
+                    "kind": "same_table_choice_as",
+                    "holeId": "druid_circle_land",
+                    "options": [
+                      {
+                        "id": "arid",
+                        "displayName": "Arid",
+                        "damageType": "fire"
+                      },
+                      {
+                        "id": "polar",
+                        "displayName": "Polar",
+                        "damageType": "cold"
+                      },
+                      {
+                        "id": "temperate",
+                        "displayName": "Temperate",
+                        "damageType": "lightning"
+                      },
+                      {
+                        "id": "tropical",
+                        "displayName": "Tropical",
+                        "damageType": "poison"
+                      }
+                    ]
+                  }
                 }
               ]
             },

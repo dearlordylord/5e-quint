@@ -68,6 +68,7 @@ import {
   type CharacterSheet,
   type CharacterSheetArmorClassBaseChoice,
   type CharacterSheetDruidCircleLand,
+  type CharacterSheetFiendishResilience,
   type CharacterSheetResourceExpenditure,
 } from "@dnd/character-sheet-runtime/battle-init-protocol";
 import {
@@ -82,6 +83,7 @@ import {
 import type { Language } from "@dnd/shared/game-facts";
 import type {
   ResourceExchange,
+  RestChoiceResistanceFacts,
   SpeciesRecord,
   UnitRecord,
   WeaponProficiency,
@@ -117,6 +119,7 @@ import {
 import {
   characterBattleSupportAdmission,
   characterBattleWeaponMasterySelections,
+  restChoiceResistanceFacts,
   type CharacterBattleSupportAdmission,
 } from "./battle-support-profiles.ts";
 
@@ -160,6 +163,7 @@ export type CharacterBuildCreatureInput = {
   readonly spellSlots?: readonly CharacterBattleSpellSlotState[];
   readonly bookOfShadowsPresence?: CharacterBattleBookOfShadowsPresence;
   readonly druidCircleLand?: CharacterSheetDruidCircleLand;
+  readonly fiendishResilience?: CharacterSheetFiendishResilience;
   readonly resourceExpenditures: readonly CharacterSheetResourceExpenditure[];
   readonly heroicInspiration?: CharacterBattleCreatureInit["heroicInspiration"];
   readonly exhaustionLevel?: CharacterBattleCreatureInit["exhaustionLevel"];
@@ -203,6 +207,7 @@ export type CharacterSheetBattleInitInput = Omit<
   | "spellSlots"
   | "bookOfShadowsPresence"
   | "druidCircleLand"
+  | "fiendishResilience"
   | "resourceExpenditures"
   | "heroicInspiration"
   | "exhaustionLevel"
@@ -344,6 +349,7 @@ function characterWeaponAndSupportAdmission(input: {
   readonly unitLibrary: UnitCatalog;
   readonly weaponMasteries: readonly CharacterBattleWeaponMasterySelection[];
   readonly classLevels: ReadonlyNonEmptyArray<CharacterBattleClassLevelInit>;
+  readonly restChoices: RestChoiceResistanceFacts;
   readonly pactBladeBondedWeaponItemId: CharacterBuildCreatureInput["pactBladeBondedWeaponItemId"];
   readonly weaponProficiencies: readonly WeaponProficiency[];
 }): Result.Result<
@@ -358,6 +364,7 @@ function characterWeaponAndSupportAdmission(input: {
     input.unitLibrary,
     input.weaponMasteries,
     input.classLevels,
+    input.restChoices,
   );
   const weaponAttackOptions = characterBattleWeaponAttackOptions(input);
   if (Result.isFailure(support) && Result.isFailure(weaponAttackOptions)) {
@@ -688,6 +695,7 @@ export function battleCreatureInitFromCharacterBuild(
       unitLibrary: input.unitLibrary,
       weaponMasteries: weaponMasteries.success,
       classLevels,
+      restChoices: restChoiceResistanceFacts(input),
       pactBladeBondedWeaponItemId: input.pactBladeBondedWeaponItemId,
       weaponProficiencies,
     });

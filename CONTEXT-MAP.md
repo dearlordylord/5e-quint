@@ -6,7 +6,7 @@
 
 [Historical research and rejected alternatives](docs/research/README.md)
 
-[Focused verification](docs/agents/verification.md)
+[Contributing](CONTRIBUTING.md) · [Focused verification](docs/agents/verification.md)
 
 [Mushroom authoring](docs/mushroom-playbook/AUTHORING.md) · [Mushroom architecture](docs/mushroom-playbook/ARCHITECTURE.md) · [Collection schemas](packages/surface/src/surface/mushroom-collections.ts)
 
