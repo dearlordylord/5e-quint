@@ -2816,7 +2816,7 @@ function applyListPreparedSpellcastingLevelGain(input: {
   }
   /* v8 ignore stop -- @preserve */
 
-  const preparedSpells = applyListPreparedSpellChanges({
+  const preparedSpellChanges = applyListPreparedSpellChanges({
     alwaysPrepared: spellsAlwaysPreparedFromFirstClassLevel(
       facts,
       input.unitLibrary,
@@ -2838,18 +2838,17 @@ function applyListPreparedSpellcastingLevelGain(input: {
     nextSpellcasting,
     unitLibrary: input.unitLibrary,
   });
-  if (Result.isFailure(preparedSpells))
-    return Result.fail(preparedSpells.failure);
-
-  return Result.map(
-    applyListPreparedCantripGain({
-      currentCantrips: input.source.cantrips,
-      gainedCantrips: input.levelGain.gainedCantrips ?? [],
-      nextClassLevel,
-      currentSpellcasting,
-      nextSpellcasting,
-    }),
-    (cantrips) => ({ cantrips, preparedSpells: preparedSpells.success }),
+  return Result.flatMap(preparedSpellChanges, (preparedSpells) =>
+    Result.map(
+      applyListPreparedCantripGain({
+        currentCantrips: input.source.cantrips,
+        levelGain: input.levelGain,
+        nextClassLevel,
+        currentSpellcasting,
+        nextSpellcasting,
+      }),
+      (cantrips) => ({ cantrips, preparedSpells }),
+    ),
   );
 }
 
@@ -2859,28 +2858,29 @@ function applyListPreparedSpellcastingLevelGain(input: {
 // a Thaumaturge or Magician also knows one from its order.
 function applyListPreparedCantripGain(input: {
   readonly currentCantrips: readonly UnitRecord["id"][];
-  readonly gainedCantrips: readonly UnitRecord["id"][];
+  readonly levelGain: CharacterBuildListPreparedSpellcastingLevelGain;
   readonly nextClassLevel: number;
   readonly currentSpellcasting: ListPreparedReadableSpellcasting;
   readonly nextSpellcasting: ListPreparedReadableSpellcasting;
 }): Result.Result<readonly UnitRecord["id"][], CharacterBuildAdvancementIssue> {
-  const expectedGains =
-    (input.nextSpellcasting.cantripAccess?.choose ?? 0) -
-    (input.currentSpellcasting.cantripAccess?.choose ?? 0);
-  if (input.gainedCantrips.length !== expectedGains) {
+  const { gainedCantrips = [] } = input.levelGain;
+  const noCantrips = { choose: 0, spellIds: [] };
+  const currentAccess = input.currentSpellcasting.cantripAccess ?? noCantrips;
+  const nextAccess = input.nextSpellcasting.cantripAccess ?? noCantrips;
+  const expectedGains = nextAccess.choose - currentAccess.choose;
+  if (gainedCantrips.length !== expectedGains) {
     return Result.fail({
       code: "invalidListPreparedCantripGainCount",
       classLevel: input.nextClassLevel,
       expectedGains,
-      actualGains: input.gainedCantrips.length,
+      actualGains: gainedCantrips.length,
       message:
         "List-prepared cantrip gains must match the Cantrips column of the class table.",
     });
   }
 
-  const classCantrips: readonly string[] =
-    input.nextSpellcasting.cantripAccess?.spellIds ?? [];
-  const invalidCantrip = input.gainedCantrips.find(
+  const classCantrips: readonly string[] = nextAccess.spellIds;
+  const invalidCantrip = gainedCantrips.find(
     (cantripId) => !classCantrips.includes(cantripId),
   );
   if (invalidCantrip !== undefined) {
@@ -2891,11 +2891,8 @@ function applyListPreparedCantripGain(input: {
     });
   }
 
-  const finalCantrips = [...input.currentCantrips, ...input.gainedCantrips];
-  const duplicateCantrip = input.gainedCantrips.find(
-    (cantripId) =>
-      finalCantrips.indexOf(cantripId) !== finalCantrips.lastIndexOf(cantripId),
-  );
+  const finalCantrips = [...input.currentCantrips, ...gainedCantrips];
+  const duplicateCantrip = duplicateValue(finalCantrips);
   if (duplicateCantrip !== undefined) {
     return Result.fail({
       code: "duplicateListPreparedCantripSelection",
