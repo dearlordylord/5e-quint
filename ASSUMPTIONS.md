@@ -3618,3 +3618,29 @@ the Attack action" as the moment the action starts.
 
 [Start](packages/battle-runtime/src/battle-reducer/attack-action-opening.ts) ·
 [Offer](packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts).
+
+## A187: A character rights itself when the battle ends, unless a condition it keeps holds it
+
+**Assumption:** When a character leaves a battle, by `end_battle` or by leaving
+the roster, its sheet doesn't keep Prone. Out of combat it has the time and the
+movement to right itself. Prone stays only when the sheet also keeps a condition
+whose Speed is 0: Grappled, Paralyzed, Petrified or Restrained. What ends with
+the battle doesn't count: a grapple the battle held, or Unconscious, which the
+sheet never keeps. No effect counts either: a battle hands a character back only
+once its effects have ended, and no effect's condition goes to the sheet. A character at 0 Hit Points leaves
+without Prone; the next battle makes it Unconscious, and so Prone, again.
+Exhaustion lowers Speed but doesn't keep Prone. Every other condition, and
+Exhaustion, goes to the sheet as before.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md:1187`, "Prone":
+"Your only movement options are to crawl or to spend an amount of movement equal
+to half your Speed (round down) to right yourself and thereby end the condition.
+If your Speed is 0, you can't right yourself." Grappled, Paralyzed, Petrified
+and Restrained each say "Your Speed is 0 and can't increase"
+(`rules-glossary.md:828`, `1129`, `1155`, `1218`).
+`.references/srd-5.2.1/playing-the-game.md:935`, "Ending Combat": "Combat ends
+when one side or the other is defeated". The rules don't say when a creature
+stands after combat. The sheet has no turns, so the model takes the first moment
+the character could, from what the sheet keeps: the end of the battle.
+
+[Handoff](packages/character-battle-runtime/src/index.ts).

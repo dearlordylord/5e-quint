@@ -2219,13 +2219,25 @@ function druidWildShapeExpenditureFromRemainingUses(input: {
   );
 }
 
+/**
+ * The conditions the sheet keeps whose "Speed 0" stops a creature righting
+ * itself (rules-glossary.md:828, 1129, 1155 and 1218). Unconscious never goes
+ * to the sheet.
+ */
+const SHEET_SPEED_ZERO_CONDITIONS: ReadonlySet<Condition> = new Set([
+  "grappled",
+  "paralyzed",
+  "petrified",
+  "restrained",
+]);
+
 function characterSheetConditionsFromBattle(
   combatant: BattleCreatureState,
 ): CharacterSheet["conditions"] {
   // The character takes its conditions out of the battle: an aura's Immunity
   // holds only while it is in the aura, and a magic item's while it is worn.
   const conditions = combatantOwnConditions(combatant);
-  return CONDITIONS.filter(
+  const kept = CONDITIONS.filter(
     (condition): condition is Exclude<Condition, "unconscious"> =>
       condition !== "unconscious" &&
       // Petrified or 0 Hit Points bring Incapacitated along, and end it too.
@@ -2233,6 +2245,11 @@ function characterSheetConditionsFromBattle(
         ? conditions.directIncapacitated
         : hasCondition(conditions, condition)),
   );
+  // Out of combat it rights itself, unless a condition it keeps holds its
+  // Speed at 0 (ASSUMPTIONS A184).
+  return kept.some((condition) => SHEET_SPEED_ZERO_CONDITIONS.has(condition))
+    ? kept
+    : kept.filter((condition) => condition !== "prone");
 }
 
 function combatantHasActiveBattleLocalState(
