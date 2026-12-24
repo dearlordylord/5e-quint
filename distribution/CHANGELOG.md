@@ -86,7 +86,9 @@
   picks a report by its creature in `chatGptBattleOperations.acts`, and
   `discoverBattleActs` still gives an SDK host one act for each. The first
   question of these acts now has one `holeId` for all the creatures, so an SDK
-  host that keeps questions by `holeId` must keep them by act as well.
+  host that keeps questions by `holeId` must keep them by act as well. Where
+  that question is the damage itself, as on entering a Wall of Fire, each report
+  changes the `holeId`: take the next one from the answer.
 - Breaking, over MCP: `unresolvedInputs` no longer repeats the inputs of acts
   that aren't started, which makes an answer during a battle 15 to 25% shorter.
   Read them in each act's `initialHoles`. It still lists what a started act

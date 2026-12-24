@@ -2923,11 +2923,14 @@ function stationaryPersistentAreaSaveDamageDamageRollHole(
   trigger: BattleStationaryPersistentAreaSaveDamageTrigger,
 ): BattleStationaryPersistentAreaSaveDamageRollHole {
   const expr = `${effect.damage.expr.dice}d${effect.damage.expr.dieSize}`;
-  // A creature that enters a wall takes its damage without a save.
-  const isFirstQuestion =
+  // A creature that enters a wall takes its damage without a save. That first
+  // question can't name the creature, so its id changes with each report.
+  const occurrence =
     trigger === "entersArea" &&
-    effect.hazard.kind === "damageWithoutSaveAfterAppearance";
-  const key = `battle:stationary-persistent-area-save-damage-damage:${isFirstQuestion ? "" : `${targetId}:`}${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}:${expr}`;
+    effect.hazard.kind === "damageWithoutSaveAfterAppearance"
+      ? `${currentActorId(state)}:${state.initiative.round}:${effect.damagedWithoutSaveThisTurn.firstEntryOnTurn.length}`
+      : targetId;
+  const key = `battle:stationary-persistent-area-save-damage-damage:${occurrence}:${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}:${expr}`;
   return laterSpellDamageRollHole<BattleStationaryPersistentAreaSaveDamageRollHole>(
     state,
     persistentAreaDamageRoll(effect, targetId),
