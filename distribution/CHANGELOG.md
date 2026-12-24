@@ -36,6 +36,10 @@
 - Fixed: a battle no longer becomes impossible to load when the target of the
   Allosaurus's granted Bite leaves it, or when a wound or a spell's restraint
   ends while a creature holds a readied action against it.
+- Fixed: a battle goes on when Haste runs out on the creature that acts first in
+  Initiative. The turn kept the additional action of the spell that had ended,
+  and `end_turn` failed. A Slow that ran out there still kept that turn to either
+  an action or a Bonus Action.
 - Fixed: the action that Action Surge gives can stanch a wound, extinguish a
   fire, detach a monster or shake a creature awake.
 - Fixed: a creature that was dead at the end of the turn on which it had to
