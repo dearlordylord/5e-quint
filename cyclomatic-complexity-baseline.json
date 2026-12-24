@@ -78,10 +78,10 @@
     },
     "packages/battle-runtime/src/battle-reducer/battle-discovery.ts": {
       "module/binding:companionAttackActs": 9,
-      "module/binding:discoverBattleActsWithoutRouteEvents": 46
+      "module/binding:discoverBattleActsWithoutRouteEvents": 45
     },
     "packages/battle-runtime/src/battle-reducer/battle-movement.ts": {
-      "module/binding:applyBattleMovement": 11
+      "module/binding:applyBattleMovement": 10
     },
     "packages/battle-runtime/src/battle-reducer/character-effective-loadout.ts": {
       "module/binding:characterEffectiveLoadoutFromOrigin": 9
@@ -199,7 +199,7 @@
       "module/binding:resolveMonkFocusOption": 11
     },
     "packages/battle-runtime/src/battle-reducer/movement-procedures.ts": {
-      "module/binding:parseBattleMovement": 21,
+      "module/binding:parseBattleMovement": 20,
       "module/binding:resolveFixedCostMovementReplacementCommand": 11,
       "module/binding:resolveMoveCommand": 9,
       "module/binding:resolveMovementEffectsAfterMovement": 12

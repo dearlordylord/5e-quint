@@ -977,11 +977,7 @@ function resolveCompelledApproachCommand(
     nonEmptyMovementFills,
   );
   if (movementAdmission.tag === "invalid") {
-    // An Opportunity Attack left it unable to follow the route it declared, so
-    // it stays where it is and is asked again how it approaches.
-    return input.handledInterruptTrigger !== undefined
-      ? resolvedResult(input.state)
-      : movementAdmission.result;
+    return compelledMovementWithUnfitRoute(input, movementAdmission.result);
   }
   const extraFills = input.fills.filter((fill) => fill.kind !== "movement");
   const reactionWindow = compelledMovementOpportunityReactionWindow(
@@ -1235,17 +1231,27 @@ function flightGoesNowhere(
 /**
  * A route the creature can't take. When an Opportunity Attack left a creature
  * unable to follow the route it had declared, it stays where it is, and is
- * asked again where it flees.
+ * asked again where it approaches or flees.
  */
+function compelledMovementWithUnfitRoute(
+  input: CompelledApproachInput | CompelledFleeInput,
+  refusal: BattleResolutionResult,
+): BattleResolutionResult {
+  return input.handledInterruptTrigger !== undefined
+    ? resolvedResult(input.state)
+    : refusal;
+}
+
 function compelledFleeWithUnfitRoute(
   input: CompelledFleeInput,
   fleeEffect: CompelledFleeEffect | null,
   { reason, message }: Extract<BattleResolutionResult, { tag: "invalid" }>,
 ): BattleResolutionResult {
   if (fleeEffect === null) return staleCompelledFleeResult(input.state);
-  return input.handledInterruptTrigger !== undefined
-    ? resolvedResult(input.state)
-    : invalidResult(input.state, reason, message);
+  return compelledMovementWithUnfitRoute(
+    input,
+    invalidResult(input.state, reason, message),
+  );
 }
 
 /**
