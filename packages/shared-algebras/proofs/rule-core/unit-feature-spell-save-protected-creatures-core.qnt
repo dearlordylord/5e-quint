@@ -27,13 +27,22 @@ module unitFeatureSpellSaveProtectedCreaturesCore {
   // The feature names the school of the spells it protects creatures from.
   type ProtectedCreaturesFeature = { school: SpellSchool }
 
-  // One cast: its school, the level it is cast at, its caster, and the
-  // creatures it affects (the table rules which of them the caster sees).
+  // When the affected creatures are known: a single target is chosen before the
+  // caster protects anyone; an area's creatures are named with the save.
+  type SaveTargeting =
+    | SingleTarget
+    | AreaTargets
+
+  // One cast: its school, the level it is cast at, its caster, the creatures it
+  // affects, and those its caster could see as it is cast or released (decided
+  // in observer-sight.qnt).
   type SaveCast = {
     school: SpellSchool,
+    targeting: SaveTargeting,
     castLevel: int,
     caster: str,
     affected: Set[str],
+    couldBeSeen: Set[str],
     successDamage: SuccessDamage,
   }
 
@@ -48,8 +57,19 @@ module unitFeatureSpellSaveProtectedCreaturesCore {
       i == j or chosen[i] != chosen[j]
     ))
 
-  // The caster may choose none; every chosen creature is another creature the
-  // spell affects, each named once, up to the count.
+  // "Other creatures that you can see": never the caster, and only one it could
+  // see. Only the target of a single-target spell can be protected. The caster
+  // of an area may name a creature that then isn't affected (ASSUMPTIONS A164).
+  pure def canBeChosen(cast: SaveCast, creature: str): bool =
+    creature != cast.caster and
+    cast.couldBeSeen.contains(creature) and
+    match cast.targeting {
+      | SingleTarget => cast.affected.contains(creature)
+      | AreaTargets => true
+    }
+
+  // The caster may choose none; every chosen creature is another creature, each
+  // named once, up to the count.
   pure def protectedChoiceLegal(
     feature: ProtectedCreaturesFeature,
     cast: SaveCast,
@@ -58,12 +78,15 @@ module unitFeatureSpellSaveProtectedCreaturesCore {
     featureAdmitsCast(feature, cast) and
     chosen.length() <= maxProtectedCreatures(cast) and
     listHasNoRepeats(chosen) and
-    chosen.foldl(true, (legal, creature) =>
-      legal and creature != cast.caster and cast.affected.contains(creature)
-    )
+    chosen.foldl(true, (legal, creature) => legal and canBeChosen(cast, creature))
 
   pure def isProtected(chosen: List[str], creature: str): bool =
     chosen.foldl(false, (found, candidate) => found or candidate == creature)
+
+  // The creatures a lasting spell keeps protected for its later saves: the
+  // chosen ones that its casting affected.
+  pure def protectedForLaterSaves(cast: SaveCast, chosen: List[str]): Set[str] =
+    cast.affected.filter(creature => isProtected(chosen, creature))
 
   // A protected creature succeeds without rolling; another keeps its roll.
   pure def saveSucceeds(chosen: List[str], creature: str, rolledSuccess: bool): bool =

@@ -10,7 +10,7 @@ import * as Result from "effect/Result";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-insect-plague-area-hazard
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-cloudkill-area-hazard
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-magical-darkness-point-origin
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-heightened-save-disadvantage
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-heightened-save-disadvantage unit-feature.spell-save-protected-creatures
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.FOG_CLOUD_OBSCUREMENT_LIFECYCLE BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE
@@ -1418,6 +1418,7 @@ export function resolveDirectionalPersistentAreaSpellAct(input: {
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
     storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -1535,6 +1536,8 @@ export function resolveDirectionalPersistentAreaSpellAct(input: {
         invocation: input.invocation,
         heightenedSpellTargetId:
           metamagicSelections.heightenedSpellTargetId ?? null,
+        featureProtectedTargetIds:
+          metamagicSelections.featureProtectedTargetIds,
       }),
   });
 }

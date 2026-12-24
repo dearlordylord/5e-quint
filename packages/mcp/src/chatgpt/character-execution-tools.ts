@@ -363,6 +363,16 @@ export const CHATGPT_CHARACTER_EXECUTION_TOOLS = {
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     handle: (root, args) => applyCharacterSessionOperation(root, args),
   }),
+  spend_limited_use: defineChatGptStatefulTool({
+    name: "spend_limited_use",
+    selection: { family: "characterMutations", operation: "spendLimitedUse" },
+    schema: Schema.Struct({
+      characterId: CharacterSheetIdSchema,
+      operation: CHARACTER_SESSION_OPERATION_SCHEMAS.spendLimitedUse,
+    }),
+    annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
+    handle: (root, args) => applyCharacterSessionOperation(root, args),
+  }),
   use_monk_uncanny_metabolism_when_rolling_initiative:
     defineChatGptStatefulTool({
       name: "use_monk_uncanny_metabolism_when_rolling_initiative",

@@ -25,6 +25,7 @@ import {
   type CharacterBuild,
   type CharacterBuildWarlockEldritchInvocationSelectionInput,
   type CharacterDraft,
+  type CharacterProgression,
   type CreationFill,
   type CreationHole,
   type UnitCatalog,
@@ -155,13 +156,16 @@ function preferences(
 
 function warlockCreationInput(input: {
   readonly level: number;
+  /** The classes the character takes, when it isn't a Warlock alone. */
+  readonly progression?: CharacterProgression;
   readonly decisions: WarlockDecisions;
   readonly unitLibrary?: UnitCatalog;
   readonly onHole?: (hole: CreationHole) => CreationFill | undefined;
 }) {
   const library = input.unitLibrary ?? unitLibrary;
   const classPath = progressionFillClassPath(
-    testProgression(library, warlockClassUnitId, input.level),
+    input.progression ??
+      testProgression(library, warlockClassUnitId, input.level),
   );
   const preferredOptionIdsBySource = preferences(input.decisions);
   return {
@@ -234,8 +238,13 @@ function isInvocationHole(hole: CreationHole): boolean {
 function draftAskingOnlyInvocations(
   level: number,
   decisions: WarlockDecisions,
+  progression?: CharacterProgression,
 ) {
-  const creation = warlockCreationInput({ level, decisions });
+  const creation = warlockCreationInput({
+    level,
+    decisions,
+    ...(progression === undefined ? {} : { progression }),
+  });
   let draft = createCharacterDraft({
     unitLibrary,
     draftId: characterDraftId(creation.draftId),
@@ -658,6 +667,48 @@ describe("Warlock creation Eldritch Invocations", () => {
         optionId: "repelling_blast:true_strike",
         label: "Repelling Blast (True Strike)",
       },
+    ]);
+  });
+
+  test("ties a Repeatable invocation only to the Warlock's own cantrips, not another class's", () => {
+    // SRD 5.2.1 classes.md:9040, Agonizing Blast: "Choose one of your known
+    // Warlock cantrips that deals damage."
+    const sorcererOne = testProgression(
+      unitLibrary,
+      unitId("class_sorcerer"),
+      1,
+    );
+    const warlockFour = testProgression(unitLibrary, warlockClassUnitId, 4);
+    const { options } = openInvocationHole(
+      draftAskingOnlyInvocations(
+        4,
+        {
+          [sourceKey(unitId("class_sorcerer"), CLASS_CANTRIP_CHOICE_KEY)]: [
+            "fire_bolt",
+            "ray_of_frost",
+            "acid_splash",
+            "light",
+          ],
+          [cantripsKey]: ["eldritch_blast", "mage_hand", "minor_illusion"],
+        },
+        {
+          startingClass: sorcererOne.startingClass,
+          advancements: [
+            ...warlockFour.advancements,
+            ...warlockFour.advancements.slice(0, 1),
+          ],
+        },
+      ),
+    );
+
+    expect(
+      options
+        .map(({ optionId }) => optionId)
+        .filter((optionId) => optionId.includes(":")),
+    ).toEqual([
+      "agonizing_blast:eldritch_blast",
+      "eldritch_spear:eldritch_blast",
+      "repelling_blast:eldritch_blast",
     ]);
   });
 

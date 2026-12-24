@@ -112,6 +112,7 @@ import {
   characterWeaponAttackDeliveryOptions,
   attackCanCarryKnockOutChoice,
   attackDamageComponents,
+  statBlockUnarmedStrikeDamageTypeOptions,
   unarmedStrikeDamageTypeOptions,
   weaponAttackDamageExpression,
 } from "./statblock-attacks.ts";
@@ -128,7 +129,10 @@ import {
 import { activeSelfTransformationNaturalWeaponsEffect } from "./spells-active-effects.ts";
 import { scoreModifier } from "./domain-helpers.ts";
 import { statBlockAttackActionOptions } from "./statblock.ts";
-import { statBlockProcedureResourcesAvailable } from "../stat-block-execution-state.ts";
+import {
+  statBlockProcedureBinding,
+  statBlockProcedureResourcesAvailable,
+} from "../stat-block-execution-state.ts";
 import {
   acceptedAttackAmmunitionWasSpent,
   ammunitionForAttackIsReady,
@@ -610,13 +614,24 @@ function attackActionOptions(
     const wildShape = activeDruidWildShape(state, actor);
     if (wildShape !== null) {
       return [
-        ...statBlockAttackActionOptions(wildShape.admission.execution).filter(
-          (option) =>
+        ...statBlockAttackActionOptions(wildShape.admission.execution)
+          .filter((option) =>
             statBlockProcedureResourcesAvailable(
               wildShape.admission.execution,
               option.procedureRef,
             ),
-        ),
+          )
+          .flatMap((option) =>
+            statBlockProcedureBinding(
+              wildShape.admission.execution,
+              option.procedureRef,
+            )?.procedure.kind === "unarmedStrike"
+              ? statBlockUnarmedStrikeDamageTypeOptions(
+                  option,
+                  actor.origin.unarmedStrike.alternateDamageType,
+                )
+              : [option],
+          ),
         ...wildShapeWornWeaponAttackOptions(state, actor, wildShape.effect),
       ].filter(ammunitionReady);
     }

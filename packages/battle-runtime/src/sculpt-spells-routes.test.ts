@@ -3,7 +3,12 @@
 // rules-glossary.md "Ready [Action]": "When you Ready a spell, you cast it as
 // normal (expending any resources used to cast it) but hold its energy, which
 // you release with your Reaction when the trigger occurs."
-import { classLevel, movementFeet, resourceCount } from "@dnd/shared/types";
+import {
+  classLevel,
+  movementFeet,
+  resourceCount,
+  type MovementFeet,
+} from "@dnd/shared/types";
 import {
   statBlockId,
   unitId as parseSharedUnitId,
@@ -22,7 +27,19 @@ import type {
   BattleState,
 } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
+import type { ObserverSightLineFacts } from "./battle-reducer/observer-sight.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { battleTable } from "./battle-table.test-support.ts";
 import {
+  at,
+  DARK,
+  senseUnitRefs,
+  SIGHT_CASES,
+  withSightConditions,
+  type SightCase,
+} from "./creature-sight-cases.test-support.ts";
+import {
+  battleProcedureExecutionRefForSpellHoleForTest,
   battleResolutionHolesForTest,
   characterBattleFeatureInitForTest,
   characterSeed,
@@ -38,7 +55,9 @@ import {
   resolveBattleSubject,
   savingThrowOutcomeFill,
   secondSkeletonId,
+  skeletonCreatureInit,
   skeletonId,
+  spellRecord,
   spellTargetAllocationFill,
   statBlockCatalog,
   statBlockCreatureInit,
@@ -46,7 +65,9 @@ import {
   targetFill,
   unitLibrary,
   wizardId,
+  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import {
   battleTablePositionId,
   combatantId,
@@ -64,8 +85,14 @@ import {
 } from "./sculpt-spells.test-support.ts";
 import {
   gustOfWindAreaId,
+  gustOfWindEastDirectionId,
   gustOfWindNorthDirectionId,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import {
+  bonusSpellAct,
+  directionalPersistentAreaDirectionChangeAct,
+  directionalPersistentAreaDirectionChoiceFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 
 // Burning Hands' 3d6 at level 1, and what a success leaves of its 9.
 const BURNING_HANDS_ROLL = [[4, 3, 2]] as const;
@@ -105,14 +132,15 @@ function resolvedSpell(
   ).state;
 }
 
-/** The Evoker Readies Burning Hands, then its turn ends. */
-function withReadiedBurningHands(session: EvokerSession): BattleState {
-  const cast = castAct(session, "burning_hands", 1).subject;
-  if (cast.tag !== "actionSpell") throw new Error("Expected an action spell.");
+/** The Evoker Readies the spell, then its turn ends. */
+function withReadied(...cast: Parameters<typeof castAct>): BattleState {
+  const [{ state }] = cast;
+  const { subject } = castAct(...cast);
+  if (subject.tag !== "actionSpell") throw new Error("Expected a spell.");
   const readied = requireResolved(
     resolveBattleSubject({
-      state: session.state,
-      subject: { ...cast, mode: { tag: "ready", trigger: "attackHit" } },
+      state,
+      subject: { ...subject, mode: { tag: "ready", trigger: "attackHit" } },
       fills: [],
     }),
   ).state;
@@ -153,7 +181,7 @@ describe("Sculpt Spells asks for the choice before any save", () => {
   );
 
   test("a Readied Burning Hands asks as it is released, and spares the ally", () => {
-    const state = withReadiedBurningHands(evokerBattle());
+    const state = withReadied(evokerBattle(), "burning_hands", 1);
     const act = releaseAct(state);
     expect(labels(act.initialHoles)).toEqual([PROTECTED_CREATURES_LABEL]);
     expect(act.initialHoles).toEqual(asked(state, act.subject));
@@ -249,15 +277,243 @@ describe("Sculpt Spells asks for the choice before any save", () => {
   });
 });
 
+// classes.md:11534, Sculpt Spells: "When you cast an Evocation spell that
+// affects other creatures that you can see, you can choose a number of them".
+describe('Sculpt Spells chooses from "other creatures that you can see"', () => {
+  type Conditions = Pick<SightCase, "blinded" | "targetInvisible" | "sense">;
+
+  /** The Evoker's battle under the case's conditions on it and a creature. */
+  const battleWith = (sightCase: Conditions, targetId: CombatantId) =>
+    withSightConditions(
+      evokerBattle({
+        evoker: {
+          characterUnitRefs: [
+            sculptSpellsUnitRef(),
+            ...senseUnitRefs(sightCase.sense, "wizard"),
+          ],
+        },
+      }),
+      sightCase,
+      { observerId: wizardId, targetId },
+    );
+
+  /** The spell's questions once these answers are in, as a host is asked them. */
+  const askedAtTheTable = (
+    session: EvokerSession,
+    subject: BattleSubject,
+    fills: readonly BattleFill[] = [],
+  ) => {
+    const table = battleTable(session);
+    const frontier = table.answer(subject, ...fills);
+    if (frontier.kind !== "holes") throw new Error("Expected questions.");
+    return { table, holes: frontier.holes };
+  };
+
+  const offersProtection = (holes: readonly BattleHole[]) =>
+    labels(holes).includes(PROTECTED_CREATURES_LABEL);
+
+  // The reducer is told the caster's senses; discovery isn't yet (A164).
+  test.each(SIGHT_CASES)("$name", (sightCase) => {
+    const session = battleWith(sightCase, fighterId);
+    const { subject } = castAct(session, "burning_hands", 1);
+    const { table, holes } = askedAtTheTable(session, subject);
+    if (sightCase.blinded === true && sightCase.needs === false) {
+      expect(holes.map(({ kind }) => kind)).toEqual(["savingThrowOutcome"]);
+      return;
+    }
+    const hole = protectedCreaturesHole(holes);
+    expect(hole.choices.includes(fighterId)).toBe(sightCase.needs !== false);
+    if (sightCase.needs === false) return;
+    // Blinding the caster puts every other creature beyond its normal sight.
+    const needed = sightCase.blinded === true ? hole.choices : [fighterId];
+    expect(hole.targetSightRequest).toEqual({
+      kind: "actorSeesTarget",
+      actorId: wizardId,
+      sightFactsRequiredFor: sightCase.needs === "required" ? needed : [],
+    });
+    const answer = table.tryAnswer(
+      subject,
+      protectedCreaturesFill(hole, [fighterId], sightCase.sightFacts),
+    );
+    expect(
+      answer.tag === "invalid" ? answer.resolution.message : undefined,
+    ).toBe(
+      sightCase.refused &&
+        {
+          factsMissing: `${fighterId}: Whether the caster sees it depends on a special sense: supply distanceFeet and targetSightFacts on its spellTarget entry.`,
+          notSeen: `${fighterId}: The user can't see the target.`,
+        }[sightCase.refused],
+    );
+  });
+
+  test("another caster's sight of a creature isn't the Evoker's", () => {
+    const session = evokerBattle();
+    const { subject } = castAct(session, "burning_hands", 1);
+    const { table, holes } = askedAtTheTable(session, subject);
+    const dark = protectedCreaturesFill(
+      protectedCreaturesHole(holes),
+      [fighterId],
+      at(30, DARK),
+    );
+    expect(table.tryAnswer(subject, dark).tag).toBe("invalid");
+    expect(
+      table.tryAnswer(subject, {
+        ...dark,
+        spatialFacts: dark.spatialFacts?.map((fact) => ({
+          ...fact,
+          casterId: skeletonId,
+        })),
+      }).tag,
+    ).toBe("needsHoles");
+  });
+
+  /** What Sacred Flame asks after its target. */
+  const askedAtTheSkeleton = (sightCase: Conditions) => {
+    const session = battleWith(sightCase, skeletonId);
+    const { subject, initialHoles } = castAct(session, "sacred_flame", null);
+    const [target] = initialHoles;
+    if (target?.kind !== "targetChoice") throw new Error("Expected a target.");
+    return askedAtTheTable(session, subject, [targetFill(target, skeletonId)])
+      .holes;
+  };
+
+  test.each<Conditions & { readonly name: string }>([
+    { name: "a Blinded Evoker", blinded: true },
+    { name: "an Invisible target", targetInvisible: true },
+  ])("Sacred Flame asks nobody to be spared for $name", (sightCase) => {
+    expect(askedAtTheSkeleton(sightCase).map(({ kind }) => kind)).toEqual([
+      "savingThrowOutcome",
+    ]);
+  });
+
+  test.each<Conditions & { readonly name: string }>([
+    { name: "Blinded with Blindsight", blinded: true, sense: "blindsight" },
+    {
+      name: "Invisible target with Truesight",
+      targetInvisible: true,
+      sense: "truesight",
+    },
+  ])("Sacred Flame asks the table to place its target: $name", (sightCase) => {
+    expect(protectedCreaturesHole(askedAtTheSkeleton(sightCase))).toMatchObject(
+      {
+        choices: [skeletonId],
+        maxTargets: 1,
+        targetSightRequest: { sightFactsRequiredFor: [skeletonId] },
+      },
+    );
+  });
+
+  test("a Readied Burning Hands counts sight as it is released", () => {
+    const readied = withReadied(evokerBattle(), "burning_hands", 1);
+    const blinded = withSightConditions(
+      battleRuntimeSessionForTest({ ...evokerBattle(), state: readied }),
+      { blinded: true },
+      { observerId: wizardId, targetId: fighterId },
+    ).state;
+    expect(offersProtection(releaseAct(readied).initialHoles)).toBe(true);
+    const act = releaseAct(blinded);
+    expect(offersProtection(act.initialHoles)).toBe(false);
+    expect(act.initialHoles).toEqual(asked(blinded, act.subject));
+  });
+
+  /** Protects the ally, with what the table says about the caster's sight of it. */
+  const protectingAlly = (
+    session: EvokerSession,
+    sight: {
+      readonly distanceFeet?: MovementFeet;
+      readonly targetSightFacts?: ObserverSightLineFacts;
+    },
+  ) => {
+    const { subject } = castAct(session, "burning_hands", 1);
+    const hole = protectedCreaturesHole(
+      castAct(evokerBattle(), "burning_hands", 1).initialHoles,
+    );
+    return resolveBattleSubject({
+      state: session.state,
+      subject,
+      fills: [
+        {
+          kind: "spellTargetList",
+          holeId: hole.holeId,
+          value: { targetIds: [fighterId] },
+          spatialFacts: [
+            {
+              kind: "spellTarget",
+              casterId: wizardId,
+              targetId: fighterId,
+              sourceProcedureRef:
+                battleProcedureExecutionRefForSpellHoleForTest(hole),
+              ...sight,
+            },
+          ],
+        },
+      ],
+    });
+  };
+
+  test("a Blinded Evoker can see no other creature, so it isn't asked", () => {
+    const session = evokerBattle({ evoker: { conditions: ["blinded"] } });
+    const { subject, initialHoles } = castAct(session, "burning_hands", 1);
+    expect(initialHoles.map(({ kind }) => kind)).toEqual([
+      "savingThrowOutcome",
+    ]);
+    expect(initialHoles).toEqual(asked(session.state, subject));
+    expect(protectingAlly(session, {})).toMatchObject({
+      tag: "invalid",
+      message:
+        "Protected creatures require a caster feature that protects creatures from this spell's save, and another creature the spell can affect that the caster could see.",
+    });
+  });
+
+  test("an Invisible ally isn't a creature the Evoker can see; the Skeletons are", () => {
+    const session = evokerBattle({ ally: { conditions: ["invisible"] } });
+    expect(
+      protectedCreaturesHole(castAct(session, "burning_hands", 1).initialHoles)
+        .choices,
+    ).toEqual([skeletonId, secondSkeletonId]);
+    expect(protectingAlly(session, {})).toMatchObject({
+      tag: "invalid",
+      message: `Choose 0 to 2 different creatures from: ${skeletonId}, ${secondSkeletonId}.`,
+    });
+  });
+
+  test("the table's sight facts can say the Evoker can't see a creature it was offered", () => {
+    const session = evokerBattle();
+    const fog = { hasSightLine: false, illumination: "brightLight" } as const;
+    expect(
+      protectingAlly(session, {
+        distanceFeet: movementFeet(10),
+        targetSightFacts: fog,
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: `${fighterId}: The user can't see the target.`,
+    });
+    expect(protectingAlly(session, { targetSightFacts: fog })).toMatchObject({
+      tag: "invalid",
+      message: `${fighterId}: sight facts for a protected creature need its distanceFeet.`,
+    });
+    const seen = protectingAlly(session, {
+      distanceFeet: movementFeet(10),
+      targetSightFacts: { hasSightLine: true, illumination: "brightLight" },
+    });
+    expect(
+      requireHole(seen, "savingThrowOutcome").targetAutomaticSuccesses,
+    ).toEqual([fighterId]);
+  });
+});
+
 describe("Sculpt Spells beside other rules", () => {
   /** An Evoker 6 / Sorcerer 3 that knows one Metamagic option. */
   function evokerSorcerer(
     option: NonNullable<
       Parameters<typeof characterSeed>[0]["metamagic"]
     >["knownOptions"][number],
+    evoker: Partial<Parameters<typeof characterSeed>[0]> = {},
   ) {
     return evokerBattle({
       evoker: {
+        ...evoker,
         classLevels: [
           { className: "wizard", level: 6 },
           { className: "sorcerer", level: 3 },
@@ -319,6 +575,28 @@ describe("Sculpt Spells beside other rules", () => {
     expect(damageTaken(state, after, fighterId)).toBe(0);
     expect(damageTaken(state, after, skeletonId)).toBe(0);
     expect(damageTaken(state, after, secondSkeletonId)).toBe(HALF);
+  });
+
+  // spells.md, Careful Spell: "choose a number of those creatures up to your
+  // Charisma modifier" asks for no sight.
+  test("a Blinded caster's Careful Spell still offers every creature, and Sculpt Spells isn't asked", () => {
+    const session = evokerSorcerer(
+      {
+        effectKind: "saving_throw_protection",
+        stackingMode: "one_per_spell",
+        sorceryPointCost: resourceCount(1),
+      },
+      { conditions: ["blinded"] },
+    );
+    const { initialHoles } = castAct(session, "burning_hands", 1, true);
+    expect(labels(initialHoles)).toEqual([
+      "Spell Careful Spell protected targets",
+    ]);
+    const [careful] = initialHoles;
+    expect(careful).toMatchObject({
+      choices: [fighterId, skeletonId, secondSkeletonId],
+    });
+    expect(careful).not.toHaveProperty("targetSightRequest");
   });
 
   test("the table is asked about the creatures that roll, not the protected ones", () => {
@@ -505,4 +783,309 @@ test("a spell without a save refuses a choice of protected creatures", () => {
       message: "Spell target list does not match this spell act.",
     });
   }
+});
+
+describe("Sculpt Spells beyond the cast's own area save", () => {
+  /** What Sacred Flame asks, cast or released at one target. */
+  function sacredFlame(
+    state: BattleState,
+    act: Pick<ReturnType<typeof castAct>, "subject" | "initialHoles">,
+    targetId: CombatantId = skeletonId,
+  ) {
+    const { subject, initialHoles } = act;
+    // A choice asked beside the target could name creatures it can't affect.
+    expect(initialHoles.map(({ kind }) => kind)).toEqual(["targetChoice"]);
+    const [target] = initialHoles;
+    if (target?.kind !== "targetChoice") throw new Error("Expected a target.");
+    const aimed = targetFill(target, targetId);
+    const answers = (...fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state, subject, fills: [aimed, ...fills] });
+    return { answers, asks: () => asked(state, subject, [aimed]) };
+  }
+
+  /** The target is spared, and no other creature can be chosen. */
+  function expectOnlyTheTargetCanBeSpared(
+    state: BattleState,
+    { answers, asks }: ReturnType<typeof sacredFlame>,
+  ) {
+    expect(labels(asks())).toEqual([PROTECTED_CREATURES_LABEL]);
+    const hole = protectedCreaturesHole(asks());
+    expect(hole).toMatchObject({
+      minTargets: 0,
+      maxTargets: 1,
+      choices: [skeletonId],
+    });
+    expect(answers(protectedCreaturesFill(hole, [fighterId]))).toMatchObject({
+      tag: "invalid",
+      message: `Choose 0 to 1 different creatures from: ${skeletonId}.`,
+    });
+
+    const protection = protectedCreaturesFill(hole, [skeletonId]);
+    const save = requireHole(answers(protection), "savingThrowOutcome");
+    expect(save.targetAutomaticSuccesses).toEqual([skeletonId]);
+    const spared = requireResolved(
+      answers(
+        protection,
+        savingThrowOutcomeFill(save, [
+          { targetId: skeletonId, succeeded: true, withoutRoll: true },
+        ]),
+      ),
+    );
+    expect(damageTaken(state, spared.state, skeletonId)).toBe(0);
+  }
+
+  test("Sacred Flame asks after its target whether to spare that creature", () => {
+    const session = evokerBattle();
+    const { state } = session;
+    const flame = sacredFlame(state, castAct(session, "sacred_flame", null));
+    expectOnlyTheTargetCanBeSpared(state, flame);
+
+    const nobody = protectedCreaturesFill(
+      protectedCreaturesHole(flame.asks()),
+      [],
+    );
+    const save = requireHole(flame.answers(nobody), "savingThrowOutcome");
+    expect(save.targetAutomaticSuccesses).toBeUndefined();
+    expect(
+      requireHole(
+        flame.answers(
+          nobody,
+          savingThrowOutcomeFill(save, [
+            { targetId: skeletonId, succeeded: false, naturalD20: 2 },
+          ]),
+        ),
+        "rolledDice",
+      ),
+    ).toBeDefined();
+  });
+
+  test("a Readied Sacred Flame asks the same as it is released", () => {
+    const state = withReadied(evokerBattle(), "sacred_flame", null);
+    expectOnlyTheTargetCanBeSpared(
+      state,
+      sacredFlame(state, releaseAct(state)),
+    );
+  });
+
+  test("Sacred Flame at its own caster asks for no protected creature", () => {
+    const session = evokerBattle();
+    const flame = sacredFlame(
+      session.state,
+      castAct(session, "sacred_flame", null),
+      wizardId,
+    );
+    expect(flame.asks().map(({ kind }) => kind)).toEqual([
+      "savingThrowOutcome",
+    ]);
+  });
+
+  test("a Sacred Flame that Sanctuary moves asks about its new target", () => {
+    const wardedId = combatantId("warded");
+    const session = evokerBattle({
+      enemies: [
+        characterSeed({
+          combatantId: wardedId,
+          displayName: "Warded",
+          initiative: 25,
+          attack: null,
+          classLevels: [{ className: "wizard", level: 1 }],
+          spellcasting: wizardSpellcasting({
+            preparedSpells: [spellRecord("sanctuary")],
+            spellSlots: [{ spellLevel: 1, count: 1 }],
+          }),
+        }),
+        skeletonCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const sanctuary = bonusSpellAct({ session, spellId: "sanctuary" });
+    const ward = sanctuary.initialHoles.find(
+      ({ kind }) => kind === "spellTargetList",
+    );
+    if (ward?.kind !== "spellTargetList") throw new Error("Expected a ward.");
+    const warded = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: sanctuary.subject,
+        fills: [spellTargetListFillForTest(ward, wardedId, wardedId)],
+      }),
+    ).state;
+    const { state } = requireResolved(
+      endTurn({ state: warded, actorId: wardedId }),
+    );
+    const act = castAct(
+      battleRuntimeSessionForTest({ ...session, state }),
+      "sacred_flame",
+      null,
+    );
+    const { answers } = sacredFlame(state, act, wardedId);
+    const wardSave = requireHole(answers(), "targetingSaveInterdictionOutcome");
+    const [target] = act.initialHoles;
+    if (target?.kind !== "targetChoice") throw new Error("Expected a target.");
+    const moved = answers({
+      kind: "targetingSaveInterdictionOutcome",
+      holeId: wardSave.holeId,
+      value: {
+        succeeded: false,
+        withoutRoll: true,
+        failedOutcome: {
+          kind: "newTarget",
+          targetId: skeletonId,
+          replacementTargetKind: wardSave.replacementTargetKind,
+          spatialFacts: targetFill(target, skeletonId).spatialFacts ?? [],
+        },
+      },
+    });
+    expect(
+      protectedCreaturesHole(
+        battleResolutionHolesForTest(requireNeedsHoles(moved)),
+      ).choices,
+    ).toEqual([skeletonId]);
+  });
+
+  test("a creature protected from Gust of Wind succeeds on its later Line saves without rolling", () => {
+    const session = evokerBattle();
+    const act = castAct(session, "gust_of_wind", 2);
+    const protection = protectedCreaturesFill(
+      protectedCreaturesHole(act.initialHoles),
+      [fighterId, secondSkeletonId],
+    );
+    const save = requireHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [protection],
+      }),
+      "savingThrowOutcome",
+    );
+    const rolled = savingThrowOutcomeFill(save, [
+      { targetId: fighterId, succeeded: true, withoutRoll: true },
+      { targetId: skeletonId, succeeded: true, naturalD20: 18 },
+    ]);
+    const cast = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          protection,
+          {
+            ...rolled,
+            value: {
+              ...rolled.value,
+              area: {
+                kind: "directionalPersistentAreaArea",
+                areaId: gustOfWindAreaId,
+                directionId: gustOfWindNorthDirectionId,
+                originAnchorId: wizardId,
+                affectedTargetIds: [fighterId, skeletonId],
+                creaturePushes: [],
+              },
+            },
+          },
+        ],
+      }),
+    ).state;
+    // The second Skeleton is outside the Line: protecting it did nothing.
+    expect(
+      cast.combatants
+        .get(wizardId)
+        ?.activeEffects.flatMap((effect) =>
+          effect.kind === "directionalPersistentArea"
+            ? [effect.featureProtectedTargetIds]
+            : [],
+        ),
+    ).toEqual([[fighterId]]);
+    const lineSave = (state: BattleState) => {
+      const act = discoverBattleActCandidates(state).find(
+        ({ subject }) =>
+          subject.tag === "runtimeCommand" &&
+          subject.command === "directionalPersistentAreaSave",
+      );
+      const hole = act?.initialHoles.find(
+        (candidate) => candidate.kind === "savingThrowOutcome",
+      );
+      if (act === undefined || hole?.kind !== "savingThrowOutcome") {
+        throw new Error("Expected the Line save.");
+      }
+      return { act, hole };
+    };
+
+    // The Skeleton (initiative 10) acts next, then the ally (initiative 9).
+    const skeletonTurn = requireResolved(
+      endTurn({ state: cast, actorId: wizardId }),
+    ).state;
+    expect(
+      lineSave(skeletonTurn).hole.targetAutomaticSuccesses,
+    ).toBeUndefined();
+    const allyTurn = requireResolved(
+      endTurn({ state: skeletonTurn, actorId: skeletonId }),
+    ).state;
+    const ally = lineSave(allyTurn);
+    expect(ally.hole.targetAutomaticSuccesses).toEqual([fighterId]);
+    const answer = (
+      outcome: Parameters<typeof savingThrowOutcomeFill>[1][number],
+    ) => {
+      const fill = savingThrowOutcomeFill(ally.hole, [outcome]);
+      return resolveBattleSubject({
+        state: allyTurn,
+        subject: ally.act.subject,
+        fills: [
+          {
+            ...fill,
+            value: {
+              ...fill.value,
+              area: {
+                kind: "directionalPersistentAreaArea",
+                areaId: gustOfWindAreaId,
+                directionId: gustOfWindNorthDirectionId,
+                originAnchorId: wizardId,
+                affectedTargetIds: [fighterId],
+                creaturePushes: [],
+              },
+            },
+          },
+        ],
+      });
+    };
+    expect(
+      answer({ targetId: fighterId, succeeded: true, naturalD20: 15 }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
+    });
+    const saved = requireResolved(
+      answer({ targetId: fighterId, succeeded: true, withoutRoll: true }),
+    ).state;
+
+    // The Line keeps the choice when its caster turns it.
+    const evokerTurn = requireResolved(
+      endTurn({ state: saved, actorId: secondSkeletonId }),
+    ).state;
+    const turn = directionalPersistentAreaDirectionChangeAct(
+      evokerTurn,
+      wizardId,
+    );
+    const direction = requireHole(
+      resolveBattleSubject({
+        state: evokerTurn,
+        subject: turn.subject,
+        fills: [],
+      }),
+      "directionalPersistentAreaDirectionChoice",
+    );
+    const turned = requireResolved(
+      resolveBattleSubject({
+        state: evokerTurn,
+        subject: turn.subject,
+        fills: [directionalPersistentAreaDirectionChoiceFill(direction)],
+      }),
+    ).state;
+    const nextAllyTurn = [wizardId, skeletonId].reduce(
+      (state, actorId) => requireResolved(endTurn({ state, actorId })).state,
+      turned,
+    );
+    expect(lineSave(nextAllyTurn).hole).toMatchObject({
+      directionalPersistentArea: { directionId: gustOfWindEastDirectionId },
+      targetAutomaticSuccesses: [fighterId],
+    });
+  });
 });

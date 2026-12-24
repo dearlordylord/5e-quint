@@ -3210,28 +3210,55 @@ caster may choose none. A protected creature succeeds without rolling, even
 where a condition would fail the save for it, as A75 reads Careful Spell, and
 takes no damage where a success halves it. One that Careful Spell protects too
 is protected once. A creature in an Antimagic Field can't be chosen, since the
-spell can't affect it. The runtime has no sight check, so the table offers only
-creatures the caster can see, as it does for Careful Spell.
+spell can't affect it.
 
-The choice comes before the save, and so before the table says which creatures
+Only creatures the caster can see can be chosen, by the shared sight decision
+of A106 with the caster's own senses: with Darkvision it can protect an ally in
+the dark. Before the table places them, the choice leaves out a creature no
+place could let the caster see, such as an Invisible ally. With nobody left to
+choose there is no question: for a Blinded Evoker, or when a single-target
+spell's target is one the Evoker can't see. The table's sight facts on a chosen
+creature's `spellTarget` entry, with the Evoker as its caster, can rule it out
+too, and the question names the creatures that only those facts can settle.
+Sight counts when the question is asked, as the spell is cast or released, and
+not at a later save. Careful Spell asks for no sight: it still offers every
+creature the spell can affect.
+
+**Gap:** an area spell's opening question, as the battle lists the cast or the
+release, doesn't count Blindsight or Truesight. It can leave out a creature that
+only such a sense shows, or not be asked. The cast itself counts them: it accepts
+that creature, and asks for the choice even after the save. A creature whose
+rolled save was already given then can't be protected.
+
+An area spell asks before the save, and so before the table says which creatures
 the spell affects. A protected creature the save outcome doesn't name wasn't
 affected: protecting it did nothing, the choice isn't made again, and the cast
 goes on. The choices of Careful Spell and Heightened Spell read the same, and
-the Sorcery Points stay spent. Only Heightened Spell's can count later: its
+the Sorcery Points stay spent. Heightened Spell's choice can count later: its
 target still has Disadvantage on its later saves against that Grease or Gust of
-Wind. When Sculpt Spells asks:
+Wind. So can Sculpt Spells' choice, for Gust of Wind (below). When Sculpt
+Spells asks:
 
 - an Evocation spell whose casting makes the creatures in its area save asks as
   it is cast: Burning Hands, Fireball, Faerie Fire, Gust of Wind;
+- a single-target Evocation spell, Sacred Flame for one, asks after its target.
+  That is the one creature it affects, so it is the only choice: the caster may
+  spare the creature it aims at. The feature protects "other creatures", so a
+  caster that aims at itself isn't asked;
+- Gust of Wind keeps the choice for the later saves of its Line: a protected
+  creature that the cast affected succeeds without rolling when it ends a turn
+  in the Line, also after the Line changed direction. One the cast didn't affect
+  stays unprotected, and rolls. Careful Spell covers only the save of the cast:
+  it says "its saving throw against the spell", and Sculpt Spells "their saving
+  throws against the spell";
 - a Readied one asks as it is released, when its caster takes the Reaction and
   the creatures it affects are known;
 - one stored in a glyph never asks: it affected no creature when it was cast,
   and as it takes effect nobody casts it.
 
 The feature covers these saves too, but they offer no choice yet: the save as a
-Wall of Fire, a Wind Wall or a Moonbeam appears; a lasting spell's later saves,
-so a creature protected from Gust of Wind still rolls when it ends its turn in
-the Line; and the save of a spell with a single target.
+Wall of Fire, a Wind Wall or a Moonbeam appears, and their later saves; Hellish
+Rebuke's save, cast as a Reaction; and Searing Smite's saves.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Sculpt Spells":
 "When you cast an Evocation spell that affects other creatures that you can
@@ -3249,7 +3276,8 @@ has no immediate effect when cast in this way."
 
 [Choice](packages/battle-runtime/src/battle-reducer/spell-save-protected-creatures.ts) ·
 [Routes](packages/battle-runtime/src/battle-reducer/saving-throw-metamagic-holes.ts) ·
-[Save](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts).
+[Save](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts) ·
+[Sight](packages/battle-runtime/src/battle-reducer/visible-creature-choice.ts).
 
 ## A165: The damage type of an Empowered Strike is chosen when the attack is declared
 
@@ -3297,6 +3325,59 @@ one. The limit is on what a creature does on its turn, so the model counts it.
 
 [Limit](packages/battle-runtime/src/battle-reducer/turn-action-bar.ts) ·
 [Conditions](packages/battle-runtime/src/battle-reducer/combatant-conditions.ts).
+
+## A178: A limited use spent outside a battle keeps only its Temporary Hit Points
+
+**Assumption:** Outside a battle, the Character Sheet spends one use of a
+limited-use feature that a character uses on itself with a Bonus Action and whose
+other effects the table tracks: Rage, Innate Sorcery, Adrenaline Rush, Draconic
+Flight and Large Form. The use stays spent until the rest that restores it, and
+the next battle starts with the uses that are left. Of the benefits, the sheet
+keeps only Temporary Hit Points, which it sets to the higher of the old and the
+new amount. The Resistances, Speeds, size, Advantage and the like, and the Dash
+of Adrenaline Rush, are the table's. A benefit that still lasts doesn't carry
+into a battle: to have it there, start the battle first and use the feature in
+it. The sheet refuses a use the character can't make: none left, Heavy armor for
+Rage, or a character who is Incapacitated or at 0 Hit Points.
+
+These are limits of the sheet, not rules:
+
+- it can't do a feature with a target, a save, a transformation or healing yet
+  (Breath Weapon, Wild Shape, Second Wind). Nothing in the SRD keeps these in a
+  battle;
+- a Sorcerer of level 7 can use Innate Sorcery without a use left for 2 Sorcery
+  Points (Sorcery Incarnate). The sheet refuses that, and says that a battle can;
+- a Berserker of level 6 who enters a Rage loses the Charmed and Frightened
+  conditions (Mindless Rage). The sheet keeps them, and the table removes them;
+- Rage ends Concentration, but a Find Familiar Ritual under way stays on the
+  sheet;
+- it doesn't check that a Goliath has a big enough space for Large Form.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:236`, "Rage": "You can
+enter it as a Bonus Action if you aren't wearing Heavy armor."
+`.references/srd-5.2.1/classes.md:7629`, "Innate Sorcery": "As a Bonus Action,
+you can unleash that magic for 1 minute".
+`.references/srd-5.2.1/character-origins.md:160`, "Draconic Flight": "As a
+Bonus Action, you sprout spectral wings on your back that last for 10 minutes".
+`.references/srd-5.2.1/character-origins.md:275`, "Large Form": "you can change
+your size to Large as a Bonus Action if you're in a big enough space."
+`.references/srd-5.2.1/character-origins.md:317`, "Adrenaline Rush": "You can
+take the Dash action as a Bonus Action. When you do so, you gain a number of
+Temporary Hit Points equal to your Proficiency Bonus."
+`.references/srd-5.2.1/rules-glossary.md:927`, "Incapacitated": "You can't take
+any action, Bonus Action, or Reaction." `.references/srd-5.2.1/classes.md:7710`,
+"Sorcery Incarnate": "If you have no uses of Innate Sorcery left, you can use it
+if you spend 2 Sorcery Points when you take the Bonus Action to activate it."
+`.references/srd-5.2.1/classes.md:361`, "Mindless Rage": "If you're Charmed or
+Frightened when you enter your Rage, the condition ends on you." None of these
+needs a battle, but the sheet has no place for a timed effect outside one, so the
+table keeps it.
+`.references/srd-5.2.1/playing-the-game.md:1262`, "They Don't Stack": "you
+decide whether to keep the ones you have or to gain the new ones." The sheet
+keeps the higher amount, as Tireless does.
+
+[Spend](packages/character-sheet-runtime/src/limited-use-spend.ts) ·
+[Operation](packages/mcp/src/character-session-resource-operation.ts).
 
 ## A179: A Chromatic Orb doesn't have to leap to its caster
 

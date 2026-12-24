@@ -2,6 +2,46 @@
 
 ## 0.2.0 — unreleased
 
+- A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
+  Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
+  SDK, the operation `spendLimitedUse` with the result `limitedUseSpent` over MCP,
+  and the ChatGPT tool `spend_limited_use`. The next battle starts with the uses
+  that are left. The sheet keeps the Temporary Hit Points of Adrenaline Rush, and
+  the table tracks the other benefits. They don't carry into a battle: to have
+  them there, start the battle first and use the feature in it. A use is refused
+  when none is left, in Heavy armor for Rage, and for an Incapacitated character
+  or one at 0 Hit Points. Every other limited use is refused outside a battle,
+  and so is Innate Sorcery for 2 Sorcery Points. A Berserker's Mindless Rage
+  doesn't end the sheet's Charmed or Frightened condition (ASSUMPTIONS A178).
+- Fixed: a Monk with Empowered Strikes in a Wild Shape form had only the
+  form's Bludgeoning Unarmed Strike. Wild Shape keeps class features, so the
+  form's Unarmed Strike now offers Bludgeoning and Force, named "Unarmed Strike
+  (bludgeoning)" and "Unarmed Strike (force)". Its Stat Block attack selection
+  and `action` / `attack` subject carry the chosen `attackDamageType` when there
+  is a choice, as a Flurry of Blows strike does, and are refused without it or
+  with any other type. The `attackTargetDistance` fact of a Stat Block attack
+  takes the same field, and a readied Unarmed Strike keeps the type chosen when
+  it was readied.
+- Breaking: Sculpt Spells now reaches a single-target Evocation save and the
+  later saves of Gust of Wind. An Evoker's Sacred Flame, cast or released after
+  being Readied, asks the same `spellTargetList` hole after its `targetChoice`.
+  The target is the only one of its `choices`, and a client has to answer it, with
+  empty `targetIds` to spare nobody. An Evoker that aims at itself isn't asked.
+  Gust of Wind keeps the protected creatures its cast affected: each one's
+  end-of-turn Line save lists it in `targetAutomaticSuccesses`, and a rolled
+  outcome for it is refused. A protected creature the cast didn't affect stays
+  unprotected. A `directionalPersistentArea` effect has the new required
+  `featureProtectedTargetIds` (ASSUMPTIONS A164).
+- Fixed: Sculpt Spells offers only creatures the Evoker can see, with senses such
+  as Darkvision. An Invisible ally isn't offered. With nobody to choose, the hole
+  isn't asked: for a Blinded Evoker, or for a Sacred Flame at a creature it can't
+  see. The `spellTargetList` hole has a new optional `targetSightRequest` that
+  names the creatures only the table's sight facts can settle; give them as
+  `targetSightFacts` with `distanceFeet` on the creature's `spellTarget` entry,
+  whose `casterId` is the Evoker. Facts that say the Evoker can't see a creature
+  refuse the choice. An area spell's opening hole doesn't count Blindsight or
+  Truesight yet (ASSUMPTIONS A164). Careful Spell still offers every creature the
+  spell can affect.
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as
@@ -135,9 +175,9 @@
   `choices`, a repeated one or too many are refused, and the question stays
   open. A protected creature the spell affects succeeds with
   `withoutRoll: true`, and takes no damage where a success halves it; one the
-  save outcome doesn't name changes nothing. Wall of Fire, Wind Wall, Moonbeam, a lasting
-  spell's later saves and a spell with a single target don't offer the choice
-  yet, and a spell a glyph releases has none (ASSUMPTIONS A164).
+  save outcome doesn't name changes nothing. Wall of Fire, Wind Wall, Moonbeam,
+  Hellish Rebuke and Searing Smite don't offer the choice yet, and a spell a
+  glyph releases has none (ASSUMPTIONS A164).
 - Fixed: a wrong answer to whom Careful Spell protects or Heightened Spell
   hinders was accepted, and then no saving throw report was, so the cast could
   be neither finished nor cancelled. The answer is now refused as it is given,
@@ -184,9 +224,8 @@
   readied attacks have the same choice, made when the attack is declared or
   readied (ASSUMPTIONS A165). A `monkFocusFlurryOfBlowsStrike` subject carries
   `attackDamageType` when there is a choice, and is refused without it; a Monk
-  below level 6 has no choice and leaves it out. The Unarmed Strike of a Wild
-  Shape form doesn't offer it yet. The Unarmed Strike in the battle init can have
-  `alternateDamageType: "force"`. The grant kind is
+  below level 6 has no choice and leaves it out. The Unarmed Strike in the
+  battle init can have `alternateDamageType: "force"`. The grant kind is
   `grant_unarmed_strike_damage_type_choice`.
 - Fixed: a Warlock created at level 7 or 8 now chooses its 6 Eldritch
   Invocations and can gain a level. Before, it got none, and every level gain
@@ -207,7 +246,8 @@
   `eldritchInvocationCreationChoiceOptions` replaces
   `levelOneEldritchInvocationChoiceOptions`; it takes the unit library, the
   Warlock level and the known Warlock cantrips and returns the options of the
-  creation question.
+  creation question. A support profile can't narrow the Eldritch Invocations
+  through `unitOptionIdsByChoiceKey` any more.
 - While a battle with a spellcasting monster waits for an answer, `end_turn`,
   `end_battle` and `list_characters` give their ordinary answers again, no
   longer "MCP operation output projection failed."

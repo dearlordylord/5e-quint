@@ -1075,7 +1075,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
       targetId: CombatantId,
       procedureRef: BattleStatBlockProcedureExecutionRef,
       attackAbility: Schema.optionalKey(Schema.Never),
-      attackDamageType: Schema.optionalKey(Schema.Never),
+      attackDamageType: Schema.optionalKey(DamageTypeSchema),
       attackName: Schema.optionalKey(Schema.Never),
       statBlockDamageSelection: StatBlockAttackDamageSelection,
       statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
@@ -3921,6 +3921,7 @@ const BattleHolePayloadMembers = [
     relationshipFactRequest: Schema.optionalKey(
       BattleSpellTargetListRelationshipFactRequestSchema,
     ),
+    targetSightRequest: Schema.optionalKey(BattleTargetSightRequestSchema),
   }),
   pairedBattleHoleMemberWithFields(
     {

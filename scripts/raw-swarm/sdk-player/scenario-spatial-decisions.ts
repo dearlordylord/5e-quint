@@ -1262,7 +1262,7 @@ function parseOpportunityAttackThreatSelection(
   const attackDamageType = selection.attackDamageType;
   const hasAttackAbility = attackAbility !== undefined;
   const hasAttackDamageType = attackDamageType !== undefined;
-  if (hasAttackAbility !== hasAttackDamageType) {
+  if (hasAttackAbility && !hasAttackDamageType) {
     return undefined;
   }
   if (hasAttackAbility && !isScenarioAttackAbility(attackAbility)) {
@@ -1316,6 +1316,7 @@ function parseOpportunityAttackThreatSelection(
     procedureRef: value.procedureRef,
     statBlockDamageSelection: statBlockDamageSelection.success,
     ...(statBlockAttackType !== undefined ? { statBlockAttackType } : {}),
+    ...(hasAttackDamageType ? { attackDamageType } : {}),
   };
 }
 
