@@ -3018,6 +3018,7 @@ export function applyDirectionalPersistentAreaCastEffect(input: {
     { readonly procedure: "directionalPersistentArea" }
   >;
   readonly heightenedSpellTargetId: CombatantId | null;
+  readonly featureProtectedTargetIds: readonly CombatantId[];
 }): BattleState {
   return battleStateAfterReplacingCasterActiveEffect({
     state: input.state,
@@ -3035,6 +3036,9 @@ export function applyDirectionalPersistentAreaCastEffect(input: {
               kind: "heightenedSpellTargetDisadvantage" as const,
               targetId: input.heightenedSpellTargetId,
             },
+      featureProtectedTargetIds: input.featureProtectedTargetIds.filter(
+        (targetId) => input.area.affectedTargetIds.includes(targetId),
+      ),
       castTurn: {
         actorId: input.actorId,
         round: input.state.initiative.round,

@@ -3212,21 +3212,26 @@ The choice comes before the save, and so before the table says which creatures
 the spell affects. A protected creature the save outcome doesn't name wasn't
 affected: protecting it did nothing, the choice isn't made again, and the cast
 goes on. The choices of Careful Spell and Heightened Spell read the same, and
-the Sorcery Points stay spent. Only Heightened Spell's can count later: its
+the Sorcery Points stay spent. Heightened Spell's choice can count later: its
 target still has Disadvantage on its later saves against that Grease or Gust of
-Wind. When Sculpt Spells asks:
+Wind. So can Sculpt Spells' choice, for Gust of Wind (below). When Sculpt
+Spells asks:
 
 - an Evocation spell whose casting makes the creatures in its area save asks as
   it is cast: Burning Hands, Fireball, Faerie Fire, Gust of Wind;
+- a single-target Evocation spell asks with its target, Sacred Flame for one:
+  the caster may spare even the creature it aims at;
+- Gust of Wind keeps the choice for the later saves of its Line: a protected
+  creature that the cast affected succeeds without rolling when it ends a turn
+  in the Line. One the cast didn't affect stays unprotected, as above;
 - a Readied one asks as it is released, when its caster takes the Reaction and
   the creatures it affects are known;
 - one stored in a glyph never asks: it affected no creature when it was cast,
   and as it takes effect nobody casts it.
 
 The feature covers these saves too, but they offer no choice yet: the save as a
-Wall of Fire, a Wind Wall or a Moonbeam appears; a lasting spell's later saves,
-so a creature protected from Gust of Wind still rolls when it ends its turn in
-the Line; and the save of a spell with a single target.
+Wall of Fire, a Wind Wall or a Moonbeam appears, and their later saves; Hellish
+Rebuke's save, cast as a Reaction; and Searing Smite's saves.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Sculpt Spells":
 "When you cast an Evocation spell that affects other creatures that you can

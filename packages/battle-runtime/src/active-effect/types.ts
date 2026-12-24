@@ -1154,6 +1154,8 @@ export type BattleActiveEffect = (
       readonly areaId: BattleAreaId;
       readonly directionId: BattleLineDirectionId;
       readonly heightenedSpellTargetDisadvantage: AreaSpellEffectHeightenedRepeatSaveRider;
+      /** The creatures the cast affected that a caster feature protects from its saves (Sculpt Spells). */
+      readonly featureProtectedTargetIds: readonly CombatantId[];
       readonly castTurn: BattleTurnAnchor;
       readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
     })

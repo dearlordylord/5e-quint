@@ -65,10 +65,15 @@ export function discoverTargetSavingThrowSpellCastActs(input: {
   readonly additionalHoles?: readonly BattleHole[];
 }): readonly BattleActDiscoveryCandidate[] {
   const additionalHoles = input.additionalHoles ?? [];
+  const featureHoles = savingThrowFeatureProtectionHoles(
+    input.state,
+    input.actorId,
+    input.invocation,
+  );
   const baseCastAct = actionSpellCastCandidate(
     input.actorId,
     input.invocation.sourceProcedureRef,
-    [input.targetHole, ...additionalHoles],
+    [input.targetHole, ...featureHoles, ...additionalHoles],
   );
   return [
     baseCastAct,
@@ -83,6 +88,7 @@ export function discoverTargetSavingThrowSpellCastActs(input: {
           input.invocation,
           applications,
         ),
+        ...featureHoles,
         ...additionalHoles,
       ],
     }),
@@ -150,16 +156,13 @@ export function savingThrowOpeningHoles(
 
 /**
  * The hole a caster feature asks before a cast's save: the creatures it
- * protects from the save (Sculpt Spells). A single-target save has none.
+ * protects from the save (Sculpt Spells), a single target's save included.
  */
-function savingThrowFeatureProtectionHoles(
+export function savingThrowFeatureProtectionHoles(
   state: BattleState,
   actorId: CombatantId,
   invocation: SavingThrowInvocation,
 ): readonly BattleHole[] {
-  if (spellSavingThrowTargeting(invocation).kind === "singleCombatant") {
-    return [];
-  }
   const protection = spellSaveProtectedCreaturesForCast(
     state.combatants.get(actorId),
     invocation,

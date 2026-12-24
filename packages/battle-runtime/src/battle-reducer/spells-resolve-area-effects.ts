@@ -1535,6 +1535,8 @@ export function resolveDirectionalPersistentAreaSpellAct(input: {
         invocation: input.invocation,
         heightenedSpellTargetId:
           metamagicSelections.heightenedSpellTargetId ?? null,
+        featureProtectedTargetIds:
+          metamagicSelections.featureProtectedTargetIds,
       }),
   });
 }
