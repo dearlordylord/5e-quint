@@ -3292,3 +3292,39 @@ one. The limit is on what a creature does on its turn, so the model counts it.
 
 [Limit](packages/battle-runtime/src/battle-reducer/turn-action-bar.ts) ·
 [Conditions](packages/battle-runtime/src/battle-reducer/combatant-conditions.ts).
+
+## A178: A limited use spent outside a battle keeps only its Temporary Hit Points
+
+**Assumption:** Outside a battle, the Character Sheet spends one use of a
+limited-use feature that a character uses on itself with a Bonus Action and that
+only changes the character for a time: Rage, Innate Sorcery, Adrenaline Rush,
+Draconic Flight and Large Form. The use stays spent until the rest that restores
+it, and the next battle starts with the uses that are left. Of the benefits, the
+sheet keeps only Temporary Hit Points, which it sets to the higher of the old and
+the new amount. The Resistances, Speeds, size, Advantage and the like last a
+minute or ten, and the table tracks them. The sheet refuses a use the character
+can't make: none left, Heavy armor for Rage, or a character who is Incapacitated
+or at 0 Hit Points. It also refuses a feature with a target, a save, a
+transformation or healing (Breath Weapon, Wild Shape, Second Wind), which stays
+in battle. It doesn't check that a Goliath has a big enough space for Large Form.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:236`, "Rage": "You can
+enter it as a Bonus Action if you aren't wearing Heavy armor."
+`.references/srd-5.2.1/classes.md:7629`, "Innate Sorcery": "As a Bonus Action,
+you can unleash that magic for 1 minute".
+`.references/srd-5.2.1/character-origins.md:160`, "Draconic Flight": "As a
+Bonus Action, you sprout spectral wings on your back that last for 10 minutes".
+`.references/srd-5.2.1/character-origins.md:275`, "Large Form": "you can change
+your size to Large as a Bonus Action if you're in a big enough space."
+`.references/srd-5.2.1/character-origins.md:317`, "Adrenaline Rush": "You can
+take the Dash action as a Bonus Action. When you do so, you gain a number of
+Temporary Hit Points equal to your Proficiency Bonus."
+`.references/srd-5.2.1/rules-glossary.md:927`, "Incapacitated": "You can't take
+any action, Bonus Action, or Reaction." None of these needs a battle, but the
+sheet has no place for a timed effect outside one, so the table keeps it.
+`.references/srd-5.2.1/playing-the-game.md:1262`, "They Don't Stack": "you
+decide whether to keep the ones you have or to gain the new ones." The sheet
+keeps the higher amount, as Tireless does.
+
+[Spend](packages/character-sheet-runtime/src/limited-use-spend.ts) ·
+[Operation](packages/mcp/src/character-session-resource-operation.ts).

@@ -5693,6 +5693,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.characterMutation,
     ),
+    spendLimitedUse: account(
+      "operation",
+      "spendLimitedUse",
+      at(
+        "packages/mcp/src/character-session-resource-operation.ts",
+        "applyCharacterSessionResourceOperation",
+      ),
+      REASONS.characterMutation,
+    ),
     useMonkUncannyMetabolismWhenRollingInitiative: account(
       "operation",
       "useMonkUncannyMetabolismWhenRollingInitiative",
