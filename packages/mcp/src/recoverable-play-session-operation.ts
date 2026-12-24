@@ -1,4 +1,4 @@
-import { encodePlaySessionContinuation } from "./play-session-continuation-codec.ts";
+import { encodeOpenablePlaySessionContinuation } from "./play-session-continuation-codec.ts";
 import { Result, Match } from "effect";
 
 import type { McpPlaySessionRoot } from "./composition-root.ts";
@@ -231,17 +231,18 @@ function commitSucceededRun<A>(
     ...record.tenure,
     lastActivityAtMs: context.runtime.now(),
   };
-  const continuation = encodePlaySessionContinuation(root);
+  const continuation = encodeOpenablePlaySessionContinuation(
+    root,
+    record.continuation,
+  );
   if (Result.isFailure(continuation))
     return {
       tag: "result",
-      result: Result.fail(
-        accessFailure({
-          tag: "playSessionRepositoryIssue",
-          reason: "invalidStoredRecord",
-          message: continuation.failure,
-        }),
-      ),
+      result: Result.fail({
+        tag: "playSessionStorageFailure",
+        reason: "gameWouldNotReopen",
+        message: continuation.failure,
+      }),
     };
   const committed = context.runtime.input.repository.commit(record, {
     tenure,

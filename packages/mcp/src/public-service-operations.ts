@@ -66,6 +66,7 @@ export const PUBLIC_MCP_DIAGNOSTIC_REASONS = [
   ...BATTLE_INVALID_REASON_CODES,
   "closed",
   "concurrentWriteConflict",
+  "gameWouldNotReopen",
   "invalidStoredRecord",
   "requestRateExceeded",
   "retainedCommandQuotaExceeded",

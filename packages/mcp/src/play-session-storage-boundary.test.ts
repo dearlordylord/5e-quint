@@ -1,4 +1,5 @@
 import {
+  battleId,
   discoverBattleActs,
   settleBattleRuntimeTransaction,
 } from "@dnd/battle-runtime";
@@ -15,7 +16,10 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { Effect, Result, Schema } from "effect";
 import { expect, test } from "vitest";
-import { createMcpPlaySessionRoot } from "./composition-root.ts";
+import {
+  createMcpApplicationServices,
+  createMcpPlaySessionRoot,
+} from "./composition-root.ts";
 import {
   DICE_RANDOM_SOURCE,
   generatedDiceSeed,
@@ -35,6 +39,8 @@ import {
   type RecoverablePlaySessionRecord,
 } from "./play-session-repository.ts";
 import { generatedPlaySessionId, decodePlaySessionId } from "./play-session.ts";
+import { playSessionAccessFailureContent } from "./play-session-management-protocol.ts";
+import { createRecoverablePlaySessionRegistry } from "./recoverable-play-session.ts";
 import { openSqlitePlaySessionRepository } from "./sqlite-play-session-repository.ts";
 
 function value<A, E>(result: Result.Result<A, E>): A {
@@ -302,5 +308,77 @@ test("validates every stored continuation before open without changing unready s
   } finally {
     repository.close();
     await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("refuses a call whose game couldn't be opened again, and keeps the last good game", async () => {
+  const seed = generatedDiceSeed();
+  const services = createMcpApplicationServices();
+  const repository = value(
+    openSqlitePlaySessionRepository(":memory:", services),
+  );
+  const caller = {
+    tag: "authenticated" as const,
+    principalId: tenure.principalId,
+  };
+  const fighter = value(
+    createFreshCharacterSheet({
+      characterId: characterSheetId("character:storage-fighter"),
+      build: buildFor("fighter", 1),
+      unitLibrary: services.unitLibrary,
+      hitPointMaximumReduction: Hp(0),
+      tempHp: Hp(0),
+      conditions: [],
+    }),
+  );
+  try {
+    const registry = createRecoverablePlaySessionRegistry({
+      applicationServices: services,
+      repository,
+      playSessionIdFactory: generatedPlaySessionId,
+      diceReplayFactory: () => ({ seed, randomSource: DICE_RANDOM_SOURCE }),
+    });
+    const { playSessionId } = value(registry.create(caller));
+    const charactersNow = async () =>
+      value(
+        await registry.run(playSessionId, caller, ({ sessionStore }) =>
+          Array.from(sessionStore.characters.entries(), ([, sheet]) => sheet),
+        ),
+      ).value;
+    value(
+      await registry.run(playSessionId, caller, ({ sessionStore }) =>
+        sessionStore.characters.set(fighter),
+      ),
+    );
+
+    // The type of a saved character doesn't describe the last field.
+    const undescribed = {
+      tag: "inBattle" as const,
+      sheet: fighter,
+      battleId: battleId("battle:storage"),
+      storedByMistake: true,
+    };
+    const refused = await registry.run(
+      playSessionId,
+      caller,
+      ({ sessionStore }) => sessionStore.characters.set(undescribed),
+    );
+    if (Result.isSuccess(refused)) throw new Error("Expected a refusal.");
+    expect(refused.failure).toMatchObject({ reason: "gameWouldNotReopen" });
+    expect(playSessionAccessFailureContent(refused.failure)).toMatchObject({
+      isError: true,
+      content: [
+        {
+          text: expect.stringContaining(
+            "The game is as it was before the call.",
+          ),
+        },
+      ],
+    });
+    expect(await charactersNow()).toEqual([
+      expect.objectContaining({ characterId: fighter.characterId }),
+    ]);
+  } finally {
+    repository.close();
   }
 });
