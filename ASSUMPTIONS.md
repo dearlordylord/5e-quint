@@ -1486,22 +1486,22 @@ not replace the independent range, path, cover or area-membership checks.
 **Assumption:** When the areas of two or more castings of the same spell hold
 a creature at the moment one of them would make it save (Conjure Woodland
 Beings, Spirit Guardians, Cloudkill, Insect Plague, Black Tentacles, Guardian of
-Faith, Conjure Animals), or would damage it without one (Wall of Fire), only one
-casting applies:
-the most potent, which for a damage area is the one with more damage (more or
-bigger dice), or the most recent of equally potent castings. Recency is the
-round and turn order of the turns they were cast on; two castings of one turn
-aren't ordered, so neither outranks the other. Castings that hold the creature
-at once share one save per turn, so a creature that saved against one of them
-this turn and is still in its area doesn't save against another. A casting
-whose area doesn't hold the creature at that moment doesn't matter, so moving
-out of one area and into another on the same turn gives a save from each.
+Faith, Conjure Animals, Wind Wall), or would damage it without one (Wall of
+Fire), only one casting applies: the most potent, which for a damage area is the
+one with more damage (more or bigger dice), or the most recent of equally potent
+castings. Recency is the round and turn order of the turns they were cast on;
+two castings of one turn aren't ordered, so neither outranks the other. Castings
+that hold the creature at once share one save per turn, so a creature that saved
+against one of them this turn and is still in its area doesn't save against
+another. A casting whose area doesn't hold the creature at that moment doesn't
+matter, so moving out of one area and into another on the same turn gives a save
+from each.
 Damage that comes without a save is shared in the same way for each trigger: a
 creature that one Wall of Fire burned on entry this turn and still holds isn't
 burned for entering another, but the end of its turn still burns it, once.
-An area holds a creature when its casting would affect it at that moment, so a
-Wall of Fire holds a creature near its burning side when the creature's turn
-ends there, but not when the creature moves there.
+An area holds the creatures inside it, also when it would do nothing more to
+them. When a creature's turn ends, a Wall of Fire also holds that creature if it
+is within 10 feet of the wall's burning side.
 The runtime owns no positions: the table says, for every other casting of the
 spell that could affect the creature, whether its area holds it, and a casting
 it doesn't speak to is never assumed empty. Membership is distinct from
@@ -2240,12 +2240,13 @@ Guardian of Faith the same.
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Web": "The first time
 a creature enters the webs on a turn or starts its turn there, it must succeed on
 a Dexterity saving throw"; "Sleet Storm" has the same two triggers. The text
-doesn't say whether the two add up. "The first time on a turn" reads as a limit
-to one save per turn. That areas such as Insect Plague add "A creature makes
-this save only once per turn" is no argument against it. They save when a
-creature enters or ends its turn there, so one that walks in and stays would
-otherwise save twice on that turn. A creature that starts its turn in an area is
-already inside, and no area that saves at a turn's start has that sentence.
+doesn't say whether the two add up. A creature that starts its turn in an area
+is already inside, so "the first time on a turn" reads as a limit to one save per
+turn. That areas such as Insect Plague add "A creature makes this save only once
+per turn" is no argument against it. They save when a creature enters or ends
+its turn there, so one that walks in and stays would otherwise save twice on
+that turn. No area that saves at a turn's start has that sentence. Wall of Fire
+acts at a turn's end without it, so there the two do add up (A152).
 
 [Shared limit](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts) ·
 [Trigger timing](packages/battle-runtime/battle-runtime-area-trigger-timing.qnt).
@@ -3082,14 +3083,16 @@ that stores the spell centers the wall on the creature that set it off.
 side of the wall ... deals 5d8 Fire damage to each creature that ends its turn
 within 10 feet of that side or inside the wall. A creature takes the same damage
 when it enters the wall for the first time on a turn or ends its turn there."
-The entry doesn't say how the two add up. "For the first time on a turn" limits
-entering the wall. Insect Plague has the same words and still adds "A creature
-makes this save only once per turn"; Wall of Fire has no such sentence, so the
-two triggers stack. Both sentences name the same moment, the end of a turn
-inside the wall, so they are one burn there. "Evasion" applies to an effect
-"that allows you to make a Dexterity saving throw to take only half damage".
-"Glyph of Warding": "If the spell affects an area, the area is centered on that
-creature."
+The entry doesn't say how the two add up. Entering an area and ending the turn
+there are two moments of one turn, so an area that acts at both acts twice
+unless its text says otherwise. Insect Plague has the same two triggers and adds
+"A creature makes this save only once per turn"; Wall of Fire has no such
+sentence. "For the first time on a turn" limits only entering the wall. Web and
+Sleet Storm act at a turn's start instead, and save once (A147). Both sentences
+of Wall of Fire name the end of a turn inside the wall, so they are one burn
+there. "Evasion" applies to an effect "that allows you to make a Dexterity
+saving throw to take only half damage". "Glyph of Warding": "If the spell
+affects an area, the area is centered on that creature."
 
 [Damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Limit](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·

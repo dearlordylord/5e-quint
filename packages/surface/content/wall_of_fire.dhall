@@ -21,9 +21,10 @@
 --     itself, not the Cylinder it stands around.
 --   • Opaque: a passive block on line of sight.
 --   • Appearance: Dexterity save, 5d8 Fire, half on a success.
---   • Entering the wall, and ending a turn in it or within 10 feet of the
---     side the caster chose: 5d8 Fire, no save. The two share one
---     once-per-turn limit; the appearance save is outside it.
+--   • Entering the wall, for the first time on a turn: 5d8 Fire, no save.
+--   • Ending a turn in the wall or within 10 feet of the side the caster
+--     chose: 5d8 Fire, no save. It has no limit in common with entering, so
+--     a creature that does both takes the damage twice (ASSUMPTIONS A152).
 --   • Slot scaling: +1d8 per slot above 4 on every damage instance.
 
 -- Dhall list elements share one type, so fields that only one element has
