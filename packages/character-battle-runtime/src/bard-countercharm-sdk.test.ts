@@ -11,7 +11,9 @@ import {
   combatantId,
   discoverBattleActs,
   FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+  d20TestResolutionId,
   resolveBattleRuntimeSubject,
+  resolveBattleRuntimeSubjectWithTableD20TestCircumstances,
   spellId,
   type BattleFailedSavingThrowReactionRerollDecision,
   type BattleFill,
@@ -19,6 +21,7 @@ import {
   type BattleRuntimeResolutionResult,
   type BattleRuntimeSession,
   type CombatantId,
+  type TableD20TestCircumstanceDecision,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import {
@@ -377,6 +380,86 @@ describe("Bard Countercharm real-catalog SDK route", () => {
     expect(refusalOf(result)).toBe(
       FAILED_SAVING_THROW_REACTION_REROLL_MODE_MESSAGE,
     );
+  });
+
+  // playing-the-game.md:409: with both Advantage and Disadvantage "you roll one
+  // d20", so the table's Disadvantage cancels Charm Person's Advantage on the
+  // save, and Countercharm's Advantage on the new roll.
+  test("the table's Disadvantage on the save reaches the new roll", () => {
+    const session = countercharmBattle({ bardLevel: 7 });
+    const act = castingOf(session, charmPerson, 1);
+    const targets = spellTargetListFill(
+      requireHoleFromList(act.initialHoles, "spellTargetList"),
+      wizardId,
+      charmPerson,
+      [bardId],
+    );
+    const ruled = (
+      fills: readonly BattleFill[],
+      decisions: readonly TableD20TestCircumstanceDecision[],
+    ) =>
+      resolveBattleRuntimeSubjectWithTableD20TestCircumstances({
+        session,
+        subject: act.subject,
+        fills,
+        d20TestResolutionId: d20TestResolutionId("countercharm-table"),
+        tableD20TestCircumstanceDecisions: decisions,
+      });
+    const asked = ruled([targets], []);
+    const save = holeOf(asked, "savingThrowOutcome");
+    const request =
+      "d20TestCircumstanceRequests" in asked
+        ? asked.d20TestCircumstanceRequests.find(
+            (candidate) => candidate.targetId === bardId,
+          )
+        : undefined;
+    if (request === undefined) throw new Error("Expected the save's request.");
+    const decisions = [
+      {
+        requestRef: request.requestRef,
+        testKind: "savingThrow" as const,
+        source: "disadvantage" as const,
+      },
+    ];
+    const failed = {
+      targetId: bardId,
+      succeeded: false,
+      d20TestRoll: { tag: "single", naturalD20: DieRollResult(3) },
+    } as const;
+    expect(
+      reactionRerollsOf(
+        holeOf(
+          ruled([targets, savingThrowOutcomeFill(save, [failed])], decisions),
+          "savingThrowOutcome",
+        ),
+      )?.map(({ newRollMode }) => newRollMode),
+    ).toEqual(["normal"]);
+    const rerolled = (
+      replacement: BattleRolledSavingThrowOutcome["d20TestRoll"],
+    ) =>
+      ruled(
+        [
+          targets,
+          savingThrowOutcomeFill(save, [
+            {
+              ...failed,
+              d20TestRerolls: [
+                {
+                  kind: "reroll",
+                  effectKind: FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+                  reactorId: bardId,
+                  replacement: { succeeded: true, d20TestRoll: replacement },
+                },
+              ],
+            },
+          ]),
+        ],
+        decisions,
+      );
+    expect(rerolled({ tag: "single", naturalD20: DieRollResult(17) }).tag).toBe(
+      "resolved",
+    );
+    expect(rerolled(advantageNewRoll(true).d20TestRoll).tag).toBe("invalid");
   });
 
   test("a save that succeeded can't take Countercharm", () => {

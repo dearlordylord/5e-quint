@@ -68,7 +68,12 @@ import {
   strengthOrDexteritySaveOutcomeIssue,
   targetingSaveInterdictionRollIssue,
 } from "./saving-throw-outcome-check.ts";
-import { isStrengthOrDexteritySaveHole } from "../d20-test-circumstance.ts";
+import {
+  admittedTableSource,
+  isStrengthOrDexteritySaveHole,
+  mechanicalD20TestRollMode,
+  mechanicalD20TestRollModeSources,
+} from "../d20-test-circumstance.ts";
 import type { CombatantId } from "../identity.ts";
 import {
   abilityCheckSuccessWindow,
@@ -543,6 +548,19 @@ function abilityCheckRollChecks(
   ];
 }
 
+/** The save's roll mode with the Advantage or Disadvantage the table ruled for it. */
+function rollModeWithTableRuling(
+  rollMode: AttackRollMode | undefined,
+  outcome: BattleSavingThrowOutcome,
+): AttackRollMode | undefined {
+  const sources = mechanicalD20TestRollModeSources(rollMode);
+  const tableSource = admittedTableSource(outcome);
+  return mechanicalD20TestRollMode({
+    advantage: sources.advantage || tableSource === "advantage",
+    disadvantage: sources.disadvantage || tableSource === "disadvantage",
+  });
+}
+
 function savingThrowOutcomeRollChecks(
   input: D20TestRerollFillCheck<
     Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
@@ -565,9 +583,9 @@ function savingThrowOutcomeRollChecks(
         ? undefined
         : {
             failedSaveConditions,
-            rollerRollMode: savingThrowOutcomeRollModeForTarget(
-              hole,
-              outcome.targetId,
+            rollerRollMode: rollModeWithTableRuling(
+              savingThrowOutcomeRollModeForTarget(hole, outcome.targetId),
+              outcome,
             ),
             committedReactorIds: [...committedReactorIds],
             recorded: input.recorded,
