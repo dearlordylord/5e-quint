@@ -2948,7 +2948,7 @@
     "srd521:classes:level-2:class-feature-grant:sorcerer_metamagic": {
       "taskId": "L12G-FOLLOWUP-SORCERER-METAMAGIC-CHARACTER-FACTS",
       "profile": "character-creation.class-feature-option-projection, character-creation.class-feature-source-fact-projection, and character-creation.class-feature-advancement-replacement support profiles",
-      "summary": "Metamagic is discovered from the level-2 Sorcerer class feature grant, filled from the installed SRD Metamagic option roster, finalized as selected CharacterBuild Metamagic option facts, projected with Sorcerer-level known-option counts, option costs, stacking modes, spell-use limit, and the shared Font of Magic Sorcery Point resource link, and advanced through Sorcerer level gains that replace one known option with one unknown option or add level-10 and level-17 options from the Surface choice-count thresholds.",
+      "summary": "Metamagic is discovered from the level-2 Sorcerer class feature grant, filled from the installed SRD Metamagic option roster, finalized as selected CharacterBuild Metamagic option facts, projected with Sorcerer-level known-option counts, option costs, stacking modes, spell-use limit, and the shared Font of Magic Sorcery Point resource link, and advanced through Sorcerer level gains that replace one known option with one unknown option or add the level-10 options from the Surface choice-count thresholds. The level-17 option count is projected from the same thresholds, but advancement past Sorcerer level 10 is rejected, because Sorcerer Spellcasting rows are authored only through level 10.",
       "discovery": [
         "packages/character-creation-runtime/src/discovery.ts:classFeatureGrantChoiceHoles",
         "packages/character-creation-runtime/src/discovery.ts:sorcererMetamagicChoiceHoles"
@@ -2971,7 +2971,7 @@
         "packages/character-creation-runtime/src/index.test.ts:projects Sorcerer Metamagic known option facts from finalized CharacterBuild selections",
         "packages/character-creation-runtime/src/index.test.ts:advances a finalized Sorcerer build and replaces one Metamagic option",
         "packages/character-creation-runtime/src/index.test.ts:rejects invalid Sorcerer Metamagic replacement gates",
-        "packages/character-creation-runtime/src/index.test.ts:advances Sorcerer level 10 and 17 Metamagic option gains from Surface thresholds",
+        "packages/character-creation-runtime/src/index.test.ts:advances Sorcerer level 10 Metamagic gains and projects the level 17 Metamagic count",
         "packages/character-creation-runtime/src/index.test.ts:rejects Sorcerer Metamagic level gains that duplicate known options"
       ]
     },
