@@ -17,10 +17,11 @@
   form's Bludgeoning Unarmed Strike. Wild Shape keeps class features, so the
   form's Unarmed Strike now offers Bludgeoning and Force, named "Unarmed Strike
   (bludgeoning)" and "Unarmed Strike (force)". Its Stat Block attack selection
-  and `action` / `attack` subject carry `unarmedStrikeDamageType` when there is
-  a choice, and are refused without it or with any other type. The
-  `attackTargetDistance` fact of a Stat Block attack takes the same field, and
-  a readied Unarmed Strike keeps the type chosen when it was readied.
+  and `action` / `attack` subject carry the chosen `attackDamageType` when there
+  is a choice, as a Flurry of Blows strike does, and are refused without it or
+  with any other type. The `attackTargetDistance` fact of a Stat Block attack
+  takes the same field, and a readied Unarmed Strike keeps the type chosen when
+  it was readied.
 - Breaking: Sculpt Spells now reaches a single-target Evocation save and the
   later saves of Gust of Wind. An Evoker's Sacred Flame, cast or released after
   being Readied, asks the same `spellTargetList` hole after its `targetChoice`.

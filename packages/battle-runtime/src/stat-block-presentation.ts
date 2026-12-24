@@ -3,7 +3,10 @@ import type {
   BoundCharacterWeaponAttackActionOption,
   SupportedAttackActionOption,
 } from "./battle-action-options.ts";
-import { UNARMED_STRIKE_NAME } from "./battle-action-options.ts";
+import {
+  statBlockChosenDamageType,
+  UNARMED_STRIKE_NAME,
+} from "./battle-action-options.ts";
 import { ammunitionRequirementForAttack } from "./battle-ammunition.ts";
 import type {
   AttackPresentationJoinIssue,
@@ -528,7 +531,7 @@ export function attackActionOptionPresentationName(
     );
   }
   const name = statBlockAttackPresentationName(state, context, actorId, attack);
-  const damageType = attack.unarmedStrikeDamageType;
+  const damageType = statBlockChosenDamageType(attack);
   return damageType === undefined
     ? name
     : Result.map(name, (statBlockName) =>

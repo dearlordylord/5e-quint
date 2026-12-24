@@ -475,10 +475,10 @@ export function statBlockUnarmedStrikeDamageTypeOptions(
     return [attack];
   }
   return [
-    { ...attack, unarmedStrikeDamageType: damageType },
+    { ...attack, damageTypeIsChosen: true },
     {
       ...attack,
-      unarmedStrikeDamageType: alternateDamageType,
+      damageTypeIsChosen: true,
       attack: {
         ...attack.attack,
         onHit: {

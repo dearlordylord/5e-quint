@@ -212,7 +212,7 @@ describe.each(SURFACES)(
           ...strike,
         ]);
         expect(attackSelection(questions)).toMatchObject({
-          unarmedStrikeDamageType: "force",
+          attackDamageType: "force",
         });
         // The Wolf's Unarmed Strike deals 1 + its Strength modifier, 3.
         expect(hpOf(struck, SKELETON)).toBe(10);

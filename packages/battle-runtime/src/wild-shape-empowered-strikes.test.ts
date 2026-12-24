@@ -1,8 +1,5 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.unarmed-strike-damage-type-choice
-import { statBlockId } from "@dnd/shared/game-facts";
-import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { expect, test } from "vitest";
-import { battleActDruidWildShapePresentation } from "./battle-act-composition.ts";
 import type { StatBlockAttackActionOption } from "./battle-action-options.ts";
 import { attackActionOptionsForActor } from "./battle-reducer/attack-damage-apply.ts";
 import { activeDruidWildShape } from "./battle-reducer/druid-wild-shape.ts";
@@ -10,116 +7,23 @@ import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-suppo
 import {
   attackRollFill,
   attackTargetFill,
-  battleId,
   battleResolutionHolesForTest,
-  characterSeed,
   discoverBattleActs,
   fighterId,
   goblinId,
   requireHole,
   requireResolved,
   resolveBattleSubject,
-  startBattleSessionRight,
-  statBlockCatalog,
-  statBlockCreatureInit,
-  testUnarmedStrikeDamageAttack,
-  unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import type { BattleState } from "./battle-runtime.test-support.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import type { AvailableBattleAct, BattleFill, BattleHole } from "./index.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state-queries.ts";
 import { statBlockProcedureBinding } from "./stat-block-execution-state.ts";
-import { unarmedStrikeAlternateDamageTypeForUnit } from "./unit-feature-support.ts";
-
-const CLASS_LEVELS = [
-  { className: "druid", level: 2 },
-  { className: "monk", level: 6 },
-] as const;
-
-/** A Druid 2 / Monk 6 who knows the Wolf form, against a Skeleton. */
-function wolfMonkBattle(empoweredStrikes: boolean) {
-  const alternateDamageType = unarmedStrikeAlternateDamageTypeForUnit(
-    unitLibrary.requireUnit("monk_empowered_strikes"),
-  );
-  if (alternateDamageType === null) {
-    throw new Error("Expected the Empowered Strikes damage type choice.");
-  }
-  return startBattleSessionRight({
-    battleId: battleId("wild-shape-empowered-strikes"),
-    combatants: [
-      characterSeed({
-        initiative: 20,
-        classLevels: CLASS_LEVELS,
-        resources: [{ unit: unitLibrary.requireUnit("druid_wild_shape") }],
-        druidWildShapeAvailableForms: [
-          assertStatBlockForTest(
-            statBlockCatalog,
-            statBlockId("stat_block_wolf"),
-          ),
-        ],
-        unarmedStrike: empoweredStrikes
-          ? { ...testUnarmedStrikeDamageAttack(), alternateDamageType }
-          : testUnarmedStrikeDamageAttack(),
-      }),
-      statBlockCreatureInit({
-        initiative: 10,
-        statBlock: assertStatBlockForTest(
-          statBlockCatalog,
-          statBlockId("stat_block_skeleton"),
-        ),
-      }),
-    ],
-  });
-}
-
-/** The character assumes the Wolf form with Wild Shape. */
-function assumeWolfForm(
-  session: ReturnType<typeof wolfMonkBattle>,
-): BattleState {
-  const wildShape = discoverBattleActs(session).find(
-    (act) =>
-      act.subject.tag === "druidWildShape" &&
-      act.subject.action === "assumeForm" &&
-      battleActDruidWildShapePresentation(act)?.formStatBlockId ===
-        "stat_block_wolf",
-  )?.subject;
-  if (wildShape?.tag !== "druidWildShape") {
-    throw new Error("Expected the Wolf Wild Shape act.");
-  }
-  const initial = resolveBattleSubject({
-    state: session.state,
-    subject: wildShape,
-    fills: [],
-  });
-  const disposition =
-    initial.tag === "needsHoles"
-      ? battleResolutionHolesForTest(initial).find(
-          (hole) => hole.kind === "wildShapeEquipmentDisposition",
-        )
-      : undefined;
-  return requireResolved(
-    disposition?.kind !== "wildShapeEquipmentDisposition"
-      ? initial
-      : resolveBattleSubject({
-          state: session.state,
-          subject: wildShape,
-          fills: [
-            {
-              kind: "wildShapeEquipmentDisposition",
-              holeId: disposition.holeId,
-              value: {
-                formLimbs: { kind: "cannotHandleObjects" },
-                choices: disposition.candidates.map((item) => ({
-                  item,
-                  disposition: "merges" as const,
-                })),
-              },
-            },
-          ],
-        }),
-  ).state;
-}
+import {
+  assumeWolfForm,
+  wolfMonkBattle,
+} from "./wild-shape-empowered-strikes.test-support.ts";
 
 /** The Wolf form's Unarmed Strike options. */
 function wolfUnarmedStrikes(
@@ -314,7 +218,7 @@ test.each([
     expect(
       resolveBattleSubject({
         state,
-        subject: { ...subject, unarmedStrikeDamageType: forged },
+        subject: { ...subject, attackDamageType: forged },
         fills: [],
       }).tag,
     ).toBe("invalid");
@@ -327,8 +231,8 @@ test("a Wolf form Unarmed Strike with a choice is refused without a damage type"
   const [act] = wolfUnarmedStrikeActs(session, state);
   if (act === undefined) throw new Error("Expected an Unarmed Strike act.");
   const subject = requireStatBlockAttackSubject(act);
-  const { unarmedStrikeDamageType, ...withoutDamageType } = subject;
-  expect(unarmedStrikeDamageType).toBe("bludgeoning");
+  const { attackDamageType, ...withoutDamageType } = subject;
+  expect(attackDamageType).toBe("bludgeoning");
   expect(
     resolveBattleSubject({ state, subject: withoutDamageType, fills: [] }).tag,
   ).toBe("invalid");
@@ -352,9 +256,8 @@ test("a Wolf form Monk can Ready either Unarmed Strike damage type", () => {
   expect(
     declaration.responseChoices.flatMap((choice) =>
       choice.kind === "attack" &&
-      unarmedStrikeRefs.has(choice.selection.procedureRef) &&
-      "unarmedStrikeDamageType" in choice.selection
-        ? [choice.selection.unarmedStrikeDamageType]
+      unarmedStrikeRefs.has(choice.selection.procedureRef)
+        ? [choice.selection.attackDamageType]
         : [],
     ),
   ).toEqual(["bludgeoning", "force"]);

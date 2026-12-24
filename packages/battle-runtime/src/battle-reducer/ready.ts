@@ -58,8 +58,8 @@ export function readyResponseChoices(
                     subject.statBlockAttackType,
                   ),
                   ...optionalProperty(
-                    "unarmedStrikeDamageType",
-                    subject.unarmedStrikeDamageType,
+                    "attackDamageType",
+                    subject.attackDamageType,
                   ),
                 }
               : {
