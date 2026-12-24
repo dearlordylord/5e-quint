@@ -751,8 +751,23 @@ function discoverAdditionalClassGrantedHoles(
     false,
     supportProfile,
   );
+  const subclassInput = { draft, unitLibrary, supportProfile };
+  const selectedSubclassFeatureGrantHoles =
+    discoverSelectedSubclassFeatureGrantHoles(
+      classUnitId,
+      classLevel,
+      projection.value.facts,
+      subclassInput,
+    );
   return [
     ...classFeatureGrantHoles,
+    ...discoverSubclassHoles(
+      classUnitId,
+      classLevel,
+      projection.value.facts,
+      subclassInput,
+    ),
+    ...selectedSubclassFeatureGrantHoles,
     ...proficiencyGrantChoiceHoles(
       classUnitId,
       projection.value.facts.multiclassProficiencies,
@@ -771,7 +786,7 @@ function discoverAdditionalClassGrantedHoles(
       draft,
       supportProfile,
       unitLibrary,
-      classFeatureGrantHoles,
+      [...classFeatureGrantHoles, ...selectedSubclassFeatureGrantHoles],
     ),
   ];
 }
