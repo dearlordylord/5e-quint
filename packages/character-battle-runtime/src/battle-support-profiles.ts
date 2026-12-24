@@ -365,11 +365,6 @@ export function battleSupportProfileSourceFactsForBuild(
   );
 }
 
-/**
- * The damage type and land the sheet's character chose when it last finished
- * a rest, keyed by the hole the Fiendish Resilience and Nature's Ward records
- * name.
- */
 export function restChoiceResistanceFacts(input: {
   readonly fiendishResilience?: CharacterSheetFiendishResilience | undefined;
   readonly druidCircleLand?: CharacterSheetDruidCircleLand | undefined;

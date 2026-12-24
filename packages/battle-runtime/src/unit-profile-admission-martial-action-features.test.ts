@@ -947,8 +947,6 @@ describe("L3MSPEC species battle support", () => {
         damageType,
       ]),
     );
-    // Initiative and resource queries read the build alone, before any sheet
-    // names the choice; they get no Resistance rather than a refusal.
     expect(supportFor(fiendishResilience)).toBeNull();
     expect(supportFor(naturesWard)).toBeNull();
   });

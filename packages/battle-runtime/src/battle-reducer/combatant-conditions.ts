@@ -49,10 +49,6 @@ export const BATTLE_WITHOUT_AURAS: CombatantConditionsBattle = {
   objectCustody: new Map(),
 };
 
-/**
- * The conditions a character's own features make it immune to, such as
- * Nature's Ward's Poisoned.
- */
 export function characterFeatureConditionImmunities(
   creature: BattleCreatureState,
 ): readonly Condition[] {
@@ -67,8 +63,6 @@ export function characterFeatureConditionImmunities(
   );
 }
 
-// The conditions the combatant's features, the auras it benefits from and the
-// magic items it wears make it immune to.
 function featureAuraAndWornItemConditionImmunities(
   battle: CombatantConditionsBattle,
   creature: BattleCreatureState,

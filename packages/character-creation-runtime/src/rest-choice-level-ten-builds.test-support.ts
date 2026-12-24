@@ -1,7 +1,6 @@
 import { unitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 
-import { selectedEldritchInvocationFeatures } from "./eldritch-invocations.ts";
 import {
   advanceCharacterBuildClassLevel,
   classUnitIdFromUnitId,
@@ -14,6 +13,7 @@ import {
 import {
   CLASS_CANTRIP_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import {
   buildFor,
@@ -41,11 +41,7 @@ function classId(className: string) {
 
 const optionIds = (ids: readonly string[]) => ids.map(creationChoiceOptionId);
 
-/**
- * A Fiend Warlock created at level 8 and advanced to 10. Its spells and
- * invocations leave out Reactions, so a battle asks only about the damage.
- */
-export function fiendWarlockLevelTenBuild(): CharacterBuild {
+export function fiendWarlockLevelTenBuildWithoutReactions(): CharacterBuild {
   const draft = completeSupportedProgressionDraft({
     draftId: "draft:rest-choice-warlock",
     unitLibrary,
@@ -65,29 +61,19 @@ export function fiendWarlockLevelTenBuild(): CharacterBuild {
           ])
         : choiceKey === CLASS_CANTRIP_CHOICE_KEY
           ? optionIds(["eldritch_blast", "chill_touch", "poison_spray"])
-          : undefined,
+          : choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY
+            ? optionIds([
+                "armor_of_shadows",
+                "eldritch_mind",
+                "devils_sight",
+                "fiendish_vigor",
+                "mask_of_many_faces",
+                "misty_visions",
+              ])
+            : undefined,
   });
-  const created = finalizeCharacterDraft({ draft, unitLibrary });
-  if (created.tag !== "ready") throw new Error(JSON.stringify(created));
-  // A Warlock 8 knows six Eldritch Invocations (SRD 5.2.1 classes.md:8833),
-  // which creation doesn't ask for yet (#1176).
-  const eight: CharacterBuild = {
-    ...created.build,
-    features: [
-      ...created.build.features,
-      ...selectedEldritchInvocationFeatures({
-        selectedFromUnitId: unitId("warlock_eldritch_invocations"),
-        optionIds: optionIds([
-          "armor_of_shadows",
-          "eldritch_mind",
-          "devils_sight",
-          "fiendish_vigor",
-          "mask_of_many_faces",
-          "misty_visions",
-        ]),
-      }),
-    ],
-  };
+  const eight = finalizeCharacterDraft({ draft, unitLibrary });
+  if (eight.tag !== "ready") throw new Error(JSON.stringify(eight));
   const gain = (
     build: CharacterBuild,
     pactMagic: CharacterBuildWarlockPactMagicLevelGain,
@@ -114,7 +100,7 @@ export function fiendWarlockLevelTenBuild(): CharacterBuild {
   // SRD 5.2.1 Warlock table (classes.md:8839-8858): a tenth prepared spell
   // and a seventh invocation at 9, a fourth cantrip at 10.
   const nine = gain(
-    eight,
+    eight.build,
     { gainedCantrips: [], gainedPreparedSpells: [unitId("hold_monster")] },
     ["visions_of_distant_realms"],
   );
@@ -125,7 +111,6 @@ export function fiendWarlockLevelTenBuild(): CharacterBuild {
   );
 }
 
-/** A Circle of the Land Druid created at level 8 and advanced to 10. */
 export function landDruidLevelTenBuild(): CharacterBuild {
   const druid = classId("druid");
   const advance = (build: CharacterBuild) =>

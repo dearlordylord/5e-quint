@@ -321,11 +321,6 @@ const DAMAGE_TYPE_VALUES = new Set<string>(DAMAGE_TYPES);
 /** The species lineage a character chose, as an option id of its lineage trait. */
 export type BattleSpeciesLineageId =
   SpeciesLineageChoiceMechanics["options"][number]["id"];
-/**
- * Facts a character's choices supply to its Unit profiles: at most one species
- * choice, since a species offers at most one, and the choices it made when it
- * last finished a rest.
- */
 export type BattleUnitSupportProfileSourceFacts = (
   | {
       readonly draconicAncestryDamageType: DraconicAncestryDamageType;
@@ -4132,11 +4127,6 @@ export function battlePassiveDamageResistanceSupportForUnit(
       };
 }
 
-/**
- * The conditions a class feature or species trait passively makes its owner
- * immune to. SRD 5.2.1 classes.md:4544, Nature's Ward: "You are immune to the
- * Poisoned condition".
- */
 export function battlePassiveConditionImmunitySupportsForUnit(
   unit: AuthoredUnitSource,
 ): readonly BattlePassiveConditionImmunitySupportProfile[] {
@@ -4755,7 +4745,7 @@ function hasPassiveDamageResistanceMechanics(
   return (grants ?? []).some(
     (effect) =>
       effect.kind === "grant_resistance" &&
-      passiveResistanceDamageTypeMechanicsAreSupported(
+      passiveResistanceDamageTypeIsClaimed(
         effect.damageType,
         input.restChoices ?? {},
       ),
@@ -5993,13 +5983,7 @@ function restChoiceResistanceDamageTypeRef(
     : null;
 }
 
-/**
- * Whether this reader claims the Resistance: a fixed or species-chosen damage
- * type, or one a rest choice gives once the character has made it. Without the
- * choice, as for a reader of the build alone, a rest-chosen Resistance gives
- * no profile; a choice its record doesn't offer is refused.
- */
-function passiveResistanceDamageTypeMechanicsAreSupported(
+function passiveResistanceDamageTypeIsClaimed(
   damageType: GrantResistanceEffectAtom["damageType"],
   restChoices: RestChoiceResistanceFacts,
 ): boolean {
@@ -6023,7 +6007,6 @@ function draconicAncestryResistanceDamageTypeMechanicsAreSupported(
   );
 }
 
-/** Each choice fact, absent when the character made no such choice. */
 function choiceSourceFactValues(
   sourceFacts: BattleUnitSupportProfileSourceFacts | undefined,
 ): {

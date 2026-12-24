@@ -37,7 +37,7 @@ import {
 } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
-  fiendWarlockLevelTenBuild,
+  fiendWarlockLevelTenBuildWithoutReactions,
   landDruidLevelTenBuild,
 } from "../../character-creation-runtime/src/rest-choice-level-ten-builds.test-support.ts";
 import { ownedWornItem } from "../../character-creation-runtime/src/worn-item.test-support.ts";
@@ -67,7 +67,7 @@ const houndId = combatantId("combatant:hell-hound");
 
 type Sheet = CharacterSheet<CharacterBuild["development"]>;
 
-const warlockBuild = fiendWarlockLevelTenBuild();
+const warlockBuild = fiendWarlockLevelTenBuildWithoutReactions();
 const druidBuild = landDruidLevelTenBuild();
 const fireRing = ownedWornItem(
   "resistance-ring:fire",
@@ -143,7 +143,6 @@ function longRested(sheet: Sheet, land: DruidCircleLandChoice): Sheet {
   );
 }
 
-/** The sheet's character against a Wizard and a Hell Hound that go first. */
 function battleAgainst(
   sheet: Sheet,
   targetId: CombatantId,
@@ -184,7 +183,6 @@ function battleAgainst(
 const hpOf = (state: BattleState, id: CombatantId) =>
   Number(requireCharacterCombatant(state, id).hp);
 
-/** What a resolved strike took from the target. */
 function hitPointsLost(
   session: BattleRuntimeSession,
   targetId: CombatantId,
@@ -195,7 +193,6 @@ function hitPointsLost(
   );
 }
 
-/** A Wizard's spell attack cantrip hits; each damage die rolls a 4. */
 function spellAttack(
   spellId: "fire_bolt" | "ray_of_frost" | "ray_of_sickness",
 ) {
@@ -227,7 +224,6 @@ function spellAttack(
   };
 }
 
-/** The Wizard's Burning Hands: the target fails its save; each die rolls 4. */
 function burningHands(session: BattleRuntimeSession, targetId: CombatantId) {
   const act = spellSlotActForProcedure(
     session,
@@ -272,7 +268,6 @@ function houndBite(session: BattleRuntimeSession, targetId: CombatantId) {
   ).state;
 }
 
-/** The Resistances the battle's procedure bindings show for the combatant. */
 function battleResistances(state: BattleState, id: CombatantId) {
   const combatant = snapshotBattle(state).combatants.find(
     ({ combatantId: candidate }) => candidate === id,
@@ -302,7 +297,6 @@ function damageTaken(
   );
 }
 
-/** The battle after the save is written out as JSON and read back. */
 function savedAndLoaded(session: BattleRuntimeSession): BattleRuntimeSession {
   const saved = requireSuccess(retainBattleRuntimeContinuation(session, null));
   const tagged = JSON.stringify(saved, (_key, value: unknown) =>
@@ -350,8 +344,6 @@ describe("Fiendish Resilience in a battle", () => {
         burningHands,
       ),
     });
-    // The Bite's 7 Piercing stays whole; its 4 Fire, the Fire Bolt's 8 and
-    // Burning Hands' 12 are halved.
     expect(lost(cold)).toEqual({ bite: 11, fireBolt: 8, burningHands: 12 });
     expect(lost(fire)).toEqual({ bite: 9, fireBolt: 4, burningHands: 6 });
     expect(

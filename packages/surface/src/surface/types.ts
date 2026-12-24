@@ -1570,21 +1570,12 @@ export const FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID =
   "warlock_fiendish_resilience_damage_type";
 export const DRUID_CIRCLE_LAND_HOLE_ID = "druid_circle_land";
 
-/**
- * The choices a character makes when it finishes a rest that a feature's
- * Resistance follows, keyed by the hole the feature's record names. SRD 5.2.1
- * classes.md:9790, Fiendish Resilience: "Choose one damage type, other than
- * Force, whenever you finish a Short or Long Rest."; classes.md:4544, Nature's
- * Ward: "Resistance to a damage type associated with your current land choice
- * in the Circle Spells feature".
- */
 export type RestChoiceResistanceFacts = {
   readonly [FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID]?: DamageType;
   readonly [DRUID_CIRCLE_LAND_HOLE_ID]?: DruidCircleLandChoice;
 };
 export type RestChoiceResistanceHoleId = keyof RestChoiceResistanceFacts;
 
-/** The damage type a granted Resistance has for the character's rest choices. */
 export type RestChoiceResistance =
   | { readonly tag: "notRestChoice" }
   | { readonly tag: "unchosen"; readonly holeId: RestChoiceResistanceHoleId }

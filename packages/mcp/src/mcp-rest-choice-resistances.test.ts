@@ -7,7 +7,7 @@ import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
-  fiendWarlockLevelTenBuild,
+  fiendWarlockLevelTenBuildWithoutReactions,
   landDruidLevelTenBuild,
 } from "../../character-creation-runtime/src/rest-choice-level-ten-builds.test-support.ts";
 import { druidWildShapeFixtureKnownFormStatBlockIds } from "../../character-sheet-runtime/src/test-support.test-support.ts";
@@ -63,7 +63,6 @@ const passiveDefenses = (root: Root, characterId: string) =>
   call(root, "inspect_character_session", { characterId }).detail
     .sheetProjection.passiveDefenses;
 
-/** The chosen Resistances the battle's checkpoint shows for the character. */
 function battleResistances(root: Root, characterId: string) {
   const started = call(root, "start_battle", {
     battleId: `battle:${characterId}`,
@@ -116,7 +115,7 @@ describe("a level 10 character's rest-chosen Resistance over MCP", () => {
     const root = createMcpPlaySessionRoot();
     withCharacter(root, {
       characterId: "character:fiend-warlock",
-      build: fiendWarlockLevelTenBuild(),
+      build: fiendWarlockLevelTenBuildWithoutReactions(),
       fiendishResilience: { damageType: "fire" },
     });
     expect(passiveDefenses(root, "character:fiend-warlock")).toEqual({

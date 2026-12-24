@@ -416,10 +416,6 @@ function naturesWardForSheet(input: {
   );
 }
 
-/**
- * The condition immunities Nature's Ward's record grants, and the Resistance
- * its table gives the current land.
- */
 function naturesWardForLand(
   mechanics: CharacterSheetClassFeatureFacts["mechanics"],
   land: DruidCircleLandChoice,
