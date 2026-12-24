@@ -89,7 +89,8 @@ choice.
 ## A27: Active Wild Shape does not cross the character-sheet handoff boundary
 
 **Assumption:** A character-sheet handoff requires Wild Shape to have ended; an
-active Beast form is not projected as durable character-sheet state.
+active Beast form is not projected as durable character-sheet state. When the
+table ends the battle or takes the Druid out of it, the form ends first (A183).
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 2:
 Wild Shape" defines the form's duration and ending conditions, including the
@@ -3465,3 +3466,51 @@ readies one attack with its own bonus and damage, so the model holds that one.
 
 [Ready](packages/battle-runtime/src/battle-reducer/ready.ts) ·
 [Checkpoint](packages/battle-runtime/src/battle-reducer/battle-codecs.ts).
+
+## A183: The table can end a battle while spells and features still last
+
+**Assumption:** A battle ends whenever the table says so and no question is
+open. The battle stops counting what still runs in it: spells with and without
+Concentration, Rage, potions, a readied spell, a grapple, a Wild Shape form.
+Each is listed by name, with whom it was on, whose it was and how long it had
+left, and the table decides how long it goes on. None of it enters the next
+battle. What an action does until somebody's next turn, such as Dodge, Help or a
+readied attack, isn't listed.
+
+The same holds for one combatant who leaves a battle that goes on. What ran on
+it is listed, and so is what it gave to others or held on them, which the battle
+stops counting too.
+
+- Hit Points above a maximum that Aid no longer raises are cut to it, and the cut
+  is named. At or below it nothing is taken, though Aid's end in a battle takes
+  its 5 back from a wounded creature as well: here Aid isn't over, and the table
+  takes them back when it is.
+- The Character Sheet keeps a condition only if it has no set end and nothing but
+  a rule outside the battle ends it. One with a time limit, such as 24 hours of
+  Petrified or an hour of Poisoned, is only listed, however long it has left: the
+  sheet has no clock to end it. So is one that also ends by damage, a repeated
+  saving throw or an action, and so are Unconscious and Grappled.
+- A creature that a monster smothered can breathe again. The Exhaustion levels
+  that suffocating gave it end, and the list says how many.
+- A character's ammunition left is named, because no sheet counts it. A thrown
+  weapon stays the character's.
+- Spent uses, spell slots and points stay spent. Slots of one level are alike in
+  a battle, so a slot spent there is an ordinary one while any is left, and one
+  created with Font of Magic only then. The count is the same either way, but a
+  rest can give back an ordinary slot and never a created one.
+
+**Rules basis / gap:** The rules have no end of a battle; effects end by their
+own durations. `.references/srd-5.2.1/spells.md`, "Mage Armor", "Aid", "Death
+Ward" and "Guardian of Faith": "8 hours". `.references/srd-5.2.1/classes.md`,
+"Level 1: Rage": "The Rage lasts until the end of your next turn", "You can
+maintain a Rage for up to 10 minutes". `.references/srd-5.2.1/rules-glossary.md`,
+"Concentration": "If the effect's creator loses Concentration, the effect ends";
+"Suffocation": "When a creature can breathe again, it removes all levels of
+Exhaustion it gained from suffocating." `classes.md`, "Font of Magic": "Any
+spell slot you create with this feature vanishes when you finish a Long Rest."
+The model counts time only in a battle's turns, so it can't say when an effect
+ends after the last one.
+
+[What a creature keeps](packages/battle-runtime/src/battle-reducer/battle-departure.ts) ·
+[What the table is told](packages/battle-runtime/src/battle-departure.ts) ·
+[Settlement](packages/mcp/src/character-departure.ts).

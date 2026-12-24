@@ -85,6 +85,8 @@ import {
   spellAttackHasSiphoningRepeat,
 } from "./creature-spell-procedure.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
+import { characterProcedureBinding } from "./character-execution-queries.ts";
+import type { UnitId } from "@dnd/shared/game-facts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 
 const byTag = Match.discriminator("tag");
@@ -565,6 +567,81 @@ function emanationAuraPresentationName(
       )
     : undefined;
   return unit === undefined ? "aura" : battleUnitPresentationName(unit);
+}
+
+/** The name of the spell, feature or Stat Block action behind a procedure. */
+export function battleProcedureSourceName(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  sourceId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+): string | undefined {
+  const spell = spellPresentationInvocationForProcedure(
+    state,
+    context,
+    sourceId,
+    procedureRef,
+  )?.spell;
+  if (spell !== undefined) return spell.name;
+  const source = state.combatants.get(sourceId);
+  return isCharacterBattleCreatureState(source)
+    ? characterFeatureName(source, context, procedureRef)
+    : statBlockProcedureName(state, context, sourceId, procedureRef);
+}
+
+/** The item in somebody's hand whose own activation this procedure is, such as a potion. */
+export function battleHeldItemDefinitionId(
+  { combatants }: BattleState,
+  sourceId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+): UnitId | undefined {
+  const source = combatants.get(sourceId);
+  if (!isCharacterBattleCreatureState(source)) return undefined;
+  const { execution, heldConsumable, heldItemChargePool } = source.origin;
+  const kind = characterProcedureBinding(execution, procedureRef)?.procedure
+    .kind;
+  if (kind === "heldConsumable") return heldConsumable?.definitionId;
+  return kind === "heldChargedItem"
+    ? heldItemChargePool?.definitionId
+    : undefined;
+}
+
+function characterFeatureName(
+  actor: CharacterBattleCreatureState,
+  context: BattleRuntimeContext,
+  procedureRef: BattleProcedureExecutionRef,
+): string | undefined {
+  for (const query of [
+    CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
+    DRUID_WILD_SHAPE_PROCEDURE_QUERY,
+    BONUS_ACTION_STANDARD_ACTION_PROCEDURE_QUERY,
+    MONK_FOCUS_PROCEDURE_QUERY,
+  ] as const) {
+    const unit = unitForProcedureRef(actor, context, procedureRef, query);
+    if (unit !== undefined) return battleUnitPresentationName(unit);
+  }
+  return undefined;
+}
+
+function statBlockProcedureName(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  actorId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+): string | undefined {
+  const presentations = statBlockProcedurePresentationsForActor(
+    state,
+    context,
+    actorId,
+  );
+  if (presentations === null || Result.isFailure(presentations))
+    return undefined;
+  const presentation = presentations.success.find(
+    (candidate) => candidate.procedureRef === procedureRef,
+  );
+  return presentation?.kind === "attack"
+    ? presentation.name
+    : presentation?.label;
 }
 
 /** The words of a command that a spell stands behind, if any. */

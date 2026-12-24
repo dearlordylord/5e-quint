@@ -72,7 +72,7 @@ const settlementScenarios = [
   "settle-pure-pact-magic-slot-expenditure",
   "settle-mixed-spell-and-pact-slot-expenditure",
   "settle-feature-resource-expenditure",
-  "ambiguous-created-spell-slot-source-rejected",
+  "settle-ordinary-spell-slot-before-created",
   "mismatched-character-identity-rejected",
   "maximum-hp-drift-rejected",
   "active-wild-shape-handoff-rejected",
@@ -124,7 +124,7 @@ const driverSchema = {
   doSettlePurePactMagicSlotExpenditure: {},
   doSettleMixedSpellAndPactSlotExpenditure: {},
   doSettleFeatureResourceExpenditure: {},
-  doRejectAmbiguousCreatedSpellSlotSource: {},
+  doSettleOrdinarySpellSlotBeforeCreated: {},
   doRejectMismatchedCharacterIdentity: {},
   doRejectMaximumHpDrift: {},
   doRejectActiveWildShapeHandoff: {},
@@ -193,8 +193,8 @@ function createSettlementDriver() {
       doSettleFeatureResourceExpenditure: () => {
         projection = settleFeatureResourceExpenditure();
       },
-      doRejectAmbiguousCreatedSpellSlotSource: () => {
-        projection = rejectAmbiguousCreatedSpellSlotSource();
+      doSettleOrdinarySpellSlotBeforeCreated: () => {
+        projection = settleOrdinarySpellSlotBeforeCreated();
       },
       doRejectMismatchedCharacterIdentity: () => {
         projection = rejectMismatchedCharacterIdentity();
@@ -423,9 +423,9 @@ function settleFeatureResourceExpenditure(): BattleSettlementProjection {
   });
 }
 
-function rejectAmbiguousCreatedSpellSlotSource(): BattleSettlementProjection {
+function settleOrdinarySpellSlotBeforeCreated(): BattleSettlementProjection {
   const sheet = sheetFixture({
-    characterIdText: "character:battle-settlement-ambiguous-slot",
+    characterIdText: "character:battle-settlement-created-slot",
     build: sorcererMetamagicBuild(),
     currentHp: 24,
   });
@@ -437,13 +437,13 @@ function rejectAmbiguousCreatedSpellSlotSource(): BattleSettlementProjection {
     }),
   );
   const battle = startCharacterBattle({
-    battleIdText: "battle:settlement-ambiguous-slot",
-    combatantId: combatantId("combatant:battle-settlement-ambiguous-slot"),
+    battleIdText: "battle:settlement-created-slot",
+    combatantId: combatantId("combatant:battle-settlement-created-slot"),
     sheet: withCreatedSlot,
   });
   const combatant = battle.combatant;
   const spellcasting = requireCharacterSpellcasting(combatant);
-  const ambiguousCombatant: CharacterBattleCombatant = {
+  const settledCombatant: CharacterBattleCombatant = {
     ...combatant,
     positiveHpUnconscious: null,
     origin: {
@@ -458,24 +458,23 @@ function rejectAmbiguousCreatedSpellSlotSource(): BattleSettlementProjection {
       },
     },
   };
-  const result = settleCharacterSheetFromBattle({
-    battleSession: battleSessionWithCombatant(
-      battle.session,
-      ambiguousCombatant,
-    ),
-    combatantId: ambiguousCombatant.combatantId,
-    sheet: withCreatedSlot,
-    unitLibrary,
-  });
-  if (Result.isSuccess(result)) {
-    throw new Error("Expected ambiguous created Spell Slot handoff rejection.");
-  }
-  return projectFromParts({
-    outcome: "ambiguous-created-spell-slot-source-rejected",
-    accepted: false,
-    message: result.failure.message,
-    createdLevel3Capacity: createdSpellSlotCapacity(withCreatedSlot, 3),
-    createdLevel3Expended: createdSpellSlotExpended(withCreatedSlot, 3),
+  const settled = requireSuccess(
+    settleCharacterSheetFromBattle({
+      battleSession: battleSessionWithCombatant(
+        battle.session,
+        settledCombatant,
+      ),
+      combatantId: settledCombatant.combatantId,
+      sheet: withCreatedSlot,
+      unitLibrary,
+    }),
+  );
+  return projectFromSheet({
+    outcome: "settle-ordinary-spell-slot-before-created",
+    accepted: true,
+    message: "none",
+    sheet: settled,
+    originalBuild: withCreatedSlot.build,
     replayIndex: 5,
   });
 }
@@ -1423,8 +1422,8 @@ const qntOutcomeByVariant = {
     "settle-mixed-spell-and-pact-slot-expenditure",
   CharacterBattleSettlementSettleFeatureResourceExpenditure:
     "settle-feature-resource-expenditure",
-  CharacterBattleSettlementAmbiguousCreatedSpellSlotSourceRejected:
-    "ambiguous-created-spell-slot-source-rejected",
+  CharacterBattleSettlementSettleOrdinarySpellSlotBeforeCreated:
+    "settle-ordinary-spell-slot-before-created",
   CharacterBattleSettlementMismatchedCharacterIdentityRejected:
     "mismatched-character-identity-rejected",
   CharacterBattleSettlementMaximumHpDriftRejected: "maximum-hp-drift-rejected",

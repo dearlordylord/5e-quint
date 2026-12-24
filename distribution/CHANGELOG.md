@@ -2,6 +2,16 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: a battle couldn't be ended, and a character couldn't be taken out of it,
+  while anything still lasted, such as Mage Armor, Aid, Rage, Innate Sorcery or a
+  Petrified character. `end_battle` and `removeCombatant` now work whenever no
+  question is open. The new `leftToTable` lists each effect that still ran, on
+  whom, who caused it and how long it had left; the battle no longer tracks
+  these, the table does. That includes grapples, potions, conditions with a time
+  limit and what a removed combatant gave to others. `ammunitionLeft` says how
+  much ammunition each character has left.
+- Fixed: a Sorcerer who spent a spell slot of a level that also had a slot created
+  with Font of Magic couldn't end the battle. The ordinary slots are spent first.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
   SDK, the operation `spendLimitedUse` with the result `limitedUseSpent` over MCP,

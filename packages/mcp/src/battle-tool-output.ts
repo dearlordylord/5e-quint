@@ -14,6 +14,7 @@ import {
 import { Schema } from "effect";
 
 import { battleEnvelopeMatchesActiveSession } from "./battle-envelope-correlation.ts";
+import { LeftToTableSchema } from "./character-departure.ts";
 import {
   McpActiveSessionSnapshotSchema,
   McpInitialInitiativeSetupSessionSnapshotSchema,
@@ -136,6 +137,7 @@ const BattleLifecycleResultSchema = Schema.Union([
     tag: Schema.Literal("combatantRemoved"),
     combatantId: CombatantId,
     removedCombatantIds: Schema.NonEmptyArray(CombatantId),
+    leftToTable: Schema.optionalKey(LeftToTableSchema),
   }),
 ]);
 
@@ -261,6 +263,7 @@ export type BattleResolutionResultPayload =
 export const EndBattleOutputSchema = Schema.Struct({
   endedBattleId: Schema.String,
   closedAt: BattleInitiativePositionSchema,
+  leftToTable: Schema.optionalKey(LeftToTableSchema),
   characters: Schema.Array(JsonObjectSchema),
   session: McpSessionSummarySchema,
 });

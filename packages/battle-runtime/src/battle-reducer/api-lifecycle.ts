@@ -86,6 +86,7 @@ import {
 } from "./domain-helpers.ts";
 
 import { removeCombatantsFromBattle } from "./combatant-removal.ts";
+import { creatureWithinHitPointMaximum } from "./damage-apply.ts";
 import { battleAfterEmanationAuraSuppressionLapses } from "./emanation-aura-lapse.ts";
 import { admitInitialHandGrapples } from "./initial-grapples.ts";
 import { stateWithDueMeleeHitRetaliatoryDamage } from "./melee-hit-retaliatory-damage.ts";
@@ -101,10 +102,28 @@ export function removeBattleCombatants(
 ): ReturnType<typeof removeCombatantsFromBattle> {
   return Result.map(removeCombatantsFromBattle(input), (state) =>
     stateWithDueMeleeHitRetaliatoryDamage(
-      battleAfterEmanationAuraSuppressionLapses(input.state, state),
+      battleAfterEmanationAuraSuppressionLapses(
+        input.state,
+        battleWithinHitPointMaximums(state),
+      ),
     ),
   );
 }
+
+/**
+ * Aid that a removed caster gave takes only the Hit Points above the creature's
+ * remaining maximum along: it isn't over, the battle just stops tracking it
+ * (ASSUMPTIONS A183).
+ */
+const battleWithinHitPointMaximums = (state: BattleState): BattleState => ({
+  ...state,
+  combatants: new Map(
+    [...state.combatants].map(([id, combatant]) => [
+      id,
+      creatureWithinHitPointMaximum(combatant),
+    ]),
+  ),
+});
 
 import type {
   BattleCreatureState,

@@ -8,7 +8,6 @@ import {
   type BattleRuntimeSession,
   type CombatantId,
 } from "@dnd/battle-runtime";
-import { settleCharacterSheetFromBattle } from "@dnd/character-battle-runtime";
 import type { SrdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import { Result, Match, Option } from "effect";
@@ -23,6 +22,10 @@ import {
   type McpBattleRosterOperation,
   type McpBattleRosterTransitionIssue,
 } from "./battle-roster-session-types.ts";
+import {
+  leftToTable,
+  settleDepartingCharacter,
+} from "./character-departure.ts";
 import { projectCharacterSessionInBattle } from "./character-session-occupancy.ts";
 
 const activeBattleRosterTransitionPlanData = new WeakMap<
@@ -308,6 +311,11 @@ function planRemoveBattleCombatant(input: {
         kind: "remove",
         prospectiveBattle: removed.success,
         removedCombatantIds,
+        leftToTable: leftToTable({
+          battleSession: input.activeBattle,
+          remaining: removed.success,
+          unitLibrary: input.unitLibrary,
+        }),
       },
     }),
   );
@@ -349,7 +357,7 @@ function settledCharacterSessionForBattleRemoval(input: {
       actualBattleId: session.battleId,
     });
   }
-  const settled = settleCharacterSheetFromBattle({
+  const settled = settleDepartingCharacter({
     battleSession: input.activeBattle,
     combatantId: input.combatant.combatantId,
     sheet: session.sheet,
@@ -410,18 +418,7 @@ function activeBattleRosterTransitionPlan(
 ): ActiveBattleRosterTransitionPreview {
   const plan = createActiveBattleRosterTransitionPlan();
   activeBattleRosterTransitionPlanData.set(plan, input);
-  return input.result.kind === "add"
-    ? {
-        kind: "add",
-        plan,
-        prospectiveBattle: input.result.prospectiveBattle,
-      }
-    : {
-        kind: "remove",
-        plan,
-        prospectiveBattle: input.result.prospectiveBattle,
-        removedCombatantIds: input.result.removedCombatantIds,
-      };
+  return { ...input.result, plan };
 }
 
 function nonEmptyCombatantIds(

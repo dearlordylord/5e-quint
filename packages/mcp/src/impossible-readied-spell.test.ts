@@ -60,16 +60,41 @@ async function readiesForAHit(
 const ogreHits = (table: Table) =>
   table.act(casts("Greatclub"), [attacksFrom(CASTER, 5), hits, ...isHurt]);
 
+const ConcentratingSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      envelope: Schema.Struct({
+        checkpoint: Schema.Struct({
+          combatants: Schema.Array(
+            Schema.Struct({
+              combatantId: Schema.String,
+              concentrating: Schema.Boolean,
+            }),
+          ),
+        }),
+      }),
+    }),
+  }),
+});
+
+async function casterConcentrates(table: Table) {
+  const { json } = await table.call("read_battle_state", {});
+  return Schema.decodeUnknownSync(ConcentratingSchema)(
+    json,
+  ).operation.result.envelope.checkpoint.combatants.some(
+    ({ combatantId, concentrating }) => combatantId === CASTER && concentrating,
+  );
+}
+
 /**
- * The caster still concentrates on the readied spell, which keeps the battle
- * open, until its turn starts. Then the turn and the battle end.
+ * The caster still concentrates on the readied spell until its turn starts.
+ * Then the turn and the battle end.
  */
 async function expectReadiedUntilTheCastersTurn(table: Table) {
   await table.endTurn();
-  const early = await table.call("end_battle", {});
-  expect(early.refused).toBe(true);
-  expect(early.text).toContain("Concentration");
+  expect(await casterConcentrates(table)).toBe(true);
   await table.endTurn();
+  expect(await casterConcentrates(table)).toBe(false);
   await table.goesOn();
 }
 
