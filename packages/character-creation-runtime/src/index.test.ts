@@ -3859,6 +3859,7 @@ describe("character creation finalization", () => {
         resource: { kind: "use_count", cap: { kind: "fixed", uses: 1 } },
       },
     ]);
+    // The support profile limits class features only, so the Orc's uses stay.
     expect(
       characterBuildResources(
         result.build,

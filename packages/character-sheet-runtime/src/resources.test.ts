@@ -29,6 +29,7 @@ import {
   MONK_UNCANNY_METABOLISM_UNIT_ID,
   SORCERER_FONT_OF_MAGIC_UNIT_ID,
   SRD_SORCERY_POINTS_POOL_ID,
+  UNSPENT_ORC_RESOURCES,
   armorClassBuild,
   characterBuildResources,
   characterSheetCurrentHp,
@@ -292,10 +293,11 @@ describe("Character Sheet runtime / resources", () => {
       },
     ]);
     expect(
-      requireSuccess(characterSheetResources(twice, unitLibrary)).filter(
-        ({ tag }) => tag === "spellAccessFreeCast",
-      ),
-    ).toMatchObject([{ ...resource, count: 2, expended: 2 }]);
+      requireSuccess(characterSheetResources(twice, unitLibrary)),
+    ).toMatchObject([
+      { ...resource, count: 2, expended: 2 },
+      ...UNSPENT_ORC_RESOURCES,
+    ]);
   });
 
   const overCapacityResourceCases = [
@@ -525,9 +527,7 @@ describe("Character Sheet runtime / resources", () => {
     );
 
     expect(
-      requireSuccess(characterSheetResources(spent, unitLibrary)).filter(
-        ({ tag }) => tag === "spellAccessFreeCast",
-      ),
+      requireSuccess(characterSheetResources(spent, unitLibrary)),
     ).toMatchObject([
       {
         sourceUnitId: authoredUnitId("ranger_favored_enemy"),
@@ -535,6 +535,7 @@ describe("Character Sheet runtime / resources", () => {
         count: 2,
         expended: 1,
       },
+      ...UNSPENT_ORC_RESOURCES,
     ]);
 
     const rested = requireSuccess(
@@ -543,9 +544,7 @@ describe("Character Sheet runtime / resources", () => {
 
     expect(rested.resourceExpenditures).toEqual([]);
     expect(
-      requireSuccess(characterSheetResources(rested, unitLibrary)).filter(
-        ({ tag }) => tag === "spellAccessFreeCast",
-      ),
+      requireSuccess(characterSheetResources(rested, unitLibrary)),
     ).toMatchObject([
       {
         sourceUnitId: authoredUnitId("ranger_favored_enemy"),
@@ -553,6 +552,7 @@ describe("Character Sheet runtime / resources", () => {
         count: 2,
         expended: 0,
       },
+      ...UNSPENT_ORC_RESOURCES,
     ]);
   });
 

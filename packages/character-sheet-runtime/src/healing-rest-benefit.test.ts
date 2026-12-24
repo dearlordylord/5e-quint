@@ -48,6 +48,7 @@ import {
   sorcererFontOfMagicBuild,
   spellSlotLevel,
   savedCharacterSheetFixture,
+  UNSPENT_ORC_RESOURCES,
   unitLibrary,
   wizardBuild,
   wizardWarlockBuild,
@@ -285,15 +286,14 @@ describe("Character Sheet runtime / healing and rest benefit spells", () => {
 
     expect(rested.resourceExpenditures).toEqual([]);
     expect(
-      requireSuccess(characterSheetResources(rested, unitLibrary)).filter(
-        ({ tag }) => tag === "layOnHandsHealingPool",
-      ),
-    ).toEqual([
-      expect.objectContaining({
+      requireSuccess(characterSheetResources(rested, unitLibrary)),
+    ).toMatchObject([
+      {
         unitId: authoredUnitId("paladin_lay_on_hands"),
         count: 5,
         expended: 0,
-      }),
+      },
+      ...UNSPENT_ORC_RESOURCES,
     ]);
   });
 

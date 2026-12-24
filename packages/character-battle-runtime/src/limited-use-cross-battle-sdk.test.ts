@@ -1,8 +1,8 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.class-feature-use-count-resource
 import {
   battleActUnitPresentation,
   combatantId,
   discoverBattleActs,
-  resolveBattleRuntimeSubject,
   type BattleRuntimeSession,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
@@ -36,18 +36,15 @@ import {
   battleSessionFromSheets,
   characterResources,
   characterSheet,
-  damageRollFillWithGroups,
-  levelFiveLegalFighterBuild,
   monsterBattleInput,
   requireCharacterCombatant,
-  requireHoleFromList,
-  runtimeResolutionHole,
+  resolvedRuntimeSubject,
   srdStatBlock,
-  unitFeatureDecisionFill,
   unitLibrary,
 } from "./sdk-integration.test-support.ts";
 
 const heroId = combatantId("hero");
+const opponentId = combatantId("opponent");
 
 // Two Fighting Styles and an ability score a Fighter 8 can legally hold.
 const FIGHTER_CHOICES = {
@@ -142,7 +139,7 @@ function battleFor(
     characters: [{ ...hero, sheet }],
     monsters: [
       monsterBattleInput(
-        combatantId("opponent"),
+        opponentId,
         10,
         srdStatBlock(statBlockId("stat_block_skeleton")),
       ),
@@ -380,68 +377,39 @@ test("a Fighter 8 who gains level 9 keeps spent Indomitable uses the same way", 
   });
 });
 
-test("a Fighter 5 who uses Second Wind in one battle starts the next with one use fewer", () => {
-  const hero = heroSheet(levelFiveLegalFighterBuild());
-  const session = battleFor("battle:second-wind-first", hero, hero.sheet);
-  const act = discoverBattleActs(session).find(
-    (candidate) =>
-      battleActUnitPresentation(candidate)?.unitId === "fighter_second_wind",
-  );
-  if (act === undefined) throw new Error("Expected Second Wind.");
-  const roll = damageRollFillWithGroups(
-    requireHoleFromList(act.initialHoles, "rolledDice"),
-    [[3]],
-  );
-  const resolve = (
-    fills: Parameters<typeof resolveBattleRuntimeSubject>[0]["fills"],
-  ) => resolveBattleRuntimeSubject({ session, subject: act.subject, fills });
-  const tacticalShift = runtimeResolutionHole(
-    resolve([roll]),
-    "unitFeatureDecision",
-  );
-  const healed = resolve([
-    roll,
-    unitFeatureDecisionFill(tacticalShift, "decline"),
-  ]);
-  if (healed.tag !== "resolved") throw new Error(`Second Wind: ${healed.tag}.`);
+// By the real acts. Rage must end before its battle can settle: unless extended,
+// it lasts until the end of the Barbarian's next turn (classes.md:250).
+test.each([
+  { resource: "orc_adrenaline_rush", className: "fighter" },
+  { resource: "barbarian_rage", className: "barbarian" },
+])(
+  "a character who uses $resource in one battle starts the next with one use fewer",
+  ({ resource, className }) => {
+    const hero = heroSheet(
+      heroBuild({ className, level: 5, species: "species_orc" }),
+    );
+    const session = battleFor(`battle:${resource}-first`, hero, hero.sheet);
+    const act = discoverBattleActs(session).find(
+      (candidate) => battleActUnitPresentation(candidate)?.unitId === resource,
+    );
+    if (act === undefined) throw new Error(`Expected ${resource}.`);
+    const used = resolvedRuntimeSubject(session, act.subject, []);
+    const ended = [heroId, opponentId, heroId].reduce(
+      (current, actorId) =>
+        resolvedRuntimeSubject(
+          current,
+          { tag: "runtimeCommand", command: "endTurn", actorId },
+          [],
+        ),
+      used,
+    );
 
-  const sheet = settledSheet(hero.sheet, healed.session);
-  expect(sheet.resourceExpenditures).toEqual([
-    { tag: "useCountResource", unitId: "fighter_second_wind", expended: 1 },
-  ]);
-  expect(
-    battlePool(
-      battleFor("battle:second-wind-next", hero, sheet),
-      "fighter_second_wind",
-    ),
-  ).toMatchObject({ usesRemaining: 2 });
-});
-
-test("an Orc who uses Adrenaline Rush in one battle starts the next with one use fewer", () => {
-  const hero = heroSheet(levelFiveLegalFighterBuild());
-  const session = battleFor("battle:adrenaline-rush-first", hero, hero.sheet);
-  const act = discoverBattleActs(session).find(
-    (candidate) =>
-      battleActUnitPresentation(candidate)?.unitId === "orc_adrenaline_rush",
-  );
-  if (act === undefined) throw new Error("Expected Adrenaline Rush.");
-  const rushed = resolveBattleRuntimeSubject({
-    session,
-    subject: act.subject,
-    fills: [],
-  });
-  if (rushed.tag !== "resolved") {
-    throw new Error(`Adrenaline Rush: ${rushed.tag}.`);
-  }
-
-  const sheet = settledSheet(hero.sheet, rushed.session);
-  expect(sheet.resourceExpenditures).toEqual([
-    { tag: "useCountResource", unitId: "orc_adrenaline_rush", expended: 1 },
-  ]);
-  expect(
-    battlePool(
-      battleFor("battle:adrenaline-rush-next", hero, sheet),
-      "orc_adrenaline_rush",
-    ),
-  ).toMatchObject({ usesRemaining: 2 });
-});
+    const sheet = settledSheet(hero.sheet, ended);
+    expect(sheet.resourceExpenditures).toEqual([
+      { tag: "useCountResource", unitId: resource, expended: 1 },
+    ]);
+    expect(
+      battlePool(battleFor(`battle:${resource}-next`, hero, sheet), resource),
+    ).toMatchObject({ usesRemaining: 2 });
+  },
+);
