@@ -1,4 +1,5 @@
 import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
+import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import {
   buildUnitCatalog,
   srdUnitCollection,
@@ -195,13 +196,14 @@ function createWarlock(level: number, decisions: WarlockDecisions) {
 }
 
 function invocationHole(level: number, decisions: WarlockDecisions) {
-  const holes: CreationHole[] = [];
+  const holes: Extract<CreationHole, { readonly kind: "choice" }>[] = [];
   completeCreationDraftWithFill(
     warlockCreationInput({
       level,
       decisions,
       onHole: (hole) => {
         if (
+          hole.kind === "choice" &&
           hole.source.tag === "unitChoice" &&
           unitChoiceSourceKey(hole.source) === invocationsKey
         )
@@ -469,16 +471,18 @@ describe("Warlock creation Eldritch Invocations", () => {
       feature.mechanics.family !== "feature_choice"
     )
       throw new Error("Eldritch Invocations must stay a feature choice.");
-    const moreInvocationsThanInstalled = catalogWithUnit({
-      ...feature,
-      mechanics: {
-        ...feature.mechanics,
-        choiceCount: {
-          kind: "class_level_total_choices",
-          levels: [{ atLevel: 1, total: 99 }],
+    const moreInvocationsThanInstalled = catalogWithUnit(
+      decodeUnitRecordSync({
+        ...feature,
+        mechanics: {
+          ...feature.mechanics,
+          choiceCount: {
+            kind: "class_level_total_choices",
+            levels: [{ atLevel: 1, total: 99 }],
+          },
         },
-      },
-    });
+      }),
+    );
 
     expect(
       finalizeWarlock({
