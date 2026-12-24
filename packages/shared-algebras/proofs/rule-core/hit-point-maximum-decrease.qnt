@@ -15,6 +15,9 @@
 //   - spells.md, "Harm": "its Hit Point maximum is reduced by an amount equal
 //     to the Necrotic damage it took ... This spell can't reduce a target's
 //     Hit Point maximum below 1."
+//   - monsters-A-Z.md, "Clay Golem", Slam: "Bludgeoning damage plus 6 (1d12)
+//     Acid damage, and the target's Hit Point maximum decreases by an amount
+//     equal to the Acid damage taken."
 //   - spells.md, "Aura of Life": "your Hit Point maximums can't be reduced."
 module hitPointMaximumDecrease {
   // The creature after the damage: its Hit Points, its Hit Point maximum and
@@ -32,6 +35,17 @@ module hitPointMaximumDecrease {
     maximumProtected: bool,
   }
 
+  // The damage the creature takes, after its Resistance, Vulnerability and
+  // Immunity: all of it, and the part of it that has the drain's type.
+  type DamageTaken = {
+    total: int,
+    ofDrainType: int,
+  }
+
+  type DrainMeasure =
+    | AllDamageTaken
+    | DamageTakenOfOneType
+
   type DrainOutcome = {
     creature: DrainedCreature,
     dies: bool,
@@ -40,6 +54,12 @@ module hitPointMaximumDecrease {
   pure def nonNegative(value: int): int = if (value > 0) value else 0
 
   pure def smaller(left: int, right: int): int = if (left < right) left else right
+
+  pure def measuredDamage(taken: DamageTaken, measure: DrainMeasure): int =
+    match measure {
+      | AllDamageTaken => taken.total
+      | DamageTakenOfOneType => taken.ofDrainType
+    }
 
   // The reduction the drain adds: the damage taken, but not below the floor,
   // and none for a protected creature.

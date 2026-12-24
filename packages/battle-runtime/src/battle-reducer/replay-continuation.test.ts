@@ -115,8 +115,9 @@ describe("a recorded target that a ward moved", () => {
       kind: "targetingSaveInterdictionOutcome",
       holeId: outcomeHoleId(from),
       value: {
-        saveSucceeded: false,
-        outcome: {
+        succeeded: false,
+        withoutRoll: true,
+        failedOutcome: {
           kind: "newTarget",
           targetId: to,
           replacementTargetKind: "attackRoll",
@@ -204,7 +205,7 @@ describe("a recorded target that a ward moved", () => {
     const passed = {
       kind: "targetingSaveInterdictionOutcome",
       holeId: outcomeHoleId(other),
-      value: { saveSucceeded: true },
+      value: { succeeded: true, withoutRoll: true },
     } satisfies BattleFill;
 
     expect(

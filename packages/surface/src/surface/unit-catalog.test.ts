@@ -414,6 +414,219 @@ describe("SRD Unit catalog boundary", () => {
     ).toBe(false);
   });
 
+  // SRD 5.2.1's lists of level 4 and 5 spells for each class. They leave out
+  // the spells with no Surface record yet: Faithful Hound, Giant Insect,
+  // Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret Chest.
+  // A list goes up to the highest Spell Slot of its class's progression, so
+  // the Ranger's stops at level 4.
+  test.each([
+    {
+      className: "bard",
+      levelFour: [
+        "charm_monster",
+        "compulsion",
+        "confusion",
+        "dimension_door",
+        "freedom_of_movement",
+        "greater_invisibility",
+        "locate_creature",
+        "phantasmal_killer",
+        "polymorph",
+      ],
+      levelFive: [
+        "animate_objects",
+        "awaken",
+        "dominate_person",
+        "dream",
+        "geas",
+        "greater_restoration",
+        "hold_monster",
+        "legend_lore",
+        "mass_cure_wounds",
+        "mislead",
+        "modify_memory",
+        "planar_binding",
+        "raise_dead",
+        "scrying",
+        "seeming",
+        "telepathic_bond",
+        "teleportation_circle",
+      ],
+    },
+    {
+      className: "druid",
+      levelFour: [
+        "blight",
+        "charm_monster",
+        "confusion",
+        "conjure_minor_elementals",
+        "conjure_woodland_beings",
+        "control_water",
+        "divination",
+        "dominate_beast",
+        "fire_shield",
+        "freedom_of_movement",
+        "ice_storm",
+        "locate_creature",
+        "polymorph",
+        "stone_shape",
+        "stoneskin",
+        "wall_of_fire",
+      ],
+      levelFive: [
+        "antilife_shell",
+        "awaken",
+        "commune_with_nature",
+        "cone_of_cold",
+        "conjure_elemental",
+        "contagion",
+        "geas",
+        "greater_restoration",
+        "insect_plague",
+        "mass_cure_wounds",
+        "planar_binding",
+        "reincarnate",
+        "scrying",
+        "tree_stride",
+        "wall_of_stone",
+      ],
+    },
+    {
+      className: "ranger",
+      levelFour: [
+        "conjure_woodland_beings",
+        "dominate_beast",
+        "freedom_of_movement",
+        "locate_creature",
+        "stoneskin",
+      ],
+      levelFive: [],
+    },
+    {
+      className: "sorcerer",
+      levelFour: [
+        "banishment",
+        "blight",
+        "charm_monster",
+        "confusion",
+        "dimension_door",
+        "dominate_beast",
+        "fire_shield",
+        "greater_invisibility",
+        "ice_storm",
+        "polymorph",
+        "stoneskin",
+        "vitriolic_sphere",
+        "wall_of_fire",
+      ],
+      levelFive: [
+        "animate_objects",
+        "arcane_hand",
+        "cloudkill",
+        "cone_of_cold",
+        "creation",
+        "dominate_person",
+        "hold_monster",
+        "insect_plague",
+        "seeming",
+        "telekinesis",
+        "teleportation_circle",
+        "wall_of_stone",
+      ],
+    },
+    {
+      className: "warlock",
+      levelFour: ["banishment", "blight", "charm_monster", "dimension_door"],
+      levelFive: [
+        "contact_other_plane",
+        "dream",
+        "hold_monster",
+        "mislead",
+        "planar_binding",
+        "scrying",
+        "teleportation_circle",
+      ],
+    },
+    {
+      className: "wizard",
+      levelFour: [
+        "arcane_eye",
+        "banishment",
+        "black_tentacles",
+        "blight",
+        "charm_monster",
+        "confusion",
+        "conjure_minor_elementals",
+        "control_water",
+        "dimension_door",
+        "divination",
+        "fabricate",
+        "fire_shield",
+        "greater_invisibility",
+        "ice_storm",
+        "locate_creature",
+        "phantasmal_killer",
+        "polymorph",
+        "stone_shape",
+        "stoneskin",
+        "vitriolic_sphere",
+        "wall_of_fire",
+      ],
+      levelFive: [
+        "animate_objects",
+        "arcane_hand",
+        "cloudkill",
+        "cone_of_cold",
+        "conjure_elemental",
+        "contact_other_plane",
+        "creation",
+        "dominate_person",
+        "dream",
+        "geas",
+        "hold_monster",
+        "legend_lore",
+        "mislead",
+        "modify_memory",
+        "passwall",
+        "planar_binding",
+        "scrying",
+        "seeming",
+        "summon_dragon",
+        "telekinesis",
+        "telepathic_bond",
+        "teleportation_circle",
+        "wall_of_force",
+        "wall_of_stone",
+      ],
+    },
+  ] as const)(
+    "gives the $className its level 4 and 5 spells, each one installed",
+    ({ className, levelFour, levelFive }) => {
+      const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+      if (result.tag !== "ok") throw new Error("SRD catalog must compose.");
+      const unitLibrary = result.catalog;
+      const leveled =
+        classSpellListForClassName({ unitLibrary, className })?.leveled ?? [];
+      const spellIdsAtLevel = (level: number) =>
+        leveled.flatMap(({ spellId, spellLevel }) =>
+          spellLevel === level ? [spellId] : [],
+        );
+
+      expect(spellIdsAtLevel(4)).toEqual(levelFour);
+      expect(spellIdsAtLevel(5)).toEqual(levelFive);
+      for (const spellId of [...levelFour, ...levelFive]) {
+        expect(unitLibrary.requireUnit(spellId)).toMatchObject({
+          kind: "spell",
+          id: spellId,
+          mechanics: {
+            level: leveled.find((spell) => spell.spellId === spellId)
+              ?.spellLevel,
+          },
+        });
+      }
+    },
+  );
+
   test("installs first-vertical SRD Units into a real catalog", () => {
     const result = buildUnitCatalog({ collections: [srdUnitCollection] });
 
@@ -8817,6 +9030,147 @@ describe("SRD Unit catalog boundary", () => {
       mechanics: {
         family: "passive",
         grants: [{ additional: 1, kind: "scale_attack_count" }],
+      },
+    });
+  });
+
+  test("installs Paladin Faithful Steed as prepared Find Steed with one Long Rest free cast", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+
+    expect(result.catalog.requireUnit("class_paladin")).toMatchObject({
+      featureGrants: expect.arrayContaining([
+        { level: 5, unitId: "paladin_faithful_steed" },
+      ]),
+    });
+    expect(result.catalog.requireUnit("paladin_faithful_steed")).toEqual({
+      acquiredAtLevel: 5,
+      className: "paladin",
+      id: "paladin_faithful_steed",
+      kind: "class_feature",
+      mechanics: {
+        family: "passive",
+        grants: [
+          {
+            kind: "grant_spell_access",
+            mode: "prepared",
+            spellId: "find_steed",
+          },
+          {
+            count: 1,
+            kind: "grant_spell_free_casts",
+            resetCadence: "long_rest",
+            spellId: "find_steed",
+          },
+        ],
+      },
+      name: "Faithful Steed",
+      provenance: {
+        kind: "srd-5.2.1",
+        section: "classes.md#Level 5: Faithful Steed",
+      },
+    });
+    expect(result.catalog.requireUnit("find_steed")).toMatchObject({
+      kind: "spell",
+      name: "Find Steed",
+    });
+  });
+
+  test("publishes only Find Steed facts that the SRD states without a condition", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+
+    const slamDealing = (damageType: string) => ({
+      attacks: [
+        expect.objectContaining({
+          name: "Otherworldly Slam",
+          onHit: [
+            {
+              kind: "damage",
+              damageType,
+              // 1d8 plus the spell's level
+              amount: {
+                kind: "linear_per_level",
+                axis: "slot",
+                base: { dice: 1, dieSize: 8, flat: 2 },
+                perLevel: { flat: 1 },
+                startingAtLevel: 2,
+              },
+            },
+          ],
+        }),
+      ],
+    });
+    const findSteed = result.catalog.requireUnit("find_steed");
+    expect(findSteed).toMatchObject({
+      mechanics: {
+        creature: {
+          statBlock: {
+            // AC 10 + 1 per spell level, HP 5 + 10 per spell level
+            ac: { base: 12, perLevel: 1, startingAtLevel: 2 },
+            hp: { base: 25, perLevel: 10, startingAtLevel: 2 },
+          },
+        },
+        mode: {
+          options: [
+            { id: "celestial", overrides: { actions: slamDealing("radiant") } },
+            { id: "fey", overrides: { actions: slamDealing("psychic") } },
+            { id: "fiend", overrides: { actions: slamDealing("necrotic") } },
+          ],
+        },
+      },
+    });
+    // Taking its turn after the caster's and acting on its own hold only while
+    // the caster is Incapacitated; 0 Hit Points aren't the caster's death.
+    expect(findSteed).toHaveProperty("mechanics.control", {
+      initiative: "shared_with_caster",
+      commandCost: { kind: "no_action_required" },
+      telepathy: { rangeFeet: 5280 },
+      oneAtATime: true,
+    });
+    expect(findSteed).toHaveProperty("mechanics.dismissal", {
+      onZeroHp: "disappears",
+      onSpellEnd: "persists",
+      leavesBehind: "equipment",
+    });
+  });
+
+  test("scales Summon Dragon's Draconic Spirit from its values at spell level 5", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+
+    expect(result.catalog.requireUnit("summon_dragon")).toMatchObject({
+      mechanics: {
+        creature: {
+          statBlock: {
+            // AC 14 + the spell's level, HP 50 + 10 per level above 5
+            ac: { base: 19, perLevel: 1, startingAtLevel: 5 },
+            hp: { base: 50, perLevel: 10, startingAtLevel: 5 },
+            actions: {
+              attacks: [
+                {
+                  name: "Rend",
+                  onHit: [
+                    {
+                      // 1d6 + 4 + the spell's level
+                      amount: {
+                        base: { dice: 1, dieSize: 6, flat: 9 },
+                        perLevel: { flat: 1 },
+                        startingAtLevel: 5,
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        },
       },
     });
   });

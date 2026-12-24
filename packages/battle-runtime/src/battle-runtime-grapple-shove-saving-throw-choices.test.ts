@@ -122,7 +122,7 @@ describe("Grapple and Shove saving throw choices", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: `${goblinId} automatically fails Strength and Dexterity saving throws; its outcome is a failure.`,
+      message: `${goblinId} automatically fails Strength and Dexterity saving throws; its outcome is a failure without a roll.`,
     });
     expect(
       resolveBattleSubject({
@@ -141,7 +141,10 @@ describe("Grapple and Shove saving throw choices", () => {
       resolveBattleSubject({
         state,
         subject: shove,
-        fills: [target, shoveOutcomeFill(hole, { succeeded: true })],
+        fills: [
+          target,
+          shoveOutcomeFill(hole, { succeeded: true, withoutRoll: true }),
+        ],
       }).tag,
     ).toBe("invalid");
     expect(
@@ -152,6 +155,7 @@ describe("Grapple and Shove saving throw choices", () => {
           target,
           shoveOutcomeFill(hole, {
             succeeded: false,
+            withoutRoll: true,
             failedEffect: { kind: "prone" },
           }),
         ],

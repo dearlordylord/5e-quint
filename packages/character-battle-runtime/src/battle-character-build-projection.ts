@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // KERNEL-COVERAGE: runtime-owner CHARACTER.BATTLE.HANDOFF.INIT_PROJECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.martial-arts-attack-projection spell.invocation-marked-damage-rider
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
@@ -28,6 +29,7 @@ import {
   type BattleObjectId,
   type BattleStateInitIssue,
   martialArtsAttackProjectionProfileForUnit,
+  unarmedStrikeAlternateDamageTypeForUnit,
   passiveArmorClassBonusProfileForUnit,
   unitIsSupportedClassFeatureSpellFreeCastResource,
   bindCharacterWeaponExecutionWeapon,
@@ -1661,11 +1663,42 @@ export function characterBaseUnarmedStrikeActionOption(
       battleCreatureInitIssueMessage(martialArts.failure),
     );
   }
-  return Result.succeed(
+  const alternateDamageType = unarmedStrikeAlternateDamageTypeForBuild(
+    build,
+    unitLibrary,
+  );
+  if (Result.isFailure(alternateDamageType)) {
+    return Result.fail(alternateDamageType.failure);
+  }
+  const attack =
     martialArts.success === null
       ? baseAttack
-      : martialArtsUnarmedStrike(baseAttack, build, martialArts.success),
+      : martialArtsUnarmedStrike(baseAttack, build, martialArts.success);
+  return Result.succeed(
+    alternateDamageType.success === null
+      ? attack
+      : { ...attack, alternateDamageType: alternateDamageType.success },
   );
+}
+
+/** The damage type an earned feature lets the Unarmed Strike deal instead. */
+function unarmedStrikeAlternateDamageTypeForBuild(
+  build: CharacterBuildProjection,
+  unitLibrary: UnitCatalog,
+): Result.Result<
+  NonNullable<CharacterUnarmedStrikeActionOption["alternateDamageType"]> | null,
+  BattleCreatureInitIssue
+> {
+  for (const featureUnitId of characterBuildFeatureUnitIds(
+    build,
+    unitLibrary,
+  )) {
+    const unit = getRequiredUnit(unitLibrary, featureUnitId);
+    if (Result.isFailure(unit)) return Result.fail(unit.failure);
+    const damageType = unarmedStrikeAlternateDamageTypeForUnit(unit.success);
+    if (damageType !== null) return Result.succeed(damageType);
+  }
+  return Result.succeed(null);
 }
 
 type MartialArtsAttackProjection = NonNullable<

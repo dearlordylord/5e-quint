@@ -79,6 +79,24 @@ function describeSpellFreeCastCount(
   return typeof count === "number" ? String(count) : "Proficiency Bonus";
 }
 
+export function traceUnarmedStrikeDamageTypeChoiceEffectAtom(
+  effect: Extract<
+    AreaDirectEffectAtom,
+    { readonly kind: "grant_unarmed_strike_damage_type_choice" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): TraceNodeId {
+  const id = ids("eff");
+  nodes.push({
+    id,
+    category: "effect",
+    atomKind: effect.kind,
+    label: `${effect.kind}\n${effect.damageTypeChoice.join(" or ")}`,
+  });
+  return id;
+}
+
 export function traceStoneShapingEffectAtom(
   effect: Extract<AreaDirectEffectAtom, { readonly kind: "shape_stone" }>,
   nodes: TraceNode[],

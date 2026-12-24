@@ -101,7 +101,11 @@ import {
   breakBattleConcentration,
   breakConcentrationIfCombatantIsIncapacitated,
 } from "./damage-apply.ts";
-import type { CombatantOwnedSpellEffectHeightenedRepeatSaveRider } from "../active-effect/types.ts";
+import type {
+  CombatantOwnedSpellEffectHeightenedRepeatSaveRider,
+  DamagedWithoutSaveThisTurn,
+  DamageWithoutSaveTrigger,
+} from "../active-effect/types.ts";
 import {
   combatantsAfterConcentrationSpellEffectsEndedIfNoEffects,
   conditionApplicationPreventedByConditionImmunity,
@@ -2787,6 +2791,7 @@ export function applyStationaryPersistentAreaAreaHazardCastEffect(input: {
       },
       areaId: input.areaId,
       savedThisTurn: [],
+      damagedWithoutSaveThisTurn: NOBODY_DAMAGED_WITHOUT_SAVE,
       expiresAt: {
         kind: "concentration" as const,
         combatantId: input.actorId,
@@ -3093,15 +3098,44 @@ function isSingleSaveAreaActiveEffect(
   );
 }
 
+// The same effect when it has nothing to reset, so its owner stays unchanged.
+function withoutSavesThisTurn(
+  effect: SingleSaveAreaActiveEffect,
+): SingleSaveAreaActiveEffect {
+  return effect.savedThisTurn.length > 0
+    ? { ...effect, savedThisTurn: [] as readonly CombatantId[] }
+    : effect;
+}
+
+const NOBODY_DAMAGED_WITHOUT_SAVE: DamagedWithoutSaveThisTurn = {
+  firstEntryOnTurn: [],
+  turnEndInArea: [],
+};
+
+// A stationary area also limits the damage it deals without a save.
+function withoutSavesOrDamageThisTurn(
+  effect: SingleSaveAreaActiveEffect,
+): SingleSaveAreaActiveEffect {
+  const reset = withoutSavesThisTurn(effect);
+  return reset.kind === "persistentAreaSaveDamage" &&
+    reset.lifecycle === "stationary" &&
+    Object.values(reset.damagedWithoutSaveThisTurn).some(
+      (damaged) => damaged.length > 0,
+    )
+    ? { ...reset, damagedWithoutSaveThisTurn: NOBODY_DAMAGED_WITHOUT_SAVE }
+    : reset;
+}
+
 function resetAllSingleSaveAreaEffectsForTurn(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
   matchesLifecycle: (effect: SingleSaveAreaActiveEffect) => boolean,
+  resetForTurn: (
+    effect: SingleSaveAreaActiveEffect,
+  ) => SingleSaveAreaActiveEffect = withoutSavesThisTurn,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
   return combatantsWithUpdatedEffects(combatants, (effect) =>
-    isSingleSaveAreaActiveEffect(effect) &&
-    matchesLifecycle(effect) &&
-    effect.savedThisTurn.length > 0
-      ? { ...effect, savedThisTurn: [] as readonly CombatantId[] }
+    isSingleSaveAreaActiveEffect(effect) && matchesLifecycle(effect)
+      ? resetForTurn(effect)
       : effect,
   );
 }
@@ -3159,6 +3193,7 @@ export function resetAllStationaryPersistentAreaSavedThisTurn(
     (effect) =>
       effect.kind === "persistentAreaSaveDamage" &&
       effect.lifecycle === "stationary",
+    withoutSavesOrDamageThisTurn,
   );
 }
 
@@ -3359,6 +3394,42 @@ export function markStationaryPersistentAreaAreaHazardSavedThisTurn(
     locatedEffect.effect,
     locatedEffect.effectOwnerId,
   );
+}
+
+/** Records that a stationary area has damaged a creature without a save this turn. */
+export function markStationaryPersistentAreaDamagedWithoutSaveThisTurn(
+  state: BattleState,
+  targetId: CombatantId,
+  trigger: DamageWithoutSaveTrigger,
+  locatedEffect: {
+    readonly effectOwnerId: CombatantId;
+    readonly effect: Pick<
+      StationaryPersistentAreaSaveDamageActiveEffect,
+      "effectRef"
+    >;
+  },
+): BattleState {
+  return updateEffectOwnerActiveEffects({
+    state,
+    effectOwnerId: locatedEffect.effectOwnerId,
+    update: (activeEffects) =>
+      activeEffects.map((current) =>
+        current.kind === "persistentAreaSaveDamage" &&
+        current.lifecycle === "stationary" &&
+        current.effectRef === locatedEffect.effect.effectRef
+          ? {
+              ...current,
+              damagedWithoutSaveThisTurn: {
+                ...current.damagedWithoutSaveThisTurn,
+                [trigger]: appendCombatantIdOnce(
+                  current.damagedWithoutSaveThisTurn[trigger],
+                  targetId,
+                ),
+              },
+            }
+          : current,
+      ),
+  });
 }
 
 export function markTranslatingPersistentAreaAreaHazardSavedThisTurn(

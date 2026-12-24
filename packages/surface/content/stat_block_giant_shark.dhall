@@ -10,18 +10,43 @@ in  { challengeRating = 5
         { cha = 5, con = 21, dex = 11, int = 1, str = 23, wis = 10 }
       , ac.value = { kind = "literal", value = 13 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Multiattack"
-            , description = "The shark makes two Bite attacks."
-            , reason = "unsupported_procedure_family"
+            , procedure =
+                S.multiattack
+                  { name = "Multiattack"
+                  , dispatches =
+                    { first =
+                      { procedureOrdinal = 2
+                      , count = { kind = "literal", value = +2 }
+                      }
+                    , rest = [] : List S.Dispatch
+                    }
+                  }
             }
-        , S.textOnly
+        , S.executable
             { procedureOrdinal = 2
-            , name = "Bite"
-            , description =
-                "*Melee Attack Roll:* +9 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 22 (3d10 + 6) Piercing damage."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.withAdvantageWhen
+                  S.AttackAdvantageCircumstance.target_is_missing_hit_points
+                  ( S.meleeAttack
+                      { name = "Bite"
+                      , attackAbility = "str"
+                      , attackBonus = +9
+                      , reachFeet = 5
+                      , onHit =
+                        { first =
+                            S.damage
+                              { damageType = "piercing"
+                              , dice = 3
+                              , dieSize = 10
+                              , flat = Some +6
+                              , static = 22
+                              }
+                        , rest = [] : List S.Effect
+                        }
+                      }
+                  )
             }
         ]
       , alignment = "unaligned"

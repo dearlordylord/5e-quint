@@ -10,12 +10,39 @@ in  { challengeRating = 2
         { cha = 6, con = 15, dex = 8, int = 2, str = 21, wis = 12 }
       , ac.value = { kind = "literal", value = 13 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Gore"
-            , description =
-                "*Melee Attack Roll:* +7, reach 5 ft. *Hit:* 14 (2d8 + 5) Piercing damage. If target is a Large or smaller creature and the rhinoceros moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Gore"
+                  , attackAbility = "str"
+                  , attackBonus = +7
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        S.damage
+                          { damageType = "piercing"
+                          , dice = 2
+                          , dieSize = 8
+                          , flat = Some +5
+                          , static = 14
+                          }
+                    , rest =
+                      [ S.straightMovementRider
+                          { minimumMovementFeet = 20
+                          , maxCreatureSize = "large"
+                          , condition = "prone"
+                          , extraDamage = Some
+                            { damageType = "piercing"
+                            , dice = 2
+                            , dieSize = 8
+                            , flat = None Integer
+                            , static = 9
+                            }
+                          }
+                      ]
+                    }
+                  }
             }
         ]
       , alignment = "unaligned"

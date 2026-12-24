@@ -9,7 +9,36 @@ in  { challengeRating = 8
         , ac = { value = { kind = "literal", value = 15 } }
         , actions =
             [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The devil makes two Chain attacks and uses Conjure Infernal Chain.", reason = "unsupported_action_shape" }
-            , T.textOnly { procedureOrdinal = 2, name = "Chain", description = "Melee Attack Roll: +7, reach 10 ft. Hit: 11 (2d6 + 4) Slashing damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 14) from one of two chains, and it has the Restrained condition until the grapple ends.", reason = "unsupported_action_shape" }
+            , T.executable
+                { procedureOrdinal = 2
+                , procedure =
+                    T.meleeAttack
+                      { name = "Chain"
+                      , attackAbility = "str"
+                      , attackBonus = +7
+                      , reachFeet = 10
+                      , onHit =
+                        { first =
+                            T.damage
+                              { damageType = "slashing"
+                              , dice = 2
+                              , dieSize = 6
+                              , flat = Some +4
+                              , static = 11
+                              }
+                        , rest =
+                          [ T.grappleTarget
+                              (   T.defaultGrappleTarget
+                              //  { escapeDc = 14
+                                  , maxCreatureSize = Some "large"
+                                  , creatureLimit = 2
+                                  , conditionWhileGrappled = Some "restrained"
+                                  }
+                              )
+                          ]
+                        }
+                      }
+                }
             , T.textOnly { procedureOrdinal = 3, name = "Conjure Infernal Chain", description = "The devil conjures a fiery chain to bind a creature. Dexterity Saving Throw: DC 15, one creature the devil can see within 60 feet. Failure: 9 (2d4 + 4) Fire damage, and the target has the Restrained condition until the end of the devil's next turn, at which point the chain disappears. If the target is Large or smaller, the devil moves the target up to 30 feet straight toward itself. Success: The chain disappears.", reason = "unsupported_action_shape" }
             ]
         , reactions =

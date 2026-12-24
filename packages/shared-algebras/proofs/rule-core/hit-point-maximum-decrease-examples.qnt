@@ -60,4 +60,28 @@ module hitPointMaximumDecreaseExamples {
     val second = drained(first.creature, drainOf(10, 0))
     assert(second.creature == { hitPoints: 70, hitPointMaximum: 70, reduction: 30 })
   }
+
+  // The Clay Golem's Slam: 10 Bludgeoning and 6 Acid damage. Life Drain counts
+  // all of it, and Slam the Acid damage only.
+  pure val SLAM: DamageTaken = { total: 16, ofDrainType: 6 }
+
+  run test_drain_of_one_type_counts_that_damage_only = {
+    val outcome = drained(
+      creature(84, 100),
+      drainOf(measuredDamage(SLAM, DamageTakenOfOneType), 0),
+    )
+    all {
+      assert(outcome.creature == { hitPoints: 84, hitPointMaximum: 94, reduction: 6 }),
+      assert(measuredDamage(SLAM, AllDamageTaken) == 16),
+    }
+  }
+
+  run test_drain_of_one_type_does_nothing_without_that_damage = {
+    val immune = { total: 10, ofDrainType: 0 }
+    val outcome = drained(
+      creature(90, 100),
+      drainOf(measuredDamage(immune, DamageTakenOfOneType), 0),
+    )
+    assert(outcome.creature == creature(90, 100))
+  }
 }

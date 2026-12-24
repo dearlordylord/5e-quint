@@ -352,25 +352,14 @@ test("a fatal readied attack closes the dead actor's suspended procedure", () =>
   );
   if (disposition.kind !== "holes")
     throw new Error("Expected damage disposition");
-  const suspendedMovement = pendingFrontier(
-    driver.subject(disposition.replaySubject, [
-      attackDamageDispositionFill(
-        findHole(disposition.holes, "attackDamageDisposition"),
-        {
-          kind: "ordinaryDamage",
-        },
-      ),
-    ]),
-  );
-  if (suspendedMovement.kind !== "interruptDecision")
-    throw new Error("Expected the original Opportunity Attack decision.");
-  const result = driver.settle({
-    kind: "interruptDecision",
-    fill: interruptDecisionFill(suspendedMovement.decisionHole, {
-      kind: "decline",
-      responderId: reactorId,
-    }),
-  });
+  // The dead Goblin leaves no one's reach, so its move's own Opportunity Attack
+  // is not asked for again.
+  const result = driver.subject(disposition.replaySubject, [
+    attackDamageDispositionFill(
+      findHole(disposition.holes, "attackDamageDisposition"),
+      { kind: "ordinaryDamage" },
+    ),
+  ]);
   expect(result).toMatchObject({
     tag: "settled",
     resolution: {

@@ -4546,23 +4546,13 @@
       "category": "spell Unit pressure",
       "className": "Druid",
       "concept": "Druid spell list Wind Wall",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active wall-area Spell Effect and table/spatial/environment projectile owner",
-          "reason": "Wind Wall's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned wall occurrence, resolve the appearance-time Strength Saving Throw and Bludgeoning damage for creatures in the wall's area, project ordinary projectile deflection against targets behind the wall while preserving giant-hurled and siege-engine exceptions, keep fog, smoke, and other gases at bay, block creatures in gaseous form, and block Small-or-smaller flying creatures or objects from passing through. Table/spatial/environment ownership must supply the shaped continuous line geometry, height and thickness placement, area-membership witnesses, behind-wall target relation, projectile ordinariness/source classification, gas or fog overlap, gaseous-form movement attempt, object size and flight facts, and loose lightweight material movement rather than duplicating map, projectile, object, or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_wind_wall",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 4007,
         "lineStart": 4007,
@@ -4581,22 +4571,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active wall-area Spell Effect and table/spatial/environment projectile owner",
-          "reason": "Wind Wall's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned wall occurrence, resolve the appearance-time Strength Saving Throw and Bludgeoning damage for creatures in the wall's area, project ordinary projectile deflection against targets behind the wall while preserving giant-hurled and siege-engine exceptions, keep fog, smoke, and other gases at bay, block creatures in gaseous form, and block Small-or-smaller flying creatures or objects from passing through. Table/spatial/environment ownership must supply the shaped continuous line geometry, height and thickness placement, area-membership witnesses, behind-wall target relation, projectile ordinariness/source classification, gas or fog overlap, gaseous-form movement attempt, object size and flight facts, and loose lightweight material movement rather than duplicating map, projectile, object, or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table projectile fact owner; table movement and environment owners",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and membership reports, and doesn't check that the wall is one continuous path along the ground within range.; The table names the wall on the attack's target facts only for a projectile that it rules ordinary (ASSUMPTIONS A155).; The cast's area states what the wall stops. Whether a move or a cloud crosses it is a matter of positions, which the table owns.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "wind_wall"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -8699,6 +8689,48 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["wind_wall"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Druid"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:wind-wall",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"wind_wall\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:4007",
+        ".references/srd-5.2.1/spells.md:5953"
+      ],
+      "rowCount": 1,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "wind_wall",
+          "className": "Druid",
+          "concept": "Druid spell list Wind Wall",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_wind_wall",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 4007,
+            "lineStart": 4007,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 5953,
+            "lineStart": 5953,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Druid spell list Wind Wall"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["bard_font_of_inspiration"],
       "categories": ["class feature"],
       "classNames": ["Bard"],
@@ -10389,48 +10421,6 @@
         "Druid spell list Water Walk",
         "Sorcerer spell list Water Walk"
       ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["wind_wall"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Druid"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:wind-wall",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"wind_wall\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:4007",
-        ".references/srd-5.2.1/spells.md:5953"
-      ],
-      "rowCount": 1,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "wind_wall",
-          "className": "Druid",
-          "concept": "Druid spell list Wind Wall",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_wind_wall",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 4007,
-            "lineStart": 4007,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 5953,
-            "lineStart": 5953,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Druid spell list Wind Wall"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },
@@ -13745,8 +13735,14 @@
           "deterministic-admission-projection",
           "selected-identity-replay"
         ],
-        "profileIds": ["unit-feature.self-bonus-action-healing"],
-        "profileOwnerBoundaries": ["character-battle-to-battle"],
+        "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
+          "unit-feature.self-bonus-action-healing"
+        ],
+        "profileOwnerBoundaries": [
+          "character-battle-to-battle",
+          "character-sheet"
+        ],
         "rowEvidenceOwnerBoundaries": [],
         "source": "unit-profile-owner-evidence",
         "unclassifiedProfileIds": [],
@@ -13757,7 +13753,7 @@
         ]
       },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "multi-owner-sdk-split",
       "rowId": "srd521:classes:level-1:class-feature-grant:fighter_second_wind",
       "rowKind": "class-feature-grant",
       "sdkInventoryDisposition": "seed-scenario-present",
@@ -20170,30 +20166,13 @@
       "category": "class feature",
       "className": "Fighter",
       "concept": "Fighter Action Surge",
-      "finalDisposition": "catalog-installed-owner-evidence-present",
+      "finalDisposition": "catalog-installed-owner-evidence-required",
       "levelBand": "level-2",
-      "ownerBoundaryEvidence": {
-        "claimTag": "supported-profile",
-        "evidenceTags": [
-          "deterministic-admission-projection",
-          "selected-identity-replay"
-        ],
-        "profileIds": ["unit-feature.action-surge-resource"],
-        "profileOwnerBoundaries": ["character-battle-to-battle"],
-        "rowEvidenceOwnerBoundaries": [],
-        "source": "unit-profile-owner-evidence",
-        "unclassifiedProfileIds": [],
-        "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
-        "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
-          "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
-        ]
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "character-battle-to-battle",
+      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
       "rowId": "srd521:classes:level-2:class-feature-grant:fighter_action_surge",
       "rowKind": "class-feature-grant",
-      "sdkInventoryDisposition": "sdk-scenario-needed",
+      "sdkInventoryDisposition": "future-owner-before-sdk",
       "source": {
         "lineEnd": 4813,
         "lineStart": 4808,
@@ -20207,7 +20186,7 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted"
+          "status": "owner-evidence-required"
         },
         "battleReadinessClosure": {
           "state": "not-recorded"
@@ -20216,7 +20195,7 @@
           "state": "installed",
           "unitId": "fighter_action_surge"
         },
-        "finalDisposition": "catalog-installed-owner-evidence-present",
+        "finalDisposition": "catalog-installed-owner-evidence-required",
         "unitProfile": {
           "disposition": "supported-profile",
           "state": "recorded"
@@ -49106,23 +49085,13 @@
       "category": "spell Unit pressure",
       "className": "Druid",
       "concept": "Druid spell list Wind Wall",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "levelBand": "spell-level-3",
-      "ownerBoundaryEvidence": {
-        "closure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active wall-area Spell Effect and table/spatial/environment projectile owner",
-          "reason": "Wind Wall's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned wall occurrence, resolve the appearance-time Strength Saving Throw and Bludgeoning damage for creatures in the wall's area, project ordinary projectile deflection against targets behind the wall while preserving giant-hurled and siege-engine exceptions, keep fog, smoke, and other gases at bay, block creatures in gaseous form, and block Small-or-smaller flying creatures or objects from passing through. Table/spatial/environment ownership must supply the shaped continuous line geometry, height and thickness placement, area-membership witnesses, behind-wall target relation, projectile ordinariness/source classification, gas or fog overlap, gaseous-form movement attempt, object size and flight facts, and loose lightweight material movement rather than duplicating map, projectile, object, or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
-          "state": "recorded"
-        },
-        "source": "battle-readiness-closure"
-      },
       "ownerBoundaryStatus": "resolved",
-      "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+      "proposedOwnerBoundary": "character-battle-to-battle",
       "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_wind_wall",
       "rowKind": "spell-unit-pressure",
-      "sdkInventoryDisposition": "future-owner-before-sdk",
+      "sdkInventoryDisposition": "sdk-scenario-needed",
       "source": {
         "lineEnd": 4007,
         "lineStart": 4007,
@@ -49141,22 +49110,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active wall-area Spell Effect and table/spatial/environment projectile owner",
-          "reason": "Wind Wall's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned wall occurrence, resolve the appearance-time Strength Saving Throw and Bludgeoning damage for creatures in the wall's area, project ordinary projectile deflection against targets behind the wall while preserving giant-hurled and siege-engine exceptions, keep fog, smoke, and other gases at bay, block creatures in gaseous form, and block Small-or-smaller flying creatures or objects from passing through. Table/spatial/environment ownership must supply the shaped continuous line geometry, height and thickness placement, area-membership witnesses, behind-wall target relation, projectile ordinariness/source classification, gas or fog overlap, gaseous-form movement attempt, object size and flight facts, and loose lightweight material movement rather than duplicating map, projectile, object, or weather state inside generic Spell Invocation reducers.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; table projectile fact owner; table movement and environment owners",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and membership reports, and doesn't check that the wall is one continuous path along the ground within range.; The table names the wall on the attack's target facts only for a projectile that it rules ordinary (ASSUMPTIONS A155).; The cast's area states what the wall stops. Whether a move or a cloud crosses it is a matter of positions, which the table owns.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "wind_wall"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -55578,12 +55547,12 @@
       "levelBands": ["level-1", "level-2", "spell-level-0", "spell-level-1"],
       "productReadiness": {
         "denominator": 400,
-        "numerator": 398,
-        "percent": "99.5%",
+        "numerator": 397,
+        "percent": "99.3%",
         "rowsByStatus": {
-          "accepted": 299,
+          "accepted": 298,
           "accepted-no-battle-effect": 99,
-          "owner-evidence-required": 2
+          "owner-evidence-required": 3
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-2-full-support.json",
@@ -58642,12 +58611,12 @@
       ],
       "productReadiness": {
         "denominator": 610,
-        "numerator": 608,
-        "percent": "99.7%",
+        "numerator": 607,
+        "percent": "99.5%",
         "rowsByStatus": {
-          "accepted": 447,
+          "accepted": 446,
           "accepted-no-battle-effect": 161,
-          "owner-evidence-required": 2
+          "owner-evidence-required": 3
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-3-full-support.json",
@@ -61707,12 +61676,12 @@
       ],
       "productReadiness": {
         "denominator": 635,
-        "numerator": 633,
-        "percent": "99.7%",
+        "numerator": 632,
+        "percent": "99.5%",
         "rowsByStatus": {
-          "accepted": 460,
+          "accepted": 459,
           "accepted-no-battle-effect": 173,
-          "owner-evidence-required": 2
+          "owner-evidence-required": 3
         }
       },
       "sourcePath": "plans/unit-profile-coverage/level1-4-full-support.json",
@@ -61771,12 +61740,12 @@
         "nonSupportedFrontier": 27,
         "productReadiness": {
           "denominator": 400,
-          "numerator": 398,
-          "percent": "99.5%",
+          "numerator": 397,
+          "percent": "99.3%",
           "rowsByStatus": {
-            "accepted": 299,
+            "accepted": 298,
             "accepted-no-battle-effect": 99,
-            "owner-evidence-required": 2
+            "owner-evidence-required": 3
           }
         },
         "strictDenominator": 123,
@@ -61790,12 +61759,12 @@
         "nonSupportedFrontier": 59,
         "productReadiness": {
           "denominator": 610,
-          "numerator": 608,
-          "percent": "99.7%",
+          "numerator": 607,
+          "percent": "99.5%",
           "rowsByStatus": {
-            "accepted": 447,
+            "accepted": 446,
             "accepted-no-battle-effect": 161,
-            "owner-evidence-required": 2
+            "owner-evidence-required": 3
           }
         },
         "strictDenominator": 207,
@@ -61809,12 +61778,12 @@
         "nonSupportedFrontier": 59,
         "productReadiness": {
           "denominator": 635,
-          "numerator": 633,
-          "percent": "99.7%",
+          "numerator": 632,
+          "percent": "99.5%",
           "rowsByStatus": {
-            "accepted": 460,
+            "accepted": 459,
             "accepted-no-battle-effect": 173,
-            "owner-evidence-required": 2
+            "owner-evidence-required": 3
           }
         },
         "strictDenominator": 220,
@@ -61833,9 +61802,9 @@
     },
     "level5CompletionRowsByOwnerBoundary": {
       "build-progression": 12,
-      "character-battle-to-battle": 67,
+      "character-battle-to-battle": 68,
       "character-sheet": 3,
-      "future-runtime-owner-before-sdk": 40,
+      "future-runtime-owner-before-sdk": 39,
       "multi-owner-sdk-split": 1,
       "table-only-closure": 15
     },
@@ -61844,18 +61813,18 @@
     },
     "level5CompletionRowsBySdkInventoryDisposition": {
       "explicit-closure-recorded": 12,
-      "future-owner-before-sdk": 40,
-      "sdk-scenario-needed": 23,
+      "future-owner-before-sdk": 39,
+      "sdk-scenario-needed": 24,
       "seed-scenario-present": 48,
       "table-only-closure-needed": 15
     },
     "level5ScenarioGroups": 95,
     "level5ScenarioGroupsByLane": {
       "battle-feature-sdk": 1,
-      "battle-spell-sdk": 9,
+      "battle-spell-sdk": 10,
       "character-sheet-sdk": 2,
       "explicit-closure": 12,
-      "future-owner-before-sdk": 18,
+      "future-owner-before-sdk": 17,
       "multi-owner-feature-sdk": 1,
       "seed-present": 48,
       "table-only-closure": 4
@@ -61875,14 +61844,14 @@
     },
     "levelOneFiveRowsByOwnerBoundary": {
       "build-progression": 60,
-      "character-battle-to-battle": 349,
+      "character-battle-to-battle": 348,
       "character-build-to-battle": 17,
       "character-build-to-sheet": 112,
       "character-creation": 28,
       "character-sheet": 9,
       "character-sheet-spell-access": 12,
       "future-runtime-owner-before-sdk": 46,
-      "multi-owner-sdk-split": 8,
+      "multi-owner-sdk-split": 9,
       "spell-effect-owner-review": 106,
       "table-only-closure": 26
     },
@@ -61916,8 +61885,8 @@
     "levelOneFourRows": 635,
     "scenarioGroups": 435,
     "scenarioGroupsByLane": {
-      "battle-feature-sdk": 28,
-      "battle-spell-sdk": 80,
+      "battle-feature-sdk": 27,
+      "battle-spell-sdk": 81,
       "build-battle-sdk": 12,
       "build-sheet-sdk": 24,
       "character-creation-sdk": 28,
@@ -67874,7 +67843,7 @@
       "lane": "seed-present",
       "levelBands": ["level-1"],
       "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "proposedOwnerBoundaries": ["multi-owner-sdk-split"],
       "rawGroupKey": "[\"L15-SDK-RAW-03\",\"seed-present\",\"level-1:Fighter:fighter_second_wind\"]",
       "rawSources": [".references/srd-5.2.1/classes.md:4794"],
       "rowCount": 1,
@@ -67886,7 +67855,7 @@
           "concept": "Fighter Second Wind",
           "levelBand": "level-1",
           "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
+          "proposedOwnerBoundary": "multi-owner-sdk-split",
           "rowId": "srd521:classes:level-1:class-feature-grant:fighter_second_wind",
           "sdkInventoryDisposition": "seed-scenario-present",
           "source": {
@@ -72932,40 +72901,6 @@
       "taskId": "L15-SDK-RAW-04"
     },
     {
-      "candidateUnitIds": ["fighter_action_surge"],
-      "categories": ["class feature"],
-      "classNames": ["Fighter"],
-      "groupId": "l15-sdk-raw-04:battle-feature-sdk:fighter-action-surge",
-      "lane": "battle-feature-sdk",
-      "levelBands": ["level-2"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["character-battle-to-battle"],
-      "rawGroupKey": "[\"L15-SDK-RAW-04\",\"battle-feature-sdk\",\"fighter_action_surge\"]",
-      "rawSources": [".references/srd-5.2.1/classes.md:4808"],
-      "rowCount": 1,
-      "rowKinds": ["class-feature-grant"],
-      "rows": [
-        {
-          "candidateUnitId": "fighter_action_surge",
-          "className": "Fighter",
-          "concept": "Fighter Action Surge",
-          "levelBand": "level-2",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "character-battle-to-battle",
-          "rowId": "srd521:classes:level-2:class-feature-grant:fighter_action_surge",
-          "sdkInventoryDisposition": "sdk-scenario-needed",
-          "source": {
-            "lineEnd": 4813,
-            "lineStart": 4808,
-            "path": ".references/srd-5.2.1/classes.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Fighter Action Surge"],
-      "sdkInventoryDispositions": ["sdk-scenario-needed"],
-      "taskId": "L15-SDK-RAW-04"
-    },
-    {
       "candidateUnitIds": ["fighter_tactical_mind"],
       "categories": ["class feature"],
       "classNames": ["Fighter"],
@@ -73745,6 +73680,40 @@
       ],
       "sampleConcepts": ["Wizard level 2 feature table row"],
       "sdkInventoryDispositions": ["explicit-closure-needed"],
+      "taskId": "L15-SDK-RAW-04"
+    },
+    {
+      "candidateUnitIds": ["fighter_action_surge"],
+      "categories": ["class feature"],
+      "classNames": ["Fighter"],
+      "groupId": "l15-sdk-raw-04:future-owner-before-sdk:fighter-action-surge",
+      "lane": "future-owner-before-sdk",
+      "levelBands": ["level-2"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
+      "rawGroupKey": "[\"L15-SDK-RAW-04\",\"future-owner-before-sdk\",\"fighter_action_surge\"]",
+      "rawSources": [".references/srd-5.2.1/classes.md:4808"],
+      "rowCount": 1,
+      "rowKinds": ["class-feature-grant"],
+      "rows": [
+        {
+          "candidateUnitId": "fighter_action_surge",
+          "className": "Fighter",
+          "concept": "Fighter Action Surge",
+          "levelBand": "level-2",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
+          "rowId": "srd521:classes:level-2:class-feature-grant:fighter_action_surge",
+          "sdkInventoryDisposition": "future-owner-before-sdk",
+          "source": {
+            "lineEnd": 4813,
+            "lineStart": 4808,
+            "path": ".references/srd-5.2.1/classes.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Fighter Action Surge"],
+      "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-04"
     },
     {
@@ -81944,6 +81913,48 @@
       "taskId": "L15-SDK-RAW-07"
     },
     {
+      "candidateUnitIds": ["wind_wall"],
+      "categories": ["spell Unit pressure"],
+      "classNames": ["Druid"],
+      "groupId": "l15-sdk-raw-07:battle-spell-sdk:wind-wall",
+      "lane": "battle-spell-sdk",
+      "levelBands": ["spell-level-3"],
+      "ownerBoundaryStatuses": ["resolved"],
+      "proposedOwnerBoundaries": ["character-battle-to-battle"],
+      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"battle-spell-sdk\",\"wind_wall\"]",
+      "rawSources": [
+        ".references/srd-5.2.1/classes.md:4007",
+        ".references/srd-5.2.1/spells.md:5953"
+      ],
+      "rowCount": 1,
+      "rowKinds": ["spell-unit-pressure"],
+      "rows": [
+        {
+          "candidateUnitId": "wind_wall",
+          "className": "Druid",
+          "concept": "Druid spell list Wind Wall",
+          "levelBand": "spell-level-3",
+          "ownerBoundaryStatus": "resolved",
+          "proposedOwnerBoundary": "character-battle-to-battle",
+          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_wind_wall",
+          "sdkInventoryDisposition": "sdk-scenario-needed",
+          "source": {
+            "lineEnd": 4007,
+            "lineStart": 4007,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "spellDescriptionSource": {
+            "lineEnd": 5953,
+            "lineStart": 5953,
+            "path": ".references/srd-5.2.1/spells.md"
+          }
+        }
+      ],
+      "sampleConcepts": ["Druid spell list Wind Wall"],
+      "sdkInventoryDispositions": ["sdk-scenario-needed"],
+      "taskId": "L15-SDK-RAW-07"
+    },
+    {
       "candidateUnitIds": ["bard_font_of_inspiration"],
       "categories": ["class feature"],
       "classNames": ["Bard"],
@@ -83634,48 +83645,6 @@
         "Druid spell list Water Walk",
         "Sorcerer spell list Water Walk"
       ],
-      "sdkInventoryDispositions": ["future-owner-before-sdk"],
-      "taskId": "L15-SDK-RAW-07"
-    },
-    {
-      "candidateUnitIds": ["wind_wall"],
-      "categories": ["spell Unit pressure"],
-      "classNames": ["Druid"],
-      "groupId": "l15-sdk-raw-07:future-owner-before-sdk:wind-wall",
-      "lane": "future-owner-before-sdk",
-      "levelBands": ["spell-level-3"],
-      "ownerBoundaryStatuses": ["resolved"],
-      "proposedOwnerBoundaries": ["future-runtime-owner-before-sdk"],
-      "rawGroupKey": "[\"L15-SDK-RAW-07\",\"future-owner-before-sdk\",\"wind_wall\"]",
-      "rawSources": [
-        ".references/srd-5.2.1/classes.md:4007",
-        ".references/srd-5.2.1/spells.md:5953"
-      ],
-      "rowCount": 1,
-      "rowKinds": ["spell-unit-pressure"],
-      "rows": [
-        {
-          "candidateUnitId": "wind_wall",
-          "className": "Druid",
-          "concept": "Druid spell list Wind Wall",
-          "levelBand": "spell-level-3",
-          "ownerBoundaryStatus": "resolved",
-          "proposedOwnerBoundary": "future-runtime-owner-before-sdk",
-          "rowId": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_wind_wall",
-          "sdkInventoryDisposition": "future-owner-before-sdk",
-          "source": {
-            "lineEnd": 4007,
-            "lineStart": 4007,
-            "path": ".references/srd-5.2.1/classes.md"
-          },
-          "spellDescriptionSource": {
-            "lineEnd": 5953,
-            "lineStart": 5953,
-            "path": ".references/srd-5.2.1/spells.md"
-          }
-        }
-      ],
-      "sampleConcepts": ["Druid spell list Wind Wall"],
       "sdkInventoryDispositions": ["future-owner-before-sdk"],
       "taskId": "L15-SDK-RAW-07"
     },

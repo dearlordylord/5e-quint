@@ -547,6 +547,19 @@ export function traceClassFeatureMechanics(
         });
         return [cantripId];
       },
+      spell_save_protected_creatures: (m) => {
+        const protectionId = ids("spell-save-protected-creatures");
+        nodes.push({
+          id: protectionId,
+          category: "procedure",
+          atomKind: "spell_save_protected_creatures",
+          label:
+            `spell_save_protected_creatures\n${m.spellFilter.school} spells\n` +
+            `${m.maxCreatures.kind} ${m.creatures}\n` +
+            `${m.savingThrow}\n${m.successDamage}`,
+        });
+        return [protectionId];
+      },
       martial_arts_self_healing: (m) => {
         const id = ids("martialArtsSelfHealing");
         nodes.push({

@@ -14,6 +14,8 @@ import {
   resolveLocalSchemaReference,
 } from "../json-schema-sharing.ts";
 import { frightenedSourceInputInstructions } from "./frightened-source-input-instructions.ts";
+import { tableFactInputInstructions } from "./table-fact-input-instructions.ts";
+import { targetSightInstructions } from "./target-sight-input-instructions.ts";
 import { targetInputSchemas } from "./battle-target-input-schema.ts";
 import {
   mcpOutputJsonSchema,
@@ -24,7 +26,10 @@ import {
   requestedDiceValue,
   diceGroupsValue,
 } from "./battle-dice-input-schema.ts";
-import { requestedSavingThrowValue } from "./battle-saving-throw-input-schema.ts";
+import {
+  requestedGrappleOutcomeValue,
+  requestedSavingThrowValue,
+} from "./battle-saving-throw-input-schema.ts";
 import { battleAreaInputInstructions } from "./battle-area-input-instructions.ts";
 import { d20RollModifierInstructions } from "./d20-roll-modifier-input-instructions.ts";
 import { savingThrowInputInstructions } from "./saving-throw-input-instructions.ts";
@@ -54,7 +59,9 @@ function requestedValue(
   if (Option.isSome(dice)) return dice.value;
   if (isAllocatedSpellDamageRollHole(hole))
     return allocatedDamageDiceValue(schema, hole, definitions);
-  return requestedSavingThrowValue(schema, hole, definitions);
+  return hole.kind === "grappleOutcome"
+    ? requestedGrappleOutcomeValue(schema, hole.mode, definitions)
+    : requestedSavingThrowValue(schema, hole, definitions);
 }
 
 function allocatedDamageDiceValue(
@@ -157,11 +164,6 @@ function contextualInputInstructions(
           "Use notAloft if the creature was on the ground, or canStopFall with the reason if the table confirms it can stop the fall. For cannotStopFall, include reactionSpellTargetFacts, using [] if there are no eligible Reaction targets.",
         ]
       : []),
-    ...(hole.kind === "savingThrowOutcome"
-      ? [
-          "For every rolled Saving Throw, include d20TestRoll with the actual natural d20 result and succeeded after the target's modifiers. withoutRoll: true is only for a rules-supported outcome that required no roll; it is not a replacement for missing roll data.",
-        ]
-      : []),
     ...(isAllocatedSpellDamageRollHole(hole)
       ? [
           "Supply exactly one dice group per allocatedDamageDice.groups entry, in its target allocation order, then one per spellTargetDamageRiders entry if the hole lists any. Each group's results must contain that entry's dice count with natural faces from 1 through dieSize. A batched dice sample may be split into these groups without changing or rerolling its faces.",
@@ -178,6 +180,10 @@ function spatialFactRequest(hole: BattleHole) {
     return { request: hole.sizeChangeSpaceRequest, count: exactly(1) };
   if ("meleeAttackerDistanceRequest" in hole)
     return { request: hole.meleeAttackerDistanceRequest, count: exactly(1) };
+  if ("attachedMonsterReachRequest" in hole)
+    return { request: hole.attachedMonsterReachRequest, count: exactly(1) };
+  if (hole.kind === "abilityCheck")
+    return { request: hole.helperReachRequest, count: exactly(1) };
 
   return {
     request:
@@ -232,6 +238,10 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
     return [
       "Supply exactly one spatialFacts entry matching sizeChangeSpaceRequest, with bigEnough true when the table rules that the creature's space has room for it at that size and false when it doesn't.",
     ];
+  if ("attachedMonsterReachRequest" in hole)
+    return [
+      "Supply exactly one spatialFacts entry matching attachedMonsterReachRequest, confirming that the creature is within 5 feet of the attached monster. Without that the creature can't detach it.",
+    ];
   if ("meleeAttackerDistanceRequest" in hole)
     return [
       "Supply exactly one spatialFacts entry matching meleeAttackerDistanceRequest, with distanceFeet the table's distance between the two creatures.",
@@ -255,32 +265,6 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
   return hole.kind === "savingThrowOutcome"
     ? savingThrowSpatialInstructions(hole)
     : [];
-}
-
-/** Whose sight a choice of creature turns on, and when the table must place it. */
-function targetSightInstructions(hole: BattleHole): readonly string[] {
-  if (!("targetSightRequest" in hole) || hole.targetSightRequest === undefined)
-    return [];
-  const { kind, sightFactsRequiredFor } = hole.targetSightRequest;
-  const required =
-    sightFactsRequiredFor.length === 0
-      ? ""
-      : ` They are required for ${sightFactsRequiredFor.join(", ")}.`;
-  return [
-    Match.value(kind).pipe(
-      Match.when(
-        "actorSeesTarget",
-        () =>
-          `The acting creature must see each chosen target. When distance, cover, the sight line, light or obscurement could stop it, state the table's sightFacts for the target on that target's own spatialFacts entry.${required}`,
-      ),
-      Match.when(
-        "targetSeesOrHearsActor",
-        () =>
-          `The chosen target must see or hear the acting creature. The target's range entry is always required. When the target hears the acting creature, add the hearing fact and no sightFacts are needed. Otherwise, when distance, cover, the sight line, light or obscurement could stop the target from seeing the acting creature, state the table's sightFacts for the acting creature on that range entry.${required}`,
-      ),
-      Match.exhaustive,
-    ),
-  ];
 }
 
 function savingThrowSpatialInstructions(
@@ -324,15 +308,16 @@ function requestedSpatialFill(
     : undefined;
   return {
     ...requested,
-    ...("targetSpatialFactRequest" in hole &&
-    hole.targetSpatialFactRequest !== undefined
-      ? {
+    ...(spatialFacts === undefined
+      ? {}
+      : {
           required: [
-            ...(Array.isArray(requested.required) ? requested.required : []),
-            "spatialFacts",
+            ...new Set([
+              ...(Array.isArray(requested.required) ? requested.required : []),
+              "spatialFacts",
+            ]),
           ],
-        }
-      : {}),
+        }),
     properties: {
       ...properties,
       ...(spatialFacts === undefined ? {} : { spatialFacts }),
@@ -421,6 +406,7 @@ export function battleInputGuidance(hole: BattleHole) {
         ...battleAreaInputInstructions(hole),
         ...spatialFactInstructions(hole),
         ...targetSightInstructions(hole),
+        ...tableFactInputInstructions(hole),
         ...frightenedSourceInputInstructions(hole),
         ...savingThrowInputInstructions(hole),
       ],

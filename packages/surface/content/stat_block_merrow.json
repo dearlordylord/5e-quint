@@ -24,11 +24,25 @@
     },
     "actions": [
       {
-        "description": "The merrow makes two attacks, using Bite, Claw, or Harpoon in any combination.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "procedureOrdinals": [
+                2,
+                3,
+                4
+              ]
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -107,11 +121,47 @@
         }
       },
       {
-        "description": "Melee or Ranged Attack Roll: +6, reach 5 ft. or range 20/60 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Large or smaller creature, the merrow pulls the target up to 15 feet straight toward itself.",
-        "kind": "textOnly",
-        "name": "Harpoon",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 6
+          },
+          "attackType": "melee_or_ranged",
+          "kind": "attack_roll",
+          "name": "Harpoon",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 6,
+                  "flat": 4
+                },
+                "kind": "fixed",
+                "static": 11
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "direction": "straight_toward_source",
+              "distance": {
+                "feet": 15,
+                "kind": "up_to"
+              },
+              "kind": "forced_movement",
+              "maxCreatureSize": "large"
+            }
+          ],
+          "rangeFeet": {
+            "long": 60,
+            "normal": 20
+          },
+          "reachFeet": 5
+        },
         "procedureOrdinal": 4,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

@@ -77,7 +77,7 @@ import { validateUniqueAttackSightFacts } from "./attack-fill-set.ts";
 import {
   DamageRelationshipDecisionsByHole,
   resolveDamageRelationshipApplication,
-  isEnemyZeroHitPointTemporaryHitPointChoice,
+  isDamageRelationshipAnswer,
 } from "./damage-relationship-decisions.ts";
 import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import {
@@ -462,8 +462,7 @@ export function resolveChainedSpellAttackDamageAct(
   const consumedRelationships = new Set<BattleFill["holeId"]>();
   const relationships = input.input.fills.filter(
     (fill) =>
-      (fill.kind === "damageRelationshipDecisions" ||
-        isEnemyZeroHitPointTemporaryHitPointChoice(fill)) &&
+      isDamageRelationshipAnswer(fill) &&
       !start.completedDamageFillHoleIds.has(fill.holeId),
   );
   const concentrationHoles: BattleConcentrationSavingThrowHole[] = [];
@@ -1598,9 +1597,7 @@ export function chainedSpellFillSet(
   let reactionSpellTargetFactsFilled = false;
 
   const ordinaryFills = fills.filter(
-    (fill) =>
-      fill.kind !== "damageRelationshipDecisions" &&
-      !isEnemyZeroHitPointTemporaryHitPointChoice(fill),
+    (fill) => !isDamageRelationshipAnswer(fill),
   );
   for (const fill of ordinaryFills) {
     if (fill.kind === "turnConstraintSomaticSpellFailureOutcome") {

@@ -90,7 +90,6 @@ import {
 } from "@dnd/shared-algebras/death-saves-algebra";
 import type { WornItem } from "@dnd/shared-algebras/worn-item-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
@@ -450,11 +449,14 @@ function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterSheet<History>, CharacterSheetBattleHandoffIssue> {
   const { sheet, combatant, state, unitLibrary } = input;
-  const source = validateCharacterBattleHeldItem({
-    origin: combatant.origin,
-    equipment: sheet.build.equipment,
-    unitLibrary,
-  });
+  const source = Result.flatMap(
+    validateCharacterBattleHeldItem({
+      origin: combatant.origin,
+      equipment: sheet.build.equipment,
+      unitLibrary,
+    }),
+    heldItemSettlement,
+  );
   if (Result.isFailure(source)) return Result.fail(source.failure);
   if (source.success === undefined) return Result.succeed(sheet);
   const { copy, disposition } = source.success;
@@ -562,23 +564,42 @@ function settleWornItemsFromBattle<History extends BattleSheetHistory>(input: {
 type HeldItemChargePool = NonNullable<
   CharacterBattleCreatureState["origin"]["heldItemChargePool"]
 >;
-/** An item that still owes its last-charge roll can't leave the battle. */
-type SettledChargeDisposition = Exclude<
-  HeldItemChargePool["disposition"],
-  { readonly kind: "lastChargeSpent" }
->;
-
-type HeldItemSettlement = {
+/** The sheet's copy of the item in hand, and what the battle has done to it. */
+type HeldItemInBattle = {
   readonly copy: Extract<
     CharacterBuildEquipment["owned"][number],
     { kind: "itemInstance" }
   >;
   readonly disposition:
-    | SettledChargeDisposition
+    | HeldItemChargePool["disposition"]
     | NonNullable<
         CharacterBattleCreatureState["origin"]["heldConsumable"]
       >["disposition"];
 };
+type HeldItemSettlement = {
+  readonly copy: HeldItemInBattle["copy"];
+  readonly disposition: Exclude<
+    HeldItemInBattle["disposition"],
+    { readonly kind: "lastChargeSpent" }
+  >;
+};
+
+/** An item that still owes its last-charge roll can't leave the battle. */
+function heldItemSettlement(
+  held: HeldItemInBattle | undefined,
+): Result.Result<
+  HeldItemSettlement | undefined,
+  CharacterSheetBattleHandoffIssue
+> {
+  if (held === undefined) return Result.succeed(undefined);
+  const { copy, disposition } = held;
+  return disposition.kind === "lastChargeSpent"
+    ? characterBattleHandoffValidationIssue(
+        "activeBattleLocalState",
+        "Battle handoff is blocked until the held item's last-charge destruction roll is made.",
+      )
+    : Result.succeed({ copy, disposition });
+}
 
 function heldItemCustodyMismatchMessage(
   disposition: HeldItemSettlement["disposition"],
@@ -622,7 +643,7 @@ function settledOwnedEquipment(
 
 function selectedOwnedCopy(
   equipment: CharacterBuildEquipment,
-  instanceId: HeldItemSettlement["copy"]["instanceId"],
+  instanceId: HeldItemInBattle["copy"]["instanceId"],
 ) {
   const copies = equipment.owned.filter(
     (item) => item.kind === "itemInstance" && item.instanceId === instanceId,
@@ -633,18 +654,17 @@ function selectedOwnedCopy(
     : undefined;
 }
 
-function owesLastChargeRoll({
-  heldItemChargePool,
-}: CharacterBattleCreatureState["origin"]): boolean {
-  return heldItemChargePool?.disposition.kind === "lastChargeSpent";
-}
-
+/**
+ * The item in hand must be the one its opening Sheet holds, in a state that the
+ * battle can have brought that copy to. The battle may still be going on, so
+ * the item may owe its last-charge roll; settling it is what waits for the roll.
+ */
 export function validateCharacterBattleHeldItem(input: {
   readonly origin: CharacterBattleCreatureState["origin"];
   readonly equipment: CharacterBuildEquipment;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
-  HeldItemSettlement | undefined,
+  HeldItemInBattle | undefined,
   CharacterSheetBattleHandoffIssue
 > {
   const { origin, equipment, unitLibrary } = input;
@@ -666,11 +686,6 @@ export function validateCharacterBattleHeldItem(input: {
       origin.heldConsumable === undefined
       ? Result.succeed(undefined)
       : invalid();
-  if (owesLastChargeRoll(origin))
-    return characterBattleHandoffValidationIssue(
-      "activeBattleLocalState",
-      "Battle handoff is blocked until the held item's last-charge destruction roll is made.",
-    );
   const copy = selectedOwnedCopy(equipment, held.instanceId);
   if (copy === undefined) return invalid();
   const disposition = heldItemDispositionFromOpeningCopy(
@@ -684,15 +699,15 @@ export function validateCharacterBattleHeldItem(input: {
 }
 
 function heldItemDispositionFromOpeningCopy(
-  copy: HeldItemSettlement["copy"],
+  copy: HeldItemInBattle["copy"],
   origin: CharacterBattleCreatureState["origin"],
   unitLibrary: UnitCatalog,
-): HeldItemSettlement["disposition"] | undefined {
+): HeldItemInBattle["disposition"] | undefined {
   const { heldItemChargePool, heldConsumable } = origin;
   if (heldConsumable === undefined)
     return heldItemChargePool === undefined
       ? undefined
-      : settledChargeDisposition(copy, heldItemChargePool, unitLibrary);
+      : chargeDispositionOfCopy(copy, heldItemChargePool, unitLibrary);
   if (heldItemChargePool !== undefined) return undefined;
   const { disposition, ...binding } = heldConsumable;
   const admitted = ownedConsumableForBattle(copy, unitLibrary);
@@ -704,7 +719,7 @@ function heldItemDispositionFromOpeningCopy(
 }
 
 function ownedConsumableForBattle(
-  { definitionId, damageType }: HeldItemSettlement["copy"],
+  { definitionId, damageType }: HeldItemInBattle["copy"],
   unitLibrary: UnitCatalog,
 ) {
   return unitLibrary.getUnit(definitionId).pipe(
@@ -720,12 +735,12 @@ function ownedConsumableForBattle(
   );
 }
 
-/** How the pool settles, or undefined if this copy can't have become it. */
-function settledChargeDisposition(
-  copy: HeldItemSettlement["copy"],
+/** What became of the pool, or undefined if this copy can't have become it. */
+function chargeDispositionOfCopy(
+  copy: HeldItemInBattle["copy"],
   pool: HeldItemChargePool,
   unitLibrary: UnitCatalog,
-): SettledChargeDisposition | undefined {
+): HeldItemChargePool["disposition"] | undefined {
   const admitted = Option.getOrUndefined(
     Option.map(
       unitLibrary.getUnit(copy.definitionId),
@@ -743,8 +758,7 @@ function settledChargeDisposition(
     admitted === undefined ||
     copy.definitionId !== pool.definitionId ||
     copy.remaining > admitted.mechanics.pool.cap.uses ||
-    canonicalStructuralKey(admitted) !== canonicalStructuralKey(boundPool) ||
-    disposition.kind === "lastChargeSpent"
+    canonicalStructuralKey(admitted) !== canonicalStructuralKey(boundPool)
   )
     return undefined;
   return chargeDispositionIsReachable(admitted.mechanics, disposition, copy)
@@ -755,8 +769,8 @@ function settledChargeDisposition(
 /** Whether spending this copy's charges can have left it like this. */
 function chargeDispositionIsReachable(
   mechanics: HeldItemChargePool["mechanics"],
-  disposition: SettledChargeDisposition,
-  copy: HeldItemSettlement["copy"],
+  disposition: HeldItemChargePool["disposition"],
+  copy: HeldItemInBattle["copy"],
 ): boolean {
   if (disposition.kind === "live")
     return disposition.remaining <= copy.remaining;
@@ -1491,7 +1505,7 @@ function characterSheetUseCountExpenditureFromBattle(input: {
   ) {
     return characterBattleHandoffValidationIssue(
       "classFeatureUseCountRemainingUsesInvalid",
-      "Class feature use-count resources must carry finite remaining uses during battle handoff.",
+      "Use-count resources must carry finite remaining uses during battle handoff.",
     );
   }
   if (
@@ -1502,7 +1516,7 @@ function characterSheetUseCountExpenditureFromBattle(input: {
   ) {
     return characterBattleHandoffValidationIssue(
       "classFeatureUseCountCapacityMismatch",
-      "Class feature use-count battle capacity must match Character Sheet resource capacity.",
+      "Use-count battle capacity must match Character Sheet resource capacity.",
     );
   }
   const sheetCount = sheetUseCountResourceCapacity({
@@ -1513,7 +1527,7 @@ function characterSheetUseCountExpenditureFromBattle(input: {
   if (maxUses !== sheetCount.success) {
     return characterBattleHandoffValidationIssue(
       "classFeatureUseCountCapacityMismatch",
-      "Class feature use-count battle capacity must match Character Sheet resource capacity.",
+      "Use-count battle capacity must match Character Sheet resource capacity.",
     );
   }
   return characterSheetUseCountExpenditureFromRemainingUses({
@@ -1558,7 +1572,7 @@ function characterSheetUseCountExpenditureFromRemainingUses(input: {
   if (expended < 0) {
     return characterBattleHandoffValidationIssue(
       "classFeatureUseCountRemainingUsesInvalid",
-      "Class feature use-count remaining uses exceed the battle resource cap during battle handoff.",
+      "Use-count remaining uses exceed the battle resource cap during battle handoff.",
     );
   }
   return Result.succeed(
@@ -2024,31 +2038,18 @@ function characterBattleOwnedUnitResource(input: {
   );
 }
 
+// Every limited use count a battle holds belongs to the sheet. One that the
+// sheet does not list fails settlement, so its spent uses can't come back
+// unnoticed.
 function characterSheetUseCountResourceUnitIdForBattleResource(
   resource: OwnedCharacterBattleResource,
 ): UnitRecord["id"] | null {
-  if (
-    resource.tag !== "unitResource" ||
-    resource.state.resource.kind !== "use_count"
-  )
-    return null;
-  const unit = resource.ownership.unit;
-  if (ownsTypedSheetUseCountResource(unit)) return unit.id;
-  if (
-    unit.kind === "class_feature" &&
-    d20TestFeatureDieOwnUse(unit.mechanics) !== undefined
-  ) {
-    return unit.id;
-  }
-  return isCharacterSheetUseCountResourceUnitId(unit.id) ? unit.id : null;
-}
-
-function ownsTypedSheetUseCountResource(unit: UnitRecord): boolean {
-  return (
-    unit.kind === "class_feature" &&
-    (unit.mechanics.family === "martial_arts_self_healing" ||
-      unit.mechanics.family === "circle_spell_recovery")
-  );
+  if (resource.tag !== "unitResource") return null;
+  const executionFacts = ownedResourceExecutionFacts(resource);
+  return executionFacts.kind === "use_count" &&
+    executionFacts.cap.kind !== "unlimited"
+    ? resource.ownership.unit.id
+    : null;
 }
 
 function sheetPointPoolResourceCapacity(input: {
@@ -2079,7 +2080,7 @@ function sheetUseCountResourceCapacity(input: {
   return resource === undefined
     ? characterBattleHandoffValidationIssue(
         "useCountCapacityMissing",
-        "Class feature use-count battle resource requires matching Character Sheet resource capacity.",
+        "Use-count battle resource requires matching Character Sheet resource capacity.",
       )
     : Result.succeed(resource.count);
 }

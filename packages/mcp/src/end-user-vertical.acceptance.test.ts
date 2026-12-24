@@ -1012,6 +1012,42 @@ describe("end-user MCP vertical", () => {
     ]);
   });
 
+  test("end_battle reports the Second Wind use that the Fighter spent", () => {
+    const root = createMcpPlaySessionRoot();
+    const draftId = "draft:second-wind-fighter-two";
+    createAndFinalizeFighterTwo(root, draftId);
+    callTool(root, "start_battle", {
+      battleId: "battle:mcp-spent-second-wind",
+      initiativeMode: "direct",
+      companionAdmissions: [],
+      initialCombatants: [characterCombatant(draftId, "fighter", 18)],
+    });
+    resolveSecondWind(root, "fighter", [2]);
+
+    const ended = callTool(root, "end_battle", {});
+    expect(ended.characters).toMatchObject([
+      {
+        characterId: testCharacterId(draftId),
+        session: {
+          resourceExpenditures: [
+            {
+              tag: "useCountResource",
+              unitId: "fighter_second_wind",
+              expended: 1,
+            },
+          ],
+        },
+      },
+    ]);
+    const listed = callTool(root, "list_characters", {});
+    expect(listed.characters[0].resources).toContainEqual({
+      tag: "useCountResource",
+      unitId: "fighter_second_wind",
+      count: 2,
+      expended: 1,
+    });
+  });
+
   // prettier-ignore
   test("starts the battle demo through MCP character creation and start_battle", () => {
     const root = createMcpPlaySessionRoot();

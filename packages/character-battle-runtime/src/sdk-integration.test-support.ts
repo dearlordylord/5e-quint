@@ -1760,6 +1760,29 @@ export function areaSavingThrowOutcomeFill(
   };
 }
 
+/**
+ * The creatures an Evoker's Sculpt Spells protects from the save of the spell
+ * a cast act opens: none unless named.
+ */
+export function protectedCreaturesFill(
+  act: { readonly initialHoles: readonly BattleHole[] },
+  casterId: CombatantId,
+  targetIds: readonly CombatantId[] = [],
+): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
+  const hole = requireHoleFromList(act.initialHoles, "spellTargetList");
+  return {
+    kind: "spellTargetList",
+    holeId: hole.holeId,
+    value: { targetIds },
+    spatialFacts: targetIds.map((targetId) => ({
+      kind: "spellTarget",
+      casterId,
+      targetId,
+      sourceProcedureRef: battleProcedureExecutionRefForHole(hole),
+    })),
+  };
+}
+
 export function requireHole<K extends BattleHole["kind"]>(
   result: BattleResolutionResult,
   kind: K,

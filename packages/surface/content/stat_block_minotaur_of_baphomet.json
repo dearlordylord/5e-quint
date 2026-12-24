@@ -69,11 +69,51 @@
         }
       },
       {
-        "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 18 (4d6 + 4) Piercing damage. If the target is a Large or smaller creature and the minotaur moved 10+ feet straight toward it immediately before the hit, the target takes an extra 10 (3d6) Piercing damage and has the Prone condition.",
-        "kind": "textOnly",
-        "name": "Gore (Recharge 5–6)",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 6
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Gore (Recharge 5–6)",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 4,
+                  "dieSize": 6,
+                  "flat": 4
+                },
+                "kind": "fixed",
+                "static": 18
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "condition": "prone",
+              "extraDamage": {
+                "amount": {
+                  "expr": {
+                    "dice": 3,
+                    "dieSize": 6
+                  },
+                  "kind": "fixed",
+                  "static": 10
+                },
+                "damageType": "piercing"
+              },
+              "kind": "straight_movement_rider",
+              "maxCreatureSize": "large",
+              "minimumMovementFeet": 10
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "some",
           "ordinals": [

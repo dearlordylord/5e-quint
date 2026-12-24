@@ -24,31 +24,132 @@
     },
     "actions": [
       {
-        "description": "The devil makes one Beard attack and one Infernal Glaive attack.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 1
+              },
+              "procedureOrdinal": 2
+            },
+            {
+              "count": {
+                "kind": "literal",
+                "value": 1
+              },
+              "procedureOrdinal": 3
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
       },
       {
-        "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage, and the target has the Poisoned condition until the start of the devil's next turn. Until this poison ends, the target can't regain Hit Points.",
-        "kind": "textOnly",
-        "name": "Beard",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 5
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Beard",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 8,
+                  "flat": 3
+                },
+                "kind": "fixed",
+                "static": 7
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "condition": "poisoned",
+              "expiresAt": {
+                "kind": "source_next_turn_start"
+              },
+              "kind": "apply_condition",
+              "preventsHitPointRegain": true
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
       },
       {
-        "description": "Melee Attack Roll: +5, reach 10 ft. Hit: 8 (1d10 + 3) Slashing damage. If the target is a creature and doesn't already have an infernal wound, it is subjected to the following effect. Constitution Saving Throw: DC 12. Failure: The target receives an infernal wound. While wounded, the target loses 5 (1d10) Hit Points at the start of each of its turns. The wound closes after 1 minute, after a spell restores Hit Points to the target, or after the target or a creature within 5 feet of it takes an action to stanch the wound, doing so by succeeding on a DC 12 Wisdom (Medicine) check.",
-        "kind": "textOnly",
-        "name": "Infernal Glaive",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 5
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Infernal Glaive",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 10,
+                  "flat": 3
+                },
+                "kind": "fixed",
+                "static": 8
+              },
+              "damageType": "slashing",
+              "kind": "damage"
+            },
+            {
+              "ability": "con",
+              "dc": 12,
+              "kind": "target_saving_throw",
+              "onFail": {
+                "closesOnSpellHealing": true,
+                "duration": {
+                  "amount": 1,
+                  "unit": "minute"
+                },
+                "kind": "receive_wound",
+                "onePerCreature": true,
+                "stanch": {
+                  "ability": "wis",
+                  "actor": "target_or_creature_within_5_feet",
+                  "cost": "action",
+                  "dc": 12,
+                  "skill": "medicine"
+                },
+                "turnStartHitPointLoss": {
+                  "expr": {
+                    "dice": 1,
+                    "dieSize": 10
+                  },
+                  "kind": "fixed",
+                  "static": 5
+                },
+                "wound": "infernal"
+              }
+            }
+          ],
+          "reachFeet": 10
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

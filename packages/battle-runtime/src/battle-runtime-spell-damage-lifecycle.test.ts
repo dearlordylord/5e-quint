@@ -462,8 +462,9 @@ describe("battle runtime: spell damage lifecycle replay", () => {
       kind: "targetingSaveInterdictionOutcome",
       holeId: sanctuaryHole.holeId,
       value: {
-        saveSucceeded: false,
-        outcome: { kind: "loseAttackOrSpell" },
+        succeeded: false,
+        withoutRoll: true,
+        failedOutcome: { kind: "loseAttackOrSpell" },
       },
     };
     const resolved = requireResolved(
@@ -551,8 +552,9 @@ describe("battle runtime: spell damage lifecycle replay", () => {
             kind: "targetingSaveInterdictionOutcome",
             holeId: sanctuaryHole.holeId,
             value: {
-              saveSucceeded: false,
-              outcome: { kind: "loseAttackOrSpell" },
+              succeeded: false,
+              withoutRoll: true,
+              failedOutcome: { kind: "loseAttackOrSpell" },
             },
           },
         ],

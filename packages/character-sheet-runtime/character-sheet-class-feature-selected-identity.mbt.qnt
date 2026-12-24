@@ -9,6 +9,7 @@ module characterSheetClassFeatureSelectedIdentityMbt {
     | CharacterSheetClassFeatureSelectedIdentityDruidCircleLandSpells
     | CharacterSheetClassFeatureSelectedIdentityPaladinOathDevotionSpells
     | CharacterSheetClassFeatureSelectedIdentityPaladinsSmite
+    | CharacterSheetClassFeatureSelectedIdentityPaladinFaithfulSteed
     | CharacterSheetClassFeatureSelectedIdentityRangerFavoredEnemy
     | CharacterSheetClassFeatureSelectedIdentitySorcererDraconicSpells
     | CharacterSheetClassFeatureSelectedIdentityWarlockFiendSpells
@@ -130,6 +131,20 @@ module characterSheetClassFeatureSelectedIdentityMbt {
     ),
   }
 
+  action doProjectPaladinFaithfulSteed = all {
+    qState.outcome == CharacterSheetClassFeatureSelectedIdentityInit,
+    recordProjection(
+      CharacterSheetClassFeatureSelectedIdentityPaladinFaithfulSteed,
+      "paladin_faithful_steed",
+      "none",
+      true,
+      1,
+      0,
+      "none",
+      true,
+    ),
+  }
+
   action doProjectRangerFavoredEnemy = all {
     qState.outcome == CharacterSheetClassFeatureSelectedIdentityInit,
     recordProjection(
@@ -192,6 +207,10 @@ module characterSheetClassFeatureSelectedIdentityMbt {
     doProjectPaladinsSmite,
   }
 
+  action stepProjectPaladinFaithfulSteed = any {
+    doProjectPaladinFaithfulSteed,
+  }
+
   action stepProjectRangerFavoredEnemy = any {
     doProjectRangerFavoredEnemy,
   }
@@ -210,6 +229,7 @@ module characterSheetClassFeatureSelectedIdentityMbt {
     doProjectDruidCircleLandSpells,
     doProjectPaladinOathDevotionSpells,
     doProjectPaladinsSmite,
+    doProjectPaladinFaithfulSteed,
     doProjectRangerFavoredEnemy,
     doProjectSorcererDraconicSpells,
     doProjectWarlockFiendSpells,

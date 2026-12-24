@@ -9,7 +9,7 @@ in  { challengeRating = 17
         , ac = { value = { kind = "literal", value = 20 } }
         , actions =
             [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The dragon makes three Bite attacks. It can replace one attack with a Tail attack.", reason = "unsupported_action_shape" }
-            , T.textOnly { procedureOrdinal = 2, name = "Bite", description = "Melee Attack Roll: +13, reach 15 ft. Hit: 23 (3d10 + 7) Piercing damage plus 7 (2d6) Fire damage. Being underwater doesn't grant Resistance to this Fire damage.", reason = "unsupported_action_shape" }
+            , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Bite", attackAbility = "str", attackBonus = +13, reachFeet = 15, onHit = { first = T.damage { damageType = "piercing", dice = 3, dieSize = 10, flat = Some +7, static = 23 }, rest = [ T.damageUnaffectedByUnderwaterResistance { damageType = "fire", dice = 2, dieSize = 6, flat = None Integer, static = 7 } ] } } }
             , T.executable { procedureOrdinal = 3, procedure = T.meleeAttack { name = "Tail", attackAbility = "str", attackBonus = +13, reachFeet = 15, onHit = { first = T.damage { damageType = "bludgeoning", dice = 2, dieSize = 10, flat = (Some +7), static = 18 }, rest = [ T.conditionIfSize { condition = "prone", maxCreatureSize = "huge" } ] } } }
             , T.resourceTextOnly { procedureOrdinal = 4, name = "Steam Breath", description = "Constitution Saving Throw: DC 19, each creature in a 60-foot Cone. Failure: 56 (16d6) Fire damage. Success: Half damage. Failure or Success: Being underwater doesn't grant Resistance to this Fire damage.", reason = "unsupported_action_shape", resourceOrdinals = { first = 1, rest = [] : List Natural } }
             ]

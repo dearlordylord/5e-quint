@@ -200,14 +200,14 @@ describe("Animals Stat Block procedure fidelity", () => {
         ],
       },
     });
-    expect(requireEntry("stat_block_piranha", "actions", "Bite")).toEqual(
-      expect.objectContaining({
-        kind: "textOnly",
-        reason: "unsupported_action_shape",
-        description: expect.stringContaining(
-          "with Advantage if the target doesn't have all its Hit Points",
-        ),
-      }),
+    expect(requireEntry("stat_block_piranha", "actions", "Bite")).toMatchObject(
+      {
+        kind: "executable",
+        procedure: {
+          kind: "attack_roll",
+          advantageWhen: "target_is_missing_hit_points",
+        },
+      },
     );
   });
 

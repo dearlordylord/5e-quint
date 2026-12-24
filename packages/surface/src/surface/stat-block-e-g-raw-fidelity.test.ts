@@ -121,12 +121,42 @@ describe("E–G independent RAW fidelity", () => {
     ["Spirit Naga", "Necrotic Ray", "dex"],
     ["Priest", "Radiant Flame", "wis"],
     ["Djinni", "Storm Bolt", "cha"],
+    ["Iron Golem", "Fiery Bolt", "con"],
+    ["Stone Golem", "Force Bolt", "con"],
+    ["Violet Fungus", "Rotting Touch", "con"],
   ] as const)(
     "authors %s %s with the tied-ability ruling's %s",
     (statBlock, attack, ability) => {
       expect(authoredAttack(statBlock, attack).attackAbility).toBe(ability);
     },
   );
+
+  test("counts Constitution only when no other ability fits", () => {
+    // Bite's and Claw's +5 then fits Constitution too, beside Strength and
+    // Dexterity.
+    const hardyGhast = (ability: string) =>
+      withAttackAbilities("Ghast", { Bite: "str", Claw: ability }, { con: 16 });
+    // Force Bolt's +9 then fits Wisdom too.
+    const wiseGolem = (ability: string) =>
+      withAttackAbilities(
+        "Stone Golem",
+        { "Force Bolt": ability },
+        { wis: 20 },
+      );
+
+    expect(() =>
+      projectAuthoredStatBlocks(hardyGhast("str"), EQUIPMENT_SOURCE),
+    ).not.toThrow();
+    expect(() =>
+      projectAuthoredStatBlocks(hardyGhast("con"), EQUIPMENT_SOURCE),
+    ).toThrow(/"evidence":"con","supported":"str"}/);
+    expect(() =>
+      projectAuthoredStatBlocks(wiseGolem("wis"), EQUIPMENT_SOURCE),
+    ).not.toThrow();
+    expect(() =>
+      projectAuthoredStatBlocks(wiseGolem("con"), EQUIPMENT_SOURCE),
+    ).toThrow(/"evidence":"con","supported":"wis"}/);
+  });
 
   test("rejects a tied candidate the ruling doesn't pick", () => {
     expect(() =>
@@ -144,10 +174,11 @@ describe("E–G independent RAW fidelity", () => {
   });
 
   test("accepts any tied candidate where the ruling picks none", () => {
-    // Bite's +5 then fits only Intelligence and Wisdom: no Strength or Dexterity.
+    // The +5 of Bite and Claw then fits only Intelligence and Wisdom: no
+    // Strength or Dexterity.
     const mentalGhast = withAttackAbilities(
       "Ghast",
-      { Bite: "wis" },
+      { Bite: "wis", Claw: "wis" },
       { str: 10, dex: 10, int: 16, wis: 16 },
     );
     // Hand Crossbow's +4 then fits Strength, Intelligence and Wisdom: no Dexterity
@@ -168,7 +199,7 @@ describe("E–G independent RAW fidelity", () => {
       projectAuthoredStatBlocks(
         withAttackAbilities(
           "Ghast",
-          { Bite: "str" },
+          { Bite: "str", Claw: "wis" },
           { str: 10, dex: 10, int: 16, wis: 16 },
         ),
         EQUIPMENT_SOURCE,
@@ -464,8 +495,8 @@ describe("E–G independent RAW fidelity", () => {
     const earthGlide = earthElemental?.statBlock.traits?.find(
       (trait) => trait.name === "Earth Glide",
     );
-    const ettin = installedByName.get("Ettin");
-    const multiattack = ettin?.statBlock.actions?.find(
+    const erinyes = installedByName.get("Erinyes");
+    const multiattack = erinyes?.statBlock.actions?.find(
       (entry) => entry.kind === "textOnly" && entry.name === "Multiattack",
     );
     const javelin = guardCaptain?.statBlock.gear?.find(
@@ -475,7 +506,7 @@ describe("E–G independent RAW fidelity", () => {
       earthElemental === undefined ||
       guardCaptain === undefined ||
       earthGlide === undefined ||
-      ettin === undefined ||
+      erinyes === undefined ||
       multiattack?.kind !== "textOnly" ||
       javelin === undefined
     ) {
@@ -528,10 +559,10 @@ describe("E–G independent RAW fidelity", () => {
         },
       }),
       decodeSrdStatBlockRecord({
-        ...ettin,
+        ...erinyes,
         statBlock: {
-          ...ettin.statBlock,
-          actions: ettin.statBlock.actions?.map((entry) =>
+          ...erinyes.statBlock,
+          actions: erinyes.statBlock.actions?.map((entry) =>
             entry === multiattack
               ? { ...entry, reason: "unparsed_prose" }
               : entry,

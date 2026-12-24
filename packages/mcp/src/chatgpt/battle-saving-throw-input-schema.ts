@@ -1,4 +1,5 @@
 import type {
+  BattleGrappleOutcomeHole,
   BattleHole,
   BattleSpellAreaInputRequest,
 } from "@dnd/battle-runtime";
@@ -30,6 +31,26 @@ export function requestedSavingThrowValue(
   }
   if (!("areaInput" in hole) || hole.areaInput === undefined) return schema;
   return requestedAreaValue(schema, hole.areaInput, definitions);
+}
+
+/**
+ * A grapple's saving throw says what it rolled or that it didn't; a check to
+ * escape gives only whether it succeeded.
+ */
+export function requestedGrappleOutcomeValue(
+  schema: McpOutputSchema,
+  mode: BattleGrappleOutcomeHole["mode"],
+  definitions: McpOutputSchema,
+): McpOutputSchema {
+  const values = alternatives(schema, definitions).filter(({ required }) => {
+    const reportsRoll =
+      Array.isArray(required) &&
+      (required.includes("d20TestRoll") || required.includes("withoutRoll"));
+    return reportsRoll === (mode === "grappleSave");
+  });
+  if (values.length === 0)
+    throw new Error("The canonical grapple fill must contain each outcome.");
+  return { anyOf: values };
 }
 
 function requestedAreaValue(

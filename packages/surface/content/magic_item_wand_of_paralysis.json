@@ -10,72 +10,66 @@
   "id": "magic_item_wand_of_paralysis",
   "kind": "magic_item",
   "mechanics": {
-    "activationCost": {
-      "action": "magic",
-      "kind": "standard_action"
-    },
-    "condition": {
-      "kind": "holding_item"
-    },
-    "duration": {
-      "kind": "timed",
-      "value": {
-        "amount": 1,
-        "unit": "minute"
-      }
-    },
-    "family": "activation",
-    "phases": [
+    "activations": [
       {
-        "ability": "con",
-        "attachment": {
-          "holeId": "magic_item_wand_of_paralysis_target",
-          "kind": "hole",
-          "label": "target",
-          "value": {
-            "kind": "target",
-            "selection": {
-              "mode": "one"
+        "activationCost": {
+          "action": "magic",
+          "kind": "standard_action"
+        },
+        "activationId": "paralyzing_ray",
+        "chargeCost": 1,
+        "condition": {
+          "kind": "holding_item"
+        },
+        "phase": {
+          "ability": "con",
+          "dc": {
+            "dc": 15,
+            "kind": "fixed"
+          },
+          "kind": "save_gate",
+          "onFail": {
+            "condition": "paralyzed",
+            "duration": {
+              "kind": "timed",
+              "value": {
+                "amount": 1,
+                "unit": "minute"
+              }
+            },
+            "kind": "apply_condition",
+            "repeatSave": {
+              "cadence": "end_of_target_turn",
+              "onSuccess": "ends_on_target"
             }
+          },
+          "target": {
+            "kind": "one_visible_creature_within_range",
+            "rangeFeet": 60
           }
         },
-        "dc": {
-          "dc": 15,
-          "kind": "fixed"
-        },
-        "kind": "save_gate",
-        "onFail": {
-          "condition": "paralyzed",
-          "kind": "apply_condition"
-        },
-        "onSuccess": {
-          "kind": "none"
-        },
-        "repeatSaves": [
-          {
-            "cadence": "end_of_target_turn",
-            "onSuccess": "ends_on_target"
-          }
-        ]
+        "poolId": "charges"
       }
     ],
-    "resetCadence": {
-      "kind": "dawn",
-      "regain": {
-        "expr": {
-          "dice": 1,
-          "dieSize": 6,
-          "flat": 1
-        },
-        "kind": "fixed"
-      }
-    },
-    "resource": {
+    "family": "shared_charge_pool",
+    "pool": {
       "cap": {
         "kind": "fixed",
         "uses": 7
       },
-      "kind": "charge_pool"
+      "kind": "charge_pool",
+      "poolId": "charges",
+      "recharge": {
+        "kind": "dawn",
+        "regain": {
+          "expr": {
+            "dice": 1,
+            "dieSize": 6,
+            "flat": 1
+          },
+          "kind": "fixed"
+        }
+      }
     }
   },
   "name": "Wand of Paralysis",

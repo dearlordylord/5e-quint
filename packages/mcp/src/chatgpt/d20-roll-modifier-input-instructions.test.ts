@@ -85,6 +85,13 @@ describe("roll modifier input guidance", () => {
       }).valid,
     ).toBe(true);
     expect(
+      validate({
+        kind: hole.kind,
+        holeId: hole.holeId,
+        value: { succeeded: true, withoutRoll: true },
+      }).valid,
+    ).toBe(false);
+    expect(
       validate({ kind: hole.kind, holeId: hole.holeId, value: { total: 15 } })
         .valid,
     ).toBe(false);

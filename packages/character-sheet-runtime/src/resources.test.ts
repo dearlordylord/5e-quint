@@ -12,6 +12,7 @@ import { retainCharacterSheet } from "./stored-character-sheet.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-MONK-UNCANNY-METABOLISM-CHARACTER-FACTS monk_uncanny_metabolism
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L12G-FOLLOWUP-SORCERER-FONT-RESOURCE-FACTS sorcerer_font_of_magic
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L5-A10-SORCERER-SORCEROUS-RESTORATION sorcerer_sorcerous_restoration
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH561-PALADIN-FAITHFUL-STEED paladin_faithful_steed
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { statBlockId as authoredStatBlockId } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
@@ -29,6 +30,7 @@ import {
   MONK_UNCANNY_METABOLISM_UNIT_ID,
   SORCERER_FONT_OF_MAGIC_UNIT_ID,
   SRD_SORCERY_POINTS_POOL_ID,
+  UNSPENT_ORC_RESOURCES,
   armorClassBuild,
   characterBuildResources,
   characterSheetCurrentHp,
@@ -38,6 +40,7 @@ import {
   characterSheetResources,
   characterSheetTempHp,
   completeLongRest,
+  characterSheetClassFeaturePreparedSpellAccessesForBuild,
   completeShortRest,
   rebuildCharacterSheetFixture,
   parseCharacterSheet,
@@ -291,16 +294,12 @@ describe("Character Sheet runtime / resources", () => {
         expended: resourceCount(2),
       },
     ]);
-    expect(characterSheetResources(twice, unitLibrary)).toMatchObject({
-      _tag: "Success",
-      success: [
-        expect.objectContaining({
-          ...resource,
-          count: 2,
-          expended: 2,
-        }),
-      ],
-    });
+    expect(
+      requireSuccess(characterSheetResources(twice, unitLibrary)),
+    ).toMatchObject([
+      { ...resource, count: 2, expended: 2 },
+      ...UNSPENT_ORC_RESOURCES,
+    ]);
   });
 
   const overCapacityResourceCases = [
@@ -538,6 +537,7 @@ describe("Character Sheet runtime / resources", () => {
         count: 2,
         expended: 1,
       },
+      ...UNSPENT_ORC_RESOURCES,
     ]);
 
     const rested = requireSuccess(
@@ -554,6 +554,7 @@ describe("Character Sheet runtime / resources", () => {
         count: 2,
         expended: 0,
       },
+      ...UNSPENT_ORC_RESOURCES,
     ]);
   });
 
@@ -607,6 +608,158 @@ describe("Character Sheet runtime / resources", () => {
         }),
       ]),
     );
+  });
+
+  const faithfulSteed = {
+    sourceUnitId: authoredUnitId("paladin_faithful_steed"),
+    spellId: authoredUnitId("find_steed"),
+  };
+
+  function paladinSheet(level: number, characterId: string) {
+    return requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId(characterId),
+        build: armorClassBuild({
+          startingClass: "class_paladin",
+          advancements: Array.from(
+            { length: level - 1 },
+            () => "class_paladin",
+          ),
+        }),
+        currentHp: Hp(20),
+        tempHp: Hp(0),
+        unitLibrary,
+      }),
+    );
+  }
+
+  test("Paladin 5 always has Find Steed prepared and one Faithful Steed free cast", () => {
+    const sheet = paladinSheet(5, "character:paladin-faithful-steed");
+
+    expect(
+      characterSheetClassFeaturePreparedSpellAccessesForBuild({
+        build: sheet.build,
+        unitLibrary,
+      }),
+    ).toEqual(
+      expect.arrayContaining([
+        {
+          sourceUnitId: faithfulSteed.sourceUnitId,
+          spellIds: ["find_steed"],
+        },
+      ]),
+    );
+    expect(requireSuccess(characterSheetResources(sheet, unitLibrary))).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ ...faithfulSteed, count: 1, expended: 0 }),
+      ]),
+    );
+  });
+
+  test("Paladin 4 has no Faithful Steed access or free cast", () => {
+    const sheet = paladinSheet(4, "character:paladin-4-no-faithful-steed");
+
+    expect(
+      characterSheetClassFeaturePreparedSpellAccessesForBuild({
+        build: sheet.build,
+        unitLibrary,
+      }),
+    ).not.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ sourceUnitId: faithfulSteed.sourceUnitId }),
+      ]),
+    );
+    expect(
+      requireSuccess(characterSheetResources(sheet, unitLibrary)),
+    ).not.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ sourceUnitId: faithfulSteed.sourceUnitId }),
+      ]),
+    );
+    expect(
+      spendCharacterSheetSpellAccessFreeCast({
+        sheet,
+        unitLibrary,
+        resource: faithfulSteed,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message: "Spell Access free cast requires matching Spell Access.",
+      },
+    });
+  });
+
+  test("Faithful Steed spends its Find Steed free cast once, not a Spell Slot, until a Long Rest", () => {
+    const sheet = paladinSheet(5, "character:paladin-faithful-steed-spend");
+
+    const spent = requireSuccess(
+      spendCharacterSheetSpellAccessFreeCast({
+        sheet,
+        unitLibrary,
+        resource: faithfulSteed,
+      }),
+    );
+
+    expect(spent).toEqual({
+      ...sheet,
+      resourceExpenditures: [
+        {
+          tag: "spellAccessFreeCast",
+          ...faithfulSteed,
+          expended: resourceCount(1),
+        },
+      ],
+    });
+    expect(
+      spendCharacterSheetSpellAccessFreeCast({
+        sheet: spent,
+        unitLibrary,
+        resource: faithfulSteed,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: { message: "Spell Access free cast is exhausted." },
+    });
+
+    const shortRested = requireSuccess(
+      completeShortRest({ sheet: spent, unitLibrary }),
+    );
+    expect(shortRested.resourceExpenditures).toEqual(
+      spent.resourceExpenditures,
+    );
+  });
+
+  test("Long Rest restores the Paladin's Faithful Steed Find Steed free-cast pool", () => {
+    const spent = requireSuccess(
+      spendCharacterSheetSpellAccessFreeCast({
+        sheet: paladinSheet(5, "character:paladin-faithful-steed-rest"),
+        unitLibrary,
+        resource: faithfulSteed,
+      }),
+    );
+
+    const rested = requireSuccess(
+      completeLongRest({ sheet: spent, unitLibrary }),
+    );
+
+    expect(rested.resourceExpenditures).toEqual([]);
+    expect(
+      requireSuccess(characterSheetResources(rested, unitLibrary)),
+    ).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ ...faithfulSteed, count: 1, expended: 0 }),
+      ]),
+    );
+    expect(
+      requireSuccess(
+        spendCharacterSheetSpellAccessFreeCast({
+          sheet: rested,
+          unitLibrary,
+          resource: faithfulSteed,
+        }),
+      ).resourceExpenditures,
+    ).toEqual(spent.resourceExpenditures);
   });
 
   test(monksFocusShortRestRecoveryTestName, () => {

@@ -11,19 +11,76 @@ in  { challengeRating = 2
         { str = 17, dex = 12, con = 15, int = 5, wis = 13, cha = 8 }
       , ac.value = { kind = "literal", value = 12 }
       , actions =
-        [ T.textOnly
+        [ T.executable
             { procedureOrdinal = 1
-            , name = "Bite"
-            , description =
-                "Melee Attack Roll: +5 (with Advantage if the target is Grappled by the mimic), reach 5 ft. Hit: 7 (1d8 + 3) Piercing damage—or 12 (2d8 + 3) Piercing damage if the target is Grappled by the mimic—plus 4 (1d8) Acid damage."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                T.withAdvantageWhen
+                  T.AttackAdvantageCircumstance.target_is_grappled_by_source
+                  ( T.meleeAttack
+                      { name = "Bite"
+                      , attackAbility = "str"
+                      , attackBonus = +5
+                      , reachFeet = 5
+                      , onHit =
+                        { first =
+                            T.damageWithAlternative
+                              { damageType = "piercing"
+                              , printed =
+                                  T.rolledAmount
+                                      { dice = 1, dieSize = 8, flat = Some +3, static = 7 }
+                              , alternative =
+                                  T.rolledAmount
+                                      { dice = 2, dieSize = 8, flat = Some +3, static = 12 }
+                              , when = T.targetIsGrappledBySource
+                              }
+                        , rest =
+                          [ T.damage
+                              { damageType = "acid"
+                              , dice = 1
+                              , dieSize = 8
+                              , flat = None Integer
+                              , static = 4
+                              }
+                          ]
+                        }
+                      }
+                  )
             }
-        , T.textOnly
+        , T.executable
             { procedureOrdinal = 2
-            , name = "Pseudopod"
-            , description =
-                "Melee Attack Roll: +5, reach 5 ft. Hit: 7 (1d8 + 3) Bludgeoning damage plus 4 (1d8) Acid damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13). Ability checks made to escape this grapple have Disadvantage."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                T.meleeAttack
+                  { name = "Pseudopod"
+                  , attackAbility = "str"
+                  , attackBonus = +5
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        T.damage
+                          { damageType = "bludgeoning"
+                          , dice = 1
+                          , dieSize = 8
+                          , flat = Some +3
+                          , static = 7
+                          }
+                    , rest =
+                      [ T.damage
+                          { damageType = "acid"
+                          , dice = 1
+                          , dieSize = 8
+                          , flat = None Integer
+                          , static = 4
+                          }
+                      , T.grappleTarget
+                          (   T.defaultGrappleTarget
+                          //  { escapeDc = 13
+                              , maxCreatureSize = Some "large"
+                              , escapeCheckRollMode = Some "disadvantage"
+                              }
+                          )
+                      ]
+                    }
+                  }
             }
         ]
       , bonusActions =

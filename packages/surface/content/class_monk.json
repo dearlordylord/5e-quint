@@ -45,6 +45,10 @@
       "unitId": "monk_stunning_strike"
     },
     {
+      "level": 6,
+      "unitId": "monk_empowered_strikes"
+    },
+    {
       "level": 7,
       "unitId": "monk_evasion"
     },

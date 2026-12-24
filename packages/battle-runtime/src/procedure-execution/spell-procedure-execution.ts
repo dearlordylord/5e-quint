@@ -93,6 +93,8 @@ import type {
   CantripSpellInvocationResource,
   NoSpellInvocationResource,
   LeveledSpellAccess,
+  PointOriginWallTargeting,
+  PointOriginDeflectingWallTargeting,
   RollModifierSpellSaveGate,
   SaveGatedConditionSpellTargeting,
   SaveGatedDamageSpellTargeting,
@@ -922,7 +924,10 @@ export type SaveGatedAreaControlSpellProcedureExecution =
  * What a stationary damage area does to a creature that saves against it. The
  * save halves the damage of Insect Plague's swarm, which obscures its Sphere;
  * Black Tentacles' square of ground damages and restrains a creature that
- * fails, and does nothing to one that succeeds.
+ * fails, and does nothing to one that succeeds. Wall of Fire asks for a save
+ * that halves its damage only as it appears: a creature that enters it, or
+ * ends its turn by it, takes the damage without one. Wind Wall harms a creature
+ * only as it appears; the wall that stays deflects projectiles.
  */
 type StationaryPersistentAreaHazardFacts =
   | {
@@ -944,6 +949,24 @@ type StationaryPersistentAreaHazardFacts =
         readonly kind: "pointOriginGroundSquare";
         readonly sideFeet: MovementFeet;
       };
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: Extract<DamageType, "bludgeoning">;
+      };
+    }
+  | {
+      readonly hazard: { readonly kind: "damageWithoutSaveAfterAppearance" };
+      readonly ability: "dex";
+      readonly targeting: PointOriginWallTargeting;
+      readonly damage: {
+        readonly expr: DiceExpr;
+        readonly damageType: Extract<DamageType, "fire">;
+      };
+    }
+  | {
+      readonly hazard: { readonly kind: "deflectingWindAfterAppearance" };
+      readonly ability: "str";
+      readonly targeting: PointOriginDeflectingWallTargeting;
       readonly damage: {
         readonly expr: DiceExpr;
         readonly damageType: Extract<DamageType, "bludgeoning">;

@@ -19,7 +19,7 @@ import {
   StatBlockId,
   type StatBlockId as StatBlockIdType,
 } from "@dnd/shared/game-facts";
-import { SizeSchema } from "@dnd/surface/surface/schema";
+import { DamageTypeSchema, SizeSchema } from "@dnd/surface/surface/schema";
 import { Result, Schema } from "effect";
 
 import {
@@ -87,6 +87,12 @@ const StatBlockCombatantArgsSchema = Schema.Struct({
     Schema.annotate({
       description:
         "Required when the Stat Block summary lists alternative Sizes; choose one of those authored options.",
+    }),
+  ),
+  chosenDamageType: Schema.optionalKey(DamageTypeSchema).pipe(
+    Schema.annotate({
+      description:
+        "Required when the Stat Block summary lists damageResistanceChoices; the GM's choice of one of them. It also sets the type of the damage that its attacks deal of the chosen type.",
     }),
   ),
   inLair: Schema.optionalKey(Schema.Boolean).pipe(
@@ -207,6 +213,7 @@ export type StatBlockCombatantToolInput = {
   readonly admissionSource: { readonly kind: "encounterParticipant" };
   readonly statBlockId: StatBlockIdType;
   readonly size?: typeof SizeSchema.Type;
+  readonly chosenDamageType?: typeof DamageTypeSchema.Type;
   readonly inLair?: boolean;
   readonly currentHp?: HpType;
   readonly tempHp?: HpType;
@@ -286,6 +293,9 @@ export function decodeBattleCombatant(
     kind: "statBlock",
     statBlockId: combatant.statBlockId,
     ...(combatant.size === undefined ? {} : { size: combatant.size }),
+    ...(combatant.chosenDamageType === undefined
+      ? {}
+      : { chosenDamageType: combatant.chosenDamageType }),
     ...(combatant.inLair === undefined ? {} : { inLair: combatant.inLair }),
     combatantId: combatantId(combatant.combatantId),
     initiative: initiativeScore(combatant.initiative),

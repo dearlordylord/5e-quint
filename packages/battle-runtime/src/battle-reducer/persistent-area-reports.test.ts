@@ -1,0 +1,317 @@
+import { expect, test } from "vitest";
+import { battleRuntimeSessionForTest } from "../battle-runtime-session.test-support.ts";
+import { requireResolved } from "../battle-runtime.test-support.ts";
+import { battleAreaId, combatantId, type CombatantId } from "../identity.ts";
+import {
+  discoverBattleActs,
+  endTurn,
+  resolveBattleSubject,
+  type BattleFill,
+  type BattleRuntimeSession,
+  type BattleSubject,
+} from "../index.ts";
+import {
+  damageRollFillWithGroups,
+  damageTypeChoiceFill,
+  POINT_IN_PLAIN_VIEW,
+  requireHole,
+  requireResultHole,
+  savingThrowOutcomeFill,
+  singleTargetSavingThrowOutcomeFill,
+  spellAct,
+  spellBattle,
+  spellCasterId,
+  spellRecord,
+  spellTargetId,
+  spellTargetListFill,
+} from "../unit-profile-admission.test-support.ts";
+
+type AreaReport = Extract<
+  BattleSubject,
+  { readonly command: "persistentAreaSaveDamageSave" }
+>;
+type AreaChoice = Extract<
+  BattleFill,
+  { readonly kind: "spellAreaChoice" }
+>["value"];
+
+const areaId = battleAreaId("reported-area");
+const tableSelectedPoint = { kind: "tableSelectedPoint" } as const;
+const allyId = combatantId("ally");
+
+const CASTER = spellCasterId;
+const TARGET = spellTargetId;
+
+function battleWith(
+  spells: readonly (readonly [spellId: string, slotLevel: 1 | 3 | 4 | 5])[],
+): BattleRuntimeSession {
+  return spellBattle({
+    preparedSpells: spells.map(([spellId]) => spellRecord(spellId)),
+    spellSlots: spells.map(([, spellLevel]) => ({ spellLevel, count: 1 })),
+    targetHp: 100,
+    targetMaxHp: 100,
+    extraTargetIds: [allyId],
+    extraTargetHp: 10,
+    extraTargetMaxHp: 10,
+  });
+}
+
+function at(
+  session: BattleRuntimeSession,
+  state: BattleRuntimeSession["state"],
+): BattleRuntimeSession {
+  return battleRuntimeSessionForTest({ ...session, state });
+}
+
+function cast(
+  session: BattleRuntimeSession,
+  spellId: string,
+  value: AreaChoice,
+): BattleRuntimeSession {
+  const act = spellAct({ session, spellId });
+  const { holeId } = requireHole(act.initialHoles, "spellAreaChoice");
+  const fills: BattleFill[] = [{ kind: "spellAreaChoice", holeId, value }];
+  const { state } = session;
+  const placed = resolveBattleSubject({ state, subject: act.subject, fills });
+  if (placed.tag === "resolved") return at(session, placed.state);
+  fills.push(
+    damageTypeChoiceFill(
+      requireResultHole(placed, "damageTypeChoice"),
+      "radiant",
+    ),
+  );
+  return at(
+    session,
+    requireResolved(
+      resolveBattleSubject({ state, subject: act.subject, fills }),
+    ).state,
+  );
+}
+
+function nextTurn(
+  session: BattleRuntimeSession,
+  actorId: CombatantId,
+): BattleRuntimeSession {
+  const { state } = session;
+  return at(session, requireResolved(endTurn({ state, actorId })).state);
+}
+
+function offeredReports(session: BattleRuntimeSession) {
+  return discoverBattleActs(session).flatMap(({ subject, initialHoles }) =>
+    subject.tag === "runtimeCommand" &&
+    subject.command === "persistentAreaSaveDamageSave"
+      ? [{ subject, initialHoles }]
+      : [],
+  );
+}
+
+/** Every report about the area a table could make, open now or not. */
+function everyReport(session: BattleRuntimeSession): readonly AreaReport[] {
+  const [effectRef] = [...session.state.combatants.values()].flatMap(
+    ({ activeEffects }) =>
+      activeEffects.flatMap((effect) =>
+        effect.kind === "persistentAreaSaveDamage" ? [effect.effectRef] : [],
+      ),
+  );
+  if (effectRef === undefined) throw new Error("Expected a standing area.");
+  return [...session.state.combatants.keys()].flatMap((actorId) => {
+    const report = {
+      tag: "runtimeCommand",
+      actorId,
+      command: "persistentAreaSaveDamageSave",
+    } as const;
+    return [
+      ...(
+        [
+          "appearsInArea",
+          "areaMovesIntoSpace",
+          "firstEntryOnTurn",
+          "turnEndInArea",
+        ] as const
+      ).map((kind) => ({
+        ...report,
+        areaMembershipTrigger: { kind, areaId, effectRef },
+      })),
+      ...(["enemyFirstEntryOnTurn", "enemyTurnStartInArea"] as const).map(
+        (kind) => ({
+          ...report,
+          areaMembershipTrigger: { kind, areaId, effectRef },
+        }),
+      ),
+    ];
+  });
+}
+
+function expectOffersWhatResolves(session: BattleRuntimeSession): void {
+  const { state } = session;
+  const open = everyReport(session).flatMap((subject) => {
+    const asked = resolveBattleSubject({ state, subject, fills: [] });
+    return asked.tag === "needsHoles" && asked.frontier.kind === "holes"
+      ? [{ subject, initialHoles: asked.frontier.holes }]
+      : [];
+  });
+  const byReport = (
+    left: { readonly subject: AreaReport },
+    right: { readonly subject: AreaReport },
+  ) =>
+    JSON.stringify(left.subject).localeCompare(JSON.stringify(right.subject));
+  expect([...offeredReports(session)].sort(byReport)).toEqual(
+    [...open].sort(byReport),
+  );
+}
+
+const pointArea = <const Kind extends string>(kind: Kind) => ({
+  kind,
+  areaId,
+  originAnchor: tableSelectedPoint,
+});
+const seenArea = <const Kind extends string>(kind: Kind) => ({
+  kind,
+  areaId,
+  casterSightFacts: POINT_IN_PLAIN_VIEW,
+});
+
+test.each<
+  readonly [string, 3 | 4 | 5, AreaChoice, onCast: number, onNext: number]
+>([
+  ["wall_of_fire", 4, pointArea("anchoredPointOriginWallArea"), 7, 4],
+  ["wind_wall", 3, pointArea("anchoredPointOriginWallArea"), 3, 0],
+  ["insect_plague", 5, pointArea("anchoredPointOriginSphereArea"), 7, 4],
+  ["cloudkill", 5, pointArea("anchoredPointOriginSphereArea"), 7, 4],
+  [
+    "black_tentacles",
+    4,
+    seenArea("unanchoredPointOriginGroundSquareArea"),
+    7,
+    4,
+  ],
+  // The ally is designated unaffected.
+  [
+    "spirit_guardians",
+    3,
+    {
+      kind: "casterDesignatedSelfEmanationArea",
+      areaId,
+      unaffectedCreatureIds: [allyId],
+    },
+    2,
+    3,
+  ],
+  ["conjure_woodland_beings", 4, { kind: "selfEmanationArea", areaId }, 4, 5],
+  ["conjure_animals", 3, seenArea("unoccupiedSpaceOriginEmanationArea"), 4, 4],
+  [
+    "guardian_of_faith",
+    4,
+    seenArea("unoccupiedSpaceOriginEmanationArea"),
+    2,
+    3,
+  ],
+])(
+  "%s: the reports offered are the ones the battle takes",
+  (spellId, slotLevel, area, onCast, onNext) => {
+    const standing = cast(battleWith([[spellId, slotLevel]]), spellId, area);
+    expectOffersWhatResolves(standing);
+    expect(offeredReports(standing)).toHaveLength(onCast);
+    const targetsTurn = nextTurn(standing, CASTER);
+    expectOffersWhatResolves(targetsTurn);
+    expect(offeredReports(targetsTurn)).toHaveLength(onNext);
+  },
+);
+
+test("a dead creature is offered no report", () => {
+  const session = nextTurn(
+    cast(
+      battleWith([["wall_of_fire", 4]]),
+      "wall_of_fire",
+      pointArea("anchoredPointOriginWallArea"),
+    ),
+    CASTER,
+  );
+  const ofAlly = (battle: BattleRuntimeSession) =>
+    offeredReports(battle).filter(({ subject }) => subject.actorId === allyId);
+  const [entry] = ofAlly(session);
+  if (entry === undefined) throw new Error("Expected the ally's entry.");
+  const { state } = session;
+  const burned = requireResolved(
+    resolveBattleSubject({
+      state,
+      subject: entry.subject,
+      fills: [
+        damageRollFillWithGroups(
+          requireHole(entry.initialHoles, "rolledDice"),
+          [[8, 8, 8, 8, 8]],
+        ),
+      ],
+    }),
+  ).state;
+  expect(ofAlly(nextTurn(at(session, burned), TARGET))).toEqual([]);
+});
+
+// The order ends the creature's turn, so the report has to come before it.
+test("a creature that must follow Command: Grovel still saves against an area it starts its turn in", () => {
+  let session = cast(
+    battleWith([
+      ["guardian_of_faith", 4],
+      ["command", 1],
+    ]),
+    "guardian_of_faith",
+    seenArea("unoccupiedSpaceOriginEmanationArea"),
+  );
+  for (const actorId of [CASTER, TARGET, allyId]) {
+    session = nextTurn(session, actorId);
+  }
+  const { state } = session;
+  const { subject, initialHoles } = spellAct({ session, spellId: "command" });
+  const option = requireHole(initialHoles, "compelledBehaviorOptionChoice");
+  const fills: BattleFill[] = [
+    spellTargetListFill(
+      requireHole(initialHoles, "spellTargetList"),
+      CASTER,
+      "command",
+      [TARGET],
+    ),
+    {
+      kind: "compelledBehaviorOptionChoice",
+      holeId: option.holeId,
+      value: "grovel",
+    },
+  ];
+  fills.push(
+    savingThrowOutcomeFill(
+      requireResultHole(
+        resolveBattleSubject({ state, subject, fills }),
+        "savingThrowOutcome",
+      ),
+      [{ targetId: TARGET, succeeded: false, withoutRoll: true }],
+    ),
+  );
+  const ordered = at(
+    session,
+    requireResolved(resolveBattleSubject({ state, subject, fills })).state,
+  );
+  const targetsTurn = nextTurn(ordered, CASTER);
+  expectOffersWhatResolves(targetsTurn);
+  const report = offeredReports(targetsTurn).find(
+    ({ subject: { areaMembershipTrigger } }) =>
+      areaMembershipTrigger.kind === "enemyTurnStartInArea",
+  );
+  if (report === undefined) throw new Error("Expected the start of the turn.");
+  const hurt = requireResolved(
+    resolveBattleSubject({
+      state: targetsTurn.state,
+      subject: report.subject,
+      fills: [
+        singleTargetSavingThrowOutcomeFill(
+          requireHole(report.initialHoles, "savingThrowOutcome"),
+          TARGET,
+          false,
+        ),
+      ],
+    }),
+  ).state;
+  expect(hurt.combatants.get(TARGET)?.hp).toBe(80);
+  const commands = discoverBattleActs(at(targetsTurn, hurt)).map(
+    ({ subject: next }) => ("command" in next ? next.command : next.tag),
+  );
+  expect(commands).toContain("executeCompelledGrovel");
+});

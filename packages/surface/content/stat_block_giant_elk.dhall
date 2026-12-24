@@ -10,12 +10,46 @@ in  { challengeRating = 2
         { cha = 10, con = 14, dex = 18, int = 7, str = 19, wis = 14 }
       , ac.value = { kind = "literal", value = 14 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Ram"
-            , description =
-                "*Melee Attack Roll:* +6, reach 10 ft. *Hit:* 11 (2d6 + 4) Bludgeoning damage plus 5 (2d4) Radiant damage. If the target is a Huge or smaller creature and the elk moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Ram"
+                  , attackAbility = "str"
+                  , attackBonus = +6
+                  , reachFeet = 10
+                  , onHit =
+                    { first =
+                        S.damage
+                          { damageType = "bludgeoning"
+                          , dice = 2
+                          , dieSize = 6
+                          , flat = Some +4
+                          , static = 11
+                          }
+                    , rest =
+                      [ S.damage
+                          { damageType = "radiant"
+                          , dice = 2
+                          , dieSize = 4
+                          , flat = None Integer
+                          , static = 5
+                          }
+                      , S.straightMovementRider
+                          { minimumMovementFeet = 20
+                          , maxCreatureSize = "huge"
+                          , condition = "prone"
+                          , extraDamage = Some
+                            { damageType = "bludgeoning"
+                            , dice = 2
+                            , dieSize = 4
+                            , flat = None Integer
+                            , static = 5
+                            }
+                          }
+                      ]
+                    }
+                  }
             }
         ]
       , alignment = { morality = "good", order = "neutral" }

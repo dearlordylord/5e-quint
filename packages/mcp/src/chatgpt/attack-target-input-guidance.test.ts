@@ -1,4 +1,8 @@
-import { battleObjectId } from "@dnd/battle-runtime";
+import {
+  battleObjectId,
+  battleTablePositionId,
+  combatantId,
+} from "@dnd/battle-runtime";
 import {
   attackExecutionSelectionForOption,
   attackExecutionWeaponDelivery,
@@ -13,22 +17,44 @@ import {
   battleId,
   battleProcedureExecutionRefForTest,
   characterSeed,
+  endTurn,
   fighterAttackSubject,
   fighterId,
   goblinAttackSubject,
   goblinId,
+  requireResolved,
+  spellRecord,
   startBattleSessionRight,
   statBlockCreatureInit,
   admitCharacterWeaponAttackExecutionWeapon,
   testDaggerAttack,
   testLongswordAttack,
+  wizardSpellcasting,
 } from "../../../battle-runtime/src/battle-runtime.test-support.ts";
+import { battleStateWithAllocatedEffectForTest } from "../../../battle-runtime/src/battle-effect-occurrence-allocation.test-support.ts";
+import { battleRuntimeSessionWithState } from "../../../battle-runtime/src/battle-runtime-context.ts";
+import {
+  attackSubject,
+  battleSessionWith,
+  monster,
+} from "../../../battle-runtime/src/stat-block-attack-rider.test-support.ts";
+import {
+  windWallCast,
+  windWallEffect,
+  windWallUnitId,
+} from "../../../battle-runtime/src/wind-wall.test-support.ts";
+import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { attackActionOptionsForActor } from "../../../battle-runtime/src/battle-reducer/attack-damage-apply.ts";
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
 import { createMcpPlaySessionRoot } from "../composition-root.ts";
 import { BattleResolutionOutputSchema } from "../battle-tool-output.ts";
 import { jsonContentPayload } from "../tool-content.ts";
 import { CHATGPT_EXECUTION_TOOLS } from "./tool-surface.ts";
+import {
+  FORCED_MOVEMENT_INSTRUCTION,
+  PROJECTILE_DEFLECTION_INSTRUCTION,
+  STRAIGHT_MOVEMENT_INSTRUCTION,
+} from "../battle-table-fact-instructions.ts";
 import { battleInputGuidance } from "./battle-input-guidance.ts";
 import { chatGptBattleGuidance } from "../../test-support/chatgpt-battle-guidance.ts";
 import {
@@ -248,9 +274,50 @@ for (const actor of ["character", "statBlock"] as const) {
   }
 }
 
+/** An attack selected through ChatGPT, and what its target question tells. */
+function selectedAttackTarget(
+  session: ReturnType<typeof startBattleSessionRight>,
+  subject: object,
+) {
+  const root = createMcpPlaySessionRoot();
+  expect(Result.isSuccess(root.sessionStore.storeActiveBattle(session))).toBe(
+    true,
+  );
+  const selected = Schema.decodeUnknownSync(BattleResolutionOutputSchema)(
+    jsonContentPayload(
+      CHATGPT_EXECUTION_TOOLS.attack.handle(root, { subject }),
+    ),
+  );
+  if (selected.envelope.frontier.kind !== "holes")
+    throw new Error("Expected selected target request");
+  const hole = selected.envelope.frontier.holes.find(
+    (h) => h.kind === "targetChoice",
+  );
+  if (hole?.kind !== "targetChoice" || hole.attack === undefined)
+    throw new Error("Expected canonical attack target");
+  return { root, hole, attack: hole.attack, ...inputFor(root, hole.holeId) };
+}
+
+/** What ChatGPT is told of a pending hole, with a validator of its fill. */
+function inputFor(
+  root: ReturnType<typeof createMcpPlaySessionRoot>,
+  holeId: string,
+) {
+  const guidance = chatGptBattleGuidance(root);
+  if (guidance.kind !== "ordinaryContinuation")
+    throw new Error("Expected current continuation");
+  const input = guidance.inputs.find((i) => i.holeId === holeId);
+  if (input === undefined) throw new Error("Expected target fill contract");
+  return {
+    instructions: input.instructions,
+    validate: createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(input.fillSchema, "attack target"),
+    ),
+  };
+}
+
 /** A fighter's Dagger target fill and its advertised fill schema validator. */
 function daggerTargetContract(delivery: "thrown" | "melee") {
-  const root = createMcpPlaySessionRoot();
   const dagger = testDaggerAttack();
   const session = startBattleSessionRight({
     battleId: battleId(`synthetic-${delivery}-target-contract`),
@@ -269,50 +336,27 @@ function daggerTargetContract(delivery: "thrown" | "melee") {
       statBlockCreatureInit({ initiative: 10 }),
     ],
   });
-  expect(Result.isSuccess(root.sessionStore.storeActiveBattle(session))).toBe(
-    true,
-  );
   const option = attackActionOptionsForActor(session.state, fighterId).find(
     (attack) =>
       attack.kind === "weapon" &&
       (attackExecutionWeaponDelivery(attack) ?? "melee") === delivery,
   );
   if (option?.kind !== "weapon") throw new Error(`Expected ${delivery} Dagger`);
-  const subject = {
+  const { hole, attack, validate } = selectedAttackTarget(session, {
     tag: "action" as const,
     actorId: fighterId,
     action: "attack" as const,
     ...attackExecutionSelectionForOption(option),
-  };
-  const selected = Schema.decodeUnknownSync(BattleResolutionOutputSchema)(
-    jsonContentPayload(
-      CHATGPT_EXECUTION_TOOLS.attack.handle(root, { subject }),
-    ),
-  );
-  if (selected.envelope.frontier.kind !== "holes")
-    throw new Error("Expected selected target request");
-  const hole = selected.envelope.frontier.holes.find(
-    (h) => h.kind === "targetChoice",
-  );
-  if (hole?.kind !== "targetChoice" || hole.attack === undefined)
-    throw new Error("Expected canonical attack target");
-  const guidance = chatGptBattleGuidance(root);
-  if (guidance.kind !== "ordinaryContinuation")
-    throw new Error("Expected current continuation");
-  const input = guidance.inputs.find((i) => i.holeId === hole.holeId);
-  if (input === undefined) throw new Error("Expected target fill contract");
-  const validate = createDraft2020JsonSchemaValidator().getValidator(
-    requireJsonSchema(input.fillSchema, `${delivery} attack target`),
-  );
+  });
   const fill = attackTargetFill(
     hole,
-    hole.attack.actorId,
+    attack.actorId,
     goblinId,
-    hole.attack.selection,
+    attack.selection,
     [],
     movementFeet(delivery === "thrown" ? 20 : 5),
   );
-  return { hole, attack: hole.attack, fill, validate };
+  return { hole, attack, fill, validate };
 }
 
 test("a thrown weapon target requires one landing fact scoped to its attack", () => {
@@ -380,3 +424,207 @@ test("a melee weapon target refuses a thrown weapon landing fact", () => {
     validate({ ...fill, spatialFacts: [...facts, ...landing] }).valid,
   ).toBe(false);
 });
+
+const movedStraight = {
+  kind: "attackerMovedStraightTowardTarget",
+  attackerId: goblinId,
+  targetId: fighterId,
+  movedFeet: movementFeet(20),
+} as const;
+const TABLE_FACT_INSTRUCTIONS = [
+  STRAIGHT_MOVEMENT_INSTRUCTION,
+  FORCED_MOVEMENT_INSTRUCTION,
+  PROJECTILE_DEFLECTION_INSTRUCTION,
+];
+const tableFactInstructions = (instructions: readonly string[]) =>
+  instructions.filter((text) => TABLE_FACT_INSTRUCTIONS.includes(text));
+const provide = (
+  root: ReturnType<typeof createMcpPlaySessionRoot>,
+  fill: unknown,
+) =>
+  Schema.decodeUnknownSync(BattleResolutionOutputSchema)(
+    jsonContentPayload(
+      CHATGPT_EXECUTION_TOOLS.provide_battle_input.handle(root, { fill }),
+    ),
+  );
+const asksForTheRoll = (output: ReturnType<typeof provide>) =>
+  output.envelope.frontier.kind === "holes" &&
+  output.envelope.frontier.holes.some(({ kind }) => kind === "attackRoll");
+
+test.each([
+  {
+    rule: "a straight move",
+    monster: "elk",
+    attackName: "Ram",
+    told: [STRAIGHT_MOVEMENT_INSTRUCTION],
+    facts: [movedStraight],
+  },
+  {
+    rule: "where a push leaves the target",
+    monster: "satyr",
+    attackName: "Hooves",
+    told: [FORCED_MOVEMENT_INSTRUCTION],
+    facts: [
+      {
+        kind: "attackForcedMovement",
+        attackerId: goblinId,
+        targetId: fighterId,
+        disposition: {
+          kind: "pushed",
+          distanceFeet: movementFeet(10),
+          destinationId: battleTablePositionId("synthetic-pushed-to"),
+          provokesOpportunityAttacks: false,
+        },
+      },
+    ],
+  },
+  {
+    rule: "nothing more",
+    monster: "goblin_warrior",
+    attackName: "Scimitar",
+    told: [],
+    facts: [],
+  },
+] as const)(
+  "$monster's $attackName asks for $rule, and takes it",
+  ({ monster: slug, attackName, told, facts }) => {
+    const session = battleSessionWith(slug);
+    const { root, hole, attack, instructions, validate } = selectedAttackTarget(
+      session,
+      attackSubject(session.state, attackName),
+    );
+    const fill = attackTargetFill(
+      hole,
+      goblinId,
+      fighterId,
+      attack.selection,
+      facts,
+    );
+
+    expect(tableFactInstructions(instructions)).toEqual(told);
+    expect(validate(fill).valid).toBe(true);
+    expect(asksForTheRoll(provide(root, fill))).toBe(true);
+  },
+);
+
+test("an attack that Sanctuary moves asks for the same facts of its new target", () => {
+  const session = startBattleSessionRight({
+    battleId: battleId("synthetic-warded-target-contract"),
+    combatants: [
+      monster("elk", goblinId, 20),
+      characterSeed({
+        initiative: 10,
+        spellcasting: wizardSpellcasting({
+          preparedSpells: [spellRecord("sanctuary")],
+          spellSlots: [{ spellLevel: 1, count: 1 }],
+        }),
+      }),
+      monster("ogre", combatantId("synthetic-other"), 1),
+    ],
+  });
+  const caster = session.state.combatants.get(fighterId);
+  const sanctuary =
+    caster?.origin.kind === "character"
+      ? caster.origin.execution.procedureBindings.find(
+          ({ procedure }) =>
+            procedure.kind === "spellInvocation" &&
+            procedure.execution.procedure === "targetingSaveInterdiction",
+        )
+      : undefined;
+  if (sanctuary === undefined) throw new Error("Expected Sanctuary.");
+  const warded = battleRuntimeSessionWithState(
+    session,
+    battleStateWithAllocatedEffectForTest({
+      state: session.state,
+      ownerId: fighterId,
+      effect: {
+        kind: "targetingSaveInterdiction",
+        sourceProcedureRef: sanctuary.procedureRef,
+        sourceCombatantId: fighterId,
+        expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+      },
+    }),
+  );
+  const { root, hole, attack } = selectedAttackTarget(
+    warded,
+    attackSubject(warded.state, "Ram"),
+  );
+  const { frontier } = provide(
+    root,
+    attackTargetFill(hole, goblinId, fighterId, attack.selection, [
+      movedStraight,
+    ]),
+  ).envelope;
+  const ward =
+    frontier.kind === "holes"
+      ? frontier.holes.find(
+          ({ kind }) => kind === "targetingSaveInterdictionOutcome",
+        )
+      : undefined;
+
+  expect(ward).toMatchObject({
+    attack: { straightMovementRiderMinimumFeet: 20 },
+  });
+  expect(
+    ward && tableFactInstructions(inputFor(root, ward.holeId).instructions),
+  ).toEqual([STRAIGHT_MOVEMENT_INSTRUCTION]);
+});
+
+test.each([
+  ["Shortbow", [PROJECTILE_DEFLECTION_INSTRUCTION]],
+  ["Scimitar", []],
+] as const)(
+  "a %s attack past a standing Wind Wall is told of it",
+  (weapon, told) => {
+    const session = startBattleSessionRight({
+      battleId: battleId("synthetic-wall-target-contract"),
+      combatants: [
+        characterSeed({
+          initiative: 20,
+          attack: null,
+          spellcasting: wizardSpellcasting({
+            preparedSpells: [spellRecord(windWallUnitId)],
+            spellSlots: [{ spellLevel: 3, count: 1 }],
+          }),
+        }),
+        statBlockCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const { state } = requireResolved(
+      endTurn({
+        state: requireResolved(windWallCast(session)).state,
+        actorId: fighterId,
+      }),
+    );
+    const { root, hole, attack, instructions, validate } = selectedAttackTarget(
+      battleRuntimeSessionWithState(session, state),
+      goblinAttackSubject(state, weapon),
+    );
+    const { effectRef } = windWallEffect(state, fighterId);
+    const fill = attackTargetFill(
+      hole,
+      goblinId,
+      fighterId,
+      attack.selection,
+      [],
+      movementFeet(weapon === "Shortbow" ? 30 : 5),
+    );
+    const [distance, ...facts] = fill.spatialFacts ?? [];
+    const deflected = {
+      ...fill,
+      spatialFacts: [
+        { ...distance, projectileDeflectedBy: effectRef },
+        ...facts,
+      ],
+    };
+
+    expect(attack.projectileDeflectingEffectRefs).toEqual(
+      weapon === "Shortbow" ? [effectRef] : undefined,
+    );
+    expect(tableFactInstructions(instructions)).toEqual(told);
+    if (weapon === "Shortbow") expect(validate(deflected).valid).toBe(true);
+    expect(asksForTheRoll(provide(root, deflected))).toBe(
+      weapon === "Shortbow",
+    );
+  },
+);

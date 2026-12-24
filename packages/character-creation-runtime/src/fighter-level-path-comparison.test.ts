@@ -8,6 +8,7 @@ import {
   createClassLevelPathBuild,
   expectClassLevelPathsAgree,
   expectInvalidDecisionRejected,
+  ORC_RESOURCE_UNIT_IDS,
 } from "./class-level-path-comparison.test-support.ts";
 import {
   championBuildResourceUnitIds,
@@ -39,8 +40,12 @@ describe("Fighter Champion 9 and 10: direct creation matches advancing from 8", 
     expect(unitIds).not.toContain("fighter_heroic_warrior");
     expect(unitIds).not.toContain("fighter_improved_critical");
     expect(unitIds).toContain("fighter_indomitable");
-    expect(characterBuildResources(withoutChampion, unitLibrary)).toHaveLength(
-      championBuildResourceUnitIds.length,
+    expect(
+      characterBuildResources(withoutChampion, unitLibrary)
+        .map((resource) => resource.unitId)
+        .sort(),
+    ).toEqual(
+      [...championBuildResourceUnitIds, ...ORC_RESOURCE_UNIT_IDS].sort(),
     );
   });
 

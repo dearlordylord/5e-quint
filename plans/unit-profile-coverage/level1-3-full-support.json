@@ -4015,22 +4015,22 @@
   "metrics": {
     "productReadiness": {
       "denominator": 610,
-      "numerator": 608,
-      "percent": "99.7%",
+      "numerator": 607,
+      "percent": "99.5%",
       "rowsByStatus": {
-        "accepted": 447,
+        "accepted": 446,
         "accepted-no-battle-effect": 161,
-        "owner-evidence-required": 2
+        "owner-evidence-required": 3
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 112,
-      "numerator": 100,
-      "percent": "89.3%"
+      "denominator": 113,
+      "numerator": 101,
+      "percent": "89.4%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 112,
-      "numerator": 112,
+      "denominator": 113,
+      "numerator": 113,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -8640,6 +8640,23 @@
             "joinStatus": "covered",
             "obligations": [
               {
+                "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+              }
+            ],
+            "profileId": "character-sheet.class-feature-use-count-resource",
+            "profileKind": "character-sheet",
+            "qntOwners": [
+              "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+              "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
                 "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                 "runtime": "battle",
                 "status": "covered",
@@ -8742,6 +8759,23 @@
       {
         "joinStatus": "covered",
         "profiles": [
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+              }
+            ],
+            "profileId": "character-sheet.class-feature-use-count-resource",
+            "profileKind": "character-sheet",
+            "qntOwners": [
+              "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+              "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+            ]
+          },
           {
             "joinStatus": "covered",
             "obligations": [

@@ -109,7 +109,7 @@ export const battleToolDefinitionsByName = {
     name: battleToolNames.resolveBattleAct,
     title: "Resolve Battle Act",
     description:
-      "Execute a currently available Battle act whose initialHoles is empty, using its exact subject from discover_battle_acts. Use fill_battle_hole for acts that require input or returned reactions. Do not repeat a successful call blindly; creatureFalls also accepts table-supplied reactionSpellTargetFacts.",
+      "Execute a currently available Battle act whose initialHoles is empty, using its exact subject from discover_battle_acts. Only a report changes its subject: set inLight of reportLightExposure or memberIds of reportEmanationAuraMembers to what the table sees now, since the act holds the last report. Use fill_battle_hole for acts that require input or returned reactions. Do not repeat a successful call blindly; creatureFalls also accepts table-supplied reactionSpellTargetFacts.",
     inputSchema: resolveBattleActInputSchema,
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpModelOutputJsonSchema(

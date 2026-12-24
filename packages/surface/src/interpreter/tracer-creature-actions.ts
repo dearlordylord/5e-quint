@@ -19,6 +19,7 @@ import {
   describeAreaShapeFixed,
   describeDamageTypeRef,
   describeDc,
+  describeDiceAmount,
   describeRange,
 } from "./tracer-rule-labels.ts";
 import type { IdGen } from "./tracer-rule-labels.ts";
@@ -243,6 +244,12 @@ export function maTag(count: StatBlockValue | undefined): string {
     : "";
 }
 
+function advantageTag(
+  advantageWhen: CreatureNamedAttackRoll["advantageWhen"],
+): string {
+  return advantageWhen === undefined ? "" : `\nAdvantage when ${advantageWhen}`;
+}
+
 export function traceCreatureAttack(
   ctx: CreatureCtx,
   ar: CreatureNamedAttackRoll,
@@ -253,7 +260,7 @@ export function traceCreatureAttack(
     id: resId,
     category: "resolution",
     atomKind: "attack_roll",
-    label: `attack_roll [${ctx.kind} ${idx}: ${ar.name}]\n${ar.attackType} (+${describeStatBlockValue(ar.attackBonus)})${maTag(ar.multiattackCount)}`,
+    label: `attack_roll [${ctx.kind} ${idx}: ${ar.name}]\n${ar.attackType} (+${describeStatBlockValue(ar.attackBonus)})${advantageTag(ar.advantageWhen)}${maTag(ar.multiattackCount)}`,
   });
   ctx.edges.push({ from: ctx.procId, to: resId, relation: "grants" });
   ctx.edges.push({ from: resId, to: ctx.compId, relation: "attaches_to" });
@@ -331,13 +338,126 @@ function traceCreatureAttackEffect(
   if (effect.kind === "decrease_hit_point_maximum_by_damage_taken") {
     return traceHitPointMaximumDecrease(effect, nodes, ids);
   }
+  if (effect.kind === "straight_movement_rider") {
+    return traceStraightMovementRider(effect, nodes, ids);
+  }
+  if (effect.kind === "grapple_target") {
+    return traceGrappleTarget(effect, nodes, ids);
+  }
+  if (effect.kind === "apply_condition" && "expiresAt" in effect) {
+    return traceTimedCondition(effect, nodes, ids);
+  }
+  if (effect.kind === "apply_condition_until_long_rest_save") {
+    return traceConditionUntilLongRestSave(effect, nodes, ids);
+  }
+  return traceDamageMovementOrScalingEffect(effect, nodes, edges, ids);
+}
+
+function traceDamageMovementOrScalingEffect(
+  effect:
+    | Parameters<typeof traceDamageOfChosenResistanceType>[0]
+    | Parameters<typeof traceDamageWithAlternative>[0]
+    | Parameters<typeof traceCreatureAttackDamage>[0]
+    | Parameters<typeof traceConditionalBonusDamage>[0]
+    | Parameters<typeof traceMovementSaveOrScalingEffect>[0],
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): AttackEffectEntry | null {
+  if (effect.kind === "damage_with_alternative") {
+    return traceDamageWithAlternative(effect, nodes, ids);
+  }
+  if (effect.kind === "damage_of_chosen_resistance_type") {
+    return traceDamageOfChosenResistanceType(effect, nodes, ids);
+  }
   if (effect.kind === "damage") {
     return traceCreatureAttackDamage(effect, nodes, edges, ids);
   }
   if (effect.kind === "conditional_bonus_damage") {
     return traceConditionalBonusDamage(effect, nodes, edges, ids);
   }
+  return traceMovementSaveOrScalingEffect(effect, nodes, edges, ids);
+}
+
+function traceMovementSaveOrScalingEffect(
+  effect:
+    | Parameters<typeof traceForcedMovement>[0]
+    | Parameters<typeof traceStartBurning>[0]
+    | AttachToTargetEffect
+    | Parameters<typeof traceShortLivedEffect>[0]
+    | Parameters<typeof traceTargetSavingThrow>[0]
+    | Parameters<typeof traceScalingAttackEffect>[0],
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): AttackEffectEntry | null {
+  if (isShortLivedEffect(effect)) {
+    return traceShortLivedEffect(effect, nodes, ids);
+  }
+  if (effect.kind === "forced_movement") {
+    return traceForcedMovement(effect, nodes, ids);
+  }
+  if (effect.kind === "start_burning") {
+    return traceStartBurning(effect, nodes, ids);
+  }
+  if (effect.kind === "attach_to_target") {
+    return traceAttachToTarget(effect, nodes, ids);
+  }
+  if (effect.kind === "target_saving_throw") {
+    return traceTargetSavingThrow(effect, nodes, ids);
+  }
   return traceScalingAttackEffect(effect, nodes, edges, ids);
+}
+
+/** A Stat Block's printed dice, or its printed number when it has no dice. */
+function describePrintedAmount(
+  amount: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "damage_with_alternative" }
+  >["amount"],
+): string {
+  return "expr" in amount ? describeDiceAmount(amount) : String(amount.static);
+}
+
+function traceDamageOfChosenResistanceType(
+  effect: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "damage_of_chosen_resistance_type" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: `${effect.kind}\n${describePrintedAmount(effect.amount)} of the chosen Resistance's type`,
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function traceDamageWithAlternative(
+  effect: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "damage_with_alternative" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const { when, amount } = effect.alternative;
+  const circumstance =
+    when.kind === "source_moved_straight_toward_target"
+      ? `${when.kind} ${when.minimumMovementFeet}+ feet`
+      : when.kind;
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: `${effect.kind}\n${describePrintedAmount(effect.amount)} ${effect.damageType}\nor ${describePrintedAmount(amount)} if ${circumstance}`,
+  });
+  return { effectId, scalingEffect: null };
 }
 
 function traceTargetSizeCondition(
@@ -358,6 +478,59 @@ function traceTargetSizeCondition(
   return { effectId, scalingEffect: null };
 }
 
+function traceTimedCondition(
+  effect: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "apply_condition"; readonly expiresAt: unknown }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const regain =
+    effect.preventsHitPointRegain === undefined
+      ? ""
+      : "\ncan't regain Hit Points";
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: `${effect.kind}\n${effect.condition}\nuntil ${effect.expiresAt.kind}${regain}`,
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function traceConditionUntilLongRestSave(
+  effect: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "apply_condition_until_long_rest_save" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const { condition, savesAt, ability, dc, onFail } = effect;
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [
+      effect.kind,
+      `${condition} until a save at ${savesAt.kind} (${ability} DC ${dc})`,
+      `on failure ${hitPointMaximumDecreaseLabel(onFail.hitPointMaximumDecrease)} until ${onFail.lastsUntil}`,
+    ].join("\n"),
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function hitPointMaximumDecreaseLabel({
+  expr,
+}: {
+  readonly expr: { readonly dice: number; readonly dieSize: number };
+}): string {
+  return `Hit Point maximum decreases by ${expr.dice}d${expr.dieSize}`;
+}
+
 function traceHitPointMaximumDecrease(
   effect: Extract<
     CreatureAttackEffect,
@@ -371,7 +544,318 @@ function traceHitPointMaximumDecrease(
     id: effectId,
     category: "effect",
     atomKind: effect.kind,
-    label: `${effect.kind}\nHit Point maximum -= damage taken`,
+    label: `${effect.kind}\nHit Point maximum -= ${effect.damageType === undefined ? "" : `${effect.damageType} `}damage taken`,
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function traceStraightMovementRider(
+  effect: Extract<
+    CreatureAttackEffect,
+    { readonly kind: "straight_movement_rider" }
+  >,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const extraDamage =
+    effect.extraDamage === undefined
+      ? ""
+      : `\nextra ${describePrintedAmount(effect.extraDamage.amount)} ${effect.extraDamage.damageType}`;
+  const grantedAttack =
+    effect.grantedAttackProcedureOrdinal === undefined
+      ? ""
+      : `\nthen procedure ${effect.grantedAttackProcedureOrdinal} against it`;
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: `${effect.kind}\n${effect.condition}${extraDamage}${grantedAttack}\ntarget size <= ${effect.maxCreatureSize}, moved ${effect.minimumMovementFeet}+ feet straight toward it`,
+  });
+  return { effectId, scalingEffect: null };
+}
+
+type GrappleTargetEffect = Extract<
+  CreatureAttackEffect,
+  { readonly kind: "grapple_target" }
+>;
+
+function smotheringFacts({
+  replacesHitDamage,
+  sourceAttacks,
+  condition,
+  turnStartDamage: { amount, damageType },
+}: NonNullable<GrappleTargetEffect["smothering"]>): readonly string[] {
+  return [
+    `replaces the hit's damage: ${replacesHitDamage}`,
+    `${condition} and suffocating while grappled`,
+    `takes ${describeDiceAmount(amount)} ${damageType} at each of its turn starts`,
+    "grappler's damage halved, target takes the same",
+    `grappler: ${sourceAttacks}`,
+  ];
+}
+
+function traceGrappleTarget(
+  effect: GrappleTargetEffect,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const facts = [
+    `escape DC ${effect.escapeDc}${effect.escapeCheckRollMode === undefined ? "" : ` with ${effect.escapeCheckRollMode}`}`,
+    ...(effect.maxCreatureSize === undefined
+      ? []
+      : [`target size <= ${effect.maxCreatureSize}`]),
+    `holds up to ${effect.creatureLimit}`,
+    ...(effect.conditionWhileGrappled === undefined
+      ? []
+      : [`${effect.conditionWhileGrappled} while grappled`]),
+    ...(effect.barredProcedureOrdinal === undefined
+      ? []
+      : [`not targetable by procedure ${effect.barredProcedureOrdinal}`]),
+    ...(effect.preventsTeleportation === undefined ? [] : ["can't teleport"]),
+    ...(effect.smothering === undefined
+      ? []
+      : smotheringFacts(effect.smothering)),
+  ];
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [effect.kind, ...facts].join("\n"),
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function traceForcedMovement(
+  effect: Extract<CreatureAttackEffect, { readonly kind: "forced_movement" }>,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const facts = [
+    `${effect.distance.kind} ${effect.distance.feet} feet ${effect.direction}`,
+    ...(effect.maxCreatureSize === undefined
+      ? []
+      : [`target size <= ${effect.maxCreatureSize}`]),
+  ];
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [effect.kind, ...facts].join("\n"),
+  });
+  return { effectId, scalingEffect: null };
+}
+
+function traceStartBurning(
+  effect: Extract<CreatureAttackEffect, { readonly kind: "start_burning" }>,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [
+      effect.kind,
+      ...(effect.creaturesAreUnaffected === undefined
+        ? []
+        : ["creatures: unaffected"]),
+      `flammable objects: ${effect.flammableObjects}`,
+    ].join("\n"),
+  });
+  return { effectId, scalingEffect: null };
+}
+
+type AttachToTargetEffect = Extract<
+  CreatureAttackEffect,
+  { readonly kind: "attach_to_target" }
+>;
+
+function whileAttachedFacts({
+  sourceAttacks,
+  targetCondition,
+  turnStartDamage,
+  halvesDamageAndTargetTakesTheSame,
+  coversTarget,
+  sourceMovesOnlyWithTarget,
+}: AttachToTargetEffect["whileAttached"]): readonly string[] {
+  return [
+    `attached creature: ${sourceAttacks}`,
+    ...(targetCondition === undefined ? [] : [`target: ${targetCondition}`]),
+    ...(turnStartDamage === undefined
+      ? []
+      : [
+          `target takes ${turnStartDamage.amount.expr.dice}d${turnStartDamage.amount.expr.dieSize} ${turnStartDamage.damageType} at each of the attached creature's turn starts`,
+        ]),
+    ...(halvesDamageAndTargetTakesTheSame === undefined
+      ? []
+      : ["damage halved, target takes the same"]),
+    ...(coversTarget === undefined
+      ? []
+      : [
+          `covers a target of size <= ${coversTarget.maxCreatureSize} when ${coversTarget.when}: ${coversTarget.condition}, suffocating`,
+        ]),
+    ...(sourceMovesOnlyWithTarget === undefined
+      ? []
+      : ["Speed 0, moves with the target"]),
+  ];
+}
+
+function traceAttachToTarget(
+  effect: AttachToTargetEffect,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const {
+    sourceMovementFeet,
+    action: { actor, check },
+  } = effect.detach;
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [
+      effect.kind,
+      ...(effect.maxCreatureSize === undefined
+        ? []
+        : [`target size <= ${effect.maxCreatureSize}`]),
+      ...whileAttachedFacts(effect.whileAttached),
+      `detaches with ${sourceMovementFeet} feet of movement, or an action by ${actor}${check === undefined ? "" : ` (${check.ability} ${check.skill} DC ${check.dc})`}`,
+    ].join("\n"),
+  });
+  return { effectId, scalingEffect: null };
+}
+
+/** What a hit does to later rolls, Reactions or Speed until a turn. */
+type ShortLivedEffect = Extract<
+  CreatureAttackEffect,
+  {
+    readonly kind:
+      | "next_attack_roll_disadvantage"
+      | "next_attack_roll_advantage"
+      | "prevent_reactions"
+      | "decrease_speed";
+  }
+>;
+
+function isShortLivedEffect<Effect extends { readonly kind: string }>(
+  effect: Effect,
+): effect is Extract<Effect, { readonly kind: ShortLivedEffect["kind"] }> {
+  return (
+    effect.kind === "next_attack_roll_disadvantage" ||
+    effect.kind === "next_attack_roll_advantage" ||
+    effect.kind === "prevent_reactions" ||
+    effect.kind === "decrease_speed"
+  );
+}
+
+function traceShortLivedEffect(
+  effect: ShortLivedEffect,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const facts = Match.value(effect).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      next_attack_roll_disadvantage: () => [],
+      next_attack_roll_advantage: ({ appliesTo }) => [appliesTo],
+      prevent_reactions: () => [],
+      decrease_speed: ({ feet }) => [`-${feet} feet`],
+    }),
+  );
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [effect.kind, ...facts, `until ${effect.expiresAt.kind}`].join("\n"),
+  });
+  return { effectId, scalingEffect: null };
+}
+
+type TargetSavingThrowEffect = Extract<
+  CreatureAttackEffect,
+  { readonly kind: "target_saving_throw" }
+>;
+
+function savingThrowFailureLabel(
+  failure:
+    | TargetSavingThrowEffect["onFail"]
+    | NonNullable<TargetSavingThrowEffect["onFailByFiveOrMore"]>,
+): string {
+  return Match.value(failure).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      apply_condition: ({ condition, expiresAt }) =>
+        `${condition} until ${expiresAt.kind}`,
+      apply_condition_until_repeated_save: ({
+        condition,
+        repeatsSaveAt,
+        onSecondFailure: second,
+      }) =>
+        `${condition} until a save at ${repeatsSaveAt.kind}, then ${second.condition} for ${durationLabel(second.duration)}`,
+      apply_condition_until_end_turn_save: ({
+        condition,
+        repeatsSaveAt,
+        duration,
+        whileAffected: { turnStartDamage },
+      }) =>
+        `${condition} until a save at ${repeatsSaveAt.kind}, at most ${durationLabel(duration)}, with no Hit Point regain and ${turnStartDamage.damageType} damage at each turn's start`,
+      apply_condition_until_timed_save: ({
+        condition,
+        repeatsSaveEvery,
+        onSubsequentFailure,
+      }) =>
+        `${condition} until a save every ${durationLabel(repeatsSaveEvery)}, with a Hit Point maximum no Long Rest restores; on each later failure ${hitPointMaximumDecreaseLabel(onSubsequentFailure.hitPointMaximumDecrease)}`,
+      receive_wound: ({
+        wound,
+        duration,
+        turnStartHitPointLoss: { expr },
+        stanch: { ability, skill, dc },
+      }) =>
+        `one ${wound} wound for ${durationLabel(duration)}, or until a spell restores Hit Points or an action stanches it (${ability} ${skill} DC ${dc}), with ${expr.dice}d${expr.dieSize} Hit Points lost at each turn's start`,
+      apply_condition_for_duration: ({ condition, duration, whileAffected }) =>
+        `${condition} for ${durationLabel(duration)}, with ${whileAffected.condition} until ${whileAffected.endsEarlyOn}`,
+    }),
+  );
+}
+
+function durationLabel(duration: {
+  readonly amount: number;
+  readonly unit: string;
+}): string {
+  return `${duration.amount} ${duration.unit}`;
+}
+
+function traceTargetSavingThrow(
+  effect: TargetSavingThrowEffect,
+  nodes: TraceNode[],
+  ids: IdGen,
+): AttackEffectEntry {
+  const effectId = ids("eff");
+  const unaffected = [
+    ...(effect.unaffectedCreatureTypes ?? []),
+    ...(effect.elvesAreUnaffected === undefined ? [] : ["elf"]),
+  ];
+  const facts = [
+    `${effect.ability} DC ${effect.dc}`,
+    ...(unaffected.length === 0
+      ? []
+      : [`not affected: ${unaffected.join("/")}`]),
+    `on failure ${savingThrowFailureLabel(effect.onFail)}`,
+    ...(effect.onFailByFiveOrMore === undefined
+      ? []
+      : [
+          `on failure by 5 or more ${savingThrowFailureLabel(effect.onFailByFiveOrMore)}`,
+        ]),
+  ];
+  nodes.push({
+    id: effectId,
+    category: "effect",
+    atomKind: effect.kind,
+    label: [effect.kind, ...facts].join("\n"),
   });
   return { effectId, scalingEffect: null };
 }

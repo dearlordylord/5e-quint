@@ -310,7 +310,8 @@ function ramMovablePersistentAreaOperations(
       operation.trigger.kind ===
         "on_creature_ends_turn_within_distance_of_area" &&
       operation.trigger.distanceFeet ===
-        RAM_MOVABLE_PERSISTENT_AREA_END_DISTANCE_FEET,
+        RAM_MOVABLE_PERSISTENT_AREA_END_DISTANCE_FEET &&
+      operation.trigger.side === undefined,
   );
   const ram = select(
     "ram",
@@ -447,6 +448,7 @@ function ramMovablePersistentAreaEndTurnIsSupported(
       "on_creature_ends_turn_within_distance_of_area" &&
     operations.endTurn.operation.trigger.distanceFeet ===
       RAM_MOVABLE_PERSISTENT_AREA_END_DISTANCE_FEET &&
+    operations.endTurn.operation.trigger.side === undefined &&
     isRamMovablePersistentAreaSaveEffect(
       operations.endTurn.operation.effect,
       areaHoleId,
@@ -661,6 +663,15 @@ function isRamMovablePersistentAreaRepresentation(
     mechanics.attachment.kind !== "hole" ||
     mechanics.attachment.value.kind !== "area" ||
     mechanics.attachment.value.shape.kind !== "sphere"
+  ) {
+    return false;
+  }
+  // Daylight is a Sphere too, but shedding light is all it does.
+  if (
+    mechanics.initialPhase === undefined &&
+    mechanics.operations.every(
+      ({ effect }) => effect.kind === "emit_bright_and_dim_illumination",
+    )
   ) {
     return false;
   }

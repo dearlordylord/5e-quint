@@ -1,7 +1,7 @@
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
 // UNIT-PROFILE-COVERAGE: runtime-owner stat-block.attack-procedure
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.druid-wild-shape-known-form
-// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE BATTLE.STAT_BLOCK.MELEE_OR_RANGED_ATTACK
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE BATTLE.STAT_BLOCK.MELEE_OR_RANGED_ATTACK BATTLE.STAT_BLOCK.STRAIGHT_MOVEMENT_RIDER BATTLE.STAT_BLOCK.ALTERNATIVE_DAMAGE
 import { optionalProperty } from "./optional-property.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
@@ -10,6 +10,7 @@ import type {
 } from "@dnd/surface/surface/types";
 import { Brand, Result, Match } from "effect";
 import type {
+  FixedStatBlockDamageAmount,
   SelectedStatBlockAttackDamage,
   SelectedStatBlockAttackDamageComponent,
   SelectedStatBlockAttackDamageComponents,
@@ -17,6 +18,7 @@ import type {
   StatBlockAttackDamage,
   StatBlockAttackDamageComponent,
   SupportedCreatureAttackRollMechanics,
+  SupportedStatBlockAttackEffect,
 } from "./battle-action-options.ts";
 import { statBlockAttackDamageSelectionForDamage } from "./battle-action-options.ts";
 import {
@@ -28,7 +30,43 @@ import {
   supportedStatBlockAttackHitPointMaximumDecreases,
 } from "./statblock-attack-hit-point-maximum-support.ts";
 import {
+  statBlockAttackHitEffectIsGrapple,
+  supportedStatBlockAttackGrappleRiders,
+} from "./statblock-attack-grapple-support.ts";
+import {
+  statBlockAttackHitEffectIsStraightMovementRider,
+  statBlockAttackStraightMovementRider,
+  supportedStatBlockAttackStraightMovementRiderEffects,
+} from "./statblock-attack-straight-movement-support.ts";
+import {
+  statBlockAttackHitEffectIsMovementOrNextAttackRider,
+  supportedStatBlockAttackMovementAndNextAttackRiders,
+} from "./statblock-attack-forced-movement-support.ts";
+import {
+  statBlockAttackHitEffectIsAttach,
+  supportedStatBlockAttackAttachRiders,
+} from "./statblock-attack-attachment-support.ts";
+import {
+  statBlockAttackHitEffectIsStartBurning,
+  supportedStatBlockAttackBurningRiders,
+} from "./statblock-attack-burning-support.ts";
+import {
+  statBlockAttackHitEffectIsLimit,
+  supportedStatBlockAttackLimitRiders,
+} from "./statblock-attack-limit-support.ts";
+import {
+  statBlockAttackHitEffectIsSavingThrow,
+  supportedStatBlockAttackSavingThrowRiders,
+} from "./statblock-attack-saving-throw-support.ts";
+import {
+  statBlockAttackHitEffectIsTimedCondition,
+  supportedStatBlockAttackTimedConditionRiders,
+} from "./statblock-attack-timed-condition-support.ts";
+import { supportedStatBlockAttackAlternativeDamage } from "./statblock-attack-alternative-damage-support.ts";
+import {
   statBlockAdvantageBonusDamageComponentRef,
+  statBlockAlternativeDamageComponentRef,
+  statBlockStraightMovementBonusDamageComponentRef,
   statBlockAttackDamageComponentRefsMatchSelectionRoles,
   parseStatBlockBaseDamageComponentOrdinal,
   statBlockBaseDamageComponentRef,
@@ -96,6 +134,28 @@ export function supportedStatBlockAttackDamage(
   if (effects === null) return null;
   const baseComponents = referencedStatBlockBaseDamageComponents(effects);
   if (baseComponents === null) return null;
+  const alternative = supportedStatBlockAttackAlternativeDamage(attack.onHit);
+  if (alternative === null) return null;
+  if (alternative !== undefined) {
+    return {
+      baseComponents,
+      alternative: {
+        when: alternative.when,
+        component: withStatBlockDamageComponentRef(
+          statBlockDamageComponent(
+            alternative.amount,
+            baseComponents[0].damageType,
+          ),
+          statBlockAlternativeDamageComponentRef,
+        ),
+      },
+    };
+  }
+  const straightMovementBonus =
+    supportedStatBlockStraightMovementBonusDamage(attack);
+  if (straightMovementBonus !== undefined) {
+    return { baseComponents, straightMovementBonus };
+  }
   const advantageBonus = supportedStatBlockAdvantageBonusDamage(
     effects,
     baseComponents[0].damageType,
@@ -127,17 +187,57 @@ function supportedStatBlockAttackDamageEffects(
 }
 
 /**
- * A supported hit effect that follows the damage: a size-gated condition or a
- * drain. The attack's damage walk skips it, and attack admission accepts it.
+ * The extra damage of the hit's straight-movement rider. Its rider follows
+ * base damage alone, so it never stands beside an Advantage bonus.
+ */
+function supportedStatBlockStraightMovementBonusDamage(
+  attack: CreatureAttackHitEffects,
+): StatBlockAttackDamageComponent | undefined {
+  const extraDamage =
+    supportedStatBlockAttackStraightMovementRiderEffects(attack)?.[0]
+      ?.extraDamage;
+  return extraDamage === undefined
+    ? undefined
+    : withStatBlockDamageComponentRef(
+        statBlockDamageComponent(extraDamage.amount, extraDamage.damageType),
+        statBlockStraightMovementBonusDamageComponentRef,
+      );
+}
+
+/**
+ * A supported hit effect that follows the damage: a size-gated condition, a
+ * drain, a straight-movement rider, a grapple, a condition for a time, a push
+ * or pull, Advantage or Disadvantage on a next attack roll, a saving throw, a
+ * limit on Reactions or Speed, a fire it starts, or an attachment. The
+ * attack's damage walk skips it, and attack admission accepts it.
  */
 export function statBlockAttackHitEffectIsRider(
   effect: CreatureAttackRollMechanics["onHit"][number],
 ): boolean {
   return (
     supportedStatBlockAttackHitConditionRiderEffect(effect) !== null ||
-    statBlockAttackHitEffectIsHitPointMaximumDecrease(effect)
+    riderGuards.some((isRider) => isRider(effect))
   );
 }
+
+/**
+ * The saved session's descriptor is generated from the supported effect types,
+ * so a rider missing from them makes every save with it unreadable. This type
+ * refuses such a rider.
+ */
+const riderGuards: readonly ((
+  effect: CreatureAttackRollMechanics["onHit"][number],
+) => effect is SupportedStatBlockAttackEffect)[] = [
+  statBlockAttackHitEffectIsHitPointMaximumDecrease,
+  statBlockAttackHitEffectIsStraightMovementRider,
+  statBlockAttackHitEffectIsGrapple,
+  statBlockAttackHitEffectIsTimedCondition,
+  statBlockAttackHitEffectIsMovementOrNextAttackRider,
+  statBlockAttackHitEffectIsSavingThrow,
+  statBlockAttackHitEffectIsLimit,
+  statBlockAttackHitEffectIsStartBurning,
+  statBlockAttackHitEffectIsAttach,
+];
 
 function referencedStatBlockBaseDamageComponents(
   effects: readonly SupportedStatBlockAttackDamageEffect[],
@@ -227,15 +327,11 @@ function supportedStatBlockBaseDamageEffect(
   effect: CreatureAttackRollMechanics["onHit"][number],
 ): UnreferencedStatBlockAttackDamageComponent | null {
   if (
-    effect.kind !== "damage" ||
+    (effect.kind !== "damage" && effect.kind !== "damage_with_alternative") ||
     effect.amount.kind !== "fixed" ||
     typeof effect.damageType !== "string"
   ) {
     return null;
-  }
-
-  if (!("expr" in effect.amount)) {
-    return { static: effect.amount.static, damageType: effect.damageType };
   }
   return statBlockDamageComponent(effect.amount, effect.damageType);
 }
@@ -251,21 +347,14 @@ function supportedStatBlockAdvantageBonusDamageEffect(
   ) {
     return null;
   }
-
-  if (!("expr" in effect.amount)) {
-    return { static: effect.amount.static, damageType: effect.damageType };
-  }
   return statBlockDamageComponent(effect.amount, effect.damageType);
 }
 
 function statBlockDamageComponent(
-  amount: {
-    readonly kind: "fixed";
-    readonly expr: DiceExpr;
-    readonly static?: number;
-  },
+  amount: FixedStatBlockDamageAmount,
   damageType: StatBlockAttackDamageComponent["damageType"],
 ): UnreferencedStatBlockAttackDamageComponent {
+  if (!("expr" in amount)) return { static: amount.static, damageType };
   const staticDamage = printedStatBlockDamageAmount(amount);
   return {
     expr: amount.expr,
@@ -291,16 +380,42 @@ export function selectedStatBlockAttackRollOptions(
   const [conditionRider] = supportedStatBlockAttackHitConditionRiders(attack);
   const [hitPointMaximumDecrease] =
     supportedStatBlockAttackHitPointMaximumDecreases(attack);
+  const [straightMovementRider] =
+    supportedStatBlockAttackStraightMovementRiderEffects(attack).map(
+      statBlockAttackStraightMovementRider,
+    );
+  const [grappleRider] = supportedStatBlockAttackGrappleRiders(attack);
+  const timedConditionRiders = nonEmpty(
+    supportedStatBlockAttackTimedConditionRiders(attack),
+  );
+  const forcedMovementRiders =
+    supportedStatBlockAttackMovementAndNextAttackRiders(attack);
+  const [savingThrowRider] = supportedStatBlockAttackSavingThrowRiders(attack);
+  const [limitRider] = supportedStatBlockAttackLimitRiders(attack);
+  const [burningRider] = supportedStatBlockAttackBurningRiders(attack);
+  const [attachRider] = supportedStatBlockAttackAttachRiders(attack);
   return selectedStatBlockAttackDamageOptions(damage).flatMap(
     (selectedDamage): readonly SelectedStatBlockAttackRollMechanics[] => {
       const onHit = {
         damage: selectedDamage,
         ...optionalProperty("conditionRider", conditionRider),
+        ...optionalProperty("straightMovementRider", straightMovementRider),
+        ...optionalProperty("grappleRider", grappleRider),
+        ...optionalProperty(
+          "timedConditionRiders",
+          timedConditionRiders ?? undefined,
+        ),
+        ...forcedMovementRiders,
+        ...optionalProperty("savingThrowRider", savingThrowRider),
+        ...optionalProperty("limitRider", limitRider),
+        ...optionalProperty("burningRider", burningRider),
+        ...optionalProperty("attachRider", attachRider),
         ...optionalProperty("hitPointMaximumDecrease", hitPointMaximumDecrease),
       };
       const common = {
         attackAbility: attack.attackAbility,
         attackBonus: attack.attackBonus,
+        ...optionalProperty("advantageWhen", attack.advantageWhen),
         onHit,
       };
       return Match.value(attack).pipe(
@@ -360,24 +475,46 @@ export function selectedStatBlockAttackDamageOptions(
       ),
     firstComponentOptions.map((component) => [component]),
   );
-  const advantageBonus = damage.advantageBonus;
   const options: readonly SelectedStatBlockAttackDamageComponents[] =
-    advantageBonus === undefined
-      ? baseOptions.map((baseComponents) => ({ baseComponents }))
-      : baseOptions.flatMap((baseComponents) =>
-          selectedStatBlockDamageComponentOptions(advantageBonus).map(
-            (advantageBonus) => ({
-              baseComponents,
-              advantageBonus,
-            }),
-          ),
-        );
+    baseOptions.flatMap((baseComponents) =>
+      selectedStatBlockConditionalDamageOptions(damage).map((conditional) => ({
+        baseComponents,
+        ...conditional,
+      })),
+    );
   return deduplicatedSelectedStatBlockAttackDamageOptions(
     options.flatMap((option) => {
       const parsed = parseSelectedStatBlockAttackDamage(option);
       return Result.isSuccess(parsed) ? [parsed.success] : [];
     }),
   );
+}
+
+/** The notations offered for the attack's one conditional component, if any. */
+function selectedStatBlockConditionalDamageOptions({
+  advantageBonus,
+  straightMovementBonus,
+  alternative,
+}: StatBlockAttackDamage): readonly Omit<
+  SelectedStatBlockAttackDamageComponents,
+  "baseComponents"
+>[] {
+  if (advantageBonus !== undefined) {
+    return selectedStatBlockDamageComponentOptions(advantageBonus).map(
+      (component) => ({ advantageBonus: component }),
+    );
+  }
+  if (straightMovementBonus !== undefined) {
+    return selectedStatBlockDamageComponentOptions(straightMovementBonus).map(
+      (component) => ({ straightMovementBonus: component }),
+    );
+  }
+  if (alternative !== undefined) {
+    return selectedStatBlockDamageComponentOptions(alternative.component).map(
+      (component) => ({ alternative: { when: alternative.when, component } }),
+    );
+  }
+  return [{}];
 }
 
 function deduplicatedSelectedStatBlockAttackDamageOptions(
@@ -446,15 +583,40 @@ function selectedStatBlockDamageComponent(
 export function selectedStatBlockAttackDamageHasCanonicalComponentRefs(
   damage: SelectedStatBlockAttackDamageComponents,
 ): boolean {
+  const { advantageBonus, straightMovementBonus } = damage;
+  const alternative = damage.alternative?.component;
   const [firstBaseComponent, ...remainingBaseComponents] =
     damage.baseComponents;
-  return statBlockAttackDamageComponentRefsMatchSelectionRoles([
-    firstBaseComponent.componentRef,
-    ...remainingBaseComponents.map(({ componentRef }) => componentRef),
-    ...(damage.advantageBonus === undefined
-      ? []
-      : [damage.advantageBonus.componentRef]),
-  ]);
+  return (
+    componentFillsItsOwnRole(
+      advantageBonus,
+      statBlockAdvantageBonusDamageComponentRef,
+    ) &&
+    componentFillsItsOwnRole(
+      straightMovementBonus,
+      statBlockStraightMovementBonusDamageComponentRef,
+    ) &&
+    componentFillsItsOwnRole(
+      alternative,
+      statBlockAlternativeDamageComponentRef,
+    ) &&
+    statBlockAttackDamageComponentRefsMatchSelectionRoles([
+      firstBaseComponent.componentRef,
+      ...remainingBaseComponents.map(({ componentRef }) => componentRef),
+      ...(advantageBonus === undefined ? [] : [advantageBonus.componentRef]),
+      ...(straightMovementBonus === undefined
+        ? []
+        : [straightMovementBonus.componentRef]),
+      ...(alternative === undefined ? [] : [alternative.componentRef]),
+    ])
+  );
+}
+
+function componentFillsItsOwnRole(
+  component: SelectedStatBlockAttackDamageComponent | undefined,
+  { kind }: StatBlockAttackDamageComponentRef,
+): boolean {
+  return component === undefined || component.componentRef.kind === kind;
 }
 
 function withStatBlockDamageComponentRef<

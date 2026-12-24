@@ -10,18 +10,47 @@ in  { challengeRating = 4
         { cha = 6, con = 17, dex = 9, int = 3, str = 22, wis = 11 }
       , ac.value = { kind = "literal", value = 12 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Multiattack"
-            , description = "The elephant makes two Gore attacks."
-            , reason = "unsupported_procedure_family"
+            , procedure =
+                S.multiattack
+                  { name = "Multiattack"
+                  , dispatches =
+                    { first =
+                      { procedureOrdinal = 2
+                      , count = { kind = "literal", value = +2 }
+                      }
+                    , rest = [] : List S.Dispatch
+                    }
+                  }
             }
-        , S.textOnly
+        , S.executable
             { procedureOrdinal = 2
-            , name = "Gore"
-            , description =
-                "*Melee Attack Roll:* +8, reach 5 ft. *Hit:* 15 (2d8 + 6) Piercing damage. If the target is a Huge or smaller creature and the elephant moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Gore"
+                  , attackAbility = "str"
+                  , attackBonus = +8
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        S.damage
+                          { damageType = "piercing"
+                          , dice = 2
+                          , dieSize = 8
+                          , flat = Some +6
+                          , static = 15
+                          }
+                    , rest =
+                      [ S.straightMovementRider
+                          { minimumMovementFeet = 20
+                          , maxCreatureSize = "huge"
+                          , condition = "prone"
+                          , extraDamage = None S.DamageInput
+                          }
+                      ]
+                    }
+                  }
             }
         ]
       , alignment = "unaligned"

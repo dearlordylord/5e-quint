@@ -8,8 +8,8 @@ in  { challengeRating = 0.25
         { abilityScores = { str = 3, dex = 1, con = 10, int = 1, wis = 3, cha = 1 }
         , ac = { value = { kind = "literal", value = 5 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The fungus makes two Rotting Touch attacks.", reason = "unsupported_action_shape" }
-            , T.textOnly { procedureOrdinal = 2, name = "Rotting Touch", description = "Melee Attack Roll: +2, reach 10 ft. Hit: 4 (1d8) Necrotic damage.", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +2 } }, rest = [] : List T.Dispatch } } }
+            , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Rotting Touch", attackAbility = "con", attackBonus = +2, reachFeet = 10, onHit = { first = T.damage { damageType = "necrotic", dice = 1, dieSize = 8, flat = None Integer, static = 4 }, rest = [] : List T.Effect } } }
             ]
         , alignment = "unaligned"
         , communication = { kind = "none" }

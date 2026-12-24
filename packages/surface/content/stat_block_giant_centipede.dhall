@@ -10,13 +10,7 @@ in  { challengeRating = 0.25
         { cha = 3, con = 12, dex = 14, int = 1, str = 5, wis = 7 }
       , ac.value = { kind = "literal", value = 14 }
       , actions =
-        [ S.textOnly
-            { procedureOrdinal = 1
-            , name = "Bite"
-            , description =
-                "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 4 (1d4 + 2) Piercing damage, and the target has the Poisoned condition until the start of the centipede's next turn."
-            , reason = "unsupported_action_shape"
-            }
+        [ S.executable { procedureOrdinal = 1, procedure = S.meleeAttack { name = "Bite", attackAbility = "dex", attackBonus = +4, reachFeet = 5, onHit = { first = S.damage { damageType = "piercing", dice = 1, dieSize = 4, flat = Some +2, static = 4 }, rest = [ S.applyCondition { condition = "poisoned", expiresAt = S.sourceNextTurnStart } ] } } }
         ]
       , alignment = "unaligned"
       , communication.kind = "none"

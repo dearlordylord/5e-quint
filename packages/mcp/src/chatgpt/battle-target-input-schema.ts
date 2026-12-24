@@ -184,14 +184,14 @@ function replacementTargetInputSchemas(
       const values = alternatives(record(properties.value), definitions).map(
         (value) => {
           const fields = record(value.properties);
-          if (!("outcome" in fields)) return value;
+          if (!("failedOutcome" in fields)) return value;
           return {
             ...value,
             properties: {
               ...fields,
-              outcome: {
+              failedOutcome: {
                 anyOf: alternatives(
-                  record(fields.outcome),
+                  record(fields.failedOutcome),
                   definitions,
                 ).flatMap(projectOutcome),
               },

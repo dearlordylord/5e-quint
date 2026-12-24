@@ -14,7 +14,11 @@ import {
   battleInputGuidance,
 } from "./battle-input-guidance.ts";
 import { battleAreaInputInstructions } from "./battle-area-input-instructions.ts";
-import { movementFeet, NonNegativeInteger } from "@dnd/shared/types";
+import {
+  difficultyClass,
+  movementFeet,
+  NonNegativeInteger,
+} from "@dnd/shared/types";
 import {
   holeId,
   holeInstanceKey,
@@ -195,6 +199,106 @@ describe("Battle area input guidance", () => {
       "matching sizeChangeSpaceRequest",
     );
   });
+
+  it("pins the reach answer to the creature and the attached monster", () => {
+    const attachedMonsterReachRequest = {
+      kind: "monsterDetacherWithin5Feet",
+      actorId,
+      targetId: combatantId("synthetic-attached-monster"),
+    } as const;
+    const hole = {
+      kind: "targetSpatialFacts",
+      holeId: holeBase.holeId,
+      holeInstanceKey: holeBase.holeInstanceKey,
+      label: "Synthetic reach of an attached monster",
+      requiresTableSpatialFact: true,
+      attachedMonsterReachRequest,
+    } satisfies BattleHole;
+    expect(
+      Result.isSuccess(Schema.decodeUnknownResult(BattleHoleSchema)(hole)),
+    ).toBe(true);
+    const [guidance] = battleInputGuidance(hole);
+    if (guidance === undefined) throw new Error("Expected reach guidance.");
+    const validate = createDraft2020JsonSchemaValidator().getValidator(
+      requireJsonSchema(guidance.fillSchema, "Reach fill"),
+    );
+    const fill = (spatialFacts: readonly object[]) => ({
+      kind: "targetSpatialFacts",
+      holeId: hole.holeId,
+      spatialFacts,
+    });
+    const fact = attachedMonsterReachRequest;
+
+    expect(validate(fill([fact])).valid).toBe(true);
+    expect(validate(fill([])).valid).toBe(false);
+    expect(validate(fill([fact, fact])).valid).toBe(false);
+    expect(
+      validate(fill([{ ...fact, targetId: "another-monster" }])).valid,
+    ).toBe(false);
+    expect(guidance.instructions.join(" ")).toContain(
+      "matching attachedMonsterReachRequest",
+    );
+  });
+
+  it.each([
+    ["monsterDetacherWithin5Feet", "within 5 feet of the attached monster"],
+    ["woundStancherWithin5Feet", "within 5 feet of the wounded"],
+    [
+      "spellRestraintEscapeActorWithinTargetReach",
+      "within reach of the restrained",
+    ],
+  ] as const)(
+    "pins a helper's check to the creatures of its %s fact",
+    (kind, instruction) => {
+      const helperReachRequest = {
+        kind,
+        actorId,
+        targetId: combatantId("synthetic-helped-creature"),
+      } as const;
+      const ownCheck = {
+        kind: "abilityCheck",
+        holeId: holeBase.holeId,
+        holeInstanceKey: holeBase.holeInstanceKey,
+        label: "Synthetic helping check",
+        ability: "str",
+        skill: "athletics",
+        dc: difficultyClass(13),
+      } as const satisfies BattleHole;
+      const hole = { ...ownCheck, helperReachRequest } satisfies BattleHole;
+      expect(Schema.decodeUnknownSync(BattleHoleSchema)(hole)).toEqual(hole);
+      const contract = (asked: BattleHole) => {
+        const [guidance] = battleInputGuidance(asked);
+        if (guidance === undefined)
+          throw new Error("Expected ability check guidance.");
+        const validate = createDraft2020JsonSchemaValidator().getValidator(
+          requireJsonSchema(guidance.fillSchema, "Ability check fill"),
+        );
+        return {
+          instructions: guidance.instructions.join(" "),
+          accepts: (spatialFacts?: readonly object[]) =>
+            validate({
+              kind: "abilityCheck",
+              holeId: hole.holeId,
+              value: { total: 15 },
+              ...(spatialFacts === undefined ? {} : { spatialFacts }),
+            }).valid,
+        };
+      };
+      const { instructions, accepts } = contract(hole);
+
+      expect(instructions).toContain(instruction);
+      expect(accepts([helperReachRequest])).toBe(true);
+      expect(accepts()).toBe(false);
+      expect(accepts([])).toBe(false);
+      expect(
+        accepts([{ ...helperReachRequest, targetId: "another-creature" }]),
+      ).toBe(false);
+      expect(contract(ownCheck).accepts()).toBe(true);
+      expect(contract(ownCheck).instructions).not.toContain(
+        "helperReachRequest",
+      );
+    },
+  );
 
   it("pins the attacker's distance answer to the two creatures asked about", () => {
     const meleeAttackerDistanceRequest = {

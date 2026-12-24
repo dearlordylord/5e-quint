@@ -56,9 +56,11 @@ module deathSavesAlgebraMbt {
           }
     }
 
+  /// A creature that can't regain Hit Points only succeeds on a 20.
   pure def qResolveDeathSavingThrow(
     lifecycle: DeathSavingThrowLifecycle,
-    d20Roll: int
+    d20Roll: int,
+    canRegainHitPoints: bool
   ): { lifecycle: DeathSavingThrowLifecycle, outcome: DeathSavingThrowOutcome } =
     match lifecycle {
       | Stable => {
@@ -73,7 +75,7 @@ module deathSavesAlgebraMbt {
           if (d20Roll <= 0) {
             lifecycle: lifecycle,
             outcome: DeathSavingThrowNoHitPointRecovery,
-          } else if (d20Roll == 20) {
+          } else if (d20Roll == 20 and canRegainHitPoints) {
             lifecycle: resetDeathSavingThrowLifecycle,
             outcome: DeathSavingThrowRegainedHitPoint,
           } else if (d20Roll == 1) {
@@ -101,7 +103,7 @@ module deathSavesAlgebraMbt {
   }
 
   action doRollFail = {
-    val result = qResolveDeathSavingThrow(qLifecycle, 5)
+    val result = qResolveDeathSavingThrow(qLifecycle, 5, true)
     all {
       qLifecycle' = result.lifecycle,
       qLastOutcome' = result.outcome,
@@ -109,7 +111,7 @@ module deathSavesAlgebraMbt {
   }
 
   action doRollNat1 = {
-    val result = qResolveDeathSavingThrow(qLifecycle, 1)
+    val result = qResolveDeathSavingThrow(qLifecycle, 1, true)
     all {
       qLifecycle' = result.lifecycle,
       qLastOutcome' = result.outcome,
@@ -117,7 +119,7 @@ module deathSavesAlgebraMbt {
   }
 
   action doRollSuccess = {
-    val result = qResolveDeathSavingThrow(qLifecycle, 10)
+    val result = qResolveDeathSavingThrow(qLifecycle, 10, true)
     all {
       qLifecycle' = result.lifecycle,
       qLastOutcome' = result.outcome,
@@ -125,7 +127,15 @@ module deathSavesAlgebraMbt {
   }
 
   action doRollNat20 = {
-    val result = qResolveDeathSavingThrow(qLifecycle, 20)
+    val result = qResolveDeathSavingThrow(qLifecycle, 20, true)
+    all {
+      qLifecycle' = result.lifecycle,
+      qLastOutcome' = result.outcome,
+    }
+  }
+
+  action doRollNat20WithoutRegain = {
+    val result = qResolveDeathSavingThrow(qLifecycle, 20, false)
     all {
       qLifecycle' = result.lifecycle,
       qLastOutcome' = result.outcome,
@@ -153,6 +163,7 @@ module deathSavesAlgebraMbt {
     doRollNat1,
     doRollSuccess,
     doRollNat20,
+    doRollNat20WithoutRegain,
     doDamageFailure,
     doCriticalDamageFailure,
   }

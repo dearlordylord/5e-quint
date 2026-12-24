@@ -706,7 +706,7 @@ describe("L12G deterministic Gust of Wind Line admission", () => {
       expect.objectContaining({
         label: "Spell self-origin Line Saving Throw outcomes",
         ability: "str",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: 13 },
       }),
     );
     expect(spellHoleInvocation(state, [savingThrow])).toEqual(

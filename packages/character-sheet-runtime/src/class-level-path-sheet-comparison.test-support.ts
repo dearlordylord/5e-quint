@@ -35,6 +35,15 @@ const resourceKey = (resource: CharacterSheetResourceState): string =>
     ? `${resource.sourceUnitId}:${resource.spellId}`
     : resource.unitId;
 
+/**
+ * SRD 5.2.1 Orc, the species every scenario's draft takes: Adrenaline Rush has
+ * Proficiency Bonus uses, +4 at levels 9 and 10.
+ */
+const ORC_RESOURCE_MAXIMUMS = {
+  orc_adrenaline_rush: 4,
+  orc_relentless_endurance: 1,
+};
+
 export function classLevelSheetValues(
   build: CharacterBuild,
   unitLibrary: UnitCatalog,
@@ -105,6 +114,6 @@ export function expectClassLevelSheetsAgree(
       expect(
         direct.resourceMaximums,
         `${scenario.draftIdStem} ${level} resource maximums`,
-      ).toEqual(levelMaximums);
+      ).toEqual({ ...levelMaximums, ...ORC_RESOURCE_MAXIMUMS });
   }
 }

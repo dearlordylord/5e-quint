@@ -8,7 +8,7 @@ in  { challengeRating = 9
         { abilityScores = { str = 25, dex = 9, con = 23, int = 10, wis = 14, cha = 13 }
         , ac = { value = { kind = "literal", value = 18 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The giant makes two attacks, using Flame Sword or Hammer Throw in any combination.", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.multiattackWithChoices { name = "Multiattack", dispatches = { first = T.DispatchChoice.Choice { procedureOrdinals = { first = 2, second = 3, rest = [] : List Natural }, count = { kind = "literal", value = +2 } }, rest = [] : List T.DispatchChoice } } }
             , T.executable
                 { procedureOrdinal = 2
                 , procedure = T.meleeAttack
@@ -20,7 +20,7 @@ in  { challengeRating = 9
                         { first = T.damage { damageType = "slashing", dice = 4, dieSize = 6, flat = Some +7, static = 21 }, rest = [ T.damage { damageType = "fire", dice = 3, dieSize = 6, flat = None Integer, static = 10 } ] }
                     }
                 }
-            , T.textOnly { procedureOrdinal = 3, name = "Hammer Throw", description = "Ranged Attack Roll: +11, range 60/240 ft. Hit: 23 (3d10 + 7) Bludgeoning damage plus 4 (1d8) Fire damage, and the target is pushed up to 15 feet straight away from the giant and has Disadvantage on the next attack roll it makes before the end of its next turn.", reason = "unsupported_action_shape" }
+            , T.executable { procedureOrdinal = 3, procedure = T.rangedAttack { name = "Hammer Throw", attackAbility = "str", attackBonus = +11, rangeFeet = { normal = 60, long = 240 }, ammunition = None Text, onHit = { first = T.damage { damageType = "bludgeoning", dice = 3, dieSize = 10, flat = Some +7, static = 23 }, rest = [ T.damage { damageType = "fire", dice = 1, dieSize = 8, flat = None Integer, static = 4 }, T.pushTarget { distance = T.upToFeet 15, maxCreatureSize = None Text }, T.nextAttackRollDisadvantage { expiresAt = T.targetNextTurnEnd } ] } } }
             ]
         , alignment = { order = "lawful", morality = "evil" }
         , communication = { kind = "spoken_and_understood", languages = { kind = "named", languages = [ "Giant" ] } }

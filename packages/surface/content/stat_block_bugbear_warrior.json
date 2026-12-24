@@ -24,21 +24,82 @@
     },
     "actions": [
       {
-        "description": "Melee Attack Roll: +4, reach 10 ft. Hit: 9 (2d6 + 2) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 12).",
-        "kind": "textOnly",
-        "name": "Grab",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 4
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Grab",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 6,
+                  "flat": 2
+                },
+                "kind": "fixed",
+                "static": 9
+              },
+              "damageType": "bludgeoning",
+              "kind": "damage"
+            },
+            {
+              "creatureLimit": 1,
+              "escapeDc": 12,
+              "kind": "grapple_target",
+              "maxCreatureSize": "medium"
+            }
+          ],
+          "reachFeet": 10
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
       },
       {
-        "description": "Melee or Ranged Attack Roll: +4 (with Advantage if the target is Grappled by the bugbear), reach 10 ft. or range 20/60 ft. Hit: 9 (3d4 + 2) Bludgeoning damage.",
-        "kind": "textOnly",
-        "name": "Light Hammer",
+        "kind": "executable",
+        "procedure": {
+          "advantageWhen": "target_is_grappled_by_source",
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 4
+          },
+          "attackType": "melee_or_ranged",
+          "kind": "attack_roll",
+          "name": "Light Hammer",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 3,
+                  "dieSize": 4,
+                  "flat": 2
+                },
+                "kind": "fixed",
+                "static": 9
+              },
+              "damageType": "bludgeoning",
+              "kind": "damage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 60,
+            "normal": 20
+          },
+          "reachFeet": 10,
+          "thrownWeapon": {
+            "gearOrdinal": 2,
+            "kind": "gear"
+          }
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

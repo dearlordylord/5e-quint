@@ -91,38 +91,48 @@ function turnResourcesWithGrantedActions(
   }, resources);
 }
 
+/**
+ * The battle once these effects on the current actor have ended: an action one
+ * of them added to this turn, if not taken yet, goes with it, unless another
+ * casting of the same spell still adds one.
+ */
 export function battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffects(
   state: BattleState,
-  expiredEffects: readonly BattleActiveEffect[],
+  endedEffects: readonly BattleActiveEffect[],
 ): BattleState {
-  const currentTurnResources =
-    currentTurnResourcesWithoutSpellGrantedActionResourcesForEffects(
-      state.currentTurnResources,
-      expiredEffects,
-    );
-  return currentTurnResources === state.currentTurnResources
-    ? state
-    : { ...state, currentTurnResources };
-}
-
-function currentTurnResourcesWithoutSpellGrantedActionResourcesForEffects(
-  resources: BattleTurnResources,
-  expiredEffects: readonly BattleActiveEffect[],
-): BattleTurnResources {
-  const expiredResources = expiredEffects.filter(isSpellGrantedActionResource);
-  if (expiredResources.length === 0) {
-    return resources;
-  }
-
-  const actionResources = resources.actionResources.filter(
-    (resource) =>
-      !expiredResources.some((effect) =>
-        spellEffectActionResourceMatchesEffect(resource, effect),
+  const { currentTurnResources: resources } = state;
+  const endedGrants = endedEffects
+    .filter(isSpellGrantedActionResource)
+    .filter((grant) =>
+      resources.actionResources.some((resource) =>
+        spellEffectActionResourceMatchesEffect(resource, grant),
       ),
+    );
+  if (endedGrants.length === 0) return state;
+
+  const stillGranted = combinedSpellEffects(
+    spellGrantedActions(state.combatants.get(currentActorId(state))),
+    equallyPotent,
+  ).filter((grant) =>
+    endedGrants.some((ended) =>
+      sameSpellCombiningKey(ended.spellCombiningKey, grant.spellCombiningKey),
+    ),
   );
-  return actionResources.length === resources.actionResources.length
-    ? resources
-    : { ...resources, actionResources };
+  return {
+    ...state,
+    currentTurnResources: turnResourcesWithGrantedActions(
+      {
+        ...resources,
+        actionResources: resources.actionResources.filter(
+          (resource) =>
+            !endedGrants.some((grant) =>
+              spellEffectActionResourceMatchesEffect(resource, grant),
+            ),
+        ),
+      },
+      stillGranted,
+    ),
+  };
 }
 
 function isSpellGrantedActionResource(

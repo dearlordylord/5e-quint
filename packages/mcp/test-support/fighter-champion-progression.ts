@@ -67,7 +67,11 @@ export async function verifyFighterChampionLevelProgression(
       subject: actionSurge.subject,
     });
     await callTool(connection.client, "end_battle", {});
-    await expectActionSurgeExpended(connection.client, characterId);
+    await expectOneUseExpended(
+      connection.client,
+      characterId,
+      "fighter_action_surge",
+    );
 
     await advanceAfterRejection(connection.client, characterId, {
       // Weapon Mastery does not grow at level 9.
@@ -79,7 +83,11 @@ export async function verifyFighterChampionLevelProgression(
         hitPointRule: { tag: "fixedHigherLevelGain" },
       },
     });
-    await expectActionSurgeExpended(connection.client, characterId);
+    await expectOneUseExpended(
+      connection.client,
+      characterId,
+      "fighter_action_surge",
+    );
     await expectMatchesDirectCreation(
       connection.client,
       characterId,
@@ -108,7 +116,11 @@ export async function verifyFighterChampionLevelProgression(
       ]),
       accepted: fighterWeaponMasteryLevelGain(levelTenFighterWeaponMasteries),
     });
-    await expectActionSurgeExpended(connection.client, characterId);
+    await expectOneUseExpended(
+      connection.client,
+      characterId,
+      "fighter_action_surge",
+    );
     await expectMatchesDirectCreation(
       connection.client,
       characterId,
@@ -178,6 +190,20 @@ async function verifyAdvancedFighterTenBattle(
   assert.equal(battleActByLabel(secondTurn, "Start Turn"), undefined);
   const ended = await callTool(client, "end_turn", { actorId: combatantId });
   assert.equal(get(ended, "envelope.checkpoint.currentActorId"), "wizard");
+
+  await callTool(client, "end_battle", {});
+  await expectOneUseExpended(client, characterId, "fighter_indomitable");
+  const nextBattle = await startFighterBattle(client, {
+    battleId: "battle:fighter-champion-after-indomitable",
+    characterId,
+    combatantId,
+    others: [goblinCombatant()],
+  });
+  assert.equal(
+    indomitableResourcePool(nextBattle, combatantId)?.usesRemaining,
+    0,
+    "The Indomitable spent in the last battle stays spent",
+  );
 }
 
 async function takeHeroicWarriorInspiration(client: Client) {
@@ -325,11 +351,15 @@ function fighterWeaponMasteryLevelGain(
   };
 }
 
-async function expectActionSurgeExpended(client: Client, characterId: string) {
+async function expectOneUseExpended(
+  client: Client,
+  characterId: string,
+  featureUnitId: "fighter_action_surge" | "fighter_indomitable",
+) {
   const detail = await inspectCharacter(client, characterId);
   assert.deepEqual(
     jsonObjectArrayAt(detail, "sheetProjection.resources")
-      .filter(({ unitId }) => unitId === "fighter_action_surge")
+      .filter(({ unitId }) => unitId === featureUnitId)
       .map(({ expended }) => expended),
     [1],
   );

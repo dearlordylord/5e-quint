@@ -324,8 +324,9 @@ describe("Sanctuary targeting interdiction", () => {
       fills: [
         targetFill,
         sanctuaryOutcomeFill(sanctuaryHole, {
-          saveSucceeded: false,
-          outcome: { kind: "loseAttackOrSpell" },
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: { kind: "loseAttackOrSpell" },
         }),
       ],
     });
@@ -405,7 +406,11 @@ describe("Sanctuary targeting interdiction", () => {
             battleResolutionHolesForTest(needsSanctuary),
             "targetingSaveInterdictionOutcome",
           ),
-          { saveSucceeded: false, outcome: { kind: "loseAttackOrSpell" } },
+          {
+            succeeded: false,
+            withoutRoll: true,
+            failedOutcome: { kind: "loseAttackOrSpell" },
+          },
         ),
       ],
     });
@@ -458,8 +463,9 @@ describe("Sanctuary targeting interdiction", () => {
               "targetingSaveInterdictionOutcome",
             ),
             {
-              saveSucceeded: false,
-              outcome: {
+              succeeded: false,
+              withoutRoll: true,
+              failedOutcome: {
                 kind: "newTarget",
                 targetId: replacementId,
                 spatialFacts: [
@@ -543,7 +549,11 @@ describe("Sanctuary targeting interdiction", () => {
             battleResolutionHolesForTest(needsSanctuary),
             "targetingSaveInterdictionOutcome",
           ),
-          { saveSucceeded: false, outcome: { kind: "loseAttackOrSpell" } },
+          {
+            succeeded: false,
+            withoutRoll: true,
+            failedOutcome: { kind: "loseAttackOrSpell" },
+          },
         ),
       ],
     });
@@ -570,8 +580,9 @@ describe("Sanctuary targeting interdiction", () => {
         "targetingSaveInterdictionOutcome",
       ),
       {
-        saveSucceeded: false,
-        outcome: {
+        succeeded: false,
+        withoutRoll: true,
+        failedOutcome: {
           kind: "newTarget",
           targetId: replacementId,
           spatialFacts: [
@@ -661,7 +672,7 @@ describe("Sanctuary targeting interdiction", () => {
             battleResolutionHolesForTest(needsSanctuary),
             "targetingSaveInterdictionOutcome",
           ),
-          { saveSucceeded: true },
+          { succeeded: true, withoutRoll: true },
         ),
       ],
     });
@@ -708,8 +719,9 @@ describe("Sanctuary targeting interdiction", () => {
         "targetingSaveInterdictionOutcome",
       ),
       {
-        saveSucceeded: false,
-        outcome: {
+        succeeded: false,
+        withoutRoll: true,
+        failedOutcome: {
           kind: "newTarget",
           targetId: replacementId,
           spatialFacts: [attackTargetFact(replacementId, attack.subject)],
@@ -802,7 +814,11 @@ describe("Sanctuary targeting interdiction", () => {
             battleResolutionHolesForTest(needsSanctuary),
             "targetingSaveInterdictionOutcome",
           ),
-          { saveSucceeded: false, outcome: { kind: "loseAttackOrSpell" } },
+          {
+            succeeded: false,
+            withoutRoll: true,
+            failedOutcome: { kind: "loseAttackOrSpell" },
+          },
         ),
       ],
     });
@@ -851,7 +867,11 @@ describe("Sanctuary targeting interdiction", () => {
             battleResolutionHolesForTest(needsSanctuary),
             "targetingSaveInterdictionOutcome",
           ),
-          { saveSucceeded: false, outcome: { kind: "loseAttackOrSpell" } },
+          {
+            succeeded: false,
+            withoutRoll: true,
+            failedOutcome: { kind: "loseAttackOrSpell" },
+          },
         ),
       ],
     });
@@ -903,8 +923,9 @@ describe("Sanctuary targeting interdiction", () => {
       throw new Error("Expected a non-attack Sanctuary replacement.");
     }
     const sanctuaryFill = sanctuaryOutcomeFill(sanctuaryHole, {
-      saveSucceeded: false,
-      outcome: {
+      succeeded: false,
+      withoutRoll: true,
+      failedOutcome: {
         kind: "newTarget",
         targetId: replacementId,
         replacementTargetKind: sanctuaryHole.replacementTargetKind,
@@ -1007,8 +1028,9 @@ describe("Sanctuary targeting interdiction", () => {
       fills: [
         allocationFill,
         sanctuaryOutcomeFill(sanctuaryHole, {
-          saveSucceeded: false,
-          outcome: { kind: "loseAttackOrSpell" },
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: { kind: "loseAttackOrSpell" },
         }),
       ],
     });
@@ -1059,7 +1081,10 @@ describe("Sanctuary targeting interdiction", () => {
       subject: act.subject,
       fills: [
         allocationFill,
-        sanctuaryOutcomeFill(sanctuaryHole, { saveSucceeded: true }),
+        sanctuaryOutcomeFill(sanctuaryHole, {
+          succeeded: true,
+          withoutRoll: true,
+        }),
       ],
     });
     if (needsDamage.tag !== "needsHoles") {
@@ -1074,7 +1099,10 @@ describe("Sanctuary targeting interdiction", () => {
       subject: act.subject,
       fills: [
         allocationFill,
-        sanctuaryOutcomeFill(sanctuaryHole, { saveSucceeded: true }),
+        sanctuaryOutcomeFill(sanctuaryHole, {
+          succeeded: true,
+          withoutRoll: true,
+        }),
         rolledDiceFill(
           damage,
           Array.from({ length: allocationHole.allocationCount }, () => 1),
@@ -1135,8 +1163,9 @@ describe("Sanctuary targeting interdiction", () => {
       "targetingSaveInterdictionOutcome",
     );
     const sanctuaryFill = sanctuaryOutcomeFill(sanctuaryHole, {
-      saveSucceeded: false,
-      outcome: {
+      succeeded: false,
+      withoutRoll: true,
+      failedOutcome: {
         kind: "newTarget",
         targetId: replacementId,
         replacementTargetKind: "nonAttack",
@@ -1217,8 +1246,9 @@ describe("Sanctuary targeting interdiction", () => {
       throw new Error("Expected a non-attack Sanctuary replacement.");
     }
     const sanctuaryFill = sanctuaryOutcomeFill(sanctuaryHole, {
-      saveSucceeded: false,
-      outcome: {
+      succeeded: false,
+      withoutRoll: true,
+      failedOutcome: {
         kind: "newTarget",
         targetId: replacementId,
         replacementTargetKind: sanctuaryHole.replacementTargetKind,
@@ -1293,7 +1323,11 @@ describe("Sanctuary targeting interdiction", () => {
             battleResolutionHolesForTest(needsSanctuary),
             "targetingSaveInterdictionOutcome",
           ),
-          { saveSucceeded: false, outcome: { kind: "loseAttackOrSpell" } },
+          {
+            succeeded: false,
+            withoutRoll: true,
+            failedOutcome: { kind: "loseAttackOrSpell" },
+          },
         ),
       ],
     });
@@ -1352,7 +1386,10 @@ describe("Sanctuary targeting interdiction", () => {
       subject: act.subject,
       fills: [
         ...targetFills,
-        sanctuaryOutcomeFill(firstSanctuaryHole, { saveSucceeded: true }),
+        sanctuaryOutcomeFill(firstSanctuaryHole, {
+          succeeded: true,
+          withoutRoll: true,
+        }),
       ],
     });
     if (needsFirstAttackRoll.tag !== "needsHoles") {
@@ -1368,7 +1405,10 @@ describe("Sanctuary targeting interdiction", () => {
       subject: act.subject,
       fills: [
         ...targetFills,
-        sanctuaryOutcomeFill(firstSanctuaryHole, { saveSucceeded: true }),
+        sanctuaryOutcomeFill(firstSanctuaryHole, {
+          succeeded: true,
+          withoutRoll: true,
+        }),
         attackRollFill(firstAttackRoll, { total: 1, naturalD20: 1 }),
       ],
     });
@@ -1422,7 +1462,11 @@ describe("Sanctuary targeting interdiction", () => {
             battleResolutionHolesForTest(needsSanctuary),
             "targetingSaveInterdictionOutcome",
           ),
-          { saveSucceeded: false, outcome: { kind: "loseAttackOrSpell" } },
+          {
+            succeeded: false,
+            withoutRoll: true,
+            failedOutcome: { kind: "loseAttackOrSpell" },
+          },
         ),
       ],
     });
@@ -1487,8 +1531,9 @@ describe("Sanctuary targeting interdiction", () => {
       fills: [
         targetFill,
         sanctuaryOutcomeFill(sanctuaryHole, {
-          saveSucceeded: false,
-          outcome: {
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: {
             kind: "newTarget",
             targetId: replacementId,
             replacementTargetKind: "attackRoll",
@@ -1563,7 +1608,11 @@ describe("Sanctuary targeting interdiction", () => {
             battleResolutionHolesForTest(needsSanctuary),
             "targetingSaveInterdictionOutcome",
           ),
-          { saveSucceeded: false, outcome: { kind: "loseAttackOrSpell" } },
+          {
+            succeeded: false,
+            withoutRoll: true,
+            failedOutcome: { kind: "loseAttackOrSpell" },
+          },
         ),
       ],
     });
@@ -1637,8 +1686,9 @@ describe("Sanctuary targeting interdiction", () => {
       spellAttackTableEnemies,
     );
     const sanctuaryFill = sanctuaryOutcomeFill(sanctuaryHole, {
-      saveSucceeded: false,
-      outcome: {
+      succeeded: false,
+      withoutRoll: true,
+      failedOutcome: {
         kind: "newTarget",
         targetId: replacementId,
         replacementTargetKind: "attackRoll",
@@ -1818,8 +1868,9 @@ describe("Sanctuary targeting interdiction", () => {
         duplicateDamageFill,
         leapTargetFill,
         sanctuaryOutcomeFill(leapSanctuaryHole, {
-          saveSucceeded: false,
-          outcome: { kind: "loseAttackOrSpell" },
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: { kind: "loseAttackOrSpell" },
         }),
       ],
     });

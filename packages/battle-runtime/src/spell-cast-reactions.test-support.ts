@@ -6,7 +6,10 @@ import {
   type BattleRuntimeTransactionOperation,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
-import { interruptDecisionFill } from "./battle-runtime.test-support.ts";
+import {
+  battleFrontierInterruptDecisionForState,
+  interruptDecisionFill,
+} from "./battle-runtime.test-support.ts";
 import type {
   BattleFill,
   BattleHole,
@@ -99,6 +102,34 @@ export function castThroughReactions({
     windows,
     state: latest.resolution.session.state,
   };
+}
+
+/** Casts the responder's one Reaction spell that takes no fills, such as Shield. */
+export function castReactionSpell(
+  responderId: CombatantId,
+  state: BattleState,
+): BattleInterruptDecision {
+  const subject = battleFrontierInterruptDecisionForState(state)
+    ?.choices.flatMap((choice) =>
+      choice.kind === "nestedProcedure" ? [choice.subject] : [],
+    )
+    .find((candidate) => candidate.command === "castTriggeredReactionSpell");
+  if (subject?.command !== "castTriggeredReactionSpell")
+    throw new Error("Expected a Reaction spell.");
+  return {
+    kind: "resolve",
+    responderId,
+    choice: {
+      kind: "castTriggeredReactionSpell",
+      procedureRef: subject.procedureRef,
+      fills: [],
+    },
+  };
+}
+
+/** The pending battle after a host saved and restored it. */
+export function reopenedCast(pending: PendingCast): PendingCast {
+  return restoredCast(savedCast(pending));
 }
 
 export type SavedCast = Parameters<typeof restoreBattleRuntimeContinuation>[0];

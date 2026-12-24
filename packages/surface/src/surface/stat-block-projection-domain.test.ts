@@ -9,6 +9,7 @@ import {
   StatBlockScopedFidelityProjectionSchema,
   type StatBlockScopedFidelityProjection,
 } from "./stat-block-raw-projection.ts";
+import { STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS } from "./stat-block-types.ts";
 
 const positiveInteger = fc.integer({ min: 1, max: 300 });
 const attackAbility = fc.constantFrom("str", "dex", "int", "wis", "cha");
@@ -363,6 +364,19 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
     Match.when({ kind: "damage" }, ({ amount }) =>
       expectIndependentDamageAmount(amount),
     ),
+    Match.when(
+      { kind: "damage_with_alternative" },
+      ({ amount, alternative }) => {
+        expectIndependentDamageAmount(amount);
+        expectIndependentDamageAmount(alternative.amount);
+        expect([
+          "source_is_bloodied",
+          "target_is_bloodied",
+          "target_is_grappled_by_source",
+          "source_moved_straight_toward_target",
+        ]).toContain(alternative.when.kind);
+      },
+    ),
     Match.when({ kind: "conditional_bonus_damage" }, ({ amount }) =>
       expectIndependentDamageAmount(amount),
     ),
@@ -375,16 +389,94 @@ function expectIndependentAttackEffect(effect: ProjectionAttackEffect): void {
     ),
     Match.when({ kind: "apply_condition" }, ({ condition, expiresAt }) => {
       expect(condition.length).toBeGreaterThan(0);
-      expect(["source_next_turn_end", "target_next_turn_end"]).toContain(
-        expiresAt,
-      );
+      expect([
+        "source_next_turn_start",
+        "source_next_turn_end",
+        "target_next_turn_end",
+      ]).toContain(expiresAt);
     }),
     Match.when(
       { kind: "decrease_hit_point_maximum_by_damage_taken" },
-      (drain) => {
-        expect(Object.keys(drain)).toEqual(["kind"]);
+      ({ kind, damageType, ...otherFacts }) => {
+        expect(kind).toBe("decrease_hit_point_maximum_by_damage_taken");
+        expect([undefined, "acid"]).toContain(damageType);
+        expect(otherFacts).toEqual({});
       },
     ),
+    Match.when({ kind: "damage_of_chosen_resistance_type" }, ({ amount }) => {
+      expectIndependentDamageAmount(amount);
+    }),
+    Match.when(
+      { kind: "straight_movement_rider" },
+      ({ condition, extraDamage, maxCreatureSize, minimumMovementFeet }) => {
+        expect(condition.length).toBeGreaterThan(0);
+        expect(maxCreatureSize.length).toBeGreaterThan(0);
+        expect(minimumMovementFeet).toBeGreaterThan(0);
+        if (extraDamage !== undefined) {
+          expectIndependentDamageAmount(extraDamage.amount);
+        }
+      },
+    ),
+    Match.when(
+      { kind: "grapple_target" },
+      ({ creatureLimit, escapeDc, barredAttackName, smothering }) => {
+        expect(creatureLimit).toBeGreaterThan(0);
+        expect(escapeDc).toBeGreaterThan(0);
+        expect(barredAttackName).not.toBe("");
+        if (smothering !== undefined) {
+          expectIndependentDamageAmount(smothering.turnStartDamage.amount);
+        }
+      },
+    ),
+    Match.when({ kind: "forced_movement" }, ({ distance }) => {
+      expect(distance.feet).toBeGreaterThan(0);
+    }),
+    Match.when({ kind: "next_attack_roll_disadvantage" }, ({ expiresAt }) => {
+      expect(expiresAt).toEqual({ kind: "target_next_turn_end" });
+    }),
+    Match.when(
+      { kind: "next_attack_roll_advantage" },
+      ({ appliesTo, expiresAt }) => {
+        expect(expiresAt.kind).toBe(
+          appliesTo === "rolls_against_target"
+            ? "source_next_turn_start"
+            : "current_turn_end",
+        );
+      },
+    ),
+    Match.when({ kind: "prevent_reactions" }, ({ expiresAt }) => {
+      expect(expiresAt).toEqual({ kind: "source_next_turn_start" });
+    }),
+    Match.when({ kind: "decrease_speed" }, ({ feet, expiresAt }) => {
+      expect(feet).toBeGreaterThan(0);
+      expect(expiresAt).toEqual({ kind: "target_next_turn_end" });
+    }),
+    Match.when({ kind: "start_burning" }, (burning) => {
+      expect(["any", "not_worn_or_carried"]).toContain(
+        burning.flammableObjects,
+      );
+      expect([true, undefined]).toContain(burning.creaturesAreUnaffected);
+    }),
+    Match.when({ kind: "attach_to_target" }, ({ whileAttached, detach }) => {
+      expect(STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS).toContain(
+        whileAttached.sourceAttacks,
+      );
+      expect(detach.sourceMovementFeet).toBeGreaterThan(0);
+    }),
+    Match.when(
+      { kind: "apply_condition_until_long_rest_save" },
+      ({ condition, dc, onFail }) => {
+        expect(condition).not.toBe("");
+        expect(dc).toBeGreaterThan(0);
+        expectIndependentDamageAmount(onFail.hitPointMaximumDecrease);
+      },
+    ),
+    Match.when({ kind: "target_saving_throw" }, ({ dc, onFail }) => {
+      expect(dc).toBeGreaterThan(0);
+      expect(
+        onFail.kind === "receive_wound" ? onFail.wound : onFail.condition,
+      ).not.toBe("");
+    }),
     Match.exhaustive,
   );
 }

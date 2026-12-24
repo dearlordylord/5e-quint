@@ -1,12 +1,16 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
+import { statBlockId } from "@dnd/shared/game-facts";
 import { classLevel } from "@dnd/shared/types";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
 import { Result } from "effect";
 import { expect, test } from "vitest";
 
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import {
+  battleId,
   characterBattleFeatureInitForTest,
+  characterSeed,
   endTurn,
   fighterId,
   goblinId,
@@ -21,13 +25,22 @@ import {
   spellSaveDcForCaster,
   startBattle,
   startBattleSessionRight,
+  statBlockCatalog,
+  statBlockCreatureInit,
   unitLibrary,
+  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
   restoreBattleRuntimeContinuation,
   retainBattleRuntimeContinuation,
+  type BattleFill,
   type BattleState,
 } from "./index.ts";
+import type { CharacterBattleSpellcastingInit } from "./character-battle-resources.ts";
+import {
+  savingThrowOutcomeFill,
+  spellTargetListFill,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
   casterClass,
@@ -137,7 +150,7 @@ test("a readied spell keeps its class through a saved battle until its release",
     "savingThrowOutcome",
   );
   expect(save).toMatchObject({
-    dc: { kind: "caster_spell_save_dc" },
+    dc: { kind: "fixed", dc: 13 },
     sourceProcedureRef: wizardCast.procedureRef,
   });
   expect(spellSaveDcForCaster(state, fighterId, wizardCast.procedureRef)).toBe(
@@ -272,6 +285,103 @@ test.each([
       Result.isFailure(onlyWizard) &&
         battleInitializationIssueMessage(onlyWizard.failure),
     ).toContain(issue);
+  },
+);
+
+const paladinLevels = [{ className: "paladin", level: classLevel(9) }] as const;
+const druidLevels = [{ className: "druid", level: classLevel(3) }] as const;
+
+test.each([
+  { feature: "Turn Undead", className: "cleric", seed: turnUndeadSeed },
+  {
+    feature: "Abjure Foes",
+    className: "paladin",
+    seed: {
+      classLevels: paladinLevels,
+      unitFeatures: [
+        characterBattleFeatureInitForTest(
+          unitLibrary.requireUnit("paladin_abjure_foes"),
+          paladinLevels,
+        ),
+      ],
+      resources: [
+        {
+          unit: unitLibrary.requireUnit("paladin_channel_divinity"),
+          usesRemaining: 2,
+        },
+      ],
+    },
+  },
+  {
+    feature: "Land's Aid",
+    className: "druid",
+    seed: {
+      classLevels: druidLevels,
+      unitFeatures: [
+        characterBattleFeatureInitForTest(
+          unitLibrary.requireUnit("druid_lands_aid"),
+          druidLevels,
+        ),
+      ],
+      resources: [
+        { unit: unitLibrary.requireUnit("druid_wild_shape"), usesRemaining: 2 },
+      ],
+      druidWildShapeAvailableForms: ["cat", "rat", "spider", "wolf"].map(
+        (form) =>
+          assertStatBlockForTest(
+            statBlockCatalog,
+            statBlockId(`stat_block_${form}`),
+          ),
+      ),
+    },
+  },
+] as const)(
+  "$feature is refused without any class's Spellcasting",
+  ({ className, seed }) => {
+    const issueWith = (
+      spellcasting: Pick<
+        CharacterBattleSpellcastingInit,
+        "spellcastingSource" | "spellSlots"
+      >,
+    ) => {
+      const started = startBattle({
+        battleId: battleId("save-dc-without-spellcasting"),
+        combatants: [
+          characterSeed({
+            initiative: 20,
+            attack: null,
+            ...seed,
+            spellcasting: {
+              ...wizardSpellcasting({ cantrips: [], preparedSpells: [] }),
+              ...spellcasting,
+            },
+          }),
+          statBlockCreatureInit({ initiative: 10 }),
+        ],
+      });
+      return Result.isFailure(started)
+        ? battleInitializationIssueMessage(started.failure)
+        : null;
+    };
+
+    expect(
+      issueWith({
+        spellcastingSource: {
+          tag: "classSpellcasting",
+          className,
+          abilityModifier: 3,
+        },
+        spellSlots: [{ spellLevel: 1, count: 2 }],
+      }),
+    ).toBeNull();
+    expect(
+      issueWith({
+        spellcastingSource: { tag: "spellAccessOnly" },
+        spellSlots: [],
+      }),
+    ).toBe(
+      "A class feature's spell save DC requires that class's Spellcasting.",
+    );
   },
 );
 
@@ -445,7 +555,10 @@ test("Turn Undead uses the Cleric's spell save DC", () => {
 test("Innate Sorcery raises the save DC of Sorcerer spells only", () => {
   const session = startBattleSessionRight(
     twoClassCaster(
-      casterClass("sorcerer", 3, { cantrips: [spellRecord("acid_splash")] }),
+      casterClass("sorcerer", 3, {
+        cantrips: [spellRecord("acid_splash")],
+        preparedSpells: [spellRecord("hideous_laughter")],
+      }),
       casterClass("cleric", 1, { cantrips: [spellRecord("sacred_flame")] }),
       { resources: [innateSorceryResource()] },
     ),
@@ -468,7 +581,86 @@ test("Innate Sorcery raises the save DC of Sorcerer spells only", () => {
 
   expect(saveDcsOf(session, "acid_splash", state)).toEqual([14]);
   expect(saveDcsOf(session, "sacred_flame", state)).toEqual([11]);
+  const raised = { kind: "fixed", dc: 14 };
+  expect(laughterQuestionDcs(session, "sorcerer", state)).toEqual([
+    raised,
+    raised,
+  ]);
 });
+
+/**
+ * The DCs in the questions a Hideous Laughter through that class asks: the
+ * Goblin's save against the casting, then the one at the end of its turn.
+ */
+function laughterQuestionDcs(
+  session: Session,
+  className: "bard" | "sorcerer" | "wizard",
+  state: BattleState = session.state,
+) {
+  const spellId = "hideous_laughter";
+  const cast = castsOf(session, spellId).find(
+    ({ invocation }) =>
+      "source" in invocation &&
+      invocation.source.tag === "classSpellcasting" &&
+      invocation.source.className === className,
+  );
+  if (cast === undefined) throw new Error(`Expected the ${className}'s cast.`);
+  const resolve = (fills: readonly BattleFill[]) =>
+    resolveBattleSubject({
+      state,
+      subject: {
+        tag: "actionSpell",
+        actorId: fighterId,
+        procedureRef: cast.procedureRef,
+        mode: { tag: "cast" },
+      },
+      fills,
+    });
+  const target = spellTargetListFill(
+    requireHole(resolve([]), "spellTargetList"),
+    fighterId,
+    spellId,
+    [goblinId],
+  );
+  const save = requireHole(resolve([target]), "savingThrowOutcome");
+  const laughing = requireResolved(
+    resolve([
+      target,
+      savingThrowOutcomeFill(save, [
+        { targetId: goblinId, succeeded: false, withoutRoll: true },
+      ]),
+    ]),
+  ).state;
+  const goblinTurn = requireResolved(
+    endTurn({ state: laughing, actorId: fighterId }),
+  ).state;
+  const repeatSave = requireHole(
+    endTurn({ state: goblinTurn, actorId: goblinId }),
+    "savingThrowOutcome",
+  );
+  return [save.dc, repeatSave.dc];
+}
+
+test.each([
+  { className: "bard", dc: 11 },
+  { className: "wizard", dc: 13 },
+] as const)(
+  "a save against the $className's spell asks for DC $dc, also when it repeats",
+  ({ className, dc }) => {
+    const spells = { preparedSpells: [spellRecord("hideous_laughter")] };
+    const session = startBattleSessionRight(
+      twoClassCaster(
+        casterClass("bard", 1, spells),
+        casterClass("wizard", 3, spells),
+      ),
+    );
+
+    expect(laughterQuestionDcs(session, className)).toEqual([
+      { kind: "fixed", dc },
+      { kind: "fixed", dc },
+    ]);
+  },
+);
 
 test("a class can't give spells twice", () => {
   const started = startBattle(

@@ -6,6 +6,7 @@ import {
   type DamageAmount,
 } from "@dnd/shared/types";
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
+// KERNEL-COVERAGE: runtime-owner BATTLE.HIT_POINTS.MAXIMUM_DECREASE
 import type {
   BattleAttackDamageInterruptionContinuation,
   BattleAttackDamageInterruptionFrame,
@@ -19,7 +20,10 @@ import type {
   BattleReactionModifierChoice,
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
+import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type { CombatantId } from "../identity.ts";
+import type { SettledHitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
+import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
 import { FRENZY_DAMAGE_TYPE_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { isSpellEmanationTargetDamageTypeHoleId } from "./spell-emanation-target-damage.ts";
 import {
@@ -28,6 +32,7 @@ import {
   type DamageAmountByTypeEntry,
   damageTakenByTarget,
   type DamageTaken,
+  damageTakenWithLinkedAmount,
 } from "./damage-helpers.ts";
 
 /**
@@ -99,6 +104,33 @@ export function attackDamageEventAmountForTarget(
   return attackDamageEventTakenByTarget(state, target, event).damageAmount;
 }
 
+/**
+ * The drain the attack's hit deals with this damage, if it has one, at the
+ * damage it measures: all the target takes, or only that of the drain's type
+ * (ASSUMPTIONS.md A104).
+ */
+export function attackDamageEventHitPointMaximumDecrease(
+  state: BattleState,
+  target: BattleCreatureState | undefined,
+  attack: SupportedAttackActionOption,
+  event: BattleAttackDamageEvent,
+): SettledHitPointMaximumDecrease | undefined {
+  const decrease = attackHitPointMaximumDecrease(attack);
+  if (decrease === undefined || target === undefined) return undefined;
+  return {
+    floor: decrease.floor,
+    damageTaken:
+      decrease.damageType === undefined
+        ? attackDamageEventAmountForTarget(state, target, event)
+        : damageTakenWithLinkedAmount(
+            state,
+            target,
+            damageAmountByTypeEntriesToMap(attackDamageEventEntries(event)),
+            decrease.damageType,
+          ).linked,
+  };
+}
+
 export function attackDamageEventAmountBeforeTargetAdjustments(
   event: BattleAttackDamageEvent,
 ): DamageAmount {
@@ -157,6 +189,19 @@ export function damageAmountByTypeEntriesAfterScalarReduction(
   return entriesAfterProportionalDamageReduction(entries, reductionAmount);
 }
 
+const ATTACK_HIT_REPLAY_FILL_KINDS: ReadonlySet<BattleFill["kind"]> = new Set([
+  "targetChoice",
+  "targetSpatialFacts",
+  "targetingSaveInterdictionOutcome",
+  "attackRoll",
+  "weaponDropPosition",
+]);
+
+/**
+ * The attack's answers up to its hit, which a Reaction to the hit resumes from.
+ * They include a ward's save that let the attack through, so it isn't asked for
+ * again.
+ */
 export function attackFillsForAttackHitReplay(
   fills: readonly BattleFill[],
   acceptedMasteryReplacement?: Extract<
@@ -166,10 +211,7 @@ export function attackFillsForAttackHitReplay(
 ): readonly BattleFill[] {
   return fills.filter(
     (fill) =>
-      fill.kind === "targetChoice" ||
-      fill.kind === "targetSpatialFacts" ||
-      fill.kind === "attackRoll" ||
-      fill.kind === "weaponDropPosition" ||
+      ATTACK_HIT_REPLAY_FILL_KINDS.has(fill.kind) ||
       fill === acceptedMasteryReplacement ||
       (fill.kind === "damageTypeChoice" &&
         (fill.holeId === FRENZY_DAMAGE_TYPE_HOLE_ID ||

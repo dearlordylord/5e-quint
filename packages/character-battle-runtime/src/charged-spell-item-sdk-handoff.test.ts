@@ -17,14 +17,22 @@ import {
 } from "@dnd/battle-runtime";
 import { characterSheetCurrentHp } from "@dnd/character-sheet-runtime";
 import { unitId } from "@dnd/shared/game-facts";
+import { abilityScore, movementFeet } from "@dnd/shared/types";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { srdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import { Option, Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
+  attackExecutionSelectionForSubjectForTest,
   interruptDecisionFill,
+  requireResolved,
+  resolveBattleInterrupt,
   spellTargetAllocationFill,
+  transactionHoleForTest,
+  transactionNextAnswerForTest,
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import { executeCompelledFleeMovementFill } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
+import { battleRuntimeSessionWithState } from "../../battle-runtime/src/battle-runtime-context.ts";
 import { SPELL_CAST_REACTION_FACTS_HOLE_ID } from "../../battle-runtime/src/battle-reducer/battle-runtime-protocol.ts";
 import { characterRetainedSpellProcedureExecution } from "../../battle-runtime/src/character-execution-queries.ts";
 import {
@@ -152,6 +160,24 @@ function rollForWand(session: BattleRuntimeSession, face: number) {
   return settle(session, act.subject, [roll([face])]);
 }
 
+/** A melee attack the creature whose turn it is could make. */
+function meleeAttackOf(session: BattleRuntimeSession) {
+  const attack = discoverBattleActs(session).flatMap(
+    ({ subject, initialHoles }) =>
+      subject.tag === "action" &&
+      subject.action === "attack" &&
+      initialHoles.some(
+        (hole) =>
+          hole.kind === "targetChoice" &&
+          hole.attack?.targetConstraint.kind === "meleeReach",
+      )
+        ? [attackExecutionSelectionForSubjectForTest(subject)]
+        : [],
+  )[0];
+  if (attack === undefined) throw new Error("Expected a melee attack.");
+  return attack;
+}
+
 function canEndTurn(session: BattleRuntimeSession) {
   return runtimeCommandAct(session, "endTurn") !== undefined;
 }
@@ -254,10 +280,14 @@ describe("a wand that casts a spell for its charges", () => {
     ["magic_item_wand_of_fireballs", "fireball"],
     ["magic_item_wand_of_lightning_bolts", "lightning_bolt"],
   ])("%s uses its own DC and no Spell Slot", (wand, spellId) => {
-    const { session } = chargedItemBattle(wizard(spellId), {
-      ...fireballs(7),
-      item: wand,
-    });
+    const build = wizard(spellId);
+    const { session } = chargedItemBattle(
+      {
+        ...build,
+        abilityScores: { ...build.abilityScores, int: abilityScore(16) },
+      },
+      { ...fireballs(7), item: wand },
+    );
     expect(
       itemCasts(session).map(({ act, invocation }) => ({
         spellId: invocation.spellId,
@@ -283,7 +313,7 @@ describe("a wand that casts a spell for its charges", () => {
     expect(
       requireHoleFromList(ownCasting?.initialHoles ?? [], "savingThrowOutcome")
         .dc,
-    ).toEqual({ kind: "caster_spell_save_dc" });
+    ).toEqual({ kind: "fixed", dc: 14 });
   });
 
   test("a Fireball from the wand grows with its charges and leaves the Spell Slots alone", () => {
@@ -705,6 +735,91 @@ describe("a wand's last charge", () => {
       expect(obey(rolled).tag).not.toBe("invalid");
     },
   );
+
+  test("an order already being obeyed is carried out before the roll", () => {
+    const { session } = chargedItemBattle(nonCaster(), magicMissiles(3), {
+      ally: levelFiveClericBuild({ preparedSpells: [unitId("command")] }),
+    });
+    const holderTurn = endTurn(
+      settle(session, ownCasting(session).subject, [
+        targetsEnemy("command", allyId),
+        orders("flee"),
+        fails,
+      ]),
+    );
+    const enemyTurn = endTurn(holderTurn);
+    const flight = runtimeCommandAct(enemyTurn, "executeCompelledFlee");
+    if (flight === undefined) throw new Error("Expected the order.");
+    const asked = settleBattleRuntimeTransaction({
+      session: enemyTurn,
+      transaction: null,
+      operation: {
+        kind: "ordinarySubject",
+        subject: flight.subject,
+        fills: [],
+      },
+    });
+    const fled = settleBattleRuntimeTransaction({
+      ...transactionNextAnswerForTest(asked),
+      operation: {
+        kind: "ordinarySubject",
+        subject: flight.subject,
+        fills: [
+          executeCompelledFleeMovementFill(
+            transactionHoleForTest(asked, "movement"),
+            {
+              distanceFeet: 30,
+              provokedOpportunityAttacks: [
+                {
+                  reactorId: holderId,
+                  distanceFeet: movementFeet(5),
+                  ...meleeAttackOf(holderTurn),
+                },
+              ],
+            },
+          ),
+        ],
+      },
+    });
+    const { decisionHole } = interruptFrontier(fled);
+    // No item casts a spell as a Reaction yet, so the wand's last charge is
+    // spent by hand while the flight waits on the holder's Reaction.
+    const { session: waiting } = transactionNextAnswerForTest(fled);
+    const holder = requireCharacterCombatant(waiting.state, holderId);
+    const pool = holder.origin.heldItemChargePool;
+    if (pool === undefined) throw new Error("Expected the wand.");
+    const spent = {
+      ...waiting.state,
+      combatants: new Map(waiting.state.combatants).set(holderId, {
+        ...holder,
+        origin: {
+          ...holder.origin,
+          heldItemChargePool: {
+            ...pool,
+            disposition: { kind: "lastChargeSpent" },
+          } as typeof pool,
+        },
+      }),
+    };
+    expect(
+      destructionRoll(battleRuntimeSessionWithState(waiting, spent)),
+    ).toBeUndefined();
+
+    const { state: obeyed } = requireResolved(
+      resolveBattleInterrupt({
+        state: spent,
+        fill: interruptDecisionFill(decisionHole, {
+          kind: "decline",
+          responderId: holderId,
+        }),
+      }),
+    );
+    expect(
+      chargePool(
+        rollForWand(battleRuntimeSessionWithState(waiting, obeyed), 2),
+      ),
+    ).toEqual({ kind: "live", remaining: 0 });
+  });
 
   test("a creature flees from Fear, which leaves it the rest of its turn, before the roll", () => {
     const { session } = chargedItemBattle(wizard("fireball"), fireballs(1), {

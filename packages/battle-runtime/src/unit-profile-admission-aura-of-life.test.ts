@@ -21,6 +21,11 @@ import type { CombatantId } from "./identity.ts";
 import { combatantId } from "./identity.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "./effect-execution-ref.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import type {
+  BattleActiveEffect,
+  WoundActiveEffect,
+  WoundFacts,
+} from "./active-effect/types.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { combatantHasDamageResistance } from "./battle-reducer/damage-helpers.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
@@ -29,6 +34,9 @@ import {
   deathSavingThrowFill,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import { difficultyClass } from "@dnd/shared/types";
+import { woundEffects } from "./battle-reducer/wounds.ts";
 import { emanationAuraZeroHitPointTurnStartHitPoints } from "./battle-reducer/emanation-aura-membership.ts";
 import type { DeathSaveRuntimeState } from "@dnd/shared-algebras/death-saves-algebra";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
@@ -190,8 +198,19 @@ function withAllyDeathSaves(
   };
 }
 
-// The battle with the ally unable to regain Hit Points, from the caster's spell.
-function withAllyRegainPrevented(state: BattleState): BattleState {
+// The battle with the ally under this effect, as if from the caster's spell.
+function withAllyEffect(
+  state: BattleState,
+  allyEffect:
+    | Pick<
+        Extract<
+          BattleActiveEffect,
+          { readonly kind: "hitPointRegainPrevented" }
+        >,
+        "kind"
+      >
+    | Pick<WoundActiveEffect, "kind" | "outlivesSource" | keyof WoundFacts>,
+): BattleState {
   const auraEffect = requireCombatant(state, spellCasterId).activeEffects.find(
     (effect) => effect.kind === "spellEmanationAura",
   );
@@ -199,10 +218,10 @@ function withAllyRegainPrevented(state: BattleState): BattleState {
   const allocation = allocateBattleEffectOccurrenceForCreature({
     owner: requireCombatant(state, allyId),
     effect: {
-      kind: "hitPointRegainPrevented",
+      ...allyEffect,
       sourceProcedureRef: auraEffect.sourceProcedureRef,
       sourceCombatantId: spellCasterId,
-      expiresAt: { kind: "untilDispelled" },
+      expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(100) },
     },
   });
   return {
@@ -305,6 +324,33 @@ describe("Aura of Life at the start of an ally's turn", () => {
     expect(Number(requireCombatant(healed, allyId).hp)).toBe(1);
   });
 
+  test("the Hit Point the aura restores closes the ally's wound", () => {
+    const state = withAllyEffect(
+      reported(castAuraOfLife(auraOfLifeBattle({ allyHp: 0 })), [allyId]),
+      {
+        kind: "wound",
+        outlivesSource: true,
+        woundKind: "infernal",
+        turnStartHitPointLoss: { dice: 1, dieSize: 10 },
+        stanchCheck: {
+          ability: "wis",
+          skill: "medicine",
+          dc: difficultyClass(12),
+        },
+      },
+    );
+    const { before, result } = allyTurnStart(state);
+    if (result.tag !== "needsHoles") throw new Error(JSON.stringify(result));
+    const [orderHole] = battleResolutionHolesForTest(result);
+    const healed = resolvedEndTurn(before, [
+      orderFill(orderHole, "spellAuraTurnStartHealing"),
+    ]);
+
+    expect(woundEffects(requireCombatant(before, allyId))).toHaveLength(1);
+    expect(Number(requireCombatant(healed, allyId).hp)).toBe(1);
+    expect(woundEffects(requireCombatant(healed, allyId))).toEqual([]);
+  });
+
   test("an ally outside the aura regains nothing", () => {
     const state = castAuraOfLife(auraOfLifeBattle({ allyHp: 0 }));
     const { result } = allyTurnStart(state);
@@ -336,7 +382,9 @@ describe("Aura of Life at the start of an ally's turn", () => {
     const state = reported(castAuraOfLife(auraOfLifeBattle({ allyHp: 0 })), [
       allyId,
     ]);
-    const { result } = allyTurnStart(withAllyRegainPrevented(state));
+    const { result } = allyTurnStart(
+      withAllyEffect(state, { kind: "hitPointRegainPrevented" }),
+    );
     if (result.tag !== "needsHoles") throw new Error(JSON.stringify(result));
     expect(battleResolutionHolesForTest(result)).toEqual([
       expect.objectContaining({ kind: "deathSavingThrow" }),

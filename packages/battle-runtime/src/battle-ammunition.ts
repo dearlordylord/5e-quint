@@ -24,10 +24,8 @@ import {
   weaponIsHeldWithTwoHands,
 } from "./battle-reducer/creature-state-leaves.ts";
 import type { BattleEquipmentQuery } from "./battle-reducer/object-custody-queries.ts";
-import {
-  spendStatBlockThrownWeaponForActor,
-  statBlockExecutionForActor,
-} from "./battle-reducer/statblock.ts";
+import { statBlockExecutionForActor } from "./battle-reducer/stat-block-execution-for-actor.ts";
+import { spendStatBlockThrownWeaponForActor } from "./battle-reducer/statblock.ts";
 import { statBlockThrownWeaponIsReady } from "./stat-block-execution-state.ts";
 import { characterEffectiveLoadoutFromOrigin } from "./battle-reducer/character-effective-loadout.ts";
 import type { BattleSubject } from "./battle-subjects.ts";

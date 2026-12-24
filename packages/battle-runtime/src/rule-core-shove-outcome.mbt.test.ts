@@ -117,15 +117,18 @@ const shoveSubject: BattleSubject = {
 };
 
 const shoveOutcomeValues = {
-  "save-succeeds": () => ({ succeeded: true }) satisfies ShoveOutcomeValue,
+  "save-succeeds": () =>
+    ({ succeeded: true, withoutRoll: true }) satisfies ShoveOutcomeValue,
   "save-fails-prone": () =>
     ({
       succeeded: false,
+      withoutRoll: true,
       failedEffect: { kind: "prone" },
     }) satisfies ShoveOutcomeValue,
   "save-fails-push": () =>
     ({
       succeeded: false,
+      withoutRoll: true,
       failedEffect: {
         kind: "pushAway",
         disposition: {
@@ -139,6 +142,7 @@ const shoveOutcomeValues = {
   "save-fails-push-blocked": () =>
     ({
       succeeded: false,
+      withoutRoll: true,
       failedEffect: {
         kind: "pushAway",
         disposition: {
@@ -152,6 +156,7 @@ const shoveOutcomeValues = {
   "save-fails-push-no-legal-destination": () =>
     ({
       succeeded: false,
+      withoutRoll: true,
       failedEffect: {
         kind: "pushAway",
         disposition: {
@@ -165,6 +170,7 @@ const shoveOutcomeValues = {
   "invalid-push-distance": () =>
     ({
       succeeded: false,
+      withoutRoll: true,
       failedEffect: {
         kind: "pushAway",
         disposition: {
@@ -339,6 +345,10 @@ function projectResolvedShoveOutcome(
     return { tag: "acceptedWithoutEffect", targetProne };
   }
 
+  if (outcomeValue.failedEffect === undefined) {
+    throw new Error("A failed Shove save resolved without its effect.");
+  }
+
   if (outcomeValue.failedEffect.kind === "prone") {
     assertNoShovePush(pushed, "Shove topple");
     if (!targetProne) {
@@ -372,6 +382,9 @@ function projectShovePush(push: BattleShovePushOutcome): ShovePushProjection {
   assertShovePushDispositionConstants(push);
   if (disposition.kind === "pushed") {
     return { tag: "pushed" };
+  }
+  if (disposition.kind === "pulled") {
+    throw new Error("A Shove never pulls its target.");
   }
 
   return {

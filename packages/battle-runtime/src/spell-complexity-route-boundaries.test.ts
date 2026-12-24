@@ -1189,11 +1189,13 @@ describe("save-gate outcome validation frontiers", () => {
         fills: [],
         metamagicApplications: undefined,
         targetId: undefined,
+        storedGlyphRelease: false,
       }),
     ).toEqual({
       tag: "ok",
       carefulSpellProtectedTargetIds: [],
       heightenedSpellTargetId: undefined,
+      featureProtectedTargetIds: [],
     });
     expect(
       saveMetamagicSelectionState({
@@ -1203,6 +1205,7 @@ describe("save-gate outcome validation frontiers", () => {
         fills: [],
         metamagicApplications: [careful],
         targetId: undefined,
+        storedGlyphRelease: false,
       }),
     ).toMatchObject({ tag: "needsHoles" });
     expect(
@@ -1213,6 +1216,7 @@ describe("save-gate outcome validation frontiers", () => {
         fills: [],
         metamagicApplications: [heightened],
         targetId: undefined,
+        storedGlyphRelease: false,
       }),
     ).toMatchObject({ tag: "needsHoles" });
   });

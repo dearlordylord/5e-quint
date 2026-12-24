@@ -25,10 +25,8 @@ import type {
   BattleTablePositionId,
   CombatantId,
 } from "../identity.ts";
-import {
-  statBlockExecutionForActor,
-  mapStatBlockExecutionForActor,
-} from "./statblock.ts";
+import { mapStatBlockExecutionForActor } from "./statblock.ts";
+import { statBlockExecutionForActor } from "./stat-block-execution-for-actor.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
 import { canonicalHeldObjectIdsForActor } from "./compelled-behavior-discovery.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";

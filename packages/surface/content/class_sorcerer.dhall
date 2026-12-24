@@ -131,6 +131,31 @@
       , { spellId = "vampiric_touch", spellLevel = 3 }
       , { spellId = "water_breathing", spellLevel = 3 }
       , { spellId = "water_walk", spellLevel = 3 }
+      , { spellId = "banishment", spellLevel = 4 }
+      , { spellId = "blight", spellLevel = 4 }
+      , { spellId = "charm_monster", spellLevel = 4 }
+      , { spellId = "confusion", spellLevel = 4 }
+      , { spellId = "dimension_door", spellLevel = 4 }
+      , { spellId = "dominate_beast", spellLevel = 4 }
+      , { spellId = "fire_shield", spellLevel = 4 }
+      , { spellId = "greater_invisibility", spellLevel = 4 }
+      , { spellId = "ice_storm", spellLevel = 4 }
+      , { spellId = "polymorph", spellLevel = 4 }
+      , { spellId = "stoneskin", spellLevel = 4 }
+      , { spellId = "vitriolic_sphere", spellLevel = 4 }
+      , { spellId = "wall_of_fire", spellLevel = 4 }
+      , { spellId = "animate_objects", spellLevel = 5 }
+      , { spellId = "arcane_hand", spellLevel = 5 }
+      , { spellId = "cloudkill", spellLevel = 5 }
+      , { spellId = "cone_of_cold", spellLevel = 5 }
+      , { spellId = "creation", spellLevel = 5 }
+      , { spellId = "dominate_person", spellLevel = 5 }
+      , { spellId = "hold_monster", spellLevel = 5 }
+      , { spellId = "insect_plague", spellLevel = 5 }
+      , { spellId = "seeming", spellLevel = 5 }
+      , { spellId = "telekinesis", spellLevel = 5 }
+      , { spellId = "teleportation_circle", spellLevel = 5 }
+      , { spellId = "wall_of_stone", spellLevel = 5 }
       ]
     }
   , spellSlotProjection =

@@ -1167,8 +1167,9 @@ describe("battle runtime: spell riders, invocations, and codecs", () => {
           kind: "targetingSaveInterdictionOutcome",
           holeId: holeId("battle:test:invalid-sanctuary-replacement-fact"),
           value: {
-            saveSucceeded: false,
-            outcome: {
+            succeeded: false,
+            withoutRoll: true,
+            failedOutcome: {
               kind: "newTarget",
               targetId: fighterId,
               replacementTargetKind: "nonAttack",

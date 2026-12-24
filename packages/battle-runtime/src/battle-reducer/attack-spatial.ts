@@ -1,4 +1,5 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE BATTLE.ATTACK.TARGET_COVER
+import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
 import {
   directTargetCover,
   type DirectTargetCover,
@@ -19,6 +20,7 @@ import {
 } from "../battle-action-options.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
 import { sightLineFactsEqual } from "./observer-sight.ts";
+import { projectileDeflectionIssue } from "./projectile-deflection.ts";
 import {
   isSpatialQualificationIssue,
   qualifyRangedAttackEnemyProximity,
@@ -26,7 +28,7 @@ import {
   type SpatialQualificationIssue,
   type RangedAttackEnemyProximityEvidence,
 } from "./ranged-attack-close-combat.ts";
-import { thrownWeaponLandingIssue } from "./thrown-weapon-attack.ts";
+import { weaponLandingOrMovementFactIssue } from "./attack-forced-movement-fact.ts";
 
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
 
@@ -46,6 +48,8 @@ type CreatureAttackTargetAdmission = {
   readonly cover: DirectTargetCover;
   readonly attackerCover: CoverType | undefined;
   readonly distanceFeet: MovementFeet;
+  /** The attack launches a projectile that a wall of wind deflects: it misses. */
+  readonly projectileDeflected: boolean;
 };
 
 export function attackTargetAdmission(
@@ -56,9 +60,15 @@ export function attackTargetAdmission(
   facts: readonly BattleTargetSpatialFact[],
 ): CreatureAttackTargetAdmission | null {
   const target = state.combatants.get(targetId);
-  return target === undefined
+  return target === undefined ||
+    !attackerHoldsLetAttackTarget({
+      state,
+      attackerId: actorId,
+      targetId,
+      attack,
+    })
     ? null
-    : creatureAttackTargetAdmission(actorId, target, attack, facts);
+    : creatureAttackTargetAdmission(state, actorId, target, attack, facts);
 }
 
 export function attackTargetIsLegal(
@@ -68,6 +78,7 @@ export function attackTargetIsLegal(
 }
 
 export function creatureAttackTargetAdmission(
+  state: BattleState,
   actorId: CombatantId,
   target: BattleCreatureState,
   attack: SupportedAttackActionOption,
@@ -77,14 +88,20 @@ export function creatureAttackTargetAdmission(
   const constraint = attackTargetConstraint(attack);
   const distance = attackTargetDistanceFact(facts, actorId, targetId, attack);
   if (distance === null) return null;
-  const { distanceFeet, attackerCover } = distance;
+  const { distanceFeet, attackerCover, projectileDeflectedBy } = distance;
   const cover = directTargetCover(distance.cover);
   return actorId !== targetId &&
     cover !== null &&
+    projectileDeflectionIssue(state, attack, projectileDeflectedBy) === null &&
     (constraint.kind === "meleeReach"
       ? Number(distanceFeet) <= Number(constraint.reachFeet)
       : attackTargetRangeBand(facts, actorId, targetId, attack) !== null)
-    ? { cover, distanceFeet, attackerCover }
+    ? {
+        cover,
+        distanceFeet,
+        attackerCover,
+        projectileDeflected: projectileDeflectedBy !== undefined,
+      }
     : null;
 }
 
@@ -177,7 +194,24 @@ function sameAttackTargetDistance(
     left.distanceFeet === right.distanceFeet &&
     left.cover === right.cover &&
     left.attackerCover === right.attackerCover &&
+    left.projectileDeflectedBy === right.projectileDeflectedBy &&
     sightLineFactsEqual(left.targetSightFacts, right.targetSightFacts)
+  );
+}
+
+/** Why the table's report that an area deflects this attack can't stand. */
+export function attackDeflectionIssue(
+  state: BattleState,
+  attackerId: CombatantId,
+  targetId: CombatantId,
+  attack: SupportedAttackActionOption,
+  facts: readonly BattleTargetSpatialFact[],
+): string | null {
+  return projectileDeflectionIssue(
+    state,
+    attack,
+    attackTargetDistanceFact(facts, attackerId, targetId, attack)
+      ?.projectileDeflectedBy,
   );
 }
 
@@ -194,12 +228,19 @@ export function qualifyAttackTargetFacts(
   targetSpatialFacts: readonly BattleTargetSpatialFact[],
 ):
   | SpatialQualificationIssue
-  | {
-      readonly cover: DirectTargetCover;
-      readonly attackerCover: CoverType | undefined;
-      readonly distanceFeet: MovementFeet;
+  | (CreatureAttackTargetAdmission & {
       readonly enemyProximity: RangedAttackEnemyProximityEvidence | null;
-    } {
+    }) {
+  const deflectionIssue = attackDeflectionIssue(
+    state,
+    attackerId,
+    targetId,
+    attack,
+    targetSpatialFacts,
+  );
+  if (deflectionIssue !== null) {
+    return { tag: "invalid", message: deflectionIssue };
+  }
   const admission = attackTargetAdmission(
     state,
     attackerId,
@@ -222,14 +263,15 @@ export function qualifyAttackTargetFacts(
     targetSpatialFacts,
   );
   if (isSpatialQualificationIssue(proximity)) return proximity;
-  const landingIssue = thrownWeaponLandingIssue(
+  const factIssue = weaponLandingOrMovementFactIssue(
     attackerId,
+    targetId,
     attack,
     targetSpatialFacts,
   );
-  return landingIssue === null
+  return factIssue === null
     ? { ...admission, enemyProximity: proximity }
-    : { tag: "invalid", message: landingIssue };
+    : { tag: "invalid", message: factIssue };
 }
 
 export function attackTargetDistanceFeet(

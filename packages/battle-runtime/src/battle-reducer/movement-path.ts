@@ -243,6 +243,11 @@ export function battleMovementPathIsClimbing(
   return path.every((segment) => segment.activity === "climbing");
 }
 
+/** Whether every segment is crawled, as a Prone mover's must be. */
+export function battleMovementPathIsCrawled(path: BattleMovementPath): boolean {
+  return path.every((segment) => segment.activity === "crawling");
+}
+
 /**
  * The Speed a segment's activity is priced against. Climbing and swimming
  * ignore their extra cost only when the mover uses its Climb or Swim Speed

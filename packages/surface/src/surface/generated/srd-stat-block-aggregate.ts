@@ -224,94 +224,96 @@ import statBlockPeer222 from "../../../content/stat_block_priest.json";
 import statBlockPeer223 from "../../../content/stat_block_priest_acolyte.json";
 import statBlockPeer224 from "../../../content/stat_block_pteranodon.json";
 import statBlockPeer225 from "../../../content/stat_block_purple_worm.json";
-import statBlockPeer226 from "../../../content/stat_block_rakshasa.json";
-import statBlockPeer227 from "../../../content/stat_block_red_dragon_wyrmling.json";
-import statBlockPeer228 from "../../../content/stat_block_reef_shark.json";
-import statBlockPeer229 from "../../../content/stat_block_remorhaz.json";
-import statBlockPeer230 from "../../../content/stat_block_rhinoceros.json";
-import statBlockPeer231 from "../../../content/stat_block_roc.json";
-import statBlockPeer232 from "../../../content/stat_block_roper.json";
-import statBlockPeer233 from "../../../content/stat_block_rust_monster.json";
-import statBlockPeer234 from "../../../content/stat_block_saber_toothed_tiger.json";
-import statBlockPeer235 from "../../../content/stat_block_sahuagin_warrior.json";
-import statBlockPeer236 from "../../../content/stat_block_salamander.json";
-import statBlockPeer237 from "../../../content/stat_block_satyr.json";
-import statBlockPeer238 from "../../../content/stat_block_scorpion.json";
-import statBlockPeer239 from "../../../content/stat_block_scout.json";
-import statBlockPeer240 from "../../../content/stat_block_sea_hag.json";
-import statBlockPeer241 from "../../../content/stat_block_seahorse.json";
-import statBlockPeer242 from "../../../content/stat_block_shadow.json";
-import statBlockPeer243 from "../../../content/stat_block_shambling_mound.json";
-import statBlockPeer244 from "../../../content/stat_block_shield_guardian.json";
-import statBlockPeer245 from "../../../content/stat_block_shrieker_fungus.json";
-import statBlockPeer246 from "../../../content/stat_block_silver_dragon_wyrmling.json";
-import statBlockPeer247 from "../../../content/stat_block_skeleton.json";
-import statBlockPeer248 from "../../../content/stat_block_solar.json";
-import statBlockPeer249 from "../../../content/stat_block_specter.json";
-import statBlockPeer250 from "../../../content/stat_block_sphinx_of_lore.json";
-import statBlockPeer251 from "../../../content/stat_block_sphinx_of_valor.json";
-import statBlockPeer252 from "../../../content/stat_block_sphinx_of_wonder.json";
-import statBlockPeer253 from "../../../content/stat_block_spirit_naga.json";
-import statBlockPeer254 from "../../../content/stat_block_spy.json";
-import statBlockPeer255 from "../../../content/stat_block_steam_mephit.json";
-import statBlockPeer256 from "../../../content/stat_block_stirge.json";
-import statBlockPeer257 from "../../../content/stat_block_stone_giant.json";
-import statBlockPeer258 from "../../../content/stat_block_stone_golem.json";
-import statBlockPeer259 from "../../../content/stat_block_storm_giant.json";
-import statBlockPeer260 from "../../../content/stat_block_succubus.json";
-import statBlockPeer261 from "../../../content/stat_block_swarm_of_bats.json";
-import statBlockPeer262 from "../../../content/stat_block_swarm_of_crawling_claws.json";
-import statBlockPeer263 from "../../../content/stat_block_swarm_of_insects.json";
-import statBlockPeer264 from "../../../content/stat_block_swarm_of_piranhas.json";
-import statBlockPeer265 from "../../../content/stat_block_swarm_of_rats.json";
-import statBlockPeer266 from "../../../content/stat_block_swarm_of_ravens.json";
-import statBlockPeer267 from "../../../content/stat_block_swarm_of_venomous_snakes.json";
-import statBlockPeer268 from "../../../content/stat_block_tarrasque.json";
-import statBlockPeer269 from "../../../content/stat_block_tiger.json";
-import statBlockPeer270 from "../../../content/stat_block_tough.json";
-import statBlockPeer271 from "../../../content/stat_block_tough_boss.json";
-import statBlockPeer272 from "../../../content/stat_block_treant.json";
-import statBlockPeer273 from "../../../content/stat_block_triceratops.json";
-import statBlockPeer274 from "../../../content/stat_block_troll.json";
-import statBlockPeer275 from "../../../content/stat_block_troll_limb.json";
-import statBlockPeer276 from "../../../content/stat_block_tyrannosaurus_rex.json";
-import statBlockPeer277 from "../../../content/stat_block_unicorn.json";
-import statBlockPeer278 from "../../../content/stat_block_vampire.json";
-import statBlockPeer279 from "../../../content/stat_block_vampire_familiar.json";
-import statBlockPeer280 from "../../../content/stat_block_vampire_spawn.json";
-import statBlockPeer281 from "../../../content/stat_block_violet_fungus.json";
-import statBlockPeer282 from "../../../content/stat_block_vrock.json";
-import statBlockPeer283 from "../../../content/stat_block_vulture.json";
-import statBlockPeer284 from "../../../content/stat_block_warhorse.json";
-import statBlockPeer285 from "../../../content/stat_block_warhorse_skeleton.json";
-import statBlockPeer286 from "../../../content/stat_block_warrior_infantry.json";
-import statBlockPeer287 from "../../../content/stat_block_warrior_veteran.json";
-import statBlockPeer288 from "../../../content/stat_block_water_elemental.json";
-import statBlockPeer289 from "../../../content/stat_block_werebear.json";
-import statBlockPeer290 from "../../../content/stat_block_wereboar.json";
-import statBlockPeer291 from "../../../content/stat_block_wererat.json";
-import statBlockPeer292 from "../../../content/stat_block_weretiger.json";
-import statBlockPeer293 from "../../../content/stat_block_werewolf.json";
-import statBlockPeer294 from "../../../content/stat_block_white_dragon_wyrmling.json";
-import statBlockPeer295 from "../../../content/stat_block_wight.json";
-import statBlockPeer296 from "../../../content/stat_block_wild_shape_recommended_forms.json";
-import statBlockPeer297 from "../../../content/stat_block_will_o_wisp.json";
-import statBlockPeer298 from "../../../content/stat_block_winter_wolf.json";
-import statBlockPeer299 from "../../../content/stat_block_worg.json";
-import statBlockPeer300 from "../../../content/stat_block_wraith.json";
-import statBlockPeer301 from "../../../content/stat_block_wyvern.json";
-import statBlockPeer302 from "../../../content/stat_block_xorn.json";
-import statBlockPeer303 from "../../../content/stat_block_young_black_dragon.json";
-import statBlockPeer304 from "../../../content/stat_block_young_blue_dragon.json";
-import statBlockPeer305 from "../../../content/stat_block_young_brass_dragon.json";
-import statBlockPeer306 from "../../../content/stat_block_young_bronze_dragon.json";
-import statBlockPeer307 from "../../../content/stat_block_young_copper_dragon.json";
-import statBlockPeer308 from "../../../content/stat_block_young_gold_dragon.json";
-import statBlockPeer309 from "../../../content/stat_block_young_green_dragon.json";
-import statBlockPeer310 from "../../../content/stat_block_young_red_dragon.json";
-import statBlockPeer311 from "../../../content/stat_block_young_silver_dragon.json";
-import statBlockPeer312 from "../../../content/stat_block_young_white_dragon.json";
-import statBlockPeer313 from "../../../content/stat_block_zombie.json";
+import statBlockPeer226 from "../../../content/stat_block_quasit.json";
+import statBlockPeer227 from "../../../content/stat_block_rakshasa.json";
+import statBlockPeer228 from "../../../content/stat_block_red_dragon_wyrmling.json";
+import statBlockPeer229 from "../../../content/stat_block_reef_shark.json";
+import statBlockPeer230 from "../../../content/stat_block_remorhaz.json";
+import statBlockPeer231 from "../../../content/stat_block_rhinoceros.json";
+import statBlockPeer232 from "../../../content/stat_block_roc.json";
+import statBlockPeer233 from "../../../content/stat_block_roper.json";
+import statBlockPeer234 from "../../../content/stat_block_rust_monster.json";
+import statBlockPeer235 from "../../../content/stat_block_saber_toothed_tiger.json";
+import statBlockPeer236 from "../../../content/stat_block_sahuagin_warrior.json";
+import statBlockPeer237 from "../../../content/stat_block_salamander.json";
+import statBlockPeer238 from "../../../content/stat_block_satyr.json";
+import statBlockPeer239 from "../../../content/stat_block_scorpion.json";
+import statBlockPeer240 from "../../../content/stat_block_scout.json";
+import statBlockPeer241 from "../../../content/stat_block_sea_hag.json";
+import statBlockPeer242 from "../../../content/stat_block_seahorse.json";
+import statBlockPeer243 from "../../../content/stat_block_shadow.json";
+import statBlockPeer244 from "../../../content/stat_block_shambling_mound.json";
+import statBlockPeer245 from "../../../content/stat_block_shield_guardian.json";
+import statBlockPeer246 from "../../../content/stat_block_shrieker_fungus.json";
+import statBlockPeer247 from "../../../content/stat_block_silver_dragon_wyrmling.json";
+import statBlockPeer248 from "../../../content/stat_block_skeleton.json";
+import statBlockPeer249 from "../../../content/stat_block_solar.json";
+import statBlockPeer250 from "../../../content/stat_block_specter.json";
+import statBlockPeer251 from "../../../content/stat_block_sphinx_of_lore.json";
+import statBlockPeer252 from "../../../content/stat_block_sphinx_of_valor.json";
+import statBlockPeer253 from "../../../content/stat_block_sphinx_of_wonder.json";
+import statBlockPeer254 from "../../../content/stat_block_spirit_naga.json";
+import statBlockPeer255 from "../../../content/stat_block_sprite.json";
+import statBlockPeer256 from "../../../content/stat_block_spy.json";
+import statBlockPeer257 from "../../../content/stat_block_steam_mephit.json";
+import statBlockPeer258 from "../../../content/stat_block_stirge.json";
+import statBlockPeer259 from "../../../content/stat_block_stone_giant.json";
+import statBlockPeer260 from "../../../content/stat_block_stone_golem.json";
+import statBlockPeer261 from "../../../content/stat_block_storm_giant.json";
+import statBlockPeer262 from "../../../content/stat_block_succubus.json";
+import statBlockPeer263 from "../../../content/stat_block_swarm_of_bats.json";
+import statBlockPeer264 from "../../../content/stat_block_swarm_of_crawling_claws.json";
+import statBlockPeer265 from "../../../content/stat_block_swarm_of_insects.json";
+import statBlockPeer266 from "../../../content/stat_block_swarm_of_piranhas.json";
+import statBlockPeer267 from "../../../content/stat_block_swarm_of_rats.json";
+import statBlockPeer268 from "../../../content/stat_block_swarm_of_ravens.json";
+import statBlockPeer269 from "../../../content/stat_block_swarm_of_venomous_snakes.json";
+import statBlockPeer270 from "../../../content/stat_block_tarrasque.json";
+import statBlockPeer271 from "../../../content/stat_block_tiger.json";
+import statBlockPeer272 from "../../../content/stat_block_tough.json";
+import statBlockPeer273 from "../../../content/stat_block_tough_boss.json";
+import statBlockPeer274 from "../../../content/stat_block_treant.json";
+import statBlockPeer275 from "../../../content/stat_block_triceratops.json";
+import statBlockPeer276 from "../../../content/stat_block_troll.json";
+import statBlockPeer277 from "../../../content/stat_block_troll_limb.json";
+import statBlockPeer278 from "../../../content/stat_block_tyrannosaurus_rex.json";
+import statBlockPeer279 from "../../../content/stat_block_unicorn.json";
+import statBlockPeer280 from "../../../content/stat_block_vampire.json";
+import statBlockPeer281 from "../../../content/stat_block_vampire_familiar.json";
+import statBlockPeer282 from "../../../content/stat_block_vampire_spawn.json";
+import statBlockPeer283 from "../../../content/stat_block_violet_fungus.json";
+import statBlockPeer284 from "../../../content/stat_block_vrock.json";
+import statBlockPeer285 from "../../../content/stat_block_vulture.json";
+import statBlockPeer286 from "../../../content/stat_block_warhorse.json";
+import statBlockPeer287 from "../../../content/stat_block_warhorse_skeleton.json";
+import statBlockPeer288 from "../../../content/stat_block_warrior_infantry.json";
+import statBlockPeer289 from "../../../content/stat_block_warrior_veteran.json";
+import statBlockPeer290 from "../../../content/stat_block_water_elemental.json";
+import statBlockPeer291 from "../../../content/stat_block_werebear.json";
+import statBlockPeer292 from "../../../content/stat_block_wereboar.json";
+import statBlockPeer293 from "../../../content/stat_block_wererat.json";
+import statBlockPeer294 from "../../../content/stat_block_weretiger.json";
+import statBlockPeer295 from "../../../content/stat_block_werewolf.json";
+import statBlockPeer296 from "../../../content/stat_block_white_dragon_wyrmling.json";
+import statBlockPeer297 from "../../../content/stat_block_wight.json";
+import statBlockPeer298 from "../../../content/stat_block_wild_shape_recommended_forms.json";
+import statBlockPeer299 from "../../../content/stat_block_will_o_wisp.json";
+import statBlockPeer300 from "../../../content/stat_block_winter_wolf.json";
+import statBlockPeer301 from "../../../content/stat_block_worg.json";
+import statBlockPeer302 from "../../../content/stat_block_wraith.json";
+import statBlockPeer303 from "../../../content/stat_block_wyvern.json";
+import statBlockPeer304 from "../../../content/stat_block_xorn.json";
+import statBlockPeer305 from "../../../content/stat_block_young_black_dragon.json";
+import statBlockPeer306 from "../../../content/stat_block_young_blue_dragon.json";
+import statBlockPeer307 from "../../../content/stat_block_young_brass_dragon.json";
+import statBlockPeer308 from "../../../content/stat_block_young_bronze_dragon.json";
+import statBlockPeer309 from "../../../content/stat_block_young_copper_dragon.json";
+import statBlockPeer310 from "../../../content/stat_block_young_gold_dragon.json";
+import statBlockPeer311 from "../../../content/stat_block_young_green_dragon.json";
+import statBlockPeer312 from "../../../content/stat_block_young_red_dragon.json";
+import statBlockPeer313 from "../../../content/stat_block_young_silver_dragon.json";
+import statBlockPeer314 from "../../../content/stat_block_young_white_dragon.json";
+import statBlockPeer315 from "../../../content/stat_block_zombie.json";
 
 // Generated from canonical strict JSON peers in SRD RAW denominator order.
 // Regenerate with pnpm generate:surface-stat-block-aggregate.
@@ -390,27 +392,27 @@ export const srdStatBlockAggregateInputs = [
   statBlockPeer224,
   statBlockPeer99[7],
   statBlockPeer99[8],
-  statBlockPeer228,
-  statBlockPeer230,
-  statBlockPeer296[0],
-  statBlockPeer234,
-  statBlockPeer238,
-  statBlockPeer241,
+  statBlockPeer229,
+  statBlockPeer231,
+  statBlockPeer298[0],
+  statBlockPeer235,
+  statBlockPeer239,
+  statBlockPeer242,
   statBlockPeer99[9],
-  statBlockPeer261,
   statBlockPeer263,
-  statBlockPeer264,
   statBlockPeer265,
   statBlockPeer266,
   statBlockPeer267,
+  statBlockPeer268,
   statBlockPeer269,
-  statBlockPeer273,
-  statBlockPeer276,
+  statBlockPeer271,
+  statBlockPeer275,
+  statBlockPeer278,
   statBlockPeer99[11],
-  statBlockPeer283,
-  statBlockPeer284,
+  statBlockPeer285,
+  statBlockPeer286,
   statBlockPeer99[10],
-  statBlockPeer296[1],
+  statBlockPeer298[1],
   statBlockPeer0,
   statBlockPeer11,
   statBlockPeer23,
@@ -431,22 +433,22 @@ export const srdStatBlockAggregateInputs = [
   statBlockPeer44,
   statBlockPeer45,
   statBlockPeer47,
-  statBlockPeer303,
+  statBlockPeer305,
   statBlockPeer1,
   statBlockPeer13,
   statBlockPeer48,
   statBlockPeer49,
   statBlockPeer51,
-  statBlockPeer304,
+  statBlockPeer306,
   statBlockPeer2,
   statBlockPeer14,
   statBlockPeer53,
   statBlockPeer54,
-  statBlockPeer305,
+  statBlockPeer307,
   statBlockPeer3,
   statBlockPeer15,
   statBlockPeer55,
-  statBlockPeer306,
+  statBlockPeer308,
   statBlockPeer4,
   statBlockPeer16,
   statBlockPeer57,
@@ -462,11 +464,11 @@ export const srdStatBlockAggregateInputs = [
   statBlockPeer68,
   statBlockPeer69,
   statBlockPeer71,
-  statBlockPeer307,
+  statBlockPeer309,
   statBlockPeer5,
   statBlockPeer17,
   statBlockPeer72,
-  statBlockPeer262,
+  statBlockPeer264,
   statBlockPeer75,
   statBlockPeer76,
   statBlockPeer77,
@@ -488,8 +490,8 @@ export const srdStatBlockAggregateInputs = [
   statBlockPeer101,
   statBlockPeer102,
   statBlockPeer104,
-  statBlockPeer245,
-  statBlockPeer281,
+  statBlockPeer246,
+  statBlockPeer283,
   statBlockPeer105,
   statBlockPeer106,
   statBlockPeer107,
@@ -503,13 +505,13 @@ export const srdStatBlockAggregateInputs = [
   statBlockPeer145,
   statBlockPeer143,
   statBlockPeer146,
-  statBlockPeer308,
+  statBlockPeer310,
   statBlockPeer6,
   statBlockPeer18,
   statBlockPeer147,
   statBlockPeer148,
   statBlockPeer149,
-  statBlockPeer309,
+  statBlockPeer311,
   statBlockPeer7,
   statBlockPeer19,
   statBlockPeer150,
@@ -550,7 +552,7 @@ export const srdStatBlockAggregateInputs = [
   statBlockPeer90,
   statBlockPeer172,
   statBlockPeer186,
-  statBlockPeer255,
+  statBlockPeer257,
   statBlockPeer193,
   statBlockPeer194,
   statBlockPeer195,
@@ -576,57 +578,55 @@ export const srdStatBlockAggregateInputs = [
   statBlockPeer222,
   statBlockPeer99[13],
   statBlockPeer225,
-  statBlockPeer99[14],
   statBlockPeer226,
   statBlockPeer227,
-  statBlockPeer310,
+  statBlockPeer228,
+  statBlockPeer312,
   statBlockPeer8,
   statBlockPeer20,
-  statBlockPeer229,
-  statBlockPeer231,
+  statBlockPeer230,
   statBlockPeer232,
   statBlockPeer233,
-  statBlockPeer235,
+  statBlockPeer234,
   statBlockPeer236,
   statBlockPeer237,
-  statBlockPeer239,
+  statBlockPeer238,
   statBlockPeer240,
-  statBlockPeer242,
+  statBlockPeer241,
   statBlockPeer243,
   statBlockPeer244,
-  statBlockPeer246,
-  statBlockPeer311,
+  statBlockPeer245,
+  statBlockPeer247,
+  statBlockPeer313,
   statBlockPeer9,
   statBlockPeer21,
-  statBlockPeer247,
-  statBlockPeer285,
-  statBlockPeer197,
   statBlockPeer248,
+  statBlockPeer287,
+  statBlockPeer197,
   statBlockPeer249,
-  statBlockPeer252,
   statBlockPeer250,
-  statBlockPeer251,
   statBlockPeer253,
-  statBlockPeer99[15],
+  statBlockPeer251,
+  statBlockPeer252,
   statBlockPeer254,
+  statBlockPeer255,
   statBlockPeer256,
-  statBlockPeer257,
   statBlockPeer258,
   statBlockPeer259,
   statBlockPeer260,
-  statBlockPeer268,
+  statBlockPeer261,
+  statBlockPeer262,
   statBlockPeer270,
-  statBlockPeer271,
   statBlockPeer272,
+  statBlockPeer273,
   statBlockPeer274,
-  statBlockPeer275,
+  statBlockPeer276,
   statBlockPeer277,
   statBlockPeer279,
-  statBlockPeer280,
-  statBlockPeer278,
+  statBlockPeer281,
   statBlockPeer282,
-  statBlockPeer286,
-  statBlockPeer287,
+  statBlockPeer280,
+  statBlockPeer284,
   statBlockPeer288,
   statBlockPeer289,
   statBlockPeer290,
@@ -634,16 +634,18 @@ export const srdStatBlockAggregateInputs = [
   statBlockPeer292,
   statBlockPeer293,
   statBlockPeer294,
-  statBlockPeer312,
+  statBlockPeer295,
+  statBlockPeer296,
+  statBlockPeer314,
   statBlockPeer10,
   statBlockPeer22,
-  statBlockPeer295,
   statBlockPeer297,
-  statBlockPeer298,
   statBlockPeer299,
   statBlockPeer300,
   statBlockPeer301,
   statBlockPeer302,
-  statBlockPeer313,
+  statBlockPeer303,
+  statBlockPeer304,
+  statBlockPeer315,
   statBlockPeer207,
 ] as const;

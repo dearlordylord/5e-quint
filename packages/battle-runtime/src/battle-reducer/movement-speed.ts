@@ -12,6 +12,8 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.UNPROVOKING_MOVEMENT
 
+import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
+import { attachmentsLetAttackTarget, attachmentsOf } from "./attachments.ts";
 import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { unarmedStrikeWithRaisedStrength } from "./character-attack-ability-scores.ts";
 import {
@@ -38,6 +40,7 @@ import {
   type BattleCreatureState,
   type BattleGrappleHoldRejection,
   type BattleGrappleLink,
+  type BattleHandGrappleLink,
   type BattleMovementHole,
   type BattleOpportunityAttackThreat,
   type BattleOpportunityAttackSelection,
@@ -54,7 +57,6 @@ import {
   combatantCanTakeOpportunityAttackReaction,
   currentActorId,
   firstFreeHand,
-  grappledBy,
 } from "./creature-state-leaves.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import {
@@ -63,7 +65,7 @@ import {
 } from "./opportunity-attack-sight.ts";
 import { isPresentSpawnedCompanionCombatant } from "../spawned-companion-state.ts";
 import { GRAPPLE_TARGET_REACH_FEET } from "./domain-constants.ts";
-import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
+import { grappleTargetRejection } from "./stat-block-grapple.ts";
 import {
   activeDruidWildShapeForm,
   combatantD20AbilityModifier,
@@ -90,7 +92,6 @@ export {
 export {
   attackExecutionSelectionMatchesOption,
   attackTargetDistanceFeet,
-  attackTargetIsLegal,
   attackTargetRangeBand,
 } from "./attack-spatial.ts";
 import {
@@ -176,29 +177,26 @@ export function battleMovementBudget(
     };
   }
   const speedFeet = effectiveMovementSpeed(state, combatant, speedKind);
-  const remainingFeet = remainingMovementFeet(
-    combatant,
-    speedFeet,
-    movementBonusFeet,
-  );
+  // An attached monster moves only once it has detached (ASSUMPTIONS A154).
+  const isAttached = attachmentsOf(state, combatant.combatantId).length > 0;
+  const remainingFeetAtSpeed = (speed: MovementFeet) =>
+    isAttached
+      ? movementFeet(0)
+      : remainingMovementFeet(combatant, speed, movementBonusFeet);
   const speedKinds = representedMovementSpeedKinds(state, combatant).map(
     (kind) => {
       const kindSpeedFeet = effectiveMovementSpeed(state, combatant, kind);
       return {
         kind,
         speedFeet: kindSpeedFeet,
-        remainingFeet: remainingMovementFeet(
-          combatant,
-          kindSpeedFeet,
-          movementBonusFeet,
-        ),
+        remainingFeet: remainingFeetAtSpeed(kindSpeedFeet),
       };
     },
   );
   return {
     speedFeet,
     spentFeet: combatant.movementSpentFeet,
-    remainingFeet,
+    remainingFeet: remainingFeetAtSpeed(speedFeet),
     speedKinds,
   };
 }
@@ -364,7 +362,13 @@ export function opportunityAttackOptionForReactor(
     return (
       interruptAttackExecutionSelectionMatchesOption(selection, attack) &&
       constraint.kind === "meleeReach" &&
-      state.combatants.has(targetId)
+      state.combatants.has(targetId) &&
+      attackerHoldsLetAttackTarget({
+        state,
+        attackerId: reactorId,
+        targetId,
+        attack,
+      })
     );
   });
 }
@@ -547,6 +551,20 @@ export function grappleLinkForTarget(
   if (hold.tag === "rejected") {
     return { tag: "invalid", message: hold.message };
   }
+  if (
+    !attachmentsLetAttackTarget({
+      state,
+      attackerId: grapplerId,
+      targetId,
+      procedureRef: undefined,
+    })
+  ) {
+    return {
+      tag: "invalid",
+      message:
+        "An attached grappler that can attack only its target can grapple no other.",
+    };
+  }
   // SRD 5.2.1 Unarmed Strike, Grapple: "This grapple is possible only if the
   // target is no more than one size larger than you".
   if (
@@ -571,13 +589,17 @@ export function grappleLinkForTarget(
   return { tag: "ok", link: hold.link };
 }
 
+const GRAPPLE_TARGET_REJECTION_MESSAGES = {
+  targetAlreadyGrappled: "Grapple target is already Grappled.",
+  targetImmune: "Grapple target is immune to the Grappled condition.",
+} as const;
+
 /**
- * The grapple `grapplerId` would hold `targetId` in, however it began: another
- * combatant, not already Grappled, able to have the Grappled condition, held
- * with the grappler's first free hand (SRD 5.2.1 Grappling, "However a grapple
- * is initiated, it follows these rules" and "One Grapple per Hand"; Immunity).
- * How the grapple began sets its other limits, such as the Unarmed Strike's
- * size limit, and its reach, which each caller supplies as a table fact.
+ * The grapple `grapplerId` would hold `targetId` in with its first free hand
+ * (SRD 5.2.1 Grappling, "One Grapple per Hand"), however that grapple began:
+ * the target is another combatant that a grapple can take hold of. How the
+ * grapple began sets its other limits, such as the Unarmed Strike's size
+ * limit, and its reach, which each caller supplies as a table fact.
  */
 export function grappleHoldForTarget(
   state: BattleState,
@@ -586,7 +608,7 @@ export function grappleHoldForTarget(
 ):
   | {
       readonly tag: "ok";
-      readonly link: BattleGrappleLink;
+      readonly link: BattleHandGrappleLink;
       readonly grappler: BattleCreatureState;
       readonly target: BattleCreatureState;
     }
@@ -618,11 +640,12 @@ export function grappleHoldForTarget(
       message: "Grapple target must be a creature other than the grappler.",
     };
   }
-  if (grappledBy(state, targetId) !== undefined) {
+  const targetRejection = grappleTargetRejection(state, target);
+  if (targetRejection !== null) {
     return {
       tag: "rejected",
-      rejection: "targetAlreadyGrappled",
-      message: "Grapple target is already Grappled.",
+      rejection: targetRejection,
+      message: GRAPPLE_TARGET_REJECTION_MESSAGES[targetRejection],
     };
   }
   if (activeDruidWildShapeForm(state, grappler) !== null) {
@@ -639,15 +662,6 @@ export function grappleHoldForTarget(
       tag: "rejected",
       rejection: "noFreeHand",
       message: "Grapple requires a free hand.",
-    };
-  }
-  if (
-    conditionApplicationPreventedByConditionImmunity(state, target, "grappled")
-  ) {
-    return {
-      tag: "rejected",
-      rejection: "targetImmune",
-      message: "Grapple target is immune to the Grappled condition.",
     };
   }
   return {
@@ -674,6 +688,20 @@ export function shoveForTarget(
   | { readonly tag: "invalid"; readonly message: string } {
   const shover = state.combatants.get(shoverId);
   const target = state.combatants.get(targetId);
+  if (
+    !attachmentsLetAttackTarget({
+      state,
+      attackerId: shoverId,
+      targetId,
+      procedureRef: undefined,
+    })
+  ) {
+    return {
+      tag: "invalid",
+      message:
+        "An attached shover that can attack only its target can shove no other.",
+    };
+  }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (shover === undefined || target === undefined || shoverId === targetId) {
     return {

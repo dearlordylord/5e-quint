@@ -8,7 +8,26 @@ in  { challengeRating = 3
         { abilityScores = { str = 14, dex = 14, con = 11, int = 5, wis = 10, cha = 4 }
         , ac = { value = { kind = "literal", value = 12 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Swarm of Grasping Hands", description = "Melee Attack Roll: +4, reach 5 ft. Hit: 20 (4d8 + 2) Necrotic damage, or 11 (2d8 + 2) Necrotic damage if the swarm is Bloodied. If the target is a Medium or smaller creature, it has the Prone condition.", reason = "unsupported_action_shape" }
+            [ T.executable
+            { procedureOrdinal = 1
+            , procedure =
+                T.meleeAttack
+                  { name = "Swarm of Grasping Hands"
+                  , attackAbility = "str"
+                  , attackBonus = +4
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        T.damageWithAlternative
+                          { damageType = "necrotic"
+                          , printed = T.rolledAmount { dice = 4, dieSize = 8, flat = Some +2, static = 20 }
+                          , alternative = T.rolledAmount { dice = 2, dieSize = 8, flat = Some +2, static = 11 }
+                          , when = T.sourceIsBloodied
+                          }
+                    , rest = [ T.conditionIfSize { condition = "prone", maxCreatureSize = "medium" } ]
+                    }
+                  }
+            }
             ]
         , traits = [ T.trait { name = "Swarm", description = "The swarm can occupy another creature's space and vice versa, and the swarm can move through any opening large enough for a Tiny creature. The swarm can't regain Hit Points or gain Temporary Hit Points.", effectKind = (None Text) } ]
         , alignment = { order = "neutral", morality = "evil" }

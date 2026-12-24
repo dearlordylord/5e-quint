@@ -123,12 +123,19 @@ export function boundPersistentAreaSaveDamageEffectForArea(
   effectRef: BattleEffectExecutionRef,
   areaId: BattleAreaId,
 ): BoundPersistentAreaSaveDamageEffect | undefined {
+  const bound = boundPersistentAreaSaveDamageEffectForRef(state, effectRef);
+  return bound?.effect.areaId === areaId ? bound : undefined;
+}
+
+export function boundPersistentAreaSaveDamageEffectForRef(
+  state: BattleState,
+  effectRef: BattleEffectExecutionRef,
+): BoundPersistentAreaSaveDamageEffect | undefined {
   for (const combatant of state.combatants.values()) {
     const effect = combatant.activeEffects.find(
       (candidate): candidate is PersistentAreaSaveDamageEffect =>
         candidate.kind === "persistentAreaSaveDamage" &&
-        candidate.effectRef === effectRef &&
-        candidate.areaId === areaId,
+        candidate.effectRef === effectRef,
     );
     if (effect === undefined) continue;
     const owner = state.combatants.get(effect.sourceCombatantId);

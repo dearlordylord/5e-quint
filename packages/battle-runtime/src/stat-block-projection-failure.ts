@@ -1,5 +1,9 @@
 import type { StatBlockId } from "@dnd/shared/game-facts";
-import type { ReadonlyNonEmptyArray, Size } from "@dnd/shared/types";
+import type {
+  DamageType,
+  ReadonlyNonEmptyArray,
+  Size,
+} from "@dnd/shared/types";
 import type {
   StatBlockProcedureOrdinal,
   StatBlockProcedureResourceOrdinal,
@@ -21,6 +25,7 @@ export type BattleStatBlockInvalidResourceDeclaration = {
 
 export type BattleStatBlockProjectionScalarFailureReason =
   | "nonLiteralSize"
+  | "unresolvedDamageTypeChoice"
   | "unresolvedGmSpeedChoice"
   | "unsupportedFormRestrictedSpeed"
   | "unsupportedQualifiedConditionImmunity"
@@ -48,6 +53,23 @@ export type BattleStatBlockProjectionFailure =
       readonly statBlockId: StatBlockId;
       readonly selectedSize: Size;
       readonly authoredSize: Size;
+      readonly procedureOrdinal?: never;
+      readonly section?: never;
+    }
+  | {
+      readonly tag: "battleStatBlockProjectionFailure";
+      readonly reason: "invalidDamageTypeSelection";
+      readonly statBlockId: StatBlockId;
+      readonly chosenDamageType: DamageType;
+      readonly availableDamageTypes: ReadonlyNonEmptyArray<DamageType>;
+      readonly procedureOrdinal?: never;
+      readonly section?: never;
+    }
+  | {
+      readonly tag: "battleStatBlockProjectionFailure";
+      readonly reason: "inapplicableDamageTypeSelection";
+      readonly statBlockId: StatBlockId;
+      readonly chosenDamageType: DamageType;
       readonly procedureOrdinal?: never;
       readonly section?: never;
     }
@@ -85,6 +107,11 @@ export function battleStatBlockProjectionFailureMessage(
       () => "battle initialization requires a concrete Size",
     ),
     Match.when(
+      "unresolvedDamageTypeChoice",
+      () =>
+        "battle initialization requires the GM's choice of one damage type that the Stat Block offers",
+    ),
+    Match.when(
       "unresolvedGmSpeedChoice",
       () =>
         "battle initialization requires the GM's Table Decision selecting one authored Speed alternative",
@@ -113,6 +140,16 @@ export function battleStatBlockProjectionFailureMessage(
       "inapplicableSizeSelection",
       () =>
         "a Size choice is inapplicable because this Stat Block has a fixed Size",
+    ),
+    Match.when(
+      "invalidDamageTypeSelection",
+      () =>
+        "the chosen damage type is not authored for this Stat Block; choose one of the exposed authored alternatives",
+    ),
+    Match.when(
+      "inapplicableDamageTypeSelection",
+      () =>
+        "a damage type choice is inapplicable because this Stat Block offers none",
     ),
     Match.when(
       "invalidResourceLimit",

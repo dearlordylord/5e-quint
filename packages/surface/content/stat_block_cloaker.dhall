@@ -8,8 +8,8 @@ in  { challengeRating = 8
         { abilityScores = { str = 17, dex = 15, con = 12, int = 13, wis = 14, cha = 7 }
         , ac = { value = { kind = "literal", value = 14 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The cloaker makes one Attach attack and two Tail attacks.", reason = "unsupported_action_shape" }
-            , T.textOnly { procedureOrdinal = 2, name = "Attach", description = "Melee Attack Roll: +6, reach 5 ft. Hit: 13 (3d6 + 3) Piercing damage. If the target is a Large or smaller creature, the cloaker attaches to it. While the cloaker is attached, the target has the Blinded condition, and the cloaker can't make Attach attacks against other targets. In addition, the cloaker halves the damage it takes (round down), and the target takes the same amount of damage. The cloaker can detach itself by spending 5 feet of movement. The target or a creature within 5 feet of it can take an action to try to detach the cloaker, doing so by succeeding on a DC 14 Strength (Athletics) check.", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +1 } }, rest = [ { procedureOrdinal = 3, count = { kind = "literal", value = +2 } } ] } } }
+            , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Attach", attackAbility = "str", attackBonus = +6, reachFeet = 5, onHit = { first = T.damage { damageType = "piercing", dice = 3, dieSize = 6, flat = Some +3, static = 13 }, rest = [ T.attachAndShareDamage { maxCreatureSize = "large", targetCondition = "blinded", detachFeet = 5, detachDc = 14 } ] } } }
             , T.executable { procedureOrdinal = 3, procedure = T.meleeAttack { name = "Tail", attackAbility = "str", attackBonus = +6, reachFeet = 10, onHit = { first = T.damage { damageType = "slashing", dice = 1, dieSize = 10, flat = (Some +3), static = 8 }, rest = [] : List T.Effect } } }
             ]
         , bonusActions =

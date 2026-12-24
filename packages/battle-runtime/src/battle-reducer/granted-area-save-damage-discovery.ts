@@ -1,6 +1,7 @@
 import { canSpendAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import { saveDcForQuestion } from "./spell-save-dc.ts";
 import {
   holeId,
   holeInstanceKey,
@@ -97,7 +98,7 @@ export function grantedAreaSaveDamageActionSavingThrowOutcomeHole(
       area: effect.area,
     },
     ability: effect.save.ability,
-    dc: effect.save.dc,
+    dc: saveDcForQuestion(state, effect, effect.save.dc),
     areaChoices: [],
     ...savingThrowTargetModifiers(
       state,

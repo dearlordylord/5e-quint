@@ -218,8 +218,17 @@
       , { spellId = "remove_curse", spellLevel = 3 }
       , { spellId = "tongues", spellLevel = 3 }
       , { spellId = "vampiric_touch", spellLevel = 3 }
+      , { spellId = "banishment", spellLevel = 4 }
+      , { spellId = "blight", spellLevel = 4 }
+      , { spellId = "charm_monster", spellLevel = 4 }
+      , { spellId = "dimension_door", spellLevel = 4 }
       , { spellId = "contact_other_plane", spellLevel = 5 }
+      , { spellId = "dream", spellLevel = 5 }
       , { spellId = "hold_monster", spellLevel = 5 }
+      , { spellId = "mislead", spellLevel = 5 }
+      , { spellId = "planar_binding", spellLevel = 5 }
+      , { spellId = "scrying", spellLevel = 5 }
+      , { spellId = "teleportation_circle", spellLevel = 5 }
       ]
     }
   , spellcastingAbility = "cha"

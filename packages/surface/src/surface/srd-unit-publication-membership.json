@@ -112,6 +112,7 @@
     "monk_self_restoration",
     "monk_slow_fall",
     "monk_stunning_strike",
+    "monk_empowered_strikes",
     "monk_open_hand_technique",
     "monk_wholeness_of_body",
     "ranger_ability_score_improvement_l12",
@@ -162,6 +163,7 @@
     "wizard_empowered_evocation",
     "wizard_evocation_savant",
     "wizard_potent_cantrip",
+    "wizard_sculpt_spells",
     "feat_ability_score_improvement",
     "feat_archery",
     "feat_boon_of_combat_prowess",
@@ -184,6 +186,7 @@
     "paladin_aura_of_devotion",
     "paladin_abjure_foes",
     "paladin_extra_attack",
+    "paladin_faithful_steed",
     "paladin_ability_score_improvement_l4",
     "paladin_aura_of_courage",
     "paladin_aura_of_protection",
@@ -340,6 +343,7 @@
     "flame_blade",
     "flame_strike",
     "find_familiar",
+    "find_steed",
     "find_traps",
     "flaming_sphere",
     "fog_cloud",
@@ -569,6 +573,7 @@
     "magic_item_wand_of_lightning_bolts",
     "magic_item_wand_of_fear",
     "magic_item_staff_of_healing",
+    "magic_item_wand_of_paralysis",
     "death_ward",
     "aura_of_life",
     "holy_aura",
@@ -581,6 +586,11 @@
     "stoneskin",
     "greater_invisibility",
     "black_tentacles",
-    "guardian_of_faith"
+    "guardian_of_faith",
+    "wind_wall",
+    "conjure_woodland_beings",
+    "conjure_minor_elementals",
+    "arcane_eye",
+    "fabricate"
   ]
 }
