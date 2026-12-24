@@ -885,8 +885,7 @@ export type BattleActiveEffect = (
   | (BattleSpellEffectBase & {
       readonly kind: "persistentAreaSaveConditionEscape";
       readonly areaId: BattleAreaId;
-      readonly entrySavedThisTurn: readonly CombatantId[];
-      readonly startTurnSavedThisTurn: readonly CombatantId[];
+      readonly savedThisTurn: readonly CombatantId[];
       readonly expiresAt: SpellConcentrationOrStoredDurationExpiration;
     })
   | (BattleSpellEffectBase & {

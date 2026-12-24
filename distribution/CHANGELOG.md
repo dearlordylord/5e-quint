@@ -2,6 +2,10 @@
 
 ## 0.2.0 — unreleased
 
+- A creature saves against Web at most once per turn. One that saved at the start
+  of its turn is no longer offered a save for entering the webs later that turn,
+  or the other way round. Sleet Storm already worked this way.
+
 - Breaking: Black Tentacles joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage`. Its cast takes the table's 20-foot square of
   ground with the caster's view of it (`unanchoredPointOriginGroundSquareArea`,

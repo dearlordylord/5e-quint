@@ -255,6 +255,7 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleExecutableSpellInvocation,
+  BattlePersistentAreaSaveConditionEscapeTrigger,
   BattleState,
   StatBlockBattleCreatureState,
 } from "../battle-state-execution.ts";
@@ -881,8 +882,11 @@ function discoverBattleActsWithoutRouteEvents(
   if (actor === undefined) {
     return acts;
   }
-  const startTurnAreaControlActs =
-    persistentAreaSaveConditionEscapeStartTurnSaveActs(state, actorId);
+  const startTurnAreaControlActs = persistentAreaSaveConditionEscapeSaveActs(
+    state,
+    actorId,
+    "startsTurnInArea",
+  );
   const compelledActs = compelledTurnActs({
     state,
     actorId,
@@ -1076,7 +1080,9 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...designateDirectedMoveActs(state, actorId));
   acts.push(...movementActs(state, actorId));
   acts.push(...persistentAreaSaveConditionEntrySaveActs(state, actorId));
-  acts.push(...persistentAreaSaveConditionEscapeEntrySaveActs(state, actorId));
+  acts.push(
+    ...persistentAreaSaveConditionEscapeSaveActs(state, actorId, "entersArea"),
+  );
   acts.push(...persistentAreaSaveConditionEscapeDepartureActs(state, actorId));
   acts.push(...movablePersistentAreaExitActs(state, actorId));
   acts.push(...protectionRelevantEffectSaveActs(state, actorId));
@@ -1787,39 +1793,21 @@ function activePersistentAreaSaveConditionEscapeEffects(
   );
 }
 
-function persistentAreaSaveConditionEscapeEntrySaveActs(
+function persistentAreaSaveConditionEscapeSaveActs(
   state: BattleState,
   actorId: CombatantId,
+  trigger: BattlePersistentAreaSaveConditionEscapeTrigger,
 ): readonly BattleActDiscoveryCandidate[] {
   return activePersistentAreaSaveConditionEscapeEffects(state).flatMap(
     (effect) =>
-      effect.entrySavedThisTurn.includes(actorId)
+      effect.savedThisTurn.includes(actorId)
         ? []
         : [
             persistentAreaSaveConditionEscapeSaveAct(
               state,
               actorId,
               effect,
-              "entersArea",
-            ),
-          ],
-  );
-}
-
-function persistentAreaSaveConditionEscapeStartTurnSaveActs(
-  state: BattleState,
-  actorId: CombatantId,
-): readonly BattleActDiscoveryCandidate[] {
-  return activePersistentAreaSaveConditionEscapeEffects(state).flatMap(
-    (effect) =>
-      effect.startTurnSavedThisTurn.includes(actorId)
-        ? []
-        : [
-            persistentAreaSaveConditionEscapeSaveAct(
-              state,
-              actorId,
-              effect,
-              "startsTurnInArea",
+              trigger,
             ),
           ],
   );
@@ -1829,7 +1817,7 @@ function persistentAreaSaveConditionEscapeSaveAct(
   state: BattleState,
   actorId: CombatantId,
   effect: PersistentAreaSaveConditionEscapeEffect,
-  trigger: "entersArea" | "startsTurnInArea",
+  trigger: BattlePersistentAreaSaveConditionEscapeTrigger,
 ): BattleActDiscoveryCandidate {
   return {
     subject: {

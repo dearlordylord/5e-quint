@@ -140,7 +140,7 @@ describe("battle runtime spatial-effect coverage", () => {
     ).toEqual([
       expect.objectContaining({
         kind: "persistentAreaSaveConditionEscape",
-        startTurnSavedThisTurn: [spellTargetId],
+        savedThisTurn: [spellTargetId],
       }),
     ]);
 
@@ -186,7 +186,7 @@ describe("battle runtime spatial-effect coverage", () => {
     ).toEqual([
       expect.objectContaining({
         kind: "persistentAreaSaveConditionEscape",
-        startTurnSavedThisTurn: [spellTargetId],
+        savedThisTurn: [spellTargetId],
       }),
     ]);
 

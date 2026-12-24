@@ -123,16 +123,12 @@ module battleRuntimeSleetStormAreaHazard {
     savingThrowSucceeded: bool,
   ): BattleState = {
     val areaId = sleetStormAreaHazardTriggerAreaId(triggerFact)
-    val saved = sleetStormSaveAlreadyResolved(state, targetActor, areaId)
     if (not(areaEffectTriggerCanResolve(
       sleetStormAreaHazardActive(state, areaId),
       true,
-      firstPerTimingPerTurnAreaTriggerProfile(
+      onceAcrossQualifiedAreaTriggersProfile(
         Set(CreatureEntersArea, CreatureStartsTurnInArea),
-        if (saved)
-          Set(CreatureEntersArea, CreatureStartsTurnInArea)
-        else
-          Set(),
+        sleetStormSaveAlreadyResolved(state, targetActor, areaId),
       ),
       sleetStormAreaHazardSaveTriggerTiming(triggerFact),
     )))

@@ -1585,8 +1585,7 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
           String(webUnitId),
         ),
         areaId: webAreaId,
-        entrySavedThisTurn: [],
-        startTurnSavedThisTurn: [],
+        savedThisTurn: [],
         expiresAt: {
           kind: "concentration",
           combatantId: spellTargetId,

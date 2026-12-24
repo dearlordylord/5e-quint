@@ -2190,6 +2190,27 @@ Hold Person's "for the duration".
 
 [Ruling](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts).
 
+## A147: An area that saves on the first entry on a turn or at a turn's start saves once per turn
+
+**Assumption:** When an area's text has a creature save when it enters "for the
+first time on a turn or starts its turn there", the creature makes that save at
+most once per turn, whichever comes first. A creature that saves against Web at
+the start of its turn doesn't save again when it leaves the webs and comes back
+on the same turn. The limit is per turn, not per round: a creature moved into the
+area on another creature's turn saves then, and again at the start of its own
+turn if it is still there. Web and Sleet Storm read this way.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Web": "The first time
+a creature enters the webs on a turn or starts its turn there, it must succeed on
+a Dexterity saving throw"; "Sleet Storm" has the same two triggers. The text
+doesn't say whether the two add up. "The first time on a turn" reads as a limit
+to one save per turn. Other areas, such as Insect Plague, state that limit
+outright ("A creature makes this save only once per turn"), and these two don't,
+so counting the triggers separately is the other possible reading.
+
+[Shared limit](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts) ·
+[Trigger timing](packages/battle-runtime/battle-runtime-area-trigger-timing.qnt).
+
 ## A141: A creature chooses to succeed on a failed saving throw after every other decision on it
 
 **Assumption:** Legendary Resistance's choice comes once a saving throw's

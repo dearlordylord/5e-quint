@@ -53,15 +53,9 @@ module battleRuntimeWebRestraintAreaHazard {
       })
       .fold(0, (highest, durationTicks) => if (highest > durationTicks) highest else durationTicks)
 
-  pure def webEntrySaveAlreadyResolved(state: BattleState, targetActor: Actor, areaId: int): bool =
+  pure def webSaveAlreadyResolved(state: BattleState, targetActor: Actor, areaId: int): bool =
     state.fighter.activeEffects.exists(effect => match effect {
-      | WebRestraintHazard(data) => data.areaId == areaId and data.entrySavedThisTurn.contains(targetActor)
-      | _ => false
-    })
-
-  pure def webStartTurnSaveAlreadyResolved(state: BattleState, targetActor: Actor, areaId: int): bool =
-    state.fighter.activeEffects.exists(effect => match effect {
-      | WebRestraintHazard(data) => data.areaId == areaId and data.startTurnSavedThisTurn.contains(targetActor)
+      | WebRestraintHazard(data) => data.areaId == areaId and data.savedThisTurn.contains(targetActor)
       | _ => false
     })
 
@@ -71,7 +65,7 @@ module battleRuntimeWebRestraintAreaHazard {
     else
       CreatureStartsTurnInArea
 
-  pure def markWebSavedThisTurn(state: BattleState, targetActor: Actor, areaId: int, triggerIsEntry: bool): BattleState =
+  pure def markWebSavedThisTurn(state: BattleState, targetActor: Actor, areaId: int): BattleState =
     {
       ...state,
       fighter: {
@@ -79,10 +73,7 @@ module battleRuntimeWebRestraintAreaHazard {
         activeEffects: state.fighter.activeEffects.map(effect => match effect {
           | WebRestraintHazard(data) =>
               if (data.areaId == areaId)
-                if (triggerIsEntry)
-                  WebRestraintHazard({ ...data, entrySavedThisTurn: data.entrySavedThisTurn.union(Set(targetActor)) })
-                else
-                  WebRestraintHazard({ ...data, startTurnSavedThisTurn: data.startTurnSavedThisTurn.union(Set(targetActor)) })
+                WebRestraintHazard({ ...data, savedThisTurn: data.savedThisTurn.union(Set(targetActor)) })
               else
                 effect
           | _ => effect
@@ -109,8 +100,7 @@ module battleRuntimeWebRestraintAreaHazard {
               areaId: areaId,
               sideFeet: webSideFeet,
               durationTicks: webDurationTicks,
-              entrySavedThisTurn: Set(),
-              startTurnSavedThisTurn: Set(),
+              savedThisTurn: Set(),
             }))),
         },
         actionAvailable: false,
@@ -139,34 +129,24 @@ module battleRuntimeWebRestraintAreaHazard {
     areaId: int,
     triggerIsEntry: bool,
     savingThrowSucceeded: bool,
-  ): BattleState = {
-    val resolvedTimings = Set(
-      CreatureEntersArea,
-      CreatureStartsTurnInArea,
-    ).filter(timing =>
-      if (timing == CreatureEntersArea)
-        webEntrySaveAlreadyResolved(state, targetActor, areaId)
-      else
-        webStartTurnSaveAlreadyResolved(state, targetActor, areaId)
-    )
+  ): BattleState =
     if (not(areaEffectTriggerCanResolve(
       webRestraintHazardActive(state, areaId),
       true,
-      firstPerTimingPerTurnAreaTriggerProfile(
+      onceAcrossQualifiedAreaTriggersProfile(
         Set(CreatureEntersArea, CreatureStartsTurnInArea),
-        resolvedTimings,
+        webSaveAlreadyResolved(state, targetActor, areaId),
       ),
       webRestraintSaveTriggerTiming(triggerIsEntry),
     )))
       state
     else {
-      val marked = markWebSavedThisTurn(state, targetActor, areaId, triggerIsEntry)
+      val marked = markWebSavedThisTurn(state, targetActor, areaId)
       match targetActor {
         | Fighter => { ...marked, fighter: combatantAfterWebRestraintSave(marked, marked.fighter, savingThrowSucceeded, areaId) }
         | Goblin => { ...marked, goblin: combatantAfterWebRestraintSave(marked, marked.goblin, savingThrowSucceeded, areaId) }
       }
     }
-  }
 
   pure def escapeWebRestrained(state: BattleState, targetActor: Actor, checkSucceeded: bool): BattleState =
     if (currentActor(state) != targetActor or not(state.actionAvailable))
