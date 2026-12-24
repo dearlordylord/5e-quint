@@ -99,7 +99,7 @@ describe("Sorcerer 10 rejects a wrong decision, keeps the level-9 sheet, and acc
         code: "duplicateSorcererMetamagicOption",
         optionId: levelEightMetamagicOptions[0],
       },
-      creationCode: "duplicateChoice",
+      creationCode: "invalidChoice",
     },
     {
       gain: "one Metamagic option",
