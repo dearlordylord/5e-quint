@@ -23,6 +23,11 @@
   distance went on. The true facts now end the Reaction with no attack, it stays
   unspent, and the battle goes on. The attack's target question says so with the
   new `attack.endsReactionIfImpossible`.
+- Fixed: a battle could get stuck when a readied spell was released and its target
+  was out of range or behind Total Cover. The true facts now end the release: the
+  Reaction stays unspent, the spell stays readied with its Concentration, and the
+  target's question says so with the new `endsReactionIfImpossible` in
+  `spellTargetSpatialFactRequest` or `spellObjectTargetSpatialFactRequest`.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.

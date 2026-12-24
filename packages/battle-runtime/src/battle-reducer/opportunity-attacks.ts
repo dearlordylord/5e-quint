@@ -802,7 +802,7 @@ function reactionAttackTargetRefusal(
   return issue.tag === "attackCannotBeMade" &&
     reactionAttackAsksForDistance(subject) &&
     attackRoll == null
-    ? { ...refusal, reactionAttackCannotBeMade: true }
+    ? { ...refusal, reactionCannotReachTarget: true }
     : refusal;
 }
 
