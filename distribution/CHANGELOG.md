@@ -23,6 +23,11 @@
   distance went on. The true facts now end the Reaction with no attack, it stays
   unspent, and the battle goes on. The attack's target question says so with the
   new `attack.endsReactionIfImpossible`.
+- Fixed: a battle could get stuck when a readied spell was released and its target
+  was out of range or behind Total Cover. The true facts now end the release: the
+  Reaction stays unspent, the spell stays readied with its Concentration, and the
+  target's question says so with the new `endsReactionIfImpossible` in
+  `spellTargetSpatialFactRequest` or `spellObjectTargetSpatialFactRequest`.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.
@@ -111,6 +116,26 @@
   Shape form doesn't offer it yet. The Unarmed Strike in the battle init can have
   `alternateDamageType: "force"`. The grant kind is
   `grant_unarmed_strike_damage_type_choice`.
+- Fixed: a Warlock created at level 7 or 8 now chooses its 6 Eldritch
+  Invocations and can gain a level. Before, it got none, and every level gain
+  was refused. Creation at any level offers every invocation whose
+  prerequisites the Warlock can meet, such as Devil's Sight from level 2. An
+  option that needs another invocation says so, as in "Thirsting Blade
+  (requires Pact of the Blade)". An answer without the needed invocation is
+  refused, and the question stays open. From level 2 the question comes after
+  the cantrips and offers Agonizing Blast, Eldritch Spear and Repelling Blast
+  once per known cantrip that fits, as in "Agonizing Blast (Eldritch Blast)"
+  (`agonizing_blast:eldritch_blast`), so that each can be chosen again for
+  another cantrip. Lessons of the First Ones still comes only with a level
+  gain, because the effect of its Origin feat isn't supported. In the SDK,
+  `CREATION_ELDRITCH_INVOCATION_OPTIONS` replaces
+  `LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS` with another meaning: no longer the
+  five invocations without a prerequisite, but every invocation that creation
+  offers at some Warlock level, so check `prerequisites` before you use one.
+  `eldritchInvocationCreationChoiceOptions` replaces
+  `levelOneEldritchInvocationChoiceOptions`; it takes the unit library, the
+  Warlock level and the known Warlock cantrips and returns the options of the
+  creation question.
 - While a battle with a spellcasting monster waits for an answer, `end_turn`,
   `end_battle` and `list_characters` give their ordinary answers again, no
   longer "MCP operation output projection failed."

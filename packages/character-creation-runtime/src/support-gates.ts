@@ -78,7 +78,6 @@ import {
   WIDTH_CLASS_WIZARD_UNIT_ID,
   abilityScoreIncreaseChoiceOptionIds,
 } from "./phase1-manifest.ts";
-import { LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS } from "./eldritch-invocations.ts";
 import { SORCERER_METAMAGIC_OPTION_IDS } from "@dnd/surface/surface/schema";
 import type {
   CharacterAlignment,
@@ -182,7 +181,7 @@ const CLASS_LEVEL_FRONTIERS = [
   },
   {
     classUnitId: authoredUnitId(SRD_CLERIC_CLASS_UNIT_ID),
-    throughClassLevel: characterClassLevel(8),
+    throughClassLevel: characterClassLevel(10),
   },
   {
     classUnitId: authoredUnitId(SRD_DRUID_CLASS_UNIT_ID),
@@ -398,8 +397,6 @@ export const CHARACTER_CREATION_SUPPORT_PROFILE = {
       SUPPORTED_SKILL_PROFICIENCY_OPTION_IDS,
     [ROGUE_MULTICLASS_SKILL_PROFICIENCY_CHOICE_KEY]:
       SUPPORTED_SKILL_PROFICIENCY_OPTION_IDS,
-    [ELDRITCH_INVOCATIONS_CHOICE_KEY]:
-      LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS.map((option) => option.optionId),
     [SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY]: SORCERER_METAMAGIC_OPTION_IDS.map(
       creationChoiceOptionId,
     ),
@@ -530,6 +527,7 @@ const SUPPORTED_ALL_UNIT_CHOICE_KEYS = [
   ELVEN_LINEAGE_CHOICE_KEY,
   FIENDISH_LEGACY_CHOICE_KEY,
   SPECIES_LINEAGE_SPELLCASTING_ABILITY_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
 ] as const satisfies readonly UnitChoiceKey[];
 
 const SUPPORTED_ALL_UNIT_CHOICE_KEY_SET: ReadonlySet<UnitChoiceKey> = new Set(

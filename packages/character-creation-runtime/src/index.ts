@@ -215,10 +215,10 @@ export { type SurfaceLanguageIdIssue } from "./language-codecs.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.class-feature-source-fact-projection
 
 export {
-  LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS,
+  CREATION_ELDRITCH_INVOCATION_OPTIONS,
   SRD_ELDRITCH_INVOCATION_OPTIONS,
+  eldritchInvocationCreationChoiceOptions,
   knownWarlockCantripSatisfiesEldritchInvocationRule,
-  levelOneEldritchInvocationChoiceOptions,
   type EldritchInvocationOption,
   type EldritchInvocationPrerequisite,
 } from "./eldritch-invocations.ts";

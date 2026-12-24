@@ -2,10 +2,12 @@ import {
   createCharacterDraft,
   creationHoleId,
   discoverCreationHoles,
+  fillCreationHoles,
   creationChoiceOptionId,
   exactChoiceCardinality,
   boundedChoiceCardinality,
 } from "@dnd/character-creation-runtime";
+import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
 import { Match, Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { createMcpPlaySessionRoot } from "./composition-root.ts";
@@ -62,19 +64,25 @@ describe("creation input guidance", () => {
       )({
         kind: "progression",
         holeId: hole.holeId,
-        classPath: Array.from({ length: levels }, () => "class_fighter"),
+        classPath: Array.from(
+          { length: levels },
+          () => classLevelFrontiers[0]?.classUnitId,
+        ),
       }).valid;
     };
     const { classLevelFrontiers } = hole.capabilities;
-    const warlockAndFighter = classLevelFrontiers.filter(({ classUnitId }) =>
-      ["class_warlock", "class_fighter"].some((id) => id === classUnitId),
-    );
+    // Limits of the test's own, so that a class gaining levels doesn't matter.
+    const levelsEightAndTen = classLevelFrontiers
+      .slice(0, 2)
+      .map((frontier, index) => ({
+        ...frontier,
+        throughClassLevel: characterClassLevel(index === 0 ? 8 : 10),
+      }));
 
     expect(acceptsLevels(classLevelFrontiers, 20)).toBe(true);
     expect(acceptsLevels(classLevelFrontiers, 21)).toBe(false);
-    // Warlock 8 / Fighter 10.
-    expect(acceptsLevels(warlockAndFighter, 18)).toBe(true);
-    expect(acceptsLevels(warlockAndFighter, 19)).toBe(false);
+    expect(acceptsLevels(levelsEightAndTen, 18)).toBe(true);
+    expect(acceptsLevels(levelsEightAndTen, 19)).toBe(false);
   });
 
   test("empty option sets distinguish optional and impossible choices", () => {
@@ -148,6 +156,39 @@ describe("creation input guidance", () => {
         optionIds: ["synthetic-first", "synthetic-first"],
       }).valid,
     ).toBe(false);
+  });
+  test("the Eldritch Invocations question says which invocation it leaves out", () => {
+    const { unitLibrary } = createMcpPlaySessionRoot();
+    const draft = createCharacterDraft({ unitLibrary });
+    const progression = discoverCreationHoles({ draft, unitLibrary }).find(
+      (hole) => hole.kind === "progression",
+    );
+    if (progression === undefined)
+      throw new Error("Expected a progression hole.");
+    const { holes } = fillCreationHoles({
+      draft,
+      unitLibrary,
+      expectedRevision: draft.revision,
+      fills: [
+        {
+          kind: "progression",
+          holeId: progression.holeId,
+          classPath: [unitId("class_warlock")],
+        },
+      ],
+    });
+
+    expect(
+      creationInputGuidance(holes).filter(({ instructions }) =>
+        instructions.includes(
+          "Lessons of the First Ones (Warlock level 2+) isn't offered",
+        ),
+      ),
+    ).toEqual([
+      expect.objectContaining({
+        holeId: expect.stringContaining("eldritch_invocations"),
+      }),
+    ]);
   });
   test("current choices publish complete decoder-compatible fill contracts on every continuation", () => {
     const root = createMcpPlaySessionRoot();

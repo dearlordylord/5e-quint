@@ -222,6 +222,22 @@ for (const actor of ["character", "statBlock"] as const) {
           expect(root.sessionStore.snapshot()).toEqual(before);
         }
       }
+      // A chosen Reaction attack takes the true distance also where it can't reach.
+      const [reaction] = battleInputGuidance({
+        ...hole,
+        attack: { ...hole.attack, endsReactionIfImpossible: true },
+      });
+      expect(
+        createDraft2020JsonSchemaValidator().getValidator(
+          requireJsonSchema(reaction?.fillSchema, "chosen Reaction attack"),
+        )({
+          ...fill,
+          spatialFacts: [
+            { ...fact, distanceFeet: movementFeet(maximum + 1) },
+            ...proximity,
+          ],
+        }).valid,
+      ).toBe(true);
       const selectionChange =
         "statBlockDamageSelection" in fact
           ? { statBlockDamageSelection: [] }

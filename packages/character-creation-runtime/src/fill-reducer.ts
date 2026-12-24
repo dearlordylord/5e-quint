@@ -18,6 +18,7 @@ import {
   type CharacterProgressionEntry,
 } from "./character-progression-types.ts";
 import { discoverCreationHoles, sameCreationHoleSource } from "./discovery.ts";
+import { invocationsMissingRequiredInvocation } from "./eldritch-invocations.ts";
 import { finalizeCharacterDraft } from "./finalization.ts";
 import {
   parseBackgroundAbilityScoreIncreaseOptionId,
@@ -31,6 +32,7 @@ import {
 } from "./support-gates.ts";
 import {
   BACKGROUND_ABILITY_SCORE_INCREASE_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
   EQUIPMENT_PURCHASE_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import {
@@ -340,11 +342,32 @@ export function choiceFillIssues(
     supportProfile,
   );
   return unsupportedOptionId == null
-    ? cardinalityIssues
+    ? [
+        ...cardinalityIssues,
+        ...missingRequiredInvocationIssues(fill, fillIndex, hole),
+      ]
     : [
         ...cardinalityIssues,
         unsupportedChoiceIssue(fill, fillIndex, unsupportedOptionId),
       ];
+}
+
+function missingRequiredInvocationIssues(
+  fill: ChoiceFill,
+  fillIndex: FillIndex,
+  hole: ChoiceCreationHole,
+): readonly CreationFillIssue[] {
+  if (
+    hole.source.tag !== "unitChoice" ||
+    hole.source.choiceKey !== ELDRITCH_INVOCATIONS_CHOICE_KEY
+  )
+    return [];
+  return invocationsMissingRequiredInvocation(fill.optionIds).map(
+    ({ optionId, label, requiredLabel }) => ({
+      ...invalidChoiceIssue(fill, fillIndex, optionId),
+      message: `${label} requires ${requiredLabel}, which isn't among the chosen invocations.`,
+    }),
+  );
 }
 
 type ChoiceFill = Extract<CreationFill, { readonly kind: "choice" }>;
