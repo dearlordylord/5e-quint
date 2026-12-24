@@ -562,8 +562,9 @@ import unitPeer560 from "../../../content/wizard_memorize_spell.json";
 import unitPeer561 from "../../../content/wizard_potent_cantrip.json";
 import unitPeer562 from "../../../content/wizard_ritual_adept.json";
 import unitPeer563 from "../../../content/wizard_scholar.json";
-import unitPeer564 from "../../../content/word_of_recall.json";
-import unitPeer565 from "../../../content/zone_of_truth.json";
+import unitPeer564 from "../../../content/wizard_sculpt_spells.json";
+import unitPeer565 from "../../../content/word_of_recall.json";
+import unitPeer566 from "../../../content/zone_of_truth.json";
 
 // Generated from the ordered SRD Unit publication membership and canonical strict JSON peers.
 // Regenerate with pnpm generate:surface-unit-aggregate.
@@ -729,6 +730,7 @@ export const srdUnitAggregateInputs = [
   unitPeer558,
   unitPeer559,
   unitPeer561,
+  unitPeer564,
   unitPeer165,
   unitPeer166,
   unitPeer167,
@@ -838,7 +840,7 @@ export const srdUnitAggregateInputs = [
   unitPeer501,
   unitPeer514,
   unitPeer555,
-  unitPeer564,
+  unitPeer565,
   unitPeer1,
   unitPeer0,
   unitPeer2,
@@ -1024,7 +1026,7 @@ export const srdUnitAggregateInputs = [
   unitPeer498,
   unitPeer485,
   unitPeer486,
-  unitPeer565,
+  unitPeer566,
   unitPeer492,
   unitPeer497,
   unitPeer152,

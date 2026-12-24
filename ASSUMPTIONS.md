@@ -2239,3 +2239,27 @@ remains; its caster may be nowhere near.
 
 [Hold](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).
+
+## A164: Sculpt Spells counts the level a spell is cast at, and the table says whom the caster sees
+
+**Assumption:** Sculpt Spells protects up to 1 plus the level the spell is
+cast at: Burning Hands cast with a level 2 slot protects up to 3 creatures.
+The caster may choose none. The choice comes before the save, with the
+casting's own save on a spell that makes several creatures save; a chosen
+creature must be one the save outcome then names as affected, and it
+succeeds without rolling. The runtime has no sight check, so the table
+offers only creatures the caster can see, as it does for Careful Spell. A
+lasting spell's later saves and a single-target save offer no choice yet. A
+creature that Careful Spell and Sculpt Spells both protect is protected once.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Sculpt Spells":
+"you can choose a number of them equal to 1 plus the spell's level."
+`.references/srd-5.2.1/spells.md`, "Using a Higher-Level Spell Slot": "When a
+spellcaster casts a spell using a slot that is of a higher level than the
+spell, the spell takes on the higher level for that casting." So "the
+spell's level" is the cast level. The feature says "When you cast", and
+doesn't say whether the protection reaches saves a lasting spell asks on
+later turns.
+
+[Choice](packages/battle-runtime/src/battle-reducer/spell-save-protected-creatures.ts) ·
+[Save](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts).

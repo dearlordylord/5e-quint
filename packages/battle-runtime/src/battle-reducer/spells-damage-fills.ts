@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
@@ -1268,13 +1269,28 @@ export function spellSavingThrowOutcomeHoleId(
  * The save-affecting Metamagic its caster selected for one cast: Careful
  * Spell's protected targets (none without Careful Spell) and Heightened
  * Spell's target. A cast can use both when it may use two Metamagic options.
+ * A caster feature can protect creatures from the same save too (Sculpt
+ * Spells); a creature both protect is protected once.
  */
 export type SaveMetamagicSelections = {
   readonly carefulSpellProtectedTargetIds:
     | readonly []
     | ReadonlyNonEmptyArray<CombatantId>;
   readonly heightenedSpellTargetId: CombatantId | undefined;
+  readonly featureProtectedTargetIds?: ReadonlyNonEmptyArray<CombatantId>;
 };
+
+/** The creatures that succeed on the cast's save without rolling. */
+export function saveProtectedTargetIds(
+  selections: SaveMetamagicSelections,
+): readonly CombatantId[] {
+  return [
+    ...new Set([
+      ...selections.carefulSpellProtectedTargetIds,
+      ...(selections.featureProtectedTargetIds ?? []),
+    ]),
+  ];
+}
 
 /** A cast with no save-affecting Metamagic, or a save no Metamagic reaches. */
 export const NO_SAVE_METAMAGIC_SELECTIONS: SaveMetamagicSelections = {
@@ -1293,8 +1309,7 @@ function saveMetamagicProcedureSources(
     rollModes: heightenedRollModeProjections(
       metamagicSelections.heightenedSpellTargetId,
     ),
-    automaticSuccessTargetIds:
-      metamagicSelections.carefulSpellProtectedTargetIds,
+    automaticSuccessTargetIds: saveProtectedTargetIds(metamagicSelections),
   };
 }
 
@@ -2609,12 +2624,12 @@ export function saveGateDamageResultForOutcome(
     { readonly procedure: "saveGatedDamage" }
   >,
   savingThrowSucceeded: boolean,
-  carefulSpellProtectedTargetIds: readonly CombatantId[] = [],
+  protectedTargetIds: readonly CombatantId[] = [],
 ): SaveDamageResult {
   if (
     savingThrowSucceeded &&
     invocation.successDamage === "half" &&
-    carefulSpellProtectedTargetIds.includes(targetId)
+    protectedTargetIds.includes(targetId)
   ) {
     return "none";
   }

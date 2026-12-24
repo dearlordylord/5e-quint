@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 582,
-      "numerator": 479,
+      "denominator": 583,
+      "numerator": 480,
       "percent": "82.3%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 670,
-      "numerator": 566,
+      "denominator": 671,
+      "numerator": 567,
       "percent": "84.5%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 567
+      "value": 568
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 303,
@@ -143,29 +143,29 @@
       "percent": "86.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 567,
-      "numerator": 567,
+      "denominator": 568,
+      "numerator": 568,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 230,
-      "numerator": 225,
+      "denominator": 231,
+      "numerator": 226,
       "percent": "97.8%"
     },
     "qntProofCoverage": {
-      "denominator": 230,
-      "numerator": 219,
+      "denominator": 231,
+      "numerator": 220,
       "percent": "95.2%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 276,
+      "denominator": 277,
       "numerator": 251,
-      "percent": "90.9%"
+      "percent": "90.6%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 276,
+      "denominator": 277,
       "numerator": 274,
-      "percent": "99.3%"
+      "percent": "98.9%"
     },
     "rulesKernelSupportedUnitCoverage": {
       "denominator": 289,
@@ -173,13 +173,13 @@
       "percent": "83.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 230,
-      "numerator": 225,
+      "denominator": 231,
+      "numerator": 226,
       "percent": "97.8%"
     },
     "runtimeParityCoverage": {
-      "denominator": 230,
-      "numerator": 225,
+      "denominator": 231,
+      "numerator": 226,
       "percent": "97.8%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "81.9%"
     },
     "supportedProfileCoverage": {
-      "denominator": 480,
+      "denominator": 481,
       "numerator": 303,
-      "percent": "63.1%"
+      "percent": "63%"
     }
   },
   "profiles": [
@@ -10419,19 +10419,50 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.spell-save-protected-creatures",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-queries.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-save-protected-creatures.ts",
+        "packages/battle-runtime/src/battle-reducer/saving-throw-metamagic-holes.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts"
+      ],
+      "sourceBoundary": "Battle Unit admission reads the authored Surface spell_save_protected_creatures shape (a spell school filter and a count of 1 plus the spell's level) without authored-identity dispatch. When the caster casts a multi-target save spell of that school, the runtime asks before the save for none or up to 1 plus the cast level of the other combatants, rejects the caster, repeats and too many, and then requires each chosen creature to be one the save outcome names as affected and to succeed without rolling. Chosen creatures take no damage where a success halves it; the list merges with Careful Spell's protected targets without counting a creature twice. The table rules which creatures the caster sees and which the spell affects (ASSUMPTIONS A164).",
+      "taskRefs": [
+        "L6-WIZARD-SCULPT-SPELLS-QNT",
+        "L6-WIZARD-SCULPT-SPELLS"
+      ],
+      "title": "Unit feature protects chosen creatures from the save of a spell of its school: they succeed without rolling and take no half damage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sculpt-spells-runtime.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 276,
+        "denominator": 277,
         "numerator": 251,
-        "percent": "90.9%"
+        "percent": "90.6%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 276,
+        "denominator": 277,
         "numerator": 274,
-        "percent": "99.3%"
+        "percent": "98.9%"
       }
     },
     "profileKinds": [
@@ -15225,6 +15256,15 @@
         "profileKind": "spell-invocation",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt"
+        ]
+      },
+      {
+        "joinStatus": "unmapped",
+        "obligations": [],
+        "profileId": "unit-feature.spell-save-protected-creatures",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt"
         ]
       }
     ],
@@ -30113,6 +30153,22 @@
         "spell.invocation-restraining-area-save-damage"
       ],
       "taskId": "SPELLS-L4-BLACK-TENTACLES"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model lets the caster protect none or up to 1 plus the cast level of the other creatures a spell of the feature's school affects, rejects the caster, unaffected or repeated creatures and other schools, makes a protected creature succeed, and turns its half damage into none.",
+      "profileIds": [
+        "unit-feature.spell-save-protected-creatures"
+      ],
+      "taskId": "L6-WIZARD-SCULPT-SPELLS-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Sculpt Spells from its Surface record, offer the protected-creature choice on Burning Hands at levels 1 and 2 with 0 to 1 plus the cast level, make the chosen ally succeed without rolling and take no damage while the others take half or full damage, accept an empty choice, reject too many, repeated, caster, unaffected and rolled-save choices, and offer and accept nothing for a spell of another school or a Wizard without the feature.",
+      "profileIds": [
+        "unit-feature.spell-save-protected-creatures"
+      ],
+      "taskId": "L6-WIZARD-SCULPT-SPELLS"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -30173,12 +30229,12 @@
         "unsupportedOrOtherUnits": 71
       },
       {
-        "executableUnitDenominator": 150,
-        "installedUnitDenominator": 150,
+        "executableUnitDenominator": 151,
+        "installedUnitDenominator": 151,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 220,
-        "profileSubsetSupportedUnits": 13,
+        "profileFactDenominator": 221,
+        "profileSubsetSupportedUnits": 14,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
         "selectedIdentityReplayGapUnits": 6,
@@ -41715,6 +41771,95 @@
       ],
       "sourceRecordPath": "packages/surface/content/wizard_potent_cantrip.json",
       "unitId": "wizard_potent_cantrip"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime spell save protected-creatures owner plus table sight and area owners",
+          "reason": "The runtime owns the feature's admission, the school filter, the count at the cast level, the choice, the automatic success and the damage. Which creatures the caster sees and which the spell affects remain table-reported facts, as for Careful Spell."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "future persistent-area and single-target save owners",
+              "reason": "The choice is asked with the casting's own save on multi-target save procedures; later saves of a lasting spell and single-target saves offer no protected-creature choice yet."
+            },
+            "mechanic": "protection from saves a spell asks after its casting turn (a lasting area's later saves) and from single-target save spells"
+          }
+        ],
+        "profileIds": [
+          "unit-feature.spell-save-protected-creatures"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Sculpt Spells runtime owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Evoker grants Sculpt Spells as a level-6 subclass feature Unit",
+          "battle Unit support admits the Surface spell_save_protected_creatures mechanics as a typed school filter and a 1-plus-spell-level count, without authored-identity dispatch",
+          "an Evocation spell cast through the save-gated procedures that already take Careful Spell's protected targets asks, before its save, for none or up to 1 plus its cast level of the other combatants",
+          "each chosen creature must be one the save outcome names as affected, succeeds without rolling, and takes no damage where a success halves the damage",
+          "the caster, repeated creatures, too many creatures, unaffected creatures, a rolled save for a chosen creature, a spell of another school and a caster without the feature are rejected",
+          "the chosen creatures join Careful Spell's protected targets without counting a creature twice"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/sculpt-spells-runtime.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "L6-WIZARD-SCULPT-SPELLS"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.spell-save-protected-creatures",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-queries.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-save-protected-creatures.ts",
+            "packages/battle-runtime/src/battle-reducer/saving-throw-metamagic-holes.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts"
+          ],
+          "sourceBoundary": "Battle Unit admission reads the authored Surface spell_save_protected_creatures shape (a spell school filter and a count of 1 plus the spell's level) without authored-identity dispatch. When the caster casts a multi-target save spell of that school, the runtime asks before the save for none or up to 1 plus the cast level of the other combatants, rejects the caster, repeats and too many, and then requires each chosen creature to be one the save outcome names as affected and to succeed without rolling. Chosen creatures take no damage where a success halves it; the list merges with Careful Spell's protected targets without counting a creature twice. The table rules which creatures the caster sees and which the spell affects (ASSUMPTIONS A164).",
+          "taskRefs": [
+            "L6-WIZARD-SCULPT-SPELLS-QNT",
+            "L6-WIZARD-SCULPT-SPELLS"
+          ],
+          "title": "Unit feature protects chosen creatures from the save of a spell of its school: they succeed without rolling and take no half damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sculpt-spells-runtime.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/wizard_sculpt_spells.json",
+      "unitId": "wizard_sculpt_spells"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

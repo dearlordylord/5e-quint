@@ -613,6 +613,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-preserve-life-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-open-hand-technique-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-remarkable-athlete-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rogue-steady-aim-core.qnt",
@@ -15753,6 +15754,18 @@
       "role": "proof-only"
     },
     {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt carries shared rule-core facts for unit-feature.spell-save-protected-creatures without importing authored Unit catalog rows or battle-runtime reducers.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core-examples.qnt is proof/example evidence for the shared rule-core facts of unit-feature.spell-save-protected-creatures.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
       "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt carries shared rule-core facts for unit-feature.class-cantrip-damage-modifier without importing authored Unit catalog rows or battle-runtime reducers.",
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt",
@@ -21209,6 +21222,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-studied-attacks-core.qnt",
       "role": "semantic-core"
     },
@@ -22432,6 +22455,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-preserve-life-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-open-hand-technique-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-remarkable-athlete-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rogue-steady-aim-core-examples.qnt",
@@ -22472,6 +22496,7 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-preserve-life-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-open-hand-technique-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-potent-cantrip-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-class-cantrip-damage-modifier-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-remarkable-athlete-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-rogue-steady-aim-core.qnt",
@@ -28915,6 +28940,7 @@
     "unit-feature.self-restoration-end-turn",
     "unit-feature.spell-concentration-damage-protection",
     "unit-feature.spell-damage-roll-ability-modifier",
+    "unit-feature.spell-save-protected-creatures",
     "unit-feature.spell-slot-feature-use-exchange",
     "unit-feature.spell-slot-healing-caster-recovery",
     "unit-feature.spell-slot-healing-modifier",

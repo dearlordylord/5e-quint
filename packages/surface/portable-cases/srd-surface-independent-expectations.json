@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "85f55ad52baf9068f3e4b42a63fcdba554827a21cd25107b852675517e1ea209",
+  "schemaSha256": "a1eb47f5f068a1b0026599df08057e8ab8ea50e04d7e58f7c1d5969f4ed62a8b",
   "dependencyContractSha256": "9e11b752c04ae817f79809c841fee2469b111b167ed5224add770563fb8cb694",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "6709fbaa4df012ea17e7765f49fd7a2bf7b14c6b638368e3156496f39d78bf2d",
+      "inputSha256": "8e8584395e7487b50d48686d0622931ef6ee0aa66d1948ced867ab089467a78e",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "e76cc0a094a4dcc1f74e9e2f7d4a3033272e34468a79c98d988bb7553dbf8f18",
+      "inputSha256": "e48beec942476757f5dde2a0b8b16944a70660d466fb1e50b594c08a806c6343",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -1312,6 +1312,13 @@
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[27].featureGrants[2].unitId",
+            "targetKind": "unit",
+            "targetId": "wizard_sculpt_spells",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[27].featureGrants[3].unitId",
             "targetKind": "unit",
             "targetId": "wizard_empowered_evocation",
             "relation": "unit-reference"
