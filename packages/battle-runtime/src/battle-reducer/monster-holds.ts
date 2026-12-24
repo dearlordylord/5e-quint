@@ -4,6 +4,8 @@
 // does: one attached to it (ASSUMPTIONS A154), or one smothering it in a
 // grapple (ASSUMPTIONS A158). When a hold ends without anyone ending it is
 // here too.
+import { NonNegativeInteger } from "@dnd/shared/types";
+
 import type {
   AttachedMonsterActiveEffect,
   BattleActiveEffect,
@@ -23,7 +25,7 @@ import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { isAttachedMonsterEffect } from "./attachments.ts";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
-import { exhaustionLevelAfterLosing } from "./exhaustion.ts";
+import { reducedExhaustionLevel } from "./exhaustion.ts";
 
 type MonsterHoldEffect = (
   | AttachedMonsterActiveEffect
@@ -89,7 +91,10 @@ export function battleWithSmotheredCreature(input: {
       kind: "smotheringGrapple",
       sourceProcedureRef: attack.procedureRef,
       sourceCombatantId: input.attackerId,
-      covering: { condition: smothering.condition, exhaustionLevelsGained: 0 },
+      covering: {
+        condition: smothering.condition,
+        exhaustionLevelsGained: NonNegativeInteger(0),
+      },
       turnStartDamage: smothering.turnStartDamage,
       expiresAt: { kind: "untilGrappleEnds" },
     },
@@ -130,7 +135,9 @@ export function withExhaustionLevelsGained(
     ...effect,
     covering: {
       ...covering,
-      exhaustionLevelsGained: covering.exhaustionLevelsGained + levels,
+      exhaustionLevelsGained: NonNegativeInteger(
+        covering.exhaustionLevelsGained + levels,
+      ),
     },
   };
 }
@@ -160,15 +167,13 @@ function creatureWithoutMonsterHold(
   const activeEffects = host.activeEffects.filter(
     ({ effectRef }) => effectRef !== ended.effectRef,
   );
-  const gained = ended.covering?.exhaustionLevelsGained ?? 0;
+  const gained =
+    ended.covering?.exhaustionLevelsGained ?? NonNegativeInteger(0);
   const stillCovering = activeEffects.find(isCoveringEffect);
   return stillCovering === undefined
     ? {
         ...host,
-        exhaustionLevel: exhaustionLevelAfterLosing(
-          host.exhaustionLevel,
-          gained,
-        ),
+        exhaustionLevel: reducedExhaustionLevel(host.exhaustionLevel, gained),
         activeEffects,
       }
     : {

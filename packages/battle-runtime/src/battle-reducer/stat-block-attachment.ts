@@ -8,6 +8,7 @@ import {
   d20TestRollMode,
   type AttackRollResult,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { NonNegativeInteger } from "@dnd/shared/types";
 import type { AttachedMonsterActiveEffect } from "../active-effect/types.ts";
 import type {
   StatBlockAttackActionOption,
@@ -84,7 +85,10 @@ function coveringByHit(
   return covering !== undefined &&
     d20TestRollMode(attackRoll.d20TestRoll) === "advantage" &&
     targetSizeAllows(state, target, covering.targetSizePredicate)
-    ? { condition: covering.condition, exhaustionLevelsGained: 0 }
+    ? {
+        condition: covering.condition,
+        exhaustionLevelsGained: NonNegativeInteger(0),
+      }
     : undefined;
 }
 
