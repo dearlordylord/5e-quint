@@ -3840,7 +3840,6 @@ export function resolveSavingThrowOutcomes(
     targetId,
     targetListIds,
     metamagicSelections,
-    options = {},
   } = input;
 
   const outcomes = value.outcomes;
