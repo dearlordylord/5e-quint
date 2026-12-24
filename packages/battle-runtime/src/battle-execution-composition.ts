@@ -26,6 +26,7 @@ import type {
 } from "./battle-state-execution.ts";
 import { invalidResult } from "./battle-reducer/result-helpers.ts";
 import { battleReducerRouteForResolution } from "./battle-reducer/reducer-route.ts";
+import { battleReducerRouteForInterrupt } from "./battle-reducer/interrupt-route-projection.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import {
   isBattleReadyTriggerReportSubject,
@@ -305,7 +306,7 @@ function resolveComposedBattleInterrupt(
         "No interrupt checkpoint is pending.",
       );
     }
-    return answerActionJournal({
+    const result = answerActionJournal({
       state: input.state,
       subject: pending.subject,
       journal: journalWithWindowAnswer(pending.journal, {
@@ -314,6 +315,16 @@ function resolveComposedBattleInterrupt(
       }),
       battleObserverSenses: input.battleObserverSenses,
     });
+    return result.tag === "invalid" || result.routeEvents !== undefined
+      ? result
+      : {
+          ...result,
+          routeEvents: battleReducerRouteForInterrupt(
+            input.state,
+            input.fill,
+            result,
+          ),
+        };
   }
   const executionRegistry = spellProcedureExecutionRegistry();
   return battleResolutionWithExecutionSnapshot(
