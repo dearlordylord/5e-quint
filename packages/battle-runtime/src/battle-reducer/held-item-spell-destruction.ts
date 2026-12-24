@@ -26,7 +26,7 @@ import {
 import type { BattleId, CombatantId } from "../identity.ts";
 import { battleStateWithObjectCustody } from "./battle-object-lifecycle.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
-import { isCompelledBehaviorFollowUpSubject } from "./compelled-behavior-procedures.ts";
+import { isCompelledBehaviorFollowUpSubject } from "./compelled-behavior-follow-up.ts";
 import { heldItemBattleObjectId } from "./character-effective-loadout.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";

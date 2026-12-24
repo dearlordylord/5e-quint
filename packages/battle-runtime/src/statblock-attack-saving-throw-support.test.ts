@@ -72,12 +72,15 @@ const untilEndTurnSave = (
   },
 });
 /** The Death Dog's Bite, with this condition in its place. */
-const untilTimedSave = (condition: "poisoned" | "charmed"): HitEffect => ({
+const untilTimedSave = (
+  condition: "poisoned" | "charmed",
+  hours = 24,
+): HitEffect => ({
   ...savingThrow,
   onFail: {
     kind: "apply_condition_until_timed_save",
     condition,
-    repeatsSaveEvery: { unit: "hour", amount: PositiveInteger(24) },
+    repeatsSaveEvery: { unit: "hour", amount: hours },
     whileAffected: { longRestKeepsHitPointMaximumReduced: true },
     onSubsequentFailure: {
       hitPointMaximumDecrease: {
@@ -286,6 +289,10 @@ describe("Stat Block saving throw on a hit support", () => {
     [
       "against another condition that outlasts the battle",
       [damage, untilTimedSave("charmed")],
+    ],
+    [
+      "against a condition that it repeats every half hour",
+      [damage, untilTimedSave("poisoned", 0.5)],
     ],
     [
       "against another lasting condition",

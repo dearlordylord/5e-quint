@@ -1486,11 +1486,7 @@ export function saveGatedConditionMechanicsFacts(
   if (phase?.kind !== "save_gate") {
     return { tag: "notRepresented" };
   }
-  if (
-    isSaveGatedDamageRootShape(phase) ||
-    isSaveGatedConditionSiblingShape(phase) ||
-    !isSaveGatedConditionRootShape(phase)
-  ) {
+  if (!isSaveGatedConditionOnlyShape(phase)) {
     return { tag: "notRepresented" };
   }
   const activationSpell: ActivationSpellMechanicsSource = {
@@ -1627,6 +1623,16 @@ function isSensoryConditionChoiceRoot(
       condition.from,
       SENSORY_CONDITION_CHOICE_FAILED_SAVE_CONDITIONS,
     )
+  );
+}
+
+function isSaveGatedConditionOnlyShape(
+  phase: SaveGatePhase,
+): phase is SaveGatedConditionRootPhase {
+  return (
+    !isSaveGatedDamageRootShape(phase) &&
+    !isSaveGatedConditionSiblingShape(phase) &&
+    isSaveGatedConditionRootShape(phase)
   );
 }
 

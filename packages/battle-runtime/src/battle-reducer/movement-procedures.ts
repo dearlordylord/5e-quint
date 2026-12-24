@@ -791,12 +791,7 @@ export function parseBattleMovement(
         ? { crawled: true as const }
         : {}),
       provokedOpportunityAttacks: threats.threats,
-      spendsTurnMovement:
-        mode.kind === "budgetedMovement"
-          ? mode.spendsTurnMovement
-          : mode.kind === "brutalStrikeForcefulBlow"
-            ? false
-            : true,
+      spendsTurnMovement: movementSpendsTurnMovement(mode),
       ...optionalProperty("acrobaticMovement", fill.value.acrobaticMovement),
       ...optionalProperty(
         "areaDifficultTerrain",
@@ -816,6 +811,12 @@ export function parseBattleMovement(
       ),
     },
   };
+}
+
+function movementSpendsTurnMovement(mode: BattleMovementParseMode): boolean {
+  return mode.kind === "budgetedMovement"
+    ? mode.spendsTurnMovement
+    : mode.kind !== "brutalStrikeForcefulBlow";
 }
 
 /** Why the table's route is one the mover can't take, or carry another on. */

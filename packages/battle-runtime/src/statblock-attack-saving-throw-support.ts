@@ -20,7 +20,7 @@ import {
   type ElapsedTimeTicks,
   type SurfaceTimeSpanDurationValue,
 } from "@dnd/shared/elapsed-time";
-import { difficultyClass } from "@dnd/shared/types";
+import { difficultyClass, PositiveInteger } from "@dnd/shared/types";
 import type { CreatureAttackRollMechanics } from "@dnd/surface/surface/types";
 import { Match, Result } from "effect";
 import type {
@@ -70,8 +70,8 @@ function failureIsSupported(
         durationIsSupported(onSecondFailure.duration),
       apply_condition_until_end_turn_save: ({ condition, duration }) =>
         condition === "poisoned" && durationIsSupported(duration),
-      apply_condition_until_timed_save: ({ condition }) =>
-        condition === "poisoned",
+      apply_condition_until_timed_save: ({ condition, repeatsSaveEvery }) =>
+        condition === "poisoned" && durationIsSupported(repeatsSaveEvery),
       receive_wound: ({ duration }) => durationIsSupported(duration),
     }),
   );
@@ -164,7 +164,11 @@ function savingThrowFailure({
           laterSave: {
             ability,
             dc: difficultyClass(dc),
-            comes: { kind: "every" as const, amount, unit },
+            comes: {
+              kind: "every" as const,
+              amount: PositiveInteger(amount),
+              unit,
+            },
             failureHitPointMaximumDecrease:
               onSubsequentFailure.hitPointMaximumDecrease.expr,
           },

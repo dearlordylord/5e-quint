@@ -532,7 +532,7 @@ describe("a Shove answered through a battle saved at each step", () => {
                             effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
                             replacement: failed,
                           },
-                        ],
+                        ] as const,
                       }
                     : {}),
                   failedEffect: { kind: "prone" },
@@ -1120,7 +1120,7 @@ describe("a spell cast at a creature with Sanctuary", () => {
                               d20TestRoll: single(18),
                             },
                           },
-                        ],
+                        ] as const,
                       }
                     : {}),
                 },

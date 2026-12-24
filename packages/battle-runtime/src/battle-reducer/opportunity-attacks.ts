@@ -11,12 +11,11 @@ import {
 } from "../battle-action-options.ts";
 import { spendAmmunitionForAcceptedAttackPendingContinuation } from "../battle-ammunition.ts";
 import { stateWithThrownWeaponReleasedPendingContinuation } from "./thrown-weapon-release.ts";
-import { thrownWeaponLandingIssue } from "./thrown-weapon-attack.ts";
 import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
 import { attackSmothersInsteadOfDamage } from "./stat-block-smothering.ts";
 import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
-import { attackForcedMovementFactIssue } from "./attack-forced-movement-fact.ts";
+import { weaponLandingOrForcedMovementFactIssue } from "./attack-forced-movement-fact.ts";
 // Opportunity attack resolution owns the movement-triggered Reaction procedure.
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
@@ -814,14 +813,12 @@ function reactionAttackTargetSpatialFacts(input: {
     facts,
   );
   if (isSpatialQualificationIssue(enemyProximity)) return enemyProximity;
-  const factIssue =
-    thrownWeaponLandingIssue(input.subject.reactorId, input.attack, facts) ??
-    attackForcedMovementFactIssue(
-      input.subject.reactorId,
-      input.subject.targetId,
-      input.attack,
-      facts,
-    );
+  const factIssue = weaponLandingOrForcedMovementFactIssue(
+    input.subject.reactorId,
+    input.subject.targetId,
+    input.attack,
+    facts,
+  );
   if (factIssue !== null) return { tag: "invalid", message: factIssue };
   return { tag: "ok", facts, enemyProximity, targetAdmission: admission };
 }

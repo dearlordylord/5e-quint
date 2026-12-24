@@ -233,7 +233,7 @@ function savedOutcome(
       d20TestRoll: single(18),
       ...(offered
         ? {
-            d20TestRerolls: [declineReroll],
+            d20TestRerolls: [declineReroll] as const,
           }
         : {}),
     };
@@ -785,31 +785,37 @@ describe("a decided save against Punch and Grab before the attack's damage", () 
               ]),
             triggeredUseDecision: (hole) =>
               triggeredUseDecisionFill(hole, "use"),
-            grappleOutcome: (hole): BattleFill => ({
-              kind: "grappleOutcome",
-              holeId: hole.holeId,
-              value: {
-                succeeded: false,
-                d20TestRoll: single(4),
-                ...(inspiredGoblin &&
-                (hole.bardicInspirationDice !== undefined ||
-                  hole.failedSavingThrowSuccesses !== undefined)
-                  ? {
-                      d20TestAddedDice: [
-                        {
-                          kind: "addDie",
-                          effectKind: BARDIC_INSPIRATION_DIE_EFFECT_KIND,
-                          dieRoll: DieRollResult(1),
-                          succeeded: false,
-                        },
-                      ],
-                    }
-                  : {}),
-                ...(hole.failedSavingThrowSuccesses === undefined
-                  ? {}
-                  : { failedSavingThrowSuccess: { kind: "decline" } }),
-              },
-            }),
+            grappleOutcome: (hole): BattleFill => {
+              if (hole.mode !== "grappleSave")
+                throw new Error("Expected the target's save.");
+              return {
+                kind: "grappleOutcome",
+                holeId: hole.holeId,
+                value: {
+                  succeeded: false,
+                  d20TestRoll: single(4),
+                  ...(inspiredGoblin &&
+                  (hole.bardicInspirationDice !== undefined ||
+                    hole.failedSavingThrowSuccesses !== undefined)
+                    ? {
+                        d20TestAddedDice: [
+                          {
+                            kind: "addDie",
+                            effectKind: BARDIC_INSPIRATION_DIE_EFFECT_KIND,
+                            dieRoll: DieRollResult(1),
+                            succeeded: false,
+                          },
+                        ] as const,
+                      }
+                    : {}),
+                  ...(hole.failedSavingThrowSuccesses === undefined
+                    ? {}
+                    : {
+                        failedSavingThrowSuccess: { kind: "decline" } as const,
+                      }),
+                },
+              };
+            },
             rolledDice: (hole) => damageRollFill(hole, 1),
           }),
           Match.orElse((hole) => {

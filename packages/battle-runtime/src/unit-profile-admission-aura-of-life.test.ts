@@ -21,7 +21,11 @@ import type { CombatantId } from "./identity.ts";
 import { combatantId } from "./identity.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "./effect-execution-ref.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
-import type { BattleActiveEffect, WoundFacts } from "./active-effect/types.ts";
+import type {
+  BattleActiveEffect,
+  WoundActiveEffect,
+  WoundFacts,
+} from "./active-effect/types.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { combatantHasDamageResistance } from "./battle-reducer/damage-helpers.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
@@ -205,7 +209,7 @@ function withAllyEffect(
         >,
         "kind"
       >
-    | ({ readonly kind: "wound" } & WoundFacts),
+    | Pick<WoundActiveEffect, "kind" | "outlivesSource" | keyof WoundFacts>,
 ): BattleState {
   const auraEffect = requireCombatant(state, spellCasterId).activeEffects.find(
     (effect) => effect.kind === "spellEmanationAura",
@@ -325,6 +329,7 @@ describe("Aura of Life at the start of an ally's turn", () => {
       reported(castAuraOfLife(auraOfLifeBattle({ allyHp: 0 })), [allyId]),
       {
         kind: "wound",
+        outlivesSource: true,
         woundKind: "infernal",
         turnStartHitPointLoss: { dice: 1, dieSize: 10 },
         stanchCheck: {
