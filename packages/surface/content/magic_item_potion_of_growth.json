@@ -1,0 +1,39 @@
+{
+  "destruction": {
+    "kind": "permanent_on_empty"
+  },
+  "id": "magic_item_potion_of_growth",
+  "kind": "magic_item",
+  "mechanics": {
+    "activationCost": {
+      "kind": "bonus_action"
+    },
+    "duration": {
+      "kind": "timed",
+      "value": {
+        "amount": 10,
+        "unit": "minute"
+      }
+    },
+    "effects": [
+      {
+        "kind": "effect_of_spell",
+        "modeId": "enlarge",
+        "spellId": "enlarge_reduce"
+      }
+    ],
+    "family": "consumable_effects",
+    "recipient": {
+      "administerRangeFeet": 5,
+      "kind": "drink_or_administer",
+      "requirement": "swallow"
+    }
+  },
+  "name": "Potion of Growth",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "magic-items.md#Potion of Growth"
+  },
+  "rarity": "uncommon",
+  "requiresAttunement": false
+}

@@ -558,7 +558,7 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
     );
     expect(sorceryPointsRemaining(resolved.state)).toBe(resourceCount(2));
     expect(sorcererSpellSlots(resolved.state)).toEqual([
-      { spellLevel: 1, count: 2, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
     ]);
     expect(resolved.routeEvents).toEqual(
       expect.arrayContaining([
@@ -1051,7 +1051,7 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
       resolved.currentTurnResources.quickenedLevelOnePlusSpellCastsThisTurn,
     ).toContain(wizardId);
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 2, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 2, count: 1, expended: 1 },
     ]);
     expect(sorceryPointsRemaining(resolved)).toBe(resourceCount(2));
     expect(resolved.combatants.get(skeletonId)?.hp).toBe(4);
@@ -1790,7 +1790,7 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
     expect(resolved.state.combatants.get(wizardId)?.tempHp).toBe(11);
     expect(sorceryPointsRemaining(resolved.state)).toBe(resourceCount(3));
     expect(sorcererSpellSlots(resolved.state)).toEqual([
-      { spellLevel: 1, count: 2, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
     ]);
     expect(resolved.routeEvents).toEqual(
       expect.arrayContaining([
@@ -1972,7 +1972,7 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
 
     expect(sorceryPointsRemaining(resolved.state)).toBe(resourceCount(3));
     expect(sorcererSpellSlots(resolved.state)).toEqual([
-      { spellLevel: 1, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 1 },
     ]);
     for (const targetId of [wizardId, fighterId, skeletonId, extraTargetId]) {
       expect(
@@ -4650,7 +4650,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: CAREFUL_SPELL_PROTECTED_TARGET_MUST_SUCCEED_MESSAGE,
+      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
     });
     const awaitingDamage = resolveBattleSubject({
       state,

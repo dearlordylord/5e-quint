@@ -82,6 +82,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
       return "runtimeSpellCastingProgress";
     case "reportReadyTrigger":
     case "reportEmanationAuraMembers":
+    case "reportLightExposure":
     case "resolveFallDamageLanding":
     case "resolveGrantedFlightEnd":
     case "resolveMeleeHitRetaliatoryDamage":
@@ -123,6 +124,8 @@ function runtimeCommandSubjectKind(discriminatorValue) {
       return "runtimeSpellSlotForFeatureUseExchange";
     case "activateHeldItemCharge":
       return "runtimeHeldItemChargeActivation";
+    case "rollHeldItemDestruction":
+      return "runtimeHeldItemDestructionRoll";
     case "protectionRelevantEffectSave":
       return "runtimeProtectionSave";
     case "creatureTypeProtectionConditionAttempt":

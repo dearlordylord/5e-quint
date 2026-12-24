@@ -14,6 +14,7 @@ import {
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-moonbeam-movable-zone
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MOONBEAM_MOVABLE_ZONE_LIFECYCLE
 import { describe, expect, test } from "vitest";
+import { POINT_IN_PLAIN_VIEW } from "./call-lightning.test-support.ts";
 import {
   activeDruidWildShapeForm,
   combatantShapeShiftingSuppressed,
@@ -219,7 +220,7 @@ describe("L12G deterministic Moonbeam admission", () => {
     expect(spellHoleInvocation(state, [area])).toEqual(
       expect.objectContaining({
         procedure: "persistentAreaSaveDamage",
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         ability: "con",
         dc: { kind: "caster_spell_save_dc" },
         targeting: {
@@ -1235,6 +1236,25 @@ describe("L12G deterministic Moonbeam admission", () => {
           expect.objectContaining({ kind: "movableZoneRepositionMovement" }),
         ],
       },
+    });
+    expect(
+      resolveBattleSubject({
+        state: casterTurn.state,
+        subject: repositionAct.subject,
+        fills: [
+          {
+            ...moveFill,
+            value: {
+              ...moveFill.value,
+              casterSightFacts: POINT_IN_PLAIN_VIEW,
+            },
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Caster sight facts apply only to an area that moves to a space its caster must see.",
     });
     const resolved = resolveBattleSubject({
       state: casterTurn.state,

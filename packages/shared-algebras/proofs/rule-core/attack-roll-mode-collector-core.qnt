@@ -48,6 +48,25 @@
 // - .references/srd-5.2.1/equipment.md#Properties: Heavy imposes
 //   Disadvantage below Strength 13 for a Melee weapon or Dexterity 13 for a
 //   Ranged weapon. The weapon classification supplies the score to check.
+// - .references/srd-5.2.1/animals.md#Boar, Bloodied Fury: "While Bloodied, the
+//   boar has Advantage on attack rolls." #Giant Boar: "The boar has Advantage
+//   on melee attack rolls while it is Bloodied." Neither names a target, so
+//   both reach an object. rules-glossary.md#Bloodied: "half its Hit Points or
+//   fewer remaining".
+// - .references/srd-5.2.1/monsters-A-Z.md#Sahuagin Warrior, Blood Frenzy:
+//   "Advantage on attack rolls against any creature that doesn't have all its
+//   Hit Points." #Steam Mephit, Blurred Form: "Attack rolls against the mephit
+//   are made with Disadvantage unless the mephit has the Incapacitated
+//   condition."
+// - .references/srd-5.2.1/monsters-A-Z.md#Kobold Warrior, Sunlight
+//   Sensitivity: "While in sunlight, the kobold has Disadvantage on ability
+//   checks and attack rolls." #Cloaker, Light Sensitivity: "While in Bright
+//   Light, the cloaker has Disadvantage on attack rolls." Neither names a
+//   target, so both reach an object. The table reports the light
+//   (ASSUMPTIONS.md A148).
+// - .references/srd-5.2.1/monsters-A-Z.md#Hobgoblin Captain, Aura of
+//   Authority: "the hobgoblin and its allies have Advantage on attack rolls
+//   and saving throws". The Emanation aura core owns who is in the aura.
 //
 // Scope: collect each source that reaches the attack by its target kind,
 // weapon and circumstances. d20TestCircumstanceCore owns the condition,
@@ -317,4 +336,63 @@ module attackRollModeCollectorCore {
 
   pure def collectedAttackRollMode(c: AttackRollCircumstances): D20TestRollMode =
     d20TestRollModeFromSources(collectedAttackRollSources(c))
+
+  // Stat Block traits whose Advantage or Disadvantage a creature's own state
+  // or the light it is in decides. All but the last are the attacker's.
+  type StateRollModeTrait =
+    | AdvantageWhileBloodied({ meleeOnly: bool })
+    | AdvantageAgainstCreatureMissingHitPoints
+    | DisadvantageWhileInLight(TraitLight)
+    | DisadvantageAgainstSelfUnlessIncapacitated
+
+  // The table reports each light on its own: neither is derived from the other.
+  type TraitLight = Sunlight | BrightLight
+
+  type StateRollModeCreature = {
+    traits: Set[StateRollModeTrait],
+    hitPoints: int,
+    hitPointMaximum: int,
+    incapacitated: bool,
+    // The lights the table reports the creature in: none until it reports.
+    inLights: Set[TraitLight],
+    // It is in an active aura that gives its members Advantage on attack rolls.
+    inAttackRollAdvantageAura: bool,
+  }
+
+  pure def isBloodied(creature: StateRollModeCreature): bool =
+    2 * creature.hitPoints <= creature.hitPointMaximum
+
+  // The creature-side facts say nothing when the target is an object.
+  pure def stateTraitAttackRollSources(
+    attacker: StateRollModeCreature,
+    target: StateRollModeCreature,
+    c: AttackRollCircumstances,
+  ): D20TestRollModeSources = {
+    advantage: attacker.inAttackRollAdvantageAura or attacker.traits.exists(trait => match trait {
+      | AdvantageWhileBloodied(rolls) =>
+        isBloodied(attacker) and not(rolls.meleeOnly and c.ranged)
+      | AdvantageAgainstCreatureMissingHitPoints =>
+        c.targetKind == CreatureAttackRollTarget and target.hitPoints < target.hitPointMaximum
+      | DisadvantageWhileInLight(light) => false
+      | DisadvantageAgainstSelfUnlessIncapacitated => false
+    }),
+    disadvantage: attacker.inLights.exists(light => attacker.traits.contains(DisadvantageWhileInLight(light)))
+      or (c.targetKind == CreatureAttackRollTarget
+        and target.traits.contains(DisadvantageAgainstSelfUnlessIncapacitated)
+        and not(target.incapacitated)),
+  }
+
+  // The roll when the creatures' traits join every other source.
+  pure def attackRollModeWithStateTraits(
+    attacker: StateRollModeCreature,
+    target: StateRollModeCreature,
+    c: AttackRollCircumstances,
+  ): D20TestRollMode = {
+    val traits = stateTraitAttackRollSources(attacker, target, c)
+    val others = collectedAttackRollSources(c)
+    d20TestRollModeFromSources({
+      advantage: traits.advantage or others.advantage,
+      disadvantage: traits.disadvantage or others.disadvantage,
+    })
+  }
 }

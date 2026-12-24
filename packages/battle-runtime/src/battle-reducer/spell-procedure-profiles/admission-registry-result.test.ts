@@ -52,7 +52,10 @@ describe("registered contextual spell admission result", () => {
       ...admissionContextForTest(),
       castingSource: spell.castingSource,
       spellCastOptions: [
-        { spellLevel: spellSlotLevel(1), payment: { tag: "slot" } },
+        {
+          spellLevel: spellSlotLevel(1),
+          payment: { tag: "slot", slotPool: "spellcasting" },
+        },
       ],
     });
 

@@ -39,7 +39,7 @@ in  { challengeRating = 0.25
             { name = "Bloodied Fury"
             , description =
                 "While Bloodied, the boar has Advantage on attack rolls."
-            , effectKind = None Text
+            , effectKind = Some "attack_roll_advantage_while_bloodied"
             }
         ]
       }

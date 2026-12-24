@@ -49,7 +49,7 @@ module characterCreationRuntimeSliceTests {
 
   run test_unsupported_mixed_class_path_rejected_atomically = {
     match fillCreationHoles(emptyDraft, 0, [
-      FProgression({ hole: HProgression, classPath: [WizardClassUnit, FighterClassUnit, WizardClassUnit] }),
+      FProgression({ hole: HProgression, classPath: mixedClassPathPastWizardFrontier }),
     ]) {
       | Accepted(_) => assert(false)
       | Rejected(v) =>

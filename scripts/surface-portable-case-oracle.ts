@@ -410,20 +410,46 @@ function hasInvalidChargeActivation(
   return false;
 }
 
+/** Each spell once, over a range of levels the full pool can pay for. */
+function hasInvalidChargeSpellCasting(
+  castings: readonly unknown[],
+  cap: number,
+): boolean {
+  const spellIds = new Set<unknown>();
+  return castings.some((casting) => {
+    if (!isObject(casting) || spellIds.has(casting.spellId)) return true;
+    spellIds.add(casting.spellId);
+    const { castLevels, chargeCost } = casting;
+    if (!isObject(castLevels) || !isObject(chargeCost)) return true;
+    const higherLevels =
+      Number(castLevels.maximum) - Number(castLevels.minimum);
+    const perHigherLevel = chargeCost.perHigherLevel;
+    return (
+      higherLevels < 0 ||
+      (perHigherLevel === undefined) !== (higherLevels === 0) ||
+      Number(chargeCost.atMinimumLevel) +
+        Number(perHigherLevel ?? 0) * higherLevels >
+        cap
+    );
+  });
+}
+
 function hasInvalidItemChargePool(mechanics: unknown): boolean {
-  if (!isObject(mechanics) || mechanics.family !== "shared_charge_pool") {
+  if (!isObject(mechanics)) return false;
+  const { family, pool, activations, castings } = mechanics;
+  if (family !== "shared_charge_pool" && family !== "spellcasting_charge_pool")
     return false;
-  }
-  const { pool, activations } = mechanics;
   if (
     !isObject(pool) ||
     !isObject(pool.cap) ||
-    typeof pool.cap.uses !== "number" ||
-    !Array.isArray(activations)
-  ) {
+    typeof pool.cap.uses !== "number"
+  )
     return true;
-  }
-  return hasInvalidChargeActivation(activations, pool.poolId, pool.cap.uses);
+  const uses = family === "shared_charge_pool" ? activations : castings;
+  if (!Array.isArray(uses)) return true;
+  return family === "shared_charge_pool"
+    ? hasInvalidChargeActivation(uses, pool.poolId, pool.cap.uses)
+    : hasInvalidChargeSpellCasting(uses, pool.cap.uses);
 }
 
 function itemMechanicsPaths(kind: unknown): readonly string[] {

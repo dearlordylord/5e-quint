@@ -518,6 +518,14 @@ export function spellSlotLevel(n: number): SpellSlotLevel {
   );
 }
 
+/**
+ * What gives a Spell Slot: the Spellcasting feature, whose slots all of a
+ * character's Spellcasting classes share, or the Warlock's Pact Magic. Slots of
+ * the same level from the two are spent and recovered apart.
+ */
+export const SpellSlotPool = Schema.Literals(["spellcasting", "pactMagic"]);
+export type SpellSlotPool = typeof SpellSlotPool.Type;
+
 export const ResourceCount = Schema.Number.pipe(
   Schema.check(Schema.isInt(), Schema.isGreaterThanOrEqualTo(0)),
   Schema.brand("ResourceCount"),

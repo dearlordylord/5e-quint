@@ -781,6 +781,55 @@ describe("Character Sheet runtime / resources", () => {
     },
   );
 
+  test("Short Rest restores one Second Wind use and Long Rest restores all", () => {
+    const unitId = authoredUnitId("fighter_second_wind");
+    const spent = requireSuccess(
+      parseCharacterSheet(
+        requireSuccess(
+          retainCharacterSheet({
+            sheet: requireSuccess(
+              rebuildCharacterSheetFixture({
+                characterId: characterSheetId("character:second-wind-rest"),
+                build: buildFor("fighter", 4),
+                currentHp: Hp(20),
+                tempHp: Hp(0),
+                unitLibrary,
+                resourceExpenditures: [
+                  {
+                    tag: "useCountResource",
+                    unitId,
+                    expended: resourceCount(3),
+                  },
+                ],
+              }),
+            ),
+            unitLibrary,
+          }),
+        ),
+        unitLibrary,
+      ),
+    );
+    const secondWind = (sheet: typeof spent) =>
+      requireSuccess(characterSheetResources(sheet, unitLibrary)).find(
+        (resource) =>
+          resource.tag === "useCountResource" && resource.unitId === unitId,
+      );
+    expect(secondWind(spent)).toMatchObject({
+      count: 3,
+      expended: 3,
+      resetCadence: { kind: "partial_short_full_long", shortRestRefill: 1 },
+    });
+    const shortRested = requireSuccess(
+      completeShortRest({ sheet: spent, unitLibrary }),
+    );
+    expect(secondWind(shortRested)).toMatchObject({ count: 3, expended: 2 });
+    const longRested = requireSuccess(
+      completeLongRest({ sheet: shortRested, unitLibrary }),
+    );
+    expect(longRested.resourceExpenditures).toEqual([]);
+    expect(secondWind(longRested)).toMatchObject({ count: 3, expended: 0 });
+  });
+
   test(sorcererFontOfMagicLongRestRecoveryTestName, () => {
     const sorcererBuild = sorcererFontOfMagicBuild();
     expect(characterBuildResources(sorcererBuild, unitLibrary)).toEqual(

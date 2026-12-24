@@ -46,7 +46,7 @@ function savingThrowAutomaticSuccessInstructions(
   return [
     "areaInput" in hole &&
     hole.areaInput?.kind === "stagedConditionAreaMembership"
-      ? "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds and omit it from outcomes."
+      ? "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds. If it does not sleep or has Immunity to the Exhaustion condition, omit it from outcomes. Otherwise give its outcome succeeded true and withoutRoll true, with no d20TestRoll."
       : "Each target in targetAutomaticSuccesses succeeds on this saving throw without rolling. Give its outcome succeeded true and withoutRoll true, with no d20TestRoll.",
   ];
 }

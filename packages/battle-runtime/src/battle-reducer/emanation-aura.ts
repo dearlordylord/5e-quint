@@ -107,6 +107,22 @@ export function emanationAuraMembersEntry(
 }
 
 /**
+ * The battle's aura members without those of one aura: a new casting's aura
+ * has none until the table reports them, whoever an earlier casting's had.
+ */
+export function emanationAuraMembersWithout(
+  state: Pick<BattleState, "emanationAuraMembers">,
+  {
+    originId,
+    auraRef,
+  }: Pick<BattleEmanationAuraMembers, "originId" | "auraRef">,
+): readonly BattleEmanationAuraMembers[] {
+  return state.emanationAuraMembers.filter(
+    (entry) => entry.originId !== originId || entry.auraRef !== auraRef,
+  );
+}
+
+/**
  * The battle's aura members after the table reports the creatures that
  * benefit from an aura: the aura's entry replaced, and each reported creature
  * dropped from every other aura of that feature, since a creature benefits

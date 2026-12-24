@@ -58,7 +58,7 @@ import {
 import { activeDruidWildShapeEffect } from "./druid-wild-shape.ts";
 import { activationCostIsPayable } from "./activation-alternate-cost.ts";
 import { ongoingFeatureSetAsideByWildShape } from "./creature-state-queries.ts";
-import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
+import { combatantIsBloodied } from "./hit-point-maximum.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
 import {
   OTHER_MAGICAL_EFFECT_SOURCE,
@@ -347,10 +347,8 @@ function magicActionAreaSaveDamageHealingActs(
   state: BattleState,
   actor: CharacterBattleCreatureState,
 ): readonly BattleActDiscoveryCandidate[] {
-  const spellSaveDc = spellSaveDcForCaster(state, actor.combatantId);
   if (
     !canSpendAction(state.currentTurnResources, "magic") ||
-    spellSaveDc === null ||
     combatantInsideActiveMagicSuppressionEmanation(state, actor.combatantId)
   ) {
     return [];
@@ -370,7 +368,14 @@ function magicActionAreaSaveDamageHealingActs(
           candidate.resourcePoolRef ===
           unitFeature.damageHealing.spends.resourcePoolRef,
       );
-      return resource !== undefined && resourceHasUsesRemaining(resource)
+      const spellSaveDc = spellSaveDcForCaster(
+        state,
+        actor.combatantId,
+        procedureRef,
+      );
+      return spellSaveDc !== null &&
+        resource !== undefined &&
+        resourceHasUsesRemaining(resource)
         ? [
             {
               subject: {
@@ -397,10 +402,8 @@ function magicActionSaveGatedConditionActs(
   actor: CharacterBattleCreatureState,
   battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
-  const spellSaveDc = spellSaveDcForCaster(state, actor.combatantId);
   if (
     !canSpendAction(state.currentTurnResources, "magic") ||
-    spellSaveDc === null ||
     combatantInsideActiveMagicSuppressionEmanation(state, actor.combatantId)
   ) {
     return [];
@@ -427,7 +430,13 @@ function magicActionSaveGatedConditionActs(
         unitFeature,
         battleObserverSenses,
       );
-      return resource !== undefined &&
+      const spellSaveDc = spellSaveDcForCaster(
+        state,
+        actor.combatantId,
+        procedureRef,
+      );
+      return spellSaveDc !== null &&
+        resource !== undefined &&
         resourceHasUsesRemaining(resource) &&
         choices.length > 0
         ? [
@@ -857,16 +866,6 @@ export function magicActionHealingPoolSize(
       (level) => level.className === unitFeature.className,
     )?.level ?? 0;
   return Number(classLevel) * unitFeature.healingPool.pool.multiplier;
-}
-
-export function combatantIsBloodied(combatant: BattleCreatureState): boolean {
-  return Number(combatant.hp) <= combatantHalfHitPointMaximum(combatant);
-}
-
-export function combatantHalfHitPointMaximum(
-  combatant: BattleCreatureState,
-): number {
-  return Math.floor(Number(effectiveHitPointMaximum(combatant)) / 2);
 }
 
 export type AttackActionAreaSaveDamageReplacementProfile =

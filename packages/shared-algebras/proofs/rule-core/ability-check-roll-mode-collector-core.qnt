@@ -22,7 +22,11 @@
 //   feature's Advantage on checks to end a condition) and worn armor's
 //   "Disadvantage on Dexterity (Stealth) checks" (equipment.md#Stealth) reach
 //   the check as counted Advantage and Disadvantage. So does a held Sentinel
-//   Shield's Advantage on Wisdom (Perception) checks (magic-items.md).
+//   Shield's Advantage on Wisdom (Perception) checks (magic-items.md), and a
+//   Stat Block trait's Disadvantage (monsters-A-Z.md#Kobold Warrior, Sunlight
+//   Sensitivity: "While in sunlight, the kobold has Disadvantage on ability
+//   checks and attack rolls") while the table reports its creature in the
+//   light the trait names (ASSUMPTIONS.md A148).
 // - .references/srd-5.2.1/rules-glossary.md#Passive Perception: "If the
 //   creature has Advantage on such checks, increase the score by 5. If the
 //   creature has Disadvantage on them, decrease the score by 5."
@@ -54,6 +58,11 @@ module abilityCheckRollModeCollectorCore {
   // What the table rolls.
   pure def abilityCheckRollMode(c: AbilityCheckCircumstances): D20TestRollMode =
     d20TestRollModeFromSources(abilityCheckRollModeSources(c))
+
+  // The same check by a creature whose trait gives it Disadvantage on ability
+  // checks while it is in a light.
+  pure def lightSensitiveCheck(c: AbilityCheckCircumstances, inNamedLight: bool): AbilityCheckCircumstances =
+    if (inNamedLight) { ...c, otherDisadvantageSources: c.otherDisadvantageSources + 1 } else c
 
   // `score` is 10 plus the creature's Wisdom (Perception) check bonus, and `c`
   // is what reaches its Wisdom (Perception) checks.

@@ -65,7 +65,6 @@ import {
   SRD_PALADIN_CLASS_UNIT_ID,
   SRD_RANGER_CLASS_UNIT_ID,
   SRD_LEVEL_THREE_SUBCLASS_UNIT_IDS,
-  SRD_LEVEL_ONE_CLASS_UNIT_IDS,
   SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
   SRD_SORCERER_CLASS_UNIT_ID,
   SRD_CHARACTER_ADMISSION_SPECIES_UNIT_IDS,
@@ -110,9 +109,11 @@ import {
 } from "./character-progression-types.ts";
 import {
   ALIGNMENT_CHOICES,
+  CHARACTER_CLASS_LEVELS,
   STANDARD_LANGUAGES,
   alignmentOptionId,
   characterClassLevel,
+  type CharacterClassLevel,
   LANGUAGES,
   SURFACE_SKILLS,
 } from "@dnd/shared/game-facts";
@@ -170,14 +171,14 @@ export type CharacterCreationSupportProfile = {
   readonly characterBuildResourceUnitIds: readonly UnitRecord["id"][];
 };
 
-const SINGLE_CLASS_LEVEL_FRONTIERS = [
+const CLASS_LEVEL_FRONTIERS = [
   {
     classUnitId: authoredUnitId("class_barbarian"),
     throughClassLevel: characterClassLevel(8),
   },
   {
     classUnitId: authoredUnitId(SRD_BARD_CLASS_UNIT_ID),
-    throughClassLevel: characterClassLevel(8),
+    throughClassLevel: characterClassLevel(9),
   },
   {
     classUnitId: authoredUnitId(SRD_CLERIC_CLASS_UNIT_ID),
@@ -189,7 +190,7 @@ const SINGLE_CLASS_LEVEL_FRONTIERS = [
   },
   {
     classUnitId: authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
-    throughClassLevel: characterClassLevel(8),
+    throughClassLevel: characterClassLevel(10),
   },
   {
     classUnitId: authoredUnitId(SRD_MONK_CLASS_UNIT_ID),
@@ -217,22 +218,9 @@ const SINGLE_CLASS_LEVEL_FRONTIERS = [
   },
   {
     classUnitId: authoredUnitId(WIDTH_CLASS_WIZARD_UNIT_ID),
-    throughClassLevel: characterClassLevel(9),
+    throughClassLevel: characterClassLevel(10),
   },
-] as const satisfies ProgressionCapabilities["singleClassLevelFrontiers"];
-
-const FIRST_MULTICLASS_LEVEL_GAINS = [
-  ...SRD_LEVEL_ONE_CLASS_UNIT_IDS.filter(
-    (classUnitId) => classUnitId !== PHASE1_CLASS_FIGHTER_UNIT_ID,
-  ).map((gainedClassUnitId) => ({
-    startingClassUnitId: authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
-    gainedClassUnitId,
-  })),
-  {
-    startingClassUnitId: authoredUnitId(WIDTH_CLASS_WIZARD_UNIT_ID),
-    gainedClassUnitId: authoredUnitId(PHASE1_CLASS_FIGHTER_UNIT_ID),
-  },
-] as const satisfies ProgressionCapabilities["firstMulticlassLevelGains"];
+] as const satisfies ProgressionCapabilities["classLevelFrontiers"];
 
 export function fixedProgressionForClassPath(
   classPath: NonEmptyReadonlyArray<ClassUnitId>,
@@ -247,28 +235,31 @@ export function fixedProgressionForClassPath(
   };
 }
 
-export function supportedCharacterProgressions(
+/**
+ * Every supported class path of at most `maxCharacterLevel` levels, shortest
+ * first. Their number grows with each level as the number of classes does.
+ */
+export function supportedProgressionsThrough(
+  maxCharacterLevel: CharacterClassLevel,
   supportProfile: CharacterCreationSupportProfile,
 ): readonly CharacterProgression[] {
-  const { singleClassLevelFrontiers, firstMulticlassLevelGains } =
-    supportProfile.progressionCapabilities;
-  return [
-    ...singleClassLevelFrontiers.flatMap((frontier) => {
-      const classId = classUnitId(frontier.classUnitId);
-      return Array.from({ length: frontier.throughClassLevel }, (_, index) =>
-        fixedProgressionForClassPath([
-          classId,
-          ...Array.from({ length: index }, () => classId),
-        ]),
-      );
-    }),
-    ...firstMulticlassLevelGains.map((gain) =>
-      fixedProgressionForClassPath([
-        classUnitId(gain.startingClassUnitId),
-        classUnitId(gain.gainedClassUnitId),
-      ]),
-    ),
-  ];
+  const capabilities = supportProfile.progressionCapabilities;
+  const classIds = capabilities.classLevelFrontiers.map((frontier) =>
+    classUnitId(frontier.classUnitId),
+  );
+  const classPaths: NonEmptyReadonlyArray<ClassUnitId>[] = classIds.map(
+    (classId) => [classId],
+  );
+  // The loop also reaches the paths it appends.
+  for (const classPath of classPaths) {
+    if (classPath.length >= maxCharacterLevel) break;
+    for (const classId of classIds) {
+      const longerPath = [...classPath, classId] as const;
+      if (isSupportedClassPath(longerPath, capabilities))
+        classPaths.push(longerPath);
+    }
+  }
+  return classPaths.map(fixedProgressionForClassPath);
 }
 
 const SUPPORTED_SKILL_PROFICIENCY_OPTION_IDS = SURFACE_SKILLS.map((skill) =>
@@ -480,8 +471,7 @@ export const CHARACTER_CREATION_SUPPORT_PROFILE = {
     alignments: ALIGNMENT_CHOICES,
   },
   progressionCapabilities: {
-    singleClassLevelFrontiers: SINGLE_CLASS_LEVEL_FRONTIERS,
-    firstMulticlassLevelGains: FIRST_MULTICLASS_LEVEL_GAINS,
+    classLevelFrontiers: CLASS_LEVEL_FRONTIERS,
   },
   characterBuildResourceUnitIds: CHARACTER_BUILD_RESOURCE_UNIT_IDS,
 } as const satisfies CharacterCreationSupportProfile;
@@ -653,12 +643,9 @@ export function supportedHoleOptionIdSet(
 export function supportedClassUnitIds(
   supportProfile: CharacterCreationSupportProfile,
 ): readonly UnitRecord["id"][] {
-  const { singleClassLevelFrontiers, firstMulticlassLevelGains } =
-    supportProfile.progressionCapabilities;
-  return uniqueValues([
-    ...singleClassLevelFrontiers.map((frontier) => frontier.classUnitId),
-    ...firstMulticlassLevelGains.map((gain) => gain.startingClassUnitId),
-  ]);
+  return supportProfile.progressionCapabilities.classLevelFrontiers.map(
+    (frontier) => frontier.classUnitId,
+  );
 }
 
 export function supportedBackgroundUnitIds(
@@ -717,25 +704,24 @@ export function isSupportedProgression(
   );
 }
 
-/** Support concerns the acquired classes. Hit Point rules remain independent. */
+/**
+ * A path may mix any classes, each up to its own frontier. Support concerns the
+ * acquired classes. Hit Point rules remain independent.
+ */
 export function isSupportedClassPath(
   classPath: NonEmptyReadonlyArray<ClassUnitId>,
   capabilities: ProgressionCapabilities,
 ): boolean {
-  const [startingClass, ...higherLevelClasses] = classPath;
   return (
-    (higherLevelClasses.every((classId) => classId === startingClass) &&
-      capabilities.singleClassLevelFrontiers.some(
+    classPath.length <= CHARACTER_CLASS_LEVELS.length &&
+    [...new Set(classPath)].every((classId) =>
+      capabilities.classLevelFrontiers.some(
         (frontier) =>
-          frontier.classUnitId === startingClass &&
-          classPath.length <= frontier.throughClassLevel,
-      )) ||
-    (classPath.length === 2 &&
-      capabilities.firstMulticlassLevelGains.some(
-        (gain) =>
-          gain.startingClassUnitId === startingClass &&
-          gain.gainedClassUnitId === classPath[1],
-      ))
+          frontier.classUnitId === classId &&
+          classPath.filter((gained) => gained === classId).length <=
+            frontier.throughClassLevel,
+      ),
+    )
   );
 }
 
@@ -746,10 +732,6 @@ export function supportsCharacterBuildResourceUnitId(
   return supportProfile.characterBuildResourceUnitIds.some(
     (supportedUnitId) => supportedUnitId === unitId,
   );
-}
-
-function uniqueValues<T>(values: readonly T[]): readonly T[] {
-  return [...new Set(values)];
 }
 
 export function supportedLoadoutChoiceForSource(

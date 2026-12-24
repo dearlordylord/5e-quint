@@ -255,6 +255,8 @@ type AuthoredMultiattackProcedure = {
   readonly kind: "multiattack";
   readonly name: string;
   readonly dispatches: ReadonlyNonEmptyArray<AuthoredMultiattackDispatch>;
+  /** The dispatches are made once for each head the creature has. */
+  readonly perLivingHead?: true;
 };
 
 type AuthoredMeleeAttackRollProcedure = {
@@ -808,6 +810,63 @@ type CreatureTrait = {
       }
     | {
         readonly kind: "saving_throw_advantage_against_spell_or_other_magical_effect";
+      }
+    | {
+        readonly kind: "attack_roll_advantage_while_bloodied";
+      }
+    | {
+        readonly kind: "melee_attack_roll_advantage_while_bloodied";
+      }
+    | {
+        readonly kind: "attack_roll_and_saving_throw_advantage_while_bloodied";
+      }
+    | {
+        readonly kind: "attack_roll_advantage_against_creature_missing_hit_points";
+      }
+    | {
+        readonly kind: "attack_roll_against_self_disadvantage_unless_incapacitated";
+      }
+    | {
+        readonly kind: "attack_roll_and_ability_check_disadvantage_in_sunlight";
+      }
+    | {
+        readonly kind: "d20_test_disadvantage_in_sunlight";
+      }
+    | {
+        readonly kind: "attack_roll_disadvantage_in_bright_light";
+      }
+    | {
+        readonly kind: "movement_does_not_provoke_opportunity_attacks";
+      }
+    | {
+        readonly kind: "flying_does_not_provoke_opportunity_attacks";
+      }
+    | {
+        readonly kind: "one_reaction_on_every_turn";
+      }
+    | {
+        readonly kind: "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated";
+      }
+    | {
+        readonly kind: "has_invisible_condition";
+      }
+    | {
+        readonly kind: "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss";
+      }
+    | {
+        readonly kind: "multiple_heads";
+        readonly heads: PositiveInteger;
+        readonly headDiesAtDamageInTurn: PositiveInteger;
+        readonly headsGrownPerDeadHead: PositiveInteger;
+        readonly growthPreventedByDamageType: DamageType;
+        readonly hitPointsRegainedOnGrowth: PositiveInteger;
+      }
+    | {
+        readonly kind: "opportunity_attack_reaction_per_head_beyond_first";
+      }
+    | {
+        readonly kind: "emanation_attack_roll_and_saving_throw_advantage";
+        readonly radiusFeet: PositiveInteger;
       }
     | {
         readonly kind: "choose_success_on_failed_saving_throw";

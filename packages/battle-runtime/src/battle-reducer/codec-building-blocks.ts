@@ -29,7 +29,9 @@ import {
   DifficultyClass,
   MovementDeltaFeet,
   MovementFeet,
+  ResourceCount,
   SpellSlotLevel,
+  SpellSlotPool,
 } from "@dnd/shared/types";
 import {
   AbilitySchema,
@@ -604,6 +606,7 @@ export const SpellEffectSpellAccessSchema = Schema.Struct({
 
 export const SpellSlotInvocationResourceSchema = Schema.Struct({
   tag: Schema.Literal("spellSlot"),
+  slotPool: SpellSlotPool,
   slotLevel: SpellSlotLevel,
 });
 
@@ -624,10 +627,17 @@ export const SpellAccessFreeCastExecutionResourceSchema = Schema.Struct({
   resourcePoolRef: BattleResourcePoolExecutionRef,
 });
 
+export const HeldItemChargesInvocationResourceSchema = Schema.Struct({
+  tag: Schema.Literal("heldItemCharges"),
+  castLevel: SpellSlotLevel,
+  chargeCost: ResourceCount,
+});
+
 export const LeveledSpellInvocationResourceSchema = Schema.Union([
   StatBlockLeveledSpellInvocationResourceSchema,
   SpellSlotInvocationResourceSchema,
   SpellAccessFreeCastInvocationResourceSchema,
+  HeldItemChargesInvocationResourceSchema,
 ]);
 
 export const SingleCreatureOrObjectSpellTargetingSchema = Schema.Struct({

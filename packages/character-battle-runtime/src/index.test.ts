@@ -119,6 +119,8 @@ import {
 } from "@dnd/battle-runtime";
 import { spawnedCompanionFormEligibilityForSpell } from "@dnd/surface/surface/find-familiar-forms";
 import {
+  characterResources,
+  requireCharacterCombatant,
   attackDamageUsesDecided,
   battleResourcePoolExecutionRefForTest,
   simultaneousEffectOrderFillInListedOrder,
@@ -1479,6 +1481,120 @@ describe("Character Sheet battle handoff", () => {
     ).toBe(false);
   });
 
+  test("retains spent Second Wind through settlement, restore and the next Battle", () => {
+    const actorId = combatantId("second-wind-fighter");
+    const sheet = expectSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:second-wind-fighter"),
+        build: buildFor("fighter", 3),
+        currentHp: Hp(10),
+        tempHp: Hp(0),
+        unitLibrary,
+      }),
+    );
+    const enter = (input: {
+      readonly sheet: CharacterSheet<FixtureHistory>;
+      readonly battleId: ReturnType<typeof battleId>;
+    }) =>
+      expectSuccess(
+        startBattle({
+          battleId: input.battleId,
+          combatants: [
+            expectSuccess(
+              characterSheetBattleInit({
+                sheet: input.sheet,
+                unitLibrary,
+                statBlockCatalog,
+                combatantId: actorId,
+                displayName: "Fighter",
+                initiative: initiativeScore(20),
+                ammunitionStocks: [],
+              }),
+            ),
+          ],
+        }),
+      );
+    const secondWindUsesRemaining = (session: ReturnType<typeof enter>) => {
+      const ownership = session.context.characters
+        .get(actorId)
+        ?.resourceOwnership.find(
+          (resource) => resource.unit.id === "fighter_second_wind",
+        );
+      const fighter = session.state.combatants.get(actorId);
+      if (ownership === undefined || fighter?.origin.kind !== "character") {
+        throw new Error("Expected Second Wind resource.");
+      }
+      return fighter.origin.resources.find(
+        (resource) => resource.resourcePoolRef === ownership.resourcePoolRef,
+      )?.usesRemaining;
+    };
+    const session = enter({
+      sheet,
+      battleId: battleId("battle:second-wind-first"),
+    });
+    expect(secondWindUsesRemaining(session)).toBe(2);
+    const act = discoverBattleActs(session).find(
+      (candidate) =>
+        candidate.subject.tag === "unitFeature" &&
+        battleActUnitPresentation(candidate)?.unitId === "fighter_second_wind",
+    );
+    if (act?.subject.tag !== "unitFeature")
+      throw new Error("Expected Second Wind act.");
+    const hole = requireHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [],
+      }),
+      "rolledDice",
+    );
+    const healed = requireResolvedBattleSubject(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [rolledDiceFill(hole, 4)],
+      }),
+    );
+    const settled = expectSuccess(
+      settleCharacterSheetFromBattle({
+        sheet,
+        battleSession: battleRuntimeSessionForTest({
+          state: healed.state,
+          context: session.context,
+        }),
+        combatantId: actorId,
+        unitLibrary,
+        statBlockCatalog,
+      }),
+    );
+    expect(settled.resourceExpenditures).toContainEqual({
+      tag: "useCountResource",
+      unitId: "fighter_second_wind",
+      expended: 1,
+    });
+    const restored = expectSuccess(
+      parseCharacterSheet(
+        JSON.parse(
+          JSON.stringify(
+            expectSuccess(
+              retainCharacterSheet({ sheet: settled, unitLibrary }),
+            ),
+          ),
+        ),
+        unitLibrary,
+        statBlockCatalog,
+      ),
+    );
+    expect(
+      secondWindUsesRemaining(
+        enter({
+          sheet: restored,
+          battleId: battleId("battle:second-wind-next"),
+        }),
+      ),
+    ).toBe(1);
+  });
+
   test.each([
     {
       name: "Circle of the Land selection and Wild Shape forms",
@@ -1566,6 +1682,9 @@ describe("Character Sheet battle handoff", () => {
         ...input(),
       }),
     );
+    const { exhaustionLevel } = sheet;
+    if (exhaustionLevel === 6)
+      throw new Error("Expected a creature that Exhaustion hasn't killed.");
     const settled = expectSuccess(
       settleHandoffBranchToCharacterSheet({
         sheet,
@@ -1579,6 +1698,7 @@ describe("Character Sheet battle handoff", () => {
           hp: Hp(8),
           maxHp: sheetMaximumHp(sheet),
           tempHp: Hp(3),
+          exhaustionLevel,
           positiveHpUnconscious: null,
         }),
       }),
@@ -1776,6 +1896,48 @@ describe("Character Sheet battle handoff", () => {
     ).toHaveLength(1);
   });
 
+  test("Readying a spell cast without a Spell Slot uses up its free cast at once", () => {
+    const actorId = combatantId("magic-initiate-monk");
+    const battle = expectSuccess(
+      startBattleFromProjectedRosterFixture({
+        battleId: battleId("magic-initiate-readied"),
+        projections: [
+          battleCreatureInitFromCharacterBuild({
+            combatantId: actorId,
+            characterId: characterId("character:magic-initiate-monk"),
+            displayName: "Magic Initiate Monk",
+            build: magicInitiateMonkBuild(),
+            initiative: initiativeScore(20),
+            ammunitionStocks: [],
+            unitLibrary,
+          }),
+        ],
+      }),
+    );
+    const readied = discoverBattleActs(battle).find(
+      (act) =>
+        act.subject.tag === "actionSpell" &&
+        act.subject.mode.tag === "ready" &&
+        battleActSpellPresentation(act)?.invocation.tag ===
+          "spellAccessFreeCast",
+    );
+    if (readied === undefined) throw new Error("Expected a Readied spell.");
+    const { state } = requireResolvedBattleSubject(
+      resolveBattleSubject({
+        state: battle.state,
+        subject: readied.subject,
+        fills: [],
+      }),
+    );
+    const usesLeft = (at: typeof state) =>
+      characterResources(requireCharacterCombatant(at, actorId)).map(
+        (pool) => "usesRemaining" in pool && pool.usesRemaining,
+      );
+    // The free cast comes after the Monk's own pools.
+    expect(usesLeft(battle.state)).toEqual([2, 1, 1]);
+    expect(usesLeft(state)).toEqual([2, 1, 0]);
+  });
+
   test("settles the exact Magic Initiate source and spell free-cast expenditure", () => {
     const magicInitiateMonk = magicInitiateMonkBuild();
     const sheet = expectSuccess(
@@ -1873,6 +2035,7 @@ describe("Character Sheet battle handoff", () => {
             spellcasting: handoffSpellcastingState({
               spellSlots: [
                 {
+                  slotPool: "spellcasting",
                   spellLevel: spellSlotLevel(1),
                   count: resourceCount(2),
                   expended: resourceCount(1),
@@ -8093,6 +8256,7 @@ describe("Character Sheet battle handoff", () => {
             spellcasting: handoffSpellcastingState({
               spellSlots: [
                 {
+                  slotPool: "spellcasting",
                   spellLevel: spellSlotLevel(1),
                   count: resourceCount(2),
                   expended: resourceCount(0),
@@ -8136,6 +8300,7 @@ describe("Character Sheet battle handoff", () => {
           spellcasting: handoffSpellcastingState({
             spellSlots: [
               {
+                slotPool: "spellcasting",
                 spellLevel: spellSlotLevel(1),
                 count: resourceCount(3),
                 expended: resourceCount(2),
@@ -8191,11 +8356,13 @@ describe("Character Sheet battle handoff", () => {
     expect(
       settleWithSlots([
         {
+          slotPool: "spellcasting",
           spellLevel: spellSlotLevel(1),
           count: resourceCount(2),
           expended: resourceCount(1),
         },
         {
+          slotPool: "spellcasting",
           spellLevel: spellSlotLevel(1),
           count: resourceCount(2),
           expended: resourceCount(1),
@@ -8211,6 +8378,7 @@ describe("Character Sheet battle handoff", () => {
     expect(
       settleWithSlots([
         {
+          slotPool: "spellcasting",
           spellLevel: spellSlotLevel(1),
           count: resourceCount(2),
           expended: resourceCount(3),
@@ -8272,11 +8440,13 @@ describe("Character Sheet battle handoff", () => {
           spellcasting: handoffSpellcastingState({
             spellSlots: [
               {
+                slotPool: "spellcasting",
                 spellLevel: spellSlotLevel(1),
                 count: resourceCount(2),
                 expended: resourceCount(2),
               },
               {
+                slotPool: "spellcasting",
                 spellLevel: spellSlotLevel(2),
                 count: resourceCount(1),
                 expended: resourceCount(0),
@@ -8334,10 +8504,10 @@ describe("Character Sheet battle handoff", () => {
       expended: 0,
     });
     expect(init.creatureInit.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1 },
+      { slotPool: "pactMagic", spellLevel: 1, count: 1 },
     ]);
     expect(init.creatureInit.spellcasting?.spellSlotExpenditures).toEqual([
-      { spellLevel: 1, expended: 0 },
+      { slotPool: "pactMagic", spellLevel: 1, expended: 0 },
     ]);
   });
 
@@ -8461,11 +8631,13 @@ describe("Character Sheet battle handoff", () => {
         }),
         spellSlots: [
           {
+            slotPool: "pactMagic" as const,
             spellLevel: spellSlotLevel(1),
             count: resourceCount(1),
             expended: resourceCount(1),
           },
           {
+            slotPool: "pactMagic" as const,
             spellLevel: spellSlotLevel(2),
             count: resourceCount(1),
             expended: resourceCount(1),
@@ -8549,31 +8721,34 @@ describe("Character Sheet battle handoff", () => {
       }),
     );
 
-    const handoff = settleHandoffBranchToCharacterSheet({
-      sheet,
-      unitLibrary,
-      combatant: handoffBranchCombatant({
-        origin: {
-          kind: "character",
-          characterId: characterId("character:no-slot-state"),
-          spellcasting: pactMagicHandoffSpellcastingState({
-            expended: resourceCount(1),
+    for (const [spellcasting, message] of [
+      [
+        handoffSpellcastingState(),
+        "Battle handoff Spell Slot state requires Character Sheet Spell Slot state.",
+      ],
+      [
+        pactMagicHandoffSpellcastingState({ expended: resourceCount(1) }),
+        "Battle handoff Pact Slot state must match Character Sheet Pact Slot capacity.",
+      ],
+    ] as const) {
+      expect(
+        settleHandoffBranchToCharacterSheet({
+          sheet,
+          unitLibrary,
+          combatant: handoffBranchCombatant({
+            origin: {
+              kind: "character",
+              characterId: characterId("character:no-slot-state"),
+              spellcasting,
+            },
+            hp: Hp(8),
+            maxHp: sheetMaximumHp(sheet),
+            tempHp: Hp(0),
+            positiveHpUnconscious: null,
           }),
-        },
-        hp: Hp(8),
-        maxHp: sheetMaximumHp(sheet),
-        tempHp: Hp(0),
-        positiveHpUnconscious: null,
-      }),
-    });
-
-    expect(handoff).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message:
-          "Battle handoff Spell Slot state requires Character Sheet Spell Slot or Pact Slot state.",
-      },
-    });
+        }),
+      ).toMatchObject({ _tag: "Failure", failure: { message } });
+    }
     expect(
       settleHandoffBranchToCharacterSheet({
         sheet,
@@ -8591,86 +8766,6 @@ describe("Character Sheet battle handoff", () => {
         }),
       }),
     ).toMatchObject({ _tag: "Success" });
-  });
-
-  test("rejects mixed ordinary Spell Slot and Pact Slot handoff until battle slots carry source identity", () => {
-    const combatantIdValue = combatantId("combatant:mixed-spell-pact");
-    const warlockBuild = armorOfShadowsWarlockBuild({
-      armorOfShadows: false,
-    });
-    if (warlockBuild.spellcasting === undefined) {
-      throw new Error("Expected Warlock fixture spellcasting.");
-    }
-    const pactMagic = warlockBuild.spellcasting.slotPools.pactMagic;
-    if (pactMagic === undefined) {
-      throw new Error("Expected Warlock fixture Pact Magic.");
-    }
-    const sheet = expectSuccess(
-      rebuildCharacterSheetFixture({
-        characterId: characterSheetId("character:mixed-spell-pact"),
-        build: {
-          ...warlockBuild,
-          spellcasting: {
-            ...warlockBuild.spellcasting,
-            slotPools: {
-              spellcasting: {
-                kind: "spellcasting",
-                slots: [{ spellLevel: 1, count: 2 }],
-              },
-              pactMagic,
-            },
-          },
-        },
-        currentHp: Hp(8),
-        tempHp: Hp(0),
-        unitLibrary,
-        spellSlotExpenditures: [
-          { spellLevel: spellSlotLevel(1), expended: resourceCount(1) },
-        ],
-        pactSlots: { expended: resourceCount(0) },
-      }),
-    );
-
-    const init = characterSheetBattleInit({
-      sheet,
-      unitLibrary,
-      statBlockCatalog,
-      combatantId: combatantIdValue,
-      displayName: "Wizard/Warlock",
-      initiative: initiativeScore(12),
-      ammunitionStocks: [],
-    });
-
-    expect(init).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message:
-          "Battle handoff cannot project mixed Spell Slot and Pact Slot state without source-distinct battle slots.",
-      },
-    });
-
-    const handoff = settleHandoffBranchToCharacterSheet({
-      sheet,
-      unitLibrary,
-      combatant: handoffBranchCombatant({
-        origin: {
-          kind: "character",
-          characterId: characterId("character:mixed-spell-pact"),
-          spellcasting: handoffSpellcastingState(),
-        },
-        hp: Hp(8),
-        maxHp: sheetMaximumHp(sheet),
-        tempHp: Hp(0),
-        positiveHpUnconscious: null,
-      }),
-    });
-    expect(handoff).toMatchObject({
-      _tag: "Failure",
-      failure: {
-        message:
-          "Battle handoff cannot project mixed Spell Slot and Pact Slot state without source-distinct battle slots.",
-      },
-    });
   });
 
   test("carries Font of Magic created Spell Slots into battle and rejects source-ambiguous handoff", () => {
@@ -8710,9 +8805,9 @@ describe("Character Sheet battle handoff", () => {
       throw new Error("Expected character spellcasting init.");
     }
     expect(spellcasting.spellSlots).toEqual([
-      { spellLevel: 1, count: 4 },
-      { spellLevel: 2, count: 3 },
-      { spellLevel: 3, count: 3 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 4 },
+      { slotPool: "spellcasting", spellLevel: 2, count: 3 },
+      { slotPool: "spellcasting", spellLevel: 3, count: 3 },
     ]);
 
     const unchangedHandoff = expectSuccess(
@@ -8724,27 +8819,28 @@ describe("Character Sheet battle handoff", () => {
             kind: "character",
             characterId: characterId("character:sorcerer-font-battle"),
             spellcasting: {
-              spellcastingSource: {
-                tag: "classSpellcasting",
-                className: "sorcerer",
-                abilityModifier: abilityModifier(3),
-              },
+              classSpellcastings: [
+                { className: "sorcerer", abilityModifier: abilityModifier(3) },
+              ],
               proficiencyBonus: proficiencyBonus(3),
               canCastSpells: true,
               pactOfTheChainSpawnedCompanion: null,
               spawnedCompanionLifecycle: null,
               spellSlots: [
                 {
+                  slotPool: "spellcasting",
                   spellLevel: spellSlotLevel(1),
                   count: resourceCount(4),
                   expended: resourceCount(0),
                 },
                 {
+                  slotPool: "spellcasting",
                   spellLevel: spellSlotLevel(2),
                   count: resourceCount(3),
                   expended: resourceCount(0),
                 },
                 {
+                  slotPool: "spellcasting",
                   spellLevel: spellSlotLevel(3),
                   count: resourceCount(3),
                   expended: resourceCount(0),
@@ -8772,27 +8868,28 @@ describe("Character Sheet battle handoff", () => {
           kind: "character",
           characterId: characterId("character:sorcerer-font-battle"),
           spellcasting: {
-            spellcastingSource: {
-              tag: "classSpellcasting",
-              className: "sorcerer",
-              abilityModifier: abilityModifier(3),
-            },
+            classSpellcastings: [
+              { className: "sorcerer", abilityModifier: abilityModifier(3) },
+            ],
             proficiencyBonus: proficiencyBonus(3),
             canCastSpells: true,
             pactOfTheChainSpawnedCompanion: null,
             spawnedCompanionLifecycle: null,
             spellSlots: [
               {
+                slotPool: "spellcasting",
                 spellLevel: spellSlotLevel(1),
                 count: resourceCount(4),
                 expended: resourceCount(0),
               },
               {
+                slotPool: "spellcasting",
                 spellLevel: spellSlotLevel(2),
                 count: resourceCount(3),
                 expended: resourceCount(0),
               },
               {
+                slotPool: "spellcasting",
                 spellLevel: spellSlotLevel(3),
                 count: resourceCount(3),
                 expended: resourceCount(1),
@@ -8868,27 +8965,28 @@ describe("Character Sheet battle handoff", () => {
             kind: "character",
             characterId: characterId("character:sorcerer-created-slot-spend"),
             spellcasting: {
-              spellcastingSource: {
-                tag: "classSpellcasting",
-                className: "sorcerer",
-                abilityModifier: abilityModifier(3),
-              },
+              classSpellcastings: [
+                { className: "sorcerer", abilityModifier: abilityModifier(3) },
+              ],
               proficiencyBonus: proficiencyBonus(3),
               canCastSpells: true,
               pactOfTheChainSpawnedCompanion: null,
               spawnedCompanionLifecycle: null,
               spellSlots: [
                 {
+                  slotPool: "spellcasting",
                   spellLevel: spellSlotLevel(1),
                   count: resourceCount(4),
                   expended: resourceCount(0),
                 },
                 {
+                  slotPool: "spellcasting",
                   spellLevel: spellSlotLevel(2),
                   count: resourceCount(4),
                   expended: resourceCount(0),
                 },
                 {
+                  slotPool: "spellcasting",
                   spellLevel: spellSlotLevel(3),
                   count: resourceCount(3),
                   expended: resourceCount(3),
@@ -8978,9 +9076,9 @@ describe("Character Sheet battle handoff", () => {
       throw new Error("Expected character-origin Sorcerer combatant.");
     }
     expect(sorcerer.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 4, expended: 0 },
-      { spellLevel: 2, count: 3, expended: 0 },
-      { spellLevel: 3, count: 3, expended: 0 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 4, expended: 0 },
+      { slotPool: "spellcasting", spellLevel: 2, count: 3, expended: 0 },
+      { slotPool: "spellcasting", spellLevel: 3, count: 3, expended: 0 },
     ]);
     expect(
       discoverBattleActs(state).some(
@@ -12655,45 +12753,6 @@ describe("Character Build battle projection", () => {
           spellcasting: {
             ...oneSourceSpellcasting,
             sources: [
-              wizardSource,
-              {
-                ...wizardSource,
-                sourceUnitId: authoredUnitId("class_warlock"),
-              },
-            ],
-          },
-        },
-        unitLibrary,
-      }),
-    ).toMatchObject({
-      _tag: "Failure",
-      failure: { message: expect.stringContaining("one source class") },
-    });
-    expect(
-      characterSpellcasting({
-        build: {
-          ...oneSourceBuild,
-          spellcasting: {
-            ...oneSourceSpellcasting,
-            sources: [
-              wizardSource,
-              { ...wizardSource, spellcastingAbility: "wis" },
-            ],
-          },
-        },
-        unitLibrary,
-      }),
-    ).toMatchObject({
-      _tag: "Failure",
-      failure: { message: expect.stringContaining("one spellcasting ability") },
-    });
-    expect(
-      characterSpellcasting({
-        build: {
-          ...oneSourceBuild,
-          spellcasting: {
-            ...oneSourceSpellcasting,
-            sources: [
               {
                 ...wizardSource,
                 cantrips: [authoredUnitId("weapon_longsword")],
@@ -14814,16 +14873,19 @@ describe("Character battle runtime boundary coverage", () => {
             ...handoffSpellcastingState(),
             spellSlots: [
               {
+                slotPool: "spellcasting",
                 spellLevel: spellSlotLevel(1),
                 count: resourceCount(4),
                 expended: resourceCount(0),
               },
               {
+                slotPool: "spellcasting",
                 spellLevel: spellSlotLevel(2),
                 count: resourceCount(3),
                 expended: resourceCount(0),
               },
               {
+                slotPool: "spellcasting",
                 spellLevel: spellSlotLevel(3),
                 count: resourceCount(3),
                 expended: resourceCount(3),
@@ -16608,17 +16670,16 @@ function handoffSpellcastingState(
   } = {},
 ): CharacterBattleSpellcastingExecutionState {
   return {
-    spellcastingSource: {
-      tag: "classSpellcasting",
-      className: "wizard",
-      abilityModifier: abilityModifier(3),
-    },
+    classSpellcastings: [
+      { className: "wizard", abilityModifier: abilityModifier(3) },
+    ],
     proficiencyBonus: proficiencyBonus(2),
     canCastSpells: true,
     pactOfTheChainSpawnedCompanion: null,
     spawnedCompanionLifecycle: null,
     spellSlots: input.spellSlots ?? [
       {
+        slotPool: "spellcasting",
         spellLevel: spellSlotLevel(1),
         count: resourceCount(2),
         expended: resourceCount(2),
@@ -16633,17 +16694,16 @@ function pactMagicHandoffSpellcastingState(input: {
   readonly expended: ResourceCount;
 }): CharacterBattleSpellcastingExecutionState {
   return {
-    spellcastingSource: {
-      tag: "classSpellcasting",
-      className: "warlock",
-      abilityModifier: abilityModifier(2),
-    },
+    classSpellcastings: [
+      { className: "warlock", abilityModifier: abilityModifier(2) },
+    ],
     proficiencyBonus: proficiencyBonus(2),
     canCastSpells: true,
     pactOfTheChainSpawnedCompanion: null,
     spawnedCompanionLifecycle: null,
     spellSlots: [
       {
+        slotPool: "pactMagic",
         spellLevel: input.spellLevel ?? spellSlotLevel(1),
         count: input.count ?? resourceCount(1),
         expended: input.expended,

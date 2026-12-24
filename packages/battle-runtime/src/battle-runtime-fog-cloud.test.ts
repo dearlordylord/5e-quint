@@ -174,7 +174,7 @@ describe("persistentAreaTrait static admission", () => {
     expect(invocations).toHaveLength(2);
     expect(invocations).toEqual([
       expect.objectContaining({
-        resource: { tag: "spellSlot", slotLevel: 1 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 1 },
         targeting: {
           kind: "pointOriginSphere",
           radiusFeet: movementFeet(20),
@@ -183,7 +183,7 @@ describe("persistentAreaTrait static admission", () => {
         rangeFeet: movementFeet(120),
       }),
       expect.objectContaining({
-        resource: { tag: "spellSlot", slotLevel: 3 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 3 },
         targeting: {
           kind: "pointOriginSphere",
           radiusFeet: movementFeet(60),
@@ -611,6 +611,7 @@ describe("battle runtime: Fog Cloud", () => {
       state: cast.session.state,
       target: priorCaster,
       damageAmount: Number(priorCaster.hp),
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
     });
 

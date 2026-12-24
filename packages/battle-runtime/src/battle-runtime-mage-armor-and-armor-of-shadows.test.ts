@@ -757,6 +757,7 @@ describe("battle runtime: Mage Armor and Armor of Shadows", () => {
           attack: null,
           armorClass: unarmoredDex,
           spellcasting: wizardSpellcasting({
+            className: "warlock",
             preparedSpells: [],
             spellSlots: [{ spellLevel: 1, count: 1 }],
             invocationSpellAccesses: [
@@ -825,7 +826,7 @@ describe("battle runtime: Mage Armor and Armor of Shadows", () => {
       throw new Error("Expected Warlock caster.");
     }
     expect(warlock.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 0 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 0 },
     ]);
     expect(warlock.activeEffects).toEqual([
       expect.objectContaining({
@@ -884,6 +885,7 @@ describe("battle runtime: Mage Armor and Armor of Shadows", () => {
             initiative: 20,
             attack: null,
             spellcasting: wizardSpellcasting({
+              className: "warlock",
               preparedSpells: [],
               spellSlots: [{ spellLevel: 1, count: 1 }],
               invocationSpellAccesses: [
@@ -1082,6 +1084,7 @@ describe("battle runtime: Mage Armor and Armor of Shadows", () => {
           attack: null,
           armorClass: armored,
           spellcasting: wizardSpellcasting({
+            className: "warlock",
             preparedSpells: [],
             spellSlots: [{ spellLevel: 1, count: 1 }],
             invocationSpellAccesses: [
@@ -1143,7 +1146,7 @@ describe("battle runtime: Mage Armor and Armor of Shadows", () => {
       throw new Error("Expected Warlock caster.");
     }
     expect(warlock.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 0 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 0 },
     ]);
   });
 });

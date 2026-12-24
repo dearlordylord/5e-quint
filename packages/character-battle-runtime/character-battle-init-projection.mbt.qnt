@@ -19,7 +19,7 @@ module characterBattleInitProjectionMbt {
     | BattleInitProjectionSheetSpellcastingAndMetamagic
     | BattleInitProjectionRuntimeDetachedSpellChoice
     | BattleInitProjectionPurePactMagicSlotProjection
-    | BattleInitProjectionMixedSpellAndPactSlotInitRejected
+    | BattleInitProjectionMixedSpellAndPactSlotProjection
     | BattleInitProjectionBuildMaximumAboveBuildMaximumRejected
     | BattleInitProjectionStableRecoveryProgressDuringInitRejected
     | BattleInitProjectionVersatileWeaponOneHanded
@@ -40,6 +40,8 @@ module characterBattleInitProjectionMbt {
     spellLevel2Expended: int,
     spellLevel3Count: int,
     spellLevel3Expended: int,
+    pactSlotCount: int,
+    pactSlotExpended: int,
     passiveArmorClassProfileCount: int,
     metamagicKnownOptions: int,
     selectedCantripCount: int,
@@ -75,6 +77,8 @@ module characterBattleInitProjectionMbt {
     spellLevel2Expended: 0,
     spellLevel3Count: 0,
     spellLevel3Expended: 0,
+    pactSlotCount: 0,
+    pactSlotExpended: 0,
     passiveArmorClassProfileCount: 0,
     metamagicKnownOptions: 0,
     selectedCantripCount: 0,
@@ -215,18 +219,26 @@ module characterBattleInitProjectionMbt {
         .with("currentHp", 8)
         .with("maxHp", 9)
         .with("armorClass", 12)
-        .with("spellLevel1Count", 1),
+        .with("pactSlotCount", 1),
       4,
     ),
   }
 
-  action doRejectMixedSpellAndPactSlotInit = all {
+  action doProjectMixedSpellAndPactSlots = all {
     qState.replayIndex == 4,
     recordProjection(
-      BattleInitProjectionMixedSpellAndPactSlotInitRejected,
-      false,
-      "Battle handoff cannot project mixed Spell Slot and Pact Slot state without source-distinct battle slots.",
-      emptyProjectionFacts,
+      BattleInitProjectionMixedSpellAndPactSlotProjection,
+      true,
+      "none",
+      // Pact Slots stay apart from Spell Slots of the same level.
+      emptyProjectionFacts
+        .with("characterIdentity", "character:battle-init-mixed-slots")
+        .with("currentHp", 8)
+        .with("maxHp", 9)
+        .with("armorClass", 12)
+        .with("spellLevel1Count", 2)
+        .with("spellLevel1Expended", 1)
+        .with("pactSlotCount", 1),
       5,
     ),
   }
@@ -310,7 +322,7 @@ module characterBattleInitProjectionMbt {
     doProjectSheetSpellcastingAndMetamagic,
     doProjectRuntimeDetachedSpellChoice,
     doProjectPurePactMagicSlot,
-    doRejectMixedSpellAndPactSlotInit,
+    doProjectMixedSpellAndPactSlots,
     doRejectBuildMaximumAboveBuildMaximum,
     doRejectStableRecoveryProgressDuringInit,
     doProjectVersatileWeaponOneHanded,

@@ -68,7 +68,11 @@ describe("SR-04 save-gate helper branch contracts", () => {
       spell: executionSource(conditionSource),
       facts: conditionFacts,
       access: { tag: "prepared" },
-      resource: { tag: "spellSlot", slotLevel: slot(2) },
+      resource: {
+        tag: "spellSlot",
+        slotPool: "spellcasting",
+        slotLevel: slot(2),
+      },
       slotLevel: slot(2),
     });
     expect(conditionInvocations).toHaveLength(1);
@@ -82,7 +86,11 @@ describe("SR-04 save-gate helper branch contracts", () => {
         spell: executionSource(conditionSource),
         facts: conditionFacts,
         access: { tag: "prepared" },
-        resource: { tag: "spellSlot", slotLevel: slot(1) },
+        resource: {
+          tag: "spellSlot",
+          slotPool: "spellcasting",
+          slotLevel: slot(1),
+        },
         slotLevel: slot(1),
       }),
     ).toEqual([]);
@@ -100,7 +108,11 @@ describe("SR-04 save-gate helper branch contracts", () => {
       spell: executionSource(immunitySource),
       facts: immunityFacts,
       access: { tag: "prepared" },
-      resource: { tag: "spellSlot", slotLevel: slot(2) },
+      resource: {
+        tag: "spellSlot",
+        slotPool: "spellcasting",
+        slotLevel: slot(2),
+      },
       slotLevel: slot(2),
       sourceCombatantId,
     });
@@ -116,7 +128,11 @@ describe("SR-04 save-gate helper branch contracts", () => {
         spell: executionSource(immunitySource),
         facts: immunityFacts,
         access: { tag: "prepared" },
-        resource: { tag: "spellSlot", slotLevel: slot(1) },
+        resource: {
+          tag: "spellSlot",
+          slotPool: "spellcasting",
+          slotLevel: slot(1),
+        },
         slotLevel: slot(1),
         sourceCombatantId,
       }),
@@ -135,7 +151,11 @@ describe("SR-04 save-gate helper branch contracts", () => {
       spell: executionSource(d20Source),
       facts: d20Facts,
       access: { tag: "prepared" },
-      resource: { tag: "spellSlot", slotLevel: slot(2) },
+      resource: {
+        tag: "spellSlot",
+        slotPool: "spellcasting",
+        slotLevel: slot(2),
+      },
       slotLevel: slot(2),
       sourceCombatantId,
     });
@@ -159,7 +179,11 @@ describe("SR-04 save-gate helper branch contracts", () => {
         ...attackProjection.facts,
       },
       access: { tag: "prepared" },
-      resource: { tag: "spellSlot", slotLevel: slot(1) },
+      resource: {
+        tag: "spellSlot",
+        slotPool: "spellcasting",
+        slotLevel: slot(1),
+      },
       slotLevel: slot(1),
       sourceCombatantId,
     });

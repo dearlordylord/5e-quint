@@ -1,7 +1,7 @@
 // Checks each saving throw fill against the hole it answers, for the facts
 // that hold for every saving throw route: the cover on its outcomes, the
-// targets that fail without rolling, and the ruling on line of sight to the
-// effect's source, which only some end-turn saves take.
+// targets that fail or succeed without rolling, and the ruling on line of
+// sight to the effect's source, which only some end-turn saves take.
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Paralyzed", "Petrified",
 // "Stunned" and "Unconscious": "You automatically fail Strength and Dexterity
 // saving throws."
@@ -52,6 +52,27 @@ export function savingThrowOutcomeAutomaticFailureIssue(input: {
   return outcome === undefined
     ? null
     : `${outcome.targetId} automatically fails this saving throw; its outcome is a failure without a roll.`;
+}
+
+/**
+ * Why a saving throw fill's outcomes don't answer the targets its hole says
+ * succeed without rolling, or null. Such a target rolls nothing: its outcome is
+ * a success without a roll, or a failure it chose without one (ASSUMPTIONS.md
+ * A153).
+ */
+function savingThrowOutcomeAutomaticSuccessIssue(input: {
+  readonly fill: SavingThrowOutcomeFill;
+  readonly hole: SavingThrowOutcomeHole;
+}): string | null {
+  const succeedingTargetIds = new Set(input.hole.targetAutomaticSuccesses);
+  const outcome = input.fill.value.outcomes.find(
+    (candidate) =>
+      succeedingTargetIds.has(candidate.targetId) &&
+      candidate.withoutRoll !== true,
+  );
+  return outcome === undefined
+    ? null
+    : `${outcome.targetId} automatically succeeds on this saving throw; its outcome is a success without a roll.`;
 }
 
 /**
@@ -144,13 +165,14 @@ function savingThrowOutcomeIssue(input: {
   return (
     savingThrowOutcomeCoverIssue(input) ??
     savingThrowOutcomeAutomaticFailureIssue(input) ??
+    savingThrowOutcomeAutomaticSuccessIssue(input) ??
     savingThrowLineOfSightIssue({ value: input.fill.value, hole: input.hole })
   );
 }
 
 // A fill whose every outcome is a failure without a roll can't break the cover
-// or automatic failure checks, so without a line of sight ruling it needs no
-// replay. The end of the turn itself refuses a ruling that is missing.
+// or the automatic outcome checks, so without a line of sight ruling it needs
+// no replay. The end of the turn itself refuses a ruling that is missing.
 function savingThrowFillNeedsHole(fill: SavingThrowOutcomeFill): boolean {
   return (
     bringsLineOfSightRuling(fill.value) ||

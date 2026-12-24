@@ -1,0 +1,39 @@
+{
+  "destruction": {
+    "kind": "permanent_on_empty"
+  },
+  "id": "magic_item_potion_of_speed",
+  "kind": "magic_item",
+  "mechanics": {
+    "activationCost": {
+      "kind": "bonus_action"
+    },
+    "duration": {
+      "kind": "timed",
+      "value": {
+        "amount": 1,
+        "unit": "minute"
+      }
+    },
+    "effects": [
+      {
+        "aftermath": "none",
+        "kind": "effect_of_spell",
+        "spellId": "haste"
+      }
+    ],
+    "family": "consumable_effects",
+    "recipient": {
+      "administerRangeFeet": 5,
+      "kind": "drink_or_administer",
+      "requirement": "swallow"
+    }
+  },
+  "name": "Potion of Speed",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "magic-items.md#Potion of Speed"
+  },
+  "rarity": "very_rare",
+  "requiresAttunement": false
+}

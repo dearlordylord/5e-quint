@@ -107,7 +107,9 @@ import { spellcastingSlotPoolForProgression } from "./multiclass-spell-slots.ts"
 import {
   backgroundToolChoiceSpec,
   classFeatureGrantChoiceHoles,
+  classFeatureOccurrenceLevels,
   classSpellcastingChoiceHoles,
+  isClassFeatureProficiencySelectionForGrant,
   choiceOptionIdsFitHole,
   choiceSelectionOptionIds,
   choiceSelectionMatchesHole,
@@ -195,6 +197,7 @@ import {
   isWizardSpellcastingCreation,
   type ReadableClassSpellcasting,
 } from "./class-spellcasting.ts";
+import { preparedSpellsFitListExpansions } from "./prepared-spell-list-expansion.ts";
 import {
   languageFromCreationChoiceOptionId,
   languageFromSurfaceLanguageId,
@@ -791,7 +794,7 @@ export function executableSupportIssues(
         )
       : []),
     ...multiclassPrerequisiteIssues(
-      selections.progression,
+      selections,
       dependencies.background,
       unitLibrary,
       supportProfile,
@@ -815,6 +818,14 @@ export function executableSupportIssues(
       { tag: "preparedSpellSelectionMismatch" },
     ),
     ...expectedValueIssue(
+      selectedPreparedSpellsFitSpellListExpansions(
+        selections,
+        dependencies.classFactsByUnitId.value,
+        unitLibrary,
+      ),
+      { tag: "preparedSpellListExpansionExceeded" },
+    ),
+    ...expectedValueIssue(
       finalizedWizardSpellbookSelectionsAreDistinct(selections),
       { tag: "duplicateWizardSpellbookSelection" },
     ),
@@ -834,32 +845,47 @@ export function executableSupportIssues(
 }
 
 /**
- * A supported class path adds a class only as character level 2, before any
- * class feature can raise an ability score, so the background's scores are the
- * ones the character qualifies with. An unsupported path has its own issue: its
- * later classes may qualify with scores this function doesn't know.
+ * A new class asks for the scores the character has when gaining it: the
+ * background's, raised by the class features of earlier levels. Unsupported
+ * paths and unresolved score choices have their own issues; the scores as of
+ * each level aren't known for them.
  */
 function multiclassPrerequisiteIssues(
-  progression: FinalizedCharacterSelections["progression"],
+  selections: FinalizedCharacterSelections,
   background: ExecutableSupportDependencies["background"],
   unitLibrary: UnitCatalog,
   supportProfile: CharacterCreationSupportProfile,
 ): readonly CreationFinalizationIssue[] {
+  const { progression } = selections;
   if (
     Result.isFailure(background) ||
     !isSupportedProgression(progression, supportProfile)
   ) {
     return [];
   }
-  const abilityScores = background.success.scoresAfterBackground;
-  return progression.advancements.flatMap(({ classUnitId }, index) =>
-    Option.match(
+  const increases = classFeatureAbilityScoreIncreaseAcquisitions({
+    selections,
+    progression,
+    unitLibrary,
+  });
+  if (Result.isFailure(increases)) return [];
+  return progression.advancements.flatMap(({ classUnitId }, index) => {
+    const earlierProgression = {
+      ...progression,
+      advancements: progression.advancements.slice(0, index),
+    };
+    const abilityScores = applyClassFeatureAbilityScoreIncreases(
+      background.success.scoresAfterBackground,
+      abilityScoreIncreasesThrough(
+        increases.success,
+        computeTotalLevel(earlierProgression),
+      ),
+    );
+    if (Result.isFailure(abilityScores)) return [];
+    return Option.match(
       multiclassPrerequisiteShortfall({
-        abilityScores,
-        currentClassUnitIds: progressionClassUnitIds({
-          ...progression,
-          advancements: progression.advancements.slice(0, index),
-        }),
+        abilityScores: abilityScores.success,
+        currentClassUnitIds: progressionClassUnitIds(earlierProgression),
         gainedClassUnitId: classUnitId,
         unitLibrary,
       }),
@@ -872,8 +898,8 @@ function multiclassPrerequisiteIssues(
           }),
         ],
       },
-    ),
-  );
+    );
+  });
 }
 
 function magicInitiateSpellListsAreDistinct(
@@ -1236,6 +1262,24 @@ function selectedPreparedSpellsAreInSelectedSpellbook(
       preparedSpellsAreInSpellbook(selections, spellcasting)
     );
   });
+}
+
+function selectedPreparedSpellsFitSpellListExpansions(
+  selections: FinalizedCharacterSelections,
+  classFactsByUnitId: ClassFactsByUnitId,
+  unitLibrary: UnitCatalog,
+): boolean {
+  return [...classFactsByUnitId].every(([classUnitId, facts]) =>
+    preparedSpellsFitListExpansions({
+      facts,
+      classLevel: classLevelForUnit(selections.progression, classUnitId),
+      preparedSpellIds: selectedUnitRefsForChoiceSource(
+        unitChoiceSelections(selections),
+        unitSource(classUnitId, CLASS_PREPARED_SPELL_CHOICE_KEY),
+      ),
+      unitLibrary,
+    }),
+  );
 }
 
 function preparedSpellsAreInSpellbook(
@@ -1870,6 +1914,11 @@ function unsupportedFinalizationCauseMessage(
         "Finalized prepared spells must be selected from the spellbook and match available Spell Slot levels.",
     ),
     Match.when(
+      { tag: "preparedSpellListExpansionExceeded" },
+      () =>
+        "Finalized prepared spells from added spell lists exceed what gained and replaced prepared spells allow.",
+    ),
+    Match.when(
       { tag: "duplicateWizardSpellbookSelection" },
       () =>
         "Finalized spellbook selections must be distinct across class and feature grants.",
@@ -2371,16 +2420,14 @@ function characterBuildProgression(input: {
   return {
     ...input.progression,
     advancements: input.progression.advancements.map((advancement, index) => {
-      const characterLevel = computeTotalLevel({
+      const levelBefore = computeTotalLevel({
         ...input.progression,
-        advancements: input.progression.advancements.slice(0, index + 1),
+        advancements: input.progression.advancements.slice(0, index),
       });
       return {
         ...advancement,
         constitutionModifierAtGain: abilityModifier(
-          input.increases
-            .filter(({ acquiredAtLevel }) => acquiredAtLevel < characterLevel)
-            .flatMap(({ deltas }) => deltas)
+          abilityScoreIncreasesThrough(input.increases, levelBefore)
             .filter(({ ability }) => ability === "con")
             .reduce(
               (score, { increase }) => score + increase,
@@ -2396,6 +2443,16 @@ type ClassFeatureAbilityScoreIncreaseAcquisition = {
   readonly acquiredAtLevel: CharacterClassLevel;
   readonly deltas: readonly AbilityScoreIncreaseDeltaWithCap[];
 };
+
+/** The score increases a character has gained by the end of `characterLevel`. */
+function abilityScoreIncreasesThrough(
+  increases: readonly ClassFeatureAbilityScoreIncreaseAcquisition[],
+  characterLevel: CharacterClassLevel,
+): readonly AbilityScoreIncreaseDeltaWithCap[] {
+  return increases
+    .filter(({ acquiredAtLevel }) => acquiredAtLevel <= characterLevel)
+    .flatMap(({ deltas }) => deltas);
+}
 
 function classFeatureAbilityScoreIncreaseAcquisitions(input: {
   readonly selections: FinalizedCharacterSelections;
@@ -3436,13 +3493,35 @@ function finalizedClassFeatureLanguages(
   readonly CharacterBuildClassFeatureLanguage[],
   ProjectionIssues
 > {
+  return classFeatureLanguagesOfFeatures({
+    featureUnitIds: characterBuildFeatureUnitIds(input, input.unitLibrary),
+    ownedLanguages: input.originLanguages,
+    ownedGrantedLanguage: "issue",
+    unitChoices: input.unitChoices,
+    unitLibrary: input.unitLibrary,
+  });
+}
+
+/**
+ * The languages these features give. A character who gains a class later may
+ * already know the language it grants, such as a Rogue who chose Druidic:
+ * `ownedGrantedLanguage` says whether that is an issue or adds nothing.
+ */
+export function classFeatureLanguagesOfFeatures(input: {
+  readonly featureUnitIds: readonly UnitRecord["id"][];
+  readonly ownedLanguages: readonly CharacterBuildClassFeatureLanguage["language"][];
+  readonly ownedGrantedLanguage: "issue" | "skip";
+  readonly unitChoices: readonly UnitChoiceSelection[];
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  readonly CharacterBuildClassFeatureLanguage[],
+  ProjectionIssues
+> {
   const issues: CharacterBuildProjectionIssue[] = [];
   const classFeatureLanguages: CharacterBuildClassFeatureLanguage[] = [];
-  const knownLanguages = new Set<
-    CharacterBuildClassFeatureLanguage["language"]
-  >(input.originLanguages);
+  const knownLanguages = new Set(input.ownedLanguages);
 
-  for (const unitId of characterBuildFeatureUnitIds(input, input.unitLibrary)) {
+  for (const unitId of input.featureUnitIds) {
     collectFinalizedClassFeatureLanguages({
       ...input,
       unitId,
@@ -3458,7 +3537,10 @@ function finalizedClassFeatureLanguages(
     : Result.fail(nonEmptyIssues);
 }
 
-type ClassFeatureLanguageCollection = FinalizedClassFeatureLanguagesInput & {
+type ClassFeatureLanguageCollection = Pick<
+  Parameters<typeof classFeatureLanguagesOfFeatures>[0],
+  "ownedGrantedLanguage" | "unitChoices" | "unitLibrary"
+> & {
   readonly unitId: UnitRecord["id"];
   readonly issues: CharacterBuildProjectionIssue[];
   readonly classFeatureLanguages: CharacterBuildClassFeatureLanguage[];
@@ -3498,6 +3580,7 @@ function collectFixedClassFeatureLanguage(
     return;
   }
   if (input.knownLanguages.has(language.success)) {
+    if (input.ownedGrantedLanguage === "skip") return;
     input.issues.push(
       characterBuildProjectionIssue({
         tag: "duplicateClassFeatureLanguage",
@@ -3976,23 +4059,29 @@ function supportedFinalizationChoiceHoles(
         )
         .map((grant) => ({
           classUnitId,
+          featureGrants: facts.featureGrants,
           grant,
         })),
     )
-    .flatMap(({ classUnitId, grant }) =>
+    .flatMap(({ classUnitId, featureGrants, grant }) =>
       classFeatureGrantChoiceHoles(grant.unitId, input.unitLibrary, {
         grantLevel: grant.level,
-        classLevel: classLevelForUnit(
-          input.selections.progression,
-          classUnitId,
+        ...classFeatureOccurrenceLevels(
+          featureGrants,
+          grant,
+          classLevelForUnit(input.selections.progression, classUnitId),
+          input.unitLibrary,
         ),
         ownedSkillExpertise: skillExpertiseFromChoiceSelections(
           input.selections.choices,
           input.unitLibrary,
           (selection) =>
-            selection.kind === "unitChoice" &&
-            selection.source.unitId === grant.unitId &&
-            selection.source.choiceKey === CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
+            isClassFeatureProficiencySelectionForGrant(
+              selection,
+              grant.unitId,
+              grant.level,
+              input.unitLibrary,
+            ),
         ),
         ownedSkillProficiencies: selectedSkillProficiencies(
           input.selections,
@@ -5025,7 +5114,7 @@ function classFeatureOptionFeature(
   };
 }
 
-function finalizedClassFeatureAcquisitionAbilityCheckBonusFeatures(
+export function finalizedClassFeatureAcquisitionAbilityCheckBonusFeatures(
   unitChoices: readonly UnitChoiceSelection[],
   unitLibrary: UnitCatalog,
 ): Result.Result<readonly CharacterBuildFeature[], ProjectionIssues> {
@@ -5588,6 +5677,14 @@ type FinalizedSpellcastingSourceProjection = {
   readonly pactMagicSlotPool?: CharacterBuildPactMagicSlotPool;
 };
 
+type ClassSpellcastingSourceInput = {
+  readonly classUnitId: UnitRecord["id"];
+  readonly classFacts: ClassCreationFacts;
+  readonly classLevel: number;
+  readonly unitChoices: readonly UnitChoiceSelection[];
+  readonly unitLibrary: UnitCatalog;
+};
+
 export function finalizedBuildSpellcasting(input: {
   readonly classFactsByUnitId: ClassFactsByUnitId;
   readonly selections: FinalizedCharacterSelections;
@@ -5603,8 +5700,7 @@ export function finalizedBuildSpellcasting(input: {
           input.selections.progression,
           classUnitId,
         ),
-        selections: input.selections,
-        supportedSelections: input.supportedSelections,
+        unitChoices: input.supportedSelections.unitChoices,
         unitLibrary: input.unitLibrary,
       });
       return projection === undefined ? [] : [projection];
@@ -5638,15 +5734,10 @@ export function finalizedBuildSpellcasting(input: {
   });
 }
 
-function finalizedBuildSpellcastingSource(input: {
-  readonly classUnitId: UnitRecord["id"];
-  readonly classFacts: ClassCreationFacts;
-  readonly classLevel: number;
-  readonly selections: FinalizedCharacterSelections;
-  readonly supportedSelections: ExecutableSupportSelections;
-  readonly unitLibrary: UnitCatalog;
-}): FinalizedSpellcastingSourceProjection | undefined {
-  const { classUnitId, classFacts, classLevel, supportedSelections } = input;
+export function finalizedBuildSpellcastingSource(
+  input: ClassSpellcastingSourceInput,
+): FinalizedSpellcastingSourceProjection | undefined {
+  const { classUnitId, classFacts, classLevel, unitChoices } = input;
   const spellcasting = classSpellcastingCreation(classFacts, classLevel);
   if (spellcasting == null) {
     return undefined;
@@ -5657,13 +5748,13 @@ function finalizedBuildSpellcastingSource(input: {
       ...(spellcasting.cantripAccess == null
         ? []
         : selectedUnitRefsForChoiceSource(
-            supportedSelections.unitChoices,
+            unitChoices,
             unitSource(classUnitId, CLASS_CANTRIP_CHOICE_KEY),
           )),
       ...selectedClassFeatureAcquisitionCantripUnitRefs(input),
     ];
     const preparedSpells = selectedUnitRefsForChoiceSource(
-      supportedSelections.unitChoices,
+      unitChoices,
       unitSource(classUnitId, CLASS_PREPARED_SPELL_CHOICE_KEY),
     );
 
@@ -5681,11 +5772,11 @@ function finalizedBuildSpellcastingSource(input: {
 
   if (isPactMagicSpellcastingCreation(spellcasting)) {
     const cantrips = selectedUnitRefsForChoiceSource(
-      supportedSelections.unitChoices,
+      unitChoices,
       unitSource(classUnitId, CLASS_CANTRIP_CHOICE_KEY),
     );
     const preparedSpells = selectedUnitRefsForChoiceSource(
-      supportedSelections.unitChoices,
+      unitChoices,
       unitSource(classUnitId, CLASS_PREPARED_SPELL_CHOICE_KEY),
     );
 
@@ -5711,18 +5802,18 @@ function finalizedBuildSpellcastingSource(input: {
   }
 
   const cantrips = selectedUnitRefsForChoiceSource(
-    supportedSelections.unitChoices,
+    unitChoices,
     unitSource(classUnitId, WIZARD_CANTRIP_CHOICE_KEY),
   );
   const spellbook = selectedUnitRefsForChoiceSource(
-    supportedSelections.unitChoices,
+    unitChoices,
     unitSource(classUnitId, WIZARD_SPELLBOOK_CHOICE_KEY),
   );
-  const featureSpellbook = selectedWizardSpellbookUnitRefs(
-    supportedSelections.unitChoices,
-  ).filter((spellId) => !spellbook.includes(spellId));
+  const featureSpellbook = selectedWizardSpellbookUnitRefs(unitChoices).filter(
+    (spellId) => !spellbook.includes(spellId),
+  );
   const preparedSpells = selectedUnitRefsForChoiceSource(
-    supportedSelections.unitChoices,
+    unitChoices,
     unitSource(classUnitId, WIZARD_PREPARED_SPELL_CHOICE_KEY),
   );
 
@@ -5738,16 +5829,11 @@ function finalizedBuildSpellcastingSource(input: {
   };
 }
 
-function selectedClassFeatureAcquisitionCantripUnitRefs(input: {
-  readonly classUnitId: UnitRecord["id"];
-  readonly classFacts: ClassCreationFacts;
-  readonly classLevel: number;
-  readonly selections: FinalizedCharacterSelections;
-  readonly supportedSelections: ExecutableSupportSelections;
-  readonly unitLibrary: UnitCatalog;
-}): readonly UnitRecord["id"][] {
+function selectedClassFeatureAcquisitionCantripUnitRefs(
+  input: ClassSpellcastingSourceInput,
+): readonly UnitRecord["id"][] {
   return selectedClassFeatureAcquisitionGrantChoiceHoles({
-    choices: input.selections.choices,
+    choices: input.unitChoices,
     classUnitId: input.classUnitId,
     classFacts: input.classFacts,
     classLevel: input.classLevel,
@@ -5757,10 +5843,7 @@ function selectedClassFeatureAcquisitionCantripUnitRefs(input: {
     return unitHole === undefined ||
       unitHole.source.choiceKey !== CLASS_CANTRIP_CHOICE_KEY
       ? []
-      : selectedUnitRefsForChoiceSource(
-          input.supportedSelections.unitChoices,
-          unitHole.source,
-        );
+      : selectedUnitRefsForChoiceSource(input.unitChoices, unitHole.source);
   });
 }
 
@@ -6583,7 +6666,7 @@ function classFeatureAcquisitionChoiceMechanicsForSource(
     : undefined;
 }
 
-function classFeatureAcquisitionFixedProficiencySubjects(
+export function classFeatureAcquisitionFixedProficiencySubjects(
   selection: UnitChoiceSelection,
   unitLibrary: UnitCatalog,
 ): readonly ParsedProficiencyGrantSubject[] {
@@ -6591,11 +6674,7 @@ function classFeatureAcquisitionFixedProficiencySubjects(
     selection.source,
     unitLibrary,
   );
-  /* v8 ignore start -- @preserve -- The caller invokes this projection only after matching the selection to acquisition-choice mechanics. */
-  if (mechanics === undefined) {
-    return [];
-  }
-  /* v8 ignore stop -- @preserve */
+  if (mechanics === undefined) return [];
   const optionIds = new Set(choiceSelectionOptionIds(selection));
   return mechanics.options
     .filter((option) => optionIds.has(creationChoiceOptionId(option.id)))
@@ -6616,7 +6695,9 @@ function classFeatureAcquisitionFixedProficiencySubjects(
     });
 }
 
-function isMulticlassProficiencyChoiceKey(choiceKey: UnitChoiceKey): boolean {
+export function isMulticlassProficiencyChoiceKey(
+  choiceKey: UnitChoiceKey,
+): boolean {
   return MULTICLASS_PROFICIENCY_CHOICE_KEYS.some(
     (multiclassChoiceKey) => multiclassChoiceKey === choiceKey,
   );

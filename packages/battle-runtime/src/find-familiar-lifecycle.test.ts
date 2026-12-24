@@ -2014,7 +2014,11 @@ describe("Find Familiar lifecycle", () => {
       catalog: statBlockCatalog,
       mechanics: familiarMechanics,
       selection: { tag: "normalNamedForm", formId: "cat" },
-      spend: { kind: "spellSlot", spellLevel: spellSlotLevel(1) },
+      spend: {
+        kind: "spellSlot",
+        slotPool: "spellcasting",
+        slotLevel: spellSlotLevel(1),
+      },
       familiarId,
       initiative: initiativeScore(18),
       placement: { kind: "unoccupiedSpaceWithinSpellRange" },
@@ -2039,7 +2043,9 @@ describe("Find Familiar lifecycle", () => {
       druid?.origin.kind === "character"
         ? druid.origin.spellcasting?.spellSlots
         : [],
-    ).toEqual([{ spellLevel: 1, count: 1, expended: 1 }]);
+    ).toEqual([
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 1 },
+    ]);
   });
 
   test.each([true, false])(
@@ -2285,7 +2291,11 @@ describe("Find Familiar lifecycle", () => {
       catalog: statBlockCatalog,
       mechanics: familiarMechanics,
       selection: { tag: "normalNamedForm", formId: "cat" },
-      spend: { kind: "spellSlot", spellLevel: spellSlotLevel(1) },
+      spend: {
+        kind: "spellSlot",
+        slotPool: "spellcasting",
+        slotLevel: spellSlotLevel(1),
+      },
       familiarId,
       initiative: initiativeScore(18),
       placement: { kind: "unoccupiedSpaceWithinSpellRange" },
@@ -2360,7 +2370,11 @@ describe("Find Familiar lifecycle", () => {
       catalog: statBlockCatalog,
       mechanics: familiarMechanics,
       selection: { tag: "normalNamedForm", formId: "cat" },
-      spend: { kind: "spellSlot", spellLevel: spellSlotLevel(1) },
+      spend: {
+        kind: "spellSlot",
+        slotPool: "spellcasting",
+        slotLevel: spellSlotLevel(1),
+      },
       familiarId,
       initiative: initiativeScore(18),
       placement: { kind: "unoccupiedSpaceWithinSpellRange" },
@@ -3057,6 +3071,7 @@ describe("Find Familiar lifecycle", () => {
       state: cast.state,
       target: familiar,
       damageAmount: Number(familiar.hp),
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
     });
 
@@ -3476,6 +3491,7 @@ describe("Find Familiar lifecycle", () => {
       state: delivered.state,
       target: familiar,
       damageAmount: Number(familiar.hp) + 1,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
     });
     expect(spawnedCompanionForOwner(disappeared, casterId)).toMatchObject({
@@ -4831,6 +4847,7 @@ describe("Find Familiar lifecycle", () => {
       state: cast.state,
       target: owner,
       damageAmount: Number(owner.hp),
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
     });
 

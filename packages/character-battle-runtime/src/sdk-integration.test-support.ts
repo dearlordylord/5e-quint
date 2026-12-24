@@ -57,7 +57,12 @@ import {
   type CreationHole,
 } from "@dnd/character-creation-runtime";
 
-import { completeCreationDraftWithFill } from "@dnd/character-creation-runtime/test-support";
+import {
+  completeCreationDraftWithFill,
+  completeSupportedProgressionDraft,
+  testProgression,
+  testUnitChoiceSourceKey,
+} from "@dnd/character-creation-runtime/test-support";
 import { Match, Option } from "effect";
 import {
   characterSheetId,
@@ -1178,6 +1183,29 @@ export function levelFiveClericBuild(input: {
     preparedSpells: input.preparedSpells,
     abilityScores: { str: 10, dex: 10, con: 14, int: 10, wis: 16, cha: 12 },
   });
+}
+
+/** A Life Domain Cleric that character creation finalizes at this level. */
+export function lifeDomainClericBuild(level: number): FixtureBuild {
+  const clericUnitId = authoredUnitId("class_cleric");
+  const finalized = finalizeCharacterDraft({
+    draft: completeSupportedProgressionDraft({
+      draftId: `draft:life-domain-cleric-${level}`,
+      unitLibrary,
+      progression: testProgression(unitLibrary, clericUnitId, level),
+      preferredOptionIdsBySource: {
+        [testUnitChoiceSourceKey(clericUnitId, "class_subclass_choice")]: [
+          creationChoiceOptionId("subclass_cleric_life_domain"),
+        ],
+      },
+    }),
+    unitLibrary,
+  });
+  if (finalized.tag !== "ready")
+    throw new Error(
+      `Expected a legal Life Domain Cleric, got ${finalized.tag}.`,
+    );
+  return finalized.build;
 }
 
 export function levelFiveDruidBuild(input: {

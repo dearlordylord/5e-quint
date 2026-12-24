@@ -821,7 +821,14 @@ describe("end-user MCP vertical", () => {
           characterId: testCharacterId(wizardDraftId),
           resources: [],
           spellcasting: {
-            spellSlots: [{ count: 3, expended: 0, spellLevel: 1 }],
+            spellSlots: [
+              {
+                slotPool: "spellcasting",
+                count: 3,
+                expended: 0,
+                spellLevel: 1,
+              },
+            ],
           },
         }),
       }),
@@ -964,7 +971,14 @@ describe("end-user MCP vertical", () => {
           characterId: testCharacterId(wizardDraftId),
           resources: [],
           spellcasting: {
-            spellSlots: [{ count: 3, expended: 1, spellLevel: 1 }],
+            spellSlots: [
+              {
+                slotPool: "spellcasting",
+                count: 3,
+                expended: 1,
+                spellLevel: 1,
+              },
+            ],
           },
         }),
       }),
@@ -1068,7 +1082,7 @@ describe("end-user MCP vertical", () => {
       reactionAvailable: false,
       origin: expect.objectContaining({
         spellcasting: {
-          spellSlots: [{ spellLevel: 1, count: 2, expended: 1 }],
+          spellSlots: [{ slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 }],
         },
       }),
     });
@@ -1126,7 +1140,7 @@ describe("end-user MCP vertical", () => {
       zeroHpLifecycle: { policy: "diesAtZeroHp", dead: true },
     });
     expect(combatant(root, "wizard").origin.spellcasting.spellSlots).toEqual([
-      { spellLevel: 1, count: 2, expended: 2 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 2 },
     ]);
     endTurn(root, "wizard");
 

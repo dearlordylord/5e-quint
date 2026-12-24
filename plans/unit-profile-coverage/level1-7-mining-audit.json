@@ -16,9 +16,9 @@
       "spell-level-4": 81
     },
     "auditedUniqueSpellIdentitiesByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 36,
-      "catalog-only/dead-for-now": 33,
-      "missing-authored-runtime-closed": 7
+      "catalog-installed-owner-evidence-present": 38,
+      "catalog-only/dead-for-now": 32,
+      "missing-authored-runtime-closed": 6
     },
     "auditedUniqueSpellIdentitiesByLevelBand": {
       "spell-level-3": 42,
@@ -31,14 +31,14 @@
       "spell-level": 561
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 594,
-      "accepted-no-battle-effect": 304,
+      "accepted": 596,
+      "accepted-no-battle-effect": 302,
       "owner-evidence-required": 2,
       "partial-battle-runtime": 3
     },
     "rowsByCatalogAdmission": {
-      "installed": 857,
-      "not-installed": 46
+      "installed": 858,
+      "not-installed": 45
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 172,
@@ -52,10 +52,10 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 598,
+      "catalog-installed-owner-evidence-present": 600,
       "catalog-installed-owner-evidence-required": 2,
-      "catalog-only/dead-for-now": 209,
-      "missing-authored-runtime-closed": 10,
+      "catalog-only/dead-for-now": 208,
+      "missing-authored-runtime-closed": 9,
       "non-runtime": 84
     },
     "rowsByLevelBand": {
@@ -88,9 +88,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 117,
+      "profile-subset-supported": 119,
       "supported-profile": 352,
-      "unsupported-profile": 423
+      "unsupported-profile": 421
     }
   },
   "rows": [
@@ -36700,22 +36700,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner",
-          "reason": "Conjure Animals supplies typed Surface facts for the spectral pack occurrence, visible-unoccupied placement and reposition destination, caster-proximity Strength Saving Throw Advantage predicate, caster-movement reposition trigger, optional Dexterity Saving Throw damage application, caster-visible creature trigger eligibility, shared once-per-turn limit, and higher-slot damage scaling. Promoted battle runtime still needs a pack Spell Effect owner that consumes caller/table-spatial pack position, caster proximity, visible-creature membership, and per-turn per-creature trigger witnesses without adding companion-control state or dispatching on the authored spell id or name.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "conjure_animals"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -41555,26 +41555,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/guardian_of_faith.json",
+          "state": "authored-record-present",
+          "unitId": "guardian_of_faith"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future placed guardian hazard Spell Effect plus table/spatial enemy-membership owner",
-          "reason": "A future owner must carry placement, occupied space, invulnerability, duration, enemy-only trigger gates, first-move-within/start-turn timing, Dexterity save damage, half damage on success, cumulative damage dealt, and vanish threshold. Table/spatial ownership must supply unoccupied placement, movement proximity, enemy relation, and area membership without duplicating map or damage ledgers outside the guardian occurrence.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
+          "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports, and doesn't check that the space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "guardian_of_faith"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -45691,22 +45693,22 @@
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner",
-          "reason": "Conjure Animals supplies typed Surface facts for the spectral pack occurrence, visible-unoccupied placement and reposition destination, caster-proximity Strength Saving Throw Advantage predicate, caster-movement reposition trigger, optional Dexterity Saving Throw damage application, caster-visible creature trigger eligibility, shared once-per-turn limit, and higher-slot damage scaling. Promoted battle runtime still needs a pack Spell Effect owner that consumes caller/table-spatial pack position, caster proximity, visible-creature membership, and per-turn per-creature trigger witnesses without adding companion-control state or dispatching on the authored spell id or name.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
+          "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
           "state": "installed",
           "unitId": "conjure_animals"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }
@@ -49291,26 +49293,28 @@
       "spellName": "Guardian of Faith",
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/guardian_of_faith.json",
+          "state": "authored-record-present",
+          "unitId": "guardian_of_faith"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "future placed guardian hazard Spell Effect plus table/spatial enemy-membership owner",
-          "reason": "A future owner must carry placement, occupied space, invulnerability, duration, enemy-only trigger gates, first-move-within/start-turn timing, Dexterity save damage, half damage on success, cumulative damage dealt, and vanish threshold. Table/spatial ownership must supply unoccupied placement, movement proximity, enemy relation, and area membership without duplicating map or damage ledgers outside the guardian occurrence.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "shared table/spatial area geometry owner; broader ongoing Spell Effect occurrence model",
+          "reason": "The runtime owns no positions or alliances. It consumes the table's area identity and enemy reports, and doesn't check that the space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "guardian_of_faith"
         },
-        "finalDisposition": "missing-authored-runtime-closed",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

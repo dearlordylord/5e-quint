@@ -1,6 +1,8 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spell-created-held-object
-import { SpellSlotLevel } from "@dnd/shared/types";
-import { expendSpellSlotInCapacities } from "@dnd/shared-algebras/spell-slot-expenditure-algebra";
+import {
+  expendSpellSlotInCapacities,
+  type SpellSlotSelection,
+} from "@dnd/shared-algebras/spell-slot-expenditure-algebra";
 import { healingDiceTotal } from "./healing-dice.ts";
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import type { CombatantId } from "../identity.ts";
@@ -37,7 +39,7 @@ type DamageSpellExecution =
 export function expendSpellSlot(
   state: BattleState,
   actorId: CombatantId,
-  spellLevel: SpellSlotLevel,
+  slot: SpellSlotSelection,
 ): BattleState {
   const actor = state.combatants.get(actorId);
   if (
@@ -56,7 +58,7 @@ export function expendSpellSlot(
           ...actor.origin.spellcasting,
           spellSlots: expendSpellSlotInCapacities(
             actor.origin.spellcasting.spellSlots,
-            spellLevel,
+            slot,
           ),
         },
       },

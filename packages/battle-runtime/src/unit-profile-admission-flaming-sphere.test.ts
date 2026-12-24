@@ -7,6 +7,7 @@ import { battleEffectExecutionRefForTest } from "./battle-runtime.test-support.t
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { describe, expect, test } from "vitest";
+import { POINT_IN_PLAIN_VIEW } from "./call-lightning.test-support.ts";
 import {
   damageRollFillWithGroups,
   interruptDecisionFill,
@@ -190,7 +191,7 @@ describe("L12G deterministic Flaming Sphere admission", () => {
     expect(spellHoleInvocation(session, [area])).toEqual(
       expect.objectContaining({
         procedure: "persistentAreaSaveDamage",
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         ability: "dex",
         dc: { kind: "caster_spell_save_dc" },
         targeting: {
@@ -266,7 +267,12 @@ describe("L12G deterministic Flaming Sphere admission", () => {
     if (caster.origin.kind !== "character")
       throw new Error("Expected character caster.");
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      expect.objectContaining({ spellLevel: 2, count: 1, expended: 1 }),
+      expect.objectContaining({
+        slotPool: "spellcasting",
+        spellLevel: 2,
+        count: 1,
+        expended: 1,
+      }),
     ]);
     const characterContext = session.context.characters.get(spellCasterId);
     if (characterContext === undefined)
@@ -652,6 +658,24 @@ describe("L12G deterministic Flaming Sphere admission", () => {
       tag: "invalid",
       reason: "staleSubject",
       message: "Movable zone reposition requires an available Bonus Action.",
+    });
+
+    const move = flamingSphereRepositionMovementFill(movement);
+    expect(
+      resolveBattleSubject({
+        state: cast.state,
+        subject: reposition.subject,
+        fills: [
+          {
+            ...move,
+            value: { ...move.value, casterSightFacts: POINT_IN_PLAIN_VIEW },
+          },
+        ],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Caster sight facts apply only to an area that moves to a space its caster must see.",
     });
 
     const concentrationEnded = resolveBattleSubject({

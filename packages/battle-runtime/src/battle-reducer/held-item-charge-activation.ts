@@ -4,7 +4,6 @@ import {
   canSpendAction,
   spendActivationResource,
 } from "@dnd/shared-algebras/action-economy-algebra";
-import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import {
   holeId,
   holeInstanceKey,
@@ -14,15 +13,12 @@ import {
   type HeldOwnedItem,
   type ResourceCount,
 } from "@dnd/shared/types";
-import type { DiceExpr } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 
 import {
-  validateRolledDiceFillForDiceExpr,
   type BattleActDiscoveryCandidate,
   type BattleFill,
   type BattleResolutionResult,
-  type BattleRolledDiceFill,
   type BattleState,
   type BattleTurnResources,
   type BattleUnitFeatureRollHole,
@@ -32,7 +28,8 @@ import type { BattleSubject } from "../battle-subjects.ts";
 import type { BattleId, CombatantId } from "../identity.ts";
 import {
   equivalentHeldItemChargePools,
-  type HeldItemChargePool,
+  isHeldItemActivationPool,
+  type HeldItemActivationPool,
   type HeldItemLastChargeDestruction,
 } from "../held-item-charge-pool.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -46,9 +43,14 @@ import { healingDiceTotal } from "./healing-dice.ts";
 import { applyHpHealing } from "./damage-apply.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
+import {
+  answersHeldItemRoll,
+  heldItemRollIssue,
+  lastChargeRollDestroysItem,
+} from "./held-item-roll.ts";
 import { invalidResult } from "./result-helpers.ts";
 
-type SharedChargePoolMechanics = HeldItemChargePool["mechanics"];
+type SharedChargePoolMechanics = HeldItemActivationPool["mechanics"];
 type SharedChargeActivation = SharedChargePoolMechanics["activations"][number];
 
 export type BattleHeldItemChargeActivationSubject = Extract<
@@ -77,7 +79,7 @@ export function heldChargeActivationSubmissionIssue(
 type HeldChargeActivationAvailability = {
   readonly actor: CharacterBattleCreatureState;
   readonly item: HeldOwnedItem;
-  readonly pool: HeldItemChargePool;
+  readonly pool: HeldItemActivationPool;
   readonly remaining: ResourceCount;
 };
 
@@ -90,8 +92,14 @@ function heldChargeActivationAvailability(
   if (!heldChargeMagicActionAvailable(state, actorId, actor)) return undefined;
   const item = effectiveHeldOwnedItem(state, actor);
   const pool = actor.origin.heldItemChargePool;
-  if (item === undefined || pool?.disposition.kind !== "live") return undefined;
-  if ("unattuned" in pool) return undefined;
+  if (
+    item === undefined ||
+    pool === undefined ||
+    !isHeldItemActivationPool(pool) ||
+    pool.disposition.kind !== "live" ||
+    "unattuned" in pool
+  )
+    return undefined;
   return { actor, item, pool, remaining: pool.disposition.remaining };
 }
 
@@ -183,7 +191,7 @@ export function heldChargeDestructionOccurrenceMatches(
   battleId: BattleId,
   origin: CharacterBattleCreatureState["origin"],
   item: HeldOwnedItem,
-  pool: HeldItemChargePool,
+  pool: HeldItemActivationPool,
 ): boolean {
   const { disposition } = pool;
   return (
@@ -292,7 +300,7 @@ function resolveHeldItemChargeRolls(
   const hole = healingRollHole(state, available, activation);
   const [fill, destructionFill, ...extraFills] = fills;
   if (fill === undefined) return needsHolesResult(state, subject, [hole]);
-  if (extraFills.length !== 0 || !answersHeldChargeRoll(fill, hole))
+  if (extraFills.length !== 0 || !answersHeldItemRoll(fill, hole))
     return invalidResult(
       state,
       "invalidFill",
@@ -390,43 +398,34 @@ function resolveLastChargeRoll(input: {
   };
   if (destructionFill === undefined)
     return needsHolesResult(state, subject, [hole]);
-  if (!answersHeldChargeRoll(destructionFill, hole))
-    return invalidResult(
-      state,
-      "invalidFill",
-      "The roll does not answer this last-charge destruction check.",
-    );
-  const issue = heldItemRollIssue(destructionFill, {
-    dice: 1,
-    dieSize: policy.die,
-  });
-  if (issue !== null) return invalidResult(state, "invalidFill", issue);
+  const destroys = lastChargeRollDestroysItem(destructionFill, hole, policy);
+  if (Result.isFailure(destroys))
+    return invalidResult(state, "invalidFill", destroys.failure);
 
   const poolFacts = { ...available.pool, lastChargeDestruction: policy };
-  const pool: HeldItemChargePool =
-    rolledDiceTotal(destructionFill.value) === policy.destroyOn
-      ? {
-          ...poolFacts,
-          disposition: {
-            kind: "destroyed",
-            activationId: activation.activationId,
-            round: state.initiative.round,
-            preSpendRemaining: available.remaining,
-            result: policy.destroyOn,
-            holeId: hole.holeId,
-          },
-        }
-      : {
-          ...poolFacts,
-          disposition: { kind: "live", remaining: resourceCount(0) },
-        };
+  const pool: HeldItemActivationPool = destroys.success
+    ? {
+        ...poolFacts,
+        disposition: {
+          kind: "destroyed",
+          activationId: activation.activationId,
+          round: state.initiative.round,
+          preSpendRemaining: available.remaining,
+          result: policy.destroyOn,
+          holeId: hole.holeId,
+        },
+      }
+    : {
+        ...poolFacts,
+        disposition: { kind: "live", remaining: resourceCount(0) },
+      };
   return settleHeldItemActivation(state, available.actor, pool, healing);
 }
 
 function settleHeldItemActivation(
   state: BattleState,
   actor: CharacterBattleCreatureState,
-  pool: HeldItemChargePool,
+  pool: HeldItemActivationPool,
   healing: number,
 ): BattleResolutionResult {
   const action = spendActivationResource(state.currentTurnResources, {
@@ -453,7 +452,7 @@ function settleHeldItemActivation(
 function stateAfterHeldItemHealing(input: {
   readonly state: BattleState;
   readonly actor: CharacterBattleCreatureState;
-  readonly pool: HeldItemChargePool;
+  readonly pool: HeldItemActivationPool;
   readonly actionResources: BattleTurnResources;
   readonly healing: number;
 }): BattleState {
@@ -473,20 +472,4 @@ function stateAfterHeldItemHealing(input: {
     ),
     currentTurnResources: actionResources,
   };
-}
-
-function answersHeldChargeRoll(
-  fill: BattleFill,
-  hole: BattleUnitFeatureRollHole,
-): fill is BattleRolledDiceFill {
-  return fill.kind === "rolledDice" && fill.holeId === hole.holeId;
-}
-
-function heldItemRollIssue(
-  fill: BattleRolledDiceFill,
-  expr: DiceExpr,
-): string | null {
-  if (fill.weaponDamageDiceRollChoice !== undefined)
-    return "Attack damage selections do not belong to this held item roll.";
-  return validateRolledDiceFillForDiceExpr(fill, expr);
 }

@@ -300,19 +300,24 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       spellCasterId,
     );
 
-    const damaged = applyPreparedSlotSpellDamage(charmed, beastId, 4, {
-      saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
-      damageSourceId: allyId,
-      spatialFacts: [],
-      relationshipDecisions: [
-        {
-          kind: "targetDamagedByCasterOrAlly",
-          targetId: beastId,
-          effectSourceId: spellCasterId,
-          sourceIsAlly: true,
-        },
-      ],
-    });
+    const damaged = applyPreparedSlotSpellDamage(
+      charmed,
+      beastId,
+      { damageAmount: 4, damageTypes: ["slashing"] },
+      {
+        saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+        damageSourceId: allyId,
+        spatialFacts: [],
+        relationshipDecisions: [
+          {
+            kind: "targetDamagedByCasterOrAlly",
+            targetId: beastId,
+            effectSourceId: spellCasterId,
+            sourceIsAlly: true,
+          },
+        ],
+      },
+    );
 
     expect(
       withDerivedConditions(damaged.combatants.get(beastId)),
@@ -342,11 +347,16 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       spellCasterId,
     );
 
-    const damaged = applyPreparedSlotSpellDamage(charmed, beastId, 4, {
-      saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
-      damageSourceId: otherId,
-      spatialFacts: [],
-    });
+    const damaged = applyPreparedSlotSpellDamage(
+      charmed,
+      beastId,
+      { damageAmount: 4, damageTypes: ["slashing"] },
+      {
+        saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+        damageSourceId: otherId,
+        spatialFacts: [],
+      },
+    );
 
     expect(
       withDerivedConditions(damaged.combatants.get(beastId)),
@@ -417,19 +427,24 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       }),
     };
 
-    const damaged = applyPreparedSlotSpellDamage(twoEffectState, beastId, 4, {
-      saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
-      damageSourceId,
-      spatialFacts: [],
-      relationshipDecisions: [
-        {
-          kind: "targetDamagedByCasterOrAlly",
-          targetId: beastId,
-          effectSourceId: spellCasterId,
-          sourceIsAlly: true,
-        },
-      ],
-    });
+    const damaged = applyPreparedSlotSpellDamage(
+      twoEffectState,
+      beastId,
+      { damageAmount: 4, damageTypes: ["slashing"] },
+      {
+        saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+        damageSourceId,
+        spatialFacts: [],
+        relationshipDecisions: [
+          {
+            kind: "targetDamagedByCasterOrAlly",
+            targetId: beastId,
+            effectSourceId: spellCasterId,
+            sourceIsAlly: true,
+          },
+        ],
+      },
+    );
 
     expect(
       withDerivedConditions(damaged.combatants.get(beastId)),
@@ -989,19 +1004,24 @@ describe("SRDINV30C deterministic creature charm Spell Unit admission", () => {
       if (charmed.tag !== "resolved") {
         throw new Error("Expected Charm Monster to resolve.");
       }
-      const damaged = applyPreparedSlotSpellDamage(charmed.state, dragonId, 4, {
-        saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
-        damageSourceId: allyId,
-        spatialFacts: [],
-        relationshipDecisions: [
-          {
-            kind: "targetDamagedByCasterOrAlly",
-            targetId: dragonId,
-            effectSourceId: spellCasterId,
-            sourceIsAlly,
-          },
-        ],
-      });
+      const damaged = applyPreparedSlotSpellDamage(
+        charmed.state,
+        dragonId,
+        { damageAmount: 4, damageTypes: ["slashing"] },
+        {
+          saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+          damageSourceId: allyId,
+          spatialFacts: [],
+          relationshipDecisions: [
+            {
+              kind: "targetDamagedByCasterOrAlly",
+              targetId: dragonId,
+              effectSourceId: spellCasterId,
+              sourceIsAlly,
+            },
+          ],
+        },
+      );
 
       expect(
         optionalCombatantConditions(damaged.combatants.get(dragonId))

@@ -11,7 +11,7 @@
 // Protection is now a 30-foot Emanation.").
 import { describe, expect, test } from "vitest";
 import { Result } from "effect";
-import { movementFeet } from "@dnd/shared/types";
+import { Hp, movementFeet } from "@dnd/shared/types";
 import type { BattleCreatureInit } from "./battle-init.ts";
 import {
   concentrationSavingThrowHole,
@@ -189,6 +189,24 @@ function withCondition(
   };
 }
 
+function withDead(state: BattleState, id: typeof paladinId): BattleState {
+  const creature = requireCombatant(state, id);
+  if (creature.positiveHpUnconscious !== null) {
+    throw new Error("Expected a creature that isn't Knocked Out.");
+  }
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(id, {
+      ...creature,
+      hp: Hp(0),
+      zeroHpLifecycle: {
+        policy: "usesDeathSavingThrows",
+        deathSaves: { tag: "dead" },
+      },
+    }),
+  };
+}
+
 function concentrating(state: BattleState, id: typeof paladinId) {
   return {
     ...requireCombatant(state, id),
@@ -304,6 +322,15 @@ describe("Aura of Protection", () => {
     expect(auraBonuses(incapacitated, allyId)).toEqual([]);
     expect(auraBonuses(incapacitated, paladinId)).toEqual([]);
     expect(snapshotBattle(incapacitated).emanationAuras).toMatchObject([
+      { active: false, memberIds: [allyId] },
+    ]);
+  });
+
+  test("the aura gives nothing once the Paladin is dead", () => {
+    const { state } = auraBattle();
+    const dead = withDead(reported(state, paladinId, [allyId]), paladinId);
+    expect(auraBonuses(dead, allyId)).toEqual([]);
+    expect(snapshotBattle(dead).emanationAuras).toMatchObject([
       { active: false, memberIds: [allyId] },
     ]);
   });

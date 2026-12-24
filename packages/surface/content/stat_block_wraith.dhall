@@ -1,4 +1,6 @@
-{ challengeRating = 5
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 5
 , id = "stat_block_wraith"
 , kind = "statBlock"
 , name = "Wraith"
@@ -129,14 +131,18 @@
       }
     ]
   , traits =
-    [ { description =
-          "The wraith can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object."
-      , name = "Incorporeal Movement"
-      }
-    , { description =
-          "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
-      , name = "Sunlight Sensitivity"
-      }
+    [ T.trait
+        { name = "Incorporeal Movement"
+        , description =
+            "The wraith can move through other creatures and objects as if they were Difficult Terrain. It takes 5 (1d10) Force damage if it ends its turn inside an object."
+        , effectKind = None Text
+        }
+    , T.trait
+        { name = "Sunlight Sensitivity"
+        , description =
+            "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+        , effectKind = Some "attack_roll_and_ability_check_disadvantage_in_sunlight"
+        }
     ]
   }
 }

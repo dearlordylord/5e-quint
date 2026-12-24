@@ -1,4 +1,12 @@
 {
+  "attunementRestriction": {
+    "classes": [
+      "bard",
+      "cleric",
+      "druid"
+    ],
+    "kind": "class_list"
+  },
   "destruction": {
     "destroyOn": 1,
     "die": 20,
@@ -7,71 +15,67 @@
   "id": "magic_item_staff_of_healing",
   "kind": "magic_item",
   "mechanics": {
-    "activationCost": {
-      "action": "magic",
-      "kind": "standard_action"
-    },
-    "family": "activation",
-    "phases": [
+    "castings": [
       {
-        "attachment": {
-          "kind": "self"
+        "castLevels": {
+          "maximum": 4,
+          "minimum": 1
         },
-        "effects": [
-          {
-            "kind": "grant_spell_access",
-            "mode": {
-              "baseCharges": 1,
-              "kind": "charge_cast",
-              "maxLevel": 4,
-              "minLevel": 1,
-              "perLevelCharges": 1
-            },
-            "spellId": "cure_wounds"
-          },
-          {
-            "kind": "grant_spell_access",
-            "mode": {
-              "baseCharges": 2,
-              "kind": "charge_cast",
-              "maxLevel": 2,
-              "minLevel": 2,
-              "perLevelCharges": 0
-            },
-            "spellId": "lesser_restoration"
-          },
-          {
-            "kind": "grant_spell_access",
-            "mode": {
-              "baseCharges": 5,
-              "kind": "charge_cast",
-              "maxLevel": 5,
-              "minLevel": 5,
-              "perLevelCharges": 0
-            },
-            "spellId": "mass_cure_wounds"
-          }
-        ],
-        "kind": "direct"
+        "chargeCost": {
+          "atMinimumLevel": 1,
+          "perHigherLevel": 1
+        },
+        "condition": {
+          "kind": "holding_item"
+        },
+        "spellId": "cure_wounds"
+      },
+      {
+        "castLevels": {
+          "maximum": 2,
+          "minimum": 2
+        },
+        "chargeCost": {
+          "atMinimumLevel": 2
+        },
+        "condition": {
+          "kind": "holding_item"
+        },
+        "spellId": "lesser_restoration"
+      },
+      {
+        "castLevels": {
+          "maximum": 5,
+          "minimum": 5
+        },
+        "chargeCost": {
+          "atMinimumLevel": 5
+        },
+        "condition": {
+          "kind": "holding_item"
+        },
+        "spellId": "mass_cure_wounds"
       }
     ],
-    "resetCadence": {
-      "kind": "dawn",
-      "regain": {
-        "expr": {
-          "dice": 1,
-          "dieSize": 6,
-          "flat": 4
-        },
-        "kind": "fixed"
-      }
-    },
-    "resource": {
+    "family": "spellcasting_charge_pool",
+    "pool": {
       "cap": {
         "kind": "fixed",
         "uses": 10
       },
-      "kind": "charge_pool"
+      "kind": "charge_pool",
+      "poolId": "charges",
+      "recharge": {
+        "kind": "dawn",
+        "regain": {
+          "expr": {
+            "dice": 1,
+            "dieSize": 6,
+            "flat": 4
+          },
+          "kind": "fixed"
+        }
+      }
     }
   },
   "name": "Staff of Healing",

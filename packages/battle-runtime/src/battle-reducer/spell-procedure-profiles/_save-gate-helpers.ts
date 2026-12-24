@@ -95,7 +95,10 @@ import {
   type SpellProcedureMechanicsEvidence,
   type SpellProcedureMechanicsInspection,
 } from "./spell-mechanics-admission.ts";
-import type { SpellDefinitionRuleFacts } from "../../procedure-execution/spell-rule-facts.ts";
+import {
+  castingSaveDc,
+  type SpellDefinitionRuleFacts,
+} from "../../procedure-execution/spell-rule-facts.ts";
 import type { BattleSpellProcedureKey } from "../../character-execution.ts";
 import {
   sameStringSet,
@@ -1536,11 +1539,13 @@ export function saveGatedConditionInvocationsFromFacts(
   if (rangeFeet === null) {
     return [];
   }
+  // The save that a creature repeats has the DC of the save it failed.
+  const dc = castingSaveDc(input.spell.castingSource, input.facts.dc);
   const effect = saveGatedConditionEffectFromFacts(
     input.facts.effect,
     input.spell.spellDefinitionRuleFacts.duration,
     input.facts.ability,
-    input.facts.dc,
+    dc,
   );
   if (effect === null) {
     return [];
@@ -1551,7 +1556,7 @@ export function saveGatedConditionInvocationsFromFacts(
       ...castingFacts,
       procedure: "saveGatedCondition",
       ability: input.facts.ability,
-      dc: input.facts.dc,
+      dc,
       targeting: saveGatedConditionTargetingFromFacts(
         input.facts.targeting,
         input.slotLevel,
@@ -5321,6 +5326,14 @@ export function supportedSaveGateDamageProfile(
       ...value,
       spell: battleSpellExecutionSourceFromAdmission(value.spell),
     })),
+    // Type narrowing needs this apart from the other prepared castings.
+    Match.when(
+      { access: { tag: "prepared" }, resource: { tag: "heldItemCharges" } },
+      (value) => ({
+        ...value,
+        spell: battleSpellExecutionSourceFromAdmission(value.spell),
+      }),
+    ),
     Match.when({ access: { tag: "prepared" } }, (value) => ({
       ...value,
       spell: battleSpellExecutionSourceFromAdmission(value.spell),
@@ -6087,6 +6100,9 @@ export function areaSaveGateSpellRangeFeet(
       range.kind === "self" ? movementFeet(0) : null,
     ),
     Match.when({ kind: "primaryTargetOriginEmanation" }, () =>
+      fixedPointRangeFeet(range),
+    ),
+    Match.when({ kind: "unoccupiedSpaceOriginEmanation" }, () =>
       fixedPointRangeFeet(range),
     ),
     Match.when({ kind: "pointOriginCylinder" }, () =>

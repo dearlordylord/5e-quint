@@ -140,6 +140,7 @@ import { buildStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import type {
   AreaDirectEffectAtom,
   AuthoredExecutableProcedure,
+  ClassName,
   DamageType,
   EffectAtom,
   Size,
@@ -734,7 +735,33 @@ export function characterSpellInvocationRefForProcedureRefForTest(
       `Expected spell presentation source ${procedureRef} for ${actorId}.`,
     );
   }
-  return supportedSpellInvocationRef(source.invocation);
+  return supportedSpellInvocationRef(
+    source.invocation,
+    session.state.combatants.get(actorId),
+  );
+}
+
+/** The free cast that a feat or species trait gives of its own spell. */
+export function spellAccessFreeCastRefForTest(
+  session: BattleRuntimeSession,
+  actorId: CombatantId,
+  spellId: string,
+): Extract<SpellInvocationRef, { readonly tag: "spellAccessFreeCast" }> {
+  for (const { procedureRef } of session.context.characters.get(actorId)
+    ?.spellPresentationSources ?? []) {
+    const ref = characterSpellInvocationRefForProcedureRefForTest(
+      session,
+      actorId,
+      procedureRef,
+    );
+    if (
+      ref.tag === "spellAccessFreeCast" &&
+      ref.spellId === spellId &&
+      ref.source.tag === "spellAccess"
+    )
+      return ref;
+  }
+  throw new Error(`Expected ${actorId}'s own free cast of ${spellId}.`);
 }
 
 export function characterSpellProcedureRefMatchesSpellForTest(
@@ -776,7 +803,11 @@ export function requireCharacterSpellProcedureRefForTest(
   const procedureRef = session.context.characters
     .get(actorId)
     ?.spellPresentationSources.find((source) =>
-      supportedSpellInvocationMatchesRef(source.invocation, invocationRef),
+      supportedSpellInvocationMatchesRef(
+        source.invocation,
+        invocationRef,
+        session.state.combatants.get(actorId),
+      ),
     )?.procedureRef;
   if (procedureRef === undefined) {
     throw new Error(
@@ -820,6 +851,14 @@ export function spellInvocationRefsEqualForTest(
           right.source,
         ) &&
         invocation.resourcePoolRef === right.resourcePoolRef,
+      heldItemCharges: (invocation) =>
+        right.tag === "heldItemCharges" &&
+        spellInvocationSourceRefsEqualForTest(
+          invocation.source,
+          right.source,
+        ) &&
+        invocation.castLevel === right.castLevel &&
+        invocation.coneLengthFeet === right.coneLengthFeet,
       armorOfShadows: () => right.tag === "armorOfShadows",
       spellEffect: (invocation) =>
         right.tag === "spellEffect" &&
@@ -834,7 +873,11 @@ function spellInvocationSourceRefsEqualForTest(
 ): boolean {
   return Match.value(left).pipe(
     Match.discriminatorsExhaustive("tag")({
-      classSpellcasting: () => right.tag === "classSpellcasting",
+      classSpellcasting: ({ className }) =>
+        right.tag === "classSpellcasting" &&
+        (className === undefined ||
+          right.className === undefined ||
+          className === right.className),
       spellAccess: (source) =>
         right.tag === "spellAccess" &&
         source.spellAccessRef === right.spellAccessRef,
@@ -845,12 +888,13 @@ function spellInvocationSourceRefsEqualForTest(
 function supportedSpellInvocationMatchesRef(
   invocation: AuthoredSelectedSpellInvocation,
   ref: SpellInvocationRef,
+  caster: BattleCreatureState | undefined,
 ): boolean {
   if (!("access" in invocation) || !("spell" in invocation)) {
     return false;
   }
   return spellInvocationRefsEqualForTest(
-    supportedSpellInvocationRef(invocation),
+    supportedSpellInvocationRef(invocation, caster),
     ref,
   );
 }
@@ -2485,6 +2529,7 @@ function selectedSpellProcedureSubjectForTest(
             supportedSpellInvocationMatchesRef(
               source.invocation,
               selection.invocation,
+              session.state.combatants.get(selection.actorId),
             ),
           )?.procedureRef
       : battleActSpellPresentation(selectedSpellAct)?.procedureRef;
@@ -5953,7 +5998,7 @@ export function cunningStrikeFeature(input?: {
   );
 }
 
-function evasionFeature(input?: {
+export function evasionFeature(input?: {
   readonly ability?: "dex" | "con";
 }): NonNullable<
   Extract<
@@ -7151,6 +7196,7 @@ export function wizardVsRogueBattle(input: {
 }
 
 export function wizardSpellcasting(input?: {
+  readonly className?: ClassName;
   readonly cantrips?: readonly SpellRecord[];
   readonly preparedSpells?: readonly SpellRecord[];
   readonly spellSlots?: NonNullable<
@@ -7180,7 +7226,7 @@ export function wizardSpellcasting(input?: {
   return {
     spellcastingSource: {
       tag: "classSpellcasting",
-      className: "wizard",
+      className: input?.className ?? "wizard",
       abilityModifier: 3,
     },
     proficiencyBonus: proficiencyBonus(2),
@@ -7201,7 +7247,8 @@ export function wizardSpellcasting(input?: {
   };
 }
 
-function dexHalfDamageCantrip(): SpellRecord {
+/** A cantrip whose Dexterity save halves its damage. */
+export function dexHalfDamageCantrip(): SpellRecord {
   const spell = spellRecord("acid_splash");
   if (spell.mechanics.family !== "activation") {
     throw new Error("Expected Acid Splash activation spell.");
@@ -7569,6 +7616,7 @@ export function applyIsolatedHpDamageForTest(
     state: { combatants: new Map([[target.combatantId, target]]) },
     target,
     damageAmount,
+    damageTypes: ["slashing"],
     ...context,
   }).damaged;
 }

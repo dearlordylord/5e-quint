@@ -1,11 +1,11 @@
-{"toolCount":141,"totalBytes":246169,"definitionCount":159,"responseBytes":246203}
-{"name":"activate_held_magic_item","totalBytes":1295,"inputBytes":651,"outputBytes":0,"descriptionBytes":353,"definitionCount":0,"sha256":"cde5fd0044a75089cd97e376720bb7cecfb4292a543095dab3953be74a957709"}
+{"toolCount":142,"totalBytes":247938,"definitionCount":159,"responseBytes":247972}
+{"name":"activate_held_magic_item","totalBytes":1343,"inputBytes":651,"outputBytes":0,"descriptionBytes":401,"definitionCount":0,"sha256":"71184f79408d445c0b6e6272c6bdc6a3b60b65085dc3013d572aa15c1293d9d5"}
 {"name":"add_combatant","totalBytes":3754,"inputBytes":3371,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"cb572ef5d5b8131727a59b4dceae0e0f37ca4232d4dfa8a0534b13b8ef02bcaf"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
 {"name":"advance_class_level","totalBytes":8397,"inputBytes":8017,"outputBytes":0,"descriptionBytes":99,"definitionCount":10,"sha256":"82c24d4d6d4f36d590770a1bb648673165aa9669d9c0a2e62cc8825f88ac6bef"}
 {"name":"allocate_ongoing_spell_damage","totalBytes":1320,"inputBytes":651,"outputBytes":0,"descriptionBytes":368,"definitionCount":0,"sha256":"956fe67e6cf95005f72f36a094945ae5deb39df9bae8aa1efa151068032a1ffb"}
 {"name":"apply_area_damage_and_healing","totalBytes":1323,"inputBytes":651,"outputBytes":0,"descriptionBytes":371,"definitionCount":0,"sha256":"af7bd6ef8f807d454dabfb8ac4b704a0efcf2de52846ca3ea7783c8c659bb378"}
-{"name":"apply_character_creation_choices","totalBytes":3389,"inputBytes":2968,"outputBytes":0,"descriptionBytes":115,"definitionCount":0,"sha256":"abb4f10821a937fc2e6e48cd38822a182525786257f3e2b777c63ba9142cfbca"}
+{"name":"apply_character_creation_choices","totalBytes":3485,"inputBytes":3064,"outputBytes":0,"descriptionBytes":115,"definitionCount":0,"sha256":"aef213d523999eb10e5dc136dfd71a51c94c85d9873e005cded732161436109f"}
 {"name":"apply_feature_condition","totalBytes":1304,"inputBytes":651,"outputBytes":0,"descriptionBytes":364,"definitionCount":0,"sha256":"42b7eb0cf778257f44e29e5ba6b0b11918ac9c47f801cc17270ba86c88aa372d"}
 {"name":"apply_initiative_swap","totalBytes":1515,"inputBytes":1085,"outputBytes":0,"descriptionBytes":145,"definitionCount":1,"sha256":"e402c5c8899ddd72f1a227dfec87126502f0ea6f222e0fc64aefdef899da2430"}
 {"name":"apply_lay_on_hands","totalBytes":1261,"inputBytes":842,"outputBytes":0,"descriptionBytes":140,"definitionCount":1,"sha256":"3b6f8b0c61fb96df63c87e2cecd8e1dbdbca5431e70f0eab1f44334ba1e9ca3d"}
@@ -109,9 +109,10 @@
 {"name":"replace_druid_wild_shape_known_form","totalBytes":1303,"inputBytes":893,"outputBytes":0,"descriptionBytes":97,"definitionCount":1,"sha256":"6966f93359e7ae66fb20496224e7c40eee91fd57572eb62d677a50a1b3d4b8ef"}
 {"name":"report_area_departure","totalBytes":1290,"inputBytes":651,"outputBytes":0,"descriptionBytes":354,"definitionCount":0,"sha256":"a5592a5dcde162d5a44bbe244d73058610b09629d617b9495e3059423e154de4"}
 {"name":"report_area_removal","totalBytes":1261,"inputBytes":651,"outputBytes":0,"descriptionBytes":329,"definitionCount":0,"sha256":"124bc5b1f89191f6107cd0944f38fd28b5c08e666a280e2a8bbeefcfc0238290"}
-{"name":"report_aura_members","totalBytes":1831,"inputBytes":651,"outputBytes":0,"descriptionBytes":899,"definitionCount":0,"sha256":"406f2fb03e5e2db560a917e2b7d2aa11c10143f8eaae563d94cf74bf8311518e"}
+{"name":"report_aura_members","totalBytes":1926,"inputBytes":651,"outputBytes":0,"descriptionBytes":994,"definitionCount":0,"sha256":"29a1e7ee22f2f4adcc94000437f1cc1ff1bbbc09678cfdcfd47825c93d9831be"}
 {"name":"report_condition_attempt","totalBytes":1309,"inputBytes":651,"outputBytes":0,"descriptionBytes":367,"definitionCount":0,"sha256":"12d3c84abb409b0a6b4bf627f8a1484f0885f7d2f38f67a7a3cd27908b0639cf"}
 {"name":"report_creature_fall","totalBytes":2208,"inputBytes":1525,"outputBytes":0,"descriptionBytes":400,"definitionCount":3,"sha256":"1760a9560232d17e8a845c17df849e71eb64a5a805a51ff7bff84f656ff7157c"}
+{"name":"report_light_exposure","totalBytes":1529,"inputBytes":651,"outputBytes":0,"descriptionBytes":593,"definitionCount":0,"sha256":"2de6d8f75d0f6321863ca66d7152796f63d6e8cb341fd5063fdd4ea51f5cbd98"}
 {"name":"report_linked_defense_separation","totalBytes":1308,"inputBytes":651,"outputBytes":0,"descriptionBytes":350,"definitionCount":0,"sha256":"483bdbb04ff9c9662fb6a467054a3af6f4d7f89e6fd81a014b57b5abeff7174e"}
 {"name":"report_possession_attempt","totalBytes":1306,"inputBytes":651,"outputBytes":0,"descriptionBytes":362,"definitionCount":0,"sha256":"24f0dbe51e8ec4f75510aeba044606ffc7d92bdec06fc717db46190390548a23"}
 {"name":"report_ready_trigger","totalBytes":1269,"inputBytes":651,"outputBytes":0,"descriptionBytes":335,"definitionCount":0,"sha256":"1da954f686a11b94e42e8e9af5bbc1576a18deb493a1ed2a60c8841c5a8a585d"}

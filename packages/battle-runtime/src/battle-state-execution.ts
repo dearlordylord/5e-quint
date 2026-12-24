@@ -245,6 +245,7 @@ import type {
 import type {
   BoundCharacterUnarmedStrikeActionOption,
   BoundCharacterWeaponAttackActionOption,
+  BattleTraitLight,
   BoundAttackExecutionSelection,
   CharacterAttackExecutionSelection,
   SupportedAttackActionOption,
@@ -380,9 +381,13 @@ import type {
   TemporaryAbilityCheckRollModeSelectedMode,
   SaveGatedDamageCastingTime,
   SpellEmanationAuraSpellProcedureExecution,
+  CasterMoveRepositionPersistentAreaDamage,
+  CasterMoveRepositionPersistentAreaLifecycle,
   OriginAttachedPersistentAreaCasterBonusAction,
   OriginAttachedPersistentAreaDamage,
   OriginAttachedPersistentAreaLifecycle,
+  SpatialManifestationPersistentAreaDamage,
+  SpatialManifestationPersistentAreaLifecycle,
   PersistentAreaSaveCompositeHazard,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
@@ -570,7 +575,9 @@ export type {
   MarkedDamageRiderRetargetTiming,
   MarkedDamageRiderTransferState,
   ObjectContactPenaltyActiveEffect,
+  CasterMoveRepositionPersistentAreaSaveDamageActiveEffect,
   OriginAttachedPersistentAreaSaveDamageActiveEffect,
+  SpatialManifestationPersistentAreaSaveDamageActiveEffect,
   CreatureTypeProtectionPreventedCondition,
   SelfTransformationModeEffectPayload,
   SelfTransformationNaturalWeaponFacts,
@@ -3212,6 +3219,14 @@ export type BattleSpellAreaIdentityChoice =
       readonly areaId: BattleAreaId;
     }
   | {
+      // The Emanation around something the spell puts in an unoccupied space
+      // its caster must see (Guardian of Faith, Conjure Animals), with the table's facts about
+      // the caster's view of the space.
+      readonly kind: "unoccupiedSpaceOriginEmanationArea";
+      readonly areaId: BattleAreaId;
+      readonly casterSightFacts: ObserverSightSpatialFacts;
+    }
+  | {
       // A square of ground its caster must see (Black Tentacles), with the
       // table's facts about the caster's view of it.
       readonly kind: "unanchoredPointOriginGroundSquareArea";
@@ -4726,6 +4741,38 @@ type SupportedSpellInvocationShape =
   | {
       readonly access: LeveledSpellAccess;
       readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: SpatialManifestationPersistentAreaLifecycle;
+      readonly spell: BattleSpellAdmissionSource;
+      readonly ability: Extract<Ability, "dex">;
+      readonly dc: DcSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "unoccupiedSpaceOriginEmanation" }
+      >;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+      readonly damage: SpatialManifestationPersistentAreaDamage;
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: CasterMoveRepositionPersistentAreaLifecycle;
+      readonly spell: BattleSpellAdmissionSource;
+      readonly ability: Extract<Ability, "dex">;
+      readonly dc: DcSource;
+      readonly targeting: Extract<
+        SpellTargeting,
+        { readonly kind: "unoccupiedSpaceOriginEmanation" }
+      >;
+      readonly durationTicks: ElapsedTimeTicks;
+      readonly rangeFeet: MovementFeet;
+      readonly damage: CasterMoveRepositionPersistentAreaDamage;
+    }
+  | {
+      readonly access: LeveledSpellAccess;
+      readonly resource: LeveledSpellInvocationResource;
       readonly procedure: "directionalPersistentArea";
       readonly spell: BattleSpellExecutionSource;
       readonly ability: Extract<Ability, "str">;
@@ -5050,6 +5097,26 @@ export type BattleOriginAttachedPersistentAreaSaveDamageInvocation = Extract<
     readonly lifecycle: { readonly kind: "originAttached" };
   }
 >;
+
+/** An executable cast of a manifestation that stays where it appears. */
+export type BattleSpatialManifestationPersistentAreaSaveDamageInvocation =
+  Extract<
+    BattleExecutableSpellInvocation,
+    {
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: { readonly kind: "spatialManifestation" };
+    }
+  >;
+
+/** An executable cast of a pack its caster moves along with their own movement. */
+export type BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation =
+  Extract<
+    BattleExecutableSpellInvocation,
+    {
+      readonly procedure: "persistentAreaSaveDamage";
+      readonly lifecycle: { readonly kind: "casterMoveReposition" };
+    }
+  >;
 
 type AnySupportedDamageSpellInvocation = Exclude<
   SupportedSpellInvocation,
@@ -5537,12 +5604,20 @@ type BattleCreatureStateCommon = {
    * until the table removes it.
    */
   readonly onAnotherPlane?: true;
+  /**
+   * The lights the table last reported the creature in, of those its traits
+   * name (Sunlight Sensitivity). Absent while it is in none.
+   */
+  readonly inLights?: ReadonlyNonEmptyArray<BattleTraitLight>;
   readonly armorClass: ArmorClassState;
   readonly size: Size;
   readonly zeroHpLifecycle: ZeroHpLifecycle;
   /** When the creature died, or null while it lives. */
   readonly deathTime: BattleCreatureDeathTime | null;
-  /** The creature's Exhaustion level, which only returning to life changes. */
+  /**
+   * The creature's Exhaustion level, which only returning to life or an item
+   * changes in a battle.
+   */
   readonly exhaustionLevel: BattleExhaustionLevel;
   readonly reactionAvailable: boolean;
   readonly movementSpentFeet: MovementFeet;
@@ -6367,6 +6442,7 @@ export type BattleObjectContactSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleObjectDropResolution =
   | {
@@ -6519,7 +6595,8 @@ export type BattleSpellAreaChoiceHole = {
         | "pointOriginCylinder"
         | "pointOriginCube"
         | "pointOriginGroundSquare"
-        | "selfOriginEmanation";
+        | "selfOriginEmanation"
+        | "unoccupiedSpaceOriginEmanation";
     }
   >;
 };
@@ -7503,6 +7580,7 @@ export type BattleSpellTurnStartSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleStagedConditionRepeatSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7521,6 +7599,7 @@ export type BattleStagedConditionRepeatSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleDamageOccurrenceSource =
   | { readonly kind: "untrackedDamage" }
@@ -7547,6 +7626,7 @@ export type BattleSaveGatedConditionRepeatSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleConditionCountedEndTurnSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7570,6 +7650,7 @@ export type BattleConditionCountedEndTurnSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattlePersistentAreaSaveConditionTrigger =
   | "entersArea"
@@ -7597,6 +7678,7 @@ export type BattlePersistentAreaSaveConditionSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattlePersistentAreaSaveConditionEscapeTrigger =
   | "entersArea"
@@ -7624,6 +7706,7 @@ export type BattlePersistentAreaSaveConditionEscapeSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattlePersistentAreaSaveCompositeTrigger =
   | "entersArea"
@@ -7660,6 +7743,7 @@ export type BattlePersistentAreaSaveCompositeSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7685,6 +7769,7 @@ export type BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7710,6 +7795,7 @@ export type BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleStationaryPersistentAreaSaveDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -7793,6 +7879,7 @@ export type BattleOriginAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole =
     readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
     readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
     readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+    readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
   } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleOriginAttachedPersistentAreaSaveDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -7810,6 +7897,110 @@ export type BattleOriginAttachedPersistentAreaSaveDamageRollHole = Extract<
   /** The extra dice of the caster's curses on the creatures it damages. */
   readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
 };
+/**
+ * The occurrences that make an enemy save against a manifestation that stays
+ * where it appears: entering its area, and starting its turn there. Its
+ * appearance gives no save.
+ */
+export type BattleSpatialManifestationPersistentAreaSaveDamageTrigger =
+  | "entersArea"
+  | "startsTurnInArea";
+type BattleSpatialManifestationPersistentAreaSaveDamageFacts = {
+  readonly topology: "spatialManifestation";
+  readonly targetId: CombatantId;
+  readonly effectRef: BattleEffectExecutionRef;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly sourceCombatantId: CombatantId;
+  readonly areaId: BattleAreaId;
+  readonly trigger: BattleSpatialManifestationPersistentAreaSaveDamageTrigger;
+};
+export type BattleSpatialManifestationPersistentAreaSaveDamageSavingThrowOutcomeHole =
+  {
+    readonly holeInstanceKey: HoleInstanceKey;
+    readonly holeId: BattleHoleId;
+    readonly kind: "savingThrowOutcome";
+    readonly label: string;
+    readonly persistentAreaSaveDamage: BattleSpatialManifestationPersistentAreaSaveDamageFacts & {
+      readonly save: {
+        readonly ability: Extract<Ability, "dex">;
+        readonly dc: DcSource;
+      };
+    };
+    readonly ability: Extract<Ability, "dex">;
+    readonly dc: DcSource;
+    readonly areaChoices: readonly [];
+    readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
+    readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
+    readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+    readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+  } & BattleSavingThrowAfterRollHoleOptions;
+/**
+ * The dice of the caster's curses on a creature the manifestation damages. Its
+ * own damage is a fixed amount, so there is no such roll without a curse.
+ */
+export type BattleSpatialManifestationPersistentAreaSaveDamageRollHole =
+  Extract<
+    RuntimeHole & { readonly label: string },
+    { readonly kind: "rolledDice" }
+  > & {
+    readonly persistentAreaSaveDamage: BattleSpatialManifestationPersistentAreaSaveDamageFacts & {
+      readonly damage: SpatialManifestationPersistentAreaDamage;
+    };
+    readonly critical: false;
+    readonly spellTargetDamageRiders: readonly SpellCurseDamageRider[];
+  };
+/**
+ * The occurrences that let a caster force a creature's save against the pack
+ * they move: the pack coming within reach of it, entering the area around the
+ * pack, and ending its turn there. The pack's appearance gives no save.
+ */
+export type BattleCasterMoveRepositionPersistentAreaSaveDamageTrigger = Exclude<
+  BattleTranslatingPersistentAreaSaveDamageTrigger,
+  "appearsInArea"
+>;
+type BattleCasterMoveRepositionPersistentAreaSaveDamageFacts = {
+  readonly topology: "casterMoveReposition";
+  readonly targetId: CombatantId;
+  readonly effectRef: BattleEffectExecutionRef;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
+  readonly sourceCombatantId: CombatantId;
+  readonly areaId: BattleAreaId;
+  readonly trigger: BattleCasterMoveRepositionPersistentAreaSaveDamageTrigger;
+};
+export type BattleCasterMoveRepositionPersistentAreaSaveDamageSavingThrowOutcomeHole =
+  {
+    readonly holeInstanceKey: HoleInstanceKey;
+    readonly holeId: BattleHoleId;
+    readonly kind: "savingThrowOutcome";
+    readonly label: string;
+    readonly persistentAreaSaveDamage: BattleCasterMoveRepositionPersistentAreaSaveDamageFacts & {
+      readonly save: {
+        readonly ability: Extract<Ability, "dex">;
+        readonly dc: DcSource;
+      };
+    };
+    readonly ability: Extract<Ability, "dex">;
+    readonly dc: DcSource;
+    readonly areaChoices: readonly [];
+    readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
+    readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
+    readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+    readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
+  } & BattleSavingThrowAfterRollHoleOptions;
+export type BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole =
+  Extract<
+    RuntimeHole & { readonly label: string },
+    { readonly kind: "rolledDice" }
+  > & {
+    readonly persistentAreaSaveDamage: BattleCasterMoveRepositionPersistentAreaSaveDamageFacts & {
+      readonly damage: CasterMoveRepositionPersistentAreaDamage;
+    };
+    readonly critical: false;
+    /** The modifiers the caster's features can add to this later roll. */
+    readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
+    /** The extra dice of the caster's curses on the creatures it damages. */
+    readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
+  };
 export type BattleDirectionalPersistentAreaTrigger = "endsTurnInLine";
 export type BattleDirectionalPersistentAreaSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7836,6 +8027,7 @@ export type BattleDirectionalPersistentAreaSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleDirectionalPersistentAreaDirectionChoiceHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7883,6 +8075,7 @@ export type BattleConditionDirectedMoveSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleConditionEndTurnSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7907,6 +8100,7 @@ export type BattleConditionEndTurnSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleTurnConstraintEndTurnSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7928,6 +8122,7 @@ export type BattleTurnConstraintEndTurnSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleAbilityD20TestRollModeEndTurnSavingThrowOutcomeHole = {
   readonly holeInstanceKey: HoleInstanceKey;
@@ -7951,6 +8146,7 @@ export type BattleAbilityD20TestRollModeEndTurnSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleCollisionRepositionPersistentAreaSaveDamageTrigger =
   | "endsTurnWithinFiveFeetOfSphere"
@@ -7981,6 +8177,11 @@ export type BattleMovableZoneRepositionMovementHole = {
     readonly sourceCombatantId: CombatantId;
     readonly areaId: BattleAreaId;
     readonly maxMoveFeet: MovementFeet;
+    /**
+     * Where the move must end, when the spell says: in an unoccupied space its
+     * caster sees (Conjure Animals). The fill then holds `casterSightFacts`.
+     */
+    readonly destination?: "unoccupiedSpaceCasterSees";
   };
   readonly requiresTableSpatialFact: true;
 };
@@ -8008,6 +8209,7 @@ export type BattleCollisionRepositionPersistentAreaSaveDamageSavingThrowOutcomeH
     readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
     readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
     readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+    readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
   } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleCollisionRepositionPersistentAreaSaveDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -8057,6 +8259,7 @@ export type BattleDirectedRepositionPersistentAreaSaveDamageSavingThrowOutcomeHo
     readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
     readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
     readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+    readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
   } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleDirectedRepositionPersistentAreaSaveDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -8118,6 +8321,7 @@ export type BattleProtectionRelevantEffectSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
 } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleSpellHealingRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -8534,9 +8738,10 @@ export type BattleSpellSavingThrowOutcomeHole = {
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
   /**
-   * Selected targets that succeed without rolling. For staged condition areas,
-   * keep them in the area and omit their outcomes. For other saves, submit
-   * an explicit successful outcome with `withoutRoll: true`.
+   * Selected targets that succeed without rolling. Submit an explicit outcome
+   * with `withoutRoll: true` for each. Only in a staged condition area, keep a
+   * target that doesn't sleep or has Exhaustion Immunity in the area and omit
+   * its outcome.
    */
   readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
   /** Without it, cover adds to a Dexterity save on each target's outcome. */
@@ -8604,6 +8809,7 @@ export type BattleGrantedAreaSaveDamageActionSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -8635,6 +8841,7 @@ export type BattleGlyphExplosiveRuneSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -8659,6 +8866,7 @@ export type BattleUnitFeatureSavingThrowOutcomeHole = {
   readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
   readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
   readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+  readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];
   readonly heroicInspirationRerolls?: readonly [
     BattleHeroicInspirationRerollOption,
@@ -8732,6 +8940,7 @@ export type BattleEmanationAuraMeleeHitSavingThrowOutcomeHole = {
   | "targetRollModes"
   | "targetBonuses"
   | "targetAutomaticFailures"
+  | "targetAutomaticSuccesses"
   | "relationshipFactRequest"
   | "d20TestNaturalOneRerolls"
   | "heroicInspirationRerolls"
@@ -9421,7 +9630,8 @@ export type BattleAttackDamageDispositionHole = {
   readonly kind: "attackDamageDisposition";
   readonly label: string;
   readonly damageOccurrence: BattleDamageOccurrenceSource;
-  readonly attackerId: CombatantId;
+  /** The creature that deals the damage. Absent when none does. */
+  readonly attackerId?: CombatantId;
   readonly targetId: CombatantId;
   readonly choices: readonly BattleAttackDamageDisposition[];
 };
@@ -9534,6 +9744,8 @@ export type BattleHole =
   | BattleStationaryPersistentAreaSaveDamageRollHole
   | BattleTranslatingPersistentAreaSaveDamageRollHole
   | BattleOriginAttachedPersistentAreaSaveDamageRollHole
+  | BattleSpatialManifestationPersistentAreaSaveDamageRollHole
+  | BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole
   | BattleSpellHealingRollHole
   | BattleSpellSkillChoiceHole
   | BattleSpellAbilityChoiceHole
@@ -9556,6 +9768,8 @@ export type BattleHole =
   | BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole
   | BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole
   | BattleOriginAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole
+  | BattleSpatialManifestationPersistentAreaSaveDamageSavingThrowOutcomeHole
+  | BattleCasterMoveRepositionPersistentAreaSaveDamageSavingThrowOutcomeHole
   | BattleDirectionalPersistentAreaSavingThrowOutcomeHole
   | BattleDirectionalPersistentAreaDirectionChoiceHole
   | BattleDirectedMoveDirectionChoiceHole
@@ -10136,6 +10350,8 @@ export type BattleFill =
       readonly holeId: BattleHoleId;
       readonly value: {
         readonly moveFeet: MovementFeet;
+        /** The caster's view of the destination, when the hole names one. */
+        readonly casterSightFacts?: ObserverSightSpatialFacts;
       };
     }
   | {
@@ -10846,6 +11062,11 @@ export type BattleEmanationAuraSnapshot = {
   readonly originId: CombatantId;
   readonly auraRef: BattleProcedureExecutionRef;
   readonly radiusFeet: MovementFeet;
+  /**
+   * The persistent area it surrounds, when it surrounds one instead of its
+   * origin: the pack of Conjure Animals, near which only its origin benefits.
+   */
+  readonly aroundAreaId?: BattleAreaId;
   readonly active: boolean;
   readonly memberIds: readonly CombatantId[];
 };

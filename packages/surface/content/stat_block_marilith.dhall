@@ -63,7 +63,7 @@ in  { challengeRating = 16
             { name = "Reactive"
             , description =
                 "The marilith can take one Reaction on every turn of combat."
-            , effectKind = None Text
+            , effectKind = Some "one_reaction_on_every_turn"
             }
         ]
       , alignment = { order = "chaotic", morality = "evil" }

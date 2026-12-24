@@ -42,6 +42,7 @@ const classGains = [
   {
     tag: "sorcererLevelGain",
     classUnitId: "class_sorcerer",
+    preparedSpellcasting,
     metamagic: { gainedOptions: [] },
   },
   {

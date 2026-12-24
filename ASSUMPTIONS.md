@@ -188,6 +188,10 @@ replaces the target's existing Enlarge/Reduce size-change effect, including when
 it switches between Enlarge and Reduce. At most one such effect contributes
 active Size, Strength roll modes, and attack damage adjustment for a target.
 
+A size change that nobody concentrates on, such as a potion's or the one a
+Glyph of Warding stored, isn't replaced. It stays stored under the newer one,
+its time keeps running, and it applies again if the newer one ends first.
+
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`,
 "Combining Spell Effects" says that effects of the same spell cast multiple
 times do not combine, and that the most recent effect applies when the castings
@@ -195,7 +199,9 @@ are equally potent. `.references/srd-5.2.1/spells.md`,
 "Enlarge/Reduce" defines the distinct Enlarge and Reduce creature projections
 but does not specify how opposite-mode castings are compared or how their
 active projections transition, so the target-exclusive replacement rule is an
-explicit model choice for that gap.
+explicit model choice for that gap. The same section says of two overlapping
+castings that "the effect continues until the duration of the second" ends, so
+a minute's casting doesn't use up a potion that lasts for hours.
 
 ## A50: Mixed-damage Frenzy is a Table Decision
 
@@ -1472,8 +1478,8 @@ not replace the independent range, path, cover or area-membership checks.
 
 **Assumption:** When the areas of two or more castings of the same spell hold
 a creature at the moment one of them would make it save (Conjure Woodland
-Beings, Spirit Guardians, Cloudkill, Insect Plague, Black Tentacles), only one
-casting applies:
+Beings, Spirit Guardians, Cloudkill, Insect Plague, Black Tentacles, Guardian of
+Faith, Conjure Animals), only one casting applies:
 the most potent, which for a damage area is the one with more damage (more or
 bigger dice), or the most recent of equally potent castings. Recency is the
 round and turn order of the turns they were cast on; two castings of one turn
@@ -2000,6 +2006,14 @@ drank the potion and was also blessed adds one d4, not two, and the other
 effect goes on when one ends. The potion's effect has no caster and no
 Concentration, and lasts as long as the potion says.
 
+A Potion of Speed counts as one more casting of Haste in the same way: with
+both, Speed doubles once, Armor Class rises by 2, and the creature gets one
+additional action a turn. If the spell ends first, its lethargy still comes. A
+Potion of Growth or Diminution counts as one more casting of Enlarge/Reduce, so
+it replaces a casting the creature is already under (A49), and ends the
+Concentration that kept that one going. A later casting, or a later potion,
+applies in place of the potion while both last; the potion goes on after it.
+
 The engine doesn't mix potions. A creature that drinks a second potion while
 the first still works gets both effects as written; the table rolls on the
 Potion Miscibility table and applies its result. The GM settles the damage type
@@ -2009,7 +2023,8 @@ drinks it.
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Combining Spell
 Effects": "the effects of the same spell cast multiple times don't combine."
 The rules don't say whether an item that gives a spell's effect without casting
-it counts. `magic-items.md`, "Potions": "When a character mixes two potions
+it counts. "Potion of Speed" leaves out the lethargy "that typically occurs when
+the effect ends" for its own effect only. `magic-items.md`, "Potions": "When a character mixes two potions
 together, roll on the Potion Miscibility table." "Potion of Resistance": "The
 GM chooses the type or determines it randomly".
 
@@ -2190,6 +2205,30 @@ Hold Person's "for the duration".
 
 [Ruling](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts).
 
+## A147: An area that saves on the first entry on a turn or at a turn's start saves once per turn
+
+**Assumption:** When an area's text has a creature save when it enters "for the
+first time on a turn or starts its turn there", the creature makes that save at
+most once per turn, whichever comes first. A creature that saves against Web at
+the start of its turn doesn't save again when it leaves the webs and comes back
+on the same turn. The limit is per turn, not per round: a creature moved into the
+area on another creature's turn saves then, and again at the start of its own
+turn if it is still there. Web and Sleet Storm read this way, and A146 reads
+Guardian of Faith the same.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Web": "The first time
+a creature enters the webs on a turn or starts its turn there, it must succeed on
+a Dexterity saving throw"; "Sleet Storm" has the same two triggers. The text
+doesn't say whether the two add up. "The first time on a turn" reads as a limit
+to one save per turn. That areas such as Insect Plague add "A creature makes
+this save only once per turn" is no argument against it. They save when a
+creature enters or ends its turn there, so one that walks in and stays would
+otherwise save twice on that turn. A creature that starts its turn in an area is
+already inside, and no area that saves at a turn's start has that sentence.
+
+[Shared limit](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts) ·
+[Trigger timing](packages/battle-runtime/battle-runtime-area-trigger-timing.qnt).
+
 ## A141: A creature chooses to succeed on a failed saving throw after every other decision on it
 
 **Assumption:** Legendary Resistance's choice comes once a saving throw's
@@ -2239,3 +2278,278 @@ remains; its caster may be nowhere near.
 
 [Hold](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).
+
+## A146: Guardian of Faith asks for one save on a turn at most, and vanishes by the damage it deals
+
+**Assumption:** An enemy saves against the guardian once on a turn at most,
+whichever comes first: entering the space within 10 feet of it, or starting its
+turn there. A creature that saved as its turn started doesn't save again for
+leaving and coming back that turn, but being moved in on another creature's
+turn counts for that turn. The table says who is an enemy and reports both
+moments. A creature already within 10 feet when the guardian appears doesn't
+save for that.
+
+The damage counted towards 60 is what the guardian deals, not what the creature
+takes: 20 on a failed save and 10 on a successful one, or 10 and none against
+Evasion, which changes what the save gives. The creature's Resistance,
+Vulnerability, Immunity and other reductions don't change the count. An Immune
+creature loses no Hit Points and still adds 20, a Resistant one loses 10 and a
+Vulnerable one 40. What Temporary Hit Points absorb and what is left over at 0
+Hit Points count too. The extra damage of the caster's Bestow Curse on the
+creature doesn't: the curse deals it. The damage that brings the total to 60 or
+past it is dealt in full, and the guardian vanishes after it. When two guardians
+hold a creature, A107 decides which one it saves against, and only that one's
+total rises.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Guardian of Faith":
+"Any enemy that moves to a space within 10 feet of the guardian for the first
+time on a turn or starts its turn there makes a Dexterity saving throw", and
+"The guardian vanishes when it has dealt a total of 60 damage." The entry
+doesn't say how its two moments combine on one turn. It has no save for the
+guardian's appearance, where other areas name one. It doesn't say how a
+creature's defenses bear on the 60, or cap the last hit. Elsewhere the rules tell
+damage dealt from damage taken. The Clay, Flesh and Iron Golem and the Shambling
+Mound are Immune to a type and regain Hit Points equal to its damage "dealt":
+`monsters-A-Z.md`, "Clay Golem", "it takes no damage and instead regains a number
+of Hit Points equal to the Acid damage dealt". `rules-glossary.md`, "Damage
+Threshold", has an object that "takes no damage if 9 damage is dealt to it".
+Counting the damage taken is the other reading.
+
+[Save and damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Total and vanishing](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts).
+
+## A150: Conjure Animals' pack moves 30 feet over its caster's turn, once the caster has moved
+
+**Assumption:** The caster can move the pack on its own turn only after spending
+some movement on that turn. Movement spent without going anywhere counts too,
+such as standing up. A move that spends none (Withdraw, a teleport, being
+carried) doesn't count. The distance is the turn's: up to 30 feet in all, in one
+go or in parts between the caster's own steps, however often it moves. The
+pack's move takes no action and none of the caster's movement. Each part ends in
+an unoccupied space the caster sees, and the table measures it.
+
+The pack "moves within 10 feet of a creature" when its move brings it to within
+10 feet of a creature that was farther away, also in passing. Only a pack moved
+on this turn can do so. A creature that was already that near isn't reached
+again by the pack shifting about, and the pack's appearance beside a creature
+asks for no save. A creature saves once on a turn at most, whichever of the
+three moments comes first, and the caster may let one pass to force a later one.
+The caster must see the creature at that moment, whether or not it is near the
+caster.
+
+The table reports when the caster is within 5 feet of the pack. The report
+stands until the next one, so the table reports again when either has moved.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Conjure Animals":
+"when you move on your turn, you can also move the pack up to 30 feet to an
+unoccupied space you can see. Whenever the pack moves within 10 feet of a
+creature you can see and whenever a creature you can see enters a space within
+10 feet of the pack or ends its turn there, you can force that creature to make
+a Dexterity saving throw", and "A creature makes this save only once per turn."
+The entry doesn't say whether a turn's move split into parts moves the pack once
+or each time, what counts as moving, or whether a pack that starts near a
+creature moves within 10 feet of it again. On moving, `rules-glossary.md`,
+"Prone [Condition]" counts righting yourself among a creature's "movement
+options". The entry has no save for the pack's appearance, where other areas
+name one.
+
+[Pack's move](packages/battle-runtime/src/battle-reducer/caster-move-reposition.ts) ·
+[Save and damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Advantage near the pack](packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts).
+
+## A138: A Potion of Poison is damage from whoever gives it, and what outlasts a battle is the table's
+
+**Assumption:** A creature that swallows a Potion of Poison takes all of its
+damage, whether its saving throw succeeds or fails: the save decides only the
+Poisoned condition. The damage comes first, so a creature it kills makes no
+save.
+
+- A creature that gives the potion to another one deals that damage and forces
+  that save. Damaging a creature it charmed can end the charm, for example. A
+  creature that drinks the potion by itself is damaged by no creature.
+- The engine offers no Reaction to this damage.
+- What the potion passes for before somebody swallows it is left to the table.
+
+Two effects of the other potions happen outside a battle, and the table applies
+them. An Elixir of Health cures "all magical contagions", which the engine
+doesn't record. For the 24 hours after a Potion of Vitality, the table enters
+the highest number for each Hit Point Die the creature spends on a Short Rest.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Potion of
+Poison": "you take 4d6 Poison damage and must succeed on a DC 13 Constitution
+saving throw or have the Poisoned condition for 1 hour." "Elixir of Health":
+"you are cured of all magical contagions." "Potion of Vitality": "For the next
+24 hours, you regain the maximum number of Hit Points for any Hit Point Die you
+spend." The rules don't say which creature deals the damage of a potion that
+one creature administers to another.
+
+[Poison](packages/battle-runtime/src/battle-reducer/held-potion-poison.ts) ·
+[Admission](packages/battle-runtime/src/procedure-admission/held-consumable.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/owned-poison-potion-core.qnt).
+
+## A151: A spell that takes a wand's last charge is finished before the wand's d20 is rolled
+
+**Assumption:** When a creature casts a spell with an item's last charge, the
+spell runs to its end first, with every Reaction to it. Then the creature rolls
+for the item, and the current turn doesn't end until it has, even when the turn
+is another creature's. A 1 destroys the item and changes nothing about the
+spell: a Readied spell is still released, and an effect that lasts goes on. The
+roll needs no action, so it is still made for a creature that can no longer act
+or that its own spell killed. That creature's turn is over, so the roll then
+comes before the next creature's turn ends.
+
+A spell from an item has no components, so nobody can take the Reaction of
+Counterspell when it is cast. A Reaction with another trigger, such as Shield
+against Magic Missile, answers it as usual.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Wand of
+Fireballs": "If you expend the wand's last charge, roll 1d20. On a 1, the wand
+crumbles into ashes and is destroyed." It doesn't say whether that comes before
+the spell's effect. "Spells Cast from Items": the spell "requires no components
+unless the item's description notes otherwise." `.references/srd-5.2.1/spells.md`,
+"Counterspell": the Reaction is taken "when you see a creature within 60 feet of
+yourself casting a spell with Verbal, Somatic, or Material components".
+
+[Roll](packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts) ·
+[Charges](packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt).
+
+## A156: A spell from an item uses the best of its holder's spellcasting abilities
+
+**Assumption:** When a creature with more than one spellcasting ability casts a
+spell from an item that uses its own, the engine takes the ability with the
+highest modifier and asks nothing. Every spellcasting ability it has counts:
+those of its classes, of Magic Initiate and of a species trait. A creature with
+none uses +0.
+
+An item that prints a save DC, a Cone or a list of options changes the spell for
+as long as it lasts. A creature frightened by a Wand of Fear repeats its save
+against DC 15, whatever the holder's own spell save DC is.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Spells Cast from
+Items": "If the user has more than one spellcasting ability, the user chooses
+which one to use with the item. If the user doesn't have a spellcasting ability,
+their spellcasting ability modifier is +0 for the item". A higher modifier is
+never a worse choice for the spells these items cast. "Wand of Fear": "you can
+cast one of the spells (save DC 15) on the following table from it", with
+"_Command_ (flee or grovel only)" and "_Fear_ (60-foot Cone)".
+
+[Ability](packages/character-battle-runtime/src/battle-character-build-projection.ts) ·
+[Item's changes](packages/battle-runtime/src/held-item-spell-access.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt).
+
+## A148: The table reports whether a creature is in the light its trait names
+
+**Assumption:** Some Stat Block traits give a creature Disadvantage while it is
+in sunlight (Sunlight Sensitivity, Sunlight Weakness) or in Bright Light (the
+Cloaker's Light Sensitivity). The table reports whether such a creature is in
+the light its trait names, and reports again when that changes:
+
+- until the table reports it, a creature is in neither light, so a battle that
+  starts in sunlight needs the report before the first roll, and so does a
+  Druid that takes a new Wild Shape form with such a trait;
+- sunlight and Bright Light are reported separately, and the battle derives
+  neither from the other, though sunlight can be Bright Light, as Daylight's is;
+- whether a creature that is only partly in the light counts as in it is the
+  table's call;
+- Initiative is rolled before the battle takes any report, so the table applies
+  the trait's Disadvantage to that check itself.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Kobold
+Warrior", Sunlight Sensitivity: "While in sunlight, the kobold has Disadvantage
+on ability checks and attack rolls"; "Shadow", Sunlight Weakness: "While in
+sunlight, the shadow has Disadvantage on D20 Tests"; "Cloaker", Light
+Sensitivity: "While in Bright Light, the cloaker has Disadvantage on attack
+rolls". The rules don't say what being partly in sunlight does.
+`.references/srd-5.2.1/spells.md`, "Daylight": "The sunlight's area is Bright
+Light". The battle stores the lights its effects shed, but no positions, weather
+or other light, so it can't tell which light reaches a creature.
+
+[Whether a creature is in a light](packages/battle-runtime/src/battle-reducer/light-exposure.ts) ·
+[Light report](packages/battle-runtime/src/battle-reducer/light-exposure-report.ts).
+
+## A153: Greater Magic Resistance decides saves against magic and the attack rolls of spells
+
+**Assumption:** A creature with Greater Magic Resistance (the Rakshasa)
+succeeds on every saving throw against a spell or other magical effect, as A136
+says which those are, and rolls nothing:
+
+- it succeeds even where a condition such as Paralyzed would fail the save;
+- it may still choose to fail, as any creature can;
+- a saving throw against a nonmagical effect, a Grapple or a Shove is rolled as
+  usual, and so is one to keep Concentration;
+- the save a creature makes to attack a target under Sanctuary reaches the
+  battle as the table's result, so the table applies the trait there.
+
+An attack roll of a spell misses it whatever is rolled, a natural 20 included.
+Those are the attack rolls a spell itself calls for. A weapon attack that a
+spell makes or adds to (True Strike, Divine Smite) is the weapon's, and hits as
+usual. An effect that turns a miss into a hit still can.
+
+What the trait says of spells that observe the creature or read its mind,
+creature type or alignment is left to the table.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Rakshasa",
+Greater Magic Resistance: "The rakshasa automatically succeeds on saving throws
+against spells and other magical effects, and the attack rolls of spells
+automatically miss it." The rules don't say which wins when one rule fails a
+save and another succeeds on it. `.references/srd-5.2.1/playing-the-game.md`,
+"Exceptions Supersede General Rules", favors the trait over a condition every
+creature can have. The same reason puts it over "Rolling 20 or 1", where a
+natural 20 "hits regardless of any modifiers or the target's AC". "Saving
+Throws" there: "If you don't want to resist the effect, you can choose to fail
+the save without rolling."
+
+[Saving throws](packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts) ·
+[Attack rolls](packages/battle-runtime/src/battle-reducer/spell-attack-roll-hits.ts).
+
+## A157: A Hydra's heads
+
+**Assumption:** For a creature with Multiple Heads and Reactive Heads (the
+Hydra):
+
+- At most one head dies on a turn, when the damage it has taken on that turn
+  reaches 25, however far past 25 it goes. Any creature's turn counts, and each
+  starts a new total. Damage that Temporary Hit Points take in its place counts;
+  damage that Immunity or Resistance removes doesn't.
+- When its last head dies the creature dies, whatever Hit Points it had. The
+  battle records it at 0 Hit Points and treats it as dropped to 0. Returned to
+  life, it has that head again, and the others stay dead until they grow back.
+  Death Ward doesn't prevent that death. If the same damage would also drop the
+  creature to 0 Hit Points, the spell answers that drop and ends, and the
+  creature still dies.
+- "Since its last turn" runs from the end of its previous turn, or from the start
+  of the battle, to the end of the turn it is ending. Heads that Fire damage
+  kept from growing back don't grow back on a later turn. Fire damage counts
+  only if the creature took some.
+- What it takes at the end of its turn is settled before its heads grow.
+- It regains the 20 Hit Points once each time heads grow, not once for each
+  head, and none while an effect keeps it from regaining Hit Points.
+- Its Multiattack makes one Bite for each head it has when it takes the action. A
+  head that dies before the last Bite doesn't take one away.
+- When a creature provokes, it may make several Opportunity Attacks against that
+  creature, one for each Reaction it has left. Each uses a head's extra Reaction
+  before the ordinary one. The extra Reactions come back at the start of its
+  turn, as the ordinary one does.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Hydra": "Whenever
+the hydra takes 25 damage or more on a single turn, one of its heads dies. The
+hydra dies if all its heads are dead. At the end of each of its turns when it has
+at least one living head, the hydra grows two heads for each of its heads that
+died since its last turn, unless it has taken Fire damage since its last turn.
+The hydra regains 20 Hit Points when it grows new heads"; "For each head the hydra
+has beyond one, it gets an extra Reaction that can be used only for Opportunity
+Attacks"; "The hydra makes as many Bite attacks as it has heads." The trait
+doesn't say whether 50 damage kills two heads, and names one. No spell that
+returns a creature to life says what becomes of its heads, but the hydra can't
+live without one. The rules don't rank its death against Hit Points left over.
+`.references/srd-5.2.1/spells.md`, "Death Ward", answers a target that "would
+drop to 0 Hit Points", or "an effect that would kill it instantly without dealing
+damage". The last head dies from damage, and the creature from having no head.
+The official Sage Advice Compendium, written for the 2014 rules with the same
+trait, answers that a hydra can use Reactive Heads to make multiple Opportunity
+Attacks against one creature that provokes them.
+
+[Heads](packages/battle-runtime/src/battle-reducer/multiple-heads.ts) ·
+[Damage](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
+[Multiattack](packages/battle-runtime/src/stat-block-execution-state.ts).

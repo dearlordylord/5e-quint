@@ -46,7 +46,7 @@ import { unitId } from "@dnd/shared/game-facts";
 import { allocateBattleEffectOccurrenceForCreature } from "./effect-execution-ref.ts";
 import { removeBattleCombatants } from "./battle-reducer/api-lifecycle.ts";
 import { elapsedTimeTicks } from "@dnd/shared/elapsed-time";
-import { difficultyClass, movementFeet } from "@dnd/shared/types";
+import { difficultyClass, Hp, movementFeet } from "@dnd/shared/types";
 import {
   charmPersonUnitId,
   spellCasterId,
@@ -159,6 +159,24 @@ function withCondition(
         applyCondition(creature.standaloneConditions, condition),
       ),
     ),
+  };
+}
+
+function withDead(state: BattleState, id: typeof paladinId): BattleState {
+  const creature = requireCombatant(state, id);
+  if (creature.positiveHpUnconscious !== null) {
+    throw new Error("Expected a creature that isn't Knocked Out.");
+  }
+  return {
+    ...state,
+    combatants: new Map(state.combatants).set(id, {
+      ...creature,
+      hp: Hp(0),
+      zeroHpLifecycle: {
+        policy: "usesDeathSavingThrows",
+        deathSaves: { tag: "dead" },
+      },
+    }),
   };
 }
 
@@ -322,6 +340,18 @@ describe("Aura of Courage and Aura of Devotion", () => {
     const incapacitated = withCondition(inside, paladinId, "incapacitated");
     expect(has(incapacitated, allyId, "frightened")).toBe(true);
     expect(prevented(incapacitated, allyId, "charmed")).toBe(false);
+  });
+
+  test("the Immunity ends once the Paladin is dead", () => {
+    const inside = withCondition(
+      reported(auraBattle(), paladinId, [allyId]),
+      allyId,
+      "frightened",
+    );
+    const dead = withDead(inside, paladinId);
+    expect(has(inside, allyId, "frightened")).toBe(false);
+    expect(has(dead, allyId, "frightened")).toBe(true);
+    expect(prevented(dead, allyId, "charmed")).toBe(false);
   });
 
   test("a creature that chose another Paladin's aura gets only that aura's Immunities", () => {

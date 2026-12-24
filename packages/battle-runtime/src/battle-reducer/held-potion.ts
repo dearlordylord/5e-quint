@@ -1,6 +1,6 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.OWNED_CONSUMABLE_HEALING BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION BATTLE.ITEM.OWNED_CONSUMABLE_POISON
+// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.owned-consumable-healing magic-item.owned-consumable-effects magic-item.owned-consumable-restoration magic-item.owned-consumable-poison
 import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
-// KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.OWNED_CONSUMABLE_HEALING BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS
-// UNIT-PROFILE-COVERAGE: runtime-owner magic-item.owned-consumable-healing magic-item.owned-consumable-effects
 import {
   canSpendBonusAction,
   spendActivationResource,
@@ -11,10 +11,7 @@ import {
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { HeldOwnedItem } from "@dnd/shared/types";
 import { Match, Result } from "effect";
-import { battleCreatureWithSpellActiveEffects } from "../active-effect/lifecycle.ts";
-import type { BattleActiveEffectSource } from "../active-effect/source.ts";
 import {
-  validateRolledDiceFillForDiceExpr,
   type BattleActDiscoveryCandidate,
   type BattleConsumableRecipientFill,
   type BattleConsumableRecipientHole,
@@ -22,19 +19,12 @@ import {
   type BattleFill,
   type BattleResolutionResult,
   type BattleState,
-  type BattleUnitFeatureRollHole,
   type CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
-import type { BattleSubject } from "../battle-subjects.ts";
 import { characterHeldConsumableProcedureRef } from "../character-execution-queries.ts";
-import {
-  allocateBattleEffectOccurrenceForCreature,
-  type BattleActiveEffectOccurrenceTemplate,
-} from "../effect-execution-ref.ts";
 import type {
   HeldConsumable,
   HeldConsumableOutcome,
-  HeldConsumableTimedEffect,
 } from "../held-consumable.ts";
 import type { CombatantId } from "../identity.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
@@ -50,7 +40,21 @@ import {
 } from "./creature-state-leaves.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import { healingDiceTotal } from "./healing-dice.ts";
-import { applyHpHealing, applyTemporaryHitPoints } from "./damage-apply.ts";
+import { applyHpHealing } from "./damage-apply.ts";
+import { NO_EXHAUSTION_LEVEL } from "./exhaustion.ts";
+import {
+  invalidPotionFill,
+  potionOutcomeResult,
+  potionRoll,
+  potionRollHole,
+  potionWithoutQuestions,
+  stateWithCreature,
+  type HeldPotionSubject,
+  type PotionOutcomeInput,
+  type PotionOutcomeResolution,
+} from "./held-potion-outcome.ts";
+import { resolvePotionPoison } from "./held-potion-poison.ts";
+import { resolvePotionTimedEffects } from "./held-potion-timed-effects.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import {
   MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
@@ -58,19 +62,12 @@ import {
 } from "./magic-suppression-magical-effect-interdiction.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
-
-type HeldPotionSubject = Extract<
-  BattleSubject,
-  {
-    readonly tag: "runtimeCommand";
-    readonly command: "consumeHeldPotion";
-  }
->;
+import { battleAfterConditionRemoval } from "./spell-condition-effects-helpers.ts";
 
 type HealingOutcome = Extract<HeldConsumableOutcome, { kind: "healing" }>;
-type TimedEffectsOutcome = Extract<
+type RestorationOutcome = Extract<
   HeldConsumableOutcome,
-  { kind: "timedEffects" }
+  { kind: "restoration" }
 >;
 
 type AvailableHeldPotion = {
@@ -110,7 +107,7 @@ function availableHeldPotion(
 function heldPotionHoleKey(
   state: BattleState,
   { actor, item }: AvailableHeldPotion,
-  phase: "recipient" | "healing",
+  phase: string,
   recipientId?: CombatantId,
 ): string {
   return `battle:held-potion:${JSON.stringify([
@@ -147,22 +144,6 @@ function heldPotionRecipientHole(
       )
       .map((combatant) => combatant.combatantId),
     administerRangeFeet: available.consumable.administerRangeFeet,
-  };
-}
-
-function heldPotionRollHole(
-  state: BattleState,
-  available: AvailableHeldPotion,
-  { amount }: HealingOutcome,
-  recipientId: CombatantId,
-): BattleUnitFeatureRollHole {
-  const key = heldPotionHoleKey(state, available, "healing", recipientId);
-  const { dice, dieSize, flat } = amount;
-  return {
-    kind: "rolledDice",
-    holeId: holeId(key),
-    holeInstanceKey: holeInstanceKey(key),
-    label: `Potion healing (${dice}d${dieSize}${flat === undefined ? "" : ` + ${flat}`})`,
   };
 }
 
@@ -220,7 +201,7 @@ export function resolveHeldPotion(input: {
     );
 
   const recipientHole = heldPotionRecipientHole(state, available);
-  const [recipientFill, rollFill, ...extraFills] = fills;
+  const [recipientFill, ...outcomeFills] = fills;
   if (recipientFill === undefined)
     return needsHolesResult(state, subject, [recipientHole]);
   const recipient = chosenRecipientFromFill(
@@ -228,152 +209,144 @@ export function resolveHeldPotion(input: {
     recipientHole,
     recipientFill,
   );
-  if (recipient === undefined || extraFills.length > 0)
+  if (recipient === undefined)
     return invalidResult(
       state,
       "invalidFill",
       "Choose a creature that swallows this potion in range.",
     );
-
-  const { outcome } = available.consumable;
-  return outcome.kind === "healing"
-    ? resolvePotionHealing(input, available, outcome, recipient, rollFill)
-    : resolvePotionTimedEffects(input, available, outcome, recipient, rollFill);
+  return resolveSwallowedPotion(
+    input,
+    available,
+    recipient.combatantId,
+    outcomeFills,
+  );
 }
 
-function resolvePotionHealing(
+/** Uses the potion up, and gives the creature that swallowed it what it does. */
+function resolveSwallowedPotion(
   {
     state,
     subject,
   }: { readonly state: BattleState; readonly subject: HeldPotionSubject },
   available: AvailableHeldPotion,
-  outcome: HealingOutcome,
-  recipient: BattleCreatureState,
-  rollFill: BattleFill | undefined,
+  recipientId: CombatantId,
+  fills: readonly BattleFill[],
 ): BattleResolutionResult {
-  const rollHole = heldPotionRollHole(
-    state,
-    available,
-    outcome,
-    recipient.combatantId,
-  );
-  if (rollFill === undefined)
-    return needsHolesResult(state, subject, [rollHole]);
-
-  const healing = rolledPotionHealing(rollFill, rollHole, outcome, recipient);
-  if (Result.isFailure(healing))
-    return invalidResult(state, "invalidFill", healing.failure);
-  return settleHeldPotion(state, available, recipient, (creature) =>
-    applyHpHealing(creature, healing.success),
-  );
-}
-
-function resolvePotionTimedEffects(
-  { state }: { readonly state: BattleState },
-  available: AvailableHeldPotion,
-  { durationTicks, effects }: TimedEffectsOutcome,
-  recipient: BattleCreatureState,
-  extraFill: BattleFill | undefined,
-): BattleResolutionResult {
-  if (extraFill !== undefined)
+  const used = stateAfterPotionUse(state, available);
+  const recipient = used?.combatants.get(recipientId);
+  if (used === undefined || recipient === undefined)
     return invalidResult(
       state,
-      "invalidFill",
-      "This potion asks only for the creature that swallows it.",
+      "staleSubject",
+      "The potion's Bonus Action is unavailable.",
     );
-  const { actor, item } = available;
+  const resolution = resolvePotionOutcome(
+    {
+      opening: state,
+      used,
+      subject,
+      recipient,
+      fills,
+      holeKey: (phase) =>
+        heldPotionHoleKey(state, available, phase, recipientId),
+    },
+    available,
+  );
+  return resolution.tag === "ok"
+    ? {
+        tag: "resolved",
+        state: resolution.state,
+        snapshot: snapshotBattle(resolution.state),
+      }
+    : resolution.result;
+}
+
+function resolvePotionOutcome(
+  input: PotionOutcomeInput,
+  { actor, item, consumable }: AvailableHeldPotion,
+): PotionOutcomeResolution {
   const sourceProcedureRef = characterHeldConsumableProcedureRef(
     actor.origin.execution,
     item.instanceId,
   );
   if (sourceProcedureRef === undefined)
-    return invalidResult(
-      state,
-      "staleSubject",
-      "The held potion has no procedure in this battle.",
+    return potionOutcomeResult(
+      invalidResult(
+        input.opening,
+        "staleSubject",
+        "The held potion has no procedure in this battle.",
+      ),
     );
-  return settleHeldPotion(state, available, recipient, (creature) =>
-    effects.reduce(
-      (current, effect) =>
-        creatureWithTimedEffect(current, effect, {
-          sourceCombatantId: actor.combatantId,
-          sourceProcedureRef,
-          expiresAt: { kind: "duration", durationTicks },
-        }),
-      creature,
+  return Match.value(consumable.outcome).pipe(
+    Match.when({ kind: "healing" }, (outcome) =>
+      resolvePotionHealing(input, outcome),
     ),
-  );
-}
-
-type TimedEffectFields = BattleActiveEffectSource & {
-  readonly expiresAt: {
-    readonly kind: "duration";
-    readonly durationTicks: TimedEffectsOutcome["durationTicks"];
-  };
-};
-
-function creatureWithTimedEffect(
-  creature: BattleCreatureState,
-  effect: HeldConsumableTimedEffect,
-  fields: TimedEffectFields,
-): BattleCreatureState {
-  return Match.value(effect).pipe(
-    Match.when({ kind: "temporaryHitPoints" }, ({ amount }) =>
-      applyTemporaryHitPoints(creature, amount),
+    Match.when({ kind: "timedEffects" }, (outcome) =>
+      resolvePotionTimedEffects({ ...input, outcome, sourceProcedureRef }),
     ),
-    Match.when({ kind: "damageResistance" }, (grant) =>
-      creatureWithActiveEffect(creature, { ...grant, ...fields }),
+    Match.when({ kind: "restoration" }, (outcome) =>
+      resolvePotionRestoration(input, outcome),
     ),
-    Match.when({ kind: "d20RollModifier" }, (modifier) =>
-      creatureWithActiveEffect(creature, {
-        ...modifier,
-        skillFilter: { kind: "none" },
-        ...fields,
-      }),
-    ),
-    Match.when({ kind: "invisibleUntilTargetAction" }, () =>
-      creatureWithActiveEffect(creature, {
-        kind: "condition",
-        conditions: ["invisible"],
-        end: { kind: "targetAction" },
-        turnStartDamage: null,
-        turnRestriction: null,
-        speed: null,
-        ...fields,
-      }),
-    ),
-    Match.when({ kind: "speedEqualToSpeed" }, ({ speedKind }) =>
-      creatureWithActiveEffect(creature, {
-        kind: "specialSpeedGrant",
-        ...(speedKind === "fly"
-          ? { speedKind, hover: true }
-          : { speedKind, hover: false }),
-        speed: { kind: "equalToSpeed" },
-        ...fields,
-      }),
-    ),
-    Match.when({ kind: "climbingCheckAdvantage" }, (advantage) =>
-      creatureWithActiveEffect(creature, { ...advantage, ...fields }),
-    ),
-    Match.when({ kind: "abilityScoreFloor" }, (floor) =>
-      creatureWithActiveEffect(creature, { ...floor, ...fields }),
+    Match.when({ kind: "poison" }, (outcome) =>
+      resolvePotionPoison({ ...input, outcome, sourceProcedureRef }),
     ),
     Match.exhaustive,
   );
 }
 
-function creatureWithActiveEffect(
-  creature: BattleCreatureState,
-  effect: BattleActiveEffectOccurrenceTemplate,
-): BattleCreatureState {
-  const allocation = allocateBattleEffectOccurrenceForCreature({
-    owner: creature,
-    effect,
-  });
-  return battleCreatureWithSpellActiveEffects(allocation.owner, [
-    ...allocation.owner.activeEffects,
-    allocation.effect,
-  ]);
+function resolvePotionHealing(
+  input: PotionOutcomeInput,
+  outcome: HealingOutcome,
+): PotionOutcomeResolution {
+  const { opening, used, subject, recipient, fills } = input;
+  const { dice, dieSize, flat } = outcome.amount;
+  const rollHole = potionRollHole(
+    input,
+    "healing",
+    `Potion healing (${dice}d${dieSize}${flat === undefined ? "" : ` + ${flat}`})`,
+  );
+  const [rollFill, ...extraFills] = fills;
+  if (rollFill === undefined)
+    return potionOutcomeResult(needsHolesResult(opening, subject, [rollHole]));
+  if (extraFills.length > 0)
+    return invalidPotionFill(input, "This potion asks for one healing roll.");
+  const roll = potionRoll(rollFill, rollHole, outcome.amount);
+  return Result.isFailure(roll)
+    ? invalidPotionFill(input, roll.failure)
+    : {
+        tag: "ok",
+        state: stateWithCreature(
+          used,
+          recipient.combatantId,
+          applyHpHealing(
+            recipient,
+            healingDiceTotal(recipient, roll.success, outcome.amount) +
+              (flat ?? 0),
+          ),
+        ),
+      };
+}
+
+/** Ends the potion's conditions and Exhaustion on the creature, whatever gave them. */
+function resolvePotionRestoration(
+  input: PotionOutcomeInput,
+  { conditions, allExhaustion }: RestorationOutcome,
+): PotionOutcomeResolution {
+  const { used, recipient } = input;
+  const { combatantId } = recipient;
+  return potionWithoutQuestions(input, () =>
+    conditions.reduce(
+      (state, condition) =>
+        battleAfterConditionRemoval(state, combatantId, condition),
+      allExhaustion
+        ? stateWithCreature(used, combatantId, {
+            ...recipient,
+            exhaustionLevel: NO_EXHAUSTION_LEVEL,
+          })
+        : used,
+    ),
+  );
 }
 
 function chosenRecipientFromFill(
@@ -386,43 +359,15 @@ function chosenRecipientFromFill(
     : undefined;
 }
 
-function rolledPotionHealing(
-  fill: BattleFill,
-  hole: BattleUnitFeatureRollHole,
-  { amount }: HealingOutcome,
-  recipient: BattleCreatureState,
-): Result.Result<number, string> {
-  if (
-    fill.kind !== "rolledDice" ||
-    fill.holeId !== hole.holeId ||
-    fill.weaponDamageDiceRollChoice !== undefined
-  )
-    return Result.fail("The roll does not answer this potion's healing.");
-  const issue = validateRolledDiceFillForDiceExpr(fill, amount);
-  return issue === null
-    ? Result.succeed(
-        healingDiceTotal(recipient, fill, amount) + (amount.flat ?? 0),
-      )
-    : Result.fail(issue);
-}
-
-function settleHeldPotion(
+/** The battle once the potion's Bonus Action is spent and the copy is used up. */
+function stateAfterPotionUse(
   state: BattleState,
-  available: AvailableHeldPotion,
-  recipient: BattleCreatureState,
-  takeEffect: (recipient: BattleCreatureState) => BattleCreatureState,
-): BattleResolutionResult {
-  const { actor, item, consumable } = available;
+  { actor, item, consumable }: AvailableHeldPotion,
+): BattleState | undefined {
   const action = spendActivationResource(state.currentTurnResources, {
     kind: "bonusAction",
   });
-  if (Result.isFailure(action))
-    return invalidResult(
-      state,
-      "staleSubject",
-      "The potion's Bonus Action is unavailable.",
-    );
-
+  if (Result.isFailure(action)) return undefined;
   const consumed: CharacterBattleCreatureState = {
     ...actor,
     origin: {
@@ -433,20 +378,13 @@ function settleHeldPotion(
       },
     },
   };
-  const affected = takeEffect(
-    recipient.combatantId === actor.combatantId ? consumed : recipient,
-  );
-  const next = battleStateWithObjectCustody(
+  return battleStateWithObjectCustody(
     {
-      ...state,
-      combatants: new Map(state.combatants)
-        .set(actor.combatantId, consumed)
-        .set(recipient.combatantId, affected),
+      ...stateWithCreature(state, actor.combatantId, consumed),
       currentTurnResources: action.success,
     },
     actor.combatantId,
     heldItemBattleObjectId(actor.origin.execution.scopeRef, item.instanceId),
     null,
   );
-  return { tag: "resolved", state: next, snapshot: snapshotBattle(next) };
 }

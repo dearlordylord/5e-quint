@@ -58,6 +58,7 @@ import {
   type BattleStatBlockRuntimeProcedure,
   type BattleStatBlockRuntimeThrownGear,
   type BattleStatBlockRuntimeResource,
+  type StatBlockMultipleHeadsState,
   type BattleStatBlockRuntimeSpellcastingGroup,
   type StatBlockSpellcastingGroup,
   type StatBlockExecutionState,
@@ -101,7 +102,8 @@ export type StatBlockExecutionRestoreIssue = {
     | "invalidResourceCount"
     | "invalidLegendaryActionUses"
     | "procedureBindingsMismatch"
-    | "resourcePoolsMismatch";
+    | "resourcePoolsMismatch"
+    | "multipleHeadsMismatch";
 };
 
 type ExecutionReferenceAllocator = {
@@ -170,6 +172,7 @@ export type AdmittedMultiattackOccurrence = {
     readonly attacks: ReadonlyNonEmptyArray<AdmittedAttackOccurrence>;
     readonly count: PositiveInteger;
   }>;
+  readonly perLivingHead?: true;
 };
 
 type AdmittedMultiattackDispatch =
@@ -225,6 +228,10 @@ export type AdmittedStatBlockOccurrences = {
   readonly multiattacks: readonly AdmittedMultiattackOccurrence[];
   readonly bonusActions: readonly AdmittedBonusActionOccurrence[];
   readonly spellcastings: readonly AdmittedSpellcastingOccurrence[];
+  readonly emanationAuras: BattleStatBlockCombatantSource["statBlock"]["emanationAuras"];
+  readonly multipleHeads?: NonNullable<
+    BattleStatBlockCombatantSource["statBlock"]["multipleHeads"]
+  >;
   readonly resources: readonly BattleStatBlockRuntimeResource[];
 };
 
@@ -337,6 +344,7 @@ function admitStatBlock(
       procedureOrdinal: multiattack.procedureOrdinal,
       resourceRefs: multiattack.resourceRefs,
       dispatches,
+      ...optionalProperty("perLivingHead", multiattack.perLivingHead),
     };
     multiattacks.push(occurrence);
   }
@@ -391,6 +399,8 @@ function admitStatBlock(
       multiattacks,
       bonusActions,
       spellcastings,
+      emanationAuras: statBlock.statBlock.emanationAuras,
+      ...optionalProperty("multipleHeads", statBlock.statBlock.multipleHeads),
       resources: statBlock.resources,
     },
   };
@@ -597,6 +607,7 @@ function allocateStatBlockExecution(
         section: "actions",
         procedureOrdinal: multiattack.procedureOrdinal,
         dispatchOccurrences,
+        ...optionalProperty("perLivingHead", multiattack.perLivingHead),
       },
       resourcePoolRefs,
     });
@@ -660,6 +671,17 @@ function allocateStatBlockExecution(
     });
   }
 
+  // Auras come last, so every other procedure keeps its reference.
+  procedureBindings.push(
+    ...admitted.emanationAuras.map(
+      (aura): StatBlockProcedureBinding => ({
+        procedureRef: allocateProcedureRef(allocator),
+        procedure: { kind: "emanationAura", aura },
+        resourcePoolRefs: [],
+      }),
+    ),
+  );
+
   // Allocated last, so the trait does not move any procedure's pool reference.
   const failedSavingThrowSuccessPool = fullPoolWithoutDeclaration(
     allocator,
@@ -675,8 +697,27 @@ function allocateStatBlockExecution(
       scopeRef: allocator.scopeRef,
       procedureBindings,
       resourcePools,
+      ...optionalProperty(
+        "multipleHeads",
+        startingHeads(admitted.multipleHeads),
+      ),
     }),
     procedureRefs,
+  };
+}
+
+/** A creature's heads as the battle begins, all of them living. */
+function startingHeads(
+  trait: AdmittedStatBlockOccurrences["multipleHeads"],
+): StatBlockMultipleHeadsState | undefined {
+  if (trait === undefined) return undefined;
+  return {
+    livingHeads: NonNegativeInteger(Number(trait.heads)),
+    headsDiedSinceLastTurn: NonNegativeInteger(0),
+    damageTakenThisTurn: NonNegativeInteger(0),
+    growthPrevented: false,
+    opportunityAttackReactionsSpent: NonNegativeInteger(0),
+    headsAtMultiattack: NonNegativeInteger(0),
   };
 }
 
@@ -1086,6 +1127,18 @@ function restoreStatBlockExecutionAdmissionAtIndex<
       ),
     );
   }
+  if (
+    (snapshot.multipleHeads === undefined) !==
+    (expected.execution.multipleHeads === undefined)
+  ) {
+    return Result.fail(
+      statBlockExecutionRestoreIssue(
+        restorationIndex,
+        snapshot.scopeRef,
+        "multipleHeadsMismatch",
+      ),
+    );
+  }
   return Result.succeed(
     Brand.nominal<RestoredStatBlockExecutionAdmission<TStatBlock>>()({
       statBlock,
@@ -1096,6 +1149,7 @@ function restoreStatBlockExecutionAdmissionAtIndex<
           ...effectOccurrenceSourceBindings,
         ],
         resourcePools: restoredResourcePools,
+        ...optionalProperty("multipleHeads", snapshot.multipleHeads),
       }),
     }),
   );

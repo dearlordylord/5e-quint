@@ -555,6 +555,20 @@
     "magic_item_potion_of_giant_strength_fire",
     "magic_item_potion_of_giant_strength_cloud",
     "magic_item_potion_of_giant_strength_storm",
+    "magic_item_potion_of_healing_greater",
+    "magic_item_potion_of_healing_superior",
+    "magic_item_potion_of_healing_supreme",
+    "magic_item_elixir_of_health",
+    "magic_item_potion_of_vitality",
+    "magic_item_potion_of_poison",
+    "magic_item_potion_of_growth",
+    "magic_item_potion_of_diminution",
+    "magic_item_potion_of_speed",
+    "magic_item_wand_of_magic_missiles",
+    "magic_item_wand_of_fireballs",
+    "magic_item_wand_of_lightning_bolts",
+    "magic_item_wand_of_fear",
+    "magic_item_staff_of_healing",
     "death_ward",
     "aura_of_life",
     "holy_aura",
@@ -566,6 +580,7 @@
     "banishment",
     "stoneskin",
     "greater_invisibility",
-    "black_tentacles"
+    "black_tentacles",
+    "guardian_of_faith"
   ]
 }

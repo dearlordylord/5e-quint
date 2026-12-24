@@ -223,6 +223,21 @@ const traits = fc.oneof(
     .constantFrom(
       "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target" as const,
       "saving_throw_advantage_against_spell_or_other_magical_effect" as const,
+      "attack_roll_advantage_while_bloodied" as const,
+      "melee_attack_roll_advantage_while_bloodied" as const,
+      "attack_roll_and_saving_throw_advantage_while_bloodied" as const,
+      "attack_roll_advantage_against_creature_missing_hit_points" as const,
+      "attack_roll_against_self_disadvantage_unless_incapacitated" as const,
+      "attack_roll_and_ability_check_disadvantage_in_sunlight" as const,
+      "d20_test_disadvantage_in_sunlight" as const,
+      "attack_roll_disadvantage_in_bright_light" as const,
+      "movement_does_not_provoke_opportunity_attacks" as const,
+      "flying_does_not_provoke_opportunity_attacks" as const,
+      "one_reaction_on_every_turn" as const,
+      "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated" as const,
+      "has_invisible_condition" as const,
+      "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss" as const,
+      "opportunity_attack_reaction_per_head_beyond_first" as const,
     )
     .map((kind) => [
       {
@@ -231,6 +246,16 @@ const traits = fc.oneof(
         effect: { kind },
       },
     ]),
+  fc.constantFrom(5, 10, 60).map((radiusFeet) => [
+    {
+      name: "Synthetic Trait",
+      description: "Synthetic comparison evidence.",
+      effect: {
+        kind: "emanation_attack_roll_and_saving_throw_advantage" as const,
+        radiusFeet,
+      },
+    },
+  ]),
 );
 
 const sizeAndSwarm = fc.oneof(
@@ -520,16 +545,33 @@ function expectIndependentProjectionInvariants(
   for (const trait of projection.traits) {
     if (trait.effect === undefined) continue;
     Match.value(trait.effect).pipe(
-      Match.when(
+      Match.whenOr(
         {
           kind: "attack_roll_advantage_when_non_incapacitated_ally_within_5_feet_of_target",
         },
-        () => undefined,
-      ),
-      Match.when(
         {
           kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
         },
+        { kind: "attack_roll_advantage_while_bloodied" },
+        { kind: "melee_attack_roll_advantage_while_bloodied" },
+        { kind: "attack_roll_and_saving_throw_advantage_while_bloodied" },
+        { kind: "attack_roll_advantage_against_creature_missing_hit_points" },
+        { kind: "attack_roll_against_self_disadvantage_unless_incapacitated" },
+        { kind: "attack_roll_and_ability_check_disadvantage_in_sunlight" },
+        { kind: "d20_test_disadvantage_in_sunlight" },
+        { kind: "attack_roll_disadvantage_in_bright_light" },
+        { kind: "movement_does_not_provoke_opportunity_attacks" },
+        { kind: "flying_does_not_provoke_opportunity_attacks" },
+        { kind: "one_reaction_on_every_turn" },
+        {
+          kind: "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated",
+        },
+        { kind: "has_invisible_condition" },
+        {
+          kind: "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss",
+        },
+        { kind: "opportunity_attack_reaction_per_head_beyond_first" },
+        { kind: "emanation_attack_roll_and_saving_throw_advantage" },
         () => undefined,
       ),
       Match.when(
@@ -540,6 +582,9 @@ function expectIndependentProjectionInvariants(
           ).toBeGreaterThan(0);
         },
       ),
+      Match.when({ kind: "multiple_heads" }, ({ heads }) => {
+        expect(heads).toBeGreaterThan(1);
+      }),
       Match.when({ kind: "caster_shared_resistance" }, ({ chosenFrom }) => {
         expect(chosenFrom).toBe("resistances_list");
       }),

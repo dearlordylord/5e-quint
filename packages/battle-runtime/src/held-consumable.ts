@@ -1,12 +1,17 @@
-import { PositiveElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
-import { UnitId } from "@dnd/shared/game-facts";
+import { AttackOnceOrDashDisengageHideUtilizeActionRestrictionSchema } from "@dnd/shared-algebras/action-economy-algebra";
+import {
+  PositiveElapsedTimeTicksSchema,
+  TIME_SPAN_UNITS,
+} from "@dnd/shared-algebras/elapsed-time-algebra";
+import { CONDITIONS, UnitId } from "@dnd/shared/game-facts";
 import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import {
   AbilityScore,
+  DifficultyClass,
   MovementFeet,
   type HeldOwnedItem,
 } from "@dnd/shared/types";
-import { DamageTypeSchema } from "@dnd/surface/surface/schema";
+import { AbilitySchema, DamageTypeSchema } from "@dnd/surface/surface/schema";
 import { Result, Schema } from "effect";
 import { BattleRoundSchema } from "./active-effect/round-codec.ts";
 import { BattleD20RollModifierDeltaSchema } from "./battle-reducer/codec-building-blocks.ts";
@@ -52,23 +57,83 @@ const HeldConsumableTimedEffectSchema = Schema.Union([
     ability: Schema.Literal("str"),
     score: AbilityScore,
   }),
+  Schema.Struct({
+    /** One size larger or smaller, with what that does to Strength and hits. */
+    kind: Schema.Literal("creatureSizeChange"),
+    direction: Schema.Literals(["increase", "decrease"]),
+  }),
+  Schema.Struct({
+    /** Everything Haste does while it lasts. */
+    kind: Schema.Literal("compositeTargetBuff"),
+    spellCombiningKey: SpellCombiningKeySchema,
+    speedRatio: Schema.Struct({
+      numerator: PositiveWholeNumberSchema,
+      denominator: PositiveWholeNumberSchema,
+    }),
+    armorClassBonus: PositiveWholeNumberSchema,
+    savingThrowAdvantage: Schema.Struct({
+      ability: Schema.Literal("dex"),
+      mode: Schema.Literal("advantage"),
+    }),
+    actionRestriction:
+      AttackOnceOrDashDisengageHideUtilizeActionRestrictionSchema,
+  }),
 ]);
 export type HeldConsumableTimedEffect =
   typeof HeldConsumableTimedEffectSchema.Type;
 
-const HeldConsumableOutcomeSchema = Schema.Union([
+const RolledAmountSchema = Schema.Struct({
+  dice: PositiveWholeNumberSchema,
+  dieSize: PositiveWholeNumberSchema,
+  flat: Schema.optionalKey(Schema.Int),
+});
+
+const HeldConsumableDurationSchema = Schema.Union([
   Schema.Struct({
-    kind: Schema.Literal("healing"),
+    kind: Schema.Literal("fixed"),
+    ticks: PositiveElapsedTimeTicksSchema,
+  }),
+  Schema.Struct({
+    /** Rolled when somebody takes the item: "for 1d4 hours". */
+    kind: Schema.Literal("rolled"),
     amount: Schema.Struct({
       dice: PositiveWholeNumberSchema,
       dieSize: PositiveWholeNumberSchema,
-      flat: Schema.optionalKey(Schema.Int),
     }),
+    unit: Schema.Literals(TIME_SPAN_UNITS),
+  }),
+]);
+export type HeldConsumableDuration = typeof HeldConsumableDurationSchema.Type;
+
+const HeldConsumableOutcomeSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("healing"),
+    amount: RolledAmountSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("timedEffects"),
-    durationTicks: PositiveElapsedTimeTicksSchema,
+    duration: HeldConsumableDurationSchema,
     effects: Schema.NonEmptyArray(HeldConsumableTimedEffectSchema),
+  }),
+  Schema.Struct({
+    /** What the item ends on whoever takes it. */
+    kind: Schema.Literal("restoration"),
+    conditions: Schema.Array(Schema.Literals(CONDITIONS)),
+    allExhaustion: Schema.Boolean,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("poison"),
+    damage: Schema.Struct({
+      amount: RolledAmountSchema,
+      damageType: DamageTypeSchema,
+    }),
+    savingThrow: Schema.Struct({
+      ability: AbilitySchema,
+      dc: DifficultyClass,
+    }),
+    /** The condition a failed save gives, and for how long. */
+    condition: Schema.Literal("poisoned"),
+    durationTicks: PositiveElapsedTimeTicksSchema,
   }),
 ]);
 export type HeldConsumableOutcome = typeof HeldConsumableOutcomeSchema.Type;

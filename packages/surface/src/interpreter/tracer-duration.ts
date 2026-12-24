@@ -1,5 +1,9 @@
 import { Match } from "effect";
-import type { ClassFeatureDuration, Duration } from "../surface/types.ts";
+import type {
+  ClassFeatureDuration,
+  ConsumableMagicItemMechanics,
+  Duration,
+} from "../surface/types.ts";
 import type { TraceEdge, TraceNode, TraceNodeId } from "./tracer-model.ts";
 import {
   describeDurationValue,
@@ -9,6 +13,11 @@ import {
 import type { IdGen } from "./tracer-rule-labels.ts";
 
 const byKind = Match.discriminator("kind");
+
+type ConsumableEffectsDuration = Extract<
+  ConsumableMagicItemMechanics,
+  { readonly family: "consumable_effects" }
+>["duration"];
 
 function describeDurationBranch(d: Duration): string {
   return Match.value(d).pipe(
@@ -41,8 +50,20 @@ function describeDurationBranch(d: Duration): string {
   );
 }
 
+function describeTimeSpan(
+  d: Extract<
+    Duration | ClassFeatureDuration | ConsumableEffectsDuration,
+    { readonly kind: "timed" | "rolled_time" }
+  >,
+): string {
+  if (d.kind === "rolled_time")
+    return `${d.amount.dice}d${d.amount.dieSize} ${d.unit}s`;
+  const permanentAfter = "permanentAfter" in d ? d.permanentAfter : undefined;
+  return `${describeDurationValue(d.value)}${describeEarlyEnd(d.earlyEnd)}${describeTimedPermanentAfter(permanentAfter)}`;
+}
+
 export function traceDuration(
-  d: Duration | ClassFeatureDuration,
+  d: Duration | ClassFeatureDuration | ConsumableEffectsDuration,
   procId: TraceNodeId,
   nodes: TraceNode[],
   edges: TraceEdge[],
@@ -84,9 +105,8 @@ export function traceDuration(
       edges.push({ from: concId, to: expId, relation: "persists_until" });
       return;
     }
-    case "timed": {
-      const permanentAfter =
-        "permanentAfter" in d ? d.permanentAfter : undefined;
+    case "timed":
+    case "rolled_time": {
       const persistId = ids("per");
       nodes.push({
         id: persistId,
@@ -101,7 +121,7 @@ export function traceDuration(
         id: expId,
         category: "lifecycle",
         atomKind: "expire",
-        label: `expire\n${describeDurationValue(d.value)}${describeEarlyEnd(d.earlyEnd)}${describeTimedPermanentAfter(permanentAfter)}`,
+        label: `expire\n${describeTimeSpan(d)}`,
       });
       edges.push({ from: persistId, to: expId, relation: "persists_until" });
       return;

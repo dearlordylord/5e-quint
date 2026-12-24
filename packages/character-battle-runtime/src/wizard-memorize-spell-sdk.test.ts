@@ -211,10 +211,10 @@ test("Wizard gains level 9, prepares fifth-level spells and spends the new slot 
     requireCharacterCombatant(resolved.state, actorId).origin.spellcasting
       ?.spellSlots,
   ).toEqual([
-    { spellLevel: 1, count: 4, expended: 0 },
-    { spellLevel: 2, count: 3, expended: 0 },
-    { spellLevel: 3, count: 3, expended: 0 },
-    { spellLevel: 4, count: 3, expended: 0 },
-    { spellLevel: 5, count: 1, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 4, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 2, count: 3, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 3, count: 3, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 4, count: 3, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 5, count: 1, expended: 1 },
   ]);
 });

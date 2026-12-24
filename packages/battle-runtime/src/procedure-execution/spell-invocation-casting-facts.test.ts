@@ -88,7 +88,7 @@ describe("correlated caster admission facts", () => {
     expect(
       isSpellInvocationCastingFacts({
         ...casting,
-        resource: { tag: "spellSlot", slotLevel: 1 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 1 },
       }),
     ).toBe(false);
   });
@@ -159,7 +159,7 @@ describe("correlated caster admission facts", () => {
         },
       },
       access: { tag: "prepared" },
-      resource: { tag: "spellSlot", slotLevel: 1 },
+      resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 1 },
       procedure: "syntheticCast",
     };
     expect(isInitial({ ...character, actionCost: "magicAction" })).toBe(true);

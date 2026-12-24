@@ -506,6 +506,7 @@ function subjectFollowsPendingEffects(
 const COMPELLED_TURN_SIDE_COMMANDS = [
   "reportReadyTrigger",
   "persistentAreaSaveConditionEscapeSave",
+  "rollHeldItemDestruction",
 ] as const;
 
 /**

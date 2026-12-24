@@ -153,7 +153,10 @@ describe("spellCreatedHeldObject static mechanics admission", () => {
         ...context,
         castingSource: source.castingSource,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(3), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(3),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
       },
     );
@@ -410,7 +413,9 @@ describe("SRDINV95 deterministic Flame Blade admission", () => {
       caster.origin.kind === "character"
         ? caster.origin.spellcasting?.spellSlots
         : [],
-    ).toEqual([{ spellLevel: 2, count: 1, expended: 1 }]);
+    ).toEqual([
+      { slotPool: "spellcasting", spellLevel: 2, count: 1, expended: 1 },
+    ]);
     expect(spell.name).toBe("Flame Blade");
   });
 
@@ -753,7 +758,9 @@ describe("SRDINV95 deterministic Flame Blade admission", () => {
       caster.origin.kind === "character"
         ? caster.origin.spellcasting?.spellSlots
         : [],
-    ).toEqual([{ spellLevel: 2, count: 1, expended: 1 }]);
+    ).toEqual([
+      { slotPool: "spellcasting", spellLevel: 2, count: 1, expended: 1 },
+    ]);
   });
 
   test("flame_blade rejects canonical hand state with no free hand", () => {

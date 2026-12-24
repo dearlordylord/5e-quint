@@ -1,6 +1,7 @@
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-drop-held-and-dash-away
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY
+import type { DamageTaken } from "./damage-helpers.ts";
 import { combinedSpellEffects } from "./combining-spell-effects.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-aura-of-life-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
@@ -9,6 +10,7 @@ import { combinedSpellEffects } from "./combining-spell-effects.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.SELF_RESTORATION_END_TURN
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.self-restoration-end-turn
 // KERNEL-COVERAGE: runtime-owner BATTLE.COMPOSITION.SHARED_TURN_START
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.REACTION_ON_EVERY_TURN
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.SPELL_INVOCATION_UNRESTRICTED
 // KERNEL-COVERAGE: runtime-owner BATTLE.HELP.ABILITY_CHECK_ASSIST
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-SPELLCASTING-CONCENTRATION-001
@@ -142,7 +144,7 @@ import type {
 } from "../battle-state-execution.ts";
 import { battleResolutionResultCommitsState } from "../battle-state-execution.ts";
 import {
-  laterSpellDamageAmount,
+  laterSpellDamage,
   type LaterSpellDamageRoll,
   laterSpellDamageRollHole,
   laterSpellDamageRollIssue,
@@ -216,7 +218,9 @@ import {
   processStatBlockRechargeRolls,
   startTurnDeathSavingThrowRequired,
   statBlockRechargeRollHole,
+  creatureAfterHeadsGrow,
 } from "./damage-apply.ts";
+import { creatureHeadsAtTurnStart } from "./multiple-heads.ts";
 import {
   activeDruidWildShape,
   refreshActiveDruidWildShapeStartTurnExecution,
@@ -287,9 +291,11 @@ import { spellGrantedActionResourceTurnResources } from "./spell-granted-action-
 import {
   combatantsWithoutEndedAreaRestraints,
   expireBattleLightEmitters,
+  resetAllCasterMoveRepositionPersistentAreasForTurn,
   resetAllTranslatingPersistentAreaSavedThisTurn,
   resetAllOriginAttachedPersistentAreaSavedThisTurn,
   resetAllStationaryPersistentAreaSavedThisTurn,
+  resetAllSpatialManifestationPersistentAreaSavedThisTurn,
   resetAllMovablePersistentAreaSavedThisTurn,
   resetAllPersistentAreaSaveCompositeSavedThisTurn,
   resetAllPersistentAreaSaveConditionEscapeSavedThisTurn,
@@ -721,13 +727,8 @@ function persistentAreaSourceTurnTranslationAffectedCombatantIssue(
     : null;
 }
 
-type TranslatingPersistentAreaMovementSaveSubject = Extract<
-  BattleSubject,
-  {
-    readonly tag: "runtimeCommand";
-    readonly command: "persistentAreaSaveDamageSave";
-  }
->;
+type TranslatingPersistentAreaMovementSaveSubject =
+  TranslatingPersistentAreaMovementSaveDamageRequest["subject"];
 
 function persistentAreaSourceTurnTranslationSaveSubject(
   targetId: CombatantId,
@@ -1268,20 +1269,38 @@ function outgoingLongCastMustFail(
   );
 }
 
+/**
+ * SRD 5.2.1 monsters-A-Z.md, "Marilith", Reactive: "can take one Reaction on
+ * every turn of combat", so another creature's turn gives it its Reaction back,
+ * and an unused one doesn't add up.
+ */
+function combatantWithReactionOnEveryTurn(
+  combatant: BattleCreatureState,
+): BattleCreatureState {
+  return combatant.origin.kind === "statBlock" &&
+    combatant.origin.mechanics.reactionOnEveryTurn
+    ? { ...combatant, reactionAvailable: true }
+    : combatant;
+}
+
 function resetStartingTurnCombatants(
   state: BattleState,
   actorId: CombatantId,
 ): Map<CombatantId, BattleCreatureState> {
   return new Map(
-    [...state.combatants].map(([id, combatant]) => [
-      id,
-      id === actorId
-        ? resetStartOfTurnCombatant(
-            state,
-            resetPerTurnCharacterResources(combatant),
-          )
-        : combatant,
-    ]),
+    [...state.combatants].map(([id, storedCombatant]) => {
+      const isActor = id === actorId;
+      const combatant = creatureHeadsAtTurnStart(storedCombatant, isActor);
+      return [
+        id,
+        isActor
+          ? resetStartOfTurnCombatant(
+              state,
+              resetPerTurnCharacterResources(combatant),
+            )
+          : combatantWithReactionOnEveryTurn(combatant),
+      ];
+    }),
   );
 }
 
@@ -1386,10 +1405,24 @@ function finishOutgoingTurn(fills: OutgoingTurnFills): BattleState {
   return expireEndOfTurnTimings(
     {
       ...stateAfterHitPointBudgetConditionRepeatSaves,
-      combatants: combatantsAfterSpellTurnEndDamage,
+      combatants: combatantsAfterHeadsGrow(
+        combatantsAfterSpellTurnEndDamage,
+        actorId,
+      ),
     },
     { actorId, round },
   );
+}
+
+/** Heads grow after the turn's last damage, which can kill one more. */
+function combatantsAfterHeadsGrow(
+  combatants: BattleState["combatants"],
+  actorId: CombatantId,
+): BattleState["combatants"] {
+  const actor = combatants.get(actorId);
+  return actor === undefined
+    ? combatants
+    : new Map(combatants).set(actorId, creatureAfterHeadsGrow(actor));
 }
 
 /**
@@ -1502,7 +1535,11 @@ function prepareStartingTurn(state: BattleState): BattleState {
           resetAllPersistentAreaSaveCompositeSavedThisTurn(
             resetAllPersistentAreaSaveConditionEscapeSavedThisTurn(
               resetAllMovablePersistentAreaSavedThisTurn(
-                stateAfterStartTimings.combatants,
+                resetAllSpatialManifestationPersistentAreaSavedThisTurn(
+                  resetAllCasterMoveRepositionPersistentAreasForTurn(
+                    stateAfterStartTimings.combatants,
+                  ),
+                ),
               ),
             ),
           ),
@@ -1912,13 +1949,13 @@ function spellTurnEndDamageRollFor(
   );
 }
 
-function spellTurnEndDamageAmount(
+function spellTurnEndDamage(
   state: BattleState,
   target: BattleCreatureState,
   effect: SpellTurnEndDamageEffect,
   roll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
-): number {
-  return laterSpellDamageAmount({
+): DamageTaken {
+  return laterSpellDamage({
     state,
     target,
     damageRoll: spellTurnEndDamageRoll(effect, target.combatantId),
@@ -2059,13 +2096,13 @@ function spellTurnStartDamageRollHole(
   );
 }
 
-function spellTurnStartDamageAmount(
+function spellTurnStartDamage(
   state: BattleState,
   target: BattleCreatureState,
   effect: SpellTurnStartDamageEffect,
   roll: Extract<BattleFill, { readonly kind: "rolledDice" }>,
-): number {
-  return laterSpellDamageAmount({
+): DamageTaken {
+  return laterSpellDamage({
     state,
     target,
     damageRoll: spellTurnStartDamageRoll(effect, target.combatantId),
@@ -2095,7 +2132,7 @@ function applySpellTurnStartDamage(
   return applyPreparedSlotSpellDamage(
     stateWithSpellTurnStartDamageModifierUses(state, effect, roll),
     target.combatantId,
-    spellTurnStartDamageAmount(state, target, effect, roll),
+    spellTurnStartDamage(state, target, effect, roll),
     {
       concentrationSavingThrow,
       linkedDefenseResistanceDamageShareConcentrationSavingThrows,
@@ -3330,7 +3367,7 @@ function resolveStartTurnDamageRoll(input: {
 }): StartTurnDamageStage<{
   readonly rollHole: BattleSpellTurnStartDamageRollHole;
   readonly roll: StartTurnDamageRollFill;
-  readonly damageAmount: ReturnType<typeof spellTurnStartDamageAmount>;
+  readonly damageAmount: number;
 }> {
   const rollHole = spellTurnStartDamageRollHole(
     input.input.state,
@@ -3382,12 +3419,12 @@ function resolveStartTurnDamageRoll(input: {
     value: {
       rollHole,
       roll,
-      damageAmount: spellTurnStartDamageAmount(
+      damageAmount: spellTurnStartDamage(
         input.input.state,
         input.target,
         input.effect,
         roll,
-      ),
+      ).damageAmount,
     },
   };
 }
@@ -3396,7 +3433,7 @@ function resolveStartTurnDamageConcentrationFills(input: {
   readonly input: StartTurnDamageOccurrenceInput;
   readonly effect: SpellTurnStartDamageEffect;
   readonly target: BattleCreatureState;
-  readonly damageAmount: ReturnType<typeof spellTurnStartDamageAmount>;
+  readonly damageAmount: number;
 }): StartTurnDamageStage<{
   readonly concentrationHoles: readonly BattleConcentrationSavingThrowHole[];
   readonly exactConcentrationFills: readonly StartTurnDamageConcentrationFill[];
@@ -3507,7 +3544,7 @@ function resolveStartTurnDamageSaveGatedConditionWithRepeatFills(input: {
   readonly input: StartTurnDamageOccurrenceInput;
   readonly effect: SpellTurnStartDamageEffect;
   readonly target: BattleCreatureState;
-  readonly damageAmount: ReturnType<typeof spellTurnStartDamageAmount>;
+  readonly damageAmount: number;
 }): StartTurnDamageStage<{
   readonly damageOccurrenceKey: SaveGatedConditionDamageOccurrenceKey;
   readonly hideousHoles: readonly BattleSaveGatedConditionRepeatSavingThrowOutcomeHole[];
@@ -3672,7 +3709,7 @@ function applyResolvedStartTurnDamageOccurrence(input: {
   readonly target: BattleCreatureState;
   readonly rollHole: BattleSpellTurnStartDamageRollHole;
   readonly roll: StartTurnDamageRollFill;
-  readonly damageAmount: ReturnType<typeof spellTurnStartDamageAmount>;
+  readonly damageAmount: number;
   readonly concentrationHoles: readonly BattleConcentrationSavingThrowHole[];
   readonly exactConcentrationFills: readonly StartTurnDamageConcentrationFill[];
   readonly dispositionHoles: readonly BattleAttackDamageDispositionHole[];
@@ -3805,7 +3842,8 @@ function projectEndTurnSpellDamageOccurrence(
   effect: SpellTurnEndDamageEffect,
   roll: EndTurnDamageFills["spellTurnEndDamageRolls"][number],
 ) {
-  const damageAmount = spellTurnEndDamageAmount(state, target, effect, roll);
+  const damage = spellTurnEndDamage(state, target, effect, roll);
+  const { damageAmount } = damage;
   const damageOccurrenceKey = saveGatedConditionDamageOccurrenceKeyForHole(
     roll.holeId,
   );
@@ -3820,7 +3858,7 @@ function projectEndTurnSpellDamageOccurrence(
     target,
     effect,
     roll,
-    damageAmount,
+    damage,
     damageOccurrenceKey,
     concentration: concentrationSavingThrowHole(state, target, damageAmount),
     concentrationHoles: damageLifecycleConcentrationSavingThrowHoles({
@@ -3848,7 +3886,7 @@ function applyEndTurnSpellDamageOccurrence(
     endTurnSaveGatedConditionWithRepeatDamageRepeatSaves,
   }: EndTurnDamageFills,
 ): BattleState {
-  const { state, effect, damageAmount, damageOccurrenceKey } = occurrence;
+  const { state, effect, damage, damageOccurrenceKey } = occurrence;
   const concentrationHole = occurrence.concentration;
   const exactConcentrationHole =
     concentrationHole === null
@@ -3887,7 +3925,7 @@ function applyEndTurnSpellDamageOccurrence(
     effect,
     occurrence.roll,
   );
-  return applyPreparedSlotSpellDamage(recorded, actorId, damageAmount, {
+  return applyPreparedSlotSpellDamage(recorded, actorId, damage, {
     concentrationSavingThrow: concentrationFill,
     linkedDefenseResistanceDamageShareConcentrationSavingThrows:
       concentrationLifecycleFills,
@@ -4931,7 +4969,8 @@ function startTurnDamageDispositionHoles(
         state,
         damageSourceId: effect.sourceCombatantId,
         target,
-        damageAmount: spellTurnStartDamageAmount(state, target, effect, roll),
+        damageAmount: spellTurnStartDamage(state, target, effect, roll)
+          .damageAmount,
         holeKey: {
           holeId: holeId(key),
           holeInstanceKey: holeInstanceKey(key),
@@ -7478,8 +7517,8 @@ function resolveEndTurnCommandForParent(
         );
   const endTurnSaveGatedConditionWithRepeatDamageRepeatSaveChecks =
     damageOccurrences.map((occurrence) => {
-      const { state, target, effect, damageAmount, damageOccurrenceKey } =
-        occurrence;
+      const { state, target, effect, damage, damageOccurrenceKey } = occurrence;
+      const { damageAmount } = damage;
       const check =
         damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck({
           state,

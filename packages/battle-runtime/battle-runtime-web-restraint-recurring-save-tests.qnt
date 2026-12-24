@@ -18,11 +18,42 @@ module battleRuntimeWebRestraintRecurringSaveTests {
     val escaped = escapeWebRestrained(startTurnFailed, Goblin, true)
     all {
       assert(startTurnFailed.goblin.activeEffects.contains(WebRestrained({ source: Fighter, durationTicks: webDurationTicks }))),
-      assert(webStartTurnSaveAlreadyResolved(startTurnFailed, Goblin, webAreaId)),
+      assert(webSaveAlreadyResolved(startTurnFailed, Goblin, webAreaId)),
       assert(duplicateStartTurn.fighter.activeEffects == startTurnFailed.fighter.activeEffects),
       assert(not(escaped.goblin.activeEffects.contains(WebRestrained({ source: Fighter, durationTicks: webDurationTicks })))),
       assert(not(escaped.actionAvailable)),
       assert(webRestraintHazardActive(escaped, webAreaId)),
+    }
+  }
+
+  run test_web_start_turn_save_blocks_entry_save_in_same_turn = {
+    val goblinTurn = endTurn(resolveWeb(initialState, webAreaId, 2))
+    val startTurnSaved = resolveWebRestraintSave(goblinTurn, Goblin, webAreaId, false, true)
+    val reentry = resolveWebRestraintSave(startTurnSaved, Goblin, webAreaId, true, false)
+    all {
+      assert(webSaveAlreadyResolved(startTurnSaved, Goblin, webAreaId)),
+      assert(reentry == startTurnSaved),
+    }
+  }
+
+  run test_web_entry_save_blocks_start_turn_save_in_same_turn = {
+    val goblinTurn = endTurn(resolveWeb(initialState, webAreaId, 2))
+    val entrySaved = resolveWebRestraintSave(goblinTurn, Goblin, webAreaId, true, true)
+    val startTurn = resolveWebRestraintSave(entrySaved, Goblin, webAreaId, false, false)
+    all {
+      assert(webSaveAlreadyResolved(entrySaved, Goblin, webAreaId)),
+      assert(startTurn == entrySaved),
+    }
+  }
+
+  run test_web_save_on_another_creatures_turn_leaves_own_turn_save_open = {
+    val movedIn = resolveWebRestraintSave(resolveWeb(initialState, webAreaId, 2), Goblin, webAreaId, true, true)
+    val goblinTurn = endTurn(movedIn)
+    val startTurnFailed = resolveWebRestraintSave(goblinTurn, Goblin, webAreaId, false, false)
+    all {
+      assert(webSaveAlreadyResolved(movedIn, Goblin, webAreaId)),
+      assert(not(webSaveAlreadyResolved(goblinTurn, Goblin, webAreaId))),
+      assert(startTurnFailed.goblin.activeEffects.contains(WebRestrained({ source: Fighter, durationTicks: webDurationTicks }))),
     }
   }
 
@@ -51,8 +82,7 @@ module battleRuntimeWebRestraintRecurringSaveTests {
           areaId: webAreaId,
           sideFeet: webSideFeet,
           durationTicks: 1,
-          entrySavedThisTurn: Set(Goblin),
-          startTurnSavedThisTurn: Set(Goblin),
+          savedThisTurn: Set(Goblin),
         })),
       },
       goblin: {

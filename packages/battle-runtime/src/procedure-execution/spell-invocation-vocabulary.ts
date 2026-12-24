@@ -1,4 +1,9 @@
-import type { MovementFeet, SpellSlotLevel } from "@dnd/shared/types";
+import type {
+  MovementFeet,
+  ResourceCount,
+  SpellSlotLevel,
+  SpellSlotPool,
+} from "@dnd/shared/types";
 import type { Ability, DcSource } from "@dnd/surface/surface/types";
 import type {
   BattleResourcePoolExecutionRef,
@@ -78,6 +83,7 @@ export type CantripSpellInvocationResource =
 /** Authored-identity-free spell-slot spend retained for spell execution. */
 export type SpellSlotInvocationResource = {
   readonly tag: "spellSlot";
+  readonly slotPool: SpellSlotPool;
   readonly slotLevel: SpellSlotLevel;
 };
 export type SpellAccessFreeCastInvocationResource = {
@@ -85,10 +91,20 @@ export type SpellAccessFreeCastInvocationResource = {
   readonly castLevel: SpellSlotLevel;
   readonly resourcePoolRef: BattleResourcePoolExecutionRef;
 };
+/** Charges the item in the caster's hand expends to cast its spell. */
+export type HeldItemChargesInvocationResource = {
+  readonly tag: "heldItemCharges";
+  readonly castLevel: SpellSlotLevel;
+  readonly chargeCost: ResourceCount;
+};
+/** A spend that comes with the caster's access to one spell. */
+export type SpellAccessInvocationResource =
+  | SpellAccessFreeCastInvocationResource
+  | HeldItemChargesInvocationResource;
 export type LeveledSpellInvocationResource =
   | StatBlockSpellInvocationResource<SpellSlotLevel>
   | SpellSlotInvocationResource
-  | SpellAccessFreeCastInvocationResource;
+  | SpellAccessInvocationResource;
 
 export type SpellInvocationResource =
   | CantripSpellInvocationResource
@@ -140,6 +156,13 @@ export type SpellTargeting =
     }
   | {
       readonly kind: "primaryTargetOriginEmanation";
+      readonly radiusFeet: MovementFeet;
+    }
+  | {
+      // Around something the spell puts in an unoccupied space its caster can
+      // see, which fills that space (Guardian of Faith's Large guardian).
+      readonly kind: "unoccupiedSpaceOriginEmanation";
+      readonly occupantSize: "large";
       readonly radiusFeet: MovementFeet;
     };
 

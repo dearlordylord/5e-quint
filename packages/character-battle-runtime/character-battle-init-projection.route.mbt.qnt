@@ -118,17 +118,29 @@ module characterBattleInitProjectionRouteMbt {
         )
       )
 
-  pure def rejectMixedSpellAndPactSlotRoute(
+  pure def mixedSpellAndPactSlotRoute(
     route: List[CharacterBattleRouteEvent],
   ): List[CharacterBattleRouteEvent] =
-    route.append(
-      routeRejectCharacterBattleHandoff(
-        HandoffResourceProjectionRouteSubject,
-        HandoffResourceDeltaFill,
-        Set(HandoffSpellResourceProjectionHoleFamily),
-        CharacterBattleResourceProjectionOwner,
+    route
+      .append(
+        routeProjectCharacterSheetToBattle(
+          HandoffResourceProjectionRouteSubject,
+          CharacterBattleResourceProjectionOwner,
+        )
       )
-    )
+      .append(
+        routeRecordCharacterBattleHandoffFacts(
+          HandoffResourceProjectionRouteSubject,
+          Set(HandoffSourceExactSpellSlotDeltaFact, HandoffSourceExactPactSlotDeltaFact),
+          CharacterBattleResourceProjectionOwner,
+        )
+      )
+      .append(
+        routeEnterBattleRuntime(
+          HandoffResourceProjectionRouteSubject,
+          CharacterBattleInitProjectionOwner,
+        )
+      )
 
   pure def rejectMaximumRoute(
     route: List[CharacterBattleRouteEvent],
@@ -184,9 +196,9 @@ module characterBattleInitProjectionRouteMbt {
     recordRoute(purePactMagicSlotRoute(qRoute), 3),
   }
 
-  action doRejectMixedSpellAndPactSlotInit = all {
+  action doProjectMixedSpellAndPactSlots = all {
     qState.replayIndex == 3,
-    recordRoute(rejectMixedSpellAndPactSlotRoute(qRoute), 4),
+    recordRoute(mixedSpellAndPactSlotRoute(qRoute), 4),
   }
 
   action doRejectBuildMaximumAboveBuildMaximum = all {
@@ -203,7 +215,7 @@ module characterBattleInitProjectionRouteMbt {
     doProjectSheetHitPointsArmorClassConditionsAndProfiles,
     doProjectSheetSpellcastingAndMetamagic,
     doProjectPurePactMagicSlot,
-    doRejectMixedSpellAndPactSlotInit,
+    doProjectMixedSpellAndPactSlots,
     doRejectBuildMaximumAboveBuildMaximum,
     doRejectStableRecoveryProgressDuringInit,
   }

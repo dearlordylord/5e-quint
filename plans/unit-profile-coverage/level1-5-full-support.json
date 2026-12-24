@@ -827,26 +827,28 @@
     },
     {
       "catalogStatus": "installed",
-      "claimTag": "unsupported-profile",
+      "claimTag": "profile-subset-supported",
       "closureKinds": [
-        "follow-up-split"
+        "outside-battle-runtime",
+        "table-spatial-derivation"
       ],
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "L3-FOLLOWUP-CONJURE-ANIMALS-PACK-EFFECT: Promote Conjure Animals' spectral pack occurrence as a Spell Effect carrying pack lifecycle, slot-scaled Slashing damage, caster-selected animal-form source fact, caster-proximity Strength Saving Throw Advantage, caster-turn reposition command, optional Dexterity Saving Throw damage triggers, and shared once-per-turn per-creature trigger state, consuming caller/table-supplied pack position, caster proximity, visible-creature eligibility, movement/reposition destination, and trigger witnesses. Owner: future pack Spell Effect owner plus table/spatial pack-position and visible-creature witness owner. Required output: Supported-profile or profile-subset-supported Conjure Animals claim with deterministic admission/projection evidence, focused runtime tests, and promoted Quint/runtime parity for the pack Spell Effect without adding companion-control state or dispatching on Conjure Animals id, name, or provenance.",
+      "reason": "The runtime owns no positions. It consumes the table's area identity and reports, and doesn't check that a space is unoccupied and within range.; Dispel Magic doesn't yet track the area effects of any spell.",
       "selectedIdentity": {
-        "reason": "Selected identity replay evidence is only required for supported profile claims.",
-        "status": "not-required"
+        "owner": "battle-runtime deterministic Conjure Animals admission owner",
+        "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+        "status": "not-applicable"
       },
       "sourceRecordPath": "packages/surface/content/conjure_animals.json",
       "sourceRows": [
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Druid spell list Conjure Animals",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:druid_spell_list_conjure_animals",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -855,14 +857,14 @@
             "lineStart": 3952,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         },
         {
-          "battleReadinessStatus": "accepted-no-battle-effect",
+          "battleReadinessStatus": "accepted",
           "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Ranger spell list Conjure Animals",
-          "finalDisposition": "catalog-only/dead-for-now",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
           "id": "srd521:classes:spell-level-3:spell-unit-pressure:ranger_spell_list_conjure_animals",
           "levelBand": "spell-level-3",
           "rowKind": "spell-unit-pressure",
@@ -871,10 +873,10 @@
             "lineStart": 6676,
             "path": ".references/srd-5.2.1/classes.md"
           },
-          "unitProfileDisposition": "unsupported-profile"
+          "unitProfileDisposition": "profile-subset-supported"
         }
       ],
-      "status": "blocked-follow-up-split",
+      "status": "closed-outside-battle-runtime-boundary",
       "strictTargetClosed": true,
       "unitId": "conjure_animals"
     },
@@ -6255,12 +6257,13 @@
       ]
     },
     {
-      "count": 18,
+      "count": 19,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
         "bestow_curse",
         "call_lightning",
+        "conjure_animals",
         "continual_flame",
         "create_food_and_water",
         "daylight",
@@ -6280,12 +6283,11 @@
       ]
     },
     {
-      "count": 9,
+      "count": 8,
       "description": "The Unit claim records concrete smaller follow-up splits for the remaining executable owner work.",
       "status": "blocked-follow-up-split",
       "unitIds": [
         "blink",
-        "conjure_animals",
         "dispel_magic",
         "gaseous_form",
         "glyph_of_warding",
@@ -6331,8 +6333,8 @@
       "numerator": 789,
       "percent": "99.7%",
       "rowsByStatus": {
-        "accepted": 535,
-        "accepted-no-battle-effect": 254,
+        "accepted": 537,
+        "accepted-no-battle-effect": 252,
         "owner-evidence-required": 2
       }
     },
@@ -15423,17 +15425,17 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 218,
-      "numerator": 218,
+      "denominator": 219,
+      "numerator": 219,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 28,
+      "not-applicable": 29,
       "witness-present": 190
     },
     "rowsByStatus": {
-      "not-applicable": 28,
-      "not-required": 59,
+      "not-applicable": 29,
+      "not-required": 58,
       "witness-present": 190
     }
   },
@@ -17051,16 +17053,16 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 296,
     "groupsByClaimTag": {
-      "profile-subset-supported": 31,
+      "profile-subset-supported": 32,
       "supported-profile": 187,
-      "unsupported-profile": 59
+      "unsupported-profile": 58
     },
     "groupsByStatus": {
-      "blocked-follow-up-split": 9,
+      "blocked-follow-up-split": 8,
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 3,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 18,
+      "closed-outside-battle-runtime-boundary": 19,
       "closed-runtime-detached-table-adjudication": 55,
       "supported-profile": 187
     },

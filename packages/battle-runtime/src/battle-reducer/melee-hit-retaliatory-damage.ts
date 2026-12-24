@@ -10,7 +10,6 @@ import {
   type MovementFeet,
 } from "@dnd/shared/types";
 import type {
-  BattleAttackDamageDispositionHole,
   BattleCreatureState,
   BattleFill,
   BattleHoleId,
@@ -24,32 +23,27 @@ import type {
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { CombatantId } from "../identity.ts";
 import {
-  damageDispositionFillsValidation,
-  zeroHitPointReplacementDispositionHole,
-} from "./attack-damage-apply.ts";
-import {
   isTableFallResolutionFrame,
   snapshotBattle,
 } from "./battle-snapshot.ts";
 import {
-  concentrationSavingThrowHole,
-  damageLifecycleConcentrationSavingThrowFillCheck,
-  resolveSaveGatedConditionDamageRepeatSave,
-} from "./damage-apply.ts";
-import {
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
-  damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeEntriesToMap,
   damageByTypeWithCurseDamage,
   sourceDamageRollPenaltyRollForDamageRoll,
   spellDamageReductionRollForTarget,
+  damageTakenByTarget,
+  type DamageTaken,
 } from "./damage-helpers.ts";
+import {
+  damageLifecycleAnswers,
+  fillsAnswerDistinctHoles,
+} from "./damage-lifecycle-answers.ts";
 import { resolveDamageRelationshipApplication } from "./damage-relationship-decisions.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import type { MeleeHitOnCreature } from "./melee-hit-on-creature.ts";
-import { fillsBelongToDeclaredHoles } from "./fill-hole-protocol.ts";
 import {
   type LaterSpellDamageRoll,
   laterSpellDamageRollHole,
@@ -60,7 +54,6 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
-import { saveGatedConditionDamageOccurrenceKeyForHole } from "./staged-condition-repeat-save.ts";
 import { participantIsDead } from "./turn-order-advance.ts";
 
 /**
@@ -360,7 +353,7 @@ function resolvedWithoutDamage(
   input: RetaliatoryDamageInput,
   expected: readonly BattleHoleId[],
 ): BattleResolutionResult {
-  if (!fillsAreExpected(input.fills, expected))
+  if (!fillsAnswerDistinctHoles(input.fills, expected))
     return unexpectedFill(input.state);
   const state = withoutCurrentFrame(input.state);
   return { tag: "resolved", state, snapshot: snapshotBattle(state) };
@@ -394,9 +387,8 @@ function resolveRolledRetaliatoryDamage(
   });
 }
 
-type AdjustedRetaliatoryDamage = {
+type AdjustedRetaliatoryDamage = DamageTaken & {
   readonly target: BattleCreatureState;
-  readonly damageAmount: number;
   /** The holes of the rolls that changed the damage. */
   readonly holeIds: readonly BattleHoleId[];
 };
@@ -454,11 +446,7 @@ function adjustedDamage(
   return {
     tag: "ok",
     target: reduced.target,
-    damageAmount: damageAmountByTypeAfterTargetAdjustments(
-      state,
-      reduced.target,
-      reduced.damageByType,
-    ),
+    ...damageTakenByTarget(state, reduced.target, reduced.damageByType),
     holeIds: [penaltyRoll, reductionRoll].flatMap((roll) =>
       roll === undefined ? [] : [roll.holeId],
     ),
@@ -486,8 +474,16 @@ function applyRetaliatoryDamage(
   damage: AdjustedRetaliatoryDamage & { readonly damageRoll: RolledDiceFill },
 ): BattleResolutionResult {
   const { state, subject, frame, fills } = input;
-  const { target, damageAmount, damageRoll } = damage;
-  const lifecycle = damageLifecycleAnswers(input, damage);
+  const { target, damageAmount, damageTypes, damageRoll } = damage;
+  const lifecycle = damageLifecycleAnswers({
+    state,
+    subject,
+    fills,
+    target,
+    damageAmount,
+    damageRollHoleId: damageRoll.holeId,
+    damageSourceId: frame.sourceCombatantId,
+  });
   if (lifecycle.tag !== "ok") return lifecycle.result;
   const applied = resolveDamageRelationshipApplication({
     application: {
@@ -498,6 +494,7 @@ function applyRetaliatoryDamage(
       ),
       target,
       damageAmount,
+      damageTypes,
       deathFailuresAtZeroHp: 1,
       damageSourceId: frame.sourceCombatantId,
       ...lifecycle.answers,
@@ -510,7 +507,7 @@ function applyRetaliatoryDamage(
   if (applied.tag === "invalid")
     return invalidResult(state, "invalidFill", applied.message);
   if (
-    !fillsAreExpected(fills, [
+    !fillsAnswerDistinctHoles(fills, [
       ...damage.holeIds,
       ...lifecycle.holeIds,
       ...applied.consumedFills.map((fill) => fill.holeId),
@@ -536,139 +533,8 @@ function applyRetaliatoryDamage(
   });
 }
 
-type DamageApplicationAnswers = Pick<
-  Parameters<typeof resolveDamageRelationshipApplication>[0]["application"],
-  | "concentrationSavingThrow"
-  | "damageDisposition"
-  | "linkedDefenseResistanceDamageShareConcentrationSavingThrows"
-  | "saveGatedConditionDamageRepeatSave"
->;
-
-/** What taking the damage asks: repeated saves, Concentration, and dropping to 0 Hit Points. */
-function damageLifecycleAnswers(
-  input: RetaliatoryDamageInput,
-  damage: AdjustedRetaliatoryDamage & { readonly damageRoll: RolledDiceFill },
-):
-  | {
-      readonly tag: "ok";
-      readonly answers: DamageApplicationAnswers;
-      readonly holeIds: readonly BattleHoleId[];
-    }
-  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
-  const { state, subject, fills } = input;
-  const { target, damageAmount, damageRoll } = damage;
-  const result = (value: BattleResolutionResult) =>
-    ({ tag: "result", result: value }) as const;
-  const repeatSave = resolveSaveGatedConditionDamageRepeatSave({
-    state,
-    target,
-    damageAmount,
-    fills: fillsOfKind(fills, "savingThrowOutcome"),
-    damageOccurrenceKey: saveGatedConditionDamageOccurrenceKeyForHole(
-      damageRoll.holeId,
-    ),
-  });
-  if (repeatSave.tag === "invalid")
-    return result(invalidResult(state, "invalidFill", repeatSave.message));
-  if (repeatSave.tag === "needsHoles")
-    return result(needsHolesResult(state, subject, repeatSave.missingHoles));
-  const concentrationFills = fillsOfKind(fills, "concentrationSavingThrow");
-  const concentration = damageLifecycleConcentrationSavingThrowFillCheck({
-    state,
-    target,
-    damageAmount,
-    fills: concentrationFills,
-  });
-  if (concentration.tag === "invalid")
-    return result(invalidResult(state, "invalidFill", concentration.message));
-  if (concentration.tag === "needsHoles")
-    return result(needsHolesResult(state, subject, concentration.holes));
-  const disposition = damageDispositionAnswer(input, damage);
-  if (disposition.tag !== "ok") return disposition;
-  const targetConcentrationHole = concentrationSavingThrowHole(
-    state,
-    target,
-    damageAmount,
-  );
-  return {
-    tag: "ok",
-    answers: {
-      concentrationSavingThrow: concentrationFills.find(
-        (fill) => fill.holeId === targetConcentrationHole?.holeId,
-      ),
-      linkedDefenseResistanceDamageShareConcentrationSavingThrows:
-        concentrationFills,
-      damageDisposition: disposition.fill?.value,
-      saveGatedConditionDamageRepeatSave: repeatSave.context,
-    },
-    holeIds: [
-      ...repeatSave.holes,
-      ...concentration.holes,
-      ...disposition.holes,
-    ].map((hole) => hole.holeId),
-  };
-}
-
-/** Whether the damage that would drop the attacker to 0 Hit Points does. */
-function damageDispositionAnswer(
-  { state, subject, frame, fills }: RetaliatoryDamageInput,
-  { target, damageAmount }: AdjustedRetaliatoryDamage,
-):
-  | {
-      readonly tag: "ok";
-      readonly holes: readonly BattleAttackDamageDispositionHole[];
-      readonly fill:
-        | Extract<BattleFill, { readonly kind: "attackDamageDisposition" }>
-        | undefined;
-    }
-  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
-  const hole = zeroHitPointReplacementDispositionHole({
-    state,
-    damageSourceId: frame.sourceCombatantId,
-    target,
-    damageAmount,
-  });
-  const holes = hole === null ? [] : [hole];
-  const dispositionFills = fillsOfKind(fills, "attackDamageDisposition");
-  const issue = damageDispositionFillsValidation({
-    holes,
-    fills: dispositionFills,
-  });
-  if (issue !== null)
-    return {
-      tag: "result",
-      result: invalidResult(state, "invalidFill", issue),
-    };
-  const [fill] = dispositionFills;
-  return hole !== null && fill === undefined
-    ? { tag: "result", result: needsHolesResult(state, subject, [hole]) }
-    : { tag: "ok", holes, fill };
-}
-
-function fillsOfKind<Kind extends BattleFill["kind"]>(
-  fills: readonly BattleFill[],
-  kind: Kind,
-): readonly Extract<BattleFill, { readonly kind: Kind }>[] {
-  return fills.filter(
-    (fill): fill is Extract<BattleFill, { readonly kind: Kind }> =>
-      fill.kind === kind,
-  );
-}
-
 function withoutCurrentFrame(state: BattleState): BattleState {
   return { ...state, interruptStack: state.interruptStack.slice(0, -1) };
-}
-
-/** Whether each fill answers a different one of the expected holes. */
-function fillsAreExpected(
-  fills: readonly BattleFill[],
-  expected: readonly BattleHoleId[],
-): boolean {
-  const answered = new Set(fills.map((fill) => fill.holeId));
-  return (
-    answered.size === fills.length &&
-    fillsBelongToDeclaredHoles(fills, expected)
-  );
 }
 
 function unexpectedFill(state: BattleState): BattleResolutionResult {

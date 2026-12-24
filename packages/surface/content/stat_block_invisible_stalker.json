@@ -191,6 +191,9 @@
       },
       {
         "description": "The stalker has the Invisible condition.",
+        "effect": {
+          "kind": "has_invisible_condition"
+        },
         "name": "Invisibility"
       }
     ]

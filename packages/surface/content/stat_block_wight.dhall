@@ -49,10 +49,12 @@ in
     ]
   , speeds = [ { feet = { kind = "literal", value = 30 }, kind = "walk" } ]
   , traits =
-    [ { description =
-          "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
-      , name = "Sunlight Sensitivity"
-      }
+    [ T.trait
+        { name = "Sunlight Sensitivity"
+        , description =
+            "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+        , effectKind = Some "attack_roll_and_ability_check_disadvantage_in_sunlight"
+        }
     ]
   }
 }

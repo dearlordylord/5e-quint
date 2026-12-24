@@ -43,7 +43,10 @@ import { statBlockExecutionAdmissionCohort } from "./stat-block-execution.ts";
 import { statBlockAttackActionOptions } from "./stat-block-execution-state.ts";
 import { attackExecutionSelectionForOption } from "./battle-action-options.ts";
 import { statBlockAttackDamageSelectionUsesOnlyComponentNotation } from "./stat-block-attack-damage-selection.ts";
-import { statBlockTraitSavingThrowRollModes } from "./statblock-action-execution-support.ts";
+import {
+  statBlockTraitSavingThrowRollModes,
+  statBlockTraitStateAttackRollModes,
+} from "./statblock-action-execution-support.ts";
 import {
   statBlockTraitsAreSupported,
   supportedStatBlockTraitAttackRollModes,
@@ -227,6 +230,29 @@ describe("generic Stat Block projection", () => {
       },
     ] satisfies NonNullable<StandaloneStatBlock["traits"]>;
 
+    const typedBloodied = [
+      {
+        name: "Bloodied Frenzy",
+        description:
+          "While Bloodied, the form has Advantage on attack rolls and saving throws.",
+        effect: {
+          kind: "attack_roll_and_saving_throw_advantage_while_bloodied" as const,
+        },
+      },
+    ] satisfies NonNullable<StandaloneStatBlock["traits"]>;
+
+    expect(statBlockTraitsAreSupported(typedBloodied)).toBe(true);
+    expect(
+      supportedStatBlockTraitAttackRollModes(typedBloodied),
+    ).toBeUndefined();
+    expect(statBlockTraitStateAttackRollModes(typedBloodied)).toEqual([
+      { mode: "advantage", predicate: "whileBloodied", attackRolls: "any" },
+    ]);
+    expect(statBlockTraitSavingThrowRollModes(typedBloodied)).toEqual([
+      { mode: "advantage", predicate: "whileBloodied" },
+    ]);
+    expect(statBlockTraitStateAttackRollModes(typedSavingThrow)).toEqual([]);
+    expect(statBlockTraitStateAttackRollModes(undefined)).toEqual([]);
     expect(statBlockTraitsAreSupported(typedSavingThrow)).toBe(true);
     expect(
       supportedStatBlockTraitAttackRollModes(typedSavingThrow),

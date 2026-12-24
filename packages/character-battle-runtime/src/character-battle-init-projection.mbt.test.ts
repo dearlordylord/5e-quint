@@ -68,7 +68,7 @@ const battleInitProjectionScenarios = [
   "sheet-spellcasting-and-metamagic",
   "runtime-detached-spell-choice",
   "pure-pact-magic-slot-projection",
-  "mixed-spell-and-pact-slot-init-rejected",
+  "mixed-spell-and-pact-slot-projection",
   "build-maximum-above-build-maximum-rejected",
   "stable-recovery-progress-during-init-rejected",
   "versatile-weapon-one-handed",
@@ -89,8 +89,8 @@ const battleInitProjectionScenarioByVariant = {
     "runtime-detached-spell-choice",
   BattleInitProjectionPurePactMagicSlotProjection:
     "pure-pact-magic-slot-projection",
-  BattleInitProjectionMixedSpellAndPactSlotInitRejected:
-    "mixed-spell-and-pact-slot-init-rejected",
+  BattleInitProjectionMixedSpellAndPactSlotProjection:
+    "mixed-spell-and-pact-slot-projection",
   BattleInitProjectionBuildMaximumAboveBuildMaximumRejected:
     "build-maximum-above-build-maximum-rejected",
   BattleInitProjectionStableRecoveryProgressDuringInitRejected:
@@ -118,6 +118,8 @@ type BattleInitProjection = {
   readonly spellLevel2Expended: number;
   readonly spellLevel3Count: number;
   readonly spellLevel3Expended: number;
+  readonly pactSlotCount: number;
+  readonly pactSlotExpended: number;
   readonly passiveArmorClassProfileCount: number;
   readonly metamagicKnownOptions: number;
   readonly selectedCantripCount: number;
@@ -144,7 +146,7 @@ const driverSchema = {
   doProjectSheetSpellcastingAndMetamagic: {},
   doProjectRuntimeDetachedSpellChoice: {},
   doProjectPurePactMagicSlot: {},
-  doRejectMixedSpellAndPactSlotInit: {},
+  doProjectMixedSpellAndPactSlots: {},
   doRejectBuildMaximumAboveBuildMaximum: {},
   doRejectStableRecoveryProgressDuringInit: {},
   doProjectVersatileWeaponOneHanded: {},
@@ -210,8 +212,8 @@ function createBattleInitProjectionDriver() {
       doProjectPurePactMagicSlot: () => {
         projection = purePactMagicSlotProjection();
       },
-      doRejectMixedSpellAndPactSlotInit: () => {
-        projection = rejectMixedSpellAndPactSlotInitProjection();
+      doProjectMixedSpellAndPactSlots: () => {
+        projection = mixedSpellAndPactSlotProjection();
       },
       doRejectBuildMaximumAboveBuildMaximum: () => {
         projection = rejectBuildMaximumAboveBuildMaximumProjection();
@@ -378,31 +380,29 @@ function runtimeDetachedSpellChoiceProjection(): BattleInitProjection {
   };
 }
 
-function rejectMixedSpellAndPactSlotInitProjection(): BattleInitProjection {
-  const result = characterSheetBattleInit({
-    sheet: expectSuccess(
-      rebuildCharacterSheet({
-        characterId: characterSheetId("character:battle-init-mixed-slots"),
-        build: mixedSpellAndPactSlotBuild(),
-        currentHp: Hp(8),
-        tempHp: Hp(0),
-        unitLibrary,
-        pactSlots: { expended: resourceCount(0) },
-      }),
-    ),
-    unitLibrary,
-    statBlockCatalog,
+function mixedSpellAndPactSlotProjection(): BattleInitProjection {
+  const sheet = expectSuccess(
+    rebuildCharacterSheet({
+      characterId: characterSheetId("character:battle-init-mixed-slots"),
+      build: mixedSpellAndPactSlotBuild(),
+      currentHp: Hp(8),
+      tempHp: Hp(0),
+      unitLibrary,
+      spellSlotExpenditures: [
+        { spellLevel: spellSlotLevel(1), expended: resourceCount(1) },
+      ],
+      pactSlots: { expended: resourceCount(0) },
+    }),
+  );
+  const combatant = startCharacterBattle({
+    battleIdText: "battle:init-mixed-slots",
     combatantId: combatantId("combatant:battle-init-mixed-slots"),
-    displayName: "Character",
-    initiative: initiativeScore(20),
-    ammunitionStocks: [],
+    sheet,
   });
-
-  return projectFromParts({
-    outcome: "mixed-spell-and-pact-slot-init-rejected",
-    accepted: Result.isSuccess(result),
-    message: Result.isFailure(result) ? result.failure.message : "none",
+  return projectionFromCombatant({
+    outcome: "mixed-spell-and-pact-slot-projection",
     replayIndex: 5,
+    combatant,
   });
 }
 
@@ -591,6 +591,9 @@ function projectionFromCombatant(input: {
   const spellSlot1 = spellSlotProjection(input.combatant, 1);
   const spellSlot2 = spellSlotProjection(input.combatant, 2);
   const spellSlot3 = spellSlotProjection(input.combatant, 3);
+  const pactSlot = input.combatant.origin.spellcasting?.spellSlots.find(
+    (slot) => slot.slotPool === "pactMagic",
+  );
   return projectFromParts({
     outcome: input.outcome,
     accepted: true,
@@ -610,6 +613,8 @@ function projectionFromCombatant(input: {
     spellLevel2Expended: spellSlot2.expended,
     spellLevel3Count: spellSlot3.count,
     spellLevel3Expended: spellSlot3.expended,
+    pactSlotCount: pactSlot?.count ?? 0,
+    pactSlotExpended: pactSlot?.expended ?? 0,
     passiveArmorClassProfileCount: supportProfileKindCount(
       input.combatant,
       "passiveArmorClassBonus",
@@ -627,7 +632,8 @@ function spellSlotProjection(
   level: number,
 ): { readonly count: number; readonly expended: number } {
   const slot = combatant.origin.spellcasting?.spellSlots.find(
-    (candidate) => candidate.spellLevel === level,
+    (candidate) =>
+      candidate.slotPool === "spellcasting" && candidate.spellLevel === level,
   );
   return {
     count: slot?.count ?? 0,
@@ -963,6 +969,8 @@ function projectFromParts(
     spellLevel2Expended: input.spellLevel2Expended ?? 0,
     spellLevel3Count: input.spellLevel3Count ?? 0,
     spellLevel3Expended: input.spellLevel3Expended ?? 0,
+    pactSlotCount: input.pactSlotCount ?? 0,
+    pactSlotExpended: input.pactSlotExpended ?? 0,
     passiveArmorClassProfileCount: input.passiveArmorClassProfileCount ?? 0,
     metamagicKnownOptions: input.metamagicKnownOptions ?? 0,
     selectedCantripCount: input.selectedCantripCount ?? 0,
@@ -1021,6 +1029,14 @@ function normalizeBattleInitProjectionQuintState(
     spellLevel3Expended: numberFromQuintInt(
       facts["spellLevel3Expended"],
       "facts.spellLevel3Expended",
+    ),
+    pactSlotCount: numberFromQuintInt(
+      facts["pactSlotCount"],
+      "facts.pactSlotCount",
+    ),
+    pactSlotExpended: numberFromQuintInt(
+      facts["pactSlotExpended"],
+      "facts.pactSlotExpended",
     ),
     passiveArmorClassProfileCount: numberFromQuintInt(
       facts["passiveArmorClassProfileCount"],

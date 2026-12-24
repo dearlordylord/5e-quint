@@ -1,5 +1,7 @@
 import {
+  createCharacterDraft,
   creationHoleId,
+  discoverCreationHoles,
   creationChoiceOptionId,
   exactChoiceCardinality,
   boundedChoiceCardinality,
@@ -28,7 +30,7 @@ type CreationHole = (typeof CreationDraftOutputSchema.Type)["holes"][number];
 function firstLevelProgressionFill(
   hole: Extract<CreationHole, { kind: "progression" }>,
 ) {
-  const [frontier] = hole.capabilities.singleClassLevelFrontiers;
+  const [frontier] = hole.capabilities.classLevelFrontiers;
   if (frontier === undefined)
     throw new Error("Expected a supported first class level");
   return {
@@ -39,6 +41,42 @@ function firstLevelProgressionFill(
 }
 
 describe("creation input guidance", () => {
+  test("a class path holds the levels of every listed class, at most 20", () => {
+    const { unitLibrary } = createMcpPlaySessionRoot();
+    const hole = discoverCreationHoles({
+      draft: createCharacterDraft({ unitLibrary }),
+      unitLibrary,
+    }).find((candidate) => candidate.kind === "progression");
+    if (hole === undefined) throw new Error("Expected a progression hole.");
+    const acceptsLevels = (
+      classLevelFrontiers: typeof hole.capabilities.classLevelFrontiers,
+      levels: number,
+    ) => {
+      const [guidance] = creationInputGuidance([
+        { ...hole, capabilities: { classLevelFrontiers } },
+      ]);
+      if (guidance === undefined)
+        throw new Error("Expected progression guidance.");
+      return createDraft2020JsonSchemaValidator().getValidator(
+        requireJsonSchema(guidance.fillSchema, "progression fill"),
+      )({
+        kind: "progression",
+        holeId: hole.holeId,
+        classPath: Array.from({ length: levels }, () => "class_fighter"),
+      }).valid;
+    };
+    const { classLevelFrontiers } = hole.capabilities;
+    const barbarianAndFighter = classLevelFrontiers.filter(({ classUnitId }) =>
+      ["class_barbarian", "class_fighter"].some((id) => id === classUnitId),
+    );
+
+    expect(acceptsLevels(classLevelFrontiers, 20)).toBe(true);
+    expect(acceptsLevels(classLevelFrontiers, 21)).toBe(false);
+    // Barbarian 8 / Fighter 10.
+    expect(acceptsLevels(barbarianAndFighter, 18)).toBe(true);
+    expect(acceptsLevels(barbarianAndFighter, 19)).toBe(false);
+  });
+
   test("empty option sets distinguish optional and impossible choices", () => {
     const holeId = creationHoleId("cc:draft:draft.languages");
     const optional = boundedChoiceCardinality({ min: 0, max: 1 });

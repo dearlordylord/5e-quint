@@ -1,4 +1,7 @@
-import { emanationAuraMembersEntry } from "./emanation-aura.ts";
+import {
+  emanationAuraMembersEntry,
+  emanationAuraMembersWithout,
+} from "./emanation-aura.ts";
 import { normalizeBattleGrapples } from "./creature-state-leaves.ts";
 import type { BattleActiveEffectSource } from "../active-effect/source.ts";
 import { optionalProperty } from "../optional-property.ts";
@@ -54,7 +57,12 @@ import {
 } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
-import { movementFeet, type Ability } from "@dnd/shared/types";
+import {
+  movementFeet,
+  NonNegativeInteger,
+  type Ability,
+  type MovementFeet,
+} from "@dnd/shared/types";
 import type { DamageType } from "@dnd/surface/surface/types";
 import type {
   BattleEffectExecutionRef,
@@ -129,7 +137,10 @@ import {
   type BattleSpellAreaChoice,
   type BattleState,
   type BattleExecutableSpellInvocation,
+  type BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation,
+  type CasterMoveRepositionPersistentAreaSaveDamageActiveEffect,
   type BattleOriginAttachedPersistentAreaSaveDamageInvocation,
+  type BattleSpatialManifestationPersistentAreaSaveDamageInvocation,
   type OriginAttachedPersistentAreaSaveDamageActiveEffect,
   type BattleStoredLightEmitter,
   type BattleStoredLightEmitterTemplate,
@@ -148,7 +159,6 @@ import {
   type SpellPostDamageRider,
   type SpellPostDamageRiderExpiration,
   type SupportedSpellInvocation,
-  type BattlePersistentAreaSaveConditionEscapeTrigger,
 } from "../battle-state-execution.ts";
 import {
   magicSuppressionOngoingSpellEffectKeys,
@@ -319,7 +329,11 @@ type SingleSaveAreaActiveEffect =
   | SavedPersistentAreaSaveDamageEffect
   | Extract<
       BattleActiveEffect,
-      { readonly kind: "persistentAreaSaveComposite" }
+      {
+        readonly kind:
+          | "persistentAreaSaveComposite"
+          | "persistentAreaSaveConditionEscape";
+      }
     >;
 type SingleSaveAreaHazardActiveEffect = SingleSaveAreaActiveEffect;
 type MovableLightActiveEffect = Extract<
@@ -2710,8 +2724,7 @@ export function applyPersistentAreaSaveConditionEscapeCastEffect(input: {
       sourceProcedureRef: input.invocation.sourceProcedureRef,
       sourceCombatantId: input.actorId,
       areaId: input.areaId,
-      entrySavedThisTurn: [],
-      startTurnSavedThisTurn: [],
+      savedThisTurn: [],
       expiresAt: {
         kind: "concentration" as const,
         combatantId: input.actorId,
@@ -2859,15 +2872,12 @@ export function applyOriginAttachedPersistentAreaAreaHazardCastEffect(input: {
     input.actorId,
     input.invocation,
   );
-  // A new casting's Emanation has no members until the table reports them,
-  // whoever an earlier casting's had.
   return {
     ...cast,
-    emanationAuraMembers: cast.emanationAuraMembers.filter(
-      (entry) =>
-        entry.originId !== input.actorId ||
-        entry.auraRef !== input.invocation.sourceProcedureRef,
-    ),
+    emanationAuraMembers: emanationAuraMembersWithout(cast, {
+      originId: input.actorId,
+      auraRef: input.invocation.sourceProcedureRef,
+    }),
   };
 }
 
@@ -2898,6 +2908,96 @@ function stateWithOriginAttachedCasterBonusAction(
     replaces: (effect) =>
       effect.kind === "spellBonusActionStandardAction" &&
       effect.sourceProcedureRef === invocation.sourceProcedureRef,
+  });
+}
+
+/** Puts a manifestation, and the area around it, where its caster cast it. */
+export function applySpatialManifestationPersistentAreaCastEffect(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly areaId: BattleAreaId;
+  readonly invocation: BattleSpatialManifestationPersistentAreaSaveDamageInvocation;
+}): BattleState {
+  return battleStateAfterReplacingCasterActiveEffect({
+    state: input.state,
+    actorId: input.actorId,
+    activeEffect: {
+      kind: "persistentAreaSaveDamage" as const,
+      lifecycle: input.invocation.lifecycle.kind,
+      sourceProcedureRef: input.invocation.sourceProcedureRef,
+      sourceCombatantId: input.actorId,
+      castOn: currentTurnAnchor(input.state),
+      areaId: input.areaId,
+      savedThisTurn: [],
+      damageDealt: NonNegativeInteger(0),
+      expiresAt: {
+        kind: "duration" as const,
+        durationTicks: input.invocation.durationTicks,
+      },
+    },
+  });
+}
+
+/**
+ * Puts a pack its caster will move, and the area around it, where its caster
+ * cast it. Nobody is near it until the table reports so.
+ */
+export function applyCasterMoveRepositionPersistentAreaCastEffect(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly areaId: BattleAreaId;
+  readonly invocation: BattleCasterMoveRepositionPersistentAreaSaveDamageInvocation;
+}): BattleState {
+  const cast = battleStateAfterReplacingCasterActiveEffect({
+    state: input.state,
+    actorId: input.actorId,
+    activeEffect: {
+      kind: "persistentAreaSaveDamage" as const,
+      lifecycle: input.invocation.lifecycle.kind,
+      sourceProcedureRef: input.invocation.sourceProcedureRef,
+      sourceCombatantId: input.actorId,
+      castOn: currentTurnAnchor(input.state),
+      areaId: input.areaId,
+      savedThisTurn: [],
+      movedFeetThisTurn: movementFeet(0),
+      expiresAt: {
+        kind: "concentration" as const,
+        combatantId: input.actorId,
+        durationTicks: input.invocation.durationTicks,
+      },
+    },
+  });
+  return {
+    ...cast,
+    emanationAuraMembers: emanationAuraMembersWithout(cast, {
+      originId: input.actorId,
+      auraRef: input.invocation.sourceProcedureRef,
+    }),
+  };
+}
+
+/** Counts how far a caster moved their pack towards this turn's distance. */
+export function stateAfterCasterMovesPersistentArea(
+  state: BattleState,
+  effect: CasterMoveRepositionPersistentAreaSaveDamageActiveEffect,
+  moveFeet: MovementFeet,
+): BattleState {
+  return updateEffectOwnerActiveEffects({
+    state,
+    effectOwnerId: effect.sourceCombatantId,
+    update: (activeEffects) =>
+      activeEffects.map((current) =>
+        current.kind === "persistentAreaSaveDamage" &&
+        current.lifecycle === "casterMoveReposition" &&
+        current.effectRef === effect.effectRef
+          ? {
+              ...current,
+              movedFeetThisTurn: movementFeet(
+                Number(current.movedFeetThisTurn) + Number(moveFeet),
+              ),
+            }
+          : current,
+      ),
   });
 }
 
@@ -2974,12 +3074,19 @@ export function replaceDirectionalPersistentAreaDirection(input: {
 function isSingleSaveAreaActiveEffect(
   activeEffect: BattleActiveEffect,
 ): activeEffect is SingleSaveAreaActiveEffect {
-  if (activeEffect.kind === "persistentAreaSaveComposite") return true;
+  if (
+    activeEffect.kind === "persistentAreaSaveComposite" ||
+    activeEffect.kind === "persistentAreaSaveConditionEscape"
+  ) {
+    return true;
+  }
   if (activeEffect.kind !== "persistentAreaSaveDamage") return false;
   return Match.value(activeEffect.lifecycle).pipe(
     Match.when("stationary", () => true),
     Match.when("sourceTurnTranslation", () => true),
     Match.when("originAttached", () => true),
+    Match.when("casterMoveReposition", () => true),
+    Match.when("spatialManifestation", () => true),
     Match.when("collisionReposition", () => false),
     Match.when("directedReposition", () => true),
     Match.exhaustive,
@@ -2990,15 +3097,24 @@ function resetAllSingleSaveAreaEffectsForTurn(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
   matchesLifecycle: (effect: SingleSaveAreaActiveEffect) => boolean,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
+  return combatantsWithUpdatedEffects(combatants, (effect) =>
+    isSingleSaveAreaActiveEffect(effect) &&
+    matchesLifecycle(effect) &&
+    effect.savedThisTurn.length > 0
+      ? { ...effect, savedThisTurn: [] as readonly CombatantId[] }
+      : effect,
+  );
+}
+
+// Every creature's effects updated. A creature none of whose effects changed
+// stays the object it was.
+function combatantsWithUpdatedEffects(
+  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+  update: (effect: BattleActiveEffect) => BattleActiveEffect,
+): ReadonlyMap<CombatantId, BattleCreatureState> {
   const next = new Map(combatants);
   for (const [id, combatant] of next) {
-    const activeEffects = combatant.activeEffects.map((effect) =>
-      isSingleSaveAreaActiveEffect(effect) &&
-      matchesLifecycle(effect) &&
-      effect.savedThisTurn.length > 0
-        ? { ...effect, savedThisTurn: [] as readonly CombatantId[] }
-        : effect,
-    );
+    const activeEffects = combatant.activeEffects.map(update);
     if (activeEffects.some((e, i) => e !== combatant.activeEffects[i])) {
       next.set(id, { ...combatant, activeEffects });
     }
@@ -3020,28 +3136,10 @@ export function resetAllMovablePersistentAreaSavedThisTurn(
 export function resetAllPersistentAreaSaveConditionEscapeSavedThisTurn(
   combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
-  const next = new Map(combatants);
-  for (const [id, combatant] of next) {
-    const activeEffects = combatant.activeEffects.map((effect) =>
-      effect.kind === "persistentAreaSaveConditionEscape" &&
-      (effect.entrySavedThisTurn.length > 0 ||
-        effect.startTurnSavedThisTurn.length > 0)
-        ? {
-            ...effect,
-            entrySavedThisTurn: [] as readonly CombatantId[],
-            startTurnSavedThisTurn: [] as readonly CombatantId[],
-          }
-        : effect,
-    );
-    if (
-      activeEffects.some(
-        (effect, index) => effect !== combatant.activeEffects[index],
-      )
-    ) {
-      next.set(id, { ...combatant, activeEffects });
-    }
-  }
-  return next;
+  return resetAllSingleSaveAreaEffectsForTurn(
+    combatants,
+    (effect) => effect.kind === "persistentAreaSaveConditionEscape",
+  );
 }
 
 export function resetAllPersistentAreaSaveCompositeSavedThisTurn(
@@ -3083,6 +3181,30 @@ export function resetAllOriginAttachedPersistentAreaSavedThisTurn(
     (effect) =>
       effect.kind === "persistentAreaSaveDamage" &&
       effect.lifecycle === "originAttached",
+  );
+}
+
+export function resetAllSpatialManifestationPersistentAreaSavedThisTurn(
+  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+): ReadonlyMap<CombatantId, BattleCreatureState> {
+  return resetAllSingleSaveAreaEffectsForTurn(
+    combatants,
+    (effect) =>
+      effect.kind === "persistentAreaSaveDamage" &&
+      effect.lifecycle === "spatialManifestation",
+  );
+}
+
+/** A new turn: a pack its caster moves has saved nobody and moved nowhere on it. */
+export function resetAllCasterMoveRepositionPersistentAreasForTurn(
+  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+): ReadonlyMap<CombatantId, BattleCreatureState> {
+  return combatantsWithUpdatedEffects(combatants, (effect) =>
+    effect.kind === "persistentAreaSaveDamage" &&
+    effect.lifecycle === "casterMoveReposition" &&
+    (effect.savedThisTurn.length > 0 || Number(effect.movedFeetThisTurn) > 0)
+      ? { ...effect, savedThisTurn: [], movedFeetThisTurn: movementFeet(0) }
+      : effect,
   );
 }
 
@@ -3169,45 +3291,6 @@ export function removeMovablePersistentAreaShapeShiftSuppression(
   });
 }
 
-export function markPersistentAreaSaveConditionEscapeSavedThisTurn(
-  state: BattleState,
-  targetId: CombatantId,
-  effect: Extract<
-    BattleActiveEffect,
-    { readonly kind: "persistentAreaSaveConditionEscape" }
-  >,
-  trigger: BattlePersistentAreaSaveConditionEscapeTrigger,
-): BattleState {
-  return updateEffectOwnerActiveEffects({
-    state,
-    effectOwnerId: effect.sourceCombatantId,
-    update: (activeEffects) =>
-      activeEffects.map((current) => {
-        const matches =
-          current.kind === "persistentAreaSaveConditionEscape" &&
-          current.effectRef === effect.effectRef &&
-          current.areaId === effect.areaId;
-        return matches && trigger === "entersArea"
-          ? {
-              ...current,
-              entrySavedThisTurn: appendCombatantIdOnce(
-                current.entrySavedThisTurn,
-                targetId,
-              ),
-            }
-          : matches
-            ? {
-                ...current,
-                startTurnSavedThisTurn: appendCombatantIdOnce(
-                  current.startTurnSavedThisTurn,
-                  targetId,
-                ),
-              }
-            : current;
-      }),
-  });
-}
-
 function markSingleSaveAreaHazardSavedThisTurn(
   state: BattleState,
   targetId: CombatantId,
@@ -3220,19 +3303,35 @@ function markSingleSaveAreaHazardSavedThisTurn(
     update: (activeEffects) => {
       let updated = false;
       return activeEffects.map((current) => {
-        const matches =
-          !updated &&
-          current.kind === effect.kind &&
-          current.effectRef === effect.effectRef;
-        if (!matches) return current;
+        if (
+          updated ||
+          !isSingleSaveAreaActiveEffect(current) ||
+          current.kind !== effect.kind ||
+          current.effectRef !== effect.effectRef
+        ) {
+          return current;
+        }
         updated = true;
+        // The caller's effect may carry the facts its procedure is bound to;
+        // only the stored effect goes back into the state.
         return {
-          ...effect,
-          savedThisTurn: appendCombatantIdOnce(effect.savedThisTurn, targetId),
+          ...current,
+          savedThisTurn: appendCombatantIdOnce(current.savedThisTurn, targetId),
         };
       });
     },
   });
+}
+
+export function markPersistentAreaSaveConditionEscapeSavedThisTurn(
+  state: BattleState,
+  targetId: CombatantId,
+  effect: Extract<
+    BattleActiveEffect,
+    { readonly kind: "persistentAreaSaveConditionEscape" }
+  >,
+): BattleState {
+  return markSingleSaveAreaHazardSavedThisTurn(state, targetId, effect);
 }
 
 export function markPersistentAreaSaveCompositeSavedThisTurn(
@@ -3293,6 +3392,68 @@ export function markOriginAttachedPersistentAreaAreaHazardSavedThisTurn(
     locatedEffect.effect,
     locatedEffect.effectOwnerId,
   );
+}
+
+/** Records that a creature has made its save against a pack its caster moves this turn. */
+export function markCasterMoveRepositionPersistentAreaSavedThisTurn(
+  state: BattleState,
+  targetId: CombatantId,
+  locatedEffect: {
+    readonly effectOwnerId: CombatantId;
+    readonly effect: CasterMoveRepositionPersistentAreaSaveDamageActiveEffect;
+  },
+): BattleState {
+  return markSingleSaveAreaHazardSavedThisTurn(
+    state,
+    targetId,
+    locatedEffect.effect,
+    locatedEffect.effectOwnerId,
+  );
+}
+
+/**
+ * A manifestation after a creature saved against it: the creature makes no
+ * other save against it this turn, and the damage the spell dealt counts
+ * towards the total it ends at. A manifestation that has reached its total is gone.
+ */
+export function stateAfterSpatialManifestationPersistentAreaSave(
+  state: BattleState,
+  input: {
+    readonly targetId: CombatantId;
+    readonly effectOwnerId: CombatantId;
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly damageDealt: number;
+    readonly endsAfterTotalDamage: number;
+  },
+): BattleState {
+  return updateEffectOwnerActiveEffects({
+    state,
+    effectOwnerId: input.effectOwnerId,
+    update: (activeEffects) =>
+      activeEffects.flatMap((current) => {
+        if (
+          current.kind !== "persistentAreaSaveDamage" ||
+          current.lifecycle !== "spatialManifestation" ||
+          current.effectRef !== input.effectRef
+        ) {
+          return [current];
+        }
+        const damageDealt = NonNegativeInteger(
+          current.damageDealt + input.damageDealt,
+        );
+        if (damageDealt >= input.endsAfterTotalDamage) return [];
+        return [
+          {
+            ...current,
+            damageDealt,
+            savedThisTurn: appendCombatantIdOnce(
+              current.savedThisTurn,
+              input.targetId,
+            ),
+          },
+        ];
+      }),
+  });
 }
 
 export function combatantsWithoutEndedAreaRestraints(

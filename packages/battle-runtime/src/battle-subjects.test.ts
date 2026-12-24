@@ -187,6 +187,11 @@ describe("BattleSubject identity", () => {
           "restore_spark",
         ),
       },
+      rollHeldItemDestruction: {
+        instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
+          "runtime-command-held-wand",
+        ),
+      },
       consumeHeldPotion: {
         instanceId: Schema.decodeUnknownSync(OwnedItemInstanceIdSchema)(
           "runtime-command-held-potion",
@@ -202,6 +207,7 @@ describe("BattleSubject identity", () => {
           ),
           NonNegativeInteger(0),
         ),
+        spellSlotPool: "spellcasting",
         spellSlotLevel: 1,
       },
       releaseReadiedSpell: {
@@ -214,6 +220,11 @@ describe("BattleSubject identity", () => {
         originId: targetId,
         auraRef: targetProcedureRef,
         memberIds: [actorId],
+      },
+      reportLightExposure: {
+        creatureId: targetId,
+        light: "sunlight",
+        inLight: true,
       },
       releaseReadiedAction: { reactorId: targetId },
       releaseReadiedAttack: {

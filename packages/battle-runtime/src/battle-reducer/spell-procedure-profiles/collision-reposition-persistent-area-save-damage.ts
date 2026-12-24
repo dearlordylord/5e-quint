@@ -258,6 +258,7 @@ function ramMovablePersistentAreaOperationRole(
       "on_spatial_manifestation_moves_within_distance_of_creature",
       "on_creature_enters_distance_of_spatial_manifestation",
       "on_creature_ends_turn_within_distance_of_spatial_manifestation",
+      "on_creature_starts_turn_within_distance_of_spatial_manifestation",
       "on_creature_exits_area",
       "on_caster_moves_on_turn",
       "on_structure_collapses",

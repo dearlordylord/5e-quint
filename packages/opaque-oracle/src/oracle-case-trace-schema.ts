@@ -740,6 +740,7 @@ type CombatantReferenceProperty<Value> = Value extends unknown
 const BATTLE_SUBJECT_REFERENCE_PROPERTIES = {
   actorId: true,
   companionId: true,
+  creatureId: true,
   effectOwnerId: true,
   fallingCreatureId: true,
   familiarId: true,
@@ -794,12 +795,12 @@ function oracleBattleCheckpointFrontierInvariantsHold(input: {
       acts: ({ acts }) =>
         acts.every(
           (subject) =>
-            battleSubjectBelongsToCurrentActor(subject, currentActorId) &&
+            battleSubjectMayBeOfferedOnTurnOf(subject, currentActorId) &&
             battleSubjectReferencesAreLive(subject, liveCombatantIds) &&
             battleSubjectProcedureRefsBelongToOwners(subject),
         ),
       ordinaryHoles: ({ replaySubject }) =>
-        battleSubjectBelongsToCurrentActor(replaySubject, currentActorId) &&
+        battleSubjectMayBeOfferedOnTurnOf(replaySubject, currentActorId) &&
         battleSubjectReferencesAreLive(replaySubject, liveCombatantIds) &&
         battleSubjectProcedureRefsBelongToOwners(replaySubject),
       interruptDecision: ({ decisionHole, choices }) =>
@@ -854,6 +855,18 @@ function oracleBattleInterruptSubjectIsValid(
     return false;
   }
   return battleSubjectProcedureRefsBelongToOwners(subject);
+}
+
+/** An item's roll for its last charge is offered on any creature's turn. */
+function battleSubjectMayBeOfferedOnTurnOf(
+  subject: BattleSubject,
+  currentActorId: string,
+): boolean {
+  return (
+    battleSubjectBelongsToCurrentActor(subject, currentActorId) ||
+    (subject.tag === "runtimeCommand" &&
+      subject.command === "rollHeldItemDestruction")
+  );
 }
 
 function battleSubjectBelongsToCurrentActor(

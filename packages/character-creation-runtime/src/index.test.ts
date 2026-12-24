@@ -1,4 +1,8 @@
 import { progressionClassPath } from "./character-progression-types.ts";
+import {
+  listPreparedSpellGainForNextLevel,
+  withListPreparedSpellsAtCurrentLevel,
+} from "./repeated-feat-grants.test-support.ts";
 import { advanceWithRequiredClassChoices } from "./class-level-gain-required-choices.test-support.ts";
 // KERNEL-COVERAGE: parity-witness CREATION.MAGIC_INITIATE.CHOICE_FINALIZATION
 // KERNEL-COVERAGE: parity-witness CREATION.EQUIPMENT.STARTING_CURRENCY_FINALIZATION
@@ -103,7 +107,6 @@ import {
   replaceDruidWildShapeKnownForm,
   sorcererMetamagicOptionId,
   sorcererLevelGain,
-  startingClassUnitId,
   unitChoiceKey,
   unitChoiceSourceHoleIdText,
   unitChoiceSourceKey,
@@ -145,7 +148,7 @@ import {
 import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
   isSupportedProgression,
-  supportedCharacterProgressions,
+  fixedProgressionForClassPath,
   supportedHoleOptionIds,
   type CharacterCreationSupportProfile,
   type SupportedLoadoutChoice,
@@ -356,6 +359,29 @@ function finalizedCompleteManifestBuild(): CharacterBuild {
   }
 
   return result.build;
+}
+
+function sorcererGain(
+  build: CharacterBuild,
+  metamagic: Pick<
+    Parameters<typeof sorcererLevelGain>[0],
+    "gainedOptions" | "replacement"
+  >,
+) {
+  const classUnitId = testClassUnitId(authoredUnitId("class_sorcerer"));
+  return expectRight(
+    sorcererLevelGain({
+      unitLibrary,
+      classUnitId,
+      hitPointRule: { tag: "fixedHigherLevelGain" },
+      preparedSpellcasting: listPreparedSpellGainForNextLevel({
+        build,
+        unitLibrary,
+        classUnitId,
+      }),
+      ...metamagic,
+    }),
+  );
 }
 
 function testClassUnitId(classUnitId: UnitRecord["id"]) {
@@ -4881,13 +4907,13 @@ describe("character creation finalization", () => {
   });
 
   test("finalizes every single-class progression derived through its capability frontier", () => {
-    const singleClassProgressions = supportedCharacterProgressions(
-      CHARACTER_CREATION_SUPPORT_PROFILE,
-    ).filter((progression) =>
-      progression.advancements.every(
-        (entry) => entry.classUnitId === progression.startingClass,
-      ),
-    );
+    const singleClassProgressions =
+      CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.classLevelFrontiers.flatMap(
+        ({ classUnitId, throughClassLevel }) =>
+          Array.from({ length: throughClassLevel }, (_, index) =>
+            testProgression(unitLibrary, classUnitId, index + 1),
+          ),
+      );
 
     for (const progression of singleClassProgressions) {
       const totalLevel = computeTotalLevel(progression);
@@ -4920,17 +4946,11 @@ describe("character creation finalization", () => {
   });
 
   test("finalizes a draft's rolled Hit Die and refuses one above the Hit Die", () => {
-    const fighterLevelTwo = supportedCharacterProgressions(
-      CHARACTER_CREATION_SUPPORT_PROFILE,
-    ).find(
-      (progression) =>
-        progression.startingClass === "class_fighter" &&
-        progression.advancements.length === 1 &&
-        progression.advancements[0]?.classUnitId === "class_fighter",
+    const fighterLevelTwo = testProgression(
+      unitLibrary,
+      authoredUnitId("class_fighter"),
+      2,
     );
-    if (fighterLevelTwo === undefined) {
-      expect.fail("The support profile offers Fighter 2.");
-    }
     const draft = completeSupportedProgressionDraft({
       unitLibrary,
       draftId: "draft:rolled-fighter-2",
@@ -5378,9 +5398,7 @@ describe("character creation finalization", () => {
       unitLibrary,
       fixtureOptionIds: manifestFixtureOptionIds,
       draftId: "draft:srd-multiclass-cleric-thaumaturge-feature-choice",
-      progression: supportedMulticlassProgressionForClass(
-        authoredUnitId("class_cleric"),
-      ),
+      progression: multiclassEntryProgression(authoredUnitId("class_cleric")),
       preferredOptionIdsBySource: {
         [testUnitChoiceSourceKey(
           authoredUnitId("cleric_divine_order"),
@@ -5396,9 +5414,7 @@ describe("character creation finalization", () => {
       unitLibrary,
       fixtureOptionIds: manifestFixtureOptionIds,
       draftId: "draft:srd-multiclass-druid-magician-feature-choice",
-      progression: supportedMulticlassProgressionForClass(
-        authoredUnitId("class_druid"),
-      ),
+      progression: multiclassEntryProgression(authoredUnitId("class_druid")),
       preferredOptionIdsBySource: {
         [testUnitChoiceSourceKey(
           authoredUnitId("druid_primal_order"),
@@ -6809,8 +6825,8 @@ describe("character creation finalization", () => {
     ).toMatchObject({
       _tag: "Failure",
       failure: {
-        code: "unsupportedSorcererPreparedSpellcastingGain",
-        sorcererLevel: 2,
+        code: "duplicateListPreparedSpellSelection",
+        spellId: "shield",
       },
     });
     expect(build).toEqual(beforeGain);
@@ -6820,18 +6836,13 @@ describe("character creation finalization", () => {
     const build = finalizedSorcererMetamagicBuild(
       "draft:sorcerer-metamagic-replacement",
     );
-    const levelGain = expectRight(
-      sorcererLevelGain({
-        unitLibrary,
-        classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
-        hitPointRule: { tag: "fixedHigherLevelGain" },
-        gainedOptions: [],
-        replacement: {
-          replaceOptionId: "sorcerer_heightened_spell",
-          selectedOptionId: "sorcerer_subtle_spell",
-        },
-      }),
-    );
+    const levelGain = sorcererGain(build, {
+      gainedOptions: [],
+      replacement: {
+        replaceOptionId: "sorcerer_heightened_spell",
+        selectedOptionId: "sorcerer_subtle_spell",
+      },
+    });
 
     const result = expectRight(
       advanceWithRequiredClassChoices({
@@ -6878,18 +6889,13 @@ describe("character creation finalization", () => {
       failure: { code: "sameSorcererMetamagicReplacement" },
     });
 
-    const missingKnownOption = expectRight(
-      sorcererLevelGain({
-        unitLibrary,
-        classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
-        hitPointRule: { tag: "fixedHigherLevelGain" },
-        gainedOptions: [],
-        replacement: {
-          replaceOptionId: "sorcerer_distant_spell",
-          selectedOptionId: "sorcerer_subtle_spell",
-        },
-      }),
-    );
+    const missingKnownOption = sorcererGain(build, {
+      gainedOptions: [],
+      replacement: {
+        replaceOptionId: "sorcerer_distant_spell",
+        selectedOptionId: "sorcerer_subtle_spell",
+      },
+    });
     expect(
       advanceWithRequiredClassChoices({
         build,
@@ -6901,18 +6907,13 @@ describe("character creation finalization", () => {
       failure: { code: "missingSelectedSorcererMetamagicOption" },
     });
 
-    const duplicateKnownOption = expectRight(
-      sorcererLevelGain({
-        unitLibrary,
-        classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
-        hitPointRule: { tag: "fixedHigherLevelGain" },
-        gainedOptions: [],
-        replacement: {
-          replaceOptionId: "sorcerer_empowered_spell",
-          selectedOptionId: "sorcerer_heightened_spell",
-        },
-      }),
-    );
+    const duplicateKnownOption = sorcererGain(build, {
+      gainedOptions: [],
+      replacement: {
+        replaceOptionId: "sorcerer_empowered_spell",
+        selectedOptionId: "sorcerer_heightened_spell",
+      },
+    });
     expect(
       advanceWithRequiredClassChoices({
         build,
@@ -6942,14 +6943,7 @@ describe("character creation finalization", () => {
       advanceWithRequiredClassChoices({
         build: incompleteBuild,
         unitLibrary,
-        levelGain: expectRight(
-          sorcererLevelGain({
-            unitLibrary,
-            classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
-            hitPointRule: { tag: "fixedHigherLevelGain" },
-            gainedOptions: [],
-          }),
-        ),
+        levelGain: sorcererGain(build, { gainedOptions: [] }),
       }),
     ).toMatchObject({
       _tag: "Failure",
@@ -6961,28 +6955,27 @@ describe("character creation finalization", () => {
     });
   });
 
-  test("advances Sorcerer level 10 and 17 Metamagic option gains from Surface thresholds", () => {
-    const levelNineBuild = withTestBuildProgression({
-      build: finalizedSorcererMetamagicBuild(
-        "draft:sorcerer-metamagic-level-ten",
-      ),
-      unitLibrary,
+  test("advances Sorcerer level 10 Metamagic gains and projects the level 17 Metamagic count", () => {
+    const levelNineBuild = withListPreparedSpellsAtCurrentLevel({
       classUnitId: authoredUnitId("class_sorcerer"),
-      classLevel: 9,
+      build: withTestBuildProgression({
+        build: finalizedSorcererMetamagicBuild(
+          "draft:sorcerer-metamagic-level-ten",
+        ),
+        unitLibrary,
+        classUnitId: authoredUnitId("class_sorcerer"),
+        classLevel: 9,
+      }),
+      unitLibrary,
     });
 
     const levelTen = expectRight(
       advanceWithRequiredClassChoices({
         build: levelNineBuild,
         unitLibrary,
-        levelGain: expectRight(
-          sorcererLevelGain({
-            unitLibrary,
-            classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
-            hitPointRule: { tag: "fixedHigherLevelGain" },
-            gainedOptions: ["sorcerer_seeking_spell", "sorcerer_subtle_spell"],
-          }),
-        ),
+        levelGain: sorcererGain(levelNineBuild, {
+          gainedOptions: ["sorcerer_seeking_spell", "sorcerer_subtle_spell"],
+        }),
       }),
     );
 
@@ -7006,40 +6999,25 @@ describe("character creation finalization", () => {
       )?.choiceCount,
     ).toBe(4);
 
-    const levelSixteenBuild = withTestBuildProgression({
-      build: levelTen,
+    const levelSeventeen = withTestBuildProgression({
+      build: {
+        ...levelTen,
+        features: [
+          ...levelTen.features,
+          ...(
+            ["sorcerer_distant_spell", "sorcerer_twinned_spell"] as const
+          ).map((optionId) => ({
+            kind: "selectedSorcererMetamagicOption" as const,
+            selectedFromUnitId: authoredUnitId(SORCERER_METAMAGIC_UNIT_ID),
+            optionId: testSorcererMetamagicOptionId(optionId),
+          })),
+        ],
+      },
       unitLibrary,
       classUnitId: authoredUnitId("class_sorcerer"),
-      classLevel: 16,
+      classLevel: 17,
     });
-    const levelSeventeen = expectRight(
-      advanceWithRequiredClassChoices({
-        build: levelSixteenBuild,
-        unitLibrary,
-        levelGain: expectRight(
-          sorcererLevelGain({
-            unitLibrary,
-            classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
-            hitPointRule: { tag: "fixedHigherLevelGain" },
-            gainedOptions: ["sorcerer_distant_spell", "sorcerer_twinned_spell"],
-          }),
-        ),
-      }),
-    );
 
-    expect(
-      selectedBuildSorcererMetamagicOptionIds(
-        levelSeventeen,
-        authoredUnitId(SORCERER_METAMAGIC_UNIT_ID),
-      ),
-    ).toEqual([
-      "sorcerer_empowered_spell",
-      "sorcerer_heightened_spell",
-      "sorcerer_seeking_spell",
-      "sorcerer_subtle_spell",
-      "sorcerer_distant_spell",
-      "sorcerer_twinned_spell",
-    ]);
     expect(
       expectRight(
         characterBuildSorcererMetamagicFacts({
@@ -7051,22 +7029,21 @@ describe("character creation finalization", () => {
   });
 
   test("rejects Sorcerer Metamagic level gains that duplicate known options", () => {
-    const levelNineBuild = withTestBuildProgression({
-      build: finalizedSorcererMetamagicBuild(
-        "draft:sorcerer-metamagic-duplicate-gain",
-      ),
-      unitLibrary,
+    const levelNineBuild = withListPreparedSpellsAtCurrentLevel({
       classUnitId: authoredUnitId("class_sorcerer"),
-      classLevel: 9,
-    });
-    const levelGain = expectRight(
-      sorcererLevelGain({
+      build: withTestBuildProgression({
+        build: finalizedSorcererMetamagicBuild(
+          "draft:sorcerer-metamagic-duplicate-gain",
+        ),
         unitLibrary,
-        classUnitId: testClassUnitId(authoredUnitId("class_sorcerer")),
-        hitPointRule: { tag: "fixedHigherLevelGain" },
-        gainedOptions: ["sorcerer_empowered_spell", "sorcerer_subtle_spell"],
+        classUnitId: authoredUnitId("class_sorcerer"),
+        classLevel: 9,
       }),
-    );
+      unitLibrary,
+    });
+    const levelGain = sorcererGain(levelNineBuild, {
+      gainedOptions: ["sorcerer_empowered_spell", "sorcerer_subtle_spell"],
+    });
 
     expect(
       advanceWithRequiredClassChoices({
@@ -7084,36 +7061,29 @@ describe("character creation finalization", () => {
   });
 
   test("rejects incoherent Sorcerer Metamagic advancement state", () => {
-    const classUnitId = testClassUnitId(authoredUnitId("class_sorcerer"));
-    const build = withTestBuildProgression({
-      build: finalizedSorcererMetamagicBuild(
-        "draft:sorcerer-metamagic-advancement-errors",
-      ),
-      unitLibrary,
+    const build = withListPreparedSpellsAtCurrentLevel({
       classUnitId: authoredUnitId("class_sorcerer"),
-      classLevel: 9,
-    });
-    const validGain = expectRight(
-      sorcererLevelGain({
+      build: withTestBuildProgression({
+        build: finalizedSorcererMetamagicBuild(
+          "draft:sorcerer-metamagic-advancement-errors",
+        ),
         unitLibrary,
-        classUnitId,
-        hitPointRule: { tag: "fixedHigherLevelGain" },
-        gainedOptions: ["sorcerer_seeking_spell", "sorcerer_subtle_spell"],
+        classUnitId: authoredUnitId("class_sorcerer"),
+        classLevel: 9,
       }),
-    );
+      unitLibrary,
+    });
+    const validGain = sorcererGain(build, {
+      gainedOptions: ["sorcerer_seeking_spell", "sorcerer_subtle_spell"],
+    });
 
     expect(
       advanceWithRequiredClassChoices({
         build,
         unitLibrary,
-        levelGain: expectRight(
-          sorcererLevelGain({
-            unitLibrary,
-            classUnitId,
-            hitPointRule: { tag: "fixedHigherLevelGain" },
-            gainedOptions: ["sorcerer_seeking_spell"],
-          }),
-        ),
+        levelGain: sorcererGain(build, {
+          gainedOptions: ["sorcerer_seeking_spell"],
+        }),
       }),
     ).toMatchObject({
       _tag: "Failure",
@@ -7162,18 +7132,13 @@ describe("character creation finalization", () => {
       advanceWithRequiredClassChoices({
         build,
         unitLibrary,
-        levelGain: expectRight(
-          sorcererLevelGain({
-            unitLibrary,
-            classUnitId,
-            hitPointRule: { tag: "fixedHigherLevelGain" },
-            gainedOptions: ["sorcerer_seeking_spell", "sorcerer_subtle_spell"],
-            replacement: {
-              replaceOptionId: "sorcerer_heightened_spell",
-              selectedOptionId: "sorcerer_subtle_spell",
-            },
-          }),
-        ),
+        levelGain: sorcererGain(build, {
+          gainedOptions: ["sorcerer_seeking_spell", "sorcerer_subtle_spell"],
+          replacement: {
+            replaceOptionId: "sorcerer_heightened_spell",
+            selectedOptionId: "sorcerer_subtle_spell",
+          },
+        }),
       }),
     ).toMatchObject({
       _tag: "Failure",
@@ -7187,14 +7152,7 @@ describe("character creation finalization", () => {
       advanceWithRequiredClassChoices({
         build,
         unitLibrary,
-        levelGain: expectRight(
-          sorcererLevelGain({
-            unitLibrary,
-            classUnitId: classUnitId,
-            hitPointRule: { tag: "fixedHigherLevelGain" },
-            gainedOptions: [],
-          }),
-        ),
+        levelGain: sorcererGain(build, { gainedOptions: [] }),
       }),
     ).toMatchObject({
       _tag: "Failure",
@@ -9073,7 +9031,7 @@ describe("character creation finalization", () => {
       authoredUnitId("class_fighter"),
       6,
     );
-    const supportProfile = supportProfileWithSingleClassLevelFrontier(
+    const supportProfile = supportProfileWithClassLevelFrontier(
       authoredUnitId("class_fighter"),
       characterClassLevel(6),
     );
@@ -9259,7 +9217,7 @@ describe("character creation finalization", () => {
 
   test("finalizes each supported SRD multiclass-entry source facts from Surface class records", () => {
     for (const classUnitId of SRD_LEVEL_ONE_CLASS_UNIT_IDS) {
-      const progression = supportedMulticlassProgressionForClass(
+      const progression = multiclassEntryProgression(
         authoredUnitId(classUnitId),
       );
       const draft = completeSupportedProgressionDraft({
@@ -11498,7 +11456,7 @@ describe("character creation finalization", () => {
         progression: testProgression(
           unitLibrary,
           authoredUnitId("class_fighter"),
-          9,
+          11,
         ),
         choices: [
           ...complete.selections.choices,
@@ -12686,21 +12644,20 @@ function unitCatalogWithUnsupportedLanguageGrant(input: {
   };
 }
 
-function supportedMulticlassProgressionForClass(
-  classUnitId: UnitRecord["id"],
+/** The class gained at character level 2 by a Fighter, or by a Wizard for Fighter. */
+function multiclassEntryProgression(
+  gainedClassUnitId: UnitRecord["id"],
 ): CharacterProgression {
-  const progression = supportedCharacterProgressions(
-    CHARACTER_CREATION_SUPPORT_PROFILE,
-  ).find(
-    (candidate) =>
-      startingClassUnitId(candidate) !== classUnitId &&
-      candidate.advancements.some((entry) => entry.classUnitId === classUnitId),
-  );
-  if (progression == null) {
-    throw new Error(`No supported multiclass progression for ${classUnitId}.`);
-  }
-
-  return progression;
+  return fixedProgressionForClassPath([
+    classUnitId(
+      authoredUnitId(
+        gainedClassUnitId === "class_fighter"
+          ? "class_wizard"
+          : "class_fighter",
+      ),
+    ),
+    classUnitId(gainedClassUnitId),
+  ]);
 }
 
 function selectedChoiceOptionIds(
@@ -14063,12 +14020,12 @@ function supportProfileWith(
   return { ...CHARACTER_CREATION_SUPPORT_PROFILE, ...overrides };
 }
 
-function supportProfileWithSingleClassLevelFrontier(
+function supportProfileWithClassLevelFrontier(
   classUnitId: UnitRecord["id"],
   throughClassLevel: CharacterClassLevel,
 ): CharacterCreationSupportProfile {
-  const singleClassLevelFrontiers =
-    CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.singleClassLevelFrontiers.map(
+  const classLevelFrontiers =
+    CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.classLevelFrontiers.map(
       (frontier) =>
         frontier.classUnitId === classUnitId
           ? {
@@ -14078,10 +14035,7 @@ function supportProfileWithSingleClassLevelFrontier(
           : frontier,
     );
   return supportProfileWith({
-    progressionCapabilities: {
-      ...CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities,
-      singleClassLevelFrontiers,
-    },
+    progressionCapabilities: { classLevelFrontiers },
   });
 }
 

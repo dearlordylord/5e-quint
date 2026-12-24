@@ -135,7 +135,7 @@ export function resolveCastTriggeredReactionSpellCommand(
       "Triggered Reaction spell command requires a supported prepared Reaction spell.",
     );
   }
-  if (!spellHasAvailableSpend(reactor, invocation)) {
+  if (!spellHasAvailableSpend(input.state, reactor, invocation)) {
     return invalidResult(
       input.state,
       "staleSubject",
@@ -795,7 +795,7 @@ export function resolveTriggeredReactionSaveGatedDamage(
   const slotted = expendSpellSlot(
     damaged,
     input.subject.reactorId,
-    input.invocation.resource.slotLevel,
+    input.invocation.resource,
   );
   const nextTurnResources = markSpellSlotExpendedThisTurn(
     slotted.currentTurnResources,

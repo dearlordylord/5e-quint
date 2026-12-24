@@ -46,6 +46,7 @@ function observeDamage(index: number, damageAmount: number, knockOut = false) {
     state: warded,
     target: requireCombatant(warded, targetId),
     damageAmount,
+    damageTypes: ["slashing"],
     deathFailuresAtZeroHp: 1,
     damageDisposition: knockOut
       ? { kind: "knockOut" }

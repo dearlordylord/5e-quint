@@ -40,6 +40,27 @@ module ownedPotionEffectsCoreExamples {
     temporaryHitPoints: 0, effects: [StrengthAtLeast(score)], rounds: roundsPerHour,
   }
 
+  pure val growth: LastingPotion = {
+    temporaryHitPoints: 0,
+    effects: [SizeChange({ increases: true })],
+    rounds: 10 * roundsPerMinute,
+  }
+  pure def diminution(rolledHours: int): LastingPotion = {
+    temporaryHitPoints: 0,
+    effects: [SizeChange({ increases: false })],
+    rounds: rolledHours * roundsPerHour,
+  }
+  // The effects of Haste, from the potion or a casting.
+  pure val hasteEffects: List[LastingEffect] = [
+    SpellSpeedMultiplier({ spellCombiningKey: "haste", factor: 2 }),
+    SpellArmorClassBonus({ spellCombiningKey: "haste", bonus: 2 }),
+    DexteritySaveAdvantage,
+    SpellAdditionalAction("haste"),
+  ]
+  pure val speed: LastingPotion = {
+    temporaryHitPoints: 0, effects: hasteEffects, rounds: roundsPerMinute,
+  }
+
   pure val potionHolder: OwnedPotionState[str] = {
     turn: initialTurnProcedureState,
     ownedVials: Set("first vial", "second vial"),
@@ -177,6 +198,75 @@ module ownedPotionEffectsCoreExamples {
       assert(not(hasLastingEffect(afterRecipientActs(drinker), InvisibleUntilTargetActs))),
       assert(rollDiceCount(afterRecipientActs(drinker)) == 1),
       assert(afterRecipientActs(drinker).temporaryHitPoints == 10),
+    }
+  }
+
+  run test_the_latest_size_change_applies_and_an_earlier_one_comes_back = {
+    val grown = afterSwallowing(untouched, growth)
+    val shrunk = afterSwallowing(grown, diminution(1))
+    val grownAfterShrinking = afterSwallowing(afterSwallowing(untouched, diminution(1)), growth)
+    // A casting of Enlarge for a minute on a creature that a potion reduced.
+    val castUpon = {
+      val reduced = afterSwallowing(untouched, diminution(1))
+      { ...reduced, effects:
+        withLastingEffect(reduced.effects, SizeChange({ increases: true }), roundsPerMinute) }
+    }
+    all {
+      assert(sizeSteps(untouched) == 0),
+      assert(sizeSteps(grown) == 1),
+      assert(sizeSteps(shrunk) == -1),
+      // The growth wore off under the diminution, so nothing comes back.
+      assert(sizeSteps(afterRounds(shrunk, roundsPerHour)) == 0),
+      assert(sizeSteps(grownAfterShrinking) == 1),
+      assert(sizeSteps(afterRounds(grownAfterShrinking, 10 * roundsPerMinute)) == -1),
+      assert(sizeSteps(afterRounds(grownAfterShrinking, roundsPerHour)) == 0),
+      assert(sizeSteps(castUpon) == 1),
+      assert(sizeSteps(afterRounds(castUpon, roundsPerMinute)) == -1),
+      assert(sizeSteps(afterSwallowing(grown, growth)) == 1),
+      assert(sizeSteps(afterRounds(grown, 10 * roundsPerMinute - 1)) == 1),
+      assert(sizeSteps(afterRounds(grown, 10 * roundsPerMinute)) == 0),
+    }
+  }
+
+  run test_diminution_lasts_the_hours_its_die_shows = {
+    all {
+      assert(Set(1, 2, 3, 4).forall(rolled => rolledDurationIsLegal(rolled, 1, 4))),
+      assert(Set(0, 5).forall(rolled => not(rolledDurationIsLegal(rolled, 1, 4)))),
+      assert(Set(1, 2).forall(rolled => {
+        val shrunk = afterSwallowing(untouched, diminution(rolled))
+        and {
+          sizeSteps(afterRounds(shrunk, rolled * roundsPerHour - 1)) == -1,
+          sizeSteps(afterRounds(shrunk, rolled * roundsPerHour)) == 0,
+        }
+      })),
+    }
+  }
+
+  run test_speed_gives_hastes_effects_for_a_minute = {
+    val quick = afterSwallowing(untouched, speed)
+    all {
+      assert(speedWithPotions(quick, 30) == 60),
+      assert(armorClassBonus(quick) == 2),
+      assert(hasLastingEffect(quick, DexteritySaveAdvantage)),
+      assert(actionsAddedAtOnce(untouched, speed) == 1),
+      assert(additionalActions(afterRounds(quick, roundsPerMinute - 1)) == 1),
+      // Nothing is left behind: no lethargy follows.
+      assert(afterRounds(quick, roundsPerMinute) == untouched),
+    }
+  }
+
+  run test_speed_and_a_casting_of_haste_dont_add_up = {
+    val hasted = { ...untouched, effects: hasteEffects.foldl(List(), (effects, effect) =>
+      effects.append({ effect: effect, roundsLeft: roundsPerMinute })) }
+    val both = afterSwallowing(afterRounds(hasted, 1), speed)
+    all {
+      assert(speedWithPotions(both, 30) == 60),
+      assert(armorClassBonus(both) == 2),
+      assert(additionalActions(both) == 1),
+      assert(actionsAddedAtOnce(hasted, speed) == 0),
+      // The casting ends first, and the potion's effects go on.
+      assert(speedWithPotions(afterRounds(both, roundsPerMinute - 1), 30) == 60),
+      assert(additionalActions(afterRounds(both, roundsPerMinute - 1)) == 1),
     }
   }
 }

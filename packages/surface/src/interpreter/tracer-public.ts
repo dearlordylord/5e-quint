@@ -169,7 +169,7 @@ function traceStandaloneProcedures(
         }),
         multiattack: (multiattack) => ({
           atomKind: "multiattack",
-          detail: `dispatches: ${multiattack.dispatches
+          detail: `${multiattack.perLivingHead === true ? "per living head, " : ""}dispatches: ${multiattack.dispatches
             .map(
               (dispatch) =>
                 `${describeStatBlockValue(dispatch.count)}× ordinal ${multiattackDispatchProcedureOrdinals(dispatch).join(" or ")}`,

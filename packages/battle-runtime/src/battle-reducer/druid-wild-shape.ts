@@ -412,15 +412,46 @@ function modifierWithPrintedModifiers(
     : printed.statBlock + increase;
 }
 
+// What the traits of a creature's own Stat Block, or of its form's, give.
+function statBlockTraitFacts(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+) {
+  return combatant.origin.kind === "statBlock"
+    ? combatant.origin.mechanics
+    : activeDruidWildShapeForm(state, combatant)?.statBlock;
+}
+
 /** The saving throw Advantage the traits of its own or its form's Stat Block give. */
 export function combatantStatBlockSavingThrowRollModes(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): BattleStatBlockCombatantMechanics["savingThrowRollModes"] {
-  return combatant.origin.kind === "statBlock"
-    ? combatant.origin.mechanics.savingThrowRollModes
-    : (activeDruidWildShapeForm(state, combatant)?.statBlock
-        .savingThrowRollModes ?? []);
+  return statBlockTraitFacts(state, combatant)?.savingThrowRollModes ?? [];
+}
+
+/** The attack roll modes the traits of its own or its form's Stat Block give. */
+export function combatantStatBlockStateAttackRollModes(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+): BattleStatBlockCombatantMechanics["stateAttackRollModes"] {
+  return statBlockTraitFacts(state, combatant)?.stateAttackRollModes ?? [];
+}
+
+/** The ability check roll modes its own or its form's Stat Block gives. */
+export function combatantStatBlockAbilityCheckRollModes(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+): BattleStatBlockCombatantMechanics["abilityCheckRollModes"] {
+  return statBlockTraitFacts(state, combatant)?.abilityCheckRollModes ?? [];
+}
+
+/** The movement its own or its form's traits keep from provoking Opportunity Attacks. */
+export function combatantStatBlockUnprovokingMovements(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+): BattleStatBlockCombatantMechanics["unprovokingMovements"] {
+  return statBlockTraitFacts(state, combatant)?.unprovokingMovements ?? [];
 }
 
 export function removeEndedDruidWildShapeEffects(
@@ -462,13 +493,16 @@ export function assumeDruidWildShapeForm(input: {
       expiresAt: { kind: "duration", durationTicks: durationTicks.success },
     },
   });
+  // A light reported for an earlier form says nothing about this one: the
+  // table can't correct it while no trait names that light.
+  const { inLights: _earlierFormLights, ...owner } = allocation.owner;
   const nextActor: CharacterBattleCreatureState = {
-    ...allocation.owner,
+    ...owner,
     tempHp: Hp(
       Math.max(Number(input.actor.tempHp), Number(input.profile.classLevel)),
     ),
     activeEffects: activeEffectsWithShapeShiftOwnerReplaced(
-      allocation.owner.activeEffects,
+      owner.activeEffects,
       allocation.effect,
     ),
   };

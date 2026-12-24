@@ -2,6 +2,117 @@
 
 ## 0.2.0 — unreleased
 
+- A Fighter's Second Wind uses spent in a battle now stay spent afterwards.
+  Settling a battle, and `end_battle`, report them in `resourceExpenditures`, a
+  Fighter's sheet resources and `list_characters` show them, and the next battle
+  starts with the uses that are left. A Short Rest gives back one use and a Long
+  Rest all of them. Saved characters need no change: one saved before has all its
+  uses. Indomitable uses are still lost after a battle.
+- Breaking: a creature saves against Web at most once per turn. One that saved at
+  the start of its turn is no longer offered a save for entering the webs later
+  that turn, or the other way round. Sleet Storm already worked this way. A Web
+  effect lists the creatures that saved in `savedThisTurn`, which replaces
+  `entrySavedThisTurn` and `startTurnSavedThisTurn`. Saved battles and Play
+  Session continuations with an active Web fail to load and must be migrated by
+  hand, by putting the creatures of both old lists in the new one.
+
+- Conjure Animals works in battle. Its cast asks for a `spellAreaChoice` whose
+  area is `unoccupiedSpaceOriginEmanation`, answered like Guardian of Faith's.
+  Once the caster has spent movement on its turn, `movableZoneReposition` moves
+  the pack, up to 30 feet over the turn: its hole's `movableZone.destination` is
+  `unoccupiedSpaceCasterSees`, and its fill then needs `casterSightFacts` for the
+  space the pack ends in. When the pack comes within 10 feet of a creature, or a
+  creature enters that area or ends its turn there, the caster can force a save
+  with `persistentAreaSaveDamageSave` and the triggers `areaMovesIntoSpace`,
+  `firstEntryOnTurn` and `turnEndInArea`, on a creature it sees
+  (`casterSightFacts`), once per turn. A snapshot's `emanationAuras` lists the
+  area within 5 feet of the pack, with the new `aroundAreaId`: report the caster
+  there with `reportEmanationAuraMembers` for its Advantage on Strength saves.
+- Guardian of Faith works in battle. Its cast asks for a `spellAreaChoice` whose
+  area is `unoccupiedSpaceOriginEmanation`: place the Large guardian in an
+  unoccupied space and answer with `unoccupiedSpaceOriginEmanationArea`, an
+  `areaId` that no other guardian of the caster has, and `casterSightFacts` for
+  that space. Report an enemy of the caster that comes within 10 feet of the
+  guardian, or starts its turn there, with `persistentAreaSaveDamageSave` and the
+  new triggers `enemyFirstEntryOnTurn` and `enemyTurnStartInArea`. A creature
+  makes one save on a turn at most. The damage is fixed, so no damage roll is
+  asked unless the caster's Bestow Curse adds its die. The area is gone from the
+  caster's effects once the guardian has dealt 60 damage, counted before the
+  creatures' Resistance, Vulnerability and Immunity (ASSUMPTIONS A146).
+- The Hydra's heads run in battles. A head dies when the damage of one turn
+  reaches 25, and the Hydra dies with its last one. At the end of its turn it
+  grows two heads for each that died and regains 20 Hit Points, unless it took
+  Fire damage since its last turn. Its Multiattack makes one Bite for each living
+  head, and each head beyond the first gives it a Reaction for Opportunity
+  Attacks, so it can make several against one creature (ASSUMPTIONS.md A157).
+- Breaking: those traits have the new effect kinds `multiple_heads` and
+  `opportunity_attack_reaction_per_head_beyond_first`, and a Multiattack can have
+  `perLivingHead`. A Stat Block's mechanics in a battle have the new required
+  `opportunityAttackReactionPerExtraHead`, and a creature with heads needs
+  `multipleHeads` in its execution state, so Play Session continuations saved
+  before this change no longer decode.
+- Three more Stat Block traits run in battles. The Assassin's Evasion leaves it
+  no damage on a successful Dexterity saving throw for half damage and half on a
+  failed one, unless it is Incapacitated. The Invisible Stalker has the
+  Invisible condition for the whole battle. The Rakshasa, with Greater Magic
+  Resistance, succeeds on saving throws against spells and other magical effects
+  without rolling, and the attack rolls of spells miss it, a natural 20 too
+  (ASSUMPTIONS.md A153).
+- Fixed: a Monk's or Rogue's Evasion counts against every effect with a
+  Dexterity saving throw for half damage. It was left out for a Dragonborn's
+  Breath Weapon, Dragon's Breath, a Glyph of Warding's explosive rune and spells
+  whose area stays, such as Flaming Sphere.
+- Breaking: every saving throw hole can carry `targetAutomaticSuccesses`, the
+  targets that succeed without rolling, and a rolled outcome for one of them is
+  refused. The new traits have new effect kinds
+  (`dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated`,
+  `has_invisible_condition` and
+  `saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss`),
+  and a Stat Block's mechanics in a battle have the new required
+  `saveDamageReplacements`, `constantConditions` and `automaticMagicDefense`, so
+  Play Session continuations saved before this change no longer decode.
+- Stat Block traits on Opportunity Attacks and Reactions run in battles. A
+  creature with Agile (Deer, and the familiar form Rat) provokes no Opportunity
+  Attacks when it moves, and one with Flyby (Flying Snake, Gargoyle, Giant Owl,
+  Giant Wasp, Hippogriff, Pteranodon, and the familiar form Owl) none when it
+  flies; so does a Druid in such a form. A creature with Reactive (Marilith) can
+  take one Reaction on every turn: a spent one comes back as each turn starts.
+  `opportunityAttackExecutionCandidates` takes the mover's `speedKind`, which
+  decides whether a creature with Flyby is a candidate.
+- Breaking: those traits carry new effect kinds
+  (`movement_does_not_provoke_opportunity_attacks`,
+  `flying_does_not_provoke_opportunity_attacks` and
+  `one_reaction_on_every_turn`), and a Stat Block's mechanics in a battle have
+  the new required `unprovokingMovements` and `reactionOnEveryTurn`, so Play
+  Session continuations saved before this change no longer decode.
+- Stat Block traits that depend on light run in battles: Sunlight Sensitivity
+  (Kobold Warrior, Specter, Drider, Wight and Wraith: attack rolls and ability
+  checks), Sunlight Weakness (Shadow: every D20 Test) and Light Sensitivity
+  (Cloaker: attack rolls in Bright Light). The battle doesn't measure light: the
+  new `reportLightExposure` runtime command (MCP tool `report_light_exposure`),
+  offered between subjects for each creature with such a trait, reports whether
+  it is in the light its trait names (ASSUMPTIONS.md A148). Until a report the
+  creature is in none.
+- The Hobgoblin Captain's Aura of Authority runs in battles: it and the allies
+  in its 10-foot Emanation have Advantage on attack rolls and saving throws. The
+  table reports those allies with the existing `reportEmanationAuraMembers`
+  command. A creature benefits from every such aura it is in. Any feature or
+  trait aura now also ends while the creature it comes from is dead.
+- Breaking: those traits carry new effect kinds
+  (`attack_roll_and_ability_check_disadvantage_in_sunlight`,
+  `d20_test_disadvantage_in_sunlight`, `attack_roll_disadvantage_in_bright_light`
+  and `emanation_attack_roll_and_saving_throw_advantage`), a Stat Block's
+  mechanics in a battle have the new required `abilityCheckRollModes`, and its
+  procedures can be an `emanationAura`, which has no `procedureOrdinal`. Play
+  Session continuations saved before this change no longer decode.
+- Stat Block traits that change rolls by a creature's own state run in battles:
+  Bloodied Fury (Boar, and Giant Boar on melee attack rolls), Bloodied Frenzy
+  (Berserker, saving throws too), Blood Frenzy (Sahuagin Warrior) and Blurred
+  Form (Steam Mephit). They reach any attack roll the creature makes, Unarmed
+  Strikes included, and a Druid in a form that has one. The traits carry new
+  effect kinds, such as `attack_roll_advantage_while_bloodied`. Breaking: a Stat
+  Block's mechanics in a battle have the new required `stateAttackRollModes`, so
+  Play Session continuations saved before this change no longer decode.
 - Breaking: Black Tentacles joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage`. Its cast takes the table's 20-foot square of
   ground with the caster's view of it (`unanchoredPointOriginGroundSquareArea`,
@@ -409,6 +520,69 @@
   only if no other effect still gives the creature a Fly Speed.
 - A worn item that sets the Strength of a Wild Shape form also raises the saving
   throw and skill modifiers printed in the form's Stat Block.
+- The greater, superior and supreme Potions of Healing, the Elixir of Health,
+  the Potion of Vitality and the Potion of Poison are published and used the
+  same way. The healing potions ask for their own dice. The elixir ends
+  Blinded, Deafened, Paralyzed and Poisoned. Vitality ends Poisoned and removes
+  every Exhaustion level, on the Character Sheet too. The Potion of Poison asks
+  for 4d6 Poison damage, then for a DC 13 Constitution save against an hour of
+  Poisoned. A creature that gives it to another is the source of that damage
+  (ASSUMPTIONS A138). Magical contagions, and the most Hit Points from each Hit
+  Point Die for 24 hours after a Potion of Vitality, are left to the table.
+- The Potions of Growth, Diminution and Speed are published and used the same
+  way. Growth gives the "enlarge" effect of Enlarge/Reduce for 10 minutes.
+  Diminution gives its "reduce" effect for 1d4 hours, and asks for that roll.
+  Each ends a casting of Enlarge/Reduce the creature is already under. A later
+  casting applies in its place, and the potion goes on when that casting ends
+  (ASSUMPTIONS A49). Speed gives the effects of Haste for 1 minute with no
+  lethargy after them, and they don't add up with a casting of Haste
+  (ASSUMPTIONS A123).
+- The Wands of Magic Missiles, Fireballs and Lightning Bolts are published. Each
+  is an owned `itemInstance` with its charges in `remaining`. The spell of a wand
+  in hand is offered like any other, once for each level its charges pay for,
+  with an invocation tagged `heldItemCharges`. It takes no Spell Slot and no
+  components, so Counterspell doesn't answer it, and uses the save DC the wand
+  prints. The last two wands work only for a holder attuned to them. When a
+  spell takes the last charge, the new command `rollHeldItemDestruction` asks
+  for the wand's d20 before the turn can end, whoever's turn it is (ASSUMPTIONS
+  A151), and a battle settles to the Character Sheet only once it is rolled. A
+  wand regains 1d6 + 1 charges at dawn.
+- The Wand of Fear and the Staff of Healing are published and work the same way,
+  each with several spells on one pool of charges. The wand casts Command with
+  only the options flee and grovel, and Fear in a 60-foot Cone: that
+  invocation's reference has `coneLengthFeet`, so a host can show it. The staff
+  needs Attunement by a Bard, Cleric or Druid. A spell from an item adds the
+  highest of its holder's spellcasting ability modifiers, which Magic Initiate
+  and a species trait can give too (ASSUMPTIONS A156).
+- A repeated save against a condition from an item's spell keeps the DC that the
+  item prints. A battle refuses an item that prints a save DC for a spell it
+  can't keep that DC for, such as Slow.
+- Disciple of Life adds nothing to a healing spell cast without a Spell Slot,
+  such as Magic Initiate's. It used to add 2 plus the spell's level.
+- A character attuned to an item can start a battle when Magic Initiate or a
+  species trait gives it a spell it casts once without a Spell Slot.
+  Initialization used to throw.
+- A `compelledBehaviorOptionChoice` fill must be one of the `choices` its hole
+  offers.
+- Readying a spell that a feature casts without a Spell Slot, such as Magic
+  Initiate's, now uses up that casting. It used to stay available.
+- Two castings of Haste on one creature give it one additional action a turn,
+  not two.
+- Breaking: the active effect `spellGrantedActionResource` has the new field
+  `spellCombiningKey`. In a battle's `heldConsumable`, an outcome of kind
+  `timedEffects` has `duration` (was `durationTicks`), which is `fixed` or
+  `rolled`. A battle saved before this change no longer loads when a creature in
+  it can cast Haste or is under it, or when a character started it with a potion
+  with lasting effects in hand, such as a Potion of Heroism.
+- Surface: a `consumable_effects` duration can be `rolled_time`, and
+  `effect_of_spell` can name the spell's `modeId`, or say that the spell's
+  `aftermath` is `none`.
+- Breaking: the `attackDamageDisposition` hole's `attackerId` is optional. It is
+  absent when no creature deals the damage, as when a creature drinks a Potion
+  of Poison by itself.
+- A condition that ends when its creature takes any damage, like the Frightened
+  condition from Abjure Foes, now also ends on damage that no creature dealt,
+  such as a fall.
 - Breaking: the held potion's names no longer say healing. The subject command
   is `consumeHeldPotion` (was `consumeHeldHealingPotion`), the hole and fill
   kind is `consumableRecipient` (was `consumableHealingRecipient`), and the
@@ -417,7 +591,16 @@
   potion's `outcome` instead of its Surface mechanics; `admitHeldConsumable`
   makes it from an owned copy. A character's `procedureBindings` have the new
   kind `heldConsumable`, the source of a potion's effects.
-- Surface: magic items have the new mechanics family `consumable_effects`.
+- Surface: magic items have the new mechanics families `consumable_effects`,
+  `consumable_restoration` and `consumable_poison`. A held potion's `outcome` in
+  a battle has the matching kinds `timedEffects`, `restoration` and `poison`.
+- Surface: magic items have the new mechanics family `spellcasting_charge_pool`:
+  one charge pool, and `castings` that name a `spellId`, the `castLevels` it is
+  cast at, the `chargeCost` of each and the save DC the item prints. A casting can
+  also have an `areaOverride`, a Cone in place of the spell's, and
+  `allowedOptions`, the only options of Command it has.
+- Breaking: a character's spell access can come from a `heldItem`, and a battle's
+  `heldItemChargePool` can hold either family of charge pool.
 - Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending
   an Attunement can lower the Hit Point maximum. A host that changes worn items
   or Attunements itself calls the new `characterSheetAfterEquipmentChange`,
@@ -464,9 +647,8 @@
   falls short is an `illegalFinalization` with the cause
   `multiclassPrerequisitesNotMet`; a class level gain fails with that code.
   Both name the gained class and the classes whose prerequisite isn't met.
-  Creation counts the background's increases, and a level gain counts the
-  feats of earlier levels. A saved character that never qualified for its
-  second class no longer restores.
+  The background's increases and the feats of earlier levels count. A saved
+  character that never qualified for its second class no longer restores.
 - Stoneskin and Greater Invisibility join the SRD unit catalog and run in
   battle. Stoneskin gives one willing creature Resistance to Bludgeoning,
   Piercing and Slashing damage while the caster concentrates, up to 1 hour;
@@ -492,18 +674,97 @@
   Order. A draft on such a class path now has those extra choice holes. A
   character saved without them no longer restores: it fails with
   `missingCreationChoices`, which names each missing choice. Later levels in
-  that class add to its spells, Sorcerer level 2 included. A class level gain
-  still can't add the first level of a class that has spells.
+  that class add to its spells, Sorcerer level 2 included.
+- Creation asks for the subclass, and that subclass's choices, of every class
+  that is high enough for one. It asked only for the starting class's before, so
+  a Fighter 5 / Paladin 5 had no Paladin oath. A host that fills a draft from its
+  own list of holes must fill the new ones too: without them finalization fails
+  with `missingCreationChoices`.
+- An existing character can gain its first level in any class it qualifies for,
+  with that class's multiclass proficiencies, level 1 feature choices, spells
+  and spell slots, and matches a character created with both classes. It is a
+  `classLevelGain` whose `gainedChoices` make each choice of that level;
+  `newClassLevelGainChoiceHoles` lists them with their options, and a gain that
+  misses one fails with `invalidClassLevelChoices`, naming it. A skill, tool or
+  feat the character already has isn't offered. The other level gain tags fail
+  with `firstClassLevelTakesGainedChoices`. Breaking: an earlier version let a
+  character gain its first level in Barbarian, Fighter, Rogue or Sorcerer
+  without all of that level's choices: Weapon Mastery for the first three, a
+  skill and a language too for Rogue, and spells for Sorcerer. A character saved
+  after such a gain no longer restores.
+- A Sorcerer's Metamagic level gain (`sorcererLevelGain`) also gains the
+  prepared spells and spell slots of the new level, as for Sorcerer 9 to 10.
+  Before, from Sorcerer level 2 such a gain kept the old spells and slots, and
+  naming the new spells failed with
+  `unsupportedSorcererPreparedSpellcastingGain`. Breaking: that issue code is
+  gone, and `preparedSpellcasting` is required on
+  `CharacterBuildSorcererMetamagicLevelGain`. A saved character with a
+  Metamagic level gain taken at Sorcerer level 2 or higher no longer restores:
+  it fails with `invalidListPreparedSpellGainCount`, and in MCP its Play
+  Session doesn't restore. Add the missing spells to that gain's
+  `preparedSpellcasting.gainedPreparedSpells` by hand. There is no automatic
+  migration.
 - A character with Spellcasting from two classes gets the shared spell slots of
   the SRD's Multiclass Spellcaster table, at creation and at each later level:
   a Cleric 1 / Wizard 2 has four level 1 and two level 2 slots, and still
   prepares only level 1 spells. Paladin and Ranger levels count half, rounded
   up class by class (ASSUMPTIONS A140). Warlock levels don't count: Pact Magic
-  slots stay apart, and only they come back on a Short Rest. Creation offers no
-  class path with two casting classes by default yet, only through a
-  `supportProfile` that lists it, and such a character still can't enter
-  battle. The cause `multipleSpellcastingSlotPools`, which refused these
-  characters, is gone.
+  slots stay apart, and only they come back on a Short Rest. The cause
+  `multipleSpellcastingSlotPools`, which refused these characters, is gone.
+- Breaking: creation offers every mix of classes. A class path may take levels
+  in any classes, in any order, each up to the level supported for that class
+  alone and at most 20 in all; before, only a Fighter 1 could add a second
+  class, or a Wizard 1 the Fighter. A new class asks for the ability scores the
+  character has when gaining it, so the feats of earlier levels count at
+  creation too. In the progression hole's `capabilities` and a
+  `supportProfile`'s `progressionCapabilities`, `classLevelFrontiers` replaces
+  `singleClassLevelFrontiers`, and `firstMulticlassLevelGains` is gone: a class
+  the profile lists may be mixed with any other it lists. The new export
+  `isSupportedClassPath` checks a path against those capabilities.
+- A character with Spellcasting from two classes enters battle, and settles back
+  to its sheet. Each spell uses the ability of the class it was prepared for,
+  for its attack rolls and its save DC, and all spend the same slots. A spell
+  prepared through both classes is offered once for each, and the presentation's
+  `invocation.source` then names the `className`. A class feature's prepared
+  spells, Circle Spells, Book of Shadows and Turn Undead use the class they come
+  from. `spellSaveDcForCaster` without a procedure gives `null` for a character
+  with two spellcasting classes, since it has no single spell save DC; with the
+  procedure of a Magic Initiate or species spell it now uses that spell's own
+  ability instead of the class's. In a battle character init,
+  `spellcastingSource.otherClasses` lists the further classes. Turn Undead,
+  Abjure Foes, Land's Aid, a spell that a class feature prepares, Armor of
+  Shadows and Book of Shadows need their own class listed there; an init that
+  lists only another class is refused. The free cast of a feat or species spell
+  uses that spell's own ability: a class that prepares the same spell no longer
+  offers it too. The Explosive Rune of a two-class caster's Glyph of Warding is
+  refused at its release, since the glyph doesn't record which class cast it. A
+  battle character's spellcasting state holds `classSpellcastings`, one entry
+  per class, in place of `spellcastingSource`, as does the `attunement.end` of a
+  character with attuned items. The `save.dc` of a bound Turn Undead, Abjure
+  Foes or Land's Aid is now
+  `{ kind: "classSpellcastingSpellSaveDc", className }`. Saved battles and Play
+  Session continuations that hold one must be migrated by hand.
+- A Warlock with another spellcasting class enters battle too, and settles back
+  to its sheet. Battles now tell Pact Magic slots from the Spellcasting
+  feature's: each entry of a battle character's `spellSlots`, and the `resource`
+  of a spell cast with a slot, has a `slotPool`, `spellcasting` or `pactMagic`.
+  Either class's spells can be cast from either pool, each slot is spent where
+  it came from, and a Readied spell or a Reaction keeps its slot through
+  interruptions and saved battles. The two pools share the limit of one Spell
+  Slot to cast a spell each turn. For a character with both, a spell is offered
+  once for each pool and the presentation's `invocation` names the `slotPool`.
+  In a battle character init, `slotPool` on `spellSlots` and
+  `spellSlotExpenditures` is optional and means `spellcasting` when absent, and
+  a level may occur once in each pool. A host that builds a Warlock's init
+  itself must add `slotPool: "pactMagic"` to both: without it the battle starts,
+  but doesn't settle to the Warlock's sheet. An init with `pactMagic` slots but
+  no Warlock level, or with such slots of two levels, is refused. The
+  `exchangeSpellSlotForFeatureUse` subject carries `spellSlotPool` beside
+  `spellSlotLevel`, and Wild Companion's `spellSlot` spend is now
+  `{ kind, slotPool, slotLevel }`. The handoff check
+  `mixedSpellAndPactSlotState` is gone. A Warlock put into battle from its build
+  alone now has its Pact Magic slots; before it had none. Saved battles and Play
+  Session continuations with a spellcasting character must be migrated by hand.
 - Compulsion joins the SRD unit catalog and runs in battle, through
   `saveGatedCondition` on any number of creatures within 30 feet
   (`spellTargetList`). While the caster concentrates, its Bonus Action

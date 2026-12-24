@@ -94,6 +94,7 @@ function damageInput(
     state,
     target: requireCombatant(state, targetId),
     damageAmount,
+    damageTypes: ["slashing"],
     deathFailuresAtZeroHp: 1,
     saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
   };

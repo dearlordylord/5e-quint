@@ -348,9 +348,9 @@ function headbandCastBattle(): BattleRuntimeSession {
   });
   const caster = requireCharacterCombatant(session.state, attackerId);
   expect(caster.maxHp).toBe(1);
-  expect(caster.origin.spellcasting?.spellcastingSource).toMatchObject({
-    abilityModifier: 4,
-  });
+  expect(caster.origin.spellcasting?.classSpellcastings).toMatchObject([
+    { abilityModifier: 4 },
+  ]);
   const ready = requireResolved(
     resolveReadySpellForTest({
       state: session.state,
@@ -392,13 +392,13 @@ test("a paid Ice Knife loses its caster's Headband benefits at the paused death 
         const caster = requireCharacterCombatant(state, attackerId);
         expect(zeroHpLifecycleIsTerminal(caster)).toBe(true);
         expect(caster.origin.attunement).toEqual({ kind: "ended" });
-        expect(caster.origin.spellcasting?.spellcastingSource).toMatchObject({
-          abilityModifier: 2,
-        });
+        expect(caster.origin.spellcasting?.classSpellcastings).toMatchObject([
+          { abilityModifier: 2 },
+        ]);
         expect(caster.origin.spellcasting?.spellSlots).toEqual([
-          { spellLevel: 1, count: 4, expended: 1 },
-          { spellLevel: 2, count: 3, expended: 0 },
-          { spellLevel: 3, count: 2, expended: 0 },
+          { slotPool: "spellcasting", spellLevel: 1, count: 4, expended: 1 },
+          { slotPool: "spellcasting", spellLevel: 2, count: 3, expended: 0 },
+          { slotPool: "spellcasting", spellLevel: 3, count: 2, expended: 0 },
         ]);
       },
       observeFinalState: (state) => {
@@ -406,9 +406,9 @@ test("a paid Ice Knife loses its caster's Headband benefits at the paused death 
         expect(zeroHpLifecycleIsTerminal(caster)).toBe(true);
         expect(caster.origin.attunement).toEqual({ kind: "ended" });
         expect(caster.origin.spellcasting?.spellSlots).toEqual([
-          { spellLevel: 1, count: 4, expended: 1 },
-          { spellLevel: 2, count: 3, expended: 0 },
-          { spellLevel: 3, count: 2, expended: 0 },
+          { slotPool: "spellcasting", spellLevel: 1, count: 4, expended: 1 },
+          { slotPool: "spellcasting", spellLevel: 2, count: 3, expended: 0 },
+          { slotPool: "spellcasting", spellLevel: 3, count: 2, expended: 0 },
         ]);
         expect(snapshotBattle(state).currentActorId).toBe(defenderId);
         expect(state.combatants.get(watcherId)?.reactionAvailable).toBe(false);

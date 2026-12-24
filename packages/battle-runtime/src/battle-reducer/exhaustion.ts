@@ -7,8 +7,8 @@
 // by a number of feet equal to 5 times your Exhaustion level."
 //
 // Battle initialization supports levels 0 to 5. The runtime carries that
-// starting level through the encounter; only returning to life lowers it.
-// Other in-battle changes, including the levels gained and lost from
+// starting level through the encounter; only returning to life or an item lowers
+// it. Other in-battle changes, including the levels gained and lost from
 // suffocation, require a separate procedure.
 import { EXHAUSTION_LEVELS, type PositiveInteger } from "@dnd/shared/types";
 

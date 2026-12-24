@@ -1071,24 +1071,20 @@ function spellSlotHealingModifierAmount(
   actorId: CombatantId,
   invocation: DirectHitPointRestorationResolveInput["invocation"],
 ): number {
+  const { resource } = invocation;
   const actor = state.combatants.get(actorId);
-  if (actor?.origin.kind !== "character") {
+  // The bonus is for "a spell you cast with a spell slot" (SRD 5.2.1 classes.md,
+  // "Disciple of Life").
+  if (actor?.origin.kind !== "character" || resource.tag !== "spellSlot") {
     return 0;
   }
-  const castLevel = Match.value(invocation.resource).pipe(
-    Match.when({ tag: "spellSlot" }, ({ slotLevel }) => slotLevel),
-    Match.when({ tag: "spellAccessFreeCast" }, ({ castLevel }) => castLevel),
-    Match.when({ tag: "statBlockAtWill" }, ({ castLevel }) => castLevel),
-    Match.when({ tag: "statBlockLimited" }, ({ castLevel }) => castLevel),
-    Match.exhaustive,
-  );
   return characterUnitProcedureBindings(actor.origin.execution).reduce(
     (total, { procedure }) =>
       procedure.kind === "unitFeature" &&
       procedure.execution.kind === "spellSlotHealingModifier"
         ? total +
           procedure.execution.healingModifier.bonus.flat +
-          Number(castLevel)
+          Number(resource.slotLevel)
         : total,
     0,
   );

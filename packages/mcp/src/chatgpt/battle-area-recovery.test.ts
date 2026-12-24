@@ -225,7 +225,7 @@ describe("ChatGPT spell area recovery", () => {
       if (caster?.origin.kind !== "character")
         throw new Error("Expected the spellcaster's committed checkpoint.");
       expect(caster.origin.spellcasting?.spellSlots).toEqual([
-        { spellLevel: 3, count: 1, expended: 1 },
+        { slotPool: "spellcasting", spellLevel: 3, count: 1, expended: 1 },
       ]);
       expect(root.sessionStore.getPendingBattleTransaction()).toBeNull();
     },

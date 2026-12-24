@@ -1206,7 +1206,7 @@ describe("SRDINV30B deterministic roll modifier Spell Unit admission", () => {
       throw new Error("Expected Enhance Ability caster to be a character.");
     }
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 3, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 3, count: 1, expended: 1 },
     ]);
   });
 

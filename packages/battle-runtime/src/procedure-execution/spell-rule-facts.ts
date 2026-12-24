@@ -10,9 +10,12 @@ import {
   AbilityModifier,
   AttackBonus,
   DifficultyClass,
+  MovementFeet,
+  type ReadonlyNonEmptyArray,
   type SpellSlotLevel,
 } from "@dnd/shared/types";
 import type {
+  DcSource,
   Duration,
   Range,
   SpellLevel,
@@ -20,6 +23,8 @@ import type {
 } from "@dnd/surface/surface/types";
 import type { ClassName } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
+import type { BattleCompelledBehaviorOption } from "../active-effect/execution-vocabulary.ts";
+import { COMPELLED_BEHAVIOR_OPTIONS } from "../battle-reducer/domain-constants.ts";
 import {
   BattleSpellAccessExecutionRef,
   StatBlockSpellInvocationRefSchema,
@@ -36,6 +41,12 @@ export type CharacterSpellCastingSource =
       readonly tag: "spellAccess";
       readonly spellAccessRef: BattleSpellAccessExecutionRef;
       readonly abilityModifier: AbilityModifier;
+      /** The save DC a magic item prints for a spell cast from it. */
+      readonly printedSaveDc?: DifficultyClass;
+      /** The length of the Cone an item gives its spell. */
+      readonly printedConeLengthFeet?: MovementFeet;
+      /** The options an item limits its spell to. */
+      readonly printedOptions?: ReadonlyNonEmptyArray<BattleCompelledBehaviorOption>;
     };
 
 export type StatBlockSpellCastingSource =
@@ -44,6 +55,17 @@ export type StatBlockSpellCastingSource =
 export type SpellCastingSource =
   | CharacterSpellCastingSource
   | StatBlockSpellCastingSource;
+
+/** The save DC that a magic item prints for its spell, or else the spell's. */
+export function castingSaveDc(
+  castingSource: SpellCastingSource,
+  spellDc: DcSource,
+): DcSource {
+  return castingSource.tag === "spellAccess" &&
+    castingSource.printedSaveDc !== undefined
+    ? { kind: "fixed", dc: castingSource.printedSaveDc }
+    : spellDc;
+}
 
 /** Spell Definition facts carried across the admission/execution boundary. */
 export type SpellDefinitionRuleFacts = {
@@ -169,6 +191,11 @@ export const AccessSpellCastingSourceSchema = Schema.Struct({
   tag: Schema.Literal("spellAccess"),
   spellAccessRef: BattleSpellAccessExecutionRef,
   abilityModifier: AbilityModifier,
+  printedSaveDc: Schema.optionalKey(DifficultyClass),
+  printedConeLengthFeet: Schema.optionalKey(MovementFeet),
+  printedOptions: Schema.optionalKey(
+    Schema.NonEmptyArray(Schema.Literals(COMPELLED_BEHAVIOR_OPTIONS)),
+  ),
 });
 export const SpellCastingSourceSchema = Schema.Union([
   StatBlockSpellCastingSourceSchema,

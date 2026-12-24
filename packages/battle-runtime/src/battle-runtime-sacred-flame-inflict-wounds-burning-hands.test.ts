@@ -227,7 +227,7 @@ describe("battle runtime: Sacred Flame, Inflict Wounds, and Burning Hands", () =
       throw new Error("Expected character spellcaster.");
     }
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 2, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 2, count: 1, expended: 1 },
     ]);
   });
 
@@ -327,7 +327,7 @@ describe("battle runtime: Sacred Flame, Inflict Wounds, and Burning Hands", () =
       throw new Error("Expected character spellcaster.");
     }
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 2, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 2, count: 1, expended: 1 },
     ]);
   });
 
@@ -432,7 +432,7 @@ describe("battle runtime: Sacred Flame, Inflict Wounds, and Burning Hands", () =
       throw new Error("Expected character spellcaster.");
     }
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 1 },
     ]);
   });
 });

@@ -29,7 +29,6 @@ import {
   spellDamageByTypeForTarget,
   spellDamageHole,
   applySpellDamage,
-  saveDamageReplacementForInvocation,
   spellSavingThrowAbility,
 } from "./spells-damage-fills.ts";
 
@@ -294,23 +293,5 @@ describe("spell damage fill projections", () => {
     );
 
     expect(state).toBe(stateWithResistance);
-  });
-
-  test("does not select a Save Damage Replacement from non-feature character procedures", () => {
-    const session = spellBattle({
-      cantrips: [spellRecord("acid_splash")],
-    });
-    const saveDamageInvocation = spellInvocationFor(session, "acid_splash");
-    if (saveDamageInvocation.procedure !== "saveGatedDamage") {
-      throw new Error("Expected a save-gated damage invocation.");
-    }
-
-    expect(
-      saveDamageReplacementForInvocation(
-        session.state,
-        requireCombatant(session.state, spellCasterId),
-        saveDamageInvocation,
-      ),
-    ).toBeNull();
   });
 });

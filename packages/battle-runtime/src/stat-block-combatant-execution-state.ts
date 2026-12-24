@@ -30,6 +30,17 @@ export type BattleStatBlockCombatantMechanics = {
   readonly abilityScores: SixAbilityScores;
   readonly savingThrowModifiers: readonly CreatureSavingThrowModifier[];
   readonly savingThrowRollModes: BattleStatBlockRuntimeFacts["savingThrowRollModes"];
+  readonly stateAttackRollModes: BattleStatBlockRuntimeFacts["stateAttackRollModes"];
+  readonly abilityCheckRollModes: BattleStatBlockRuntimeFacts["abilityCheckRollModes"];
+  readonly unprovokingMovements: BattleStatBlockRuntimeFacts["unprovokingMovements"];
+  readonly reactionOnEveryTurn: BattleStatBlockRuntimeFacts["reactionOnEveryTurn"];
+  readonly saveDamageReplacements: BattleStatBlockRuntimeFacts["saveDamageReplacements"];
+  readonly constantConditions: BattleStatBlockRuntimeFacts["constantConditions"];
+  readonly automaticMagicDefense: BattleStatBlockRuntimeFacts["automaticMagicDefense"];
+  readonly multipleHeads?: NonNullable<
+    BattleStatBlockRuntimeFacts["multipleHeads"]
+  >;
+  readonly opportunityAttackReactionPerExtraHead: BattleStatBlockRuntimeFacts["opportunityAttackReactionPerExtraHead"];
   readonly skillModifiers: readonly CreatureSkillModifier[];
   readonly vulnerabilities: readonly DamageType[];
   readonly resistances: readonly DamageType[];

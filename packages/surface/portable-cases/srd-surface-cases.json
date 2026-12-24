@@ -24,6 +24,13 @@
     },
     {
       "sourceKind": "unit",
+      "path": "mechanics.castings[].spellId",
+      "fieldName": "spellId",
+      "targetKind": "unit",
+      "relation": "spell-reference"
+    },
+    {
+      "sourceKind": "unit",
       "path": "mechanics.chosenAttackRoll.prerequisiteUnitId",
       "fieldName": "prerequisiteUnitId",
       "targetKind": "unit",
@@ -39465,6 +39472,722 @@
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Giant Strength\n\n_Potion, Rarity Varies_\n\nWhen you drink this potion, your Strength score changes for 1 hour. The type of giant determines the score (see the table below). The potion has no effect on you if your Strength is equal to or greater than that score.\n\nThis potion's transparent liquid has floating in it a sliver of light resembling a giant's fingernail.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>Str.</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Giant Strength (hill)</td>\n      <td>21</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (frost or stone)</td>\n      <td>23</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (fire)</td>\n      <td>25</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (cloud)</td>\n      <td>27</td>\n      <td>Very Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Giant Strength (storm)</td>\n      <td>29</td>\n      <td>Legendary</td>\n    </tr>\n  </tbody>\n</table>"
           },
           {
+            "id": "magic_item_potion_of_healing_greater",
+            "name": "Potion of Healing (greater)",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "consumable_healing",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "amount": {
+                "kind": "fixed",
+                "expr": {
+                  "dice": 4,
+                  "dieSize": 4,
+                  "flat": 4
+                }
+              }
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potions of Healing"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potions of Healing\n\n_Potion, Rarity Varies_\n\nYou regain Hit Points when you drink this potion. The number of Hit Points depends on the potion's rarity, as shown in the table below.\n\nWhatever its potency, the potion's red liquid glimmers when agitated.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>HP Regained</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Healing</td>\n      <td>2d4 + 2</td>\n      <td>Common</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (greater)</td>\n      <td>4d4 + 4</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (superior)</td>\n      <td>8d4 + 8</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (supreme)</td>\n      <td>10d4 + 20</td>\n      <td>Very Rare</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_healing_superior",
+            "name": "Potion of Healing (superior)",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_healing",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "amount": {
+                "kind": "fixed",
+                "expr": {
+                  "dice": 8,
+                  "dieSize": 4,
+                  "flat": 8
+                }
+              }
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potions of Healing"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potions of Healing\n\n_Potion, Rarity Varies_\n\nYou regain Hit Points when you drink this potion. The number of Hit Points depends on the potion's rarity, as shown in the table below.\n\nWhatever its potency, the potion's red liquid glimmers when agitated.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>HP Regained</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Healing</td>\n      <td>2d4 + 2</td>\n      <td>Common</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (greater)</td>\n      <td>4d4 + 4</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (superior)</td>\n      <td>8d4 + 8</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (supreme)</td>\n      <td>10d4 + 20</td>\n      <td>Very Rare</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_potion_of_healing_supreme",
+            "name": "Potion of Healing (supreme)",
+            "kind": "magic_item",
+            "rarity": "very_rare",
+            "mechanics": {
+              "family": "consumable_healing",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "amount": {
+                "kind": "fixed",
+                "expr": {
+                  "dice": 10,
+                  "dieSize": 4,
+                  "flat": 20
+                }
+              }
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potions of Healing"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potions of Healing\n\n_Potion, Rarity Varies_\n\nYou regain Hit Points when you drink this potion. The number of Hit Points depends on the potion's rarity, as shown in the table below.\n\nWhatever its potency, the potion's red liquid glimmers when agitated.\n\n<table>\n  <thead>\n    <tr>\n      <th>Potion</th>\n      <th>HP Regained</th>\n      <th>Rarity</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Potion of Healing</td>\n      <td>2d4 + 2</td>\n      <td>Common</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (greater)</td>\n      <td>4d4 + 4</td>\n      <td>Uncommon</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (superior)</td>\n      <td>8d4 + 8</td>\n      <td>Rare</td>\n    </tr>\n    <tr>\n      <td>Potion of Healing (supreme)</td>\n      <td>10d4 + 20</td>\n      <td>Very Rare</td>\n    </tr>\n  </tbody>\n</table>"
+          },
+          {
+            "id": "magic_item_elixir_of_health",
+            "name": "Elixir of Health",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_restoration",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "effects": [
+                {
+                  "kind": "cure_magical_contagions"
+                },
+                {
+                  "kind": "remove_condition",
+                  "condition": [
+                    "blinded",
+                    "deafened",
+                    "paralyzed",
+                    "poisoned"
+                  ]
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Elixir of Health"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n#### Elixir of Health\n\n_Potion, Rare_\n\nWhen you drink this potion, you are cured of all magical contagions. In addition, the following conditions end on you: Blinded, Deafened, Paralyzed, and Poisoned.\n\nThe clear, red liquid has tiny bubbles of light in it."
+          },
+          {
+            "id": "magic_item_potion_of_vitality",
+            "name": "Potion of Vitality",
+            "kind": "magic_item",
+            "rarity": "very_rare",
+            "mechanics": {
+              "family": "consumable_restoration",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "effects": [
+                {
+                  "kind": "remove_exhaustion",
+                  "levels": "all"
+                },
+                {
+                  "kind": "remove_condition",
+                  "condition": [
+                    "poisoned"
+                  ]
+                },
+                {
+                  "kind": "maximize_hit_point_dice",
+                  "duration": {
+                    "kind": "timed",
+                    "value": {
+                      "unit": "hour",
+                      "amount": 24
+                    }
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Vitality"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Vitality\n\n_Potion, Very Rare_\n\nWhen you drink this potion, it removes any Exhaustion levels you have and ends the Poisoned condition on you. For the next 24 hours, you regain the maximum number of Hit Points for any Hit Point Die you spend.\n\nThis potion's crimson liquid regularly pulses with dull light, calling to mind a heartbeat."
+          },
+          {
+            "id": "magic_item_potion_of_poison",
+            "name": "Potion of Poison",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "consumable_poison",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "damage": {
+                "amount": {
+                  "kind": "fixed",
+                  "expr": {
+                    "dice": 4,
+                    "dieSize": 6
+                  }
+                },
+                "damageType": "poison"
+              },
+              "savingThrow": {
+                "ability": "con",
+                "dc": {
+                  "kind": "fixed",
+                  "dc": 13
+                },
+                "onFail": {
+                  "kind": "apply_condition",
+                  "condition": "poisoned",
+                  "duration": {
+                    "kind": "timed",
+                    "value": {
+                      "unit": "hour",
+                      "amount": 1
+                    }
+                  }
+                }
+              }
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Poison"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Poison\n\n_Potion, Uncommon_\n\nThis concoction looks, smells, and tastes like a _Potion of Healing_ or another beneficial potion. However, it is actually poison masked by illusion magic. _Identify_ reveals its true nature.\n\nIf you drink this potion, you take 4d6 Poison damage and must succeed on a DC 13 Constitution saving throw or have the Poisoned condition for 1 hour."
+          },
+          {
+            "id": "magic_item_potion_of_growth",
+            "name": "Potion of Growth",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "minute",
+                  "amount": 10
+                }
+              },
+              "effects": [
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "enlarge_reduce",
+                  "modeId": "enlarge"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Growth"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Growth\n\n_Potion, Uncommon_\n\nWhen you drink this potion, you gain the \"enlarge\" effect of the _Enlarge/Reduce_ spell for 10 minutes (no Concentration required).\n\nThe red in the potion's liquid continuously expands from a tiny bead to color the clear liquid around it and then contracts. Shaking the bottle fails to interrupt this process."
+          },
+          {
+            "id": "magic_item_potion_of_diminution",
+            "name": "Potion of Diminution",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "rolled_time",
+                "amount": {
+                  "dice": 1,
+                  "dieSize": 4
+                },
+                "unit": "hour"
+              },
+              "effects": [
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "enlarge_reduce",
+                  "modeId": "reduce"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Diminution"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Diminution\n\n_Potion, Rare_\n\nWhen you drink this potion, you gain the \"reduce\" effect of the _Enlarge/Reduce_ spell for 1d4 hours (no Concentration required).\n\nThe red in the potion's liquid continuously contracts to a tiny bead and then expands to color the clear liquid around it. Shaking the bottle fails to interrupt this process."
+          },
+          {
+            "id": "magic_item_potion_of_speed",
+            "name": "Potion of Speed",
+            "kind": "magic_item",
+            "rarity": "very_rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "haste",
+                  "aftermath": "none"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Speed"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Speed\n\n_Potion, Very Rare_\n\nWhen you drink this potion, you gain the effect of the _Haste_ spell for 1 minute (no Concentration required) without suffering the wave of lethargy that typically occurs when the effect ends.\n\nThis potion's yellow fluid is streaked with black and swirls on its own."
+          },
+          {
+            "id": "magic_item_wand_of_magic_missiles",
+            "name": "Wand of Magic Missiles",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 7
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 1
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "magic_missile",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 1,
+                    "maximum": 3
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1,
+                    "perHigherLevel": 1
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Wand of Magic Missiles"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Magic Missiles\n\n_Wand, Uncommon_\n\nThis wand has 7 charges. While holding it, you can expend no more than 3 charges to cast _Magic Missile_ from it. For 1 charge, you cast the level 1 version of the spell. You can increase the spell's level by 1 for each additional charge you expend.\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          },
+          {
+            "id": "magic_item_wand_of_fireballs",
+            "name": "Wand of Fireballs",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 7
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 1
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "fireball",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 3,
+                    "maximum": 5
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1,
+                    "perHigherLevel": 1
+                  },
+                  "saveDc": {
+                    "kind": "fixed",
+                    "dc": 15
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "attunementRestriction": {
+              "kind": "spellcaster"
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Wand of Fireballs"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Fireballs\n\n_Wand, Rare (Requires Attunement by a Spellcaster)_\n\nThis wand has 7 charges. While holding it, you can expend no more than 3 charges to cast _Fireball_ (save DC 15) from it. For 1 charge, you cast the level 3 version of the spell. You can increase the spell's level by 1 for each additional charge you expend.\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          },
+          {
+            "id": "magic_item_wand_of_lightning_bolts",
+            "name": "Wand of Lightning Bolts",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 7
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 1
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "lightning_bolt",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 3,
+                    "maximum": 5
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1,
+                    "perHigherLevel": 1
+                  },
+                  "saveDc": {
+                    "kind": "fixed",
+                    "dc": 15
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "attunementRestriction": {
+              "kind": "spellcaster"
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Wand of Lightning Bolts"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Lightning Bolts\n\n_Wand, Rare (Requires Attunement by a Spellcaster)_\n\nThis wand has 7 charges. While holding it, you can expend no more than 3 charges to cast _Lightning Bolt_ (save DC 15) from it. For 1 charge, you cast the level 3 version of the spell. You can increase the spell's level by 1 for each additional charge you expend.\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          },
+          {
+            "id": "magic_item_wand_of_fear",
+            "name": "Wand of Fear",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 7
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 1
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "command",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 1,
+                    "maximum": 1
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1
+                  },
+                  "saveDc": {
+                    "kind": "fixed",
+                    "dc": 15
+                  },
+                  "allowedOptions": [
+                    "flee",
+                    "grovel"
+                  ]
+                },
+                {
+                  "spellId": "fear",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 3,
+                    "maximum": 3
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 3
+                  },
+                  "saveDc": {
+                    "kind": "fixed",
+                    "dc": 15
+                  },
+                  "areaOverride": {
+                    "kind": "cone",
+                    "lengthFeet": 60
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Wand of Fear"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Fear\n\n_Wand, Rare (Requires Attunement)_\n\nThis wand has 7 charges.\n\n_Spells._ While holding the wand, you can cast one of the spells (save DC 15) on the following table from it. The table indicates how many charges you must expend to cast the spell.\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>Charge Cost</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>*Command* (flee or grovel only)</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>*Fear* (60-foot Cone)</td>\n      <td>3</td>\n    </tr>\n  </tbody>\n</table>\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          },
+          {
+            "id": "magic_item_staff_of_healing",
+            "name": "Staff of Healing",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 10
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 4
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "cure_wounds",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 1,
+                    "maximum": 4
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1,
+                    "perHigherLevel": 1
+                  }
+                },
+                {
+                  "spellId": "lesser_restoration",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 2,
+                    "maximum": 2
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 2
+                  }
+                },
+                {
+                  "spellId": "mass_cure_wounds",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 5,
+                    "maximum": 5
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 5
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "attunementRestriction": {
+              "kind": "class_list",
+              "classes": [
+                "bard",
+                "cleric",
+                "druid"
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Staff of Healing"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Staff of Healing\n\n_Staff, Rare (Requires Attunement by a Bard, Cleric, or Druid)_\n\nThis staff has 10 charges. While holding the staff, you can cast one of the spells on the following table from it, using your spellcasting ability modifier. The table indicates how many charges you must expend to cast the spell.\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>Charge Cost</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>*Cure Wounds*</td>\n      <td>1 charge per spell level (maximum 4 for a level 4 spell)</td>\n    </tr>\n    <tr>\n      <td>*Lesser Restoration*</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>*Mass Cure Wounds*</td>\n      <td>5</td>\n    </tr>\n  </tbody>\n</table>\n\n_Regaining Charges._ The staff regains 1d6 + 4 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, the staff vanishes in a flash of light, lost forever."
+          },
+          {
             "id": "death_ward",
             "name": "Death Ward",
             "kind": "spell",
@@ -40615,6 +41338,134 @@
               "section": "spells.md#Black Tentacles"
             },
             "rulesExcerpt": "## Spell Descriptions\n#### Black Tentacles\n\n_Level 4 Conjuration (Wizard)_\n\n**Casting Time:** Action\n**Range:** 90 feet\n**Components:** V, S, M (a tentacle)\n**Duration:** Concentration, up to 1 minute\n\nSquirming, ebony tentacles fill a 20-foot square on ground that you can see within range. For the duration, these tentacles turn the ground in that area into Difficult Terrain.\n\nEach creature in that area makes a Strength saving throw. On a failed save, it takes 3d6 Bludgeoning damage, and it has the Restrained condition until the spell ends. A creature also makes that save if it enters the area or ends it turn there. A creature makes that save only once per turn.\n\nA Restrained creature can take an action to make a Strength (Athletics) check against your spell save DC, ending the condition on itself on a success."
+          },
+          {
+            "id": "guardian_of_faith",
+            "name": "Guardian of Faith",
+            "kind": "spell",
+            "mechanics": {
+              "level": 4,
+              "school": "conjuration",
+              "range": {
+                "kind": "point",
+                "feet": 30
+              },
+              "components": {
+                "v": true,
+                "s": false,
+                "m": false
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "hour",
+                  "amount": 8
+                },
+                "earlyEnd": [
+                  {
+                    "kind": "spell_has_dealt_total_damage",
+                    "amount": 60
+                  }
+                ]
+              },
+              "castingTime": {
+                "kind": "action"
+              },
+              "family": "ongoing_effect",
+              "attachment": {
+                "kind": "hole",
+                "holeId": "guardian_of_faith_guardian",
+                "value": {
+                  "kind": "spell_spatial_manifestation",
+                  "manifestation": {
+                    "creatureSize": "large",
+                    "appearance": "spectral_guardian",
+                    "form": "appropriate_for_caster_deity_or_pantheon",
+                    "occupancy": "occupies_its_space",
+                    "durability": "invulnerable",
+                    "motion": "hovers"
+                  },
+                  "placement": {
+                    "kind": "visible_unoccupied_space_within_range",
+                    "chooser": "caster"
+                  }
+                },
+                "label": "Large spectral guardian"
+              },
+              "operations": [
+                {
+                  "trigger": {
+                    "kind": "on_creature_enters_distance_of_spatial_manifestation",
+                    "distanceFeet": 10,
+                    "creatureDispositionFilter": "hostile_to_source"
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "dex",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "damage",
+                      "damageType": "radiant",
+                      "amount": {
+                        "kind": "fixed",
+                        "expr": {
+                          "dice": 0,
+                          "dieSize": 1,
+                          "flat": 20
+                        }
+                      }
+                    },
+                    "onSuccess": {
+                      "kind": "half_damage"
+                    }
+                  },
+                  "usageLimit": {
+                    "kind": "once_per_turn",
+                    "limitGroup": "guardian_of_faith_save"
+                  }
+                },
+                {
+                  "trigger": {
+                    "kind": "on_creature_starts_turn_within_distance_of_spatial_manifestation",
+                    "distanceFeet": 10,
+                    "creatureDispositionFilter": "hostile_to_source"
+                  },
+                  "effect": {
+                    "kind": "save_gate",
+                    "ability": "dex",
+                    "dc": {
+                      "kind": "caster_spell_save_dc"
+                    },
+                    "onFail": {
+                      "kind": "damage",
+                      "damageType": "radiant",
+                      "amount": {
+                        "kind": "fixed",
+                        "expr": {
+                          "dice": 0,
+                          "dieSize": 1,
+                          "flat": 20
+                        }
+                      }
+                    },
+                    "onSuccess": {
+                      "kind": "half_damage"
+                    }
+                  },
+                  "usageLimit": {
+                    "kind": "once_per_turn",
+                    "limitGroup": "guardian_of_faith_save"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "spells.md#Guardian of Faith"
+            },
+            "rulesExcerpt": "## Giant Insect\n#### Guardian of Faith\n\n_Level 4 Conjuration (Cleric)_\n\n**Casting Time:** Action\n**Range:** 30 feet\n**Components:** V\n**Duration:** 8 hours\n\nA Large spectral guardian appears and hovers for the duration in an unoccupied space that you can see within range. The guardian occupies that space and is invulnerable, and it appears in a form appropriate for your deity or pantheon.\n\nAny enemy that moves to a space within 10 feet of the guardian for the first time on a turn or starts its turn there makes a Dexterity saving throw, taking 20 Radiant damage on a failed save or half as much damage on a successful one. The guardian vanishes when it has dealt a total of 60 damage."
           }
         ],
         "statBlocks": [
@@ -41975,7 +42826,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "While Bloodied, the boar has Advantage on attack rolls."
+                  "description": "While Bloodied, the boar has Advantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -42939,7 +43793,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -43675,7 +44532,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -44360,7 +45220,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied."
+                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+                  "effect": {
+                    "kind": "melee_attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -46171,7 +47034,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -47443,7 +48309,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -49579,7 +50448,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -50384,7 +51256,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -50516,7 +51391,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -54624,7 +55502,10 @@
               "traits": [
                 {
                   "name": "Evasion",
-                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition."
+                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated"
+                  }
                 }
               ]
             },
@@ -56661,7 +57542,10 @@
               "traits": [
                 {
                   "name": "Bloodied Frenzy",
-                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws."
+                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+                  "effect": {
+                    "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -63947,7 +64831,10 @@
               "traits": [
                 {
                   "name": "Light Sensitivity",
-                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls."
+                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_disadvantage_in_bright_light"
+                  }
                 }
               ]
             },
@@ -68436,7 +69323,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 },
                 {
                   "name": "Web Walker",
@@ -71298,7 +72188,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -78724,7 +79617,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -79159,7 +80055,11 @@
               "traits": [
                 {
                   "name": "Aura of Authority",
-                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition."
+                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+                  "effect": {
+                    "kind": "emanation_attack_roll_and_saving_throw_advantage",
+                    "radiusFeet": 10
+                  }
                 }
               ]
             },
@@ -79608,11 +80508,22 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The hydra makes as many Bite attacks as it has heads.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ],
+                    "perLivingHead": true
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -79658,11 +80569,22 @@
                 },
                 {
                   "name": "Multiple Heads",
-                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads."
+                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.",
+                  "effect": {
+                    "kind": "multiple_heads",
+                    "heads": 5,
+                    "headDiesAtDamageInTurn": 25,
+                    "headsGrownPerDeadHead": 2,
+                    "growthPreventedByDamageType": "fire",
+                    "hitPointsRegainedOnGrowth": 20
+                  }
                 },
                 {
                   "name": "Reactive Heads",
-                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.",
+                  "effect": {
+                    "kind": "opportunity_attack_reaction_per_head_beyond_first"
+                  }
                 }
               ]
             },
@@ -80545,7 +81467,10 @@
                 },
                 {
                   "name": "Invisibility",
-                  "description": "The stalker has the Invisible condition."
+                  "description": "The stalker has the Invisible condition.",
+                  "effect": {
+                    "kind": "has_invisible_condition"
+                  }
                 }
               ]
             },
@@ -81176,7 +82101,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -83493,7 +84421,10 @@
                 },
                 {
                   "name": "Reactive",
-                  "description": "The marilith can take one Reaction on every turn of combat."
+                  "description": "The marilith can take one Reaction on every turn of combat.",
+                  "effect": {
+                    "kind": "one_reaction_on_every_turn"
+                  }
                 }
               ]
             },
@@ -84661,7 +85592,10 @@
               "traits": [
                 {
                   "name": "Blurred Form",
-                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
+                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+                  }
                 },
                 {
                   "name": "Death Burst",
@@ -90205,7 +91139,10 @@
               "traits": [
                 {
                   "name": "Greater Magic Resistance",
-                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment."
+                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment.",
+                  "effect": {
+                    "kind": "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss"
+                  }
                 },
                 {
                   "name": "Fiendish Restoration",
@@ -92234,7 +93171,10 @@
               "traits": [
                 {
                   "name": "Blood Frenzy",
-                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+                  }
                 },
                 {
                   "name": "Limited Amphibiousness",
@@ -93128,7 +94068,10 @@
                 },
                 {
                   "name": "Sunlight Weakness",
-                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests."
+                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+                  "effect": {
+                    "kind": "d20_test_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -95696,7 +96639,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -103814,7 +104760,10 @@
               "traits": [
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -104517,7 +105466,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -108472,7 +109424,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -108604,7 +109559,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -110157,7 +111115,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -110289,7 +111250,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -112213,7 +113177,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -112345,7 +113312,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -122070,6 +123040,478 @@
               "section": "magic-items.md#Potion of Heroism"
             },
             "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Heroism\n\n_Potion, Rare_\n\nWhen you drink this potion, you gain 10 Temporary Hit Points that last for 1 hour. For the same duration, you are under the effect of the _Bless_ spell (no Concentration required).\n\nThis potion's blue liquid bubbles and steams as if boiling."
+          },
+          {
+            "id": "magic_item_potion_of_growth",
+            "name": "Potion of Growth",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "minute",
+                  "amount": 10
+                }
+              },
+              "effects": [
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "enlarge_reduce",
+                  "modeId": "enlarge"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Growth"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Growth\n\n_Potion, Uncommon_\n\nWhen you drink this potion, you gain the \"enlarge\" effect of the _Enlarge/Reduce_ spell for 10 minutes (no Concentration required).\n\nThe red in the potion's liquid continuously expands from a tiny bead to color the clear liquid around it and then contracts. Shaking the bottle fails to interrupt this process."
+          },
+          {
+            "id": "magic_item_potion_of_diminution",
+            "name": "Potion of Diminution",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "rolled_time",
+                "amount": {
+                  "dice": 1,
+                  "dieSize": 4
+                },
+                "unit": "hour"
+              },
+              "effects": [
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "enlarge_reduce",
+                  "modeId": "reduce"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Diminution"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Diminution\n\n_Potion, Rare_\n\nWhen you drink this potion, you gain the \"reduce\" effect of the _Enlarge/Reduce_ spell for 1d4 hours (no Concentration required).\n\nThe red in the potion's liquid continuously contracts to a tiny bead and then expands to color the clear liquid around it. Shaking the bottle fails to interrupt this process."
+          },
+          {
+            "id": "magic_item_potion_of_speed",
+            "name": "Potion of Speed",
+            "kind": "magic_item",
+            "rarity": "very_rare",
+            "mechanics": {
+              "family": "consumable_effects",
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "recipient": {
+                "kind": "drink_or_administer",
+                "administerRangeFeet": 5,
+                "requirement": "swallow"
+              },
+              "duration": {
+                "kind": "timed",
+                "value": {
+                  "unit": "minute",
+                  "amount": 1
+                }
+              },
+              "effects": [
+                {
+                  "kind": "effect_of_spell",
+                  "spellId": "haste",
+                  "aftermath": "none"
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "permanent_on_empty"
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Potion of Speed"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Potion of Speed\n\n_Potion, Very Rare_\n\nWhen you drink this potion, you gain the effect of the _Haste_ spell for 1 minute (no Concentration required) without suffering the wave of lethargy that typically occurs when the effect ends.\n\nThis potion's yellow fluid is streaked with black and swirls on its own."
+          },
+          {
+            "id": "magic_item_wand_of_magic_missiles",
+            "name": "Wand of Magic Missiles",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 7
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 1
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "magic_missile",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 1,
+                    "maximum": 3
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1,
+                    "perHigherLevel": 1
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Wand of Magic Missiles"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Magic Missiles\n\n_Wand, Uncommon_\n\nThis wand has 7 charges. While holding it, you can expend no more than 3 charges to cast _Magic Missile_ from it. For 1 charge, you cast the level 1 version of the spell. You can increase the spell's level by 1 for each additional charge you expend.\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          },
+          {
+            "id": "magic_item_wand_of_fireballs",
+            "name": "Wand of Fireballs",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 7
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 1
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "fireball",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 3,
+                    "maximum": 5
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1,
+                    "perHigherLevel": 1
+                  },
+                  "saveDc": {
+                    "kind": "fixed",
+                    "dc": 15
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "attunementRestriction": {
+              "kind": "spellcaster"
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Wand of Fireballs"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Fireballs\n\n_Wand, Rare (Requires Attunement by a Spellcaster)_\n\nThis wand has 7 charges. While holding it, you can expend no more than 3 charges to cast _Fireball_ (save DC 15) from it. For 1 charge, you cast the level 3 version of the spell. You can increase the spell's level by 1 for each additional charge you expend.\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          },
+          {
+            "id": "magic_item_wand_of_lightning_bolts",
+            "name": "Wand of Lightning Bolts",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 7
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 1
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "lightning_bolt",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 3,
+                    "maximum": 5
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1,
+                    "perHigherLevel": 1
+                  },
+                  "saveDc": {
+                    "kind": "fixed",
+                    "dc": 15
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "attunementRestriction": {
+              "kind": "spellcaster"
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Wand of Lightning Bolts"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Lightning Bolts\n\n_Wand, Rare (Requires Attunement by a Spellcaster)_\n\nThis wand has 7 charges. While holding it, you can expend no more than 3 charges to cast _Lightning Bolt_ (save DC 15) from it. For 1 charge, you cast the level 3 version of the spell. You can increase the spell's level by 1 for each additional charge you expend.\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          },
+          {
+            "id": "magic_item_wand_of_fear",
+            "name": "Wand of Fear",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 7
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 1
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "command",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 1,
+                    "maximum": 1
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1
+                  },
+                  "saveDc": {
+                    "kind": "fixed",
+                    "dc": 15
+                  },
+                  "allowedOptions": [
+                    "flee",
+                    "grovel"
+                  ]
+                },
+                {
+                  "spellId": "fear",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 3,
+                    "maximum": 3
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 3
+                  },
+                  "saveDc": {
+                    "kind": "fixed",
+                    "dc": 15
+                  },
+                  "areaOverride": {
+                    "kind": "cone",
+                    "lengthFeet": 60
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Wand of Fear"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Fear\n\n_Wand, Rare (Requires Attunement)_\n\nThis wand has 7 charges.\n\n_Spells._ While holding the wand, you can cast one of the spells (save DC 15) on the following table from it. The table indicates how many charges you must expend to cast the spell.\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>Charge Cost</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>*Command* (flee or grovel only)</td>\n      <td>1</td>\n    </tr>\n    <tr>\n      <td>*Fear* (60-foot Cone)</td>\n      <td>3</td>\n    </tr>\n  </tbody>\n</table>\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          },
+          {
+            "id": "magic_item_staff_of_healing",
+            "name": "Staff of Healing",
+            "kind": "magic_item",
+            "rarity": "rare",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 10
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 4
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "cure_wounds",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 1,
+                    "maximum": 4
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1,
+                    "perHigherLevel": 1
+                  }
+                },
+                {
+                  "spellId": "lesser_restoration",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 2,
+                    "maximum": 2
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 2
+                  }
+                },
+                {
+                  "spellId": "mass_cure_wounds",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 5,
+                    "maximum": 5
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 5
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": true,
+            "attunementRestriction": {
+              "kind": "class_list",
+              "classes": [
+                "bard",
+                "cleric",
+                "druid"
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Staff of Healing"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Staff of Healing\n\n_Staff, Rare (Requires Attunement by a Bard, Cleric, or Druid)_\n\nThis staff has 10 charges. While holding the staff, you can cast one of the spells on the following table from it, using your spellcasting ability modifier. The table indicates how many charges you must expend to cast the spell.\n\n<table>\n  <thead>\n    <tr>\n      <th>Spell</th>\n      <th>Charge Cost</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>*Cure Wounds*</td>\n      <td>1 charge per spell level (maximum 4 for a level 4 spell)</td>\n    </tr>\n    <tr>\n      <td>*Lesser Restoration*</td>\n      <td>2</td>\n    </tr>\n    <tr>\n      <td>*Mass Cure Wounds*</td>\n      <td>5</td>\n    </tr>\n  </tbody>\n</table>\n\n_Regaining Charges._ The staff regains 1d6 + 4 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, the staff vanishes in a flash of light, lost forever."
           }
         ],
         "statBlocks": [
@@ -124016,6 +125458,83 @@
               "targetKind": "unit",
               "targetId": "bless",
               "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[73].mechanics.effects[0].spellId",
+              "targetKind": "unit",
+              "targetId": "enlarge_reduce",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[74].mechanics.effects[0].spellId",
+              "targetKind": "unit",
+              "targetId": "enlarge_reduce",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[75].mechanics.effects[0].spellId",
+              "targetKind": "unit",
+              "targetId": "haste",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[76].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "magic_missile",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[77].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "fireball",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[78].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "lightning_bolt",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[79].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "command",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[79].mechanics.castings[1].spellId",
+              "targetKind": "unit",
+              "targetId": "fear",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[80].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "cure_wounds",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[80].mechanics.castings[1].spellId",
+              "targetKind": "unit",
+              "targetId": "lesser_restoration",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[80].mechanics.castings[2].spellId",
+              "targetKind": "unit",
+              "targetId": "mass_cure_wounds",
+              "relation": "spell-reference"
             }
           ]
         },
@@ -125834,6 +127353,83 @@
               "targetKind": "unit",
               "targetId": "bless",
               "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[73].mechanics.effects[0].spellId",
+              "targetKind": "unit",
+              "targetId": "enlarge_reduce",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[74].mechanics.effects[0].spellId",
+              "targetKind": "unit",
+              "targetId": "enlarge_reduce",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[75].mechanics.effects[0].spellId",
+              "targetKind": "unit",
+              "targetId": "haste",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[76].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "magic_missile",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[77].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "fireball",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[78].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "lightning_bolt",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[79].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "command",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[79].mechanics.castings[1].spellId",
+              "targetKind": "unit",
+              "targetId": "fear",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[80].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "cure_wounds",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[80].mechanics.castings[1].spellId",
+              "targetKind": "unit",
+              "targetId": "lesser_restoration",
+              "relation": "spell-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[80].mechanics.castings[2].spellId",
+              "targetKind": "unit",
+              "targetId": "mass_cure_wounds",
+              "relation": "spell-reference"
             }
           ]
         }
@@ -127510,6 +129106,228 @@
         "kind": "srd-5.2.1-surface-catalog",
         "units": [
           {
+            "id": "magic_item_wand_of_magic_missiles",
+            "name": "Wand of Magic Missiles",
+            "kind": "magic_item",
+            "rarity": "uncommon",
+            "mechanics": {
+              "family": "spellcasting_charge_pool",
+              "pool": {
+                "kind": "charge_pool",
+                "poolId": "charges",
+                "cap": {
+                  "kind": "fixed",
+                  "uses": 7
+                },
+                "recharge": {
+                  "kind": "dawn",
+                  "regain": {
+                    "kind": "fixed",
+                    "expr": {
+                      "dice": 1,
+                      "dieSize": 6,
+                      "flat": 1
+                    }
+                  }
+                }
+              },
+              "castings": [
+                {
+                  "spellId": "magic_missile",
+                  "condition": {
+                    "kind": "holding_item"
+                  },
+                  "castLevels": {
+                    "minimum": 1,
+                    "maximum": 3
+                  },
+                  "chargeCost": {
+                    "atMinimumLevel": 1,
+                    "perHigherLevel": 1
+                  }
+                }
+              ]
+            },
+            "destruction": {
+              "kind": "last_charge_roll",
+              "die": 20,
+              "destroyOn": 1
+            },
+            "requiresAttunement": false,
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "magic-items.md#Wand of Magic Missiles"
+            },
+            "rulesExcerpt": "# Magic Items\n## Magic Items A–Z\n### Actions\n#### Wand of Magic Missiles\n\n_Wand, Uncommon_\n\nThis wand has 7 charges. While holding it, you can expend no more than 3 charges to cast _Magic Missile_ from it. For 1 charge, you cast the level 1 version of the spell. You can increase the spell's level by 1 for each additional charge you expend.\n\n_Regaining Charges._ The wand regains 1d6 + 1 expended charges daily at dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand crumbles into ashes and is destroyed."
+          }
+        ],
+        "statBlocks": [
+          {
+            "id": "stat_block_allosaurus",
+            "kind": "statBlock",
+            "name": "Allosaurus",
+            "challengeRating": 2,
+            "statBlock": {
+              "size": "large",
+              "creatureType": "beast",
+              "creatureTypeTags": [
+                "dinosaur"
+              ],
+              "alignment": "unaligned",
+              "ac": {
+                "value": {
+                  "kind": "literal",
+                  "value": 13
+                }
+              },
+              "hp": {
+                "kind": "literal",
+                "value": 51
+              },
+              "speeds": [
+                {
+                  "kind": "walk",
+                  "feet": {
+                    "kind": "literal",
+                    "value": 60
+                  }
+                }
+              ],
+              "abilityScores": {
+                "str": 19,
+                "dex": 13,
+                "con": 17,
+                "int": 2,
+                "wis": 12,
+                "cha": 5
+              },
+              "initiative": {
+                "modifier": 1,
+                "score": 11
+              },
+              "savingThrowModifiers": [
+                {
+                  "ability": "str",
+                  "modifier": 4
+                },
+                {
+                  "ability": "dex",
+                  "modifier": 1
+                },
+                {
+                  "ability": "con",
+                  "modifier": 3
+                },
+                {
+                  "ability": "int",
+                  "modifier": -4
+                },
+                {
+                  "ability": "wis",
+                  "modifier": 1
+                },
+                {
+                  "ability": "cha",
+                  "modifier": -3
+                }
+              ],
+              "skillModifiers": [
+                {
+                  "skill": "perception",
+                  "modifier": 5
+                }
+              ],
+              "passivePerception": 15,
+              "communication": {
+                "kind": "none"
+              },
+              "actions": [
+                {
+                  "kind": "executable",
+                  "procedureOrdinal": 1,
+                  "procedure": {
+                    "kind": "attack_roll",
+                    "attackAbility": "str",
+                    "attackBonus": {
+                      "kind": "literal",
+                      "value": 6
+                    },
+                    "reachFeet": 5,
+                    "onHit": [
+                      {
+                        "kind": "damage",
+                        "damageType": "piercing",
+                        "amount": {
+                          "kind": "fixed",
+                          "expr": {
+                            "dice": 2,
+                            "dieSize": 10,
+                            "flat": 4
+                          },
+                          "static": 15
+                        }
+                      }
+                    ],
+                    "attackType": "melee",
+                    "name": "Bite"
+                  },
+                  "resourceRefs": {
+                    "kind": "none"
+                  }
+                },
+                {
+                  "kind": "textOnly",
+                  "procedureOrdinal": 2,
+                  "name": "Claws",
+                  "description": "*Melee Attack Roll:* +6, reach 5 ft. *Hit:* 8 (1d8 + 4) Slashing damage. If the target is a Large or smaller creature and the allosaurus moved 30+ feet straight toward it immediately before the hit, the target has the Prone condition, and the allosaurus can make one Bite attack against it.",
+                  "reason": "unsupported_action_shape",
+                  "resourceRefs": {
+                    "kind": "none"
+                  }
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "animals.md:3-71"
+            },
+            "rulesExcerpt": "## Allosaurus\n\n_Large Beast (Dinosaur), Unaligned_\n\n**AC** 13 **Initiative** +1 (11) <br>\n**HP** 51 (6d10 + 18) <br>\n**Speed** 60 ft. <br>\n\n<table>\n  <thead>\n    <tr>\n      <th></th>\n      <th></th>\n      <th>MOD</th>\n      <th>SAVE</th>\n      <th></th>\n      <th></th>\n      <th>MOD</th>\n      <th>SAVE</th>\n      <th></th>\n      <th></th>\n      <th>MOD</th>\n      <th>SAVE</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><strong>STR</strong></td>\n      <td>19</td>\n      <td>+4</td>\n      <td>+4</td>\n      <td><strong>DEX</strong></td>\n      <td>13</td>\n      <td>+1</td>\n      <td>+1</td>\n      <td><strong>CON</strong></td>\n      <td>17</td>\n      <td>+3</td>\n      <td>+3</td>\n    </tr>\n    <tr>\n      <td><strong>INT</strong></td>\n      <td>2</td>\n      <td>−4</td>\n      <td>−4</td>\n      <td><strong>WIS</strong></td>\n      <td>12</td>\n      <td>+1</td>\n      <td>+1</td>\n      <td><strong>CHA</strong></td>\n      <td>5</td>\n      <td>−3</td>\n      <td>−3</td>\n    </tr>\n  </tbody>\n</table>\n\n**Skills** Perception +5<br>\n**Senses** Passive Perception 15<br>\n**Languages** None<br>\n**CR** 2 (XP 450; PB +2)\n\n### Actions\n\n<hr>\n\n**_Bite._** _Melee Attack Roll:_ +6, reach 5 ft. _Hit:_ 15 (2d10 + 4) Piercing damage.\n\n**_Claws._** _Melee Attack Roll:_ +6, reach 5 ft. _Hit:_ 8 (1d8 + 4) Slashing damage. If the target is a Large or smaller creature and the allosaurus moved 30+ feet straight toward it immediately before the hit, the target has the Prone condition, and the allosaurus can make one Bite attack against it."
+          }
+        ]
+      },
+      "name": "canonical dependency role: unit.mechanics.castings[].spellId",
+      "expected": {
+        "production": {
+          "tag": "rejected",
+          "issues": [
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "magic_missile",
+              "relation": "spell-reference"
+            }
+          ]
+        },
+        "independent": {
+          "tag": "rejected",
+          "issues": [
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[0].mechanics.castings[0].spellId",
+              "targetKind": "unit",
+              "targetId": "magic_missile",
+              "relation": "spell-reference"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "input": {
+        "kind": "srd-5.2.1-surface-catalog",
+        "units": [
+          {
             "id": "barbarian_brutal_strike",
             "name": "Brutal Strike",
             "kind": "class_feature",
@@ -129155,7 +130973,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "While Bloodied, the boar has Advantage on attack rolls."
+                  "description": "While Bloodied, the boar has Advantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -129983,7 +131804,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -130719,7 +132543,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -131264,7 +133091,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied."
+                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+                  "effect": {
+                    "kind": "melee_attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -133075,7 +134905,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -134347,7 +136180,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -136741,7 +138577,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -140441,7 +142280,10 @@
               "traits": [
                 {
                   "name": "Evasion",
-                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition."
+                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated"
+                  }
                 }
               ]
             },
@@ -142478,7 +144320,10 @@
               "traits": [
                 {
                   "name": "Bloodied Frenzy",
-                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws."
+                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+                  "effect": {
+                    "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -149764,7 +151609,10 @@
               "traits": [
                 {
                   "name": "Light Sensitivity",
-                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls."
+                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_disadvantage_in_bright_light"
+                  }
                 }
               ]
             },
@@ -154253,7 +156101,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 },
                 {
                   "name": "Web Walker",
@@ -157115,7 +158966,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -164541,7 +166395,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -164976,7 +166833,11 @@
               "traits": [
                 {
                   "name": "Aura of Authority",
-                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition."
+                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+                  "effect": {
+                    "kind": "emanation_attack_roll_and_saving_throw_advantage",
+                    "radiusFeet": 10
+                  }
                 }
               ]
             },
@@ -165425,11 +167286,22 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The hydra makes as many Bite attacks as it has heads.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ],
+                    "perLivingHead": true
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -165475,11 +167347,22 @@
                 },
                 {
                   "name": "Multiple Heads",
-                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads."
+                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.",
+                  "effect": {
+                    "kind": "multiple_heads",
+                    "heads": 5,
+                    "headDiesAtDamageInTurn": 25,
+                    "headsGrownPerDeadHead": 2,
+                    "growthPreventedByDamageType": "fire",
+                    "hitPointsRegainedOnGrowth": 20
+                  }
                 },
                 {
                   "name": "Reactive Heads",
-                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.",
+                  "effect": {
+                    "kind": "opportunity_attack_reaction_per_head_beyond_first"
+                  }
                 }
               ]
             },
@@ -166362,7 +168245,10 @@
                 },
                 {
                   "name": "Invisibility",
-                  "description": "The stalker has the Invisible condition."
+                  "description": "The stalker has the Invisible condition.",
+                  "effect": {
+                    "kind": "has_invisible_condition"
+                  }
                 }
               ]
             },
@@ -166993,7 +168879,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -169310,7 +171199,10 @@
                 },
                 {
                   "name": "Reactive",
-                  "description": "The marilith can take one Reaction on every turn of combat."
+                  "description": "The marilith can take one Reaction on every turn of combat.",
+                  "effect": {
+                    "kind": "one_reaction_on_every_turn"
+                  }
                 }
               ]
             },
@@ -170478,7 +172370,10 @@
               "traits": [
                 {
                   "name": "Blurred Form",
-                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
+                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+                  }
                 },
                 {
                   "name": "Death Burst",
@@ -176022,7 +177917,10 @@
               "traits": [
                 {
                   "name": "Greater Magic Resistance",
-                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment."
+                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment.",
+                  "effect": {
+                    "kind": "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss"
+                  }
                 },
                 {
                   "name": "Fiendish Restoration",
@@ -178051,7 +179949,10 @@
               "traits": [
                 {
                   "name": "Blood Frenzy",
-                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+                  }
                 },
                 {
                   "name": "Limited Amphibiousness",
@@ -178945,7 +180846,10 @@
                 },
                 {
                   "name": "Sunlight Weakness",
-                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests."
+                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+                  "effect": {
+                    "kind": "d20_test_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -181513,7 +183417,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -189631,7 +191538,10 @@
               "traits": [
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -190334,7 +192244,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -192628,7 +194541,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "While Bloodied, the boar has Advantage on attack rolls."
+                  "description": "While Bloodied, the boar has Advantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -193592,7 +195508,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -194328,7 +196247,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -195013,7 +196935,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied."
+                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+                  "effect": {
+                    "kind": "melee_attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -196824,7 +198749,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -198096,7 +200024,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -200232,7 +202163,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -201037,7 +202971,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -201169,7 +203106,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -205277,7 +207217,10 @@
               "traits": [
                 {
                   "name": "Evasion",
-                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition."
+                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated"
+                  }
                 }
               ]
             },
@@ -207314,7 +209257,10 @@
               "traits": [
                 {
                   "name": "Bloodied Frenzy",
-                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws."
+                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+                  "effect": {
+                    "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -214600,7 +216546,10 @@
               "traits": [
                 {
                   "name": "Light Sensitivity",
-                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls."
+                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_disadvantage_in_bright_light"
+                  }
                 }
               ]
             },
@@ -219089,7 +221038,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 },
                 {
                   "name": "Web Walker",
@@ -221951,7 +223903,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -229377,7 +231332,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -229812,7 +231770,11 @@
               "traits": [
                 {
                   "name": "Aura of Authority",
-                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition."
+                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+                  "effect": {
+                    "kind": "emanation_attack_roll_and_saving_throw_advantage",
+                    "radiusFeet": 10
+                  }
                 }
               ]
             },
@@ -230261,11 +232223,22 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The hydra makes as many Bite attacks as it has heads.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ],
+                    "perLivingHead": true
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -230311,11 +232284,22 @@
                 },
                 {
                   "name": "Multiple Heads",
-                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads."
+                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.",
+                  "effect": {
+                    "kind": "multiple_heads",
+                    "heads": 5,
+                    "headDiesAtDamageInTurn": 25,
+                    "headsGrownPerDeadHead": 2,
+                    "growthPreventedByDamageType": "fire",
+                    "hitPointsRegainedOnGrowth": 20
+                  }
                 },
                 {
                   "name": "Reactive Heads",
-                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.",
+                  "effect": {
+                    "kind": "opportunity_attack_reaction_per_head_beyond_first"
+                  }
                 }
               ]
             },
@@ -231198,7 +233182,10 @@
                 },
                 {
                   "name": "Invisibility",
-                  "description": "The stalker has the Invisible condition."
+                  "description": "The stalker has the Invisible condition.",
+                  "effect": {
+                    "kind": "has_invisible_condition"
+                  }
                 }
               ]
             },
@@ -231829,7 +233816,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -234146,7 +236136,10 @@
                 },
                 {
                   "name": "Reactive",
-                  "description": "The marilith can take one Reaction on every turn of combat."
+                  "description": "The marilith can take one Reaction on every turn of combat.",
+                  "effect": {
+                    "kind": "one_reaction_on_every_turn"
+                  }
                 }
               ]
             },
@@ -235314,7 +237307,10 @@
               "traits": [
                 {
                   "name": "Blurred Form",
-                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
+                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+                  }
                 },
                 {
                   "name": "Death Burst",
@@ -240858,7 +242854,10 @@
               "traits": [
                 {
                   "name": "Greater Magic Resistance",
-                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment."
+                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment.",
+                  "effect": {
+                    "kind": "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss"
+                  }
                 },
                 {
                   "name": "Fiendish Restoration",
@@ -242887,7 +244886,10 @@
               "traits": [
                 {
                   "name": "Blood Frenzy",
-                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+                  }
                 },
                 {
                   "name": "Limited Amphibiousness",
@@ -243781,7 +245783,10 @@
                 },
                 {
                   "name": "Sunlight Weakness",
-                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests."
+                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+                  "effect": {
+                    "kind": "d20_test_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -246349,7 +248354,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -254467,7 +256475,10 @@
               "traits": [
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -255170,7 +257181,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -258539,7 +260553,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "While Bloodied, the boar has Advantage on attack rolls."
+                  "description": "While Bloodied, the boar has Advantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -259503,7 +261520,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -260239,7 +262259,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -260924,7 +262947,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied."
+                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+                  "effect": {
+                    "kind": "melee_attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -262735,7 +264761,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -264007,7 +266036,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -266143,7 +268175,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -266948,7 +268983,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -267080,7 +269118,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -271188,7 +273229,10 @@
               "traits": [
                 {
                   "name": "Evasion",
-                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition."
+                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated"
+                  }
                 }
               ]
             },
@@ -273225,7 +275269,10 @@
               "traits": [
                 {
                   "name": "Bloodied Frenzy",
-                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws."
+                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+                  "effect": {
+                    "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -280511,7 +282558,10 @@
               "traits": [
                 {
                   "name": "Light Sensitivity",
-                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls."
+                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_disadvantage_in_bright_light"
+                  }
                 }
               ]
             },
@@ -285000,7 +287050,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 },
                 {
                   "name": "Web Walker",
@@ -287862,7 +289915,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -295288,7 +297344,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -295723,7 +297782,11 @@
               "traits": [
                 {
                   "name": "Aura of Authority",
-                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition."
+                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+                  "effect": {
+                    "kind": "emanation_attack_roll_and_saving_throw_advantage",
+                    "radiusFeet": 10
+                  }
                 }
               ]
             },
@@ -296172,11 +298235,22 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The hydra makes as many Bite attacks as it has heads.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ],
+                    "perLivingHead": true
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -296222,11 +298296,22 @@
                 },
                 {
                   "name": "Multiple Heads",
-                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads."
+                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.",
+                  "effect": {
+                    "kind": "multiple_heads",
+                    "heads": 5,
+                    "headDiesAtDamageInTurn": 25,
+                    "headsGrownPerDeadHead": 2,
+                    "growthPreventedByDamageType": "fire",
+                    "hitPointsRegainedOnGrowth": 20
+                  }
                 },
                 {
                   "name": "Reactive Heads",
-                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.",
+                  "effect": {
+                    "kind": "opportunity_attack_reaction_per_head_beyond_first"
+                  }
                 }
               ]
             },
@@ -297109,7 +299194,10 @@
                 },
                 {
                   "name": "Invisibility",
-                  "description": "The stalker has the Invisible condition."
+                  "description": "The stalker has the Invisible condition.",
+                  "effect": {
+                    "kind": "has_invisible_condition"
+                  }
                 }
               ]
             },
@@ -297740,7 +299828,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -300057,7 +302148,10 @@
                 },
                 {
                   "name": "Reactive",
-                  "description": "The marilith can take one Reaction on every turn of combat."
+                  "description": "The marilith can take one Reaction on every turn of combat.",
+                  "effect": {
+                    "kind": "one_reaction_on_every_turn"
+                  }
                 }
               ]
             },
@@ -301225,7 +303319,10 @@
               "traits": [
                 {
                   "name": "Blurred Form",
-                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
+                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+                  }
                 },
                 {
                   "name": "Death Burst",
@@ -306769,7 +308866,10 @@
               "traits": [
                 {
                   "name": "Greater Magic Resistance",
-                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment."
+                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment.",
+                  "effect": {
+                    "kind": "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss"
+                  }
                 },
                 {
                   "name": "Fiendish Restoration",
@@ -308798,7 +310898,10 @@
               "traits": [
                 {
                   "name": "Blood Frenzy",
-                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+                  }
                 },
                 {
                   "name": "Limited Amphibiousness",
@@ -309692,7 +311795,10 @@
                 },
                 {
                   "name": "Sunlight Weakness",
-                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests."
+                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+                  "effect": {
+                    "kind": "d20_test_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -312072,7 +314178,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -320190,7 +322299,10 @@
               "traits": [
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -320893,7 +323005,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },

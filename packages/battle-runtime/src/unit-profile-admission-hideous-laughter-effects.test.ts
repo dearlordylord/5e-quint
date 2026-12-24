@@ -378,6 +378,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
       state: cast.state,
       target: laughed,
       damageAmount: 0,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: spellCasterId,
       saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
@@ -402,6 +403,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
       state: cast.state,
       target: laughed,
       damageAmount: 1,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: spellCasterId,
       saveGatedConditionDamageRepeatSave: {
@@ -1108,6 +1110,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
       state,
       target: requireCombatant(state, spellTargetId),
       damageAmount: 1,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       saveGatedConditionDamageRepeatSave: {
         kind: "repeatSave",
@@ -1154,6 +1157,7 @@ describe("QMBT14 deterministic Hideous Laughter effects admission", () => {
       state,
       target: requireCombatant(state, spellTargetId),
       damageAmount: 1,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       saveGatedConditionDamageRepeatSave: {
         kind: "repeatSave",

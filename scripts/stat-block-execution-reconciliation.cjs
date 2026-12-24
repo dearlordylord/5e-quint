@@ -120,6 +120,42 @@ const semanticFamiliesByPressureOwner = new Map([
     "stat-block.trait.saving-throw-mode",
   ],
   [
+    "battle-runtime Stat Block trait state roll mode",
+    "stat-block.trait.state-roll-mode",
+  ],
+  [
+    "battle-runtime Stat Block trait Emanation aura",
+    "stat-block.trait.emanation-aura",
+  ],
+  [
+    "battle-runtime Stat Block trait unprovoking movement",
+    "stat-block.trait.unprovoking-movement",
+  ],
+  [
+    "battle-runtime Stat Block trait Reaction on every turn",
+    "stat-block.trait.reaction-on-every-turn",
+  ],
+  [
+    "battle-runtime Stat Block trait save damage replacement",
+    "stat-block.trait.save-damage-replacement",
+  ],
+  [
+    "battle-runtime Stat Block trait constant condition",
+    "stat-block.trait.constant-condition",
+  ],
+  [
+    "battle-runtime Stat Block trait automatic magic defense",
+    "stat-block.trait.automatic-magic-defense",
+  ],
+  [
+    "battle-runtime Stat Block trait multiple heads",
+    "stat-block.trait.multiple-heads",
+  ],
+  [
+    "battle-runtime Stat Block trait Opportunity Attack Reactions",
+    "stat-block.trait.opportunity-attack-reaction-per-head",
+  ],
+  [
     "battle-runtime Stat Block trait failed-saving-throw success",
     "stat-block.trait.failed-saving-throw-success",
   ],
@@ -209,6 +245,76 @@ const semanticFamilyDefinitions = [
     state: "executable",
     formalEvidenceState: "covered",
     obligationId: "BATTLE.SAVING_THROW.MODIFIER_COLLECTOR",
+  },
+  // Every one of these traits changes attack rolls. Bloodied Frenzy's saving
+  // throws, and Sunlight Weakness's, go through the collector of the family
+  // above; Sunlight Sensitivity's ability checks through their own.
+  {
+    id: "stat-block.trait.state-roll-mode",
+    title:
+      "Stat Block trait roll modes a creature's own state or the light it is in decides",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.ATTACK.ROLL_MODE_COLLECTOR",
+  },
+  {
+    id: "stat-block.trait.emanation-aura",
+    title: "Stat Block trait Emanation aura that gives Advantage on rolls",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE",
+  },
+  {
+    id: "stat-block.trait.unprovoking-movement",
+    title: "Stat Block trait movement that provokes no Opportunity Attacks",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.UNPROVOKING_MOVEMENT",
+  },
+  {
+    id: "stat-block.trait.reaction-on-every-turn",
+    title: "Stat Block trait that gives one Reaction on every turn",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.REACTION_ON_EVERY_TURN",
+  },
+  {
+    id: "stat-block.trait.save-damage-replacement",
+    title:
+      "Stat Block trait that replaces what a half-damage saving throw leaves",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.DAMAGE.SAVE_DAMAGE_REPLACEMENT",
+  },
+  {
+    id: "stat-block.trait.constant-condition",
+    title: "Stat Block trait that says the creature has a condition",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.CONSTANT_CONDITION",
+  },
+  {
+    id: "stat-block.trait.automatic-magic-defense",
+    title:
+      "Stat Block trait that decides magical saving throws and spell attack rolls without a roll",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.AUTOMATIC_MAGIC_DEFENSE",
+  },
+  {
+    id: "stat-block.trait.multiple-heads",
+    title: "Stat Block trait that has the creature's heads die and grow back",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.MULTIPLE_HEADS",
+  },
+  {
+    id: "stat-block.trait.opportunity-attack-reaction-per-head",
+    title:
+      "Stat Block trait that gives a Reaction for Opportunity Attacks per extra head",
+    state: "executable",
+    formalEvidenceState: "covered",
+    obligationId: "BATTLE.STAT_BLOCK.OPPORTUNITY_ATTACK_REACTION_PER_HEAD",
   },
   // The trait is a choice on the creature's own saving throws, which every
   // saving throw asks for, so no Stat Block profile owns it.
@@ -515,7 +621,7 @@ function buildReconciliation(pressure, requirePopulatedFamilies = true) {
   if (
     pressure.kind !== "statBlockProcedurePressureReport" ||
     pressure.recordCount !== 330 ||
-    pressure.occurrenceCount !== 2645
+    pressure.occurrenceCount !== 2646
   ) {
     fail("#350 pressure inventory denominator or kind changed.");
   }
@@ -1157,7 +1263,7 @@ async function runSelfTest() {
   const pressure = {
     kind: "statBlockProcedurePressureReport",
     recordCount: 330,
-    occurrenceCount: 2645,
+    occurrenceCount: 2646,
     dispositionCounts: {
       executable: 1,
       missingOwner: 1,
@@ -1172,14 +1278,14 @@ async function runSelfTest() {
   };
   pressure.occurrences = [
     ...occurrences,
-    ...Array.from({ length: 2642 }, (_, index) => ({
+    ...Array.from({ length: 2643 }, (_, index) => ({
       rowId: `synthetic-padding-${index}`,
       kind: "procedure",
       disposition: { kind: "textOnly" },
       witness: { recordOrdinal: 4 },
     })),
   ];
-  pressure.dispositionCounts.textOnly = 2643;
+  pressure.dispositionCounts.textOnly = 2644;
   assertThrowsWith(
     "superseded pressure denominator",
     () => buildReconciliation({ ...pressure, occurrenceCount: 2602 }, false),
@@ -1190,7 +1296,7 @@ async function runSelfTest() {
     reconciliation.assignments.find(
       ({ rowId }) => rowId === "synthetic-missing",
     ).familyId !== "stat-block.spell-invocation.unrestricted" ||
-    reconciliation.stateCounts.textOnly !== 2643
+    reconciliation.stateCounts.textOnly !== 2644
   ) {
     fail("Synthetic reconciliation did not preserve exact membership.");
   }

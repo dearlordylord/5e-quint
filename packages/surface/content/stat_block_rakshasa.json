@@ -233,6 +233,9 @@
     "traits": [
       {
         "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment.",
+        "effect": {
+          "kind": "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss"
+        },
         "name": "Greater Magic Resistance"
       },
       {

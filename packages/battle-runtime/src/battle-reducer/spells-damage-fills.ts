@@ -26,7 +26,10 @@ import { attackRollOngoingFeatureActivations } from "./attack-roll.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_POSITIVE_EFFECTS
 
-import { combatantConditions } from "./combatant-conditions.ts";
+import {
+  applySaveDamageResult,
+  halfDamageSaveResult,
+} from "./save-damage-result.ts";
 import { stagedSaveConditionTargetAutomaticallySucceeds } from "./staged-save-condition-target-facts.ts";
 import { d20RollModifierHoleField } from "./d20-roll-modifier-terms.ts";
 import {
@@ -50,13 +53,17 @@ import {
   type RolledDiceGroup,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import {
   type Condition,
   type DieRollResult,
   type ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
-import type { Ability, DamageType, DiceExpr } from "@dnd/surface/surface/types";
+import type {
+  Ability,
+  DamageType,
+  DcSource,
+  DiceExpr,
+} from "@dnd/surface/surface/types";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
   scalarBuffTemporaryHitPointsExpression,
@@ -71,7 +78,8 @@ import {
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   damageAmountByTypeEntriesToMap,
-  damageAmountByTypeAfterTargetAdjustments,
+  damageTakenByTarget,
+  type DamageTaken,
   damageAmountByTypeMapEntries,
   damageByTypeWithCurseDamage,
   type SpellDamageReductionConsumption,
@@ -136,7 +144,10 @@ import {
   type SupportedDamageSpellInvocation,
   validateRolledDiceFillForDiceExpr,
 } from "../battle-state-execution.ts";
-import type { SpellRuleExecutionFacts } from "../procedure-execution/spell-rule-facts.ts";
+import {
+  castingSaveDc,
+  type SpellRuleExecutionFacts,
+} from "../procedure-execution/spell-rule-facts.ts";
 import {
   ATTACK_ROLL_HOLE_ID,
   ATTACK_ROLL_HOLE_INSTANCE,
@@ -146,10 +157,6 @@ import {
   EMPOWERED_SPELL_REROLL_UNSUPPORTED_DAMAGE_ROLL_OWNER_MESSAGE,
 } from "./spell-reroll-issues.ts";
 import { spellDamageRollOptionsUnsupportedIssue } from "./spell-damage-roll-ability-modifier.ts";
-import {
-  characterUnitProcedureBindings,
-  type UnitFeatureProcedureExecution,
-} from "../character-execution-queries.ts";
 import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import {
   MINOR_WONDER_ACTIVE_ONE_MINUTE_EFFECT_COUNT_HOLE_ID,
@@ -1312,6 +1319,20 @@ function spellSaveAutomaticSuccessTargets(
     : metamagicTargets;
 }
 
+/** The DC of a casting's save, which a magic item may print for its spell. */
+function spellSavingThrowDc(
+  invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
+): DcSource {
+  return castingSaveDc(
+    invocation.spellRuleFacts.castingSource,
+    invocation.procedure === "attackBurstSaveDamage"
+      ? invocation.burst.dc
+      : invocation.procedure === "rollModifier"
+        ? (invocation.saveGate?.dc ?? { kind: "caster_spell_save_dc" })
+        : invocation.dc,
+  );
+}
+
 export function spellSavingThrowOutcomeHole(
   state: BattleState,
   actorId: CombatantId,
@@ -1417,12 +1438,7 @@ export function spellSavingThrowOutcomeHole(
         }
       : {}),
     ability,
-    dc:
-      invocation.procedure === "attackBurstSaveDamage"
-        ? invocation.burst.dc
-        : invocation.procedure === "rollModifier"
-          ? (invocation.saveGate?.dc ?? { kind: "caster_spell_save_dc" })
-          : invocation.dc,
+    dc: spellSavingThrowDc(invocation),
     areaChoices: [],
     ...savingThrowTargetModifiers(
       state,
@@ -1440,10 +1456,6 @@ export function spellSavingThrowOutcomeHole(
         },
       },
       "everyCombatant",
-    ),
-    ...nonEmptyArrayProperty(
-      "targetAutomaticSuccesses",
-      automaticSuccessTargetIds,
     ),
     ...cover.fact,
   };
@@ -1771,6 +1783,10 @@ export function spellAreaTargetingLabel(
     Match.when({ kind: "selfOriginCone" }, () => "self-origin Cone"),
     Match.when({ kind: "selfOriginLine" }, () => "self-origin Line"),
     Match.when({ kind: "selfOriginEmanation" }, () => "self-origin Emanation"),
+    Match.when(
+      { kind: "unoccupiedSpaceOriginEmanation" },
+      () => "unoccupied-space-origin Emanation",
+    ),
     Match.when(
       { kind: "primaryTargetOriginEmanation" },
       () => "primary-target-origin Emanation",
@@ -2212,9 +2228,8 @@ type SpellDamageContext = ResolvedSpellDamageContext & {
     | undefined;
 };
 
-type ResolvedSpellDamage = {
+type ResolvedSpellDamage = DamageTaken & {
   readonly targetId: BattleCreatureState["combatantId"];
-  readonly damageAmount: number;
   readonly spellDamageReductionConsumption: SpellDamageReductionConsumption;
 };
 
@@ -2259,6 +2274,7 @@ export function resolvedSpellDamageApplication(
     state,
     target,
     damageAmount: resolved.damageAmount,
+    damageTypes: resolved.damageTypes,
     hitPointMaximumDecrease,
     deathFailuresAtZeroHp: critical ? 2 : 1,
     damageDisposition,
@@ -2383,16 +2399,11 @@ export function spellDamageApplication(
   if (reduction.tag !== "ok") {
     return undefined;
   }
-  const effectiveDamage = damageAmountByTypeAfterTargetAdjustments(
-    state,
-    reduction.target,
-    reduction.damageByType,
-  );
   return resolvedSpellDamageApplication(
     state,
     {
+      ...damageTakenByTarget(state, reduction.target, reduction.damageByType),
       targetId,
-      damageAmount: effectiveDamage,
       spellDamageReductionConsumption: reduction.consumption,
     },
     critical,
@@ -2405,7 +2416,7 @@ type PreparedSlotSpellDamageContext = ResolvedSpellDamageContext;
 export function applyPreparedSlotSpellDamage(
   state: BattleState,
   targetId: CombatantId,
-  damageAmount: number,
+  damage: DamageTaken,
   context: PreparedSlotSpellDamageContext,
 ): BattleState {
   const target = state.combatants.get(targetId);
@@ -2415,8 +2426,8 @@ export function applyPreparedSlotSpellDamage(
   return applyResolvedSpellDamage(
     state,
     {
+      ...damage,
       targetId,
-      damageAmount,
       spellDamageReductionConsumption: { kind: "none" },
     },
     false,
@@ -2619,63 +2630,14 @@ export function saveGateDamageResultForOutcome(
     return "none";
   }
   const target = state.combatants.get(targetId);
-  const baseResult: SaveDamageResult = savingThrowSucceeded
-    ? invocation.successDamage
-    : "full";
-  const replacement = saveDamageReplacementForInvocation(
-    state,
-    target,
-    invocation,
-  );
-  if (replacement === null) {
-    return baseResult;
-  }
-  return savingThrowSucceeded ? replacement.onSuccess : replacement.onFail;
-}
-
-export function saveDamageReplacementForInvocation(
-  state: BattleState,
-  target: BattleCreatureState | undefined,
-  invocation: Extract<
-    RuntimeSpellProcedure,
-    { readonly procedure: "saveGatedDamage" }
-  >,
-): Extract<
-  UnitFeatureProcedureExecution,
-  { readonly kind: "saveDamageReplacement" }
-> | null {
-  if (
-    target?.origin.kind !== "character" ||
-    invocation.successDamage !== "half" ||
-    isIncapacitated(combatantConditions(state, target))
-  ) {
-    return null;
-  }
-  for (const { procedure } of characterUnitProcedureBindings(
-    target.origin.execution,
-  )) {
-    if (procedure.kind !== "unitFeature") continue;
-    const execution = procedure.execution;
-    if (
-      execution.kind === "saveDamageReplacement" &&
-      execution.ability === invocation.ability &&
-      execution.requiredSuccessDamage === "half" &&
-      execution.suppressedByCondition === "incapacitated"
-    ) {
-      return execution;
-    }
-  }
-  return null;
-}
-
-export function applySaveDamageResult(
-  amount: number,
-  saveDamageResult: SaveDamageResult,
-): number {
-  return Match.value(saveDamageResult).pipe(
-    Match.when("none", () => 0),
-    Match.when("half", () => Math.floor(amount / 2)),
-    Match.when("full", () => amount),
-    Match.exhaustive,
-  );
+  return target !== undefined && invocation.successDamage === "half"
+    ? halfDamageSaveResult({
+        state,
+        target,
+        ability: invocation.ability,
+        savingThrowSucceeded,
+      })
+    : savingThrowSucceeded
+      ? invocation.successDamage
+      : "full";
 }

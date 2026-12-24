@@ -262,7 +262,8 @@ describe("species lineage spells in Battle", () => {
         source: access.source.tag,
         sourceUnitId: access.source.sourceUnit.id,
         abilityModifier: access.spellcastingAbilityModifier,
-        cantrips: access.cantrips.map((spell) => spell.id),
+        cantrips:
+          "cantrips" in access ? access.cantrips.map((spell) => spell.id) : [],
       })),
     ).toEqual([
       {

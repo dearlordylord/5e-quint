@@ -10,6 +10,7 @@ import {
 } from "../battle-subjects.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { boundPersistentAreaSaveDamageEffectForArea } from "./persistent-area-save-damage-binding.ts";
 import {
   currentRolledTurnBehavior,
   rolledTurnBehaviorLabel,
@@ -32,7 +33,7 @@ export function rolledTurnBehaviorSuppressionIssue(
   ) {
     return null;
   }
-  const part = turnPart(subject);
+  const part = turnPart(state, subject);
   const allowed = Match.value(rolled.kind).pipe(
     Match.when("creatureChooses", () => true),
     Match.when("noMovementOrAction", () => part === "neither"),
@@ -94,6 +95,8 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   changeWeaponAfterAttack: "weaponChange",
   consumeHeldPotion: "action",
   activateHeldItemCharge: "action",
+  // The item rolls, not the creature.
+  rollHeldItemDestruction: "neither",
   // Changing grip is neither a move nor an action (ASSUMPTIONS.md A65).
   changeWeaponGrip: "neither",
   exchangeSpellSlotForFeatureUse: "neither",
@@ -101,6 +104,7 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
   releaseReadiedMovement: "neither",
   reportReadyTrigger: "neither",
   reportEmanationAuraMembers: "neither",
+  reportLightExposure: "neither",
   releaseReadiedAction: "neither",
   releaseReadiedAttack: "neither",
   castTriggeredReactionSpell: "neither",
@@ -141,8 +145,19 @@ const TURN_PART_BY_RUNTIME_SUBJECT = {
 } as const satisfies Record<BattleRuntimeCommand, TurnPart>;
 
 /** Every subject besides a command takes an action or a Bonus Action. */
-function turnPart(subject: BattleSubject): TurnPart {
+function turnPart(state: BattleState, subject: BattleSubject): TurnPart {
   if (subject.tag === "runtimeCommand") {
+    // Moving a pack takes no action: it is part of its caster's own move.
+    if (
+      subject.command === "movableZoneReposition" &&
+      boundPersistentAreaSaveDamageEffectForArea(
+        state,
+        subject.effectRef,
+        subject.areaId,
+      )?.kind === "casterMoveReposition"
+    ) {
+      return "move";
+    }
     return TURN_PART_BY_RUNTIME_SUBJECT[subject.command];
   }
   return subject.tag === "action" && subject.action === "attack"

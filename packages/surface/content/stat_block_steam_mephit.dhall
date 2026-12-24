@@ -26,7 +26,7 @@ in  { challengeRating = 0.25
             { name = "Blurred Form"
             , description =
                 "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
-            , effectKind = None Text
+            , effectKind = Some "attack_roll_against_self_disadvantage_unless_incapacitated"
             }
         , T.trait
             { name = "Death Burst"

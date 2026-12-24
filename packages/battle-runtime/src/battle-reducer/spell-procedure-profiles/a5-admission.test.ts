@@ -102,7 +102,10 @@ const A5_PROFILES = [
     spellId: "heat_metal",
     expectedInvocationCount: 1,
     castOptions: [
-      { spellLevel: spellSlotLevel(2), payment: { tag: "slot" as const } },
+      {
+        spellLevel: spellSlotLevel(2),
+        payment: { tag: "slot" as const, slotPool: "spellcasting" as const },
+      },
     ],
   },
   {
@@ -125,7 +128,10 @@ const A5_PROFILES = [
     spellId: "divine_favor",
     expectedInvocationCount: 1,
     castOptions: [
-      { spellLevel: spellSlotLevel(1), payment: { tag: "slot" as const } },
+      {
+        spellLevel: spellSlotLevel(1),
+        payment: { tag: "slot" as const, slotPool: "spellcasting" as const },
+      },
     ],
   },
 ] as const;
@@ -247,7 +253,13 @@ describe("SR-04G-A5 static spell procedure admission", () => {
         kind: "character",
         battle: undefined,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(3), payment: { tag: "slot" as const } },
+          {
+            spellLevel: spellSlotLevel(3),
+            payment: {
+              tag: "slot" as const,
+              slotPool: "spellcasting" as const,
+            },
+          },
         ],
       },
     );

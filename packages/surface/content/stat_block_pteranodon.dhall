@@ -58,7 +58,7 @@ in  { challengeRating = 0.25
             { name = "Flyby"
             , description =
                 "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
-            , effectKind = None Text
+            , effectKind = Some "flying_does_not_provoke_opportunity_attacks"
             }
         ]
       }

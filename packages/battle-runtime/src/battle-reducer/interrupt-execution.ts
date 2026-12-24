@@ -42,7 +42,11 @@ import {
   type BattleProcedureExecutionRef,
 } from "../identity.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
-import { combatantCanTakeReactions } from "./creature-state-execution.ts";
+import {
+  combatantCanTakeOpportunityAttackReaction,
+  combatantCanTakeReactions,
+} from "./creature-state-execution.ts";
+import { creatureAfterOpportunityAttackReaction } from "./multiple-heads.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   meleeWeaponOrUnarmedStrikeSelectionsForReactor,
@@ -140,6 +144,22 @@ export function spendReaction(
       reactionAvailable: false,
     }),
   };
+}
+
+export function spendOpportunityAttackReaction(
+  state: BattleState,
+  reactorId: CombatantId,
+): BattleState {
+  const reactor = state.combatants.get(reactorId);
+  return reactor === undefined
+    ? state
+    : {
+        ...state,
+        combatants: new Map(state.combatants).set(
+          reactorId,
+          creatureAfterOpportunityAttackReaction(reactor),
+        ),
+      };
 }
 
 function stateForOpeningInterruptCheckpoint(
@@ -1245,7 +1265,7 @@ export function opportunityAttackReactionChoices(
   return threats.flatMap((threat) => {
     const reactorId = threat.reactorId;
     const reactor = state.combatants.get(reactorId);
-    if (!combatantCanTakeReactions(state, reactor)) {
+    if (!combatantCanTakeOpportunityAttackReaction(state, reactor)) {
       return [];
     }
     const selection = opportunityAttackSelectionForReactor(

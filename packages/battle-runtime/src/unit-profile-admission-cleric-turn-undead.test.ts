@@ -147,6 +147,7 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
       state: session.state,
       target: requireCombatant(session.state, skeletonId),
       damageAmount: damageAmount(100),
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: allyId,
     });
@@ -260,6 +261,7 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
       state: resolved,
       target: requireCombatant(resolved, zombieId),
       damageAmount: damageAmount(1),
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: allyId,
     });
@@ -307,6 +309,7 @@ describe("Cleric Turn Undead Magic Action save-gated conditions", () => {
       state: resolved,
       target: requireCombatant(resolved, spellCasterId),
       damageAmount: damageAmount(30),
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: goblinId,
     });

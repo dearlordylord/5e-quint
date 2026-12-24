@@ -252,7 +252,7 @@ module characterCreationRuntimeMbt {
     all {
       openHoles.contains(HProgression),
       recordResult(fillCreationHoles(draft, draft.revision, [
-        FProgression({ hole: HProgression, classPath: [WizardClassUnit, FighterClassUnit, WizardClassUnit] }),
+        FProgression({ hole: HProgression, classPath: mixedClassPathPastWizardFrontier }),
       ])),
     }
 

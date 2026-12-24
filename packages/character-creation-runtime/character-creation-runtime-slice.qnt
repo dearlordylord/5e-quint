@@ -616,6 +616,8 @@ module characterCreationRuntimeSlice {
   pure val progressionLevelFrontiers: ProgressionClassUnit -> int =
     Map(FighterClassUnit -> 2, WizardClassUnit -> 1)
 
+  // This slice only creates single-class characters: mixed paths the runtime
+  // supports are outside it.
   pure def supportsClassPath(classPath: List[ProgressionClassUnit]): bool =
     if (classPath.length() == 0) false
     else {
@@ -623,6 +625,16 @@ module characterCreationRuntimeSlice {
       classPath.length() <= progressionLevelFrontiers.get(startingClass)
         and classPath.foldl(true, (sameClass, classUnit) => sameClass and classUnit == startingClass)
     }
+
+  // The runtime refuses this path because its Wizard frontier is 9. This model
+  // refuses it, whatever its length, because it mixes classes.
+  pure val mixedClassPathPastWizardFrontier: List[ProgressionClassUnit] =
+    [
+      FighterClassUnit,
+      WizardClassUnit, WizardClassUnit, WizardClassUnit, WizardClassUnit, WizardClassUnit,
+      WizardClassUnit, WizardClassUnit, WizardClassUnit, WizardClassUnit, WizardClassUnit,
+      WizardClassUnit,
+    ]
 
   pure def fillIssue(fill: Fill, fillIndex: int, open: Set[HoleId], previousFills: List[Fill]): Set[FillIssue] = {
     val hole = fillHole(fill)

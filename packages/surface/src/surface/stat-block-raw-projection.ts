@@ -621,6 +621,7 @@ const ProcedureProjectionSchema = Schema.Union([
         }),
       ]),
     ),
+    perLivingHead: exactOptional(Schema.Literal(true)),
   }),
   Schema.Struct({
     ...ProcedureBaseFields,
@@ -3244,12 +3245,159 @@ const RAW_TRAIT_EFFECTS: ReadonlyArray<{
       kind: "saving_throw_advantage_against_spell_or_other_magical_effect",
     },
   },
+  {
+    pattern: /^While Bloodied, the .+ has Advantage on attack rolls\.$/,
+    effect: {
+      kind: "attack_roll_advantage_while_bloodied",
+    },
+  },
+  {
+    pattern:
+      /^The .+ has Advantage on melee attack rolls while it is Bloodied\.$/,
+    effect: {
+      kind: "melee_attack_roll_advantage_while_bloodied",
+    },
+  },
+  {
+    pattern:
+      /^While Bloodied, the .+ has Advantage on attack rolls and saving throws\.$/,
+    effect: {
+      kind: "attack_roll_and_saving_throw_advantage_while_bloodied",
+    },
+  },
+  {
+    pattern:
+      /^The .+ has Advantage on attack rolls against any creature that doesn't have all its Hit Points\.$/,
+    effect: {
+      kind: "attack_roll_advantage_against_creature_missing_hit_points",
+    },
+  },
+  {
+    pattern:
+      /^Attack rolls against the .+ are made with Disadvantage unless the .+ has the Incapacitated condition\.$/,
+    effect: {
+      kind: "attack_roll_against_self_disadvantage_unless_incapacitated",
+    },
+  },
+  {
+    pattern:
+      /^While in sunlight, the .+ has Disadvantage on ability checks and attack rolls\.$/,
+    effect: {
+      kind: "attack_roll_and_ability_check_disadvantage_in_sunlight",
+    },
+  },
+  {
+    pattern: /^While in sunlight, the .+ has Disadvantage on D20 Tests\.$/,
+    effect: {
+      kind: "d20_test_disadvantage_in_sunlight",
+    },
+  },
+  {
+    pattern:
+      /^While in Bright Light, the .+ has Disadvantage on attack rolls\.$/,
+    effect: {
+      kind: "attack_roll_disadvantage_in_bright_light",
+    },
+  },
+  {
+    pattern:
+      /^The .+ doesn't provoke an Opportunity Attack when it moves out of an enemy's reach\.$/,
+    effect: {
+      kind: "movement_does_not_provoke_opportunity_attacks",
+    },
+  },
+  {
+    pattern:
+      /^The .+ doesn't provoke an Opportunity Attack when it flies out of an enemy's reach\.$/,
+    effect: {
+      kind: "flying_does_not_provoke_opportunity_attacks",
+    },
+  },
+  {
+    pattern: /^The .+ can take one Reaction on every turn of combat\.$/,
+    effect: {
+      kind: "one_reaction_on_every_turn",
+    },
+  },
+  {
+    pattern:
+      /^If the .+ is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the .+ instead takes no damage if it succeeds on the save and only half damage if it fails\. It can't use this trait if it has the Incapacitated condition\.$/,
+    effect: {
+      kind: "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated",
+    },
+  },
+  {
+    pattern: /^The .+ has the Invisible condition\.$/,
+    effect: {
+      kind: "has_invisible_condition",
+    },
+  },
+  {
+    // Whether a spell can observe the creature remotely, or detect its thoughts,
+    // creature type or alignment, is the table's to rule.
+    pattern:
+      /^The .+ automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it\. Without the .+'s permission, no spell can observe the .+ remotely or detect its thoughts, creature type, or alignment\.$/,
+    effect: {
+      kind: "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss",
+    },
+  },
+  {
+    pattern:
+      /^For each head the .+ has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks\.$/,
+    effect: {
+      kind: "opportunity_attack_reaction_per_head_beyond_first",
+    },
+  },
 ];
+
+const RAW_MULTIPLE_HEADS_TRAIT =
+  /^The .+ has (\w+) heads\. Whenever the .+ takes (\d+) damage or more on a single turn, one of its heads dies\. The .+ dies if all its heads are dead\. At the end of each of its turns when it has at least one living head, the .+ grows (\w+) heads for each of its heads that died since its last turn, unless it has taken (\w+) damage since its last turn\. The .+ regains (\d+) Hit Points when it grows new heads\.$/;
+
+const RAW_ROLL_ADVANTAGE_EMANATION_TRAIT =
+  /^While in a (\d+)-foot Emanation originating from the .+, the .+ and its allies have Advantage on attack rolls and saving throws, provided the .+ doesn't have the Incapacitated condition\.$/;
 
 const parseRawTraitEffect = (
   description: string,
 ): StatBlockScopedFidelityProjection["traits"][number]["effect"] =>
-  RAW_TRAIT_EFFECTS.find(({ pattern }) => pattern.test(description))?.effect;
+  RAW_TRAIT_EFFECTS.find(({ pattern }) => pattern.test(description))?.effect ??
+  parseRawRollAdvantageEmanation(description) ??
+  parseRawMultipleHeads(description);
+
+const parseRawMultipleHeads = (
+  description: string,
+): StatBlockScopedFidelityProjection["traits"][number]["effect"] => {
+  const match = RAW_MULTIPLE_HEADS_TRAIT.exec(description);
+  if (match === null) return undefined;
+  const heads = numberWordValue(match[1]);
+  const headsGrownPerDeadHead = numberWordValue(match[3]);
+  const growthPreventedByDamageType = DAMAGE_TYPES.find(
+    (damageType) => damageType === match[4]?.toLowerCase(),
+  );
+  return heads === undefined ||
+    headsGrownPerDeadHead === undefined ||
+    growthPreventedByDamageType === undefined
+    ? undefined
+    : {
+        kind: "multiple_heads",
+        heads: PositiveInteger(heads),
+        headDiesAtDamageInTurn: PositiveInteger(Number(match[2])),
+        headsGrownPerDeadHead: PositiveInteger(headsGrownPerDeadHead),
+        growthPreventedByDamageType,
+        hitPointsRegainedOnGrowth: PositiveInteger(Number(match[5])),
+      };
+};
+
+const parseRawRollAdvantageEmanation = (
+  description: string,
+): StatBlockScopedFidelityProjection["traits"][number]["effect"] => {
+  const radiusFeet = RAW_ROLL_ADVANTAGE_EMANATION_TRAIT.exec(description)?.[1];
+  return radiusFeet === undefined
+    ? undefined
+    : {
+        kind: "emanation_attack_roll_and_saving_throw_advantage",
+        radiusFeet: PositiveInteger(Number(radiusFeet)),
+      };
+};
 
 /** "If the dragon fails a saving throw, it can choose to succeed instead.", with the uses the trait's name prints. */
 const parseRawSuccessOnFailedSavingThrow = (
@@ -4087,6 +4235,27 @@ const parseSingleMultiattack = (
   };
 };
 
+/** "The hydra makes as many Bite attacks as it has heads." */
+const parseMultiattackPerHead = (
+  issueContext: ProjectionIssueContext,
+  entry: RawEntry,
+  section: ProcedureSection,
+): ProcedureProjection | undefined => {
+  const match = entry.description.match(
+    /^The .+ makes as many (.+) attacks as it has heads\.$/,
+  );
+  return match === null
+    ? undefined
+    : {
+        section,
+        name: normalizedProcedureName(entry.name),
+        kind: "multiattack",
+        dispatches: [{ procedureName: matchCapture(match, 1), count: 1 }],
+        perLivingHead: true,
+        resourceLimits: parseRawResourceLimits(issueContext, entry.name),
+      };
+};
+
 type MultiattackDispatchProjection = Extract<
   ProcedureProjection,
   { readonly kind: "multiattack" }
@@ -4179,7 +4348,9 @@ const parseSimpleMultiattack = (
   const section = procedureSection(entry.section);
   /* v8 ignore next -- @preserve -- parseRawProcedure establishes a procedure section before calling this parser */
   if (section === undefined) return undefined;
-  const choice = parseChoiceMultiattack(issueContext, entry, section);
+  const choice =
+    parseChoiceMultiattack(issueContext, entry, section) ??
+    parseMultiattackPerHead(issueContext, entry, section);
   if (choice !== undefined) return choice;
   if (entry.description.includes(",")) return undefined;
   const pair = entry.description.match(
@@ -5582,6 +5753,9 @@ const projectExecutableProcedure = (
           count: 1,
         },
       ),
+      ...(multiattack.perLivingHead === undefined
+        ? {}
+        : { perLivingHead: multiattack.perLivingHead }),
       resourceLimits,
     })),
     Match.when({ kind: "action_option" }, (option) => ({

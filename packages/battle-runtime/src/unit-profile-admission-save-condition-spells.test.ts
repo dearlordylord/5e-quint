@@ -180,6 +180,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
         procedure: "saveGatedCondition",
         resource: {
           tag: "spellSlot",
+          slotPool: "spellcasting",
           slotLevel: 3,
         },
         ability: "wis",
@@ -666,7 +667,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
       throw new Error("Expected Hold Person caster to be a character.");
     }
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 2, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 2, count: 1, expended: 1 },
     ]);
     expect(resolved.state.currentTurnResources.actionResources).toEqual([]);
   });
@@ -837,7 +838,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
       throw new Error("Expected Hold Person caster to be a character.");
     }
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 2, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 2, count: 1, expended: 1 },
     ]);
     expect(resolved.state.currentTurnResources.actionResources).toEqual([]);
     expect(
@@ -902,6 +903,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
         procedure: "saveGatedCondition",
         resource: {
           tag: "spellSlot",
+          slotPool: "spellcasting",
           slotLevel: 5,
         },
         ability: "wis",
@@ -980,6 +982,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
         procedure: "saveGatedDamage",
         resource: {
           tag: "spellSlot",
+          slotPool: "spellcasting",
           slotLevel: 5,
         },
         castingTime: { kind: "action" },
@@ -1407,6 +1410,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
         procedure: "saveGatedCondition",
         resource: {
           tag: "spellSlot",
+          slotPool: "spellcasting",
           slotLevel: 2,
         },
         ability: "con",
@@ -1608,6 +1612,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
         procedure: "saveGatedCondition",
         resource: {
           tag: "spellSlot",
+          slotPool: "spellcasting",
           slotLevel: 1,
         },
         ability: "con",
@@ -1664,6 +1669,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
         procedure: "saveGatedCondition",
         resource: {
           tag: "spellSlot",
+          slotPool: "spellcasting",
           slotLevel: 1,
         },
         ability: "str",
@@ -1729,6 +1735,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
         procedure: "stagedSaveCondition",
         resource: {
           tag: "spellSlot",
+          slotPool: "spellcasting",
           slotLevel: 1,
         },
         ability: "wis",
@@ -1828,10 +1835,11 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
     const spell = spellRecord(sleepUnitId);
     const spellSlots = [
       {
+        slotPool: "spellcasting",
         spellLevel: spellSlotLevel(1),
         count: resourceCount(1),
         expended: resourceCount(0),
-        payment: { tag: "slot" as const },
+        payment: { tag: "slot" as const, slotPool: "spellcasting" as const },
       },
     ];
 
@@ -1976,6 +1984,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
         actionCost: "bonusAction",
         resource: {
           tag: "spellSlot",
+          slotPool: "spellcasting",
           slotLevel: 2,
         },
         targeting: { kind: "targetList", minTargets: 1, maxTargets: 1 },
@@ -2022,7 +2031,7 @@ describe("QMBT14 deterministic save-condition Spell Unit admission", () => {
       throw new Error("Expected Lesser Restoration caster to be a character.");
     }
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 2, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 2, count: 1, expended: 1 },
     ]);
     expect(resolved.state.currentTurnResources.currentHasBonusAction).toBe(
       false,

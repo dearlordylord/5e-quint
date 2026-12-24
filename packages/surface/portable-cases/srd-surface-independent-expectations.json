@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "85f55ad52baf9068f3e4b42a63fcdba554827a21cd25107b852675517e1ea209",
-  "dependencyContractSha256": "9e11b752c04ae817f79809c841fee2469b111b167ed5224add770563fb8cb694",
+  "schemaSha256": "207c914565efcbec8a9517a470fcecbe87943e838dfd6c0629d65d1363c8733d",
+  "dependencyContractSha256": "1f148c36f7a768b2cf60ad208a93189cad7f3a668ca5ab5945c86a144541bf2c",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "6709fbaa4df012ea17e7765f49fd7a2bf7b14c6b638368e3156496f39d78bf2d",
+      "inputSha256": "aeeafb90daa91b12534a14ab0a72cd1f7a0042aa9ad8f00dd0761cf49f5b8749",
       "expected": {
         "tag": "accepted"
       }
@@ -336,7 +336,7 @@
     },
     {
       "name": "dangling authored dependency",
-      "inputSha256": "89c13ad2b9fe892dcda50c8009315dd53021ad5dc9a5c0c31706ba3d6a724956",
+      "inputSha256": "9b6df6e7f521da1028b5da1c0ef85a5e153a775a5f93eda67c2f7c11e88908fe",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -352,7 +352,7 @@
     },
     {
       "name": "schema-invalid dependency target accumulates dangling issue",
-      "inputSha256": "8838a25c7b2ab7f4e66f81e3b1521e286fa6654648f6f1fbc06b459dd6d23ca4",
+      "inputSha256": "786faf9a4c6b890b072901f062659de5e3b8ca458bd8da6c7b73ede7492cc453",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -389,7 +389,7 @@
     },
     {
       "name": "schema and dependency failures accumulate",
-      "inputSha256": "741a114287a2769aa3c6d4376bbbc63b195bee2ed88a5b6ef6303b4d516503ef",
+      "inputSha256": "15904877953a08998f8c29f6a3f781937c0ae0f4675c28b4c24db59d6d769ab9",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "e76cc0a094a4dcc1f74e9e2f7d4a3033272e34468a79c98d988bb7553dbf8f18",
+      "inputSha256": "f4dde59f09029f26c9e89fda93d4f1c990922d3df2a230b5e0df1042d88f455f",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2225,6 +2225,83 @@
             "targetKind": "unit",
             "targetId": "bless",
             "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[73].mechanics.effects[0].spellId",
+            "targetKind": "unit",
+            "targetId": "enlarge_reduce",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[74].mechanics.effects[0].spellId",
+            "targetKind": "unit",
+            "targetId": "enlarge_reduce",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[75].mechanics.effects[0].spellId",
+            "targetKind": "unit",
+            "targetId": "haste",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[76].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "magic_missile",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[77].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "fireball",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[78].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "lightning_bolt",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[79].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "command",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[79].mechanics.castings[1].spellId",
+            "targetKind": "unit",
+            "targetId": "fear",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[80].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "cure_wounds",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[80].mechanics.castings[1].spellId",
+            "targetKind": "unit",
+            "targetId": "lesser_restoration",
+            "relation": "spell-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[80].mechanics.castings[2].spellId",
+            "targetKind": "unit",
+            "targetId": "mass_cure_wounds",
+            "relation": "spell-reference"
           }
         ]
       }
@@ -2416,6 +2493,22 @@
       }
     },
     {
+      "name": "canonical dependency role: unit.mechanics.castings[].spellId",
+      "inputSha256": "0cb6d67f1f00160f7bbf5ac4aaeed9f1577fad1341099dbea023c0950f3a236e",
+      "expected": {
+        "tag": "rejected",
+        "issues": [
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[0].mechanics.castings[0].spellId",
+            "targetKind": "unit",
+            "targetId": "magic_missile",
+            "relation": "spell-reference"
+          }
+        ]
+      }
+    },
+    {
       "name": "canonical dependency role: unit.mechanics.chosenAttackRoll.prerequisiteUnitId",
       "inputSha256": "a4fbe8c171fd5eaa2994b2bc4ce251c943d3c8aa5d9753186937fbe655d566eb",
       "expected": {
@@ -2433,7 +2526,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.creature.normalForms[].statBlockId",
-      "inputSha256": "8b09af72a0ca22d98eaef2de89b5c429a12ab9900c75cdf377bd4fef5ef21a4b",
+      "inputSha256": "bcd5c3360b1dff69b52ecb6fe881da0192f9b49aa6af35d13eef5e0c4ebe6e1a",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2519,7 +2612,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.deathAftermath[].statBlockId",
-      "inputSha256": "8621bf03e294418286f364656a12b83d3c41e29f70d3c56451f384a65e645996",
+      "inputSha256": "53b59ecc8d12d8c9c558d64ec3621a5a409742fc16c755eb0fffdc7ccbe172e6",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -2652,7 +2745,7 @@
     },
     {
       "name": "canonical dependency role: unit.mechanics.menu[].options[].monsterId",
-      "inputSha256": "f936d1e62ef0b9a3685102dbae88367f6dd48963eba518a44cbb6c5fedf60982",
+      "inputSha256": "899e981a381781d4e6f379a8853954cf4ec37cb33ec75ca5697977e8c2ee58fa",
       "expected": {
         "tag": "rejected",
         "issues": [

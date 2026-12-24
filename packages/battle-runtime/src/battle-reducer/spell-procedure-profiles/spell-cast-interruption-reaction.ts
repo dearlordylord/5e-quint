@@ -78,7 +78,7 @@ import {
 } from "../spell-turn-resources.ts";
 import {
   commitSpellAccessFreeCastResourceUse,
-  spendSpellAccessFreeCastResource,
+  spendSpellAccessResource,
   spendSpellCastMetamagicResources,
   type SpellCastResourceSpendResult,
 } from "../spells-resolve-resources.ts";
@@ -918,20 +918,23 @@ function resolveSpellCastInterruption(
   const resourced: SpellCastResourceSpendResult = Match.value(
     input.invocation.resource,
   ).pipe(
-    Match.when({ tag: "spellAccessFreeCast" }, ({ resourcePoolRef }) =>
-      spendSpellAccessFreeCastResource(
-        castingState,
-        input.input.subject.reactorId,
-        resourcePoolRef,
-        input.invocation,
-        input.input.state,
-      ),
+    Match.whenOr(
+      { tag: "spellAccessFreeCast" },
+      { tag: "heldItemCharges" },
+      (resource) =>
+        spendSpellAccessResource(
+          castingState,
+          input.input.subject.reactorId,
+          resource,
+          input.invocation,
+          input.input.state,
+        ),
     ),
-    Match.when({ tag: "spellSlot" }, ({ slotLevel }) => {
+    Match.when({ tag: "spellSlot" }, (slot) => {
       const slotted = expendSpellSlot(
         castingState,
         input.input.subject.reactorId,
-        slotLevel,
+        slot,
       );
       const nextTurnResources = markSpellSlotExpendedThisTurn(
         slotted.currentTurnResources,

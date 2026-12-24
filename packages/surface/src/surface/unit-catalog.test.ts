@@ -19,6 +19,7 @@ import phantasmalForceInput from "../../content/phantasmal_force.json";
 import shieldOfFaithInput from "../../content/shield_of_faith.json";
 import spikeGrowthInput from "../../content/spike_growth.json";
 import conjureAnimalsInput from "../../content/conjure_animals.json";
+import guardianOfFaithInput from "../../content/guardian_of_faith.json";
 import sorcererFontOfMagicInput from "../../content/sorcerer_font_of_magic.json";
 import sorcererMetamagicInput from "../../content/sorcerer_metamagic.json";
 import magicalCunningInput from "../../content/warlock_magical_cunning.json";
@@ -3395,6 +3396,83 @@ describe("SRD Unit catalog boundary", () => {
         onFail: shapeShiftOnFail,
       });
     }
+  });
+
+  test("decodes Guardian of Faith with its guardian, enemy triggers, shared limiter, fixed damage and total", () => {
+    const guardianOfFaith = decodeUnitRecordSync(guardianOfFaithInput);
+    expect(guardianOfFaith.provenance).toEqual({
+      kind: "srd-5.2.1",
+      section: "spells.md#Guardian of Faith",
+    });
+    const save = {
+      effect: {
+        kind: "save_gate",
+        ability: "dex",
+        dc: { kind: "caster_spell_save_dc" },
+        onFail: {
+          kind: "damage",
+          damageType: "radiant",
+          amount: { kind: "fixed", expr: { dice: 0, dieSize: 1, flat: 20 } },
+        },
+        onSuccess: { kind: "half_damage" },
+      },
+      usageLimit: {
+        kind: "once_per_turn",
+        limitGroup: "guardian_of_faith_save",
+      },
+    };
+    expect(guardianOfFaith).toMatchObject({
+      kind: "spell",
+      mechanics: {
+        family: "ongoing_effect",
+        level: 4,
+        school: "conjuration",
+        castingTime: { kind: "action" },
+        range: { kind: "point", feet: 30 },
+        components: { v: true, s: false, m: false },
+        duration: {
+          kind: "timed",
+          value: { unit: "hour", amount: 8 },
+          earlyEnd: [{ kind: "spell_has_dealt_total_damage", amount: 60 }],
+        },
+        attachment: {
+          kind: "hole",
+          value: {
+            kind: "spell_spatial_manifestation",
+            manifestation: {
+              creatureSize: "large",
+              appearance: "spectral_guardian",
+              form: "appropriate_for_caster_deity_or_pantheon",
+              occupancy: "occupies_its_space",
+              durability: "invulnerable",
+              motion: "hovers",
+            },
+            placement: {
+              kind: "visible_unoccupied_space_within_range",
+              chooser: "caster",
+            },
+          },
+        },
+        operations: [
+          {
+            trigger: {
+              kind: "on_creature_enters_distance_of_spatial_manifestation",
+              distanceFeet: 10,
+              creatureDispositionFilter: "hostile_to_source",
+            },
+            ...save,
+          },
+          {
+            trigger: {
+              kind: "on_creature_starts_turn_within_distance_of_spatial_manifestation",
+              distanceFeet: 10,
+              creatureDispositionFilter: "hostile_to_source",
+            },
+            ...save,
+          },
+        ],
+      },
+    });
   });
 
   test("decodes Conjure Animals with pack occurrence, movement, proximity, optional save, shared limiter, and slot scaling", () => {

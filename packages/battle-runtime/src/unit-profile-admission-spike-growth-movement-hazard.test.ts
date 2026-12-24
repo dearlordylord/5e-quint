@@ -360,7 +360,7 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
     expect(spellHoleInvocation(state, [area])).toEqual(
       expect.objectContaining({
         procedure: "areaMovementDistanceDamage",
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         targeting: { kind: "pointOriginSphere", radiusFeet: movementFeet(20) },
         durationTicks: spikeGrowthDurationTicks,
         rangeFeet: movementFeet(150),
@@ -1585,8 +1585,7 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
           String(webUnitId),
         ),
         areaId: webAreaId,
-        entrySavedThisTurn: [],
-        startTurnSavedThisTurn: [],
+        savedThisTurn: [],
         expiresAt: {
           kind: "concentration",
           combatantId: spellTargetId,

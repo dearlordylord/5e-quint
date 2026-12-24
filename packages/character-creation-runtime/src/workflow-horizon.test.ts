@@ -22,7 +22,7 @@ if (unitCatalogResult.tag === "invalid") {
 }
 
 describe("character creation workflow horizon", () => {
-  it("retains single-class level one/two paths and first multiclass gains", () => {
+  it("stays within its character level and includes two-class paths", () => {
     const progressions = characterCreationWorkflowProgressions();
 
     expect(progressions.length).toBeGreaterThan(0);

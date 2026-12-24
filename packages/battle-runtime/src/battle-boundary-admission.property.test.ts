@@ -236,6 +236,7 @@ function isResourceOwningStatBlockProcedureBinding(
       bonusActionOption: () => true,
       spellcasting: () => false,
       effectOccurrenceSource: () => false,
+      emanationAura: () => false,
     }),
   );
 }

@@ -17,6 +17,7 @@ import type {
 } from "../identity.ts";
 import {
   statBlockMultiattackListedProcedureRefs,
+  statBlockMultiattackOccurrencesForHeads,
   statBlockProcedureBinding,
   type StatBlockExecutionSnapshot,
   type StatBlockMultiattackProcedure,
@@ -226,7 +227,10 @@ function statBlockMultiattackContinuationDispatchesAreValid(
     Match.whenOr({ kind: "listedOccurrence" }, { kind: "listedChoice" }, () =>
       listedOccurrenceMultiplicityIsValid(
         continuationResources,
-        firstBoundResource.value.sourceBinding.procedure.dispatchOccurrences,
+        statBlockMultiattackOccurrencesForHeads(
+          firstBoundResource.value.sourceBinding.procedure,
+          Number(execution.multipleHeads?.headsAtMultiattack ?? 0),
+        ),
       ),
     ),
     Match.exhaustive,

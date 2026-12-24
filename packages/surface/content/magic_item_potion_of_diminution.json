@@ -1,0 +1,40 @@
+{
+  "destruction": {
+    "kind": "permanent_on_empty"
+  },
+  "id": "magic_item_potion_of_diminution",
+  "kind": "magic_item",
+  "mechanics": {
+    "activationCost": {
+      "kind": "bonus_action"
+    },
+    "duration": {
+      "amount": {
+        "dice": 1,
+        "dieSize": 4
+      },
+      "kind": "rolled_time",
+      "unit": "hour"
+    },
+    "effects": [
+      {
+        "kind": "effect_of_spell",
+        "modeId": "reduce",
+        "spellId": "enlarge_reduce"
+      }
+    ],
+    "family": "consumable_effects",
+    "recipient": {
+      "administerRangeFeet": 5,
+      "kind": "drink_or_administer",
+      "requirement": "swallow"
+    }
+  },
+  "name": "Potion of Diminution",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "magic-items.md#Potion of Diminution"
+  },
+  "rarity": "rare",
+  "requiresAttunement": false
+}

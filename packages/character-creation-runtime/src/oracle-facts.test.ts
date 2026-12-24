@@ -1277,6 +1277,7 @@ describe("Character Creation owner facts", () => {
         { tag: "duplicateMagicInitiateSpellList" },
         { tag: "missingSpellcastingFacts" },
         { tag: "preparedSpellSelectionMismatch" },
+        { tag: "preparedSpellListExpansionExceeded" },
         { tag: "duplicateWizardSpellbookSelection" },
         { tag: "unsupportedEquipmentSelection" },
       ]);

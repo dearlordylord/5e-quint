@@ -217,6 +217,7 @@ describe("rule-core Hit Point damage deterministic QNT replay", () => {
       state,
       target,
       damageAmount: 3,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
     });
     const damaged = requireCombatant(afterDamage, target.combatantId);
@@ -237,6 +238,7 @@ function applyScenario(
     state,
     target,
     damageAmount: input.damageAmount,
+    damageTypes: ["slashing"],
     deathFailuresAtZeroHp: 1,
   });
   const damaged = requireCombatant(afterDamage, target.combatantId);

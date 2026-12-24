@@ -7,75 +7,69 @@
   "id": "magic_item_wand_of_fear",
   "kind": "magic_item",
   "mechanics": {
-    "activationCost": {
-      "action": "magic",
-      "kind": "standard_action"
-    },
-    "condition": {
-      "kind": "holding_item"
-    },
-    "family": "activation",
-    "phases": [
+    "castings": [
       {
-        "attachment": {
-          "kind": "self"
-        },
-        "effects": [
-          {
-            "dcOverride": {
-              "dc": 15,
-              "kind": "fixed"
-            },
-            "kind": "grant_spell_access",
-            "mode": {
-              "baseCharges": 1,
-              "kind": "charge_cast",
-              "maxLevel": 1,
-              "minLevel": 1,
-              "perLevelCharges": 0
-            },
-            "spellId": "command"
-          },
-          {
-            "areaOverride": {
-              "kind": "cone",
-              "lengthFeet": 60
-            },
-            "dcOverride": {
-              "dc": 15,
-              "kind": "fixed"
-            },
-            "kind": "grant_spell_access",
-            "mode": {
-              "baseCharges": 3,
-              "kind": "charge_cast",
-              "maxLevel": 3,
-              "minLevel": 3,
-              "perLevelCharges": 0
-            },
-            "spellId": "fear"
-          }
+        "allowedOptions": [
+          "flee",
+          "grovel"
         ],
-        "kind": "direct"
+        "castLevels": {
+          "maximum": 1,
+          "minimum": 1
+        },
+        "chargeCost": {
+          "atMinimumLevel": 1
+        },
+        "condition": {
+          "kind": "holding_item"
+        },
+        "saveDc": {
+          "dc": 15,
+          "kind": "fixed"
+        },
+        "spellId": "command"
+      },
+      {
+        "areaOverride": {
+          "kind": "cone",
+          "lengthFeet": 60
+        },
+        "castLevels": {
+          "maximum": 3,
+          "minimum": 3
+        },
+        "chargeCost": {
+          "atMinimumLevel": 3
+        },
+        "condition": {
+          "kind": "holding_item"
+        },
+        "saveDc": {
+          "dc": 15,
+          "kind": "fixed"
+        },
+        "spellId": "fear"
       }
     ],
-    "resetCadence": {
-      "kind": "dawn",
-      "regain": {
-        "expr": {
-          "dice": 1,
-          "dieSize": 6,
-          "flat": 1
-        },
-        "kind": "fixed"
-      }
-    },
-    "resource": {
+    "family": "spellcasting_charge_pool",
+    "pool": {
       "cap": {
         "kind": "fixed",
         "uses": 7
       },
-      "kind": "charge_pool"
+      "kind": "charge_pool",
+      "poolId": "charges",
+      "recharge": {
+        "kind": "dawn",
+        "regain": {
+          "expr": {
+            "dice": 1,
+            "dieSize": 6,
+            "flat": 1
+          },
+          "kind": "fixed"
+        }
+      }
     }
   },
   "name": "Wand of Fear",

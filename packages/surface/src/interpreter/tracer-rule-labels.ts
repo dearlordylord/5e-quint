@@ -298,12 +298,22 @@ export function describeSpellSpatialManifestationAttachment(
   attachment: SpellSpatialManifestationAttachmentDescriptionInput,
   range: Range,
 ): string {
+  const { manifestation } = attachment;
   return [
     "spell_spatial_manifestation",
-    `size: ${attachment.manifestation.creatureSize}`,
-    `appearance: ${attachment.manifestation.appearance}`,
-    `tangibility: ${attachment.manifestation.tangibility}`,
-    `form choice: ${attachment.manifestation.formChoice.chooser} ${attachment.manifestation.formChoice.domain}`,
+    `size: ${manifestation.creatureSize}`,
+    `appearance: ${manifestation.appearance}`,
+    ...(manifestation.appearance === "spectral_guardian"
+      ? [
+          `form: ${manifestation.form}`,
+          `occupancy: ${manifestation.occupancy}`,
+          `durability: ${manifestation.durability}`,
+          `motion: ${manifestation.motion}`,
+        ]
+      : [
+          `tangibility: ${manifestation.tangibility}`,
+          `form choice: ${manifestation.formChoice.chooser} ${manifestation.formChoice.domain}`,
+        ]),
     `placement: ${attachment.placement.chooser} visible unoccupied space within ${describeAttachmentRange(range, attachment.rangeOrigin)}`,
   ].join("\n");
 }
@@ -996,31 +1006,29 @@ export function describeTimedPermanentAfter(
   );
 }
 
+const DURATION_END_TRIGGER_LABELS = {
+  target_makes_attack_roll: "target_makes_attack_roll",
+  target_deals_damage: "target_deals_damage",
+  target_casts_spell: "target_casts_spell",
+  target_dons_armor: "target_dons_armor",
+  target_damaged_by_caster_or_ally: "target_damaged_by_caster_or_ally",
+  target_takes_damage: "target_takes_damage",
+  caster_recasts_spell: "caster_recasts_spell",
+  area_dispersed_by_strong_wind: "area_dispersed_by_strong_wind",
+  caster_lets_go_of_attached_weapon: "caster_lets_go_of_attached_weapon",
+  caster_drops_to_0_hp: "caster drops to 0 HP",
+  attached_bond_exceeds_range: "attached bond exceeds range",
+  spell_cast_again_on_connected_creature:
+    "spell cast again on connected creature",
+} as const satisfies Record<
+  Exclude<DurationEndTrigger["kind"], "spell_has_dealt_total_damage">,
+  string
+>;
+
 function describeDurationEndTrigger(trigger: DurationEndTrigger): string {
-  switch (trigger.kind) {
-    case "target_makes_attack_roll":
-    case "target_deals_damage":
-    case "target_casts_spell":
-    case "target_dons_armor":
-    case "target_damaged_by_caster_or_ally":
-    case "target_takes_damage":
-    case "caster_recasts_spell":
-    case "area_dispersed_by_strong_wind":
-    case "caster_lets_go_of_attached_weapon":
-      return trigger.kind;
-    case "caster_drops_to_0_hp":
-      return "caster drops to 0 HP";
-    case "attached_bond_exceeds_range":
-      return "attached bond exceeds range";
-    case "spell_cast_again_on_connected_creature":
-      return "spell cast again on connected creature";
-  }
-  /* v8 ignore start -- @preserve -- DurationEndTrigger is a decoded tagged union exhausted above */
-  {
-    const _: never = trigger;
-    throw new Error(`unhandled duration end trigger: ${String(_)}`);
-  }
-  /* v8 ignore stop -- @preserve */
+  return trigger.kind === "spell_has_dealt_total_damage"
+    ? `spell has dealt ${trigger.amount} damage`
+    : DURATION_END_TRIGGER_LABELS[trigger.kind];
 }
 
 export function describeSpellAccessMode(m: SpellAccessMode): string {

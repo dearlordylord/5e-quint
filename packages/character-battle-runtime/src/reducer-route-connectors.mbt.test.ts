@@ -272,7 +272,7 @@ const battleInitRouteDriverSchema = {
   doProjectSheetHitPointsArmorClassConditionsAndProfiles: {},
   doProjectSheetSpellcastingAndMetamagic: {},
   doProjectPurePactMagicSlot: {},
-  doRejectMixedSpellAndPactSlotInit: {},
+  doProjectMixedSpellAndPactSlots: {},
   doRejectBuildMaximumAboveBuildMaximum: {},
   doRejectStableRecoveryProgressDuringInit: {},
   step: {},
@@ -306,7 +306,7 @@ const settlementRouteDriverSchema = {
   init: {},
   doSettleHitPointsConditionsSlotsAndPreservedSheetState: {},
   doSettlePurePactMagicSlotExpenditure: {},
-  doRejectMixedSpellAndPactSlotSettlement: {},
+  doSettleMixedSpellAndPactSlotExpenditure: {},
   doSettleFeatureResourceExpenditure: {},
   doRejectAmbiguousCreatedSpellSlotSource: {},
   doRejectMismatchedCharacterIdentity: {},
@@ -489,8 +489,8 @@ const battleInitRouteActions = indexedActionEntries(
       initProjectionRouteStep("doProjectPurePactMagicSlot"),
     ],
     [
-      "doRejectMixedSpellAndPactSlotInit",
-      initProjectionRouteStep("doRejectMixedSpellAndPactSlotInit"),
+      "doProjectMixedSpellAndPactSlots",
+      initProjectionRouteStep("doProjectMixedSpellAndPactSlots"),
     ],
     [
       "doRejectBuildMaximumAboveBuildMaximum",

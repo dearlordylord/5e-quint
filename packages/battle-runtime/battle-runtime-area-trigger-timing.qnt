@@ -14,9 +14,9 @@
 // - spells.md lines 3974-3976: Moonbeam appears, moves into
 //   space, enters-area, and end-turn save triggers with once-per-turn limiting.
 // - spells.md lines 5033-5035: Sleet Storm first-entry and
-//   start-turn save triggers.
+//   start-turn save triggers, limited to one save per turn (ASSUMPTIONS A147).
 // - spells.md lines 5915-5921: Web first-entry and start-turn
-//   save triggers.
+//   save triggers, limited to one save per turn (ASSUMPTIONS A147).
 // - UBIQUITOUS_LANGUAGE.md entries for Turn, Boundary Crossing, and Movement.
 
 module battleRuntimeAreaTriggerTiming {
@@ -32,10 +32,6 @@ module battleRuntimeAreaTriggerTiming {
     | EveryQualifiedAreaTriggerProfile({
         qualifiedTimings: Set[AreaEffectTriggerTiming],
       })
-    | FirstPerTimingPerTurnAreaTriggerProfile({
-        qualifiedTimings: Set[AreaEffectTriggerTiming],
-        resolvedTimings: Set[AreaEffectTriggerTiming],
-      })
     | OnceAcrossQualifiedAreaTriggersProfile({
         qualifiedTimings: Set[AreaEffectTriggerTiming],
         anyResolvedThisTurn: bool,
@@ -45,15 +41,6 @@ module battleRuntimeAreaTriggerTiming {
     qualifiedTimings: Set[AreaEffectTriggerTiming],
   ): AreaEffectTriggerProfile =
     EveryQualifiedAreaTriggerProfile({ qualifiedTimings: qualifiedTimings })
-
-  pure def firstPerTimingPerTurnAreaTriggerProfile(
-    qualifiedTimings: Set[AreaEffectTriggerTiming],
-    resolvedTimings: Set[AreaEffectTriggerTiming],
-  ): AreaEffectTriggerProfile =
-    FirstPerTimingPerTurnAreaTriggerProfile({
-      qualifiedTimings: qualifiedTimings,
-      resolvedTimings: resolvedTimings,
-    })
 
   pure def onceAcrossQualifiedAreaTriggersProfile(
     qualifiedTimings: Set[AreaEffectTriggerTiming],
@@ -71,8 +58,6 @@ module battleRuntimeAreaTriggerTiming {
     match profile {
       | EveryQualifiedAreaTriggerProfile(data) =>
           data.qualifiedTimings.contains(timing)
-      | FirstPerTimingPerTurnAreaTriggerProfile(data) =>
-          data.qualifiedTimings.contains(timing)
       | OnceAcrossQualifiedAreaTriggersProfile(data) =>
           data.qualifiedTimings.contains(timing)
     }
@@ -83,8 +68,6 @@ module battleRuntimeAreaTriggerTiming {
   ): bool =
     match profile {
       | EveryQualifiedAreaTriggerProfile(_) => false
-      | FirstPerTimingPerTurnAreaTriggerProfile(data) =>
-          data.resolvedTimings.contains(timing)
       | OnceAcrossQualifiedAreaTriggersProfile(data) => data.anyResolvedThisTurn
     }
 

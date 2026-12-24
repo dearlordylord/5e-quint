@@ -620,7 +620,7 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
 
     expect(cast.state.currentTurnResources.actionResources).toEqual([]);
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 3, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 3, count: 1, expended: 1 },
     ]);
     expect(caster.concentration).toEqual({
       sourceProcedureRef: expect.any(String),
@@ -727,7 +727,7 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
 
     expect(cast.state.currentTurnResources.actionResources).toEqual([]);
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 3, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 3, count: 1, expended: 1 },
     ]);
     expect(caster.concentration).toBeNull();
     expect(
@@ -790,6 +790,7 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
       state: cast.state,
       target: controlled,
       damageAmount: damageAmount(1),
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: spellCasterId,
       saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
@@ -995,6 +996,7 @@ describe("QMBT14 deterministic Hypnotic Pattern control admission", () => {
       state: recast.state,
       target: controlled,
       damageAmount: damageAmount(1),
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: spellCasterId,
       saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },

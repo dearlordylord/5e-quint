@@ -41,7 +41,7 @@ export function spellCastInterruptionReactionCapableReactors(
           if (candidate.procedure !== "spellCastInterruptionReaction")
             return [];
           const execution = candidate;
-          return spellHasAvailableSpend(combatant, execution) &&
+          return spellHasAvailableSpend(state, combatant, execution) &&
             spellCastInterruptionReactionInvocationHasSpellCastTrigger(
               execution,
             )

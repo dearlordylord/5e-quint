@@ -1,3 +1,4 @@
+import { spellAttackRollHits } from "./spell-attack-roll-hits.ts";
 import { combatantSenses } from "./observer-senses.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
@@ -20,10 +21,7 @@ import {
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 
 import { optionalProperty } from "../optional-property.ts";
-import {
-  attackRollHits,
-  attackRollResultIsValid,
-} from "@dnd/shared-algebras/attack-roll-algebra";
+import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 import { damageAmount as toDamageAmount, Index } from "@dnd/shared/types";
 import type { DamageType } from "@dnd/surface/surface/types";
@@ -93,10 +91,11 @@ import {
 import {
   addDamageAmountForType,
   applyAvailableSourceDamageRollPenalty,
-  damageAmountByTypeAfterTargetAdjustments,
   isSourceDamageRollPenaltyRollFill,
   sourceDamageRollPenaltyRollForDamageRoll,
   damageByTypeWithCurseDamage,
+  damageTakenByTarget,
+  type DamageTaken,
 } from "./damage-helpers.ts";
 import {
   spellAttackRollAfterRollDecisions,
@@ -796,7 +795,7 @@ export function resolveChainedSpellAttackDamageAct(
       ),
       attackRoll: attackRoll.value,
       requiredRollMode,
-      misses: (roll) => !attackRollHits(roll, targetArmorClass),
+      misses: (roll) => !spellAttackRollHits(target, roll, targetArmorClass),
     });
     if (afterRoll.tag === "decisionsRequired") {
       return pendingStep(
@@ -822,7 +821,11 @@ export function resolveChainedSpellAttackDamageAct(
     /* v8 ignore stop -- @preserve */
     const effectiveAttackRoll = afterRoll.roll;
 
-    const ordinaryHit = attackRollHits(effectiveAttackRoll, targetArmorClass);
+    const ordinaryHit = spellAttackRollHits(
+      target,
+      effectiveAttackRoll,
+      targetArmorClass,
+    );
     const missToHitReplacement = selectedAttackRollMissToHitReplacement({
       state: replayState,
       subject: input.input.subject,
@@ -1102,7 +1105,7 @@ export function resolveChainedSpellAttackDamageAct(
         ]),
       );
     }
-    const damageAmount = damageAmountByTypeAfterTargetAdjustments(
+    const damageTaken = damageTakenByTarget(
       replayState,
       target,
       damageByTypeWithCurseDamage(
@@ -1111,6 +1114,7 @@ export function resolveChainedSpellAttackDamageAct(
         damageRollResolution.curseDamage,
       ),
     );
+    const { damageAmount } = damageTaken;
     const damageOccurrenceKey =
       saveGatedConditionDamageOccurrenceKeyForChainedSpellStep({
         sourceProcedureRef: input.invocation.sourceProcedureRef,
@@ -1230,7 +1234,7 @@ export function resolveChainedSpellAttackDamageAct(
     const application = chainedSpellDamageApplication(
       replayState,
       target,
-      damageAmount,
+      damageTaken,
       critical,
       {
         concentrationSavingThrow: concentrationFill,
@@ -2137,32 +2141,26 @@ type ChainedSpellDamageContext = {
 export function applyChainedSpellDamage(
   state: BattleState,
   target: BattleCreatureState,
-  damageAmount: number,
+  damage: DamageTaken,
   critical: boolean,
   context: ChainedSpellDamageContext,
 ): BattleState {
   return applyBattleHitPointDamage(
-    chainedSpellDamageApplication(
-      state,
-      target,
-      damageAmount,
-      critical,
-      context,
-    ),
+    chainedSpellDamageApplication(state, target, damage, critical, context),
   );
 }
 
 function chainedSpellDamageApplication(
   state: BattleState,
   target: BattleCreatureState,
-  damageAmount: number,
+  damage: DamageTaken,
   critical: boolean,
   context: ChainedSpellDamageContext,
 ): Parameters<typeof applyBattleHitPointDamage>[0] {
   return {
     state,
     target,
-    damageAmount,
+    ...damage,
     deathFailuresAtZeroHp: critical ? 2 : 1,
     damageDisposition: context.damageDisposition,
     damageSourceId: context.damageSourceId,

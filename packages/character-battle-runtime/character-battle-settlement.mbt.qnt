@@ -7,7 +7,7 @@ module characterBattleSettlementMbt {
     | CharacterBattleSettlementInit
     | CharacterBattleSettlementSettleHitPointsConditionsSlotsAndPreservedSheetState
     | CharacterBattleSettlementSettlePurePactMagicSlotExpenditure
-    | CharacterBattleSettlementMixedSpellAndPactSlotSettlementRejected
+    | CharacterBattleSettlementSettleMixedSpellAndPactSlotExpenditure
     | CharacterBattleSettlementSettleFeatureResourceExpenditure
     | CharacterBattleSettlementAmbiguousCreatedSpellSlotSourceRejected
     | CharacterBattleSettlementMismatchedCharacterIdentityRejected
@@ -121,13 +121,17 @@ module characterBattleSettlementMbt {
     ),
   }
 
-  action doRejectMixedSpellAndPactSlotSettlement = all {
+  action doSettleMixedSpellAndPactSlotExpenditure = all {
     qState.replayIndex == 2,
     recordProjection(
-      CharacterBattleSettlementMixedSpellAndPactSlotSettlementRejected,
-      false,
-      "Battle handoff cannot project mixed Spell Slot and Pact Slot state without source-distinct battle slots.",
-      emptySettlementFacts,
+      CharacterBattleSettlementSettleMixedSpellAndPactSlotExpenditure,
+      true,
+      "none",
+      // Each expenditure returns to the pool that it was made from.
+      emptySettlementFacts
+        .with("currentHp", 8)
+        .with("spellLevel1Expended", 2)
+        .with("pactSlotsExpended", 1),
       3,
     ),
   }
@@ -231,7 +235,7 @@ module characterBattleSettlementMbt {
   action step = any {
     doSettleHitPointsConditionsSlotsAndPreservedSheetState,
     doSettlePurePactMagicSlotExpenditure,
-    doRejectMixedSpellAndPactSlotSettlement,
+    doSettleMixedSpellAndPactSlotExpenditure,
     doSettleFeatureResourceExpenditure,
     doRejectAmbiguousCreatedSpellSlotSource,
     doRejectMismatchedCharacterIdentity,

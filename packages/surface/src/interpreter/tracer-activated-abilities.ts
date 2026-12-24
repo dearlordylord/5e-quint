@@ -4,6 +4,7 @@ import type {
   ActivationResource,
   ClassFeatureActivationCost,
   ClassFeatureMechanics,
+  ConsumableMagicItemMechanics,
   MagicItemMechanics,
   MagicItemSpawnedCreatureMechanics,
   ResetCadence,
@@ -12,9 +13,11 @@ import type {
   UseCountResource,
   WeaponProficiency,
 } from "../surface/types.ts";
+import { itemChargeSpellCastingCost } from "../surface/schema.ts";
 import type { TraceEdge, TraceNode, TraceNodeId } from "./tracer-model.ts";
 import {
   capitalizeWords,
+  describeAreaShape,
   describeDiceAmount,
   describeReactionTrigger,
   formatElapsedHours,
@@ -32,11 +35,6 @@ import { traceSpawnedCreature } from "./tracer-creature-actions.ts";
 
 import { tracePhases } from "./tracer-activation.ts";
 import { traceDecisionCommit } from "./tracer-decision.ts";
-
-type ConsumableMagicItemMechanics = Extract<
-  MagicItemMechanics,
-  { family: "consumable_healing" | "consumable_effects" }
->;
 
 /** The procedure node of drinking the item or giving it to another creature. */
 function traceConsumableUse(
@@ -95,7 +93,12 @@ function consumableEffectLabel(effect: ConsumableEffect): string {
     ),
     Match.when(
       { kind: "effect_of_spell" },
-      ({ kind, spellId }) => `${kind}\n${spellId}`,
+      ({ kind, spellId, modeId, aftermath }) =>
+        [
+          `${kind}\n${spellId}`,
+          ...(modeId === undefined ? [] : [modeId]),
+          ...(aftermath === undefined ? [] : ["nothing as it ends"]),
+        ].join(", "),
     ),
     Match.when(
       { kind: "apply_condition" },
@@ -142,6 +145,94 @@ export function traceConsumableEffectsMagicItem(
   return procId;
 }
 
+type RestorationMechanics = Extract<
+  ConsumableMagicItemMechanics,
+  { family: "consumable_restoration" }
+>;
+
+function restorationEffectLabel(
+  effect: RestorationMechanics["effects"][number],
+): string {
+  return Match.value(effect).pipe(
+    Match.when(
+      { kind: "remove_condition" },
+      ({ kind, condition }) => `${kind}\n${condition.join(", ")}`,
+    ),
+    Match.when(
+      { kind: "remove_exhaustion" },
+      ({ kind, levels }) => `${kind}\n${levels} levels`,
+    ),
+    Match.when({ kind: "cure_magical_contagions" }, ({ kind }) => kind),
+    Match.when(
+      { kind: "maximize_hit_point_dice" },
+      ({ kind }) => `${kind}\nmost HP from each die spent`,
+    ),
+    Match.exhaustive,
+  );
+}
+
+export function traceConsumableRestorationMagicItem(
+  mechanics: RestorationMechanics,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId {
+  const procId = traceConsumableUse(mechanics, nodes, edges, ids);
+  for (const effect of mechanics.effects) {
+    const effectId = ids("eff");
+    nodes.push({
+      id: effectId,
+      category: "effect",
+      atomKind: effect.kind,
+      label: restorationEffectLabel(effect),
+    });
+    edges.push({ from: procId, to: effectId, relation: "applies" });
+    if (effect.kind === "maximize_hit_point_dice")
+      traceDuration(effect.duration, effectId, nodes, edges, ids);
+  }
+  return procId;
+}
+
+export function traceConsumablePoisonMagicItem(
+  mechanics: Extract<
+    ConsumableMagicItemMechanics,
+    { family: "consumable_poison" }
+  >,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId {
+  const { damage, savingThrow } = mechanics;
+  const procId = traceConsumableUse(mechanics, nodes, edges, ids);
+  const damageId = ids("eff");
+  nodes.push({
+    id: damageId,
+    category: "effect",
+    atomKind: "damage",
+    label: `damage\n${describeDiceAmount(damage.amount)} ${damage.damageType}`,
+  });
+  edges.push({ from: procId, to: damageId, relation: "applies" });
+  const saveId = ids("save");
+  nodes.push({
+    id: saveId,
+    category: "procedure",
+    atomKind: "save_gate",
+    label: `save_gate\n${savingThrow.ability.toUpperCase()} save DC ${savingThrow.dc.dc}`,
+  });
+  edges.push({ from: procId, to: saveId, relation: "applies" });
+  const conditionId = ids("eff");
+  const { onFail } = savingThrow;
+  nodes.push({
+    id: conditionId,
+    category: "effect",
+    atomKind: onFail.kind,
+    label: `${onFail.kind}\n${onFail.condition}`,
+  });
+  edges.push({ from: saveId, to: conditionId, relation: "branches_on_fail" });
+  traceDuration(onFail.duration, conditionId, nodes, edges, ids);
+  return procId;
+}
+
 export function traceSharedChargePoolMagicItem(
   mechanics: Extract<MagicItemMechanics, { family: "shared_charge_pool" }>,
   nodes: TraceNode[],
@@ -175,6 +266,56 @@ export function traceSharedChargePoolMagicItem(
       edges,
       ids,
     );
+    return procId;
+  });
+}
+
+/**
+ * Casting a spell from an item takes the spell's own casting time, so the
+ * procedure has no activation cost of its own.
+ */
+export function traceSpellcastingChargePoolMagicItem(
+  mechanics: Extract<
+    MagicItemMechanics,
+    { family: "spellcasting_charge_pool" }
+  >,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId[] {
+  const poolId = traceActivationResource(mechanics.pool, nodes, edges, ids);
+  if (mechanics.pool.recharge !== undefined)
+    traceResetCadence(mechanics.pool.recharge, poolId, nodes, edges, ids);
+  return mechanics.castings.map((casting) => {
+    const { spellId, castLevels, saveDc, areaOverride, allowedOptions } =
+      casting;
+    const procId = ids("act");
+    nodes.push({
+      id: procId,
+      category: "procedure",
+      atomKind: "cast_spell_from_item",
+      label: [
+        "cast_spell_from_item",
+        spellId,
+        `levels ${castLevels.minimum}-${castLevels.maximum}`,
+        `charge cost ${itemChargeSpellCastingCost(casting, castLevels.minimum)}-${itemChargeSpellCastingCost(casting, castLevels.maximum)}`,
+        ...(saveDc === undefined ? [] : [`save DC ${saveDc.dc}`]),
+        ...(areaOverride === undefined
+          ? []
+          : [`area ${describeAreaShape(areaOverride)}`]),
+        ...(allowedOptions === undefined
+          ? []
+          : [`options ${allowedOptions.join(", ")}`]),
+      ].join("\n"),
+    });
+    for (const conditionId of traceEquipmentPredicate(
+      casting.condition,
+      nodes,
+      ids,
+    )) {
+      edges.push({ from: procId, to: conditionId, relation: "requires" });
+    }
+    edges.push({ from: procId, to: poolId, relation: "spends" });
     return procId;
   });
 }

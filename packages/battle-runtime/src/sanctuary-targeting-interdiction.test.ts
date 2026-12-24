@@ -2070,6 +2070,7 @@ describe("Sanctuary targeting interdiction", () => {
       state: damageSourceWarded.state,
       target: combatant(damageSourceWarded.state, wardedId),
       damageAmount: 1,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: attackerId,
     });

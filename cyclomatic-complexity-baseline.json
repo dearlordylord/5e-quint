@@ -351,9 +351,7 @@
       "module/binding:spellTargetHasNonSpatialPrerequisites": 16
     },
     "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts": {
-      "module/binding:saveDamageReplacementForInvocation": 11,
       "module/binding:spellDamageByTypeForTarget": 9,
-      "module/binding:spellSavingThrowOutcomeHole": 12,
       "module/binding:validateSpellAttackSequencePartDamageFill": 14,
       "module/binding:validateSpellDamageFill": 30
     },
@@ -414,7 +412,7 @@
     "packages/battle-runtime/src/battle-reducer/spells-resolve-release.ts": {
       "module/binding:movableLightFillSetHasUnrelatedFills": 22,
       "module/binding:movableLightRepositionPlacementPlan": 12,
-      "module/binding:resolveReadySpellAct": 12
+      "module/binding:resolveReadySpellAct": 10
     },
     "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts": {
       "module/binding:resolveAbilityD20TestRollModeSaveGateSpellAct": 12,
@@ -583,7 +581,6 @@
       "module/binding:bookOfShadowsSpellAccess": 15,
       "module/binding:characterBattleLoadoutFromBuild": 9,
       "module/binding:characterPactBladeBondedWeaponItemId": 13,
-      "module/binding:characterSpellcasting": 11,
       "module/binding:featurePreparedSpellAccess": 11
     },
     "packages/character-battle-runtime/src/battle-creature-init.ts": {
@@ -599,8 +596,8 @@
     },
     "packages/character-battle-runtime/src/index.ts": {
       "module/binding:characterSheetPactSlotExpenditureFromBattle": 9,
-      "module/binding:characterSheetSpellSlotSourceStateFromBattle": 19,
-      "module/binding:settleBattleCombatantIntoCharacterSheet": 19,
+      "module/binding:characterSheetSpellSlotSourceStateFromBattle": 16,
+      "module/binding:settleBattleCombatantIntoCharacterSheet": 18,
       "module/binding:spellSlotSourceSpendForBattleDelta": 11
     },
     "packages/character-creation-runtime/src/character-build-advancement.ts": {
@@ -854,7 +851,6 @@
       "module/binding:describeDamageTypeRef": 9,
       "module/binding:describeDelta": 10,
       "module/binding:describeDiceAmount": 12,
-      "module/binding:describeDurationEndTrigger": 13,
       "module/binding:describeExpr": 11,
       "module/binding:describeObjectFilter": 11,
       "module/binding:describeOngoingPredicate": 10,
@@ -870,7 +866,7 @@
       "module/binding:traceCastingTimeQuota": 11
     },
     "packages/surface/src/interpreter/tracer-spell-ongoing.ts": {
-      "module/binding:traceOngoingTrigger": 43
+      "module/binding:traceOngoingTrigger": 41
     },
     "packages/surface/src/surface/druid-wild-shape-readers.ts": {
       "module/binding:druidWildShapeKnownFormRosterFromPhase": 14,

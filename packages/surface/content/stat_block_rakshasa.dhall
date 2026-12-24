@@ -1,4 +1,6 @@
-{ challengeRating = 13
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 13
 , id = "stat_block_rakshasa"
 , kind = "statBlock"
 , name = "Rakshasa"
@@ -150,14 +152,19 @@
     ]
   , speeds = [ { feet = { kind = "literal", value = 40 }, kind = "walk" } ]
   , traits =
-    [ { description =
-          "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment."
-      , name = "Greater Magic Resistance"
-      }
-    , { description =
-          "If the rakshasa dies outside the Nine Hells, its body turns to ichor, and it gains a new body instantly, reviving with all its Hit Points somewhere in the Nine Hells."
-      , name = "Fiendish Restoration"
-      }
+    [ T.trait
+        { name = "Greater Magic Resistance"
+        , description =
+            "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment."
+        , effectKind = Some
+            "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss"
+        }
+    , T.trait
+        { name = "Fiendish Restoration"
+        , description =
+            "If the rakshasa dies outside the Nine Hells, its body turns to ichor, and it gains a new body instantly, reviving with all its Hit Points somewhere in the Nine Hells."
+        , effectKind = None Text
+        }
     ]
   , vulnerabilities =
     { damageTypes = [ "piercing" ]

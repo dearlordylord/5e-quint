@@ -85,7 +85,7 @@ import {
 } from "./damage-helpers.ts";
 import {
   attackDamageEventAfterPendingReductions,
-  attackDamageEventAmountForTarget,
+  attackDamageEventTakenByTarget,
   attackDamageEventEntries,
   attackDamageEventWithEntries,
   attackDamageInterruptionFrame,
@@ -1698,11 +1698,12 @@ function resolveReactionAttackDamageTransaction(input: {
       spellReduction.target,
     ),
   };
-  const reducedDamageAmount = attackDamageEventAmountForTarget(
-    spellReducedState,
-    spellReduction.target,
-    reducedDamageEventAfterSpellReduction,
-  );
+  const { damageAmount: reducedDamageAmount, damageTypes: reducedDamageTypes } =
+    attackDamageEventTakenByTarget(
+      spellReducedState,
+      spellReduction.target,
+      reducedDamageEventAfterSpellReduction,
+    );
 
   const dispositionCheck = reactionAttackDamageDispositionCheck({
     resolutionInput,
@@ -1870,6 +1871,7 @@ function resolveReactionAttackDamageTransaction(input: {
     attackerId: subject.reactorId,
     targetId: subject.targetId,
     damageAmount: reducedDamageAmount,
+    damageTypes: reducedDamageTypes,
     deathFailuresAtZeroHp: critical ? 2 : 1,
     hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
     damageDisposition: fillSet.damageDisposition,

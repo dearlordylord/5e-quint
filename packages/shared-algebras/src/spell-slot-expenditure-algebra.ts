@@ -4,6 +4,7 @@ import {
   resourceCount,
   type ResourceCount,
   type SpellSlotLevel,
+  type SpellSlotPool,
 } from "@dnd/shared/types";
 
 const byTag = Match.discriminator("tag");
@@ -34,9 +35,16 @@ export type SpellSlotExpenditureResult =
     };
 
 export type SpellSlotCapacity = {
+  readonly slotPool: SpellSlotPool;
   readonly spellLevel: SpellSlotLevel;
   readonly count: ResourceCount;
   readonly expended: ResourceCount;
+};
+
+/** The slot a spell or feature expends. */
+export type SpellSlotSelection = {
+  readonly slotPool: SpellSlotPool;
+  readonly slotLevel: SpellSlotLevel;
 };
 
 export const spellSlotExpenditureNotRequired: SpellSlotExpenditureRequest = {
@@ -143,9 +151,10 @@ export function spellSlotCapacitySlotsRemaining(
 
 export function canExpendSpellSlotCapacity(
   capacity: SpellSlotCapacity,
-  slotLevel: SpellSlotLevel,
+  { slotPool, slotLevel }: SpellSlotSelection,
 ): boolean {
   return (
+    capacity.slotPool === slotPool &&
     capacity.spellLevel === slotLevel &&
     canExpendSpellSlot(
       {
@@ -162,11 +171,11 @@ export function canExpendSpellSlotCapacity(
 
 export function expendSpellSlotInCapacities(
   capacities: readonly SpellSlotCapacity[],
-  slotLevel: SpellSlotLevel,
+  slot: SpellSlotSelection,
 ): readonly SpellSlotCapacity[] {
   let slotSpent = false;
   return capacities.map((capacity) => {
-    if (slotSpent || !canExpendSpellSlotCapacity(capacity, slotLevel)) {
+    if (slotSpent || !canExpendSpellSlotCapacity(capacity, slot)) {
       return capacity;
     }
 

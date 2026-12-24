@@ -1,3 +1,4 @@
+import type { UnitFeatureProcedureExecution } from "./character-execution-vocabulary.ts";
 import type { AdmittedThrownWeaponDelivery } from "./weapon-attack-delivery.ts";
 import type { HitPointMaximumDecrease } from "./procedure-execution/spell-execution-vocabulary.ts";
 export type { AdmittedThrownWeaponDelivery } from "./weapon-attack-delivery.ts";
@@ -8,7 +9,9 @@ import type { AdmittedVersatileMeleeDamage } from "./weapon-melee-grip-damage.ts
 import type {
   AbilityModifier,
   AttackBonus,
+  Condition,
   DamageDieSize,
+  PositiveInteger,
   ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
 import type {
@@ -306,11 +309,99 @@ export type StatBlockTraitAttackRollMode = {
   readonly predicate: StatBlockAttackRollAdvantagePredicate;
 };
 
-/** A Stat Block trait's Advantage on some of the creature's saving throws. */
-export type StatBlockTraitSavingThrowRollMode = {
-  readonly mode: "advantage";
-  /** Magic Resistance: "against spells and other magical effects". */
-  readonly predicate: "againstSpellOrOtherMagicalEffect";
+/**
+ * A Stat Block trait's Advantage or Disadvantage that the creatures' own state
+ * decides. It belongs to the creature, so it reaches every attack roll its text
+ * covers, not only the Stat Block's attacks.
+ */
+export type StatBlockTraitStateAttackRollMode =
+  | {
+      readonly mode: "advantage";
+      /** Bloodied Fury: "While Bloodied". */
+      readonly predicate: "whileBloodied";
+      readonly attackRolls: "any" | "melee";
+    }
+  | {
+      readonly mode: "advantage";
+      /** Blood Frenzy: a creature "that doesn't have all its Hit Points". */
+      readonly predicate: "againstCreatureMissingHitPoints";
+    }
+  | {
+      readonly mode: "disadvantage";
+      /** Blurred Form: attack rolls against the creature with the trait. */
+      readonly predicate: "againstSelfUnlessIncapacitated";
+    }
+  | StatBlockTraitInLightRollMode;
+
+/**
+ * The lights a Stat Block trait can name. The table reports each separately;
+ * neither is derived from the other.
+ */
+export const BATTLE_TRAIT_LIGHTS = ["sunlight", "brightLight"] as const;
+export type BattleTraitLight = (typeof BATTLE_TRAIT_LIGHTS)[number];
+
+/**
+ * A Stat Block trait's Disadvantage on the creature's own rolls while it is in
+ * the light the trait names: Sunlight Sensitivity's "While in sunlight", or
+ * Light Sensitivity's "While in Bright Light". The table reports the light.
+ */
+export type StatBlockTraitInLightRollMode = {
+  readonly mode: "disadvantage";
+  readonly predicate: "whileInLight";
+  readonly light: BattleTraitLight;
+};
+
+/**
+ * A Stat Block trait's Advantage or Disadvantage on some of the creature's
+ * saving throws: Magic Resistance's "against spells and other magical
+ * effects", Bloodied Frenzy's "While Bloodied", or Sunlight Weakness's "While
+ * in sunlight".
+ */
+export type StatBlockTraitSavingThrowRollMode =
+  | {
+      readonly mode: "advantage";
+      readonly predicate: "againstSpellOrOtherMagicalEffect" | "whileBloodied";
+    }
+  | StatBlockTraitInLightRollMode;
+
+/**
+ * The movement of its own that a Stat Block trait keeps from provoking
+ * Opportunity Attacks: Agile's "when it moves out of an enemy's reach", or
+ * Flyby's "when it flies out of an enemy's reach".
+ */
+export type StatBlockTraitUnprovokingMovement = "any" | "fly";
+
+/**
+ * What a creature takes instead when a saving throw with this ability would
+ * leave it half the damage, unless it is Incapacitated: Evasion, as a class
+ * feature or a Stat Block trait.
+ */
+export type SaveDamageReplacement = Pick<
+  Extract<
+    UnitFeatureProcedureExecution,
+    { readonly kind: "saveDamageReplacement" }
+  >,
+  "ability" | "onSuccess" | "onFail"
+>;
+
+/**
+ * A condition a Stat Block trait says the creature has, with nothing that
+ * ends it: "The stalker has the Invisible condition."
+ */
+export type StatBlockTraitConstantCondition = Extract<Condition, "invisible">;
+
+/**
+ * A creature's heads as Hit Points of their own: the Hydra's Multiple Heads.
+ */
+export type StatBlockTraitMultipleHeads = {
+  readonly heads: PositiveInteger;
+  /** A head dies when the damage of one turn reaches this. */
+  readonly headDiesAtDamageInTurn: PositiveInteger;
+  /** What grows at the end of its turn for each head that died. */
+  readonly headsGrownPerDeadHead: PositiveInteger;
+  /** Damage of this type since its last turn keeps heads from growing. */
+  readonly growthPreventedByDamageType: DamageType;
+  readonly hitPointsRegainedOnGrowth: PositiveInteger;
 };
 
 export const STAT_BLOCK_ATTACK_SECTIONS = [

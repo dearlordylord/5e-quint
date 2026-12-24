@@ -43,8 +43,11 @@ import {
   traceActivatedAbility,
   traceMagicItemSpawnedCreature,
   traceSharedChargePoolMagicItem,
+  traceSpellcastingChargePoolMagicItem,
   traceConsumableEffectsMagicItem,
   traceConsumableHealingMagicItem,
+  traceConsumablePoisonMagicItem,
+  traceConsumableRestorationMagicItem,
   traceTriggeredReactionAbility,
 } from "./tracer-activated-abilities.ts";
 
@@ -167,8 +170,17 @@ export function traceMagicItemMechanics(
     Match.when({ family: "consumable_effects" }, (mechanics) => [
       traceConsumableEffectsMagicItem(mechanics, nodes, edges, ids),
     ]),
+    Match.when({ family: "consumable_restoration" }, (mechanics) => [
+      traceConsumableRestorationMagicItem(mechanics, nodes, edges, ids),
+    ]),
+    Match.when({ family: "consumable_poison" }, (mechanics) => [
+      traceConsumablePoisonMagicItem(mechanics, nodes, edges, ids),
+    ]),
     Match.when({ family: "shared_charge_pool" }, (mechanics) =>
       traceSharedChargePoolMagicItem(mechanics, nodes, edges, ids),
+    ),
+    Match.when({ family: "spellcasting_charge_pool" }, (mechanics) =>
+      traceSpellcastingChargePoolMagicItem(mechanics, nodes, edges, ids),
     ),
     Match.when({ family: "composite" }, ({ parts }) =>
       parts.map((part) => {

@@ -11,6 +11,7 @@ import { SpellLevelSchema } from "@dnd/surface/surface/schema";
 import {
   ArmorOfShadowsSpellAccessSchema,
   CharacterPreparedSpellAccessSchema,
+  HeldItemChargesInvocationResourceSchema,
   SpellAccessFreeCastInvocationResourceSchema,
   SpellEffectSpellAccessSchema,
   SpellSlotInvocationResourceSchema,
@@ -88,6 +89,15 @@ export const SpellInvocationCastingFactsSchema = Schema.Union([
     }),
     access: CharacterPreparedAccessSchema,
     resource: SpellAccessFreeCastInvocationResourceSchema,
+  }),
+  Schema.Struct({
+    spellRuleFacts: Schema.Struct({
+      ...CharacterSpellRuleFactsSchema.fields,
+      level: LeveledDefinitionLevelSchema,
+      castingSource: AccessSpellCastingSourceSchema,
+    }),
+    access: CharacterPreparedAccessSchema,
+    resource: HeldItemChargesInvocationResourceSchema,
   }),
   Schema.Struct({
     spellRuleFacts: CharacterSpellRuleFactsSchema,

@@ -1,7 +1,7 @@
 import { reactionCommandIssue } from "./reaction-command.ts";
 import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
-// KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY
+// KERNEL-COVERAGE: runtime-owner BATTLE.REACTION.OFFER_DECLINE_RESUME BATTLE.PROTOCOL.INTERRUPT_STACK_RESUME_REPLAY BATTLE.STAT_BLOCK.OPPORTUNITY_ATTACK_REACTION_PER_HEAD
 
 import { optionalProperty } from "../optional-property.ts";
 import { Match } from "effect";
@@ -43,11 +43,15 @@ import {
   snapshotBattle,
   unofferedEligibleResponders,
 } from "./battle-snapshot.ts";
-import { combatantCanTakeReactions } from "./creature-state-execution.ts";
+import {
+  combatantCanTakeOpportunityAttackReaction,
+  combatantCanTakeReactions,
+} from "./creature-state-execution.ts";
 import {
   interruptCheckpointFrame,
   interruptChoices,
   interruptedProcedureSupportsAttackDamageChanges,
+  spendOpportunityAttackReaction,
   spendReaction,
 } from "./interrupt-execution.ts";
 import { copyInterruptCheckpointIdentity } from "./interrupt-checkpoint-identity.ts";
@@ -188,7 +192,9 @@ function spendInterruptChoiceReaction(
   cost: ReturnType<typeof interruptChoiceTurnResource>,
   responderId: CombatantId,
 ): BattleState {
-  return cost === "none" ? state : spendReaction(state, responderId);
+  return cost === "opportunityAttackReaction"
+    ? spendOpportunityAttackReaction(state, responderId)
+    : spendReaction(state, responderId);
 }
 
 function resolveAdmittedInterruptModifier(
@@ -434,9 +440,9 @@ function interruptChoiceReactionIsUnavailable(
   resource: ReturnType<typeof interruptChoiceTurnResource>,
   responder: BattleCreatureState,
 ): boolean {
-  return (
-    resource === "reaction" && !combatantCanTakeReactions(state, responder)
-  );
+  return resource === "opportunityAttackReaction"
+    ? !combatantCanTakeOpportunityAttackReaction(state, responder)
+    : !combatantCanTakeReactions(state, responder);
 }
 
 function spatialMeleeSpellAttackProxyCommitCheckpoint(
@@ -766,7 +772,13 @@ function advanceInterruptCheckpointAfterResponder(input: {
   readonly responderId: CombatantId;
   readonly execution: InterruptLifecycleExecution;
   readonly objectOutcomes?: ResolvedObjectOutcomeSource;
+  /** Whether the same trigger may still draw another Reaction from it. */
+  readonly responderMayReactAgain?: boolean;
 }): BattleResolutionResult {
+  const offeredResponders =
+    input.responderMayReactAgain === true
+      ? input.frame.offeredResponders
+      : [...input.frame.offeredResponders, input.responderId];
   const completedFrame: BattleInterruptCheckpoint =
     input.frame.trigger === "attackDamage"
       ? (() => {
@@ -774,10 +786,7 @@ function advanceInterruptCheckpointAfterResponder(input: {
             input.frame;
           return {
             ...inactiveFrame,
-            offeredResponders: [
-              ...input.frame.offeredResponders,
-              input.responderId,
-            ],
+            offeredResponders,
           };
         })()
       : (() => {
@@ -788,10 +797,7 @@ function advanceInterruptCheckpointAfterResponder(input: {
               inactiveFrame,
               input.objectOutcomes,
             ),
-            offeredResponders: [
-              ...input.frame.offeredResponders,
-              input.responderId,
-            ],
+            offeredResponders,
           };
         })();
   copyInterruptCheckpointIdentity(input.frame, completedFrame);
@@ -1062,6 +1068,14 @@ function completeActiveInterruptProcedure(
     frame,
     responderId: activeInterrupt.responderId,
     execution,
+    // Reactive Heads: one creature may make several Opportunity Attacks against
+    // the creature that provoked them (ASSUMPTIONS.md A157).
+    responderMayReactAgain:
+      activeInterrupt.subject.command === "opportunityAttack" &&
+      combatantCanTakeOpportunityAttackReaction(
+        ended.state,
+        ended.state.combatants.get(activeInterrupt.responderId),
+      ),
     ...optionalProperty(
       "objectOutcomes",
       ended.droppedObjects.length === 0
@@ -1382,14 +1396,19 @@ function admittedInterruptChoice(
   );
 }
 
-type BattleInterruptChoiceTurnResource = "none" | "reaction";
+type BattleInterruptChoiceTurnResource =
+  | "reaction"
+  | "opportunityAttackReaction";
 
 function interruptChoiceTurnResource(
   choice: BattleInterruptProcedureChoice,
 ): BattleInterruptChoiceTurnResource {
   return Match.value(choice).pipe(
     Match.discriminatorsExhaustive("kind")({
-      nestedProcedure: () => "reaction" as const,
+      nestedProcedure: ({ subject }) =>
+        subject.command === "opportunityAttack"
+          ? ("opportunityAttackReaction" as const)
+          : ("reaction" as const),
       reactionModifier: () => "reaction" as const,
     }),
   );

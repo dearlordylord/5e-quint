@@ -11,6 +11,7 @@ import {
   heldItemChargePoolInitIssue,
   initializeHeldItemChargePool,
 } from "../held-item-charge-pool.ts";
+import { heldItemSpellAccessInitIssue } from "../held-item-spell-access.ts";
 import { traverseValidation } from "@dnd/shared/validation";
 import { admitVersatileMeleeDamage } from "../weapon-melee-grip-damage.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
@@ -99,8 +100,11 @@ import {
   characterBattleResourceInitFromAdmissionInput,
   characterBattleSpellbookRitualSpellAccessInitIssue,
   characterSpellcastingStateInitIssue,
+  isHeldItemSpellAccessInit,
   characterSpellcastingExecutionState,
   characterSpellcastingState,
+  classSpellcastingInits,
+  featurePreparedSpellsByClass,
   parseCharacterBattleInvocationSpellAccesses,
   parseCharacterBattleClassLevels,
   type CharacterBattleInvocationSpellAccessIssue,
@@ -158,6 +162,7 @@ export {
   characterResourceSnapshot,
   closeLegendaryActionWindow,
   combatantCanTakeActions,
+  combatantCanTakeOpportunityAttackReaction,
   combatantCanTakeReactions,
   combatantOriginSnapshot,
   combatantSnapshot,
@@ -631,6 +636,12 @@ function attunementResourceCapacityLoss(
   classLevels: CharacterBattleCreatureState["origin"]["classLevels"],
 ): number {
   if (before === undefined || after === undefined) return 0;
+  // A spell's free castings don't depend on what the creature is attuned to.
+  if (
+    before.spellAccessFreeCast !== undefined ||
+    after.spellAccessFreeCast !== undefined
+  )
+    return 0;
   const oldMaximum = characterBattleResourceMaxUses({ ...before, classLevels });
   const newMaximum = characterBattleResourceMaxUses({ ...after, classLevels });
   return oldMaximum === undefined || newMaximum === undefined
@@ -1351,7 +1362,19 @@ function characterBattleLoadoutIssues(
     ...characterBattleLoadoutTwoHandedGripIssues(creatureInit),
     ...characterBattleLoadoutHandStateIssues(creatureInit),
     ...characterBattleHeldItemHandIssues(creatureInit),
+    ...characterBattleHeldItemSpellAccessIssues(creatureInit),
   ];
+}
+
+function characterBattleHeldItemSpellAccessIssues({
+  heldItemChargePool,
+  spellcasting,
+}: CharacterBattleCreatureInit): BattleStateInitLeafIssue[] {
+  const message = heldItemSpellAccessInitIssue(
+    heldItemChargePool,
+    (spellcasting?.spellAccesses ?? []).filter(isHeldItemSpellAccessInit),
+  );
+  return message === null ? [] : [{ tag: "battleStateInitIssue", message }];
 }
 
 function characterBattleLoadoutShieldOffhandIssues(
@@ -1800,6 +1823,10 @@ function characterSpellcastingInitAdmission(
     tag: "admitted",
     state: {
       ...spellcasting,
+      featurePreparedSpells: featurePreparedSpellsByClass(
+        spellcasting,
+        spellAccessUnits,
+      ),
       bookOfShadowsSpellAccesses: spellcasting.bookOfShadowsSpellAccesses ?? [],
       invocationSpellAccesses: invocationSpellAccesses.invocationSpellAccesses,
     },
@@ -1819,8 +1846,9 @@ function characterSpellbookRitualSpellAccessAdmissionIssue(
   }
   if (
     spellcasting.spellbookRitualSpellAccesses.length > 0 &&
-    (spellcasting.spellcastingSource.tag !== "classSpellcasting" ||
-      spellcasting.spellcastingSource.className !== "wizard")
+    !classSpellcastingInits(spellcasting).some(
+      ({ className }) => className === "wizard",
+    )
   ) {
     return "Spellbook Ritual Spell Access requires Wizard spellcasting.";
   }
@@ -1840,9 +1868,14 @@ function characterSpellcastingSourceClassIssue(
   spellcasting: NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
   classLevels: CharacterBattleClassLevels,
 ): string | null {
-  const source = spellcasting.spellcastingSource;
-  return source.tag === "spellAccessOnly" ||
-    classLevels.some((classLevel) => classLevel.className === source.className)
+  const classNames = classSpellcastingInits(spellcasting).map(
+    ({ className }) => className,
+  );
+  if (new Set(classNames).size !== classNames.length)
+    return "Battle spellcasting source classes must be distinct.";
+  return classNames.every((className) =>
+    classLevels.some((classLevel) => classLevel.className === className),
+  )
     ? null
     : "Battle spellcasting source class must match a character class level.";
 }

@@ -1,25 +1,3 @@
-import {
-  spellSaveGateBranch,
-  spellSaveGateDamageAmount,
-  spellSaveGateDamageResult,
-} from "@dnd/shared-algebras/spell-save-gate-algebra";
-import { damageAmount } from "@dnd/shared/types";
-
-export function halfDamageAfterSuccessfulSave(input: {
-  readonly rolledDamage: number;
-  readonly savingThrowSucceeded: boolean;
-}): number {
-  return Number(
-    spellSaveGateDamageAmount(
-      damageAmount(input.rolledDamage),
-      spellSaveGateDamageResult({
-        branch: spellSaveGateBranch(input.savingThrowSucceeded),
-        damageOnSuccess: "halfDamage",
-      }),
-    ),
-  );
-}
-
 export function applyDamageToPositiveHitPoints<
   Vitals extends {
     readonly hitPoints: number;

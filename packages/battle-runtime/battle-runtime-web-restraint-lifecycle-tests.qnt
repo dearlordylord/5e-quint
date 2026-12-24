@@ -17,8 +17,7 @@ module battleRuntimeWebRestraintLifecycleTests {
         areaId: webAreaId,
         sideFeet: webSideFeet,
         durationTicks: webDurationTicks,
-        entrySavedThisTurn: Set(),
-        startTurnSavedThisTurn: Set(),
+        savedThisTurn: Set(),
       }))),
       assert(resolved.fighter.concentrating),
       assert(not(resolved.actionAvailable)),
@@ -63,10 +62,9 @@ module battleRuntimeWebRestraintLifecycleTests {
     val goblinTurn = endTurn(entryFailed)
     all {
       assert(entryFailed.goblin.activeEffects.contains(WebRestrained({ source: Fighter, durationTicks: webDurationTicks }))),
-      assert(webEntrySaveAlreadyResolved(entryFailed, Goblin, webAreaId)),
+      assert(webSaveAlreadyResolved(entryFailed, Goblin, webAreaId)),
       assert(duplicateEntry.goblin.activeEffects == entryFailed.goblin.activeEffects),
-      assert(not(webEntrySaveAlreadyResolved(goblinTurn, Goblin, webAreaId))),
-      assert(not(webStartTurnSaveAlreadyResolved(goblinTurn, Goblin, webAreaId))),
+      assert(not(webSaveAlreadyResolved(goblinTurn, Goblin, webAreaId))),
     }
   }
 

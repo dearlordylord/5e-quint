@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura spell.invocation-conjure-minor-elementals-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-spirit-guardians-moving-emanation
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS
@@ -27,6 +28,7 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import {
   battleEmanationAura,
+  emanationAuraAffectsOnlyOrigin,
   emanationAuraOriginReportable,
   type BattleEmanationAuraOccurrence,
 } from "./emanation-aura-membership.ts";
@@ -55,6 +57,15 @@ function unaffectedMemberIssue(
   aura: BattleEmanationAuraOccurrence,
   memberIds: readonly CombatantId[],
 ): MemberIdsIssue | undefined {
+  if (
+    emanationAuraAffectsOnlyOrigin(aura) &&
+    memberIds.some((id) => id !== aura.originId)
+  ) {
+    return {
+      reason: "unsupportedActOption",
+      message: "This spell's area affects its caster alone: report no other.",
+    };
+  }
   const unaffected = Match.value(aura.source).pipe(
     Match.discriminatorsExhaustive("kind")({
       feature: (): readonly CombatantId[] => [],

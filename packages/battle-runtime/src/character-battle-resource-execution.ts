@@ -5,6 +5,7 @@ import {
   type ResourceCount,
   type Round,
   type SpellSlotLevel,
+  type SpellSlotPool,
 } from "@dnd/shared/types";
 import type {
   ActivationResource,
@@ -14,6 +15,7 @@ import type { ClassName } from "@dnd/surface/surface/types";
 import { Result } from "effect";
 
 import type { BattleResourcePoolExecutionRef } from "./identity.ts";
+import type { CharacterSpellCastingSource } from "./procedure-execution/spell-rule-facts.ts";
 import { SORCERER_METAMAGIC_EFFECT_KINDS } from "@dnd/surface/surface/schema";
 
 type UseCountActivationResource = Extract<
@@ -96,18 +98,52 @@ export type CharacterBattleSpellSlotForFeatureUseExchange = {
   readonly madeInRound: Round | null;
 };
 export type CharacterBattleSpellSlotState = {
+  readonly slotPool: SpellSlotPool;
   readonly spellLevel: SpellSlotLevel;
   readonly count: ResourceCount;
   readonly expended: ResourceCount;
 };
+/** A class that gives the character spells, and the ability it casts them with. */
+export type CharacterBattleClassSpellcasting = {
+  readonly className: ClassName;
+  readonly abilityModifier: AbilityModifier;
+};
+
+/**
+ * The class a spell bound to `className` is cast through. Each prepared spell
+ * belongs to one of the character's classes and uses that class's ability
+ * (SRD 5.2.1 "Multiclassing"), so another class never stands in for it.
+ */
+export function classSpellcastingFor<
+  Source extends { readonly className: ClassName },
+>(
+  classSpellcastings: readonly Source[],
+  className: ClassName,
+): Source | undefined {
+  return classSpellcastings.find((source) => source.className === className);
+}
+
+/** The character's class Spellcasting, when only one class gives it spells. */
+export function soleClassSpellcasting<Source>(
+  classSpellcastings: readonly Source[],
+): Source | undefined {
+  return classSpellcastings.length === 1 ? classSpellcastings[0] : undefined;
+}
+
+/** The casting source of a spell cast through this class. */
+export function classSpellcastingSource({
+  className,
+  abilityModifier,
+}: CharacterBattleClassSpellcasting): Extract<
+  CharacterSpellCastingSource,
+  { readonly tag: "classSpellcasting" }
+> {
+  return { tag: "classSpellcasting", className, abilityModifier };
+}
+
 export type CharacterBattleSpellcastingExecutionState = {
-  readonly spellcastingSource:
-    | {
-        readonly tag: "classSpellcasting";
-        readonly className: ClassName;
-        readonly abilityModifier: AbilityModifier;
-      }
-    | { readonly tag: "spellAccessOnly" };
+  /** One entry per class that gives spells; none for Spell Access alone. */
+  readonly classSpellcastings: readonly CharacterBattleClassSpellcasting[];
   readonly proficiencyBonus: ProficiencyBonus;
   readonly canCastSpells: boolean;
   readonly spellSlots: readonly CharacterBattleSpellSlotState[];

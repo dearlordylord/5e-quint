@@ -1,21 +1,16 @@
 -- Wand of Fireballs — SRD 5.2.1 magic item (rare, attunement by a spellcaster).
 --
--- RAW (Magic Items):
---   "This wand has 7 charges. While holding it, you can expend no more
---    than 3 charges to cast Fireball (save DC 15) from it. For 1
---    charge, you cast the level 3 version of the spell. You can
---    increase the spell's level by 1 for each additional charge you
---    expend."
---   "Regaining Charges. The wand regains 1d6 + 1 expended charges
---    daily at dawn. If you expend the wand's last charge, roll 1d20.
---    On a 1, the wand crumbles into ashes and is destroyed."
+-- RAW (magic-items.md):
+--   "This wand has 7 charges. While holding it, you can expend no more than
+--    3 charges to cast Fireball (save DC 15) from it. For 1 charge, you
+--    cast the level 3 version of the spell. You can increase the spell's
+--    level by 1 for each additional charge you expend."
+--   "Regaining Charges. The wand regains 1d6 + 1 expended charges daily at
+--    dawn. If you expend the wand's last charge, roll 1d20. On a 1, the wand
+--    crumbles into ashes and is destroyed."
 --
--- Clean fit to the existing magic-item activation surface:
---   • ActivationResource.charge_pool (7 charges)
---   • grant_spell_access.mode.charge_cast (1-3 charges maps to L3-L5)
---   • grant_spell_access.dcOverride (fixed DC 15)
---   • RestResetCadence.dawn with regain = 1d6 + 1
---   • ItemDestructionPolicy.last_charge_roll (d20, destroyOn=1)
+-- magic-items.md "Spells Cast from Items": the spell keeps its own casting
+-- time, range and duration, and uses no spell slot and no components.
 
 let wand =
       { kind = "magic_item"
@@ -23,43 +18,32 @@ let wand =
       , name = "Wand of Fireballs"
       , rarity = "rare"
       , requiresAttunement = True
+      , attunementRestriction = { kind = "spellcaster" }
       , provenance =
           { kind = "srd-5.2.1"
           , section = "magic-items.md#Wand of Fireballs"
           }
 
       , mechanics =
-          { family = "activation"
-          , condition = { kind = "holding_item" }
-          , activationCost = { kind = "standard_action", action = "magic" }
-          , resource =
+          { family = "spellcasting_charge_pool"
+          , pool =
               { kind = "charge_pool"
+              , poolId = "charges"
               , cap = { kind = "fixed", uses = 7 }
-              }
-          , resetCadence =
-              { kind = "dawn"
-              , regain =
-                  Some
-                    { kind = "fixed"
-                    , expr = { dice = 1, dieSize = 6, flat = 1 }
-                    }
-              }
-          , phases =
-              [ { kind = "direct"
-                , attachment = { kind = "self" }
-                , effects =
-                    [ { kind = "grant_spell_access"
-                      , spellId = "fireball"
-                      , mode =
-                          { kind = "charge_cast"
-                          , baseCharges = 1
-                          , perLevelCharges = 1
-                          , minLevel = 3
-                          , maxLevel = 5
-                          }
-                      , dcOverride = { kind = "fixed", dc = 15 }
+              , recharge =
+                  { kind = "dawn"
+                  , regain =
+                      { kind = "fixed"
+                      , expr = { dice = 1, dieSize = 6, flat = 1 }
                       }
-                    ]
+                  }
+              }
+          , castings =
+              [ { spellId = "fireball"
+                , condition = { kind = "holding_item" }
+                , castLevels = { minimum = 3, maximum = 5 }
+                , chargeCost = { atMinimumLevel = 1, perHigherLevel = 1 }
+                , saveDc = { kind = "fixed", dc = 15 }
                 }
               ]
           }

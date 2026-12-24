@@ -240,6 +240,7 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
               state: current,
               target,
               damageAmount,
+              damageTypes: ["slashing"],
               deathFailuresAtZeroHp: 1,
               damageSourceId: allyId,
               spatialFacts,
@@ -687,12 +688,19 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
       warlockCha: 16,
       warlockLevel: 3,
     });
-    const result = applyPreparedSlotSpellDamage(state, enemyId, 5, {
-      saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
-      damageSourceId: allyId,
-      spatialFacts: [darkOnesBlessingRangeFactForState(state, allyId, enemyId)],
-      relationshipDecisions: [darkOnesBlessingEnemyDecision(enemyId)],
-    });
+    const result = applyPreparedSlotSpellDamage(
+      state,
+      enemyId,
+      { damageAmount: 5, damageTypes: ["slashing"] },
+      {
+        saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+        damageSourceId: allyId,
+        spatialFacts: [
+          darkOnesBlessingRangeFactForState(state, allyId, enemyId),
+        ],
+        relationshipDecisions: [darkOnesBlessingEnemyDecision(enemyId)],
+      },
+    );
 
     expect(tempHp(result, warlockId)).toBe(6);
   });
@@ -706,15 +714,21 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
     if (target === undefined) {
       throw new Error("Expected chained-spell damage target.");
     }
-    const result = applyChainedSpellDamage(state, target, 5, false, {
-      concentrationSavingThrow: undefined,
-      damageDisposition: { kind: "ordinaryDamage" },
-      linkedDefenseResistanceDamageShareConcentrationSavingThrows: [],
-      saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
-      damageSourceId: warlockId,
-      spatialFacts: [],
-      relationshipDecisions: [darkOnesBlessingEnemyDecision(enemyId)],
-    });
+    const result = applyChainedSpellDamage(
+      state,
+      target,
+      { damageAmount: 5, damageTypes: ["slashing"] },
+      false,
+      {
+        concentrationSavingThrow: undefined,
+        damageDisposition: { kind: "ordinaryDamage" },
+        linkedDefenseResistanceDamageShareConcentrationSavingThrows: [],
+        saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+        damageSourceId: warlockId,
+        spatialFacts: [],
+        relationshipDecisions: [darkOnesBlessingEnemyDecision(enemyId)],
+      },
+    );
 
     expect(tempHp(result, warlockId)).toBe(6);
   });
@@ -759,6 +773,7 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
       state,
       target,
       damageAmount: 5,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: allyId,
       spatialFacts: [
@@ -840,6 +855,7 @@ function damageEnemyToZero(input: {
     state,
     target,
     damageAmount: 5,
+    damageTypes: ["slashing"],
     deathFailuresAtZeroHp: 1,
     damageSourceId: input.damageSourceId,
     spatialFacts,

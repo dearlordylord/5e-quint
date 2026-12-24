@@ -145,6 +145,9 @@
       },
       {
         "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+        "effect": {
+          "kind": "d20_test_disadvantage_in_sunlight"
+        },
         "name": "Sunlight Weakness"
       }
     ],

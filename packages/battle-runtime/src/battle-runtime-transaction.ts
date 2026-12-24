@@ -9,13 +9,17 @@ import {
   heldChargePaymentUnchanged,
   isHeldChargeActivationSubject,
 } from "./battle-reducer/held-item-charge-activation.ts";
+import { heldItemSpellDestructionOccurrenceMatches } from "./battle-reducer/held-item-spell-destruction.ts";
 import type {
   BattleHoleId,
   BattleObjectCustody,
   CharacterBattleCreatureState,
 } from "./battle-state-execution.ts";
 import { heldConsumableIssue } from "./held-consumable.ts";
-import { heldItemChargePoolIssue } from "./held-item-charge-pool.ts";
+import {
+  heldItemChargePoolIssue,
+  isHeldItemActivationPool,
+} from "./held-item-charge-pool.ts";
 import {
   canonicalStructuralKey,
   compareCodePoints,
@@ -731,9 +735,15 @@ function retainedHeldChargeCustodyIssue(
     return custody?.kind === "stowed"
       ? "Saved Battle held item cannot be stowed."
       : null;
-  if (
-    !heldChargeDestructionOccurrenceMatches(state.battleId, origin, held, pool)
-  )
+  const occurrenceMatches = isHeldItemActivationPool(pool)
+    ? heldChargeDestructionOccurrenceMatches(state.battleId, origin, held, pool)
+    : heldItemSpellDestructionOccurrenceMatches(
+        state.battleId,
+        origin,
+        held,
+        pool,
+      );
+  if (!occurrenceMatches)
     return "Saved Battle held item destruction has the wrong roll occurrence.";
   return retainedDestructionCustodyIssue(
     custody !== undefined,

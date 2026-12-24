@@ -8,6 +8,7 @@ import {
   battleEmanationAuras,
   reportedEmanationAuraMemberIds,
 } from "./emanation-aura-membership.ts";
+import { combatantIsInLight, combatantTraitLights } from "./light-exposure.ts";
 import {
   awayFromBattlefieldSubjectIssue,
   combatantIdsOnBattlefield,
@@ -115,6 +116,7 @@ import { readyDeclarationHole, readyResponseChoices } from "./ready.ts";
 import { attackExecutionSelectionForOption } from "../battle-action-options.ts";
 import { helpAbilityCheckActCandidates } from "./help-ability-check.ts";
 import { helpAttackAllyChoices, helpAttackAllyHole } from "./help-attack.ts";
+import { casterMovedPackRepositionActs } from "./caster-move-reposition.ts";
 import { currentActorId, grappledBy } from "./creature-state-leaves.ts";
 import {
   endTurnAdvance,
@@ -199,6 +201,10 @@ import {
   actsWithPendingDirectedMove,
   designateDirectedMoveActs,
 } from "./directed-move-discovery.ts";
+import {
+  actsWithOwedDestructionRolls,
+  destructionRollActs,
+} from "./held-item-spell-destruction.ts";
 import { boundFixedCostMovementReplacementEffect } from "./spell-modifier-binding.ts";
 import {
   canonicalHeldObjectIdsForActor,
@@ -255,6 +261,7 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleExecutableSpellInvocation,
+  BattlePersistentAreaSaveConditionEscapeTrigger,
   BattleState,
   StatBlockBattleCreatureState,
 } from "../battle-state-execution.ts";
@@ -314,13 +321,13 @@ function discoverBattleActCandidatesInternal(
       participantTakesNoTurns(state, actorId) &&
       endTurnAdvance(state).tag === "noLivingParticipant"
     ) {
-      return [];
+      return destructionRollActs(state);
     }
     if (state.currentTurnStart !== "started") {
-      return [startTurnAct(actorId)];
+      return [startTurnAct(actorId), ...destructionRollActs(state)];
     }
   }
-  return discoverBattleActsWithoutRouteEvents(
+  const acts = discoverBattleActsWithoutRouteEvents(
     state,
     executionRegistry,
     includeReady,
@@ -328,6 +335,10 @@ function discoverBattleActCandidatesInternal(
   ).filter(
     ({ subject }) => awayFromBattlefieldSubjectIssue(state, subject) === null,
   );
+  return state.interruptStack.length > 0 ||
+    state.subjectResolutionPhase.kind === "subjectContinuation"
+    ? acts
+    : actsWithOwedDestructionRolls(state, acts);
 }
 
 /** The act of a current frame that resolves on its own, resuming no procedure. */
@@ -866,11 +877,13 @@ function discoverBattleActsWithoutRouteEvents(
   if (state.subjectResolutionPhase.kind === "subjectContinuation") {
     return interruptTableEventActs;
   }
-  // Aura members are reported only between subjects: a report changes the
-  // bonuses that holes already offered would show.
+  // Aura members and the light a creature is in are reported only between
+  // subjects: a report changes the bonuses and roll modes that holes already
+  // offered would show.
   const tableEventActs = [
     ...interruptTableEventActs,
     ...reportEmanationAuraMembersActs(state, actorId),
+    ...reportLightExposureActs(state, actorId),
   ];
   const acts: BattleActDiscoveryCandidate[] =
     hasOpenStatBlockMultiattackDispatch
@@ -881,8 +894,11 @@ function discoverBattleActsWithoutRouteEvents(
   if (actor === undefined) {
     return acts;
   }
-  const startTurnAreaControlActs =
-    persistentAreaSaveConditionEscapeStartTurnSaveActs(state, actorId);
+  const startTurnAreaControlActs = persistentAreaSaveConditionEscapeSaveActs(
+    state,
+    actorId,
+    "startsTurnInArea",
+  );
   const compelledActs = compelledTurnActs({
     state,
     actorId,
@@ -1072,11 +1088,14 @@ function discoverBattleActsWithoutRouteEvents(
   acts.push(...ramMovablePersistentAreaRepositionActs(state, actorId));
   acts.push(...ramMovablePersistentAreaRamActs(state, actorId));
   acts.push(...movablePersistentAreaRepositionActs(state, actorId));
+  acts.push(...casterMovedPackRepositionActs(state, actorId));
   acts.push(...directionalPersistentAreaDirectionChangeActs(state, actorId));
   acts.push(...designateDirectedMoveActs(state, actorId));
   acts.push(...movementActs(state, actorId));
   acts.push(...persistentAreaSaveConditionEntrySaveActs(state, actorId));
-  acts.push(...persistentAreaSaveConditionEscapeEntrySaveActs(state, actorId));
+  acts.push(
+    ...persistentAreaSaveConditionEscapeSaveActs(state, actorId, "entersArea"),
+  );
   acts.push(...persistentAreaSaveConditionEscapeDepartureActs(state, actorId));
   acts.push(...movablePersistentAreaExitActs(state, actorId));
   acts.push(...protectionRelevantEffectSaveActs(state, actorId));
@@ -1596,6 +1615,27 @@ function reportEmanationAuraMembersActs(
   }));
 }
 
+// The table may report whether each creature with a trait that names a light is
+// in it; the act shows what it last reported.
+function reportLightExposureActs(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly BattleActDiscoveryCandidate[] {
+  return [...state.combatants.values()].flatMap((combatant) =>
+    combatantTraitLights(state, combatant).map((light) => ({
+      subject: {
+        tag: "runtimeCommand" as const,
+        actorId,
+        command: "reportLightExposure" as const,
+        creatureId: combatant.combatantId,
+        light,
+        inLight: combatantIsInLight(combatant, light),
+      },
+      initialHoles: [],
+    })),
+  );
+}
+
 function reportReadyTriggerActs(
   state: BattleState,
   actorId: CombatantId,
@@ -1787,39 +1827,21 @@ function activePersistentAreaSaveConditionEscapeEffects(
   );
 }
 
-function persistentAreaSaveConditionEscapeEntrySaveActs(
+function persistentAreaSaveConditionEscapeSaveActs(
   state: BattleState,
   actorId: CombatantId,
+  trigger: BattlePersistentAreaSaveConditionEscapeTrigger,
 ): readonly BattleActDiscoveryCandidate[] {
   return activePersistentAreaSaveConditionEscapeEffects(state).flatMap(
     (effect) =>
-      effect.entrySavedThisTurn.includes(actorId)
+      effect.savedThisTurn.includes(actorId)
         ? []
         : [
             persistentAreaSaveConditionEscapeSaveAct(
               state,
               actorId,
               effect,
-              "entersArea",
-            ),
-          ],
-  );
-}
-
-function persistentAreaSaveConditionEscapeStartTurnSaveActs(
-  state: BattleState,
-  actorId: CombatantId,
-): readonly BattleActDiscoveryCandidate[] {
-  return activePersistentAreaSaveConditionEscapeEffects(state).flatMap(
-    (effect) =>
-      effect.startTurnSavedThisTurn.includes(actorId)
-        ? []
-        : [
-            persistentAreaSaveConditionEscapeSaveAct(
-              state,
-              actorId,
-              effect,
-              "startsTurnInArea",
+              trigger,
             ),
           ],
   );
@@ -1829,7 +1851,7 @@ function persistentAreaSaveConditionEscapeSaveAct(
   state: BattleState,
   actorId: CombatantId,
   effect: PersistentAreaSaveConditionEscapeEffect,
-  trigger: "entersArea" | "startsTurnInArea",
+  trigger: BattlePersistentAreaSaveConditionEscapeTrigger,
 ): BattleActDiscoveryCandidate {
   return {
     subject: {

@@ -185,6 +185,9 @@
       },
       {
         "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+        "effect": {
+          "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+        },
         "name": "Sunlight Sensitivity"
       }
     ]

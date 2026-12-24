@@ -23,10 +23,11 @@ import type { CombatantId } from "../identity.ts";
 import { FRENZY_DAMAGE_TYPE_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { isSpellEmanationTargetDamageTypeHoleId } from "./spell-emanation-target-damage.ts";
 import {
-  damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeEntriesToMap,
   entriesAfterProportionalDamageReduction,
   type DamageAmountByTypeEntry,
+  damageTakenByTarget,
+  type DamageTaken,
 } from "./damage-helpers.ts";
 
 /**
@@ -76,18 +77,26 @@ export function attackDamageEventEntries(
     : event.damageByTypeBeforeTargetAdjustments;
 }
 
+/** The attack's damage that the target takes. */
+export function attackDamageEventTakenByTarget(
+  state: BattleState,
+  target: BattleCreatureState,
+  event: BattleAttackDamageEvent,
+): DamageTaken & { readonly damageAmount: DamageAmount } {
+  const taken = damageTakenByTarget(
+    state,
+    target,
+    damageAmountByTypeEntriesToMap(attackDamageEventEntries(event)),
+  );
+  return { ...taken, damageAmount: toDamageAmount(taken.damageAmount) };
+}
+
 export function attackDamageEventAmountForTarget(
   state: BattleState,
   target: BattleCreatureState,
   event: BattleAttackDamageEvent,
 ): DamageAmount {
-  return toDamageAmount(
-    damageAmountByTypeAfterTargetAdjustments(
-      state,
-      target,
-      damageAmountByTypeEntriesToMap(attackDamageEventEntries(event)),
-    ),
-  );
+  return attackDamageEventTakenByTarget(state, target, event).damageAmount;
 }
 
 export function attackDamageEventAmountBeforeTargetAdjustments(

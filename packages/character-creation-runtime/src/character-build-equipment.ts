@@ -12,11 +12,15 @@ import {
 } from "@dnd/shared-algebras/armor-class-algebra";
 import type {
   ArmorTrainingCategory,
+  ConsumableMagicItemMechanics,
   MagicItemMechanics,
   ItemDestructionPolicy,
   UnitRecord,
 } from "@dnd/surface/surface/types";
-import { HELD_ITEM_LAST_CHARGE_DESTRUCTION } from "@dnd/surface/surface/schema";
+import {
+  HELD_ITEM_LAST_CHARGE_DESTRUCTION,
+  isConsumableMagicItemMechanics,
+} from "@dnd/surface/surface/schema";
 import {
   rolledDiceTotal,
   validateRolledDiceForDiceExpr,
@@ -128,10 +132,11 @@ export type CharacterBuildEquipmentLoadoutIssue =
       readonly magicVariantId: CharacterEquipmentMagicVariantId;
     };
 
-type SharedChargePool = Extract<
+type ChargePoolMagicItemMechanics = Extract<
   MagicItemMechanics,
-  { readonly family: "shared_charge_pool" }
->["pool"];
+  { readonly family: "shared_charge_pool" | "spellcasting_charge_pool" }
+>;
+type SharedChargePool = ChargePoolMagicItemMechanics["pool"];
 
 type OwnedItemInstanceIssue =
   | {
@@ -343,22 +348,40 @@ export function ownedConsumableIsIntact(
 export function ownedConsumableDefinition(unit: UnitRecord):
   | {
       readonly definitionId: UnitRecord["id"];
-      readonly mechanics: Extract<
-        MagicItemMechanics,
-        { family: "consumable_healing" | "consumable_effects" }
-      >;
+      readonly mechanics: ConsumableMagicItemMechanics;
     }
   | undefined {
   if (
     unit.kind !== "magic_item" ||
     !("mechanics" in unit) ||
     unit.requiresAttunement ||
-    (unit.mechanics.family !== "consumable_healing" &&
-      unit.mechanics.family !== "consumable_effects") ||
+    !isConsumableMagicItemMechanics(unit.mechanics) ||
     unit.destruction.kind !== "permanent_on_empty"
   )
     return undefined;
   return { definitionId: unit.id, mechanics: unit.mechanics };
+}
+
+function isChargePoolMechanics(
+  mechanics: MagicItemMechanics,
+): mechanics is ChargePoolMagicItemMechanics {
+  return (
+    mechanics.family === "shared_charge_pool" ||
+    mechanics.family === "spellcasting_charge_pool"
+  );
+}
+
+/**
+ * Whether the last-charge roll can follow each way to spend a charge. After a
+ * spell it is a step of its own; an activation asks for it beside one effect.
+ */
+function lastChargeRollFollowsEverySpend(
+  mechanics: ChargePoolMagicItemMechanics,
+): boolean {
+  return (
+    mechanics.family === "spellcasting_charge_pool" ||
+    mechanics.activations.every(({ phase }) => phase.effects.length === 1)
+  );
 }
 
 /**
@@ -368,17 +391,14 @@ export function ownedConsumableDefinition(unit: UnitRecord):
 export function ownedItemChargePoolDefinition(unit: UnitRecord):
   | {
       readonly definitionId: UnitRecord["id"];
-      readonly mechanics: Extract<
-        MagicItemMechanics,
-        { family: "shared_charge_pool" }
-      >;
+      readonly mechanics: ChargePoolMagicItemMechanics;
       readonly lastChargeDestruction?: typeof HELD_ITEM_LAST_CHARGE_DESTRUCTION;
     }
   | undefined {
   if (
     unit.kind !== "magic_item" ||
     !("mechanics" in unit) ||
-    unit.mechanics.family !== "shared_charge_pool"
+    !isChargePoolMechanics(unit.mechanics)
   )
     return undefined;
   const definition = { definitionId: unit.id, mechanics: unit.mechanics };
@@ -386,9 +406,7 @@ export function ownedItemChargePoolDefinition(unit: UnitRecord):
   if (policy.kind === "none") return definition;
   if (
     !rollsForHeldItemDestruction(policy) ||
-    !unit.mechanics.activations.every(
-      (activation) => activation.phase.effects.length === 1,
-    )
+    !lastChargeRollFollowsEverySpend(unit.mechanics)
   )
     return undefined;
   return {
@@ -565,7 +583,10 @@ export function applyOwnedItemDawnRecharge(
     ...item,
     remaining: resourceCount(
       item.remaining +
-        Math.min(cap - item.remaining, rolledDiceTotal(input.rolls)),
+        Math.min(
+          cap - item.remaining,
+          rolledDiceTotal(input.rolls) + (expr.flat ?? 0),
+        ),
     ),
     dawnRecharge: {
       poolId,

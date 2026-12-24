@@ -930,6 +930,9 @@
       "traits": [
         {
           "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+          "effect": {
+            "kind": "flying_does_not_provoke_opportunity_attacks"
+          },
           "name": "Flyby"
         }
       ]
@@ -1061,6 +1064,9 @@
       "traits": [
         {
           "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+          "effect": {
+            "kind": "movement_does_not_provoke_opportunity_attacks"
+          },
           "name": "Agile"
         }
       ]

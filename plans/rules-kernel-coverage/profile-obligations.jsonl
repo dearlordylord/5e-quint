@@ -223,6 +223,7 @@
 {"profileId":"unit-feature.ongoing-feature-size-change","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"magic-item.held-charge-healing","obligationIds":["BATTLE.ITEM.HELD_CHARGE_HEALING"]}
 {"profileId":"magic-item.held-last-charge-destruction","obligationIds":["BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION"]}
+{"profileId":"magic-item.held-charge-spellcasting","obligationIds":["BATTLE.ITEM.HELD_CHARGE_SPELLCASTING"]}
 {"profileId":"character-sheet.find-familiar-ritual-progress","obligationIds":["SHEET.SPELLBOOK_RITUAL.RETAINED_CASTING_PROGRESS"]}
 {"profileId":"unit-feature.self-restoration-end-turn","obligationIds":["BATTLE.FEATURE.SELF_RESTORATION_END_TURN"]}
 {"profileId":"spell.invocation-siphoning-attack-repeat","obligationIds":["BATTLE.SPELL.SIPHONING_ATTACK_REPEAT"]}
@@ -230,6 +231,8 @@
 {"profileId":"unit-feature.spell-concentration-damage-protection","obligationIds":["BATTLE.FEATURE.SPELL_CONCENTRATION_DAMAGE_PROTECTION"]}
 {"profileId":"magic-item.owned-consumable-healing","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_HEALING"]}
 {"profileId":"magic-item.owned-consumable-effects","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS"]}
+{"profileId":"magic-item.owned-consumable-restoration","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION"]}
+{"profileId":"magic-item.owned-consumable-poison","obligationIds":["BATTLE.ITEM.OWNED_CONSUMABLE_POISON"]}
 {"profileId":"unit-feature.spell-slot-healing-caster-recovery","obligationIds":["BATTLE.FEATURE.SLOTTED_SPELL_CASTER_RECOVERY","SHEET.SPELL_REST_BENEFIT.CASTER_RECOVERY"]}
 {"profileId":"unit-feature.ongoing-feature-condition-immunity","obligationIds":["BATTLE.FEATURE.ONGOING_CONDITION_IMMUNITY"]}
 {"profileId":"unit-feature.feature-failed-save-damage-roll","obligationIds":["BATTLE.FEATURE.FAILED_SAVE_DAMAGE_ROLL"]}
@@ -271,4 +274,6 @@
 {"profileId":"spell.invocation-directed-movement","obligationIds":["BATTLE.SPELL.DIRECTED_MOVEMENT"]}
 {"profileId":"spell.invocation-confusion","obligationIds":["BATTLE.SPELL.ROLLED_TURN_BEHAVIOR"]}
 {"profileId":"spell.invocation-turn-start-poison-area","obligationIds":["BATTLE.SPELL.TURN_START_POISON_AREA"]}
+{"profileId":"spell.invocation-spatial-manifestation-save-damage","obligationIds":["BATTLE.SPELL.SPATIAL_MANIFESTATION_SAVE_DAMAGE"]}
+{"profileId":"spell.invocation-caster-move-reposition-save-damage","obligationIds":["BATTLE.SPELL.CASTER_MOVE_REPOSITION_SAVE_DAMAGE"]}
 {"profileId":"spell.invocation-restraining-area-save-damage","obligationIds":["BATTLE.SPELL.RESTRAINING_AREA_SAVE_DAMAGE"]}
