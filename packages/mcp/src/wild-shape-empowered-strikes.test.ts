@@ -26,11 +26,11 @@ import {
   hits,
   noting,
 } from "./damage-reaction-answers.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   type Battle,
   type Json,
-  JsonSchema,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";

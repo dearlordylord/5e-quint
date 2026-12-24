@@ -21,11 +21,11 @@ import {
   noting,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   type Battle,
   type Json,
-  JsonSchema,
   SURFACES,
   Table,
   casts,
