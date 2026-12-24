@@ -1334,13 +1334,13 @@ either route.
 
 **Assumption:** Whether a creature sees another is one shared decision. The
 battle owns the observer's conditions (Blinded, Unconscious), senses (a Stat
-Block's or form's, those of features and traits, and the Tremorsense of a running
-Stonecunning) and effects (See Invisibility), and the target's Invisible condition, hiding and plane (and
-what takes their benefit away, such as Faerie Fire). The table gives geometry
-only, never "sees": distance, cover, whether a sight line runs to the target,
-the light at the target and the worst obscurement on the line. Table facts never
-override what the battle owns, and a fact the table hasn't given is unknown, not
-false.
+Block's or form's, those of features and traits, and the Tremorsense of a
+running Stonecunning) and effects (See Invisibility), and the target's Invisible
+condition, hiding and plane (and what takes their benefit away, such as Faerie
+Fire). The table gives geometry only, never "sees": distance, cover, whether a
+sight line runs to the target, the light at the target and the worst obscurement
+on the line. Table facts never override what the battle owns, and a fact the
+table hasn't given is unknown, not false.
 
 Each means of sight answers for itself, and the decision names every means that
 succeeds:
@@ -3336,16 +3336,17 @@ one. The limit is on what a creature does on its turn, so the model counts it.
 ## A178: A limited use spent outside a battle keeps only its Temporary Hit Points
 
 **Assumption:** Outside a battle, the Character Sheet spends one use of a
-limited-use feature that a character uses on itself with a Bonus Action and whose
-other effects the table tracks: Rage, Innate Sorcery, Adrenaline Rush, Draconic
-Flight, Large Form and Stonecunning. The use stays spent until the rest that
-restores it, and the next battle starts with the uses that are left. Of the
+limited-use feature that a character uses on itself with a Bonus Action and
+whose other effects the table tracks: Rage, Innate Sorcery, Adrenaline Rush,
+Draconic Flight, Large Form and Stonecunning. The use stays spent until the rest
+that restores it, and the next battle starts with the uses that are left. Of the
 benefits, the sheet keeps only Temporary Hit Points, which it sets to the higher
 of the old and the new amount. The Resistances, Speeds, size, senses, Advantage
 and the like, and the Dash of Adrenaline Rush, are the table's. A benefit that
-still lasts doesn't carry into a battle: to have it there, start the battle first
-and use the feature in it. The sheet refuses a use the character can't make: none left, Heavy armor for
-Rage, or a character who is Incapacitated or at 0 Hit Points.
+still lasts doesn't carry into a battle: to have it there, start the battle
+first and use the feature in it. The sheet refuses a use the character can't
+make: none left, Heavy armor for Rage, or a character who is Incapacitated or at
+0 Hit Points.
 
 These are limits of the sheet, not rules:
 
