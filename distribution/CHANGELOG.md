@@ -76,12 +76,15 @@
   text says which creature and which moment it reports. `discoverBattleActs`
   lists these acts for an SDK host too. The report is also taken before a
   creature follows Command's order.
-- Breaking, on the regular MCP surface: the reports of one standing area about
-  one moment are one act for all the creatures the battle asks the same thing.
-  The act names one creature and lists the others in `otherActorIds`: to report
-  one of those, put its id in place of the first in the subject and in the
-  answer. A ChatGPT host still picks a report by its creature, and
-  `discoverBattleActs` still gives an SDK host one act for each.
+- Breaking, over MCP: the reports of one standing area about one moment are one
+  act for all the creatures the battle asks the same thing. The act names one
+  creature and lists the others in `otherActorIds`: to report one of those, send
+  its id as the subject's `actorId` and as `targetId` in a saving throw's
+  outcome, and leave `effectRef` and `holeId` as they are. A ChatGPT host still
+  picks a report by its creature in `chatGptBattleOperations.acts`, and
+  `discoverBattleActs` still gives an SDK host one act for each. The first
+  question of these acts now has one `holeId` for all the creatures, so an SDK
+  host that keeps questions by `holeId` must keep them by act as well.
 - Breaking, over MCP: `unresolvedInputs` no longer repeats the inputs of acts
   that aren't started, which makes an answer during a battle 15 to 25% shorter.
   Read them in each act's `initialHoles`. It still lists what a started act

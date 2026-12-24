@@ -2887,6 +2887,9 @@ function persistentAreaSavingThrowHoleFacts<
   };
 }
 
+// A host can make a report for another creature than the one it was shown with,
+// so the first question of a report has the same id for each creature. Whatever
+// is asked after it names the creature in its id: an answer may name none.
 export function stationaryPersistentAreaSaveDamageSavingThrowOutcomeHole(
   state: BattleState,
   targetId: CombatantId,
@@ -2920,7 +2923,11 @@ function stationaryPersistentAreaSaveDamageDamageRollHole(
   trigger: BattleStationaryPersistentAreaSaveDamageTrigger,
 ): BattleStationaryPersistentAreaSaveDamageRollHole {
   const expr = `${effect.damage.expr.dice}d${effect.damage.expr.dieSize}`;
-  const key = `battle:stationary-persistent-area-save-damage-damage:${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}:${expr}`;
+  // A creature that enters a wall takes its damage without a save.
+  const isFirstQuestion =
+    trigger === "entersArea" &&
+    effect.hazard.kind === "damageWithoutSaveAfterAppearance";
+  const key = `battle:stationary-persistent-area-save-damage-damage:${isFirstQuestion ? "" : `${targetId}:`}${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}:${expr}`;
   return laterSpellDamageRollHole<BattleStationaryPersistentAreaSaveDamageRollHole>(
     state,
     persistentAreaDamageRoll(effect, targetId),
@@ -2984,7 +2991,9 @@ export function translatingPersistentAreaSaveDamageSavingThrowOutcomeHole(
   trigger: BattleTranslatingPersistentAreaSaveDamageTrigger,
   sourceTurn?: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"],
 ): BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole {
-  const key = `battle:translating-persistent-area-save-damage-save:${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}${persistentAreaSourceTurnTranslationKey(trigger, sourceTurn, targetId)}`;
+  // One start of a turn asks for every creature the area moved onto.
+  const creature = sourceTurn === undefined ? "" : `${targetId}:`;
+  const key = `battle:translating-persistent-area-save-damage-save:${creature}${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}${persistentAreaSourceTurnTranslationSourceTurnKey(trigger, sourceTurn)}`;
   return {
     kind: "savingThrowOutcome",
     holeId: holeId(key),
@@ -3009,7 +3018,7 @@ export function persistentAreaSourceTurnTranslationSavingThrowHoleId(
 ): BattleHoleId {
   const { child, sourceTurn } = checkpoint;
   return holeId(
-    `battle:translating-persistent-area-save-damage-save:${child.effectRef}:movesIntoSpace${persistentAreaSourceTurnTranslationKey("movesIntoSpace", sourceTurn, child.targetId)}`,
+    `battle:translating-persistent-area-save-damage-save:${child.targetId}:${child.effectRef}:movesIntoSpace:${sourceTurn.actorId}:${Number(sourceTurn.round)}`,
   );
 }
 
@@ -3021,7 +3030,7 @@ function translatingPersistentAreaSaveDamageDamageRollHole(
   sourceTurn?: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"],
 ): BattleTranslatingPersistentAreaSaveDamageRollHole {
   const expr = `${effect.damage.expr.dice}d${effect.damage.expr.dieSize}`;
-  const key = `battle:translating-persistent-area-save-damage-damage:${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}${persistentAreaSourceTurnTranslationKey(trigger, sourceTurn, targetId)}:${expr}`;
+  const key = `battle:translating-persistent-area-save-damage-damage:${targetId}:${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}${persistentAreaSourceTurnTranslationSourceTurnKey(trigger, sourceTurn)}:${expr}`;
   return laterSpellDamageRollHole<BattleTranslatingPersistentAreaSaveDamageRollHole>(
     state,
     persistentAreaDamageRoll(effect, targetId),
@@ -3078,7 +3087,7 @@ function originAttachedPersistentAreaSaveDamageDamageRollHole(
   trigger: BattleOriginAttachedPersistentAreaSaveDamageTrigger,
 ): BattleOriginAttachedPersistentAreaSaveDamageRollHole {
   const expr = `${effect.damage.expr.dice}d${effect.damage.expr.dieSize}`;
-  const key = `battle:origin-attached-persistent-area-save-damage-damage:${effect.effectRef}:${trigger}:${expr}`;
+  const key = `battle:origin-attached-persistent-area-save-damage-damage:${targetId}:${effect.effectRef}:${trigger}:${expr}`;
   return laterSpellDamageRollHole<BattleOriginAttachedPersistentAreaSaveDamageRollHole>(
     state,
     persistentAreaDamageRoll(effect, targetId),
@@ -3135,7 +3144,7 @@ function casterMoveRepositionDamageRollHole(
   trigger: BattleCasterMoveRepositionPersistentAreaSaveDamageTrigger,
 ): BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole {
   const expr = `${effect.damage.expr.dice}d${effect.damage.expr.dieSize}`;
-  const key = `battle:caster-move-reposition-persistent-area-save-damage-damage:${effect.effectRef}:${trigger}:${expr}`;
+  const key = `battle:caster-move-reposition-persistent-area-save-damage-damage:${targetId}:${effect.effectRef}:${trigger}:${expr}`;
   return laterSpellDamageRollHole<BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole>(
     state,
     persistentAreaDamageRoll(effect, targetId),
@@ -3205,7 +3214,7 @@ function spatialManifestationCurseDamageRollHole(
     targetId,
   );
   if (riders.length === 0) return null;
-  const key = `battle:spatial-manifestation-persistent-area-save-damage-damage:${effect.effectRef}:${trigger}`;
+  const key = `battle:spatial-manifestation-persistent-area-save-damage-damage:${targetId}:${effect.effectRef}:${trigger}`;
   const { amount, damageType } = effect.damage;
   return withSpellCurseDamageRiders<BattleSpatialManifestationPersistentAreaSaveDamageRollHole>(
     {
@@ -3230,18 +3239,14 @@ function spatialManifestationCurseDamageRollHole(
   );
 }
 
-// One start of a turn asks for every creature the area moved onto, so these ids
-// name the creature. A report's subject already does; its ids are the same for
-// every creature, so that a host can make it for one it wasn't shown with.
-function persistentAreaSourceTurnTranslationKey(
+function persistentAreaSourceTurnTranslationSourceTurnKey(
   trigger: BattleTranslatingPersistentAreaSaveDamageTrigger,
   sourceTurn:
     | BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"]
     | undefined,
-  targetId: CombatantId,
 ): string {
   return trigger === "movesIntoSpace" && sourceTurn !== undefined
-    ? `:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${targetId}`
+    ? `:${sourceTurn.actorId}:${Number(sourceTurn.round)}`
     : "";
 }
 

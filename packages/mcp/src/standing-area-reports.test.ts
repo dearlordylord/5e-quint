@@ -322,6 +322,9 @@ class Table {
   }
 }
 
+const FOR_ANOTHER_CREATURE =
+  "To report one of otherActorIds instead, send its id as the subject's actorId and as targetId in a saving throw's outcome; leave effectRef and holeId as they are.";
+
 /** The act for its own creature and for each of the others it is open for. */
 function eachReport(offer: Offer): readonly Offer[] {
   const { otherActorIds = [], label, summary, subject } = offer;
@@ -334,6 +337,15 @@ function eachReport(offer: Offer): readonly Offer[] {
       subject: { ...subject, actorId },
     })),
   ];
+}
+
+/** The one input a call left open. */
+function askedBy({ json }: Awaited<ReturnType<Table["call"]>>) {
+  const { envelope } =
+    Schema.decodeUnknownSync(PlayedSchema)(json).operation.result;
+  const [hole] = envelope.frontier.holes ?? [];
+  if (hole === undefined) throw new Error("Nothing is asked.");
+  return pick(hole);
 }
 
 function pick({ kind, holeId }: typeof HoleSchema.Type) {
@@ -378,6 +390,28 @@ function heroCasts(
     extraTargetMaxHp: HERO_HP,
   });
 }
+
+/** The caster, its target and goblins from goblin-10 on. */
+function insectPlague(creatures: number): BattleRuntimeSession {
+  return spellBattle({
+    preparedSpells: [spellRecord("insect_plague")],
+    spellSlots: [{ spellLevel: 5, count: 1 }],
+    targetHp: HERO_HP,
+    targetMaxHp: HERO_HP,
+    extraTargetIds: Array.from({ length: creatures - 2 }, (_, index) =>
+      combatantId(`goblin-${index + 10}`),
+    ),
+    extraTargetHp: HERO_HP,
+    extraTargetMaxHp: HERO_HP,
+  });
+}
+const LOCUSTS = {
+  spellAreaChoice: {
+    kind: "anchoredPointOriginSphereArea",
+    areaId: "locusts",
+    originAnchor: { kind: "tableSelectedPoint" },
+  },
+};
 
 describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
   // SRD 5.2.1 "Wall of Fire"; ASSUMPTIONS.md A152. The Efreeti's is level 7: 8d8.
@@ -461,10 +495,7 @@ describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
         const summaries = [...casting, ...(await table.offers())]
           .filter(({ label }) => /ogre.*Wall|Wall.*ogre/.test(label))
           .map(({ summary }) => summary);
-        const others =
-          surface === "regular"
-            ? " This report is open for each of otherActorIds too: put its id in place of ogre in the subject and in the answer."
-            : "";
+        const others = surface === "regular" ? ` ${FOR_ANOTHER_CREATURE}` : "";
         expect(new Set(summaries)).toEqual(
           new Set([
             `Report that ogre was in Wall of Fire (fire) itself when it appeared this turn.${others}`,
@@ -615,26 +646,14 @@ it.each([
       const sizes: number[] = [];
       await Table.withBattle(
         surface,
-        spellBattle({
-          preparedSpells: [spellRecord("insect_plague")],
-          spellSlots: [{ spellLevel: 5, count: 1 }],
-          extraTargetIds: Array.from({ length: creatures - 2 }, (_, index) =>
-            combatantId(`goblin-${index + 10}`),
-          ),
-        }),
+        insectPlague(creatures),
         async (table) => {
           const measure = async () => {
             const { text } = await table.call("discover_battle_acts", {});
             sizes.push(Buffer.byteLength(text));
           };
           await measure();
-          await table.act("Insect Plague", {
-            spellAreaChoice: {
-              kind: "anchoredPointOriginSphereArea",
-              areaId: "locusts",
-              originAnchor: { kind: "tableSelectedPoint" },
-            },
-          });
+          await table.act("Insect Plague", LOCUSTS);
           await measure();
           await table.endTurn(CASTER);
           await measure();
@@ -694,6 +713,54 @@ it("offers a regular host one report for the creatures asked the same thing, and
       ]);
     },
   );
+});
+
+// The caster's id is also part of the area's effectRef, and so of the holeId.
+it("tells a regular host which fields name another creature in a report the caster leads", async () => {
+  await Table.withBattle("regular", insectPlague(4), async (table) => {
+    await table.act("Insect Plague", LOCUSTS);
+    const appears = await table.offer(`Insect Plague Appears on ${CASTER}`);
+    const casterHp = await table.hp(CASTER);
+    expect(appears.otherActorIds).toEqual([TARGET, "goblin-10", "goblin-11"]);
+    expect(appears.summary).toContain(FOR_ANOTHER_CREATURE);
+    expect(JSON.stringify(appears.initialHoles)).toContain(CASTER);
+
+    const stung = {
+      savingThrowOutcome: failsSave("goblin-10"),
+      rolledDice: rolls(2, 2, 2, 2),
+    };
+    const goblin = { actorId: "goblin-10" };
+    const asked = await table.start(appears, stung, goblin);
+    await table.finish(appears, asked, stung, goblin);
+    expect(await table.hp("goblin-10")).toBe(HERO_HP - 8);
+    expect(await table.hp(CASTER)).toBe(casterHp);
+  });
+});
+
+// A ChatGPT host answers with a holeId and names no creature.
+it("refuses a ChatGPT host one creature's damage again while another's is asked", async () => {
+  await Table.withBattle("chatgpt", insectPlague(4), async (table) => {
+    await table.act("Insect Plague", LOCUSTS);
+    const fails = async (creature: string) => {
+      const appears = await table.offer(`Insect Plague Appears on ${creature}`);
+      const save = askedBy(await table.start(appears, {}));
+      const failed = await table.call("provide_battle_input", {
+        fill: { ...save, value: failsSave(creature) },
+      });
+      return { fill: { ...askedBy(failed), value: rolls(9, 9, 9, 9) } };
+    };
+    const tensDamage = await fails("goblin-10");
+    await table.played("provide_battle_input", tensDamage);
+    expect(await table.hp("goblin-10")).toBe(HERO_HP - 36);
+
+    const elevensDamage = await fails("goblin-11");
+    const again = await table.call("provide_battle_input", tensDamage);
+    expect(again.refused).toBe(true);
+    expect(again.text).toContain("BATTLE_FILL_HOLE_MISMATCH");
+    await table.played("provide_battle_input", elevensDamage);
+    expect(await table.hp("goblin-10")).toBe(HERO_HP - 36);
+    expect(await table.hp("goblin-11")).toBe(HERO_HP - 36);
+  });
 });
 
 // ASSUMPTIONS.md A107.

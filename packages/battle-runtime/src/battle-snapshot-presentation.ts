@@ -157,7 +157,8 @@ export type BattlePresentedInterruptChoice =
 type BattlePresentedAct = Omit<AvailableBattleAct, "routeEvents"> & {
   /**
    * Set by `withAreaReportsGrouped`: the other creatures this report is open
-   * for, each with its own id where the act has its actor's.
+   * for, each with its own id as the subject's `actorId` and the answer's
+   * `targetId`.
    */
   readonly otherActorIds?: ReadonlyNonEmptyArray<CombatantId>;
 };
@@ -252,7 +253,7 @@ export function withAreaReportsGrouped(
         isReadonlyArrayNonEmpty(otherActorIds)
           ? {
               ...act,
-              summary: `${act.summary} This report is open for each of otherActorIds too: put its id in place of ${act.subject.actorId} in the subject and in the answer.`,
+              summary: `${act.summary} To report one of otherActorIds instead, send its id as the subject's actorId and as targetId in a saving throw's outcome; leave effectRef and holeId as they are.`,
               otherActorIds,
             }
           : act,
