@@ -11730,12 +11730,10 @@ function serializedReadiedResponseIsBound(
           readied.actorId,
           response.procedureRef,
         ),
-      action: (response) =>
-        response.subject.actorId === readied.actorId &&
-        serializedBattleSubjectOwnsBoundExecutionReferences(
-          response.subject,
-          combatants,
-        ),
+      // An effect that the held action names can end first, or leave with its
+      // creature: a wound heals, a spell's restraint breaks. The release then
+      // refuses the stale action, and the checkpoint stays valid.
+      action: (response) => response.subject.actorId === readied.actorId,
     }),
   );
 }

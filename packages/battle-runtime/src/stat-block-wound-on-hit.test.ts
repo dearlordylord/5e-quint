@@ -23,11 +23,16 @@ import {
   damageRollFillWithGroups,
   endTurn,
   fighterId,
+  findAct,
   findHole,
   goblinId,
+  interruptDecisionFill,
+  readyDeclarationFillForTest,
+  removeBattleCombatantsRight,
   requireHole,
   requireNeedsHoles,
   requireResolved,
+  resolveBattleInterrupt,
   resolveBattleSubject,
   savingThrowOutcomeFill,
   spellRecord,
@@ -621,6 +626,103 @@ describe("battle runtime: stanching a wound", () => {
       ),
     ).toBe(false);
     expectNoLoss(toDevilsTurn(closed));
+  });
+
+  /** The devil's next turn, with the Rogue ready to stanch the wound. */
+  const readiedStanch = () => {
+    const roguesTurn = afterTurnOf(
+      fightersTurn(afterGlaive(beardedDevil()), 5),
+      fighterId,
+    );
+    const subject = {
+      tag: "action",
+      actorId: rogueId,
+      action: "ready",
+    } as const;
+    const hole = findHole(
+      findAct(roguesTurn, subject).initialHoles,
+      "readyDeclaration",
+    );
+    const response = hole.responseChoices.find(
+      (choice) =>
+        choice.kind === "action" &&
+        choice.subject.tag === "action" &&
+        choice.subject.action === "stanchWound",
+    );
+    if (response === undefined) throw new Error("Expected Stanch Wound.");
+    const readied = requireResolved(
+      resolveBattleSubject({
+        state: roguesTurn,
+        subject,
+        fills: [
+          readyDeclarationFillForTest(hole, "the devil moves away", response),
+        ],
+      }),
+    ).state;
+    return afterTurnOf(readied, rogueId);
+  };
+
+  test("a readied action to stanch it is saved with the wound still open", () => {
+    const state = readiedStanch();
+
+    expect(state.readiedResponses.has(rogueId)).toBe(true);
+    expect(snapshotRoundTrip(state)).toEqual(snapshotBattle(state));
+  });
+
+  test.each([
+    [
+      "the wound has closed",
+      (state: BattleState) =>
+        requireResolved(stanched(fightersTurn(state, 5), STANCH_DC)).state,
+    ],
+    [
+      "the wounded creature has left the battle",
+      (state: BattleState) =>
+        removeBattleCombatantsRight({ state, combatantIds: [fighterId] }),
+    ],
+  ])(
+    "a battle with that action held is saved after %s, and the action does nothing",
+    (_case, change) => {
+      const state = change(readiedStanch());
+
+      expect(isWounded(state)).toBe(false);
+      expect(state.readiedResponses.has(rogueId)).toBe(true);
+      expect(snapshotRoundTrip(state)).toEqual(snapshotBattle(state));
+    },
+  );
+
+  test("releasing it after the wound has closed is refused, and declining it goes on", () => {
+    const closed = requireResolved(
+      stanched(fightersTurn(readiedStanch(), 5), STANCH_DC),
+    ).state;
+    const reported = resolveBattleSubject({
+      state: closed,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: fighterId,
+        command: "reportReadyTrigger",
+        readiedActorId: rogueId,
+      },
+      fills: [],
+    });
+    const decision = requireHole(reported, "interruptDecision");
+    if (reported.tag !== "needsHoles") throw new Error("Expected a decision.");
+    const answered = (choice: Parameters<typeof interruptDecisionFill>[1]) =>
+      resolveBattleInterrupt({
+        state: reported.state,
+        fill: interruptDecisionFill(decision, choice),
+      });
+
+    expect(
+      answered({
+        kind: "resolve",
+        responderId: rogueId,
+        choice: { kind: "releaseReadiedAction", fills: [] },
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+    expect(
+      requireResolved(answered({ kind: "decline", responderId: rogueId })).tag,
+    ).toBe("resolved");
   });
 
   test("another creature must be within 5 feet, by the table's word", () => {
