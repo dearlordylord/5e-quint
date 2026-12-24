@@ -13,7 +13,16 @@
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import { decodeCreatureImmunityDeclarationSync } from "@dnd/surface/surface/schema";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
+import { statBlockId } from "@dnd/shared/game-facts";
+import { NonNegativeInteger } from "@dnd/shared/types";
+import { Schema } from "effect";
 import { describe, expect, test } from "vitest";
+import { mediumAssassin } from "./assassin.test-support.ts";
+import {
+  BattleFillSchema,
+  BattleHoleSchema,
+} from "./battle-reducer/battle-codecs.ts";
 import {
   CURSE_DIE,
   curseRidersOf,
@@ -26,6 +35,7 @@ import {
   applyIsolatedHpDamageForTest,
   concentrationSavingThrowFill,
   interruptDecisionFill,
+  statBlockCatalog,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -43,12 +53,18 @@ import {
 import type {
   BattleActiveEffect,
   BattleFill,
+  BattleHole,
   BattleResolutionResult,
   BattleRuntimeSession,
   BattleState,
   BattleSubject,
   CombatantId,
 } from "./index.ts";
+import {
+  headGrowthPrevented,
+  hydraStatBlock,
+  withHeadGrowthPreventedBy,
+} from "./multiple-heads-damage-type.test-support.ts";
 import { statBlockWithCreatureType } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   counterspellSeesCasterFact,
@@ -250,7 +266,7 @@ function havingDealt(state: BattleState, damageDealt: number): BattleState {
         effect.kind === "persistentAreaSaveDamage" &&
         effect.lifecycle === "spatialManifestation" &&
         effect.effectRef === effectRef
-          ? { ...effect, damageDealt }
+          ? { ...effect, damageDealt: NonNegativeInteger(damageDealt) }
           : effect,
       ),
     }),
@@ -606,6 +622,30 @@ describe("Guardian of Faith's saves", () => {
   );
 });
 
+describe("Guardian of Faith against creatures with traits", () => {
+  test.each([
+    { outcome: "success", succeeded: true, damage: 0 },
+    { outcome: "failure", succeeded: false, damage: 10 },
+  ])(
+    "Evasion leaves $damage of its 20 damage on a $outcome",
+    ({ succeeded, damage }) => {
+      const state = withGuardian(battle({ targetStatBlock: mediumAssassin }));
+      expect(hp(state) - hp(entered(state, succeeded))).toBe(damage);
+    },
+  );
+
+  test("its damage is Radiant damage to a creature that takes it", () => {
+    const state = withGuardian(battle({ targetStatBlock: hydraStatBlock }));
+    const noted = (damageType: "radiant" | "fire") =>
+      headGrowthPrevented(
+        entered(withHeadGrowthPreventedBy(state, spellTargetId, damageType)),
+        spellTargetId,
+      );
+    expect(noted("radiant")).toBe(true);
+    expect(noted("fire")).toBe(false);
+  });
+});
+
 describe("Guardian of Faith vanishes at 60 damage", () => {
   test("after three failed saves", () => {
     const first = entered(withGuardian());
@@ -681,6 +721,76 @@ describe("Guardian of Faith vanishes at 60 damage", () => {
     );
     expect(hp(plain) - hp(entered(plain))).toBe(20);
   });
+});
+
+describe("the guardian's part of the protocol", () => {
+  const roundTrip = (hole: BattleHole) =>
+    Schema.decodeUnknownSync(BattleHoleSchema)(
+      Schema.encodeSync(BattleHoleSchema)(hole),
+    );
+
+  test("its holes and fill survive their codecs", () => {
+    const session = cursedBattle("damage", {
+      preparedSpells: [spellRecord(guardianUnitId)],
+    });
+    const { initialHoles } = spellAct({
+      session,
+      spellId: guardianUnitId,
+      slotLevel: 4,
+    });
+    const area = requireHole(initialHoles, "spellAreaChoice");
+    const state = withGuardian(session);
+    const subject = saveSubject(state, "enemyFirstEntryOnTurn");
+    const save = requireResultHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "savingThrowOutcome",
+    );
+    const curseRoll = requireResultHole(
+      saved(state, subject, false).result,
+      "rolledDice",
+    );
+    expect(curseRidersOf(curseRoll)).toHaveLength(1);
+    for (const hole of [area, save, curseRoll]) {
+      expect(roundTrip(hole)).toEqual(hole);
+    }
+    const place: BattleFill = {
+      kind: "spellAreaChoice",
+      holeId: area.holeId,
+      value: visibleSpace(),
+    };
+    expect(
+      Schema.decodeUnknownSync(BattleFillSchema)(
+        Schema.encodeSync(BattleFillSchema)(place),
+      ),
+    ).toEqual(place);
+  });
+
+  test.each([
+    { id: "stat_block_rakshasa", automaticSuccesses: [spellTargetId] },
+    { id: "stat_block_ogre", automaticSuccesses: undefined },
+  ])(
+    "the pending save of $id says whether it succeeds without rolling",
+    ({ id, automaticSuccesses }) => {
+      const state = withGuardian(
+        battle({
+          targetStatBlock: assertStatBlockForTest(
+            statBlockCatalog,
+            statBlockId(id),
+          ),
+        }),
+      );
+      const save = requireResultHole(
+        resolveBattleSubject({
+          state,
+          subject: saveSubject(state, "enemyFirstEntryOnTurn"),
+          fills: [],
+        }),
+        "savingThrowOutcome",
+      );
+      expect(save.targetAutomaticSuccesses).toEqual(automaticSuccesses);
+      expect(roundTrip(save)).toEqual(save);
+    },
+  );
 });
 
 describe("Guardian of Faith ends", () => {

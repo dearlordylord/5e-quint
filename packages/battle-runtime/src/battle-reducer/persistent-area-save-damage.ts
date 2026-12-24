@@ -1740,14 +1740,18 @@ function resolvePersistentAreaDamageStage(input: {
 }): PersistentAreaStage<PersistentAreaDamage> {
   const { holes, context, damageFills, saveOutcome } = input;
   const { resolution, target, locatedEffect } = holes.procedure;
+  // Evasion is about a save for half damage. Where a success takes none, a
+  // failure takes it all.
   const afterSave = (rolledDamage: number): number =>
-    damageAfterHalfDamageSave({
-      state: resolution.state,
-      target,
-      ability: locatedEffect.effect.save.ability,
-      savingThrowSucceeded: saveOutcome.succeeded,
-      rolledDamage,
-    });
+    persistentAreaHarmlessOnSuccess(holes)
+      ? rolledDamage
+      : damageAfterHalfDamageSave({
+          state: resolution.state,
+          target,
+          ability: locatedEffect.effect.save.ability,
+          savingThrowSucceeded: saveOutcome.succeeded,
+          rolledDamage,
+        });
   return holes.kind === "fixedDamage"
     ? resolvePersistentAreaFixedDamageStage({
         holes,
