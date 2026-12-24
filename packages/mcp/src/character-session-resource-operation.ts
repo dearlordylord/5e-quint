@@ -1,6 +1,7 @@
 import {
   convertFontOfMagicSorceryPointsToSpellSlot,
   convertFontOfMagicSpellSlotToSorceryPoints,
+  spendCharacterSheetLimitedUse,
   spendCharacterSheetSpellAccessFreeCast,
   useMonkUncannyMetabolismWhenRollingInitiative,
   type CharacterSheetId,
@@ -24,6 +25,10 @@ type SpendSpellAccessFreeCastOperation = Extract<
   ApplyCharacterSessionOperationToolInput["operation"],
   { readonly kind: "spendSpellAccessFreeCast" }
 >;
+type SpendLimitedUseOperation = Extract<
+  ApplyCharacterSessionOperationToolInput["operation"],
+  { readonly kind: "spendLimitedUse" }
+>;
 type UseMonkUncannyMetabolismWhenRollingInitiativeOperation = Extract<
   ApplyCharacterSessionOperationToolInput["operation"],
   { readonly kind: "useMonkUncannyMetabolismWhenRollingInitiative" }
@@ -38,6 +43,7 @@ type ConvertFontOfMagicSorceryPointsToSpellSlotOperation = Extract<
 >;
 type CharacterSessionResourceOperationKind =
   | SpendSpellAccessFreeCastOperation["kind"]
+  | SpendLimitedUseOperation["kind"]
   | UseMonkUncannyMetabolismWhenRollingInitiativeOperation["kind"]
   | ConvertFontOfMagicSpellSlotToSorceryPointsOperation["kind"]
   | ConvertFontOfMagicSorceryPointsToSpellSlotOperation["kind"];
@@ -51,6 +57,7 @@ export function isCharacterSessionResourceOperation(
 ): operation is CharacterSessionResourceOperation {
   return (
     operation.kind === "spendSpellAccessFreeCast" ||
+    operation.kind === "spendLimitedUse" ||
     operation.kind === "useMonkUncannyMetabolismWhenRollingInitiative" ||
     operation.kind === "convertFontOfMagicSpellSlotToSorceryPoints" ||
     operation.kind === "convertFontOfMagicSorceryPointsToSpellSlot"
@@ -68,6 +75,9 @@ export function applyCharacterSessionResourceOperation(
   return Match.value(input.operation).pipe(
     Match.when({ kind: "spendSpellAccessFreeCast" }, (operation) =>
       spendSpellAccessFreeCastOperation(root, { ...input, operation }),
+    ),
+    Match.when({ kind: "spendLimitedUse" }, (operation) =>
+      spendLimitedUseOperation(root, { ...input, operation }),
     ),
     Match.when(
       { kind: "useMonkUncannyMetabolismWhenRollingInitiative" },
@@ -124,6 +134,32 @@ export function spendSpellAccessFreeCastOperation(
     tag: "spellAccessFreeCastSpent",
     sourceUnitId: input.operation.sourceUnitId,
     spellId: input.operation.spellId,
+  });
+}
+
+export function spendLimitedUseOperation(
+  root: McpPlaySessionRoot,
+  input: {
+    readonly characterId: CharacterSheetId;
+    readonly session: AvailableCharacterSession;
+    readonly operation: SpendLimitedUseOperation;
+  },
+) {
+  const updated = spendCharacterSheetLimitedUse({
+    sheet: input.session,
+    unitLibrary: root.unitLibrary,
+    unitId: input.operation.unitId,
+  });
+  if (updated._tag === "Failure") {
+    return resourceOperationFailure({
+      characterId: input.characterId,
+      operationKind: input.operation.kind,
+      issue: updated.failure,
+    });
+  }
+  return commitResourceOperation(root, updated.success, {
+    tag: "limitedUseSpent",
+    unitId: input.operation.unitId,
   });
 }
 

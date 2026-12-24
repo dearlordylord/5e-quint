@@ -330,6 +330,13 @@ const SpendSpellAccessFreeCastOperationArgsSchema = Schema.Struct({
   sourceUnitId: UnitId,
   spellId: UnitId,
 });
+const SpendLimitedUseOperationArgsSchema = Schema.Struct({
+  kind: Schema.Literal("spendLimitedUse"),
+  unitId: UnitId.annotate({
+    description:
+      "The feature whose use to spend, such as barbarian_rage. The sheet spends only a feature a character uses on itself with a Bonus Action; Temporary Hit Points it grants are kept, and its other timed benefits are for the table to track.",
+  }),
+});
 const UseMonkUncannyMetabolismWhenRollingInitiativeOperationArgsSchema =
   Schema.Struct({
     kind: Schema.Literal("useMonkUncannyMetabolismWhenRollingInitiative"),
@@ -363,6 +370,7 @@ export const CHARACTER_SESSION_OPERATION_SCHEMAS = {
   interruptLongRest: InterruptLongRestOperationArgsSchema,
   passCalendarTime: PassCalendarTimeOperationArgsSchema,
   spendSpellAccessFreeCast: SpendSpellAccessFreeCastOperationArgsSchema,
+  spendLimitedUse: SpendLimitedUseOperationArgsSchema,
   useMonkUncannyMetabolismWhenRollingInitiative:
     UseMonkUncannyMetabolismWhenRollingInitiativeOperationArgsSchema,
   convertFontOfMagicSpellSlotToSorceryPoints:
