@@ -1491,7 +1491,7 @@ function characterSheetUseCountExpenditureFromBattle(input: {
   ) {
     return characterBattleHandoffValidationIssue(
       "classFeatureUseCountRemainingUsesInvalid",
-      "Class feature use-count resources must carry finite remaining uses during battle handoff.",
+      "Use-count resources must carry finite remaining uses during battle handoff.",
     );
   }
   if (
@@ -1502,7 +1502,7 @@ function characterSheetUseCountExpenditureFromBattle(input: {
   ) {
     return characterBattleHandoffValidationIssue(
       "classFeatureUseCountCapacityMismatch",
-      "Class feature use-count battle capacity must match Character Sheet resource capacity.",
+      "Use-count battle capacity must match Character Sheet resource capacity.",
     );
   }
   const sheetCount = sheetUseCountResourceCapacity({
@@ -1513,7 +1513,7 @@ function characterSheetUseCountExpenditureFromBattle(input: {
   if (maxUses !== sheetCount.success) {
     return characterBattleHandoffValidationIssue(
       "classFeatureUseCountCapacityMismatch",
-      "Class feature use-count battle capacity must match Character Sheet resource capacity.",
+      "Use-count battle capacity must match Character Sheet resource capacity.",
     );
   }
   return characterSheetUseCountExpenditureFromRemainingUses({
@@ -1558,7 +1558,7 @@ function characterSheetUseCountExpenditureFromRemainingUses(input: {
   if (expended < 0) {
     return characterBattleHandoffValidationIssue(
       "classFeatureUseCountRemainingUsesInvalid",
-      "Class feature use-count remaining uses exceed the battle resource cap during battle handoff.",
+      "Use-count remaining uses exceed the battle resource cap during battle handoff.",
     );
   }
   return Result.succeed(
@@ -2079,7 +2079,7 @@ function sheetUseCountResourceCapacity(input: {
   return resource === undefined
     ? characterBattleHandoffValidationIssue(
         "useCountCapacityMissing",
-        "Class feature use-count battle resource requires matching Character Sheet resource capacity.",
+        "Use-count battle resource requires matching Character Sheet resource capacity.",
       )
     : Result.succeed(resource.count);
 }

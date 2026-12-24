@@ -159,10 +159,7 @@ export function characterSheetResources(
     });
   }
 
-  const useCountResources = classFeatureUseCountResourcesForBuild(
-    sheet.build,
-    unitLibrary,
-  );
+  const useCountResources = useCountResourcesForBuild(sheet.build, unitLibrary);
   /* v8 ignore start -- @preserve -- Malformed build/catalog correlation: feature ids admitted into the build must still resolve to their use-count resource profiles. */
   if (Result.isFailure(useCountResources)) {
     return Result.fail(useCountResources.failure);
@@ -467,7 +464,7 @@ export function resourceExpendituresFromInput(
     return Result.fail(freeCastResources.failure);
   }
   /* v8 ignore stop -- @preserve */
-  const useCountResources = classFeatureUseCountResourcesForBuild(
+  const useCountResources = useCountResourcesForBuild(
     input.build,
     input.unitLibrary,
   );
@@ -612,7 +609,7 @@ function characterSheetResourceExpenditureCapacity(input: {
     /* v8 ignore start -- @preserve -- Malformed stored sheet: a use-count expenditure names no retained use-count resource. */
     if (useCountResource === undefined) {
       return characterSheetIssue(
-        "Class feature use-count expenditure requires the matching class feature.",
+        "Use-count expenditure requires the matching feature.",
       );
     }
     /* v8 ignore stop -- @preserve */
@@ -990,7 +987,7 @@ export function spendCharacterSheetSpellAccessFreeCast<
   return Result.succeed({ ...input.sheet, resourceExpenditures });
 }
 
-function classFeatureUseCountResourcesForBuild(
+function useCountResourcesForBuild(
   build: CharacterBuildProjection,
   unitLibrary: UnitCatalog,
 ): Result.Result<
@@ -1013,7 +1010,7 @@ function classFeatureUseCountResourcesForBuild(
     /* v8 ignore start -- @preserve -- Malformed build/catalog correlation: an admitted use-count resource lacks its installed rest-reset feature shape. */
     if (resource.resource.kind !== "use_count" || resetCadence === undefined) {
       return characterSheetIssue(
-        "Class feature use-count resource requires an installed rest-reset class feature.",
+        "Use-count resource requires an installed rest-reset feature.",
       );
     }
     /* v8 ignore stop -- @preserve */

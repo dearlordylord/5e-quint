@@ -321,7 +321,7 @@ describe("stored Character Sheet resource and optional feature-state parsers", (
       name: "non-string use-count Unit id",
       value: [{ tag: "useCountResource", unitId: 1, expended: 0 }],
       expected:
-        "Character Sheet use-count expenditure requires a supported class feature Unit id.",
+        "Character Sheet use-count expenditure requires a supported Unit id.",
     },
     {
       name: "unsupported point-pool Unit id",

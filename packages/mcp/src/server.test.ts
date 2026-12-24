@@ -1368,7 +1368,7 @@ describe("MCP server route", () => {
             ownerPath: ["characters", 0],
             characterId: testCharacterId(draftId),
             message:
-              "Class feature use-count resource requires an installed rest-reset class feature.",
+              "Use-count resource requires an installed rest-reset feature.",
           }),
         ],
       },

@@ -9680,7 +9680,7 @@ describe("Character Sheet battle handoff", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Class feature use-count battle capacity must match Character Sheet resource capacity.",
+          "Use-count battle capacity must match Character Sheet resource capacity.",
       },
     });
     const focusResource = characterBattleResourceForUnit(focusUnit);
@@ -9722,7 +9722,7 @@ describe("Character Sheet battle handoff", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Class feature use-count remaining uses exceed the battle resource cap during battle handoff.",
+          "Use-count remaining uses exceed the battle resource cap during battle handoff.",
       },
     });
   });
@@ -10268,7 +10268,7 @@ describe("Character Sheet battle handoff", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Class feature use-count battle resource requires matching Character Sheet resource capacity.",
+          "Use-count battle resource requires matching Character Sheet resource capacity.",
       },
     });
     expect(
@@ -10311,7 +10311,7 @@ describe("Character Sheet battle handoff", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Class feature use-count resources must carry finite remaining uses during battle handoff.",
+          "Use-count resources must carry finite remaining uses during battle handoff.",
       },
     });
 
@@ -10382,7 +10382,7 @@ describe("Character Sheet battle handoff", () => {
       _tag: "Failure",
       failure: {
         message:
-          "Class feature use-count battle resource requires matching Character Sheet resource capacity.",
+          "Use-count battle resource requires matching Character Sheet resource capacity.",
       },
     });
 
@@ -12089,7 +12089,7 @@ describe("Character Build battle projection", () => {
           unitId: authoredUnitId("monk_monks_focus"),
           expended: resourceCount(99),
         },
-        "use-count expenditure exceeds",
+        "Use-count expenditure exceeds",
       ],
     ] as const) {
       expect(
@@ -12170,7 +12170,7 @@ describe("Character Build battle projection", () => {
         "Druid Wild Shape expenditure exceeds",
       );
       expect(multiplyInvalidResources.failure.message).toContain(
-        "use-count expenditure exceeds",
+        "Use-count expenditure exceeds",
       );
     }
 
