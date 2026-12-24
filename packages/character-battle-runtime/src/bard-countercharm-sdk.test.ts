@@ -13,6 +13,7 @@ import {
   FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
   resolveBattleRuntimeSubject,
   spellId,
+  type BattleFailedSavingThrowReactionRerollDecision,
   type BattleFill,
   type BattleHole,
   type BattleRuntimeResolutionResult,
@@ -20,6 +21,12 @@ import {
   type CombatantId,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
+import {
+  FAILED_SAVING_THROW_REACTION_REROLL_MODE_MESSAGE,
+  FAILED_SAVING_THROW_REACTION_REROLL_NOT_FAILED_MESSAGE,
+  FAILED_SAVING_THROW_REACTION_REROLL_RANGE_MESSAGE,
+  FAILED_SAVING_THROW_REACTION_REROLL_UNAVAILABLE_MESSAGE,
+} from "../../battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts";
 import type { BattleRolledSavingThrowOutcome } from "../../battle-runtime/src/battle-state-execution.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { unitId } from "@dnd/shared/game-facts";
@@ -43,6 +50,8 @@ const bardId = combatantId("combatant:countercharm-bard");
 const fighterId = combatantId("combatant:countercharm-fighter");
 const charmPerson = unitId("charm_person");
 const burningHands = unitId("burning_hands");
+const holdPerson = unitId("hold_person");
+const fear = unitId("fear");
 
 type SaveHole = Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>;
 
@@ -67,7 +76,7 @@ function countercharmBattle(input: {
         characterIdText: "character:countercharm-wizard",
         combatantId: wizardId,
         build: levelFiveWizardBuild({
-          preparedSpells: [charmPerson, burningHands],
+          preparedSpells: [charmPerson, burningHands, holdPerson, fear],
         }),
         initiative: 20,
       }),
@@ -119,23 +128,45 @@ function resolved(result: BattleRuntimeResolutionResult): BattleRuntimeSession {
   return result.session;
 }
 
-/** The Wizard's Charm Person, cast at one target, up to its save hole. */
-function charmPersonAt(session: BattleRuntimeSession, targetId: CombatantId) {
+/** The reason an answer is refused, or the tag of the result that took it. */
+const refusalOf = (result: BattleRuntimeResolutionResult): string =>
+  result.tag === "invalid" ? result.message : result.tag;
+
+/** The Wizard's act that casts the spell with a slot of its own level. */
+function castingOf(
+  session: BattleRuntimeSession,
+  spell: typeof charmPerson,
+  slotLevel: number,
+) {
   const act = discoverBattleActs(session).find((candidate) => {
     const invocation = battleActSpellPresentation(candidate)?.invocation;
     return (
       invocation?.tag === "spellSlot" &&
-      invocation.spellId === spellId(charmPerson) &&
-      invocation.slotLevel === 1
+      invocation.spellId === spellId(spell) &&
+      invocation.slotLevel === slotLevel
     );
   });
-  if (act === undefined) throw new Error("Expected prepared Charm Person.");
+  if (act === undefined) throw new Error(`Expected prepared ${spell}.`);
+  return act;
+}
+
+const charmPersonAt = (session: BattleRuntimeSession, targetId: CombatantId) =>
+  castAt(session, targetId, charmPerson, 1);
+
+/** The Wizard's spell, cast at one target, up to its save hole. */
+function castAt(
+  session: BattleRuntimeSession,
+  targetId: CombatantId,
+  spell: typeof charmPerson,
+  slotLevel: number,
+) {
+  const act = castingOf(session, spell, slotLevel);
   const submit = (fills: readonly BattleFill[]) =>
     resolveBattleRuntimeSubject({ session, subject: act.subject, fills });
   const targets = spellTargetListFill(
     holeOf(submit([]), "spellTargetList"),
     wizardId,
-    charmPerson,
+    spell,
     [targetId],
   );
   const save = holeOf(submit([targets]), "savingThrowOutcome");
@@ -296,7 +327,9 @@ describe("Bard Countercharm real-catalog SDK route", () => {
           },
         ],
       });
-    expect(reroll().tag).toBe("invalid");
+    expect(refusalOf(reroll())).toBe(
+      FAILED_SAVING_THROW_REACTION_REROLL_RANGE_MESSAGE,
+    );
     const after = resolved(reroll(true));
     expect(charmed(after, fighterId)).toBe(false);
     expect(
@@ -319,7 +352,9 @@ describe("Bard Countercharm real-catalog SDK route", () => {
         },
       ],
     });
-    expect(result.tag).toBe("invalid");
+    expect(refusalOf(result)).toBe(
+      FAILED_SAVING_THROW_REACTION_REROLL_RANGE_MESSAGE,
+    );
   });
 
   test("a new roll without Advantage is refused", () => {
@@ -339,7 +374,9 @@ describe("Bard Countercharm real-catalog SDK route", () => {
         },
       ],
     });
-    expect(result.tag).toBe("invalid");
+    expect(refusalOf(result)).toBe(
+      FAILED_SAVING_THROW_REACTION_REROLL_MODE_MESSAGE,
+    );
   });
 
   test("a save that succeeded can't take Countercharm", () => {
@@ -357,7 +394,9 @@ describe("Bard Countercharm real-catalog SDK route", () => {
         },
       ],
     });
-    expect(result.tag).toBe("invalid");
+    expect(refusalOf(result)).toBe(
+      FAILED_SAVING_THROW_REACTION_REROLL_NOT_FAILED_MESSAGE,
+    );
   });
 
   test("a Bard without a Reaction is not offered Countercharm and can't take it", () => {
@@ -369,18 +408,20 @@ describe("Bard Countercharm real-catalog SDK route", () => {
     const failed = failedRoll(save, bardId);
     expect(charmed(resolved(submitSave(failed)), bardId)).toBe(true);
     expect(
-      submitSave({
-        ...failed,
-        d20TestRerolls: [
-          {
-            kind: "reroll",
-            effectKind: FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
-            reactorId: bardId,
-            replacement: advantageNewRoll(true),
-          },
-        ],
-      }).tag,
-    ).toBe("invalid");
+      refusalOf(
+        submitSave({
+          ...failed,
+          d20TestRerolls: [
+            {
+              kind: "reroll",
+              effectKind: FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+              reactorId: bardId,
+              replacement: advantageNewRoll(true),
+            },
+          ],
+        }),
+      ),
+    ).toBe(FAILED_SAVING_THROW_REACTION_REROLL_UNAVAILABLE_MESSAGE);
   });
 
   test("a Bard 6 has no Countercharm to offer", () => {
@@ -393,15 +434,7 @@ describe("Bard Countercharm real-catalog SDK route", () => {
 
   test("a save against an effect that applies neither Charmed nor Frightened offers nothing", () => {
     const session = countercharmBattle({ bardLevel: 7 });
-    const act = discoverBattleActs(session).find((candidate) => {
-      const invocation = battleActSpellPresentation(candidate)?.invocation;
-      return (
-        invocation?.tag === "spellSlot" &&
-        invocation.spellId === spellId(burningHands) &&
-        invocation.slotLevel === 1
-      );
-    });
-    if (act === undefined) throw new Error("Expected Burning Hands.");
+    const act = castingOf(session, burningHands, 1);
     const save = requireHoleFromList(act.initialHoles, "savingThrowOutcome");
     expect(failedSaveConditionsOf(save)).toBeUndefined();
     const failed = {
@@ -426,18 +459,101 @@ describe("Bard Countercharm real-catalog SDK route", () => {
       });
     expect(holeOf(submit(failed), "rolledDice")).toBeDefined();
     expect(
-      submit({
-        ...failed,
-        d20TestRerolls: [
+      refusalOf(
+        submit({
+          ...failed,
+          d20TestRerolls: [
+            {
+              kind: "reroll",
+              effectKind: FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+              reactorId: bardId,
+              replacement: advantageNewRoll(true),
+            },
+          ],
+        }),
+      ),
+    ).toBe(FAILED_SAVING_THROW_REACTION_REROLL_UNAVAILABLE_MESSAGE);
+  });
+
+  test("a save whose failure surely applies another condition offers nothing", () => {
+    const session = countercharmBattle({ bardLevel: 7 });
+    const { save, submitSave } = castAt(session, bardId, holdPerson, 2);
+    expect(failedSaveConditionsOf(save)).toEqual(["paralyzed"]);
+    const after = resolved(submitSave(failedRoll(save, bardId)));
+    expect(
+      hasCondition(
+        combatantConditions(
+          after.state,
+          requireCharacterCombatant(after.state, bardId),
+        ),
+        "paralyzed",
+      ),
+    ).toBe(true);
+  });
+
+  // classes.md:916: "you can take a Reaction to cause the save to be
+  // rerolled": one Reaction, so one of the two saves.
+  test("Fear on the Bard and the Fighter: the Bard's one Reaction rerolls one of their saves", () => {
+    const session = countercharmBattle({ bardLevel: 7 });
+    const act = castingOf(session, fear, 3);
+    const save = requireHoleFromList(act.initialHoles, "savingThrowOutcome");
+    expect(failedSaveConditionsOf(save)).toEqual(["frightened"]);
+    const decline = {
+      kind: "decline",
+      effectKind: FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+    } as const;
+    const take = {
+      kind: "reroll",
+      effectKind: FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+      reactorId: bardId,
+      replacement: advantageNewRoll(true),
+    } as const;
+    const failedWith = (
+      targetId: CombatantId,
+      decision: BattleFailedSavingThrowReactionRerollDecision | undefined,
+    ) => ({
+      targetId,
+      ...failedRoll(save, targetId),
+      ...(decision === undefined
+        ? {}
+        : { d20TestRerolls: [decision] as const }),
+    });
+    const submit = (
+      forBard?: BattleFailedSavingThrowReactionRerollDecision,
+      forFighter?: BattleFailedSavingThrowReactionRerollDecision,
+    ) =>
+      resolveBattleRuntimeSubject({
+        session,
+        subject: act.subject,
+        fills: [
           {
-            kind: "reroll",
-            effectKind: FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
-            reactorId: bardId,
-            replacement: advantageNewRoll(true),
+            kind: "savingThrowOutcome",
+            holeId: save.holeId,
+            value: {
+              area: {
+                originAnchorId: wizardId,
+                affectedTargetIds: [bardId, fighterId],
+              },
+              outcomes: [
+                failedWith(bardId, forBard),
+                failedWith(fighterId, forFighter),
+              ],
+            },
           },
         ],
-      }).tag,
-    ).toBe("invalid");
+      });
+    const askedFor = (result: BattleRuntimeResolutionResult) =>
+      reactionRerollsOf(holeOf(result, "savingThrowOutcome"))?.map(
+        ({ rollerId }) => rollerId,
+      );
+    expect(askedFor(submit())).toEqual([bardId]);
+    expect(askedFor(submit(decline))).toEqual([fighterId]);
+    // The Bard's Reaction went to its own save: the Fighter drops what it
+    // holds, and nobody is asked about the Fighter's save.
+    expect(holeOf(submit(take), "compelledDropPosition")).toBeDefined();
+    expect(refusalOf(submit(take, { ...take, reactorWithinRange: true }))).toBe(
+      FAILED_SAVING_THROW_REACTION_REROLL_UNAVAILABLE_MESSAGE,
+    );
   });
 });
 
