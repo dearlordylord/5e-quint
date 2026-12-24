@@ -22,7 +22,6 @@ import {
   attackRollFill,
   attackSubject,
   attackTargetFill,
-  battleProcedureExecutionRefForTest,
   battleSessionFromSheets,
   characterSheet,
   damageRollFillWithGroups,
@@ -40,12 +39,14 @@ const firstFoeId = combatantId("combatant:first-foe");
 const secondFoeId = combatantId("combatant:second-foe");
 // Strength 15, +2 from Soldier, +2 from the level-4 Ability Score Improvement.
 const STR_MODIFIER = 4;
-const RAGE_DAMAGE_AT_NINE = 3;
+// classes.md:138-139: the Rage Damage column reads +3 at levels 9 and 10.
+const RAGE_DAMAGE = 3;
 
 function createdBarbarianSession(input: {
   readonly level: 8 | 9 | 10;
   readonly foe: "stat_block_ogre" | "stat_block_skeleton";
   readonly barbarianInitiative: number;
+  readonly foesAreProne?: boolean;
 }) {
   return battleSessionFromSheets({
     battleIdText: `battle:created-barbarian-${input.level}`,
@@ -62,13 +63,14 @@ function createdBarbarianSession(input: {
         unitLibrary,
       }),
     ],
-    monsters: [firstFoeId, secondFoeId].map((foeId, index) =>
-      monsterBattleInput(
+    monsters: [firstFoeId, secondFoeId].map((foeId, index) => ({
+      ...monsterBattleInput(
         foeId,
         15 - index,
         srdStatBlock(statBlockId(input.foe)),
       ),
-    ),
+      conditions: input.foesAreProne === true ? ["prone"] : [],
+    })),
   });
 }
 
@@ -131,6 +133,9 @@ function longswordAttack(session: Session) {
   return { subject, target, next: resolve(session, subject, [target]) };
 }
 
+const RECKLESS_ATTACK_REQUIRED =
+  "Brutal Strike requires using or already benefiting from Reckless Attack on the chosen attack roll.";
+
 type AttackRollHole = Extract<BattleHole, { readonly kind: "attackRoll" }>;
 
 /** A d20 roll that uses Reckless Attack; `rollMode` is how the table rolled. */
@@ -155,7 +160,7 @@ function recklessRoll(
 /** Misses with the first Longsword attack, with or without Reckless Attack. */
 function missFirstAttack(
   session: Session,
-  input: { readonly reckless: boolean },
+  input: { readonly reckless: boolean; readonly rollMode?: "advantage" },
 ): Session {
   const attack = longswordAttack(session);
   const prefix: BattleFill[] = [attack.target];
@@ -172,7 +177,11 @@ function missFirstAttack(
   const hole = requireHole(next, "attackRoll");
   const roll = input.reckless
     ? recklessRoll(session, hole, { total: 1, rollMode: "advantage" })
-    : attackRollFill(hole, { total: 1, naturalD20: 10 });
+    : attackRollFill(hole, {
+        total: 1,
+        naturalD20: 10,
+        rollMode: input.rollMode ?? "normal",
+      });
   return at(
     session,
     requireResolved(resolve(session, attack.subject, [...prefix, roll])).state,
@@ -195,9 +204,11 @@ describe("Brutal Strike on a Barbarian 9 created directly", () => {
       barbarianInitiative: 20,
     });
 
-  test("a Raging Reckless Strength attack forgoes Advantage for an extra d10 and Hamstring Blow", () => {
-    const session = rage(opening());
-    const attack = longswordAttack(session);
+  /** Hits with Reckless Attack and Brutal Strike, up to the choice of its effect. */
+  function brutalStrikeHit(
+    session: Session,
+    attack: ReturnType<typeof longswordAttack>,
+  ) {
     const offer = requireHole(attack.next, "unitFeatureDecision");
     expect(offer).toMatchObject({ label: "Use Brutal Strike" });
     const use = unitFeatureDecisionFill(offer, "use");
@@ -211,24 +222,42 @@ describe("Brutal Strike on a Barbarian 9 created directly", () => {
         use,
         recklessRoll(session, rollHole, { total: 20, rollMode: "advantage" }),
       ]),
-    ).toMatchObject({ tag: "invalid" });
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Brutal Strike requires Advantage to forgo and an attack roll matching the remaining circumstances.",
+    });
     const fills: BattleFill[] = [
       attack.target,
       use,
       recklessRoll(session, rollHole, { total: 20, rollMode: "normal" }),
     ];
-    fills.push(
-      simultaneousEffectOrderFillInListedOrder(
-        requireHole(
-          resolve(session, attack.subject, fills),
-          "simultaneousEffectOrder",
+    const chosen = resolve(session, attack.subject, fills);
+    // Frenzy or Savage Attacker comes at the same time as Brutal Strike.
+    if (
+      chosen.tag === "needsHoles" &&
+      chosen.frontier.kind === "holes" &&
+      chosen.frontier.holes.some(
+        ({ kind }) => kind === "simultaneousEffectOrder",
+      )
+    ) {
+      fills.push(
+        simultaneousEffectOrderFillInListedOrder(
+          requireHole(chosen, "simultaneousEffectOrder"),
         ),
-      ),
-    );
+      );
+    }
     const effect = requireHole(
       resolve(session, attack.subject, fills),
       "triggeredUseDecision",
     );
+    return { effect, fills };
+  }
+
+  test("a Raging Reckless Strength attack forgoes Advantage for an extra d10 and Hamstring Blow", () => {
+    const session = rage(opening());
+    const attack = longswordAttack(session);
+    const { effect, fills } = brutalStrikeHit(session, attack);
     expect(effect.choices).toEqual([
       "forceful_blow",
       "hamstring_blow",
@@ -278,10 +307,106 @@ describe("Brutal Strike on a Barbarian 9 created directly", () => {
     );
     expect(foe(resolved.state, firstFoeId).hp).toBe(
       foe(session.state, firstFoeId).hp -
-        (1 + STR_MODIFIER + RAGE_DAMAGE_AT_NINE + 7 + 3),
+        (1 + STR_MODIFIER + RAGE_DAMAGE + 7 + 3),
     );
     expect(foe(session.state, firstFoeId).movement.speedFeet).toBe(40);
     expect(foe(resolved.state, firstFoeId).movement.speedFeet).toBe(25);
+  });
+
+  // classes.md:311 (Forceful Blow): "The target is pushed 15 feet straight away
+  // from you. You can then move up to half your Speed straight toward the target
+  // without provoking Opportunity Attacks."
+  test("Forceful Blow pushes 15 feet and allows a move of half the Speed that provokes nothing", () => {
+    const session = opening();
+    const attack = longswordAttack(session);
+    const { effect, fills } = brutalStrikeHit(session, attack);
+    fills.push({
+      kind: "triggeredUseDecision",
+      holeId: effect.holeId,
+      value: "forceful_blow",
+    });
+    fills.push(
+      unitFeatureDecisionFill(
+        requireHole(
+          resolve(session, attack.subject, fills),
+          "unitFeatureDecision",
+        ),
+        "use",
+      ),
+    );
+    const move = requireHole(
+      resolve(session, attack.subject, fills),
+      "movement",
+    );
+    // The Barbarian's Speed is 40 feet: 30, and 10 from Fast Movement.
+    expect(move.movementBudgetFeet).toBe(20);
+    const follows = (
+      feet: number,
+      provokedOpportunityAttacks: readonly unknown[] = [],
+    ) =>
+      ({
+        kind: "movement",
+        holeId: move.holeId,
+        value: {
+          speedKind: "walk",
+          path: [
+            {
+              distanceFeet: movementFeet(feet),
+              activity: "ordinary",
+              difficultTerrain: "none",
+              movesCloserThroughDirectionalArea: false,
+              draggedGrappledTargetIds: [],
+            },
+          ],
+          provokedOpportunityAttacks,
+          additionalSpeedSegments: [],
+          brutalStrikeForcefulBlow: move.brutalStrikeForcefulBlow,
+        },
+      }) as BattleFill;
+    expect(
+      resolve(session, attack.subject, [...fills, follows(25)]),
+    ).toMatchObject({ tag: "invalid" });
+    expect(
+      resolve(session, attack.subject, [
+        ...fills,
+        follows(20, [{ reactorId: secondFoeId }]),
+      ]),
+    ).toMatchObject({
+      tag: "invalid",
+      message:
+        "Brutal Strike Forceful Blow movement does not provoke Opportunity Attacks.",
+    });
+    const hit = attackDamageUsesDecided({
+      state: session.state,
+      subject: attack.subject,
+      prefixFills: [...fills, follows(20)],
+      take: () => false,
+    });
+    const resolved = requireResolved(
+      resolve(
+        session,
+        attack.subject,
+        ordinaryAttackDamageFills({
+          state: session.state,
+          subject: attack.subject,
+          prefixFills: hit.fills,
+          damage: hit.damage,
+          damageDice: [[1], [7]],
+        }),
+      ),
+    );
+    expect(resolved.shovePushes).toMatchObject([
+      {
+        targetId: firstFoeId,
+        disposition: {
+          kind: "pushed",
+          distanceFeet: 15,
+          provokesOpportunityAttacks: false,
+        },
+      },
+    ]);
+    // The move is Forceful Blow's own: the turn's movement is whole.
+    expect(foe(resolved.state, barbarianId).movement.remainingFeet).toBe(40);
   });
 
   test("Brutal Strike cannot be used on a roll that does not use Reckless Attack", () => {
@@ -301,7 +426,42 @@ describe("Brutal Strike on a Barbarian 9 created directly", () => {
         use,
         attackRollFill(rollHole, { total: 20, naturalD20: 10 }),
       ]),
-    ).toMatchObject({ tag: "invalid" });
+    ).toMatchObject({ tag: "invalid", message: RECKLESS_ATTACK_REQUIRED });
+  });
+
+  // classes.md:308: "If you use Reckless Attack, you can forgo any Advantage on
+  // one Strength-based attack roll of your choice". Advantage from the target
+  // alone is not enough.
+  test("Advantage from a Prone target does not make up for Reckless Attack", () => {
+    const session = createdBarbarianSession({
+      level: 9,
+      foe: "stat_block_ogre",
+      barbarianInitiative: 20,
+      foesAreProne: true,
+    });
+    const attack = longswordAttack(session);
+    const use = unitFeatureDecisionFill(
+      requireHole(attack.next, "unitFeatureDecision"),
+      "use",
+    );
+    const rollHole = requireHole(
+      resolve(session, attack.subject, [attack.target, use]),
+      "attackRoll",
+    );
+    expect(
+      resolve(session, attack.subject, [
+        attack.target,
+        use,
+        attackRollFill(rollHole, { total: 20, naturalD20: 10 }),
+      ]),
+    ).toMatchObject({ tag: "invalid", message: RECKLESS_ATTACK_REQUIRED });
+
+    const second = longswordAttack(
+      missFirstAttack(session, { reckless: false, rollMode: "advantage" }),
+    );
+    expect(requireHole(second.next, "attackRoll")).toMatchObject({
+      rollMode: "advantage",
+    });
   });
 
   test("the second attack offers Brutal Strike only if the first used Reckless Attack", () => {
@@ -346,28 +506,16 @@ function foeDamagesBarbarian(
     input.foeId,
     barbarianId,
     input.attackName,
-    [
-      {
-        kind: "damageSourceWithinReactionRange",
-        reactorId: barbarianId,
-        damageSourceId: input.foeId,
-        sourceProcedureRef:
-          procedureRef(session, "barbarian_retaliation") ??
-          battleProcedureExecutionRefForTest("no-retaliation"),
-        rangeFeet: distanceFeet,
-        reactorCanSeeSource: true,
-      },
-      ...(input.attackName === "Shortbow"
-        ? [
-            {
-              kind: "rangedAttackEnemyProximity" as const,
-              attackerId: input.foeId,
-              procedureRef: subject.procedureRef,
-              enemies: [],
-            },
-          ]
-        : []),
-    ],
+    input.attackName === "Shortbow"
+      ? [
+          {
+            kind: "rangedAttackEnemyProximity" as const,
+            attackerId: input.foeId,
+            procedureRef: subject.procedureRef,
+            enemies: [],
+          },
+        ]
+      : [],
     distanceFeet,
   );
   const rollHole = requireHole(
@@ -512,4 +660,49 @@ describe("Retaliation on a Berserker 10 created directly", () => {
     });
     expect(damaged).toMatchObject({ tag: "resolved" });
   });
+});
+
+test("a created Barbarian 10 deals +3 Rage Damage with a Strength-based hit", () => {
+  const session = rage(
+    createdBarbarianSession({
+      level: 10,
+      foe: "stat_block_ogre",
+      barbarianInitiative: 20,
+    }),
+  );
+  const attack = longswordAttack(session);
+  const decline = unitFeatureDecisionFill(
+    requireHole(attack.next, "unitFeatureDecision"),
+    "decline",
+  );
+  const rollHole = requireHole(
+    resolve(session, attack.subject, [attack.target, decline]),
+    "attackRoll",
+  );
+  const hit = attackDamageUsesDecided({
+    state: session.state,
+    subject: attack.subject,
+    prefixFills: [
+      attack.target,
+      decline,
+      attackRollFill(rollHole, { total: 20, naturalD20: 10 }),
+    ],
+    take: () => false,
+  });
+  const resolved = requireResolved(
+    resolve(
+      session,
+      attack.subject,
+      ordinaryAttackDamageFills({
+        state: session.state,
+        subject: attack.subject,
+        prefixFills: hit.fills,
+        damage: hit.damage,
+        damageDice: [[1]],
+      }),
+    ),
+  );
+  expect(foe(resolved.state, firstFoeId).hp).toBe(
+    foe(session.state, firstFoeId).hp - (1 + STR_MODIFIER + RAGE_DAMAGE),
+  );
 });
