@@ -194,6 +194,12 @@ describe("Cleric Divine Spark", () => {
       { hasSightLine: false, cover: "none" },
       "The user can't see the target.",
     ],
+    // playing-the-game.md, "Cover": Total Cover "Can't be targeted directly".
+    [
+      "behind Total Cover, such as a window",
+      { hasSightLine: true, cover: "total" },
+      "The sightFacts put the target behind Total Cover.",
+    ],
   ] as const)("refuses a target the table reports %s", (_, place, message) => {
     const session = divineSparkBattle();
     const procedureRef = divineSparkProcedureRef(session);
