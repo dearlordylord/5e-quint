@@ -48,6 +48,7 @@ import type {
   WoundActiveEffect,
 } from "../active-effect/types.ts";
 import { attachmentsOf } from "./attachments.ts";
+import { battleWithCreature } from "./battle-with-creature.ts";
 import { battleAfterTurnSuffocating } from "./suffocation.ts";
 import { BURNING_TURN_START_DAMAGE, isBurningEffect } from "./burning.ts";
 import { applySpellHpHealing, woundEffects } from "./wounds.ts";
@@ -1449,13 +1450,13 @@ function finishOutgoingTurn(fills: OutgoingTurnFills): BattleState {
   ).combatants;
   return battleAfterTurnSuffocating(
     expireEndOfTurnTimings(
-      {
-        ...stateAfterHitPointBudgetConditionRepeatSaves,
-        combatants: combatantsAfterHeadsGrow(
-          combatantsAfterSpellTurnEndDamage,
-          actorId,
-        ),
-      },
+      battleAfterHeadsGrow(
+        {
+          ...stateAfterHitPointBudgetConditionRepeatSaves,
+          combatants: combatantsAfterSpellTurnEndDamage,
+        },
+        actorId,
+      ),
       { actorId, round },
     ),
     actorId,
@@ -1463,14 +1464,14 @@ function finishOutgoingTurn(fills: OutgoingTurnFills): BattleState {
 }
 
 /** Heads grow after the turn's last damage, which can kill one more. */
-function combatantsAfterHeadsGrow(
-  combatants: BattleState["combatants"],
+function battleAfterHeadsGrow(
+  state: BattleState,
   actorId: CombatantId,
-): BattleState["combatants"] {
-  const actor = combatants.get(actorId);
+): BattleState {
+  const actor = state.combatants.get(actorId);
   return actor === undefined
-    ? combatants
-    : new Map(combatants).set(actorId, creatureAfterHeadsGrow(actor));
+    ? state
+    : battleWithCreature(state, creatureAfterHeadsGrow(state, actor));
 }
 
 /**
@@ -4510,7 +4511,7 @@ function resolveOrderedDeathSavingThrowOccurrence(input: {
     {
       ...spent,
       combatants: applyStartTurnDeathSavingThrow(
-        spent.combatants,
+        spent,
         input.input.sourceTurn.actorId,
         afterRoll.roll,
       ),
@@ -4731,7 +4732,7 @@ function spellAuraTurnStartHealingHitPoints(
   return actor === undefined ||
     Number(actor.hp) > 0 ||
     zeroHpLifecycleIsTerminal(actor) ||
-    hitPointRegainPrevented(actor)
+    hitPointRegainPrevented(state, actor)
     ? 0
     : emanationAuraZeroHitPointTurnStartHitPoints(state, actor.combatantId);
 }
@@ -4750,7 +4751,7 @@ function resolveOrderedSpellAuraTurnStartHealingOccurrence(input: {
         ...input.state,
         combatants: new Map(input.state.combatants).set(
           actor.combatantId,
-          applySpellHpHealing(actor, hitPoints),
+          applySpellHpHealing(input.state, actor, hitPoints),
         ),
       });
 }

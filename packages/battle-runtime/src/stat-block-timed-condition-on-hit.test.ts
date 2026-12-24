@@ -87,7 +87,8 @@ const timedConditions = (state: BattleState) =>
 
 /** The Hit Points the target has once 5 are healed. */
 const healedHp = (state: BattleState) =>
-  Number(applyHpHealing(fighter(state), 5).hp) - Number(fighter(state).hp);
+  Number(applyHpHealing(state, fighter(state), 5).hp) -
+  Number(fighter(state).hp);
 
 const withFighter = (
   state: BattleState,
@@ -353,8 +354,8 @@ describe("battle runtime: what a hit's timed condition does", () => {
       },
     });
 
-    expect(hitPointRegainPrevented(fighter(hit))).toBe(true);
-    expect(hitPointRegainPrevented(fighter(immune))).toBe(false);
+    expect(hitPointRegainPrevented(hit, fighter(hit))).toBe(true);
+    expect(hitPointRegainPrevented(immune, fighter(immune))).toBe(false);
   });
 
   test("a Paralyzed target loses its Concentration, a Poisoned one doesn't", () => {

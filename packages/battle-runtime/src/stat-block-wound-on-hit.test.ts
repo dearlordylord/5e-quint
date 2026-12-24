@@ -510,10 +510,11 @@ describe("battle runtime: closing a wound", () => {
   });
 
   test("healing from anything but a spell leaves it open", () => {
-    const wounded = requireCombatant(afterGlaive(beardedDevil()), fighterId);
+    const state = afterGlaive(beardedDevil());
+    const wounded = requireCombatant(state, fighterId);
 
-    expect(woundEffects(applyHpHealing(wounded, 5))).toHaveLength(1);
-    expect(woundEffects(applySpellHpHealing(wounded, 5))).toEqual([]);
+    expect(woundEffects(applyHpHealing(state, wounded, 5))).toHaveLength(1);
+    expect(woundEffects(applySpellHpHealing(state, wounded, 5))).toEqual([]);
   });
 });
 
@@ -887,7 +888,9 @@ describe("battle runtime: the Bearded Devil's Multiattack", () => {
     expect(combatantHasCondition(after, "poisoned")).toBe(true);
     // Beard keeps Hit Points from being restored, so a spell can't close it.
     expect(
-      woundEffects(applySpellHpHealing(requireCombatant(after, fighterId), 5)),
+      woundEffects(
+        applySpellHpHealing(after, requireCombatant(after, fighterId), 5),
+      ),
     ).toHaveLength(1);
   });
 });

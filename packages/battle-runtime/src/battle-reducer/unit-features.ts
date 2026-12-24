@@ -698,7 +698,11 @@ function resolveMagicActionHealingPoolUnitFeature(
     if (target !== undefined) {
       combatants.set(
         allocation.targetId,
-        applyHpHealing(target, Number(allocation.hitPoints)),
+        applyHpHealing(
+          { ...input.state, combatants },
+          target,
+          Number(allocation.hitPoints),
+        ),
       );
     }
   }
@@ -1092,6 +1096,7 @@ function resolveMagicActionAreaSaveDamageHealingAfterSpend(input: {
     combatants: new Map(stateAfterDamage.combatants).set(
       input.healingTargetId,
       applyHpHealing(
+        stateAfterDamage,
         healingTarget,
         healingDiceTotal(healingTarget, input.healingRoll, input.healingDice),
       ),
@@ -3553,7 +3558,7 @@ export function resolveSelfBonusActionHealingUnitFeature(
     ...input.state,
     combatants: new Map(input.state.combatants).set(
       input.subject.actorId,
-      applyHpHealing(actor, healingAmountFor(actor)),
+      applyHpHealing(input.state, actor, healingAmountFor(actor)),
     ),
   };
 
@@ -3632,11 +3637,19 @@ function finishSelfBonusActionHealingUnitFeature(
       ? Match.value(movement.order).pipe(
           Match.when("healFirst", () => resourcedActor),
           Match.when("moveFirst", () =>
-            applyHpHealing(resourcedActor, healingAmountFor(resourcedActor)),
+            applyHpHealing(
+              movement.state,
+              resourcedActor,
+              healingAmountFor(resourcedActor),
+            ),
           ),
           Match.exhaustive,
         )
-      : applyHpHealing(resourcedActor, healingAmountFor(resourcedActor));
+      : applyHpHealing(
+          movement.state,
+          resourcedActor,
+          healingAmountFor(resourcedActor),
+        );
   const nextState = {
     ...movement.state,
     combatants: new Map(movement.state.combatants).set(

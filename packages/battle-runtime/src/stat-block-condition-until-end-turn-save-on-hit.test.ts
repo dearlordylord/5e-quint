@@ -6,17 +6,23 @@
 // save at the end of each of its turns, ending the effect on itself on a
 // success. After 1 minute, it succeeds automatically."
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
-import { Hp, Index } from "@dnd/shared/types";
+import { unitId } from "@dnd/shared/game-facts";
+import { Hp, Index, OwnedItemInstanceIdSchema } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
 
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
+import { battleStateWithGroundObjects } from "./battle-reducer/battle-object-lifecycle.ts";
+import { heldItemBattleObjectId } from "./battle-reducer/character-effective-loadout.ts";
 import { hitPointRegainPrevented } from "./battle-reducer/damage-apply.ts";
 import {
   battleAfterConditionRemoval,
   battleAfterEndingConditionContributions,
 } from "./battle-reducer/spell-condition-effects-helpers.ts";
 import {
+  battleId,
   battleResolutionHolesForTest,
+  battleTablePositionId,
+  characterSeed,
   concentrationSavingThrowFill,
   damageRollFillWithGroups,
   endTurn,
@@ -26,7 +32,9 @@ import {
   requireNeedsHoles,
   requireResolved,
   resolveBattleSubject,
+  resource,
   savingThrowOutcomeFill,
+  startBattleRight,
 } from "./battle-runtime.test-support.ts";
 import {
   discoverBattleActCandidates,
@@ -42,6 +50,7 @@ import {
   concentrates,
   concentrating,
   hpLost,
+  monster,
   pendingHolesRoundTrip,
   rolledAttack,
   rolledOpportunityAttack,
@@ -122,7 +131,28 @@ const isPoisoned = (state: BattleState) =>
 const canRegainHitPoints = (state: BattleState) => {
   const target = state.combatants.get(fighterId);
   if (target === undefined) throw new Error("Expected the target.");
-  return !hitPointRegainPrevented(target);
+  return !hitPointRegainPrevented(state, target);
+};
+
+/** The Hit Points the fighter's Second Wind gives it on its turn. */
+const hitPointsFromSecondWind = (state: BattleState) => {
+  const act = discoverBattleActCandidates(state).find(
+    ({ subject }) => subject.tag === "unitFeature",
+  );
+  if (act === undefined) throw new Error("Expected Second Wind.");
+  const { subject } = act;
+  const roll = damageRollFillWithGroups(
+    requireHole(
+      resolveBattleSubject({ state, subject, fills: [] }),
+      "rolledDice",
+    ),
+    [[5]],
+  );
+  return hpLost(
+    requireResolved(resolveBattleSubject({ state, subject, fills: [roll] }))
+      .state,
+    state,
+  );
 };
 
 const biteEffects = (state: BattleState) =>
@@ -287,6 +317,62 @@ describe("battle runtime: a hit's condition with a save at the end of each turn"
     expect(canRegainHitPoints(immune)).toBe(true);
     expect(biteEffects(afterRepeatedSave(turn, false))).toHaveLength(1);
     expect(biteEffects(afterRepeatedSave(turn, true))).toEqual([]);
+  });
+
+  // SRD 5.2.1 magic-items.md, "Periapt of Proof against Poison": "While you
+  // wear it, you have Immunity to the Poisoned condition and Poison damage."
+  test("an Immunity from a worn item that has effect again stops the damage and lets the target heal", () => {
+    const periapt = {
+      instanceId: OwnedItemInstanceIdSchema.make("periapt:one"),
+      unitId: unitId("magic_item_periapt_of_proof_against_poison"),
+      benefits: [
+        { kind: "conditionImmunity", condition: "poisoned" },
+        { kind: "damageImmunity", damageType: "poison" },
+      ],
+    } as const;
+    const start = startBattleRight({
+      battleId: battleId("battle-poison-and-periapt"),
+      combatants: [
+        monster("pit_fiend", goblinId, 20),
+        characterSeed({
+          initiative: 10,
+          currentHp: 200,
+          maxHp: 200,
+          attack: null,
+          selectedLoadout: { wornItems: [periapt] },
+          resources: [resource()],
+        }),
+      ],
+    });
+    const wearer = start.combatants.get(fighterId);
+    if (wearer?.origin.kind !== "character")
+      throw new Error("Expected the periapt's wearer.");
+    const dropped = battleStateWithGroundObjects(start, [
+      {
+        actorId: fighterId,
+        objectId: heldItemBattleObjectId(
+          wearer.origin.execution.scopeRef,
+          periapt.instanceId,
+        ),
+        positionId: battleTablePositionId("periapt-ground"),
+        source: { kind: "attackWeaponChange" },
+      },
+    ]);
+    if (dropped.tag !== "applied") throw new Error("Expected it to fall.");
+    const hit = afterBite(dropped.state);
+    const wornAgain: BattleState = {
+      ...hit,
+      objectCustody: start.objectCustody,
+    };
+    const turn = requireResolved(
+      endTurn({ state: wornAgain, actorId: goblinId }),
+    ).state;
+
+    expect(isPoisoned(hit)).toBe(true);
+    expect(hitPointsFromSecondWind(targetsTurn(hit))).toBe(0);
+    expect(isPoisoned(turn)).toBe(false);
+    expect(hpLost(wornAgain, turn)).toBe(0);
+    expect(hitPointsFromSecondWind(turn)).toBeGreaterThan(0);
   });
 
   test("a Petrified target isn't affected until the stone ends", () => {
