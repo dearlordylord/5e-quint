@@ -2,6 +2,14 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: a Monk with Empowered Strikes in a Wild Shape form had only the
+  form's Bludgeoning Unarmed Strike. Wild Shape keeps class features, so the
+  form's Unarmed Strike now offers Bludgeoning and Force, named "Unarmed Strike
+  (bludgeoning)" and "Unarmed Strike (force)". Its Stat Block attack selection
+  and `action` / `attack` subject carry `unarmedStrikeDamageType` when there is
+  a choice, and are refused without it or with any other type. The
+  `attackTargetDistance` fact of a Stat Block attack takes the same field, and
+  a readied Unarmed Strike keeps the type chosen when it was readied.
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as
@@ -112,9 +120,8 @@
   readied attacks have the same choice, made when the attack is declared or
   readied (ASSUMPTIONS A165). A `monkFocusFlurryOfBlowsStrike` subject carries
   `attackDamageType` when there is a choice, and is refused without it; a Monk
-  below level 6 has no choice and leaves it out. The Unarmed Strike of a Wild
-  Shape form doesn't offer it yet. The Unarmed Strike in the battle init can have
-  `alternateDamageType: "force"`. The grant kind is
+  below level 6 has no choice and leaves it out. The Unarmed Strike in the
+  battle init can have `alternateDamageType: "force"`. The grant kind is
   `grant_unarmed_strike_damage_type_choice`.
 - Fixed: a Warlock created at level 7 or 8 now chooses its 6 Eldritch
   Invocations and can gain a level. Before, it got none, and every level gain

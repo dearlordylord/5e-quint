@@ -57,6 +57,10 @@ export function readyResponseChoices(
                     "statBlockAttackType",
                     subject.statBlockAttackType,
                   ),
+                  ...optionalProperty(
+                    "unarmedStrikeDamageType",
+                    subject.unarmedStrikeDamageType,
+                  ),
                 }
               : {
                   procedureRef: subject.procedureRef,
