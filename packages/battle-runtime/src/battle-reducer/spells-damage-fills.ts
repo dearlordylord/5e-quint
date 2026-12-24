@@ -1581,13 +1581,19 @@ export function spellSavingThrowOutcomeHole(
 function spellFailedSaveConditionsField(
   invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
 ): { readonly failedSaveConditions?: readonly [Condition] } {
-  if (invocation.procedure !== "saveGatedCondition") {
-    return {};
-  }
-  const { effect } = invocation;
-  return effect.kind === "fixed" || effect.kind === "dropHeldAndDashAway"
-    ? { failedSaveConditions: [effect.condition] }
-    : {};
+  if (invocation.procedure !== "saveGatedCondition") return {};
+  return Match.value(invocation.effect).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      fixed: ({ condition }) => ({
+        failedSaveConditions: [condition] as const,
+      }),
+      dropHeldAndDashAway: ({ condition }) => ({
+        failedSaveConditions: [condition] as const,
+      }),
+      // The caster names the condition after the save.
+      choice: () => ({}),
+    }),
+  );
 }
 
 /**

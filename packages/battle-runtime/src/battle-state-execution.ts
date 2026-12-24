@@ -5864,13 +5864,13 @@ export type BattleExpendedBardicInspirationDie = BattleD20TestRollKey & {
   readonly dieSize: DamageDieSize;
 };
 
-/** A roll that took its roller's D20 Test feature die. */
 /** A failed saving throw that a reactor's Reaction had rerolled (Countercharm). */
 export type BattleTakenFailedSavingThrowReactionReroll =
   BattleD20TestRollKey & {
     readonly reactorId: CombatantId;
   };
 
+/** A roll that took its roller's D20 Test feature die. */
 export type BattleTakenD20TestFeatureDie = BattleD20TestRollKey & {
   readonly procedureRef: BattleProcedureExecutionRef;
   /** Refunded checks also retain the procedure to preserve the decision on replay. */
@@ -9128,8 +9128,8 @@ export type BattleSpellSavingThrowOutcomeHole =
     ];
     readonly failedSavingThrowReactionRerolls?: ReadonlyNonEmptyArray<BattleFailedSavingThrowReactionRerollOption>;
     /**
-     * The conditions the save's effect applies to a creature that fails it,
-     * when it applies any.
+     * The conditions the save's effect surely applies to a creature that fails
+     * it. Without the field the hole doesn't say: the effect can still apply one.
      */
     readonly failedSaveConditions?: ReadonlyNonEmptyArray<Condition>;
     readonly failedSavingThrowSuccesses?: readonly [
