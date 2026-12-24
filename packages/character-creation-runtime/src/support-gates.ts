@@ -178,7 +178,7 @@ const CLASS_LEVEL_FRONTIERS = [
   },
   {
     classUnitId: authoredUnitId(SRD_BARD_CLASS_UNIT_ID),
-    throughClassLevel: characterClassLevel(8),
+    throughClassLevel: characterClassLevel(9),
   },
   {
     classUnitId: authoredUnitId(SRD_CLERIC_CLASS_UNIT_ID),
