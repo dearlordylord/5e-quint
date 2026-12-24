@@ -17,6 +17,7 @@ import type {
   BattleHoleId,
   BattleSpellTargetListHole,
   BattleState,
+  BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
 import { spellSaveProtectedCreatures } from "../character-execution-queries.ts";
 import type { CombatantId } from "../identity.ts";
@@ -25,7 +26,14 @@ import {
   magicalEffectTargetsInterdictionMessage,
   SPELL_MAGICAL_EFFECT_SOURCE,
 } from "./magic-suppression-magical-effect-interdiction.ts";
+import type { ObserverSightSpatialFacts } from "./observer-sight.ts";
 import { spellInvocationEffectiveSpellLevel } from "./spells-effective-level.ts";
+import {
+  creatureChoiceSight,
+  creatureChoiceSightIssue,
+  targetSightIssueMessage,
+  targetSightRequest,
+} from "./visible-creature-choice.ts";
 
 /** A caster feature's protection for one cast, and how many it protects. */
 export type SpellSaveProtectedCreaturesForCast = {
@@ -75,9 +83,29 @@ export function creaturesTheSpellCanAffect(
 }
 
 /**
+ * The other creatures the spell can affect that the caster could see, before
+ * the table places them (ASSUMPTIONS.md A106). The senses are those the battle
+ * state records, so discovery and resolution offer the same creatures.
+ */
+function creaturesTheCasterCouldSee(
+  state: BattleState,
+  actorId: CombatantId,
+): readonly CombatantId[] {
+  return creaturesTheSpellCanAffect(state, actorId).filter(
+    (targetId) =>
+      creatureChoiceSight({
+        state,
+        observerId: actorId,
+        targetId,
+        battleObserverSenses: undefined,
+      }).tag !== "cannotSee",
+  );
+}
+
+/**
  * The caster chooses none or up to the feature's count of the other creatures
- * the spell can affect. The table rules which of them the caster can see; the
- * save outcome later names which ones the spell affects.
+ * it could see; the table's sight facts settle the rest. The save outcome
+ * later names which ones the spell affects.
  */
 export function spellSaveProtectedCreaturesHole(
   state: BattleState,
@@ -85,6 +113,7 @@ export function spellSaveProtectedCreaturesHole(
   invocation: BattleExecutableSpellInvocation,
   protection: SpellSaveProtectedCreaturesForCast,
 ): BattleSpellTargetListHole {
+  const choices = creaturesTheCasterCouldSee(state, actorId);
   return {
     kind: "spellTargetList",
     holeId: spellSaveProtectedCreaturesHoleId(invocation),
@@ -96,8 +125,61 @@ export function spellSaveProtectedCreaturesHole(
     minTargets: 0,
     maxTargets: protection.maxCreatures,
     spatialTargeting: { kind: "individualTargets" },
-    choices: creaturesTheSpellCanAffect(state, actorId),
+    choices,
     requiresTableSpatialFact: true,
+    targetSightRequest: targetSightRequest({
+      kind: "actorSeesTarget",
+      state,
+      actorId,
+      targetIds: choices,
+      battleObserverSenses: undefined,
+    }),
+  };
+}
+
+/** Why the table's sight facts rule out a chosen creature, or null. */
+export function protectedCreaturesSightIssue(
+  state: BattleState,
+  actorId: CombatantId,
+  targetIds: readonly CombatantId[],
+  spatialFacts: readonly BattleTargetSpatialFact[] = [],
+): string | null {
+  for (const targetId of targetIds) {
+    const sightFacts = protectedCreatureSightFacts(spatialFacts, targetId);
+    if (typeof sightFacts === "string") return `${targetId}: ${sightFacts}`;
+    const issue = creatureChoiceSightIssue({
+      state,
+      observerId: actorId,
+      targetId,
+      battleObserverSenses: undefined,
+      sightFacts,
+    });
+    if (issue !== null) {
+      return `${targetId}: ${targetSightIssueMessage(issue)}`;
+    }
+  }
+  return null;
+}
+
+/** The caster's sight of the creature, as the table's spellTarget fact gives it. */
+function protectedCreatureSightFacts(
+  spatialFacts: readonly BattleTargetSpatialFact[],
+  targetId: CombatantId,
+): ObserverSightSpatialFacts | string | undefined {
+  const fact = spatialFacts.find(
+    (candidate) =>
+      candidate.kind === "spellTarget" && candidate.targetId === targetId,
+  );
+  if (fact?.kind !== "spellTarget" || fact.targetSightFacts === undefined) {
+    return undefined;
+  }
+  if (fact.distanceFeet === undefined) {
+    return "sight facts for a protected creature need its distanceFeet.";
+  }
+  return {
+    distanceFeet: fact.distanceFeet,
+    cover: fact.cover ?? "none",
+    ...fact.targetSightFacts,
   };
 }
 

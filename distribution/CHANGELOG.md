@@ -2,6 +2,13 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: Sculpt Spells offers only creatures the Evoker can see. A Blinded
+  Evoker is offered none, and an Invisible ally isn't offered. Its
+  `spellTargetList` hole has a new optional `targetSightRequest` that names the
+  creatures only the table's sight facts can settle; give them as
+  `targetSightFacts` with `distanceFeet` on the creature's `spellTarget` entry.
+  Facts that say the Evoker can't see a creature refuse the choice. Careful
+  Spell still offers every creature the spell can affect.
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as
