@@ -394,3 +394,29 @@ test("a slot level occurs once in each pool", () => {
       battleInitializationIssueMessage(repeated.failure),
   ).toContain("Spell Slot levels must be unique within a slot pool.");
 });
+
+test("Pact Magic slots need a Warlock level and are all of one level", () => {
+  const issueWith = (init: Parameters<typeof startBattle>[0]) => {
+    const started = startBattle(init);
+    return Result.isFailure(started)
+      ? battleInitializationIssueMessage(started.failure)
+      : null;
+  };
+  expect(issueWith(warlockWizard({}, [onePactSlot]))).toBeNull();
+
+  expect(
+    issueWith(
+      twoClassCaster(
+        casterClass("cleric", 1),
+        casterClass("wizard", 3),
+        {},
+        { spellSlots: BOTH_POOLS },
+      ),
+    ),
+  ).toContain("Pact Magic slots require a Warlock level.");
+  expect(
+    issueWith(
+      warlockWizard({}, [onePactSlot, { ...onePactSlot, spellLevel: 2 }]),
+    ),
+  ).toContain("Pact Magic slots must all be of the same level.");
+});

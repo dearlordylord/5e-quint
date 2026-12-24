@@ -1791,7 +1791,7 @@ export function characterSpellcastingStateInitIssue(
       Number(characterBattleLevel(classLevels)),
     ),
     ...druidCircleLandSpellInitIssues(input, sourceUnits, classLevels),
-    ...spellSlotInitIssues(input),
+    ...spellSlotInitIssues(input, classLevels),
     ...spellSlotExpenditureInitIssues(input),
     ...featurePreparedSpellAccessInitIssues(input, spellAccessUnits),
   ];
@@ -1965,6 +1965,7 @@ function spellSlotInitKey(slot: {
 
 function spellSlotInitIssues(
   input: CharacterBattleSpellcastingInit,
+  classLevels: CharacterBattleClassLevels,
 ): readonly string[] {
   const issues: string[] = [];
   const slotKeys = new Set<string>();
@@ -1980,7 +1981,31 @@ function spellSlotInitIssues(
     }
     slotKeys.add(slotKey);
   }
-  return issues;
+  return [...issues, ...pactMagicSlotInitIssues(input, classLevels)];
+}
+
+/**
+ * Only a Warlock has Pact Magic slots, "all of which are the same level"
+ * (SRD 5.2.1 "Pact Magic").
+ */
+function pactMagicSlotInitIssues(
+  input: CharacterBattleSpellcastingInit,
+  classLevels: CharacterBattleClassLevels,
+): readonly string[] {
+  const slotLevels = new Set(
+    input.spellSlots.flatMap((slot) =>
+      spellSlotInitPool(slot) === "pactMagic" ? [slot.spellLevel] : [],
+    ),
+  );
+  return [
+    ...(slotLevels.size > 0 &&
+    findCharacterClassLevel(classLevels, "warlock") === undefined
+      ? ["Pact Magic slots require a Warlock level."]
+      : []),
+    ...(slotLevels.size > 1
+      ? ["Pact Magic slots must all be of the same level."]
+      : []),
+  ];
 }
 
 function spellSlotHasInvalidCapacity(
