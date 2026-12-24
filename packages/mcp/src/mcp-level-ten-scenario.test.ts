@@ -4,19 +4,16 @@ import { join } from "node:path";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { Result } from "effect";
 import { describe, test } from "vitest";
 
+import { connectToSavedPlaySessions } from "../test-support/character-advancement-acceptance.ts";
 import { verifyFighterChampionLevelProgression } from "../test-support/fighter-champion-progression.ts";
 import {
   verifyLevelTenFighterChampionBattleHandoff,
   verifyLevelTenFighterChampionSheetScenario,
   verifyLevelTenWizardCreationAvailability,
 } from "../test-support/mcp-acceptance-scenarios.ts";
-import { createMcpApplicationServices } from "./composition-root.ts";
-import { decodePrincipalId } from "./play-session-access.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
-import { openSqlitePlaySessionRepository } from "./recoverable-play-session.ts";
 
 describe("MCP level 10 Fighter Champion scenario", () => {
   test("create-level-ten-fighter-champion-and-battle-handoff", async () => {
@@ -61,7 +58,10 @@ describe("MCP level 10 Fighter Champion scenario", () => {
     const directory = await mkdtemp(join(tmpdir(), "dnd-fighter-champion-"));
     try {
       await verifyFighterChampionLevelProgression(() =>
-        connectToSavedPlaySessions(join(directory, "play-sessions.sqlite")),
+        connectToSavedPlaySessions(
+          join(directory, "play-sessions.sqlite"),
+          "principal:fighter-champion-scenario",
+        ),
       );
     } finally {
       await rm(directory, { force: true, recursive: true });
@@ -89,30 +89,3 @@ describe("MCP level 10 Wizard availability", () => {
     }
   }, 30_000);
 });
-
-async function connectToSavedPlaySessions(databasePath: string) {
-  const services = createMcpApplicationServices();
-  const repository = openSqlitePlaySessionRepository(databasePath, services);
-  if (Result.isFailure(repository)) throw new Error(repository.failure.message);
-  const principal = decodePrincipalId("principal:fighter-champion-scenario");
-  if (Result.isFailure(principal)) throw new Error(principal.failure);
-  const [clientTransport, serverTransport] =
-    InMemoryTransport.createLinkedPair();
-  const { server } = createDndMcpProtocolServer(services, undefined, {
-    playSessionRepository: repository.success,
-    requestIdentity: { tag: "authenticated", principalId: principal.success },
-  });
-  const client = new Client({
-    name: "dnd-fighter-champion-client",
-    version: "0.1.0",
-  });
-  await server.connect(serverTransport);
-  await client.connect(clientTransport);
-  return {
-    client,
-    close: async () => {
-      await Promise.allSettled([client.close(), server.close()]);
-      repository.success.close();
-    },
-  };
-}

@@ -3652,52 +3652,34 @@ async function createAndFinalizeOrcRogueSixWithExpertise(
   return callTool(client, "finalize_character", { draftId });
 }
 
-export async function createAndFinalizeOrcRangerNineWithExpertise(
+export function createAndFinalizeOrcRangerNineWithExpertise(
   client: Client,
   draftId: string,
 ) {
-  const created = await callTool(client, "create_character_draft", { draftId });
-  let current = await callTool(client, "apply_character_creation_choices", {
+  return createAndFinalizeWithPreferences(
+    client,
     draftId,
-    expectedRevision: returnedDraftRevision(created),
-    fills: creationFillsForReturnedHoles(
-      created,
-      rangerNineCreationPreferences,
-    ),
-  });
-  assert.equal(get(current, "result.tag"), "accepted");
-
-  for (let pass = 0; pass < 12; pass += 1) {
-    const holes = await callTool(client, "get_character_creation_choices", {
-      draftId,
-    });
-    if (holeIds(holes).length === 0) {
-      return callTool(client, "finalize_character", { draftId });
-    }
-    current = await callTool(client, "apply_character_creation_choices", {
-      draftId,
-      expectedRevision: returnedDraftRevision(holes),
-      fills: creationFillsForReturnedHoles(
-        holes,
-        rangerNineCreationPreferences,
-      ),
-    });
-    assert.equal(
-      get(current, "result.tag"),
-      "accepted",
-      JSON.stringify(current),
-    );
-  }
-
-  assert.fail("Ranger 9 creation still has holes after iterative fills.");
+    rangerNineCreationPreferences,
+  );
 }
 
-export async function createAndFinalizeOrcFighterChampion(
+export function createAndFinalizeOrcFighterChampion(
   client: Client,
   draftId: string,
   level: FighterChampionLevel,
 ) {
-  const preferences = fighterChampionCreationPreferences(level);
+  return createAndFinalizeWithPreferences(
+    client,
+    draftId,
+    fighterChampionCreationPreferences(level),
+  );
+}
+
+export async function createAndFinalizeWithPreferences(
+  client: Client,
+  draftId: string,
+  preferences: CreationPreferences,
+) {
   const created = await callTool(client, "create_character_draft", { draftId });
   let current = await callTool(client, "apply_character_creation_choices", {
     draftId,
@@ -3725,9 +3707,7 @@ export async function createAndFinalizeOrcFighterChampion(
     );
   }
 
-  assert.fail(
-    `Fighter ${level} creation still has holes after iterative fills.`,
-  );
+  assert.fail(`${draftId} still has holes after iterative fills.`);
 }
 
 async function createAndFinalizeElfSoldierWizardWithAsi(
@@ -4001,7 +3981,7 @@ async function createAndFinalizeElfSoldierWizardWithAsi(
   return callTool(client, "finalize_character", { draftId });
 }
 
-type CreationPreferences = {
+export type CreationPreferences = {
   readonly classPath: Parameters<typeof initialProgressionFill>[0];
   readonly abilityScores: JsonObject;
   readonly unsupportedHoleMessage: string;
