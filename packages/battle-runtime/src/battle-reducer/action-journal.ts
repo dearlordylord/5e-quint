@@ -75,7 +75,9 @@ export type ActionJournalWindowOutcome =
 export function journaledActionSubject(
   subject: BattleSubject,
 ): BattleJournaledActionSubject | null {
-  return subject.tag === "action" && subject.action === "attack"
+  if (subject.tag === "action")
+    return subject.action === "attack" ? subject : null;
+  return subject.tag === "runtimeCommand" && subject.command === "move"
     ? subject
     : null;
 }
@@ -165,9 +167,20 @@ export class ActionJournalRun {
   private objectOutcomes: BattleObjectOutcomeAccumulation | undefined;
 
   private readonly toRun: ActionJournalToRun;
+  private standing: BattleState;
 
-  constructor(toRun: ActionJournalToRun) {
+  constructor(toRun: ActionJournalToRun, battle: BattleState) {
     this.toRun = toRun;
+    this.standing = battle;
+  }
+
+  /**
+   * The battle as it stands now. An action that reads it only here, and keeps
+   * no battle or creature in a value of its own, can't go on with the battle
+   * from before a window: passing the window moves this one on.
+   */
+  get battle(): BattleState {
+    return this.standing;
   }
 
   get battleBefore(): BattleState {
@@ -270,6 +283,25 @@ export class ActionJournalRun {
     }
     this.waiting = true;
     return this.stop(result.tag === "resolved" ? stillOpen(result) : result);
+  }
+
+  /**
+   * Goes through the window that `open` opens on the battle as it stands, if
+   * it opens one. Null when the action goes on, on {@link battle}; else the
+   * result that stops it here.
+   */
+  throughWindow(
+    open: (
+      battle: BattleState,
+      continuation: ActionJournalWindowContinuation,
+    ) => BattleResolutionResult | null,
+  ): BattleResolutionResult | null {
+    const opened = open(this.standing, this.windowContinuation());
+    if (opened !== null && opened.tag !== "needsHoles") return opened;
+    const window = this.passWindow(opened, this.standing);
+    if (window.tag === "stopped") return window.result;
+    this.standing = window.state;
+    return null;
   }
 
   /** The run's result, with the journal kept where the action waits. */

@@ -1734,6 +1734,7 @@ function resolveBattleSubjectAfterD20TestRerolls(
         ...input,
         subject,
         ...handledInterruptRouteOption,
+        ...optionalProperty("actionJournal", options.actionJournal),
       });
     }
     if (isChangeWeaponAfterAttackSubject(subject)) {

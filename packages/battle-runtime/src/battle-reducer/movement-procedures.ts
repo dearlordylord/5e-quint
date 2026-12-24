@@ -97,6 +97,8 @@ import { checkSharedDamageDispositions } from "./shared-damage-disposition.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { rolledDiceFillForHole } from "./fill-hole-protocol.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
+import { ActionJournalRun, type ActionJournalToRun } from "./action-journal.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 import { validateControlledVerticalSuspensionMovementFact } from "./controlled-vertical-suspension.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
@@ -154,6 +156,11 @@ const MOVEMENT_PROCEDURE_COMMANDS = [
   "escapeGrappleWithMovement",
 ] as const satisfies ReadonlyArray<BattleRuntimeCommand>;
 
+type MoveSubject = Extract<
+  BattleSubject,
+  { readonly tag: "runtimeCommand"; readonly command: "move" }
+>;
+
 type MovementProcedureSubject = Extract<
   BattleSubject,
   {
@@ -178,12 +185,23 @@ export function resolveMovementProcedure(
   > & {
     readonly subject: MovementProcedureSubject;
     readonly handledInterruptTrigger?: BattleInterruptTrigger;
+    readonly actionJournal?: ActionJournalToRun;
   },
 ): BattleResolutionResult {
   return Match.value(input.subject).pipe(
-    Match.when({ command: "move" }, (subject) =>
-      resolveMoveCommand({ ...input, subject }),
-    ),
+    Match.when({ command: "move" }, (subject) => {
+      if (input.actionJournal === undefined)
+        throw new Error("A move runs from its journal only.");
+      const run = new ActionJournalRun(input.actionJournal, input.state);
+      return run.finish(
+        resolveMoveCommand({
+          run,
+          subject,
+          fills: input.fills,
+          battleObserverSenses: input.battleObserverSenses,
+        }),
+      );
+    }),
     Match.when({ command: "fixedCostMovementReplacement" }, (subject) =>
       resolveFixedCostMovementReplacementCommand({ ...input, subject }),
     ),
@@ -203,89 +221,80 @@ export function resolveMovementProcedure(
   );
 }
 
-function resolveMoveCommand(
-  input: Extract<
-    AdmittedBattleResolutionInput,
-    { readonly admissionKind: "general" }
-  > & {
-    readonly subject: Extract<
-      MovementProcedureSubject,
-      { readonly command: "move" }
-    >;
-    readonly handledInterruptTrigger?: BattleInterruptTrigger;
-  },
-): BattleResolutionResult {
-  if (!canSpendMovement(input.state.currentTurnResources)) {
+/**
+ * The mover's walk, from its declared route to where it ends. The Opportunity
+ * Attacks it provokes are a call in the middle of it.
+ */
+function resolveMoveCommand({
+  run,
+  subject,
+  fills,
+  battleObserverSenses,
+}: {
+  readonly run: ActionJournalRun;
+  readonly subject: MoveSubject;
+  readonly fills: readonly BattleFill[];
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+}): BattleResolutionResult {
+  if (!canSpendMovement(run.battle.currentTurnResources)) {
     return invalidResult(
-      input.state,
+      run.battle,
       "staleSubject",
       "Movement is no longer available for the current actor.",
     );
   }
-  if (input.fills.length === 0) {
-    return needsHolesResult(input.state, input.subject, [
-      ordinaryMoveHole(input.state, input.subject.actorId),
+  const [fill, ...laterFills] = fills;
+  if (fill === undefined) {
+    return needsHolesResult(run.battle, subject, [
+      ordinaryMoveHole(run.battle, subject.actorId),
     ]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (input.fills[0]?.kind !== "movement") {
+  if (fill.kind !== "movement") {
     return invalidResult(
-      input.state,
+      run.battle,
       "invalidFill",
       "Move requires a Movement fill first.",
     );
   }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    input.fills.filter((candidate) => candidate.kind === "movement").length !==
-    1
-  ) {
+  if (laterFills.some(({ kind }) => kind === "movement")) {
     return invalidResult(
-      input.state,
+      run.battle,
       "invalidFill",
       "Move requires exactly one Movement fill.",
     );
   }
-  /* v8 ignore stop -- @preserve */
-  const fill = input.fills[0];
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (fill.holeId !== MOVEMENT_HOLE_ID) {
     return invalidResult(
-      input.state,
+      run.battle,
       "invalidFill",
       "Movement fill does not match the requested hole.",
     );
   }
   /* v8 ignore stop -- @preserve */
-  const movement = parseBattleMovement(
-    input.state,
-    input.subject.actorId,
-    fill,
-  );
+  const declared = parseBattleMovement(run.battle, subject.actorId, fill);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (movement.tag === "invalid") {
-    return invalidResult(input.state, "invalidFill", movement.message);
+  if (declared.tag === "invalid") {
+    return invalidResult(run.battle, "invalidFill", declared.message);
   }
   /* v8 ignore stop -- @preserve */
-  const reactionWindow = openOpportunityAttackWindow({
-    state: input.state,
-    windowState: input.state,
-    movement: movement.movement,
-    continuation: {
-      kind: "movement",
-      subject: input.subject,
-      movement: movement.movement,
-    },
-    battleObserverSenses: input.battleObserverSenses,
-    handledInterruptTrigger: input.handledInterruptTrigger,
-  });
-  if (reactionWindow !== null) return reactionWindow;
+  const { movement } = declared;
+  const stopped = run.throughWindow((battle, continuation) =>
+    openOpportunityAttackWindow({
+      state: battle,
+      windowState: battle,
+      movement,
+      continuation,
+      battleObserverSenses,
+      handledInterruptTrigger: undefined,
+    }),
+  );
+  if (stopped !== null) return stopped;
   return resolveMoveAfterMovement({
-    state: input.state,
-    subject: input.subject,
-    movement: movement.movement,
-    remainingFills: input.fills.slice(1),
+    state: run.battle,
+    subject,
+    movement,
+    remainingFills: laterFills,
   });
 }
 

@@ -438,7 +438,7 @@ function resolveJournaledAttack(
   input: AttackBattleResolutionInput,
   journal: ActionJournalToRun,
 ): BattleResolutionResult {
-  const journalRun = new ActionJournalRun(journal);
+  const journalRun = new ActionJournalRun(journal, input.state);
   return journalRun.finish(resolveAttack({ ...input, journalRun }));
 }
 

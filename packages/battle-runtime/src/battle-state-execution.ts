@@ -1290,10 +1290,12 @@ export type BattleActionJournalWindowDecisions = {
   readonly damageInput?: BattleAttackDamageEvent;
 };
 
-export type BattleJournaledActionSubject = Extract<
-  BattleSubject,
-  { readonly tag: "action"; readonly action: "attack" }
->;
+export type BattleJournaledActionSubject =
+  | Extract<BattleSubject, { readonly tag: "action"; readonly action: "attack" }>
+  | Extract<
+      BattleSubject,
+      { readonly tag: "runtimeCommand"; readonly command: "move" }
+    >;
 
 /** A journaled action waiting on a question of its own after a Reaction window. */
 export type BattleActionJournalFrame = {
