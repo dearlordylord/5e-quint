@@ -10660,13 +10660,13 @@
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 151,
-      "numerator": 139,
+      "denominator": 152,
+      "numerator": 140,
       "percent": "92.1%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 151,
-      "numerator": 151,
+      "denominator": 152,
+      "numerator": 152,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -16009,6 +16009,22 @@
             "profileId": "character-creation.class-feature-source-fact-projection",
             "profileKind": "character-creation",
             "qntOwners": []
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.ability-check-ability-substitution",
+            "profileKind": "passive",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt"
+            ]
           }
         ],
         "unitId": "barbarian_primal_knowledge"

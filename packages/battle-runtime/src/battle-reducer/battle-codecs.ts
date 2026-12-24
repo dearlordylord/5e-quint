@@ -1721,6 +1721,18 @@ const BattleD20RollModifierTermsField = {
   ),
 };
 
+const BattleAbilityCheckAbilitySubstitutionsField = {
+  abilitySubstitutions: Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Struct({
+        ability: AbilitySchema,
+        rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+        sourceProcedureRef: BattleProcedureExecutionRef,
+      }),
+    ),
+  ),
+};
+
 const BattleSavingThrowBonusProjectionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("rollModifier"),
@@ -5048,6 +5060,7 @@ const BattleHolePayloadMembers = [
       skill: Schema.Literals(BATTLE_SURFACE_SKILLS),
       dc: DifficultyClass,
       rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+      ...BattleAbilityCheckAbilitySubstitutionsField,
       ...BattleD20RollModifierTermsField,
       helperReachRequest: Schema.optionalKey(
         BattleAbilityCheckSpatialFactSchema,
@@ -5121,6 +5134,7 @@ const BattleHolePayloadMembers = [
     ),
     mode: Schema.Literal("escapeCheck"),
     rollMode: Schema.optionalKey(Schema.Literals(ATTACK_ROLL_MODES)),
+    ...BattleAbilityCheckAbilitySubstitutionsField,
     ...BattleD20RollModifierTermsField,
   }),
   pairedBattleHoleMemberWithFields(

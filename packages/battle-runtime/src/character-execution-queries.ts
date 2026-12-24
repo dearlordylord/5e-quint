@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ability-check-ability-substitution
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { Match } from "effect";
@@ -320,6 +321,32 @@ export function spellSaveProtectedCreatures(
     procedure.execution.kind === "spellSaveProtectedCreatures"
       ? [procedure.execution.spellSaveProtectedCreatures]
       : [],
+  );
+}
+
+export type AbilityCheckAbilitySubstitution = Extract<
+  UnitSupportProcedureExecution,
+  { readonly kind: "abilityCheckAbilitySubstitution" }
+>["substitution"];
+
+/**
+ * The character's features that let checks with their skills use another
+ * ability while an Ongoing Feature is active, each with its feature procedure
+ * (SRD 5.2.1 classes.md: Primal Knowledge).
+ */
+export function abilityCheckAbilitySubstitutionBindings(
+  execution: CharacterExecutionState,
+): readonly {
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly substitution: AbilityCheckAbilitySubstitution;
+}[] {
+  return characterUnitProcedureBindings(execution).flatMap(
+    ({ procedureRef, procedure }) =>
+      procedure.kind === "unitSupportProfile" &&
+      typeof procedure.execution === "object" &&
+      procedure.execution.kind === "abilityCheckAbilitySubstitution"
+        ? [{ procedureRef, substitution: procedure.execution.substitution }]
+        : [],
   );
 }
 

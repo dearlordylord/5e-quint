@@ -21,6 +21,7 @@ import {
   ClassNameSchema,
   D20_TEST_DIE_MINIMUM_FACE,
   SizeSchema,
+  SkillSchema,
   SpellSchoolSchema,
   WeaponUsageSchema,
 } from "@dnd/surface/surface/schema";
@@ -626,6 +627,21 @@ export const SpellSaveProtectedCreaturesProcedureExecutionSchema =
         school: SpellSchoolSchema,
       }),
       maxCreatures: Schema.Literal("onePlusSpellLevel"),
+    }),
+  });
+
+/**
+ * A feature that lets a check with one of the skills use another ability while
+ * the Ongoing Feature it names is active (SRD 5.2.1 classes.md: Primal
+ * Knowledge).
+ */
+export const AbilityCheckAbilitySubstitutionProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("abilityCheckAbilitySubstitution"),
+    substitution: Schema.Struct({
+      ability: AbilitySchema,
+      skills: Schema.NonEmptyArray(SkillSchema),
+      whileOngoingFeatureRef: BattleProcedureExecutionRef,
     }),
   });
 
@@ -1706,6 +1722,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   PassiveDamageResistanceProcedureExecutionSchema,
   SpellDamageRollAbilityModifierProcedureExecutionSchema,
   SpellSaveProtectedCreaturesProcedureExecutionSchema,
+  AbilityCheckAbilitySubstitutionProcedureExecutionSchema,
   PassiveSpeedBonusProcedureExecutionSchema,
   PassiveSpeedKindGrantsProcedureExecutionSchema,
   AcrobaticMovementProcedureExecutionSchema,

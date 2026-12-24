@@ -628,7 +628,8 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
         "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -14640,6 +14641,10 @@
         "BATTLE.ATTACK.PROJECTILE_DEFLECTION"
       ],
       "profileId": "spell.invocation-wind-wall"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.ability-check-ability-substitution"
     }
   ],
   "qntOwnerRoles": [
@@ -19918,6 +19923,24 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt carries shared rule-core facts for unit-feature.ability-check-ability-substitution without importing authored Unit catalog rows or battle-runtime reducers.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.ability-check-ability-substitution"
+        }
+      ],
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core-examples.qnt is proof/example evidence for the shared rule-core facts of unit-feature.ability-check-ability-substitution.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core-examples.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -22730,6 +22753,16 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core-examples.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-action-count-core-examples.qnt",
       "role": "proof-only"
     },
@@ -23202,6 +23235,16 @@
     }
   ],
   "unitFeatureProfileOwnerRows": [
+    {
+      "profileId": "unit-feature.ability-check-ability-substitution",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
+          "role": "semantic-core"
+        }
+      ]
+    },
     {
       "profileId": "unit-feature.action-surge-resource",
       "qntOwners": [
@@ -24330,7 +24373,8 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-fly-speed-grant-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core-examples.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-archery-core-examples.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core-examples.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core-examples.qnt"
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/unit-feature-pool-cost-core.qnt",
@@ -24374,7 +24418,8 @@
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-size-change-core.qnt",
         "packages/shared-algebras/proofs/rule-core/second-wind-heroic-inspiration.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-weapon-damage-dice-roll-choice-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt"
       ],
       "status": "generation-subset-clean"
     },
@@ -31527,6 +31572,7 @@
     "table-caller.tree-stride-travel",
     "table-caller.wall-of-force-barrier-contract",
     "table-caller.wall-of-stone-object-barrier-contract",
+    "unit-feature.ability-check-ability-substitution",
     "unit-feature.acrobatic-movement",
     "unit-feature.action-surge-resource",
     "unit-feature.activation-alternate-cost",

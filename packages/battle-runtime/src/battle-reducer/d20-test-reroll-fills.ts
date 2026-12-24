@@ -56,6 +56,7 @@ import { invalidResult } from "./result-helpers.ts";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { abilityCheckValueAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
+import { abilityCheckRequiredRollMode } from "./ability-check-ability-substitution.ts";
 import {
   isD20TestOutcome,
   type D20TestAbilityCheckValue,
@@ -519,7 +520,10 @@ function abilityCheckRollChecks(
           holeId: fill.holeId,
           value: fill.value,
         }),
-        requiredRollMode: abilityCheckHole?.rollMode,
+        requiredRollMode: abilityCheckRequiredRollMode(
+          abilityCheckHole,
+          fill.value,
+        ),
         dieMinimum: dieMinimum.countedMinimum,
         dc: hole?.dc,
       }),
