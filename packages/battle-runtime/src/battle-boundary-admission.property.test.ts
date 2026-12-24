@@ -79,7 +79,7 @@ import {
 } from "./battle-reducer/reaction-triggered-spells.ts";
 import {
   currentInterruptCheckpoint,
-  maybeOpenSightReactionWindow,
+  maybeOpenAttackHitReactionWindow,
   maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices,
   opportunityAttackReactionChoices,
   retaliationReactionAttackChoices,
@@ -2210,23 +2210,25 @@ describe("battle boundary admission owners", () => {
       throw new Error("Expected the current attack-hit frame.");
     }
     expect(
-      maybeOpenSightReactionWindow(
-        setup.result.state,
+      maybeOpenAttackHitReactionWindow({
+        stateBeforeRoll: setup.result.state,
+        stateAfterRoll: setup.result.state,
         frame,
-        undefined,
-        undefined,
-      ),
+        handledInterruptTrigger: undefined,
+        battleObserverSenses: undefined,
+      }),
     ).toMatchObject({
       tag: "needsHoles",
       frontier: { kind: "interruptDecision" },
     });
     expect(
-      maybeOpenSightReactionWindow(
-        setup.result.state,
+      maybeOpenAttackHitReactionWindow({
+        stateBeforeRoll: setup.result.state,
+        stateAfterRoll: setup.result.state,
         frame,
-        frame.trigger,
-        undefined,
-      ),
+        handledInterruptTrigger: frame.trigger,
+        battleObserverSenses: undefined,
+      }),
     ).toBeNull();
     expect(
       maybeOpenSpellCastInterruptWindowWithTriggeredSpellChoices(

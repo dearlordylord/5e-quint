@@ -804,6 +804,7 @@ export function attackDamageReductionZeroDamageRedirectHoles(
           ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_INSTANCE,
         label: "Attack damage reduction redirect target",
         choices,
+        acceptsDecline: true,
         requiresTableSpatialFact: true,
         targetSightRequest: targetSightRequest({
           kind: "actorSeesTarget",

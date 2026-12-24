@@ -90,7 +90,7 @@ export function resolveHeroicInspirationWeaponDamage(
   }
   const canSpend = roller.origin.heroicInspiration.tag === "available";
   if (!canSpend && receipt === undefined) {
-    return fills.length === 0
+    return damageRollStandsWithoutInspiration(input, phase)
       ? ready
       : invalid("Heroic Inspiration is unavailable for this damage roll.");
   }
@@ -116,6 +116,27 @@ export function resolveHeroicInspirationWeaponDamage(
     position,
     replacement: effectiveFace,
   });
+}
+
+/**
+ * Whether the damage roll stands for an attacker without Heroic Inspiration:
+ * nothing was decided about it, or it was kept, and a later D20 Test of the
+ * same subject, such as the save against Deflect Attacks, spent the Inspiration.
+ */
+function damageRollStandsWithoutInspiration(
+  { attackerId, fills }: DamageRerollInput,
+  { acceptedHeroicInspirationRerolls }: BattleAcceptedSubjectReplayEvidence,
+): boolean {
+  const [decision, ...extra] = fills;
+  if (decision === undefined) return true;
+  return (
+    extra.length === 0 &&
+    decision.kind === "heroicInspirationDamageDieDecision" &&
+    decision.value.kind === "keep" &&
+    acceptedHeroicInspirationRerolls?.some(
+      ({ rollerId }) => rollerId === attackerId,
+    ) === true
+  );
 }
 
 type ReadyDamageReroll = Extract<

@@ -122,6 +122,24 @@ module heroicInspirationWeaponDamageCoreExamples {
     }
   }
 
+  // The same attack can go on to a saving throw of its attacker (Deflect Attacks).
+  pure def saveRerollAfterDamage(phase: DamageRollPhase): bool =
+    match phase {
+      | ReadyDamageRoll(damage) => Inspiration::resolveHeroicInspirationD20Reroll({
+          playerCharacter: true,
+          inspiration: damage.inspiration,
+          originalD20: 2,
+          rolledD20s: Inspiration::OneD20,
+          decision: Inspiration::HeroicInspirationD20RerollSelected({ replacementD20: 15 }),
+        }).admitted
+      | _ => false
+    }
+
+  run test_heroic_damage_reroll_leaves_no_inspiration_for_a_later_save = all {
+    assert(not(saveRerollAfterDamage(stepDamageRoll(awaitingReplacement, RollReplacementDamageDie(1)).phase))),
+    assert(saveRerollAfterDamage(stepDamageRoll(awaitingChoice, KeepDamageRoll).phase)),
+  }
+
   run test_heroic_damage_requires_player_character_and_available_inspiration = {
     val empty: RolledDamage = { groups: List(), faces: List() }
     all {

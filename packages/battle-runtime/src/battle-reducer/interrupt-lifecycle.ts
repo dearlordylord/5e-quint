@@ -50,6 +50,7 @@ import {
 } from "./creature-state-execution.ts";
 import {
   interruptCheckpointFrame,
+  stateWithRevisedActiveInterrupt,
   interruptChoices,
   interruptedProcedureSupportsAttackDamageChanges,
   spendOpportunityAttackReaction,
@@ -686,31 +687,19 @@ function stateRecordingWeaponDropFills(
   state: BattleState,
   submitted: readonly BattleFill[],
 ): BattleState {
-  const frame = currentInterruptCheckpoint(state);
-  const activeInterrupt = frame?.activeInterrupt;
+  const activeInterrupt = currentInterruptCheckpoint(state)?.activeInterrupt;
   /* v8 ignore next -- @preserve -- The caller resolves only an active interrupt. */
-  if (frame === null || activeInterrupt === undefined) return state;
+  if (activeInterrupt === undefined) return state;
   const answered = submitted.filter(
     (fill) =>
       fill.kind === "weaponDropPosition" &&
       !activeInterrupt.fills.some((kept) => kept.holeId === fill.holeId),
   );
   if (answered.length === 0) return state;
-  const recordedFrame: BattleInterruptCheckpoint = {
-    ...frame,
-    activeInterrupt: {
-      ...activeInterrupt,
-      fills: [...activeInterrupt.fills, ...answered],
-    },
-  };
-  copyInterruptCheckpointIdentity(frame, recordedFrame);
-  return {
-    ...state,
-    interruptStack: [
-      ...state.interruptStack.slice(0, -1),
-      interruptCheckpointFrame(recordedFrame),
-    ],
-  };
+  return stateWithRevisedActiveInterrupt(state, (active) => ({
+    ...active,
+    fills: [...active.fills, ...answered],
+  }));
 }
 
 function resolveReactionRollOrDamageReduction(input: {
@@ -916,9 +905,10 @@ function completeResolvedActiveInterruptIfPending(
 }
 
 /**
- * A Reaction attack's work after its damage, resumed from its own frame, ends
- * the attack: once it is resolved, the Reaction it was completes, so the
- * procedure it interrupted goes on.
+ * The end of a Reaction attack can come from any frame that suspended it, such
+ * as a Concentration save at its damage or its work after the damage: once it
+ * is resolved, the Reaction it was completes, so the procedure it interrupted
+ * goes on.
  */
 export function completeResolvedActiveInterruptForSubject(
   result: BattleResolutionResult,
@@ -1626,23 +1616,8 @@ function recordHandledInterruptOccurrenceForActiveInterrupt(
   state: BattleState,
   handledInterruptOccurrence: BattleHandledInterruptOccurrence,
 ): BattleState {
-  const frame = currentInterruptCheckpoint(state);
-  if (frame?.activeInterrupt === undefined) {
-    return state;
-  }
-  const handledFrame: BattleInterruptCheckpoint = {
-    ...frame,
-    activeInterrupt: {
-      ...frame.activeInterrupt,
-      handledInterruptOccurrence,
-    },
-  };
-  copyInterruptCheckpointIdentity(frame, handledFrame);
-  return {
-    ...state,
-    interruptStack: [
-      ...state.interruptStack.slice(0, -1),
-      interruptCheckpointFrame(handledFrame),
-    ],
-  };
+  return stateWithRevisedActiveInterrupt(state, (active) => ({
+    ...active,
+    handledInterruptOccurrence,
+  }));
 }

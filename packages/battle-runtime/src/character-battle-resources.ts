@@ -24,7 +24,6 @@ import type {
   ClassFeatureRecord,
   ClassName,
   DruidCircleLandChoice,
-  EffectAtom,
   PointPoolResource,
   SpeciesTraitSpellGrantSelection,
   SpeciesTraitSpellGrant,
@@ -38,6 +37,7 @@ import {
 import {
   numericSpellFreeCastCap,
   circleLandPreparedSpellIds,
+  classFeaturePreparedSpellIds,
   unitOwnsCircleSpellRecovery,
   speciesLineageOptionSpellGrants,
   speciesTraitSpellGrants,
@@ -495,10 +495,6 @@ export type CharacterBattleMetamagicInit = {
   readonly knownOptions: readonly CharacterBattleMetamagicOptionFact[];
 };
 
-type SpellAccessGrant = Extract<
-  EffectAtom,
-  { readonly kind: "grant_spell_access" }
->;
 export type CompanionReactionInvocationMode = {
   readonly action: "magicAction";
   readonly resource: "noSpellSlot";
@@ -1494,12 +1490,6 @@ export function characterBattleResourceSupportedForUnit(
   return characterBattleResourceForUnitOrNull(unit) !== null;
 }
 
-export function unitIsSupportedClassFeatureSpellFreeCastResource(
-  unit: UnitRecord,
-): boolean {
-  return classFeatureSpellFreeCastResource(unit) !== null;
-}
-
 function characterBattleResourceForUnitOrNull(
   unit: UnitRecord,
 ): CharacterBattleResourceExecutionFacts | null {
@@ -1800,7 +1790,12 @@ export function characterSpellcastingStateInitIssue(
     ...druidCircleLandSpellInitIssues(input, sourceUnits, classLevels),
     ...spellSlotInitIssues(input, classLevels),
     ...spellSlotExpenditureInitIssues(input),
-    ...featurePreparedSpellAccessInitIssues(input, spellAccessUnits),
+    ...featurePreparedSpellAccessInitIssues(
+      input,
+      spellAccessUnits,
+      sourceUnits,
+      classLevels,
+    ),
     ...classSpellcastingUseInitIssues(input, spellAccessUnits),
   ];
   return issues.length === 0 ? null : [...new Set(issues)].join("; ");
@@ -2074,8 +2069,15 @@ function featurePreparedSpellAccessInitIssues(
     | CharacterBattleResourceInit
     | CharacterBattleFeatureInit
   )[],
+  sourceUnits: readonly UnitRecord[],
+  classLevels: CharacterBattleClassLevels,
 ): readonly string[] {
-  const spells = featurePreparedSpellsByClass(input, spellAccessUnits);
+  const spells = grantedFeaturePreparedSpellsByClass(
+    input,
+    spellAccessUnits,
+    sourceUnits,
+    classLevels,
+  );
   return [
     ...(spells.length === input.featurePreparedSpells.length
       ? []
@@ -2127,22 +2129,38 @@ function classSpellcastingUseInitIssues(
   ];
 }
 
-/** Each feature-prepared spell that traces to a Unit grant, with its class. */
-export function featurePreparedSpellsByClass(
+export function grantedFeaturePreparedSpellsByClass(
   input: Pick<CharacterBattleSpellcastingInit, "featurePreparedSpells">,
   spellAccessUnits: readonly (
     | CharacterBattleResourceInit
     | CharacterBattleFeatureInit
   )[],
+  sourceUnits: readonly UnitRecord[],
+  classLevels: CharacterBattleClassLevels,
 ): readonly CharacterBattleFeaturePreparedSpell[] {
+  const units = [...spellAccessUnits.map(({ unit }) => unit), ...sourceUnits];
   return input.featurePreparedSpells.flatMap(({ sourceUnitId, spell }) => {
-    const unit = spellAccessUnits.find((source) =>
-      unitGrantsPreparedSpellAccess(source.unit, sourceUnitId, spell.id),
-    )?.unit;
-    return unit?.kind === "class_feature"
+    const unit = units.find((candidate) => candidate.id === sourceUnitId);
+    return unit?.kind === "class_feature" &&
+      classFeaturePreparesSpell(unit, spell.id, classLevels)
       ? [{ className: unit.className, spell }]
       : [];
   });
+}
+
+function classFeaturePreparesSpell(
+  unit: ClassFeatureRecord,
+  spellId: SpellRecord["id"],
+  classLevels: CharacterBattleClassLevels,
+): boolean {
+  const classLevel = findCharacterClassLevel(classLevels, unit.className);
+  return (
+    classLevel !== undefined &&
+    unit.mechanics.family === "passive" &&
+    unit.mechanics.grants.some((grant) =>
+      classFeaturePreparedSpellIds(grant, classLevel).includes(spellId),
+    )
+  );
 }
 
 /** The classes that give the character spells, or none for Spell Access alone. */
@@ -2687,24 +2705,6 @@ export function characterSpellcastingState(
       };
     }),
   };
-}
-
-function unitGrantsPreparedSpellAccess(
-  unit: UnitRecord,
-  sourceUnitId: UnitRecord["id"],
-  spellId: SpellRecord["id"],
-): boolean {
-  return (
-    unit.id === sourceUnitId &&
-    unit.kind === "class_feature" &&
-    unit.mechanics.family === "passive" &&
-    unit.mechanics.grants.some(
-      (grant): grant is SpellAccessGrant =>
-        grant.kind === "grant_spell_access" &&
-        grant.mode === "prepared" &&
-        grant.spellId === spellId,
-    )
-  );
 }
 
 function distinctSpellsById(

@@ -684,6 +684,20 @@ describe("player current-turn projection", () => {
     expect(attack("thrown")).toBeUndefined();
   });
 
+  test("keeps the chosen damage type of a Wild Shape form's Unarmed Strike, so its two acts differ", () => {
+    for (const attackDamageType of ["bludgeoning", "force"]) {
+      const subject = {
+        tag: "action",
+        actorId: "monk",
+        action: "attack",
+        procedureRef: statBlockProcedureRef,
+        statBlockDamageSelection: rolledStatBlockDamageSelection,
+        attackDamageType,
+      };
+      expect(projectPlayerSubject(subject)).toEqual(subject);
+    }
+  });
+
   test("keeps projected subjects discriminated by required protocol fields", () => {
     expect(
       projectPlayerSubject({

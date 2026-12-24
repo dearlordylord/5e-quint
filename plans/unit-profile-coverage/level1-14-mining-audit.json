@@ -20718,8 +20718,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future persistent-area save and single-target save owners",
-          "reason": "The table reports a creature in a lasting area after the cast has resolved, and the area's effect keeps no list of protected creatures, so those saves have no place yet for a choice made at the casting. Single-target procedures ask for no choice before their save. Until they do, the choice is not offered there (ASSUMPTIONS A164).",
+          "owner": "future persistent-area save, reaction save and after-hit save owners; future spell discovery senses owner",
+          "reason": "The table reports a creature in those lasting areas after the cast has resolved, and their effects keep no list of protected creatures yet. Hellish Rebuke and Searing Smite resolve their saves on their own Reaction and after-hit routes, which ask for no choice. Until they do, the choice is not offered there (ASSUMPTIONS A164).; Spell discovery isn't given the session's senses. The resolver has them, so its question and its check are right for every case in the shared list of sight cases (ASSUMPTIONS A164).",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

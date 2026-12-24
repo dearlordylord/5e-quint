@@ -104,7 +104,7 @@ import {
   characterSpellcastingExecutionState,
   characterSpellcastingState,
   classSpellcastingInits,
-  featurePreparedSpellsByClass,
+  grantedFeaturePreparedSpellsByClass,
   parseCharacterBattleInvocationSpellAccesses,
   parseCharacterBattleClassLevels,
   type CharacterBattleInvocationSpellAccessIssue,
@@ -1787,12 +1787,13 @@ function characterSpellcastingInitAdmission(
       ],
     };
   }
+  const sourceUnits = creatureInit.characterUnitRefs.flatMap(({ unit }) =>
+    "name" in unit && "provenance" in unit ? [unit] : [],
+  );
   const spellcastingStateIssue = characterSpellcastingStateInitIssue(
     spellcasting,
     spellAccessUnits,
-    creatureInit.characterUnitRefs.flatMap(({ unit }) =>
-      "name" in unit && "provenance" in unit ? [unit] : [],
-    ),
+    sourceUnits,
     classLevels,
   );
   if (spellcastingStateIssue !== null) {
@@ -1826,9 +1827,11 @@ function characterSpellcastingInitAdmission(
     tag: "admitted",
     state: {
       ...spellcasting,
-      featurePreparedSpells: featurePreparedSpellsByClass(
+      featurePreparedSpells: grantedFeaturePreparedSpellsByClass(
         spellcasting,
         spellAccessUnits,
+        sourceUnits,
+        classLevels,
       ),
       bookOfShadowsSpellAccesses: spellcasting.bookOfShadowsSpellAccesses ?? [],
       invocationSpellAccesses: invocationSpellAccesses.invocationSpellAccesses,

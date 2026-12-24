@@ -3,6 +3,7 @@ import {
   type BattleFill,
   type BattleHole,
   cantripSpellInvocationRef,
+  spellSlotInvocationRef,
 } from "@dnd/battle-runtime";
 import { movementFeet } from "@dnd/shared/types";
 import { expect, test } from "vitest";
@@ -11,6 +12,7 @@ import {
   objectTargetFill,
   skeletonId,
   spellRecord,
+  spellTargetAllocationFill,
   targetFill,
 } from "../../../battle-runtime/src/battle-runtime.test-support.ts";
 import { releaseReadiedSpellAfterHit } from "../../../battle-runtime/src/readied-object-spell.test-support.ts";
@@ -29,6 +31,27 @@ const releasedFireBolt = () =>
       invocation: cantripSpellInvocationRef("fire_bolt", "spellAttackDamage"),
     }).releaseStart,
   );
+
+test("a released Magic Missile's question takes an allocation to nobody", () => {
+  const [hole] = battleResolutionHolesForTest(
+    releaseReadiedSpellAfterHit({
+      battleIdValue: battleId("readied-allocation-input"),
+      spells: { cantrips: [], preparedSpells: [spellRecord("magic_missile")] },
+      invocation: spellSlotInvocationRef(
+        "magic_missile",
+        1,
+        "repeatedDamageAllocation",
+      ),
+    }).releaseStart,
+  );
+  if (hole?.kind !== "spellTargetAllocation")
+    throw new Error("Expected an allocation.");
+  const [guidance] = battleInputGuidance(hole);
+  expect(guidance?.instructions).toContain(
+    IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+  );
+  expect(admits(hole, spellTargetAllocationFill(hole, []))).toBe(true);
+});
 
 const RELEASE_FACTS: readonly string[] = [
   "spellTarget",

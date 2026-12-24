@@ -12,7 +12,7 @@ import { snapshotBattle } from "./battle-snapshot.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
 import { boundPersistentAreaSaveCompositeEffect } from "./persistent-spell-area-binding.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
-import { invalidResult } from "./result-helpers.ts";
+import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import {
   battleStateAfterLinkedDefenseResistanceDamageShareSeparation,
   linkedDefenseResistanceDamageShareSeparationFactsAreSatisfied,
@@ -139,27 +139,18 @@ export function resolveDisperseTranslatingPersistentAreaCommand(
       "TranslatingPersistentArea dispersal requires the requested area wind-strength fact.",
     );
   }
-  const strongWindEstablished = Match.value(fill.value).pipe(
-    Match.when({ kind: "strong" }, () => true),
-    Match.when({ kind: "notStrong" }, () => false),
+  return Match.value(fill.value).pipe(
+    Match.when({ kind: "strong" }, () =>
+      resolvedResult(
+        breakBattleConcentration(
+          input.state,
+          translatingPersistentArea.sourceCombatantId,
+        ),
+      ),
+    ),
+    Match.when({ kind: "notStrong" }, () => resolvedResult(input.state)),
     Match.exhaustive,
   );
-  if (!strongWindEstablished) {
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "TranslatingPersistentArea dispersal requires strong wind in its area.",
-    );
-  }
-  const nextState = breakBattleConcentration(
-    input.state,
-    translatingPersistentArea.sourceCombatantId,
-  );
-  return {
-    tag: "resolved",
-    state: nextState,
-    snapshot: snapshotBattle(nextState),
-  };
 }
 
 export function resolveLinkedDefenseResistanceDamageShareSeparationCommand(

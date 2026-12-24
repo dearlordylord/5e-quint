@@ -131,7 +131,7 @@ import { triggeredUseFillsOutsidePoint } from "./triggered-use-stage.ts";
 import {
   maybeOpenInterruptWindow,
   maybeOpenSpellCastInterruptWindow,
-  maybeOpenSightReactionWindow,
+  maybeOpenAttackHitReactionWindow,
 } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -150,6 +150,8 @@ import {
 } from "./attack-damage-apply.ts";
 import {
   attackRollModeMatches,
+  attackRollModeStands,
+  attackRollRerollMode,
   consumeHelpAttackForAttackRoll,
   recordAttackRollOngoingFeatures,
   requiredSpellAttackRollMode,
@@ -249,6 +251,7 @@ import {
   selectedAttackRollMissToHitReplacement,
 } from "./statblock-attacks.ts";
 import {
+  isTargetNotTaken,
   spatialMeleeSpellAttackProxyPositionHole,
   spatialMeleeSpellAttackProxyPositionInvalidReason,
   spellTargetInterdictionRequests,
@@ -584,7 +587,13 @@ function resolveInitialSpellAttackRoll(input: {
       ]),
   });
   if (rollInput.tag === "result") return rollInput;
-  const { requiredRollMode, attackRoll } = rollInput;
+  const { attackRoll } = rollInput;
+  const judgedRoll = {
+    roll: attackRoll,
+    requiredMode: rollInput.requiredRollMode,
+    hitReactionsAreDone: input.replayingAcceptedOpeningRoll,
+  };
+  const requiredRollMode = attackRollRerollMode(judgedRoll);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (!attackRollResultIsValid(attackRoll)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -597,7 +606,7 @@ function resolveInitialSpellAttackRoll(input: {
       ),
     };
   }
-  if (!attackRollModeMatches(attackRoll, requiredRollMode)) {
+  if (!attackRollModeStands(judgedRoll)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return {
       tag: "result",
@@ -2343,6 +2352,90 @@ function spellDamageOnlyFillsReceived(
   );
 }
 
+/**
+ * A spell attack whose target isn't named: the question for it, or the end of an
+ * act whose optional attack isn't made.
+ */
+function resolveSpellAttackWithoutTarget(cast: {
+  readonly act: SpellActInternalInput;
+  readonly castingState: BattleState;
+  readonly invocation: SharedSpellAttackDamageInvocation;
+  readonly fillSet: Extract<SpellFillSet, { readonly tag: "ok" }>;
+  readonly actionCostOverride: "magicAction" | "bonusAction" | undefined;
+  readonly metamagicApplications:
+    | readonly SpellMetamagicApplicationFact[]
+    | undefined;
+}): BattleResolutionResult {
+  const { act, castingState, invocation } = cast;
+  if (
+    invocation.procedure === "spatialMeleeSpellAttackProxy" &&
+    act.fills.some(isTargetNotTaken)
+  ) {
+    return resolveSpectralForceWithoutAttack({ ...cast, invocation });
+  }
+  return needsHolesResult(castingState, act.subject, [
+    spellTargetHole(castingState, act.subject.actorId, invocation),
+    ...((invocation.procedure === "heldLightHurl" ||
+      invocation.procedure === "spellAttackDamage") &&
+    invocation.targeting.kind === "singleCreatureOrObject"
+      ? [spellObjectTargetHole(act.subject.actorId, invocation)]
+      : []),
+  ]);
+}
+
+/**
+ * The force appears or moves and attacks nobody. Its caster "can" attack (SRD
+ * 5.2.1 "Spiritual Weapon"), so the spell is cast and paid for all the same.
+ */
+function resolveSpectralForceWithoutAttack({
+  act,
+  castingState,
+  invocation,
+  fillSet,
+  actionCostOverride,
+  metamagicApplications,
+}: Parameters<typeof resolveSpellAttackWithoutTarget>[0] & {
+  readonly invocation: Extract<
+    SharedSpellAttackDamageInvocation,
+    { readonly procedure: "spatialMeleeSpellAttackProxy" }
+  >;
+}): BattleResolutionResult {
+  const { actorId } = act.subject;
+  const spellCastReactionWindow = spellInvocationIsSpellcasting(invocation)
+    ? maybeOpenSpellCastInterruptWindow(
+        castingState,
+        spellCastInterruptFrame({
+          casterId: actorId,
+          invocation,
+          targetIds: [],
+          reactionSpellTargetFacts: fillSet.reactionSpellTargetFacts,
+          castingResource: spellCastingTimeResourceForSpellCast({
+            invocation,
+            ...optionalProperty("actionCostOverride", actionCostOverride),
+          }),
+          ...spellCastMetamagicApplicationsInput(metamagicApplications ?? []),
+          continuation: spellReplayContinuation(act),
+        }),
+        act,
+      )
+    : null;
+  return (
+    spellCastReactionWindow ??
+    spendSpellActResolutionResources({
+      state: castingState,
+      actorId,
+      invocation,
+      errorState: act.state,
+      ...optionalProperty("actionCostOverride", actionCostOverride),
+      ...optionalProperty("metamagicApplications", metamagicApplications),
+      ...optionalProperty(
+        "spatialMeleeSpellAttackProxyPosition",
+        fillSet.spatialMeleeSpellAttackProxyPosition,
+      ),
+    })
+  );
+}
+
 function resolveSpellActInternal(
   unresolvedInput: SpellActInternalInput,
   executionRegistry: SpellProcedureExecutionRegistry,
@@ -2744,14 +2837,14 @@ function resolveSpellActInternal(
   }
   /* v8 ignore stop -- @preserve */
   if (fillSet.targetId == null && fillSet.objectTarget === undefined) {
-    return needsHolesResult(castingState, input.subject, [
-      spellTargetHole(castingState, subject.actorId, invocationForResolution),
-      ...((invocationForResolution.procedure === "heldLightHurl" ||
-        invocationForResolution.procedure === "spellAttackDamage") &&
-      invocationForResolution.targeting.kind === "singleCreatureOrObject"
-        ? [spellObjectTargetHole(subject.actorId, invocationForResolution)]
-        : []),
-    ]);
+    return resolveSpellAttackWithoutTarget({
+      act: input,
+      castingState,
+      invocation: invocationForResolution,
+      fillSet,
+      actionCostOverride: options.actionCostOverride,
+      metamagicApplications: metamagicApplicationsForResolution,
+    });
   }
   const objectTarget = fillSet.objectTarget;
   if (objectTarget !== undefined) {
@@ -3356,9 +3449,10 @@ function resolveSpellActInternal(
             ),
           )
         : spellDamageTypes(invocationForResolution);
-      const reactionWindow = maybeOpenSightReactionWindow(
-        attackRolledStateBeforeHitContinuations,
-        {
+      const reactionWindow = maybeOpenAttackHitReactionWindow({
+        stateBeforeRoll: input.state,
+        stateAfterRoll: attackRolledStateBeforeHitContinuations,
+        frame: {
           trigger: "attackHit",
           attackRollHoleId: ATTACK_ROLL_HOLE_ID,
           attackRollDependentFillHoleIds: input.fills
@@ -3395,9 +3489,9 @@ function resolveSpellActInternal(
             metamagicApplicationsForDamageAndSpend,
           ),
         },
-        input.handledInterruptTrigger,
-        input.battleObserverSenses,
-      );
+        handledInterruptTrigger: input.handledInterruptTrigger,
+        battleObserverSenses: input.battleObserverSenses,
+      });
       if (reactionWindow !== null) {
         return reactionWindow;
       }

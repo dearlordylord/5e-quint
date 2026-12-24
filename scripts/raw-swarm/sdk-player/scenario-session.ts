@@ -67,6 +67,7 @@ import {
   priceBattleMovementPath,
 } from "../../../packages/battle-runtime/src/battle-reducer/movement-path.ts";
 import { statBlockAttackDamageComponentRefKey } from "../../../packages/battle-runtime/src/stat-block-attack-damage-selection.ts";
+import type { StatBlockAttackExecutionSelection } from "../../../packages/battle-runtime/src/battle-action-options.ts";
 import type { ArmorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { ruledCoverField } from "../../../packages/shared-algebras/src/cover-algebra.ts";
 import { isIncapacitated } from "../../../packages/shared-algebras/src/conditions-algebra.ts";
@@ -365,14 +366,34 @@ function scenarioReadyResponseChoices(input: {
   });
 }
 
-function sameStatBlockAttackProcedure(
+type ScenarioStatBlockAttackChoice = Pick<
+  StatBlockAttackExecutionSelection,
+  "procedureRef" | "statBlockAttackType" | "attackDamageType"
+>;
+
+/**
+ * Whether both are the same attack with the same choices of the player. Only
+ * how the damage is noted, rolled or static, is the scenario's.
+ */
+function sameStatBlockAttackChoice(
+  left: ScenarioStatBlockAttackChoice,
+  right: ScenarioStatBlockAttackChoice,
+): boolean {
+  return (
+    left.procedureRef === right.procedureRef &&
+    left.statBlockAttackType === right.statBlockAttackType &&
+    left.attackDamageType === right.attackDamageType
+  );
+}
+
+function sameStatBlockAttack(
   left: ScenarioStatBlockAttackSubject,
   right: ScenarioStatBlockAttackSubject,
 ): boolean {
   return (
     left.tag === right.tag &&
     left.actorId === right.actorId &&
-    left.procedureRef === right.procedureRef &&
+    sameStatBlockAttackChoice(left, right) &&
     (left.tag !== "companionAttack" ||
       (right.tag === "companionAttack" && left.familiarId === right.familiarId))
   );
@@ -585,6 +606,7 @@ export function scenarioBattleFills(
   ) {
     return fills;
   }
+  const { selection } = selectedResponse;
   const readyHole = scenarioBattleActs(session)
     .find(
       (act) =>
@@ -597,8 +619,7 @@ export function scenarioBattleFills(
     (candidate) =>
       candidate.kind === "attack" &&
       candidate.selection.attackAbility === undefined &&
-      candidate.selection.procedureRef ===
-        selectedResponse.selection.procedureRef,
+      sameStatBlockAttackChoice(candidate.selection, selection),
   );
   return projectedResponse === undefined
     ? fills
@@ -619,25 +640,25 @@ export function scenarioBattleSubject(
   if (
     resolutionPhase.kind === "subjectContinuation" &&
     isStatBlockAttackSubject(resolutionPhase.subject) &&
-    sameStatBlockAttackProcedure(subject, resolutionPhase.subject)
+    sameStatBlockAttack(subject, resolutionPhase.subject)
   ) {
     return resolutionPhase.subject;
   }
   const available = discoverBattleActs(session.battle).flatMap(({ subject }) =>
     isStatBlockAttackSubject(subject) ? [subject] : [],
   );
-  const sameProcedure = available.filter((candidate) =>
-    sameStatBlockAttackProcedure(subject, candidate),
+  const sameAttack = available.filter((candidate) =>
+    sameStatBlockAttack(subject, candidate),
   );
   return (
-    sameProcedure.find((candidate) =>
+    sameAttack.find((candidate) =>
       scenarioStatBlockDamageOptionIsAdmitted({
         policy: session.battlefield.statBlockDamageSelectionPolicy,
         option: candidate,
-        available: sameProcedure,
+        available: sameAttack,
       }),
     ) ??
-    sameProcedure[0] ??
+    sameAttack[0] ??
     subject
   );
 }

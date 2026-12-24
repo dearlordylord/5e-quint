@@ -7,21 +7,32 @@ import {
   battleObjectId,
   battleResolutionHolesForTest,
   cantripSpellInvocationRef,
+  characterSeed,
   combatantId,
   findHole,
   movementFeet,
   objectTargetFill,
+  requireCharacterSpellProcedureRefForTest,
   requireHole,
   requireNeedsHoles,
   resolveBattleSubject,
+  skeletonCreatureInit,
   skeletonId,
   spellRecord,
   spellSlotInvocationRef,
+  spellTargetAllocationFill,
+  startBattleSessionRight,
   targetFill,
   wizardId,
+  wizardSpellcasting,
   type BattleFill,
 } from "./battle-runtime.test-support.ts";
 import { releaseReadiedSpellAfterHit } from "./readied-object-spell.test-support.ts";
+import {
+  protectedCreaturesFill,
+  protectedCreaturesHole,
+  sculptSpellsUnitRef,
+} from "./sculpt-spells.test-support.ts";
 
 const INVOCATIONS = {
   fire_bolt: cantripSpellInvocationRef("fire_bolt", "spellAttackDamage"),
@@ -40,7 +51,13 @@ const INVOCATIONS = {
 type Spell = keyof typeof INVOCATIONS;
 
 /** The released spell, once its target is asked for. */
-function released(spell: Spell) {
+function released(
+  spell: Spell,
+  caster: Pick<
+    Parameters<typeof releaseReadiedSpellAfterHit>[0],
+    "characterUnitRefs"
+  > = {},
+) {
   const { releaseStart, releaseSubject } = releaseReadiedSpellAfterHit({
     battleIdValue: battleId("impossible-readied-spell"),
     spells: {
@@ -51,6 +68,7 @@ function released(spell: Spell) {
       ],
     },
     invocation: INVOCATIONS[spell],
+    ...caster,
   });
   const { state } = releaseStart;
   const earlier: BattleFill[] = [];
@@ -141,6 +159,25 @@ describe.each(["fire_bolt", "sacred_flame", "chromatic_orb"] as const)(
   },
 );
 
+test("an Evoker's readied Sacred Flame ends at a target out of range, whatever is answered after it", () => {
+  const release = released("sacred_flame", {
+    characterUnitRefs: [sculptSpellsUnitRef()],
+  });
+  const near = targets("sacred_flame", release, skeletonId, {
+    distanceFeet: 5,
+  });
+  const protection = protectedCreaturesFill(
+    protectedCreaturesHole(
+      battleResolutionHolesForTest(requireNeedsHoles(release.answers(near))),
+    ),
+    [],
+  );
+  const far = targets("sacred_flame", release, skeletonId, {
+    distanceFeet: 130,
+  });
+  expectReleaseEnded(release.answers(far, protection));
+});
+
 test.each([
   ["out of range", { distanceFeet: movementFeet(130) }],
   ["behind Total Cover", { distanceFeet: movementFeet(5), cover: "total" }],
@@ -169,12 +206,73 @@ test.each([
   );
 });
 
-test("a spell with several targets doesn't announce an end", () => {
+describe("a readied magic_missile", () => {
+  test("ends when it is allocated to nobody, and stays readied", () => {
+    const release = released("magic_missile");
+    const hole = requireHole(release.answers(), "spellTargetAllocation");
+    expect(hole.spellTargetSpatialFactRequest.endsReactionIfImpossible).toBe(
+      true,
+    );
+    expectReleaseEnded(release.answers(spellTargetAllocationFill(hole, [])));
+  });
+
+  test.each([
+    ["a creature that isn't in the battle", nobody, {}],
+    ["a creature behind Total Cover", skeletonId, { cover: "total" as const }],
+  ])("is refused with darts at %s", (_what, targetId, cover) => {
+    const release = released("magic_missile");
+    const hole = requireHole(release.answers(), "spellTargetAllocation");
+    const darts = spellTargetAllocationFill(hole, [{ targetId, count: 3 }]);
+    expect(
+      release.answers({
+        ...darts,
+        spatialFacts: darts.spatialFacts.map((fact) => ({ ...fact, ...cover })),
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+  });
+});
+
+test("Magic Missile cast on one's own turn needs a target", () => {
+  const session = startBattleSessionRight({
+    battleId: battleId("magic-missile-at-nobody"),
+    combatants: [
+      characterSeed({
+        combatantId: wizardId,
+        displayName: "Wizard",
+        initiative: 20,
+        attack: null,
+        classLevel: 5,
+        spellcasting: wizardSpellcasting({
+          cantrips: [],
+          preparedSpells: [spellRecord("magic_missile")],
+        }),
+      }),
+      skeletonCreatureInit({ initiative: 10 }),
+    ],
+  });
+  const subject = {
+    tag: "actionSpell" as const,
+    actorId: wizardId,
+    procedureRef: requireCharacterSpellProcedureRefForTest(
+      session,
+      wizardId,
+      INVOCATIONS.magic_missile,
+    ),
+    mode: { tag: "cast" as const },
+  };
+  const { state } = session;
   const hole = requireHole(
-    released("magic_missile").answers(),
+    resolveBattleSubject({ state, subject, fills: [] }),
     "spellTargetAllocation",
   );
   expect(hole.spellTargetSpatialFactRequest).not.toHaveProperty(
     "endsReactionIfImpossible",
   );
+  expect(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [spellTargetAllocationFill(hole, [])],
+    }),
+  ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
 });

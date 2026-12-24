@@ -50,6 +50,7 @@ import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.
 import {
   executeCompelledApproachMovementFill,
   executeCompelledFleeMovementFill,
+  notTakenFill,
   savingThrowOutcomeFill,
   spellAct,
   spellTargetListFill,
@@ -89,8 +90,11 @@ const commandOptionNextTurnReplayScenarios = [
   "approach-within-five-ends-turn",
   "approach-movement-rejected",
   "approach-no-movement-cleanup",
+  "approach-nowhere-to-go",
   "flee-full-movement-ends-turn",
   "flee-partial-movement-rejected",
+  "flee-short-route-ends-turn",
+  "flee-nowhere-to-go",
   "flee-no-movement-cleanup",
   "flee-opportunity-attack-window",
   "flee-opportunity-attack-declined-continuation",
@@ -117,8 +121,11 @@ const commandOptionNextTurnScenarioByQuintTag = {
   CommandApproachWithinFiveEndsTurn: "approach-within-five-ends-turn",
   CommandApproachMovementRejected: "approach-movement-rejected",
   CommandApproachNoMovementCleanup: "approach-no-movement-cleanup",
+  CommandApproachNowhereToGo: "approach-nowhere-to-go",
   CommandFleeFullMovementEndsTurn: "flee-full-movement-ends-turn",
   CommandFleePartialMovementRejected: "flee-partial-movement-rejected",
+  CommandFleeShortRouteEndsTurn: "flee-short-route-ends-turn",
+  CommandFleeNowhereToGo: "flee-nowhere-to-go",
   CommandFleeNoMovementCleanup: "flee-no-movement-cleanup",
   CommandFleeOpportunityAttackWindow: "flee-opportunity-attack-window",
   CommandFleeOpportunityAttackDeclinedContinuation:
@@ -191,8 +198,11 @@ const driverSchema = {
   doApproachWithinFiveEndsTurn: {},
   doApproachMovementRejected: {},
   doApproachNoMovementCleanup: {},
+  doApproachNowhereToGo: {},
   doFleeFullMovementEndsTurn: {},
   doFleePartialMovementRejected: {},
+  doFleeShortRouteEndsTurn: {},
+  doFleeNowhereToGo: {},
   doFleeNoMovementCleanup: {},
   doFleeOpportunityAttackWindow: {},
   doFleeOpportunityAttackDeclinedContinuation: {},
@@ -234,9 +244,12 @@ function createDriver() {
         replay("approach-within-five-ends-turn"),
       doApproachMovementRejected: () => replay("approach-movement-rejected"),
       doApproachNoMovementCleanup: () => replay("approach-no-movement-cleanup"),
+      doApproachNowhereToGo: () => replay("approach-nowhere-to-go"),
       doFleeFullMovementEndsTurn: () => replay("flee-full-movement-ends-turn"),
       doFleePartialMovementRejected: () =>
         replay("flee-partial-movement-rejected"),
+      doFleeShortRouteEndsTurn: () => replay("flee-short-route-ends-turn"),
+      doFleeNowhereToGo: () => replay("flee-nowhere-to-go"),
       doFleeNoMovementCleanup: () => replay("flee-no-movement-cleanup"),
       doFleeOpportunityAttackWindow: () =>
         replay("flee-opportunity-attack-window"),
@@ -608,9 +621,23 @@ function applyScenarioSegment(
     "approach-movement-rejected":
       executeCompelledApproachMovementRejectedScenario,
     "approach-no-movement-cleanup": executeCompelledApproachNoMovementScenario,
-    "flee-full-movement-ends-turn": executeCompelledFleeScenario,
+    "approach-nowhere-to-go": () =>
+      executeWithNowhereToGoScenario("approach", "approach-nowhere-to-go"),
+    "flee-full-movement-ends-turn": () =>
+      executeCompelledFleeScenario({
+        scenario: "flee-full-movement-ends-turn",
+        distanceFeet: 30,
+      }),
     "flee-partial-movement-rejected":
       executeCompelledFleePartialRejectedScenario,
+    "flee-short-route-ends-turn": () =>
+      executeCompelledFleeScenario({
+        scenario: "flee-short-route-ends-turn",
+        distanceFeet: 10,
+        canGoNoFarther: true,
+      }),
+    "flee-nowhere-to-go": () =>
+      executeWithNowhereToGoScenario("flee", "flee-nowhere-to-go"),
     "flee-no-movement-cleanup": executeCompelledFleeNoMovementScenario,
     "flee-opportunity-attack-window":
       executeCompelledFleeOpportunityAttackScenario,
@@ -833,7 +860,14 @@ function executeCompelledApproachNoMovementScenario(): CommandOptionNextTurnProj
   });
 }
 
-function executeCompelledFleeScenario(): CommandOptionNextTurnProjection {
+function executeCompelledFleeScenario({
+  scenario,
+  ...route
+}: {
+  readonly scenario: CommandOptionNextTurnReplayScenario;
+  readonly distanceFeet: number;
+  readonly canGoNoFarther?: true;
+}): CommandOptionNextTurnProjection {
   const targetTurn = commandTargetTurn("flee");
   const command = requireRuntimeCommand(targetTurn, "executeCompelledFlee");
   const movement = requireHole(command.initialHoles, "movement");
@@ -843,7 +877,7 @@ function executeCompelledFleeScenario(): CommandOptionNextTurnProjection {
       subject: command.subject,
       fills: [
         executeCompelledFleeMovementFill(movement, {
-          distanceFeet: 30,
+          ...route,
           provokedOpportunityAttacks: [],
         }),
       ],
@@ -851,13 +885,39 @@ function executeCompelledFleeScenario(): CommandOptionNextTurnProjection {
   );
   return projectState({
     state: fled.state,
-    scenario: "flee-full-movement-ends-turn",
+    scenario,
     targetId: spellTargetId,
     result: fled,
     route: [
       ...routeEventsOf(command, "Command Flee discovery"),
       ...routeEventsOf(fled, "Command Flee movement"),
     ],
+  });
+}
+
+/** The table rules that the ordered move has nowhere to go. */
+function executeWithNowhereToGoScenario(
+  option: "approach" | "flee",
+  scenario: CommandOptionNextTurnReplayScenario,
+): CommandOptionNextTurnProjection {
+  const targetTurn = commandTargetTurn(option);
+  const command = requireRuntimeCommand(
+    targetTurn,
+    option === "flee" ? "executeCompelledFlee" : "executeCompelledApproach",
+  );
+  const stayed = requireResolved(
+    resolveBattleSubject({
+      state: targetTurn,
+      subject: command.subject,
+      fills: [notTakenFill(requireHole(command.initialHoles, "movement"))],
+    }),
+  );
+  return projectState({
+    state: stayed.state,
+    scenario,
+    targetId: spellTargetId,
+    result: stayed,
+    route: routeEventsOf(stayed, "Command with nowhere to go"),
   });
 }
 

@@ -44,6 +44,30 @@ module battleRuntimeSpiritualWeaponMbt {
     qProtocol' = spiritualWeaponProtocolForProjection(Set(AttackRoll), WNeedsHoles),
   }
 
+  // The force appears and attacks nobody.
+  action doFillCastForceWithoutAttack = all {
+    qBonusActionAvailable,
+    openHoles == Set(TargetChoice, SpiritualWeaponForcePosition),
+    qTargetHp' = qTargetHp,
+    qBonusActionAvailable' = false,
+    qCasterConcentrating' = true,
+    qForcePositionId' = 1,
+    qProtocol' = spiritualWeaponProtocolForProjection(Set(), WResolved),
+  }
+
+  // The force moves and attacks nobody.
+  action doMoveForceWithoutAttack = all {
+    qBonusActionAvailable,
+    qCasterConcentrating,
+    qForcePositionId == 1,
+    openHoles == Set(),
+    qTargetHp' = qTargetHp,
+    qBonusActionAvailable' = false,
+    qCasterConcentrating' = qCasterConcentrating,
+    qForcePositionId' = 2,
+    qProtocol' = spiritualWeaponProtocolForProjection(Set(), WResolved),
+  }
+
   action doFillCastAttackHit = all {
     qBonusActionAvailable,
     qTargetHp == 13,
@@ -81,6 +105,7 @@ module battleRuntimeSpiritualWeaponMbt {
   action doFillRepeatTargetAndForce = all {
     qBonusActionAvailable,
     qCasterConcentrating,
+    qTargetHp == 8,
     qForcePositionId == 1,
     openHoles == Set(),
     qTargetHp' = qTargetHp,
@@ -97,15 +122,15 @@ module battleRuntimeSpiritualWeaponMbt {
     qForcePositionId == 1,
     openHoles == Set(AttackRoll),
     qTargetHp' = qTargetHp,
-    qBonusActionAvailable' = qBonusActionAvailable,
+    qBonusActionAvailable' = false,
     qCasterConcentrating' = qCasterConcentrating,
-    qForcePositionId' = qForcePositionId,
+    qForcePositionId' = 2,
     qProtocol' = spiritualWeaponProtocolForProjection(Set(SpellDamageRoll), WNeedsHoles),
   }
 
   action doFillRepeatDamageLow = all {
     openHoles == Set(SpellDamageRoll),
-    qForcePositionId == 1,
+    qForcePositionId == 2,
     qTargetHp == 8,
     qTargetHp' = 3,
     qBonusActionAvailable' = false,
@@ -116,6 +141,8 @@ module battleRuntimeSpiritualWeaponMbt {
 
   action step = any {
     doFillCastTargetAndForce,
+    doFillCastForceWithoutAttack,
+    doMoveForceWithoutAttack,
     doFillCastAttackHit,
     doFillCastDamageLow,
     doAdvanceToLaterCasterTurn,

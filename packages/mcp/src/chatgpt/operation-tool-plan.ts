@@ -159,6 +159,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     objectDropResolution: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     objectInteractionRuling: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     compelledDropPosition: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    notTaken: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     weaponDropPosition: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     objectTargetChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     ongoingSpellTargetChoice: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
@@ -311,6 +312,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     findFamiliarRitual: tool("cast_find_familiar_ritual"),
     retainOneAtATimeCompanion: tool("retain_one_at_a_time_companion"),
     setEquipmentLoadout: tool("set_equipment_loadout"),
+    spendLimitedUse: tool("spend_limited_use"),
     spendSpellAccessFreeCast: tool("spend_spell_access_free_cast"),
     useMonkUncannyMetabolismWhenRollingInitiative: tool(
       "use_monk_uncanny_metabolism_when_rolling_initiative",

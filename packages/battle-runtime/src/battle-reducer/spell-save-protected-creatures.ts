@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
+// KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // RAW: .references/srd-5.2.1/classes.md "Sculpt Spells": "When you cast an
 // Evocation spell that affects other creatures that you can see, you can
 // choose a number of them equal to 1 plus the spell's level. The chosen
@@ -17,6 +18,7 @@ import type {
   BattleHoleId,
   BattleSpellTargetListHole,
   BattleState,
+  BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
 import { spellSaveProtectedCreatures } from "../character-execution-queries.ts";
 import type { CombatantId } from "../identity.ts";
@@ -25,7 +27,17 @@ import {
   magicalEffectTargetsInterdictionMessage,
   SPELL_MAGICAL_EFFECT_SOURCE,
 } from "./magic-suppression-magical-effect-interdiction.ts";
+import type {
+  BattleObserverSenses,
+  ObserverSightSpatialFacts,
+} from "./observer-sight.ts";
 import { spellInvocationEffectiveSpellLevel } from "./spells-effective-level.ts";
+import {
+  creatureChoiceSight,
+  creatureChoiceSightIssue,
+  targetSightIssueMessage,
+  targetSightRequest,
+} from "./visible-creature-choice.ts";
 
 /** A caster feature's protection for one cast, and how many it protects. */
 export type SpellSaveProtectedCreaturesForCast = {
@@ -75,16 +87,60 @@ export function creaturesTheSpellCanAffect(
 }
 
 /**
- * The caster chooses none or up to the feature's count of the other creatures
- * the spell can affect. The table rules which of them the caster can see; the
- * save outcome later names which ones the spell affects.
+ * The other creatures the spell can affect that the caster could see, before
+ * the table places them (ASSUMPTIONS.md A106).
  */
-export function spellSaveProtectedCreaturesHole(
+function creaturesTheCasterCouldSee(
   state: BattleState,
   actorId: CombatantId,
-  invocation: BattleExecutableSpellInvocation,
-  protection: SpellSaveProtectedCreaturesForCast,
-): BattleSpellTargetListHole {
+  battleObserverSenses: BattleObserverSenses | undefined,
+): readonly CombatantId[] {
+  return creaturesTheSpellCanAffect(state, actorId).filter(
+    (targetId) =>
+      creatureChoiceSight({
+        state,
+        observerId: actorId,
+        targetId,
+        battleObserverSenses,
+      }).tag !== "cannotSee",
+  );
+}
+
+/**
+ * The caster chooses none or up to the feature's count of the other creatures
+ * it could see; the table's sight facts settle the rest. An area's save outcome
+ * later names which ones the spell affects. A spell with a single target
+ * affects only that creature, so it is the only choice. With nobody to choose
+ * there is no question.
+ */
+export function spellSaveProtectedCreaturesHole(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly invocation: BattleExecutableSpellInvocation;
+  readonly protection: SpellSaveProtectedCreaturesForCast;
+  /** Undefined at discovery, which passes spells no senses (A164). */
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+  readonly affects:
+    | { readonly kind: "area" }
+    | {
+        readonly kind: "singleTarget";
+        readonly targetId: CombatantId | undefined;
+      };
+}): BattleSpellTargetListHole | null {
+  const {
+    state,
+    actorId,
+    invocation,
+    protection,
+    battleObserverSenses,
+    affects,
+  } = input;
+  const choices = creaturesTheCasterCouldSee(
+    state,
+    actorId,
+    battleObserverSenses,
+  ).filter((id) => affects.kind === "area" || id === affects.targetId);
+  if (choices.length === 0) return null;
   return {
     kind: "spellTargetList",
     holeId: spellSaveProtectedCreaturesHoleId(invocation),
@@ -94,10 +150,81 @@ export function spellSaveProtectedCreaturesHole(
     label: "Creatures the caster protects from the spell's save",
     sourceProcedureRef: invocation.sourceProcedureRef,
     minTargets: 0,
-    maxTargets: protection.maxCreatures,
+    maxTargets:
+      affects.kind === "area" ? protection.maxCreatures : choices.length,
     spatialTargeting: { kind: "individualTargets" },
-    choices: creaturesTheSpellCanAffect(state, actorId),
+    choices,
     requiresTableSpatialFact: true,
+    targetSightRequest: targetSightRequest({
+      kind: "actorSeesTarget",
+      state,
+      actorId,
+      targetIds: choices,
+      battleObserverSenses,
+    }),
+  };
+}
+
+/** This question's facts are a spellTarget entry's own fields. */
+const SIGHT_FACTS_MISSING =
+  "Whether the caster sees it depends on a special sense: supply distanceFeet and targetSightFacts on its spellTarget entry.";
+
+/** Why the table's sight facts rule out a chosen creature, or null. */
+export function protectedCreaturesSightIssue(input: {
+  readonly state: BattleState;
+  readonly actorId: CombatantId;
+  readonly targetIds: readonly CombatantId[];
+  readonly spatialFacts: readonly BattleTargetSpatialFact[] | undefined;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
+}): string | null {
+  const { state, actorId, targetIds, battleObserverSenses } = input;
+  for (const targetId of targetIds) {
+    const sightFacts = protectedCreatureSightFacts(
+      input.spatialFacts ?? [],
+      actorId,
+      targetId,
+    );
+    if (typeof sightFacts === "string") return `${targetId}: ${sightFacts}`;
+    const issue = creatureChoiceSightIssue({
+      state,
+      observerId: actorId,
+      targetId,
+      battleObserverSenses,
+      sightFacts,
+    });
+    if (issue !== null) {
+      return `${targetId}: ${
+        issue === "factsMissing"
+          ? SIGHT_FACTS_MISSING
+          : targetSightIssueMessage(issue)
+      }`;
+    }
+  }
+  return null;
+}
+
+/** The caster's sight of the creature, as the table's spellTarget fact gives it. */
+function protectedCreatureSightFacts(
+  spatialFacts: readonly BattleTargetSpatialFact[],
+  casterId: CombatantId,
+  targetId: CombatantId,
+): ObserverSightSpatialFacts | string | undefined {
+  const fact = spatialFacts.find(
+    (candidate) =>
+      candidate.kind === "spellTarget" &&
+      candidate.casterId === casterId &&
+      candidate.targetId === targetId,
+  );
+  if (fact?.kind !== "spellTarget" || fact.targetSightFacts === undefined) {
+    return undefined;
+  }
+  if (fact.distanceFeet === undefined) {
+    return "sight facts for a protected creature need its distanceFeet.";
+  }
+  return {
+    distanceFeet: fact.distanceFeet,
+    cover: fact.cover ?? "none",
+    ...fact.targetSightFacts,
   };
 }
 
