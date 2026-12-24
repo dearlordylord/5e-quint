@@ -8,7 +8,7 @@ in  { challengeRating = 0.5
         { abilityScores = { str = 6, dex = 12, con = 12, int = 2, wis = 13, cha = 5 }
         , ac = { value = { kind = "literal", value = 11 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Petrifying Bite", description = "Melee Attack Roll: +3, reach 5 ft. Hit: 3 (1d4 + 1) Piercing damage. If the target is a creature, it is subjected to the following effect. Constitution Saving Throw: DC 11. First Failure: The target has the Restrained condition. The target repeats the save at the end of its next turn if it is still Restrained, ending the effect on itself on a success. Second Failure: The target has the Petrified condition, instead of the Restrained condition, for 24 hours.", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.meleeAttack { name = "Petrifying Bite", attackAbility = "dex", attackBonus = +3, reachFeet = 5, onHit = { first = T.damage { damageType = "piercing", dice = 1, dieSize = 4, flat = Some +1, static = 3 }, rest = [ T.targetSavingThrow { ability = "con", dc = 11, unaffectedCreatureTypes = None (List Text), elvesAreUnaffected = None Bool, onFail = T.conditionUntilRepeatedSave { condition = "restrained", onSecondFailure = { condition = "petrified", duration = { unit = "hour", amount = 24 } } }, onFailByFiveOrMore = None T.SavingThrowFailure } ] } } }
             ]
         , alignment = "unaligned"
         , communication = { kind = "none" }

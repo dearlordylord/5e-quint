@@ -41,12 +41,39 @@ in  { challengeRating = 3
                     }
                   }
             }
-        , T.resourceTextOnly
+        , T.resourceExecutable
             { procedureOrdinal = 2
-            , name = "Gore (Recharge 5–6)"
-            , description =
-                "Melee Attack Roll: +6, reach 5 ft. Hit: 18 (4d6 + 4) Piercing damage. If the target is a Large or smaller creature and the minotaur moved 10+ feet straight toward it immediately before the hit, the target takes an extra 10 (3d6) Piercing damage and has the Prone condition."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                T.NonSpellProcedure.meleeAttack
+                  { name = "Gore (Recharge 5–6)"
+                  , attackAbility = "str"
+                  , attackBonus = +6
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        T.damage
+                          { damageType = "piercing"
+                          , dice = 4
+                          , dieSize = 6
+                          , flat = Some +4
+                          , static = 18
+                          }
+                    , rest =
+                      [ T.straightMovementRider
+                          { minimumMovementFeet = 10
+                          , maxCreatureSize = "large"
+                          , condition = "prone"
+                          , extraDamage = Some
+                            { damageType = "piercing"
+                            , dice = 3
+                            , dieSize = 6
+                            , flat = None Integer
+                            , static = 10
+                            }
+                          }
+                      ]
+                    }
+                  }
             , resourceOrdinals = { first = 1, rest = [] : List Natural }
             }
         ]

@@ -94,6 +94,9 @@ const traceStatBlock = (
   record: Parameters<typeof traceStatBlockResult>[0],
 ): Trace => finalizedTrace(traceStatBlockResult(record));
 
+const SMOTHERING_GRAPPLE_LABEL =
+  "grapple_target\nescape DC 13\nholds up to 1\ncan't teleport\nreplaces the hit's damage: attacker_may_choose\nblinded and suffocating while grappled\ntakes 2d6+3 bludgeoning at each of its turn starts\ngrappler's damage halved, target takes the same\ngrappler: cannot_repeat_this_attack";
+
 describe("Surface trace interpreter", () => {
   test("traces each authored creature-type protection capability", () => {
     const trace = traceUnit(
@@ -751,6 +754,7 @@ describe("Surface trace interpreter", () => {
                   attackType: "melee",
                   attackAbility: "str",
                   attackBonus: { kind: "literal", value: 5 },
+                  advantageWhen: "first_round_of_combat",
                   reachFeet: 10,
                   multiattackCount: { kind: "literal", value: 1 },
                   onHit: [
@@ -780,6 +784,341 @@ describe("Surface trace interpreter", () => {
                       maxCreatureSize: "large",
                     },
                     { kind: "decrease_hit_point_maximum_by_damage_taken" },
+                    {
+                      kind: "decrease_hit_point_maximum_by_damage_taken",
+                      damageType: "acid",
+                    },
+                    {
+                      kind: "damage_of_chosen_resistance_type",
+                      amount: {
+                        kind: "fixed",
+                        static: 7,
+                        expr: { dice: 2, dieSize: 6 },
+                      },
+                    },
+                    {
+                      kind: "damage_with_alternative",
+                      damageType: "piercing",
+                      amount: {
+                        kind: "fixed",
+                        expr: { dice: 2, dieSize: 4 },
+                      },
+                      alternative: {
+                        when: { kind: "source_is_bloodied" },
+                        amount: {
+                          kind: "fixed",
+                          expr: { dice: 1, dieSize: 4 },
+                        },
+                      },
+                    },
+                    {
+                      kind: "damage_with_alternative",
+                      damageType: "bludgeoning",
+                      amount: { kind: "fixed", static: 1 },
+                      alternative: {
+                        when: {
+                          kind: "source_moved_straight_toward_target",
+                          minimumMovementFeet: 20,
+                        },
+                        amount: { kind: "fixed", static: 2 },
+                      },
+                    },
+                    {
+                      kind: "apply_condition",
+                      condition: "frightened",
+                      expiresAt: { kind: "source_next_turn_start" },
+                    },
+                    {
+                      kind: "apply_condition",
+                      condition: "poisoned",
+                      expiresAt: { kind: "target_next_turn_end" },
+                      preventsHitPointRegain: true,
+                    },
+                    {
+                      kind: "straight_movement_rider",
+                      minimumMovementFeet: 20,
+                      maxCreatureSize: "large",
+                      condition: "prone",
+                      extraDamage: {
+                        damageType: "piercing",
+                        amount: {
+                          kind: "fixed",
+                          expr: { dice: 1, dieSize: 6 },
+                        },
+                      },
+                    },
+                    {
+                      kind: "straight_movement_rider",
+                      minimumMovementFeet: 10,
+                      maxCreatureSize: "huge",
+                      condition: "prone",
+                      extraDamage: {
+                        damageType: "piercing",
+                        amount: { kind: "fixed", static: 2 },
+                      },
+                    },
+                    {
+                      kind: "straight_movement_rider",
+                      minimumMovementFeet: 30,
+                      maxCreatureSize: "medium",
+                      condition: "prone",
+                      grantedAttackProcedureOrdinal: 3,
+                    },
+                    {
+                      kind: "grapple_target",
+                      escapeDc: 15,
+                      maxCreatureSize: "large",
+                      creatureLimit: 1,
+                      conditionWhileGrappled: "restrained",
+                      barredProcedureOrdinal: 3,
+                    },
+                    {
+                      kind: "grapple_target",
+                      escapeDc: 13,
+                      creatureLimit: 2,
+                      escapeCheckRollMode: "disadvantage",
+                    },
+                    {
+                      kind: "grapple_target",
+                      escapeDc: 13,
+                      creatureLimit: 1,
+                      preventsTeleportation: true,
+                      smothering: {
+                        replacesHitDamage: "attacker_may_choose",
+                        sourceAttacks: "cannot_repeat_this_attack",
+                        condition: "blinded",
+                        suffocating: true,
+                        turnStartDamage: {
+                          damageType: "bludgeoning",
+                          amount: {
+                            kind: "fixed",
+                            expr: { dice: 2, dieSize: 6, flat: 3 },
+                            static: 10,
+                          },
+                        },
+                        halvesDamageAndTargetTakesTheSame: true,
+                      },
+                    },
+                    {
+                      kind: "forced_movement",
+                      direction: "straight_away_from_source",
+                      distance: { kind: "up_to", feet: 15 },
+                    },
+                    {
+                      kind: "forced_movement",
+                      direction: "straight_toward_source",
+                      distance: { kind: "exactly", feet: 5 },
+                      maxCreatureSize: "medium",
+                    },
+                    {
+                      kind: "next_attack_roll_disadvantage",
+                      expiresAt: { kind: "target_next_turn_end" },
+                    },
+                    {
+                      kind: "next_attack_roll_advantage",
+                      appliesTo: "rolls_against_target",
+                      expiresAt: { kind: "source_next_turn_start" },
+                    },
+                    {
+                      kind: "prevent_reactions",
+                      expiresAt: { kind: "source_next_turn_start" },
+                    },
+                    {
+                      kind: "decrease_speed",
+                      feet: 10,
+                      expiresAt: { kind: "target_next_turn_end" },
+                    },
+                    {
+                      kind: "start_burning",
+                      flammableObjects: "not_worn_or_carried",
+                    },
+                    {
+                      kind: "start_burning",
+                      creaturesAreUnaffected: true,
+                      flammableObjects: "not_worn_or_carried",
+                    },
+                    {
+                      kind: "attach_to_target",
+                      whileAttached: {
+                        sourceAttacks: "cannot_repeat_this_attack",
+                        turnStartDamage: {
+                          damageType: "necrotic",
+                          amount: {
+                            kind: "fixed",
+                            static: 5,
+                            expr: { dice: 2, dieSize: 4 },
+                          },
+                        },
+                      },
+                      detach: {
+                        sourceMovementFeet: 5,
+                        action: { actor: "target_or_creature_within_5_feet" },
+                      },
+                    },
+                    {
+                      kind: "attach_to_target",
+                      maxCreatureSize: "large",
+                      whileAttached: {
+                        sourceAttacks:
+                          "repeats_this_attack_only_against_target",
+                        targetCondition: "blinded",
+                        halvesDamageAndTargetTakesTheSame: true,
+                      },
+                      detach: {
+                        sourceMovementFeet: 5,
+                        action: {
+                          actor: "target_or_creature_within_5_feet",
+                          check: { ability: "str", skill: "athletics", dc: 14 },
+                        },
+                      },
+                    },
+                    {
+                      kind: "attach_to_target",
+                      whileAttached: {
+                        sourceAttacks: "attacks_only_target_with_advantage",
+                        coversTarget: {
+                          when: "attack_roll_had_advantage",
+                          maxCreatureSize: "medium",
+                          condition: "blinded",
+                          suffocating: true,
+                        },
+                        sourceMovesOnlyWithTarget: true,
+                      },
+                      detach: {
+                        sourceMovementFeet: 5,
+                        action: {
+                          actor: "target",
+                          check: { ability: "str", skill: "athletics", dc: 13 },
+                        },
+                      },
+                    },
+                    {
+                      kind: "target_saving_throw",
+                      ability: "con",
+                      dc: 10,
+                      unaffectedCreatureTypes: ["undead"],
+                      elvesAreUnaffected: true,
+                      onFail: {
+                        kind: "apply_condition",
+                        condition: "paralyzed",
+                        expiresAt: { kind: "target_next_turn_end" },
+                      },
+                    },
+                    {
+                      kind: "target_saving_throw",
+                      ability: "wis",
+                      dc: 13,
+                      onFail: {
+                        kind: "apply_condition",
+                        condition: "frightened",
+                        expiresAt: { kind: "source_next_turn_start" },
+                      },
+                    },
+                    {
+                      kind: "target_saving_throw",
+                      ability: "con",
+                      dc: 21,
+                      onFail: {
+                        kind: "apply_condition_until_end_turn_save",
+                        condition: "poisoned",
+                        repeatsSaveAt: { kind: "target_each_turn_end" },
+                        duration: { amount: 1, unit: "minute" },
+                        whileAffected: {
+                          preventsHitPointRegain: true,
+                          turnStartDamage: {
+                            damageType: "poison",
+                            amount: {
+                              kind: "fixed",
+                              expr: { dice: 6, dieSize: 6 },
+                              static: 21,
+                            },
+                          },
+                        },
+                      },
+                    },
+                    {
+                      kind: "target_saving_throw",
+                      ability: "con",
+                      dc: 12,
+                      onFail: {
+                        kind: "receive_wound",
+                        wound: "infernal",
+                        onePerCreature: true,
+                        duration: { amount: 1, unit: "minute" },
+                        turnStartHitPointLoss: {
+                          kind: "fixed",
+                          expr: { dice: 1, dieSize: 10 },
+                          static: 5,
+                        },
+                        closesOnSpellHealing: true,
+                        stanch: {
+                          cost: "action",
+                          actor: "target_or_creature_within_5_feet",
+                          ability: "wis",
+                          skill: "medicine",
+                          dc: 12,
+                        },
+                      },
+                    },
+                    {
+                      kind: "target_saving_throw",
+                      ability: "con",
+                      dc: 12,
+                      onFail: {
+                        kind: "apply_condition_until_repeated_save",
+                        condition: "restrained",
+                        repeatsSaveAt: { kind: "target_next_turn_end" },
+                        onSecondFailure: {
+                          condition: "petrified",
+                          duration: { amount: 24, unit: "hour" },
+                        },
+                      },
+                      onFailByFiveOrMore: {
+                        kind: "apply_condition_for_duration",
+                        condition: "poisoned",
+                        duration: { amount: 1, unit: "minute" },
+                        whileAffected: {
+                          condition: "unconscious",
+                          endsEarlyOn: "any_damage",
+                        },
+                      },
+                    },
+                    {
+                      kind: "target_saving_throw",
+                      ability: "con",
+                      dc: 13,
+                      onFail: {
+                        kind: "apply_condition_until_timed_save",
+                        condition: "poisoned",
+                        repeatsSaveEvery: { amount: 24, unit: "hour" },
+                        whileAffected: {
+                          longRestKeepsHitPointMaximumReduced: true,
+                        },
+                        onSubsequentFailure: {
+                          hitPointMaximumDecrease: {
+                            kind: "fixed",
+                            expr: { dice: 1, dieSize: 10 },
+                            static: 5,
+                          },
+                        },
+                      },
+                    },
+                    {
+                      kind: "apply_condition_until_long_rest_save",
+                      condition: "poisoned",
+                      savesAt: { kind: "target_finishes_long_rest" },
+                      ability: "con",
+                      dc: 15,
+                      onFail: {
+                        kind: "decrease_hit_point_maximum",
+                        hitPointMaximumDecrease: {
+                          kind: "fixed",
+                          expr: { dice: 1, dieSize: 8 },
+                          static: 4,
+                        },
+                        lastsUntil: "condition_ends",
+                      },
+                    },
                     {
                       kind: "conditional_bonus_damage",
                       when: {
@@ -930,7 +1269,7 @@ describe("Surface trace interpreter", () => {
       "attack_roll [action 1: Empty Touch]\nmelee (+3)",
     );
     const fixedClaw = requireNode(
-      "attack_roll [action 2: Fixed Claw]\nmelee (+5)\nmultiattack ×1",
+      "attack_roll [action 2: Fixed Claw]\nmelee (+5)\nAdvantage when first_round_of_combat\nmultiattack ×1",
     );
     const fixedClawHitWindow = requireNode("on_hit_window");
     const focusedPulse = requireNode(
@@ -950,6 +1289,48 @@ describe("Surface trace interpreter", () => {
     const fixedHitPointMaximumDecrease = requireNode(
       "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= damage taken",
     );
+    const specialDamageEffects = [
+      "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= acid damage taken",
+      "damage_of_chosen_resistance_type\n2d6 of the chosen Resistance's type",
+    ].map(requireNode);
+    const timedConditions = [
+      "apply_condition\nfrightened\nuntil source_next_turn_start",
+      "apply_condition\npoisoned\nuntil target_next_turn_end\ncan't regain Hit Points",
+    ].map(requireNode);
+    const alternativeDamages = [
+      "damage_with_alternative\n2d4 piercing\nor 1d4 if source_is_bloodied",
+      "damage_with_alternative\n1 bludgeoning\nor 2 if source_moved_straight_toward_target 20+ feet",
+    ].map(requireNode);
+    const straightMovementRiders = [
+      "straight_movement_rider\nprone\nextra 1d6 piercing\ntarget size <= large, moved 20+ feet straight toward it",
+      "straight_movement_rider\nprone\nextra 2 piercing\ntarget size <= huge, moved 10+ feet straight toward it",
+      "straight_movement_rider\nprone\nthen procedure 3 against it\ntarget size <= medium, moved 30+ feet straight toward it",
+    ].map(requireNode);
+    const grapples = [
+      "grapple_target\nescape DC 15\ntarget size <= large\nholds up to 1\nrestrained while grappled\nnot targetable by procedure 3",
+      "grapple_target\nescape DC 13 with disadvantage\nholds up to 2",
+      SMOTHERING_GRAPPLE_LABEL,
+    ].map(requireNode);
+    const movementsAndSaves = [
+      "forced_movement\nup_to 15 feet straight_away_from_source",
+      "forced_movement\nexactly 5 feet straight_toward_source\ntarget size <= medium",
+      "next_attack_roll_disadvantage\nuntil target_next_turn_end",
+      "next_attack_roll_advantage\nrolls_against_target\nuntil source_next_turn_start",
+      "prevent_reactions\nuntil source_next_turn_start",
+      "decrease_speed\n-10 feet\nuntil target_next_turn_end",
+      "start_burning\nflammable objects: not_worn_or_carried",
+      "start_burning\ncreatures: unaffected\nflammable objects: not_worn_or_carried",
+      "attach_to_target\nattached creature: cannot_repeat_this_attack\ntarget takes 2d4 necrotic at each of the attached creature's turn starts\ndetaches with 5 feet of movement, or an action by target_or_creature_within_5_feet",
+      "attach_to_target\ntarget size <= large\nattached creature: repeats_this_attack_only_against_target\ntarget: blinded\ndamage halved, target takes the same\ndetaches with 5 feet of movement, or an action by target_or_creature_within_5_feet (str athletics DC 14)",
+      "attach_to_target\nattached creature: attacks_only_target_with_advantage\ncovers a target of size <= medium when attack_roll_had_advantage: blinded, suffocating\nSpeed 0, moves with the target\ndetaches with 5 feet of movement, or an action by target (str athletics DC 13)",
+      "target_saving_throw\ncon DC 10\nnot affected: undead/elf\non failure paralyzed until target_next_turn_end",
+      "target_saving_throw\nwis DC 13\non failure frightened until source_next_turn_start",
+      "target_saving_throw\ncon DC 21\non failure poisoned until a save at target_each_turn_end, at most 1 minute, with no Hit Point regain and poison damage at each turn's start",
+      "target_saving_throw\ncon DC 12\non failure one infernal wound for 1 minute, or until a spell restores Hit Points or an action stanches it (wis medicine DC 12), with 1d10 Hit Points lost at each turn's start",
+      "target_saving_throw\ncon DC 12\non failure restrained until a save at target_next_turn_end, then petrified for 24 hour\non failure by 5 or more poisoned for 1 minute, with unconscious until any_damage",
+      "target_saving_throw\ncon DC 13\non failure poisoned until a save every 24 hour, with a Hit Point maximum no Long Rest restores; on each later failure Hit Point maximum decreases by 1d10",
+      "apply_condition_until_long_rest_save\npoisoned until a save at target_finishes_long_rest (con DC 15)\non failure Hit Point maximum decreases by 1d8 until condition_ends",
+    ].map(requireNode);
     const fixedRadiantBonus = requireNode(
       "conditional_bonus_damage\ntarget type: undead/construct\n2 radiant",
     );
@@ -971,6 +1352,12 @@ describe("Surface trace interpreter", () => {
       fixedDeferredThunder,
       fixedProne,
       fixedHitPointMaximumDecrease,
+      ...specialDamageEffects,
+      ...alternativeDamages,
+      ...timedConditions,
+      ...straightMovementRiders,
+      ...grapples,
+      ...movementsAndSaves,
       fixedRadiantBonus,
       fixedColdAdvantageBonus,
       fixedForceAdvantageBonus,
@@ -1076,6 +1463,178 @@ describe("Surface trace interpreter", () => {
       },
       {
         category: "effect",
+        atomKind: "decrease_hit_point_maximum_by_damage_taken",
+        label:
+          "decrease_hit_point_maximum_by_damage_taken\nHit Point maximum -= acid damage taken",
+      },
+      {
+        category: "effect",
+        atomKind: "damage_of_chosen_resistance_type",
+        label:
+          "damage_of_chosen_resistance_type\n2d6 of the chosen Resistance's type",
+      },
+      {
+        category: "effect",
+        atomKind: "damage_with_alternative",
+        label:
+          "damage_with_alternative\n2d4 piercing\nor 1d4 if source_is_bloodied",
+      },
+      {
+        category: "effect",
+        atomKind: "damage_with_alternative",
+        label:
+          "damage_with_alternative\n1 bludgeoning\nor 2 if source_moved_straight_toward_target 20+ feet",
+      },
+      {
+        category: "effect",
+        atomKind: "apply_condition",
+        label: "apply_condition\nfrightened\nuntil source_next_turn_start",
+      },
+      {
+        category: "effect",
+        atomKind: "apply_condition",
+        label:
+          "apply_condition\npoisoned\nuntil target_next_turn_end\ncan't regain Hit Points",
+      },
+      {
+        category: "effect",
+        atomKind: "straight_movement_rider",
+        label:
+          "straight_movement_rider\nprone\nextra 1d6 piercing\ntarget size <= large, moved 20+ feet straight toward it",
+      },
+      {
+        category: "effect",
+        atomKind: "straight_movement_rider",
+        label:
+          "straight_movement_rider\nprone\nextra 2 piercing\ntarget size <= huge, moved 10+ feet straight toward it",
+      },
+      {
+        category: "effect",
+        atomKind: "straight_movement_rider",
+        label:
+          "straight_movement_rider\nprone\nthen procedure 3 against it\ntarget size <= medium, moved 30+ feet straight toward it",
+      },
+      {
+        category: "effect",
+        atomKind: "grapple_target",
+        label:
+          "grapple_target\nescape DC 15\ntarget size <= large\nholds up to 1\nrestrained while grappled\nnot targetable by procedure 3",
+      },
+      {
+        category: "effect",
+        atomKind: "grapple_target",
+        label: "grapple_target\nescape DC 13 with disadvantage\nholds up to 2",
+      },
+      {
+        category: "effect",
+        atomKind: "grapple_target",
+        label: SMOTHERING_GRAPPLE_LABEL,
+      },
+      {
+        category: "effect",
+        atomKind: "forced_movement",
+        label: "forced_movement\nup_to 15 feet straight_away_from_source",
+      },
+      {
+        category: "effect",
+        atomKind: "forced_movement",
+        label:
+          "forced_movement\nexactly 5 feet straight_toward_source\ntarget size <= medium",
+      },
+      {
+        category: "effect",
+        atomKind: "next_attack_roll_disadvantage",
+        label: "next_attack_roll_disadvantage\nuntil target_next_turn_end",
+      },
+      {
+        category: "effect",
+        atomKind: "next_attack_roll_advantage",
+        label:
+          "next_attack_roll_advantage\nrolls_against_target\nuntil source_next_turn_start",
+      },
+      {
+        category: "effect",
+        atomKind: "prevent_reactions",
+        label: "prevent_reactions\nuntil source_next_turn_start",
+      },
+      {
+        category: "effect",
+        atomKind: "decrease_speed",
+        label: "decrease_speed\n-10 feet\nuntil target_next_turn_end",
+      },
+      {
+        category: "effect",
+        atomKind: "start_burning",
+        label: "start_burning\nflammable objects: not_worn_or_carried",
+      },
+      {
+        category: "effect",
+        atomKind: "start_burning",
+        label:
+          "start_burning\ncreatures: unaffected\nflammable objects: not_worn_or_carried",
+      },
+      {
+        category: "effect",
+        atomKind: "attach_to_target",
+        label:
+          "attach_to_target\nattached creature: cannot_repeat_this_attack\ntarget takes 2d4 necrotic at each of the attached creature's turn starts\ndetaches with 5 feet of movement, or an action by target_or_creature_within_5_feet",
+      },
+      {
+        category: "effect",
+        atomKind: "attach_to_target",
+        label:
+          "attach_to_target\ntarget size <= large\nattached creature: repeats_this_attack_only_against_target\ntarget: blinded\ndamage halved, target takes the same\ndetaches with 5 feet of movement, or an action by target_or_creature_within_5_feet (str athletics DC 14)",
+      },
+      {
+        category: "effect",
+        atomKind: "attach_to_target",
+        label:
+          "attach_to_target\nattached creature: attacks_only_target_with_advantage\ncovers a target of size <= medium when attack_roll_had_advantage: blinded, suffocating\nSpeed 0, moves with the target\ndetaches with 5 feet of movement, or an action by target (str athletics DC 13)",
+      },
+      {
+        category: "effect",
+        atomKind: "target_saving_throw",
+        label:
+          "target_saving_throw\ncon DC 10\nnot affected: undead/elf\non failure paralyzed until target_next_turn_end",
+      },
+      {
+        category: "effect",
+        atomKind: "target_saving_throw",
+        label:
+          "target_saving_throw\nwis DC 13\non failure frightened until source_next_turn_start",
+      },
+      {
+        category: "effect",
+        atomKind: "target_saving_throw",
+        label:
+          "target_saving_throw\ncon DC 21\non failure poisoned until a save at target_each_turn_end, at most 1 minute, with no Hit Point regain and poison damage at each turn's start",
+      },
+      {
+        category: "effect",
+        atomKind: "target_saving_throw",
+        label:
+          "target_saving_throw\ncon DC 12\non failure one infernal wound for 1 minute, or until a spell restores Hit Points or an action stanches it (wis medicine DC 12), with 1d10 Hit Points lost at each turn's start",
+      },
+      {
+        category: "effect",
+        atomKind: "target_saving_throw",
+        label:
+          "target_saving_throw\ncon DC 12\non failure restrained until a save at target_next_turn_end, then petrified for 24 hour\non failure by 5 or more poisoned for 1 minute, with unconscious until any_damage",
+      },
+      {
+        category: "effect",
+        atomKind: "target_saving_throw",
+        label:
+          "target_saving_throw\ncon DC 13\non failure poisoned until a save every 24 hour, with a Hit Point maximum no Long Rest restores; on each later failure Hit Point maximum decreases by 1d10",
+      },
+      {
+        category: "effect",
+        atomKind: "apply_condition_until_long_rest_save",
+        label:
+          "apply_condition_until_long_rest_save\npoisoned until a save at target_finishes_long_rest (con DC 15)\non failure Hit Point maximum decreases by 1d8 until condition_ends",
+      },
+      {
+        category: "effect",
         atomKind: "conditional_bonus_damage",
         label:
           "conditional_bonus_damage\ntarget type: undead/construct\n2 radiant",
@@ -1142,7 +1701,7 @@ describe("Surface trace interpreter", () => {
         expect.objectContaining({
           atomKind: "attack_roll",
           label:
-            "attack_roll [action 2: Fixed Claw]\nmelee (+5)\nmultiattack ×1",
+            "attack_roll [action 2: Fixed Claw]\nmelee (+5)\nAdvantage when first_round_of_combat\nmultiattack ×1",
         }),
         expect.objectContaining({
           atomKind: "damage",

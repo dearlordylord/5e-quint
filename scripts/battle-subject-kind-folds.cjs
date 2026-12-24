@@ -62,6 +62,7 @@ function runtimeCommandSubjectKind(discriminatorValue) {
       return "runtimeTurnBoundary";
     case "move":
     case "standFromProne":
+    case "detachFromCreature":
     case "dropProne":
     case "escapeGrappleWithMovement":
     case "fixedCostMovementReplacement":
@@ -100,6 +101,8 @@ function runtimeCommandSubjectKind(discriminatorValue) {
     case "endPersistentAreaSaveConditionEscapeForDeparture":
     case "endPersistentAreaSaveConditionEscapeForAreaRemoval":
     case "endPersistentAreaTraitForEnvironment":
+    case "endBurningForEnvironment":
+    case "endAttachment":
     case "endPersistentAreaSaveDamageForEnvironment":
     case "linkedDefenseResistanceDamageShareSeparation":
     case "endConcentration":
@@ -175,6 +178,9 @@ function subjectKindFromDiscriminators(tag, discriminator, discriminatorValue) {
           return "actionContest";
         case "shakeAwakeFromStagedCondition":
         case "shakeAwakeFromAreaControl":
+        case "stanchWound":
+        case "detachCreature":
+        case "extinguishFire":
           return "actionConditionIntervention";
         default:
           return unknownSubjectKind(tag, discriminatorValue);

@@ -12,7 +12,19 @@ export function stagedSaveConditionTargetAutomaticallySucceeds(
   state: CombatantConditionsBattle,
   target: BattleCreatureState,
 ): boolean {
-  const form = combatantActiveDruidWildShape(state, target);
+  return (
+    creatureIsImmuneToExhaustion(state, target) ||
+    (combatantActiveDruidWildShape(state, target) === null &&
+      (targetIsSleepless(target) || targetHasAutomaticMagicDefense(target)))
+  );
+}
+
+/** Whether its Stat Block, or that of its Wild Shape form, prints the Immunity. */
+export function creatureIsImmuneToExhaustion(
+  state: CombatantConditionsBattle,
+  creature: BattleCreatureState,
+): boolean {
+  const form = combatantActiveDruidWildShape(state, creature);
   if (form !== null) {
     const immunities = form.admission.statBlock.statBlock.immunities;
     return (
@@ -22,10 +34,15 @@ export function stagedSaveConditionTargetAutomaticallySucceeds(
     );
   }
   return (
-    targetIsSleepless(target) ||
-    targetHasExhaustionImmunity(target) ||
-    (target.origin.kind === "statBlock" &&
-      target.origin.mechanics.automaticMagicDefense)
+    creature.origin.kind === "statBlock" &&
+    creature.origin.mechanics.immunities.conditions.includes("exhaustion")
+  );
+}
+
+function targetHasAutomaticMagicDefense(target: BattleCreatureState): boolean {
+  return (
+    target.origin.kind === "statBlock" &&
+    target.origin.mechanics.automaticMagicDefense
   );
 }
 
@@ -42,13 +59,5 @@ function targetIsSleepless(target: BattleCreatureState): boolean {
         unitSupportProfileKind(procedure.execution) ===
           SLEEPLESS_SUPPORT_PROFILE,
     )
-  );
-}
-
-function targetHasExhaustionImmunity(target: BattleCreatureState): boolean {
-  return (
-    target.origin.kind === "statBlock" &&
-    target.origin.mechanics.immunities.conditions.includes("exhaustion") ===
-      true
   );
 }

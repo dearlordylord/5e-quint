@@ -111,6 +111,9 @@ const unarmedStrikeRef = (state: BattleState, actorId: CombatantId) => {
 describe("Stat Block attacks whose bonus fits several abilities", () => {
   test.each([
     ["Harpy", { Claw: "str" }],
+    // Force Bolt and Rotting Touch fit Constitution alone.
+    ["Stone Golem", { Slam: "str", "Force Bolt": "con" }],
+    ["Violet Fungus", { "Rotting Touch": "con" }],
     ["Hobgoblin Captain", { Greatsword: "str", Longbow: "dex" }],
     ["Knight", { Greatsword: "str", "Heavy Crossbow": "dex" }],
     ["Manticore", { Rend: "str", "Tail Spike": "dex" }],

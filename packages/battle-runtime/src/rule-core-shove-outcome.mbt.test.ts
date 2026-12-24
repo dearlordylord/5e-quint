@@ -373,6 +373,9 @@ function projectShovePush(push: BattleShovePushOutcome): ShovePushProjection {
   if (disposition.kind === "pushed") {
     return { tag: "pushed" };
   }
+  if (disposition.kind === "pulled") {
+    throw new Error("A Shove never pulls its target.");
+  }
 
   return {
     tag: "blocked",

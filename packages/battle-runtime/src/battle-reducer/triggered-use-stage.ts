@@ -64,7 +64,9 @@ import {
  * attack. It is ordered with the other things at the hit, after the attack's
  * damage. When its turn comes the run stops and hands it to the attack
  * procedure, which makes the attack, with its own questions and Reaction
- * windows, and then resumes the run after it.
+ * windows, and then resumes the run after it. A use can come after the damage
+ * too: the saving throw a Stat Block attack's hit calls for (ASSUMPTIONS.md
+ * A118).
  *
  * A step of a use can trigger a Reaction ("Playing the Game", Reactions: "A
  * Reaction is an instant response to a trigger of some kind"): the creature it
@@ -120,6 +122,11 @@ export type OfferedTriggeredUse<
   readonly actsOn: readonly CombatantId[];
   readonly label: string;
   readonly choices: Choices;
+  /**
+   * Set for a use that always comes after the attack's damage. It is asked even
+   * if its actor is dead by then.
+   */
+  readonly afterAttackDamage?: true;
 };
 
 /** A use with one body, which its owner takes or declines. */
@@ -813,7 +820,7 @@ export function resolveTriggeredUsesBeforeAttackDamageAtUse<
  * before the damage has run, so only the uses that join the damage are
  * decided again, from the hit's fills, and the things after the damage come
  * back from the order as at the hit. Without an order fill the hit had no use
- * before or after its damage, and at most one follow-up attack after it.
+ * before its damage, and at most one thing that always comes after it.
  */
 export function resolveTriggeredUsesAtAttackDamage(
   input: AttackHitUsesAtPointInput,
@@ -827,7 +834,7 @@ export function resolveTriggeredUsesAtAttackDamage(
       ? {
           tag: "ordered",
           uses: [],
-          usesAfterDamage: followUpAttackEntries(input.entries),
+          usesAfterDamage: entriesAlwaysAfterDamage(input.entries),
         }
       : usesAroundAttackDamage(input.entries, order.value.effects);
   if (ordered.tag !== "ordered") return ordered;
@@ -885,9 +892,9 @@ function attackDamageUsesDecided(
  * a follow-up attack ordered after the damage), from the order its fills give,
  * for the hit's work that waited for a Reaction or a follow-up attack. The
  * entries are built on the battle as it now stands; a use no longer offered
- * there is left out. Without an order fill the hit had no use after its damage
- * and at most one follow-up attack, which comes right after the damage. An
- * order that does not list `resumeAfter` is invalid.
+ * there is left out. Without an order fill the hit had at most one thing after
+ * its damage: a follow-up attack or a use that always comes there. An order
+ * that does not list `resumeAfter` is invalid.
  */
 export function triggeredUsesAfterAttackDamageFromOrder(
   input: AttackHitUsesAtPointInput,
@@ -899,12 +906,19 @@ export function triggeredUsesAfterAttackDamageFromOrder(
   const id = simultaneousEffectOrderHoleId(input.point);
   const order = input.fills.orders.find((fill) => fill.holeId === id);
   if (order === undefined) {
-    // A body and the damage would have required an order at the hit.
-    // The implicit follow-up attack uses its own decision hole.
-    const issue = triggeredUseFillsAtPointIssue(
+    // A use ordered freely with the damage would have required an order at the
+    // hit. The implicit follow-up attack uses its own decision hole.
+    const issue = triggeredUseFillsOfferedAtPointIssue(
       input.fills,
       input.point,
-      input.damageUses,
+      {
+        uses: useBodyEntries(entriesAlwaysAfterDamage(input.entries)).map(
+          (entry) => entry.offered,
+        ),
+        followUpAttacks: [],
+        attackDamage: true,
+        damageUses: input.damageUses,
+      },
     );
     if (issue !== null) return { tag: "invalid", message: issue };
     return {
@@ -944,8 +958,8 @@ export function triggeredUsesAfterAttackDamageFromOrder(
 }
 
 /**
- * The things after `resumeAfter` at a hit that asked no order: the one
- * follow-up attack, if any, right after the damage, and nothing after it.
+ * The things after `resumeAfter` at a hit that asked no order: the one thing
+ * that always comes after the damage, if any, and nothing after it.
  */
 function thingsAfterWithoutOrder(
   entries: readonly TriggeredUseEntry[],
@@ -953,11 +967,10 @@ function thingsAfterWithoutOrder(
 ): readonly TriggeredUseEntry[] {
   return Match.value(resumeAfter).pipe(
     Match.discriminatorsExhaustive("kind")({
-      attackDamage: () => followUpAttackEntries(entries),
-      // A use and the damage ask for an order, so a hit that asked none had
-      // no use to resume after.
-      /* v8 ignore next 2 -- @preserve -- Unreachable: a use's step needs an order at the hit. */
+      attackDamage: () => entriesAlwaysAfterDamage(entries),
       triggeredUse: () => [],
+      // A use that casts a spell and the damage ask for an order.
+      /* v8 ignore next -- @preserve -- Unreachable: a spell's casting needs an order at the hit. */
       spellCastUse: () => [],
       followUpAttack: () => [],
     }),
@@ -1016,8 +1029,8 @@ export function resolveTriggeredUsesAfterAttackDamage<
 }
 
 /**
- * Whether a thing in a hit's order still happens when its turn comes: its
- * owner, and each creature it acts on, is in the battle and not dead.
+ * Whether a thing in a hit's order still happens when its turn comes: each
+ * creature it needs is in the battle and not dead.
  */
 function entryInPlay(
   state: BattleState,
@@ -1053,11 +1066,18 @@ export function resolveTriggeredUseBodiesAfterAttackDamage(
     : result;
 }
 
-/** The creatures that must be alive for a thing after the damage to happen. */
+/**
+ * The creatures that must be alive for a thing after the damage to happen. A
+ * use that always comes there is the hit's own effect, so it doesn't need the
+ * attacker any more (ASSUMPTIONS.md A118).
+ */
 function creaturesOfEntry(entry: TriggeredUseEntry): readonly CombatantId[] {
   return Match.value(entry).pipe(
     Match.discriminatorsExhaustive("kind")({
-      body: ({ offered }) => [offered.actorId, ...offered.actsOn],
+      body: ({ offered }) =>
+        offered.afterAttackDamage === true
+          ? offered.actsOn
+          : [offered.actorId, ...offered.actsOn],
       followUpAttack: ({ offered }) => [offered.actorId],
     }),
   );
@@ -1093,20 +1113,25 @@ type OrderedSimultaneousEffects =
 /**
  * The point's uses and follow-up attacks, and its attack's damage when
  * `attackDamage`, in the order the turn's creature gave them, after the
- * point's fills are checked against what it offered. A follow-up attack comes
- * after the damage, so the order is asked when two or more of the uses and the
- * damage, or two or more follow-up attacks, are there. Otherwise the uses come
- * first, then the damage, then the follow-up attack, if any.
+ * point's fills are checked against what it offered. A follow-up attack, and a
+ * use that always does, comes after the damage, so the order is asked when two
+ * or more of the other uses and the damage, or two or more of the things after
+ * it, are there. Otherwise the uses come first, then the damage, then the
+ * thing after it, if any.
  */
 function orderedSimultaneousEffects(
   input: TriggeredUsesAtPointInput<TriggeredUseEntry>,
   { attackDamage, damageUses }: AttackDamageAtPoint,
 ): OrderedSimultaneousEffects {
-  const uses = useBodyEntries(input.entries);
-  const followUpAttacks = followUpAttackEntries(input.entries);
+  const uses = useBodyEntries(input.entries).filter(
+    (entry) => !entryAlwaysAfterDamage(entry),
+  );
+  const alwaysAfterDamage = entriesAlwaysAfterDamage(input.entries);
   const issue = triggeredUseFillsOfferedAtPointIssue(input.fills, input.point, {
-    uses: uses.map((entry) => entry.offered),
-    followUpAttacks: followUpAttacks.map((entry) => entry.offered),
+    uses: useBodyEntries(input.entries).map((entry) => entry.offered),
+    followUpAttacks: followUpAttackEntries(input.entries).map(
+      (entry) => entry.offered,
+    ),
     attackDamage,
     damageUses,
   });
@@ -1119,16 +1144,16 @@ function orderedSimultaneousEffects(
   ];
   const [first, second, ...rest] = [
     ...freelyOrdered,
-    ...followUpAttacks.map((entry) =>
+    ...alwaysAfterDamage.map((entry) =>
       simultaneousEffectOrderOption(entry.offered),
     ),
   ];
   if (
     first === undefined ||
     second === undefined ||
-    comeInOneOrder(freelyOrdered.length, followUpAttacks.length)
+    comeInOneOrder(freelyOrdered.length, alwaysAfterDamage.length)
   ) {
-    return { tag: "ordered", uses, usesAfterDamage: followUpAttacks };
+    return { tag: "ordered", uses, usesAfterDamage: alwaysAfterDamage };
   }
   const id = simultaneousEffectOrderHoleId(input.point);
   const order = input.fills.orders.find((fill) => fill.holeId === id);
@@ -1178,15 +1203,34 @@ function followUpAttackEntries(
 }
 
 /**
+ * Whether a thing comes after the attack's damage wherever the order puts the
+ * others: a follow-up attack, or a use that says so.
+ */
+function entryAlwaysAfterDamage(entry: TriggeredUseEntry): boolean {
+  return Match.value(entry).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      body: ({ offered }) => offered.afterAttackDamage === true,
+      followUpAttack: () => true,
+    }),
+  );
+}
+
+function entriesAlwaysAfterDamage(
+  entries: readonly TriggeredUseEntry[],
+): readonly TriggeredUseEntry[] {
+  return entries.filter(entryAlwaysAfterDamage);
+}
+
+/**
  * Whether the things at a point come in only one order: fewer than two of the
- * uses and the damage, which are ordered freely, and fewer than two follow-up
- * attacks, which come after the damage.
+ * uses and the damage, which are ordered freely, and fewer than two of the
+ * things that always come after the damage.
  */
 function comeInOneOrder(
   freelyOrderedCount: number,
-  followUpAttackCount: number,
+  alwaysAfterDamageCount: number,
 ): boolean {
-  return freelyOrderedCount < 2 && followUpAttackCount < 2;
+  return freelyOrderedCount < 2 && alwaysAfterDamageCount < 2;
 }
 
 function simultaneousEffectOrderOption(
@@ -1217,8 +1261,8 @@ function entriesOfEffect(
 /**
  * The entries of the things an order lists, in its order: the uses before the
  * attack's damage, and the things after it. An order without the damage lists
- * every use before. An order that puts a follow-up attack before the damage is
- * refused: a follow-up attack is made once the damage is dealt.
+ * every use before. An order that puts a follow-up attack, or a use that always
+ * comes after the damage, before it is refused.
  */
 function usesAroundAttackDamage(
   entries: readonly TriggeredUseEntry[],
@@ -1248,12 +1292,12 @@ function usesAroundAttackDamage(
     { before: [], after: [], damageOrdered: false },
   );
   const usesBefore = useBodyEntries(split.before);
-  return usesBefore.length === split.before.length
+  return !split.before.some(entryAlwaysAfterDamage)
     ? { tag: "ordered", uses: usesBefore, usesAfterDamage: split.after }
     : {
         tag: "invalid",
         message:
-          "A simultaneous effect order must put each follow-up attack after the attack's damage.",
+          "A simultaneous effect order must put each thing that always follows the attack's damage after it.",
       };
 }
 
@@ -1443,7 +1487,7 @@ function relocatedCreatureIds(
   return new Set([
     ...movedCreatureIds,
     ...shovePushes.flatMap((push) =>
-      push.disposition.kind === "pushed" ? [push.targetId] : [],
+      push.disposition.kind !== "blocked" ? [push.targetId] : [],
     ),
   ]);
 }
@@ -1710,25 +1754,30 @@ function simultaneousEffectOrderIssue(
   }
   const order = fills.orders.find((fill) => fill.holeId === id);
   if (order === undefined) return null;
+  const useKeys = (
+    uses: readonly { readonly useRef: BattleProcedureExecutionRef }[],
+  ) =>
+    uses.map(({ useRef }) =>
+      simultaneousEffectKey({ kind: "triggeredUse", useRef }),
+    );
   const freelyOrdered = [
-    ...simultaneous.uses.map((use) =>
-      simultaneousEffectKey({ kind: "triggeredUse", useRef: use.useRef }),
+    ...useKeys(
+      simultaneous.uses.filter((use) => use.afterAttackDamage !== true),
     ),
     ...(simultaneous.attackDamage
       ? [simultaneousEffectKey({ kind: "attackDamage" })]
       : []),
   ];
-  if (
-    comeInOneOrder(freelyOrdered.length, simultaneous.followUpAttacks.length)
-  ) {
+  const alwaysAfterDamage = [
+    ...useKeys(
+      simultaneous.uses.filter((use) => use.afterAttackDamage === true),
+    ),
+    ...useKeys(simultaneous.followUpAttacks),
+  ];
+  if (comeInOneOrder(freelyOrdered.length, alwaysAfterDamage.length)) {
     return `A simultaneous effect order names the ${point.outcome} outcome, where the things that happen come in only one order.`;
   }
-  const expected = [
-    ...freelyOrdered,
-    ...simultaneous.followUpAttacks.map((attack) =>
-      simultaneousEffectKey({ kind: "triggeredUse", useRef: attack.useRef }),
-    ),
-  ];
+  const expected = [...freelyOrdered, ...alwaysAfterDamage];
   const listed = order.value.effects.map(simultaneousEffectKey);
   const listsEachOnce =
     listed.length === expected.length &&

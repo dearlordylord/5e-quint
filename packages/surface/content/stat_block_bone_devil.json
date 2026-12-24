@@ -24,11 +24,28 @@
     },
     "actions": [
       {
-        "description": "The devil makes two Claw attacks and one Infernal Sting attack.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "procedureOrdinal": 2
+            },
+            {
+              "count": {
+                "kind": "literal",
+                "value": 1
+              },
+              "procedureOrdinal": 3
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -67,11 +84,54 @@
         }
       },
       {
-        "description": "Melee Attack Roll: +8, reach 10 ft. Hit: 15 (2d10 + 4) Piercing damage plus 18 (4d8) Poison damage, and the target has the Poisoned condition until the start of the devil's next turn. While Poisoned, the target can't regain Hit Points.",
-        "kind": "textOnly",
-        "name": "Infernal Sting",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 8
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Infernal Sting",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 10,
+                  "flat": 4
+                },
+                "kind": "fixed",
+                "static": 15
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "amount": {
+                "expr": {
+                  "dice": 4,
+                  "dieSize": 8
+                },
+                "kind": "fixed",
+                "static": 18
+              },
+              "damageType": "poison",
+              "kind": "damage"
+            },
+            {
+              "condition": "poisoned",
+              "expiresAt": {
+                "kind": "source_next_turn_start"
+              },
+              "kind": "apply_condition",
+              "preventsHitPointRegain": true
+            }
+          ],
+          "reachFeet": 10
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

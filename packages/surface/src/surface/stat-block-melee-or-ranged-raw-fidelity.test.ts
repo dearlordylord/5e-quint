@@ -98,6 +98,15 @@ describe("Melee or Ranged Attack Roll RAW fidelity", () => {
     ["Kobold Warrior", "Dagger", "dex", 5, 20, 60, GEAR(1)],
     ["Lich", "Eldritch Burst", "int", 5, 120, 120, undefined],
     ["Mage", "Arcane Burst", "int", 5, 120, 120, undefined],
+    [
+      "Merfolk Skirmisher",
+      "Ocean Spear",
+      "str",
+      5,
+      20,
+      60,
+      { kind: "returns", to: "hand" },
+    ],
     ["Ogre", "Javelin", "str", 5, 30, 120, GEAR(2)],
     ["Pirate", "Dagger", "dex", 5, 20, 60, GEAR(1)],
     [
@@ -154,10 +163,7 @@ describe("Melee or Ranged Attack Roll RAW fidelity", () => {
   );
 
   test.each([
-    ["Bugbear Warrior", "Light Hammer"],
     ["Ice Devil", "Ice Spear"],
-    ["Merfolk Skirmisher", "Ocean Spear"],
-    ["Merrow", "Harpoon"],
     ["Vampire Familiar", "Umbral Dagger"],
   ])("%s's %s stays text-only for its extra effect", (name, attack) => {
     expect(authoredAttacks(name)).toEqual([]);

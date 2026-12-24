@@ -2,7 +2,10 @@ import type { DamageDiePosition } from "./battle-reducer/heroic-inspiration-dama
 import type { HeldConsumable } from "./held-consumable.ts";
 import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
 import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
-import type { BoundSupportedAttackActionOption } from "./battle-action-options.ts";
+import type {
+  BoundSupportedAttackActionOption,
+  StatBlockAttackForcedMovementRider,
+} from "./battle-action-options.ts";
 import type { WeaponBonusTemplateMagic } from "./character-weapon-execution-schema.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
@@ -248,6 +251,7 @@ import type {
   BattleTraitLight,
   BoundAttackExecutionSelection,
   CharacterAttackExecutionSelection,
+  StatBlockAttackGrappleHold,
   SupportedAttackActionOption,
 } from "./battle-action-options.ts";
 import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
@@ -2037,13 +2041,24 @@ export type AttackTargetConstraint =
     };
 export type BattleAttackRangeBand = (typeof BATTLE_ATTACK_RANGE_BANDS)[number];
 export type BattleHand = EquipmentHand;
-export type BattleGrappleLink = {
+type BattleGrappleLinkCommon = {
   readonly grapplerId: CombatantId;
   readonly targetId: CombatantId;
   readonly escapeDc: DifficultyClass;
   readonly reachFeet: MovementFeet;
+};
+/** A grapple held in a hand (SRD Grappling, "One Grapple per Hand"). */
+export type BattleHandGrappleLink = BattleGrappleLinkCommon & {
   readonly hand: BattleHand;
 };
+/** A grapple the hit of the grappler's own stat block attack holds. */
+export type BattleStatBlockAttackGrappleLink = BattleGrappleLinkCommon &
+  StatBlockAttackGrappleHold & {
+    readonly attackProcedureRef: BattleStatBlockProcedureExecutionRef;
+  };
+export type BattleGrappleLink =
+  | BattleHandGrappleLink
+  | BattleStatBlockAttackGrappleLink;
 /** Why one combatant can't take hold of another in a grapple. */
 export type BattleGrappleHoldRejection =
   (typeof BATTLE_GRAPPLE_HOLD_REJECTIONS)[number];
@@ -2348,6 +2363,8 @@ export type BattleTargetSpatialFact =
       readonly cover: CoverType;
       readonly armorClass: ArmorClass;
       readonly damageDisposition: BattleObjectDamageDisposition;
+      /** Whether the object can burn, for an attack that starts fires. */
+      readonly flammability?: BattleObjectFlammability;
     }
   | {
       readonly kind: "cleaveSecondTargetWithin5FeetOfFirstTarget";
@@ -2805,6 +2822,17 @@ export type BattleTargetSpatialFact =
       readonly targetId: CombatantId;
     }
   | {
+      readonly kind: "woundStancherWithin5Feet";
+      readonly actorId: CombatantId;
+      readonly targetId: CombatantId;
+    }
+  /** The creature is within 5 feet of the attached monster (`targetId`). */
+  | {
+      readonly kind: "monsterDetacherWithin5Feet";
+      readonly actorId: CombatantId;
+      readonly targetId: CombatantId;
+    }
+  | {
       readonly kind: "stagedConditionShakeAwakeActorWithin5Feet";
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
@@ -2819,6 +2847,26 @@ export type BattleTargetSpatialFact =
       readonly attackerId: CombatantId;
       readonly targetId: CombatantId;
       readonly allyId: CombatantId;
+    }
+  /**
+   * How far the attacker moved straight toward the target immediately before
+   * the attack (SRD Elk, Ram). Without it the attacker made no such move.
+   */
+  | {
+      readonly kind: "attackerMovedStraightTowardTarget";
+      readonly attackerId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly movedFeet: MovementFeet;
+    }
+  /**
+   * Where the attack's hit pushes or pulls its target (SRD Satyr, Hooves;
+   * Merrow, Harpoon). Without it the hit doesn't move the target.
+   */
+  | {
+      readonly kind: "attackForcedMovement";
+      readonly attackerId: CombatantId;
+      readonly targetId: CombatantId;
+      readonly disposition: BattleForcedMovementDisposition;
     }
   | {
       readonly kind: "hordeBreakerSecondTargetEligible";
@@ -3025,9 +3073,24 @@ export type BattleShovePushDisposition =
       readonly reason: "blocked" | "noLegalDestination";
       readonly provokesOpportunityAttacks: false;
     };
-export type BattleShovePushOutcome = {
+/** A push, or a pull the same way, as the table places the creature. */
+export type BattleForcedMovementDisposition =
+  | BattleShovePushDisposition
+  | {
+      readonly kind: "pulled";
+      readonly distanceFeet: MovementFeet;
+      readonly destinationId: BattleTablePositionId;
+      readonly provokesOpportunityAttacks: false;
+    };
+/** A creature pushed away, as Open Hand Technique's Push states it. */
+export type BattlePushAwayOutcome = {
   readonly targetId: CombatantId;
   readonly disposition: BattleShovePushDisposition;
+};
+/** A creature a Shove or a hit pushed, or a hit pulled. */
+export type BattleShovePushOutcome = {
+  readonly targetId: CombatantId;
+  readonly disposition: BattleForcedMovementDisposition;
 };
 export type BattleTeleportOutcome = {
   readonly kind: "selfTeleport";
@@ -3040,7 +3103,12 @@ export type BattleTeleportOutcome = {
 };
 export type BattleAbilityCheckSpatialFact = Extract<
   BattleTargetSpatialFact,
-  { readonly kind: "spellRestraintEscapeActorWithinTargetReach" }
+  {
+    readonly kind:
+      | "spellRestraintEscapeActorWithinTargetReach"
+      | "woundStancherWithin5Feet"
+      | "monsterDetacherWithin5Feet";
+  }
 >;
 export type BattleResolvedMovement = {
   readonly carriedCreaturePlacement?: BattleCarriedCreaturePlacement;
@@ -5615,8 +5683,8 @@ type BattleCreatureStateCommon = {
   /** When the creature died, or null while it lives. */
   readonly deathTime: BattleCreatureDeathTime | null;
   /**
-   * The creature's Exhaustion level, which only returning to life or an item
-   * changes in a battle.
+   * The creature's Exhaustion level, which only suffocating, returning to life
+   * and an item change in a battle.
    */
   readonly exhaustionLevel: BattleExhaustionLevel;
   readonly reactionAvailable: boolean;
@@ -6306,8 +6374,24 @@ export type BattleTargetChoiceHole = Extract<
   };
   readonly attack?: BattleAttackTargetRequest & {
     readonly acceptsObjectTarget?: true;
+    /**
+     * The attack starts fires: an object's attackObjectTarget fact needs its
+     * flammability.
+     */
+    readonly requiresObjectFlammability?: true;
     /** The attack throws its weapon: the fill needs a thrownWeaponLanding fact. */
     readonly requiresThrownWeaponLanding?: true;
+    /**
+     * The attack's hit does something else after this many feet moved straight
+     * toward the target: the fill states such a move in an attackerMovedStraightTowardTarget
+     * fact.
+     */
+    readonly straightMovementRiderMinimumFeet?: MovementFeet;
+    /**
+     * The attack's hit pushes or pulls the target this way: the fill states
+     * where the target ends in an attackForcedMovement fact.
+     */
+    readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
   };
 };
 export type BattleHelpAttackAllyDecisionHole = {
@@ -6570,6 +6654,21 @@ export type BattleLinkedEffectSeparationFactsHole = {
   };
   readonly requiresTableSpatialFact: true;
 };
+/**
+ * Asks the table whether a creature is close enough to a monster attached to
+ * another creature to take an action to detach it.
+ */
+export type BattleAttachedMonsterReachFactsHole = {
+  readonly holeInstanceKey: HoleInstanceKey;
+  readonly holeId: BattleHoleId;
+  readonly kind: "targetSpatialFacts";
+  readonly label: string;
+  readonly requiresTableSpatialFact: true;
+  readonly attachedMonsterReachRequest: Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "monsterDetacherWithin5Feet" }
+  >;
+};
 export type BattleAreaWindStrength =
   | { readonly kind: "strong" }
   | { readonly kind: "notStrong" };
@@ -6729,10 +6828,19 @@ export type BattleObjectDamageDisposition =
   | {
       readonly kind: "tableResolved";
     };
+/** Whether a spell sets the object on fire: never one that is worn or carried. */
 export type BattleObjectIgnitionDisposition =
   | { readonly kind: "flammableUnattended" }
   | { readonly kind: "notFlammable" }
   | { readonly kind: "wornOrCarried" };
+/**
+ * Whether an attack can set the object on fire. Some monsters' attacks also
+ * light what is worn or carried, so here the table says if such an object is
+ * flammable, which a spell's `BattleObjectIgnitionDisposition` leaves out.
+ */
+export type BattleObjectFlammability =
+  | Exclude<BattleObjectIgnitionDisposition, { readonly kind: "wornOrCarried" }>
+  | { readonly kind: "flammableWornOrCarried" };
 export type BattleObjectDamageComponent = {
   readonly damageType: DamageType;
   readonly rolledDamage: DamageAmount;
@@ -6762,21 +6870,35 @@ export type BattleObjectIgnitionOutcome = {
   readonly sourceCombatantId: CombatantId;
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
 };
+/**
+ * What finished work did that the state does not record: damaged, ignited and
+ * dropped objects, and the creatures its hits pushed or pulled. Interrupted
+ * work keeps a Reaction's outcomes until it resolves.
+ */
 export type BattleObjectOutcomeAccumulation =
   | {
       readonly objectDamages: ReadonlyNonEmptyArray<BattleObjectDamageOutcome>;
       readonly objectIgnitions?: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
       readonly droppedObjects?: readonly BattleDroppedObjectOutcome[];
+      readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
     }
   | {
       readonly objectDamages?: ReadonlyNonEmptyArray<BattleObjectDamageOutcome>;
       readonly objectIgnitions: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
       readonly droppedObjects?: readonly BattleDroppedObjectOutcome[];
+      readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
     }
   | {
       readonly objectDamages?: ReadonlyNonEmptyArray<BattleObjectDamageOutcome>;
       readonly objectIgnitions?: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
       readonly droppedObjects: readonly BattleDroppedObjectOutcome[];
+      readonly shovePushes?: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
+    }
+  | {
+      readonly objectDamages?: ReadonlyNonEmptyArray<BattleObjectDamageOutcome>;
+      readonly objectIgnitions?: ReadonlyNonEmptyArray<BattleObjectIgnitionOutcome>;
+      readonly droppedObjects?: readonly BattleDroppedObjectOutcome[];
+      readonly shovePushes: ReadonlyNonEmptyArray<BattleShovePushOutcome>;
     };
 export type BattleAreaDamageObjectIgnitionFact = {
   readonly objectId: BattleObjectId;
@@ -7506,7 +7628,10 @@ export type BattleSpellTurnStartDamageRollHole = Extract<
           readonly kind: "saveToEnd";
           readonly ability: Ability;
           readonly dc: DcSource;
-        };
+        }
+      | { readonly kind: "burning" }
+      | { readonly kind: "attachedMonster" }
+      | { readonly kind: "smotheringGrapple" };
     readonly damage: SpellTurnStartDamage;
   };
   /** The modifiers the caster's features can add to this later roll. */
@@ -7545,6 +7670,19 @@ export type BattleSpellTurnEndDamageRollHole = Extract<
   readonly spellDamageRollAbilityModifiers?: ReadonlyNonEmptyArray<BattleSpellDamageRollAbilityModifierOption>;
   /** The extra dice of the caster's curses on the creatures it damages. */
   readonly spellTargetDamageRiders?: readonly SpellCurseDamageRider[];
+};
+/** The Hit Points an open wound loses its creature at the start of its turn. */
+export type BattleWoundHitPointLossRollHole = Extract<
+  RuntimeHole & { readonly label: string },
+  { readonly kind: "rolledDice" }
+> & {
+  readonly woundHitPointLoss: {
+    readonly targetId: CombatantId;
+    readonly effectRef: BattleEffectExecutionRef;
+    readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    readonly sourceCombatantId: CombatantId;
+    readonly expr: DiceExpr;
+  };
 };
 export type BattleMeleeHitRetaliatoryDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
@@ -8479,11 +8617,18 @@ export type BattleRolledSavingThrowOutcome = BattleD20TestRolledOutcome & {
    * and the runtime checks the degree against the hole.
    */
   readonly cover?: BonusCoverType;
+  /**
+   * Whether the roll that stands failed by 5 or more, on a failed saving throw
+   * whose hole says that it matters (see `failureByFiveOrMoreIsWorse`). A
+   * failure without a roll has no total, so it never says (ASSUMPTIONS A120).
+   */
+  readonly failedByFiveOrMore?: boolean;
 };
 export type BattleSavingThrowWithoutRollOutcome =
   BattleD20TestWithoutRollOutcome & {
     readonly targetId: CombatantId;
     readonly cover?: never;
+    readonly failedByFiveOrMore?: never;
   };
 export type BattleSavingThrowOutcome =
   | BattleRolledSavingThrowOutcome
@@ -8501,7 +8646,7 @@ export type BattleSpellSavingThrowOutcomeValue =
   | BattleSpellTargetSavingThrowOutcomeValue;
 export type BattleUnitFeatureSavingThrowOutcomeValue = {
   readonly outcomes: readonly BattleSavingThrowOutcome[];
-  readonly openHandTechniquePush?: BattleShovePushOutcome;
+  readonly openHandTechniquePush?: BattlePushAwayOutcome;
 };
 /**
  * The table's ruling on whether the creature ending its turn has line of sight
@@ -8923,11 +9068,37 @@ export type BattleUnitFeatureTargetSpatialFactRequest =
  * aura with a melee attack roll (Holy Aura): the attacker is its one target,
  * against the aura's caster's spell save DC.
  */
-export type BattleEmanationAuraMeleeHitSavingThrowOutcomeHole = {
+export type BattleEmanationAuraMeleeHitSavingThrowOutcomeHole =
+  BattleHitSavingThrowOutcomeHoleFacts & {
+    /** The spell whose aura gives the saving throw, and its caster. */
+    readonly auraRef: BattleProcedureExecutionRef;
+    readonly auraOriginId: CombatantId;
+  };
+/**
+ * The saving throw a Stat Block attack's hit calls for after its damage (SRD
+ * Ghoul, Claw): the creature hit is its one target.
+ */
+export type BattleStatBlockAttackHitSavingThrowOutcomeHole =
+  BattleHitSavingThrowOutcomeHoleFacts & {
+    /** The attack that calls for the saving throw, and its attacker. */
+    readonly statBlockAttackHitSave: {
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly sourceCombatantId: CombatantId;
+      /**
+       * An elf isn't affected (the Ghoul's Claw). The battle doesn't record who
+       * is an elf, so the table answers for one with no outcome.
+       */
+      readonly elvesAreUnaffected?: true;
+      /**
+       * A failure by 5 or more does something else (the Homunculus's Bite), so
+       * the table says of a failed roll whether it was one.
+       */
+      readonly failureByFiveOrMoreIsWorse?: true;
+    };
+  };
+/** The one creature's saving throw that a hit calls for. */
+export type BattleHitSavingThrowOutcomeHoleFacts = {
   readonly kind: "savingThrowOutcome";
-  /** The spell whose aura gives the saving throw, and its caster. */
-  readonly auraRef: BattleProcedureExecutionRef;
-  readonly auraOriginId: CombatantId;
 } & Pick<
   BattleUnitFeatureSavingThrowOutcomeHole,
   | "holeInstanceKey"
@@ -9376,8 +9547,12 @@ export const BATTLE_START_TURN_OCCURRENCE_KINDS = [
   "spellAuraTurnStartHealing",
   "conditionTurnStartDamage",
   "spellTurnStartDamageAndSave",
+  "woundHitPointLoss",
   "spellCurseTurnStartSave",
   "rolledTurnBehavior",
+  "burningDamage",
+  "attachedMonsterDamage",
+  "smotheringGrappleDamage",
   "persistentAreaSourceTurnTranslation",
 ] as const;
 export type BattleStartTurnOccurrenceKind =
@@ -9699,6 +9874,7 @@ export type BattleHole =
   | BattleSpellCastReactionFactsHole
   | BattleTurnConstraintSomaticSpellFailureOutcomeHole
   | BattleLinkedEffectSeparationFactsHole
+  | BattleAttachedMonsterReachFactsHole
   | BattleUnitFeatureSphereFactsHole
   | BattleOngoingFeatureSizeChangeSpaceFactsHole
   | BattleMeleeAttackerDistanceFactsHole
@@ -9737,6 +9913,7 @@ export type BattleHole =
   | BattleRolledTurnBehaviorRollHole
   | BattleSpellTurnStartDamageRollHole
   | BattleSpellTurnEndDamageRollHole
+  | BattleWoundHitPointLossRollHole
   | BattleMeleeHitRetaliatoryDamageRollHole
   | BattleCollisionRepositionPersistentAreaSaveDamageRollHole
   | BattleAreaMovementDistanceDamageRollHole
@@ -9785,6 +9962,7 @@ export type BattleHole =
   | BattleProtectionRelevantEffectSavingThrowOutcomeHole
   | BattleUnitFeatureSavingThrowOutcomeHole
   | BattleEmanationAuraMeleeHitSavingThrowOutcomeHole
+  | BattleStatBlockAttackHitSavingThrowOutcomeHole
   | BattleUnitFeatureRollHole
   | BattleUnitFeatureDecisionHole
   | BattleHeroicInspirationDamageDieDecisionHole
@@ -10786,6 +10964,26 @@ export type EscapeSpellRestraintBattleResolutionInput =
     Extract<
       BattleSubject,
       { readonly tag: "action"; readonly action: "escapeSpellRestraint" }
+    >
+  >;
+export type StanchWoundBattleResolutionInput = BattleResolutionInputForSubject<
+  Extract<
+    BattleSubject,
+    { readonly tag: "action"; readonly action: "stanchWound" }
+  >
+>;
+export type DetachMonsterBattleResolutionInput =
+  BattleResolutionInputForSubject<
+    Extract<
+      BattleSubject,
+      { readonly tag: "action"; readonly action: "detachCreature" }
+    >
+  >;
+export type ExtinguishFireBattleResolutionInput =
+  BattleResolutionInputForSubject<
+    Extract<
+      BattleSubject,
+      { readonly tag: "action"; readonly action: "extinguishFire" }
     >
   >;
 export type ActionSpellBattleResolutionInput = BattleResolutionInputForSubject<

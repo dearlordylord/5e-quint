@@ -12,7 +12,7 @@ type ResolvedBattleResult = Extract<
 
 type ObjectOutcomeSource = Pick<
   ResolvedBattleResult,
-  "objectDamages" | "objectIgnitions" | "droppedObjects"
+  "objectDamages" | "objectIgnitions" | "droppedObjects" | "shovePushes"
 >;
 
 function appendNonEmpty<T>(
@@ -53,45 +53,39 @@ export function appendObjectOutcomeAccumulation(
     current?.droppedObjects,
     source.droppedObjects,
   );
+  const shovePushes = appendNonEmpty(current?.shovePushes, source.shovePushes);
+  const optionalOutcomes = {
+    ...optionalProperty("objectIgnitions", objectIgnitions),
+    ...optionalProperty("droppedObjects", droppedObjects),
+    ...optionalProperty("shovePushes", shovePushes),
+  };
   if (objectDamages !== undefined) {
-    return {
-      objectDamages,
-      ...optionalProperty("objectIgnitions", objectIgnitions),
-      ...optionalProperty("droppedObjects", droppedObjects),
-    };
+    return { ...optionalOutcomes, objectDamages };
   }
   if (objectIgnitions !== undefined) {
-    return {
-      objectIgnitions,
-      ...optionalProperty("droppedObjects", droppedObjects),
-    };
+    return { ...optionalOutcomes, objectIgnitions };
   }
-  return droppedObjectAccumulation(droppedObjects);
+  return accumulationWithoutObjectDamage(droppedObjects, shovePushes);
 }
 
-function droppedObjectAccumulation(
+function accumulationWithoutObjectDamage(
   droppedObjects: BattleObjectOutcomeAccumulation["droppedObjects"],
+  shovePushes: BattleObjectOutcomeAccumulation["shovePushes"],
 ): BattleObjectOutcomeAccumulation | undefined {
+  if (shovePushes !== undefined) {
+    return {
+      ...optionalProperty("droppedObjects", droppedObjects),
+      shovePushes,
+    };
+  }
   return droppedObjects === undefined ? undefined : { droppedObjects };
 }
 
+/** Put outcomes kept from earlier work before the ones the result reports. */
 export function mergeObjectOutcomeResult(
   result: ResolvedBattleResult,
   accumulated: BattleObjectOutcomeAccumulation | undefined,
 ): ResolvedBattleResult {
   const outcomes = appendObjectOutcomeAccumulation(accumulated, result);
-  return outcomes === undefined
-    ? result
-    : {
-        ...result,
-        ...(outcomes.objectDamages === undefined
-          ? {}
-          : { objectDamages: outcomes.objectDamages }),
-        ...(outcomes.objectIgnitions === undefined
-          ? {}
-          : { objectIgnitions: outcomes.objectIgnitions }),
-        ...(outcomes.droppedObjects === undefined
-          ? {}
-          : { droppedObjects: outcomes.droppedObjects }),
-      };
+  return outcomes === undefined ? result : { ...result, ...outcomes };
 }

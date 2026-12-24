@@ -6,13 +6,19 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.hide-action-obscurement-permission
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
+import { attackRequiresObjectFlammability } from "./burning.ts";
+import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
+import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import {
   combatantIdsOnBattlefield,
   combatantsOnBattlefield,
 } from "./away-from-battlefield.ts";
 import type { EscapableConditionEffect } from "./spell-condition-effects-helpers.ts";
-import type { SpellBonusActionStandardAction } from "../active-effect/types.ts";
+import type {
+  SpellBonusActionStandardAction,
+  WoundActiveEffect,
+} from "../active-effect/types.ts";
 import {
   abilityCheckRoll,
   type SkillAbilityCheckContext,
@@ -36,6 +42,7 @@ import {
   difficultyClass,
   type DifficultyClass,
   type ReadonlyNonEmptyArray,
+  type MovementFeet,
 } from "@dnd/shared/types";
 import type { Skill } from "@dnd/surface/surface/types";
 import { isPresentSpawnedCompanionCombatant } from "../spawned-companion-state.ts";
@@ -64,6 +71,7 @@ import {
   type BoundCharacterWeaponAttackActionOption,
   type BoundSupportedAttackActionOption,
   type SupportedAttackActionOption,
+  type StatBlockAttackActionOption,
 } from "../battle-action-options.ts";
 import {
   resourceHasUsesRemaining,
@@ -114,7 +122,10 @@ import {
   HIT_POINT_BUDGET_CONDITION_SHAKE_AWAKE_TARGET_HOLE_ID,
   HIT_POINT_BUDGET_CONDITION_SHAKE_AWAKE_TARGET_HOLE_INSTANCE,
 } from "./battle-runtime-protocol.ts";
-import { escapeSpellRestraintAbilityCheckHoleKey } from "./selected-effect-hole-key.ts";
+import {
+  escapeSpellRestraintAbilityCheckHoleKey,
+  stanchWoundAbilityCheckHoleKey,
+} from "./selected-effect-hole-key.ts";
 import { spellSaveDcForCaster } from "./spell-save-dc.ts";
 import {
   creatureSizeIsLargerThanSelf,
@@ -200,7 +211,7 @@ export interface BattleSkillCheck {
   readonly stateAfterCheck: BattleState;
 }
 
-function skillCheck(
+export function skillCheck(
   state: BattleState,
   actorId: CombatantId,
   check: SkillAbilityCheckContext,
@@ -312,6 +323,29 @@ export function escapeSpellRestraintSkillCheck(
       holeId: holeId(key),
       label: `Escape spell restraint Strength (Athletics) check (DC ${dc ?? 1})`,
       dc: dc ?? difficultyClass(1),
+      ...(input.actorId === input.targetId
+        ? {}
+        : { requiresTableSpatialFact: true }),
+    },
+  );
+}
+
+export function stanchWoundSkillCheck(
+  state: BattleState,
+  wound: WoundActiveEffect,
+  input: { readonly actorId: CombatantId; readonly targetId: CombatantId },
+): BattleSkillCheck {
+  const { ability, skill, dc } = wound.stanchCheck;
+  const key = stanchWoundAbilityCheckHoleKey(wound.effectRef);
+  return skillCheck(
+    state,
+    input.actorId,
+    { ability, skill },
+    {
+      holeInstanceKey: holeInstanceKey(key),
+      holeId: holeId(key),
+      label: `Stanch wound Wisdom (Medicine) check (DC ${dc})`,
+      dc,
       ...(input.actorId === input.targetId
         ? {}
         : { requiresTableSpatialFact: true }),
@@ -445,9 +479,31 @@ export function attackTargetHole(
       ...(weaponAttackIsThrown(attack)
         ? { requiresThrownWeaponLanding: true as const }
         : {}),
+      ...optionalProperty(
+        "straightMovementRiderMinimumFeet",
+        attack.kind === "statBlockAttack"
+          ? statBlockAttackStraightMovementMinimumFeet(attack)
+          : undefined,
+      ),
+      ...optionalProperty(
+        "forcedMovementRider",
+        attack.kind === "statBlockAttack"
+          ? attack.attack.onHit.forcedMovementRider
+          : undefined,
+      ),
     },
     choices: attackTargetChoices(state, actorId, attack),
   };
+}
+
+/** How far a straight move must go to change what the attack's hit does. */
+function statBlockAttackStraightMovementMinimumFeet({
+  attack,
+}: StatBlockAttackActionOption): MovementFeet | undefined {
+  const { straightMovementRider, damage } = attack.onHit;
+  return damage.alternative?.when.kind === "sourceMovedStraightTowardTarget"
+    ? damage.alternative.when.minimumMovementFeet
+    : straightMovementRider?.minimumMovementFeet;
 }
 
 export function ordinaryAttackTargetHole(
@@ -456,10 +512,23 @@ export function ordinaryAttackTargetHole(
   attack: BoundSupportedAttackActionOption,
 ): BattleTargetChoiceHole {
   const hole = attackTargetHole(state, actorId, attack);
+  const targetLimit = hitGrantedAttackTargetLimit(state, actorId, attack);
+  if (targetLimit !== undefined) {
+    return {
+      ...hole,
+      choices: hole.choices.filter((id) => targetLimit.includes(id)),
+    };
+  }
   return ordinaryObjectAttackOptionIsSupported(state, actorId, attack)
     ? {
         ...hole,
-        attack: { ...hole.attack, acceptsObjectTarget: true },
+        attack: {
+          ...hole.attack,
+          acceptsObjectTarget: true,
+          ...(attackRequiresObjectFlammability(attack)
+            ? { requiresObjectFlammability: true as const }
+            : {}),
+        },
       }
     : hole;
 }
@@ -524,9 +593,21 @@ function statBlockAttackSupportsOrdinaryObjectTarget(
     { readonly kind: "statBlockAttack" }
   >,
 ): boolean {
+  const { onHit } = attack.attack;
+  const { alternative } = onHit.damage;
   return (
     attack.traitAttackRollModes === undefined &&
-    attack.attack.onHit.conditionRider === undefined
+    // An object's fact states the Hit Points it has left, not all it had.
+    attack.attack.advantageWhen !== "target_is_missing_hit_points" &&
+    (alternative === undefined ||
+      alternative.when.kind === "sourceIsBloodied") &&
+    [
+      onHit.conditionRider,
+      onHit.straightMovementRider,
+      onHit.grappleRider,
+      onHit.attachRider,
+      onHit.forcedMovementRider,
+    ].every((rider) => rider === undefined)
   );
 }
 
@@ -711,6 +792,9 @@ export function escapeGrappleCheck(
     ability,
     skill,
     endingCondition: "grappled",
+    ...("attackProcedureRef" in link
+      ? optionalProperty("grappleRollMode", link.escapeCheckRollMode)
+      : {}),
     frightenedRollHoleId: ESCAPE_GRAPPLE_OUTCOME_HOLE_ID,
   });
   return {
@@ -738,12 +822,17 @@ export function attackTargetChoices(
   state: BattleState,
   actorId: CombatantId,
   attack: SupportedAttackActionOption,
-): readonly CombatantId[];
-export function attackTargetChoices(
-  state: BattleState,
-  actorId: CombatantId,
 ): readonly CombatantId[] {
-  return combatantIdsOnBattlefield(state).filter((id) => id !== actorId);
+  return combatantIdsOnBattlefield(state).filter(
+    (id) =>
+      id !== actorId &&
+      attackerHoldsLetAttackTarget({
+        state,
+        attackerId: actorId,
+        targetId: id,
+        attack,
+      }),
+  );
 }
 
 export function hiddenSearchTargetChoices(

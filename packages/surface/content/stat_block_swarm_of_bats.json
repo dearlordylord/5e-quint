@@ -24,11 +24,46 @@
     },
     "actions": [
       {
-        "description": "*Melee Attack Roll:* +4, reach 5 ft. *Hit:* 5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied.",
-        "kind": "textOnly",
-        "name": "Bites",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "dex",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 4
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Bites",
+          "onHit": [
+            {
+              "alternative": {
+                "amount": {
+                  "expr": {
+                    "dice": 1,
+                    "dieSize": 4
+                  },
+                  "kind": "fixed",
+                  "static": 2
+                },
+                "when": {
+                  "kind": "source_is_bloodied"
+                }
+              },
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 4
+                },
+                "kind": "fixed",
+                "static": 5
+              },
+              "damageType": "piercing",
+              "kind": "damage_with_alternative"
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

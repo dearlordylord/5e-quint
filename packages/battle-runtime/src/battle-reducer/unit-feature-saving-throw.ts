@@ -1,5 +1,4 @@
-import type { Condition } from "@dnd/shared/game-facts";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type { Condition, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import { optionalProperty } from "../optional-property.ts";
 import type {
   BattleFill,
@@ -33,9 +32,9 @@ export function unitFeatureSingleTargetSavingThrowProjection(input: {
   readonly targetId: CombatantId;
   readonly ability: BattleUnitFeatureSavingThrowOutcomeHole["ability"];
   readonly dc: BattleUnitFeatureSavingThrowOutcomeHole["dc"];
-  readonly against: SavingThrowAgainst;
-  /** The conditions this save avoids, when they change how it is rolled. */
+  /** The conditions a success avoids, for what helps against them. */
   readonly avoidsConditions?: ReadonlyNonEmptyArray<Condition>;
+  readonly against: SavingThrowAgainst;
 }): UnitFeatureSavingThrowProjection {
   return {
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(

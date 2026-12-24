@@ -4,7 +4,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WILD_SHAPE_FORM_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SLOW_ACTIVE_PENALTIES_LIFECYCLE BATTLE.SPELL.SLOW_MULTIATTACK_ATTACK_CAP BATTLE.STAT_BLOCK.BONUS_ACTION_LIFECYCLE BATTLE.STAT_BLOCK.LEGENDARY_ACTION_LIFECYCLE BATTLE.STAT_BLOCK.MULTIATTACK BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
-import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import type {
   CharacterAttackExecutionSelection,
   StatBlockAttackExecutionSelection,
@@ -18,7 +17,6 @@ import type {
   CombatantId,
 } from "../identity.ts";
 import {
-  type BattleCreatureState,
   type BattleState,
   type StatBlockBattleCreatureState,
 } from "../battle-state-execution.ts";
@@ -34,10 +32,8 @@ import {
   type StatBlockProcedureBindingFor,
 } from "../stat-block-execution-state.ts";
 export { statBlockAttackActionOptions } from "../stat-block-execution-state.ts";
-import {
-  activeDruidWildShape,
-  mapActiveDruidWildShapeExecution,
-} from "./druid-wild-shape.ts";
+import { mapActiveDruidWildShapeExecution } from "./druid-wild-shape.ts";
+import { statBlockExecutionForActor } from "./stat-block-execution-for-actor.ts";
 import { combatantHasSaveGatedTurnConstraintAttackCap } from "./save-gated-turn-constraint-turn-resources.ts";
 
 export function statBlockMultiattackDispatchResourceDemandForActor(
@@ -83,14 +79,6 @@ export function statBlockAttackProcedureSection(
   if (execution === undefined) return null;
   const binding = statBlockProcedureBinding(execution, procedureRef);
   return statBlockAttackBindingSection(binding);
-}
-
-export function statBlockExecutionForActor(
-  state: CombatantConditionsBattle,
-  actor: BattleCreatureState | undefined,
-) {
-  if (actor?.origin.kind === "statBlock") return actor.origin.execution;
-  return activeDruidWildShape(state, actor)?.admission.execution;
 }
 
 function statBlockAttackBindingSection(

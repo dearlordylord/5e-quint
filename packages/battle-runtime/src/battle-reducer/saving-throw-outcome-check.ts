@@ -1,7 +1,9 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
 // Checks each saving throw fill against the hole it answers, for the facts
 // that hold for every saving throw route: the cover on its outcomes, the
-// targets that fail or succeed without rolling, and the ruling on line of
-// sight to the effect's source, which only some end-turn saves take.
+// targets that fail or succeed without rolling, whether a failure was by 5 or
+// more, and the ruling on line of sight to the effect's source, which only some
+// end-turn saves take.
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Paralyzed", "Petrified",
 // "Stunned" and "Unconscious": "You automatically fail Strength and Dexterity
 // saving throws."
@@ -16,6 +18,7 @@ import type {
   BattleStrengthOrDexteritySavingThrowChoices,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import { d20TestOutcomeThatStands } from "./d20-test-rolls-that-stand.ts";
 import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import { savingThrowOutcomeCoverIssue } from "./saving-throw-cover.ts";
 
@@ -133,6 +136,51 @@ export function admitStrengthOrDexteritySaveOutcome(input: {
 }
 
 /**
+ * Why an outcome doesn't say, exactly where it matters, whether the roll that
+ * stands failed by 5 or more, or null.
+ */
+export function savingThrowFailureMarginIssue(
+  outcome: BattleSavingThrowOutcome,
+  failureByFiveOrMoreIsWorse: boolean,
+): string | null {
+  const says = outcome.failedByFiveOrMore !== undefined;
+  const mustSay = failureByFiveOrMoreIsWorse && isRolledFailure(outcome);
+  if (says === mustSay) return null;
+  return mustSay
+    ? `${outcome.targetId}'s failed saving throw must say whether it failed by 5 or more.`
+    : `${outcome.targetId}'s saving throw outcome can't say whether it failed by 5 or more: only a failed roll does, where the hole asks for it.`;
+}
+
+/**
+ * Whether a roll failed once its rerolls and added dice are in. A creature that
+ * then chooses to succeed still says its roll's margin: it gives the margin
+ * before it is asked, and keeps it on the fill that carries the choice.
+ */
+function isRolledFailure(outcome: BattleSavingThrowOutcome): boolean {
+  return (
+    outcome.withoutRoll !== true &&
+    (outcome.failedSavingThrowSuccess?.kind === "succeed" ||
+      !d20TestOutcomeThatStands(outcome).succeeded)
+  );
+}
+
+/** The same for every outcome of a fill, as its hole asks. */
+function savingThrowOutcomeFailureMarginIssue(input: {
+  readonly fill: SavingThrowOutcomeFill;
+  readonly hole: SavingThrowOutcomeHole;
+}): string | null {
+  const failureByFiveOrMoreIsWorse =
+    "statBlockAttackHitSave" in input.hole &&
+    input.hole.statBlockAttackHitSave.failureByFiveOrMoreIsWorse === true;
+  return input.fill.value.outcomes.reduce<string | null>(
+    (issue, outcome) =>
+      issue ??
+      savingThrowFailureMarginIssue(outcome, failureByFiveOrMoreIsWorse),
+    null,
+  );
+}
+
+/**
  * Why a saving throw fill lacks the ruling on line of sight to the effect's
  * source that its hole asks for, or brings one it doesn't, or null.
  */
@@ -166,6 +214,7 @@ function savingThrowOutcomeIssue(input: {
     savingThrowOutcomeCoverIssue(input) ??
     savingThrowOutcomeAutomaticFailureIssue(input) ??
     savingThrowOutcomeAutomaticSuccessIssue(input) ??
+    savingThrowOutcomeFailureMarginIssue(input) ??
     savingThrowLineOfSightIssue({ value: input.fill.value, hole: input.hole })
   );
 }

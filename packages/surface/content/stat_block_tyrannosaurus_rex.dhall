@@ -10,19 +10,53 @@ in  { challengeRating = 8
         { cha = 9, con = 19, dex = 10, int = 2, str = 25, wis = 12 }
       , ac.value = { kind = "literal", value = 13 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Multiattack"
-            , description =
-                "The tyrannosaurus makes one Bite attack and one Tail attack."
-            , reason = "unsupported_procedure_family"
+            , procedure =
+                S.multiattack
+                  { name = "Multiattack"
+                  , dispatches =
+                    { first =
+                      { count = { kind = "literal", value = +1 }
+                      , procedureOrdinal = 2
+                      }
+                    , rest =
+                      [ { count = { kind = "literal", value = +1 }
+                        , procedureOrdinal = 3
+                        }
+                      ]
+                    }
+                  }
             }
-        , S.textOnly
+        , S.executable
             { procedureOrdinal = 2
-            , name = "Bite"
-            , description =
-                "*Melee Attack Roll:* +10, reach 10 ft. *Hit:* 33 (4d12 + 7) Piercing damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 17). While Grappled, the target has the Restrained condition and can't be targeted by the tyrannosaurus's Tail."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Bite"
+                  , attackAbility = "str"
+                  , attackBonus = +10
+                  , reachFeet = 10
+                  , onHit =
+                    { first =
+                        S.damage
+                          { damageType = "piercing"
+                          , dice = 4
+                          , dieSize = 12
+                          , flat = Some +7
+                          , static = 33
+                          }
+                    , rest =
+                      [ S.grappleTarget
+                          (   S.defaultGrappleTarget
+                          //  { escapeDc = 17
+                              , maxCreatureSize = Some "large"
+                              , conditionWhileGrappled = Some "restrained"
+                              , barredProcedureOrdinal = Some 3
+                              }
+                          )
+                      ]
+                    }
+                  }
             }
         , S.executable
             { procedureOrdinal = 3

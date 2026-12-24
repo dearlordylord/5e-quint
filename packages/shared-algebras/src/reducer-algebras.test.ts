@@ -150,6 +150,14 @@ const monkFocusFlurryOfBlowsActionResource = {
   sourceOwnerId,
   sourceProcedureRef: unitActionProcedureRef,
 } as const satisfies RuntimeActionResource;
+const statBlockHitGrantedAttackActionResource = {
+  kind: "action",
+  source: "statBlockHitGrantedAttack",
+  sourceOwnerId,
+  sourceProcedureRef: statBlockAttackProcedureRef,
+  attackProcedureRef: statBlockAttackProcedureRef,
+  targetId: sourceOwnerId,
+} as const satisfies RuntimeActionResource;
 const actionResourceConsumptionCases = [
   {
     resource: turnActionResource,
@@ -173,6 +181,10 @@ const actionResourceConsumptionCases = [
   },
   {
     resource: monkFocusFlurryOfBlowsActionResource,
+    takesAction: false,
+  },
+  {
+    resource: statBlockHitGrantedAttackActionResource,
     takesAction: false,
   },
 ] as const satisfies ReadonlyArray<{
@@ -376,6 +388,15 @@ describe("action-economy-algebra", () => {
       actionResourceAllowsAdditionalAttacks(
         monkFocusFlurryOfBlowsActionResource,
       ),
+    ).toBe(false);
+    expect(
+      actionResourceAllowsAdditionalAttacks(
+        statBlockHitGrantedAttackActionResource,
+      ),
+    ).toBe(false);
+    // Only its own attack against its own target spends it.
+    expect(
+      actionResourceAllows(statBlockHitGrantedAttackActionResource, "attack"),
     ).toBe(false);
     expect(
       actionResourceAllows(statBlockMultiattackActionResource, "attack"),

@@ -24,11 +24,53 @@
     },
     "actions": [
       {
-        "description": "Melee Attack Roll: +4, reach 5 ft. Hit: 20 (4d8 + 2) Necrotic damage, or 11 (2d8 + 2) Necrotic damage if the swarm is Bloodied. If the target is a Medium or smaller creature, it has the Prone condition.",
-        "kind": "textOnly",
-        "name": "Swarm of Grasping Hands",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 4
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Swarm of Grasping Hands",
+          "onHit": [
+            {
+              "alternative": {
+                "amount": {
+                  "expr": {
+                    "dice": 2,
+                    "dieSize": 8,
+                    "flat": 2
+                  },
+                  "kind": "fixed",
+                  "static": 11
+                },
+                "when": {
+                  "kind": "source_is_bloodied"
+                }
+              },
+              "amount": {
+                "expr": {
+                  "dice": 4,
+                  "dieSize": 8,
+                  "flat": 2
+                },
+                "kind": "fixed",
+                "static": 20
+              },
+              "damageType": "necrotic",
+              "kind": "damage_with_alternative"
+            },
+            {
+              "condition": "prone",
+              "kind": "apply_condition_if_target_size_at_most",
+              "maxCreatureSize": "medium"
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

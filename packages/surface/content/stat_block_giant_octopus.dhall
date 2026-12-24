@@ -10,12 +10,34 @@ in  { challengeRating = 1
         { cha = 4, con = 13, dex = 13, int = 5, str = 17, wis = 10 }
       , ac.value = { kind = "literal", value = 11 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Tentacles"
-            , description =
-                "*Melee Attack Roll:* +5, reach 10 ft. *Hit:* 10 (2d6 + 3) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 13) from all eight tentacles. While Grappled, the target has the Restrained condition."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Tentacles"
+                  , attackAbility = "str"
+                  , attackBonus = +5
+                  , reachFeet = 10
+                  , onHit =
+                    { first =
+                        S.damage
+                          { damageType = "bludgeoning"
+                          , dice = 2
+                          , dieSize = 6
+                          , flat = Some +3
+                          , static = 10
+                          }
+                    , rest =
+                      [ S.grappleTarget
+                          (   S.defaultGrappleTarget
+                          //  { escapeDc = 13
+                              , maxCreatureSize = Some "medium"
+                              , conditionWhileGrappled = Some "restrained"
+                              }
+                          )
+                      ]
+                    }
+                  }
             }
         ]
       , alignment = "unaligned"

@@ -11,12 +11,26 @@ in  { challengeRating = 0.5
         { str = 7, dex = 15, con = 12, int = 8, wis = 11, cha = 10 }
       , ac.value = { kind = "literal", value = 14 }
       , actions =
-        [ T.textOnly
+        [ T.executable
             { procedureOrdinal = 1
-            , name = "Touch"
-            , description =
-                "Melee Attack Roll: +4, reach 5 ft. Hit: 7 (2d4 + 2) Fire damage. If the target is a creature or a flammable object that isn't being worn or carried, it starts burning."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                T.meleeAttack
+                  { name = "Touch"
+                  , attackAbility = "dex"
+                  , attackBonus = +4
+                  , reachFeet = 5
+                  , onHit =
+                      { first =
+                          T.damage
+                            { damageType = "fire"
+                            , dice = 2
+                            , dieSize = 4
+                            , flat = Some +2
+                            , static = 7
+                            }
+                      , rest = [ T.startBurningUnlessWornOrCarried ]
+                      }
+                  }
             }
         ]
       , bonusActions =

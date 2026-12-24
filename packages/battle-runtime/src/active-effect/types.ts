@@ -38,11 +38,13 @@ import type {
   AttackBonus,
   Condition,
   DamageDieSize,
+  DifficultyClass,
   MovementFeet,
   ReadonlyNonEmptyArray,
   Round as RoundType,
 } from "@dnd/shared/types";
 import type { GlyphStoredSpellRelease } from "../procedure-execution/glyph-stored-spell.ts";
+import type { StatBlockAttachedSourceAttackLimit } from "@dnd/surface/surface/stat-block-types";
 import type {
   Ability,
   CreatureSense,
@@ -90,7 +92,12 @@ import type {
 } from "../identity.ts";
 import type { BattleSpellEffectLevel } from "../procedure-execution/spell-effect-level.ts";
 import type { SourcedSpellWeaponAttackOverrideTemplate as SpellWeaponAttackOverrideEffect } from "../procedure-execution/weapon-attack-override.ts";
-import type { BattleActiveEffectExpiration } from "./expiration.ts";
+import type {
+  BattleActiveEffectExpiration,
+  BattleAttachmentActiveEffectExpiration,
+  BattleGrappleActiveEffectExpiration,
+  BattleFireActiveEffectExpiration,
+} from "./expiration.ts";
 
 export type {
   BattleActiveEffectExpiration,
@@ -237,12 +244,13 @@ export type SpellTurnStartDamage = {
   readonly damageType: DamageType;
 };
 /**
- * A spell condition's damage at the start of each of the creature's turns
- * (Ensnaring Strike's), with the turn its spell was cast on: with the
- * effect's procedure, the casting each roll belongs to.
+ * A condition effect's damage at the start of each of the creature's turns: a
+ * spell's (Ensnaring Strike's), with the turn it was cast on, which with the
+ * effect's procedure is the casting each roll belongs to; or, with no casting,
+ * a monster attack's (the Pit Fiend's Bite).
  */
-export type SpellConditionTurnStartDamage = SpellTurnStartDamage & {
-  readonly castOn: BattleTurnAnchor;
+export type ConditionTurnStartDamage = SpellTurnStartDamage & {
+  readonly castOn: BattleTurnAnchor | null;
 };
 export type SpellTurnEndDamage = {
   readonly expr: DiceExpr;
@@ -518,6 +526,26 @@ export type ConditionEffectFollowUpSave = {
   readonly save: SpellConditionRepeatSave;
   readonly failedSaveConditions: ReadonlyNonEmptyArray<Condition>;
 };
+/**
+ * A condition effect that lasts until one save the creature repeats: a success
+ * ends it, and a failure makes it give other conditions for a time of their
+ * own (the Cockatrice's Petrifying Bite).
+ */
+export type ConditionEffectFollowUpSaveEnd = {
+  readonly kind: "followUpSave";
+  readonly followUpSave: ConditionEffectFollowUpSave;
+  readonly failedSaveDurationTicks: ElapsedTimeTicks;
+};
+/**
+ * A condition effect that gives its second condition only while its first
+ * affects the creature, and until the creature takes any damage: "While
+ * Poisoned, the target has the Unconscious condition, which ends early if the
+ * target takes any damage" (the Homunculus's Bite). The first stays until the
+ * effect expires.
+ */
+export type ConditionEffectDependentConditionEnd = {
+  readonly kind: "dependentConditionEndsOnDamage";
+};
 /** A condition effect that ends when the creature takes an action to end it. */
 export type ConditionEffectTargetActionEnd = { readonly kind: "targetAction" };
 /** A condition effect the creature can save against again when a rule offers it. */
@@ -592,6 +620,8 @@ export type ConditionEffectEnd =
   | ConditionEffectAnyDamageEnd
   | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
   | ConditionEffectShakeEnd
+  | ConditionEffectFollowUpSaveEnd
+  | ConditionEffectDependentConditionEnd
   | ConditionEffectTargetActionEnd
   | ConditionEffectRepeatSaveEnd
   | ConditionEffectEndTurnSaveEnd
@@ -636,7 +666,7 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
      */
     readonly magical?: true;
     /** Damage the creature takes at the start of each of its turns. */
-    readonly turnStartDamage: SpellConditionTurnStartDamage | null;
+    readonly turnStartDamage: ConditionTurnStartDamage | null;
     /** Limits what the creature can do on its turns. */
     readonly turnRestriction:
       | null
@@ -652,6 +682,8 @@ type ConditionActiveEffectFields = BattleActiveEffectSource &
       | DashAwayFromSourceTurnRestriction;
     /** The linked Incapacitated and Speed 0 consequences of Charmed. */
     readonly speed: null | { readonly kind: "zeroWhileCharmed" };
+    /** "While Poisoned, the target can't regain Hit Points." */
+    readonly preventsHitPointRegain?: true;
     readonly transport?: SpellDemiplaneTransport;
   };
 
@@ -686,10 +718,16 @@ export type ConditionActiveEffect = ConditionActiveEffectFields &
           | ConditionEffectAnyDamageEnd
           | ConditionEffectAnyDamageOrSourceIncapacitatedOrDeadEnd
           | ConditionEffectShakeEnd
+          | ConditionEffectFollowUpSaveEnd
           | ConditionEffectEndTurnSaveEnd
           | ConditionEffectDamageSaveEnd
           | ConditionEffectCountedEndTurnSaveEnd
           | ConditionEffectDirectedMoveSaveEnd;
+        readonly expiresAt: BattleActiveEffectExpiration;
+      }
+    | {
+        readonly conditions: readonly [first: Condition, dependent: Condition];
+        readonly end: ConditionEffectDependentConditionEnd;
         readonly expiresAt: BattleActiveEffectExpiration;
       }
     | DirectConditionSpellActiveEffectShape
@@ -714,6 +752,106 @@ export type ConditionActiveEffectEndingBy<
       : never
     : never
   : never;
+
+/** Which wound it is: a creature has at most one of each kind. */
+export type WoundKind = "infernal";
+
+/** What an open wound does, and the check that closes it. */
+export type WoundFacts = {
+  readonly woundKind: WoundKind;
+  /** The Hit Points the creature loses at the start of each of its turns. */
+  readonly turnStartHitPointLoss: DiceExpr;
+  /** The check of an action to stanch it. */
+  readonly stanchCheck: {
+    readonly ability: "wis";
+    readonly skill: "medicine";
+    readonly dc: DifficultyClass;
+  };
+};
+
+/**
+ * A wound that a monster's attack leaves (the Bearded Devil's Infernal
+ * Glaive). It closes after its duration, when a spell restores Hit Points to
+ * the creature, or when a creature stanches it.
+ */
+export type WoundActiveEffect = BattleActiveEffectSource &
+  BattleReplayAddressableEffect &
+  WoundFacts & {
+    readonly kind: "wound";
+    readonly expiresAt: Extract<
+      BattleActiveEffectExpiration,
+      { readonly kind: "duration" }
+    >;
+  };
+
+/**
+ * The Burning hazard on a creature, whose damage is the hazard's own
+ * (`BURNING_TURN_START_DAMAGE`). No turn or duration ends it: a creature
+ * extinguishes the fire on itself, or the table rules that it goes out.
+ */
+export type BurningActiveEffect = BattleActiveEffectSource &
+  BattleReplayAddressableEffect & {
+    readonly kind: "burning";
+    readonly expiresAt: BattleFireActiveEffectExpiration;
+  };
+
+/** What an attached monster does to the creature it is on, and what frees it. */
+export type AttachmentFacts = {
+  readonly sourceAttacks: StatBlockAttachedSourceAttackLimit;
+  /** What the creature has while the monster is attached (the Cloaker). */
+  readonly targetCondition?: AttachmentCondition;
+  /** Taken at the start of each of the attached monster's turns (the Stirge). */
+  readonly turnStartDamage?: SpellTurnStartDamage;
+  readonly halvesDamageAndTargetTakesTheSame?: true;
+  /** The attached monster's Speed is 0, and it moves with the creature. */
+  readonly sourceMovesOnlyWithTarget?: true;
+  readonly detach: {
+    readonly sourceMovementFeet: MovementFeet;
+    readonly actionBy: "target" | "target_or_creature_within_5_feet";
+    /** The check of the action to detach it; without one it always works. */
+    readonly check?: {
+      readonly ability: "str";
+      readonly skill: "athletics";
+      readonly dc: DifficultyClass;
+    };
+  };
+};
+
+export type AttachmentCondition = "blinded";
+
+/**
+ * A monster attached to the creature that has this effect, which its attack's
+ * hit leaves (the Stirge's Proboscis). `sourceCombatantId` is the monster.
+ */
+export type AttachedMonsterActiveEffect = BattleActiveEffectSource &
+  BattleReplayAddressableEffect &
+  AttachmentFacts & {
+    readonly kind: "attachedMonster";
+    /** The Darkmantle covers the creature, which can't see or breathe. */
+    readonly covering?: MonsterCovering;
+    readonly expiresAt: BattleAttachmentActiveEffectExpiration;
+  };
+
+/** What a monster that covers a creature gives it, besides suffocation. */
+export type MonsterCovering = {
+  readonly condition: AttachmentCondition;
+  /** The levels suffocating has given it, which it loses once uncovered. */
+  readonly exhaustionLevelsGained: number;
+};
+
+/**
+ * An Animated Rug smothering the creature that has this effect, for as long as
+ * its grapple holds: "the rug halves the damage it takes (round down), and the
+ * target takes the same amount of damage". `sourceCombatantId` is the rug.
+ */
+export type SmotheringGrappleActiveEffect = BattleActiveEffectSource &
+  BattleReplayAddressableEffect & {
+    readonly kind: "smotheringGrapple";
+    readonly covering: MonsterCovering;
+    /** Taken at the start of each of the creature's own turns. */
+    readonly turnStartDamage: SpellTurnStartDamage;
+    readonly expiresAt: BattleGrappleActiveEffectExpiration;
+  };
 
 export type BattleActiveEffect = (
   | (BattleUnitFeatureEffectBase & {
@@ -820,6 +958,10 @@ export type BattleActiveEffect = (
           }
       ))
   | ConditionActiveEffect
+  | WoundActiveEffect
+  | BurningActiveEffect
+  | AttachedMonsterActiveEffect
+  | SmotheringGrappleActiveEffect
   | (BattleSpellEffectBase & {
       readonly kind: "abilityD20TestRollModeEndTurnSave";
       readonly ability: Ability;
@@ -1080,6 +1222,13 @@ export type BattleActiveEffect = (
   | ((BattleSpellEffectBase | BattleUnitFeatureEffectBase) & {
       readonly kind: "opportunityAttackDenied";
       readonly expiresAt: BattleActiveEffectExpiration;
+    })
+  | (BattleUnitFeatureEffectBase & {
+      readonly kind: "reactionsDenied";
+      readonly expiresAt: Extract<
+        BattleActiveEffectExpiration,
+        { readonly kind: "startOfTurn" }
+      >;
     })
   | ((BattleSpellEffectBase | BattleUnitFeatureEffectBase) & {
       readonly kind: "nextAttackRollBySelf";
@@ -1462,6 +1611,7 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "nextAttackRollBySelf",
   "vexNextAttackRoll",
   "opportunityAttackDenied",
+  "reactionsDenied",
   "paladinSacredWeapon",
   "possession",
   "targetingSaveInterdiction",
@@ -1504,6 +1654,10 @@ export const BATTLE_ACTIVE_EFFECT_KINDS = [
   "turnStartTemporaryHitPoints",
   "linkedDefenseResistanceDamageShare",
   "persistentAreaSaveConditionEscape",
+  "wound",
+  "burning",
+  "attachedMonster",
+  "smotheringGrapple",
 ] as const satisfies readonly BattleActiveEffect["kind"][];
 
 type MissingBattleActiveEffectKind = Exclude<

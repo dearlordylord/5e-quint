@@ -91,7 +91,10 @@ import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
 import { BattleCreatureDisplayNameSchema } from "../battle-creature-display-name.ts";
 import { EFFECT_OCCURRENCE_SOURCE_KINDS } from "../effect-occurrence-source-vocabulary.ts";
 import { isUnitFeatureProcedureOwner } from "../unit-procedure-kind.ts";
-import { BATTLE_ACTIVE_EFFECT_KINDS } from "../active-effect/types.ts";
+import {
+  BATTLE_ACTIVE_EFFECT_KINDS,
+  type BattleActiveEffect,
+} from "../active-effect/types.ts";
 import type { Ability, DamageType, Skill } from "@dnd/surface/surface/types";
 import {
   CreatureAttackRollMechanicsSchema,
@@ -124,6 +127,7 @@ import {
 import { Match, Schema, type Brand } from "effect";
 import { SpellExecutionFactsSchema } from "./spell-execution-facts-codec.ts";
 import { battleActiveEffectOccurrenceSpatialClass } from "./creature-state-execution.ts";
+import { grantedAttackProcedureRef } from "./stat-block-hit-granted-attack.ts";
 import {
   actionResourceCollectionOwnershipActivityAndUniquenessAreValid,
   statBlockMultiattackContinuationActionResourcesAreValid,
@@ -137,6 +141,9 @@ import {
 import { SUPPORTED_STAT_BLOCK_BONUS_ACTION_STANDARD_ACTIONS } from "./battle-runtime-protocol.ts";
 import {
   escapeSpellRestraintAbilityCheckHoleKey,
+  detachMonsterAbilityCheckHoleKey,
+  detachMonsterReachFactsHoleKey,
+  stanchWoundAbilityCheckHoleKey,
   grantedAreaSaveDamageActionHoleKey,
 } from "./selected-effect-hole-key.ts";
 import {
@@ -256,6 +263,7 @@ import {
   PositiveIntegerSchema,
   MechanicalSupportedAttackActionOptionSchema,
   SpellSlotLevel,
+  StatBlockAttackForcedMovementRiderSchema,
   SupportedAttackActionOptionSchema,
 } from "./codec-building-blocks.ts";
 import { BattleSpellEffectLevel } from "./spells-effective-level.ts";
@@ -282,6 +290,7 @@ import type {
   BattleCreatureSnapshot,
   BattleFill,
   BattleHole,
+  BattleSpellTurnStartDamageRollHole,
   BattleOrdinaryHole,
   BattlePresentedCreatureSnapshot,
   BattlePresentedSnapshot,
@@ -690,6 +699,15 @@ const BattleImmediateAreaPushDispositionSchema = Schema.Union([
     provokesOpportunityAttacks: Schema.Literal(false),
   }),
 ]);
+const BattleForcedMovementDispositionSchema = Schema.Union([
+  ...BattleImmediateAreaPushDispositionSchema.members,
+  Schema.Struct({
+    kind: Schema.Literal("pulled"),
+    distanceFeet: MovementFeet,
+    destinationId: BattleTablePositionId,
+    provokesOpportunityAttacks: Schema.Literal(false),
+  }),
+]);
 const BattleDirectionalPersistentAreaPushDispositionSchema =
   BattleImmediateAreaPushDispositionSchema;
 
@@ -875,6 +893,12 @@ const BattleObjectIgnitionDispositionSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("wornOrCarried") }),
 ]);
 
+const BattleObjectFlammabilitySchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("notFlammable") }),
+  Schema.Struct({ kind: Schema.Literal("flammableUnattended") }),
+  Schema.Struct({ kind: Schema.Literal("flammableWornOrCarried") }),
+]);
+
 const BattleAttackObjectTargetSpatialFactSchema = Schema.Struct({
   kind: Schema.Literal("attackObjectTarget"),
   actorId: CombatantId,
@@ -891,6 +915,7 @@ const BattleAttackObjectTargetSpatialFactSchema = Schema.Struct({
   cover: Schema.Literals(COVER_TYPES),
   armorClass: BattleArmorClassSchema,
   damageDisposition: BattleObjectDamageDispositionSchema,
+  flammability: Schema.optionalKey(BattleObjectFlammabilitySchema),
 });
 type BattleAttackObjectTargetSpatialFactEncoded = Schema.Codec.Encoded<
   typeof BattleAttackObjectTargetSpatialFactSchema
@@ -1374,6 +1399,16 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetId: CombatantId,
   }),
   Schema.Struct({
+    kind: Schema.Literal("monsterDetacherWithin5Feet"),
+    actorId: CombatantId,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("woundStancherWithin5Feet"),
+    actorId: CombatantId,
+    targetId: CombatantId,
+  }),
+  Schema.Struct({
     kind: Schema.Literal("stagedConditionShakeAwakeActorWithin5Feet"),
     actorId: CombatantId,
     targetId: CombatantId,
@@ -1388,6 +1423,18 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     attackerId: CombatantId,
     targetId: CombatantId,
     allyId: CombatantId,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("attackerMovedStraightTowardTarget"),
+    attackerId: CombatantId,
+    targetId: CombatantId,
+    movedFeet: MovementFeet,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("attackForcedMovement"),
+    attackerId: CombatantId,
+    targetId: CombatantId,
+    disposition: BattleForcedMovementDispositionSchema,
   }),
   Schema.Struct({
     kind: Schema.Literal("hordeBreakerSecondTargetEligible"),
@@ -1597,20 +1644,7 @@ export const BattleDroppedObjectOutcomeSchema = Schema.Struct({
 
 export const BattleShovePushOutcomeSchema = Schema.Struct({
   targetId: CombatantId,
-  disposition: Schema.Union([
-    Schema.Struct({
-      kind: Schema.Literal("pushed"),
-      distanceFeet: MovementFeet,
-      destinationId: BattleTablePositionId,
-      provokesOpportunityAttacks: Schema.Literal(false),
-    }),
-    Schema.Struct({
-      kind: Schema.Literal("blocked"),
-      distanceFeet: MovementFeet,
-      reason: Schema.Literals(["blocked", "noLegalDestination"]),
-      provokesOpportunityAttacks: Schema.Literal(false),
-    }),
-  ]),
+  disposition: BattleForcedMovementDispositionSchema,
 });
 
 const BattleSavingThrowRollModeProjectionSchema = Schema.Struct({
@@ -1860,9 +1894,24 @@ const BattleSpellTurnStartDamageSourceSchema = Schema.Struct({
       ability: AbilitySchema,
       dc: DcSourceSchema,
     }),
+    Schema.Struct({ kind: Schema.Literal("burning") }),
+    Schema.Struct({ kind: Schema.Literal("attachedMonster") }),
+    Schema.Struct({ kind: Schema.Literal("smotheringGrapple") }),
   ]),
   damage: SpellTurnDamageSchema,
 });
+
+/** The effect each start-of-turn damage roll comes from, by what sets it off. */
+const SPELL_TURN_START_DAMAGE_EFFECT_KINDS = {
+  condition: "condition",
+  saveToEnd: "spellTurnStartDamageAndSave",
+  burning: "burning",
+  attachedMonster: "attachedMonster",
+  smotheringGrapple: "smotheringGrapple",
+} as const satisfies Record<
+  BattleSpellTurnStartDamageRollHole["spellTurnStartDamage"]["trigger"]["kind"],
+  BattleActiveEffect["kind"]
+>;
 
 const BattleSpellTurnEndDamageSourceSchema = Schema.Struct({
   ...BattleProcedureSourceSchema,
@@ -3430,7 +3479,12 @@ const BattleHolePayloadMembers = [
       Schema.Struct({
         ...BattleAttackTargetRequestFields,
         acceptsObjectTarget: Schema.optionalKey(Schema.Literal(true)),
+        requiresObjectFlammability: Schema.optionalKey(Schema.Literal(true)),
         requiresThrownWeaponLanding: Schema.optionalKey(Schema.Literal(true)),
+        straightMovementRiderMinimumFeet: Schema.optionalKey(MovementFeet),
+        forcedMovementRider: Schema.optionalKey(
+          StatBlockAttackForcedMovementRiderSchema,
+        ),
       }),
     ),
   }),
@@ -3448,6 +3502,16 @@ const BattleHolePayloadMembers = [
       actorId: CombatantId,
       sourceProcedureRef: BattleProcedureExecutionRef,
       size: Schema.Literals(SIZES),
+    }),
+    requiresTableSpatialFact: Schema.Literal(true),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("targetSpatialFacts"),
+    attachedMonsterReachRequest: Schema.Struct({
+      kind: Schema.Literal("monsterDetacherWithin5Feet"),
+      actorId: CombatantId,
+      targetId: CombatantId,
     }),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
@@ -3991,6 +4055,15 @@ const BattleHolePayloadMembers = [
     },
     SpellDamageRollWithCursesHoleOptionsFields,
   ),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("rolledDice"),
+    woundHitPointLoss: Schema.Struct({
+      ...BattleProcedureSourceSchema,
+      effectRef: BattleEffectExecutionRef,
+      expr: DiceExprSchema,
+    }),
+  }),
   pairedBattleHoleMemberWithFields(
     {
       ...BattleHoleBaseFieldsSchema,
@@ -4663,6 +4736,32 @@ const BattleHolePayloadMembers = [
       ...BattleSpellSavingThrowOutcomeHoleFieldsSchema,
       outcomeTargeting: Schema.Literal("area"),
       areaInput: BattleSpellAreaInputRequestSchema,
+    },
+    SavingThrowAfterRollHoleOptionsFields,
+  ),
+  pairedBattleHoleMemberWithFields(
+    {
+      ...BattleHoleBaseFieldsSchema,
+      kind: Schema.Literal("savingThrowOutcome"),
+      statBlockAttackHitSave: Schema.Struct({
+        ...BattleExecutionSourceSchema,
+        elvesAreUnaffected: Schema.optionalKey(Schema.Literal(true)),
+        failureByFiveOrMoreIsWorse: Schema.optionalKey(Schema.Literal(true)),
+      }),
+      ability: AbilitySchema,
+      dc: DcSourceSchema,
+      targetIds: Schema.Array(CombatantId),
+      targetRollModes: Schema.Array(BattleSavingThrowRollModeProjectionSchema),
+      targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
+      targetAutomaticFailures: Schema.Array(
+        BattleSavingThrowAutomaticFailureProjectionSchema,
+      ),
+      targetAutomaticSuccesses: Schema.optionalKey(
+        Schema.NonEmptyArray(CombatantId),
+      ),
+      relationshipFactRequest: Schema.optionalKey(
+        BattleSavingThrowRelationshipFactRequestSchema,
+      ),
     },
     SavingThrowAfterRollHoleOptionsFields,
   ),
@@ -5362,11 +5461,13 @@ const BattleSavingThrowOutcomeSchema = Schema.Union([
     targetId: CombatantId,
     ...BattleD20TestRolledOutcomeFields,
     cover: Schema.optionalKey(Schema.Literals(BONUS_COVER_TYPES)),
+    failedByFiveOrMore: Schema.optionalKey(Schema.Boolean),
   }),
   Schema.Struct({
     targetId: CombatantId,
     ...BattleD20TestWithoutRollOutcomeFields,
     cover: Schema.optionalKey(Schema.Never),
+    failedByFiveOrMore: Schema.optionalKey(Schema.Never),
   }),
 ]);
 
@@ -6681,7 +6782,10 @@ type BattleFillEncoded =
         >;
       };
       readonly spatialFacts?: readonly {
-        readonly kind: "spellRestraintEscapeActorWithinTargetReach";
+        readonly kind:
+          | "spellRestraintEscapeActorWithinTargetReach"
+          | "woundStancherWithin5Feet"
+          | "monsterDetacherWithin5Feet";
         readonly actorId: string;
         readonly targetId: string;
       }[];
@@ -7672,7 +7776,10 @@ export const BattleFillSchema: Schema.Codec<
           area: Schema.optionalKey(Schema.Never),
           outcomes: Schema.Array(BattleSavingThrowOutcomeSchema),
           openHandTechniquePush: Schema.optionalKey(
-            BattleShovePushOutcomeSchema,
+            Schema.Struct({
+              targetId: CombatantId,
+              disposition: BattleImmediateAreaPushDispositionSchema,
+            }),
           ),
           lineOfSightToSource: Schema.optionalKey(Schema.Never),
         }),
@@ -7996,7 +8103,11 @@ export const BattleFillSchema: Schema.Codec<
       spatialFacts: Schema.optionalKey(
         Schema.Array(
           Schema.Struct({
-            kind: Schema.Literal("spellRestraintEscapeActorWithinTargetReach"),
+            kind: Schema.Literals([
+              "spellRestraintEscapeActorWithinTargetReach",
+              "woundStancherWithin5Feet",
+              "monsterDetacherWithin5Feet",
+            ]),
             actorId: CombatantId,
             targetId: CombatantId,
           }),
@@ -8231,6 +8342,14 @@ export const RuntimeActionResourceSchema = Schema.Union([
     source: Schema.Literal("monkFocusFlurryOfBlows"),
     sourceOwnerId: CreatureId,
     sourceProcedureRef: BattleProcedureExecutionRef,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("action"),
+    source: Schema.Literal("statBlockHitGrantedAttack"),
+    sourceOwnerId: CreatureId,
+    sourceProcedureRef: BattleStatBlockProcedureExecutionRef,
+    attackProcedureRef: BattleStatBlockProcedureExecutionRef,
+    targetId: CreatureId,
   }),
 ]);
 
@@ -10432,6 +10551,7 @@ function serializedBattleHoleExecutionReferences(
         { turnConstraintEndTurnSave: Match.any },
         { abilityD20TestRollModeEndTurnSave: Match.any },
         { protectionRelevantEffectSave: Match.any },
+        { statBlockAttackHitSave: Match.any },
         (hole) =>
           Match.value(hole).pipe(
             Match.when({ objectContactSave: Match.any }, (matched) =>
@@ -10480,6 +10600,9 @@ function serializedBattleHoleExecutionReferences(
             ),
             Match.when({ turnConstraintEndTurnSave: Match.any }, (matched) =>
               procedureSource(matched.turnConstraintEndTurnSave),
+            ),
+            Match.when({ statBlockAttackHitSave: Match.any }, (matched) =>
+              procedureSource(matched.statBlockAttackHitSave),
             ),
             Match.when(
               { abilityD20TestRollModeEndTurnSave: Match.any },
@@ -10721,7 +10844,11 @@ function serializedBattleHoleExecutionReferences(
       Match.when({ spellTurnStartDamage: Match.any }, (hole) => [
         ...activeOccurrenceSource(
           hole.spellTurnStartDamage,
-          activeEffect("spellTurnStartDamageAndSave"),
+          activeEffect(
+            SPELL_TURN_START_DAMAGE_EFFECT_KINDS[
+              hole.spellTurnStartDamage.trigger.kind
+            ],
+          ),
         ),
         ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
       ]),
@@ -10738,6 +10865,9 @@ function serializedBattleHoleExecutionReferences(
           hole.rolledTurnBehavior,
           activeEffect("rolledTurnBehavior"),
         ),
+      ),
+      Match.when({ woundHitPointLoss: Match.any }, (hole) =>
+        activeOccurrenceSource(hole.woundHitPointLoss, activeEffect("wound")),
       ),
       Match.when({ movableZone: Match.any }, (hole) => [
         ...procedureSource(hole.movableZone),
@@ -10858,6 +10988,7 @@ function serializedBattleHoleExecutionReferences(
               hole.sizeChangeSpaceRequest.actorId,
             ),
           ]),
+          Match.when({ attachedMonsterReachRequest: Match.any }, () => []),
           Match.when({ meleeAttackerDistanceRequest: Match.any }, () => []),
           Match.when({ linkedEffectSeparation: Match.any }, (hole) => [
             source(
@@ -11256,6 +11387,9 @@ function serializedRuntimeCommandReferencePolicy(
       creatureTypeProtectionPossessionAttempt: actorOwned,
       endPersistentAreaSaveDamageForEnvironment: actorOwned,
       endPersistentAreaTraitForEnvironment: actorOwned,
+      endBurningForEnvironment: actorOwned,
+      detachFromCreature: actorOwned,
+      endAttachment: actorOwned,
       grantedAreaSaveDamageAction: actorOwned,
       endConcentration: actorOwned,
       endOngoingFeature: actorOwned,
@@ -11972,6 +12106,26 @@ function serializedSubjectHolesMatchSelectedOccurrence(
   );
 }
 
+function isOnlyAbilityCheckHole(
+  holes: readonly EncodedBattleHole[],
+  key: string,
+): boolean {
+  return isOnlyHoleOfKind("abilityCheck", holes, key);
+}
+
+function isOnlyHoleOfKind(
+  kind: EncodedBattleHole["kind"],
+  holes: readonly EncodedBattleHole[],
+  key: string,
+): boolean {
+  return (
+    holes.length === 1 &&
+    holes[0]?.kind === kind &&
+    holes[0].holeId === holeId(key) &&
+    holes[0].holeInstanceKey === holeInstanceKey(key)
+  );
+}
+
 function selectedOccurrenceSubjectAllowsReferenceFreeHoles(
   subject: EncodedBattleSubject,
   holes: readonly EncodedBattleHole[],
@@ -11980,15 +12134,31 @@ function selectedOccurrenceSubjectAllowsReferenceFreeHoles(
     | undefined = undefined,
 ): boolean {
   return Match.value(subject).pipe(
-    Match.when({ tag: "action", action: "escapeSpellRestraint" }, (escape) => {
-      const key = escapeSpellRestraintAbilityCheckHoleKey(escape.effectRef);
-      return (
-        holes.length === 1 &&
-        holes[0]?.kind === "abilityCheck" &&
-        holes[0].holeId === holeId(key) &&
-        holes[0].holeInstanceKey === holeInstanceKey(key)
-      );
-    }),
+    Match.when({ tag: "action", action: "escapeSpellRestraint" }, (escape) =>
+      isOnlyAbilityCheckHole(
+        holes,
+        escapeSpellRestraintAbilityCheckHoleKey(escape.effectRef),
+      ),
+    ),
+    Match.when({ tag: "action", action: "stanchWound" }, (stanch) =>
+      isOnlyAbilityCheckHole(
+        holes,
+        stanchWoundAbilityCheckHoleKey(stanch.effectRef),
+      ),
+    ),
+    Match.when(
+      { tag: "action", action: "detachCreature" },
+      (detach) =>
+        isOnlyAbilityCheckHole(
+          holes,
+          detachMonsterAbilityCheckHoleKey(detach.effectRef),
+        ) ||
+        isOnlyHoleOfKind(
+          "targetSpatialFacts",
+          holes,
+          detachMonsterReachFactsHoleKey(detach.effectRef),
+        ),
+    ),
     Match.when(
       { tag: "runtimeCommand", command: "grantedAreaSaveDamageAction" },
       (exhale) => {
@@ -12091,6 +12261,8 @@ function selectedOccurrenceSubjectRequiresNoOccurrenceHole(
       { tag: "bonusActionStandardAction" },
       (value) => value.sourceEffectRef !== undefined,
     ),
+    // The Stirge comes off without a check, and its target is always in reach.
+    Match.when({ tag: "action", action: "detachCreature" }, () => true),
     Match.when(
       { tag: "runtimeCommand", command: "executeDirectedMove" },
       ({ route }) => route === "nowhereToGo",
@@ -12107,6 +12279,8 @@ function selectedOccurrenceSubjectRequiresNoOccurrenceHole(
         ),
         Match.when("persistentAreaSaveDamageExit", () => true),
         Match.when("linkedDefenseResistanceDamageShareSeparation", () => true),
+        Match.when("detachFromCreature", () => true),
+        Match.when("endAttachment", () => true),
         Match.orElse(() => false),
       ),
     ),
@@ -12657,6 +12831,33 @@ function serializedStoredLightEmitterIsValid(
   );
 }
 
+/** Whether each granted attack is the one its hit names, against a combatant. */
+function hitGrantedAttackResourcesAreValid(
+  snapshot: BattleSnapshotInvariantInput,
+  actor: BattleSnapshotInvariantInput["combatants"][number],
+): boolean {
+  const executions =
+    actor.origin.kind === "statBlock"
+      ? [actor.origin.execution]
+      : actor.origin.druidWildShapeAvailableForms.map(
+          ({ execution }) => execution,
+        );
+  return snapshot.turn.actionResources.every(
+    (resource) =>
+      resource.source !== "statBlockHitGrantedAttack" ||
+      (snapshot.combatants.some(
+        ({ combatantId }) => combatantId === resource.targetId,
+      ) &&
+        executions.some(
+          (execution) =>
+            grantedAttackProcedureRef(
+              execution,
+              resource.sourceProcedureRef,
+            ) === resource.attackProcedureRef,
+        )),
+  );
+}
+
 function battleSnapshotActionResourcesAreValid(
   snapshot: BattleSnapshotInvariantInput,
 ): boolean {
@@ -12673,6 +12874,7 @@ function battleSnapshotActionResourcesAreValid(
   ) {
     return false;
   }
+  if (!hitGrantedAttackResourcesAreValid(snapshot, actor)) return false;
   const hasMultiattackContinuation = snapshot.turn.actionResources.some(
     (resource) => resource.source === "statBlockMultiattack",
   );

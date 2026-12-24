@@ -24,11 +24,51 @@
     },
     "actions": [
       {
-        "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 11 (2d6 + 4) Piercing damage. If the target is a Large or smaller creature and the skeleton moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition.",
-        "kind": "textOnly",
-        "name": "Gore",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 6
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Gore",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 6,
+                  "flat": 4
+                },
+                "kind": "fixed",
+                "static": 11
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "condition": "prone",
+              "extraDamage": {
+                "amount": {
+                  "expr": {
+                    "dice": 2,
+                    "dieSize": 8
+                  },
+                  "kind": "fixed",
+                  "static": 9
+                },
+                "damageType": "piercing"
+              },
+              "kind": "straight_movement_rider",
+              "maxCreatureSize": "large",
+              "minimumMovementFeet": 20
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

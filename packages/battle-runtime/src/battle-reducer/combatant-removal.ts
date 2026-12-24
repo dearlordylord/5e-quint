@@ -1,3 +1,4 @@
+import { battleWithoutMonsterHoldsWhere } from "./monster-holds.ts";
 import { removeFromInitiative } from "@dnd/shared-algebras/initiative-algebra";
 import * as Option from "effect/Option";
 import { Result } from "effect";
@@ -89,7 +90,11 @@ export function removeCombatantsFromBattle(input: {
   /* v8 ignore stop -- @preserve */
   const settled = battleStateWithRecordedDeaths(input.state);
   const combatants = new Map(
-    [...settled.combatants]
+    [
+      ...battleWithoutMonsterHoldsWhere(settled, ({ effect }) =>
+        removeIds.has(effect.sourceCombatantId),
+      ).combatants,
+    ]
       .filter(([id]) => !removeIds.has(id))
       .map(([id, combatant]) => [
         id,

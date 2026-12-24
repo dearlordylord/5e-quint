@@ -1034,6 +1034,44 @@ describe("battle runtime: Cunning Strike", () => {
     ]);
   });
 
+  test("Poison doesn't affect a target immune to Poisoned", () => {
+    const window = cunningStrikeDamageWindow("poison");
+    const immune = battleStateWithAllocatedEffectForTest({
+      state: window.state,
+      ownerId: goblinId,
+      effect: {
+        kind: "conditionImmunity",
+        condition: "poisoned",
+        sourceProcedureRef: requireCunningStrikeOptionProcedureRef(
+          window.option,
+          "poison",
+        ),
+        sourceCombatantId: goblinId,
+        expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+      },
+    });
+    const resolve = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: immune,
+        subject: window.subject,
+        fills: [...window.damageAppliedFills, ...fills],
+      });
+    const kit = toolPossessionFactsFill(
+      requireHole(resolve([]), "toolPossessionFacts"),
+      ["poisoners_kit"],
+    );
+    const save = savingThrowOutcomeFill(
+      requireHole(resolve([kit]), "savingThrowOutcome"),
+      [{ targetId: goblinId, succeeded: false, withoutRoll: true }],
+    );
+
+    expect(
+      requireResolved(resolve([kit, save]))
+        .state.combatants.get(goblinId)
+        ?.activeEffects.filter(({ kind }) => kind === "condition"),
+    ).toEqual([]);
+  });
+
   test("Poison requires Poisoner's Kit possession, then applies Poisoned with an end-turn repeat save", () => {
     const window = cunningStrikeDamageWindow("poison");
     const poisonProcedureRef = requireCunningStrikeOptionProcedureRef(

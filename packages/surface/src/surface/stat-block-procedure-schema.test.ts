@@ -608,6 +608,12 @@ describe("standalone Stat Block procedure sections", () => {
         condition: "poisoned",
         expiresAt: { kind: "source_next_turn_end" },
       },
+      {
+        kind: "apply_condition",
+        condition: "poisoned",
+        expiresAt: { kind: "source_next_turn_start" },
+        preventsHitPointRegain: true,
+      },
     ] as const;
 
     for (const effect of effects) {

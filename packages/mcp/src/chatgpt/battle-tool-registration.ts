@@ -48,6 +48,8 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
     "resolve_retaliatory_damage",
   ),
   report_creature_fall: defineChatGptBattleTool("report_creature_fall"),
+  report_fire_out: defineChatGptBattleTool("report_fire_out"),
+  report_monster_detached: defineChatGptBattleTool("report_monster_detached"),
   report_linked_defense_separation: defineChatGptBattleTool(
     "report_linked_defense_separation",
   ),
@@ -63,6 +65,10 @@ export const CHATGPT_BATTLE_EXECUTION_TOOLS = {
   spend_spell_slot_for_feature_use: defineChatGptBattleTool(
     "spend_spell_slot_for_feature_use",
   ),
+  extinguish_fire: defineChatGptBattleTool("extinguish_fire"),
+  detach_monster: defineChatGptBattleTool("detach_monster"),
+  detach_self: defineChatGptBattleTool("detach_self"),
+  stanch_wound: defineChatGptBattleTool("stanch_wound"),
   stand_up: defineChatGptBattleTool("stand_up"),
   start_turn: defineChatGptBattleTool("start_turn"),
   adjust_spell_altitude: defineChatGptBattleTool("adjust_spell_altitude"),

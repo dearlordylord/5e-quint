@@ -656,6 +656,7 @@ function savingThrowOutcomesEqual(
   return (
     b !== undefined &&
     a.targetId === b.targetId &&
+    a.failedByFiveOrMore === b.failedByFiveOrMore &&
     savingThrowRollsAndDecisionsEqual(a, b)
   );
 }

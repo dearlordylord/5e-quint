@@ -9,7 +9,7 @@ in  { challengeRating = 3
         , ac = { value = { kind = "literal", value = 14 } }
         , actions =
             [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The doppelganger makes two Slam attacks and uses Unsettling Visage if available.", reason = "unsupported_action_shape" }
-            , T.textOnly { procedureOrdinal = 2, name = "Slam", description = "Melee Attack Roll: +6 (with Advantage during the first round of each combat), reach 5 ft. Hit: 11 (2d6 + 4) Bludgeoning damage.", reason = "unsupported_action_shape" }
+            , T.executable { procedureOrdinal = 2, procedure = T.withAdvantageWhen T.AttackAdvantageCircumstance.first_round_of_combat (T.meleeAttack { name = "Slam", attackAbility = "dex", attackBonus = +6, reachFeet = 5, onHit = { first = T.damage { damageType = "bludgeoning", dice = 2, dieSize = 6, flat = Some +4, static = 11 }, rest = [] : List T.Effect } }) }
             , T.executable { procedureOrdinal = 3, procedure = T.spellcasting { name = "Read Thoughts", ability = "cha", spellSaveDc = (Some { kind = "fixed", dc = 12 }), spellAttackBonus = (None { kind : Text, value : Integer }), components = T.noComponents, groups = { first = T.atWill { spells =
                       { first = -- RAW: monsters-A-Z.md:758-789 — Read Thoughts casts Detect Thoughts.
                         T.spellRef { spellId = "detect_thoughts", count = (None Natural), castAtLevel = (None Natural) }

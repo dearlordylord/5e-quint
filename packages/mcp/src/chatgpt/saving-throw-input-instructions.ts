@@ -1,6 +1,7 @@
 // Instructions for the facts a saving throw fill reports: the cover on its
-// outcomes, the targets that fail without rolling, a failed save its creature
-// can choose to succeed on, and a Grapple or Shove target's choice of save.
+// outcomes, the targets that fail without rolling, an elf the effect spares,
+// whether a failure was by 5 or more, a failed save its creature can choose to
+// succeed on, and a Grapple or Shove target's choice of save.
 import { savingThrowCoverRuling, type BattleHole } from "@dnd/battle-runtime";
 import { coverBonus } from "@dnd/shared-algebras/cover-algebra";
 import { Match } from "effect";
@@ -13,6 +14,8 @@ export function savingThrowInputInstructions(
     ...savingThrowCoverInstructions(hole),
     ...savingThrowAutomaticFailureInstructions(hole),
     ...savingThrowAutomaticSuccessInstructions(hole),
+    ...unaffectedElfInstructions(hole),
+    ...failureByFiveOrMoreInstructions(hole),
     ...failedSavingThrowSuccessInstructions(hole),
     ...strengthOrDexteritySaveInstructions(hole),
   ];
@@ -73,6 +76,30 @@ function savingThrowAutomaticFailureInstructions(
     : [
         "Each target in targetAutomaticFailures fails this saving throw without rolling, because of the conditions or the creature type listed with it. Give its outcome succeeded false and withoutRoll true, with no d20TestRoll.",
       ];
+}
+
+// SRD 5.2.1 Ghoul, Claw: "If the target is a creature that isn't an Undead or
+// elf, it is subjected to the following effect."
+function unaffectedElfInstructions(hole: BattleHole): readonly string[] {
+  return hole.kind === "savingThrowOutcome" &&
+    "statBlockAttackHitSave" in hole &&
+    hole.statBlockAttackHitSave.elvesAreUnaffected === true
+    ? [
+        "This effect doesn't affect an elf. If the table rules the target is an elf, make no saving throw and submit an empty outcomes list.",
+      ]
+    : [];
+}
+
+// SRD 5.2.1 Homunculus, Bite: "Failure by 5 or More: The target has the
+// Poisoned condition for 1 minute."
+function failureByFiveOrMoreInstructions(hole: BattleHole): readonly string[] {
+  return hole.kind === "savingThrowOutcome" &&
+    "statBlockAttackHitSave" in hole &&
+    hole.statBlockAttackHitSave.failureByFiveOrMoreIsWorse === true
+    ? [
+        "This effect is worse on a failure by 5 or more. When the roll that stands fails, after any rerolls and added dice, set failedByFiveOrMore on its outcome: true if its total is at least 5 below the DC, and false otherwise. Omit it on a success and on a failure without a roll.",
+      ]
+    : [];
 }
 
 // SRD 5.2.1 Unarmed Strike: the target "must succeed on a Strength or

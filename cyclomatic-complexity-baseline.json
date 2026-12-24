@@ -22,9 +22,6 @@
       "module/binding:intrinsicSubjectPresentation": 11,
       "module/binding:procedurePresentationJoin": 21
     },
-    "packages/battle-runtime/src/battle-reducer/action-eligibility.ts": {
-      "module/binding:actionSubjectEligibilityFacts": 9
-    },
     "packages/battle-runtime/src/battle-reducer/action-spell-slot-expenditure.ts": {
       "module/binding:expendActionSpellSlot": 11
     },
@@ -51,7 +48,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/attack-main.ts": {
       "module/binding:brutalStrikeSelection": 10,
-      "module/binding:resolveSelectedAttackBeforeDamage": 148
+      "module/binding:resolveSelectedAttackBeforeDamage": 147
     },
     "packages/battle-runtime/src/battle-reducer/attack-resolution.ts": {
       "module/binding:classFeatureExtraAttackForActor": 10,
@@ -123,7 +120,6 @@
       "module/binding:resolveCunningStrikePostDamageMovement": 9
     },
     "packages/battle-runtime/src/battle-reducer/damage-apply.ts": {
-      "module/binding:applyHpDamage": 16,
       "module/binding:concentrationBrokenEffectFrom": 10
     },
     "packages/battle-runtime/src/battle-reducer/damage-helpers.ts": {
@@ -133,7 +129,7 @@
       "module/binding:damageRelationshipQuestions": 13
     },
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts": {
-      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 63
+      "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 60
     },
     "packages/battle-runtime/src/battle-reducer/effect-lifecycle-routes.ts": {
       "module/binding:rollModifierRouteForResolution": 16,

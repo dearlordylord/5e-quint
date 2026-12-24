@@ -24,11 +24,24 @@
     },
     "actions": [
       {
-        "description": "The giant makes two attacks, using Flame Sword or Hammer Throw in any combination.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "procedureOrdinals": [
+                2,
+                3
+              ]
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -79,11 +92,63 @@
         }
       },
       {
-        "description": "Ranged Attack Roll: +11, range 60/240 ft. Hit: 23 (3d10 + 7) Bludgeoning damage plus 4 (1d8) Fire damage, and the target is pushed up to 15 feet straight away from the giant and has Disadvantage on the next attack roll it makes before the end of its next turn.",
-        "kind": "textOnly",
-        "name": "Hammer Throw",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 11
+          },
+          "attackType": "ranged",
+          "kind": "attack_roll",
+          "name": "Hammer Throw",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 3,
+                  "dieSize": 10,
+                  "flat": 7
+                },
+                "kind": "fixed",
+                "static": 23
+              },
+              "damageType": "bludgeoning",
+              "kind": "damage"
+            },
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 8
+                },
+                "kind": "fixed",
+                "static": 4
+              },
+              "damageType": "fire",
+              "kind": "damage"
+            },
+            {
+              "direction": "straight_away_from_source",
+              "distance": {
+                "feet": 15,
+                "kind": "up_to"
+              },
+              "kind": "forced_movement"
+            },
+            {
+              "expiresAt": {
+                "kind": "target_next_turn_end"
+              },
+              "kind": "next_attack_roll_disadvantage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 240,
+            "normal": 60
+          }
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

@@ -4218,6 +4218,7 @@ export function savingThrowOutcomeFill(
     readonly rollMode?: AttackRollMode;
     readonly rolledD20s?: TestD20RolledD20s;
     readonly withoutRoll?: true;
+    readonly failedByFiveOrMore?: boolean;
     readonly d20TestRerolls?: Extract<
       BattleFill,
       { readonly kind: "savingThrowOutcome" }
@@ -4277,6 +4278,7 @@ function d20TestSavingThrowOutcomeValue(outcome: {
   readonly rollMode?: AttackRollMode;
   readonly rolledD20s?: TestD20RolledD20s;
   readonly withoutRoll?: true;
+  readonly failedByFiveOrMore?: boolean;
   readonly d20TestRerolls?: Extract<
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
@@ -4309,6 +4311,9 @@ function d20TestSavingThrowOutcomeValue(outcome: {
     targetId: outcome.targetId,
     succeeded: outcome.succeeded,
     d20TestRoll,
+    ...(outcome.failedByFiveOrMore === undefined
+      ? {}
+      : { failedByFiveOrMore: outcome.failedByFiveOrMore }),
     ...(outcome.d20TestRerolls === undefined
       ? {}
       : { d20TestRerolls: outcome.d20TestRerolls }),

@@ -10,12 +10,32 @@ in  { challengeRating = 1
         { cha = 2, con = 9, dex = 16, int = 1, str = 13, wis = 7 }
       , ac.value = { kind = "literal", value = 13 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Bites"
-            , description =
-                "*Melee Attack Roll:* +5 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 8 (2d4 + 3) Piercing damage, or 5 (1d4 + 3) Piercing damage if the swarm is Bloodied."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.withAdvantageWhen
+                  S.AttackAdvantageCircumstance.target_is_missing_hit_points
+                  ( S.meleeAttack
+                      { name = "Bites"
+                      , attackAbility = "dex"
+                      , attackBonus = +5
+                      , reachFeet = 5
+                      , onHit =
+                        { first =
+                            S.damageWithAlternative
+                              { damageType = "piercing"
+                              , printed =
+                                  S.rolledAmount
+                                      { dice = 2, dieSize = 4, flat = Some +3, static = 8 }
+                              , alternative =
+                                  S.rolledAmount
+                                      { dice = 1, dieSize = 4, flat = Some +3, static = 5 }
+                              , when = S.sourceIsBloodied
+                              }
+                        , rest = [] : List S.Effect
+                        }
+                      }
+                  )
             }
         ]
       , alignment = "unaligned"

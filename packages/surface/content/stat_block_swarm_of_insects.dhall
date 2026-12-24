@@ -10,12 +10,25 @@ in  { challengeRating = 0.5
         { cha = 1, con = 14, dex = 13, int = 1, str = 3, wis = 7 }
       , ac.value = { kind = "literal", value = 11 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Bites"
-            , description =
-                "*Melee Attack Roll:* +3, reach 5 ft. *Hit:* 6 (2d4 + 1) Poison damage, or 3 (1d4 + 1) Poison damage if the swarm is Bloodied."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Bites"
+                  , attackAbility = "dex"
+                  , attackBonus = +3
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        S.damageWithAlternative
+                          { damageType = "poison"
+                          , printed = S.rolledAmount { dice = 2, dieSize = 4, flat = Some +1, static = 6 }
+                          , alternative = S.rolledAmount { dice = 1, dieSize = 4, flat = Some +1, static = 3 }
+                          , when = S.sourceIsBloodied
+                          }
+                    , rest = [] : List S.Effect
+                    }
+                  }
             }
         ]
       , alignment = "unaligned"

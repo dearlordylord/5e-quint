@@ -41,9 +41,13 @@ import {
   validateLaterSpellDamageRollFill,
 } from "./spell-damage-roll-ability-modifier-uses.ts";
 
-/** A lasting spell's later damage roll, and the creatures it damages. */
+/**
+ * A lasting spell's later damage roll, and the creatures it damages. A roll
+ * with no source belongs to no spell (a monster attack's damage), so it takes
+ * no modifiers and no curse dice.
+ */
 export type LaterSpellDamageRoll = {
-  readonly source: LaterSpellDamageRollSource;
+  readonly source: LaterSpellDamageRollSource | null;
   readonly damage: { readonly expr: DiceExpr; readonly damageType: DamageType };
   readonly targetIds: readonly CombatantId[];
 };
@@ -52,11 +56,13 @@ function laterSpellCurseDamageRiders(
   state: BattleState,
   { source, targetIds }: LaterSpellDamageRoll,
 ): readonly SpellCurseDamageRider[] {
-  return spellCurseDamageRidersForTargets(
-    state,
-    source.sourceCombatantId,
-    targetIds,
-  );
+  return source === null
+    ? []
+    : spellCurseDamageRidersForTargets(
+        state,
+        source.sourceCombatantId,
+        targetIds,
+      );
 }
 
 /**

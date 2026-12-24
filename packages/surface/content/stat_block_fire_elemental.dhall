@@ -8,8 +8,8 @@ in  { challengeRating = 5
         { abilityScores = { str = 10, dex = 17, con = 16, int = 6, wis = 10, cha = 7 }
         , ac = { value = { kind = "literal", value = 13 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The elemental makes two Burn attacks.", reason = "unsupported_action_shape" }
-            , T.textOnly { procedureOrdinal = 2, name = "Burn", description = "Melee Attack Roll: +6, reach 5 ft. Hit: 10 (2d6 + 3) Fire damage. If the target is a creature or a flammable object, it starts burning.", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +2 } }, rest = [] : List T.Dispatch } } }
+            , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Burn", attackAbility = "dex", attackBonus = +6, reachFeet = 5, onHit = { first = T.damage { damageType = "fire", dice = 2, dieSize = 6, flat = Some +3, static = 10 }, rest = [ T.startBurning ] } } }
             ]
         , traits =
             [ T.trait { name = "Fire Aura", description = "At the end of each of the elemental's turns, each creature in a 10-foot Emanation originating from the elemental takes 5 (1d10) Fire damage. Creatures and flammable objects in the Emanation start burning.", effectKind = None Text }

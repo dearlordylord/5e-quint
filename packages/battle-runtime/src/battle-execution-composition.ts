@@ -73,6 +73,7 @@ import {
 import { participantTakesNoTurns } from "./battle-reducer/turn-order-advance.ts";
 import { advancePastActorWithoutTurns } from "./battle-reducer/turn-boundary-lifecycle.ts";
 import { resultWithCommittedState } from "./battle-reducer/committed-result-state.ts";
+import { normalizeBattleMonsterHolds } from "./battle-reducer/monster-holds.ts";
 import { normalizeBattleGrapples } from "./battle-reducer/creature-state-leaves.ts";
 import { battleStateWithReconciledActionBar } from "./battle-reducer/turn-action-bar.ts";
 
@@ -515,7 +516,7 @@ function snapshotBattleProcedureResolution(
   return resultWithCommittedState(
     inputState,
     { ...result, state, snapshot: snapshotBattleFromState(state) },
-    normalizeBattleGrapples,
+    normalizeBattleHolds,
   );
 }
 
@@ -529,11 +530,20 @@ export function completeBattleResolution(
   return { ...result, state, snapshot: snapshotBattleFromState(state) };
 }
 
-/** Any procedure can end a grapple, by leaving its grappler Incapacitated. */
+/** The battle without the grapples and other holds that have ended. */
+function normalizeBattleHolds(state: BattleState): BattleState {
+  return normalizeBattleMonsterHolds(normalizeBattleGrapples(state));
+}
+
+/**
+ * Any procedure can end a grapple: by leaving its grappler Incapacitated, or
+ * by taking the body part that holds it, as when a Wild Shape form ends. One
+ * that kills a creature ends its attachments.
+ */
 function stateAfterCompletedProcedure(state: BattleState): BattleState {
   const ended = battleStateWithoutTerminalAttunementBenefits(state);
   return battleStateWithReconciledActionBar(
-    normalizeBattleGrapples(
+    normalizeBattleHolds(
       ended.interruptStack.length > 0 ||
         ended.subjectResolutionPhase.kind === "subjectContinuation"
         ? ended

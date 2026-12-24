@@ -67,11 +67,41 @@
         }
       },
       {
-        "description": "Melee Attack Roll: +13, reach 5 ft. Hit: 23 (4d6 + 9) Slashing damage. If the target is a Huge or smaller creature, it has the Grappled condition (escape DC 19) from both talons, and it has the Restrained condition until the grapple ends.",
-        "kind": "textOnly",
-        "name": "Talons",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 13
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Talons",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 4,
+                  "dieSize": 6,
+                  "flat": 9
+                },
+                "kind": "fixed",
+                "static": 23
+              },
+              "damageType": "slashing",
+              "kind": "damage"
+            },
+            {
+              "conditionWhileGrappled": "restrained",
+              "creatureLimit": 1,
+              "escapeDc": 19,
+              "kind": "grapple_target",
+              "maxCreatureSize": "huge"
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

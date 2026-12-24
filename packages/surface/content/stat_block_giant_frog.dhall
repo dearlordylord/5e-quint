@@ -10,12 +10,33 @@ in  { challengeRating = 0.25
         { cha = 3, con = 11, dex = 13, int = 2, str = 12, wis = 10 }
       , ac.value = { kind = "literal", value = 11 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Bite"
-            , description =
-                "*Melee Attack Roll:* +3, reach 5 ft. *Hit:* 5 (1d6 + 2) Piercing damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 11)."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Bite"
+                  , attackAbility = "str"
+                  , attackBonus = +3
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        S.damage
+                          { damageType = "piercing"
+                          , dice = 1
+                          , dieSize = 6
+                          , flat = Some +2
+                          , static = 5
+                          }
+                    , rest =
+                      [ S.grappleTarget
+                          (   S.defaultGrappleTarget
+                          //  { escapeDc = 11
+                              , maxCreatureSize = Some "medium"
+                              }
+                          )
+                      ]
+                    }
+                  }
             }
         , S.textOnly
             { procedureOrdinal = 2

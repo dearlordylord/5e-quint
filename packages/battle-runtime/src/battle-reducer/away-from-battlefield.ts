@@ -106,6 +106,7 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   reportEmanationAuraMembers: true,
   reportLightExposure: true,
   endPersistentAreaSaveDamageForEnvironment: true,
+  endBurningForEnvironment: true,
   endPersistentAreaSaveConditionEscapeForDeparture: true,
   endPersistentAreaSaveConditionEscapeForAreaRemoval: true,
   endPersistentAreaTraitForEnvironment: true,
@@ -137,6 +138,9 @@ const AVAILABLE_AWAY_FROM_BATTLEFIELD = {
   castTriggeredReactionSpell: false,
   releaseGrapple: false,
   escapeGrappleWithMovement: false,
+  // An attachment ends as soon as either creature leaves the battlefield.
+  detachFromCreature: false,
+  endAttachment: false,
   opportunityAttack: false,
   retaliationAttack: false,
   persistentAreaSaveConditionSave: false,

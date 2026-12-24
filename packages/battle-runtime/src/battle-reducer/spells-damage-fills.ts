@@ -53,6 +53,7 @@ import {
   type RolledDiceGroup,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
+import { applySpellHpHealing } from "./wounds.ts";
 import {
   type Condition,
   type DieRollResult,
@@ -87,7 +88,6 @@ import {
 import type { SpellCurseDamage } from "./spell-curse-damage.ts";
 import {
   applyBattleHitPointDamage,
-  applyHpHealing,
   type SaveGatedConditionDamageRepeatSaveContext,
 } from "./damage-apply.ts";
 import {
@@ -2275,7 +2275,13 @@ export function resolvedSpellDamageApplication(
     target,
     damageAmount: resolved.damageAmount,
     damageTypes: resolved.damageTypes,
-    hitPointMaximumDecrease,
+    ...optionalProperty(
+      "hitPointMaximumDecrease",
+      hitPointMaximumDecrease && {
+        floor: hitPointMaximumDecrease.floor,
+        damageTaken: resolved.damageAmount,
+      },
+    ),
     deathFailuresAtZeroHp: critical ? 2 : 1,
     damageDisposition,
     damageSourceId,
@@ -2296,7 +2302,10 @@ export function applyLinkedSpellSelfHealing(
 ): BattleState {
   const caster = state.combatants.get(healing.casterId);
   if (caster === undefined) return state;
-  const healed = applyHpHealing(caster, Math.floor(healing.dealtDamage / 2));
+  const healed = applySpellHpHealing(
+    caster,
+    Math.floor(healing.dealtDamage / 2),
+  );
   return healed === caster
     ? state
     : {

@@ -34,11 +34,40 @@
         }
       },
       {
-        "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 10 (2d6 + 3) Piercing damage. If the target is a Large or smaller creature, it has the Grappled condition (escape DC 13) from both claws.",
-        "kind": "textOnly",
-        "name": "Claws",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 6
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Claws",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 6,
+                  "flat": 3
+                },
+                "kind": "fixed",
+                "static": 10
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "creatureLimit": 1,
+              "escapeDc": 13,
+              "kind": "grapple_target",
+              "maxCreatureSize": "large"
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -77,11 +106,41 @@
         }
       },
       {
-        "description": "Ranged Attack Roll: +5, range 150 ft. Hit: 17 (5d6) Fire damage. If the target is a flammable object that isn't being worn or carried, it starts burning.",
-        "kind": "textOnly",
-        "name": "Hurl Flame",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "cha",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 5
+          },
+          "attackType": "ranged",
+          "kind": "attack_roll",
+          "name": "Hurl Flame",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 5,
+                  "dieSize": 6
+                },
+                "kind": "fixed",
+                "static": 17
+              },
+              "damageType": "fire",
+              "kind": "damage"
+            },
+            {
+              "creaturesAreUnaffected": true,
+              "flammableObjects": "not_worn_or_carried",
+              "kind": "start_burning"
+            }
+          ],
+          "rangeFeet": {
+            "long": 150,
+            "normal": 150
+          }
+        },
         "procedureOrdinal": 4,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

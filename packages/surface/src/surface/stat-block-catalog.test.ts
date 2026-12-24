@@ -471,10 +471,18 @@ describe("Stat Block catalog boundary", () => {
         ),
       ).toEqual(["Rend", "Invisibility", "Scare", "Shape-Shift"]);
       expect(quasit.statBlock.actions?.[0]).toMatchObject({
-        kind: "textOnly",
-        description: expect.stringContaining(
-          "Hit: 5 (1d4 + 3) Slashing damage",
-        ),
+        kind: "executable",
+        procedure: {
+          kind: "attack_roll",
+          onHit: [
+            { kind: "damage", damageType: "slashing" },
+            {
+              kind: "apply_condition",
+              condition: "poisoned",
+              expiresAt: { kind: "source_next_turn_start" },
+            },
+          ],
+        },
       });
       expect(quasit.statBlock.actions?.[1]).toMatchObject({
         kind: "textOnly",
@@ -522,8 +530,18 @@ describe("Stat Block catalog boundary", () => {
         "Invisibility",
       ]);
       expect(sprite.statBlock.actions?.[1]).toMatchObject({
-        kind: "textOnly",
-        description: expect.stringContaining("Hit: 1 Piercing damage"),
+        kind: "executable",
+        procedure: {
+          kind: "attack_roll",
+          onHit: [
+            { kind: "damage", amount: { kind: "fixed", static: 1 } },
+            {
+              kind: "apply_condition",
+              condition: "charmed",
+              expiresAt: { kind: "source_next_turn_start" },
+            },
+          ],
+        },
       });
       expect(sprite.statBlock.actions?.[3]).toMatchObject({
         kind: "textOnly",

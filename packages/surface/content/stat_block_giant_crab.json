@@ -24,11 +24,40 @@
     },
     "actions": [
       {
-        "description": "*Melee Attack Roll:* +3, reach 5 ft. *Hit:* 4 (1d6 + 1) Bludgeoning damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 11) from one of two claws.",
-        "kind": "textOnly",
-        "name": "Claw",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 3
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Claw",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 6,
+                  "flat": 1
+                },
+                "kind": "fixed",
+                "static": 4
+              },
+              "damageType": "bludgeoning",
+              "kind": "damage"
+            },
+            {
+              "creatureLimit": 2,
+              "escapeDc": 11,
+              "kind": "grapple_target",
+              "maxCreatureSize": "medium"
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

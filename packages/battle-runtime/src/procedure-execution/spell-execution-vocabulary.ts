@@ -155,6 +155,14 @@ export type HitPointMaximumDecrease = {
   readonly floor: HitPointMaximumDecreaseFloor;
 };
 
+/** A drain at the damage it measures: how much the creature took of it. */
+export type SettledHitPointMaximumDecrease = Pick<
+  HitPointMaximumDecrease,
+  "floor"
+> & {
+  readonly damageTaken: number;
+};
+
 export type SpellFailedSavePostDamageRider =
   | ({ readonly kind: "hitPointMaximumDecrease" } & HitPointMaximumDecrease)
   | {

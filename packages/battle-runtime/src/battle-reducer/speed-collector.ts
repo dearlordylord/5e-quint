@@ -24,6 +24,7 @@
 // - .references/srd-5.2.1/rules-glossary.md, "Exhaustion [Condition]":
 //   "Your Speed is reduced by a number of feet equal to 5 times your
 //   Exhaustion level."
+import { attachmentsOf } from "./attachments.ts";
 // - .references/srd-5.2.1/spells.md, "Freedom of Movement": "spells and other
 //   magical effects can [not] reduce the target's Speed". Only the spells'
 //   sources below are magical (ASSUMPTIONS A127).
@@ -74,6 +75,7 @@ export const SPEED_DELTA_SOURCES = [
   "spellEffect",
   "weaponMasterySlow",
   "hamstringBlow",
+  "statBlockAttack",
   "heavyArmorStrength",
   "exhaustion",
 ] as const;
@@ -88,6 +90,7 @@ export type SpeedRatioSource = (typeof SPEED_RATIO_SOURCES)[number];
 
 export const SPEED_ZERO_SOURCES = [
   "grappleLink",
+  "attachment",
   "targetCondition",
   "spellEffect",
   "steadyAim",
@@ -356,7 +359,8 @@ function cappedReductionContributions(
 
 // A feature's modifiers overlap as its text states: only the most recent
 // applies, or together they reduce Speed by no more than a cap. Each
-// modifier of a feature whose text states neither applies (Stunning Strike).
+// modifier of a feature whose text states neither applies (Stunning Strike, a
+// Stat Block attack).
 function featureModifierContributions(
   modifiers: readonly FeatureSpeedModifierEffect[],
 ): readonly SpeedContribution[] {
@@ -492,6 +496,11 @@ function zeroContributions(
       (grapple) => grapple.targetId === combatant.combatantId,
     )
       ? [{ role: "zero" as const, source: "grappleLink" as const }]
+      : []),
+    ...(attachmentsOf(state, combatant.combatantId).some(
+      ({ effect }) => effect.sourceMovesOnlyWithTarget === true,
+    )
+      ? [{ role: "zero" as const, source: "attachment" as const }]
       : []),
     ...SPEED_ZERO_CONDITIONS.filter((condition) =>
       hasCondition(combatantConditions(state, combatant), condition),

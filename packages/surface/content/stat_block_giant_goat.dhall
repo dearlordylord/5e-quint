@@ -10,12 +10,39 @@ in  { challengeRating = 0.5
         { cha = 6, con = 12, dex = 13, int = 3, str = 17, wis = 12 }
       , ac.value = { kind = "literal", value = 11 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Ram"
-            , description =
-                "*Melee Attack Roll:* +5, reach 5 ft. *Hit:* 6 (1d6 + 3) Bludgeoning damage. If the target is a Large or smaller creature and the goat moved 20+ feet straight toward it immediately before the hit, the target takes an extra 5 (2d4) Bludgeoning damage and has the Prone condition."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Ram"
+                  , attackAbility = "str"
+                  , attackBonus = +5
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        S.damage
+                          { damageType = "bludgeoning"
+                          , dice = 1
+                          , dieSize = 6
+                          , flat = Some +3
+                          , static = 6
+                          }
+                    , rest =
+                      [ S.straightMovementRider
+                          { minimumMovementFeet = 20
+                          , maxCreatureSize = "large"
+                          , condition = "prone"
+                          , extraDamage = Some
+                            { damageType = "bludgeoning"
+                            , dice = 2
+                            , dieSize = 4
+                            , flat = None Integer
+                            , static = 5
+                            }
+                          }
+                      ]
+                    }
+                  }
             }
         ]
       , alignment = "unaligned"

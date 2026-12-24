@@ -1,5 +1,6 @@
 import { isSpatialQualificationIssue } from "./ranged-attack-close-combat.ts";
-import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
+import { attackLimit } from "../statblock-attack-limit-support.ts";
+import { attackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
 import { hitDamageDecisions } from "./hit-damage-type-decisions.ts";
 import { SINGLE_ATTACK_KEY } from "./spell-emanation-target-damage.ts";
 import * as Result from "effect/Result";
@@ -11,6 +12,10 @@ import {
 import { spendAmmunitionForAcceptedAttackPendingContinuation } from "../battle-ammunition.ts";
 import { stateWithThrownWeaponReleasedPendingContinuation } from "./thrown-weapon-release.ts";
 import { thrownWeaponLandingIssue } from "./thrown-weapon-attack.ts";
+import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
+import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
+import { attackSmothersInsteadOfDamage } from "./stat-block-smothering.ts";
+import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
 // Opportunity attack resolution owns the movement-triggered Reaction procedure.
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
@@ -21,7 +26,10 @@ import { thrownWeaponLandingIssue } from "./thrown-weapon-attack.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike-option-grant
 
-import { optionalProperty } from "../optional-property.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "../optional-property.ts";
 import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
 import { type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
@@ -86,6 +94,7 @@ import {
 import {
   attackDamageEventAfterPendingReductions,
   attackDamageEventTakenByTarget,
+  attackDamageEventHitPointMaximumDecrease,
   attackDamageEventEntries,
   attackDamageEventWithEntries,
   attackDamageInterruptionFrame,
@@ -589,12 +598,24 @@ function resolveReactionAttackCommand(
       targetSpatialFacts.message,
     );
   }
+  const attackCircumstances = {
+    state: input.state,
+    attackerId: subject.reactorId,
+    target,
+    targetSpatialFacts: targetSpatialFacts.facts,
+  };
   const context: ReactionAttackCommandContext = {
     input,
     commandLabel,
     reactor,
     target,
-    attack,
+    attack: attackWithSettledAlternativeDamage({
+      ...attackCircumstances,
+      attack: attackWithSettledStraightMovementRider({
+        ...attackCircumstances,
+        attack,
+      }),
+    }),
     fillSet,
     targetSpatialFacts: targetSpatialFacts.facts,
     targetCover: targetSpatialFacts.cover,
@@ -781,8 +802,9 @@ function reactionAttackTargetSpatialFacts(input: {
 }
 
 /**
- * A fixed-target reaction attack with no distance: with no input yet it asks
- * for its target's facts, and any other input lacks the distance fact.
+ * A fixed-target reaction attack with no distance, or one whose hit moves its
+ * target: with no target input yet it asks for its target's facts, and any
+ * other input lacks the distance fact.
  */
 function missingReactionAttackDistance(
   fillSet: ResolvedAttackFillSet,
@@ -1150,6 +1172,8 @@ type ReactionAttackAfterHitInput = Omit<
   | "hiddenBeforeAttack"
 > & {
   readonly afterDamage: TriggeredUsesAfterAttackDamage;
+  /** The hit's pushes and pulls, which a Reaction window carries on. */
+  readonly shovePushesBeforeDamage: readonly BattleShovePushOutcome[];
   /** The hit's damage riders, the Sneak Attack less any Cunning Strike cost. */
   readonly hitDamageRiders: readonly AttackDamageRider[];
   /** The weapon damage dice roll choices taken at the hit. */
@@ -1210,7 +1234,7 @@ function resolveReactionAttackDamagePath(
       ),
       Match.exhaustive,
     ),
-    hitUses.shovePushes,
+    afterHitUses.shovePushesBeforeDamage,
   );
 }
 
@@ -1225,7 +1249,6 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
   | {
       readonly tag: "ok";
       readonly afterHitUses: ReactionAttackAfterHitInput;
-      readonly shovePushes: readonly BattleShovePushOutcome[];
     } {
   const hitUses = resolveAttackHitUses({
     state: input.attackRolledState,
@@ -1273,7 +1296,21 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
       ),
     };
   }
-  const target = hitUses.state.combatants.get(input.target.combatantId);
+  const hitRiders = attackHitRiders({
+    state: hitUses.state,
+    invalidState: input.context.input.state,
+    attackRolledState: input.attackRolledState,
+    subject: input.context.input.subject,
+    attackerId: input.context.input.subject.reactorId,
+    targetId: input.target.combatantId,
+    attack: input.attack,
+    smotheringDecision: input.fillSet.smotheringDecision,
+    attackRoll: input.effectiveAttackRoll,
+    hit: input.hit,
+    targetSpatialFacts: input.context.targetSpatialFacts,
+  });
+  if (hitRiders.tag === "result") return hitRiders;
+  const target = hitRiders.state.combatants.get(input.target.combatantId);
   /* v8 ignore start -- @preserve -- Internal invariant: no use at the hit removes a creature from the battle. */
   if (target === undefined) {
     return {
@@ -1302,14 +1339,18 @@ function reactionAttackHitUses(input: ReactionAttackDamagePathInput):
     tag: "ok",
     afterHitUses: {
       ...input,
-      attackRolledState: hitUses.state,
+      attack: hitRiders.attack,
+      attackRolledState: hitRiders.state,
       target,
       afterDamage: hitUses.afterDamage,
+      shovePushesBeforeDamage: [
+        ...hitUses.shovePushes,
+        ...hitRiders.shovePushes,
+      ],
       hitDamageRiders: cunningStrikeOption.attackDamageRiders,
       hitWeaponDamageDiceRollChoices: hitUses.weaponDamageDiceRollChoices,
       cunningStrike: cunningStrikeOption.cunningStrike,
     },
-    shovePushes: hitUses.shovePushes,
   };
 }
 
@@ -1348,6 +1389,7 @@ function resolveReactionAttackGrazeDamage(
     critical: false,
     pendingAttackDamageReductions: input.pendingAttackDamageReductions,
     afterDamage: input.afterDamage,
+    shovePushesBeforeDamage: input.shovePushesBeforeDamage,
     path: { kind: "fixed", damageByTypeBeforeTargetAdjustments },
   });
 }
@@ -1358,9 +1400,10 @@ function resolveReactionAttackHitDamagePath(
   // A rider (Sneak Attack, Hunter's Mark) rolls its dice on top of a flat
   // weapon's fixed damage, as on the main attack path.
   const fixedDamageAmount =
-    input.hitDamageRiders.length > 0 ||
-    input.spellTargetDamageRiders.length > 0 ||
-    input.spellWeaponDamageRiders.length > 0
+    !attackSmothersInsteadOfDamage(input.attack) &&
+    (input.hitDamageRiders.length > 0 ||
+      input.spellTargetDamageRiders.length > 0 ||
+      input.spellWeaponDamageRiders.length > 0)
       ? null
       : fixedAttackDamageAmount(
           input.attackRolledState,
@@ -1453,6 +1496,7 @@ function resolveReactionAttackFixedDamage(
     critical: input.critical,
     pendingAttackDamageReductions: input.pendingAttackDamageReductions,
     afterDamage: input.afterDamage,
+    shovePushesBeforeDamage: input.shovePushesBeforeDamage,
     path: {
       kind: "fixed",
       damageByTypeBeforeTargetAdjustments:
@@ -1602,6 +1646,7 @@ function resolveReactionAttackRolledDamage(
     critical: input.critical,
     pendingAttackDamageReductions: input.pendingAttackDamageReductions,
     afterDamage: input.afterDamage,
+    shovePushesBeforeDamage: input.shovePushesBeforeDamage,
     path: {
       kind: "rolled",
       damageRollByType: damageAmountByTypeMapEntries(
@@ -1628,6 +1673,7 @@ function resolveReactionAttackDamageTransaction(input: {
   readonly critical: boolean;
   readonly pendingAttackDamageReductions: readonly BattlePendingAttackDamageReduction[];
   readonly afterDamage: TriggeredUsesAfterAttackDamage;
+  readonly shovePushesBeforeDamage: readonly BattleShovePushOutcome[];
   readonly path: ReactionAttackDamagePath;
 }): BattleResolutionResult {
   const {
@@ -1741,6 +1787,10 @@ function resolveReactionAttackDamageTransaction(input: {
       fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
     damageDisposition: fillSet.damageDisposition,
     damageRelationships: { damageEventHoleId, fills: resolutionInput.fills },
+    ...nonEmptyArrayProperty(
+      "shovePushesBeforeDamage",
+      input.shovePushesBeforeDamage,
+    ),
   };
   const attackDamageContinuation = Match.value(path).pipe(
     byReactionAttackDamagePathKind("fixed", () => ({
@@ -1873,7 +1923,14 @@ function resolveReactionAttackDamageTransaction(input: {
     damageAmount: reducedDamageAmount,
     damageTypes: reducedDamageTypes,
     deathFailuresAtZeroHp: critical ? 2 : 1,
-    hitPointMaximumDecrease: attackHitPointMaximumDecrease(attack),
+    hitPointMaximumDecrease: attackDamageEventHitPointMaximumDecrease(
+      spellReducedState,
+      spellReduction.target,
+      attack,
+      reducedDamageEventAfterSpellReduction,
+    ),
+    timedConditions: attackTimedConditions(attack),
+    limit: attackLimit(attack),
     damageDisposition: fillSet.damageDisposition,
     ...pathDamageApplication,
     concentrationSavingThrow: primaryConcentrationSavingThrow,
@@ -1967,6 +2024,10 @@ function resolveReactionAttackDamageTransaction(input: {
       afterDamageEvent,
       hitUsesAfterDamage,
       resolutionInput,
+      shovePushes: [
+        ...input.shovePushesBeforeDamage,
+        ...damageDealtUses.shovePushes,
+      ],
     });
   if (afterDamageReactionWindow !== null) {
     return afterDamageReactionWindow;
@@ -2090,6 +2151,10 @@ function reactionAttackReactionThenDamageDealtUses(
               attack: input.attack,
               fills: reactionAttackFills(subject, resolutionInput.fills),
               hitUsesAfterDamage,
+              ...nonEmptyArrayProperty(
+                "shovePushesBeforeDamage",
+                input.shovePushesBeforeDamage,
+              ),
             }),
           },
           resolutionInput.handledInterruptTrigger,
@@ -2109,6 +2174,8 @@ function reactionAttackAfterDamageReactionWindowWithoutHitUses(input: {
   readonly afterDamageEvent: ReactionAttackAfterDamageEvent;
   readonly hitUsesAfterDamage: BattleAttackHitUsesAfterDamage | undefined;
   readonly resolutionInput: OpportunityAttackResolutionInput;
+  /** The attack's pushes and pulls, reported once the Reaction is over. */
+  readonly shovePushes: readonly BattleShovePushOutcome[];
 }): ReturnType<typeof maybeOpenInterruptWindow> {
   return input.hitUsesAfterDamage === undefined
     ? maybeOpenInterruptWindow(
@@ -2116,8 +2183,16 @@ function reactionAttackAfterDamageReactionWindowWithoutHitUses(input: {
         {
           ...input.afterDamageEvent,
           continuation: {
-            kind: "resolved",
+            kind: "afterDamageSequence",
             subject: input.resolutionInput.subject,
+            ...nonEmptyArrayProperty(
+              "shovePushesBeforeDamage",
+              input.shovePushes,
+            ),
+            events: [],
+            objectDamages: [],
+            objectIgnitions: [],
+            droppedObjects: [],
           },
         },
         input.resolutionInput.handledInterruptTrigger,
@@ -2235,9 +2310,24 @@ function reactionAttackDistanceFacts(
     subject: input.subject,
     attack: input.attack,
   });
-  return distanceFact === undefined
+  return distanceFact === undefined || movedTargetFactsAreMissing(input)
     ? undefined
     : [...input.fillSet.targetSpatialFacts, distanceFact];
+}
+
+/** The attack pushes or pulls on a hit, and the table hasn't said where to. */
+function movedTargetFactsAreMissing({
+  attack,
+  fillSet,
+}: Pick<
+  Parameters<typeof reactionAttackTargetSpatialFacts>[0],
+  "attack" | "fillSet"
+>): boolean {
+  return (
+    fillSet.targetId === undefined &&
+    attack.kind === "statBlockAttack" &&
+    attack.attack.onHit.forcedMovementRider !== undefined
+  );
 }
 
 /**
