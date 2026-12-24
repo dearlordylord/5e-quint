@@ -75,8 +75,20 @@ import {
 export const D20_TEST_REROLL_ROLLER_REQUIRED_MESSAGE =
   "Saving Throw after-roll decisions need the discovered hole that names the creature making the save.";
 
+/**
+ * What the decisions on an answer cost, when a journaled action got the answer
+ * after a Reaction window: it is paid on the battle that window left.
+ */
+export type D20TestDecisionPaidAfterWindow = {
+  /** How many windows the action had passed. */
+  readonly windows: number;
+  readonly pay: (state: BattleState) => BattleState;
+};
+type PaidAfterWindows = {
+  readonly paidAfterWindows?: readonly D20TestDecisionPaidAfterWindow[];
+};
 type D20TestRerollPrefixResolver = (
-  input: AdmittedBattleResolutionInput,
+  input: AdmittedBattleResolutionInput & PaidAfterWindows,
 ) => BattleResolutionResult;
 
 const D20_TEST_REROLL_DECISION_HOLE_KINDS = [
@@ -181,6 +193,7 @@ type D20TestRerollFillValidation =
       readonly tag: "ok";
       /** The state after every cost the fills' decisions spend. */
       readonly state: BattleState;
+      readonly paidAfterWindows: readonly D20TestDecisionPaidAfterWindow[];
       /** The fills' ability checks with the totals that stand, in fill order. */
       readonly abilityChecks: readonly StandingAbilityCheck[];
     }
@@ -192,6 +205,7 @@ type D20TestRerollFillValidation =
       readonly reask: D20TestAfterRollReask;
       /** The state after the costs the earlier fills' decisions spend. */
       readonly state: BattleState;
+      readonly paidAfterWindows: readonly D20TestDecisionPaidAfterWindow[];
     };
 
 type D20TestRerollAbilityCheckHole = Extract<
@@ -205,7 +219,7 @@ type D20TestRerollSavingThrowOutcomeHole = Extract<
 >;
 
 type D20TestRerollFillContext = {
-  readonly resolutionInput: AdmittedBattleResolutionInput;
+  readonly resolutionInput: AdmittedBattleResolutionInput & PaidAfterWindows;
   readonly fillIndex: number;
   readonly resolvePrefix: D20TestRerollPrefixResolver;
   /** The answers a replayed subject had accepted before its Reaction window. */
@@ -346,7 +360,7 @@ type D20TestRollCheck =
         D20TestRerollFillValidation,
         { readonly tag: "decisionsRequired" }
       >,
-      "state"
+      "state" | "paidAfterWindows"
     >;
 
 type D20TestRollCheckHole = Pick<
@@ -675,79 +689,126 @@ function stateWithAcceptedDecisions(
   };
 }
 
+/**
+ * Where a fill's roll is judged: for an answer given after a window, the battle
+ * of the question it answers, else the state the earlier decisions left.
+ */
+function whereFillIsJudged(
+  resolutionInput: AdmittedBattleResolutionInput & PaidAfterWindows,
+  resolvePrefix: D20TestRerollPrefixResolver,
+  fillIndex: number,
+  windows: number,
+): Pick<D20TestRerollFillContext, "resolutionInput" | "resolvePrefix"> {
+  if (windows === 0) return { resolutionInput, resolvePrefix };
+  const asked = resolvePrefix({
+    ...resolutionInput,
+    fills: resolutionInput.fills.slice(0, fillIndex),
+  });
+  return asked.tag === "needsHoles"
+    ? {
+        resolutionInput: { ...resolutionInput, state: asked.state },
+        resolvePrefix: () => asked,
+      }
+    : { resolutionInput, resolvePrefix };
+}
+
 function validateD20TestRerollFills(input: {
   readonly resolutionInput: AdmittedBattleResolutionInput;
   readonly resolvePrefix: D20TestRerollPrefixResolver;
   readonly interruptRouteOptions: BattleInterruptRouteOptions;
+  readonly windowsBeforeFills?: readonly number[];
 }): D20TestRerollFillValidation {
   // Each fill is checked against the state after the decision costs the
   // earlier fills spend, a damage die's reroll included, so a later roll is not
   // offered a spent source.
-  let resolutionInput = input.resolutionInput;
+  let resolutionInput: AdmittedBattleResolutionInput & PaidAfterWindows =
+    input.resolutionInput;
   const abilityChecks: StandingAbilityCheck[] = [];
   for (const [fillIndex, fill] of input.resolutionInput.fills.entries()) {
+    const windows = input.windowsBeforeFills?.[fillIndex] ?? 0;
     const fillUses: D20TestRollCheckUses[] = [];
     for (const check of d20TestRollChecksForFill({
-      resolutionInput,
-      resolvePrefix: input.resolvePrefix,
+      ...whereFillIsJudged(
+        resolutionInput,
+        input.resolvePrefix,
+        fillIndex,
+        isRolledD20TestFill(fill) ? windows : 0,
+      ),
       recordedFills: input.interruptRouteOptions.recordedFills ?? [],
       fillIndex,
       fill,
     })) {
       if (check.tag === "decisionsRequired") {
-        return { ...check, state: resolutionInput.state };
+        return {
+          ...check,
+          state: resolutionInput.state,
+          paidAfterWindows: resolutionInput.paidAfterWindows ?? [],
+        };
       }
       if (check.tag !== "admitted") return check;
       fillUses.push(check.uses);
       if (check.abilityCheck !== undefined)
         abilityChecks.push(check.abilityCheck);
     }
-    const paid = {
-      ...resolutionInput,
-      state: fillUses.reduce(
-        battleStateAfterRollCheckUses,
-        resolutionInput.state,
-      ),
+    const beforeFill = resolutionInput;
+    const payDamageDie = damageDieRerollPayment({
+      resolutionInput: beforeFill,
+      resolvePrefix: input.resolvePrefix,
+      fillIndex,
+      fill,
+    });
+    const pay = (state: BattleState): BattleState => {
+      const paid = {
+        ...beforeFill,
+        state: fillUses.reduce(battleStateAfterRollCheckUses, state),
+      };
+      return payDamageDie(stateWithAcceptedDecisions(paid, fill));
     };
-    const decided = { ...paid, state: stateWithAcceptedDecisions(paid, fill) };
-    resolutionInput = {
-      ...decided,
-      state: stateAfterDamageDieReroll({
-        resolutionInput: decided,
-        resolvePrefix: input.resolvePrefix,
-        fillIndex,
-        fill,
-      }),
-    };
+    resolutionInput =
+      windows === 0
+        ? { ...beforeFill, state: pay(beforeFill.state) }
+        : {
+            ...beforeFill,
+            paidAfterWindows: [
+              ...(beforeFill.paidAfterWindows ?? []),
+              { windows, pay },
+            ],
+          };
   }
-  return { tag: "ok", state: resolutionInput.state, abilityChecks };
+  return {
+    tag: "ok",
+    state: resolutionInput.state,
+    paidAfterWindows: resolutionInput.paidAfterWindows ?? [],
+    abilityChecks,
+  };
 }
 
 /**
- * The state after a damage die's replacement spends Heroic Inspiration. The
+ * How a damage die's replacement spends Heroic Inspiration. The
  * attack that owns the die checks the replacement and records the spend; this
  * takes it from the attack's next question.
  */
-function stateAfterDamageDieReroll(input: {
-  readonly resolutionInput: AdmittedBattleResolutionInput;
+function damageDieRerollPayment(input: {
+  readonly resolutionInput: AdmittedBattleResolutionInput & PaidAfterWindows;
   readonly resolvePrefix: D20TestRerollPrefixResolver;
   readonly fillIndex: number;
   readonly fill: BattleFill;
-}): BattleState {
+}): (state: BattleState) => BattleState {
   const { resolutionInput, resolvePrefix, fillIndex, fill } = input;
   if (fill.kind !== "heroicInspirationDamageDieReplacement")
-    return resolutionInput.state;
+    return (state) => state;
   const asked = resolvePrefix({
     ...resolutionInput,
     fills: resolutionInput.fills.slice(0, fillIndex + 1),
   });
-  return asked.tag === "needsHoles"
-    ? retainAcceptedHeroicInspirationDamageReroll(
-        resolutionInput.state,
-        asked.state,
-        resolutionInput.subject,
-      )
-    : resolutionInput.state;
+  return (state) =>
+    asked.tag === "needsHoles"
+      ? retainAcceptedHeroicInspirationDamageReroll(
+          state,
+          asked.state,
+          resolutionInput.subject,
+        )
+      : state;
 }
 
 type D20TestRerollDecisionInput = {
@@ -768,7 +829,7 @@ type D20TestRerollDecisionInput = {
  */
 function savingThrowRefusal({
   resolutionInput,
-  decision: { fillIndex, state },
+  decision: { fillIndex, state, paidAfterWindows },
   resolvePrefix,
 }: D20TestRerollDecisionInput): BattleResolutionResult | undefined {
   const { fills } = resolutionInput;
@@ -776,6 +837,7 @@ function savingThrowRefusal({
   const standing = resolvePrefix({
     ...resolutionInput,
     state,
+    paidAfterWindows,
     fills: fills.slice(0, fillIndex + 1),
   });
   return standing.tag === "invalid"
@@ -789,6 +851,7 @@ function resolveD20TestRerollDecisionHole(
   const pending = input.resolvePrefix({
     ...input.resolutionInput,
     state: input.decision.state,
+    paidAfterWindows: input.decision.paidAfterWindows,
     fills: input.resolutionInput.fills.slice(0, input.decision.fillIndex),
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -837,27 +900,8 @@ export type D20TestRerollFills =
       readonly tag: "admitted";
       /** The input state after the costs of the admitted rolls' decisions. */
       readonly state: BattleState;
+      readonly paidAfterWindows: readonly D20TestDecisionPaidAfterWindow[];
     };
-
-/**
- * Resolves what reads these fills on the battle as it stands once the decisions
- * on their rolls are paid for, or asks for a decision still to make.
- */
-export function resolveAfterD20TestDecisions<
-  Input extends AdmittedBattleResolutionInput,
->(
-  input: Input,
-  resolve: (at: Pick<Input, "state" | "fills">) => BattleResolutionResult,
-): BattleResolutionResult {
-  const decided = resolveD20TestRerollFills({
-    resolutionInput: input,
-    resolvePrefix: resolve,
-    interruptRouteOptions: {},
-  });
-  return decided.tag === "settled"
-    ? decided.result
-    : resolve({ state: decided.state, fills: input.fills });
-}
 
 /**
  * Checks the after-roll decisions on every rolled D20 Test outcome in the
@@ -871,6 +915,8 @@ export function resolveD20TestRerollFills(input: {
   readonly resolvePrefix: D20TestRerollPrefixResolver;
   /** How the subject's owners meet the windows it already handled. */
   readonly interruptRouteOptions: BattleInterruptRouteOptions;
+  /** For a journaled action, how many windows it had passed at each fill. */
+  readonly windowsBeforeFills?: readonly number[];
 }): D20TestRerollFills {
   const validation = validateD20TestRerollFills(input);
   if (validation.tag === "invalid") {
@@ -901,6 +947,7 @@ export function resolveD20TestRerollFills(input: {
       none: (): D20TestRerollFills => ({
         tag: "admitted",
         state: validation.state,
+        paidAfterWindows: validation.paidAfterWindows,
       }),
       windowOpened: ({ result }): D20TestRerollFills => ({
         tag: "settled",
@@ -928,6 +975,7 @@ export function resolveD20TestRerollFills(input: {
               ask: { stage: "reactionReductionRange", requests },
             },
             state: check.stateBefore,
+            paidAfterWindows: validation.paidAfterWindows,
           },
         }),
       }),

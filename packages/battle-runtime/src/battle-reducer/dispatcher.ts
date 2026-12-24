@@ -294,7 +294,10 @@ import type {
 } from "../battle-state-execution.ts";
 import { bonusActionDashTemporaryHitPointsProfilesForActor } from "./hole-helpers.ts";
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
-import type { ActionJournalToRun } from "./action-journal.ts";
+import {
+  windowsBeforeStandingFills,
+  type ActionJournalToRun,
+} from "./action-journal.ts";
 import { stateWithAcceptedThrowInHand } from "./thrown-weapon-release.ts";
 import { battleSubjectActionEligibilityIssue } from "./action-eligibility.ts";
 import { rolledTurnBehaviorSuppressionIssue } from "./rolled-turn-behavior-suppression.ts";
@@ -699,23 +702,43 @@ function resolveBattleSubjectThroughD20TestRerolls(
   if (
     subjectResumesActiveReplay(input, options) ||
     // The release of a readied action folds the decisions on the action's rolls.
-    options.readiedActionActorId !== undefined ||
-    // So does a journaled move, once its window has passed.
-    options.actionJournal?.subject.tag === "runtimeCommand"
+    options.readiedActionActorId !== undefined
   ) {
     return resolveBattleSubjectAfterD20TestRerolls(input, options);
   }
+  const { actionJournal } = options;
+  const paying = (
+    paidAfterWindows: ActionJournalToRun["paidAfterWindows"],
+  ): ResolveBattleSubjectInternalOptions =>
+    actionJournal === undefined
+      ? options
+      : {
+          ...options,
+          actionJournal: {
+            ...actionJournal,
+            ...optionalProperty("paidAfterWindows", paidAfterWindows),
+          },
+        };
   const d20TestRerolls = resolveD20TestRerollFills({
     resolutionInput: input,
-    resolvePrefix: (prefixInput) =>
-      resolveBattleSubjectAfterD20TestRerolls(prefixInput, options),
+    resolvePrefix: ({ paidAfterWindows, ...prefixInput }) =>
+      resolveBattleSubjectAfterD20TestRerolls(
+        prefixInput,
+        paying(paidAfterWindows),
+      ),
     interruptRouteOptions: options.interruptRouteOptions,
+    ...(actionJournal === undefined
+      ? {}
+      : {
+          windowsBeforeFills: windowsBeforeStandingFills(actionJournal.journal),
+        }),
   });
   if (d20TestRerolls.tag === "settled") {
     return d20TestRerolls.result;
   }
+  const paid = paying(d20TestRerolls.paidAfterWindows);
   if (d20TestRerolls.state === input.state) {
-    return resolveBattleSubjectAfterD20TestRerolls(input, options);
+    return resolveBattleSubjectAfterD20TestRerolls(input, paid);
   }
   const rerolledAdmission = admitBattleResolutionInput({
     ...input,
@@ -730,10 +753,7 @@ function resolveBattleSubjectThroughD20TestRerolls(
     );
   }
   /* v8 ignore stop -- @preserve */
-  return resolveBattleSubjectAfterD20TestRerolls(
-    rerolledAdmission.input,
-    options,
-  );
+  return resolveBattleSubjectAfterD20TestRerolls(rerolledAdmission.input, paid);
 }
 
 const INTERRUPT_COMMAND_REQUIRES_CHECKPOINT = {

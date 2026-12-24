@@ -26,6 +26,7 @@ import { appendObjectOutcomeAccumulation } from "./object-outcome-accumulation.t
 import { continueWithObjectOutcomes } from "./retained-object-outcomes.ts";
 import { reconstructReplayContinuationFills } from "./replay-continuation.ts";
 import { recordedRollAnsweredAgain } from "./reaction-lowered-rolls.ts";
+import type { D20TestDecisionPaidAfterWindow } from "./d20-test-reroll-fills.ts";
 
 type NeedsHoles = Extract<BattleResolutionResult, { readonly tag: "needsHoles" }>;
 export type ActionJournalWindowContinuation = Extract<
@@ -60,6 +61,8 @@ export type ActionJournalToRun = {
   readonly host: ActionJournalHost;
   /** The battle the newest answer was given in. */
   readonly answeredIn: BattleState;
+  /** What the decisions on rolls after a window cost, paid once it is passed. */
+  readonly paidAfterWindows?: readonly D20TestDecisionPaidAfterWindow[];
 };
 
 /** Where the action goes on after a window, or the result that stops it there. */
@@ -157,6 +160,20 @@ export function standingFills(
     else standing[earlier] = fill;
   }
   return standing;
+}
+
+/** How many windows the action had passed at each of its standing answers. */
+export function windowsBeforeStandingFills({
+  fills,
+  windows,
+}: BattleActionJournal): readonly number[] {
+  return standingFills(fills).map((standing) => {
+    const first = fills.findIndex(
+      (fill) =>
+        fill === standing || recordedRollAnsweredAgain(fill, standing) !== null,
+    );
+    return windows.filter(({ fillsBefore }) => fillsBefore <= first).length;
+  });
 }
 
 /** One run of a journaled action, from the battle before it. */
@@ -276,7 +293,9 @@ export class ActionJournalRun {
         );
         return {
           tag: "passed",
-          state: result.state,
+          state: (this.toRun.paidAfterWindows ?? [])
+            .filter(({ windows }) => windows === this.passedWindows)
+            .reduce((paid, { pay }) => pay(paid), result.state),
           decided: closed,
         };
       }

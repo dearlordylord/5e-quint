@@ -98,7 +98,6 @@ import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { rolledDiceFillForHole } from "./fill-hole-protocol.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { ActionJournalRun, type ActionJournalToRun } from "./action-journal.ts";
-import { resolveAfterD20TestDecisions } from "./d20-test-reroll-fills.ts";
 import { validateControlledVerticalSuspensionMovementFact } from "./controlled-vertical-suspension.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
@@ -283,11 +282,12 @@ function resolveMoveCommand(
     }),
   );
   if (stopped !== null) return stopped;
-  return resolveAfterD20TestDecisions(
-    { ...input, state: run.battle, fills: laterFills },
-    ({ state, fills: remainingFills }) =>
-      resolveMoveAfterMovement({ state, subject, movement, remainingFills }),
-  );
+  return resolveMoveAfterMovement({
+    state: run.battle,
+    subject,
+    movement,
+    remainingFills: laterFills,
+  });
 }
 
 type FixedCostMovementReplacementEffect =
