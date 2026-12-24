@@ -52,6 +52,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   lightExtraAttackDamageAbilityModifier: internal(),
   magicActionAreaSaveDamageHealing: tool("apply_area_damage_and_healing"),
   magicActionHealingPool: tool("heal_from_resource_pool"),
+  magicActionRestoreOrSaveDamage: tool("heal_or_damage_creature"),
   magicActionSaveGatedCondition: tool("apply_feature_condition"),
   markedCreatureDefensesDisclosure: internal(),
   markedDamageSecondaryTarget: boundContinuation(),
@@ -142,6 +143,8 @@ const SHARED_UNIT_PROCEDURE_EXPOSURE = {
   magicActionAreaSaveDamageHealing:
     UNIT_PROCEDURE_EXPOSURE["magicActionAreaSaveDamageHealing"],
   magicActionHealingPool: UNIT_PROCEDURE_EXPOSURE["magicActionHealingPool"],
+  magicActionRestoreOrSaveDamage:
+    UNIT_PROCEDURE_EXPOSURE["magicActionRestoreOrSaveDamage"],
   magicActionSaveGatedCondition:
     UNIT_PROCEDURE_EXPOSURE["magicActionSaveGatedCondition"],
   monkFocusBattleOptions: UNIT_PROCEDURE_EXPOSURE["monkFocusBattleOptions"],

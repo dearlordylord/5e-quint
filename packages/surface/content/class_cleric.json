@@ -19,6 +19,10 @@
     },
     {
       "level": 2,
+      "unitId": "cleric_divine_spark"
+    },
+    {
+      "level": 2,
       "unitId": "cleric_turn_undead"
     },
     {

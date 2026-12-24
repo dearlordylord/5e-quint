@@ -124,6 +124,17 @@ export class Table {
     await new Table(surface, await connected(surface)).#play(battle, game);
   }
 
+  /**
+   * Plays from an empty play session: the game makes its characters and
+   * starts its battle through the tools.
+   */
+  static async start(
+    surface: Surface,
+    game: (table: Table) => Promise<void>,
+  ): Promise<void> {
+    await new Table(surface, await connected(surface)).#play(undefined, game);
+  }
+
   /** Plays on a server that saves each call's game, so it can be reopened. */
   static async playSaved(
     surface: Surface,
@@ -141,7 +152,7 @@ export class Table {
   }
 
   async #play(
-    { session, sheets }: Battle,
+    battle: Battle | undefined,
     game: (table: Table) => Promise<void>,
   ): Promise<void> {
     try {
@@ -149,18 +160,21 @@ export class Table {
       this.#playSessionId = Schema.decodeUnknownSync(
         Schema.Struct({ playSessionId: PlaySessionIdSchema }),
       )(json).playSessionId;
-      const dealt = await this.#connection.host.playSessions.run(
-        Schema.decodeUnknownSync(PlaySessionIdSchema)(this.#playSessionId),
-        this.#databasePath === undefined ? LOCAL_HOST : SAVED_HOST,
-        ({ sessionStore }) => {
-          for (const sheet of sheets) {
-            const { battleId } = session.state;
-            sessionStore.characters.set({ tag: "inBattle", sheet, battleId });
-          }
-          return sessionStore.storeActiveBattle(session);
-        },
-      );
-      expect(Result.isSuccess(dealt)).toBe(true);
+      if (battle !== undefined) {
+        const { session, sheets } = battle;
+        const dealt = await this.#connection.host.playSessions.run(
+          Schema.decodeUnknownSync(PlaySessionIdSchema)(this.#playSessionId),
+          this.#databasePath === undefined ? LOCAL_HOST : SAVED_HOST,
+          ({ sessionStore }) => {
+            for (const sheet of sheets) {
+              const { battleId } = session.state;
+              sessionStore.characters.set({ tag: "inBattle", sheet, battleId });
+            }
+            return sessionStore.storeActiveBattle(session);
+          },
+        );
+        expect(Result.isSuccess(dealt)).toBe(true);
+      }
       await game(this);
     } finally {
       await this.#connection.close();
@@ -225,6 +239,13 @@ export class Table {
     return refused
       ? this.played("fill_battle_hole", { subject: this.#subject, fill })
       : Schema.decodeUnknownSync(PlayedSchema)(json);
+  }
+
+  /** Sends an answer that may be wrong, and returns what the tools say to it. */
+  async tries(fill: Json) {
+    return this.#surface === "chatgpt"
+      ? this.call("provide_battle_input", { fill })
+      : this.call("fill_battle_hole", { subject: this.#subject, fill });
   }
 
   /**

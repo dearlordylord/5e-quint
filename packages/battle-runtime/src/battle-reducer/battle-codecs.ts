@@ -272,6 +272,7 @@ import {
 import { BattleSpellEffectLevel } from "./spells-effective-level.ts";
 import {
   BRUTAL_STRIKE_EFFECT_DECISION_CHOICES,
+  RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES,
   TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES,
 } from "../unit-feature-support.ts";
 import {
@@ -3568,6 +3569,9 @@ const BattleHolePayloadMembers = [
       }),
     ),
     targetSightRequest: Schema.optionalKey(BattleTargetSightRequestSchema),
+    targetSpatialFactRequest: Schema.optionalKey(
+      Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
+    ),
     acceptsNotTaken: Schema.optionalKey(Schema.Literal(true)),
     visibleSecondaryDamageTargetRequest: Schema.optionalKey(
       VisibleSecondaryDamageTargetRequest,
@@ -4977,6 +4981,11 @@ const BattleHolePayloadMembers = [
         Schema.Literal(TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES[1]),
         Schema.Literal(TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES[2]),
         Schema.Literal(TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES[3]),
+      ]),
+      Schema.Tuple([
+        Schema.Literal(RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES[0]),
+        Schema.Literal(RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES[1]),
+        Schema.Literal(RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES[2]),
       ]),
     ]),
   }),
@@ -6687,7 +6696,8 @@ type BattleFillEncoded =
       readonly value:
         | "use"
         | (typeof BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES)[number]
-        | (typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES)[number];
+        | (typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES)[number]
+        | (typeof RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES)[number];
     }
   | {
       readonly kind: "hitPointHealingDistribution";
@@ -8043,6 +8053,7 @@ export const BattleFillSchema: Schema.Codec<
         "use",
         ...BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES,
         ...TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES,
+        ...RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES,
       ]),
     }),
     Schema.Struct({
@@ -11126,6 +11137,14 @@ function serializedBattleHoleExecutionReferences(
               source(
                 value.spellTargetSpatialFactRequest.sourceProcedureRef,
                 value.spellTargetSpatialFactRequest.casterId,
+              ),
+            ]),
+        ...(value.targetSpatialFactRequest === undefined
+          ? []
+          : [
+              source(
+                value.targetSpatialFactRequest.sourceProcedureRef,
+                value.targetSpatialFactRequest.actorId,
               ),
             ]),
         ...(value.attack === undefined

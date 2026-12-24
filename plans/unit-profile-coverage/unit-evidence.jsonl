@@ -721,6 +721,7 @@
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-call-lightning.test.ts","tag":"deterministic-admission-projection","taskId":"GH1002-CALL-LIGHTNING"},"unitId":"call_lightning"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts","tag":"deterministic-admission-projection","taskId":"GH695-CONJURE-WOODLAND-BEINGS"},"unitId":"conjure_woodland_beings"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts","tag":"deterministic-admission-projection","taskId":"GH695-CLERIC-TURN-UNDEAD"},"unitId":"cleric_turn_undead"}
+{"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-cleric-divine-spark.test.ts","tag":"deterministic-admission-projection","taskId":"GH1256-CLERIC-DIVINE-SPARK"},"unitId":"cleric_divine_spark"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-cleric-turn-undead.test.ts","tag":"deterministic-admission-projection","taskId":"GH695-CLERIC-SEAR-UNDEAD"},"unitId":"cleric_sear_undead"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-aura-of-life.test.ts","tag":"deterministic-admission-projection","taskId":"GH695-AURA-OF-LIFE"},"unitId":"aura_of_life"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-holy-aura.test.ts","tag":"deterministic-admission-projection","taskId":"GH695-HOLY-AURA"},"unitId":"holy_aura"}

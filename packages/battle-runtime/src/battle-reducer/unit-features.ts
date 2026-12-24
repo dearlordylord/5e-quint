@@ -158,6 +158,7 @@ import { resolveSelfHealingRoll } from "./self-healing-heroic-inspiration.ts";
 import type { UnitFeatureRolledDiceFill } from "./battle-runtime-protocol.ts";
 import { validateRolledDiceFillForDiceExpr } from "../battle-state-execution.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
+import { resolveMagicActionRestoreOrSaveDamageUnitFeature } from "./restore-or-save-damage.ts";
 import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
 import {
   type FeatureFailedSaveDamage,
@@ -217,6 +218,31 @@ export {
   selfBonusActionHealingRollProtocolId,
   supportedUnitFeatureActs,
 } from "./unit-feature-discovery.ts";
+
+type MagicActionTargetFeature = MechanicalUnitFeature<
+  "magicActionSaveGatedCondition" | "magicActionRestoreOrSaveDamage"
+>;
+
+const isMagicActionTargetFeature = (unitFeature: {
+  readonly kind: string;
+}): unitFeature is MagicActionTargetFeature =>
+  unitFeature.kind === "magicActionSaveGatedCondition" ||
+  unitFeature.kind === "magicActionRestoreOrSaveDamage";
+
+/** A Magic action feature that asks the table for its targets. */
+function resolveMagicActionTargetUnitFeature(
+  input: UnitFeatureBattleResolutionInput,
+  actor: CharacterBattleCreatureState,
+  unitFeature: MagicActionTargetFeature,
+): BattleResolutionResult {
+  return unitFeature.kind === "magicActionSaveGatedCondition"
+    ? resolveMagicActionSaveGatedConditionUnitFeature(input, actor, unitFeature)
+    : resolveMagicActionRestoreOrSaveDamageUnitFeature(
+        input,
+        actor,
+        unitFeature,
+      );
+}
 
 export function resolveUnitFeature(
   input: AdmittedUnitFeatureBattleResolutionInput,
@@ -298,12 +324,8 @@ export function resolveUnitFeature(
     );
   }
 
-  if (unitFeature.kind === "magicActionSaveGatedCondition") {
-    return resolveMagicActionSaveGatedConditionUnitFeature(
-      input,
-      actor,
-      unitFeature,
-    );
+  if (isMagicActionTargetFeature(unitFeature)) {
+    return resolveMagicActionTargetUnitFeature(input, actor, unitFeature);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (input.fills.length > 0) {

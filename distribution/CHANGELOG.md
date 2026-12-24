@@ -2,6 +2,15 @@
 
 ## 0.2.0 — unreleased
 
+- A Cleric 2 can use Divine Spark in a battle, as a Magic action that spends
+  one use of the Cleric's Channel Divinity. The Cleric chooses to restore Hit
+  Points or to deal Necrotic or Radiant damage, then chooses another creature it
+  can see within 30 feet, then rolls 1d8 plus its Wisdom modifier: 2d8 at Cleric
+  level 7, 3d8 at 13 and 4d8 at 18. Damage takes a Constitution save against the
+  Cleric's spell save DC, and half on a success. It asks the usual damage
+  questions, such as Concentration and Hellish Rebuke. The ChatGPT tool is
+  `heal_or_damage_creature`. A Cleric with no use left isn't offered it, and
+  uses spent in a battle stay spent after it (ASSUMPTIONS A187).
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
   SDK, the operation `spendLimitedUse` with the result `limitedUseSpent` over MCP,

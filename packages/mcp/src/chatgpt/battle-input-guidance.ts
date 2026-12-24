@@ -170,7 +170,8 @@ function requestedSpatialFacts(
   const { request, count } = spatialFactRequest(hole);
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);
-  const facts = alternatives(record(array.items), definitions).filter((fact) =>
+  const items = alternatives(record(array.items), definitions);
+  const facts = items.filter((fact) =>
     hasKind(fact, request.kind, definitions),
   );
   if (facts.length === 0)
@@ -181,21 +182,43 @@ function requestedSpatialFacts(
     ...array,
     ...count,
     items: {
-      anyOf: facts.map((fact) => ({
-        ...fact,
-        properties: {
-          ...record(fact.properties),
-          ...Object.fromEntries(
-            Object.entries(request).map(([key, value]) => [
-              key,
-              { const: value },
-            ]),
-          ),
-        },
-      })),
+      anyOf: [
+        ...facts.map((fact) => ({
+          ...fact,
+          properties: {
+            ...record(fact.properties),
+            ...Object.fromEntries(
+              Object.entries(request).map(([key, value]) => [
+                key,
+                { const: value },
+              ]),
+            ),
+          },
+        })),
+        ...(asksForDamageReactionFacts(hole)
+          ? items.filter((fact) =>
+              hasKind(fact, "damageSourceWithinReactionRange", definitions),
+            )
+          : []),
+      ],
     },
   };
 }
+
+/**
+ * Whether a creature hit by this target's damage could react to it, so its
+ * Reaction facts go beside the target's own fact.
+ */
+const asksForDamageReactionFacts = (hole: BattleHole): boolean =>
+  "targetSpatialFactRequest" in hole &&
+  "damageTakenReactionRequests" in hole &&
+  hole.damageTakenReactionRequests !== undefined;
+
+/** The creatures the question's spatial facts are about. */
+const factTargets = (hole: BattleHole): string =>
+  hole.kind === "targetChoice"
+    ? "the chosen target"
+    : "each selected Saving Throw target";
 
 function spatialFactInstructions(hole: BattleHole): readonly string[] {
   if ("sphereFactRequest" in hole)
@@ -219,7 +242,7 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
     hole.targetSpatialFactRequest !== undefined
   )
     return [
-      `Supply one spatialFacts entry matching targetSpatialFactRequest for each selected Saving Throw target, confirming that ${Match.value(
+      `Supply one spatialFacts entry matching targetSpatialFactRequest for ${factTargets(hole)}, confirming that ${Match.value(
         hole.targetSpatialFactRequest,
       ).pipe(
         Match.discriminatorsExhaustive("kind")({

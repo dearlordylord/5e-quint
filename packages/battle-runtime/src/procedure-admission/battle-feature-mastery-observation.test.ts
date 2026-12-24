@@ -46,6 +46,7 @@ const EXPECTED_OBSERVED_ROOT_IDS = [
   "bard_cutting_words",
   "cleric_blessed_healer",
   "cleric_disciple_of_life",
+  "cleric_divine_spark",
   "cleric_preserve_life",
   "cleric_sear_undead",
   "cleric_turn_undead",

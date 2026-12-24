@@ -3465,3 +3465,22 @@ readies one attack with its own bonus and damage, so the model holds that one.
 
 [Ready](packages/battle-runtime/src/battle-reducer/ready.ts) ·
 [Checkpoint](packages/battle-runtime/src/battle-reducer/battle-codecs.ts).
+
+## A187: Divine Spark asks for the effect and damage type before the roll, and doesn't check the Holy Symbol
+
+**Assumption:** Divine Spark asks one question first: restore Hit Points, deal
+Necrotic damage, or deal Radiant damage. The roll comes after the target. A
+Cleric with a Wisdom penalty deals at least 0 damage. Battle doesn't check that
+the Cleric holds its Holy Symbol, as for Turn Undead; the table rules on it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:2221`, "Divine
+Spark": "Roll 1d8 and add your Wisdom modifier. You either restore Hit Points to
+the creature equal to that total or force the creature to make a Constitution
+saving throw. On a failed save, the creature takes Necrotic or Radiant damage
+(your choice) equal to that total." The text doesn't say when the Cleric
+chooses. Asking before the roll keeps the roll from deciding between healing and
+damage, or between the damage types; issue #1256 asks for this order.
+`.references/srd-5.2.1/playing-the-game.md:1156`: "it's possible to deal 0
+damage but not negative damage." Battle doesn't track a held Holy Symbol.
+
+[Divine Spark](packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts).
