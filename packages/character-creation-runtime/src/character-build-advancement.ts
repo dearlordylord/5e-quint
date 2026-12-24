@@ -2841,6 +2841,7 @@ function applyListPreparedSpellcastingLevelGain(input: {
   return Result.flatMap(preparedSpellChanges, (preparedSpells) =>
     Result.map(
       applyListPreparedCantripGain({
+        classLabel: classUnit.success.name,
         currentCantrips: input.source.cantrips,
         levelGain: input.levelGain,
         nextClassLevel,
@@ -2854,9 +2855,9 @@ function applyListPreparedSpellcastingLevelGain(input: {
 
 // RAW: classes.md Bard, Cleric, Druid and Sorcerer Spellcasting: at levels 4
 // and 10 the class learns another cantrip from its list, as the table's
-// Cantrips column shows. Count that column's increase, not the known cantrips:
-// a Thaumaturge or Magician also knows one from its order.
+// Cantrips column shows.
 function applyListPreparedCantripGain(input: {
+  readonly classLabel: string;
   readonly currentCantrips: readonly UnitRecord["id"][];
   readonly levelGain: CharacterBuildListPreparedSpellcastingLevelGain;
   readonly nextClassLevel: number;
@@ -2874,8 +2875,7 @@ function applyListPreparedCantripGain(input: {
       classLevel: input.nextClassLevel,
       expectedGains,
       actualGains: gainedCantrips.length,
-      message:
-        "List-prepared cantrip gains must match the Cantrips column of the class table.",
+      message: `Cantrips learned at ${input.classLabel} level ${input.nextClassLevel}: ${expectedGains}. preparedSpellcasting.gainedCantrips names ${gainedCantrips.length}.`,
     });
   }
 
@@ -2887,7 +2887,7 @@ function applyListPreparedCantripGain(input: {
     return Result.fail({
       code: "invalidListPreparedCantripChoice",
       cantripId: invalidCantrip,
-      message: "List-prepared cantrip gains must come from the class list.",
+      message: `preparedSpellcasting.gainedCantrips names ${invalidCantrip}, which is not on the ${input.classLabel} cantrip list.`,
     });
   }
 
@@ -2897,8 +2897,7 @@ function applyListPreparedCantripGain(input: {
     return Result.fail({
       code: "duplicateListPreparedCantripSelection",
       cantripId: duplicateCantrip,
-      message:
-        "List-prepared cantrip gains must be cantrips the class source does not already know.",
+      message: `preparedSpellcasting.gainedCantrips names ${duplicateCantrip}, which the character already knows as a ${input.classLabel} cantrip.`,
     });
   }
 

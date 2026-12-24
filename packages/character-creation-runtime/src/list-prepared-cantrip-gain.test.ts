@@ -173,6 +173,8 @@ describe("Cleric 4 by advancement learns the cantrip of the Cleric table", () =>
         classLevel: 4,
         expectedGains: 1,
         actualGains: 0,
+        message:
+          "Cantrips learned at Cleric level 4: 1. preparedSpellcasting.gainedCantrips names 0.",
       },
     });
   });

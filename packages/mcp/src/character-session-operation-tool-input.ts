@@ -150,6 +150,9 @@ const RetainOneAtATimeCompanionOperationArgsSchema = Schema.Struct({
 const AdvanceClassLevelOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("advanceClassLevel"),
   levelGain: CharacterBuildClassLevelGainSchema,
+}).annotate({
+  description:
+    "A Bard, Cleric, Druid or Sorcerer level that raises cantripCount must name the new cantrips in levelGain.preparedSpellcasting.gainedCantrips. inspect_catalog_unit on the class Unit returns cantripCount and preparedSpellCount for each level (spellcasting.spellcastingProgression) and the cantrip list (spellcasting.cantripAccess.spellIds).",
 });
 const ReplaceDruidWildShapeKnownFormOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("replaceDruidWildShapeKnownForm"),
