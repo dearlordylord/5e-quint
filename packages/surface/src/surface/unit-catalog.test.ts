@@ -414,6 +414,219 @@ describe("SRD Unit catalog boundary", () => {
     ).toBe(false);
   });
 
+  // SRD 5.2.1's lists of level 4 and 5 spells for each class. They leave out
+  // the spells with no Surface record yet: Faithful Hound, Giant Insect,
+  // Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret Chest.
+  // A list goes up to the highest Spell Slot of its class's progression, so
+  // the Ranger's stops at level 4.
+  test.each([
+    {
+      className: "bard",
+      levelFour: [
+        "charm_monster",
+        "compulsion",
+        "confusion",
+        "dimension_door",
+        "freedom_of_movement",
+        "greater_invisibility",
+        "locate_creature",
+        "phantasmal_killer",
+        "polymorph",
+      ],
+      levelFive: [
+        "animate_objects",
+        "awaken",
+        "dominate_person",
+        "dream",
+        "geas",
+        "greater_restoration",
+        "hold_monster",
+        "legend_lore",
+        "mass_cure_wounds",
+        "mislead",
+        "modify_memory",
+        "planar_binding",
+        "raise_dead",
+        "scrying",
+        "seeming",
+        "telepathic_bond",
+        "teleportation_circle",
+      ],
+    },
+    {
+      className: "druid",
+      levelFour: [
+        "blight",
+        "charm_monster",
+        "confusion",
+        "conjure_minor_elementals",
+        "conjure_woodland_beings",
+        "control_water",
+        "divination",
+        "dominate_beast",
+        "fire_shield",
+        "freedom_of_movement",
+        "ice_storm",
+        "locate_creature",
+        "polymorph",
+        "stone_shape",
+        "stoneskin",
+        "wall_of_fire",
+      ],
+      levelFive: [
+        "antilife_shell",
+        "awaken",
+        "commune_with_nature",
+        "cone_of_cold",
+        "conjure_elemental",
+        "contagion",
+        "geas",
+        "greater_restoration",
+        "insect_plague",
+        "mass_cure_wounds",
+        "planar_binding",
+        "reincarnate",
+        "scrying",
+        "tree_stride",
+        "wall_of_stone",
+      ],
+    },
+    {
+      className: "ranger",
+      levelFour: [
+        "conjure_woodland_beings",
+        "dominate_beast",
+        "freedom_of_movement",
+        "locate_creature",
+        "stoneskin",
+      ],
+      levelFive: [],
+    },
+    {
+      className: "sorcerer",
+      levelFour: [
+        "banishment",
+        "blight",
+        "charm_monster",
+        "confusion",
+        "dimension_door",
+        "dominate_beast",
+        "fire_shield",
+        "greater_invisibility",
+        "ice_storm",
+        "polymorph",
+        "stoneskin",
+        "vitriolic_sphere",
+        "wall_of_fire",
+      ],
+      levelFive: [
+        "animate_objects",
+        "arcane_hand",
+        "cloudkill",
+        "cone_of_cold",
+        "creation",
+        "dominate_person",
+        "hold_monster",
+        "insect_plague",
+        "seeming",
+        "telekinesis",
+        "teleportation_circle",
+        "wall_of_stone",
+      ],
+    },
+    {
+      className: "warlock",
+      levelFour: ["banishment", "blight", "charm_monster", "dimension_door"],
+      levelFive: [
+        "contact_other_plane",
+        "dream",
+        "hold_monster",
+        "mislead",
+        "planar_binding",
+        "scrying",
+        "teleportation_circle",
+      ],
+    },
+    {
+      className: "wizard",
+      levelFour: [
+        "arcane_eye",
+        "banishment",
+        "black_tentacles",
+        "blight",
+        "charm_monster",
+        "confusion",
+        "conjure_minor_elementals",
+        "control_water",
+        "dimension_door",
+        "divination",
+        "fabricate",
+        "fire_shield",
+        "greater_invisibility",
+        "ice_storm",
+        "locate_creature",
+        "phantasmal_killer",
+        "polymorph",
+        "stone_shape",
+        "stoneskin",
+        "vitriolic_sphere",
+        "wall_of_fire",
+      ],
+      levelFive: [
+        "animate_objects",
+        "arcane_hand",
+        "cloudkill",
+        "cone_of_cold",
+        "conjure_elemental",
+        "contact_other_plane",
+        "creation",
+        "dominate_person",
+        "dream",
+        "geas",
+        "hold_monster",
+        "legend_lore",
+        "mislead",
+        "modify_memory",
+        "passwall",
+        "planar_binding",
+        "scrying",
+        "seeming",
+        "summon_dragon",
+        "telekinesis",
+        "telepathic_bond",
+        "teleportation_circle",
+        "wall_of_force",
+        "wall_of_stone",
+      ],
+    },
+  ] as const)(
+    "gives the $className its level 4 and 5 spells, each one installed",
+    ({ className, levelFour, levelFive }) => {
+      const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+      if (result.tag !== "ok") throw new Error("SRD catalog must compose.");
+      const unitLibrary = result.catalog;
+      const leveled =
+        classSpellListForClassName({ unitLibrary, className })?.leveled ?? [];
+      const spellIdsAtLevel = (level: number) =>
+        leveled.flatMap(({ spellId, spellLevel }) =>
+          spellLevel === level ? [spellId] : [],
+        );
+
+      expect(spellIdsAtLevel(4)).toEqual(levelFour);
+      expect(spellIdsAtLevel(5)).toEqual(levelFive);
+      for (const spellId of [...levelFour, ...levelFive]) {
+        expect(unitLibrary.requireUnit(spellId)).toMatchObject({
+          kind: "spell",
+          id: spellId,
+          mechanics: {
+            level: leveled.find((spell) => spell.spellId === spellId)
+              ?.spellLevel,
+          },
+        });
+      }
+    },
+  );
+
   test("installs first-vertical SRD Units into a real catalog", () => {
     const result = buildUnitCatalog({ collections: [srdUnitCollection] });
 

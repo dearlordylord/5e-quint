@@ -556,6 +556,7 @@ export {
   type BattleMovementPathActivity,
   type BattleMovementPathDifficultTerrain,
   type BattleObjectDamageComponent,
+  type BattleObjectFlammability,
   type BattleObjectIgnitionDisposition,
   type BattleObjectIgnitionOutcome,
   type BattleObjectOutline,

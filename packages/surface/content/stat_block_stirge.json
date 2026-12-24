@@ -24,11 +24,57 @@
     },
     "actions": [
       {
-        "description": "Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Piercing damage, and the stirge attaches to the target. While attached, the stirge can't make Proboscis attacks, and the target takes 5 (2d4) Necrotic damage at the start of each of the stirge's turns. The stirge can detach itself by spending 5 feet of its movement. The target or a creature within 5 feet of it can detach the stirge as an action.",
-        "kind": "textOnly",
-        "name": "Proboscis",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "dex",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 5
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Proboscis",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 1,
+                  "dieSize": 6,
+                  "flat": 3
+                },
+                "kind": "fixed",
+                "static": 6
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "detach": {
+                "action": {
+                  "actor": "target_or_creature_within_5_feet"
+                },
+                "sourceMovementFeet": 5
+              },
+              "kind": "attach_to_target",
+              "whileAttached": {
+                "sourceAttacks": "cannot_repeat_this_attack",
+                "turnStartDamage": {
+                  "amount": {
+                    "expr": {
+                      "dice": 2,
+                      "dieSize": 4
+                    },
+                    "kind": "fixed",
+                    "static": 5
+                  },
+                  "damageType": "necrotic"
+                }
+              }
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

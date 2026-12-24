@@ -32,7 +32,8 @@ export function combatantActiveDruidWildShape(
 /**
  * Whether the combatant's Wild Shape form lasts. A worn magic item's Immunity
  * is left out: which items the form wears is read from the form, and no worn
- * item's Immunity bears on Incapacitated (`WORN_ITEM_IMMUNE_CONDITIONS`).
+ * item's Immunity bears on Incapacitated (`WORN_ITEM_IMMUNE_CONDITIONS`), nor
+ * does a condition a grapple gives.
  */
 export function combatantHasUnendedDruidWildShapeEffect(
   state: CombatantConditionsBattle,
@@ -47,6 +48,7 @@ export function combatantHasUnendedDruidWildShapeEffect(
       combatantConditionsUnderImmunities(
         combatant,
         emanationAuraConditionImmunities(state, combatant.combatantId),
+        [],
       ),
     ) &&
     (combatant.zeroHpLifecycle === undefined ||

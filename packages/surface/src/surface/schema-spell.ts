@@ -1,8 +1,12 @@
+import { TIME_SPAN_UNITS } from "@dnd/shared/elapsed-time";
 import { AttackHitTriggerSchema } from "./schema-attack-outcome.ts";
 import {
+  STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS,
   multiattackDispatchProcedureOrdinals,
   statBlockGearEntry,
+  STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES,
   STAT_BLOCK_THROWN_WEAPON_RETURNS,
+  type StatBlockProcedureOrdinal,
 } from "./stat-block-types.ts";
 import { Effect, Schema, Struct, Tuple } from "effect";
 import {
@@ -2985,6 +2989,13 @@ export const AreaShapeDescriptorSchema = Schema.Union([
     maxHeightFeet: AreaDistanceFeet,
     thicknessFeet: MeasuredAreaFeet,
   }),
+  // A wall closed into a ring, not the Cylinder it stands around.
+  Schema.Struct({
+    kind: Schema.Literal("wall_ring"),
+    maxDiameterFeet: AreaDistanceFeet,
+    maxHeightFeet: AreaDistanceFeet,
+    thicknessFeet: MeasuredAreaFeet,
+  }),
 ]);
 
 export const AreaShapeSpecSchema = Schema.Union([
@@ -3373,6 +3384,9 @@ export const OngoingTriggerSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("on_creature_ends_turn_within_distance_of_area"),
     distanceFeet: Schema.Finite,
+    // The distance counts only from the side the caster chose. A creature in
+    // the area itself is within it.
+    side: optionalExact(Schema.Literal("chosen_at_casting")),
   }),
   Schema.Struct({ kind: Schema.Literal("on_creature_moves_through_area") }),
   Schema.Struct({
@@ -5994,30 +6008,477 @@ export const CreatureSenseSchema = Schema.Struct({
 });
 
 /** Runtime projections may preserve a static-only printed damage amount. */
+const StatBlockRolledDamageAmountSchema = Schema.Struct({
+  kind: Schema.Literal("fixed"),
+  expr: DiceExprSchema,
+  static: optionalExact(Schema.Finite),
+});
 const StatBlockPrintedOrRolledDamageAmountSchema = Schema.Union([
-  Schema.Struct({
-    kind: Schema.Literal("fixed"),
-    expr: DiceExprSchema,
-    static: optionalExact(Schema.Finite),
-  }),
+  StatBlockRolledDamageAmountSchema,
   Schema.Struct({
     kind: Schema.Literal("fixed"),
     static: Schema.Finite,
   }),
 ]);
 
-/** A Life Drain: the hit's damage taken comes off the creature's maximum. */
+/**
+ * A Life Drain: the hit's damage taken comes off the creature's maximum, or
+ * only the damage of one type (the Clay Golem's Slam).
+ */
 const StatBlockHitPointMaximumDecreaseEffectSchema = Schema.Struct({
   kind: Schema.Literal("decrease_hit_point_maximum_by_damage_taken"),
+  damageType: optionalExact(DamageTypeSchema),
 });
 
-const CreatureAttackEffectAtomSchema = Schema.Union([
+/** "Being underwater doesn't grant Resistance to this Fire damage." */
+const StatBlockDamageResistanceExceptionFields = {
+  resistanceNotGrantedBy: optionalExact(Schema.Literal("being_underwater")),
+} as const;
+
+/**
+ * Damage of the type the GM chose for the creature's Resistance: "7 (2d6)
+ * damage of the type chosen for the Draconic Origin trait."
+ */
+const statBlockDamageOfChosenResistanceTypeFields = <Amount extends Schema.Top>(
+  amount: Amount,
+) => ({
+  kind: Schema.Literal("damage_of_chosen_resistance_type"),
+  amount,
+});
+
+/**
+ * A charge: a hit on a small enough creature, after moving straight toward it,
+ * adds a condition and sometimes extra damage or another attack.
+ */
+const StatBlockStraightMovementRiderCommonFields = {
+  kind: Schema.Literal("straight_movement_rider"),
+  condition: ConditionSchema,
+  maxCreatureSize: SizeSchema,
+} as const;
+
+/**
+ * Damage that is another amount of the same type in one circumstance: "5 (2d4)
+ * Piercing damage, or 2 (1d4) Piercing damage if the swarm is Bloodied."
+ */
+const statBlockDamageWithAlternativeFields = <
+  Amount extends Schema.Top,
+  Feet extends Schema.Top,
+>(
+  amount: Amount,
+  feet: Feet,
+) => ({
+  kind: Schema.Literal("damage_with_alternative"),
+  damageType: DamageTypeSchema,
+  amount,
+  alternative: Schema.Struct({
+    when: Schema.Union([
+      Schema.Struct({ kind: Schema.Literal("source_is_bloodied") }),
+      Schema.Struct({ kind: Schema.Literal("target_is_bloodied") }),
+      Schema.Struct({ kind: Schema.Literal("target_is_grappled_by_source") }),
+      Schema.Struct({
+        kind: Schema.Literal("source_moved_straight_toward_target"),
+        minimumMovementFeet: feet,
+      }),
+    ]),
+    amount,
+  }),
+});
+
+/**
+ * An attack that grapples on a hit. `creatureLimit` is how many creatures the
+ * body parts the attack uses can hold at once.
+ */
+const statBlockGrappleTargetFields = <
+  Integer extends Schema.Top,
+  Ordinal extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  ordinal: Ordinal,
+  rolledAmount: RolledAmount,
+) => ({
+  kind: Schema.Literal("grapple_target"),
+  escapeDc: integer,
+  maxCreatureSize: optionalExact(SizeSchema),
+  creatureLimit: integer,
+  conditionWhileGrappled: optionalExact(ConditionSchema),
+  barredProcedureOrdinal: optionalExact(ordinal),
+  escapeCheckRollMode: optionalExact(Schema.Literal("disadvantage")),
+  preventsTeleportation: optionalExact(Schema.Literal(true)),
+  smothering: optionalExact(
+    Schema.Struct({
+      replacesHitDamage: Schema.Literal("attacker_may_choose"),
+      sourceAttacks: Schema.Literal("cannot_repeat_this_attack"),
+      condition: ConditionSchema,
+      suffocating: Schema.Literal(true),
+      turnStartDamage: Schema.Struct({
+        damageType: DamageTypeSchema,
+        amount: rolledAmount,
+      }),
+      halvesDamageAndTargetTakesTheSame: Schema.Literal(true),
+    }),
+  ),
+});
+
+/**
+ * An attack that moves its target on a hit: "pushes the target up to 10 feet
+ * straight away from itself", or "pulls the target 5 feet straight toward
+ * itself".
+ */
+const statBlockForcedMovementFields = <Feet extends Schema.Top>(
+  feet: Feet,
+) => ({
+  kind: Schema.Literal("forced_movement"),
+  direction: Schema.Literals([
+    "straight_away_from_source",
+    "straight_toward_source",
+  ]),
+  distance: Schema.Struct({
+    kind: Schema.Literals(["up_to", "exactly"]),
+    feet,
+  }),
+  maxCreatureSize: optionalExact(SizeSchema),
+});
+
+/**
+ * "The target has Disadvantage on the next attack roll it makes before the end
+ * of its next turn."
+ */
+const StatBlockNextAttackRollDisadvantageEffectSchema = Schema.Struct({
+  kind: Schema.Literal("next_attack_roll_disadvantage"),
+  expiresAt: Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
+});
+
+/**
+ * "The next attack roll made against the target before the start of the worg's
+ * next turn has Advantage", or "the pirate has Advantage on the next attack
+ * roll it makes before the end of this turn."
+ */
+const StatBlockNextAttackRollAdvantageEffectSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("next_attack_roll_advantage"),
+    appliesTo: Schema.Literal("rolls_against_target"),
+    expiresAt: Schema.Struct({
+      kind: Schema.Literal("source_next_turn_start"),
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("next_attack_roll_advantage"),
+    appliesTo: Schema.Literal("rolls_by_source"),
+    expiresAt: Schema.Struct({ kind: Schema.Literal("current_turn_end") }),
+  }),
+]);
+
+/** "The target can't take Reactions until the start of the balor's next turn." */
+const StatBlockPreventReactionsEffectSchema = Schema.Struct({
+  kind: Schema.Literal("prevent_reactions"),
+  expiresAt: Schema.Struct({
+    kind: Schema.Literal("source_next_turn_start"),
+  }),
+});
+
+/** "The target's Speed decreases by 10 feet until the end of its next turn." */
+const statBlockDecreaseSpeedFields = <Feet extends Schema.Top>(feet: Feet) => ({
+  kind: Schema.Literal("decrease_speed"),
+  feet,
+  expiresAt: Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
+});
+
+/**
+ * "If the target is a creature or a flammable object, it starts burning", or "a
+ * flammable object that isn't being worn or carried". Without "a creature or",
+ * a creature the attack hits doesn't burn.
+ */
+const StatBlockStartBurningEffectSchema = Schema.Struct({
+  kind: Schema.Literal("start_burning"),
+  creaturesAreUnaffected: optionalExact(Schema.Literal(true)),
+  flammableObjects: Schema.Literals(["any", "not_worn_or_carried"]),
+});
+
+/**
+ * "The stirge attaches to the target", with what that does until it detaches:
+ *
+ * - `turnStartDamage`: "the target takes 5 (2d4) Necrotic damage at the start
+ *   of each of the stirge's turns".
+ * - `halvesDamageAndTargetTakesTheSame`: "the cloaker halves the damage it
+ *   takes (round down), and the target takes the same amount of damage".
+ * - `coversTarget`: the darkmantle "covers the target, which has the Blinded
+ *   condition and is suffocating while the darkmantle is attached in this way".
+ * - `sourceMovesOnlyWithTarget`: "its Speed becomes 0, it can't benefit from
+ *   any bonus to its Speed, and it moves with the target".
+ *
+ * `detach.action.check` is the check the action needs; without it the action
+ * always works.
+ */
+const statBlockAttachToTargetFields = <
+  Integer extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  rolledAmount: RolledAmount,
+) => ({
+  kind: Schema.Literal("attach_to_target"),
+  maxCreatureSize: optionalExact(SizeSchema),
+  whileAttached: Schema.Struct({
+    sourceAttacks: Schema.Literals(STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS),
+    targetCondition: optionalExact(ConditionSchema),
+    turnStartDamage: optionalExact(
+      Schema.Struct({ damageType: DamageTypeSchema, amount: rolledAmount }),
+    ),
+    halvesDamageAndTargetTakesTheSame: optionalExact(Schema.Literal(true)),
+    coversTarget: optionalExact(
+      Schema.Struct({
+        when: Schema.Literal("attack_roll_had_advantage"),
+        maxCreatureSize: SizeSchema,
+        condition: ConditionSchema,
+        suffocating: Schema.Literal(true),
+      }),
+    ),
+    sourceMovesOnlyWithTarget: optionalExact(Schema.Literal(true)),
+  }),
+  detach: Schema.Struct({
+    sourceMovementFeet: integer,
+    action: Schema.Struct({
+      actor: Schema.Literals(["target", "target_or_creature_within_5_feet"]),
+      check: optionalExact(
+        Schema.Struct({
+          ability: Schema.Literal("str"),
+          skill: Schema.Literal("athletics"),
+          dc: integer,
+        }),
+      ),
+    }),
+  }),
+});
+
+const StatBlockConditionExpirationSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("source_next_turn_start") }),
+  Schema.Struct({ kind: Schema.Literal("source_next_turn_end") }),
+  Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
+]);
+
+/**
+ * Stat Block attacks name the creature whose next turn owns condition expiry.
+ * This is deliberately separate from spell-relative condition duration.
+ */
+const StatBlockApplyConditionEffectSchema = Schema.Struct({
+  kind: Schema.Literal("apply_condition"),
+  condition: ConditionSchema,
+  expiresAt: StatBlockConditionExpirationSchema,
+  preventsHitPointRegain: optionalExact(Schema.Literal(true)),
+});
+
+const statBlockConditionDurationFields = <Amount extends Schema.Top>(
+  amount: Amount,
+) => ({
+  duration: Schema.Struct({
+    unit: Schema.Literals(TIME_SPAN_UNITS),
+    amount,
+  }),
+});
+
+/**
+ * "First Failure: The target has the Restrained condition. The target repeats
+ * the save at the end of its next turn if it is still Restrained, ending the
+ * effect on itself on a success. Second Failure: The target has the Petrified
+ * condition, instead of the Restrained condition, for 24 hours."
+ */
+const statBlockConditionUntilRepeatedSaveFields = <Amount extends Schema.Top>(
+  amount: Amount,
+) => ({
+  kind: Schema.Literal("apply_condition_until_repeated_save"),
+  condition: ConditionSchema,
+  repeatsSaveAt: Schema.Struct({
+    kind: Schema.Literal("target_next_turn_end"),
+  }),
+  onSecondFailure: Schema.Struct({
+    condition: ConditionSchema,
+    ...statBlockConditionDurationFields(amount),
+  }),
+});
+
+/**
+ * "The target has the Poisoned condition for 1 minute. While Poisoned, the
+ * target has the Unconscious condition, which ends early if the target takes
+ * any damage."
+ */
+const statBlockConditionForDurationFields = <Amount extends Schema.Top>(
+  amount: Amount,
+) => ({
+  kind: Schema.Literal("apply_condition_for_duration"),
+  condition: ConditionSchema,
+  ...statBlockConditionDurationFields(amount),
+  whileAffected: Schema.Struct({
+    condition: ConditionSchema,
+    endsEarlyOn: Schema.Literal("any_damage"),
+  }),
+});
+
+/**
+ * "The target has the Poisoned condition. While Poisoned, the target can't
+ * regain Hit Points and takes 21 (6d6) Poison damage at the start of each of
+ * its turns, and it repeats the save at the end of each of its turns, ending
+ * the effect on itself on a success. After 1 minute, it succeeds
+ * automatically."
+ */
+const statBlockConditionUntilEndTurnSaveFields = <
+  Integer extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  rolledAmount: RolledAmount,
+) => ({
+  kind: Schema.Literal("apply_condition_until_end_turn_save"),
+  condition: ConditionSchema,
+  repeatsSaveAt: Schema.Struct({
+    kind: Schema.Literal("target_each_turn_end"),
+  }),
+  ...statBlockConditionDurationFields(integer),
+  whileAffected: Schema.Struct({
+    preventsHitPointRegain: Schema.Literal(true),
+    turnStartDamage: Schema.Struct({
+      damageType: DamageTypeSchema,
+      amount: rolledAmount,
+    }),
+  }),
+});
+
+/**
+ * "The target receives an infernal wound. While wounded, the target loses 5
+ * (1d10) Hit Points at the start of each of its turns. The wound closes after 1
+ * minute, after a spell restores Hit Points to the target, or after the target
+ * or a creature within 5 feet of it takes an action to stanch the wound, doing
+ * so by succeeding on a DC 12 Wisdom (Medicine) check."
+ */
+const statBlockReceiveWoundFields = <
+  Integer extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  rolledAmount: RolledAmount,
+) => ({
+  kind: Schema.Literal("receive_wound"),
+  wound: Schema.Literal("infernal"),
+  onePerCreature: Schema.Literal(true),
+  ...statBlockConditionDurationFields(integer),
+  turnStartHitPointLoss: rolledAmount,
+  closesOnSpellHealing: Schema.Literal(true),
+  stanch: Schema.Struct({
+    cost: Schema.Literal("action"),
+    actor: Schema.Literal("target_or_creature_within_5_feet"),
+    ability: Schema.Literal("wis"),
+    skill: Schema.Literal("medicine"),
+    dc: integer,
+  }),
+});
+
+/**
+ * "First Failure: The target has the Poisoned condition. While Poisoned, the
+ * target's Hit Point maximum doesn't return to normal when finishing a Long
+ * Rest, and it repeats the save every 24 hours that elapse, ending the effect
+ * on itself on a success. Subsequent Failures: The Poisoned target's Hit Point
+ * maximum decreases by 5 (1d10)."
+ */
+const statBlockConditionUntilTimedSaveFields = <
+  Integer extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  rolledAmount: RolledAmount,
+) => ({
+  kind: Schema.Literal("apply_condition_until_timed_save"),
+  condition: ConditionSchema,
+  repeatsSaveEvery: Schema.Struct({
+    unit: Schema.Literals(TIME_SPAN_UNITS),
+    amount: integer,
+  }),
+  whileAffected: Schema.Struct({
+    longRestKeepsHitPointMaximumReduced: Schema.Literal(true),
+  }),
+  onSubsequentFailure: Schema.Struct({
+    hitPointMaximumDecrease: rolledAmount,
+  }),
+});
+
+/**
+ * "The target has the Poisoned condition. Whenever the Poisoned target finishes
+ * a Long Rest, it is subjected to the following effect. Constitution Saving
+ * Throw: DC 15. Failure: The target's Hit Point maximum decreases by 5 (1d10)
+ * and doesn't return to normal until the Poisoned condition ends on the target.
+ * Success: The Poisoned condition ends."
+ */
+const statBlockConditionUntilLongRestSaveFields = <
+  Integer extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  rolledAmount: RolledAmount,
+) => ({
+  kind: Schema.Literal("apply_condition_until_long_rest_save"),
+  condition: ConditionSchema,
+  savesAt: Schema.Struct({
+    kind: Schema.Literal("target_finishes_long_rest"),
+  }),
+  ability: AbilitySchema,
+  dc: integer,
+  onFail: Schema.Struct({
+    kind: Schema.Literal("decrease_hit_point_maximum"),
+    hitPointMaximumDecrease: rolledAmount,
+    lastsUntil: Schema.Literal("condition_ends"),
+  }),
+});
+
+/**
+ * "If the target is a creature that isn't an Undead or elf, it is subjected to
+ * the following effect. Constitution Saving Throw: DC 10."
+ */
+const statBlockTargetSavingThrowFields = <
+  Integer extends Schema.Top,
+  RolledAmount extends Schema.Top,
+>(
+  integer: Integer,
+  rolledAmount: RolledAmount,
+) => ({
+  kind: Schema.Literal("target_saving_throw"),
+  ability: AbilitySchema,
+  dc: integer,
+  unaffectedCreatureTypes: optionalExact(nonEmpty(CreatureTypeSchema)),
+  elvesAreUnaffected: optionalExact(Schema.Literal(true)),
+  onFail: Schema.Union([
+    StatBlockApplyConditionEffectSchema,
+    Schema.Struct(statBlockConditionUntilRepeatedSaveFields(integer)),
+    Schema.Struct(
+      statBlockConditionUntilEndTurnSaveFields(integer, rolledAmount),
+    ),
+    Schema.Struct(statBlockReceiveWoundFields(integer, rolledAmount)),
+    Schema.Struct(
+      statBlockConditionUntilTimedSaveFields(integer, rolledAmount),
+    ),
+  ]),
+  onFailByFiveOrMore: optionalExact(
+    Schema.Struct(statBlockConditionForDurationFields(integer)),
+  ),
+});
+
+const creatureAttackEffectAtomUnionSchema = Schema.Union([
   Schema.Struct({
     kind: Schema.Literal("damage"),
     damageType: DamageTypeRefSchema,
     amount: StatBlockPrintedOrRolledDamageAmountSchema,
     timing: optionalExact(Schema.Literal("end_of_next_turn")),
+    ...StatBlockDamageResistanceExceptionFields,
   }),
+  Schema.Struct(
+    statBlockDamageOfChosenResistanceTypeFields(
+      StatBlockPrintedOrRolledDamageAmountSchema,
+    ),
+  ),
+  Schema.Struct(
+    statBlockDamageWithAlternativeFields(
+      StatBlockPrintedOrRolledDamageAmountSchema,
+      Schema.Finite,
+    ),
+  ),
   Schema.Struct({
     kind: Schema.Literal("conditional_bonus_damage"),
     when: Schema.Union([
@@ -6038,12 +6499,70 @@ const CreatureAttackEffectAtomSchema = Schema.Union([
     maxCreatureSize: SizeSchema,
   }),
   StatBlockHitPointMaximumDecreaseEffectSchema,
+  Schema.Struct({
+    ...StatBlockStraightMovementRiderCommonFields,
+    minimumMovementFeet: Schema.Finite,
+    extraDamage: optionalExact(
+      Schema.Struct({
+        damageType: DamageTypeSchema,
+        amount: StatBlockPrintedOrRolledDamageAmountSchema,
+      }),
+    ),
+    grantedAttackProcedureOrdinal: optionalExact(Schema.Finite),
+  }),
+  Schema.Struct(
+    statBlockGrappleTargetFields(
+      Schema.Finite,
+      Schema.Finite,
+      StatBlockRolledDamageAmountSchema,
+    ),
+  ),
+  Schema.Struct(statBlockForcedMovementFields(Schema.Finite)),
+  Schema.Struct(
+    statBlockTargetSavingThrowFields(
+      Schema.Finite,
+      StatBlockRolledDamageAmountSchema,
+    ),
+  ),
+  Schema.Struct(
+    statBlockConditionUntilLongRestSaveFields(
+      Schema.Finite,
+      StatBlockRolledDamageAmountSchema,
+    ),
+  ),
+  StatBlockNextAttackRollDisadvantageEffectSchema,
+  StatBlockNextAttackRollAdvantageEffectSchema,
+  StatBlockPreventReactionsEffectSchema,
+  StatBlockStartBurningEffectSchema,
+  Schema.Struct(statBlockDecreaseSpeedFields(Schema.Finite)),
+  Schema.Struct(
+    statBlockAttachToTargetFields(
+      Schema.Finite,
+      StatBlockRolledDamageAmountSchema,
+    ),
+  ),
+  StatBlockApplyConditionEffectSchema,
   EffectAtomSchema,
 ]);
+
+/** Named so emitted declarations refer to this union instead of repeating it. */
+export interface CreatureAttackEffectAtomSchema extends Readonly<
+  typeof creatureAttackEffectAtomUnionSchema
+> {}
+const CreatureAttackEffectAtomSchema: CreatureAttackEffectAtomSchema =
+  creatureAttackEffectAtomUnionSchema;
+
+/** "+5 (with Advantage if the target is Grappled by the mimic)". */
+const StatBlockAttackAdvantageFields = {
+  advantageWhen: optionalExact(
+    Schema.Literals(STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES),
+  ),
+} as const;
 
 const CreatureAttackRollMechanicsCommonFields = {
   attackAbility: Schema.Union([AbilitySchema, Schema.Literal("spellcasting")]),
   attackBonus: StatBlockValueSchema,
+  ...StatBlockAttackAdvantageFields,
   reachFeet: optionalExact(Schema.Finite),
   rangeFeet: optionalExact(
     Schema.Struct({
@@ -6316,41 +6835,40 @@ const StatBlockProcedureDiceExprSchema = Schema.Struct({
   abilityModifier: optionalExact(AbilitySchema),
 });
 
+const StatBlockProcedureRolledDamageAmountSchema = Schema.Struct({
+  kind: Schema.Literal("fixed"),
+  expr: StatBlockProcedureDiceExprSchema,
+  static: optionalExact(StatBlockProcedurePositiveIntegerSchema),
+});
+
 const StatBlockProcedureDamageAmountSchema = Schema.Union([
-  Schema.Struct({
-    kind: Schema.Literal("fixed"),
-    expr: StatBlockProcedureDiceExprSchema,
-    static: optionalExact(StatBlockProcedurePositiveIntegerSchema),
-  }),
+  StatBlockProcedureRolledDamageAmountSchema,
   Schema.Struct({
     kind: Schema.Literal("fixed"),
     static: StatBlockProcedurePositiveIntegerSchema,
   }),
 ]);
 
-const StatBlockConditionExpirationSchema = Schema.Union([
-  Schema.Struct({ kind: Schema.Literal("source_next_turn_end") }),
-  Schema.Struct({ kind: Schema.Literal("target_next_turn_end") }),
-]);
-
-/**
- * Stat Block attacks name the creature whose next turn owns condition expiry.
- * This is deliberately separate from spell-relative condition duration.
- */
-const StatBlockApplyConditionEffectSchema = Schema.Struct({
-  kind: Schema.Literal("apply_condition"),
-  condition: ConditionSchema,
-  expiresAt: StatBlockConditionExpirationSchema,
-});
-
-const AuthoredProcedureEffectAtomSchema = Schema.Union([
-  ApplyConditionEffectSchema,
+const authoredProcedureEffectAtomUnionSchema = Schema.Union([
   StatBlockApplyConditionEffectSchema,
+  ApplyConditionEffectSchema,
   Schema.Struct({
     kind: Schema.Literal("damage"),
     damageType: DamageTypeSchema,
     amount: StatBlockProcedureDamageAmountSchema,
+    ...StatBlockDamageResistanceExceptionFields,
   }),
+  Schema.Struct(
+    statBlockDamageOfChosenResistanceTypeFields(
+      StatBlockProcedureDamageAmountSchema,
+    ),
+  ),
+  Schema.Struct(
+    statBlockDamageWithAlternativeFields(
+      StatBlockProcedureDamageAmountSchema,
+      StatBlockProcedurePositiveIntegerSchema,
+    ),
+  ),
   Schema.Struct({
     kind: Schema.Literal("conditional_bonus_damage"),
     when: Schema.Union([
@@ -6369,7 +6887,62 @@ const AuthoredProcedureEffectAtomSchema = Schema.Union([
     maxCreatureSize: SizeSchema,
   }),
   StatBlockHitPointMaximumDecreaseEffectSchema,
+  Schema.Struct({
+    ...StatBlockStraightMovementRiderCommonFields,
+    minimumMovementFeet: StatBlockProcedurePositiveIntegerSchema,
+    extraDamage: optionalExact(
+      Schema.Struct({
+        damageType: DamageTypeSchema,
+        amount: StatBlockProcedureDamageAmountSchema,
+      }),
+    ),
+    grantedAttackProcedureOrdinal: optionalExact(
+      StatBlockProcedureOrdinalSchema,
+    ),
+  }),
+  Schema.Struct(
+    statBlockGrappleTargetFields(
+      StatBlockProcedurePositiveIntegerSchema,
+      StatBlockProcedureOrdinalSchema,
+      StatBlockProcedureRolledDamageAmountSchema,
+    ),
+  ),
+  Schema.Struct(
+    statBlockForcedMovementFields(StatBlockProcedurePositiveIntegerSchema),
+  ),
+  Schema.Struct(
+    statBlockTargetSavingThrowFields(
+      StatBlockProcedurePositiveIntegerSchema,
+      StatBlockProcedureRolledDamageAmountSchema,
+    ),
+  ),
+  Schema.Struct(
+    statBlockConditionUntilLongRestSaveFields(
+      StatBlockProcedurePositiveIntegerSchema,
+      StatBlockProcedureRolledDamageAmountSchema,
+    ),
+  ),
+  StatBlockNextAttackRollDisadvantageEffectSchema,
+  StatBlockNextAttackRollAdvantageEffectSchema,
+  StatBlockPreventReactionsEffectSchema,
+  StatBlockStartBurningEffectSchema,
+  Schema.Struct(
+    statBlockDecreaseSpeedFields(StatBlockProcedurePositiveIntegerSchema),
+  ),
+  Schema.Struct(
+    statBlockAttachToTargetFields(
+      StatBlockProcedurePositiveIntegerSchema,
+      StatBlockProcedureRolledDamageAmountSchema,
+    ),
+  ),
 ]);
+
+/** Named so emitted declarations refer to this union instead of repeating it. */
+export interface AuthoredProcedureEffectAtomSchema extends Readonly<
+  typeof authoredProcedureEffectAtomUnionSchema
+> {}
+const AuthoredProcedureEffectAtomSchema: AuthoredProcedureEffectAtomSchema =
+  authoredProcedureEffectAtomUnionSchema;
 
 const AuthoredSaveSuccessOutcomeSchema = Schema.Union([
   Schema.Struct({ kind: Schema.Literal("half_damage") }),
@@ -6443,6 +7016,7 @@ const AuthoredAttackRollProcedureSchema = Schema.Union([
     kind: Schema.Literal("attack_roll"),
     attackAbility: AbilitySchema,
     attackBonus: StatBlockProcedureSignedValueSchema,
+    ...StatBlockAttackAdvantageFields,
     reachFeet: StatBlockProcedurePositiveIntegerSchema,
     onHit: nonEmpty(AuthoredProcedureEffectAtomSchema),
     multiattackCount: optionalExact(StatBlockProcedurePositiveValueSchema),
@@ -6453,6 +7027,7 @@ const AuthoredAttackRollProcedureSchema = Schema.Union([
     kind: Schema.Literal("attack_roll"),
     attackAbility: AbilitySchema,
     attackBonus: StatBlockProcedureSignedValueSchema,
+    ...StatBlockAttackAdvantageFields,
     rangeFeet: Schema.Struct({
       normal: StatBlockProcedurePositiveIntegerSchema,
       long: StatBlockProcedurePositiveIntegerSchema,
@@ -6467,6 +7042,7 @@ const AuthoredAttackRollProcedureSchema = Schema.Union([
     kind: Schema.Literal("attack_roll"),
     attackAbility: AbilitySchema,
     attackBonus: StatBlockProcedureSignedValueSchema,
+    ...StatBlockAttackAdvantageFields,
     reachFeet: StatBlockProcedurePositiveIntegerSchema,
     rangeFeet: Schema.Struct({
       normal: StatBlockProcedurePositiveIntegerSchema,
@@ -6965,6 +7541,57 @@ function hasExecutableMultiattackDispatches(
   });
 }
 
+/** The other attack of the section that an attack's hit effect names, if any. */
+function hitEffectAttackOrdinal(
+  effect: Extract<
+    Extract<
+      StatBlockProcedureEntry,
+      { readonly kind: "executable" }
+    >["procedure"],
+    { readonly kind: "attack_roll" }
+  >["onHit"][number],
+): StatBlockProcedureOrdinal | undefined {
+  return effect.kind === "grapple_target"
+    ? effect.barredProcedureOrdinal
+    : effect.kind === "straight_movement_rider"
+      ? effect.grantedAttackProcedureOrdinal
+      : undefined;
+}
+
+/**
+ * An attack that a hit's effect names (one a grapple keeps off its target, or
+ * one the hit lets the attacker make) is another executable attack of the
+ * section: a text-only entry doesn't say whether it is an attack.
+ */
+function hasKnownHitEffectAttacks(
+  entries: ReadonlyArray<StatBlockProcedureEntry>,
+): boolean {
+  const attackOrdinals = new Set(
+    entries.flatMap((entry) =>
+      entry.kind === "executable" && entry.procedure.kind === "attack_roll"
+        ? [entry.procedureOrdinal]
+        : [],
+    ),
+  );
+  return entries.every(
+    (entry) =>
+      entry.kind !== "executable" ||
+      entry.procedure.kind !== "attack_roll" ||
+      entry.procedure.onHit.every((effect) => {
+        const attackOrdinal = hitEffectAttackOrdinal(effect);
+        return (
+          attackOrdinal === undefined ||
+          (attackOrdinal !== entry.procedureOrdinal &&
+            attackOrdinals.has(attackOrdinal))
+        );
+      }),
+  );
+}
+
+function knownHitEffectAttacksMessage(): string {
+  return "An attack that a Stat Block attack's hit names must be another executable attack in the same section.";
+}
+
 function strictlyIncreasingProcedureOrdinalsMessage(): string {
   return "Stat Block procedure entries must have strictly increasing ordinals.";
 }
@@ -6987,6 +7614,11 @@ export const StatBlockProcedureSectionSchema = nonEmpty(
       message: executableMultiattackDispatchesMessage(),
     }),
   ),
+  Schema.check(
+    Schema.makeFilter(hasKnownHitEffectAttacks, {
+      message: knownHitEffectAttacksMessage(),
+    }),
+  ),
 );
 
 export const StatBlockActionSectionSchema = StatBlockProcedureSectionSchema;
@@ -7003,6 +7635,11 @@ export const StatBlockReactionSectionSchema = nonEmpty(
   Schema.check(
     Schema.makeFilter(hasExecutableMultiattackDispatches, {
       message: executableMultiattackDispatchesMessage(),
+    }),
+  ),
+  Schema.check(
+    Schema.makeFilter(hasKnownHitEffectAttacks, {
+      message: knownHitEffectAttacksMessage(),
     }),
   ),
 );
@@ -8182,6 +8819,20 @@ const hasHeadsForWhatCountsThem = (block: StandaloneStatBlockBase): boolean => {
   );
 };
 
+/** Damage of a chosen type needs the choice: a Resistance the GM picks. */
+const hasResistanceChoiceForChosenDamage = (
+  block: StandaloneStatBlockBase,
+): boolean =>
+  block.resistances?.kind === "choose_one_from" ||
+  allProcedureEntries(block).every(
+    (entry) =>
+      entry.kind !== "executable" ||
+      entry.procedure.kind !== "attack_roll" ||
+      entry.procedure.onHit.every(
+        ({ kind }) => kind !== "damage_of_chosen_resistance_type",
+      ),
+  );
+
 export const StandaloneStatBlockSchema: Schema.Codec<
   StandaloneStatBlock,
   StandaloneStatBlockEncoded,
@@ -8200,6 +8851,10 @@ export const StandaloneStatBlockSchema: Schema.Codec<
     Schema.makeFilter(hasHeadsForWhatCountsThem, {
       message:
         "A Stat Block whose Multiattack or Reactions count its heads must have a trait that gives it heads.",
+    }),
+    Schema.makeFilter(hasResistanceChoiceForChosenDamage, {
+      message:
+        "A Stat Block attack that deals damage of the chosen Resistance's type needs a Resistance choice.",
     }),
   ),
 );

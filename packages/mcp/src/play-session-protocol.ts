@@ -1,10 +1,8 @@
-import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
-import { BattlePresentationEnvelopeSchema } from "./battle-tool-output.ts";
 import type { McpToolSurface } from "./mcp-tool-surface.ts";
 import { chatGptBattleGuidance } from "./chatgpt/battle-guidance.ts";
 import type { ChatGptStatefulToolName } from "./chatgpt/protocol-operation.ts";
 import { type PlaySessionExecutionOperationName } from "./chatgpt/protocol-operation.ts";
-import { Result, Schema } from "effect";
+import { Result } from "effect";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import type { BattleToolName } from "./battle-tool-input.ts";
 import { type PlaySessionCaller } from "./play-session-access.ts";
@@ -25,6 +23,7 @@ import {
 import type { PlaySessionRequestIdentity } from "./play-session-request-identity.ts";
 import {
   availablePlaySessionEnvelope,
+  encodedBattleEnvelope,
   recoverableOperationResult,
   pendingBattleUnresolvedInputs,
   unavailablePlaySessionEnvelope,
@@ -328,10 +327,7 @@ function readBattleEnvelopeForRoot(root: McpPlaySessionRoot) {
     (payload) =>
       payload.envelope === null
         ? null
-        : Schema.encodeSync(
-            BattlePresentationEnvelopeSchema,
-            STRICT_OBJECT_PARSE_OPTIONS,
-          )(payload.envelope),
+        : encodedBattleEnvelope(payload.envelope),
   );
 }
 

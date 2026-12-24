@@ -1,6 +1,7 @@
 import type { BattleFrightenedSourceSightWitness } from "../battle-state-execution.ts";
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
+import { projectileDeflectionRequest } from "./projectile-deflection.ts";
 import { combatantSenses } from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
@@ -23,6 +24,10 @@ import type { AdmittedSpellObjectTargetFact } from "./spells-targeting.ts";
 import type { FollowUpAttackProcedure } from "./triggered-use-stage.ts";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import { ammunitionForAttackIsReady } from "../battle-ammunition.ts";
+import {
+  attackMovementFactIssue,
+  weaponMasteryPushDistanceIssue,
+} from "./attack-forced-movement-fact.ts";
 import { attackFiresLoadingWeapon } from "./loading-weapon.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
@@ -70,6 +75,7 @@ import type {
   CombatantId,
 } from "../identity.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
+import { battleWithSourceProcedureEffect } from "./source-procedure-effect.ts";
 import {
   CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
   characterUnitProcedure,
@@ -194,7 +200,7 @@ import {
   savingThrowTargetsEnemy,
 } from "./roll-trigger-relationship-facts.ts";
 import {
-  admittedAttackRollTableSource,
+  admittedTableSource,
   combineD20TestRollMode,
   mechanicalD20TestRollModeSources,
 } from "../d20-test-circumstance.ts";
@@ -688,8 +694,9 @@ export function applyWeaponMasterySapOnHit(input: {
   if (selectedMastery === null) {
     return state;
   }
-  const allocation = allocateBattleEffectOccurrenceForCreature({
-    owner: target,
+  return battleWithSourceProcedureEffect({
+    state,
+    combatantId: target.combatantId,
     effect: {
       kind: "nextAttackRollBySelf",
       sourceProcedureRef: selectedMastery.procedureRef,
@@ -698,25 +705,6 @@ export function applyWeaponMasterySapOnHit(input: {
       expiresAt: { kind: "startOfTurn", combatantId: attackerId },
     },
   });
-  const activeEffects = [
-    ...allocation.owner.activeEffects.filter(
-      (effect) =>
-        !(
-          effect.kind === "nextAttackRollBySelf" &&
-          "sourceProcedureRef" in effect &&
-          effect.sourceProcedureRef === selectedMastery.procedureRef &&
-          effect.sourceCombatantId === attackerId
-        ),
-    ),
-    allocation.effect,
-  ];
-  return {
-    ...state,
-    combatants: new Map(state.combatants).set(target.combatantId, {
-      ...allocation.owner,
-      activeEffects,
-    }),
-  };
 }
 
 type TacticalMasterReplacementSelection = {
@@ -876,14 +864,9 @@ export function applyWeaponMasteryPushOnHit(input: {
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    Number(pushDisposition.distanceFeet) < 0 ||
-    Number(pushDisposition.distanceFeet) > 10
-  ) {
-    return {
-      tag: "invalid",
-      message: "Weapon Mastery Push distance must be from 0 to 10 feet.",
-    };
+  const distanceIssue = weaponMasteryPushDistanceIssue(pushDisposition);
+  if (distanceIssue !== null) {
+    return { tag: "invalid", message: distanceIssue };
   }
   /* v8 ignore stop -- @preserve */
   return {
@@ -1190,6 +1173,7 @@ export function huntersPreyHordeBreakerTargetHole(
       actorId: attackerId,
       selection: attackExecutionSelectionForOption(attack),
       targetConstraint: attackTargetConstraint(attack),
+      ...projectileDeflectionRequest(state, attack),
     },
     procedureRef: sourceProcedureRef,
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
@@ -1366,12 +1350,21 @@ export function huntersPreyHordeBreakerTargetAdmission(input: {
   )
     return null;
   const admission = creatureAttackTargetAdmission(
+    input.state,
     input.attackerId,
     secondTarget,
     input.attack,
     input.targetSpatialFacts,
   );
-  return admission === null ? null : { ...admission, target: secondTarget };
+  return admission === null ||
+    attackMovementFactIssue(
+      input.attackerId,
+      secondTarget.combatantId,
+      input.attack,
+      input.targetSpatialFacts,
+    ) !== null
+    ? null
+    : { ...admission, target: secondTarget };
 }
 
 export function huntersPreyHordeBreakerTargetIsLegal(
@@ -1509,6 +1502,7 @@ function negativeOnlyAbilityModifier(
 }
 
 export function weaponMasteryCleaveTargetAdmission(input: {
+  readonly state: BattleState;
   readonly attackerId: CombatantId;
   readonly firstTargetId: CombatantId;
   readonly secondTarget: BattleCreatureState | undefined;
@@ -1529,6 +1523,7 @@ export function weaponMasteryCleaveTargetAdmission(input: {
   )
     return null;
   const admission = creatureAttackTargetAdmission(
+    input.state,
     input.attackerId,
     secondTarget,
     input.attack,
@@ -2039,7 +2034,7 @@ export function attackRollModeMatches(
   roll: BattleAttackRollResult,
   requiredMode: AttackRollMode | undefined,
 ): boolean {
-  const tableSource = admittedAttackRollTableSource(roll);
+  const tableSource = admittedTableSource(roll);
   if (tableSource === undefined) {
     return (
       requiredMode === undefined ||

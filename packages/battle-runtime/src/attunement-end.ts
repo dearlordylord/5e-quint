@@ -77,10 +77,7 @@ function procedureSource(binding: CharacterProcedureBinding): unknown {
       return {
         kind: procedure.kind,
         source: procedure.source,
-        execution:
-          typeof procedure.execution === "object"
-            ? procedure.execution.kind
-            : procedure.execution,
+        execution: featureExecutionKind(procedure),
       };
     case "spellInvocation":
     case "unavailableSpellInvocation": {
@@ -88,9 +85,19 @@ function procedureSource(binding: CharacterProcedureBinding): unknown {
     }
     case "effectOccurrenceSource":
     case "heldConsumable":
+    case "heldChargedItem":
       return procedure;
   }
   return procedure satisfies never;
+}
+
+function featureExecutionKind({
+  execution,
+}: Extract<
+  CharacterProcedureBinding["procedure"],
+  { readonly kind: "unitFeature" | "unitSupportProfile" }
+>): unknown {
+  return typeof execution === "object" ? execution.kind : execution;
 }
 
 function castingSourceIdentity(

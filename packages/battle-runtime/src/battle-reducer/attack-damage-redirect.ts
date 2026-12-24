@@ -658,14 +658,9 @@ function resolveFailedAttackDamageReductionRedirect(input: {
     damageSourceId: offer.reactorId,
     fills: input.input.saveGatedConditionWithRepeatDamageRepeatSaves,
     spatialFacts: input.input.redirectTarget?.spatialFacts ?? [],
-    relationshipFills: [
-      ...input.input.damageRelationshipDecisions.relationshipFills(
-        ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
-      ),
-      ...input.input.damageRelationshipDecisions.receiptFills(
-        ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
-      ),
-    ],
+    relationshipFills: input.input.damageRelationshipDecisions.fillsForEvent(
+      ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DAMAGE_HOLE_ID,
+    ),
   });
 }
 

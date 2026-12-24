@@ -2,8 +2,10 @@ import { chatGptNextOperations } from "./chatgpt/navigation.ts";
 import type { ChatGptBattleGuidance } from "./chatgpt/battle-guidance.ts";
 import { playSessionProjectionOperationName } from "./chatgpt/protocol-operation.ts";
 import { type PlaySessionExecutionOperationName } from "./chatgpt/protocol-operation.ts";
-import { Result } from "effect";
+import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
+import { Result, Schema } from "effect";
 
+import { BattlePresentationEnvelopeSchema } from "./battle-tool-output.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import type { PlaySessionTenureProjection } from "./play-session-access.ts";
 import {
@@ -29,10 +31,7 @@ import {
   type UnresolvedInputGroup,
 } from "./play-session-operation-projection.ts";
 import { nextOperationsFrom } from "./play-session-next-operations.ts";
-import {
-  battleSessionPayload,
-  battlePresentationEnvelopeForSession,
-} from "./battle-tool-payloads.ts";
+import { battlePresentationEnvelopeForSession } from "./battle-tool-payloads.ts";
 import type { OperationResultPath } from "./unresolved-input-source.ts";
 
 export type PlaySessionProtocolResult = {
@@ -44,6 +43,12 @@ export type PlaySessionProtocolResult = {
   readonly isError?: true;
   readonly _meta?: Readonly<Record<string, unknown>>;
 };
+
+/** The envelope as a tool result carries it, with a monster's spells encoded. */
+export const encodedBattleEnvelope = Schema.encodeSync(
+  BattlePresentationEnvelopeSchema,
+  STRICT_OBJECT_PARSE_OPTIONS,
+);
 
 export function recoverableOperationResult(
   root: McpPlaySessionRoot,
@@ -57,7 +62,7 @@ export function recoverableOperationResult(
   ) {
     return operationResult;
   }
-  const battle = battleSessionPayload(
+  const battle = battlePresentationEnvelopeForSession(
     root,
     root.sessionStore.battleState.session,
   );
@@ -71,19 +76,14 @@ export function recoverableOperationResult(
       },
     };
   }
+  const battleEnvelope = encodedBattleEnvelope(battle.success);
   if (isJsonObject(operationResult) && isJsonObject(operationResult.details)) {
     return {
       ...operationResult,
-      details: {
-        ...operationResult.details,
-        battleEnvelope: battle.success.envelope,
-      },
+      details: { ...operationResult.details, battleEnvelope },
     };
   }
-  return {
-    result: operationResult,
-    battleEnvelope: battle.success.envelope,
-  };
+  return { result: operationResult, battleEnvelope };
 }
 
 export function pendingBattleUnresolvedInputs(
@@ -110,7 +110,7 @@ export function pendingBattleUnresolvedInputs(
       message: JSON.stringify(battle.failure),
     });
   return Result.map(
-    unresolvedInputsFromBattleEnvelope(battle.success),
+    unresolvedInputsFromBattleEnvelope(encodedBattleEnvelope(battle.success)),
     (groups) =>
       groups.map((group) => ({
         ...group,

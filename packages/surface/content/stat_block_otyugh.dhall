@@ -11,26 +11,81 @@ in  { challengeRating = 5
         { str = 16, dex = 11, con = 19, int = 6, wis = 13, cha = 6 }
       , ac.value = { kind = "literal", value = 14 }
       , actions =
-        [ T.textOnly
+        [ T.executable
             { procedureOrdinal = 1
-            , name = "Multiattack"
-            , description =
-                "The otyugh makes one Bite attack and two Tentacle attacks."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                T.multiattack
+                  { name = "Multiattack"
+                  , dispatches =
+                    { first =
+                      { procedureOrdinal = 2
+                      , count = { kind = "literal", value = +1 }
+                      }
+                    , rest =
+                      [ { procedureOrdinal = 3
+                        , count = { kind = "literal", value = +2 }
+                        }
+                      ]
+                    }
+                  }
             }
-        , T.textOnly
+        , T.executable
             { procedureOrdinal = 2
-            , name = "Bite"
-            , description =
-                "Melee Attack Roll: +6, reach 5 ft. Hit: 12 (2d8 + 3) Piercing damage, and the target has the Poisoned condition. Whenever the Poisoned target finishes a Long Rest, it is subjected to the following effect. Constitution Saving Throw: DC 15. Failure: The target's Hit Point maximum decreases by 5 (1d10) and doesn't return to normal until the Poisoned condition ends on the target. Success: The Poisoned condition ends."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                T.meleeAttack
+                  { name = "Bite"
+                  , attackAbility = "str"
+                  , attackBonus = +6
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        T.damage
+                          { damageType = "piercing"
+                          , dice = 2
+                          , dieSize = 8
+                          , flat = Some +3
+                          , static = 12
+                          }
+                    , rest =
+                      [ T.conditionUntilLongRestSave
+                          { condition = "poisoned"
+                          , ability = "con"
+                          , dc = 15
+                          , hitPointMaximumDecrease =
+                            { dice = 1, dieSize = 10, static = 5 }
+                          }
+                      ]
+                    }
+                  }
             }
-        , T.textOnly
+        , T.executable
             { procedureOrdinal = 3
-            , name = "Tentacle"
-            , description =
-                "Melee Attack Roll: +6, reach 10 ft. Hit: 12 (2d8 + 3) Piercing damage. If the target is a Medium or smaller creature, it has the Grappled condition (escape DC 13) from one of two tentacles."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                T.meleeAttack
+                  { name = "Tentacle"
+                  , attackAbility = "str"
+                  , attackBonus = +6
+                  , reachFeet = 10
+                  , onHit =
+                    { first =
+                        T.damage
+                          { damageType = "piercing"
+                          , dice = 2
+                          , dieSize = 8
+                          , flat = Some +3
+                          , static = 12
+                          }
+                    , rest =
+                      [ T.grappleTarget
+                          (   T.defaultGrappleTarget
+                          //  { escapeDc = 13
+                              , maxCreatureSize = Some "medium"
+                              , creatureLimit = 2
+                              }
+                          )
+                      ]
+                    }
+                  }
             }
         , T.textOnly
             { procedureOrdinal = 4

@@ -49,6 +49,16 @@ export function ongoingAreaSpellDurationTicks(
   );
 }
 
+/** Whether any part of the spell asks a creature for a saving throw. */
+export function ongoingSpellAsksForSave(
+  mechanics: OngoingAreaSpellMechanics,
+): boolean {
+  return (
+    mechanics.initialPhase?.kind === "save_gate" ||
+    mechanics.operations.some(({ effect }) => effect.kind === "save_gate")
+  );
+}
+
 type OngoingAreaSpellMechanicsWithArea = Omit<
   OngoingAreaSpellMechanics,
   "attachment"

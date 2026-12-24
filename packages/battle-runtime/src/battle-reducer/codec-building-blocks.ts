@@ -1,4 +1,3 @@
-import { ElapsedTimeTicksSchema } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
   AdmittedThrownWeaponDeliverySchema,
   weaponDeliveryBelongsToWeapon,
@@ -11,6 +10,10 @@ import {
   StatBlockLeveledSpellAccessSchema,
   StatBlockLeveledSpellInvocationResourceSchema,
 } from "../procedure-execution/spell-invocation-codecs.ts";
+import {
+  ElapsedTimeTicksSchema,
+  TIME_SPAN_UNITS,
+} from "@dnd/shared/elapsed-time";
 import { semanticRefinement } from "@dnd/shared/semantic-refinement";
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
@@ -39,7 +42,9 @@ import {
   DcSourceSchema,
   DiceExprSchema,
   SizeSchema,
+  StatBlockProcedureOrdinalSchema,
 } from "@dnd/surface/surface/schema";
+import { STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS } from "@dnd/surface/surface/stat-block-types";
 import { SKILLS as SURFACE_SKILLS } from "@dnd/surface/surface/types";
 import { Schema } from "effect";
 import { HIT_POINT_MAXIMUM_DECREASE_FLOORS } from "../procedure-execution/spell-execution-vocabulary.ts";
@@ -52,6 +57,12 @@ import {
   CombatantId,
 } from "../identity.ts";
 import {
+  STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES,
+  STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DIRECTIONS,
+  STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DISTANCES,
+  STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS,
+  STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS,
+  STAT_BLOCK_ATTACK_TIMED_CONDITIONS,
   STAT_BLOCK_ATTACK_ROLL_ADVANTAGE_PREDICATES,
   type SupportedAttackActionOption,
 } from "../battle-action-options.ts";
@@ -113,6 +124,26 @@ export const BattleD20RollModifierDeltaSchema = Schema.Union([
 export const SpellDamageSchema = Schema.Struct({
   expr: DiceExprSchema,
   damageType: DamageTypeSchema,
+});
+
+export const PointOriginWallTargetingSchema = Schema.Struct({
+  kind: Schema.Literal("pointOriginWall"),
+  maxLengthFeet: MovementFeet,
+  maxRingDiameterFeet: MovementFeet,
+  maxHeightFeet: MovementFeet,
+  thicknessFeet: MovementFeet,
+  opaque: Schema.Literal(true),
+  damagingSideReachFeet: MovementFeet,
+});
+
+export const PointOriginDeflectingWallTargetingSchema = Schema.Struct({
+  kind: Schema.Literal("pointOriginDeflectingWall"),
+  maxLengthFeet: MovementFeet,
+  maxHeightFeet: MovementFeet,
+  thicknessFeet: MovementFeet,
+  deflectsOrdinaryProjectiles: Schema.Literal(true),
+  stopsGasesAndGaseousCreatures: Schema.Literal(true),
+  stopsFlyersUpToSize: Schema.Literal("small"),
 });
 
 export const BattleConditionSchema = Schema.Literals(ALL_CONDITIONS);
@@ -372,12 +403,31 @@ const SelectedStatBlockAttackDamageComponentSchema = Schema.Union([
   }),
 ]);
 
+const StatBlockAttackAlternativeDamageConditionSchema = Schema.Union([
+  Schema.Struct({ kind: Schema.Literal("sourceIsBloodied") }),
+  Schema.Struct({ kind: Schema.Literal("targetIsBloodied") }),
+  Schema.Struct({ kind: Schema.Literal("targetIsGrappledBySource") }),
+  Schema.Struct({
+    kind: Schema.Literal("sourceMovedStraightTowardTarget"),
+    minimumMovementFeet: MovementFeet,
+  }),
+]);
+
 const SelectedStatBlockAttackDamageSchema = Schema.Struct({
   baseComponents: Schema.NonEmptyArray(
     SelectedStatBlockAttackDamageComponentSchema,
   ),
   advantageBonus: Schema.optionalKey(
     SelectedStatBlockAttackDamageComponentSchema,
+  ),
+  straightMovementBonus: Schema.optionalKey(
+    SelectedStatBlockAttackDamageComponentSchema,
+  ),
+  alternative: Schema.optionalKey(
+    Schema.Struct({
+      when: StatBlockAttackAlternativeDamageConditionSchema,
+      component: SelectedStatBlockAttackDamageComponentSchema,
+    }),
   ),
 })
   .pipe(
@@ -395,12 +445,204 @@ const SelectedStatBlockAttackDamageSchema = Schema.Struct({
   )
   .annotate({ identifier: "SelectedStatBlockAttackDamage" });
 
+const StatBlockAttackHitTargetSizePredicateSchema = Schema.Struct({
+  kind: Schema.Literal("targetCreatureSizeAtMost"),
+  maxCreatureSize: SizeSchema,
+});
+
 const StatBlockAttackHitTargetSizeConditionRiderSchema = Schema.Struct({
   condition: Schema.Literal("prone"),
-  targetSizePredicate: Schema.Struct({
-    kind: Schema.Literal("targetCreatureSizeAtMost"),
-    maxCreatureSize: SizeSchema,
+  targetSizePredicate: StatBlockAttackHitTargetSizePredicateSchema,
+});
+
+const StatBlockAttackStraightMovementRiderSchema = Schema.Struct({
+  minimumMovementFeet: MovementFeet,
+  targetSizePredicate: StatBlockAttackHitTargetSizePredicateSchema,
+  condition: Schema.Literal("prone"),
+  grantedAttackProcedureOrdinal: Schema.optionalKey(
+    StatBlockProcedureOrdinalSchema,
+  ),
+});
+
+const StatBlockAttackGrappleRiderSchema = Schema.Struct({
+  escapeDc: DifficultyClass,
+  reachFeet: MovementFeet,
+  targetSizePredicate: Schema.optionalKey(
+    StatBlockAttackHitTargetSizePredicateSchema,
+  ),
+  creatureLimit: PositiveIntegerSchema,
+  conditionWhileGrappled: Schema.optionalKey(
+    Schema.Literals(STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS),
+  ),
+  barredProcedureOrdinal: Schema.optionalKey(StatBlockProcedureOrdinalSchema),
+  escapeCheckRollMode: Schema.optionalKey(Schema.Literal("disadvantage")),
+  preventsTeleportation: Schema.optionalKey(Schema.Literal(true)),
+  smothering: Schema.optionalKey(
+    Schema.Struct({
+      condition: Schema.Literal("blinded"),
+      turnStartDamage: Schema.Struct({
+        expr: DiceExprSchema,
+        damageType: DamageTypeSchema,
+      }),
+    }),
+  ),
+});
+
+const StatBlockAttackTimedConditionRiderSchema = Schema.Union([
+  Schema.Struct({
+    condition: Schema.Literals(STAT_BLOCK_ATTACK_TIMED_CONDITIONS),
+    expiresAt: Schema.Literals(STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS),
+    preventsHitPointRegain: Schema.optionalKey(Schema.Literal(true)),
   }),
+  Schema.Struct({
+    condition: Schema.Literal("poisoned"),
+    expiresAt: Schema.Literal("after_battle"),
+    laterSave: Schema.Struct({
+      ability: AbilitySchema,
+      dc: DifficultyClass,
+      comes: Schema.Union([
+        Schema.Struct({ kind: Schema.Literal("afterEachLongRest") }),
+        Schema.Struct({
+          kind: Schema.Literal("every"),
+          amount: PositiveIntegerSchema,
+          unit: Schema.Literals(TIME_SPAN_UNITS),
+        }),
+      ]),
+      failureHitPointMaximumDecrease: DiceExprSchema,
+    }),
+  }),
+]);
+
+export const StatBlockAttackForcedMovementRiderSchema = Schema.Struct({
+  direction: Schema.Literals(STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DIRECTIONS),
+  distance: Schema.Struct({
+    kind: Schema.Literals(STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DISTANCES),
+    feet: MovementFeet,
+  }),
+  targetSizePredicate: Schema.optionalKey(
+    StatBlockAttackHitTargetSizePredicateSchema,
+  ),
+});
+
+const StatBlockAttackNextAttackRollRiderSchema = Schema.Union([
+  Schema.Struct({
+    mode: Schema.Literal("disadvantage"),
+    rolls: Schema.Literal("byTarget"),
+    expiresAt: Schema.Literal("target_next_turn_end"),
+  }),
+  Schema.Struct({
+    mode: Schema.Literal("advantage"),
+    rolls: Schema.Literal("againstTarget"),
+    expiresAt: Schema.Literal("source_next_turn_start"),
+  }),
+  Schema.Struct({
+    mode: Schema.Literal("advantage"),
+    rolls: Schema.Literal("byAttacker"),
+    expiresAt: Schema.Literal("current_turn_end"),
+  }),
+]);
+
+const StatBlockAttackBurningRiderSchema = Schema.Struct({
+  creaturesAreUnaffected: Schema.optionalKey(Schema.Literal(true)),
+  flammableObjects: Schema.Literals(["any", "not_worn_or_carried"]),
+});
+
+const StatBlockAttackAttachRiderSchema = Schema.Struct({
+  sourceAttacks: Schema.Literals(STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS),
+  targetSizePredicate: Schema.optionalKey(
+    StatBlockAttackHitTargetSizePredicateSchema,
+  ),
+  targetCondition: Schema.optionalKey(Schema.Literal("blinded")),
+  turnStartDamage: Schema.optionalKey(
+    Schema.Struct({ expr: DiceExprSchema, damageType: DamageTypeSchema }),
+  ),
+  halvesDamageAndTargetTakesTheSame: Schema.optionalKey(Schema.Literal(true)),
+  sourceMovesOnlyWithTarget: Schema.optionalKey(Schema.Literal(true)),
+  covering: Schema.optionalKey(
+    Schema.Struct({
+      targetSizePredicate: StatBlockAttackHitTargetSizePredicateSchema,
+      condition: Schema.Literal("blinded"),
+    }),
+  ),
+  detach: Schema.Struct({
+    sourceMovementFeet: MovementFeet,
+    actionBy: Schema.Literals(["target", "target_or_creature_within_5_feet"]),
+    check: Schema.optionalKey(
+      Schema.Struct({
+        ability: Schema.Literal("str"),
+        skill: Schema.Literal("athletics"),
+        dc: DifficultyClass,
+      }),
+    ),
+  }),
+});
+
+const StatBlockAttackLimitRiderSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("reactionsPrevented"),
+    expiresAt: Schema.Literal("source_next_turn_start"),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("speedDecreased"),
+    feet: MovementFeet,
+    expiresAt: Schema.Literal("target_next_turn_end"),
+  }),
+]);
+
+const StatBlockAttackSavingThrowFailureSchema = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("timedCondition"),
+    timedCondition: StatBlockAttackTimedConditionRiderSchema,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("conditionUntilRepeatedSave"),
+    condition: Schema.Literal("restrained"),
+    secondFailure: Schema.Struct({
+      condition: Schema.Literal("petrified"),
+      durationTicks: ElapsedTimeTicksSchema,
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("conditionUntilEndTurnSave"),
+    condition: Schema.Literal("poisoned"),
+    durationTicks: ElapsedTimeTicksSchema,
+    preventsHitPointRegain: Schema.Literal(true),
+    turnStartDamage: Schema.Struct({
+      expr: DiceExprSchema,
+      damageType: DamageTypeSchema,
+    }),
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("wound"),
+    woundKind: Schema.Literal("infernal"),
+    durationTicks: ElapsedTimeTicksSchema,
+    turnStartHitPointLoss: DiceExprSchema,
+    stanchCheck: Schema.Struct({
+      ability: Schema.Literal("wis"),
+      skill: Schema.Literal("medicine"),
+      dc: DifficultyClass,
+    }),
+  }),
+]);
+
+const StatBlockAttackConditionForDurationSchema = Schema.Struct({
+  kind: Schema.Literal("conditionForDuration"),
+  condition: Schema.Literal("poisoned"),
+  durationTicks: ElapsedTimeTicksSchema,
+  conditionUntilDamage: Schema.Literal("unconscious"),
+});
+
+const StatBlockAttackSavingThrowRiderSchema = Schema.Struct({
+  ability: AbilitySchema,
+  dc: DifficultyClass,
+  unaffectedCreatureTypes: Schema.optionalKey(
+    Schema.NonEmptyArray(Schema.Literals(CREATURE_TYPES)),
+  ),
+  elvesAreUnaffected: Schema.optionalKey(Schema.Literal(true)),
+  onFailure: StatBlockAttackSavingThrowFailureSchema,
+  onFailureByFiveOrMore: Schema.optionalKey(
+    StatBlockAttackConditionForDurationSchema,
+  ),
 });
 
 const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
@@ -408,7 +650,29 @@ const SelectedStatBlockAttackHitEffectsSchema = Schema.Struct({
   conditionRider: Schema.optionalKey(
     StatBlockAttackHitTargetSizeConditionRiderSchema,
   ),
-  hitPointMaximumDecrease: Schema.optionalKey(HitPointMaximumDecreaseSchema),
+  straightMovementRider: Schema.optionalKey(
+    StatBlockAttackStraightMovementRiderSchema,
+  ),
+  grappleRider: Schema.optionalKey(StatBlockAttackGrappleRiderSchema),
+  timedConditionRiders: Schema.optionalKey(
+    Schema.NonEmptyArray(StatBlockAttackTimedConditionRiderSchema),
+  ),
+  forcedMovementRider: Schema.optionalKey(
+    StatBlockAttackForcedMovementRiderSchema,
+  ),
+  nextAttackRollRider: Schema.optionalKey(
+    StatBlockAttackNextAttackRollRiderSchema,
+  ),
+  savingThrowRider: Schema.optionalKey(StatBlockAttackSavingThrowRiderSchema),
+  limitRider: Schema.optionalKey(StatBlockAttackLimitRiderSchema),
+  burningRider: Schema.optionalKey(StatBlockAttackBurningRiderSchema),
+  attachRider: Schema.optionalKey(StatBlockAttackAttachRiderSchema),
+  hitPointMaximumDecrease: Schema.optionalKey(
+    Schema.Struct({
+      ...HitPointMaximumDecreaseSchema.fields,
+      damageType: Schema.optionalKey(DamageTypeSchema),
+    }),
+  ),
 });
 
 const SelectedStatBlockAttackRollCommonFields = {
@@ -417,6 +681,9 @@ const SelectedStatBlockAttackRollCommonFields = {
     kind: Schema.Literal("literal"),
     value: Schema.Finite,
   }),
+  advantageWhen: Schema.optionalKey(
+    Schema.Literals(STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES),
+  ),
   multiattackCount: Schema.optionalKey(Schema.Never),
   onHit: SelectedStatBlockAttackHitEffectsSchema,
 } as const;
@@ -454,6 +721,9 @@ const StatBlockAttackActionOptionSchema = Schema.Struct({
   traitAttackRollModes: Schema.optionalKey(
     Schema.NonEmptyArray(StatBlockTraitAttackRollModeSchema),
   ),
+  straightMovementRiderApplies: Schema.optionalKey(Schema.Literal(true)),
+  alternativeDamageApplies: Schema.optionalKey(Schema.Literal(true)),
+  smothersInsteadOfDamage: Schema.optionalKey(Schema.Literal(true)),
 });
 
 export const SupportedAttackActionOptionSchema = Schema.Union([
@@ -503,6 +773,9 @@ const MechanicalStatBlockAttackActionOptionSchema = Schema.Struct({
   traitAttackRollModes: Schema.optionalKey(
     Schema.NonEmptyArray(StatBlockTraitAttackRollModeSchema),
   ),
+  straightMovementRiderApplies: Schema.optionalKey(Schema.Literal(true)),
+  alternativeDamageApplies: Schema.optionalKey(Schema.Literal(true)),
+  smothersInsteadOfDamage: Schema.optionalKey(Schema.Literal(true)),
 });
 
 const MechanicalCharacterWeaponAttackActionOptionSchema = Schema.Struct({

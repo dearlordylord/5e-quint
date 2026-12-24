@@ -24,11 +24,24 @@
     },
     "actions": [
       {
-        "description": "The giant makes two attacks, using Storm Sword or Thunderbolt in any combination.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "procedureOrdinals": [
+                2,
+                3
+              ]
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -79,11 +92,51 @@
         }
       },
       {
-        "description": "Ranged Attack Roll: +14, range 500 ft. Hit: 22 (2d12 + 9) Lightning damage, and the target has the Blinded and Deafened conditions until the start of the giant's next turn.",
-        "kind": "textOnly",
-        "name": "Thunderbolt",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 14
+          },
+          "attackType": "ranged",
+          "kind": "attack_roll",
+          "name": "Thunderbolt",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 12,
+                  "flat": 9
+                },
+                "kind": "fixed",
+                "static": 22
+              },
+              "damageType": "lightning",
+              "kind": "damage"
+            },
+            {
+              "condition": "blinded",
+              "expiresAt": {
+                "kind": "source_next_turn_start"
+              },
+              "kind": "apply_condition"
+            },
+            {
+              "condition": "deafened",
+              "expiresAt": {
+                "kind": "source_next_turn_start"
+              },
+              "kind": "apply_condition"
+            }
+          ],
+          "rangeFeet": {
+            "long": 500,
+            "normal": 500
+          }
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

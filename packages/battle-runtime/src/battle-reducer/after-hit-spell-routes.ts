@@ -281,7 +281,9 @@ function isAfterHitTurnBoundaryEffect(effect: BattleActiveEffect): boolean {
   return (
     (effect.kind === "spellTurnStartDamageAndSave" &&
       effect.source === "afterHitTimedDamageAndSave") ||
-    (effect.kind === "condition" && effect.turnStartDamage !== null)
+    (effect.kind === "condition" &&
+      effect.turnStartDamage !== null &&
+      effect.turnStartDamage.castOn !== null)
   );
 }
 

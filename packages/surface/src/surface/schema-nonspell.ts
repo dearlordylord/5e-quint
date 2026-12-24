@@ -6062,6 +6062,69 @@ const SharedItemChargePoolSchema = Schema.Struct({
     }),
   ),
 });
+const ItemTimedDurationSchema = Schema.Struct({
+  kind: Schema.Literal("timed"),
+  value: Schema.Struct({
+    unit: TimeSpanDurationValueSchema.fields.unit,
+    amount: TimeSpanDurationValueSchema.fields.amount,
+  }),
+});
+
+const ItemFixedSaveDcSchema = Schema.Struct({
+  kind: Schema.Literal("fixed"),
+  dc: ItemChargeCountSchema,
+});
+
+const ItemChargeSelfHealingPhaseSchema = Schema.Struct({
+  kind: Schema.Literal("direct"),
+  attachment: Schema.Struct({ kind: Schema.Literal("self") }),
+  effects: Schema.NonEmptyArray(
+    Schema.Struct({
+      ...HealHitPointsEffectSchema.fields,
+      amount: ItemRolledDiceAmountSchema,
+      target: Schema.Literal("self"),
+    }),
+  ),
+});
+
+/**
+ * One creature the holder sees saves against the item, or has a condition that
+ * it saves against again at the end of each of its turns. No spell is cast.
+ */
+const ItemChargeSaveGatedConditionPhaseSchema = Schema.Struct({
+  kind: Schema.Literal("save_gate"),
+  target: Schema.Struct({
+    kind: Schema.Literal("one_visible_creature_within_range"),
+    rangeFeet: ItemChargeCountSchema,
+  }),
+  ability: AbilitySchema,
+  dc: ItemFixedSaveDcSchema,
+  onFail: Schema.Struct({
+    kind: Schema.Literal("apply_condition"),
+    condition: Schema.Literal("paralyzed"),
+    duration: ItemTimedDurationSchema,
+    repeatSave: Schema.Struct({
+      cadence: Schema.Literal("end_of_target_turn"),
+      onSuccess: Schema.Literal("ends_on_target"),
+    }),
+  }),
+});
+
+const ItemChargePhaseSchema = Schema.Union([
+  ItemChargeSelfHealingPhaseSchema,
+  ItemChargeSaveGatedConditionPhaseSchema,
+]);
+
+/**
+ * Whether one roll or save settles the phase. The runtimes play no other phase,
+ * and the roll for an item's last charge follows that one answer.
+ */
+export function itemChargePhaseHasOneEffect(
+  phase: typeof ItemChargePhaseSchema.Type,
+): boolean {
+  return phase.kind !== "direct" || phase.effects.length === 1;
+}
+
 const ItemChargeActivationSchema = Schema.Struct({
   activationId: ItemChargeActivationIdSchema,
   poolId: ItemChargePoolIdSchema,
@@ -6071,17 +6134,7 @@ const ItemChargeActivationSchema = Schema.Struct({
     action: Schema.Literal("magic"),
   }),
   condition: Schema.Struct({ kind: Schema.Literal("holding_item") }),
-  phase: Schema.Struct({
-    kind: Schema.Literal("direct"),
-    attachment: Schema.Struct({ kind: Schema.Literal("self") }),
-    effects: Schema.NonEmptyArray(
-      Schema.Struct({
-        ...HealHitPointsEffectSchema.fields,
-        amount: ItemRolledDiceAmountSchema,
-        target: Schema.Literal("self"),
-      }),
-    ),
-  }),
+  phase: ItemChargePhaseSchema,
 });
 
 export const SharedChargePoolMagicItemMechanicsSchema = Schema.Struct({
@@ -6133,9 +6186,7 @@ const ItemChargeSpellCastingSchema = Schema.Struct({
     atMinimumLevel: ItemChargeCountSchema,
     perHigherLevel: exactOptional(ItemChargeCountSchema),
   }),
-  saveDc: exactOptional(
-    Schema.Struct({ kind: Schema.Literal("fixed"), dc: ItemChargeCountSchema }),
-  ),
+  saveDc: exactOptional(ItemFixedSaveDcSchema),
   areaOverride: exactOptional(
     Schema.Struct({
       kind: Schema.Literal("cone"),
@@ -6238,14 +6289,6 @@ const potionUseFields = codecFields({
   }),
 });
 
-const ConsumableTimedDurationSchema = Schema.Struct({
-  kind: Schema.Literal("timed"),
-  value: Schema.Struct({
-    unit: TimeSpanDurationValueSchema.fields.unit,
-    amount: TimeSpanDurationValueSchema.fields.amount,
-  }),
-});
-
 // "for 1d4 hours": rolled when somebody takes the item.
 const ConsumableRolledDurationSchema = Schema.Struct({
   kind: Schema.Literal("rolled_time"),
@@ -6274,7 +6317,7 @@ export const ConsumableEffectsMagicItemMechanicsSchema = Schema.Struct({
   ...potionUseFields,
   duration: Schema.Union([
     Schema.Struct({
-      ...ConsumableTimedDurationSchema.fields,
+      ...ItemTimedDurationSchema.fields,
       earlyEnd: exactOptional(
         Schema.Tuple([
           Schema.Struct({ kind: Schema.Literal("target_makes_attack_roll") }),
@@ -6374,7 +6417,7 @@ export const ConsumableRestorationMagicItemMechanicsSchema = Schema.Struct({
       // it can.
       Schema.Struct({
         kind: Schema.Literal("maximize_hit_point_dice"),
-        duration: ConsumableTimedDurationSchema,
+        duration: ItemTimedDurationSchema,
       }),
     ]),
   ),
@@ -6393,14 +6436,11 @@ export const ConsumablePoisonMagicItemMechanicsSchema = Schema.Struct({
   }),
   savingThrow: Schema.Struct({
     ability: AbilitySchema,
-    dc: Schema.Struct({
-      kind: Schema.Literal("fixed"),
-      dc: ItemChargeCountSchema,
-    }),
+    dc: ItemFixedSaveDcSchema,
     onFail: Schema.Struct({
       kind: Schema.Literal("apply_condition"),
       condition: Schema.Literal("poisoned"),
-      duration: ConsumableTimedDurationSchema,
+      duration: ItemTimedDurationSchema,
     }),
   }),
 });

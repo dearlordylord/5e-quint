@@ -8,8 +8,8 @@ in  { challengeRating = 2
         { abilityScores = { str = 14, dex = 15, con = 13, int = 7, wis = 12, cha = 8 }
         , ac = { value = { kind = "literal", value = 13 } }
         , actions =
-            [ T.textOnly { procedureOrdinal = 1, name = "Multiattack", description = "The ettercap makes one Bite attack and one Claw attack.", reason = "unsupported_action_shape" }
-            , T.textOnly { procedureOrdinal = 2, name = "Bite", description = "Melee Attack Roll: +4, reach 5 ft. Hit: 5 (1d6 + 2) Piercing damage plus 2 (1d4) Poison damage, and the target has the Poisoned condition until the start of the ettercap's next turn.", reason = "unsupported_action_shape" }
+            [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +1 } }, rest = [ { procedureOrdinal = 3, count = { kind = "literal", value = +1 } } ] } } }
+            , T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Bite", attackAbility = "str", attackBonus = +4, reachFeet = 5, onHit = { first = T.damage { damageType = "piercing", dice = 1, dieSize = 6, flat = Some +2, static = 5 }, rest = [ T.damage { damageType = "poison", dice = 1, dieSize = 4, flat = None Integer, static = 2 }, T.applyCondition { condition = "poisoned", expiresAt = T.sourceNextTurnStart } ] } } }
             , T.executable { procedureOrdinal = 3, procedure = T.meleeAttack { name = "Claw", attackAbility = "str", attackBonus = +4, reachFeet = 5, onHit = { first = T.damage { damageType = "slashing", dice = 2, dieSize = 4, flat = Some +2, static = 7 }, rest = [] : List T.Effect } } }
             , T.resourceTextOnly
                 { procedureOrdinal = 4

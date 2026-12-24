@@ -121,18 +121,21 @@ describe("creature-state admission boundaries", () => {
     ]);
   });
 
-  test("returns unresolved Stat Block resistance choices from public admission", () => {
+  test("returns unresolved Stat Block damage type choices from public admission", () => {
     const source = statBlockRecord();
-    const init = statBlockCreatureInit({
-      initiative: 10,
+    const init = {
+      ...statBlockCreatureInit({ initiative: 10 }),
       statBlock: {
         ...source,
         statBlock: {
           ...source.statBlock,
-          resistances: { kind: "choose_one_from", options: ["fire"] },
+          resistances: {
+            kind: "choose_one_from" as const,
+            options: ["fire"] as const,
+          },
         },
       },
-    });
+    };
 
     const result = startBattle({
       battleId: battleId("creature-state-stat-block-issue"),
@@ -142,7 +145,7 @@ describe("creature-state admission boundaries", () => {
     expect(Result.isFailure(result)).toBe(true);
     if (Result.isSuccess(result)) return;
     expect(battleInitializationIssueMessage(result.failure)).toBe(
-      "Battle runtime requires Stat Block resistance choices to be resolved before admission.",
+      "Stat Block authored projection failed: battle initialization requires the GM's choice of one damage type that the Stat Block offers.",
     );
   });
 

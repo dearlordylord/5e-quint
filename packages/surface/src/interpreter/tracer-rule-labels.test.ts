@@ -246,6 +246,16 @@ describe("Surface trace rule labels", () => {
         }),
       ),
     ).toBe("up to 2 cubes (10 ft side, contiguous)");
+    expect(
+      describeAreaShapeFixed(
+        decodeAreaShapeDescriptor({
+          kind: "wall_ring",
+          maxDiameterFeet: 20,
+          maxHeightFeet: 20,
+          thicknessFeet: 1,
+        }),
+      ),
+    ).toBe("ringed wall 20 ft diameter × 20 ft × 1 ft");
     expect(describeAttachmentRange({ kind: "self" }, undefined)).toBe("Self");
     expect(describeAttachmentRange({ kind: "self" }, "spell_sensor")).toBe(
       "Self from spell sensor",

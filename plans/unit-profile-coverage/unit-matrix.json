@@ -120,13 +120,13 @@
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
       "denominator": 592,
-      "numerator": 494,
-      "percent": "83.4%"
+      "numerator": 500,
+      "percent": "84.5%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
       "denominator": 680,
-      "numerator": 581,
-      "percent": "85.4%"
+      "numerator": 587,
+      "percent": "86.3%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 582
+      "value": 588
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 317,
+      "denominator": 318,
       "numerator": 262,
-      "percent": "82.6%"
+      "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 582,
-      "numerator": 582,
+      "denominator": 588,
+      "numerator": 588,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 235,
-      "numerator": 230,
+      "denominator": 238,
+      "numerator": 233,
       "percent": "97.9%"
     },
     "qntProofCoverage": {
-      "denominator": 235,
-      "numerator": 224,
-      "percent": "95.3%"
+      "denominator": 238,
+      "numerator": 227,
+      "percent": "95.4%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 281,
-      "numerator": 256,
-      "percent": "91.1%"
+      "denominator": 284,
+      "numerator": 259,
+      "percent": "91.2%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 281,
-      "numerator": 279,
+      "denominator": 284,
+      "numerator": 282,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 303,
-      "numerator": 256,
+      "denominator": 304,
+      "numerator": 257,
       "percent": "84.5%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 235,
-      "numerator": 230,
+      "denominator": 238,
+      "numerator": 233,
       "percent": "97.9%"
     },
     "runtimeParityCoverage": {
-      "denominator": 235,
-      "numerator": 230,
+      "denominator": 238,
+      "numerator": 233,
       "percent": "97.9%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 274,
+      "denominator": 275,
       "numerator": 213,
-      "percent": "77.7%"
+      "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 495,
-      "numerator": 317,
-      "percent": "64%"
+      "denominator": 501,
+      "numerator": 318,
+      "percent": "63.5%"
     }
   },
   "profiles": [
@@ -8798,6 +8798,37 @@
       ]
     },
     {
+      "id": "magic-item.held-charge-saving-throw",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-item-saving-throw.ts",
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+      ],
+      "sourceBoundary": "Battle admits an owned held magic item with shared_charge_pool mechanics whose activation is a Magic action with a fixed charge cost and one save_gate phase. The holder's own senses and the table's sight and distance facts decide which creature it can target. The failed save applies the one condition the record names, for the time and with the repeated save it names. An item that requires Attunement its holder lacks offers no activation. The Character Sheet keeps the charges left and regains them at dawn.",
+      "taskRefs": [
+        "GH648-WAND-OF-PARALYSIS"
+      ],
+      "title": "Held magic item spends a charge to force a save against a condition",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-saving-throw.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
       "id": "magic-item.held-last-charge-destruction",
       "profileKind": "resource",
       "qntOwners": [
@@ -8808,10 +8839,11 @@
         "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
         "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
       ],
-      "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+      "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
       "taskRefs": [
         "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
-        "GH648-SPELLCASTING-WANDS"
+        "GH648-SPELLCASTING-WANDS",
+        "GH648-WAND-OF-PARALYSIS"
       ],
       "title": "Held magic item makes a destruction roll when its last charge is spent",
       "verificationOwners": [
@@ -8826,6 +8858,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
         }
       ]
     },
@@ -10600,18 +10636,75 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts"
         }
       ]
+    },
+    {
+      "id": "spell.invocation-wall-area-save-damage",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-4 Concentration spell with a 120-foot range and an opaque wall up to 60 feet long, or a ring up to 20 feet in diameter, 20 feet high and 1 foot thick, that asks for a Dexterity save against 5d8 Fire damage as it appears and deals the same damage without a save on the first entry on a turn and at the end of a turn inside it or within 10 feet of the side chosen at casting, with 1d8 more for each slot level above 4. The runtime owns the cast, the active area, the save, the damage and its limit of once a turn for each trigger. The table gives the wall's place and shape, which side burns, who is in it or near that side and when, and what the wall hides (ASSUMPTIONS A107, A152).",
+      "taskRefs": [
+        "SPELLS-L4-WALL-OF-FIRE-QNT",
+        "SPELLS-L4-WALL-OF-FIRE"
+      ],
+      "title": "Spell invocation raises a straight or ringed opaque wall; a creature in it as it appears makes a save against damage, and one that enters it takes the damage without a save, once a turn, and again when it ends its turn inside it or near its burning side",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "spell.invocation-wind-wall",
+      "profileKind": "spell-invocation",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/deflecting-wall-persistent-area-save-damage.ts",
+        "packages/battle-runtime/src/battle-reducer/projectile-deflection.ts"
+      ],
+      "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 Concentration spell with a 120-foot range and a wall up to 50 feet long, 15 feet high and 1 foot thick, that asks for a Strength save against 4d8 Bludgeoning damage as it appears, deflects ordinary projectiles, and stops gases, gaseous creatures and Small or smaller flyers. The runtime owns the cast, the active area, the save, its damage, and the miss of an attack whose projectile the table says the standing wall deflects. The table gives the wall's place and shape, who is in it as it appears and who is behind it, which projectiles are ordinary, and what the wind stops (ASSUMPTIONS A107, A155).",
+      "taskRefs": [
+        "SPELLS-L3-WIND-WALL-QNT",
+        "SPELLS-L3-WIND-WALL"
+      ],
+      "title": "Spell invocation raises a wall of wind along the ground; a creature in it as it appears makes a save against damage, and ordinary projectiles launched at targets behind it miss",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wind-wall-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wind-wall.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/projectile-deflection.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 281,
-        "numerator": 256,
-        "percent": "91.1%"
+        "denominator": 284,
+        "numerator": 259,
+        "percent": "91.2%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 281,
-        "numerator": 279,
+        "denominator": 284,
+        "numerator": 282,
         "percent": "99.3%"
       }
     },
@@ -14588,6 +14681,23 @@
         "joinStatus": "covered",
         "obligations": [
           {
+            "obligationId": "BATTLE.ITEM.HELD_CHARGE_SAVING_THROW",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Held item charge forces a saving throw on one creature its holder sees"
+          }
+        ],
+        "profileId": "magic-item.held-charge-saving-throw",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
             "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
             "runtime": "battle",
             "status": "covered",
@@ -15047,7 +15157,7 @@
             "obligationId": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
             "runtime": "battle",
             "status": "covered",
-            "title": "A drain reduces the creature's Hit Point maximum by the damage it took, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
+            "title": "A drain reduces the creature's Hit Point maximum by the damage it took, or by its damage of one type, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
           }
         ],
         "profileId": "spell.invocation-failed-save-hit-point-maximum-decrease",
@@ -15493,6 +15603,44 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-restraining-area-save-damage.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's opaque burning wall asks a creature in it for a save against damage as it appears, then deals the same damage without a save to a creature that enters the wall, once a turn, and again to one that ends its turn inside it or near its burning side"
+          }
+        ],
+        "profileId": "spell.invocation-wall-area-save-damage",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ATTACK.PROJECTILE_DEFLECTION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "An ordinary projectile launched at a target behind a standing wall of wind misses, whatever its attack roll shows"
+          },
+          {
+            "obligationId": "BATTLE.SPELL.WIND_WALL",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle spell's wall of wind asks a creature in it for a save against damage as it appears, and harms nobody after that"
+          }
+        ],
+        "profileId": "spell.invocation-wind-wall",
+        "profileKind": "spell-invocation",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -15502,8 +15650,8 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 303,
-          "numerator": 256,
+          "denominator": 304,
+          "numerator": 257,
           "percent": "84.5%"
         }
       },
@@ -17959,6 +18107,23 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -18105,6 +18270,23 @@
         {
           "joinStatus": "covered",
           "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
             {
               "joinStatus": "covered",
               "obligations": [
@@ -18660,7 +18842,7 @@
                   "obligationId": "BATTLE.HIT_POINTS.MAXIMUM_DECREASE",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "A drain reduces the creature's Hit Point maximum by the damage it took, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
+                  "title": "A drain reduces the creature's Hit Point maximum by the damage it took, or by its damage of one type, not below the effect's floor, keeps its Hit Points within the new maximum, kills it when the maximum reaches 0, and does nothing to a creature whose maximum an aura protects"
                 }
               ],
               "profileId": "spell.invocation-failed-save-hit-point-maximum-decrease",
@@ -20390,6 +20572,46 @@
             }
           ],
           "unitId": "magic_item_wand_of_magic_missiles"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_CHARGE_SAVING_THROW",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Held item charge forces a saving throw on one creature its holder sees"
+                }
+              ],
+              "profileId": "magic-item.held-charge-saving-throw",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Last held charge asks for a destruction roll, before an activation settles or after a spell"
+                }
+              ],
+              "profileId": "magic-item.held-last-charge-destruction",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_wand_of_paralysis"
         },
         {
           "joinStatus": "covered",
@@ -24068,7 +24290,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 64,
+    "rowCount": 65,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -24877,6 +25099,24 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_wand_of_magic_missiles"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_wand_of_paralysis.json",
+        "support": {
+          "profileIds": [
+            "magic-item.held-charge-saving-throw",
+            "magic-item.held-last-charge-destruction"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_wand_of_paralysis"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -31140,6 +31380,55 @@
         "magic-item.held-charge-spellcasting"
       ],
       "taskId": "GH648-FEAR-WAND-HEALING-STAFF"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Held item saving throw examples cover both saves, an immune creature, a target out of range, unseen, behind Total Cover, in an Antimagic Field or dead, an item that can't be used, the last charge's d20 with its bounds, a later failed save, the repeated save and the end of the minute.",
+      "profileIds": [
+        "magic-item.held-charge-saving-throw"
+      ],
+      "taskId": "GH648-WAND-OF-PARALYSIS"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover the published wand from a character's owned copy: both saves, the charge and the Magic action, who can be targeted by sight, range and Total Cover, Immunity, Magic Resistance on the first and the repeated save, Concentration, a second use on the same creature, the last charge's roll with both results, save and restore, a wand without its Attunement, and the charges and a destroyed wand on the Character Sheet.",
+      "profileIds": [
+        "magic-item.held-charge-saving-throw",
+        "magic-item.held-last-charge-destruction"
+      ],
+      "taskId": "GH648-WAND-OF-PARALYSIS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model asks for a save only as the wall appears and only inside it, halves the damage on a success, burns a creature that moves into the wall or ends its turn inside it or near its burning side, never on the other side, burns it once a turn for each of the two moments, leaves both alone when the creature made the save, and adds a die for each slot level above 4.",
+      "profileIds": [
+        "spell.invocation-wall-area-save-damage"
+      ],
+      "taskId": "SPELLS-L4-WALL-OF-FIRE-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Wall of Fire from its Surface record, cast it straight and ringed at two slot levels, make the save as it appears with both outcomes and with Evasion, burn a creature on entry and at the end of its turn without a save, once a turn for each and twice for both, keep the save apart from them, settle two overlapping walls, center a glyph's wall on the triggering creature, end it with Concentration, and refuse records of another shape.",
+      "profileIds": [
+        "spell.invocation-wall-area-save-damage"
+      ],
+      "taskId": "SPELLS-L4-WALL-OF-FIRE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model asks for a save only as the wall appears and only inside it, halves the damage on a success, deals the same dice at every slot level, makes an ordinary projectile launched at a target behind the standing wall miss on every natural roll and with every added die, leaves other attacks alone, and lets a feature turn the miss into a hit.",
+      "profileIds": [
+        "spell.invocation-wind-wall"
+      ],
+      "taskId": "SPELLS-L3-WIND-WALL-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Wind Wall from its Surface record, cast it at two slot levels, make the save as it appears with both outcomes, refuse later harm, end it with Concentration, center a glyph's wall on the triggering creature, and refuse records of another shape. A Longbow's arrow, a readied one, Horde Breaker's second arrow, one that Sanctuary moved to another creature, True Strike's, a Stat Block's Shortbow and a shot at an object miss when the table says the wall deflects them, a deflected Sprite's arrow doesn't charm, a saved battle keeps the wall, and a melee attack, a wall that is gone and another kind of wall can't be named for it.",
+      "profileIds": [
+        "spell.invocation-wind-wall"
+      ],
+      "taskId": "SPELLS-L3-WIND-WALL"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -31186,25 +31475,25 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 250,
-        "installedUnitDenominator": 250,
+        "executableUnitDenominator": 255,
+        "installedUnitDenominator": 255,
         "kind": "spell",
         "label": "Spell Units",
-        "profileFactDenominator": 240,
-        "profileSubsetSupportedUnits": 78,
+        "profileFactDenominator": 244,
+        "profileSubsetSupportedUnits": 82,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 154,
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 153,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 70
+        "unsupportedOrOtherUnits": 71
       },
       {
         "executableUnitDenominator": 150,
         "installedUnitDenominator": 150,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 220,
+        "profileFactDenominator": 222,
         "profileSubsetSupportedUnits": 13,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 105,
@@ -32051,6 +32340,7 @@
       },
       "claim": {
         "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
           "unit-feature.self-bonus-action-healing"
         ],
         "rawRequirementIds": [
@@ -32074,6 +32364,49 @@
       "executableMechanics": true,
       "kind": "class_feature",
       "profiles": [
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            }
+          ]
+        },
         {
           "id": "unit-feature.self-bonus-action-healing",
           "profileKind": "bonus-action",
@@ -32224,6 +32557,7 @@
       },
       "claim": {
         "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
           "unit-feature.action-surge-resource"
         ],
         "rawRequirementIds": [
@@ -32247,6 +32581,49 @@
       "executableMechanics": true,
       "kind": "class_feature",
       "profiles": [
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            }
+          ]
+        },
         {
           "id": "unit-feature.action-surge-resource",
           "profileKind": "resource",
@@ -49584,18 +49961,80 @@
       },
       "claim": {
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active wall-area hazard Spell Effect plus table/spatial wall-geometry owner",
-          "reason": "A future owner must carry wall shape, dimensions, ring/line mode, opaque projection, selected damaging side, Concentration duration, appearance-time affected creatures, Dexterity save damage, first-entry/end-turn damage timing, and slot-scaled damage. Table/spatial ownership must supply solid-surface placement, wall geometry, side relation, entry, and area membership without duplicating map or line-of-sight state."
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime burning wall owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the active area, the save, the damage and its limit of once a turn for each trigger. The wall's place on a solid surface, its shape and burning side, which creatures are in it, enter it or end their turns by it, and what it hides from sight remain table-reported facts."
         },
-        "reason": "Wall of Fire is an SRD level-4 Spell Definition whose local SRD text creates an opaque line or ring wall on a solid surface, deals appearance-time Dexterity save Fire damage, and damages creatures on the selected hot side or inside the wall at entry/end-turn timing. No promoted profile is claimed until a wall-area hazard owner exists.",
-        "tag": "unsupported-profile"
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions. It consumes the table's area identity, membership and sight reports, and doesn't check that the wall stands on a solid surface within range."
+            },
+            "mechanic": "automatic derivation of the wall's geometry, of the side that burns, of which creatures it reaches and of the lines of sight it blocks"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-wall-area-save-damage"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Wall of Fire admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Wall of Fire Unit with Concentration up to 1 minute, as a straight or a ringed wall within 120 feet",
+          "a Dexterity save for each creature that the table says is in the wall as it appears, for 5d8 Fire damage or half as much on a success",
+          "the same damage without a save for a creature that enters the wall, once a turn, and again for one that ends its turn inside it or within 10 feet of its burning side",
+          "1d8 more damage for each Spell Slot level above 4",
+          "the wall ends with the caster's Concentration or after 1 minute",
+          "two castings that hold a creature at once burn it once for each trigger",
+          "a Glyph of Warding that stores the spell centers the wall on the triggering creature"
+        ],
+        "tag": "profile-subset-supported"
       },
       "collectionId": "srd-5.2.1",
-      "evidence": [],
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L4-WALL-OF-FIRE"
+        }
+      ],
       "executableMechanics": true,
       "kind": "spell",
-      "profiles": [],
+      "profiles": [
+        {
+          "id": "spell.invocation-wall-area-save-damage",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/wall-persistent-area-save-damage.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-4 Concentration spell with a 120-foot range and an opaque wall up to 60 feet long, or a ring up to 20 feet in diameter, 20 feet high and 1 foot thick, that asks for a Dexterity save against 5d8 Fire damage as it appears and deals the same damage without a save on the first entry on a turn and at the end of a turn inside it or within 10 feet of the side chosen at casting, with 1d8 more for each slot level above 4. The runtime owns the cast, the active area, the save, the damage and its limit of once a turn for each trigger. The table gives the wall's place and shape, which side burns, who is in it or near that side and when, and what the wall hides (ASSUMPTIONS A107, A152).",
+          "taskRefs": [
+            "SPELLS-L4-WALL-OF-FIRE-QNT",
+            "SPELLS-L4-WALL-OF-FIRE"
+          ],
+          "title": "Spell invocation raises a straight or ringed opaque wall; a creature in it as it appears makes a save against damage, and one that enters it takes the damage without a save, once a turn, and again when it ends its turn inside it or near its burning side",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wall-area-save-damage-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts"
+            }
+          ]
+        }
+      ],
       "sourceRecordPath": "packages/surface/content/wall_of_fire.json",
       "unitId": "wall_of_fire"
     },
@@ -69677,10 +70116,11 @@
             "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
           ],
-          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
           "taskRefs": [
             "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
           ],
           "title": "Held magic item makes a destruction roll when its last charge is spent",
           "verificationOwners": [
@@ -69695,6 +70135,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
             }
           ]
         }
@@ -69772,10 +70216,11 @@
             "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
           ],
-          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
           "taskRefs": [
             "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
           ],
           "title": "Held magic item makes a destruction roll when its last charge is spent",
           "verificationOwners": [
@@ -69790,6 +70235,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
             }
           ]
         }
@@ -69867,10 +70316,11 @@
             "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
           ],
-          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
           "taskRefs": [
             "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
           ],
           "title": "Held magic item makes a destruction roll when its last charge is spent",
           "verificationOwners": [
@@ -69885,6 +70335,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
             }
           ]
         }
@@ -69962,10 +70416,11 @@
             "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
           ],
-          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
           "taskRefs": [
             "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
           ],
           "title": "Held magic item makes a destruction roll when its last charge is spent",
           "verificationOwners": [
@@ -69980,6 +70435,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
             }
           ]
         }
@@ -70058,10 +70517,11 @@
             "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
             "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
           ],
-          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
           "taskRefs": [
             "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
-            "GH648-SPELLCASTING-WANDS"
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
           ],
           "title": "Held magic item makes a destruction roll when its last charge is spent",
           "verificationOwners": [
@@ -70076,6 +70536,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
             }
           ]
         }
@@ -70090,12 +70554,107 @@
         "status": "installed"
       },
       "claim": {
+        "profileIds": [
+          "magic-item.held-charge-saving-throw",
+          "magic-item.held-last-charge-destruction"
+        ],
+        "supportedMechanics": [
+          "Held by its attuned owner, a spellcaster, the wand takes a Magic action and 1 of its 7 charges to make a creature its holder sees within 60 feet succeed on a DC 15 Constitution saving throw or have the Paralyzed condition for 1 minute. The creature repeats the save at the end of each of its turns.",
+          "Spending the last charge asks for a d20 with the save, and a 1 destroys the wand.",
+          "The Character Sheet regains 1d6 + 1 charges at dawn, up to 7."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.held-charge-saving-throw",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-item-saving-throw.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+          ],
+          "sourceBoundary": "Battle admits an owned held magic item with shared_charge_pool mechanics whose activation is a Magic action with a fixed charge cost and one save_gate phase. The holder's own senses and the table's sight and distance facts decide which creature it can target. The failed save applies the one condition the record names, for the time and with the repeated save it names. An item that requires Attunement its holder lacks offers no activation. The Character Sheet keeps the charges left and regains them at dawn.",
+          "taskRefs": [
+            "GH648-WAND-OF-PARALYSIS"
+          ],
+          "title": "Held magic item spends a charge to force a save against a condition",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-saving-throw.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.held-last-charge-destruction",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
+          ],
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. For an activation that forces a save, the roll follows the save the same way. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "taskRefs": [
+            "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-WAND-OF-PARALYSIS"
+          ],
+          "title": "Held magic item makes a destruction roll when its last charge is spent",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wand-of-paralysis-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_paralysis.json",
+      "unitId": "magic_item_wand_of_paralysis"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "deferredMechanics": [
           {
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "future instant-death-without-damage lifecycle owner",
-              "reason": "The runtime has no public nondamage instant-kill application that could consume the ward. Issue #945 tracks that owner."
+              "reason": "The sixth Exhaustion level from suffocating is the only death without damage in a battle, and the ward answers it. No other nondamage instant-kill application exists yet. Issue #945 tracks that owner."
             },
             "followUpTaskId": "GH-945",
             "mechanic": "Negate an effect that would kill the target instantly without dealing damage."
@@ -70119,7 +70678,8 @@
         "supportedMechanics": [
           "Magic Action and level-4-or-higher Spell Slot casting to one touched creature, including self.",
           "Eight-hour target-owned spell occurrence with suppression, timed expiration, and same-spell combining.",
-          "The first damage event that would reduce a positive-HP target to zero after Temporary HP instead leaves 1 HP and consumes the applicable occurrence."
+          "The first damage event that would reduce a positive-HP target to zero after Temporary HP instead leaves 1 HP and consumes the applicable occurrence.",
+          "Death from the sixth Exhaustion level that suffocating gives is negated and consumes the applicable occurrence."
         ],
         "tag": "profile-subset-supported"
       },
@@ -71245,6 +71805,348 @@
       "unitId": "guardian_of_faith"
     },
     {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime wall of wind owner plus table spatial owners",
+          "reason": "The runtime owns cast admission, the active area, the save, the damage and the miss of a deflected projectile. The wall's path on the ground, which creatures are in it as it appears, which targets are behind it and which projectiles are ordinary remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime owns no positions. It consumes the table's area identity and membership reports, and doesn't check that the wall is one continuous path along the ground within range."
+            },
+            "mechanic": "automatic derivation of the wall's geometry, of which creatures it reaches and of which targets are behind it"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "table projectile fact owner",
+              "reason": "The table names the wall on the attack's target facts only for a projectile that it rules ordinary (ASSUMPTIONS A155)."
+            },
+            "mechanic": "telling an ordinary projectile from a boulder hurled by a Giant or a siege engine, or from a thrown weapon"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "table movement and environment owners",
+              "reason": "The cast's area states what the wall stops. Whether a move or a cloud crosses it is a matter of positions, which the table owns."
+            },
+            "mechanic": "keeping fog, smoke, other gases and creatures in gaseous form out, stopping Small or smaller flying creatures and objects, and lifting loose, lightweight materials"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-wind-wall"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Wind Wall admission owner",
+          "reason": "Focused runtime tests bind the authored SRD Unit identity to the supported subset; no selected-identity replay profile is claimed.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-3-or-higher Spell Slot casting from the authored SRD Wind Wall Unit with Concentration up to 1 minute, within 120 feet",
+          "a Strength save for each creature that the table says is in the wall as it appears, for 4d8 Bludgeoning damage or half as much on a success, the same at every slot level",
+          "an attack with a ranged weapon or a Stat Block's ranged attack misses a creature or object, whatever its roll shows, when the table says that the standing wall deflects its projectile",
+          "the wall ends with the caster's Concentration or after 1 minute",
+          "a Glyph of Warding that stores the spell centers the wall on the triggering creature"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wind-wall.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPELLS-L3-WIND-WALL"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-wind-wall",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/deflecting-wall-persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/projectile-deflection.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the spell by shape: a level-3 Concentration spell with a 120-foot range and a wall up to 50 feet long, 15 feet high and 1 foot thick, that asks for a Strength save against 4d8 Bludgeoning damage as it appears, deflects ordinary projectiles, and stops gases, gaseous creatures and Small or smaller flyers. The runtime owns the cast, the active area, the save, its damage, and the miss of an attack whose projectile the table says the standing wall deflects. The table gives the wall's place and shape, who is in it as it appears and who is behind it, which projectiles are ordinary, and what the wind stops (ASSUMPTIONS A107, A155).",
+          "taskRefs": [
+            "SPELLS-L3-WIND-WALL-QNT",
+            "SPELLS-L3-WIND-WALL"
+          ],
+          "title": "Spell invocation raises a wall of wind along the ground; a creature in it as it appears makes a save against damage, and ordinary projectiles launched at targets behind it miss",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-wind-wall-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-wind-wall.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/projectile-deflection.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/wind_wall.json",
+      "unitId": "wind_wall"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime moving-Emanation owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the once-per-turn save ledger, save-for-half damage, the Bonus Action Disengage and Concentration cleanup. Where creatures are, which ones the Emanation enters or that enter it, and whether the caster forces each save remain table-reported facts."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters."
+            },
+            "mechanic": "automatic Emanation geometry and trigger derivation as the caster and other creatures move"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-conjure-woodland-beings-moving-emanation"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Conjure Woodland Beings admission owner",
+          "reason": "Conjure Woodland Beings support is a spell-slot battle procedure with table-supplied area and trigger facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Conjure Woodland Beings Unit",
+          "caster-owned Concentration up to 10 minutes",
+          "a 10-foot Emanation that originates from the caster and moves with it, with the caster outside it",
+          "caller-supplied Emanation-enters-space, first-entry-on-a-turn and end-turn trigger facts are accepted as Wisdom Saving Throw command subjects with one once-per-turn save ledger; the caster forces a save by running it, and a trigger it declines leaves the creature's save for the turn unspent",
+          "failed saves take 5d8 Force damage and successful saves half",
+          "the damage increases by 1d8 for each slot level above 4",
+          "the caster can take the Disengage action as a Bonus Action on each of its turns, the casting turn included, while the spell lasts",
+          "Concentration and duration cleanup remove the Emanation and the Bonus Action Disengage"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CONJURE-WOODLAND-BEINGS"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-conjure-woodland-beings-moving-emanation",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
+            "packages/battle-runtime/src/battle-reducer/resolution-admission.ts",
+            "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a Concentration Spell Slot casting whose self-origin 10-foot Emanation moves with its caster and leaves no creature unaffected, and a Wisdom save for full or half Force damage the caster can force when the Emanation enters a creature's space, a creature enters it, or ends its turn there, once per turn, plus the caster's Bonus Action Disengage while the spell lasts. The table supplies the area identity, each save's trigger, and whether the caster forces the save by running it; battle doesn't measure the Emanation.",
+          "taskRefs": [
+            "GH695-SPIRIT-GUARDIANS-QNT",
+            "GH695-CONJURE-WOODLAND-BEINGS"
+          ],
+          "title": "Spell invocation creates a Conjure Woodland Beings Emanation that moves with its caster, resolves the once-per-turn Wisdom saves for Force damage the caster forces on table-triggered creatures, and grants the caster Disengage as a Bonus Action while it lasts",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json",
+      "unitId": "conjure_woodland_beings"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime spell-aura owner plus table/spatial owners",
+          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the extra damage and its damage type choice at the caster's hits, and Concentration cleanup. Where creatures are remains a table-reported fact."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial area geometry owner",
+              "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership."
+            },
+            "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "table-spatial-derivation",
+              "owner": "shared table/spatial movement-cost owner",
+              "reason": "Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain."
+            },
+            "mechanic": "the ground in the Emanation is Difficult Terrain for the caster's enemies"
+          }
+        ],
+        "profileIds": [
+          "spell.invocation-conjure-minor-elementals-emanation-aura"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime deterministic Conjure Minor Elementals admission owner",
+          "reason": "Conjure Minor Elementals support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Magic Action level-4 Spell Slot casting from the authored SRD Conjure Minor Elementals Unit, higher slots too",
+          "caster-owned Concentration up to 10 minutes",
+          "a 15-foot Emanation that originates from the caster and moves with it",
+          "any attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) that hits a creature the table reports in the Emanation deals an extra 2d8 damage, 1d8 more for each slot level above 4",
+          "the caster picks Acid, Cold, Fire, or Lightning for that damage at the hit, before the damage roll; another type is refused",
+          "Concentration and duration cleanup remove the Emanation and its extra damage"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH695-CONJURE-MINOR-ELEMENTALS"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [
+        {
+          "id": "spell.invocation-conjure-minor-elementals-emanation-aura",
+          "profileKind": "spell-invocation",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
+            "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-emanation-target-damage.ts",
+            "packages/battle-runtime/src/battle-reducer/hit-damage-type-decisions.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-main.ts",
+            "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts"
+          ],
+          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 15-foot Emanation moves with its caster and whose attack-hit trigger on a creature adds slot-scaled d8 damage of a damage type chosen from the record's choices. The table reports the creatures in the Emanation, the caster only if it decides to be in it. Every attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) asks the damage type at a hit on a reported creature, before the damage roll.",
+          "taskRefs": [
+            "GH695-CONJURE-MINOR-ELEMENTALS-QNT",
+            "GH695-CONJURE-MINOR-ELEMENTALS"
+          ],
+          "title": "Spell invocation creates a Conjure Minor Elementals Emanation that moves with its caster and makes the caster's attack hits on the creatures the table reports in it deal extra slot-scaled d8 damage of the Acid, Cold, Fire, or Lightning type the caster picks for the attack",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/conjure_minor_elementals.json",
+      "unitId": "conjure_minor_elementals"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "future remote visual sensor Spell Effect plus table/spatial sight and movement owner",
+          "reason": "A future owner must carry the sensor occurrence, caster ownership, Concentration duration, Invisible/invulnerable presentation, remote visual feed, Darkvision range, Bonus Action movement, solid-barrier blocking, and one-inch opening passage. Table/spatial ownership must supply map openings, barriers, movement path, line of sight, and what the eye can see without duplicating map or perception state inside generic spell reducers."
+        },
+        "reason": "Arcane Eye is an SRD level-4 Spell Definition whose local SRD text creates an Invisible invulnerable remote eye, grants remote visual information and Darkvision, and moves the eye with later Bonus Actions. No promoted profile is claimed until a remote-sensor Spell Effect owner exists.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/arcane_eye.json",
+      "unitId": "arcane_eye"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-runtime-presentation-exploration",
+          "owner": "runtime-detached crafting, inventory, and object-material owner",
+          "reason": "A future owner must consume raw material identity, quantity, visibility, material type, object dimensions, quality, item recipe, Artisan's Tools proficiency, and resulting inventory/object placement. These facts belong to crafting/inventory/table owners and must not be represented as generic battle spell state."
+        },
+        "reason": "Fabricate is an SRD level-4 Spell Definition whose local SRD text converts visible raw materials into objects of the same material with size limits, quality inherited from materials, no creatures or magic items, and Artisan's Tools proficiency for high-skill items. No promoted profile is claimed because it is object/inventory crafting outside battle Spell Invocation owners.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/fabricate.json",
+      "unitId": "fabricate"
+    },
+    {
       "catalogAdmission": {
         "collectionId": "classic-2024-non-srd-mechanics",
         "status": "installed"
@@ -71354,34 +72256,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/animal_shapes.json",
       "unitId": "animal_shapes"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "future remote visual sensor Spell Effect plus table/spatial sight and movement owner",
-          "reason": "A future owner must carry the sensor occurrence, caster ownership, Concentration duration, Invisible/invulnerable presentation, remote visual feed, Darkvision range, Bonus Action movement, solid-barrier blocking, and one-inch opening passage. Table/spatial ownership must supply map openings, barriers, movement path, line of sight, and what the eye can see without duplicating map or perception state inside generic spell reducers."
-        },
-        "reason": "Arcane Eye is an SRD level-4 Spell Definition whose local SRD text creates an Invisible invulnerable remote eye, grants remote visual information and Darkvision, and moves the eye with later Bonus Actions. No promoted profile is claimed until a remote-sensor Spell Effect owner exists.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/arcane_eye.json",
-      "unitId": "arcane_eye"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -71636,208 +72510,6 @@
         "expectedCollectionId": "srd-5.2.1",
         "status": "not-in-unit-catalog"
       },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "battle-runtime spell-aura owner plus table/spatial owners",
-          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the extra damage and its damage type choice at the caster's hits, and Concentration cleanup. Where creatures are remains a table-reported fact."
-        },
-        "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "shared table/spatial area geometry owner",
-              "reason": "The runtime consumes the table's member reports; it doesn't infer positions or membership."
-            },
-            "mechanic": "automatic Emanation geometry and area-membership derivation as the caster and other creatures move"
-          },
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "shared table/spatial movement-cost owner",
-              "reason": "Which ground lies in the moving Emanation and who is an enemy are table facts; the table charges the movement, as for other spell-made Difficult Terrain."
-            },
-            "mechanic": "the ground in the Emanation is Difficult Terrain for the caster's enemies"
-          }
-        ],
-        "profileIds": [
-          "spell.invocation-conjure-minor-elementals-emanation-aura"
-        ],
-        "rawRequirementIds": [
-          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
-        ],
-        "selectedIdentityEvidenceDisposition": {
-          "owner": "battle-runtime deterministic Conjure Minor Elementals admission owner",
-          "reason": "Conjure Minor Elementals support is a spell-slot battle procedure with table-supplied membership facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
-          "tag": "not-applicable"
-        },
-        "supportedMechanics": [
-          "Magic Action level-4 Spell Slot casting from the authored SRD Conjure Minor Elementals Unit, higher slots too",
-          "caster-owned Concentration up to 10 minutes",
-          "a 15-foot Emanation that originates from the caster and moves with it",
-          "any attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) that hits a creature the table reports in the Emanation deals an extra 2d8 damage, 1d8 more for each slot level above 4",
-          "the caster picks Acid, Cold, Fire, or Lightning for that damage at the hit, before the damage roll; another type is refused",
-          "Concentration and duration cleanup remove the Emanation and its extra damage"
-        ],
-        "tag": "profile-subset-supported"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [
-        {
-          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts",
-          "tag": "deterministic-admission-projection",
-          "taskId": "GH695-CONJURE-MINOR-ELEMENTALS"
-        }
-      ],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [
-        {
-          "id": "spell.invocation-conjure-minor-elementals-emanation-aura",
-          "profileKind": "spell-invocation",
-          "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/spell-emanation-aura.qnt"
-          ],
-          "runtimeOwners": [
-            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/spell-emanation-aura.ts",
-            "packages/battle-runtime/src/battle-reducer/emanation-aura-membership.ts",
-            "packages/battle-runtime/src/battle-reducer/emanation-aura-report.ts",
-            "packages/battle-runtime/src/battle-reducer/spell-emanation-target-damage.ts",
-            "packages/battle-runtime/src/battle-reducer/hit-damage-type-decisions.ts",
-            "packages/battle-runtime/src/battle-reducer/attack-main.ts",
-            "packages/battle-runtime/src/battle-reducer/opportunity-attacks.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-resolve.ts",
-            "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts"
-          ],
-          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a level-4 Concentration Spell Slot casting whose self-origin 15-foot Emanation moves with its caster and whose attack-hit trigger on a creature adds slot-scaled d8 damage of a damage type chosen from the record's choices. The table reports the creatures in the Emanation, the caster only if it decides to be in it. Every attack the caster makes (weapon, Opportunity Attack, follow-up, spell attack, each ray or part) asks the damage type at a hit on a reported creature, before the damage roll.",
-          "taskRefs": [
-            "GH695-CONJURE-MINOR-ELEMENTALS-QNT",
-            "GH695-CONJURE-MINOR-ELEMENTALS"
-          ],
-          "title": "Spell invocation creates a Conjure Minor Elementals Emanation that moves with its caster and makes the caster's attack hits on the creatures the table reports in it deal extra slot-scaled d8 damage of the Acid, Cold, Fire, or Lightning type the caster picks for the attack",
-          "verificationOwners": [
-            {
-              "kind": "qnt-proof",
-              "ownerPath": "packages/shared-algebras/proofs/rule-core/spell-emanation-aura-examples.qnt"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-minor-elementals.test.ts"
-            }
-          ]
-        }
-      ],
-      "sourceRecordPath": "packages/surface/content/conjure_minor_elementals.json",
-      "unitId": "conjure_minor_elementals"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "table-spatial-derivation",
-          "owner": "battle-runtime moving-Emanation owner plus table/spatial owners",
-          "reason": "The runtime owns cast admission, the Emanation's lifecycle, the once-per-turn save ledger, save-for-half damage, the Bonus Action Disengage and Concentration cleanup. Where creatures are, which ones the Emanation enters or that enter it, and whether the caster forces each save remain table-reported facts."
-        },
-        "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "kind": "table-spatial-derivation",
-              "owner": "shared table/spatial area geometry owner",
-              "reason": "The runtime consumes the table's trigger facts; it doesn't infer positions or which creatures the Emanation enters."
-            },
-            "mechanic": "automatic Emanation geometry and trigger derivation as the caster and other creatures move"
-          }
-        ],
-        "profileIds": [
-          "spell.invocation-conjure-woodland-beings-moving-emanation"
-        ],
-        "rawRequirementIds": [
-          "RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001"
-        ],
-        "selectedIdentityEvidenceDisposition": {
-          "owner": "battle-runtime deterministic Conjure Woodland Beings admission owner",
-          "reason": "Conjure Woodland Beings support is a spell-slot battle procedure with table-supplied area and trigger facts. Focused runtime tests bind the authored SRD Unit identity to the executable typed profile; no separate selected Unit identity replay was run.",
-          "tag": "not-applicable"
-        },
-        "supportedMechanics": [
-          "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Conjure Woodland Beings Unit",
-          "caster-owned Concentration up to 10 minutes",
-          "a 10-foot Emanation that originates from the caster and moves with it, with the caster outside it",
-          "caller-supplied Emanation-enters-space, first-entry-on-a-turn and end-turn trigger facts are accepted as Wisdom Saving Throw command subjects with one once-per-turn save ledger; the caster forces a save by running it, and a trigger it declines leaves the creature's save for the turn unspent",
-          "failed saves take 5d8 Force damage and successful saves half",
-          "the damage increases by 1d8 for each slot level above 4",
-          "the caster can take the Disengage action as a Bonus Action on each of its turns, the casting turn included, while the spell lasts",
-          "Concentration and duration cleanup remove the Emanation and the Bonus Action Disengage"
-        ],
-        "tag": "profile-subset-supported"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [
-        {
-          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts",
-          "tag": "deterministic-admission-projection",
-          "taskId": "GH695-CONJURE-WOODLAND-BEINGS"
-        }
-      ],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [
-        {
-          "id": "spell.invocation-conjure-woodland-beings-moving-emanation",
-          "profileKind": "spell-invocation",
-          "qntOwners": [
-            "packages/shared-algebras/proofs/rule-core/moving-emanation.qnt"
-          ],
-          "runtimeOwners": [
-            "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/origin-attached-persistent-area-save-damage.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
-            "packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts",
-            "packages/battle-runtime/src/battle-reducer/hole-helpers.ts",
-            "packages/battle-runtime/src/battle-reducer/resolution-admission.ts",
-            "packages/battle-runtime/src/battle-reducer/dispatcher.ts"
-          ],
-          "sourceBoundary": "Battle runtime admits the authored ongoing-effect Surface record by shape: a Concentration Spell Slot casting whose self-origin 10-foot Emanation moves with its caster and leaves no creature unaffected, and a Wisdom save for full or half Force damage the caster can force when the Emanation enters a creature's space, a creature enters it, or ends its turn there, once per turn, plus the caster's Bonus Action Disengage while the spell lasts. The table supplies the area identity, each save's trigger, and whether the caster forces the save by running it; battle doesn't measure the Emanation.",
-          "taskRefs": [
-            "GH695-SPIRIT-GUARDIANS-QNT",
-            "GH695-CONJURE-WOODLAND-BEINGS"
-          ],
-          "title": "Spell invocation creates a Conjure Woodland Beings Emanation that moves with its caster, resolves the once-per-turn Wisdom saves for Force damage the caster forces on table-triggered creatures, and grants the caster Disengage as a Bonus Action while it lasts",
-          "verificationOwners": [
-            {
-              "kind": "qnt-proof",
-              "ownerPath": "packages/shared-algebras/proofs/rule-core/moving-emanation-examples.qnt"
-            },
-            {
-              "kind": "runtime-test",
-              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-conjure-woodland-beings.test.ts"
-            }
-          ]
-        }
-      ],
-      "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json",
-      "unitId": "conjure_woodland_beings"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
       "evidence": [],
       "executableMechanics": true,
       "kind": "spell",
@@ -71908,34 +72580,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/earthquake.json",
       "unitId": "earthquake"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-runtime-presentation-exploration",
-          "owner": "runtime-detached crafting, inventory, and object-material owner",
-          "reason": "A future owner must consume raw material identity, quantity, visibility, material type, object dimensions, quality, item recipe, Artisan's Tools proficiency, and resulting inventory/object placement. These facts belong to crafting/inventory/table owners and must not be represented as generic battle spell state."
-        },
-        "reason": "Fabricate is an SRD level-4 Spell Definition whose local SRD text converts visible raw materials into objects of the same material with size limits, quality inherited from materials, no creatures or magic items, and Artisan's Tools proficiency for high-skill items. No promoted profile is claimed because it is object/inventory crafting outside battle Spell Invocation owners.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/fabricate.json",
-      "unitId": "fabricate"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -72954,24 +73598,6 @@
       "executableMechanics": true,
       "kind": "magic_item",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_paralysis.json",
-      "unitId": "magic_item_wand_of_paralysis"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_wand_of_polymorph.json",
       "unitId": "magic_item_wand_of_polymorph"
     },
@@ -73456,34 +74082,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/weird.json",
       "unitId": "weird"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future active wall-area Spell Effect and table/spatial/environment projectile owner",
-          "reason": "Wind Wall's represented battle behavior is closed outside the promoted battle-runtime boundary: a future active Spell Effect owner must carry the Concentration-owned wall occurrence, resolve the appearance-time Strength Saving Throw and Bludgeoning damage for creatures in the wall's area, project ordinary projectile deflection against targets behind the wall while preserving giant-hurled and siege-engine exceptions, keep fog, smoke, and other gases at bay, block creatures in gaseous form, and block Small-or-smaller flying creatures or objects from passing through. Table/spatial/environment ownership must supply the shaped continuous line geometry, height and thickness placement, area-membership witnesses, behind-wall target relation, projectile ordinariness/source classification, gas or fog overlap, gaseous-form movement attempt, object size and flight facts, and loose lightweight material movement rather than duplicating map, projectile, object, or weather state inside generic Spell Invocation reducers."
-        },
-        "reason": "Wind Wall is an SRD level-3 Spell Definition whose authored Surface record models Action Spell Slot casting, 120-foot point range, V/S/M fan-and-feather components, Concentration up to 1 minute, a point-origin shaped line wall up to 50 feet long, 15 feet high, and 1 foot thick, an initial Strength Saving Throw for creatures in the wall's area, 4d8 Bludgeoning damage with half damage on success, passive ordinary-projectile deflection with giant-hurled and siege-engine projectile exceptions, gas and gaseous-creature blocking, and Small-or-smaller flying creature/object passage blocking. No promoted battle-runtime profile is claimed because full support needs an active wall-area Spell Effect that carries the wall occurrence, Concentration expiry, caller-supplied continuous ground path identity, appearance-time area membership, initial save-damage resolution, behind-wall ordinary-projectile auto-miss projection, gas/fog boundary projection, gaseous-form passage denial, Small-or-smaller flying passage denial, and loose lightweight material movement without authored-identity dispatch.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/wind_wall.json",
-      "unitId": "wind_wall"
     }
   ]
 }

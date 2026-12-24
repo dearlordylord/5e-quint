@@ -26,11 +26,9 @@ import type {
 } from "../battle-state-execution.ts";
 import {
   type BattleMovementSpeedKind,
-  type BattleRuntimeCommand,
   type BattleSubject,
   sameBattleSubject,
 } from "../battle-subjects.ts";
-import type { BattleCompelledBehaviorOption } from "../active-effect/execution-vocabulary.ts";
 import { CombatantId } from "../identity.ts";
 import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
 import {
@@ -78,33 +76,14 @@ import {
   pendingMoveAwayConditionEffectsForActor,
 } from "./compelled-behavior-discovery.ts";
 
+import {
+  COMPELLED_BEHAVIOR_FOLLOW_UP_BY_OPTION,
+  isCompelledBehaviorFollowUpSubject,
+  type CompelledBehaviorFollowUpSubject,
+} from "./compelled-behavior-follow-up.ts";
 import type { FrightenedRouteLimit } from "./frightened-approach.ts";
 import { frightenedSourceIds } from "./frightened-source-sight.ts";
 import { battleStateWithGroundObjects } from "./battle-object-lifecycle.ts";
-
-const COMPELLED_BEHAVIOR_FOLLOW_UP_BY_OPTION = {
-  approach: "executeCompelledApproach",
-  drop: "executeCompelledDrop",
-  flee: "executeCompelledFlee",
-  grovel: "executeCompelledGrovel",
-  halt: null,
-} as const satisfies Record<
-  BattleCompelledBehaviorOption,
-  BattleRuntimeCommand | null
->;
-
-type CompelledBehaviorFollowUpCommand = Exclude<
-  (typeof COMPELLED_BEHAVIOR_FOLLOW_UP_BY_OPTION)[BattleCompelledBehaviorOption],
-  null
->;
-
-type CompelledBehaviorFollowUpSubject = Extract<
-  BattleSubject,
-  {
-    readonly tag: "runtimeCommand";
-    readonly command: CompelledBehaviorFollowUpCommand;
-  }
->;
 
 type CompelledBehaviorReplayRoute = {
   readonly handledInterruptTrigger?: BattleInterruptTrigger;
@@ -406,17 +385,6 @@ function compelledBehaviorReplayParentPositionFields(
   return replayParentPosition === undefined ? {} : { replayParentPosition };
 }
 
-export function isCompelledBehaviorFollowUpSubject(
-  subject: BattleSubject,
-): subject is CompelledBehaviorFollowUpSubject {
-  return (
-    subject.tag === "runtimeCommand" &&
-    Object.values(COMPELLED_BEHAVIOR_FOLLOW_UP_BY_OPTION).some(
-      (command) => command === subject.command,
-    )
-  );
-}
-
 export function resolveCompelledBehaviorFollowUp(
   input: AdmittedBattleResolutionInput & {
     readonly subject: CompelledBehaviorFollowUpSubject;
@@ -500,11 +468,13 @@ function subjectFollowsPendingEffects(
 
 /**
  * Subjects discovery offers beside a compelled turn's follow-up: the table's
- * report of another creature's readied trigger, and the creature's
- * start-of-turn save to escape a persistent area's condition.
+ * report of another creature's readied trigger, its report that a damaging area
+ * acts on a creature, and the creature's start-of-turn save to escape a
+ * persistent area's condition.
  */
 const COMPELLED_TURN_SIDE_COMMANDS = [
   "reportReadyTrigger",
+  "persistentAreaSaveDamageSave",
   "persistentAreaSaveConditionEscapeSave",
   "rollHeldItemDestruction",
 ] as const;
@@ -1008,7 +978,9 @@ function resolveCompelledApproachCommand(
     input,
     nonEmptyMovementFills,
   );
-  if (movementAdmission.tag === "invalid") return movementAdmission.result;
+  if (movementAdmission.tag === "invalid") {
+    return compelledMovementWithUnfitRoute(input, movementAdmission.result);
+  }
   const extraFills = input.fills.filter((fill) => fill.kind !== "movement");
   const reactionWindow = compelledMovementOpportunityReactionWindow(
     input,
@@ -1260,19 +1232,28 @@ function flightGoesNowhere(
 
 /**
  * A route the creature can't take. When an Opportunity Attack left a creature
- * unable to follow the route it had declared for Fear, it stays where it is,
- * and is asked again where it flees.
+ * unable to follow the route it had declared, it stays where it is, and is
+ * asked again where it approaches or flees.
  */
+function compelledMovementWithUnfitRoute(
+  input: CompelledApproachInput | CompelledFleeInput,
+  refusal: BattleResolutionResult,
+): BattleResolutionResult {
+  return input.handledInterruptTrigger !== undefined
+    ? resolvedResult(input.state)
+    : refusal;
+}
+
 function compelledFleeWithUnfitRoute(
   input: CompelledFleeInput,
   fleeEffect: CompelledFleeEffect | null,
   { reason, message }: Extract<BattleResolutionResult, { tag: "invalid" }>,
 ): BattleResolutionResult {
   if (fleeEffect === null) return staleCompelledFleeResult(input.state);
-  return fleeEffect.kind === "dashAwayCondition" &&
-    input.handledInterruptTrigger !== undefined
-    ? resolvedResult(input.state)
-    : invalidResult(input.state, reason, message);
+  return compelledMovementWithUnfitRoute(
+    input,
+    invalidResult(input.state, reason, message),
+  );
 }
 
 /**

@@ -10,18 +10,53 @@ in  { challengeRating = 5
         { cha = 5, con = 17, dex = 9, int = 2, str = 22, wis = 11 }
       , ac.value = { kind = "literal", value = 14 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Multiattack"
-            , description = "The triceratops makes two Gore attacks."
-            , reason = "unsupported_procedure_family"
+            , procedure =
+                S.multiattack
+                  { name = "Multiattack"
+                  , dispatches =
+                    { first =
+                      { procedureOrdinal = 2
+                      , count = { kind = "literal", value = +2 }
+                      }
+                    , rest = [] : List S.Dispatch
+                    }
+                  }
             }
-        , S.textOnly
+        , S.executable
             { procedureOrdinal = 2
-            , name = "Gore"
-            , description =
-                "*Melee Attack Roll:* +9, reach 5 ft. *Hit:* 19 (2d12 + 6) Piercing damage. If the target is Huge or smaller and the triceratops moved 20+ feet straight toward it immediately before the hit, the target takes an extra 9 (2d8) Piercing damage and has the Prone condition."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.meleeAttack
+                  { name = "Gore"
+                  , attackAbility = "str"
+                  , attackBonus = +9
+                  , reachFeet = 5
+                  , onHit =
+                    { first =
+                        S.damage
+                          { damageType = "piercing"
+                          , dice = 2
+                          , dieSize = 12
+                          , flat = Some +6
+                          , static = 19
+                          }
+                    , rest =
+                      [ S.straightMovementRider
+                          { minimumMovementFeet = 20
+                          , maxCreatureSize = "huge"
+                          , condition = "prone"
+                          , extraDamage = Some
+                            { damageType = "piercing"
+                            , dice = 2
+                            , dieSize = 8
+                            , flat = None Integer
+                            , static = 9
+                            }
+                          }
+                      ]
+                    }
+                  }
             }
         ]
       , alignment = "unaligned"

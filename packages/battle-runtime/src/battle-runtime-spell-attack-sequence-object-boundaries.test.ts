@@ -309,8 +309,9 @@ describe("spell attack sequence object-target boundaries", () => {
       kind: "targetingSaveInterdictionOutcome",
       holeId: wardSave.holeId,
       value: {
-        saveSucceeded: false,
-        outcome: { kind: "loseAttackOrSpell" },
+        succeeded: false,
+        withoutRoll: true,
+        failedOutcome: { kind: "loseAttackOrSpell" },
       },
     });
     const resolved = requireResolved(resolve());

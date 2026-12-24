@@ -36,6 +36,11 @@ conversions count whole rounds without prorating a round based on initiative
 position. A battle summary must not multiply the highest round reached by six:
 that round can be incomplete, and the SRD's six seconds is approximate.
 
+An effect that lasts some rounds ends with the last of them. On the first turn
+of the next round only what the effect does as a turn starts still happens; that
+turn has neither the additional action of a Haste that has ended nor the limits
+of a Slow that has.
+
 **Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Combat"
 says that a round represents about 6 seconds and that each participant takes a
 turn during it. The SRD does not define partial-round elapsed-time accounting
@@ -517,13 +522,16 @@ orders these decisions against rerolls or another added die.
 
 **Assumption:** Bonuses count toward the Death Saving Throw's success total,
 but a natural 1 or 20 decides first. A later reroll replaces only the die and
-retains bonuses.
+retains bonuses. A natural 20 of a creature that can't regain Hit Points (the
+Bone Devil's Infernal Sting, Chill Touch) counts as one success instead.
 
 **Rules basis / gap:** [Death Saving Throws](.references/srd-5.2.1/playing-the-game.md#death-saving-throws)
 says “If the roll is 10 or higher, you succeed” and separately names “on the d20”
 for 1 and 20. [Indomitable](.references/srd-5.2.1/classes.md#level-9-indomitable)
 grants “a bonus equal to your Fighter level.” The base rule does not say how a
 bonus enters this otherwise bare roll, or whether a subsequent source keeps it.
+A 20 is also “10 or higher”, so it still succeeds when its Hit Point can't be
+regained.
 
 [Natural-face precedence and bonus-preserving operations](packages/shared-algebras/src/death-saves-algebra.ts) ·
 [Production Death Save/reroll witnesses](packages/battle-runtime/src/failed-saving-throw-reroll.test.ts) ·
@@ -819,8 +827,9 @@ a hit. Cleave's and Horde
 Breaker's extra attack is one of the things too: it always comes after the
 damage, with the uses ordered there, and a hit offering both asks for their
 order. An extra attack whose owner is dead by its turn is skipped; the
-creature it attacks is chosen when its turn comes. Slow, whose trigger needs
-the damage dealt, comes after the whole set.
+creature it attacks is chosen when its turn comes. The saving throw a Stat
+Block attack's hit calls for always comes after the damage too (A118). Slow,
+whose trigger needs the damage dealt, comes after the whole set.
 
 **Rules basis / gap:** [Simultaneous Effects](.references/srd-5.2.1/rules-glossary.md#simultaneous-effects)
 lets the person whose turn it is order things happening at the same time.
@@ -878,8 +887,8 @@ the next thing in the hit's order (A88). The damage is one such step: a
 Reaction to it (for example Hellish Rebuke) comes before the uses the order put
 after the damage and before Slow. A use is another: a creature failing the
 saving throw of Stunning Strike, Topple, Open Hand Technique or Punch and
-Grab's grapple is the trigger of a Reaction readied for a failed save, which
-comes before the next thing in the order, the damage too when the use was
+Grab's grapple, or one a Stat Block attack's hit calls for (A118), is the trigger
+of a Reaction readied for a failed save, which comes before the next thing in the order, the damage too when the use was
 ordered before it. A Cunning Strike effect "occurs immediately after the
 attack's damage is dealt" (`.references/srd-5.2.1/classes.md`, "Cunning
 Strike"), so it goes with the damage step, before a Reaction to the damage: a
@@ -1231,6 +1240,9 @@ so the model ties the save to the hit alone (owner ruling).
 amount equal to the damage taken" (Harm's failed save) counts the damage the
 creature takes after Resistance and Vulnerability, including what Temporary
 Hit Points absorb (as in A72), and not capped at the Hit Points it had left.
+A drain equal to the damage of one type taken (the Clay Golem's Slam: "equal to
+the Acid damage taken") counts only that part of the hit's damage, by the same
+rules; a reduction of the whole damage takes its share from each type (A43).
 The damage applies first, so the Massive Damage and 0 Hit Points tests use the
 maximum before the drain. Hit Points above the new maximum drop to it. A
 drain's floor ("can't reduce ... below 1") is measured against the maximum
@@ -1479,15 +1491,22 @@ not replace the independent range, path, cover or area-membership checks.
 **Assumption:** When the areas of two or more castings of the same spell hold
 a creature at the moment one of them would make it save (Conjure Woodland
 Beings, Spirit Guardians, Cloudkill, Insect Plague, Black Tentacles, Guardian of
-Faith, Conjure Animals), only one casting applies:
-the most potent, which for a damage area is the one with more damage (more or
-bigger dice), or the most recent of equally potent castings. Recency is the
-round and turn order of the turns they were cast on; two castings of one turn
-aren't ordered, so neither outranks the other. Castings that hold the creature
-at once share one save per turn, so a creature that saved against one of them
-this turn and is still in its area doesn't save against another. A casting
-whose area doesn't hold the creature at that moment doesn't matter, so moving
-out of one area and into another on the same turn gives a save from each.
+Faith, Conjure Animals, Wind Wall), or would damage it without one (Wall of
+Fire), only one casting applies: the most potent, which for a damage area is the
+one with more damage (more or bigger dice), or the most recent of equally potent
+castings. Recency is the round and turn order of the turns they were cast on;
+two castings of one turn aren't ordered, so neither outranks the other. Castings
+that hold the creature at once share one save per turn, so a creature that saved
+against one of them this turn and is still in its area doesn't save against
+another. A casting whose area doesn't hold the creature at that moment doesn't
+matter, so moving out of one area and into another on the same turn gives a save
+from each.
+Damage that comes without a save is shared in the same way for each trigger: a
+creature that one Wall of Fire burned on entry this turn and still holds isn't
+burned for entering another, but the end of its turn still burns it, once.
+An area holds the creatures inside it, also when it would do nothing more to
+them. When a creature's turn ends, a Wall of Fire also holds that creature if it
+is within 10 feet of the wall's burning side.
 The runtime owns no positions: the table says, for every other casting of the
 spell that could affect the creature, whether its area holds it, and a casting
 it doesn't speak to is never assumed empty. Membership is distinct from
@@ -1607,6 +1626,8 @@ A "Melee or Ranged Attack Roll" is one attack with one ability, the melee rule's
 the Guard's Spear uses Strength in melee and thrown, though Dexterity fits too.
 Where this picks none (no Strength or Dexterity in melee, or two such
 abilities at range), any ability that fits may be authored.
+Constitution counts only when no other ability fits: the Iron Golem's Fiery
+Bolt, the Stone Golem's Force Bolt and the Violet Fungus's Rotting Touch use it.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters.md`, "Attack
 Notation," gives only the attack's bonus, not its ability.
@@ -1617,12 +1638,12 @@ the spellcasting ability for a spell attack. "Some features let you use
 different ability modifiers," such as Finesse (Strength or Dexterity), so the
 printed bonus overrides the default only when the default doesn't fit it: a
 melee attack Strength doesn't fit is taken as Finesse-like, and a ranged
-attack Dexterity doesn't fit as magic. `.references/srd-5.2.1/equipment.md`,
-"Thrown," has a thrown Melee weapon "use the same ability modifier for the attack
-and damage rolls that you use for a melee attack with that weapon." The ability
-matters only to rules that
-name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
-Tests.
+attack Dexterity doesn't fit as magic. No default names Constitution, so it is
+the last choice; the Stone Golem's Slow has it as its spellcasting ability.
+`.references/srd-5.2.1/equipment.md`, "Thrown," has a thrown Melee weapon "use the
+same ability modifier for the attack and damage rolls that you use for a melee
+attack with that weapon." The ability matters only to rules that name it, such as
+Ray of Enfeeblement's Disadvantage on Strength-based D20 Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
 
@@ -1695,9 +1716,9 @@ refuses.
   without the grapple, because Grappled makes its Speed 0 and the escape could
   otherwise never be paid. It needs the 5 feet left, so it can't escape on a
   turn it has used up its Speed, or while something else also holds its Speed
-  at 0. It takes no action. Each grappler is a restraint of its own, so
-  escaping two costs 10 feet. The spell doesn't stop a creature from grappling
-  the target.
+  at 0. It takes no action. A creature is in one grapple at a time (A128), so
+  it never has a second one to pay for. The spell doesn't stop a creature from
+  grappling the target.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Freedom of
 Movement": "the target's movement is unaffected by Difficult Terrain, and
@@ -2219,12 +2240,13 @@ Guardian of Faith the same.
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Web": "The first time
 a creature enters the webs on a turn or starts its turn there, it must succeed on
 a Dexterity saving throw"; "Sleet Storm" has the same two triggers. The text
-doesn't say whether the two add up. "The first time on a turn" reads as a limit
-to one save per turn. That areas such as Insect Plague add "A creature makes
-this save only once per turn" is no argument against it. They save when a
-creature enters or ends its turn there, so one that walks in and stays would
-otherwise save twice on that turn. A creature that starts its turn in an area is
-already inside, and no area that saves at a turn's start has that sentence.
+doesn't say whether the two add up. A creature that starts its turn in an area
+is already inside, so "the first time on a turn" reads as a limit to one save per
+turn. That areas such as Insect Plague add "A creature makes this save only once
+per turn" is no argument against it. They save when a creature enters or ends
+its turn there, so one that walks in and stays would otherwise save twice on
+that turn. No area that saves at a turn's start has that sentence. Wall of Fire
+acts at a turn's end without it, so there the two do add up (A152).
 
 [Shared limit](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts) ·
 [Trigger timing](packages/battle-runtime/battle-runtime-area-trigger-timing.qnt).
@@ -2238,10 +2260,6 @@ creature's Dexterity save. The uses are full when the battle starts. The table
 says once, when the creature joins the battle, whether it is in its lair; the
 answer sets the uses of Legendary Resistance and of Legendary Actions for the
 whole battle.
-
-A Grapple's or a Shove's save, and the save Sanctuary asks an attacker for,
-reach the runtime as the table's final result, as they do for rerolls and
-added dice. The runtime doesn't offer the choice there and spends no use.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, such as
 "Lich": "Legendary Resistance (4/Day, or 5/Day in Lair). If the lich fails a
@@ -2476,10 +2494,9 @@ says which those are, and rolls nothing:
 
 - it succeeds even where a condition such as Paralyzed would fail the save;
 - it may still choose to fail, as any creature can;
+- the save a creature makes to attack a target under Sanctuary is one of them;
 - a saving throw against a nonmagical effect, a Grapple or a Shove is rolled as
-  usual, and so is one to keep Concentration;
-- the save a creature makes to attack a target under Sanctuary reaches the
-  battle as the table's result, so the table applies the trait there.
+  usual, and so is one to keep Concentration.
 
 An attack roll of a spell misses it whatever is rolled, a natural 20 included.
 Those are the attack rolls a spell itself calls for. A weapon attack that a
@@ -2553,3 +2570,614 @@ Attacks against one creature that provokes them.
 [Heads](packages/battle-runtime/src/battle-reducer/multiple-heads.ts) ·
 [Damage](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
 [Multiattack](packages/battle-runtime/src/stat-block-execution-state.ts).
+
+## A110: The table says how far an attacker moved straight at its target
+
+**Assumption:** For an attack that does more when the attacker "moved 20+ feet
+straight toward it immediately before the hit" (the Elk's Ram), the table states
+that distance with the attack's target. The engine doesn't work it out from the
+movement it recorded, and with no stated distance the attack counts as made with
+no such move. The extra damage and the Prone condition both need the distance and
+the target's size, judged when the attack is made. A target immune to Prone still
+takes the extra damage. A readied attack asks for the distance too. An
+Opportunity Attack doesn't ask, but it counts a distance the table states with
+the attack. The same statement decides which of two printed amounts the
+Goat's and Giant Seahorse's Ram deal.
+
+**Rules basis / gap:** `.references/srd-5.2.1/animals.md`, "Elk," gives the
+distance, the size limit and the two effects in one sentence. Nothing in the
+rules says what still counts as straight, or how close to the hit the move must
+be, and the engine records only how far a creature moved, not along which line.
+
+[Settling](packages/battle-runtime/src/battle-reducer/stat-block-straight-movement-rider.ts) ·
+[Other damage](packages/battle-runtime/src/battle-reducer/stat-block-alternative-damage.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt).
+
+## A128: What a Stat Block attack's grapple holds
+
+**Assumption:** An attack that grapples on a hit holds as many creatures as its
+text counts body parts: two for "from one of two claws" (the Giant Crab), and one
+for "from both claws" or when no body part is named (the Crocodile's Bite). While
+all of them hold a creature, the attack can still target a creature it holds, but
+no other. A creature is in one grapple at a time, however it began: a hit on a
+creature that is already Grappled, by this attacker or another, deals its damage
+and starts no second grapple, and an Unarmed Strike can't grapple that creature
+either. A grapple also ends when its grappler no longer has the attack that holds
+it, as when a druid leaves a Wild Shape form.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Grappling,"
+says a body part can grapple one creature at a time and can't be used "to target
+another creature unless it ends the grapple." It doesn't say how many creatures an
+attack holds when its stat block names no part, or whether two grapples can hold
+one creature.
+
+[Holding and targets](packages/battle-runtime/src/battle-reducer/stat-block-grapple.ts) ·
+[Ending](packages/battle-runtime/src/battle-reducer/creature-state-leaves.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-grapple-on-hit.qnt).
+
+## A129: How a Stat Block attack's condition until a turn works
+
+**Assumption:** An attack that gives a condition "until the start of the devil's
+next turn" (the Bone Devil's Infernal Sting) gives it with the hit's damage, as
+one step. The target can still take a Reaction to the damage roll (Cutting
+Words) before it is Paralyzed or Incapacitated, but a Reaction to the damage
+dealt (Hellish Rebuke) comes after the whole step (A90), so a target the hit
+leaves Incapacitated can't take one. The same step gives what else limits the
+target: after the Balor's Lightning Blade it can't take Reactions, so it can't
+answer that hit with Hellish Rebuke, and the Speed decreases of A137 apply at
+once. "The end of its next turn" is never the turn the hit lands in. When the
+same creature hits again with the same attack, the new condition replaces the
+earlier one. "Until this poison ends" and "While Poisoned, the target can't
+regain Hit Points" both last as long as that attack's own Poisoned condition:
+when it ends early, or an effect, an aura or a worn item makes the target immune
+to it, the target can regain Hit Points again. Poisoned from another source
+doesn't prevent that.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md` gives the damage
+and the condition in one sentence. `.references/srd-5.2.1/playing-the-game.md`
+says a Reaction "takes place immediately after its trigger", but not whether
+damage triggers one before the rest of the same hit. The entries don't say which
+Poisoned condition a "While Poisoned" clause means.
+`.references/srd-5.2.1/rules-glossary.md`, "Condition," says a condition doesn't
+stack with itself, but not what a second hit does to how long it lasts.
+
+[Giving and ending](packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts) ·
+[After the damage](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt).
+
+## A115: The table says where an attack's push or pull leaves its target
+
+**Assumption:** For a Stat Block attack that "pushes the target up to 10 feet
+straight away from itself" (the Satyr's Hooves) or pulls it straight toward
+itself (the Merrow's Harpoon), the table states with the attack's target how far
+the target goes and where it ends up, or that something stops it. With nothing
+stated the target stays where it is. The engine checks the direction and the
+distance: anything up to the printed one for "up to", and exactly the printed one
+for the Shambling Mound's Charged Tendril ("pulls the target 5 feet"). It
+doesn't check the place, so the table sees that the line is straight and the
+space is free. The statement counts only on a hit, and only for a target within
+the attack's size limit. One that names another attacker or target, or comes with
+an attack that moves no target, is refused. The engine applies the movement with
+the hit, before the damage, and reports it once the attack is over. It doesn't
+provoke Opportunity Attacks. A push that leaves the two farther apart
+than a grapple's reach ends a grapple between them: the engine adds the push to
+the distance the table stated for the attack. The Balor's Prone condition and
+the Fire Giant's Disadvantage don't depend on whether the target moved.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md` gives the size
+limit, the direction and the distance, but not what happens when a wall or a
+creature is in the way. `.references/srd-5.2.1/playing-the-game.md`,
+"Opportunity Attacks," says you don't provoke one when you are "moved without
+using your movement, action, Bonus Action, or Reaction." The engine keeps no map
+to measure the line on.
+
+[Pushing and pulling](packages/battle-runtime/src/battle-reducer/stat-block-forced-movement.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-forced-movement-on-hit.qnt).
+
+## A118: When a Stat Block attack's hit calls for a saving throw, and who is an elf
+
+**Assumption:** When an attack's hit says the target "is subjected to the
+following effect" and gives a saving throw (the Ghoul's Claw), the saving throw
+comes after the attack's damage. It is one of the things at the hit (A88), but
+the turn's creature can't put it before the damage; other things after the
+damage are ordered with it. A Reaction to the damage (Hellish Rebuke) comes
+before the saving throw, so the target can still take one that the failed save
+would prevent. A target the damage kills makes no saving throw; one at 0 Hit
+Points that isn't dead does. An attacker that such a Reaction kills has already
+hit, so the target still makes it. The condition of a failed save works as in
+A129.
+
+The engine knows the target's creature type, so an Undead target of the Ghast's
+or Ghoul's Claw is never asked for the saving throw. It doesn't know who is an
+elf. When the Ghoul hits, the engine asks for the saving throw and says that an
+elf isn't affected; for an elf the table answers with no outcome.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md` prints the saving
+throw as its own sentences after the damage: "If the target is a creature that
+isn't an Undead or elf, it is subjected to the following effect."
+`.references/srd-5.2.1/rules-glossary.md`, "Simultaneous Effects," would let the
+turn's creature order things that happen at the same time, but the entry gives
+the two one after the other. `.references/srd-5.2.1/playing-the-game.md` says a
+Reaction "takes place immediately after its trigger". Elf is a species, not a
+creature type, and the stat blocks of people who can be of any species (the Mage,
+the Guard) don't say which one they are.
+
+[When it comes](packages/battle-runtime/src/battle-reducer/stat-block-hit-saving-throw.ts) ·
+[Making it](packages/battle-runtime/src/battle-reducer/hit-saving-throw.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-saving-throw-on-hit.qnt).
+
+## A120: When a hit's failed saving throw has degrees, and what Petrified keeps off
+
+**Assumption:** An attack's hit can ask for a saving throw whose failures differ
+(the Homunculus's Bite, the Cockatrice's Petrifying Bite).
+
+- The table says whether a failed roll failed by 5 or more. It judges the roll
+  that stands, after any reroll and added dice. A target that fails without a
+  roll has no total, so it gets the ordinary failure.
+- The Homunculus's Poisoned until a turn and its Poisoned for 1 minute can both
+  last. A later, lesser failure doesn't shorten the minute, and what wakes the
+  target is that Bite's damage, not the failure. A later failure by 5 or more
+  starts the minute again and knocks the target out again. Ending Poisoned ends
+  the Unconscious that depends on it. A target immune to Poisoned gets neither;
+  one immune only to Unconscious is Poisoned for the minute.
+- The target repeats the Cockatrice's save only while the first failure's
+  Restrained lasts. A target bitten on its own turn repeats it at the end of its
+  following turn. A dead creature takes no turn (A73), so one that dies before
+  that save and is revived repeats it at the end of the first turn it takes; so
+  does a creature under Sleep. Another bite starts at its own first failure. A
+  target immune to Petrified is no longer Restrained after its second failure.
+- A creature that was Poisoned before it was Petrified isn't affected by Poisoned
+  while it is Petrified, and is again afterwards if the poison still lasts.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Homunculus,"
+prints "Failure by 5 or More: The target has the Poisoned condition for 1 minute.
+While Poisoned, the target has the Unconscious condition, which ends early if the
+target takes any damage," and "Cockatrice" prints "The target repeats the save at
+the end of its next turn if it is still Restrained" and "Second Failure: The
+target has the Petrified condition, instead of the Restrained condition, for 24
+hours." They don't say how much an automatic failure fails by, or what a second
+bite does. `.references/srd-5.2.1/rules-glossary.md`, "Petrified," gives
+"Immunity to the Poisoned condition" without saying what happens to a poison
+already there; "Immunity" says it "doesn't affect you in any way", which this
+model reads as for as long as the Immunity lasts.
+
+[What each failure gives](packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts) ·
+[The table's answer](packages/battle-runtime/src/battle-reducer/saving-throw-outcome-check.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-graded-saving-throw-on-hit.qnt) ·
+[Petrified](packages/shared-algebras/proofs/rule-core/petrified-defenses.qnt).
+
+## A122: A hit's Poisoned that the target saves against each turn
+
+**Assumption:** An attack's hit can give a condition that hurts the target while
+it lasts and that the target saves against at the end of each of its turns (the
+Pit Fiend's Bite).
+
+- The table rolls the 6d6 Poison damage at the start of each of the target's
+  turns, whether the Bite's own damage was rolled or printed.
+- "After 1 minute, it succeeds automatically" is how long the effect lasts: it
+  ends 1 minute after the hit, with no saving throw left to make.
+- The same Pit Fiend's later failed save takes the place of the effect and
+  starts the minute again. A success against a later Bite changes nothing.
+  Another Pit Fiend's Bite is an effect of its own, with its own damage and its
+  own saves.
+- The damage and the ban on regaining Hit Points follow this Bite's Poisoned.
+  Whatever ends that Poisoned ends them and the saves. They stop while the target
+  is immune to Poisoned or Petrified; the target still repeats the save then,
+  which can end the effect before the Immunity does.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Pit Fiend,"
+prints "While Poisoned, the target can't regain Hit Points and takes 21 (6d6)
+Poison damage at the start of each of its turns, and it repeats the save at the
+end of each of its turns, ending the effect on itself on a success. After 1
+minute, it succeeds automatically." It doesn't say what a second failed save
+does. `.references/srd-5.2.1/rules-glossary.md`, "Condition," says a condition
+"doesn't stack with itself", which leaves open whether two creatures' damage
+does; "Damage Notation" lets the GM use the static number or the roll for any
+damage. "While Poisoned" could also mean Poisoned by anything; A129 reads such
+clauses as about the attack's own condition.
+
+[What the failure gives](packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts) ·
+[The damage and the save](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-condition-until-end-turn-save-on-hit.qnt).
+
+## A124: A wound that loses Hit Points each turn
+
+**Assumption:** An attack's hit can leave a wound that loses Hit Points at the
+start of each of its target's turns until something closes it (the Bearded
+Devil's Infernal Glaive).
+
+- Hit Points lost to the wound aren't damage. Temporary Hit Points don't absorb
+  them, Resistance and other damage reductions don't lower them, they call for no
+  Concentration saving throw, and they wake no one. However many they are, they
+  don't kill a character outright.
+- Dropping to 0 Hit Points this way does what any drop to 0 does, so Death Ward
+  and Relentless Endurance answer it.
+- A creature with 0 Hit Points has none to lose: it suffers no Death Saving
+  Throw failure and the table rolls nothing. It is still wounded.
+- The table rolls the 1d10 each turn, whether the Glaive's own damage was rolled
+  or printed.
+- A creature has one infernal wound at most, whichever devil gave it, and makes
+  no saving throw against the Glaive while it has one. The wound doesn't depend
+  on the devil that gave it, and stays open when that devil leaves the battle.
+- "After a spell restores Hit Points to the target" means Hit Points that the
+  target regains from the spell: a casting's healing, the healing from a spell's
+  damage (Vampiric Touch) and Aura of Life's 1 Hit Point. A spell that restores
+  none, because the target has all its Hit Points or can't regain any, leaves the
+  wound open. So does healing from a class feature, a potion or a magic item's
+  own charges, and Aid, which raises Hit Points without restoring them.
+- Stanching takes the whole action and isn't a Utilize action. The table says
+  whether another creature is within 5 feet. A dead creature's wound can't be
+  stanched.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Bearded Devil,"
+prints "the target loses 5 (1d10) Hit Points at the start of each of its turns"
+where other stat blocks print "takes ... damage". `playing-the-game.md`, "Lose
+Temporary Hit Points First" and "Damage at 0 Hit Points," and
+`rules-glossary.md`, "Concentration" and "Resistance," all speak of damage. The
+rules don't say how a loss that isn't damage meets them.
+
+[Giving and closing the wound](packages/battle-runtime/src/battle-reducer/wounds.ts) ·
+[The loss each turn](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts) ·
+[Stanching](packages/battle-runtime/src/battle-reducer/stanch-wound.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-wound-on-hit.qnt).
+
+## A131: A hit's Poisoned whose saves come after the battle
+
+**Assumption:** An attack's hit can give a Poisoned condition that its target
+saves against only much later: every 24 hours (the Death Dog's Bite) or whenever
+it finishes a Long Rest (the Otyugh's Bite).
+
+- No turn in a battle ends that Poisoned. Whatever removes the condition does,
+  and the target takes it out of the battle otherwise.
+- The Death Dog's "Subsequent Failures" are failures of the save the target
+  repeats every 24 hours. Another bite in the battle calls for its own save, and
+  a target already Poisoned that fails it is no worse off: its Hit Point maximum
+  doesn't decrease.
+- The later saves are for the table, and so is what their failures do. The
+  attack says which save comes, its DC, when, and what a failure costs
+  (`laterSave`), but the engine doesn't ask for them at a Long Rest or as days
+  pass. A Character Sheet keeps the Poisoned condition but not where it came
+  from, and a completed Long Rest restores the sheet's whole Hit Point maximum,
+  which the table corrects.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Death Dog,"
+prints "First Failure: The target has the Poisoned condition. While Poisoned,
+[...] it repeats the save every 24 hours that elapse, ending the effect on itself
+on a success. Subsequent Failures: The Poisoned target's Hit Point maximum
+decreases by 5 (1d10)." It doesn't say whether a failed save against a second
+bite is a subsequent failure. The entry speaks of failures right after the
+repeated save, A120 starts another Cockatrice bite at its own first failure, and
+`rules-glossary.md`, "Condition," says a condition "doesn't stack with itself".
+"Otyugh" prints a save only "[w]henever the Poisoned target finishes a Long
+Rest".
+
+[Giving the condition](packages/battle-runtime/src/battle-reducer/stat-block-timed-condition.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-timed-condition-on-hit.qnt).
+
+## A137: Each hit's Speed decrease applies
+
+**Assumption:** An attack whose hit decreases a creature's Speed by 10 feet
+"until the end of its next turn" (the Frost Giant's Great Bow, the Merfolk
+Skirmisher's Ocean Spear) decreases it again on every hit. A creature hit by both
+Great Bow attacks of the Frost Giant's Multiattack has 20 feet less Speed.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md` states no overlap
+for these attacks, and the SRD has no general rule for two uses of one feature on
+the same creature (A82). Where the SRD wants a limit it prints one:
+`.references/srd-5.2.1/equipment.md`, "Slow," says "the Speed reduction doesn't
+exceed 10 feet" when a creature is hit more than once.
+
+[Decreasing Speed](packages/battle-runtime/src/battle-reducer/stat-block-attack-limit.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-short-lived-effect-on-hit.qnt).
+
+## A145: When the attack a hit grants can be made
+
+**Assumption:** When the Allosaurus's Claws hit after a straight move of 30 feet,
+"the allosaurus can make one Bite attack against" the target. That Bite costs no
+action, and the Allosaurus can make it at any time before its turn ends, also
+after it moves; the table judges whether the target is still within reach. It is
+an ordinary attack otherwise, with Advantage against the Prone target. Three
+cases are readings too:
+
+- Claws made on another creature's turn, as an Opportunity Attack or a readied
+  attack, knock the target Prone but grant no Bite: the Allosaurus's Reaction
+  paid for one attack.
+- An Allosaurus under Slow, which "can make only one attack if it takes the
+  Attack action", gets no Bite.
+- A target immune to Prone can still be bitten.
+
+**Rules basis / gap:** `.references/srd-5.2.1/animals.md`, "Allosaurus," gives the
+Prone condition and the Bite in one sentence and says neither when the Bite is
+made nor what it costs. `rules-glossary.md`, "Opportunity Attacks," gives the
+Reaction "one melee attack". `spells.md`, "Slow," limits the attacks of the
+Attack action and doesn't mention an attack that a hit grants.
+
+[Granting and spending](packages/battle-runtime/src/battle-reducer/stat-block-hit-granted-attack.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-straight-movement-rider.qnt).
+
+## A144: What burning means for a creature
+
+**Assumption:** An attack's hit can set a creature or an object on fire (the Fire
+Elemental's Burn, the Magmin's Touch).
+
+- A creature is burning or it isn't. A second fire adds nothing to the first: the
+  creature takes 1d4 Fire damage at the start of each of its turns, however many
+  attacks set it on fire.
+- The fire doesn't depend on the monster that started it, and burns on when that
+  monster leaves the battle. It has no duration, and it burns on when the
+  creature has 0 Hit Points. Its later damage is no creature's: it doesn't end
+  an effect that ends when that monster or its allies damage the target, and
+  nobody counts as having reduced the target to 0 Hit Points.
+- Extinguishing the fire takes the whole action. A creature that is already Prone
+  can do it too, and only rolls on the ground. A creature that can't have the
+  Prone condition can't do it.
+- A creature with a Speed of 0 can do it. The limit on dropping Prone is for the
+  free drop during a move, and this one is part of an action.
+- A creature with Immunity to Fire damage can burn, and takes none.
+- The table says when a fire is doused, submerged or suffocated. Another
+  creature's help, such as throwing water, is for the table too.
+- The table says whether an object the attack targets is flammable, and whether
+  it is worn or carried. The battle then says whether the object starts burning,
+  and the table tracks its damage after that.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Burning
+[Hazard]," says a "burning creature or object takes 1d4 Fire damage at the start
+of each of its turns" and that "you can extinguish fire on yourself by giving
+yourself the Prone condition and rolling on the ground." It doesn't mention a
+second fire, a creature that is already Prone or can't be, or who douses the
+fire. An object has no turns.
+
+[Starting the fire](packages/battle-runtime/src/battle-reducer/burning.ts) ·
+[Who can put it out](packages/battle-runtime/src/battle-reducer/extinguish-fire-policy.ts) ·
+[Putting it out](packages/battle-runtime/src/battle-reducer/extinguish-fire.ts) ·
+[The damage](packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-burning-on-hit.qnt).
+
+## A149: One choice gives the Half-Dragon its Resistance and its Claw's damage
+
+**Assumption:** The GM chooses the Half-Dragon's Draconic Origin once, before the
+battle starts, with the `chosenDamageType` of its combatant input. That damage
+type is its Resistance and the type of the 2d6 damage its Claw deals, and it
+doesn't change during the battle. A battle doesn't start with a Half-Dragon whose
+choice is open, or with a type that the trait doesn't list.
+
+The Dragon Turtle's Bite needs no choice from the table. "Being underwater
+doesn't grant Resistance to this Fire damage" is a fact of the Stat Block, and the
+battle gives no creature Resistance to Fire damage for being underwater, so the
+Bite's Fire damage is already right. A host that adds that Resistance itself must
+leave damage with `resistanceNotGrantedBy: "being_underwater"` out of it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Half-Dragon,"
+Draconic Origin: "The half-dragon is related to a type of dragon associated with
+one of the following damage types (GM's choice): Acid, Cold, Fire, Lightning, or
+Poison. This choice affects other aspects of the stat block." It doesn't say when
+the GM chooses. `playing-the-game.md`, "Underwater Combat": "Anything underwater
+has Resistance to Fire damage."
+
+[Choice](packages/battle-runtime/src/stat-block-damage-type-choice.ts) ·
+[Drain by type](packages/battle-runtime/src/battle-reducer/attack-damage-events.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-damage-type-choice.qnt).
+
+## A154: How an attached monster moves, comes off and suffocates its target
+
+**Assumption:** A hit attaches the Stirge, the Cloaker or the Darkmantle to its
+target.
+
+- The attached monster is on its target and moves with it. It must detach itself
+  before it moves in any other way, so while it is attached it has no movement
+  for anything but detaching.
+- A Darkmantle's Speed is 0 because it is attached, so that doesn't stop it from
+  spending 5 feet to detach itself. A Speed of 0 for any other reason does.
+- "A creature within 5 feet of it" is read as within 5 feet of the monster, which
+  the table says. Within 5 feet of the target is the other reading; the two
+  differ only when the target is Large or larger. The Darkmantle's target is the
+  only creature that can take an action to detach it.
+- Being attached ends when the monster is detached, when either of the two dies,
+  leaves the battle or is taken off the battlefield (Banishment), or when the
+  table rules that something moved them apart, such as teleportation or a push.
+  An Incapacitated monster stays attached.
+- Any number of monsters can be attached to one creature.
+- The size limits count when the attack hits. A later change of size detaches or
+  uncovers nothing.
+- The Cloaker halves what is left of the damage after its own Resistances,
+  Immunities and Vulnerabilities. "The same amount of damage" is read as that
+  halved amount. Its target takes exactly that, with no Resistance of its own,
+  even from the blow that kills the Cloaker. The target makes its own save to
+  maintain Concentration, and can use Relentless Endurance wherever the battle
+  offers it to the creature that is dealt the damage.
+- A Darkmantle that is attached but doesn't cover its target covers it on a later
+  hit with Advantage, which being attached gives it.
+- A covered creature suffocates at once, with no breath to hold. It gains a level
+  of Exhaustion at the end of each of its turns, one level however many monsters
+  cover it, unless it has Immunity to Exhaustion. It loses the levels it gained
+  this way when nothing covers it any more, also when it has died: if it is
+  brought back, it can breathe.
+- Gaining the sixth level is "an effect that would kill it instantly without
+  dealing damage", so Death Ward negates it and ends. The creature stays at five
+  levels, and dies a turn later if it is still covered.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Stirge,"
+"Cloaker" and "Darkmantle." Only the Darkmantle's text says that it "moves with
+the target," and none says when being attached ends without anyone detaching the
+monster. The Cloaker "halves the damage it takes (round down), and the target
+takes the same amount of damage," without a word on Resistance or on which
+amount. `playing-the-game.md`, "Order of Application," puts "multipliers" before
+Resistance, but the damage the Cloaker takes is what its defenses leave.
+`rules-glossary.md`, "Exhaustion [Condition]": "You die if your Exhaustion level
+is 6," which doesn't say whether that is an effect `spells.md`, "Death Ward",
+can negate. `rules-glossary.md`, "Suffocation [Hazard]": "A creature can hold its
+breath for a number of minutes equal to 1 plus its Constitution modifier"; but
+the Darkmantle's target "is suffocating" while it is covered.
+
+[Attaching](packages/battle-runtime/src/battle-reducer/stat-block-attachment.ts) ·
+[What it limits](packages/battle-runtime/src/battle-reducer/attachments.ts) ·
+[When it ends](packages/battle-runtime/src/battle-reducer/monster-holds.ts) ·
+[Who can detach it](packages/battle-runtime/src/battle-reducer/detach-monster-policy.ts) ·
+[Detaching](packages/battle-runtime/src/battle-reducer/detach-monster.ts) ·
+[Suffocating](packages/battle-runtime/src/battle-reducer/suffocation.ts) ·
+[Shared damage](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-attach-on-hit.qnt).
+
+## A158: When a rug smothers its target, and what a grapple against teleporting stops
+
+**Assumption:** The Animated Rug of Smothering's hit asks whether it smothers its
+target, once the hit is settled and before any damage is rolled.
+
+- It asks only when the grapple would take hold: the target is Medium or smaller,
+  isn't Immune to the Grappled condition and isn't already Grappled (A128). Any
+  other hit deals its damage.
+- A hit that smothers deals no damage at all, from any source.
+- While the rug holds a creature this way it can't make the attack at all, not
+  against that creature and not as an Opportunity Attack or a readied attack.
+- The target takes the damage at the start of its own turns, not when the grapple
+  starts. It suffocates and shares the rug's damage as A154 says for the
+  Darkmantle's and the Cloaker's targets.
+- Everything the rug does to its target ends with the grapple, however it ends.
+- A creature that the Tarrasque's Bite holds can't cast a spell that only
+  teleports its caster, such as Misty Step: it isn't offered. The table rules on
+  any other teleportation.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Animated Rug of
+Smothering," Smother: "the rug can give it the Grappled condition (escape DC 13)
+instead of dealing damage," and "While grappling the target, the rug can't take
+this action." It doesn't say when the rug decides, or what an attack outside its
+turn can do. "Tarrasque," Bite: "Until the grapple ends, the target has the
+Restrained condition and can't teleport." It doesn't say whether the target can
+still spend a spell slot on a teleport that fails.
+
+[The choice](packages/battle-runtime/src/battle-reducer/stat-block-smothering.ts) ·
+[The grapple](packages/battle-runtime/src/battle-reducer/stat-block-grapple.ts) ·
+[What it does and when it ends](packages/battle-runtime/src/battle-reducer/monster-holds.ts) ·
+[Rule](packages/shared-algebras/proofs/rule-core/stat-block-smothering-grapple.qnt).
+
+## A159: A Wand of Paralysis targets any creature its holder sees, and its last charge is rolled for after the save
+
+**Assumption:** The wand's holder can choose any living creature it sees within
+60 feet, itself included, unless the creature is behind Total Cover, even cover
+that can be seen through. The save comes first, then the d20 of a last charge,
+and both take effect together. A 1 destroys the wand and leaves its target
+Paralyzed. So does the holder's leaving the battle: the condition lasts its
+minute without the holder or the wand.
+
+When a creature that a wand has Paralyzed fails its save against the same wand
+again, the minute starts again and the earlier effect ends. Two wands each give
+the condition for their own minute.
+
+The ray is magical but not a spell. Magic Resistance applies to the save and to
+each repeated save, and Counterspell doesn't answer it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/magic-items.md`, "Wand of
+Paralysis": the ray streaks "toward a creature you can see within 60 feet of
+yourself. The target must succeed on a DC 15 Constitution saving throw or have
+the Paralyzed condition for 1 minute." "If you expend the wand's last charge,
+roll 1d20. On a 1, the wand crumbles into ashes and is destroyed." It doesn't
+say which comes first, or what a second failed save does.
+`.references/srd-5.2.1/playing-the-game.md`, "Cover": a target with Total Cover
+"Can't be targeted directly".
+
+[Save](packages/battle-runtime/src/battle-reducer/held-item-saving-throw.ts) ·
+[Charge](packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts) ·
+[Rule core](packages/shared-algebras/proofs/rule-core/held-item-saving-throw-core.qnt).
+
+## A152: Wall of Fire burns a creature on entering the wall and again when its turn ends by it
+
+**Assumption:** After Wall of Fire has appeared, a creature takes its damage
+when it enters the wall for the first time on a turn, and again when it ends
+its turn inside the wall or within 10 feet of the side that burns. So a
+creature that enters the wall and ends the same turn by it burns twice, whether
+it stops inside the wall or past it on the burning side. Each of the two happens
+once a turn at most: leaving the wall and entering it again on the same turn
+adds nothing, and the end of a turn inside the wall is one burn although both
+sentences name it. A move on another creature's turn counts separately. The save
+as the wall appears is apart from both, so a creature that made it can still be
+burned later on the same turn. Entering the space near the burning side does
+nothing until the turn ends; only the wall itself burns on entry. The damage
+after the wall has appeared comes without a save, so Evasion doesn't reduce it.
+The table knows where the wall stands, whether it is straight or a ring, which
+side burns, and that it is opaque when it says who sees whom. A Glyph of Warding
+that stores the spell centers the wall on the creature that set it off.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Wall of Fire": "One
+side of the wall ... deals 5d8 Fire damage to each creature that ends its turn
+within 10 feet of that side or inside the wall. A creature takes the same damage
+when it enters the wall for the first time on a turn or ends its turn there."
+The entry doesn't say how the two add up. Entering an area and ending the turn
+there are two moments of one turn, so an area that acts at both acts twice
+unless its text says otherwise. Insect Plague has the same two triggers and adds
+"A creature makes this save only once per turn"; Wall of Fire has no such
+sentence. "For the first time on a turn" limits only entering the wall. Web and
+Sleet Storm act at a turn's start instead, and save once (A147). Both sentences
+of Wall of Fire name the end of a turn inside the wall, so they are one burn
+there. "Evasion" applies to an effect "that allows you to make a Dexterity
+saving throw to take only half damage". "Glyph of Warding": "If the spell
+affects an area, the area is centered on that creature."
+
+[Damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Limit](packages/battle-runtime/src/battle-reducer/same-spell-area-overlap.ts) ·
+[Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).
+
+## A155: The table says which shots Wind Wall deflects, and a deflected shot rolls to hit and misses
+
+**Assumption:** The table decides whether an attack's target is behind the wall
+and whether its projectile is ordinary, and names the wall in the attack's
+target facts when both are true. The runtime then checks that the wall still
+stands and that the attack is a ranged one. The attacker still makes the attack
+roll: it misses even on a natural 20, and its ammunition is spent. As after any
+failed roll, the attacker can roll a Bardic Inspiration die, which is spent and
+can't turn this miss into a hit. A feature that turns a miss into a hit, such as
+the Boon of Combat Prowess, still does, and that hit is a Critical Hit on a
+natural 20. Boulders hurled by Giants or siege engines are the table's to leave
+alone, and so are thrown weapons and magic ammunition if it doesn't count them
+as ordinary projectiles. The attack roll of a spell launches no ordinary
+projectile, so it can't name the wall. A weapon attack that a spell makes, such
+as True Strike with a bow, is the weapon's (A153), so it can.
+
+The wall harms a creature only as it appears; entering it later or ending a
+turn in it does nothing. A higher slot adds nothing. The table lays out the
+wall, in whatever shape its path along the ground takes. It also says what the
+wind stops: gases, creatures in gaseous form, and Small or smaller flyers and
+objects. A Glyph of Warding that stores the spell centers the wall on the
+creature that set it off.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Wind Wall": "When
+the wall appears, each creature in its area makes a Strength saving throw";
+"Arrows, bolts, and other ordinary projectiles launched at targets behind the
+wall are deflected upward and miss automatically. Boulders hurled by Giants or
+siege engines, and similar projectiles, are unaffected." The entry doesn't
+define an ordinary projectile, say whether a thrown weapon or a +1 arrow is
+one, or say whether the attack roll is still made. `rules-glossary.md`,
+"Critical Hit": "If you roll a 20 on the d20 for an attack roll, you score a
+Critical Hit, and the attack hits regardless of any modifiers or the target's
+AC." `playing-the-game.md`, "Exceptions Supersede General Rules", puts the wall
+over that, as it does the Rakshasa's trait (A153). `classes.md`, "Bardic
+Inspiration": "when the creature fails a D20 Test, the creature can roll the
+Bardic Inspiration die". "Boon of Combat Prowess" works "When you miss with an
+attack roll". Neither makes an exception for a miss that is automatic. "Glyph of
+Warding": "If the spell affects an area, the area is centered on that creature."
+
+[Deflection](packages/battle-runtime/src/battle-reducer/projectile-deflection.ts) ·
+[Save](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
+[Area](packages/battle-runtime/src/battle-reducer/spells-resolve-area-effects.ts).
+
+## A160: A hit that knocks a walking creature Prone stops its move
+
+**Assumption:** A creature that a Reaction to its move knocks Prone (a Dire
+Wolf's Opportunity Attack) stops where it was hit, like one whose Speed the hit
+makes 0. The declared move isn't made and spends no movement, the part walked
+before the hit included, because the engine doesn't know how long that part was.
+The creature keeps the movement it had, to right itself or to crawl. A move
+declared as a crawl goes on. A second creature whose Opportunity Attack the same
+walk provoked still makes it: with Advantage against the Prone walker, and also
+when the first hit made the walker's Speed 0. A creature that was following
+Command's Approach or Flee, or fleeing from Fear or Turn Undead, is asked for its
+route again.
+
+**Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Prone": "Your
+only movement options are to crawl or to spend an amount of movement equal to
+half your Speed (round down) to right yourself and thereby end the condition."
+`.references/srd-5.2.1/playing-the-game.md`, "Opportunity Attacks": "The attack
+occurs right before it leaves your reach." The rules don't say what becomes of
+the rest of a declared move, or of another attack it had already provoked.
+
+[Movement](packages/battle-runtime/src/battle-reducer/battle-movement.ts) ·
+[Command, Fear and Turn Undead](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).

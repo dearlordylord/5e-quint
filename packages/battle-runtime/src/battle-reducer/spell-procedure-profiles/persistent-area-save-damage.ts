@@ -25,7 +25,9 @@ import {
   originAttachedPersistentAreaSaveDamageProfile,
   resolveOriginAttachedPersistentAreaAreaHazard,
 } from "./origin-attached-persistent-area-save-damage.ts";
+import { deflectingWallPersistentAreaSaveDamageProfile } from "./deflecting-wall-persistent-area-save-damage.ts";
 import { restrainingPersistentAreaSaveDamageProfile } from "./restraining-persistent-area-save-damage.ts";
+import { wallPersistentAreaSaveDamageProfile } from "./wall-persistent-area-save-damage.ts";
 import {
   directedRepositionPersistentAreaSaveDamageProfile,
   resolveMovablePersistentArea,
@@ -49,6 +51,10 @@ type PersistentAreaSaveDamageAdmissionResult =
     >
   | ReturnType<typeof stationaryPersistentAreaSaveDamageProfile.admitMechanics>
   | ReturnType<typeof restrainingPersistentAreaSaveDamageProfile.admitMechanics>
+  | ReturnType<typeof wallPersistentAreaSaveDamageProfile.admitMechanics>
+  | ReturnType<
+      typeof deflectingWallPersistentAreaSaveDamageProfile.admitMechanics
+    >
   | ReturnType<
       typeof directedRepositionPersistentAreaSaveDamageProfile.admitMechanics
     >
@@ -79,6 +85,8 @@ function persistentAreaSaveDamageMechanicsAdmission(
     collisionRepositionPersistentAreaSaveDamageProfile.admitMechanics(source),
     stationaryPersistentAreaSaveDamageProfile.admitMechanics(source),
     restrainingPersistentAreaSaveDamageProfile.admitMechanics(source),
+    wallPersistentAreaSaveDamageProfile.admitMechanics(source),
+    deflectingWallPersistentAreaSaveDamageProfile.admitMechanics(source),
     directedRepositionPersistentAreaSaveDamageProfile.admitMechanics(source),
     originAttachedPersistentAreaSaveDamageProfile.admitMechanics(source),
     spatialManifestationPersistentAreaSaveDamageProfile.admitMechanics(source),
@@ -117,6 +125,8 @@ export const persistentAreaSaveDamageProfile: SpellProcedureDeclaration<
     collisionRepositionPersistentAreaSaveDamageProfile.executionSchema,
     stationaryPersistentAreaSaveDamageProfile.executionSchema,
     restrainingPersistentAreaSaveDamageProfile.executionSchema,
+    wallPersistentAreaSaveDamageProfile.executionSchema,
+    deflectingWallPersistentAreaSaveDamageProfile.executionSchema,
     directedRepositionPersistentAreaSaveDamageProfile.executionSchema,
     originAttachedPersistentAreaSaveDamageProfile.executionSchema,
     spatialManifestationPersistentAreaSaveDamageProfile.executionSchema,

@@ -24,11 +24,40 @@
     },
     "actions": [
       {
-        "description": "Melee Attack Roll: +8, reach 5 ft. Hit: 18 (2d12 + 5) Piercing damage. If the target is a Large or smaller creature and the gorgon moved 20+ feet straight toward it immediately before the hit, the target has the Prone condition.",
-        "kind": "textOnly",
-        "name": "Gore",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 8
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Gore",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 2,
+                  "dieSize": 12,
+                  "flat": 5
+                },
+                "kind": "fixed",
+                "static": 18
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "condition": "prone",
+              "kind": "straight_movement_rider",
+              "maxCreatureSize": "large",
+              "minimumMovementFeet": 20
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

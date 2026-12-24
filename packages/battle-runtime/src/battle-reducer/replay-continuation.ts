@@ -7,7 +7,11 @@ import {
 import { optionalProperty } from "../optional-property.ts";
 import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { Match } from "effect";
-import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
+import {
+  isCharacterExtraAttackSubject,
+  sameBattleSubject,
+  type BattleSubject,
+} from "../battle-subjects.ts";
 import type {
   AdmittedBattleResolutionInput,
   BattleFill,
@@ -405,12 +409,14 @@ export function resolveReplayContinuationFromState(
 }
 
 /**
- * The battle a replay's question waits on. A weapon attack's hit replays its
- * order from the step a window stopped it at, and a spell's cast replays from
- * its start, unless its attacks report how far they got. The things after that
- * point run again with each answer (a spell's cost, a use's effect): the
- * question waits on the battle as the window left it, not with those things
- * done, which the next answer would otherwise do a second time.
+ * The battle a replay's question waits on. An attack replays from its roll, or
+ * its hit's order from the step a window stopped it at, and a spell's cast
+ * replays from its start, unless its attacks report how far they got. The
+ * things after that point run again with each answer (a spell's cost, a use's
+ * effect, what a hit does): the question waits on the battle as the window left
+ * it, not with those things done. The next answer would otherwise do them a
+ * second time, and a hit that attached a monster would refuse the attack that
+ * made it.
  */
 function replayQuestionState(
   input: ReplayContinuationResolutionInput,
@@ -425,9 +431,21 @@ function replayQuestionState(
     result.spellAttackSequenceProgress === undefined &&
     subjectContinuationPhaseFor(result.state, subject)
       .acceptedAttackBurstAttack === undefined;
-  return attackHitOrderProgress !== undefined || castReplaysFromItsStart
+  return attackHitOrderProgress !== undefined ||
+    attackReplaysFromItsRoll(subject) ||
+    castReplaysFromItsStart
     ? replayState
     : result.state;
+}
+
+/** An attack without a spell. A Reaction attack keeps its own battle to wait on. */
+function attackReplaysFromItsRoll(subject: BattleSubject): boolean {
+  return (
+    (subject.tag === "action" && subject.action === "attack") ||
+    subject.tag === "companionAttack" ||
+    subject.tag === "monkFocusFlurryOfBlowsStrike" ||
+    isCharacterExtraAttackSubject(subject)
+  );
 }
 
 function replayContinuationAfterSequencePart(
@@ -481,6 +499,7 @@ function replayInterruptRouteOptions(
   return {
     replayingInterruptedProcedure: true,
     ...handledInterruptRouteProjection(handledInterruptOccurrence),
+    recordedFills: continuation.fills,
     ...optionalProperty("replayParentPosition", continuation.parentPosition),
     ...optionalProperty(
       "spellAttackSequenceProgress",

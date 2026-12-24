@@ -1,4 +1,6 @@
-{ challengeRating = 6
+let T = ./_stat_block_types.dhall
+
+in  { challengeRating = 6
 , id = "stat_block_pirate_captain"
 , kind = "statBlock"
 , name = "Pirate Captain"
@@ -9,90 +11,65 @@
     { cha = 17, con = 14, dex = 18, int = 10, str = 10, wis = 14 }
   , ac.value = { kind = "literal", value = 17 }
   , actions =
-    [ { description = Some
-          "The pirate makes three attacks, using Rapier or Pistol in any combination."
-      , kind = "textOnly"
-      , name = Some "Multiattack"
-      , procedure =
-          None
-            { ammunition : Text
-            , attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      { expr :
-                          { dice : Natural, dieSize : Natural, flat : Natural }
-                      , kind : Text
-                      , static : Natural
+    [ T.executable
+        { procedureOrdinal = 1
+        , procedure =
+            T.multiattackWithChoices
+              { name = "Multiattack"
+              , dispatches =
+                { first =
+                    T.DispatchChoice.Choice
+                      { procedureOrdinals =
+                        { first = 2, second = 3, rest = [] : List Natural }
+                      , count = { kind = "literal", value = +3 }
                       }
-                  , damageType : Text
-                  , kind : Text
-                  }
-            , rangeFeet : { long : Natural, normal : Natural }
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = Some
-          "Melee Attack Roll: +7, reach 5 ft. Hit: 13 (2d8 + 4) Piercing damage, and the pirate has Advantage on the next attack roll it makes before the end of this turn."
-      , kind = "textOnly"
-      , name = Some "Rapier"
-      , procedure =
-          None
-            { ammunition : Text
-            , attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      { expr :
-                          { dice : Natural, dieSize : Natural, flat : Natural }
-                      , kind : Text
-                      , static : Natural
-                      }
-                  , damageType : Text
-                  , kind : Text
-                  }
-            , rangeFeet : { long : Natural, normal : Natural }
-            }
-      , procedureOrdinal = 2
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { ammunition = "bullet"
-        , attackAbility = "dex"
-        , attackBonus = { kind = "literal", value = 7 }
-        , attackType = "ranged"
-        , kind = "attack_roll"
-        , name = "Pistol"
-        , onHit =
-          [ { amount =
-              { expr = { dice = 2, dieSize = 10, flat = 4 }
-              , kind = "fixed"
-              , static = 15
+                , rest = [] : List T.DispatchChoice
+                }
               }
-            , damageType = "piercing"
-            , kind = "damage"
-            }
-          ]
-        , rangeFeet = { long = 90, normal = 30 }
         }
-      , procedureOrdinal = 3
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
+    , T.executable
+        { procedureOrdinal = 2
+        , procedure =
+            T.meleeAttack
+              { name = "Rapier"
+              , attackAbility = "dex"
+              , attackBonus = +7
+              , reachFeet = 5
+              , onHit =
+                { first =
+                    T.damage
+                      { damageType = "piercing"
+                      , dice = 2
+                      , dieSize = 8
+                      , flat = Some +4
+                      , static = 13
+                      }
+                , rest = [ T.nextAttackRollBySourceAdvantage ]
+                }
+              }
+        }
+    , T.executable
+        { procedureOrdinal = 3
+        , procedure =
+            T.rangedAttack
+              { name = "Pistol"
+              , attackAbility = "dex"
+              , attackBonus = +7
+              , rangeFeet = { normal = 30, long = 90 }
+              , ammunition = Some "bullet"
+              , onHit =
+                { first =
+                    T.damage
+                      { damageType = "piercing"
+                      , dice = 2
+                      , dieSize = 10
+                      , flat = Some +4
+                      , static = 15
+                      }
+                , rest = [] : List T.Effect
+                }
+              }
+        }
     ]
   , alignment = { morality = "neutral", order = "neutral" }
   , bonusActions =

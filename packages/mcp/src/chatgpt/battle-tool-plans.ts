@@ -12,7 +12,7 @@ export const CHATGPT_BATTLE_TOOLS = {
   activate_held_magic_item: {
     family: "battleActions",
     description:
-      "Choose an offered held magic item activation, or the last-charge roll an item owes after casting a spell. Use provide_battle_input for any recipient, healing roll, or last-charge roll it requests.",
+      "Choose an offered held magic item activation, or the last-charge roll an item owes after casting a spell. Use provide_battle_input for any recipient, target, Saving Throw, healing roll, or last-charge roll it requests.",
   },
   attack: {
     family: "battleActions",
@@ -220,6 +220,16 @@ export const CHATGPT_BATTLE_TOOLS = {
     description:
       "Use when the table reports that a creature starts falling. Record the fall and offer eligible Reactions. Supply reactionSpellTargetFacts from the table, using [] when no qualifying targets exist.",
   },
+  report_fire_out: {
+    family: "events",
+    description:
+      "Use when the table rules that the fire on a burning creature goes out because it is doused, submerged, or suffocated. It costs no action.",
+  },
+  report_monster_detached: {
+    family: "events",
+    description:
+      "Use when the table rules that something, such as teleportation or a push, moved an attached monster and its target apart. It costs neither of them anything.",
+  },
   report_linked_defense_separation: {
     family: "events",
     description:
@@ -265,6 +275,26 @@ export const CHATGPT_BATTLE_TOOLS = {
     family: "battleActions",
     description:
       "Use when the active combatant expends a Spell Slot of the offered level to regain a use of a feature that has none left. It costs no action, once on each of its turns.",
+  },
+  extinguish_fire: {
+    family: "battleActions",
+    description:
+      "Use when a burning combatant takes an action to extinguish the fire on itself by dropping Prone and rolling on the ground.",
+  },
+  detach_monster: {
+    family: "battleActions",
+    description:
+      "Use when a combatant takes an action to detach a monster that is attached to it, or, where the monster allows that, a monster within 5 feet that is attached to another creature. Some monsters need a Strength (Athletics) check.",
+  },
+  detach_self: {
+    family: "battleActions",
+    description:
+      "Use when a monster that is attached to a creature spends 5 feet of its movement to detach itself. It can't move in any other way before it does.",
+  },
+  stanch_wound: {
+    family: "battleActions",
+    description:
+      "Use when a combatant takes an action to stanch a wound that keeps losing Hit Points, its own or that of a creature within 5 feet.",
   },
   stand_up: {
     family: "battleActions",

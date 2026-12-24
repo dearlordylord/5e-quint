@@ -49,6 +49,7 @@ import {
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_SAVE_HOLE_ID,
   ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
   BRUTAL_STRIKE_DECISION_HOLE_ID,
+  SMOTHERING_DECISION_HOLE_ID,
   TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_TACTICAL_MASTER_HOLE_ID,
   WEAPON_MASTERY_CLEAVE_ATTACK_ROLL_HOLE_ID,
@@ -76,6 +77,7 @@ import {
   isEnemyZeroHitPointTemporaryHitPointChoice,
   DamageRelationshipDecisionsByHole,
 } from "./damage-relationship-decisions.ts";
+import { answersSharedDamageDisposition } from "./shared-damage-disposition.ts";
 import {
   ATTACK_HIT_SPELL_CAST_REACTION_FACTS_FILLED_TWICE_MESSAGE,
   parseSpellCastReactionFactsFill,
@@ -156,6 +158,7 @@ export function selectedAttackFillSet(
     tacticalMasterReplacementDecision,
     hordeBreakerTacticalMasterReplacementDecision,
     brutalStrikeDecision,
+    smotheringDecision,
     cunningStrikeOption,
     cunningStrikeSavingThrow,
     cunningStrikeMovement,
@@ -255,6 +258,7 @@ export function selectedAttackFillSet(
     tacticalMasterReplacementDecision,
     hordeBreakerTacticalMasterReplacementDecision,
     brutalStrikeDecision,
+    smotheringDecision,
     cunningStrikeOption,
     cunningStrikeSavingThrow,
     cunningStrikeMovement,
@@ -363,6 +367,7 @@ function createSelectedAttackFillContext(): SelectedAttackFillContext {
     tacticalMasterReplacementDecision: undefined,
     hordeBreakerTacticalMasterReplacementDecision: undefined,
     brutalStrikeDecision: undefined,
+    smotheringDecision: undefined,
     cunningStrikeOption: undefined,
     cunningStrikeSavingThrow: undefined,
     cunningStrikeMovement: undefined,
@@ -764,6 +769,16 @@ function processUnitFeatureDecisionGroupB(
       "Brutal Strike decision was filled twice.",
       (value) => {
         context.brutalStrikeDecision = value;
+      },
+    );
+  }
+  if (fill.holeId === SMOTHERING_DECISION_HOLE_ID) {
+    return rememberSelectedAttackFill(
+      context.smotheringDecision,
+      fill,
+      "Smothering decision was filled twice.",
+      (value) => {
+        context.smotheringDecision = value;
       },
     );
   }
@@ -1234,6 +1249,8 @@ function processAttackDamageDispositionFill(
   fill: Extract<BattleFill, { readonly kind: "attackDamageDisposition" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
+  // Read with the damage relationship answers, once the damage is dealt.
+  if (answersSharedDamageDisposition(fill)) return null;
   if (fill.holeId === ATTACK_DAMAGE_DISPOSITION_HOLE_ID) {
     return rememberSelectedAttackFill(
       context.damageDispositionFilled ? context.damageDisposition : undefined,
@@ -1426,8 +1443,33 @@ function validateUniqueAttackTargetSpatialFacts(
 ): string | null {
   return (
     validateUniqueAttackTargetDistanceFacts(spatialFacts) ??
-    validateUniqueAttackSightFacts(spatialFacts)
+    validateUniqueAttackSightFacts(spatialFacts) ??
+    validateUniqueAttackMovementFacts(
+      spatialFacts,
+      "attackForcedMovement",
+      "Attack forced movement",
+    ) ??
+    validateUniqueAttackMovementFacts(
+      spatialFacts,
+      "attackerMovedStraightTowardTarget",
+      "Attacker straight movement",
+    )
   );
+}
+
+function validateUniqueAttackMovementFacts(
+  facts: readonly BattleTargetSpatialFact[],
+  kind: "attackForcedMovement" | "attackerMovedStraightTowardTarget",
+  label: string,
+): string | null {
+  const movements = facts.flatMap((fact) =>
+    fact.kind === kind
+      ? [JSON.stringify([fact.attackerId, fact.targetId])]
+      : [],
+  );
+  return new Set(movements).size === movements.length
+    ? null
+    : `${label} facts must contain at most one movement for each attacker and target.`;
 }
 
 function validateUniqueAttackTargetDistanceFacts(

@@ -53,6 +53,7 @@ import {
   type RolledDiceGroup,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
+import { applySpellHpHealing } from "./wounds.ts";
 import {
   type Condition,
   type DieRollResult,
@@ -87,8 +88,8 @@ import {
 import type { SpellCurseDamage } from "./spell-curse-damage.ts";
 import {
   applyBattleHitPointDamage,
-  applyHpHealing,
   type SaveGatedConditionDamageRepeatSaveContext,
+  type SharedDamageDispositions,
 } from "./damage-apply.ts";
 import {
   attackRollMissToHitReplacementHolePayload,
@@ -1779,6 +1780,11 @@ export function spellAreaTargetingLabel(
       { kind: "pointOriginGroundSquare" },
       () => "point-origin ground square",
     ),
+    Match.when({ kind: "pointOriginWall" }, () => "point-origin wall"),
+    Match.when(
+      { kind: "pointOriginDeflectingWall" },
+      () => "point-origin deflecting wall",
+    ),
     Match.when({ kind: "selfOriginCube" }, () => "self-origin Cube"),
     Match.when({ kind: "selfOriginCone" }, () => "self-origin Cone"),
     Match.when({ kind: "selfOriginLine" }, () => "self-origin Line"),
@@ -2201,6 +2207,7 @@ type ResolvedSpellDamageContext = {
     | undefined;
   readonly saveGatedConditionDamageRepeatSave: SaveGatedConditionDamageRepeatSaveContext;
   readonly damageDisposition?: BattleAttackDamageDisposition | undefined;
+  readonly sharedDamageDispositions?: SharedDamageDispositions;
   readonly damageSourceId?: CombatantId | undefined;
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
   readonly relationshipDecisions?: BattleDamageRelationshipDecisions;
@@ -2255,6 +2262,7 @@ export function resolvedSpellDamageApplication(
     linkedDefenseResistanceDamageShareConcentrationSavingThrows,
     saveGatedConditionDamageRepeatSave,
     damageDisposition = { kind: "ordinaryDamage" },
+    sharedDamageDispositions,
     damageSourceId,
     spatialFacts,
     relationshipDecisions,
@@ -2275,9 +2283,16 @@ export function resolvedSpellDamageApplication(
     target,
     damageAmount: resolved.damageAmount,
     damageTypes: resolved.damageTypes,
-    hitPointMaximumDecrease,
+    ...optionalProperty(
+      "hitPointMaximumDecrease",
+      hitPointMaximumDecrease && {
+        floor: hitPointMaximumDecrease.floor,
+        damageTaken: resolved.damageAmount,
+      },
+    ),
     deathFailuresAtZeroHp: critical ? 2 : 1,
     damageDisposition,
+    ...optionalProperty("sharedDamageDispositions", sharedDamageDispositions),
     damageSourceId,
     spatialFacts,
     ...optionalProperty("relationshipDecisions", relationshipDecisions),
@@ -2296,7 +2311,11 @@ export function applyLinkedSpellSelfHealing(
 ): BattleState {
   const caster = state.combatants.get(healing.casterId);
   if (caster === undefined) return state;
-  const healed = applyHpHealing(caster, Math.floor(healing.dealtDamage / 2));
+  const healed = applySpellHpHealing(
+    state,
+    caster,
+    Math.floor(healing.dealtDamage / 2),
+  );
   return healed === caster
     ? state
     : {

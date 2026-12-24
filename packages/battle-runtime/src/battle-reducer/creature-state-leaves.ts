@@ -2,6 +2,7 @@
 // between those owners.
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.SEE_INVISIBILITY_OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRAPPLE_ON_HIT
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.ARMOR_MAGIC_TEMPLATE
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.critical-hit-suppression-template
@@ -19,6 +20,7 @@ import type {
   HeldArmorMagic,
 } from "@dnd/shared-algebras/armor-magic-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
+import { statBlockProcedureBinding } from "../stat-block-execution-state.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 export { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import type { ArmorCategory, HandUse, MovementFeet } from "@dnd/shared/types";
@@ -46,6 +48,7 @@ import {
 import type { CharacterBattleLoadoutRef } from "../character-creature-execution-facts.ts";
 import type { BattleObjectId, CombatantId } from "../identity.ts";
 import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
+import { statBlockExecutionForActor } from "./stat-block-execution-for-actor.ts";
 export {
   combatantHasSeeInvisibleAndEtherealEffect,
   combatantInvisibleBenefitDenied,
@@ -222,6 +225,17 @@ export function grappledBy(
   return state.grapples.find((grapple) => grapple.targetId === targetId);
 }
 
+/** Whether the target has the Grappled condition from this grappler. */
+export function targetIsGrappledBy(
+  state: Pick<BattleState, "grapples">,
+  targetId: CombatantId,
+  grapplerId: CombatantId,
+): boolean {
+  return state.grapples.some(
+    (link) => link.targetId === targetId && link.grapplerId === grapplerId,
+  );
+}
+
 type BattleHandOccupancy = HandUse | "ownedItem";
 
 export function combatantHandUses(
@@ -259,6 +273,7 @@ export function combatantHandUses(
       grapples.some(
         (grapple) =>
           grapple.grapplerId === combatant.combatantId &&
+          "hand" in grapple &&
           grapple.hand === "left",
       ),
     ),
@@ -269,6 +284,7 @@ export function combatantHandUses(
       grapples.some(
         (grapple) =>
           grapple.grapplerId === combatant.combatantId &&
+          "hand" in grapple &&
           grapple.hand === "right",
       ),
     ),
@@ -394,17 +410,20 @@ function handUseForOccupancy(
   return occupancy;
 }
 
-/** The push alone proves separation when its distance exceeds the link's reach. */
+/**
+ * `separationFeet` is the least distance the push leaves between the two: the
+ * push alone, or added to a known distance before it.
+ */
 export function endGrapplesAfterStraightAwayPush(
   state: BattleState,
   pusherId: CombatantId,
   pushedId: CombatantId,
-  distanceFeet: MovementFeet,
+  separationFeet: MovementFeet,
 ): BattleState {
   const grapples = state.grapples.filter(
     (link) =>
       !(
-        distanceFeet > link.reachFeet &&
+        separationFeet > link.reachFeet &&
         ((link.grapplerId === pusherId && link.targetId === pushedId) ||
           (link.grapplerId === pushedId && link.targetId === pusherId))
       ),
@@ -427,12 +446,30 @@ export function normalizeBattleGrapples(state: BattleState): BattleState {
       target !== undefined &&
       !combatantIsAwayFromBattlefield(grappler) &&
       !combatantIsAwayFromBattlefield(target) &&
-      grappleEndingCause(state, grappler, target) === null
+      grappleEndingCause(state, grappler, target) === null &&
+      grapplerHasGrapplingAttack(state, grappler, grapple)
     );
   });
   return grapples.length === state.grapples.length
     ? state
     : { ...state, grapples };
+}
+
+/**
+ * Whether the grappler still has the body part its stat block attack grapples
+ * with: a form that ends or changes takes its attacks with it.
+ */
+function grapplerHasGrapplingAttack(
+  state: CombatantConditionsBattle,
+  grappler: BattleCreatureState,
+  link: BattleGrappleLink,
+): boolean {
+  if (!("attackProcedureRef" in link)) return true;
+  const execution = statBlockExecutionForActor(state, grappler);
+  return (
+    execution !== undefined &&
+    statBlockProcedureBinding(execution, link.attackProcedureRef) !== undefined
+  );
 }
 
 /**
@@ -501,6 +538,7 @@ function combatantMayReact(
     !combatant.activeEffects.some(
       (effect) =>
         effect.kind === "saveGatedTurnConstraintBundle" ||
+        effect.kind === "reactionsDenied" ||
         effect.kind === "rolledTurnBehavior",
     )
   );

@@ -708,6 +708,10 @@ function codecFixture() {
           },
           areaId: battleAreaId("area:codec-insect-plague"),
           savedThisTurn: [],
+          damagedWithoutSaveThisTurn: {
+            firstEntryOnTurn: [],
+            turnEndInArea: [],
+          },
           expiresAt: {
             kind: "concentration",
             combatantId: wizardId,
@@ -1365,6 +1369,20 @@ const markedRider = {
   damage,
   expiresAt: { kind: "untilDispelled" },
 };
+/** What sets off start-of-turn damage, with the one kind of effect it is from. */
+const turnStartDamageTriggers = [
+  {
+    trigger: { kind: "condition", conditions: ["poisoned"] },
+    effectRef: fixture.saveGatedConditionWithRepeatEffectRef,
+    otherEffectRef: fixture.spellTurnStartEffectRef,
+  },
+  {
+    trigger: { kind: "saveToEnd", ...save("wis") },
+    effectRef: fixture.spellTurnStartEffectRef,
+    otherEffectRef: fixture.saveGatedConditionWithRepeatEffectRef,
+  },
+] as const;
+
 const rolledDiceCases: readonly CodecCase[] = [
   successCase(
     "sourceProcedureRefWithMarkedRider",
@@ -1425,16 +1443,23 @@ const rolledDiceCases: readonly CodecCase[] = [
       },
     }),
   ),
-  successCase(
-    "spellTurnStartDamage",
-    rolled("spellTurnStartDamage", {
-      spellTurnStartDamage: {
-        ...source,
-        effectRef: fixture.spellTurnStartEffectRef,
-        trigger: { kind: "condition", conditions: ["poisoned"] },
-        damage,
-      },
-    }),
+  ...turnStartDamageTriggers.flatMap(({ trigger, effectRef, otherEffectRef }) =>
+    [
+      { toCase: successCase, effectRef },
+      { toCase: failureCase, effectRef: otherEffectRef },
+    ].map(({ toCase, effectRef: namedEffectRef }) =>
+      toCase(
+        `spellTurnStartDamage ${trigger.kind}`,
+        rolled("spellTurnStartDamage", {
+          spellTurnStartDamage: {
+            ...source,
+            effectRef: namedEffectRef,
+            trigger,
+            damage,
+          },
+        }),
+      ),
+    ),
   ),
   successCase(
     "rolledTurnBehavior",

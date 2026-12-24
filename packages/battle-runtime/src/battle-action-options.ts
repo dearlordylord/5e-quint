@@ -11,9 +11,12 @@ import type {
   AttackBonus,
   Condition,
   DamageDieSize,
+  DifficultyClass,
+  MovementFeet,
   PositiveInteger,
   ReadonlyNonEmptyArray,
 } from "@dnd/shared/types";
+import type { StatBlockProcedureOrdinal } from "@dnd/surface/surface/stat-block-types";
 import type {
   Ability,
   CreatureAttackRollMechanics,
@@ -25,12 +28,20 @@ import type {
 } from "@dnd/surface/surface/types";
 import { Brand, Match } from "effect";
 import { optionalProperty } from "./optional-property.ts";
+import type { ElapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
+import type { TimeSpanUnit } from "@dnd/shared/elapsed-time";
 import type { AttackRollAbility } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 import type {
   CharacterWeaponAttackExecutionWeapon,
   WeaponBonusTemplateMagic,
   WeaponMagicBonus,
 } from "./character-weapon-execution-schema.ts";
+import type {
+  AttachmentCondition,
+  AttachmentFacts,
+  SpellTurnStartDamage,
+  WoundFacts,
+} from "./active-effect/types.ts";
 import type { AttackDamageAbilityModifierChoice } from "./battle-reducer/attack-damage-ability-modifier-choice.ts";
 import {
   statBlockAttackDamageSelectionsEqual,
@@ -162,38 +173,35 @@ type LiteralStatBlockValue = Extract<
   { readonly kind: "literal" }
 >;
 
+/** A printed damage amount: dice, usually with their average, or a number. */
+export type FixedStatBlockDamageAmount =
+  | {
+      readonly kind: "fixed";
+      readonly expr: DiceExpr;
+      readonly static?: number;
+    }
+  | { readonly kind: "fixed"; readonly static: number };
+
 type SupportedStatBlockBaseDamageEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
   { readonly kind: "damage" }
 > & {
-  readonly amount:
-    | {
-        readonly kind: "fixed";
-        readonly expr: DiceExpr;
-        readonly static?: number;
-      }
-    | {
-        readonly kind: "fixed";
-        readonly static: number;
-      };
+  readonly amount: FixedStatBlockDamageAmount;
   readonly damageType: DamageType;
 };
+
+/** Damage with another amount in one circumstance (a Bloodied swarm's Bites). */
+type SupportedStatBlockDamageWithAlternativeEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "damage_with_alternative" }
+>;
 
 type SupportedStatBlockAdvantageBonusDamageEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
   { readonly kind: "conditional_bonus_damage" }
 > & {
   readonly when: { readonly kind: "attack_roll_had_advantage" };
-  readonly amount:
-    | {
-        readonly kind: "fixed";
-        readonly expr: DiceExpr;
-        readonly static?: number;
-      }
-    | {
-        readonly kind: "fixed";
-        readonly static: number;
-      };
+  readonly amount: FixedStatBlockDamageAmount;
   readonly damageType: DamageType;
 };
 
@@ -204,17 +212,185 @@ type SupportedStatBlockAttackHitTargetSizeConditionEffect = Extract<
   readonly condition: "prone";
 };
 
+/**
+ * What a hit's drain takes from the target's Hit Point maximum: the damage it
+ * takes from the hit (Life Drain), or only that of one type (the Clay Golem's
+ * Slam).
+ */
+export type StatBlockAttackHitPointMaximumDecrease = HitPointMaximumDecrease & {
+  readonly damageType?: DamageType;
+};
+
 /** A drain by the damage the hit deals (Life Drain). */
 type SupportedStatBlockAttackHitPointMaximumDecreaseEffect = Extract<
   CreatureAttackRollMechanics["onHit"][number],
   { readonly kind: "decrease_hit_point_maximum_by_damage_taken" }
 >;
 
+/** The fire the hit starts on its target (Burn, Touch, Hurl Flame). */
+export type StatBlockAttackStartBurningEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "start_burning" }
+>;
+
+/** The monster's attachment to its target (Proboscis, Attach, Crush). */
+export type StatBlockAttackAttachEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "attach_to_target" }
+> & {
+  readonly whileAttached: {
+    readonly targetCondition?: AttachmentCondition;
+    readonly coversTarget?: { readonly condition: AttachmentCondition };
+  };
+};
+
+/** Extra damage and Prone after a straight move at the target (Ram). */
+type SupportedStatBlockAttackStraightMovementRiderEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "straight_movement_rider" }
+> & {
+  readonly condition: "prone";
+};
+
+/** The conditions stat block attacks give until a turn (ASSUMPTIONS A129). */
+export const STAT_BLOCK_ATTACK_TIMED_CONDITIONS = [
+  "blinded",
+  "charmed",
+  "deafened",
+  "frightened",
+  "incapacitated",
+  "paralyzed",
+  "poisoned",
+] as const;
+export type StatBlockAttackTimedCondition =
+  (typeof STAT_BLOCK_ATTACK_TIMED_CONDITIONS)[number];
+
+/** A condition the hit gives until a turn starts or ends. */
+export type StatBlockAttackTurnConditionEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "apply_condition"; readonly expiresAt: unknown }
+> & {
+  readonly condition: StatBlockAttackTimedCondition;
+};
+
+/** Poisoned until a save after one of the target's Long Rests (Otyugh). */
+export type StatBlockAttackConditionUntilLongRestSaveEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "apply_condition_until_long_rest_save" }
+> & {
+  readonly condition: "poisoned";
+};
+
+/** A condition the hit gives, and what ends it. */
+export type StatBlockAttackTimedConditionEffect =
+  | StatBlockAttackTurnConditionEffect
+  | StatBlockAttackConditionUntilLongRestSaveEffect;
+
+/** A grapple the hit starts (Constricting bites, claws and tentacles). */
+export type StatBlockAttackGrappleEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "grapple_target" }
+> & {
+  readonly conditionWhileGrappled?: StatBlockAttackGrappleCondition;
+  readonly smothering?: { readonly condition: AttachmentCondition };
+};
+
+/** A push or pull the hit gives its target (Hooves, Harpoon). */
+export type StatBlockAttackForcedMovementEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "forced_movement" }
+>;
+
+/** Disadvantage the hit gives its target's next attack roll (Morningstar). */
+export type StatBlockAttackNextAttackRollDisadvantageEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "next_attack_roll_disadvantage" }
+>;
+
+/**
+ * Advantage the hit gives the next attack roll against its target (the Worg's
+ * Bite) or by its attacker (the Pirate Captain's Rapier).
+ */
+export type StatBlockAttackNextAttackRollAdvantageEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "next_attack_roll_advantage" }
+>;
+
+/** What the hit gives a later attack roll. */
+export type StatBlockAttackNextAttackRollEffect =
+  | StatBlockAttackNextAttackRollDisadvantageEffect
+  | StatBlockAttackNextAttackRollAdvantageEffect;
+
+/**
+ * What the hit limits for a time: its target's Reactions (Lightning Blade) or
+ * Speed (Great Bow).
+ */
+export type StatBlockAttackLimitEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "prevent_reactions" | "decrease_speed" }
+>;
+
+/** A saving throw the hit calls for from its target (the Ghoul's Claw). */
+export type StatBlockAttackSavingThrowEffect = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "target_saving_throw" }
+> & {
+  readonly onFail:
+    | StatBlockAttackTurnConditionEffect
+    | StatBlockAttackConditionUntilTimedSaveEffect
+    | StatBlockAttackConditionUntilRepeatedSaveEffect
+    | StatBlockAttackConditionUntilEndTurnSaveEffect
+    | StatBlockAttackWoundEffect;
+  readonly onFailByFiveOrMore?: StatBlockAttackConditionForDurationEffect;
+};
+type StatBlockAttackSavingThrowEffectAtom = Extract<
+  CreatureAttackRollMechanics["onHit"][number],
+  { readonly kind: "target_saving_throw" }
+>;
+/** Restrained until the target repeats the save, then Petrified (Cockatrice). */
+export type StatBlockAttackConditionUntilRepeatedSaveEffect = Extract<
+  StatBlockAttackSavingThrowEffectAtom["onFail"],
+  { readonly kind: "apply_condition_until_repeated_save" }
+> & {
+  readonly condition: "restrained";
+  readonly onSecondFailure: { readonly condition: "petrified" };
+};
+/** Poisoned until a save at the end of a turn, with damage each turn (Pit Fiend). */
+export type StatBlockAttackConditionUntilEndTurnSaveEffect = Extract<
+  StatBlockAttackSavingThrowEffectAtom["onFail"],
+  { readonly kind: "apply_condition_until_end_turn_save" }
+> & {
+  readonly condition: "poisoned";
+};
+/** Poisoned until a save the target repeats every 24 hours (Death Dog). */
+export type StatBlockAttackConditionUntilTimedSaveEffect = Extract<
+  StatBlockAttackSavingThrowEffectAtom["onFail"],
+  { readonly kind: "apply_condition_until_timed_save" }
+> & {
+  readonly condition: "poisoned";
+};
+/** An infernal wound (Bearded Devil). */
+export type StatBlockAttackWoundEffect = Extract<
+  StatBlockAttackSavingThrowEffectAtom["onFail"],
+  { readonly kind: "receive_wound" }
+>;
+/** Poisoned for a time, and Unconscious until damage (Homunculus). */
+export type StatBlockAttackConditionForDurationEffect = NonNullable<
+  StatBlockAttackSavingThrowEffectAtom["onFailByFiveOrMore"]
+> & {
+  readonly condition: "poisoned";
+  readonly whileAffected: { readonly condition: "unconscious" };
+};
+
 type SupportedStatBlockBaseDamageEffectList =
   ReadonlyNonEmptyArray<SupportedStatBlockBaseDamageEffect>;
 
 type SupportedStatBlockAttackDamageEffectList =
   | SupportedStatBlockBaseDamageEffectList
+  | readonly [
+      SupportedStatBlockDamageWithAlternativeEffect,
+      ...SupportedStatBlockBaseDamageEffect[],
+    ]
   | readonly [
       SupportedStatBlockAdvantageBonusDamageEffect,
       ...SupportedStatBlockBaseDamageEffectList,
@@ -233,7 +409,46 @@ type SupportedStatBlockAttackEffectList =
   | readonly [
       ...SupportedStatBlockAttackDamageEffectList,
       SupportedStatBlockAttackHitPointMaximumDecreaseEffect,
+    ]
+  | readonly [
+      ...SupportedStatBlockBaseDamageEffectList,
+      (
+        | SupportedStatBlockAttackStraightMovementRiderEffect
+        | StatBlockAttackGrappleEffect
+      ),
+    ]
+  | readonly [
+      ...SupportedStatBlockBaseDamageEffectList,
+      StatBlockAttackTimedConditionEffect,
+    ]
+  | readonly [
+      ...SupportedStatBlockBaseDamageEffectList,
+      StatBlockAttackTimedConditionEffect,
+      StatBlockAttackTimedConditionEffect,
+    ]
+  | readonly [
+      ...SupportedStatBlockBaseDamageEffectList,
+      (
+        | StatBlockAttackForcedMovementEffect
+        | StatBlockAttackNextAttackRollEffect
+        | StatBlockAttackSavingThrowEffect
+        | StatBlockAttackLimitEffect
+        | StatBlockAttackStartBurningEffect
+        | StatBlockAttackAttachEffect
+      ),
+    ]
+  | readonly [
+      ...SupportedStatBlockBaseDamageEffectList,
+      StatBlockAttackForcedMovementEffect,
+      (
+        | StatBlockAttackNextAttackRollDisadvantageEffect
+        | SupportedStatBlockAttackHitTargetSizeConditionEffect
+      ),
     ];
+
+/** One effect of a supported hit. */
+export type SupportedStatBlockAttackEffect =
+  SupportedStatBlockAttackEffectList[number];
 
 export type SupportedCreatureAttackRollMechanics = Omit<
   CreatureAttackRollMechanics,
@@ -282,6 +497,16 @@ export type SupportedStatBlockAttackRollMechanics = OmitEach<
   "onHit"
 >;
 
+/** What a printed attack roll can have Advantage for. */
+export const STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES = [
+  "target_is_grappled_by_source",
+  "target_is_missing_hit_points",
+  "first_round_of_combat",
+] as const satisfies readonly StatBlockAttackAdvantageCircumstance[];
+export type StatBlockAttackAdvantageCircumstance = NonNullable<
+  CreatureAttackRollMechanics["advantageWhen"]
+>;
+
 /** The attack types a printed "Melee or Ranged Attack Roll" offers. */
 export const STAT_BLOCK_CHOSEN_ATTACK_TYPES = ["melee", "ranged"] as const;
 export type StatBlockChosenAttackType =
@@ -295,6 +520,289 @@ export type StatBlockAttackHitTargetSizePredicate = {
 export type StatBlockAttackHitTargetSizeConditionRider = {
   readonly condition: "prone";
   readonly targetSizePredicate: StatBlockAttackHitTargetSizePredicate;
+};
+
+/**
+ * "If the target is a Large or smaller creature and the elk moved 20+ feet
+ * straight toward it immediately before the hit, the target takes an extra 3
+ * (1d6) Bludgeoning damage and has the Prone condition." The extra damage is
+ * the selected damage's `straightMovementBonus`.
+ */
+export type StatBlockAttackStraightMovementRider = {
+  readonly minimumMovementFeet: MovementFeet;
+  readonly targetSizePredicate: StatBlockAttackHitTargetSizePredicate;
+  readonly condition: "prone";
+  /** The attack the attacker can then make against the target. */
+  readonly grantedAttackProcedureOrdinal?: StatBlockProcedureOrdinal;
+};
+
+/** A condition a creature can have for as long as an attack's grapple holds it. */
+export const STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS = ["restrained"] as const;
+export type StatBlockAttackGrappleCondition =
+  (typeof STAT_BLOCK_ATTACK_GRAPPLE_CONDITIONS)[number];
+
+/** What an attack's grapple does to the creature for as long as it holds. */
+export type StatBlockAttackGrappleHold = {
+  readonly conditionWhileGrappled?: StatBlockAttackGrappleCondition;
+  /** The grappler's other attack that can't target the creature. */
+  readonly barredProcedureOrdinal?: StatBlockProcedureOrdinal;
+  /** "Ability checks made to escape this grapple have Disadvantage." */
+  readonly escapeCheckRollMode?: "disadvantage";
+  /** "Until the grapple ends, the target [...] can't teleport." */
+  readonly preventsTeleportation?: true;
+};
+
+/**
+ * "The rug can give it the Grappled condition instead of dealing damage": what
+ * that grapple does to the creature it covers, besides holding it.
+ */
+export type StatBlockAttackSmothering = {
+  readonly condition: AttachmentCondition;
+  readonly turnStartDamage: SpellTurnStartDamage;
+};
+
+/**
+ * "If the target is a Medium or smaller creature, it has the Grappled
+ * condition (escape DC 11) from one of two claws." `creatureLimit` is how many
+ * creatures the attack can hold at once.
+ */
+export type StatBlockAttackGrappleRider = StatBlockAttackGrappleHold & {
+  readonly escapeDc: DifficultyClass;
+  readonly reachFeet: MovementFeet;
+  readonly targetSizePredicate?: StatBlockAttackHitTargetSizePredicate;
+  readonly creatureLimit: PositiveInteger;
+  readonly smothering?: StatBlockAttackSmothering;
+};
+
+/** Whose next turn ends a hit's condition, and at which end of it. */
+export const STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS = [
+  "source_next_turn_start",
+  "source_next_turn_end",
+  "target_next_turn_end",
+] as const satisfies readonly StatBlockAttackTurnConditionEffect["expiresAt"]["kind"][];
+
+/**
+ * "The target has the Poisoned condition until the start of the devil's next
+ * turn. While Poisoned, the target can't regain Hit Points."
+ */
+export type StatBlockAttackTurnConditionRider = {
+  readonly condition: StatBlockAttackTimedCondition;
+  readonly expiresAt: (typeof STAT_BLOCK_ATTACK_TIMED_CONDITION_EXPIRATIONS)[number];
+  readonly preventsHitPointRegain?: true;
+};
+
+/**
+ * The saving throw a creature owes after the battle for as long as the
+ * condition lasts, a success at which ends it. The table asks for it and
+ * applies what each failure takes off the Hit Point maximum, which doesn't come
+ * back while the condition lasts (ASSUMPTIONS A131).
+ */
+export type StatBlockAttackLaterSave = {
+  readonly ability: Ability;
+  readonly dc: DifficultyClass;
+  readonly comes:
+    | { readonly kind: "afterEachLongRest" }
+    | {
+        readonly kind: "every";
+        readonly amount: PositiveInteger;
+        readonly unit: TimeSpanUnit;
+      };
+  readonly failureHitPointMaximumDecrease: DiceExpr;
+};
+
+/**
+ * "The target has the Poisoned condition. Whenever the Poisoned target
+ * finishes a Long Rest, it is subjected to the following effect." No turn ends
+ * it: `laterSave` does, after the battle.
+ */
+export type StatBlockAttackLastingConditionRider = {
+  readonly condition: StatBlockAttackConditionUntilLongRestSaveEffect["condition"];
+  readonly expiresAt: "after_battle";
+  readonly laterSave: StatBlockAttackLaterSave;
+};
+
+/** A condition a hit gives, and when it ends. */
+export type StatBlockAttackTimedConditionRider =
+  | StatBlockAttackTurnConditionRider
+  | StatBlockAttackLastingConditionRider;
+
+/** Which way a hit moves its target, along a line through the attacker. */
+export const STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DIRECTIONS = [
+  "awayFromAttacker",
+  "towardAttacker",
+] as const;
+
+/** "Up to 10 feet", which the attacker may shorten, or exactly "5 feet". */
+export const STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DISTANCES = [
+  "upTo",
+  "exactly",
+] as const;
+
+/**
+ * "If the target is a Medium or smaller creature, the satyr pushes the target
+ * up to 10 feet straight away from itself."
+ */
+export type StatBlockAttackForcedMovementRider = {
+  readonly direction: (typeof STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DIRECTIONS)[number];
+  readonly distance: {
+    readonly kind: (typeof STAT_BLOCK_ATTACK_FORCED_MOVEMENT_DISTANCES)[number];
+    readonly feet: MovementFeet;
+  };
+  readonly targetSizePredicate?: StatBlockAttackHitTargetSizePredicate;
+};
+
+/**
+ * "The target has Disadvantage on the next attack roll it makes before the end
+ * of its next turn", "the next attack roll made against the target before the
+ * start of the worg's next turn has Advantage", or "the pirate has Advantage on
+ * the next attack roll it makes before the end of this turn."
+ */
+export type StatBlockAttackNextAttackRollRider =
+  | {
+      readonly mode: "disadvantage";
+      readonly rolls: "byTarget";
+      readonly expiresAt: "target_next_turn_end";
+    }
+  | {
+      readonly mode: "advantage";
+      readonly rolls: "againstTarget";
+      readonly expiresAt: "source_next_turn_start";
+    }
+  | {
+      readonly mode: "advantage";
+      readonly rolls: "byAttacker";
+      readonly expiresAt: "current_turn_end";
+    };
+
+/**
+ * "The target can't take Reactions until the start of the balor's next turn",
+ * or "its Speed decreases by 10 feet until the end of its next turn."
+ */
+export type StatBlockAttackLimitRider =
+  | {
+      readonly kind: "reactionsPrevented";
+      readonly expiresAt: "source_next_turn_start";
+    }
+  | {
+      readonly kind: "speedDecreased";
+      readonly feet: MovementFeet;
+      readonly expiresAt: "target_next_turn_end";
+    };
+
+/**
+ * "If the target is a creature or a flammable object, it starts burning." An
+ * attack that names an object only leaves creatures unaffected.
+ */
+export type StatBlockAttackBurningRider = Omit<
+  StatBlockAttackStartBurningEffect,
+  "kind"
+>;
+
+/**
+ * "The stirge attaches to the target", what that does, and which targets it
+ * covers when its attack roll had Advantage.
+ */
+export type StatBlockAttackAttachRider = AttachmentFacts & {
+  readonly targetSizePredicate?: StatBlockAttackHitTargetSizePredicate;
+  readonly covering?: {
+    readonly targetSizePredicate: StatBlockAttackHitTargetSizePredicate;
+    readonly condition: AttachmentCondition;
+  };
+};
+
+/**
+ * "First Failure: The target has the Restrained condition. The target repeats
+ * the save at the end of its next turn if it is still Restrained, ending the
+ * effect on itself on a success. Second Failure: The target has the Petrified
+ * condition, instead of the Restrained condition, for 24 hours."
+ */
+export type StatBlockAttackConditionUntilRepeatedSave = {
+  readonly kind: "conditionUntilRepeatedSave";
+  readonly condition: StatBlockAttackConditionUntilRepeatedSaveEffect["condition"];
+  readonly secondFailure: {
+    readonly condition: StatBlockAttackConditionUntilRepeatedSaveEffect["onSecondFailure"]["condition"];
+    readonly durationTicks: ElapsedTimeTicks;
+  };
+};
+
+/**
+ * "The target has the Poisoned condition for 1 minute. While Poisoned, the
+ * target has the Unconscious condition, which ends early if the target takes
+ * any damage."
+ */
+export type StatBlockAttackConditionForDuration = {
+  readonly kind: "conditionForDuration";
+  readonly condition: StatBlockAttackConditionForDurationEffect["condition"];
+  readonly durationTicks: ElapsedTimeTicks;
+  readonly conditionUntilDamage: StatBlockAttackConditionForDurationEffect["whileAffected"]["condition"];
+};
+
+/**
+ * "The target has the Poisoned condition. While Poisoned, the target can't
+ * regain Hit Points and takes 21 (6d6) Poison damage at the start of each of
+ * its turns, and it repeats the save at the end of each of its turns, ending
+ * the effect on itself on a success. After 1 minute, it succeeds
+ * automatically."
+ */
+export type StatBlockAttackConditionUntilEndTurnSave = {
+  readonly kind: "conditionUntilEndTurnSave";
+  readonly condition: StatBlockAttackConditionUntilEndTurnSaveEffect["condition"];
+  readonly durationTicks: ElapsedTimeTicks;
+  readonly preventsHitPointRegain: true;
+  readonly turnStartDamage: {
+    readonly expr: DiceExpr;
+    readonly damageType: DamageType;
+  };
+};
+
+/**
+ * "The target receives an infernal wound. While wounded, the target loses 5
+ * (1d10) Hit Points at the start of each of its turns. The wound closes after 1
+ * minute [...]."
+ */
+export type StatBlockAttackWound = WoundFacts & {
+  readonly kind: "wound";
+  readonly durationTicks: ElapsedTimeTicks;
+};
+
+/** What a failed saving throw against a hit gives the target. */
+export type StatBlockAttackSavingThrowFailure =
+  | {
+      readonly kind: "timedCondition";
+      readonly timedCondition: StatBlockAttackTimedConditionRider;
+    }
+  | StatBlockAttackConditionUntilRepeatedSave
+  | StatBlockAttackConditionUntilEndTurnSave
+  | StatBlockAttackWound;
+
+/**
+ * "If the target is a creature that isn't an Undead or elf, it is subjected to
+ * the following effect. Constitution Saving Throw: DC 10. Failure: The target
+ * has the Paralyzed condition until the end of its next turn."
+ */
+export type StatBlockAttackSavingThrowRider = {
+  readonly ability: Ability;
+  readonly dc: DifficultyClass;
+  readonly unaffectedCreatureTypes?: NonNullable<
+    StatBlockAttackSavingThrowEffect["unaffectedCreatureTypes"]
+  >;
+  /** The table says who is an elf (ASSUMPTIONS A118). */
+  readonly elvesAreUnaffected?: true;
+  readonly onFailure: StatBlockAttackSavingThrowFailure;
+  /** What a failure by 5 or more gives, in place of `onFailure`. */
+  readonly onFailureByFiveOrMore?: StatBlockAttackConditionForDuration;
+};
+
+/** The timed conditions a hit gives, and the attack that gives them. */
+export type StatBlockAttackTimedConditions = {
+  readonly procedureRef: BattleStatBlockProcedureExecutionRef;
+  readonly riders: ReadonlyNonEmptyArray<StatBlockAttackTimedConditionRider>;
+};
+
+/** The limit a hit puts on its target, and the attack that puts it there. */
+export type StatBlockAttackLimit = {
+  readonly procedureRef: BattleStatBlockProcedureExecutionRef;
+  readonly rider: StatBlockAttackLimitRider;
 };
 
 export const STAT_BLOCK_ATTACK_ROLL_ADVANTAGE_PREDICATES = [
@@ -421,6 +929,22 @@ export type StatBlockAttackActionOption = {
    */
   readonly meleeOrRanged?: true;
   readonly traitAttackRollModes?: ReadonlyNonEmptyArray<StatBlockTraitAttackRollMode>;
+  /**
+   * Set once the attack has its target: the target and the attacker's move
+   * meet the attack's straight-movement rider, so a hit deals its extra damage
+   * and applies its condition. An offered option never has it.
+   */
+  readonly straightMovementRiderApplies?: true;
+  /**
+   * Set once the attack has its target: a hit deals the alternative to the
+   * attack's first damage component. An offered option never has it.
+   */
+  readonly alternativeDamageApplies?: true;
+  /**
+   * Set once a hit has its attacker's decision: the attack smothers its target
+   * instead of dealing damage. An offered option never has it.
+   */
+  readonly smothersInsteadOfDamage?: true;
 };
 
 export type SupportedAttackActionOption =
@@ -653,9 +1177,30 @@ export type StatBlockAttackDamageComponent =
       readonly damageType: DamageType;
     };
 
+/** When a hit deals the alternative to its first damage component. */
+export type StatBlockAttackAlternativeDamageCondition =
+  | { readonly kind: "sourceIsBloodied" }
+  | { readonly kind: "targetIsBloodied" }
+  | { readonly kind: "targetIsGrappledBySource" }
+  | {
+      readonly kind: "sourceMovedStraightTowardTarget";
+      readonly minimumMovementFeet: MovementFeet;
+    };
+
+/**
+ * "5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is
+ * Bloodied": the component a hit deals in place of its first one.
+ */
+type StatBlockAttackAlternativeDamage<Component> = {
+  readonly when: StatBlockAttackAlternativeDamageCondition;
+  readonly component: Component;
+};
+
 export type StatBlockAttackDamage = {
   readonly baseComponents: ReadonlyNonEmptyArray<StatBlockAttackDamageComponent>;
   readonly advantageBonus?: StatBlockAttackDamageComponent;
+  readonly straightMovementBonus?: StatBlockAttackDamageComponent;
+  readonly alternative?: StatBlockAttackAlternativeDamage<StatBlockAttackDamageComponent>;
 };
 
 export type SelectedStatBlockAttackDamageComponent =
@@ -675,6 +1220,8 @@ export type SelectedStatBlockAttackDamageComponent =
 export type SelectedStatBlockAttackDamageComponents = {
   readonly baseComponents: ReadonlyNonEmptyArray<SelectedStatBlockAttackDamageComponent>;
   readonly advantageBonus?: SelectedStatBlockAttackDamageComponent;
+  readonly straightMovementBonus?: SelectedStatBlockAttackDamageComponent;
+  readonly alternative?: StatBlockAttackAlternativeDamage<SelectedStatBlockAttackDamageComponent>;
 };
 
 export type SelectedStatBlockAttackDamage =
@@ -687,8 +1234,20 @@ const statBlockAttackDamageSelectionFromSelectedDamage =
 export type SelectedStatBlockAttackHitEffects = {
   readonly damage: SelectedStatBlockAttackDamage;
   readonly conditionRider?: StatBlockAttackHitTargetSizeConditionRider;
-  /** The hit drains the target's Hit Point maximum by the damage it takes. */
-  readonly hitPointMaximumDecrease?: HitPointMaximumDecrease;
+  readonly straightMovementRider?: StatBlockAttackStraightMovementRider;
+  readonly grappleRider?: StatBlockAttackGrappleRider;
+  readonly timedConditionRiders?: ReadonlyNonEmptyArray<StatBlockAttackTimedConditionRider>;
+  readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
+  readonly nextAttackRollRider?: StatBlockAttackNextAttackRollRider;
+  readonly limitRider?: StatBlockAttackLimitRider;
+  readonly burningRider?: StatBlockAttackBurningRider;
+  readonly attachRider?: StatBlockAttackAttachRider;
+  readonly savingThrowRider?: StatBlockAttackSavingThrowRider;
+  /**
+   * The hit drains the target's Hit Point maximum by the damage it takes, or
+   * by the damage of the `damageType` alone when it names one.
+   */
+  readonly hitPointMaximumDecrease?: StatBlockAttackHitPointMaximumDecrease;
 };
 
 export type SelectedStatBlockAttackRollMechanics = OmitEach<
@@ -709,6 +1268,16 @@ export function statBlockAttackDamageSelectionForDamage(
     ...(damage.advantageBonus === undefined
       ? []
       : [statBlockAttackDamageComponentSelection(damage.advantageBonus)]),
+    ...(damage.straightMovementBonus === undefined
+      ? []
+      : [
+          statBlockAttackDamageComponentSelection(damage.straightMovementBonus),
+        ]),
+    ...(damage.alternative === undefined
+      ? []
+      : [
+          statBlockAttackDamageComponentSelection(damage.alternative.component),
+        ]),
   ]);
 }
 

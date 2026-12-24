@@ -20,6 +20,7 @@ import type {
   BattleDamageRelationshipDecisions,
   BattleDamageRelationshipQuestionFacts,
   BattleAttackDamageDisposition,
+  BattleAttackDamageDispositionHole,
   BattleCreatureState,
   BattleFill,
   BattleHoleId,
@@ -43,6 +44,12 @@ import {
   type PreparedBattleHitPointDamage,
 } from "./damage-apply.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
+import {
+  checkSharedDamageDispositions,
+  answersSharedDamageDisposition,
+  sharedDamageDispositionEventPrefix,
+  sharedDamageDispositionTargetPrefix,
+} from "./shared-damage-disposition.ts";
 
 export type DamageRelationshipDecisionParseResult =
   | {
@@ -50,6 +57,11 @@ export type DamageRelationshipDecisionParseResult =
       readonly decisionsByRelationshipHole: DamageRelationshipDecisionsByHole;
     }
   | { readonly tag: "invalid"; readonly message: string };
+
+type DamageRelationshipHole =
+  | BattleDamageRelationshipDecisionHole
+  | BattleTemporaryHitPointChoiceHole
+  | BattleAttackDamageDispositionHole;
 
 type DamageRelationshipFillCheck<Decisions> =
   | {
@@ -59,14 +71,8 @@ type DamageRelationshipFillCheck<Decisions> =
   | {
       readonly tag: "needsHoles";
       readonly holes: readonly [
-        (
-          | BattleDamageRelationshipDecisionHole
-          | BattleTemporaryHitPointChoiceHole
-        ),
-        ...(
-          | BattleDamageRelationshipDecisionHole
-          | BattleTemporaryHitPointChoiceHole
-        )[],
+        DamageRelationshipHole,
+        ...DamageRelationshipHole[],
       ];
     }
   | { readonly tag: "invalid"; readonly message: string };
@@ -98,17 +104,15 @@ export class DamageRelationshipDecisionsByHole {
     BattleDamageRelationshipDecisionFill
   >;
 
-  readonly #receipts: ReadonlyMap<
-    BattleHoleId,
-    BattleTemporaryHitPointChoiceFill
-  >;
+  /** Blessing receipts and shared damage dispositions, by their holes. */
+  readonly #consequences: ReadonlyMap<BattleHoleId, BattleFill>;
 
   private constructor(
     fills: ReadonlyMap<BattleHoleId, BattleDamageRelationshipDecisionFill>,
-    receipts: ReadonlyMap<BattleHoleId, BattleTemporaryHitPointChoiceFill>,
+    consequences: ReadonlyMap<BattleHoleId, BattleFill>,
   ) {
     this.#fills = fills;
-    this.#receipts = receipts;
+    this.#consequences = consequences;
   }
 
   static parse(input: {
@@ -121,22 +125,22 @@ export class DamageRelationshipDecisionsByHole {
       | "a damage feature";
   }): DamageRelationshipDecisionParseResult {
     const fills = new Map<BattleHoleId, BattleDamageRelationshipDecisionFill>();
-    const receipts = new Map<BattleHoleId, BattleTemporaryHitPointChoiceFill>();
+    const consequences = new Map<BattleHoleId, BattleFill>();
     for (const fill of input.fills) {
-      if (isEnemyZeroHitPointTemporaryHitPointChoice(fill)) {
+      if (isDamageConsequenceAnswer(fill)) {
         if (
-          receipts.has(fill.holeId) ||
+          consequences.has(fill.holeId) ||
           ![...input.damageEventHoleIds].some((event) =>
-            String(fill.holeId).startsWith(receiptEventPrefix(event)),
+            damageRelationshipFillBelongsToEvent(fill, event),
           )
         ) {
           return {
             tag: "invalid",
             message:
-              "Blessing receipts must uniquely match an admitted damage event.",
+              "Blessing receipts and shared damage dispositions must uniquely match an admitted damage event.",
           };
         }
-        receipts.set(fill.holeId, fill);
+        consequences.set(fill.holeId, fill);
         continue;
       }
       if (fill.kind !== "damageRelationshipDecisions") {
@@ -165,7 +169,7 @@ export class DamageRelationshipDecisionsByHole {
       tag: "ok",
       decisionsByRelationshipHole: new DamageRelationshipDecisionsByHole(
         fills,
-        receipts,
+        consequences,
       ),
     };
   }
@@ -202,30 +206,17 @@ export class DamageRelationshipDecisionsByHole {
   }
 
   receivedFills(): readonly BattleFill[] {
-    return [...this.#fills.values(), ...this.#receipts.values()];
+    return [...this.#fills.values(), ...this.#consequences.values()];
   }
 
-  relationshipFills(
-    damageEventHoleId: BattleHoleId,
-  ): readonly BattleDamageRelationshipDecisionFill[] {
-    const key = relationshipHoleId(damageEventHoleId);
-    return [...this.#fills.values()].filter(
-      (fill) =>
-        fill.holeId === key || String(fill.holeId).startsWith(`${key}:`),
-    );
-  }
-
-  receiptFills(
-    damageEventHoleId: BattleHoleId,
-  ): readonly BattleTemporaryHitPointChoiceFill[] {
-    return [...this.#receipts.values()].filter((fill) =>
-      String(fill.holeId).startsWith(receiptEventPrefix(damageEventHoleId)),
+  fillsForEvent(damageEventHoleId: BattleHoleId): readonly BattleFill[] {
+    return this.receivedFills().filter((fill) =>
+      damageRelationshipFillBelongsToEvent(fill, damageEventHoleId),
     );
   }
 
   unexpectedFillForAbsentEvent(damageEventHoleId: BattleHoleId): string | null {
-    return this.relationshipFills(damageEventHoleId).length > 0 ||
-      this.receiptFills(damageEventHoleId).length > 0
+    return this.fillsForEvent(damageEventHoleId).length > 0
       ? "Damage relationship decisions require an emitted relationship hole."
       : null;
   }
@@ -312,7 +303,14 @@ export type DamageRelationshipApplicationResolution =
 export function isDamageRelationshipAnswer(fill: BattleFill): boolean {
   return (
     fill.kind === "damageRelationshipDecisions" ||
-    isEnemyZeroHitPointTemporaryHitPointChoice(fill)
+    isDamageConsequenceAnswer(fill)
+  );
+}
+
+function isDamageConsequenceAnswer(fill: BattleFill): boolean {
+  return (
+    isEnemyZeroHitPointTemporaryHitPointChoice(fill) ||
+    answersSharedDamageDisposition(fill)
   );
 }
 
@@ -325,7 +323,9 @@ export function damageRelationshipFillBelongsToEvent(
       (fill.holeId === relationshipHoleId(event) ||
         String(fill.holeId).startsWith(`${relationshipHoleId(event)}:`))) ||
     (fill.kind === "temporaryHitPointChoice" &&
-      String(fill.holeId).startsWith(receiptEventPrefix(event)))
+      String(fill.holeId).startsWith(receiptEventPrefix(event))) ||
+    (fill.kind === "attackDamageDisposition" &&
+      String(fill.holeId).startsWith(sharedDamageDispositionEventPrefix(event)))
   );
 }
 
@@ -361,15 +361,17 @@ function parseDamageOccurrenceAnswers(
       : holeId(
           `${relationshipHoleId(damageEventHoleId)}:${JSON.stringify(id)}`,
         );
+  const addressesTarget = (fill: BattleFill, id: CombatantId): boolean =>
+    fill.kind === "damageRelationshipDecisions"
+      ? fill.holeId === keyForTarget(id)
+      : String(fill.holeId).startsWith(
+          fill.kind === "attackDamageDisposition"
+            ? sharedDamageDispositionTargetPrefix(damageEventHoleId, id)
+            : receiptTargetPrefix(damageEventHoleId, id),
+        );
   if (
-    eventFills.some((fill) =>
-      fill.kind === "damageRelationshipDecisions"
-        ? !targetIds.some((id) => fill.holeId === keyForTarget(id))
-        : !targetIds.some((id) =>
-            String(fill.holeId).startsWith(
-              receiptTargetPrefix(damageEventHoleId, id),
-            ),
-          ),
+    eventFills.some(
+      (fill) => !targetIds.some((id) => addressesTarget(fill, id)),
     )
   )
     return {
@@ -378,13 +380,7 @@ function parseDamageOccurrenceAnswers(
         "Damage relationship and receipt addresses must match the actual damage occurrence targets.",
     } as const;
   const key = keyForTarget(targetId);
-  const fills = eventFills.filter((fill) =>
-    fill.kind === "damageRelationshipDecisions"
-      ? fill.holeId === key
-      : String(fill.holeId).startsWith(
-          receiptTargetPrefix(damageEventHoleId, targetId),
-        ),
-  );
+  const fills = eventFills.filter((fill) => addressesTarget(fill, targetId));
   const parsed = DamageRelationshipDecisionsByHole.parse({
     fills,
     damageEventHoleIds: new Set([damageEventHoleId]),
@@ -429,7 +425,7 @@ function resolveUnattributedDamage(
   application: BattleHitPointDamageApplication,
   fills: readonly BattleFill[],
 ): DamageRelationshipApplicationResolution {
-  if (fills.length > 0)
+  if (!fills.every(answersSharedDamageDisposition))
     return {
       tag: "invalid",
       message: "Damage relationships require an attributed damage source.",
@@ -441,7 +437,7 @@ function resolveUnattributedDamage(
       undefined,
     ),
     decisions: undefined,
-    consumedFills: [],
+    consumedFills: fills,
   };
 }
 
@@ -593,9 +589,19 @@ function admitPreparedDamageReceipts(input: {
 export function resolveDamageRelationshipApplication(
   input: DamageRelationshipApplicationInput,
 ): DamageRelationshipApplicationResolution {
-  const { application, damageEventHoleId } = input;
+  const { damageEventHoleId } = input;
   const parsed = parseDamageOccurrenceAnswers(input);
   if (parsed.tag !== "ok") return parsed;
+  const shared = checkSharedDamageDispositions({
+    ...input.application,
+    damageEventHoleId,
+    fills: parsed.fills,
+  });
+  if (shared.tag !== "ok") return shared;
+  const application = {
+    ...input.application,
+    sharedDamageDispositions: shared.dispositions,
+  };
   const damageSourceId = application.damageSourceId;
   if (damageSourceId === undefined)
     return resolveUnattributedDamage(application, parsed.fills);

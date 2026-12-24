@@ -107,6 +107,16 @@ describe("death-save algebra", () => {
       outcome: { tag: "regainedHitPoint" },
     });
     expect(deathSavingThrowRegainedHitPoint(recovered.outcome)).toBe(true);
+    expect(
+      resolveDeathSavingThrow(
+        dying,
+        unmodifiedDeathSavingThrowRoll(d20Roll(20)),
+        "prevented",
+      ),
+    ).toEqual({
+      state: dyingState(2, 0),
+      outcome: { tag: "noHitPointRecovery" },
+    });
 
     expect(
       resolveDeathSavingThrow(

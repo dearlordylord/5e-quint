@@ -24,21 +24,81 @@
     },
     "actions": [
       {
-        "description": "The cloaker makes one Attach attack and two Tail attacks.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 1
+              },
+              "procedureOrdinal": 2
+            },
+            {
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "procedureOrdinal": 3
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
       },
       {
-        "description": "Melee Attack Roll: +6, reach 5 ft. Hit: 13 (3d6 + 3) Piercing damage. If the target is a Large or smaller creature, the cloaker attaches to it. While the cloaker is attached, the target has the Blinded condition, and the cloaker can't make Attach attacks against other targets. In addition, the cloaker halves the damage it takes (round down), and the target takes the same amount of damage. The cloaker can detach itself by spending 5 feet of movement. The target or a creature within 5 feet of it can take an action to try to detach the cloaker, doing so by succeeding on a DC 14 Strength (Athletics) check.",
-        "kind": "textOnly",
-        "name": "Attach",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "str",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 6
+          },
+          "attackType": "melee",
+          "kind": "attack_roll",
+          "name": "Attach",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 3,
+                  "dieSize": 6,
+                  "flat": 3
+                },
+                "kind": "fixed",
+                "static": 13
+              },
+              "damageType": "piercing",
+              "kind": "damage"
+            },
+            {
+              "detach": {
+                "action": {
+                  "actor": "target_or_creature_within_5_feet",
+                  "check": {
+                    "ability": "str",
+                    "dc": 14,
+                    "skill": "athletics"
+                  }
+                },
+                "sourceMovementFeet": 5
+              },
+              "kind": "attach_to_target",
+              "maxCreatureSize": "large",
+              "whileAttached": {
+                "halvesDamageAndTargetTakesTheSame": true,
+                "sourceAttacks": "repeats_this_attack_only_against_target",
+                "targetCondition": "blinded"
+              }
+            }
+          ],
+          "reachFeet": 5
+        },
         "procedureOrdinal": 2,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

@@ -56,6 +56,7 @@ import type {
   BattleSavingThrowOutcome,
   BattleState,
   BattleTurnAnchor,
+  SaveDamageResult,
 } from "../battle-state-execution.ts";
 import {
   type LaterSpellDamageRollSource,
@@ -85,9 +86,14 @@ import type {
 } from "../procedure-execution/spell-procedure-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import {
-  concentrationSavingThrowHole,
   resolveSaveGatedConditionDamageRepeatSave,
+  type SharedDamageDispositions,
 } from "./damage-apply.ts";
+import {
+  damageLifecycleConcentrationAnswers,
+  type DamageConcentrationAnswers,
+} from "./damage-lifecycle-answers.ts";
+import { checkSharedDamageDispositions } from "./shared-damage-disposition.ts";
 import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
@@ -126,11 +132,15 @@ import {
   markTranslatingPersistentAreaAreaHazardSavedThisTurn,
   markStationaryPersistentAreaAreaHazardSavedThisTurn,
   stateAfterSpatialManifestationPersistentAreaSave,
+  markStationaryPersistentAreaDamagedWithoutSaveThisTurn,
   applyAreaRestraintUntilEscape,
 } from "./spells-active-effects.ts";
-import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
+import {
+  applySaveDamageResult,
+  halfDamageSaveResult,
+} from "./save-damage-result.ts";
 import { applyPreparedSlotSpellDamage } from "./spells-damage-fills.ts";
-import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
+import type { DamageWithoutSaveTrigger } from "../active-effect/types.ts";
 import { sameSpellAreaOverlap } from "./same-spell-area-overlap.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
@@ -275,11 +285,12 @@ export type TranslatingPersistentAreaMovementSaveDamageRequest = {
 };
 
 type PersistentAreaResolvedHoleIds = {
-  readonly save: BattleHoleId;
-  /** Null when no damage is rolled: it is fixed, or a success does nothing. */
+  /** Null when the area damages the creature without a save. */
+  readonly save: BattleHoleId | null;
+  /** Null when no damage is rolled: it is fixed, or a save leaves none. */
   readonly damage: BattleHoleId | null;
-  readonly concentration: BattleHoleId | null;
-  readonly disposition: BattleHoleId | null;
+  readonly concentration: readonly BattleHoleId[];
+  readonly disposition: readonly BattleHoleId[];
   readonly damageRepeatSaves: readonly BattleHoleId[];
 };
 
@@ -549,35 +560,73 @@ type PersistentAreaProcedureHoles =
       readonly damageHole: BattleSpatialManifestationPersistentAreaSaveDamageRollHole | null;
     };
 
+type PersistentAreaReportRefusal = {
+  readonly tag: "refused";
+  readonly message: string;
+};
+/** The report depends on a fact it lacks; the table can make it again with it. */
+type PersistentAreaReportFactsMissing = {
+  readonly tag: "tableFactsMissing";
+  readonly message: string;
+};
+
 type PersistentAreaProcedureParseResult =
   | {
       readonly tag: "parsed";
       readonly procedure: ParsedPersistentAreaSaveDamageProcedure;
     }
-  | {
-      readonly tag: "invalid";
-      readonly result: Extract<
-        BattleResolutionResult,
-        { readonly tag: "invalid" }
-      >;
-    };
+  | (PersistentAreaReportFactsMissing & {
+      readonly procedure: ParsedPersistentAreaSaveDamageProcedure;
+    })
+  | PersistentAreaReportRefusal;
 
-export function resolveStationaryPersistentAreaAreaSaveDamage(
-  resolution: StationaryPersistentAreaResolutionInput,
+/** What the table reports about a standing area, with the area it names. */
+export type PersistentAreaReport = PersistentAreaSaveDamageProcedureCandidate;
+
+export function resolvePersistentAreaReport(
+  report: PersistentAreaReport,
 ): BattleResolutionResult {
+  const { resolution } = report;
   const allowedFillIssue = persistentAreaAllowedFillIssue(
     resolution,
-    "stationary persistent area",
+    persistentAreaProcedureName(report.kind),
   );
   if (allowedFillIssue !== null) {
     return allowedFillIssue;
   }
+  const parsed = parsePersistentAreaSaveDamageProcedure(report);
+  return parsed.tag === "parsed"
+    ? resolveParsedPersistentAreaSaveDamage(parsed.procedure)
+    : invalidResult(resolution.state, "staleSubject", parsed.message);
+}
+
+/**
+ * What the report asks for first, or null when it isn't open: its trigger is
+ * spent this turn, say, or the area spares the creature.
+ */
+export function persistentAreaReportHole(
+  report: PersistentAreaReport,
+): PersistentAreaSaveDamageSaveHole | PersistentAreaSaveDamageRollHole | null {
+  const parsed = parsePersistentAreaSaveDamageProcedure(report);
+  if (parsed.tag === "refused") return null;
+  const { saveHole, damageHole } = persistentAreaProcedureHoles(
+    parsed.procedure,
+    { kind: "standalone" },
+  );
+  return persistentAreaDamageWithoutSaveTrigger(parsed.procedure) === undefined
+    ? saveHole
+    : damageHole;
+}
+
+export function stationaryPersistentAreaReport(
+  resolution: StationaryPersistentAreaResolutionInput,
+): PersistentAreaReport {
   const locatedEffect = persistentAreaSaveDamageEffectForRef(
     resolution.state,
     resolution.subject.areaMembershipTrigger.effectRef,
     "stationary",
   );
-  const parsed = parsePersistentAreaSaveDamageProcedure({
+  return {
     kind: "stationaryPersistentArea",
     resolution,
     target: resolution.state.combatants.get(resolution.subject.actorId),
@@ -585,28 +634,18 @@ export function resolveStationaryPersistentAreaAreaSaveDamage(
     trigger: persistentAreaTriggerFromMembershipFact(
       resolution.subject.areaMembershipTrigger,
     ),
-  });
-  return parsed.tag === "invalid"
-    ? parsed.result
-    : resolveParsedPersistentAreaSaveDamage(parsed.procedure);
+  };
 }
 
-export function resolveTranslatingPersistentAreaAreaSaveDamage(
+export function translatingPersistentAreaReport(
   resolution: TranslatingPersistentAreaResolutionInput,
-): BattleResolutionResult {
-  const allowedFillIssue = persistentAreaAllowedFillIssue(
-    resolution,
-    "translating persistent area",
-  );
-  if (allowedFillIssue !== null) {
-    return allowedFillIssue;
-  }
+): PersistentAreaReport {
   const locatedEffect = persistentAreaSaveDamageEffectForRef(
     resolution.state,
     resolution.subject.areaMembershipTrigger.effectRef,
     "sourceTurnTranslation",
   );
-  const parsed = parsePersistentAreaSaveDamageProcedure({
+  return {
     kind: "translatingPersistentArea",
     resolution,
     target: resolution.state.combatants.get(resolution.subject.actorId),
@@ -614,28 +653,18 @@ export function resolveTranslatingPersistentAreaAreaSaveDamage(
     trigger: persistentAreaTriggerFromMembershipFact(
       resolution.subject.areaMembershipTrigger,
     ),
-  });
-  return parsed.tag === "invalid"
-    ? parsed.result
-    : resolveParsedPersistentAreaSaveDamage(parsed.procedure);
+  };
 }
 
 /**
- * Resolves a creature's save against an Emanation attached to its caster, for
- * an occurrence the table reports: the Emanation moving into its space, the
+ * A creature's save against an Emanation attached to its caster, for an
+ * occurrence the table reports: the Emanation moving into its space, the
  * creature entering it, or the creature ending its turn there.
  */
-export function resolveOriginAttachedPersistentAreaAreaSaveDamage(
+export function originAttachedPersistentAreaReport(
   resolution: MovingWithoutAppearancePersistentAreaResolutionInput,
-): BattleResolutionResult {
-  const allowedFillIssue = persistentAreaAllowedFillIssue(
-    resolution,
-    "origin-attached persistent area",
-  );
-  if (allowedFillIssue !== null) {
-    return allowedFillIssue;
-  }
-  const parsed = parsePersistentAreaSaveDamageProcedure({
+): PersistentAreaReport {
+  return {
     kind: "originAttachedPersistentArea",
     resolution,
     target: resolution.state.combatants.get(resolution.subject.actorId),
@@ -647,30 +676,20 @@ export function resolveOriginAttachedPersistentAreaAreaSaveDamage(
     trigger: persistentAreaTriggerFromMembershipFact(
       resolution.subject.areaMembershipTrigger,
     ),
-  });
-  return parsed.tag === "invalid"
-    ? parsed.result
-    : resolveParsedPersistentAreaSaveDamage(parsed.procedure);
+  };
 }
 
 /**
- * Resolves the save a caster forces on a creature it sees against the pack it
- * moves, for an occurrence the table reports: the pack coming within reach of
+ * The save a caster forces on a creature it sees against the pack it moves,
+ * for an occurrence the table reports: the pack coming within reach of
  * the creature, the creature entering the area around the pack, or the
  * creature ending its turn there.
  */
-export function resolveCasterMoveRepositionPersistentAreaSaveDamage(
+export function casterMovedPersistentAreaReport(
   resolution: MovingWithoutAppearancePersistentAreaResolutionInput,
-): BattleResolutionResult {
-  const allowedFillIssue = persistentAreaAllowedFillIssue(
-    resolution,
-    "caster-moved persistent area",
-  );
-  if (allowedFillIssue !== null) {
-    return allowedFillIssue;
-  }
+): PersistentAreaReport {
   const { areaMembershipTrigger } = resolution.subject;
-  const parsed = parsePersistentAreaSaveDamageProcedure({
+  return {
     kind: "casterMoveRepositionPersistentArea",
     resolution,
     target: resolution.state.combatants.get(resolution.subject.actorId),
@@ -680,29 +699,19 @@ export function resolveCasterMoveRepositionPersistentAreaSaveDamage(
       "casterMoveReposition",
     ),
     trigger: persistentAreaTriggerFromMembershipFact(areaMembershipTrigger),
-  });
-  return parsed.tag === "invalid"
-    ? parsed.result
-    : resolveParsedPersistentAreaSaveDamage(parsed.procedure);
+  };
 }
 
 /**
- * Resolves an enemy's save against a manifestation its caster put in a space,
- * for an occurrence the table reports: the enemy entering the area for the
+ * An enemy's save against a manifestation its caster put in a space, for an
+ * occurrence the table reports: the enemy entering the area for the
  * first time on a turn, or starting its turn there.
  */
-export function resolveSpatialManifestationPersistentAreaAreaSaveDamage(
+export function spatialManifestationReport(
   resolution: SpatialManifestationPersistentAreaResolutionInput,
-): BattleResolutionResult {
-  const allowedFillIssue = persistentAreaAllowedFillIssue(
-    resolution,
-    "spatial-manifestation persistent area",
-  );
-  if (allowedFillIssue !== null) {
-    return allowedFillIssue;
-  }
+): PersistentAreaReport {
   const { areaMembershipTrigger } = resolution.subject;
-  const parsed = parsePersistentAreaSaveDamageProcedure({
+  return {
     kind: "spatialManifestationPersistentArea",
     resolution,
     target: resolution.state.combatants.get(resolution.subject.actorId),
@@ -722,10 +731,7 @@ export function resolveSpatialManifestationPersistentAreaAreaSaveDamage(
       ),
       Match.exhaustive,
     ),
-  });
-  return parsed.tag === "invalid"
-    ? parsed.result
-    : resolveParsedPersistentAreaSaveDamage(parsed.procedure);
+  };
 }
 
 function persistentAreaAppearanceTriggerMatchesCastOccurrence(
@@ -891,10 +897,13 @@ function resolveTranslatingPersistentAreaMovementSaveDamageRequest(input: {
       input.request.subject.areaMembershipTrigger,
     ),
   });
-  if (parsed.tag === "invalid") {
+  if (parsed.tag !== "parsed") {
     return {
       tag: "result",
-      result: projectReplayChildResult(requestParent, parsed.result),
+      result: projectReplayChildResult(
+        requestParent,
+        invalidResult(input.state, "staleSubject", parsed.message),
+      ),
     };
   }
   return resolvePersistentAreaSaveDamageStep({
@@ -923,13 +932,13 @@ function addPersistentAreaResolvedHoleIds(
   },
   holeIds: PersistentAreaResolvedHoleIds,
 ): void {
-  target.saveHoleIds.add(holeIds.save);
+  if (holeIds.save !== null) target.saveHoleIds.add(holeIds.save);
   if (holeIds.damage !== null) target.damageHoleIds.add(holeIds.damage);
-  if (holeIds.concentration !== null) {
-    target.concentrationHoleIds.add(holeIds.concentration);
+  for (const holeId of holeIds.concentration) {
+    target.concentrationHoleIds.add(holeId);
   }
-  if (holeIds.disposition !== null) {
-    target.dispositionHoleIds.add(holeIds.disposition);
+  for (const holeId of holeIds.disposition) {
+    target.dispositionHoleIds.add(holeId);
   }
   for (const holeId of holeIds.damageRepeatSaves) {
     target.damageRepeatSaveHoleIds.add(holeId);
@@ -1097,7 +1106,7 @@ function persistentAreaNeedsCasterSight(
  */
 function persistentAreaSaveTargetSightIssue(
   candidate: PersistentAreaSaveDamageProcedureCandidate,
-): string | null {
+): PersistentAreaReportRefusal | PersistentAreaReportFactsMissing | null {
   const sightFacts = persistentAreaCasterSightFacts(candidate);
   if (
     !persistentAreaNeedsCasterSight(candidate) ||
@@ -1105,13 +1114,15 @@ function persistentAreaSaveTargetSightIssue(
   ) {
     return sightFacts === undefined
       ? null
-      : "Caster sight facts apply only to an area whose save targets the caster must see.";
+      : refusedReport(
+          "Caster sight facts apply only to an area whose save targets the caster must see.",
+        );
   }
   const geometryIssue = persistentAreaCasterGeometryIssue(
     candidate,
     sightFacts,
   );
-  if (geometryIssue !== null) return geometryIssue;
+  if (geometryIssue !== null) return refusedReport(geometryIssue);
   const location = casterSightOfTarget({
     state: candidate.resolution.state,
     casterId: candidate.locatedEffect.effect.sourceCombatantId,
@@ -1122,9 +1133,11 @@ function persistentAreaSaveTargetSightIssue(
     ),
     sightFacts,
   });
-  return location.tag === "bySight"
-    ? null
-    : CASTER_SIGHT_REFUSALS[location.tag];
+  if (location.tag === "bySight") return null;
+  return {
+    tag: location.tag === "needsSpatialFacts" ? "tableFactsMissing" : "refused",
+    message: CASTER_SIGHT_REFUSALS[location.tag],
+  };
 }
 
 // Why the caster's view of the target contradicts the target being in the
@@ -1155,90 +1168,102 @@ function persistentAreaCasterGeometryIssue(
   return casterSightSpatialIssue(sightFacts, bound.facts.targeting.radiusFeet);
 }
 
+function refusedReport(message: string): PersistentAreaReportRefusal {
+  return { tag: "refused", message };
+}
+
 function parsePersistentAreaSaveDamageProcedure(
   candidate: PersistentAreaSaveDamageProcedureCandidate,
 ): PersistentAreaProcedureParseResult {
+  const name = persistentAreaProcedureName(candidate.kind);
   const membershipTrigger = candidate.resolution.subject.areaMembershipTrigger;
   if (
     candidate.locatedEffect === undefined ||
     candidate.locatedEffect.effect.areaId !== membershipTrigger.areaId
   ) {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        `${persistentAreaProcedureName(candidate.kind)} save is no longer available.`,
-      ),
-    };
+    return refusedReport(`${name} save is no longer available.`);
   }
   const sightIssue = persistentAreaSaveTargetSightIssue(candidate);
-  if (sightIssue !== null) {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        sightIssue,
-      ),
-    };
-  }
+  if (sightIssue?.tag === "refused") return sightIssue;
   const kindIssue = persistentAreaCandidateKindIssue(candidate);
-  if (kindIssue !== null) {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        `${persistentAreaProcedureName(candidate.kind)} ${kindIssue}`,
-      ),
-    };
-  }
+  if (kindIssue !== null) return refusedReport(`${name} ${kindIssue}`);
   if (!isParsedPersistentAreaSaveDamageProcedure(candidate)) {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        `${persistentAreaProcedureName(candidate.kind)} save target is no longer available.`,
-      ),
-    };
+    return refusedReport(`${name} save target is no longer available.`);
   }
-  if (
-    candidate.locatedEffect.effect.savedThisTurn.includes(
-      candidate.resolution.subject.actorId,
-    )
-  ) {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        `${persistentAreaProcedureName(candidate.kind)} save was already resolved for this target this turn.`,
-      ),
-    };
+  const alreadyAffectedIssue = persistentAreaAlreadyAffectedIssue(candidate);
+  if (alreadyAffectedIssue !== null) {
+    return refusedReport(`${name} ${alreadyAffectedIssue}`);
   }
+  return persistentAreaProcedureAfterOverlap(candidate, sightIssue);
+}
+
+/** The report as it stands beside other castings of the spell over the creature. */
+function persistentAreaProcedureAfterOverlap(
+  procedure: ParsedPersistentAreaSaveDamageProcedure,
+  sightIssue: PersistentAreaReportFactsMissing | null,
+): PersistentAreaProcedureParseResult {
   const overlap = sameSpellAreaOverlap({
-    state: candidate.resolution.state,
-    effectRef: candidate.locatedEffect.effect.effectRef,
-    saverId: candidate.resolution.subject.actorId,
-    membership: candidate.resolution.subject.sameSpellAreaMembership,
+    state: procedure.resolution.state,
+    effectRef: procedure.locatedEffect.effect.effectRef,
+    saverId: procedure.resolution.subject.actorId,
+    membership: procedure.resolution.subject.sameSpellAreaMembership,
+    ...optionalProperty(
+      "withoutSaveTrigger",
+      persistentAreaDamageWithoutSaveTrigger(procedure),
+    ),
     ...optionalProperty(
       "battleObserverSenses",
-      candidate.resolution.battleObserverSenses,
+      procedure.resolution.battleObserverSenses,
     ),
   });
-  if (overlap.tag !== "applies") {
-    return {
-      tag: "invalid",
-      result: invalidResult(
-        candidate.resolution.state,
-        "staleSubject",
-        overlap.message,
-      ),
-    };
+  if (overlap.tag === "setAside") return refusedReport(overlap.message);
+  const factsMissing =
+    sightIssue ?? (overlap.tag === "factsMissing" ? overlap : null);
+  return factsMissing === null
+    ? { tag: "parsed", procedure }
+    : {
+        tag: "tableFactsMissing",
+        procedure,
+        message: factsMissing.message,
+      };
+}
+
+// Wall of Fire asks for a save only as it appears. A creature that enters it,
+// or ends its turn by it, takes the damage without one. Undefined when the
+// trigger asks for a save.
+function persistentAreaDamageWithoutSaveTrigger(
+  procedure: ParsedPersistentAreaSaveDamageProcedure,
+): DamageWithoutSaveTrigger | undefined {
+  if (
+    procedure.kind !== "stationaryPersistentArea" ||
+    procedure.locatedEffect.effect.hazard.kind !==
+      "damageWithoutSaveAfterAppearance"
+  ) {
+    return undefined;
   }
-  return { tag: "parsed", procedure: candidate };
+  const { kind } = procedure.resolution.subject.areaMembershipTrigger;
+  return kind === "appearsInArea" ? undefined : kind;
+}
+
+// An area asks a creature for one save a turn, whichever trigger comes first.
+// A wall's damage without a save is apart from that: entering it and ending a
+// turn by it each deal the damage once a turn (ASSUMPTIONS.md A152).
+function persistentAreaAlreadyAffectedIssue(
+  procedure: ParsedPersistentAreaSaveDamageProcedure,
+): string | null {
+  const { effect } = procedure.locatedEffect;
+  const targetId = procedure.resolution.subject.actorId;
+  const withoutSaveTrigger = persistentAreaDamageWithoutSaveTrigger(procedure);
+  if (effect.lifecycle === "stationary" && withoutSaveTrigger !== undefined) {
+    return effect.damagedWithoutSaveThisTurn[withoutSaveTrigger].includes(
+      targetId,
+    )
+      ? "already damaged this target for the same reason this turn."
+      : null;
+  }
+  return effect.savedThisTurn.includes(targetId)
+    ? "save was already resolved for this target this turn."
+    : null;
 }
 
 // Why a located candidate can't save for this occurrence: an appearance save
@@ -1249,8 +1274,11 @@ function persistentAreaCandidateKindIssue(
   candidate: PersistentAreaSaveDamageProcedureCandidate,
 ): string | null {
   return Match.value(candidate).pipe(
-    byPersistentAreaProcedureKind("stationaryPersistentArea", (stationary) =>
-      persistentAreaAppearanceIssue(stationary),
+    byPersistentAreaProcedureKind(
+      "stationaryPersistentArea",
+      (stationary) =>
+        persistentAreaHarmlessAfterAppearanceIssue(stationary) ??
+        persistentAreaAppearanceIssue(stationary),
     ),
     byPersistentAreaProcedureKind("translatingPersistentArea", (translating) =>
       persistentAreaAppearanceIssue(translating),
@@ -1288,6 +1316,21 @@ function persistentAreaCandidateKindIssue(
     ),
     Match.exhaustive,
   );
+}
+
+// Wind Wall asks for a save only as it appears, and harms nobody after that.
+function persistentAreaHarmlessAfterAppearanceIssue({
+  locatedEffect,
+  resolution,
+}: Extract<
+  PersistentAreaSaveDamageProcedureCandidate,
+  { readonly kind: "stationaryPersistentArea" }
+>): string | null {
+  return locatedEffect?.effect.hazard.kind ===
+    "deflectingWindAfterAppearance" &&
+    resolution.subject.areaMembershipTrigger.kind !== "appearsInArea"
+    ? "harms a creature only as it appears."
+    : null;
 }
 
 function persistentAreaAppearanceIssue(
@@ -1347,6 +1390,19 @@ function resolvePersistentAreaSaveDamageStep(input: {
   const holes = persistentAreaProcedureHoles(procedure, context);
   const { saveHole, damageHole } = holes;
   const procedureName = persistentAreaProcedureName(procedure.kind);
+  if (persistentAreaDamageWithoutSaveTrigger(procedure) !== undefined) {
+    return resolvePersistentAreaDamage({
+      holes,
+      context,
+      procedureName,
+      save: {
+        saveOutcome: null,
+        damageFills: persistentAreaDamageFills(procedure, damageHole),
+        matchedHandledPosition: false,
+      },
+      saveDamageResult: "full",
+    });
+  }
   const saveStage = resolvePersistentAreaSaveStage({
     procedure,
     context,
@@ -1356,10 +1412,13 @@ function resolvePersistentAreaSaveDamageStep(input: {
   });
   if (saveStage.tag === "result") return saveStage;
   const saved = { holes, context, procedureName, save: saveStage.value };
-  return saved.save.saveOutcome.succeeded &&
-    persistentAreaHarmlessOnSuccess(holes)
+  const saveDamageResult = persistentAreaSaveDamageResult(
+    procedure,
+    saveStage.value.saveOutcome,
+  );
+  return saveDamageResult === "none" && holes.kind === "rolledDamage"
     ? resolvePersistentAreaUnharmed({ ...saved, holes })
-    : resolvePersistentAreaDamageAfterSave(saved);
+    : resolvePersistentAreaDamage({ ...saved, saveDamageResult });
 }
 
 type PersistentAreaSaved<
@@ -1374,8 +1433,17 @@ type PersistentAreaSaved<
   >["value"];
 };
 
-function resolvePersistentAreaDamageAfterSave(
-  input: PersistentAreaSaved,
+// A creature the area damages, after its save or without one.
+type PersistentAreaDamaging = Omit<PersistentAreaSaved, "save"> & {
+  readonly saveDamageResult: SaveDamageResult;
+  readonly save: Omit<PersistentAreaSaved["save"], "saveOutcome"> & {
+    /** Null when the area damages the creature without a save. */
+    readonly saveOutcome: BattleSavingThrowOutcome | null;
+  };
+};
+
+function resolvePersistentAreaDamage(
+  input: PersistentAreaDamaging,
 ): PersistentAreaSaveDamageStep {
   const { holes, context, procedureName, save } = input;
   const { procedure, saveHole, damageHole } = holes;
@@ -1385,7 +1453,7 @@ function resolvePersistentAreaDamageAfterSave(
     holes,
     context,
     damageFills: save.damageFills,
-    saveOutcome: save.saveOutcome,
+    saveDamageResult: input.saveDamageResult,
   });
   if (damageStage.tag === "result") return damageStage;
   const concentrationStage = resolvePersistentAreaConcentrationStage({
@@ -1405,15 +1473,16 @@ function resolvePersistentAreaDamageAfterSave(
   const dispositionStage = resolvePersistentAreaDispositionStage({
     procedure,
     context,
+    damageOccurrenceHoleId: persistentAreaDamageOccurrenceHoleId(holes),
     adjustedDamage: damageStage.value.adjustedDamage,
   });
   if (dispositionStage.tag === "result") return dispositionStage;
 
   const holeIds = persistentAreaResolvedHoleIds({
-    saveHole,
+    saveHole: save.saveOutcome === null ? null : saveHole,
     damageHole,
-    concentration: concentrationStage.value,
-    dispositionHole: dispositionStage.value.hole,
+    concentrationHoleIds: concentrationStage.value.holeIds,
+    dispositionHoleIds: dispositionStage.value.holeIds,
     damageRepeatSaveHoles: damageRepeatSaveStage.value.holes,
   });
   const consumedFillIssue = persistentAreaConsumedFillIssue({
@@ -1438,10 +1507,8 @@ function resolvePersistentAreaDamageAfterSave(
         dispositionStage.value.fills,
         resolution.subject.actorId,
       ),
-      ...optionalProperty(
-        "concentrationSavingThrow",
-        persistentAreaConcentrationFill(concentrationStage.value),
-      ),
+      sharedDamageDispositions: dispositionStage.value.shared,
+      ...concentrationStage.value.answers,
       spatialFacts: [],
     },
   );
@@ -1464,15 +1531,30 @@ function persistentAreaDamageOccurrenceHoleId({
   return (damageHole ?? saveHole).holeId;
 }
 
-type HarmlessOnSuccessHoles = Extract<
-  PersistentAreaProcedureHoles,
-  { readonly kind: "rolledDamage" }
->;
+// How much of the area's damage a creature takes after its save. Evasion
+// changes only a save that halves the damage.
+function persistentAreaSaveDamageResult(
+  {
+    locatedEffect: { effect },
+    resolution: { state },
+    target,
+  }: ParsedPersistentAreaSaveDamageProcedure,
+  { succeeded }: BattleSavingThrowOutcome,
+): SaveDamageResult {
+  if (persistentAreaHarmlessOnSuccess(effect)) {
+    return succeeded ? "none" : "full";
+  }
+  return halfDamageSaveResult({
+    state,
+    target,
+    ability: effect.save.ability,
+    savingThrowSucceeded: succeeded,
+  });
+}
 
 function persistentAreaHarmlessOnSuccess(
-  holes: PersistentAreaProcedureHoles,
-): holes is HarmlessOnSuccessHoles {
-  const { effect } = holes.procedure.locatedEffect;
+  effect: ParsedPersistentAreaSaveDamageProcedure["locatedEffect"]["effect"],
+): boolean {
   return (
     effect.lifecycle === "casterMoveReposition" ||
     (effect.lifecycle === "stationary" &&
@@ -1480,17 +1562,19 @@ function persistentAreaHarmlessOnSuccess(
   );
 }
 
-// A success against an area that does nothing to a creature that saves: no
-// damage roll is asked for, and only the turn's one save is used up.
+// A save that leaves the creature unharmed: no damage roll is asked for, and
+// only the turn's one save is used up.
 function resolvePersistentAreaUnharmed(
-  input: PersistentAreaSaved<HarmlessOnSuccessHoles>,
+  input: PersistentAreaSaved<
+    Extract<PersistentAreaProcedureHoles, { readonly kind: "rolledDamage" }>
+  >,
 ): PersistentAreaSaveDamageStep {
   const { procedure, saveHole } = input.holes;
   const holeIds: PersistentAreaResolvedHoleIds = {
     save: saveHole.holeId,
     damage: null,
-    concentration: null,
-    disposition: null,
+    concentration: [],
+    disposition: [],
     damageRepeatSaves: [],
   };
   return (
@@ -1511,13 +1595,13 @@ function resolvePersistentAreaUnharmed(
 // lose Concentration has ended the spell and is not held.
 function stateAfterPersistentAreaRestraint(
   procedure: ParsedPersistentAreaSaveDamageProcedure,
-  saveOutcome: BattleSavingThrowOutcome,
+  saveOutcome: BattleSavingThrowOutcome | null,
   state: BattleState,
 ): BattleState {
   const { effect } = procedure.locatedEffect;
   const target = state.combatants.get(procedure.resolution.subject.actorId);
   if (
-    saveOutcome.succeeded ||
+    saveOutcome?.succeeded !== false ||
     effect.lifecycle !== "stationary" ||
     effect.hazard.kind !== "damageAndRestrained" ||
     target === undefined ||
@@ -1535,23 +1619,20 @@ function stateAfterPersistentAreaRestraint(
 }
 
 function persistentAreaResolvedHoleIds(input: {
-  readonly saveHole: PersistentAreaSaveDamageSaveHole;
+  readonly saveHole: PersistentAreaSaveDamageSaveHole | null;
   readonly damageHole: PersistentAreaSaveDamageRollHole;
-  readonly concentration: PersistentAreaConcentrationAnswer;
-  readonly dispositionHole: ReturnType<
-    typeof zeroHitPointReplacementDispositionHole
-  >;
+  readonly concentrationHoleIds: readonly BattleHoleId[];
+  readonly dispositionHoleIds: readonly BattleHoleId[];
   readonly damageRepeatSaveHoles: Extract<
     ReturnType<typeof resolveSaveGatedConditionDamageRepeatSave>,
     { readonly tag: "ok" }
   >["holes"];
 }): PersistentAreaResolvedHoleIds {
   return {
-    save: input.saveHole.holeId,
+    save: input.saveHole === null ? null : input.saveHole.holeId,
     damage: input.damageHole === null ? null : input.damageHole.holeId,
-    concentration: persistentAreaConcentrationHoleId(input.concentration),
-    disposition:
-      input.dispositionHole === null ? null : input.dispositionHole.holeId,
+    concentration: input.concentrationHoleIds,
+    disposition: input.dispositionHoleIds,
     damageRepeatSaves: input.damageRepeatSaveHoles.map((hole) => hole.holeId),
   };
 }
@@ -1565,43 +1646,20 @@ type PersistentAreaDamageFill = Extract<
   { readonly kind: "rolledDice" }
 >;
 
-type PersistentAreaConcentrationFill = Extract<
-  BattleFill,
-  { readonly kind: "concentrationSavingThrow" }
->;
-
-type PersistentAreaConcentrationAnswer =
-  | { readonly tag: "notRequired" }
-  | {
-      readonly tag: "answered";
-      readonly hole: BattleConcentrationSavingThrowHole;
-      readonly fill: PersistentAreaConcentrationFill;
-    };
-
-function persistentAreaConcentrationHoleId(
-  answer: PersistentAreaConcentrationAnswer,
-): BattleHoleId | null {
-  return Match.value(answer).pipe(
-    Match.when({ tag: "notRequired" }, () => null),
-    Match.when({ tag: "answered" }, ({ hole }) => hole.holeId),
-    Match.exhaustive,
-  );
-}
-
-function persistentAreaConcentrationFill(
-  answer: PersistentAreaConcentrationAnswer,
-): PersistentAreaConcentrationFill | undefined {
-  return Match.value(answer).pipe(
-    Match.when({ tag: "notRequired" }, () => undefined),
-    Match.when({ tag: "answered" }, ({ fill }) => fill),
-    Match.exhaustive,
-  );
-}
-
 type PersistentAreaDispositionFill = Extract<
   BattleFill,
   { readonly kind: "attackDamageDisposition" }
 >;
+
+function persistentAreaDamageFills(
+  { resolution }: ParsedPersistentAreaSaveDamageProcedure,
+  damageHole: PersistentAreaSaveDamageRollHole,
+): readonly PersistentAreaDamageFill[] {
+  return resolution.fills.filter(
+    (fill): fill is PersistentAreaDamageFill =>
+      fill.kind === "rolledDice" && fill.holeId === damageHole?.holeId,
+  );
+}
 
 function resolvePersistentAreaSaveStage(input: {
   readonly procedure: ParsedPersistentAreaSaveDamageProcedure;
@@ -1623,12 +1681,12 @@ function resolvePersistentAreaSaveStage(input: {
       fill.kind === "savingThrowOutcome" &&
       fill.holeId === input.saveHole.holeId,
   );
-  const damageFills = resolution.fills.filter(
-    (fill): fill is PersistentAreaDamageFill =>
-      fill.kind === "rolledDice" && fill.holeId === input.damageHole?.holeId,
+  const damageFills = persistentAreaDamageFills(
+    input.procedure,
+    input.damageHole,
   );
-  /* v8 ignore start -- @preserve -- Malformed fill set: each discovered persistent-area save and damage hole can be answered only once. */
-  if (saveFills.length > 1 || damageFills.length > 1) {
+  /* v8 ignore start -- @preserve -- Malformed fill set: each discovered persistent-area save hole can be answered only once. */
+  if (saveFills.length > 1) {
     return persistentAreaStepResult(
       input.context,
       invalidResult(
@@ -1736,22 +1794,23 @@ function resolvePersistentAreaDamageStage(input: {
   readonly holes: PersistentAreaProcedureHoles;
   readonly context: PersistentAreaResolutionContext;
   readonly damageFills: readonly PersistentAreaDamageFill[];
-  readonly saveOutcome: BattleSavingThrowOutcome;
+  readonly saveDamageResult: SaveDamageResult;
 }): PersistentAreaStage<PersistentAreaDamage> {
-  const { holes, context, damageFills, saveOutcome } = input;
-  const { resolution, target, locatedEffect } = holes.procedure;
-  // Evasion is about a save for half damage. Where a success takes none, a
-  // failure takes it all.
-  const afterSave = (rolledDamage: number): number =>
-    persistentAreaHarmlessOnSuccess(holes)
-      ? rolledDamage
-      : damageAfterHalfDamageSave({
-          state: resolution.state,
-          target,
-          ability: locatedEffect.effect.save.ability,
-          savingThrowSucceeded: saveOutcome.succeeded,
-          rolledDamage,
-        });
+  const { holes, context, damageFills, saveDamageResult } = input;
+  /* v8 ignore start -- @preserve -- Malformed fill set: each discovered persistent-area damage hole can be answered only once. */
+  if (damageFills.length > 1) {
+    return persistentAreaStepResult(
+      context,
+      invalidResult(
+        holes.procedure.resolution.state,
+        "invalidFill",
+        "A persistent area's damage received duplicate fills.",
+      ),
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  const afterSave = (damage: number): number =>
+    applySaveDamageResult(damage, saveDamageResult);
   return holes.kind === "fixedDamage"
     ? resolvePersistentAreaFixedDamageStage({
         holes,
@@ -1875,23 +1934,21 @@ function resolvePersistentAreaConcentrationStage(input: {
   readonly context: PersistentAreaResolutionContext;
   readonly procedureName: PersistentAreaProcedureName;
   readonly adjustedDamage: DamageTaken;
-}): PersistentAreaStage<PersistentAreaConcentrationAnswer> {
+}): PersistentAreaStage<{
+  readonly answers: DamageConcentrationAnswers;
+  readonly holeIds: readonly BattleHoleId[];
+}> {
   const { resolution, target } = input.procedure;
-  const hole = persistentAreaConcentrationSavingThrowHole(
-    resolution.state,
+  const concentration = damageLifecycleConcentrationAnswers({
+    state: resolution.state,
     target,
-    input.adjustedDamage.damageAmount,
-    input.context,
-  );
-  if (hole === null) {
-    return { tag: "resolved", value: { tag: "notRequired" } };
-  }
-  const fills = resolution.fills.filter(
-    (fill): fill is PersistentAreaConcentrationFill =>
-      fill.kind === "concentrationSavingThrow" && fill.holeId === hole.holeId,
-  );
-  /* v8 ignore start -- @preserve -- Malformed fill set: a damaged concentrating target exposes at most one Concentration save hole. */
-  if (fills.length > 1) {
+    damageAmount: input.adjustedDamage.damageAmount,
+    fills: resolution.fills,
+    holeOf: (hole) =>
+      persistentAreaConcentrationSavingThrowHole(hole, input.context),
+  });
+  /* v8 ignore start -- @preserve -- Malformed fill set: each concentrating creature that takes the damage has one Concentration save hole. */
+  if (concentration.tag === "duplicateFill") {
     return persistentAreaStepResult(
       input.context,
       invalidResult(
@@ -1902,19 +1959,18 @@ function resolvePersistentAreaConcentrationStage(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const fill = concentrationSavingThrowFillFor(fills, hole);
-  if (fill === undefined) {
+  if (concentration.tag === "needsHoles") {
     return persistentAreaStepResult(
       input.context,
       persistentAreaNeedsHolesResult(
         input.context,
         resolution.state,
         resolution.subject,
-        [hole],
+        concentration.holes,
       ),
     );
   }
-  return { tag: "resolved", value: { tag: "answered", hole, fill } };
+  return { tag: "resolved", value: concentration };
 }
 
 function resolvePersistentAreaDamageRepeatSaveStage(input: {
@@ -1974,10 +2030,15 @@ function resolvePersistentAreaDamageRepeatSaveStage(input: {
 function resolvePersistentAreaDispositionStage(input: {
   readonly procedure: ParsedPersistentAreaSaveDamageProcedure;
   readonly context: PersistentAreaResolutionContext;
+  /** The hole that identifies this damage: its roll's, or its save's. */
+  readonly damageOccurrenceHoleId: BattleHoleId;
   readonly adjustedDamage: DamageTaken;
 }): PersistentAreaStage<{
   readonly hole: ReturnType<typeof zeroHitPointReplacementDispositionHole>;
   readonly fills: readonly PersistentAreaDispositionFill[];
+  /** What the creatures that share the damage answered. */
+  readonly shared: SharedDamageDispositions;
+  readonly holeIds: readonly BattleHoleId[];
 }> {
   const { resolution, target } = input.procedure;
   const { effect } = input.procedure.locatedEffect;
@@ -2016,7 +2077,35 @@ function resolvePersistentAreaDispositionStage(input: {
       ),
     );
   }
-  return { tag: "resolved", value: { hole, fills } };
+  const shared = checkSharedDamageDispositions({
+    state: resolution.state,
+    target,
+    damageAmount: input.adjustedDamage.damageAmount,
+    damageEventHoleId: input.damageOccurrenceHoleId,
+    fills: resolution.fills,
+  });
+  if (shared.tag !== "ok") {
+    return persistentAreaStepResult(
+      input.context,
+      shared.tag === "invalid"
+        ? invalidResult(resolution.state, "invalidFill", shared.message)
+        : persistentAreaNeedsHolesResult(
+            input.context,
+            resolution.state,
+            resolution.subject,
+            shared.holes,
+          ),
+    );
+  }
+  return {
+    tag: "resolved",
+    value: {
+      hole,
+      fills,
+      shared: shared.dispositions,
+      holeIds: [...fills, ...shared.fills].map(({ holeId }) => holeId),
+    },
+  };
 }
 
 function persistentAreaConsumedFillIssue(input: {
@@ -2025,15 +2114,14 @@ function persistentAreaConsumedFillIssue(input: {
   readonly procedureName: PersistentAreaProcedureName;
   readonly holeIds: PersistentAreaResolvedHoleIds;
 }): Extract<PersistentAreaSaveDamageStep, { readonly tag: "result" }> | null {
-  const consumedHoleIds = new Set([input.holeIds.save]);
+  const consumedHoleIds = new Set<BattleHoleId>();
+  if (input.holeIds.save !== null) consumedHoleIds.add(input.holeIds.save);
   if (input.holeIds.damage !== null) consumedHoleIds.add(input.holeIds.damage);
-  if (input.holeIds.concentration !== null) {
-    consumedHoleIds.add(input.holeIds.concentration);
-  }
-  if (input.holeIds.disposition !== null) {
-    consumedHoleIds.add(input.holeIds.disposition);
-  }
-  for (const holeId of input.holeIds.damageRepeatSaves) {
+  for (const holeId of [
+    ...input.holeIds.concentration,
+    ...input.holeIds.disposition,
+    ...input.holeIds.damageRepeatSaves,
+  ]) {
     consumedHoleIds.add(holeId);
   }
   /* v8 ignore start -- @preserve -- Malformed fill set: every supplied fill must answer a hole derived for this exact replay subject. */
@@ -2426,6 +2514,16 @@ function stateAfterRolledPersistentAreaSave(
     byPersistentAreaProcedureKind(
       "stationaryPersistentArea",
       ({ resolution, locatedEffect }) => {
+        const withoutSaveTrigger =
+          persistentAreaDamageWithoutSaveTrigger(procedure);
+        if (withoutSaveTrigger !== undefined) {
+          return markStationaryPersistentAreaDamagedWithoutSaveThisTurn(
+            state,
+            resolution.subject.actorId,
+            withoutSaveTrigger,
+            locatedEffect,
+          );
+        }
         // The active effect alone is stored back, without the save, damage
         // and hazard read from its execution.
         const {
@@ -3141,17 +3239,14 @@ function persistentAreaSourceTurnTranslationSourceTurnKey(
 }
 
 function persistentAreaConcentrationSavingThrowHole(
-  state: BattleState,
-  target: BattleCreatureState,
-  damageAmount: number,
+  base: BattleConcentrationSavingThrowHole,
   context: PersistentAreaResolutionContext,
-): BattleConcentrationSavingThrowHole | null {
-  const base = concentrationSavingThrowHole(state, target, damageAmount);
-  if (base === null || context.kind === "standalone") return base;
+): BattleConcentrationSavingThrowHole {
+  if (context.kind === "standalone") return base;
   const sourceTurn = persistentAreaSourceTurnTranslationReplaySourceTurn(
     context.replayPlan,
   );
-  const key = `battle:translatingPersistentArea-movement-concentration:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${context.occurrence.effectRef}:${context.occurrence.targetId}`;
+  const key = `battle:translatingPersistentArea-movement-concentration:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${context.occurrence.effectRef}:${context.occurrence.targetId}:${base.combatantId}`;
   return {
     ...base,
     holeId: holeId(key),

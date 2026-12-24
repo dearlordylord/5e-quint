@@ -52,6 +52,7 @@ import {
   spendActivationResource,
   spendMatchingActionResource,
   spendUnarmedStrikeActionResource,
+  spendUnlistedAction,
 } from "@dnd/shared-algebras/action-economy-algebra";
 
 import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
@@ -123,7 +124,13 @@ import {
   applyTemporaryHitPoints,
   breakBattleConcentration,
 } from "./damage-apply.ts";
-import { abilityCheckValueThatStands } from "./d20-test-rolls-that-stand.ts";
+import {
+  abilityCheckValueThatStands,
+  d20TestOutcomeThatStands,
+  isD20TestOutcome,
+  shoveConsequenceThatStands,
+  type SavingThrowConsequence,
+} from "./d20-test-rolls-that-stand.ts";
 import { abilityCheckValueAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
 
 import { attackDamageContinuationConcentrationFrame } from "./interrupt-execution.ts";
@@ -216,6 +223,9 @@ import type {
   BattleTerminalResolutionResult,
   BattleOrdinaryNeedsHolesResult,
   BattleRolledDiceFill,
+  BattleD20TestOutcome,
+  BattleShoveFailedEffect,
+  BattleShoveOutcomeValue,
   BattleShovePushOutcome,
   BattleState,
   BattleTargetSpatialFact,
@@ -242,6 +252,7 @@ import type {
   StatBlockMultiattackActionResource,
   SupportedStatBlockBonusActionStandardAction,
 } from "./battle-runtime-protocol.ts";
+import { spendHitGrantedAttack } from "./stat-block-hit-granted-attack.ts";
 import {
   ATTACK_ONLY_ACTION_RESOURCE_EXCLUDED_ACTIONS,
   ESCAPE_GRAPPLE_OUTCOME_HOLE_ID,
@@ -882,7 +893,7 @@ export function resolveShakeAwakeFromHitPointBudgetCondition(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const spent = spendTurnAction(input.state.currentTurnResources);
+  const spent = spendUnlistedAction(input.state.currentTurnResources);
   if (Result.isFailure(spent)) {
     return invalidResult(
       input.state,
@@ -958,7 +969,7 @@ export function resolveShakeAwakeFromSaveGatedAreaControl(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const spent = spendTurnAction(input.state.currentTurnResources);
+  const spent = spendUnlistedAction(input.state.currentTurnResources);
   if (Result.isFailure(spent)) {
     return invalidResult(
       input.state,
@@ -1464,7 +1475,7 @@ function resolveGrapple(
   if (Result.isFailure(admission)) {
     return invalidResult(input.state, "invalidFill", admission.failure);
   }
-  const relationshipFacts = admission.success;
+  const { savingThrow, relationshipFacts } = admission.success;
   const spent = spendUnarmedStrikeActionResource(
     input.state.currentTurnResources,
   );
@@ -1485,7 +1496,7 @@ function resolveGrapple(
     ),
     link: link.link,
     relationshipFacts,
-    outcome: fillSet.outcome.value,
+    savingThrow: d20TestOutcomeThatStands(savingThrow),
   });
   return {
     tag: "resolved",
@@ -1498,10 +1509,8 @@ export function applyGrappleSavingThrowOutcome(input: {
   readonly state: BattleState;
   readonly link: BattleGrappleLink;
   readonly relationshipFacts: readonly BattleSavingThrowRelationshipFact[];
-  readonly outcome: Extract<
-    BattleFill,
-    { readonly kind: "grappleOutcome" }
-  >["value"];
+  /** The target's saving throw as its after-roll decisions leave it. */
+  readonly savingThrow: BattleD20TestOutcome;
 }): BattleState {
   const savingThrowExtendedState = extendSavingThrowOngoingFeatures(
     input.state,
@@ -1511,7 +1520,7 @@ export function applyGrappleSavingThrowOutcome(input: {
   );
   return normalizeBattleGrapples({
     ...savingThrowExtendedState,
-    grapples: input.outcome.succeeded
+    grapples: input.savingThrow.succeeded
       ? savingThrowExtendedState.grapples
       : [...savingThrowExtendedState.grapples, input.link],
   });
@@ -1525,6 +1534,32 @@ export function resolveShoveWithWeaponChange(
   input: ShoveBattleResolutionInput,
 ): BattleResolutionResult {
   return resolveAttackWithWeaponChange(input, resolveShove);
+}
+
+/** Why a Shove whose saving throw stands failed is refused without its effect. */
+export const SHOVE_FAILED_EFFECT_REQUIRED_MESSAGE =
+  "A failed save against a Shove needs failedEffect: the target knocked prone or pushed away.";
+
+type StandingShoveConsequence = Exclude<
+  SavingThrowConsequence<BattleShoveFailedEffect>,
+  { readonly tag: "failureMissing" }
+>;
+
+/** What the Shove does to its target, or why its outcome is refused. */
+function admitShoveConsequence(
+  value: BattleShoveOutcomeValue,
+): Result.Result<StandingShoveConsequence, string> {
+  const consequence = shoveConsequenceThatStands(value);
+  if (consequence.tag === "failureMissing") {
+    return Result.fail(SHOVE_FAILED_EFFECT_REQUIRED_MESSAGE);
+  }
+  const pushIssue =
+    consequence.tag === "failed" && consequence.failure.kind === "pushAway"
+      ? validateShovePushDisposition(consequence.failure.disposition)
+      : null;
+  return pushIssue === null
+    ? Result.succeed(consequence)
+    : Result.fail(pushIssue);
 }
 
 function resolveShove(
@@ -1585,19 +1620,9 @@ function resolveShove(
     );
   }
   /* v8 ignore stop -- @preserve */
-  if (
-    !fillSet.outcome.value.succeeded &&
-    fillSet.outcome.value.failedEffect.kind === "pushAway"
-  ) {
-    const pushValidation = validateShovePushDisposition(
-      fillSet.outcome.value.failedEffect.disposition,
-    );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (pushValidation !== null) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(input.state, "invalidFill", pushValidation);
-    }
-    /* v8 ignore stop -- @preserve */
+  const consequence = admitShoveConsequence(fillSet.outcome.value);
+  if (Result.isFailure(consequence)) {
+    return invalidResult(input.state, "invalidFill", consequence.failure);
   }
   const admission = admitStrengthOrDexteritySaveOutcome({
     hole: shoveOutcomeHole({
@@ -1613,7 +1638,7 @@ function resolveShove(
   if (Result.isFailure(admission)) {
     return invalidResult(input.state, "invalidFill", admission.failure);
   }
-  const relationshipFacts = admission.success;
+  const { relationshipFacts } = admission.success;
   const spent = spendUnarmedStrikeActionResource(
     input.state.currentTurnResources,
   );
@@ -1632,7 +1657,7 @@ function resolveShove(
     [fillSet.targetId],
     relationshipFacts,
   );
-  const afterEffect = applyShoveOutcome({
+  const afterEffect = applyShoveConsequence({
     state: stateWithWeaponChangeAfterUnarmedStrikeOption(
       {
         ...savingThrowExtendedState,
@@ -1642,7 +1667,7 @@ function resolveShove(
       spent.success.spentResource,
     ),
     targetId: fillSet.targetId,
-    outcome: fillSet.outcome.value,
+    consequence: consequence.success,
   });
   return {
     tag: "resolved",
@@ -1650,6 +1675,23 @@ function resolveShove(
     snapshot: snapshotBattle(afterEffect.state),
     ...nonEmptyArrayProperty("shovePushes", afterEffect.shovePushes),
   };
+}
+
+/** Why an escape check's outcome that carries saving throw facts is refused. */
+export const ESCAPE_GRAPPLE_CHECK_ONLY_MESSAGE =
+  "Escaping a grapple is an ability check; its outcome gives only succeeded.";
+
+function escapeGrappleOutcomeIssue(
+  outcome: Extract<BattleFill, { readonly kind: "grappleOutcome" }>,
+): string | null {
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (outcome.holeId !== ESCAPE_GRAPPLE_OUTCOME_HOLE_ID) {
+    return "Escape Grapple outcome fill does not match the requested hole.";
+  }
+  /* v8 ignore stop -- @preserve */
+  return isD20TestOutcome(outcome.value)
+    ? ESCAPE_GRAPPLE_CHECK_ONLY_MESSAGE
+    : null;
 }
 
 export function resolveEscapeGrapple(
@@ -1689,16 +1731,10 @@ export function resolveEscapeGrapple(
   if (fillSet.outcome === undefined) {
     return needsHolesResult(input.state, input.subject, [check.hole]);
   }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (fillSet.outcome.holeId !== ESCAPE_GRAPPLE_OUTCOME_HOLE_ID) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Escape Grapple outcome fill does not match the requested hole.",
-    );
+  const outcomeIssue = escapeGrappleOutcomeIssue(fillSet.outcome);
+  if (outcomeIssue !== null) {
+    return invalidResult(input.state, "invalidFill", outcomeIssue);
   }
-  /* v8 ignore stop -- @preserve */
   const spent = spendEscapeGrappleActionResource(
     input.state.currentTurnResources,
     input.subject.actorId,
@@ -2016,21 +2052,18 @@ function validateShovePushDisposition(
 }
 /* v8 ignore stop -- @preserve */
 
-function applyShoveOutcome(input: {
+function applyShoveConsequence(input: {
   readonly state: BattleState;
   readonly targetId: CombatantId;
-  readonly outcome: Extract<
-    BattleFill,
-    { readonly kind: "shoveOutcome" }
-  >["value"];
+  readonly consequence: StandingShoveConsequence;
 }): {
   readonly state: BattleState;
   readonly shovePushes: readonly BattleShovePushOutcome[];
 } {
-  if (input.outcome.succeeded) {
+  if (input.consequence.tag === "succeeded") {
     return { state: input.state, shovePushes: [] };
   }
-  return Match.value(input.outcome.failedEffect).pipe(
+  return Match.value(input.consequence.failure).pipe(
     Match.when({ kind: "prone" }, () => {
       const target = input.state.combatants.get(input.targetId);
       /* v8 ignore start -- @preserve -- Defensive internal guard: Shove target admission and outcome validation preserve the selected combatant through effect application. */
@@ -2722,15 +2755,36 @@ export function openClassFeatureExtraAttackResource(input: {
 
 /**
  * Spends the attack for its subject and leaves the weapon change an Attack
- * action attack allows after it.
+ * action attack allows after it. An attack an earlier hit granted against this
+ * target costs no action and is no Attack action attack.
  */
 export function spendAttackActionForSubject(
   state: BattleState,
   subject: BattleAttackHostSubject,
   attack: BoundSupportedAttackActionOption,
   timing: { readonly kind: "acceptedAttack" | "attackPreventedBeforeRoll" },
+  targetId?: CombatantId,
 ): BattleTerminalResolutionResult {
-  const spent = spendAttackAction(state, subject.actorId, attack, timing);
+  const { actorId } = subject;
+  const afterGrantedAttack = spendHitGrantedAttack(
+    state.currentTurnResources,
+    actorId,
+    attack,
+    targetId,
+  );
+  if (afterGrantedAttack !== null) {
+    return resolveSpentAttackAction(
+      spendStatBlockAttackResources({
+        state: { ...state, currentTurnResources: afterGrantedAttack },
+        actorId,
+        attack,
+      }),
+      actorId,
+      attack,
+      timing,
+    );
+  }
+  const spent = spendAttackAction(state, actorId, attack, timing);
   return spent.tag === "resolved"
     ? resolvedResult(
         stateWithWeaponChangeAfterAttackAllowance(spent.state, subject),

@@ -28,6 +28,7 @@ import {
 } from "../../unit-profile-admission-spell-record.test-support.ts";
 import type { CharacterSpellAdmissionActor } from "./profile.ts";
 import type { SpellMechanicsAdmissionSource } from "./spell-mechanics-admission.ts";
+import { admitRegisteredSpellProcedureMechanics } from "./admission-registry.ts";
 import { selfTeleportProfile } from "./self-teleport.ts";
 import { targetingSaveInterdictionProfile } from "./targeting-save-interdiction.ts";
 import { temporaryAbilityCheckRollModeProfile } from "./temporary-ability-check-roll-mode.ts";
@@ -235,6 +236,17 @@ describe("SR-04G-B4 static spell procedure admission", () => {
         mechanicsSource(sourceFor("sanctuary")),
       ),
     ).toEqual({ tag: "notRepresented" });
+  });
+
+  test("leaves Dimension Door, a Magic action to a point at range, without a battle procedure", () => {
+    expect(
+      admitRegisteredSpellProcedureMechanics(
+        mechanicsSource(sourceFor("dimension_door")),
+      ),
+    ).toEqual({
+      tag: "notBattleOwned",
+      reason: { kind: "noMatchingBattleProcedure" },
+    });
   });
 
   test("keeps static facts and evidence invariant under authored renaming", () => {

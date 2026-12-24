@@ -8,6 +8,7 @@ import {
   battleProcedureExecutionRef,
   battleStatBlockExecutionScopeRef,
   combatantId,
+  type BattleHole,
   type BattleSpellSavingThrowOutcomeHole,
 } from "@dnd/battle-runtime";
 import { NonNegativeInteger } from "@dnd/shared/types";
@@ -46,7 +47,7 @@ const saveHole = {
   targetAutomaticFailures: [],
 } as const satisfies BattleSpellSavingThrowOutcomeHole;
 
-function guidanceFor(hole: BattleSpellSavingThrowOutcomeHole) {
+function guidanceFor(hole: BattleHole) {
   const [guidance] = battleInputGuidance(hole);
   if (guidance === undefined) throw new Error("Expected save guidance.");
   return guidance;
@@ -109,6 +110,38 @@ describe("Saving throw cover guidance", () => {
     ).toContain(instruction);
   });
 
+  it("tells the table how the save a ward asks for is rolled", () => {
+    const wardHole = {
+      kind: "targetingSaveInterdictionOutcome",
+      holeId: holeId("synthetic-ward-save"),
+      holeInstanceKey: holeInstanceKey("synthetic-ward-save-instance"),
+      label: "Synthetic ward save",
+      sourceProcedureRef: saveHole.sourceProcedureRef,
+      triggeringProcedureRef: saveHole.sourceProcedureRef,
+      sourceCombatantId: actorId,
+      wardedCombatantId: actorId,
+      triggeringCombatantId: combatantId(targetId),
+      triggeringTargetEventId: holeId("synthetic-ward-target"),
+      ability: "wis",
+      dc: { kind: "fixed", dc: 13 },
+      choices: [],
+      replacementTargetKind: "nonAttack",
+    } as const satisfies BattleHole;
+    const advantage =
+      "The creature in triggeringCombatantId makes this saving throw with the advantage roll mode.";
+    const automaticSuccess =
+      "The creature in triggeringCombatantId succeeds on this saving throw without rolling. Give succeeded true and withoutRoll true, with no d20TestRoll.";
+    const ordinary = guidanceFor(wardHole).instructions;
+    expect(ordinary).not.toContain(advantage);
+    expect(ordinary).not.toContain(automaticSuccess);
+    expect(
+      guidanceFor({ ...wardHole, rollMode: "advantage" }).instructions,
+    ).toContain(advantage);
+    expect(
+      guidanceFor({ ...wardHole, automaticSuccess: true }).instructions,
+    ).toContain(automaticSuccess);
+  });
+
   it("keeps staged automatic-success targets in the area, and those the spell itself exempts without an outcome", () => {
     const { instructions } = guidanceFor({
       ...saveHole,
@@ -119,6 +152,63 @@ describe("Saving throw cover guidance", () => {
     expect(instructions).toContain(
       "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds. If it does not sleep or has Immunity to the Exhaustion condition, omit it from outcomes. Otherwise give its outcome succeeded true and withoutRoll true, with no d20TestRoll.",
     );
+  });
+
+  it("tells the table how to answer for an elf an attack's hit doesn't affect", () => {
+    const instruction =
+      "This effect doesn't affect an elf. If the table rules the target is an elf, make no saving throw and submit an empty outcomes list.";
+    const { sourceProcedureRef, outcomeTargeting, areaChoices, ...facts } =
+      saveHole;
+    void outcomeTargeting;
+    void areaChoices;
+    const hitSave = {
+      ...facts,
+      ability: "con",
+      targetIds: [combatantId(targetId)],
+    } as const;
+    const source = { sourceProcedureRef, sourceCombatantId: actorId };
+    const { fillSchema, instructions } = guidanceFor({
+      ...hitSave,
+      statBlockAttackHitSave: { ...source, elvesAreUnaffected: true },
+    });
+
+    expect(instructions).toContain(instruction);
+    expect(
+      createDraft2020JsonSchemaValidator().getValidator(
+        requireJsonSchema(fillSchema, "Saving throw fill"),
+      )({
+        kind: "savingThrowOutcome",
+        holeId: saveHole.holeId,
+        value: { outcomes: [] },
+      }).valid,
+    ).toBe(true);
+    expect(
+      guidanceFor({ ...hitSave, statBlockAttackHitSave: source }).instructions,
+    ).not.toContain(instruction);
+  });
+
+  it("asks whether a failed roll failed by 5 or more where it matters", () => {
+    const instruction = expect.stringContaining("set failedByFiveOrMore");
+    const { sourceProcedureRef, outcomeTargeting, areaChoices, ...facts } =
+      saveHole;
+    void outcomeTargeting;
+    void areaChoices;
+    const hitSave = {
+      ...facts,
+      ability: "con",
+      targetIds: [combatantId(targetId)],
+    } as const;
+    const source = { sourceProcedureRef, sourceCombatantId: actorId };
+
+    expect(
+      guidanceFor({
+        ...hitSave,
+        statBlockAttackHitSave: { ...source, failureByFiveOrMoreIsWorse: true },
+      }).instructions,
+    ).toContainEqual(instruction);
+    expect(
+      guidanceFor({ ...hitSave, statBlockAttackHitSave: source }).instructions,
+    ).not.toContainEqual(instruction);
   });
 
   it("tells the table a target that fails without rolling has no roll", () => {

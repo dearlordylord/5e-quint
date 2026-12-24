@@ -24,11 +24,24 @@
     },
     "actions": [
       {
-        "description": "The golem makes two attacks, using Slam or Force Bolt in any combination.",
-        "kind": "textOnly",
-        "name": "Multiattack",
+        "kind": "executable",
+        "procedure": {
+          "dispatches": [
+            {
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "procedureOrdinals": [
+                2,
+                3
+              ]
+            }
+          ],
+          "kind": "multiattack",
+          "name": "Multiattack"
+        },
         "procedureOrdinal": 1,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }
@@ -79,11 +92,36 @@
         }
       },
       {
-        "description": "Ranged Attack Roll: +9, range 120 ft. Hit: 22 (4d10) Force damage.",
-        "kind": "textOnly",
-        "name": "Force Bolt",
+        "kind": "executable",
+        "procedure": {
+          "attackAbility": "con",
+          "attackBonus": {
+            "kind": "literal",
+            "value": 9
+          },
+          "attackType": "ranged",
+          "kind": "attack_roll",
+          "name": "Force Bolt",
+          "onHit": [
+            {
+              "amount": {
+                "expr": {
+                  "dice": 4,
+                  "dieSize": 10
+                },
+                "kind": "fixed",
+                "static": 22
+              },
+              "damageType": "force",
+              "kind": "damage"
+            }
+          ],
+          "rangeFeet": {
+            "long": 120,
+            "normal": 120
+          }
+        },
         "procedureOrdinal": 3,
-        "reason": "unsupported_action_shape",
         "resourceRefs": {
           "kind": "none"
         }

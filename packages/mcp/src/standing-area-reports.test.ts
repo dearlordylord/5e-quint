@@ -1,0 +1,593 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { combatantId, type BattleRuntimeSession } from "@dnd/battle-runtime";
+import { Result, Schema } from "effect";
+import { describe, expect, it } from "vitest";
+import { spellBattle } from "../../battle-runtime/src/unit-profile-admission-spell-battle.test-support.ts";
+import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
+import { POINT_IN_PLAIN_VIEW } from "../../battle-runtime/src/unit-profile-admission.test-support.ts";
+import { createMcpApplicationServices } from "./composition-root.ts";
+import { decodePrincipalId } from "./play-session-access.ts";
+import { PlaySessionIdSchema } from "./play-session.ts";
+import { createDndMcpProtocolServer } from "./protocol-server.ts";
+import { openSqlitePlaySessionRepository } from "./recoverable-play-session.ts";
+
+const SURFACES = ["regular", "chatgpt"] as const;
+type Surface = (typeof SURFACES)[number];
+type Json = Readonly<Record<string, unknown>>;
+
+const SAVING_HOST = {
+  tag: "authenticated",
+  principalId: Result.getOrThrow(decodePrincipalId("principal:areas")),
+} as const;
+
+const LOCAL_HOST = { tag: "localProcess" } as const;
+
+const HoleSchema = Schema.Struct({
+  kind: Schema.String,
+  holeId: Schema.String,
+});
+const OfferSchema = Schema.Struct({
+  label: Schema.String,
+  summary: Schema.String,
+  subject: Schema.optionalKey(Schema.Record(Schema.String, Schema.Unknown)),
+  initialHoles: Schema.optionalKey(Schema.Array(HoleSchema)),
+  readyCalls: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        tool: Schema.String,
+        arguments: Schema.Struct({ actKey: Schema.String }),
+      }),
+    ),
+  ),
+});
+type Offer = typeof OfferSchema.Type;
+const BattleSchema = Schema.Struct({
+  frontier: Schema.Struct({
+    acts: Schema.optionalKey(Schema.Array(OfferSchema)),
+    holes: Schema.optionalKey(Schema.Array(HoleSchema)),
+  }),
+  checkpoint: Schema.Struct({
+    combatants: Schema.Array(
+      Schema.Struct({ combatantId: Schema.String, hp: Schema.Number }),
+    ),
+  }),
+});
+// Only the ChatGPT surface adds `chatGptBattleOperations`, and with it what its
+// host acts on.
+const PlayedSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      envelope: BattleSchema,
+      result: Schema.optionalKey(Schema.Struct({ tag: Schema.String })),
+    }),
+  }),
+  chatGptBattleOperations: Schema.optionalKey(
+    Schema.Struct({ acts: Schema.optionalKey(Schema.Array(OfferSchema)) }),
+  ),
+});
+const ToolResultSchema = Schema.Struct({
+  isError: Schema.optionalKey(Schema.Boolean),
+  content: Schema.Tuple([Schema.Struct({ text: Schema.String })]),
+});
+
+/** A server that saves its sessions there, or one that keeps them in memory. */
+async function connect(surface: Surface, databasePath: string | null) {
+  const services = createMcpApplicationServices();
+  const [clientTransport, serverTransport] =
+    InMemoryTransport.createLinkedPair();
+  const repository =
+    databasePath === null
+      ? undefined
+      : Result.getOrThrow(
+          openSqlitePlaySessionRepository(databasePath, services),
+        );
+  const host =
+    repository === undefined
+      ? createDndMcpProtocolServer(services, undefined, {
+          toolSurface: surface,
+          requestIdentity: LOCAL_HOST,
+        })
+      : createDndMcpProtocolServer(services, undefined, {
+          toolSurface: surface,
+          requestIdentity: SAVING_HOST,
+          playSessionRepository: repository,
+        });
+  const client = new Client({ name: "standing-areas", version: "0.1.0" });
+  await host.server.connect(serverTransport);
+  await client.connect(clientTransport);
+  return {
+    client,
+    playSessions: host.playSessions,
+    close: async () => {
+      await client.close();
+      await host.server.close();
+      repository?.close();
+    },
+  };
+}
+
+/** A host that plays one battle through an MCP client. */
+class Table {
+  readonly #surface: Surface;
+  readonly #databasePath: string | null;
+  #live: Awaited<ReturnType<typeof connect>>;
+  #playSessionId = "";
+
+  private constructor(
+    surface: Surface,
+    databasePath: string | null,
+    live: Awaited<ReturnType<typeof connect>>,
+  ) {
+    this.#surface = surface;
+    this.#databasePath = databasePath;
+    this.#live = live;
+  }
+
+  static async #open(
+    surface: Surface,
+    databasePath: string | null,
+    game: (table: Table) => Promise<void>,
+  ): Promise<void> {
+    const table = new Table(
+      surface,
+      databasePath,
+      await connect(surface, databasePath),
+    );
+    try {
+      const { json } = await table.call("create_play_session", {});
+      table.#playSessionId = Schema.decodeUnknownSync(
+        Schema.Struct({ playSessionId: PlaySessionIdSchema }),
+      )(json).playSessionId;
+      await game(table);
+    } finally {
+      await table.#live.close();
+    }
+  }
+
+  /** A saved game of these monsters, in this Initiative order. */
+  static async withMonsters(
+    surface: Surface,
+    monsters: readonly (readonly [combatantId: string, statBlockId: string])[],
+    game: (table: Table) => Promise<void>,
+  ): Promise<void> {
+    const directory = await mkdtemp(join(tmpdir(), "standing-areas-"));
+    try {
+      await Table.#open(
+        surface,
+        join(directory, "play.sqlite"),
+        async (table) => {
+          await table.#played("start_battle", {
+            battleId: "standing-areas",
+            initiativeMode: "direct",
+            companionAdmissions: [],
+            initialCombatants: monsters.map(([id, statBlockId], index) => ({
+              kind: "statBlock",
+              ammunitionStocks: [],
+              statBlockId,
+              combatantId: id,
+              initiative: 20 - index,
+              admissionSource: { kind: "encounterParticipant" },
+            })),
+          });
+          await game(table);
+        },
+      );
+    } finally {
+      await rm(directory, { force: true, recursive: true });
+    }
+  }
+
+  /** A game that starts in this battle, which only a server in memory takes. */
+  static async withBattle(
+    surface: Surface,
+    session: BattleRuntimeSession,
+    game: (table: Table) => Promise<void>,
+  ): Promise<void> {
+    await Table.#open(surface, null, async (table) => {
+      const dealt = await table.#live.playSessions.run(
+        Schema.decodeUnknownSync(PlaySessionIdSchema)(table.#playSessionId),
+        LOCAL_HOST,
+        (root) => root.sessionStore.storeActiveBattle(session),
+      );
+      expect(Result.isSuccess(dealt)).toBe(true);
+      await game(table);
+    });
+  }
+
+  async call(name: string, args: Json) {
+    const result = Schema.decodeUnknownSync(ToolResultSchema)(
+      await this.#live.client.callTool({
+        name,
+        arguments:
+          this.#playSessionId === ""
+            ? args
+            : { playSessionId: this.#playSessionId, ...args },
+      }),
+    );
+    const [{ text }] = result.content;
+    const json: unknown = JSON.parse(text);
+    return { refused: result.isError === true, text, json };
+  }
+
+  async #played(name: string, args: Json) {
+    const { refused, text, json } = await this.call(name, args);
+    if (refused) throw new Error(`${name}: ${text}`);
+    return Schema.decodeUnknownSync(PlayedSchema)(json);
+  }
+
+  /** Closes the server and opens a new one on what it saved. */
+  async restart(): Promise<void> {
+    await this.#live.close();
+    this.#live = await connect(this.#surface, this.#databasePath);
+  }
+
+  async offers(): Promise<readonly Offer[]> {
+    const played = await this.#played("discover_battle_acts", {});
+    return (
+      played.chatGptBattleOperations?.acts ??
+      played.operation.result.envelope.frontier.acts ??
+      []
+    );
+  }
+
+  /** What the host is offered about this creature and this spell's area. */
+  async reports(spell: string, creature: string): Promise<readonly string[]> {
+    return (await this.offers())
+      .map(({ label }) => label)
+      .filter((label) => label.includes(spell) && label.includes(creature));
+  }
+
+  async offer(label: string): Promise<Offer> {
+    const offers = await this.offers();
+    const offer = offers.find((candidate) => candidate.label === label);
+    if (offer === undefined) {
+      const labels = offers.map((candidate) => candidate.label).join("; ");
+      throw new Error(`${label} isn't among ${labels}.`);
+    }
+    return offer;
+  }
+
+  /** Starts an offer as its surface does; `facts` join the regular subject. */
+  start(
+    { subject, initialHoles, readyCalls }: Offer,
+    answers: Json,
+    facts: Json = {},
+  ) {
+    const [ready] = readyCalls ?? [];
+    if (ready !== undefined) {
+      return this.call(ready.tool, ready.arguments);
+    }
+    const [hole] = initialHoles ?? [];
+    if (hole === undefined) throw new Error("The act asks for nothing.");
+    return this.call("fill_battle_hole", {
+      subject: { ...subject, ...facts },
+      fill: { ...pick(hole), value: answers[hole.kind] },
+    });
+  }
+
+  /** Answers whatever a started offer still asks, by the kind of its input. */
+  async finish(
+    offer: Offer,
+    started: Awaited<ReturnType<Table["call"]>>,
+    answers: Json,
+    facts: Json = {},
+  ): Promise<void> {
+    let step = started;
+    for (;;) {
+      const played = step.refused
+        ? undefined
+        : Schema.decodeUnknownSync(PlayedSchema)(step.json).operation.result;
+      if (played?.result?.tag === "resolved") return;
+      const [hole] = played?.envelope.frontier.holes ?? [];
+      if (played?.result?.tag !== "needsHoles" || hole === undefined) {
+        throw new Error(`${offer.label}: ${step.text}`);
+      }
+      const fill = { ...pick(hole), value: answers[hole.kind] };
+      step =
+        this.#surface === "chatgpt"
+          ? await this.call("provide_battle_input", { fill })
+          : await this.call("fill_battle_hole", {
+              subject: { ...offer.subject, ...facts },
+              fill,
+            });
+    }
+  }
+
+  async act(label: string, answers: Json, facts: Json = {}): Promise<void> {
+    const offer = await this.offer(label);
+    const started = await this.start(offer, answers, facts);
+    await this.finish(offer, started, answers, facts);
+  }
+
+  async endTurn(actorId: string): Promise<void> {
+    if (this.#surface === "chatgpt") {
+      const [ready] = (await this.offer("End Turn")).readyCalls ?? [];
+      await this.#played("end_turn", { ...ready?.arguments });
+      return;
+    }
+    await this.#played("end_turn", { actorId });
+  }
+
+  async hp(id: string): Promise<number | undefined> {
+    const { envelope } = (await this.#played("discover_battle_acts", {}))
+      .operation.result;
+    return envelope.checkpoint.combatants.find(
+      ({ combatantId: candidate }) => candidate === id,
+    )?.hp;
+  }
+}
+
+function pick({ kind, holeId }: typeof HoleSchema.Type) {
+  return { kind, holeId };
+}
+
+const failsSave = (targetId: string) => ({
+  outcomes: [{ targetId, succeeded: false, withoutRoll: true }],
+});
+const rolls = (...results: readonly number[]) => [{ results }];
+const wall = (areaId: string) => ({
+  spellAreaChoice: {
+    kind: "anchoredPointOriginWallArea",
+    areaId,
+    originAnchor: { kind: "tableSelectedPoint" },
+  },
+});
+const seenSpace = (areaId: string) => ({
+  spellAreaChoice: {
+    kind: "unoccupiedSpaceOriginEmanationArea",
+    areaId,
+    casterSightFacts: POINT_IN_PLAIN_VIEW,
+  },
+});
+
+const CASTER = "unit-profile-spell-caster";
+const TARGET = "unit-profile-spell-target";
+const BYSTANDER = "bystander";
+const HERO_HP = 100;
+
+function heroCasts(spellId: string, spellLevel: 3 | 4): BattleRuntimeSession {
+  return spellBattle({
+    preparedSpells: [spellRecord(spellId)],
+    spellSlots: [{ spellLevel, count: 1 }],
+    targetHp: HERO_HP,
+    targetMaxHp: HERO_HP,
+    extraTargetIds: [combatantId(BYSTANDER)],
+    extraTargetHp: HERO_HP,
+    extraTargetMaxHp: HERO_HP,
+  });
+}
+
+describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
+  // SRD 5.2.1 "Wall of Fire"; ASSUMPTIONS.md A152. The Efreeti's is level 7: 8d8.
+  it("Wall of Fire burns as it appears, on entry and at the end of a turn, and nobody the table doesn't name", async () => {
+    const eightDice = { rolledDice: rolls(2, 2, 2, 2, 2, 2, 2, 2) };
+    await Table.withMonsters(
+      surface,
+      [
+        ["efreeti", "stat_block_efreeti"],
+        ["ogre", "stat_block_ogre"],
+        ["troll", "stat_block_troll"],
+      ],
+      async (table) => {
+        const [ogreHp, trollHp] = [
+          Number(await table.hp("ogre")),
+          await table.hp("troll"),
+        ];
+        await table.act("Wall of Fire", wall("fire"));
+        await table.restart();
+
+        // The caster's turn: the save as the wall appears, asked across a restart.
+        const burned = {
+          savingThrowOutcome: failsSave("ogre"),
+          ...eightDice,
+        };
+        const appears = await table.offer("Wall of Fire Appears on ogre");
+        const asked = await table.start(appears, burned);
+        await table.restart();
+        await table.finish(appears, asked, burned);
+        expect(await table.hp("ogre")).toBe(ogreHp - 16);
+        expect(await table.reports("Wall of Fire", "ogre")).toEqual([
+          "ogre Enters Wall of Fire",
+        ]);
+        await table.endTurn("efreeti");
+
+        // Its own turn: the entry, then the end of the turn, each once.
+        expect(await table.reports("Wall of Fire", "ogre")).toEqual([
+          "ogre Enters Wall of Fire",
+          "ogre Ends Its Turn in Wall of Fire",
+        ]);
+        const entry = await table.offer("ogre Enters Wall of Fire");
+        await table.act("ogre Enters Wall of Fire", eightDice);
+        await table.restart();
+        expect(await table.hp("ogre")).toBe(ogreHp - 32);
+        const again = await table.start(entry, eightDice);
+        expect(again.refused).toBe(true);
+        expect(again.text).toContain(
+          surface === "chatgpt"
+            ? "BATTLE_ACT_KEY_NOT_AVAILABLE"
+            : "BATTLE_FILL_HOLE_MISMATCH",
+        );
+        expect(await table.reports("Wall of Fire", "ogre")).toEqual([
+          "ogre Ends Its Turn in Wall of Fire",
+        ]);
+        await table.act("ogre Ends Its Turn in Wall of Fire", eightDice);
+        expect(await table.hp("ogre")).toBe(ogreHp - 48);
+        expect(await table.reports("Wall of Fire", "ogre")).toEqual([]);
+        await table.endTurn("ogre");
+
+        // The troll's turn: it pushes the ogre back in, and stays out itself.
+        await table.act("ogre Enters Wall of Fire", eightDice);
+        expect(await table.hp("ogre")).toBe(ogreHp - 64);
+        await table.endTurn("troll");
+        expect(await table.hp("troll")).toBe(trollHp);
+      },
+    );
+  });
+
+  it("tells the host which moment and which creature each report is about", async () => {
+    await Table.withMonsters(
+      surface,
+      [
+        ["efreeti", "stat_block_efreeti"],
+        ["ogre", "stat_block_ogre"],
+      ],
+      async (table) => {
+        await table.act("Wall of Fire", wall("fire"));
+        const casting = await table.offers();
+        await table.endTurn("efreeti");
+        const summaries = [...casting, ...(await table.offers())]
+          .filter(({ label }) => /ogre.*Wall|Wall.*ogre/.test(label))
+          .map(({ summary }) => summary);
+        expect([...new Set(summaries)]).toEqual([
+          "Report that ogre was in Wall of Fire (fire) itself when it appeared this turn.",
+          "Report that ogre entered Wall of Fire (fire) itself for the first time this turn, by its own move or another's.",
+          "Report, before ending the turn, that ogre ends it in Wall of Fire (fire) itself or within 10 feet of its damaging side.",
+        ]);
+      },
+    );
+  });
+
+  // SRD 5.2.1 "Guardian of Faith"; ASSUMPTIONS.md A146.
+  it("Guardian of Faith hurts an enemy that enters or starts its turn, once a turn, until it has dealt 60", async () => {
+    await Table.withBattle(
+      surface,
+      heroCasts("guardian_of_faith", 4),
+      async (table) => {
+        const fails = { savingThrowOutcome: failsSave(TARGET) };
+        await table.act("Guardian of Faith", seenSpace("guardian"));
+        expect(await table.reports("Guardian of Faith", CASTER)).toEqual([]);
+        await table.act(`${TARGET} Enters Guardian of Faith`, fails);
+        expect(await table.hp(TARGET)).toBe(HERO_HP - 20);
+        expect(await table.reports("Guardian of Faith", TARGET)).toEqual([]);
+        await table.endTurn(CASTER);
+
+        await table.act(
+          `${TARGET} Starts Its Turn in Guardian of Faith`,
+          fails,
+        );
+        expect(await table.hp(TARGET)).toBe(HERO_HP - 40);
+        expect(await table.reports("Guardian of Faith", TARGET)).toEqual([]);
+        await table.endTurn(TARGET);
+
+        await table.act(`${TARGET} Enters Guardian of Faith`, fails);
+        expect(await table.hp(TARGET)).toBe(HERO_HP - 60);
+        expect(await table.reports("Guardian of Faith", BYSTANDER)).toEqual([]);
+        expect(await table.hp(BYSTANDER)).toBe(HERO_HP);
+      },
+    );
+  });
+
+  // SRD 5.2.1 "Conjure Animals"; ASSUMPTIONS.md A150.
+  it("Conjure Animals hurts a creature its pack comes near, once the pack has moved", async () => {
+    await Table.withBattle(
+      surface,
+      heroCasts("conjure_animals", 3),
+      async (table) => {
+        const near = `Conjure Animals Moves onto ${TARGET}`;
+        await table.act("Conjure Animals", seenSpace("pack"));
+        expect(await table.reports("Conjure Animals", TARGET)).toEqual([
+          `${TARGET} Enters Conjure Animals`,
+        ]);
+        await table.act("Move", {
+          movement: {
+            speedKind: "walk",
+            path: [
+              {
+                distanceFeet: 5,
+                activity: "ordinary",
+                difficultTerrain: "none",
+                movesCloserThroughDirectionalArea: false,
+                draggedGrappledTargetIds: [],
+              },
+            ],
+            provokedOpportunityAttacks: [],
+          },
+        });
+        await table.act("Move Conjure Animals", {
+          movableZoneRepositionMovement: {
+            moveFeet: 30,
+            casterSightFacts: POINT_IN_PLAIN_VIEW,
+          },
+        });
+        await table.act(near, {
+          savingThrowOutcome: failsSave(TARGET),
+          rolledDice: rolls(5, 5, 5),
+        });
+        expect(await table.hp(TARGET)).toBe(HERO_HP - 15);
+        expect(await table.reports("Conjure Animals", TARGET)).toEqual([]);
+        expect(await table.hp(BYSTANDER)).toBe(HERO_HP);
+      },
+    );
+  });
+
+  // SRD 5.2.1 "Wind Wall"; ASSUMPTIONS.md A155.
+  it("Wind Wall hurts a creature only as it appears", async () => {
+    await Table.withBattle(
+      surface,
+      heroCasts("wind_wall", 3),
+      async (table) => {
+        await table.act("Wind Wall", wall("wind"));
+        await table.act(`Wind Wall Appears on ${TARGET}`, {
+          savingThrowOutcome: failsSave(TARGET),
+          rolledDice: rolls(3, 3, 3, 3),
+        });
+        expect(await table.hp(TARGET)).toBe(HERO_HP - 12);
+        expect(await table.reports("Wind Wall", TARGET)).toEqual([]);
+        expect(await table.reports("Wind Wall", BYSTANDER)).toEqual([
+          `Wind Wall Appears on ${BYSTANDER}`,
+        ]);
+        await table.endTurn(CASTER);
+        expect(await table.reports("Wind Wall", BYSTANDER)).toEqual([]);
+        expect(await table.hp(BYSTANDER)).toBe(HERO_HP);
+      },
+    );
+  });
+});
+
+// ASSUMPTIONS.md A107.
+it("asks a regular host whether another casting of the spell holds the creature too", async () => {
+  await Table.withMonsters(
+    "regular",
+    [
+      ["first", "stat_block_efreeti"],
+      ["second", "stat_block_efreeti"],
+      ["ogre", "stat_block_ogre"],
+    ],
+    async (table) => {
+      const ogreHp = Number(await table.hp("ogre"));
+      for (const caster of ["first", "second"]) {
+        await table.act("Wall of Fire", wall(`${caster}-fire`));
+        await table.endTurn(caster);
+      }
+      const [first, second] = (await table.offers()).filter(
+        ({ label }) => label === "ogre Enters Wall of Fire",
+      );
+      const { effectRef } = Schema.decodeUnknownSync(
+        Schema.Struct({
+          areaMembershipTrigger: Schema.Struct({
+            areaId: Schema.Literal("second-fire"),
+            effectRef: Schema.String,
+          }),
+        }),
+      )(second?.subject).areaMembershipTrigger;
+      if (first === undefined) throw new Error("Expected two walls' reports.");
+      const answers = { rolledDice: rolls(2, 2, 2, 2, 2, 2, 2, 2) };
+      const unanswered = await table.start(first, answers);
+      expect(unanswered.text).toContain("supply sameSpellAreaMembership");
+      const facts = {
+        sameSpellAreaMembership: [{ effectRef, holdsSaver: false }],
+      };
+      await table.finish(
+        first,
+        await table.start(first, answers, facts),
+        answers,
+        facts,
+      );
+      expect(await table.hp("ogre")).toBe(ogreHp - 16);
+    },
+  );
+});

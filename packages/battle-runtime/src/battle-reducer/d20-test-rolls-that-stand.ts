@@ -13,9 +13,14 @@ import type {
   BattleD20TestRoll,
   BattleD20TestOutcome,
   BattleFill,
+  BattleGrappleOutcomeValue,
   BattleRolledOutcomeAddedDieDecision,
   BattleRolledOutcomeD20TestRerollDecision,
   BattleSavingThrowOutcome,
+  BattleShoveFailedEffect,
+  BattleShoveOutcomeValue,
+  BattleTargetingSaveInterdictionFailedOutcome,
+  BattleTargetingSaveInterdictionOutcome,
 } from "../battle-state-execution.ts";
 import {
   totalAfterAddedDie,
@@ -103,6 +108,66 @@ export function concentrationSavingThrowFillThatStands<
   T extends Extract<BattleFill, { readonly kind: "concentrationSavingThrow" }>,
 >(fill: T): T {
   return { ...fill, value: d20TestOutcomeThatStands(fill.value) };
+}
+
+/**
+ * Whether an outcome says what was rolled, or that nothing was. A grapple
+ * outcome that doesn't is a check to escape.
+ */
+export function isD20TestOutcome(
+  value: BattleGrappleOutcomeValue,
+): value is BattleD20TestOutcome {
+  return value.d20TestRoll !== undefined || value.withoutRoll === true;
+}
+
+/**
+ * What follows from a saving throw that carries what its failure does: it
+ * succeeds, or it fails with that consequence, or it stands failed and the
+ * table hasn't said what follows.
+ */
+export type SavingThrowConsequence<Failure> =
+  | { readonly tag: "succeeded" }
+  | { readonly tag: "failed"; readonly failure: Failure }
+  | { readonly tag: "failureMissing" };
+
+function savingThrowConsequenceThatStands<Failure>(
+  outcome: BattleD20TestOutcome,
+  failure: Failure | undefined,
+): SavingThrowConsequence<Failure> {
+  if (d20TestOutcomeThatStands(outcome).succeeded) return { tag: "succeeded" };
+  return failure === undefined
+    ? { tag: "failureMissing" }
+    : { tag: "failed", failure };
+}
+
+/** What a Shove's saving throw comes to, on the roll that stands. */
+export function shoveConsequenceThatStands(
+  value: BattleShoveOutcomeValue,
+): SavingThrowConsequence<BattleShoveFailedEffect> {
+  return savingThrowConsequenceThatStands(value, value.failedEffect);
+}
+
+/** What the save a ward asks for comes to, on the roll that stands. */
+export function targetingSaveInterdictionConsequenceThatStands(
+  value: BattleTargetingSaveInterdictionOutcome,
+): SavingThrowConsequence<BattleTargetingSaveInterdictionFailedOutcome> {
+  return savingThrowConsequenceThatStands(value, value.failedOutcome);
+}
+
+/** The target a ward's failed save moves the attack or spell to, if it does. */
+export function targetingSaveInterdictionNewTarget(
+  value: BattleTargetingSaveInterdictionOutcome,
+):
+  | Extract<
+      BattleTargetingSaveInterdictionFailedOutcome,
+      { readonly kind: "newTarget" }
+    >
+  | undefined {
+  const consequence = targetingSaveInterdictionConsequenceThatStands(value);
+  return consequence.tag === "failed" &&
+    consequence.failure.kind === "newTarget"
+    ? consequence.failure
+    : undefined;
 }
 
 /**

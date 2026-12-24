@@ -223,10 +223,11 @@ function redirected(
             holeId: hole.holeId,
             value:
               hole.wardedCombatantId === replacementId
-                ? { saveSucceeded: true as const }
+                ? { succeeded: true, withoutRoll: true as const }
                 : {
-                    saveSucceeded: false as const,
-                    outcome: {
+                    succeeded: false,
+                    withoutRoll: true as const,
+                    failedOutcome: {
                       kind: "newTarget" as const,
                       targetId: replacementId,
                       replacementTargetKind: hole.replacementTargetKind,

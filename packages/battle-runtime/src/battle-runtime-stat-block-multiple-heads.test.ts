@@ -69,6 +69,11 @@ import {
   statBlockCatalog,
   statBlockCreatureInit,
 } from "./battle-runtime.test-support.ts";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
+import {
+  combatantCanTakeOpportunityAttackReaction,
+  combatantCanTakeReactions,
+} from "./battle-reducer/creature-state-leaves.ts";
 import {
   castDeathWard,
   damageProtections,
@@ -456,6 +461,33 @@ describe("heads grow back at the end of its turn", () => {
     expect([livingHeads(grown), hitPoints(grown)]).toEqual([7, 124]);
   });
 
+  test("not while it burns", () => {
+    const burning = battleStateWithAllocatedEffectForTest({
+      state: takeDamage(battle("fighterFirst"), 30),
+      ownerId: hydraId,
+      effect: {
+        kind: "burning",
+        sourceProcedureRef: battleProcedureExecutionRefForTest("fire-source"),
+        sourceCombatantId: fighterId,
+        outlivesSource: true,
+        expiresAt: { kind: "untilExtinguished" },
+      },
+    });
+    const fire = requireHole(
+      endTurn({ state: burning, actorId: fighterId }),
+      "rolledDice",
+    );
+    const { state } = requireResolved(
+      endTurn({
+        state: burning,
+        actorId: fighterId,
+        fills: [damageRollFillWithGroups(fire, [[3]])],
+      }),
+    );
+    expect(headsOf(state).growthPrevented).toBe(true);
+    expect(livingHeads(afterTurnOf(state, hydraId))).toBe(4);
+  });
+
   test("a spell's Fire damage is noted", () => {
     const { state, subject } = spellAttack(fireBoltUnitId, {
       targetStatBlock: hydraStatBlock,
@@ -789,6 +821,30 @@ describe("Reactive Heads", () => {
   }
   const reactionAvailable = (state: BattleState) =>
     requireCombatant(state, hydraId).reactionAvailable;
+
+  test("a hit that denies it Reactions denies those of its heads", () => {
+    const state = start();
+    const denied = battleStateWithAllocatedEffectForTest({
+      state,
+      ownerId: hydraId,
+      effect: {
+        kind: "reactionsDenied",
+        sourceProcedureRef: battleProcedureExecutionRefForTest("blade-source"),
+        sourceCombatantId: fighterId,
+        expiresAt: { kind: "startOfTurn", combatantId: fighterId },
+      },
+    });
+    const canReact = (battleState: BattleState) => {
+      const hydra = requireCombatant(battleState, hydraId);
+      return [
+        combatantCanTakeReactions(battleState, hydra),
+        combatantCanTakeOpportunityAttackReaction(battleState, hydra),
+      ];
+    };
+    expect(canReact(state)).toEqual([true, true]);
+    expect(canReact(denied)).toEqual([false, false]);
+    expect(isOffered(movePast(denied))).toBe(false);
+  });
 
   test.each([5, 2, 1])(
     "with %i heads it makes as many Opportunity Attacks on one creature",

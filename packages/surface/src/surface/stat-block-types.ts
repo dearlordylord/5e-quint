@@ -1,3 +1,4 @@
+import type { TimeSpanUnit } from "@dnd/shared/elapsed-time";
 import type { Brand } from "effect";
 
 import type {
@@ -112,17 +113,114 @@ type StatBlockProcedureDiceExpr = {
   readonly abilityModifier?: Ability;
 };
 
+type StatBlockProcedureRolledDamageAmount = {
+  readonly kind: "fixed";
+  readonly expr: StatBlockProcedureDiceExpr;
+  readonly static?: PositiveInteger;
+};
+
 type StatBlockProcedureDamageAmount =
-  | {
-      readonly kind: "fixed";
-      readonly expr: StatBlockProcedureDiceExpr;
-      readonly static?: PositiveInteger;
-    }
+  | StatBlockProcedureRolledDamageAmount
   | { readonly kind: "fixed"; readonly static: PositiveInteger };
 
 type StatBlockConditionExpiration =
+  | { readonly kind: "source_next_turn_start" }
   | { readonly kind: "source_next_turn_end" }
   | { readonly kind: "target_next_turn_end" };
+
+type StatBlockTurnConditionEffect = {
+  readonly kind: "apply_condition";
+  readonly condition: SurfaceCondition;
+  readonly expiresAt: StatBlockConditionExpiration;
+  /** "Until this poison ends, the target can't regain Hit Points." */
+  readonly preventsHitPointRegain?: true;
+};
+
+type StatBlockConditionDuration = {
+  readonly unit: TimeSpanUnit;
+  readonly amount: PositiveInteger;
+};
+
+/** A condition until the save its target repeats, and what a second failure gives. */
+type StatBlockConditionUntilRepeatedSaveEffect = {
+  readonly kind: "apply_condition_until_repeated_save";
+  readonly condition: SurfaceCondition;
+  readonly repeatsSaveAt: { readonly kind: "target_next_turn_end" };
+  /** The second failure's condition replaces the first one's. */
+  readonly onSecondFailure: {
+    readonly condition: SurfaceCondition;
+    readonly duration: StatBlockConditionDuration;
+  };
+};
+
+/**
+ * A condition the target saves against at the end of each of its turns, and
+ * what it does meanwhile. The duration is when the target "succeeds
+ * automatically".
+ */
+type StatBlockConditionUntilEndTurnSaveEffect = {
+  readonly kind: "apply_condition_until_end_turn_save";
+  readonly condition: SurfaceCondition;
+  readonly repeatsSaveAt: { readonly kind: "target_each_turn_end" };
+  readonly duration: StatBlockConditionDuration;
+  readonly whileAffected: {
+    readonly preventsHitPointRegain: true;
+    readonly turnStartDamage: {
+      readonly damageType: DamageType;
+      readonly amount: StatBlockProcedureRolledDamageAmount;
+    };
+  };
+};
+
+/**
+ * An infernal wound, which only a creature that "doesn't already have" one
+ * receives. Its target loses Hit Points, which isn't damage, until the wound
+ * closes.
+ */
+type StatBlockReceiveWoundEffect = {
+  readonly kind: "receive_wound";
+  readonly wound: "infernal";
+  readonly onePerCreature: true;
+  readonly duration: StatBlockConditionDuration;
+  readonly turnStartHitPointLoss: StatBlockProcedureRolledDamageAmount;
+  readonly closesOnSpellHealing: true;
+  /** "Takes an action to stanch the wound, doing so by succeeding on a [...] check." */
+  readonly stanch: {
+    readonly cost: "action";
+    readonly actor: "target_or_creature_within_5_feet";
+    readonly ability: "wis";
+    readonly skill: "medicine";
+    readonly dc: PositiveInteger;
+  };
+};
+
+/**
+ * A condition the target saves against each time a span of time has passed.
+ * While it lasts, each later failed save lowers the target's Hit Point maximum,
+ * and a Long Rest doesn't restore that maximum.
+ */
+type StatBlockConditionUntilTimedSaveEffect = {
+  readonly kind: "apply_condition_until_timed_save";
+  readonly condition: SurfaceCondition;
+  readonly repeatsSaveEvery: StatBlockConditionDuration;
+  readonly whileAffected: {
+    readonly longRestKeepsHitPointMaximumReduced: true;
+  };
+  readonly onSubsequentFailure: {
+    readonly hitPointMaximumDecrease: StatBlockProcedureRolledDamageAmount;
+  };
+};
+
+/** A condition for a time, and another that the target has while it lasts. */
+type StatBlockConditionForDurationEffect = {
+  readonly kind: "apply_condition_for_duration";
+  readonly condition: SurfaceCondition;
+  readonly duration: StatBlockConditionDuration;
+  readonly whileAffected: {
+    readonly condition: SurfaceCondition;
+    readonly endsEarlyOn: "any_damage";
+  };
+};
 
 type StatBlockProcedureApplyConditionEffect =
   | {
@@ -141,11 +239,31 @@ type StatBlockProcedureApplyConditionEffect =
         | "spell_duration"
         | "until_long_rest_or_greater_restoration";
     }
+  | StatBlockTurnConditionEffect;
+
+/** When a hit deals its damage's alternative amount. */
+type StatBlockAlternativeDamageCondition =
+  | { readonly kind: "source_is_bloodied" }
+  | { readonly kind: "target_is_bloodied" }
+  | { readonly kind: "target_is_grappled_by_source" }
   | {
-      readonly kind: "apply_condition";
-      readonly condition: SurfaceCondition;
-      readonly expiresAt: StatBlockConditionExpiration;
+      readonly kind: "source_moved_straight_toward_target";
+      readonly minimumMovementFeet: PositiveInteger;
     };
+
+/**
+ * What an attached monster can still attack: the stirge "can't make Proboscis
+ * attacks", the cloaker "can't make Attach attacks against other targets", and
+ * the darkmantle "can attack only the target but has Advantage on its attack
+ * rolls".
+ */
+export const STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS = [
+  "cannot_repeat_this_attack",
+  "repeats_this_attack_only_against_target",
+  "attacks_only_target_with_advantage",
+] as const;
+export type StatBlockAttachedSourceAttackLimit =
+  (typeof STAT_BLOCK_ATTACHED_SOURCE_ATTACK_LIMITS)[number];
 
 type StatBlockProcedureEffect =
   | StatBlockProcedureApplyConditionEffect
@@ -153,6 +271,26 @@ type StatBlockProcedureEffect =
       readonly kind: "damage";
       readonly damageType: DamageType;
       readonly amount: StatBlockProcedureDamageAmount;
+      /** "Being underwater doesn't grant Resistance to this Fire damage." */
+      readonly resistanceNotGrantedBy?: "being_underwater";
+    }
+  /** "7 (2d6) damage of the type chosen for the Draconic Origin trait." */
+  | {
+      readonly kind: "damage_of_chosen_resistance_type";
+      readonly amount: StatBlockProcedureDamageAmount;
+    }
+  /**
+   * "5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is
+   * Bloodied": the alternative amount replaces the printed one.
+   */
+  | {
+      readonly kind: "damage_with_alternative";
+      readonly damageType: DamageType;
+      readonly amount: StatBlockProcedureDamageAmount;
+      readonly alternative: {
+        readonly when: StatBlockAlternativeDamageCondition;
+        readonly amount: StatBlockProcedureDamageAmount;
+      };
     }
   | {
       readonly kind: "conditional_bonus_damage";
@@ -173,8 +311,215 @@ type StatBlockProcedureEffect =
   /**
    * "If the target is a creature, its Hit Point maximum decreases by an
    * amount equal to the damage taken" (a Life Drain): after the hit's damage.
+   * With a `damageType`, only that damage counts: "[...] equal to the Acid
+   * damage taken."
    */
-  | { readonly kind: "decrease_hit_point_maximum_by_damage_taken" };
+  | {
+      readonly kind: "decrease_hit_point_maximum_by_damage_taken";
+      readonly damageType?: DamageType;
+    }
+  /**
+   * "If the target is a Large or smaller creature and the elk moved 20+ feet
+   * straight toward it immediately before the hit, the target takes an extra
+   * 3 (1d6) Bludgeoning damage and has the Prone condition." The Allosaurus's
+   * Claws add ", and the allosaurus can make one Bite attack against it".
+   */
+  | {
+      readonly kind: "straight_movement_rider";
+      readonly minimumMovementFeet: PositiveInteger;
+      readonly maxCreatureSize: Size;
+      readonly condition: SurfaceCondition;
+      readonly extraDamage?: {
+        readonly damageType: DamageType;
+        readonly amount: StatBlockProcedureDamageAmount;
+      };
+      /** The attack the attacker can then make against the target. */
+      readonly grantedAttackProcedureOrdinal?: StatBlockProcedureOrdinal;
+    }
+  /**
+   * "If the target is a Large or smaller creature, it has the Grappled
+   * condition (escape DC 15). While Grappled, the target has the Restrained
+   * condition and can't be targeted by the crocodile's Tail."
+   */
+  | {
+      readonly kind: "grapple_target";
+      readonly escapeDc: PositiveInteger;
+      readonly maxCreatureSize?: Size;
+      /**
+       * How many creatures the attack can hold at once: "from one of two
+       * claws" is 2; "from both claws", or no body parts printed, is 1.
+       */
+      readonly creatureLimit: PositiveInteger;
+      readonly conditionWhileGrappled?: SurfaceCondition;
+      /** The attack that can't target the creature this one holds. */
+      readonly barredProcedureOrdinal?: StatBlockProcedureOrdinal;
+      /** "Ability checks made to escape this grapple have Disadvantage." */
+      readonly escapeCheckRollMode?: "disadvantage";
+      /** "Until the grapple ends, the target [...] can't teleport." */
+      readonly preventsTeleportation?: true;
+      /**
+       * "The rug can give it the Grappled condition instead of dealing damage.
+       * Until the grapple ends, the target has the Blinded and Restrained
+       * conditions, is suffocating, and takes 10 (2d6 + 3) Bludgeoning damage
+       * at the start of each of its turns. While grappling the target, the rug
+       * can't take this action, the rug halves the damage it takes, and the
+       * target takes the same amount of damage."
+       */
+      readonly smothering?: {
+        readonly replacesHitDamage: "attacker_may_choose";
+        readonly sourceAttacks: "cannot_repeat_this_attack";
+        /** Besides `conditionWhileGrappled`. */
+        readonly condition: SurfaceCondition;
+        readonly suffocating: true;
+        /** Taken at the start of each of the grappled creature's turns. */
+        readonly turnStartDamage: {
+          readonly damageType: DamageType;
+          readonly amount: StatBlockProcedureRolledDamageAmount;
+        };
+        readonly halvesDamageAndTargetTakesTheSame: true;
+      };
+    }
+  /**
+   * "If the target is a Medium or smaller creature, the satyr pushes the
+   * target up to 10 feet straight away from itself."
+   */
+  | {
+      readonly kind: "forced_movement";
+      readonly direction:
+        | "straight_away_from_source"
+        | "straight_toward_source";
+      readonly distance: {
+        readonly kind: "up_to" | "exactly";
+        readonly feet: PositiveInteger;
+      };
+      readonly maxCreatureSize?: Size;
+    }
+  /**
+   * "The target has Disadvantage on the next attack roll it makes before the
+   * end of its next turn."
+   */
+  | {
+      readonly kind: "next_attack_roll_disadvantage";
+      readonly expiresAt: { readonly kind: "target_next_turn_end" };
+    }
+  /**
+   * "The next attack roll made against the target before the start of the
+   * worg's next turn has Advantage."
+   */
+  | {
+      readonly kind: "next_attack_roll_advantage";
+      readonly appliesTo: "rolls_against_target";
+      readonly expiresAt: { readonly kind: "source_next_turn_start" };
+    }
+  /**
+   * "The pirate has Advantage on the next attack roll it makes before the end
+   * of this turn."
+   */
+  | {
+      readonly kind: "next_attack_roll_advantage";
+      readonly appliesTo: "rolls_by_source";
+      readonly expiresAt: { readonly kind: "current_turn_end" };
+    }
+  /**
+   * "The target can't take Reactions until the start of the balor's next turn."
+   */
+  | {
+      readonly kind: "prevent_reactions";
+      readonly expiresAt: { readonly kind: "source_next_turn_start" };
+    }
+  /**
+   * "The target's Speed decreases by 10 feet until the end of its next turn."
+   */
+  | {
+      readonly kind: "decrease_speed";
+      readonly feet: PositiveInteger;
+      readonly expiresAt: { readonly kind: "target_next_turn_end" };
+    }
+  /**
+   * "If the target is a creature or a flammable object, it starts burning"; the
+   * Magmin's Touch adds "that isn't being worn or carried" to the object, and
+   * the devils' Hurl Flame names no creature.
+   */
+  | {
+      readonly kind: "start_burning";
+      readonly creaturesAreUnaffected?: true;
+      readonly flammableObjects: "any" | "not_worn_or_carried";
+    }
+  /**
+   * "The stirge attaches to the target", with what that does until it
+   * detaches. The Cloaker's Attach and the Darkmantle's Crush attach too.
+   */
+  | {
+      readonly kind: "attach_to_target";
+      readonly maxCreatureSize?: Size;
+      readonly whileAttached: {
+        readonly sourceAttacks: StatBlockAttachedSourceAttackLimit;
+        readonly targetCondition?: SurfaceCondition;
+        /** Taken at the start of each of the attached monster's turns. */
+        readonly turnStartDamage?: {
+          readonly damageType: DamageType;
+          readonly amount: StatBlockProcedureRolledDamageAmount;
+        };
+        readonly halvesDamageAndTargetTakesTheSame?: true;
+        readonly coversTarget?: {
+          readonly when: "attack_roll_had_advantage";
+          readonly maxCreatureSize: Size;
+          readonly condition: SurfaceCondition;
+          readonly suffocating: true;
+        };
+        readonly sourceMovesOnlyWithTarget?: true;
+      };
+      readonly detach: {
+        readonly sourceMovementFeet: PositiveInteger;
+        readonly action: {
+          readonly actor: "target" | "target_or_creature_within_5_feet";
+          /** Without one, the action always works. */
+          readonly check?: {
+            readonly ability: "str";
+            readonly skill: "athletics";
+            readonly dc: PositiveInteger;
+          };
+        };
+      };
+    }
+  /**
+   * "If the target is a creature that isn't an Undead or elf, it is subjected
+   * to the following effect. Constitution Saving Throw: DC 10. Failure: The
+   * target has the Paralyzed condition until the end of its next turn."
+   */
+  | {
+      readonly kind: "target_saving_throw";
+      readonly ability: Ability;
+      readonly dc: PositiveInteger;
+      readonly unaffectedCreatureTypes?: ReadonlyNonEmptyArray<CreatureType>;
+      /** Elf is a species, which no creature type tells. */
+      readonly elvesAreUnaffected?: true;
+      readonly onFail:
+        | StatBlockTurnConditionEffect
+        | StatBlockConditionUntilRepeatedSaveEffect
+        | StatBlockConditionUntilEndTurnSaveEffect
+        | StatBlockReceiveWoundEffect
+        | StatBlockConditionUntilTimedSaveEffect;
+      /** What a failure by 5 or more gives, in place of `onFail`. */
+      readonly onFailByFiveOrMore?: StatBlockConditionForDurationEffect;
+    }
+  /**
+   * "The target has the Poisoned condition. Whenever the Poisoned target
+   * finishes a Long Rest, it is subjected to the following effect." The hit
+   * itself calls for no save; a success on the later one ends the condition.
+   */
+  | {
+      readonly kind: "apply_condition_until_long_rest_save";
+      readonly condition: SurfaceCondition;
+      readonly savesAt: { readonly kind: "target_finishes_long_rest" };
+      readonly ability: Ability;
+      readonly dc: PositiveInteger;
+      readonly onFail: {
+        readonly kind: "decrease_hit_point_maximum";
+        readonly hitPointMaximumDecrease: StatBlockProcedureRolledDamageAmount;
+        readonly lastsUntil: "condition_ends";
+      };
+    };
 
 type StatBlockSaveSuccessOutcome =
   | { readonly kind: "half_damage" }
@@ -259,12 +604,26 @@ type AuthoredMultiattackProcedure = {
   readonly perLivingHead?: true;
 };
 
+/**
+ * What a printed attack roll's parentheses can give it Advantage for: "+5 (with
+ * Advantage if the target is Grappled by the mimic)", "if the target doesn't
+ * have all its Hit Points", or "during the first round of each combat".
+ */
+export const STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES = [
+  "target_is_grappled_by_source",
+  "target_is_missing_hit_points",
+  "first_round_of_combat",
+] as const;
+type StatBlockAttackAdvantageCircumstance =
+  (typeof STAT_BLOCK_ATTACK_ADVANTAGE_CIRCUMSTANCES)[number];
+
 type AuthoredMeleeAttackRollProcedure = {
   readonly kind: "attack_roll";
   readonly name: string;
   readonly attackType: "melee";
   readonly attackAbility: Ability;
   readonly attackBonus: StatBlockProcedureSignedValue;
+  readonly advantageWhen?: StatBlockAttackAdvantageCircumstance;
   readonly reachFeet: PositiveInteger;
   readonly onHit: ReadonlyNonEmptyArray<StatBlockProcedureEffect>;
   readonly multiattackCount?: StatBlockProcedurePositiveValue;
@@ -276,6 +635,7 @@ type AuthoredRangedAttackRollProcedure = {
   readonly attackType: "ranged";
   readonly attackAbility: Ability;
   readonly attackBonus: StatBlockProcedureSignedValue;
+  readonly advantageWhen?: StatBlockAttackAdvantageCircumstance;
   readonly rangeFeet: {
     readonly normal: PositiveInteger;
     readonly long: PositiveInteger;
@@ -370,6 +730,7 @@ type AuthoredMeleeOrRangedAttackRollProcedure = {
   readonly attackType: "melee_or_ranged";
   readonly attackAbility: Ability;
   readonly attackBonus: StatBlockProcedureSignedValue;
+  readonly advantageWhen?: StatBlockAttackAdvantageCircumstance;
   readonly reachFeet: PositiveInteger;
   readonly rangeFeet: {
     readonly normal: PositiveInteger;

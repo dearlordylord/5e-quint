@@ -4192,7 +4192,10 @@ export function grappleOutcomeFill(
   return {
     kind: "grappleOutcome",
     holeId: hole.holeId,
-    value: { succeeded },
+    value:
+      hole.mode === "grappleSave"
+        ? { succeeded, withoutRoll: true }
+        : { succeeded },
     ...(selectedRelationshipFacts === undefined
       ? {}
       : { relationshipFacts: selectedRelationshipFacts }),
@@ -4242,6 +4245,7 @@ export function savingThrowOutcomeFill(
     readonly rollMode?: AttackRollMode;
     readonly rolledD20s?: TestD20RolledD20s;
     readonly withoutRoll?: true;
+    readonly failedByFiveOrMore?: boolean;
     readonly d20TestRerolls?: Extract<
       BattleFill,
       { readonly kind: "savingThrowOutcome" }
@@ -4301,6 +4305,7 @@ function d20TestSavingThrowOutcomeValue(outcome: {
   readonly rollMode?: AttackRollMode;
   readonly rolledD20s?: TestD20RolledD20s;
   readonly withoutRoll?: true;
+  readonly failedByFiveOrMore?: boolean;
   readonly d20TestRerolls?: Extract<
     BattleFill,
     { readonly kind: "savingThrowOutcome" }
@@ -4333,6 +4338,9 @@ function d20TestSavingThrowOutcomeValue(outcome: {
     targetId: outcome.targetId,
     succeeded: outcome.succeeded,
     d20TestRoll,
+    ...(outcome.failedByFiveOrMore === undefined
+      ? {}
+      : { failedByFiveOrMore: outcome.failedByFiveOrMore }),
     ...(outcome.d20TestRerolls === undefined
       ? {}
       : { d20TestRerolls: outcome.d20TestRerolls }),
@@ -5329,6 +5337,24 @@ export function statBlockRecord(): NonSwarmStatBlockRecord {
       statBlockId("stat_block_goblin_warrior"),
     ),
   );
+}
+
+/** A Goblin with the Balor's Legendary Resistance, small enough to grapple. */
+export function legendaryGoblinStatBlock(): StatBlockRecord {
+  const goblin = statBlockRecord();
+  const legendaryResistance = assertStatBlockForTest(
+    statBlockCatalog,
+    statBlockId("stat_block_balor"),
+  ).statBlock.traits?.find(
+    ({ name }) => name === "Legendary Resistance (3/Day)",
+  );
+  if (legendaryResistance === undefined) {
+    throw new Error("Expected the Balor's Legendary Resistance.");
+  }
+  return {
+    ...goblin,
+    statBlock: { ...goblin.statBlock, traits: [legendaryResistance] },
+  };
 }
 
 export function expectCasterDerivedArmorClassSourceRejectedAtStatBlockDecodeBoundary(

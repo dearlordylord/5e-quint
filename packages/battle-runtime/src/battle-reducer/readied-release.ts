@@ -120,11 +120,21 @@ export function resolveReleaseReadiedActionCommand(
     );
   }
   return resolveReadiedReleaseWithWeaponChange(input, (releaseInput) => {
-    const interruptedTurnResources = releaseInput.state.currentTurnResources;
+    const {
+      currentTurnResources: interruptedTurnResources,
+      subjectResolutionPhase: releasePhase,
+    } = releaseInput.state;
     const actionResult = resolveAction({
       state: {
         ...releaseInput.state,
         currentTurnResources: READIED_ACTION_RELEASE_RESOURCES,
+        // A Reaction that lowered the action's check is remembered with the
+        // release, and the action reads its check.
+        subjectResolutionPhase:
+          releasePhase.kind === "subjectContinuation" &&
+          sameBattleSubject(releasePhase.subject, releaseInput.subject)
+            ? { ...releasePhase, subject: heldSubject }
+            : releasePhase,
       },
       subject: heldSubject,
       fills: readiedReleaseFills(releaseInput.subject, releaseInput.fills),
@@ -137,6 +147,7 @@ export function resolveReleaseReadiedActionCommand(
     const state = {
       ...actionResult.state,
       currentTurnResources: interruptedTurnResources,
+      subjectResolutionPhase: releasePhase,
       readiedResponses,
     };
     return actionResult.tag === "needsHoles"

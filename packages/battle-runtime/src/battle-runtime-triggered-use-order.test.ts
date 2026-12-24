@@ -803,7 +803,7 @@ describe("battle runtime: follow-up attacks among the things at a hit", () => {
     ).toEqual({
       tag: "invalid",
       message:
-        "A simultaneous effect order must put each follow-up attack after the attack's damage.",
+        "A simultaneous effect order must put each thing that always follows the attack's damage after it.",
     });
   });
 

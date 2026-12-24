@@ -2,6 +2,379 @@
 
 ## 0.2.0 — unreleased
 
+- While a battle with a spellcasting monster waits for an answer, `end_turn`,
+  `end_battle` and `list_characters` give their ordinary answers again, no
+  longer "MCP operation output projection failed."
+- The class spell lists of the Bard, Druid, Sorcerer and Warlock now have their
+  level 4 and 5 spells, the Wizard's its missing level 4 spells and the
+  Ranger's Locate Creature, so creation and level-ups offer them. Conjure
+  Minor Elementals, Conjure Woodland Beings, Arcane Eye and Fabricate join the
+  SRD unit catalog. Still missing, with no record yet: Faithful Hound, Giant
+  Insect, Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret
+  Chest.
+- A character with Contact Other Plane, Daylight, Dimension Door, Dominate
+  Person, Geas, Greater Restoration, Remove Curse, Silence, Suggestion or
+  Telepathic Bond prepared can enter battle. None of these spells has a battle
+  procedure, so none is offered there; until now each was taken for an
+  unsupported form of a spell that has one, and stopped the battle from
+  starting.
+- Fixed: over MCP, a standing area of Black Tentacles, Cloudkill, Conjure
+  Animals, Conjure Woodland Beings, Guardian of Faith, Insect Plague, Spirit
+  Guardians, Wall of Fire or Wind Wall could be cast and then hurt nobody. The
+  battle now offers `persistentAreaSaveDamageSave` among its acts, for each
+  creature and each `areaMembershipTrigger` still open this turn, and the act's
+  text says which creature and which moment it reports. `discoverBattleActs`
+  lists these acts for an SDK host too. The report is also taken before a
+  creature follows Command's order.
+- Wind Wall joins the SRD unit catalog and runs in battle, through
+  `persistentAreaSaveDamage` with the new `hazard` kind
+  `deflectingWindAfterAppearance`. Its cast takes the table's wall
+  (`anchoredPointOriginWallArea`). A creature in the wall as it appears makes a
+  Strength save against 4d8 Bludgeoning damage; after that the wall harms
+  nobody. When the wall deflects an arrow, a bolt or another ordinary
+  projectile, name it by its effect in `projectileDeflectedBy`, on the attack's
+  `attackTargetDistance` or `attackObjectTarget` fact: the attack then misses
+  whatever its roll shows (ASSUMPTIONS A155). A ranged attack's target hole lists
+  the standing walls that can be named in
+  `attack.projectileDeflectingEffectRefs`. The table keeps the wall's shape,
+  who is behind it, and the gases and flyers it stops.
+- An effect that by its own rule doesn't depend on the creature that caused it
+  stays when that creature leaves the battle: an infernal wound, Burning, and the
+  Wand of Paralysis's condition. Such an effect has `outlivesSource: true`. The
+  questions about it name no source: `woundHitPointLoss`, a `spellTurnStartDamage`
+  whose `trigger` is `burning`, and the wand's `conditionEndTurnSave`, which has
+  the `effectRef` instead. Every other effect still ends with its source.
+- Fixed: a push, a pull or a straight move that the attack can't make is refused
+  with the target, where it can be corrected. A wrong distance used to be
+  accepted there and then refused every roll that hit, and a straight move
+  toward another creature was dropped without a word. The same holds for the
+  Push mastery property.
+- Fixed: a battle no longer becomes impossible to load when the target of the
+  Allosaurus's granted Bite leaves it, or when a wound or a spell's restraint
+  ends while a creature holds a readied action against it.
+- Fixed: a battle goes on when Haste runs out on the creature that acts first in
+  Initiative. The turn kept the additional action of the spell that had ended,
+  and `end_turn` failed. A Slow that ran out there still kept that turn to either
+  an action or a Bonus Action.
+- Fixed: the action that Action Surge gives can stanch a wound, extinguish a
+  fire, detach a monster or shake a creature awake.
+- Fixed: a creature that was dead at the end of the turn on which it had to
+  repeat its saving throw against Sleep or the Cockatrice's Bite repeats it at
+  the end of the first turn it takes after it is revived. It used to be never
+  asked for.
+- Fixed: a poison that keeps its target from regaining Hit Points stops doing so
+  while a worn magic item or an aura makes the target immune to Poisoned.
+- The Death Dog's and the Otyugh's Bites say which saving throw their target
+  owes after the battle: the attack option's `after_battle` condition has a
+  `laterSave` with its ability, DC, when it comes, and what a failure takes off
+  the Hit Point maximum (ASSUMPTIONS A131).
+- Breaking: Wall of Fire runs in battle, through `persistentAreaSaveDamage`. Its
+  cast takes the table's straight or ringed wall
+  (`anchoredPointOriginWallArea`). A creature in the wall as it appears makes a
+  Dexterity save against 5d8 Fire damage. After that,
+  `persistentAreaSaveDamageSave` asks only for the damage roll, with no save,
+  when a creature enters the wall (`firstEntryOnTurn`) or ends its turn inside
+  it or within 10 feet of the burning side (`turnEndInArea`). Each of the two
+  happens once a turn, and a creature that does both burns twice (ASSUMPTIONS
+  A152). The table keeps the wall's shape and burning side, and what it hides
+  from sight. The new `hazard` kind is `damageWithoutSaveAfterAppearance`.
+  Stationary `persistentAreaSaveDamage` effects now carry
+  `damagedWithoutSaveThisTurn`: saved battles and Play Session continuations
+  with an active Insect Plague or Black Tentacles fail to load and must be
+  migrated by hand, by adding that field as
+  `{ "firstEntryOnTurn": [], "turnEndInArea": [] }`.
+- Surface spells can describe a ringed wall (`wall_ring`) and a side of an area
+  that is chosen at casting (`side: "chosen_at_casting"`).
+- Two more Stat Block attacks that grapple run: the Animated Rug of Smothering's
+  Smother and the Tarrasque's Bite, with the Tarrasque's Multiattack. A Smother
+  that hits a Medium or smaller creature asks the attacker, with a
+  `unitFeatureDecision` hole, whether to grapple the target instead of dealing
+  damage. Until that grapple ends, the target is Blinded and Restrained, takes
+  damage at the start of each of its turns, gains a level of Exhaustion at the
+  end of each of them, and takes the same damage as the rug, which is halved. A
+  creature in the Tarrasque's Bite can't cast Misty Step (ASSUMPTIONS A158).
+  Breaking: an authored `grapple_target`, and the attack option's `grappleRider`,
+  can have `preventsTeleportation` and `smothering`; the attack option can have
+  `smothersInsteadOfDamage`; a grapple can have `preventsTeleportation`; an active
+  effect's `kind` can be `smotheringGrapple` and its `expiresAt` can be
+  `untilGrappleEnds`; the `trigger` of a `spellTurnStartDamage` can be
+  `smotheringGrapple`; and a start-of-turn occurrence can be
+  `smotheringGrappleDamage`.
+- Attacks that attach the monster to its target run: the Stirge's Proboscis, the
+  Cloaker's Attach and Multiattack, and the Darkmantle's Crush. While it is
+  attached, the Stirge drains its target at the start of each of its turns, the
+  Cloaker blinds its target and shares the damage it takes with it, and the
+  Darkmantle has Advantage against its target, the only creature it can attack.
+  A Darkmantle that hits with Advantage covers its target, which is Blinded and
+  gains a level of Exhaustion at the end of each of its turns. An attached
+  monster can't move until it is off (ASSUMPTIONS A154). It comes off with the
+  new `detachFromCreature` command, for 5 feet of its movement; with the new
+  `detachCreature` action of its target or, for the Stirge and the Cloaker, of
+  another creature in reach; or with the new `endAttachment` command, when the
+  table rules that something moved the two apart. Breaking: an authored attack's
+  `onHit` can hold an `attach_to_target`; the attack option can have an
+  `attachRider`; an active effect's `kind` can be `attachedMonster` and its
+  `expiresAt` can be `untilDetached`; the `trigger` of a `spellTurnStartDamage`
+  can be `attachedMonster`; a start-of-turn occurrence can be
+  `attachedMonsterDamage`; a `targetSpatialFacts` hole can have an
+  `attachedMonsterReachRequest`; a spatial fact's `kind` can be
+  `monsterDetacherWithin5Feet`; and the new action and commands are subjects.
+- The ability check of a creature that helps another (stanching its wound,
+  detaching a monster from it, or ending a spell's hold on it) names the table's
+  fact that it needs in `helperReachRequest`. Breaking: on an `abilityCheck` hole
+  this field replaces `requiresTableSpatialFact`. When Sanctuary can move an
+  attack, its question carries the attack's `straightMovementRiderMinimumFeet`
+  and `forcedMovementRider` too.
+- Creatures that take the same damage as another (through Warding Bond, a
+  Cloaker or an Animated Rug) are asked about it themselves. Moonbeam, Flaming
+  Sphere, Spike Growth, Eldritch Blast, Scorching Ray, Cloudkill, Insect Plague
+  and the other persistent areas now ask each of them for its Concentration save.
+  One that has Relentless Endurance gets its own `attackDamageDisposition` hole
+  wherever the creature dealt the damage would get one.
+- Death Ward negates death from the sixth level of Exhaustion that suffocating
+  gives: the creature stays at five and the spell ends (ASSUMPTIONS A154).
+- Five more Stat Block attacks run: Hurl Flame of the Barbed Devil and the Horned
+  Devil, the Iron Golem's Fiery Bolt, the Stone Golem's Force Bolt and the Violet
+  Fungus's Rotting Touch. So do the Multiattacks of the two golems and the Violet
+  Fungus. Hurl Flame sets an object on fire, but not a creature. An attack whose
+  bonus fits Constitution alone uses Constitution (ASSUMPTIONS A113). A battle
+  still can't start with an Iron Golem, because its Poison Breath doesn't run yet.
+  Breaking: an authored attack's `start_burning`, and the attack option's
+  `burningRider`, can have `creaturesAreUnaffected`.
+- Three Stat Block attacks with special damage run, and so does the
+  Half-Dragon's Multiattack. The Clay Golem's Slam reduces its target's Hit Point
+  maximum by the Acid damage taken only (ASSUMPTIONS A104). The Half-Dragon's
+  Claw deals damage of the type that the GM chose for its Draconic Origin: a
+  battle now takes that choice as the combatant's `chosenDamageType`, which gives
+  the Half-Dragon its Resistance too, and the MCP tools take it as
+  `chosenDamageType` (ASSUMPTIONS A149). The Dragon Turtle's Bite says that its
+  Fire damage gets no Resistance from being underwater. Breaking: an authored
+  attack's `onHit` can hold a `damage_of_chosen_resistance_type`, its `damage` a
+  `resistanceNotGrantedBy`, and its `decrease_hit_point_maximum_by_damage_taken`
+  a `damageType`; the attack option's `hitPointMaximumDecrease` can have a
+  `damageType`; and a Stat Block projection can fail with
+  `unresolvedDamageTypeChoice`, `invalidDamageTypeSelection` or
+  `inapplicableDamageTypeSelection`.
+- Attacks that start fires run: the Fire Elemental's Burn and Multiattack, and
+  the Magmin's Touch. A creature they hit starts burning, and takes 1d4 Fire
+  damage at the start of each of its turns. It stops burning when it takes the
+  new Extinguish Fire action, which leaves it Prone, or when the table says that
+  the fire was doused, submerged or suffocated, with the new
+  `endBurningForEnvironment` command (ASSUMPTIONS A144). An attack like these on
+  an object needs the object's `flammability` in its `attackObjectTarget` fact;
+  the target hole says so with `requiresObjectFlammability`, and the result's
+  `objectIgnitions` lists the objects that start burning. Also fixed: the
+  frontier of a battle that waits for the damage of the Pit Fiend's poison, or
+  of Ensnaring Strike, at the start of a turn could not be decoded. And damage
+  that comes from no creature now ends the conditions that any damage ends.
+  Breaking: an authored attack's `onHit` can hold a `start_burning`; the attack
+  option can have a `burningRider`; an active effect's `kind` can be `burning`
+  and its `expiresAt` can be `untilExtinguished`; the `trigger` of a
+  `spellTurnStartDamage` can be `burning`; a start-of-turn occurrence can be
+  `burningDamage`; an action subject's `action` can be `extinguishFire`; and a
+  runtime command can be `endBurningForEnvironment`.
+- The Allosaurus's Claws run. A hit after a straight move of 30 feet knocks a
+  Large or smaller target Prone, and the Allosaurus can then make one Bite attack
+  against that target before its turn ends, which costs no action (ASSUMPTIONS
+  A145). While it has no action left, the Bite is offered against that target
+  alone. Breaking: an authored attack's `straight_movement_rider` can hold a
+  `grantedAttackProcedureOrdinal`, and so can the attack option's
+  `straightMovementRider`; and an action resource's `source` can be
+  `statBlockHitGrantedAttack`.
+- Stat Block attacks whose hit has a short-lived effect run. 5 SRD attacks become
+  executable. The Worg's Bite gives the next attack roll against its target
+  Advantage, until the start of the worg's next turn. The Pirate Captain's Rapier
+  gives the pirate Advantage on its own next attack roll this turn, also after a
+  hit on an object. The Balor's Lightning Blade keeps its target from taking
+  Reactions until the start of the balor's next turn. The Frost Giant's Great Bow
+  and the Merfolk Skirmisher's Ocean Spear decrease their target's Speed by 10
+  feet until the end of its next turn, on each hit (ASSUMPTIONS A137). The Frost
+  Giant's, the Balor's and the Pirate Captain's Multiattacks run too. Breaking: an
+  authored attack's `onHit` can hold a `next_attack_roll_advantage`,
+  `prevent_reactions` or `decrease_speed`; the attack option's
+  `nextAttackRollRider` says whose rolls it affects in `rolls`, and its `mode` can
+  be `advantage`; the attack option can have a `limitRider`; an active effect's
+  `kind` can be `reactionsDenied`; and a Speed modifier's `overlap.feature` can be
+  `statBlockAttack`. Saved battles and Play Session continuations that hold a
+  `nextAttackRollRider` must be migrated by hand: give it `rolls: "byTarget"`.
+- Stat Block attacks whose roll has Advantage in a printed circumstance run. 9
+  SRD attacks become executable: those with Advantage against a target the
+  attacker is grappling (the Ankheg's and the Mimic's Bites, the Bugbear
+  Stalker's Morningstar and the Bugbear Warrior's Light Hammer), against a target
+  that doesn't have all its Hit Points (the Giant Shark's, Hunter Shark's,
+  Piranha's and Swarm of Piranhas' Bites), and during the first round of combat
+  (the Doppelganger's Slam). The Giant Shark's and the Bugbear Stalker's
+  Multiattacks run too, and the Mimic's Bite deals its higher damage to a target
+  the Mimic is grappling. The attacks with Advantage against a target that
+  doesn't have all its Hit Points aren't offered against objects. Breaking: an
+  authored attack can hold an `advantageWhen`, and its `damage_with_alternative`
+  can have a `when` of `target_is_grappled_by_source`; and the attack option can
+  have an `attack.advantageWhen` and an alternative damage of
+  `targetIsGrappledBySource`.
+- The Death Dog's and the Otyugh's Bites and Multiattacks run. The Bites give a
+  Poisoned condition that no turn ends: the target saves against it every 24
+  hours (Death Dog) or after each Long Rest (Otyugh), and those saves and the Hit
+  Point maximum their failures cost are for the table (ASSUMPTIONS A131). In a
+  battle the condition isn't an active effect, so its target's sheet keeps it
+  afterwards. Breaking: an authored attack's `onHit` can hold an
+  `apply_condition_until_long_rest_save`, and a `target_saving_throw`'s `onFail`
+  can be an `apply_condition_until_timed_save`; and the attack option's timed
+  condition riders can have an `expiresAt` of `after_battle`.
+- The Bearded Devil's Infernal Glaive and Multiattack run. A target that fails
+  the Glaive's saving throw has an infernal wound: it loses 1d10 Hit Points,
+  which isn't damage, at the start of each of its turns. The wound closes after 1
+  minute, when a spell restores Hit Points to the target, or when the target or a
+  creature within 5 feet takes the new Stanch Wound action and succeeds on a DC
+  12 Wisdom (Medicine) check (ASSUMPTIONS A124). A target already wounded makes
+  no saving throw. The loss is asked for by the `rolledDice` hole with
+  `woundHitPointLoss`, as the start-of-turn occurrence `woundHitPointLoss`.
+  Another creature's `abilityCheck` fill for Stanch Wound needs the spatial fact
+  `woundStancherWithin5Feet`. Breaking: an authored `target_saving_throw`'s
+  `onFail` can be a `receive_wound`; the attack option's
+  `savingThrowRider.onFailure` can be a `wound`; an active effect's `kind` can be
+  `wound`; and an action subject's `action` can be `stanchWound`.
+- The Pit Fiend's Bite and Multiattack run. A target that fails the Bite's saving
+  throw is Poisoned for up to 1 minute: it can't regain Hit Points, takes 6d6
+  Poison damage at the start of each of its turns and repeats the save at the end
+  of each (ASSUMPTIONS A122). The damage is asked for by the `rolledDice` hole
+  with `spellTurnStartDamage`, as Ensnaring Strike's is, and the save by the
+  `savingThrowOutcome` hole with `conditionEndTurnSave`. Breaking: an authored
+  `target_saving_throw`'s `onFail` can be an
+  `apply_condition_until_end_turn_save`; the attack option's
+  `savingThrowRider.onFailure` can be a `conditionUntilEndTurnSave`; and a
+  condition effect's `turnStartDamage.castOn` is null for an attack's damage. The
+  labels of start-of-turn damage no longer call it a spell's.
+- Stat Block attacks whose saving throw on a hit has a worse failure run. 2 SRD
+  attacks become executable. The Homunculus's Bite Poisons a target until the end
+  of the Homunculus's next turn, or, on a failure by 5 or more, for 1 minute,
+  Unconscious until it takes damage. The Cockatrice's Petrifying Bite Restrains a
+  target, which repeats the save at the end of its next turn and is Petrified for
+  24 hours if it fails again (ASSUMPTIONS A120). The `savingThrowOutcome` hole of
+  the Homunculus's Bite has `failureByFiveOrMoreIsWorse` in
+  `statBlockAttackHitSave`; a failed roll's outcome then says
+  `failedByFiveOrMore`. Breaking: an authored `target_saving_throw` can hold an
+  `onFailByFiveOrMore` and an `onFail` that is an
+  `apply_condition_until_repeated_save`; the attack option's
+  `savingThrowRider.onFailure` is now a union with a `kind`; and a condition
+  effect's `end` can be `followUpSave` or `dependentConditionEndsOnDamage`.
+- A Petrified creature has Resistance to all damage and Immunity to the Poisoned
+  condition.
+- The saving throw a hit calls for now has Advantage from a feature that helps
+  against the condition it avoids, such as Dwarven Resilience against Poisoned.
+- Stat Block attacks whose hit calls for a saving throw run ("If the target is a
+  non-Undead creature, it is subjected to the following effect. Constitution
+  Saving Throw: DC 10."). 2 SRD attacks become executable: the Ghast's and the
+  Ghoul's Claw, which Paralyze a target that fails until the end of its next
+  turn. The hit asks for the saving throw after its damage, and after a Reaction
+  to that damage; an Undead target and one the damage killed make none
+  (ASSUMPTIONS A118). The `savingThrowOutcome` hole names the attack in
+  `statBlockAttackHitSave`; with `elvesAreUnaffected` there, the table answers
+  for an elf with an empty `outcomes`. Breaking: an authored attack's `onHit` can
+  hold a `target_saving_throw`, a battle's attack option can carry a
+  `savingThrowRider`, and a `savingThrowOutcome` hole can carry
+  `statBlockAttackHitSave`.
+- Stat Block attacks that push or pull their target on a hit run ("the satyr
+  pushes the target up to 10 feet straight away from itself"). 7 SRD attacks
+  become executable: the Satyr's Hooves, the Tough Boss's Warhammer and the Fire
+  Giant's Hammer Throw push, the Merrow's Harpoon, the Shambling Mound's Charged
+  Tendril and the Balor's Flame Whip pull, and the Ettin's Morningstar gives its
+  target Disadvantage on its next attack roll, as the Hammer Throw does. With
+  them the Multiattacks of the Ettin, Fire Giant, Merrow and Tough Boss run. The
+  table states where the target ends up in an `attackForcedMovement` fact with
+  the attack's target, and the target hole says which way and how far with
+  `forcedMovementRider`; with no fact the target stays where it is, and a fact
+  for another attacker or target, or for an attack that moves no target, is
+  refused (ASSUMPTIONS A115). The result reports the movement in `shovePushes`.
+  The Ettin and the Fire Giant now run in full, and the Merrow all but a trait.
+  The Shambling Mound's and the Balor's Multiattacks stay text-only. Breaking:
+  an authored attack's `onHit` can hold a `forced_movement` or a
+  `next_attack_roll_disadvantage`, a battle's attack option can carry a
+  `forcedMovementRider` and a `nextAttackRollRider`, and a `shovePushes`
+  disposition can be `pulled`.
+- A result's `shovePushes` now include the pushes of a Reaction attack (an
+  Opportunity Attack or a readied attack), as with the Push mastery property.
+  They used to be lost when the interrupted turn went on. While a move waits for
+  another answer after the Reaction, such as Spike Growth's damage dice, the
+  pending battle keeps them in `subjectResolutionPhase.objectOutcomes`.
+- A creature that a Reaction to its move knocks Prone no longer finishes the walk
+  it declared. The move stops, spends no movement and isn't in the result's
+  `movements`, as already happened to the movement of a creature whose Speed
+  became 0 (ASSUMPTIONS A160). A crawl goes on: a resolved movement whose path is
+  all crawled carries `crawled: true`, which a battle saved while a Reaction to a
+  Prone creature's crawl was open lacks and needs added by hand.
+- A Reaction attack that asks for a damage roll or another answer after its attack
+  roll keeps that roll. An answer used to be refused when the hit had already
+  changed how the target is attacked, as when it knocked the target Prone.
+- After a Reaction to an attack's hit, the attack's next question comes with the
+  battle as it was before the hit. What the hit does, such as the Prone
+  condition, shows once the attack is over, and happens once.
+
+- Stat Block attacks that deal a second printed amount in one circumstance run
+  ("5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is
+  Bloodied"). 9 SRD attacks become executable: those of the Swarms of Bats,
+  Crawling Claws, Insects, Rats, Ravens and Venomous Snakes, the Blood Hawk's
+  Beak (more damage to a Bloodied target), and the Goat's and Giant Seahorse's
+  Ram (other damage after a straight move of 20 feet, which the table states as
+  for the Elk's, ASSUMPTIONS A110). The Blood Hawk and the Goat now run in full;
+  the Swarm of Insects still can't start a battle (the GM chooses one of its
+  Speeds). A hit deals one amount or the other, judged before its own damage.
+  The Swarm of Piranhas' Bites and the Mimic's Bite stay text-only: their
+  attack rolls can also have Advantage. Breaking: an authored attack's `onHit`
+  can hold a `damage_with_alternative`, and a battle's
+  `statBlockDamageSelection` an `alternativeDamageComponent`.
+- Stat Block attacks that give a condition until a turn run ("the target has the
+  Poisoned condition until the start of the devil's next turn"). 11 SRD attacks
+  become executable, and 5 that were authored but couldn't be used now can: the
+  Couatl's, Ettercap's, Giant Centipede's and Merrow's Bite, the Assassin's
+  Shortsword, the Bearded Devil's Beard, the Bone Devil's Infernal Sting, the
+  Cloud Giant's Thundercloud, the Giant Vulture's Gouge, the Hill Giant's Trash
+  Lob, the Lich's Paralyzing Touch, the Oni's Nightmare Ray, the Quasit's Rend,
+  the Sprite's Enchanting Bow, the Storm Giant's Thunderbolt and the Wyvern's
+  Sting. With them the Multiattacks of the Assassin, Bone Devil, Ettercap, Hill
+  Giant, Lich, Storm Giant and Wyvern run. The Giant Centipede, Giant Vulture,
+  Hill Giant and Wyvern now run in full; the Assassin and the Lich still can't
+  start a battle (a Bonus Action and lair-dependent Legendary Actions). The
+  target gets the condition with the damage, unless it is immune or a
+  spell like Protection from Evil and Good prevents it, and can't regain Hit
+  Points while a devil's poison that says so lasts (ASSUMPTIONS A129). A 20 on a
+  Death Saving Throw then counts as a success, for Chill Touch too. Breaking:
+  an authored attack's `apply_condition` can carry `expiresAt`, now also
+  `source_next_turn_start`, and `preventsHitPointRegain`, and a battle's attack
+  option can carry `timedConditionRiders`.
+- Stat Block attacks that grapple on a hit run ("it has the Grappled condition
+  (escape DC 15)"). 24 SRD attacks become executable, and with them the
+  Multiattacks of the Giant Crocodile, Giant Scorpion, Grick, Griffon, Purple
+  Worm and Tyrannosaurus Rex. The Giant Scorpion, Grick, Griffon and
+  Tyrannosaurus Rex now run in full, and the Crocodile, Giant Crab and Giant
+  Crocodile all but their traits; the Aboleth, Kraken and Vampire still can't
+  start a battle (lair-dependent Legendary Actions). The battle applies the size
+  limit, the escape DC, Restrained while the grapple holds and the Mimic's
+  Disadvantage on the escape check. An attack whose claws or tentacles all hold
+  a creature can target only those creatures, and the Tail of the Giant
+  Crocodile and the Tyrannosaurus Rex can't target the creature in its jaws
+  (ASSUMPTIONS A128). The Animated Rug of Smothering's, Roper's, Tarrasque's and
+  Ankheg's grappling attacks stay text-only: each does more than these rules
+  cover. Breaking: an authored attack's `onHit` can hold a `grapple_target`, a
+  battle's attack option can carry a `grappleRider`, and a `BattleGrappleLink`
+  holds either a `hand` or the `attackProcedureRef` of the attack that grapples.
+  A grappler can now let go during a Multiattack too, between its attacks.
+  Restoring a saved battle refuses a grapple that its attack couldn't hold.
+- Stat Block attacks that deal extra damage and knock Prone after the attacker
+  "moved 20+ feet straight toward" the target run. 15 SRD attacks and the
+  Elephant's, Mammoth's and Triceratops's Multiattacks become executable. The
+  Boar, Elk, Giant Boar, Giant Elk, Giant Goat, Minotaur of Baphomet, Minotaur
+  Skeleton, Rhinoceros, Triceratops, Warhorse and Warhorse Skeleton now run in
+  full; the Elephant, Mammoth and Gorgon run the attack but still have a
+  text-only action, and the Wereboar still can't start a battle (form-restricted
+  Speeds). The table states the move in an `attackerMovedStraightTowardTarget`
+  fact with the attack's target, which the target hole asks for with
+  `straightMovementRiderMinimumFeet`, and can state one move for an attacker and
+  target (ASSUMPTIONS A110). Breaking: an authored attack's `onHit` can hold a
+  `straight_movement_rider`, and a battle's `statBlockDamageSelection` a
+  `straightMovementBonusDamageComponent`.
+- A Stat Block attack that knocks its target Prone on a hit (the Dire Wolf's
+  Bite) now also does so as an Opportunity Attack or a readied attack.
+
 - A Fighter's Second Wind uses spent in a battle now stay spent afterwards.
   Settling a battle, and `end_battle`, report them in `resourceExpenditures`, a
   Fighter's sheet resources and `list_characters` show them, and the next battle
@@ -132,8 +505,39 @@
   again with `failedSavingThrowSuccesses` while it has a use left; answer with
   the same outcome and `failedSavingThrowSuccess: { kind: "succeed" }` or
   `{ kind: "decline" }`. The choice comes after rerolls and added dice
-  (ASSUMPTIONS A141). A Concentration saving throw offers it too. A Grapple's
-  or a Shove's save and Sanctuary's save still take the table's final result.
+  (ASSUMPTIONS A141). A Concentration saving throw offers it too, and so do a
+  Grapple's, a Shove's and Sanctuary's save.
+- Breaking: a creature that saves against a Grapple, a Shove, Punch and Grab
+  or Sanctuary makes the decisions after the roll that other saving throws
+  offer: rerolls, added dice, then the choice to succeed. The save's outcome
+  has the shape of a Concentration saving throw's: `succeeded` with
+  `d20TestRoll`, or with `withoutRoll: true` when there was no roll. In
+  `shoveOutcome`, `failedEffect` stays beside it. In
+  `targetingSaveInterdictionOutcome`, `succeeded` replaces `saveSucceeded` and
+  `failedOutcome` replaces `outcome`. `failedEffect` and `failedOutcome` are
+  needed once the save stands failed; a save that stands successful ignores
+  them, and a fill that adds a decision may correct them. Sanctuary's hole says
+  the attacker's `rollMode` on this save against a spell, and
+  `automaticSuccess: true` for a creature that succeeds on such saves without
+  rolling; the outcome must match. A target that automatically fails both saves
+  of a Grapple or a Shove gives `withoutRoll: true`, and another target rolls
+  with the roll mode of a save it can choose. A check to escape a grapple still
+  answers `grappleOutcome` with `succeeded` alone. Saved battles and Play
+  Session continuations that hold one of these saves must be migrated by hand.
+- An attack that hits a creature with Sanctuary no longer asks for the
+  attacker's save against it again after a Reaction to the hit, and the
+  decisions on a readied action's roll are paid for once, by the creature that
+  rolls. A Reaction that lowers a readied action's check, such as Cutting Words
+  on a Hide, lowers it.
+- An attack or spell goes on after a Reaction when it doesn't ask again for a
+  saving throw that already has decisions, a Concentration saving throw
+  included. Before, the Reaction or every answer after it was refused, and the
+  saved battle didn't load.
+- A saving throw's `failedByFiveOrMore` may change with a reroll or an added
+  die, so that it describes the roll that stands.
+- `resolveBattleRuntimeSubjectWithTableD20TestCircumstances` and
+  `endBattleRuntimeTurnWithTableD20TestCircumstances` accept a saving throw
+  rolled with the Advantage or Disadvantage the table ruled for it.
 - A battle can start with a creature whose uses depend on its lair. Its input
   takes `inLair` (MCP's `start_battle` too), which sets its Legendary Actions
   and Legendary Resistance. Without it, initialization fails with
@@ -554,6 +958,14 @@
   needs Attunement by a Bard, Cleric or Druid. A spell from an item adds the
   highest of its holder's spellcasting ability modifiers, which Magic Initiate
   and a species trait can give too (ASSUMPTIONS A156).
+- The Wand of Paralysis is published. `activateHeldItemCharge` offers its ray to a
+  holder attuned to it, and asks for one creature and its save in one
+  `savingThrowOutcome`, with the `unitFeatureVisibleTargetWithinRange` fact.
+  A failed save gives the Paralyzed condition for 1 minute, with a new save at
+  the end of each of the creature's turns. The last charge asks for the wand's
+  d20 next, and nothing is spent before it is answered (ASSUMPTIONS A159).
+- Magic Resistance applies to a repeated save against a magical condition even
+  after the creature that caused it has left the battle.
 - A repeated save against a condition from an item's spell keeps the DC that the
   item prints. A battle refuses an item that prints a save DC for a spell it
   can't keep that DC for, such as Slow.
@@ -599,6 +1011,13 @@
   cast at, the `chargeCost` of each and the save DC the item prints. A casting can
   also have an `areaOverride`, a Cone in place of the spell's, and
   `allowedOptions`, the only options of Command it has.
+- Surface: an activation of a `shared_charge_pool` can have a `save_gate` phase
+  in place of its healing: one visible creature within a range, a save with a
+  fixed DC, and a condition with its duration and repeated save.
+- Breaking: a character's execution has the new procedure binding kind
+  `heldChargedItem`. A battle or Play Session continuation saved while the
+  character held an item with activations fails to load with "Saved Battle held
+  item has no procedure of its own." and must be started again.
 - Breaking: a character's spell access can come from a `heldItem`, and a battle's
   `heldItemChargePool` can hold either family of charge pool.
 - Breaking: `endCharacterSheetAttunement` needs the `unitLibrary`, since ending
@@ -734,8 +1153,9 @@
   `spellcastingSource.otherClasses` lists the further classes. Turn Undead,
   Abjure Foes, Land's Aid, a spell that a class feature prepares, Armor of
   Shadows and Book of Shadows need their own class listed there; an init that
-  lists only another class is refused. The free cast of a feat or species spell
-  uses that spell's own ability: a class that prepares the same spell no longer
+  lists only another class is refused, and so is one with `spellAccessOnly`,
+  except for a prepared spell. The free cast of a feat or species spell uses
+  that spell's own ability: a class that prepares the same spell no longer
   offers it too. The Explosive Rune of a two-class caster's Glyph of Warding is
   refused at its release, since the glyph doesn't record which class cast it. A
   battle character's spellcasting state holds `classSpellcastings`, one entry

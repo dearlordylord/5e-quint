@@ -184,6 +184,7 @@ const ACTION_RESOURCE_SOURCE_TAKES_ATTACK_ACTION_ATTACK = {
   classFeatureExtraAttack: true,
   statBlockMultiattack: false,
   monkFocusFlurryOfBlows: false,
+  statBlockHitGrantedAttack: false,
 } as const satisfies {
   readonly [Source in RuntimeActionResource["source"]]: boolean;
 };

@@ -746,3 +746,5 @@
 {"unitId":"guardian_of_faith","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-GUARDIAN-OF-FAITH","ownerPath":"packages/battle-runtime/src/unit-profile-admission-guardian-of-faith.test.ts"}}
 {"unitId":"conjure_animals","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-CONJURE-ANIMALS","ownerPath":"packages/battle-runtime/src/unit-profile-admission-conjure-animals.test.ts"}}
 {"unitId":"black_tentacles","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-BLACK-TENTACLES","ownerPath":"packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts"}}
+{"unitId":"wall_of_fire","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-WALL-OF-FIRE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts"}}
+{"unitId":"wind_wall","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-WIND-WALL","ownerPath":"packages/battle-runtime/src/unit-profile-admission-wind-wall.test.ts"}}

@@ -21,7 +21,7 @@ import {
   type BattleState,
   type CharacterBattleCreatureState,
 } from "../battle-state-execution.ts";
-import { characterHeldConsumableProcedureRef } from "../character-execution-queries.ts";
+import { characterHeldItemProcedureRef } from "../character-execution-queries.ts";
 import type {
   HeldConsumable,
   HeldConsumableOutcome,
@@ -266,9 +266,9 @@ function resolvePotionOutcome(
   input: PotionOutcomeInput,
   { actor, item, consumable }: AvailableHeldPotion,
 ): PotionOutcomeResolution {
-  const sourceProcedureRef = characterHeldConsumableProcedureRef(
+  const sourceProcedureRef = characterHeldItemProcedureRef(
     actor.origin.execution,
-    item.instanceId,
+    { kind: "heldConsumable", instanceId: item.instanceId },
   );
   if (sourceProcedureRef === undefined)
     return potionOutcomeResult(
@@ -320,6 +320,7 @@ function resolvePotionHealing(
           used,
           recipient.combatantId,
           applyHpHealing(
+            used,
             recipient,
             healingDiceTotal(recipient, roll.success, outcome.amount) +
               (flat ?? 0),

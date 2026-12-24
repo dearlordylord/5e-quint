@@ -1,4 +1,5 @@
-{ challengeRating = 6
+let T = ./_stat_block_types.dhall
+in { challengeRating = 6
 , id = "stat_block_wyvern"
 , kind = "statBlock"
 , name = "Wyvern"
@@ -7,89 +8,7 @@
 , statBlock =
   { abilityScores = { cha = 6, con = 16, dex = 10, int = 5, str = 19, wis = 12 }
   , ac.value = { kind = "literal", value = 14 }
-  , actions =
-    [ { description = Some
-          "The wyvern makes one Bite attack and one Sting attack."
-      , kind = "textOnly"
-      , name = Some "Multiattack"
-      , procedure =
-          None
-            { attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      { expr :
-                          { dice : Natural, dieSize : Natural, flat : Natural }
-                      , kind : Text
-                      , static : Natural
-                      }
-                  , damageType : Text
-                  , kind : Text
-                  }
-            , reachFeet : Natural
-            }
-      , procedureOrdinal = 1
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    , { description = None Text
-      , kind = "executable"
-      , name = None Text
-      , procedure = Some
-        { attackAbility = "str"
-        , attackBonus = { kind = "literal", value = 7 }
-        , attackType = "melee"
-        , kind = "attack_roll"
-        , name = "Bite"
-        , onHit =
-          [ { amount =
-              { expr = { dice = 2, dieSize = 8, flat = 4 }
-              , kind = "fixed"
-              , static = 13
-              }
-            , damageType = "piercing"
-            , kind = "damage"
-            }
-          ]
-        , reachFeet = 5
-        }
-      , procedureOrdinal = 2
-      , reason = None Text
-      , resourceRefs.kind = "none"
-      }
-    , { description = Some
-          "Melee Attack Roll: +7, reach 10 ft. Hit: 11 (2d6 + 4) Piercing damage plus 24 (7d6) Poison damage, and the target has the Poisoned condition until the start of the wyvern's next turn."
-      , kind = "textOnly"
-      , name = Some "Sting"
-      , procedure =
-          None
-            { attackAbility : Text
-            , attackBonus : { kind : Text, value : Natural }
-            , attackType : Text
-            , kind : Text
-            , name : Text
-            , onHit :
-                List
-                  { amount :
-                      { expr :
-                          { dice : Natural, dieSize : Natural, flat : Natural }
-                      , kind : Text
-                      , static : Natural
-                      }
-                  , damageType : Text
-                  , kind : Text
-                  }
-            , reachFeet : Natural
-            }
-      , procedureOrdinal = 3
-      , reason = Some "unsupported_action_shape"
-      , resourceRefs.kind = "none"
-      }
-    ]
+  , actions = [ T.executable { procedureOrdinal = 1, procedure = T.multiattack { name = "Multiattack", dispatches = { first = { procedureOrdinal = 2, count = { kind = "literal", value = +1 } }, rest = [ { procedureOrdinal = 3, count = { kind = "literal", value = +1 } } ] } } }, T.executable { procedureOrdinal = 2, procedure = T.meleeAttack { name = "Bite", attackAbility = "str", attackBonus = +7, reachFeet = 5, onHit = { first = T.damage { damageType = "piercing", dice = 2, dieSize = 8, flat = Some +4, static = 13 }, rest = [] : List T.Effect } } }, T.executable { procedureOrdinal = 3, procedure = T.meleeAttack { name = "Sting", attackAbility = "str", attackBonus = +7, reachFeet = 10, onHit = { first = T.damage { damageType = "piercing", dice = 2, dieSize = 6, flat = Some +4, static = 11 }, rest = [ T.damage { damageType = "poison", dice = 7, dieSize = 6, flat = None Integer, static = 24 }, T.applyCondition { condition = "poisoned", expiresAt = T.sourceNextTurnStart } ] } } } ]
   , alignment = "unaligned"
   , communication.kind = "none"
   , creatureType = "dragon"

@@ -10,12 +10,29 @@ in  { challengeRating = 2
         { cha = 4, con = 15, dex = 14, int = 1, str = 18, wis = 10 }
       , ac.value = { kind = "literal", value = 12 }
       , actions =
-        [ S.textOnly
+        [ S.executable
             { procedureOrdinal = 1
-            , name = "Bite"
-            , description =
-                "*Melee Attack Roll:* +6 (with Advantage if the target doesn't have all its Hit Points), reach 5 ft. *Hit:* 14 (3d6 + 4) Piercing damage."
-            , reason = "unsupported_action_shape"
+            , procedure =
+                S.withAdvantageWhen
+                  S.AttackAdvantageCircumstance.target_is_missing_hit_points
+                  ( S.meleeAttack
+                      { name = "Bite"
+                      , attackAbility = "str"
+                      , attackBonus = +6
+                      , reachFeet = 5
+                      , onHit =
+                        { first =
+                            S.damage
+                              { damageType = "piercing"
+                              , dice = 3
+                              , dieSize = 6
+                              , flat = Some +4
+                              , static = 14
+                              }
+                        , rest = [] : List S.Effect
+                        }
+                      }
+                  )
             }
         ]
       , alignment = "unaligned"

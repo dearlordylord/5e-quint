@@ -1,13 +1,16 @@
 // A battle where two casters each have Conjure Woodland Beings, Spirit
-// Guardians, Insect Plague and Black Tentacles prepared, for the same-spell
-// overlap tests: the first caster acts first, the target second and the second caster third, so the second
-// caster's castings are always the more recent.
+// Guardians, Insect Plague, Black Tentacles, Wall of Fire and Wind Wall
+// prepared, for the same-spell overlap tests: the first caster acts first, the
+// target second and the second caster third, so the second caster's castings
+// are always the more recent.
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import conjureWoodlandBeingsInput from "../../surface/content/conjure_woodland_beings.json";
 import spiritGuardiansInput from "../../surface/content/spirit_guardians.json";
 import insectPlagueInput from "../../surface/content/insect_plague.json";
 import blackTentaclesInput from "../../surface/content/black_tentacles.json";
+import wallOfFireInput from "../../surface/content/wall_of_fire.json";
+import windWallInput from "../../surface/content/wind_wall.json";
 import { POINT_IN_PLAIN_VIEW } from "./call-lightning.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { wizardSpellcasting } from "./battle-runtime.test-support.ts";
@@ -15,11 +18,17 @@ import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import type {
   BattleActiveEffect,
   BattleResolutionResult,
+  BattleSpellAreaIdentityChoice,
   BattleState,
 } from "./battle-state-execution.ts";
 import type { SameSpellAreaMembership } from "./battle-subjects.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
-import { battleAreaId, combatantId, type CombatantId } from "./identity.ts";
+import {
+  battleAreaId,
+  type BattleAreaId,
+  combatantId,
+  type CombatantId,
+} from "./identity.ts";
 import {
   spellCasterId,
   spellTargetId,
@@ -50,7 +59,9 @@ export type OverlapSpell =
   | "conjure_woodland_beings"
   | "spirit_guardians"
   | "insect_plague"
-  | "black_tentacles";
+  | "black_tentacles"
+  | "wall_of_fire"
+  | "wind_wall";
 export type OverlapSlotLevel = 4 | 5 | 6;
 export type AreaEffect = Extract<
   BattleActiveEffect,
@@ -71,6 +82,8 @@ const SPELLS = [
   spellRecord(spiritGuardiansInput),
   spellRecord(insectPlagueInput),
   spellRecord(blackTentaclesInput),
+  spellRecord(wallOfFireInput),
+  spellRecord(windWallInput),
 ];
 const SLOTS = [
   { spellLevel: 4, count: 2 },
@@ -115,6 +128,33 @@ export function turnOf(state: BattleState, actorId: CombatantId): BattleState {
   return next;
 }
 
+function wallArea(areaId: BattleAreaId): BattleSpellAreaIdentityChoice {
+  return {
+    kind: "anchoredPointOriginWallArea",
+    areaId,
+    originAnchor: { kind: "tableSelectedPoint" },
+  };
+}
+
+const AREA_VALUES: Record<
+  Exclude<OverlapSpell, "insect_plague">,
+  (areaId: BattleAreaId) => BattleSpellAreaIdentityChoice
+> = {
+  conjure_woodland_beings: (areaId) => ({ kind: "selfEmanationArea", areaId }),
+  spirit_guardians: (areaId) => ({
+    kind: "casterDesignatedSelfEmanationArea",
+    areaId,
+    unaffectedCreatureIds: [],
+  }),
+  black_tentacles: (areaId) => ({
+    kind: "unanchoredPointOriginGroundSquareArea",
+    areaId,
+    casterSightFacts: POINT_IN_PLAIN_VIEW,
+  }),
+  wall_of_fire: wallArea,
+  wind_wall: wallArea,
+};
+
 /** The current actor casts the spell at this level; nobody is designated. */
 export function cast(input: {
   readonly session: BattleRuntimeSession;
@@ -140,20 +180,7 @@ export function cast(input: {
       : {
           kind: "spellAreaChoice" as const,
           holeId: area.holeId,
-          value:
-            input.spell === "spirit_guardians"
-              ? {
-                  kind: "casterDesignatedSelfEmanationArea" as const,
-                  areaId,
-                  unaffectedCreatureIds: [],
-                }
-              : input.spell === "black_tentacles"
-                ? {
-                    kind: "unanchoredPointOriginGroundSquareArea" as const,
-                    areaId,
-                    casterSightFacts: POINT_IN_PLAIN_VIEW,
-                  }
-                : { kind: "selfEmanationArea" as const, areaId },
+          value: AREA_VALUES[input.spell](areaId),
         };
   const first = resolveBattleSubject({
     state: input.state,
@@ -208,7 +235,10 @@ export function saveSubject(
   state: BattleState,
   casterId: CombatantId,
   sameSpellAreaMembership?: SameSpellAreaMembership,
-  trigger: "turnEndInArea" | "firstEntryOnTurn" = "turnEndInArea",
+  trigger:
+    | "turnEndInArea"
+    | "firstEntryOnTurn"
+    | "appearsInArea" = "turnEndInArea",
 ) {
   const effect = areaOf(state, casterId);
   return {

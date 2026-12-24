@@ -27,7 +27,7 @@ import {
   spellRecord,
   wizardSpellcasting,
 } from "../battle-runtime.test-support.ts";
-import { characterHeldConsumableProcedureRef } from "../character-execution-queries.ts";
+import { characterHeldItemProcedureRef } from "../character-execution-queries.ts";
 import { spellAdmissionIdentity } from "../procedure-execution/spell-combining-key.ts";
 import {
   restoreBattleRuntimeContinuation,
@@ -273,9 +273,9 @@ test.each(["drink", "administer"] as const)(
       expect.objectContaining({
         kind: "d20RollModifier",
         sourceCombatantId: fixture.actorId,
-        sourceProcedureRef: characterHeldConsumableProcedureRef(
+        sourceProcedureRef: characterHeldItemProcedureRef(
           holder.origin.execution,
-          fixture.instanceId,
+          { kind: "heldConsumable", instanceId: fixture.instanceId },
         ),
         on: ["attack_roll", "saving_throw"],
         delta: { dice: 1, dieSize: 4, sign: "+" },
@@ -522,7 +522,7 @@ test("a restored battle needs the held potion's own procedure", () => {
     })),
   });
   expect(Result.isFailure(restored) ? restored.failure : undefined).toBe(
-    "Saved Battle held consumable has no procedure of its own.",
+    "Saved Battle held item has no procedure of its own.",
   );
 });
 

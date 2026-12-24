@@ -200,7 +200,7 @@ describe("GitHub #227 attack and damage coverage", () => {
       throw new Error("Expected the fallen fighter.");
     }
 
-    const healed = applyHpHealing(combatant, 1);
+    const healed = applyHpHealing(fallen, combatant, 1);
 
     expect(healed).toMatchObject({
       hp: 1,

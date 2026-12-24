@@ -485,21 +485,9 @@ function intrinsicActPresentationText(
     if (presentation !== undefined) return presentation;
   }
   if (subject.tag === "runtimeCommand") {
-    const spellCommandPresentation = runtimeSpellCommandPresentationText(
+    const presentation = runtimeCommandPresentationText(
       state,
       context,
-      subject,
-    );
-    if (spellCommandPresentation !== undefined) {
-      return spellCommandPresentation;
-    }
-  }
-  if (
-    subject.tag === "runtimeCommand" &&
-    subject.command === "fixedCostMovementReplacement"
-  ) {
-    const presentation = fixedCostMovementReplacementPresentationText(
-      state,
       subject,
     );
     if (presentation !== undefined) return presentation;
@@ -512,6 +500,20 @@ function intrinsicActPresentationText(
   if (statBlockText !== undefined) return statBlockText;
   const label = intrinsicActPresentationLabel(subject);
   return { label, summary: `Use ${label}.` };
+}
+
+/** The words of a command that a spell stands behind, if any. */
+function runtimeCommandPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: RuntimeCommandSubject,
+): { readonly label: string; readonly summary: string } | undefined {
+  if (subject.command === "persistentAreaSaveDamageSave") {
+    return areaReportPresentationText(state, context, subject);
+  }
+  return subject.command === "fixedCostMovementReplacement"
+    ? fixedCostMovementReplacementPresentationText(state, subject)
+    : runtimeSpellCommandPresentationText(state, context, subject);
 }
 
 function statBlockProcedurePresentationText(
@@ -586,7 +588,6 @@ const RUNTIME_SPELL_COMMAND_PRESENTATIONS = new Map<
   ["persistentAreaSaveConditionSave", { kind: "savingThrow" }],
   ["persistentAreaSaveConditionEscapeSave", { kind: "savingThrow" }],
   ["persistentAreaSaveCompositeSave", { kind: "savingThrow" }],
-  ["persistentAreaSaveDamageSave", { kind: "savingThrow" }],
   ["directionalPersistentAreaSave", { kind: "savingThrow" }],
   ["movableZoneSave", { kind: "savingThrow" }],
   ["endPersistentAreaSaveDamageForEnvironment", { kind: "disperse" }],
@@ -654,6 +655,68 @@ function runtimeSpellCommandPresentationText(
     }),
   );
   return { label, summary: `Use ${label}.` };
+}
+
+type AreaReportSubject = Extract<
+  RuntimeCommandSubject,
+  { readonly command: "persistentAreaSaveDamageSave" }
+>;
+
+/**
+ * The text of a report about a standing area. Some hosts see nothing of an act
+ * but its text, so it names the creature and says when the report applies.
+ */
+function areaReportPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: AreaReportSubject,
+): { readonly label: string; readonly summary: string } {
+  const invocation = spellPresentationSourceForRuntimeCommand(
+    state,
+    context,
+    subject,
+  )?.invocation;
+  const spell = invocation?.spell.name ?? "a Spell Area";
+  const creature = subject.actorId;
+  // Entering a wall means the wall itself; one side also reaches a creature
+  // that ends its turn near it (ASSUMPTIONS.md A152).
+  const wallReachFeet =
+    invocation?.procedure === "persistentAreaSaveDamage" &&
+    invocation.targeting.kind === "pointOriginWall"
+      ? invocation.targeting.damagingSideReachFeet
+      : null;
+  // The id the table gave the area tells two castings of one spell apart.
+  const casting = `${spell} (${subject.areaMembershipTrigger.areaId})`;
+  const area =
+    wallReachFeet === null ? `the area of ${casting}` : `${casting} itself`;
+  const entry = {
+    label: `${creature} Enters ${spell}`,
+    summary: `Report that ${creature} entered ${area} for the first time this turn, by its own move or another's.`,
+  };
+  return Match.value(subject.areaMembershipTrigger.kind).pipe(
+    Match.when("appearsInArea", () => ({
+      label: `${spell} Appears on ${creature}`,
+      summary: `Report that ${creature} was in ${area} when it appeared this turn.`,
+    })),
+    Match.when("areaMovesIntoSpace", () => ({
+      label: `${spell} Moves onto ${creature}`,
+      summary: `Report that ${area} moved into the space of ${creature} this turn.`,
+    })),
+    Match.when("firstEntryOnTurn", () => entry),
+    Match.when("enemyFirstEntryOnTurn", () => ({
+      ...entry,
+      summary: `${entry.summary} Only an enemy of its caster is affected.`,
+    })),
+    Match.when("turnEndInArea", () => ({
+      label: `${creature} Ends Its Turn in ${spell}`,
+      summary: `Report, before ending the turn, that ${creature} ends it in ${area}${wallReachFeet === null ? "" : ` or within ${wallReachFeet} feet of its damaging side`}.`,
+    })),
+    Match.when("enemyTurnStartInArea", () => ({
+      label: `${creature} Starts Its Turn in ${spell}`,
+      summary: `Report that ${creature} started this turn in ${area}. Only an enemy of its caster is affected.`,
+    })),
+    Match.exhaustive,
+  );
 }
 
 function spellPresentationSourceForRuntimeCommand(
@@ -825,6 +888,9 @@ const INTRINSIC_ACTION_LABELS = {
   escapeSpellRestraint: "Escape Spell Restraint",
   shakeAwakeFromStagedCondition: "Shake Awake",
   shakeAwakeFromAreaControl: "Shake Awake",
+  stanchWound: "Stanch Wound",
+  detachCreature: "Detach Monster",
+  extinguishFire: "Extinguish Fire",
 } as const satisfies Record<
   Extract<BattleSubject, { readonly tag: "action" }>["action"],
   string
@@ -839,6 +905,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   continueSpellCasting: "Continue Casting",
   move: "Move",
   standFromProne: "Stand",
+  detachFromCreature: "Detach",
   dropProne: "Drop Prone",
   escapeGrappleWithMovement: "Escape Grapple with Movement",
   interactWithObject: "Interact with an Object",
@@ -879,6 +946,8 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
   creatureTypeProtectionConditionAttempt: "Protected Condition Attempt",
   creatureTypeProtectionPossessionAttempt: "Protected Possession Attempt",
   endPersistentAreaTraitForEnvironment: "Disperse Area",
+  endBurningForEnvironment: "Fire Goes Out",
+  endAttachment: "Attached Monster Comes Off",
   linkedDefenseResistanceDamageShareSeparation: "End Linked Effect",
   fixedCostMovementReplacement: "Jump",
   grantedAreaSaveDamageAction: "Use Granted Area Effect",

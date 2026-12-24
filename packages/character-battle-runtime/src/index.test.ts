@@ -1385,28 +1385,29 @@ describe("Character Sheet battle handoff", () => {
     ],
   });
 
-  test("retains spent Action Surge through settlement, restore and the next Battle", () => {
-    const actorId = combatantId("action-surge-fighter");
-    const sheet = expectSuccess(
-      rebuildCharacterSheetFixture({
-        characterId: characterSheetId("character:action-surge-fighter"),
-        build: buildFor("fighter", 3),
-        currentHp: Hp(20),
-        tempHp: Hp(0),
-        unitLibrary,
-      }),
-    );
-    const enter = (input: {
-      readonly sheet: CharacterSheet<FixtureHistory>;
-      readonly battleId: ReturnType<typeof battleId>;
-    }) =>
+  describe("a Fighter's use-count features across Battles", () => {
+    const actorId = combatantId("use-count-fighter");
+    const freshSheet = () =>
+      expectSuccess(
+        rebuildCharacterSheetFixture({
+          characterId: characterSheetId("character:use-count-fighter"),
+          build: buildFor("fighter", 3),
+          currentHp: Hp(10),
+          tempHp: Hp(0),
+          unitLibrary,
+        }),
+      );
+    const enter = (
+      sheet: CharacterSheet<FixtureHistory>,
+      battleIdText: string,
+    ) =>
       expectSuccess(
         startBattle({
-          battleId: input.battleId,
+          battleId: battleId(battleIdText),
           combatants: [
             expectSuccess(
               characterSheetBattleInit({
-                sheet: input.sheet,
+                sheet,
                 unitLibrary,
                 statBlockCatalog,
                 combatantId: actorId,
@@ -1416,105 +1417,26 @@ describe("Character Sheet battle handoff", () => {
               }),
             ),
           ],
+          hidePrerequisites: new Map([
+            [actorId, { kind: "heavilyObscuredOutOfEnemyLineOfSight" }],
+          ]),
         }),
       );
-    const session = enter({
-      sheet,
-      battleId: battleId("battle:action-surge-first"),
-    });
-    const act = discoverBattleActs(session).find(
-      (candidate) =>
-        candidate.subject.tag === "unitFeature" &&
-        battleActUnitPresentation(candidate)?.unitId === "fighter_action_surge",
-    );
-    if (act?.subject.tag !== "unitFeature")
-      throw new Error("Expected Action Surge act.");
-    const surged = requireResolvedBattleSubject(
-      resolveBattleSubject({
-        state: session.state,
-        subject: act.subject,
-        fills: [],
-      }),
-    );
-    const settled = expectSuccess(
-      settleCharacterSheetFromBattle({
-        sheet,
-        battleSession: battleRuntimeSessionForTest({
-          state: surged.state,
-          context: session.context,
-        }),
-        combatantId: actorId,
-        unitLibrary,
-        statBlockCatalog,
-      }),
-    );
-    expect(settled.resourceExpenditures).toContainEqual({
-      tag: "useCountResource",
-      unitId: "fighter_action_surge",
-      expended: 1,
-    });
-    const restored = expectSuccess(
-      parseCharacterSheet(
-        JSON.parse(
-          JSON.stringify(
-            expectSuccess(
-              retainCharacterSheet({ sheet: settled, unitLibrary }),
-            ),
-          ),
-        ),
-        unitLibrary,
-        statBlockCatalog,
-      ),
-    );
-    expect(
-      discoverBattleActs(
-        enter({
-          sheet: restored,
-          battleId: battleId("battle:action-surge-next"),
-        }),
-      ).some(
+    const featureAct = (session: BattleRuntimeSession, unitId: string) =>
+      discoverBattleActs(session).find(
         (candidate) =>
           candidate.subject.tag === "unitFeature" &&
-          battleActUnitPresentation(candidate)?.unitId ===
-            "fighter_action_surge",
-      ),
-    ).toBe(false);
-  });
-
-  test("retains spent Second Wind through settlement, restore and the next Battle", () => {
-    const actorId = combatantId("second-wind-fighter");
-    const sheet = expectSuccess(
-      rebuildCharacterSheetFixture({
-        characterId: characterSheetId("character:second-wind-fighter"),
-        build: buildFor("fighter", 3),
-        currentHp: Hp(10),
-        tempHp: Hp(0),
-        unitLibrary,
-      }),
-    );
-    const enter = (input: {
-      readonly sheet: CharacterSheet<FixtureHistory>;
-      readonly battleId: ReturnType<typeof battleId>;
-    }) =>
-      expectSuccess(
-        startBattle({
-          battleId: input.battleId,
-          combatants: [
-            expectSuccess(
-              characterSheetBattleInit({
-                sheet: input.sheet,
-                unitLibrary,
-                statBlockCatalog,
-                combatantId: actorId,
-                displayName: "Fighter",
-                initiative: initiativeScore(20),
-                ammunitionStocks: [],
-              }),
-            ),
-          ],
-        }),
+          battleActUnitPresentation(candidate)?.unitId === unitId,
       );
-    const secondWindUsesRemaining = (session: ReturnType<typeof enter>) => {
+    const requireFeatureSubject = (
+      session: BattleRuntimeSession,
+      unitId: string,
+    ) => {
+      const act = featureAct(session, unitId);
+      if (act === undefined) throw new Error(`Expected ${unitId} act.`);
+      return act.subject;
+    };
+    const secondWindUsesRemaining = (session: BattleRuntimeSession) => {
       const ownership = session.context.characters
         .get(actorId)
         ?.resourceOwnership.find(
@@ -1528,71 +1450,160 @@ describe("Character Sheet battle handoff", () => {
         (resource) => resource.resourcePoolRef === ownership.resourcePoolRef,
       )?.usesRemaining;
     };
-    const session = enter({
-      sheet,
-      battleId: battleId("battle:second-wind-first"),
-    });
-    expect(secondWindUsesRemaining(session)).toBe(2);
-    const act = discoverBattleActs(session).find(
-      (candidate) =>
-        candidate.subject.tag === "unitFeature" &&
-        battleActUnitPresentation(candidate)?.unitId === "fighter_second_wind",
-    );
-    if (act?.subject.tag !== "unitFeature")
-      throw new Error("Expected Second Wind act.");
-    const hole = requireHole(
-      resolveBattleSubject({
-        state: session.state,
-        subject: act.subject,
-        fills: [],
-      }),
-      "rolledDice",
-    );
-    const healed = requireResolvedBattleSubject(
-      resolveBattleSubject({
-        state: session.state,
-        subject: act.subject,
-        fills: [rolledDiceFill(hole, 4)],
-      }),
-    );
-    const settled = expectSuccess(
-      settleCharacterSheetFromBattle({
-        sheet,
-        battleSession: battleRuntimeSessionForTest({
-          state: healed.state,
-          context: session.context,
+    /** The sheet after the Battle, stored and loaded again. */
+    const settledSheet = (
+      sheet: CharacterSheet,
+      session: BattleRuntimeSession,
+      state: BattleRuntimeSession["state"],
+    ) => {
+      const settled = expectSuccess(
+        settleCharacterSheetFromBattle({
+          sheet,
+          battleSession: battleRuntimeSessionForTest({
+            state,
+            context: session.context,
+          }),
+          combatantId: actorId,
+          unitLibrary,
+          statBlockCatalog,
         }),
-        combatantId: actorId,
-        unitLibrary,
-        statBlockCatalog,
-      }),
-    );
-    expect(settled.resourceExpenditures).toContainEqual({
-      tag: "useCountResource",
-      unitId: "fighter_second_wind",
-      expended: 1,
-    });
-    const restored = expectSuccess(
-      parseCharacterSheet(
-        JSON.parse(
-          JSON.stringify(
-            expectSuccess(
-              retainCharacterSheet({ sheet: settled, unitLibrary }),
+      );
+      return expectSuccess(
+        parseCharacterSheet(
+          JSON.parse(
+            JSON.stringify(
+              expectSuccess(
+                retainCharacterSheet({ sheet: settled, unitLibrary }),
+              ),
             ),
           ),
+          unitLibrary,
+          statBlockCatalog,
         ),
-        unitLibrary,
-        statBlockCatalog,
-      ),
-    );
-    expect(
-      secondWindUsesRemaining(
-        enter({
-          sheet: restored,
-          battleId: battleId("battle:second-wind-next"),
+      );
+    };
+
+    test("retains spent Action Surge through settlement, restore and the next Battle", () => {
+      const sheet = freshSheet();
+      const session = enter(sheet, "battle:action-surge-first");
+      const surged = requireResolvedBattleSubject(
+        resolveBattleSubject({
+          state: session.state,
+          subject: requireFeatureSubject(session, "fighter_action_surge"),
+          fills: [],
         }),
-      ),
-    ).toBe(1);
+      );
+      const restored = settledSheet(sheet, session, surged.state);
+      expect(restored.resourceExpenditures).toEqual([
+        {
+          tag: "useCountResource",
+          unitId: "fighter_action_surge",
+          expended: 1,
+        },
+      ]);
+      expect(
+        featureAct(
+          enter(restored, "battle:action-surge-next"),
+          "fighter_action_surge",
+        ),
+      ).toBeUndefined();
+    });
+
+    test("retains spent Second Wind through settlement, restore and the next Battle", () => {
+      const sheet = freshSheet();
+      const session = enter(sheet, "battle:second-wind-first");
+      expect(secondWindUsesRemaining(session)).toBe(2);
+      const subject = requireFeatureSubject(session, "fighter_second_wind");
+      const hole = requireHole(
+        resolveBattleSubject({ state: session.state, subject, fills: [] }),
+        "rolledDice",
+      );
+      const healed = requireResolvedBattleSubject(
+        resolveBattleSubject({
+          state: session.state,
+          subject,
+          fills: [rolledDiceFill(hole, 4)],
+        }),
+      );
+      const restored = settledSheet(sheet, session, healed.state);
+      expect(restored.resourceExpenditures).toEqual([
+        {
+          tag: "useCountResource",
+          unitId: "fighter_second_wind",
+          expended: 1,
+        },
+      ]);
+      expect(
+        secondWindUsesRemaining(enter(restored, "battle:second-wind-next")),
+      ).toBe(1);
+    });
+
+    // SRD 5.2.1 classes.md, Tactical Mind: "If the check still fails, this use
+    // of Second Wind isn't expended."
+    test.each([
+      { outcome: "succeeds", total: 13, featureDie: 3, usesInNextBattle: 1 },
+      { outcome: "still fails", total: 4, featureDie: 1, usesInNextBattle: 2 },
+    ])(
+      "a Hide check that $outcome with Tactical Mind leaves $usesInNextBattle Second Wind uses for the next Battle",
+      ({ total, featureDie, usesInNextBattle }) => {
+        const sheet = freshSheet();
+        const session = enter(sheet, "battle:tactical-mind-first");
+        const hide = { tag: "action", actorId, action: "hide" } as const;
+        const failedCheck = {
+          kind: "abilityCheck",
+          holeId: requireHole(
+            resolveBattleSubject({
+              state: session.state,
+              subject: hide,
+              fills: [],
+            }),
+            "abilityCheck",
+          ).holeId,
+          value: { total },
+        } as const;
+        const [tacticalMind] =
+          requireHole(
+            resolveBattleSubject({
+              state: session.state,
+              subject: hide,
+              fills: [failedCheck],
+            }),
+            "abilityCheck",
+          ).d20TestFeatureDice ?? [];
+        if (tacticalMind === undefined)
+          throw new Error("Expected Tactical Mind to be offered.");
+        const checked = requireResolvedBattleSubject(
+          resolveBattleSubject({
+            state: session.state,
+            subject: hide,
+            fills: [
+              {
+                ...failedCheck,
+                value: {
+                  total,
+                  d20TestAddedDice: [
+                    {
+                      kind: "addDie",
+                      effectKind: tacticalMind.effectKind,
+                      procedureRef: tacticalMind.procedureRef,
+                      dieRoll: DieRollResult(featureDie),
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+        );
+        expect(
+          secondWindUsesRemaining(
+            enter(
+              settledSheet(sheet, session, checked.state),
+              "battle:tactical-mind-next",
+            ),
+          ),
+        ).toBe(usesInNextBattle);
+      },
+    );
   });
 
   test.each([

@@ -9,9 +9,13 @@ import {
   testProgression,
 } from "@dnd/character-creation-runtime/test-support";
 import { unitId } from "@dnd/shared/game-facts";
-import { Schema } from "effect";
+import type { SpellRecord } from "@dnd/surface/surface/types";
+import { Option, Schema } from "effect";
 import { expect, test } from "vitest";
-import { createMcpPlaySessionRoot } from "./composition-root.ts";
+import {
+  createMcpApplicationServices,
+  createMcpPlaySessionRoot,
+} from "./composition-root.ts";
 import { handleToolCall } from "./server.ts";
 import { jsonContentPayload } from "./tool-content.ts";
 import {
@@ -21,8 +25,10 @@ import {
 import { characterIdFromDraftId } from "./session-store.ts";
 import { characterBattleSpellSupportOutput } from "./character-battle-spell-support-output.ts";
 
-test("creation and stored sheet explain the selected class spell Battle gap before initiative", () => {
-  const root = createMcpPlaySessionRoot();
+type McpRoot = ReturnType<typeof createMcpPlaySessionRoot>;
+
+/** Stores a complete Cleric 5 draft whose prepared spells include these. */
+function clericFiveDraft(root: McpRoot, spellIds: readonly string[]) {
   const complete = completeSupportedProgressionDraft({
     draftId: "draft:cleric-spell-support",
     unitLibrary: root.unitLibrary,
@@ -37,25 +43,111 @@ test("creation and stored sheet explain the selected class spell Battle gap befo
         choice.source.choiceKey === "class_prepared_spell_choices"
           ? {
               ...choice,
-              options: choice.options.map((option) =>
-                option.optionId === "bane"
-                  ? {
-                      optionId: creationChoiceOptionId("speak_with_dead"),
-                      unitRef: { unitId: unitId("speak_with_dead") },
-                    }
-                  : option.optionId === "bless"
-                    ? {
-                        optionId: creationChoiceOptionId("silence"),
-                        unitRef: { unitId: unitId("silence") },
-                      }
-                    : option,
-              ),
+              options: [
+                ...spellIds.map((spellId) => ({
+                  optionId: creationChoiceOptionId(spellId),
+                  unitRef: { unitId: unitId(spellId) },
+                })),
+                ...choice.options.filter(
+                  ({ optionId }) => !spellIds.includes(optionId),
+                ),
+              ].slice(0, choice.options.length),
             }
           : choice,
       ),
     },
   };
   root.sessionStore.drafts.set(draft.draftId, draft);
+  return draft;
+}
+
+function startClericBattle(
+  root: McpRoot,
+  { draftId }: ReturnType<typeof clericFiveDraft>,
+) {
+  return handleToolCall(root, "start_battle", {
+    battleId: "battle:cleric-spell-support",
+    initiativeMode: "direct",
+    companionAdmissions: [],
+    initialCombatants: [
+      {
+        kind: "characterSession",
+        characterId: characterIdFromDraftId(draftId),
+        combatantId: "cleric",
+        ammunitionStocks: [],
+        initiative: 20,
+      },
+    ],
+  });
+}
+
+/** An SRD root whose Cure Wounds has the wrong school, which Battle refuses. */
+function rootWithRefusedCureWounds(): {
+  readonly root: McpRoot;
+  readonly refused: SpellRecord;
+} {
+  const services = createMcpApplicationServices();
+  const catalog = services.unitLibrary;
+  const cureWounds = catalog.requireUnit("cure_wounds");
+  assert(cureWounds.kind === "spell");
+  const refused: SpellRecord = {
+    ...cureWounds,
+    mechanics: { ...cureWounds.mechanics, school: "evocation" },
+  };
+  return {
+    refused,
+    root: createMcpPlaySessionRoot({
+      ...services,
+      unitLibrary: {
+        getUnit: (id) =>
+          id === refused.id ? Option.some(refused) : catalog.getUnit(id),
+        listUnits: () =>
+          catalog
+            .listUnits()
+            .map((unit) => (unit.id === refused.id ? refused : unit)),
+        requireUnit: (id) =>
+          id === refused.id ? refused : catalog.requireUnit(id),
+      },
+    }),
+  };
+}
+
+test("a Cleric with Silence, Daylight and Remove Curse prepared starts a battle, which runs none of them", () => {
+  const root = createMcpPlaySessionRoot();
+  const spellIds = ["silence", "daylight", "remove_curse"];
+  const draft = clericFiveDraft(root, spellIds);
+  handleToolCall(root, "finalize_character", { draftId: draft.draftId });
+  const detail = Schema.decodeUnknownSync(CharacterSessionDetailOutputSchema)(
+    jsonContentPayload(
+      handleToolCall(root, "inspect_character_session", {
+        characterId: characterIdFromDraftId(draft.draftId),
+      }),
+    ),
+  );
+  assert(detail.detail.tag === "available");
+  expect(detail.detail.sheetProjection.classSpellBattleSupport).toEqual(
+    expect.arrayContaining(
+      spellIds.map((spellId) => ({
+        spellId,
+        tag: "notBattleOwned",
+        reason: { kind: "noMatchingBattleProcedure" },
+        nextStep: "planWithoutBattleCasting",
+      })),
+    ),
+  );
+
+  expect(startClericBattle(root, draft)).not.toHaveProperty("isError", true);
+  expect(root.sessionStore.battleSession?.state.combatants.size).toBe(1);
+});
+
+test("creation and stored sheet explain the selected class spell Battle gap before initiative", () => {
+  const { root, refused } = rootWithRefusedCureWounds();
+  const draft = clericFiveDraft(root, [
+    "speak_with_dead",
+    "guiding_bolt",
+    "create_or_destroy_water",
+    "cure_wounds",
+  ]);
   const output = Schema.decodeUnknownSync(CreationDraftOutputSchema)(
     jsonContentPayload(
       handleToolCall(root, "get_character_creation_choices", {
@@ -79,12 +171,10 @@ test("creation and stored sheet explain the selected class spell Battle gap befo
   expect(
     support.some((spell) => spell.spellId === "create_or_destroy_water"),
   ).toBe(true);
-  const silence = root.unitLibrary.requireUnit("silence");
-  assert(silence.kind === "spell");
-  const rejected = spellBattleSupport(silence.mechanics);
+  const rejected = spellBattleSupport(refused.mechanics);
   assert(rejected.tag === "rejected");
   expect(support).toContainEqual({
-    spellId: "silence",
+    spellId: "cure_wounds",
     ...rejected,
     nextStep: "resolveBattleEntryBlocker",
   });
@@ -121,20 +211,7 @@ test("creation and stored sheet explain the selected class spell Battle gap befo
   assert(session !== undefined);
   assert(session.tag === "available");
   expect(session.build.spellcasting).toEqual(before);
-  const battleStart = handleToolCall(root, "start_battle", {
-    battleId: "battle:rejected-preparation",
-    initiativeMode: "direct",
-    companionAdmissions: [],
-    initialCombatants: [
-      {
-        kind: "characterSession",
-        characterId: characterIdFromDraftId(draft.draftId),
-        combatantId: "cleric",
-        ammunitionStocks: [],
-        initiative: 20,
-      },
-    ],
-  });
+  const battleStart = startClericBattle(root, draft);
   expect(battleStart).toMatchObject({ isError: true });
   expect(jsonContentPayload(battleStart)).toMatchObject({
     details: {

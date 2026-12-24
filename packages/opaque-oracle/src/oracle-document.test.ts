@@ -59,12 +59,65 @@ const ajv = new Ajv2020({
   code: { optimize: 0 },
 });
 
+type JsonObject = { readonly [key: string]: unknown };
+const isJsonObject = (value: unknown): value is JsonObject =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * The same schema with each structured union member under a name of its own.
+ * Ajv compiles a function per name. Left inline, the members make a few
+ * functions with thousands of variables, and coverage, which keeps them
+ * unoptimized, then overflows the stack on a document nested two levels deep.
+ */
+function withNamedUnionMembers(document: JsonObject): JsonObject {
+  const named = new Map<string, unknown>();
+  const reference = (member: unknown): unknown => {
+    if (
+      !isJsonObject(member) ||
+      !(
+        member["type"] === "object" ||
+        member["type"] === "array" ||
+        member["anyOf"] !== undefined
+      )
+    ) {
+      return member;
+    }
+    const name = `unionMember${named.size}`;
+    named.set(name, member);
+    return { $ref: `#/$defs/${name}` };
+  };
+  const visit = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(visit);
+    return isJsonObject(value) ? visitObject(value) : value;
+  };
+  const visitObject = (value: JsonObject): JsonObject => {
+    const copy: JsonObject = Object.fromEntries(
+      Object.entries(value).map(([key, member]) => [key, visit(member)]),
+    );
+    const members = copy["anyOf"];
+    return Array.isArray(members)
+      ? { ...copy, anyOf: members.map(reference) }
+      : copy;
+  };
+  const root = visitObject(document);
+  const definitions = root["$defs"];
+  return {
+    ...root,
+    $defs: {
+      ...(isJsonObject(definitions) ? definitions : {}),
+      ...Object.fromEntries(named),
+    },
+  };
+}
+
 // Compile each graph once. Every parity table below uses these independent
 // validators rather than Effect's JSON Schema implementation.
 const documentValidators = {
-  case: ajv.compile(OracleCaseDocumentJsonSchema),
-  trace: ajv.compile(OracleTraceDocumentJsonSchema),
-  batch: ajv.compile(OracleEvaluationBatchDocumentJsonSchema),
+  case: ajv.compile(withNamedUnionMembers(OracleCaseDocumentJsonSchema)),
+  trace: ajv.compile(withNamedUnionMembers(OracleTraceDocumentJsonSchema)),
+  batch: ajv.compile(
+    withNamedUnionMembers(OracleEvaluationBatchDocumentJsonSchema),
+  ),
 };
 
 const statBlockEntry = {
@@ -1577,7 +1630,7 @@ describe("Opaque Oracle document JSON Schemas", () => {
   });
 
   it("keeps schema-shaped recursive Trace, Case, and Batch total at hostile depth", () => {
-    const recursiveControl = recursiveCase(2);
+    const recursiveControl = recursiveCase(20);
     expect(documentValidators.case(recursiveControl)).toBe(true);
     expect(Result.isSuccess(decodeOracleCaseDocument(recursiveControl))).toBe(
       true,
@@ -1676,7 +1729,7 @@ describe("Opaque Oracle document JSON Schemas", () => {
     expect(inventory.identifiers).toContain("OracleBattleEntered");
 
     expect(sourceSemanticRefinementReasonCounts()).toEqual({
-      canonicalExecutionReferenceSyntax: 9,
+      canonicalExecutionReferenceSyntax: 10,
       creationHoleIdSyntax: 1,
       creationHoleSourceCorrelation: 1,
       creationHoleCardinalityCorrelation: 1,

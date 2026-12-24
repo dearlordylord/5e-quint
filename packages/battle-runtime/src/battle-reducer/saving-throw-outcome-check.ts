@@ -1,21 +1,39 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.GRADED_SAVING_THROW_ON_HIT
 // Checks each saving throw fill against the hole it answers, for the facts
 // that hold for every saving throw route: the cover on its outcomes, the
-// targets that fail or succeed without rolling, and the ruling on line of
-// sight to the effect's source, which only some end-turn saves take.
+// targets that fail or succeed without rolling, whether a failure was by 5 or
+// more, and the ruling on line of sight to the effect's source, which only some
+// end-turn saves take.
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Paralyzed", "Petrified",
 // "Stunned" and "Unconscious": "You automatically fail Strength and Dexterity
 // saving throws."
 import { Result } from "effect";
+import {
+  d20TestRollMode,
+  type AttackRollMode,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
 import type {
+  BattleD20TestOutcome,
   BattleFill,
+  BattleGrappleOutcomeValue,
   BattleHole,
   BattleResolutionResult,
   BattleSavingThrowOutcome,
   BattleSavingThrowRelationshipFact,
-  BattleShoveOutcomeHole,
-  BattleStrengthOrDexteritySavingThrowChoices,
+  BattleTargetingSaveInterdictionOutcomeHole,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import {
+  admittedTableSource,
+  combineD20TestRollMode,
+  mechanicalD20TestRollModeSources,
+  type StrengthOrDexteritySaveHole,
+} from "../d20-test-circumstance.ts";
+import { D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE } from "./d20-test-natural-one-reroll.ts";
+import {
+  d20TestOutcomeThatStands,
+  isD20TestOutcome,
+} from "./d20-test-rolls-that-stand.ts";
 import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import { savingThrowOutcomeCoverIssue } from "./saving-throw-cover.ts";
 
@@ -28,7 +46,7 @@ type SavingThrowOutcomeFill = Extract<
   { readonly kind: "savingThrowOutcome" }
 >;
 
-function isFailureWithoutRoll(outcome: BattleSavingThrowOutcome): boolean {
+function isFailureWithoutRoll(outcome: BattleD20TestOutcome): boolean {
   return outcome.withoutRoll === true && !outcome.succeeded;
 }
 
@@ -55,6 +73,29 @@ export function savingThrowOutcomeAutomaticFailureIssue(input: {
 }
 
 /**
+ * Why a saving throw's roll doesn't have the mode its hole asks for, with the
+ * Advantage or Disadvantage the table ruled for this roll, or null.
+ */
+export function savingThrowOutcomeRollModeIssue(input: {
+  readonly outcome: BattleD20TestOutcome;
+  readonly requiredRollMode: AttackRollMode | undefined;
+}): string | null {
+  const { d20TestRoll } = input.outcome;
+  if (d20TestRoll === undefined) return null;
+  return d20TestRollMode(d20TestRoll) ===
+    combineD20TestRollMode(
+      mechanicalD20TestRollModeSources(input.requiredRollMode),
+      admittedTableSource(input.outcome),
+    )
+    ? null
+    : D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE;
+}
+
+/** Why a saving throw's outcome without a roll, or word that there was none, is refused. */
+export const SAVING_THROW_ROLL_REQUIRED_MESSAGE =
+  "The target's saving throw outcome needs its d20TestRoll, or withoutRoll when it made none.";
+
+/**
  * Why a saving throw fill's outcomes don't answer the targets its hole says
  * succeed without rolling, or null. Such a target rolls nothing: its outcome is
  * a success without a roll, or a failure it chose without one (ASSUMPTIONS.md
@@ -72,55 +113,98 @@ function savingThrowOutcomeAutomaticSuccessIssue(input: {
   );
   return outcome === undefined
     ? null
-    : `${outcome.targetId} automatically succeeds on this saving throw; its outcome is a success without a roll.`;
+    : automaticSuccessRequiredMessage(outcome.targetId);
+}
+
+function automaticSuccessRequiredMessage(rollerId: CombatantId): string {
+  return `${rollerId} automatically succeeds on this saving throw; its outcome is a success without a roll.`;
+}
+
+/**
+ * Why the outcome of the save a ward asks for doesn't have the roll its hole
+ * asks for, or null: none for a creature that succeeds without rolling, or else
+ * one with the hole's roll mode.
+ */
+export function targetingSaveInterdictionRollIssue(
+  hole: Pick<
+    BattleTargetingSaveInterdictionOutcomeHole,
+    "automaticSuccess" | "rollMode" | "triggeringCombatantId"
+  >,
+  outcome: BattleD20TestOutcome,
+): string | null {
+  if (hole.automaticSuccess !== true)
+    return savingThrowOutcomeRollModeIssue({
+      outcome,
+      requiredRollMode: hole.rollMode,
+    });
+  return outcome.withoutRoll === true
+    ? null
+    : automaticSuccessRequiredMessage(hole.triggeringCombatantId);
 }
 
 /**
  * Why a Grapple or Shove outcome doesn't answer its target's saving throw
  * choices, or null. A target that fails both the Strength and the Dexterity
- * save without rolling can't succeed, whichever it chooses.
+ * save without rolling can't succeed, whichever it chooses. Another target
+ * rolls with the mode of a save it can choose.
  */
-function strengthOrDexteritySaveAutomaticFailureIssue(input: {
-  readonly targetId: CombatantId;
-  readonly targetSavingThrowChoices: BattleStrengthOrDexteritySavingThrowChoices;
-  readonly succeeded: boolean;
-}): string | null {
-  const failsEveryChoice = input.targetSavingThrowChoices.every((choice) =>
-    choice.targetAutomaticFailures.some(
-      ({ targetId }) => targetId === input.targetId,
-    ),
+export function strengthOrDexteritySaveOutcomeIssue(
+  { targetId, targetSavingThrowChoices }: StrengthOrDexteritySaveHole,
+  outcome: BattleD20TestOutcome,
+): string | null {
+  const rolledChoices = targetSavingThrowChoices.filter(
+    (choice) =>
+      !choice.targetAutomaticFailures.some(
+        (failure) => failure.targetId === targetId,
+      ),
   );
-  return input.succeeded && failsEveryChoice
-    ? `${input.targetId} automatically fails Strength and Dexterity saving throws; its outcome is a failure.`
-    : null;
+  if (rolledChoices.length === 0) {
+    return isFailureWithoutRoll(outcome)
+      ? null
+      : `${targetId} automatically fails Strength and Dexterity saving throws; its outcome is a failure without a roll.`;
+  }
+  return rolledChoices.some(
+    (choice) =>
+      savingThrowOutcomeRollModeIssue({
+        outcome,
+        requiredRollMode: choice.targetRollModes.find(
+          (projection) => projection.targetId === targetId,
+        )?.rollMode,
+      }) === null,
+  )
+    ? null
+    : D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE;
 }
 
 /**
- * A Grapple or Shove outcome's relationship facts, when the outcome answers
- * its hole: it doesn't succeed where the target fails both saves without
- * rolling, and its facts answer the hole's relationship request.
+ * A Grapple or Shove outcome's saving throw and relationship facts, when the
+ * outcome answers its hole.
  */
-export function admitStrengthOrDexteritySaveOutcome(input: {
-  readonly hole: Pick<
-    BattleShoveOutcomeHole,
-    | "actorId"
-    | "targetId"
-    | "targetSavingThrowChoices"
-    | "relationshipFactRequest"
-  >;
+export function admitStrengthOrDexteritySaveOutcome<
+  Value extends BattleGrappleOutcomeValue,
+>(input: {
+  readonly hole: StrengthOrDexteritySaveHole;
   readonly outcome: {
-    readonly value: { readonly succeeded: boolean };
+    readonly value: Value;
     readonly relationshipFacts?: readonly BattleSavingThrowRelationshipFact[];
   };
   readonly relationshipFactsIssue: string;
-}): Result.Result<readonly BattleSavingThrowRelationshipFact[], string> {
-  const automaticFailureIssue = strengthOrDexteritySaveAutomaticFailureIssue({
-    ...input.hole,
-    succeeded: input.outcome.value.succeeded,
-  });
-  if (automaticFailureIssue !== null) {
-    return Result.fail(automaticFailureIssue);
+}): Result.Result<
+  {
+    readonly savingThrow: Value & BattleD20TestOutcome;
+    readonly relationshipFacts: readonly BattleSavingThrowRelationshipFact[];
+  },
+  string
+> {
+  const savingThrow = input.outcome.value;
+  if (!isD20TestOutcome(savingThrow)) {
+    return Result.fail(SAVING_THROW_ROLL_REQUIRED_MESSAGE);
   }
+  const outcomeIssue = strengthOrDexteritySaveOutcomeIssue(
+    input.hole,
+    savingThrow,
+  );
+  if (outcomeIssue !== null) return Result.fail(outcomeIssue);
   const relationshipFacts = parseSavingThrowRelationshipFacts(
     input.outcome.relationshipFacts ?? [],
     input.hole.actorId,
@@ -129,7 +213,52 @@ export function admitStrengthOrDexteritySaveOutcome(input: {
   );
   return relationshipFacts === null
     ? Result.fail(input.relationshipFactsIssue)
-    : Result.succeed(relationshipFacts);
+    : Result.succeed({ savingThrow, relationshipFacts });
+}
+
+/**
+ * Why an outcome doesn't say, exactly where it matters, whether the roll that
+ * stands failed by 5 or more, or null.
+ */
+export function savingThrowFailureMarginIssue(
+  outcome: BattleSavingThrowOutcome,
+  failureByFiveOrMoreIsWorse: boolean,
+): string | null {
+  const says = outcome.failedByFiveOrMore !== undefined;
+  const mustSay = failureByFiveOrMoreIsWorse && isRolledFailure(outcome);
+  if (says === mustSay) return null;
+  return mustSay
+    ? `${outcome.targetId}'s failed saving throw must say whether it failed by 5 or more.`
+    : `${outcome.targetId}'s saving throw outcome can't say whether it failed by 5 or more: only a failed roll does, where the hole asks for it.`;
+}
+
+/**
+ * Whether a roll failed once its rerolls and added dice are in. A creature that
+ * then chooses to succeed still says its roll's margin: it gives the margin
+ * before it is asked, and keeps it on the fill that carries the choice.
+ */
+function isRolledFailure(outcome: BattleSavingThrowOutcome): boolean {
+  return (
+    outcome.withoutRoll !== true &&
+    (outcome.failedSavingThrowSuccess?.kind === "succeed" ||
+      !d20TestOutcomeThatStands(outcome).succeeded)
+  );
+}
+
+/** The same for every outcome of a fill, as its hole asks. */
+function savingThrowOutcomeFailureMarginIssue(input: {
+  readonly fill: SavingThrowOutcomeFill;
+  readonly hole: SavingThrowOutcomeHole;
+}): string | null {
+  const failureByFiveOrMoreIsWorse =
+    "statBlockAttackHitSave" in input.hole &&
+    input.hole.statBlockAttackHitSave.failureByFiveOrMoreIsWorse === true;
+  return input.fill.value.outcomes.reduce<string | null>(
+    (issue, outcome) =>
+      issue ??
+      savingThrowFailureMarginIssue(outcome, failureByFiveOrMoreIsWorse),
+    null,
+  );
 }
 
 /**
@@ -166,6 +295,7 @@ function savingThrowOutcomeIssue(input: {
     savingThrowOutcomeCoverIssue(input) ??
     savingThrowOutcomeAutomaticFailureIssue(input) ??
     savingThrowOutcomeAutomaticSuccessIssue(input) ??
+    savingThrowOutcomeFailureMarginIssue(input) ??
     savingThrowLineOfSightIssue({ value: input.fill.value, hole: input.hole })
   );
 }

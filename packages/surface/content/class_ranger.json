@@ -333,6 +333,10 @@
           "spellLevel": 4
         },
         {
+          "spellId": "locate_creature",
+          "spellLevel": 4
+        },
+        {
           "spellId": "stoneskin",
           "spellLevel": 4
         }

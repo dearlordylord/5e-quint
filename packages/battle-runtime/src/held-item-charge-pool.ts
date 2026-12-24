@@ -9,6 +9,7 @@ import {
 } from "@dnd/surface/surface/schema";
 import { Result, Schema } from "effect";
 import { BattleRoundSchema } from "./active-effect/round-codec.ts";
+import { heldItemActivationOutcome } from "./held-item-activation-outcome.ts";
 import { BattleHoleIdSchema } from "./identity.ts";
 
 const LastChargeDestructionSchema = Schema.Struct({
@@ -185,7 +186,7 @@ function heldItemDestructionActivationIssue({
     ({ activationId }) => activationId === disposition.activationId,
   );
   return activation !== undefined &&
-    activation.phase.effects.length === 1 &&
+    heldItemActivationOutcome(activation) !== undefined &&
     activation.chargeCost === disposition.preSpendRemaining
     ? null
     : "Saved Battle held item destruction lacks an admitted last-charge activation.";
