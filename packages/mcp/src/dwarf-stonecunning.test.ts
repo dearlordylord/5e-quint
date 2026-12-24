@@ -25,10 +25,10 @@ import {
   type Answer,
   type Battle,
   type Json,
-  JsonSchema,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 
 const DWARF = "dwarf";
 const SKELETON = "skeleton";
