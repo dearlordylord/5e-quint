@@ -64,7 +64,10 @@ const EMPOWERED_EVOCATION_UNIT_ID = authoredUnitId(
 );
 const NATURES_WARD_CONDITION_IMMUNITIES = ["poisoned"] as const;
 const AURA_OF_COURAGE_CONDITION_IMMUNITIES = ["frightened"] as const;
-const FIENDISH_RESILIENCE_DAMAGE_TYPES = DAMAGE_TYPES.filter(
+const FIENDISH_RESILIENCE_DAMAGE_TYPES: readonly Exclude<
+  DamageType,
+  "force"
+>[] = DAMAGE_TYPES.filter(
   (damageType): damageType is Exclude<DamageType, "force"> =>
     damageType !== "force",
 );

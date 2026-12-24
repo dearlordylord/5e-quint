@@ -4,7 +4,7 @@ import { warlockLevelPathScenario } from "../../character-creation-runtime/src/w
 import { expectClassLevelSheetsAgree } from "./class-level-path-sheet-comparison.test-support.ts";
 import { unitLibrary } from "./test-support.test-support.ts";
 
-test("Warlock 9 and 10 sheets agree on proficiency bonus and resource maximums whether created directly or advanced from 8", () => {
+test("Fresh Warlock 9 and 10 sheets agree on proficiency, skill bonuses and resource maximums whether the build was created directly or advanced from 8", () => {
   expectClassLevelSheetsAgree(warlockLevelPathScenario, unitLibrary, {
     resourceMaximums: {
       // Contact Patron casts Contact Other Plane once per Long Rest
