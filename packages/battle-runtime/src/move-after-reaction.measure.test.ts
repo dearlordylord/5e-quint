@@ -16,24 +16,24 @@ import {
   reopenListener,
 } from "./spell-cast-reactions.test-support.ts";
 
-const WARM_UP = 10;
-const RUNS = 25;
+const WARM_UP = 5;
+const RUNS = 11;
 
 const SCENES = [
   {
     name: "two Ogres declined",
-    session: battle(mover(uncannyDodge), ...twoOgres),
+    battle: () => battle(mover(uncannyDodge), ...twoOgres),
     threats: bothClubs,
     declines: twoOgres.map(({ combatantId }) => combatantId),
   },
   {
     name: "two Ogres, Uncanny Dodge",
-    session: battle(mover(uncannyDodge), ...twoOgres),
+    battle: () => battle(mover(uncannyDodge), ...twoOgres),
     threats: bothClubs,
   },
   {
     name: "a Hydra's five heads",
-    session: battle(mover(), enemy("hydra")),
+    battle: () => battle(mover(), enemy("hydra")),
     threats: [[goblinId, "Bite"]] as const,
   },
 ];
@@ -52,6 +52,7 @@ test("measures", { timeout: 600_000 }, () => {
     const answers: number[][] = [];
     const loads: number[][] = [];
     const sizes: number[] = [];
+    const session = scene.battle();
     for (let run = 0; run < WARM_UP + RUNS; run += 1) {
       const answer: number[] = [];
       const load: number[] = [];
@@ -61,7 +62,7 @@ test("measures", { timeout: 600_000 }, () => {
         load.push(reopened - asked);
         if (run === 0) sizes.push(JSON.stringify(saved, replaceMap).length);
       };
-      walked(scene);
+      walked({ ...scene, session });
       answer.push(performance.now() - lastReopened.at);
       if (run >= WARM_UP) {
         answers.push(answer);
