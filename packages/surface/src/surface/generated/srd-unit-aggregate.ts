@@ -459,136 +459,138 @@ import unitPeer457 from "../../../content/species_dwarf.json";
 import unitPeer458 from "../../../content/species_dwarf_darkvision.json";
 import unitPeer459 from "../../../content/species_dwarf_dwarven_resilience.json";
 import unitPeer460 from "../../../content/species_dwarf_dwarven_toughness.json";
-import unitPeer461 from "../../../content/species_elf.json";
-import unitPeer462 from "../../../content/species_elf_elven_lineage.json";
-import unitPeer463 from "../../../content/species_elf_fey_ancestry.json";
-import unitPeer464 from "../../../content/species_elf_keen_senses.json";
-import unitPeer465 from "../../../content/species_elf_trance.json";
-import unitPeer466 from "../../../content/species_gnome.json";
-import unitPeer467 from "../../../content/species_gnome_darkvision.json";
-import unitPeer468 from "../../../content/species_gnome_gnomish_cunning.json";
-import unitPeer469 from "../../../content/species_gnome_gnomish_lineage.json";
-import unitPeer470 from "../../../content/species_goliath.json";
-import unitPeer471 from "../../../content/species_goliath_large_form.json";
-import unitPeer472 from "../../../content/species_goliath_powerful_build.json";
-import unitPeer473 from "../../../content/species_halfling.json";
-import unitPeer474 from "../../../content/species_halfling_brave.json";
-import unitPeer475 from "../../../content/species_halfling_luck.json";
-import unitPeer476 from "../../../content/species_halfling_naturally_stealthy.json";
-import unitPeer477 from "../../../content/species_halfling_nimbleness.json";
-import unitPeer478 from "../../../content/species_human.json";
-import unitPeer479 from "../../../content/species_human_resourceful.json";
-import unitPeer480 from "../../../content/species_human_skillful.json";
-import unitPeer481 from "../../../content/species_human_versatile.json";
-import unitPeer482 from "../../../content/species_orc.json";
-import unitPeer483 from "../../../content/species_orc_darkvision.json";
-import unitPeer484 from "../../../content/species_tiefling.json";
-import unitPeer485 from "../../../content/species_tiefling_darkvision.json";
-import unitPeer486 from "../../../content/species_tiefling_fiendish_legacy.json";
-import unitPeer487 from "../../../content/species_tiefling_otherworldly_presence.json";
-import unitPeer488 from "../../../content/spider_climb.json";
-import unitPeer489 from "../../../content/spike_growth.json";
-import unitPeer490 from "../../../content/spirit_guardians.json";
-import unitPeer491 from "../../../content/spiritual_weapon.json";
-import unitPeer492 from "../../../content/starry_wisp.json";
-import unitPeer493 from "../../../content/stinking_cloud.json";
-import unitPeer494 from "../../../content/stone_shape.json";
-import unitPeer495 from "../../../content/stoneskin.json";
-import unitPeer496 from "../../../content/subclass_barbarian_path_of_the_berserker.json";
-import unitPeer497 from "../../../content/subclass_bard_college_of_lore.json";
-import unitPeer498 from "../../../content/subclass_cleric_life_domain.json";
-import unitPeer499 from "../../../content/subclass_druid_circle_of_the_land.json";
-import unitPeer500 from "../../../content/subclass_fighter_champion.json";
-import unitPeer501 from "../../../content/subclass_monk_warrior_of_the_open_hand.json";
-import unitPeer502 from "../../../content/subclass_paladin_oath_of_devotion.json";
-import unitPeer503 from "../../../content/subclass_ranger_hunter.json";
-import unitPeer504 from "../../../content/subclass_rogue_thief.json";
-import unitPeer505 from "../../../content/subclass_sorcerer_draconic_sorcery.json";
-import unitPeer506 from "../../../content/subclass_warlock_fiend_patron.json";
-import unitPeer507 from "../../../content/subclass_wizard_evoker.json";
-import unitPeer508 from "../../../content/suggestion.json";
-import unitPeer509 from "../../../content/summon_dragon.json";
-import unitPeer510 from "../../../content/telekinesis.json";
-import unitPeer511 from "../../../content/telepathic_bond.json";
-import unitPeer512 from "../../../content/teleport.json";
-import unitPeer513 from "../../../content/teleportation_circle.json";
-import unitPeer514 from "../../../content/thaumaturgy.json";
-import unitPeer515 from "../../../content/thunderwave.json";
-import unitPeer516 from "../../../content/tiny_hut.json";
-import unitPeer517 from "../../../content/tongues.json";
-import unitPeer518 from "../../../content/tree_stride.json";
-import unitPeer519 from "../../../content/true_seeing.json";
-import unitPeer520 from "../../../content/true_strike.json";
-import unitPeer521 from "../../../content/vampiric_touch.json";
-import unitPeer522 from "../../../content/vicious_mockery.json";
-import unitPeer523 from "../../../content/vitriolic_sphere.json";
-import unitPeer524 from "../../../content/wall_of_fire.json";
-import unitPeer525 from "../../../content/wall_of_force.json";
-import unitPeer526 from "../../../content/wall_of_stone.json";
-import unitPeer527 from "../../../content/warding_bond.json";
-import unitPeer528 from "../../../content/warlock_ability_score_improvement_l4.json";
-import unitPeer529 from "../../../content/warlock_contact_patron.json";
-import unitPeer530 from "../../../content/warlock_dark_ones_blessing.json";
-import unitPeer531 from "../../../content/warlock_dark_ones_own_luck.json";
-import unitPeer532 from "../../../content/warlock_eldritch_invocations.json";
-import unitPeer533 from "../../../content/warlock_fiend_spells.json";
-import unitPeer534 from "../../../content/warlock_fiendish_resilience.json";
-import unitPeer535 from "../../../content/warlock_magical_cunning.json";
-import unitPeer536 from "../../../content/warlock_pact_magic.json";
-import unitPeer537 from "../../../content/water_breathing.json";
-import unitPeer538 from "../../../content/water_walk.json";
-import unitPeer539 from "../../../content/weapon_battleaxe.json";
-import unitPeer540 from "../../../content/weapon_blowgun.json";
-import unitPeer541 from "../../../content/weapon_club.json";
-import unitPeer542 from "../../../content/weapon_dagger.json";
-import unitPeer543 from "../../../content/weapon_dart.json";
-import unitPeer544 from "../../../content/weapon_flail.json";
-import unitPeer545 from "../../../content/weapon_glaive.json";
-import unitPeer546 from "../../../content/weapon_greataxe.json";
-import unitPeer547 from "../../../content/weapon_greatclub.json";
-import unitPeer548 from "../../../content/weapon_greatsword.json";
-import unitPeer549 from "../../../content/weapon_halberd.json";
-import unitPeer550 from "../../../content/weapon_hand_crossbow.json";
-import unitPeer551 from "../../../content/weapon_handaxe.json";
-import unitPeer552 from "../../../content/weapon_heavy_crossbow.json";
-import unitPeer553 from "../../../content/weapon_javelin.json";
-import unitPeer554 from "../../../content/weapon_lance.json";
-import unitPeer555 from "../../../content/weapon_light_crossbow.json";
-import unitPeer556 from "../../../content/weapon_light_hammer.json";
-import unitPeer557 from "../../../content/weapon_longbow.json";
-import unitPeer558 from "../../../content/weapon_longsword.json";
-import unitPeer559 from "../../../content/weapon_mace.json";
-import unitPeer560 from "../../../content/weapon_maul.json";
-import unitPeer561 from "../../../content/weapon_morningstar.json";
-import unitPeer562 from "../../../content/weapon_musket.json";
-import unitPeer563 from "../../../content/weapon_pike.json";
-import unitPeer564 from "../../../content/weapon_pistol.json";
-import unitPeer565 from "../../../content/weapon_quarterstaff.json";
-import unitPeer566 from "../../../content/weapon_rapier.json";
-import unitPeer567 from "../../../content/weapon_scimitar.json";
-import unitPeer568 from "../../../content/weapon_shortbow.json";
-import unitPeer569 from "../../../content/weapon_shortsword.json";
-import unitPeer570 from "../../../content/weapon_sickle.json";
-import unitPeer571 from "../../../content/weapon_sling.json";
-import unitPeer572 from "../../../content/weapon_spear.json";
-import unitPeer573 from "../../../content/weapon_trident.json";
-import unitPeer574 from "../../../content/weapon_war_pick.json";
-import unitPeer575 from "../../../content/weapon_warhammer.json";
-import unitPeer576 from "../../../content/weapon_whip.json";
-import unitPeer577 from "../../../content/web.json";
-import unitPeer578 from "../../../content/wind_walk.json";
-import unitPeer579 from "../../../content/wind_wall.json";
-import unitPeer580 from "../../../content/wizard_ability_score_improvement_l4.json";
-import unitPeer581 from "../../../content/wizard_arcane_recovery.json";
-import unitPeer582 from "../../../content/wizard_empowered_evocation.json";
-import unitPeer583 from "../../../content/wizard_evocation_savant.json";
-import unitPeer584 from "../../../content/wizard_memorize_spell.json";
-import unitPeer585 from "../../../content/wizard_potent_cantrip.json";
-import unitPeer586 from "../../../content/wizard_ritual_adept.json";
-import unitPeer587 from "../../../content/wizard_scholar.json";
-import unitPeer588 from "../../../content/wizard_sculpt_spells.json";
-import unitPeer589 from "../../../content/word_of_recall.json";
-import unitPeer590 from "../../../content/zone_of_truth.json";
+import unitPeer461 from "../../../content/species_dwarf_stonecunning.json";
+import unitPeer462 from "../../../content/species_elf.json";
+import unitPeer463 from "../../../content/species_elf_elven_lineage.json";
+import unitPeer464 from "../../../content/species_elf_fey_ancestry.json";
+import unitPeer465 from "../../../content/species_elf_keen_senses.json";
+import unitPeer466 from "../../../content/species_elf_trance.json";
+import unitPeer467 from "../../../content/species_gnome.json";
+import unitPeer468 from "../../../content/species_gnome_darkvision.json";
+import unitPeer469 from "../../../content/species_gnome_gnomish_cunning.json";
+import unitPeer470 from "../../../content/species_gnome_gnomish_lineage.json";
+import unitPeer471 from "../../../content/species_goliath.json";
+import unitPeer472 from "../../../content/species_goliath_giant_ancestry.json";
+import unitPeer473 from "../../../content/species_goliath_large_form.json";
+import unitPeer474 from "../../../content/species_goliath_powerful_build.json";
+import unitPeer475 from "../../../content/species_halfling.json";
+import unitPeer476 from "../../../content/species_halfling_brave.json";
+import unitPeer477 from "../../../content/species_halfling_luck.json";
+import unitPeer478 from "../../../content/species_halfling_naturally_stealthy.json";
+import unitPeer479 from "../../../content/species_halfling_nimbleness.json";
+import unitPeer480 from "../../../content/species_human.json";
+import unitPeer481 from "../../../content/species_human_resourceful.json";
+import unitPeer482 from "../../../content/species_human_skillful.json";
+import unitPeer483 from "../../../content/species_human_versatile.json";
+import unitPeer484 from "../../../content/species_orc.json";
+import unitPeer485 from "../../../content/species_orc_darkvision.json";
+import unitPeer486 from "../../../content/species_tiefling.json";
+import unitPeer487 from "../../../content/species_tiefling_darkvision.json";
+import unitPeer488 from "../../../content/species_tiefling_fiendish_legacy.json";
+import unitPeer489 from "../../../content/species_tiefling_otherworldly_presence.json";
+import unitPeer490 from "../../../content/spider_climb.json";
+import unitPeer491 from "../../../content/spike_growth.json";
+import unitPeer492 from "../../../content/spirit_guardians.json";
+import unitPeer493 from "../../../content/spiritual_weapon.json";
+import unitPeer494 from "../../../content/starry_wisp.json";
+import unitPeer495 from "../../../content/stinking_cloud.json";
+import unitPeer496 from "../../../content/stone_shape.json";
+import unitPeer497 from "../../../content/stoneskin.json";
+import unitPeer498 from "../../../content/subclass_barbarian_path_of_the_berserker.json";
+import unitPeer499 from "../../../content/subclass_bard_college_of_lore.json";
+import unitPeer500 from "../../../content/subclass_cleric_life_domain.json";
+import unitPeer501 from "../../../content/subclass_druid_circle_of_the_land.json";
+import unitPeer502 from "../../../content/subclass_fighter_champion.json";
+import unitPeer503 from "../../../content/subclass_monk_warrior_of_the_open_hand.json";
+import unitPeer504 from "../../../content/subclass_paladin_oath_of_devotion.json";
+import unitPeer505 from "../../../content/subclass_ranger_hunter.json";
+import unitPeer506 from "../../../content/subclass_rogue_thief.json";
+import unitPeer507 from "../../../content/subclass_sorcerer_draconic_sorcery.json";
+import unitPeer508 from "../../../content/subclass_warlock_fiend_patron.json";
+import unitPeer509 from "../../../content/subclass_wizard_evoker.json";
+import unitPeer510 from "../../../content/suggestion.json";
+import unitPeer511 from "../../../content/summon_dragon.json";
+import unitPeer512 from "../../../content/telekinesis.json";
+import unitPeer513 from "../../../content/telepathic_bond.json";
+import unitPeer514 from "../../../content/teleport.json";
+import unitPeer515 from "../../../content/teleportation_circle.json";
+import unitPeer516 from "../../../content/thaumaturgy.json";
+import unitPeer517 from "../../../content/thunderwave.json";
+import unitPeer518 from "../../../content/tiny_hut.json";
+import unitPeer519 from "../../../content/tongues.json";
+import unitPeer520 from "../../../content/tree_stride.json";
+import unitPeer521 from "../../../content/true_seeing.json";
+import unitPeer522 from "../../../content/true_strike.json";
+import unitPeer523 from "../../../content/vampiric_touch.json";
+import unitPeer524 from "../../../content/vicious_mockery.json";
+import unitPeer525 from "../../../content/vitriolic_sphere.json";
+import unitPeer526 from "../../../content/wall_of_fire.json";
+import unitPeer527 from "../../../content/wall_of_force.json";
+import unitPeer528 from "../../../content/wall_of_stone.json";
+import unitPeer529 from "../../../content/warding_bond.json";
+import unitPeer530 from "../../../content/warlock_ability_score_improvement_l4.json";
+import unitPeer531 from "../../../content/warlock_contact_patron.json";
+import unitPeer532 from "../../../content/warlock_dark_ones_blessing.json";
+import unitPeer533 from "../../../content/warlock_dark_ones_own_luck.json";
+import unitPeer534 from "../../../content/warlock_eldritch_invocations.json";
+import unitPeer535 from "../../../content/warlock_fiend_spells.json";
+import unitPeer536 from "../../../content/warlock_fiendish_resilience.json";
+import unitPeer537 from "../../../content/warlock_magical_cunning.json";
+import unitPeer538 from "../../../content/warlock_pact_magic.json";
+import unitPeer539 from "../../../content/water_breathing.json";
+import unitPeer540 from "../../../content/water_walk.json";
+import unitPeer541 from "../../../content/weapon_battleaxe.json";
+import unitPeer542 from "../../../content/weapon_blowgun.json";
+import unitPeer543 from "../../../content/weapon_club.json";
+import unitPeer544 from "../../../content/weapon_dagger.json";
+import unitPeer545 from "../../../content/weapon_dart.json";
+import unitPeer546 from "../../../content/weapon_flail.json";
+import unitPeer547 from "../../../content/weapon_glaive.json";
+import unitPeer548 from "../../../content/weapon_greataxe.json";
+import unitPeer549 from "../../../content/weapon_greatclub.json";
+import unitPeer550 from "../../../content/weapon_greatsword.json";
+import unitPeer551 from "../../../content/weapon_halberd.json";
+import unitPeer552 from "../../../content/weapon_hand_crossbow.json";
+import unitPeer553 from "../../../content/weapon_handaxe.json";
+import unitPeer554 from "../../../content/weapon_heavy_crossbow.json";
+import unitPeer555 from "../../../content/weapon_javelin.json";
+import unitPeer556 from "../../../content/weapon_lance.json";
+import unitPeer557 from "../../../content/weapon_light_crossbow.json";
+import unitPeer558 from "../../../content/weapon_light_hammer.json";
+import unitPeer559 from "../../../content/weapon_longbow.json";
+import unitPeer560 from "../../../content/weapon_longsword.json";
+import unitPeer561 from "../../../content/weapon_mace.json";
+import unitPeer562 from "../../../content/weapon_maul.json";
+import unitPeer563 from "../../../content/weapon_morningstar.json";
+import unitPeer564 from "../../../content/weapon_musket.json";
+import unitPeer565 from "../../../content/weapon_pike.json";
+import unitPeer566 from "../../../content/weapon_pistol.json";
+import unitPeer567 from "../../../content/weapon_quarterstaff.json";
+import unitPeer568 from "../../../content/weapon_rapier.json";
+import unitPeer569 from "../../../content/weapon_scimitar.json";
+import unitPeer570 from "../../../content/weapon_shortbow.json";
+import unitPeer571 from "../../../content/weapon_shortsword.json";
+import unitPeer572 from "../../../content/weapon_sickle.json";
+import unitPeer573 from "../../../content/weapon_sling.json";
+import unitPeer574 from "../../../content/weapon_spear.json";
+import unitPeer575 from "../../../content/weapon_trident.json";
+import unitPeer576 from "../../../content/weapon_war_pick.json";
+import unitPeer577 from "../../../content/weapon_warhammer.json";
+import unitPeer578 from "../../../content/weapon_whip.json";
+import unitPeer579 from "../../../content/web.json";
+import unitPeer580 from "../../../content/wind_walk.json";
+import unitPeer581 from "../../../content/wind_wall.json";
+import unitPeer582 from "../../../content/wizard_ability_score_improvement_l4.json";
+import unitPeer583 from "../../../content/wizard_arcane_recovery.json";
+import unitPeer584 from "../../../content/wizard_empowered_evocation.json";
+import unitPeer585 from "../../../content/wizard_evocation_savant.json";
+import unitPeer586 from "../../../content/wizard_memorize_spell.json";
+import unitPeer587 from "../../../content/wizard_potent_cantrip.json";
+import unitPeer588 from "../../../content/wizard_ritual_adept.json";
+import unitPeer589 from "../../../content/wizard_scholar.json";
+import unitPeer590 from "../../../content/wizard_sculpt_spells.json";
+import unitPeer591 from "../../../content/word_of_recall.json";
+import unitPeer592 from "../../../content/zone_of_truth.json";
 
 // Generated from the ordered SRD Unit publication membership and canonical strict JSON peers.
 // Regenerate with pnpm generate:surface-unit-aggregate.
@@ -611,15 +613,13 @@ export const srdUnitAggregateInputs = [
   unitPeer31,
   unitPeer452,
   unitPeer457,
-  unitPeer461,
-  unitPeer466,
-  unitPeer473,
-  unitPeer478,
-  unitPeer470,
-  unitPeer482,
+  unitPeer462,
+  unitPeer467,
+  unitPeer475,
+  unitPeer480,
+  unitPeer471,
   unitPeer484,
-  unitPeer496,
-  unitPeer497,
+  unitPeer486,
   unitPeer498,
   unitPeer499,
   unitPeer500,
@@ -630,6 +630,8 @@ export const srdUnitAggregateInputs = [
   unitPeer505,
   unitPeer506,
   unitPeer507,
+  unitPeer508,
+  unitPeer509,
   unitPeer186,
   unitPeer191,
   unitPeer197,
@@ -739,23 +741,23 @@ export const srdUnitAggregateInputs = [
   unitPeer439,
   unitPeer440,
   unitPeer441,
-  unitPeer532,
-  unitPeer530,
-  unitPeer531,
   unitPeer534,
-  unitPeer536,
-  unitPeer535,
-  unitPeer528,
+  unitPeer532,
   unitPeer533,
-  unitPeer529,
-  unitPeer586,
-  unitPeer581,
-  unitPeer587,
-  unitPeer580,
-  unitPeer582,
-  unitPeer583,
-  unitPeer585,
+  unitPeer536,
+  unitPeer538,
+  unitPeer537,
+  unitPeer530,
+  unitPeer535,
+  unitPeer531,
   unitPeer588,
+  unitPeer583,
+  unitPeer589,
+  unitPeer582,
+  unitPeer584,
+  unitPeer585,
+  unitPeer587,
+  unitPeer590,
   unitPeer169,
   unitPeer170,
   unitPeer171,
@@ -802,13 +804,13 @@ export const srdUnitAggregateInputs = [
   unitPeer313,
   unitPeer314,
   unitPeer343,
-  unitPeer483,
+  unitPeer485,
   unitPeer344,
   unitPeer124,
-  unitPeer462,
   unitPeer463,
   unitPeer464,
   unitPeer465,
+  unitPeer466,
   unitPeer453,
   unitPeer454,
   unitPeer455,
@@ -816,21 +818,23 @@ export const srdUnitAggregateInputs = [
   unitPeer458,
   unitPeer459,
   unitPeer460,
-  unitPeer467,
+  unitPeer461,
   unitPeer468,
   unitPeer469,
-  unitPeer474,
-  unitPeer477,
-  unitPeer475,
+  unitPeer470,
   unitPeer476,
   unitPeer479,
-  unitPeer480,
+  unitPeer477,
+  unitPeer478,
   unitPeer481,
-  unitPeer471,
+  unitPeer482,
+  unitPeer483,
   unitPeer472,
-  unitPeer485,
-  unitPeer486,
+  unitPeer473,
+  unitPeer474,
   unitPeer487,
+  unitPeer488,
+  unitPeer489,
   unitPeer7,
   unitPeer70,
   unitPeer75,
@@ -858,15 +862,15 @@ export const srdUnitAggregateInputs = [
   unitPeer370,
   unitPeer374,
   unitPeer401,
-  unitPeer490,
-  unitPeer512,
-  unitPeer517,
+  unitPeer492,
+  unitPeer514,
   unitPeer519,
-  unitPeer523,
-  unitPeer524,
-  unitPeer537,
-  unitPeer578,
-  unitPeer589,
+  unitPeer521,
+  unitPeer525,
+  unitPeer526,
+  unitPeer539,
+  unitPeer580,
+  unitPeer591,
   unitPeer1,
   unitPeer0,
   unitPeer2,
@@ -972,9 +976,9 @@ export const srdUnitAggregateInputs = [
   unitPeer321,
   unitPeer323,
   unitPeer361,
-  unitPeer510,
-  unitPeer525,
-  unitPeer526,
+  unitPeer512,
+  unitPeer527,
+  unitPeer528,
   unitPeer360,
   unitPeer362,
   unitPeer366,
@@ -1009,14 +1013,14 @@ export const srdUnitAggregateInputs = [
   unitPeer433,
   unitPeer447,
   unitPeer448,
-  unitPeer492,
-  unitPeer511,
+  unitPeer494,
   unitPeer513,
-  unitPeer514,
+  unitPeer515,
   unitPeer516,
   unitPeer518,
-  unitPeer522,
-  unitPeer538,
+  unitPeer520,
+  unitPeer524,
+  unitPeer540,
   unitPeer127,
   unitPeer128,
   unitPeer129,
@@ -1027,7 +1031,7 @@ export const srdUnitAggregateInputs = [
   unitPeer302,
   unitPeer303,
   unitPeer315,
-  unitPeer494,
+  unitPeer496,
   unitPeer318,
   unitPeer320,
   unitPeer341,
@@ -1047,15 +1051,15 @@ export const srdUnitAggregateInputs = [
   unitPeer208,
   unitPeer211,
   unitPeer213,
-  unitPeer488,
-  unitPeer489,
+  unitPeer490,
   unitPeer491,
-  unitPeer521,
-  unitPeer508,
-  unitPeer509,
-  unitPeer590,
-  unitPeer515,
-  unitPeer520,
+  unitPeer493,
+  unitPeer523,
+  unitPeer510,
+  unitPeer511,
+  unitPeer592,
+  unitPeer517,
+  unitPeer522,
   unitPeer155,
   unitPeer319,
   unitPeer71,
@@ -1065,8 +1069,8 @@ export const srdUnitAggregateInputs = [
   unitPeer226,
   unitPeer230,
   unitPeer235,
-  unitPeer527,
-  unitPeer577,
+  unitPeer529,
+  unitPeer579,
   unitPeer231,
   unitPeer232,
   unitPeer14,
@@ -1081,47 +1085,47 @@ export const srdUnitAggregateInputs = [
   unitPeer18,
   unitPeer24,
   unitPeer162,
-  unitPeer541,
-  unitPeer542,
-  unitPeer546,
-  unitPeer555,
-  unitPeer558,
-  unitPeer570,
-  unitPeer572,
-  unitPeer544,
-  unitPeer568,
-  unitPeer569,
-  unitPeer565,
-  unitPeer559,
-  unitPeer561,
-  unitPeer576,
-  unitPeer571,
-  unitPeer551,
-  unitPeer566,
-  unitPeer553,
   unitPeer543,
-  unitPeer584,
+  unitPeer544,
+  unitPeer548,
+  unitPeer557,
+  unitPeer560,
+  unitPeer572,
+  unitPeer574,
+  unitPeer546,
+  unitPeer570,
+  unitPeer571,
+  unitPeer567,
+  unitPeer561,
+  unitPeer563,
+  unitPeer578,
+  unitPeer573,
+  unitPeer553,
+  unitPeer568,
+  unitPeer555,
+  unitPeer545,
+  unitPeer586,
   unitPeer39,
   unitPeer41,
-  unitPeer547,
-  unitPeer573,
-  unitPeer574,
-  unitPeer539,
-  unitPeer575,
-  unitPeer556,
-  unitPeer545,
-  unitPeer548,
   unitPeer549,
-  unitPeer554,
-  unitPeer560,
-  unitPeer563,
-  unitPeer567,
+  unitPeer575,
+  unitPeer576,
+  unitPeer541,
+  unitPeer577,
+  unitPeer558,
+  unitPeer547,
   unitPeer550,
-  unitPeer552,
-  unitPeer557,
+  unitPeer551,
+  unitPeer556,
   unitPeer562,
+  unitPeer565,
+  unitPeer569,
+  unitPeer552,
+  unitPeer554,
+  unitPeer559,
   unitPeer564,
-  unitPeer540,
+  unitPeer566,
+  unitPeer542,
   unitPeer288,
   unitPeer300,
   unitPeer258,
@@ -1171,15 +1175,15 @@ export const srdUnitAggregateInputs = [
   unitPeer233,
   unitPeer68,
   unitPeer63,
-  unitPeer493,
+  unitPeer495,
   unitPeer210,
   unitPeer368,
   unitPeer33,
-  unitPeer495,
+  unitPeer497,
   unitPeer215,
   unitPeer61,
   unitPeer217,
-  unitPeer579,
+  unitPeer581,
   unitPeer110,
   unitPeer109,
   unitPeer11,

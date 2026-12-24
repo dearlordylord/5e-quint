@@ -191,7 +191,7 @@ export function battleObserverSensesForContext(
 }
 
 function combatantSpecialSenses(
-  state: CombatantConditionsBattle,
+  state: BattleState,
   combatant: BattleCreatureState,
   context: BattleRuntimeContext,
 ): readonly BattleCreatureSpecialSense[] {
@@ -227,6 +227,7 @@ function longestSenses(
         (other, otherIndex) =>
           other.kind === sense.kind &&
           other.qualifier === sense.qualifier &&
+          other.requiresContactWith === sense.requiresContactWith &&
           (other.rangeFeet > sense.rangeFeet ||
             (other.rangeFeet === sense.rangeFeet && otherIndex < index)),
       ),

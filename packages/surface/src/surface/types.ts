@@ -1306,6 +1306,12 @@ export type SpeciesLineageChoiceMechanics =
   | GnomishLineageMechanics
   | ElvenLineageMechanics
   | FiendishLegacyMechanics;
+/** A species trait whose benefit is chosen at species selection (Giant Ancestry). */
+export type SpeciesAncestryBenefitChoiceMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.SpeciesAncestryBenefitChoiceMechanicsSchema
+>;
+export type SpeciesAncestryBenefitId =
+  SpeciesAncestryBenefitChoiceMechanics["options"][number]["id"];
 export type SpeciesLineageAbilitySpellAccessMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.SpeciesLineageAbilitySpellAccessMechanicsSchema
 >;

@@ -362,6 +362,14 @@ test.each<LimitedUseCase>([
     count: 1,
     afterShortRest: 1,
   },
+  {
+    resource: "species_dwarf_stonecunning",
+    className: "fighter",
+    level: 5,
+    species: "species_dwarf",
+    count: 3,
+    afterShortRest: 2,
+  },
 ])(
   "$resource uses spent in battle stay spent until the rest that restores them",
   expectUsesStaySpentUntilRest,

@@ -1642,6 +1642,8 @@ type EffectAtom =
       readonly kind: "grant_sense";
       readonly sense: "darkvision" | "blindsight" | "tremorsense" | "truesight";
       readonly rangeFeet: number;
+      /** The sense works only while the bearer is on or touching this. */
+      readonly requiresContactWith?: "stone";
     }
   | {
       readonly kind: "modify_sense_range";
@@ -4290,6 +4292,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
             "truesight",
           ]),
           rangeFeet: Schema.Finite,
+          requiresContactWith: optionalExact(Schema.Literal("stone")),
         }),
         Schema.Struct({
           kind: Schema.Literal("modify_sense_range"),

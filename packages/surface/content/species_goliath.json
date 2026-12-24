@@ -16,6 +16,7 @@
     "walkFeet": 35
   },
   "traits": {
+    "giantAncestry": "species_goliath_giant_ancestry",
     "largeForm": "species_goliath_large_form",
     "powerfulBuild": "species_goliath_powerful_build"
   }

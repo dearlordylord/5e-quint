@@ -12,7 +12,7 @@ import type {
 } from "@dnd/shared/game-facts";
 // RAW-COVERAGE: runtime-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.bonus-action-healing-movement-rider
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.alternate-action-cost unit-feature.ongoing-feature-fly-speed-grant unit-feature.ongoing-feature-size-change unit-feature.action-surge-resource unit-feature.acrobatic-movement unit-feature.attack-action-area-save-damage-replacement unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-damage-die-floor unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bardic-inspiration-grant unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-delegated-standard-actions unit-feature.bonus-action-ongoing-rage unit-feature.brutal-strike unit-feature.creature-space-movement-permission unit-feature.cunning-strike unit-feature.druid-wild-shape-known-form unit-feature.enemy-zero-hit-point-temporary-hit-points unit-feature.d20-test-feature-die unit-feature.failed-saving-throw-reroll unit-feature.first-attack-roll-reckless-advantage unit-feature.grappler unit-feature.hide-action-obscurement-permission unit-feature.hunters-prey unit-feature.initiative-proficiency-and-swap unit-feature.innate-sorcery-activation unit-feature.light-extra-attack-damage-ability-modifier unit-feature.magic-action-area-save-damage-healing unit-feature.magic-action-healing-pool unit-feature.magic-action-save-gated-condition unit-feature.martial-arts-attack-projection unit-feature.monk-focus-battle-options unit-feature.open-hand-technique unit-feature.paladin-sacred-weapon unit-feature.passive-ability-check-roll-mode unit-feature.passive-armor-class-bonus unit-feature.passive-damage-resistance unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-saving-throw-roll-mode unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.potent-cantrip unit-feature.reaction-roll-or-damage-reduction unit-feature.retaliation-reaction-attack unit-feature.remarkable-athlete unit-feature.rogue-steady-aim unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.spell-slot-healing-modifier unit-feature.stunning-strike unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master unit-feature.zero-hit-point-replacement unit-feature.class-cantrip-damage-modifier
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.alternate-action-cost unit-feature.ongoing-feature-fly-speed-grant unit-feature.ongoing-feature-sense-grant unit-feature.ongoing-feature-size-change unit-feature.action-surge-resource unit-feature.acrobatic-movement unit-feature.attack-action-area-save-damage-replacement unit-feature.attack-action-attack-count-scaling unit-feature.attack-damage-reduction-zero-damage-redirect unit-feature.attack-damage-rider unit-feature.attack-damage-die-floor unit-feature.attack-roll-miss-to-hit-replacement unit-feature.bardic-inspiration-grant unit-feature.bonus-action-dash-temporary-hit-points unit-feature.bonus-action-delegated-standard-actions unit-feature.bonus-action-ongoing-rage unit-feature.brutal-strike unit-feature.creature-space-movement-permission unit-feature.cunning-strike unit-feature.druid-wild-shape-known-form unit-feature.enemy-zero-hit-point-temporary-hit-points unit-feature.d20-test-feature-die unit-feature.failed-saving-throw-reroll unit-feature.first-attack-roll-reckless-advantage unit-feature.grappler unit-feature.hide-action-obscurement-permission unit-feature.hunters-prey unit-feature.initiative-proficiency-and-swap unit-feature.innate-sorcery-activation unit-feature.light-extra-attack-damage-ability-modifier unit-feature.magic-action-area-save-damage-healing unit-feature.magic-action-healing-pool unit-feature.magic-action-save-gated-condition unit-feature.martial-arts-attack-projection unit-feature.monk-focus-battle-options unit-feature.open-hand-technique unit-feature.paladin-sacred-weapon unit-feature.passive-ability-check-roll-mode unit-feature.passive-armor-class-bonus unit-feature.passive-damage-resistance unit-feature.passive-ranged-attack-roll-bonus unit-feature.passive-saving-throw-roll-mode unit-feature.passive-speed-bonus unit-feature.passive-speed-kind-grants unit-feature.potent-cantrip unit-feature.reaction-roll-or-damage-reduction unit-feature.retaliation-reaction-attack unit-feature.remarkable-athlete unit-feature.rogue-steady-aim unit-feature.save-damage-replacement unit-feature.self-bonus-action-healing unit-feature.spell-slot-healing-modifier unit-feature.stunning-strike unit-feature.weapon-critical-range-19 unit-feature.weapon-damage-dice-roll-choice unit-feature.weapon-mastery-sap unit-feature.weapon-mastery-topple unit-feature.weapon-mastery-cleave unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.fighter-tactical-master unit-feature.zero-hit-point-replacement unit-feature.class-cantrip-damage-modifier
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.cunning-strike-option-grant
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-graze
@@ -237,8 +237,10 @@ import {
   type OngoingFeatureExtensionTrigger,
   type OngoingFeatureLifecycleProfile,
   type OngoingFeatureRollModifier,
+  ONGOING_FEATURE_SENSE_GRANT_KINDS,
   ONGOING_FEATURE_SPEED_GRANT_KINDS,
   type OngoingFeatureAbilityRollMode,
+  type OngoingFeatureSenseGrant,
   type OngoingFeatureSizeSetting,
   type OngoingFeatureSpeedBonus,
   type OngoingFeatureSpeedGrant,
@@ -3145,6 +3147,7 @@ export type SupportedUnitFeatureFacts =
       readonly damageModifiers: readonly OngoingFeatureDamageModifier[];
       readonly resistances: readonly DamageType[];
       readonly speedGrants: readonly OngoingFeatureSpeedGrant[];
+      readonly senseGrants?: readonly OngoingFeatureSenseGrant[];
       readonly sizeSetting?: OngoingFeatureSizeSetting;
       readonly abilityCheckRollModes: readonly OngoingFeatureAbilityRollMode[];
       readonly savingThrowRollModes: readonly OngoingFeatureAbilityRollMode[];
@@ -8884,6 +8887,7 @@ function parseOngoingFeatureUnitFeatureProfile(
     damageModifiers: parsedEffects.effects.damageModifiers,
     resistances: parsedEffects.effects.resistances,
     speedGrants: parsedEffects.effects.speedGrants,
+    ...optionalProperty("senseGrants", parsedEffects.effects.senseGrants),
     ...optionalProperty("sizeSetting", parsedEffects.effects.sizeSetting),
     abilityCheckRollModes: parsedEffects.effects.abilityCheckRollModes,
     savingThrowRollModes: parsedEffects.effects.savingThrowRollModes,
@@ -8920,6 +8924,7 @@ type OngoingFeatureEffects = Pick<
   | "damageModifiers"
   | "resistances"
   | "speedGrants"
+  | "senseGrants"
   | "sizeSetting"
   | "abilityCheckRollModes"
   | "savingThrowRollModes"
@@ -8928,7 +8933,8 @@ type OngoingFeatureEffects = Pick<
 
 /**
  * Whether a species trait is a timed ongoing feature whose every effect is a
- * bearer effect this profile admits (Draconic Flight, Large Form).
+ * bearer effect this profile admits (Draconic Flight, Large Form,
+ * Stonecunning).
  */
 export function speciesTraitHasOngoingFeatureMechanics(
   unit: AuthoredUnitSource,
@@ -9059,10 +9065,15 @@ function parseClassFeatureOngoingFeatureEffects(
 // What a species trait's ongoing feature does to its bearer while it lasts.
 type SpeciesTraitBearerEffects = Pick<
   OngoingFeatureEffects,
-  "speedGrants" | "sizeSetting" | "abilityCheckRollModes" | "speedBonuses"
+  | "speedGrants"
+  | "senseGrants"
+  | "sizeSetting"
+  | "abilityCheckRollModes"
+  | "speedBonuses"
 >;
 type SpeciesTraitBearerEffect =
   | { readonly kind: "speedGrant"; readonly grant: OngoingFeatureSpeedGrant }
+  | { readonly kind: "senseGrant"; readonly grant: OngoingFeatureSenseGrant }
   | {
       readonly kind: "sizeSetting";
       readonly setting: OngoingFeatureSizeSetting;
@@ -9110,6 +9121,10 @@ function addSpeciesTraitBearerEffect(
       ...effects,
       speedGrants: [...effects.speedGrants, grant],
     })),
+    Match.when({ kind: "senseGrant" }, ({ grant }) => ({
+      ...effects,
+      senseGrants: [...(effects.senseGrants ?? []), grant],
+    })),
     Match.when({ kind: "sizeSetting" }, ({ setting }) =>
       effects.sizeSetting === undefined
         ? { ...effects, sizeSetting: setting }
@@ -9132,6 +9147,7 @@ function speciesTraitBearerEffect(
 ): SpeciesTraitBearerEffect | null {
   return (
     speciesTraitSpeedGrant(effect) ??
+    speciesTraitSenseGrant(effect) ??
     speciesTraitSizeSetting(effect) ??
     speciesTraitAbilityCheckRollModes(effect) ??
     speciesTraitSpeedBonus(effect)
@@ -9156,6 +9172,29 @@ function speciesTraitSpeedGrant(
   return speedKind === undefined
     ? null
     : { kind: "speedGrant", grant: { speedKind, speed: "equalToSpeed" } };
+}
+
+// A special sense with a range, which may need stone to work (Stonecunning).
+function speciesTraitSenseGrant(
+  effect: EffectAtom,
+): SpeciesTraitBearerEffect | null {
+  if (effect.kind !== "grant_sense" || effect.rangeFeet <= 0) return null;
+  const sense = ONGOING_FEATURE_SENSE_GRANT_KINDS.find(
+    (kind) => kind === effect.sense,
+  );
+  return sense === undefined
+    ? null
+    : {
+        kind: "senseGrant",
+        grant: {
+          sense,
+          rangeFeet: effect.rangeFeet,
+          ...optionalProperty(
+            "requiresContactWith",
+            effect.requiresContactWith,
+          ),
+        },
+      };
 }
 
 // The bearer's size changes to a named size (Large Form).
@@ -9747,7 +9786,7 @@ function durationToRounds(duration: {
 // What a class feature's ongoing feature does to its bearer while it lasts.
 type ClassFeatureOngoingEffects = Omit<
   OngoingFeatureEffects,
-  "speedGrants" | "sizeSetting" | "speedBonuses"
+  "speedGrants" | "senseGrants" | "sizeSetting" | "speedBonuses"
 >;
 
 function parseOngoingFeatureEffects(

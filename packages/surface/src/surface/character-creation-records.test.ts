@@ -2021,6 +2021,7 @@ describe("character-creation Surface records", () => {
             darkvision: "dwarf_darkvision",
             dwarvenResilience: "dwarf_dwarven_resilience",
             dwarvenToughness: "dwarf_dwarven_toughness",
+            stonecunning: "species_dwarf_stonecunning",
           },
         },
       },
@@ -2096,6 +2097,7 @@ describe("character-creation Surface records", () => {
           size: { kind: "fixed", size: "medium" },
           speed: { walkFeet: 35 },
           traits: {
+            giantAncestry: "species_goliath_giant_ancestry",
             largeForm: "species_goliath_large_form",
             powerfulBuild: "species_goliath_powerful_build",
           },

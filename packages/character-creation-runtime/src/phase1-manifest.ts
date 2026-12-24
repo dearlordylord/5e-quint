@@ -295,6 +295,8 @@ export const FIENDISH_LEGACY_CHOICE_KEY =
   "fiendish_legacy" satisfies UnitChoiceKey;
 export const SPECIES_LINEAGE_SPELLCASTING_ABILITY_CHOICE_KEY =
   "species_lineage_spellcasting_ability" satisfies UnitChoiceKey;
+export const GIANT_ANCESTRY_CHOICE_KEY =
+  "giant_ancestry" satisfies UnitChoiceKey;
 export const SPECIES_ORIGIN_FEAT_CHOICE_KEY =
   "species_origin_feat_choice" satisfies UnitChoiceKey;
 export const SPECIES_ORIGIN_FEAT_PROFICIENCY_CHOICE_KEY =
