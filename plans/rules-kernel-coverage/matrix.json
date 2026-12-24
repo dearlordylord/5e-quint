@@ -1,8 +1,8 @@
 {
   "summary": {
     "total": 289,
-    "covered": 273,
-    "open": 9,
+    "covered": 274,
+    "open": 8,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
@@ -12,9 +12,9 @@
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 273,
+      "covered": 274,
       "needs-qnt-owner": 5,
-      "needs-parity-witness": 4,
+      "needs-parity-witness": 3,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
       "unsupported-by-admission": 2
@@ -7626,14 +7626,25 @@
     {
       "id": "BATTLE.FEATURE.COUNTERCHARM",
       "kind": "state-transition",
-      "profiles": [],
+      "parityWitnesses": [
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts"
+        }
+      ],
+      "profiles": ["unit-feature.failed-saving-throw-reaction-reroll"],
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/countercharm.qnt"
       ],
-      "reason": "The rule core covers the standing failed Saving Throw, target relation and distance, qualifying source condition, Reaction, and replacement roll mode and outcome. Battle still needs to connect the selected feature, source and range facts, responder, and per-target save continuation; the authored feature remains uninstalled and no runtime parity is claimed.",
+      "reason": "The rule core covers the standing failed Saving Throw, target relation and distance, qualifying source condition, Reaction, and replacement roll mode and outcome. Battle offers the Reaction on a spell save hole whose failed save applies Charmed or Frightened, takes the table's range fact for another creature, spends the Bard's Reaction once per roll and replaces the save with the new roll under Advantage. Repeat saves, area control saves and stat block saves do not offer it yet.",
       "runtime": "battle",
-      "runtimeOwners": [],
-      "status": "needs-parity-witness",
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-outcome-rerolls.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-reroll-fills.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-source-spend.ts"
+      ],
+      "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/classes.md#Level 7: Countercharm",
         ".references/srd-5.2.1/playing-the-game.md#Advantage/Disadvantage"
@@ -14640,6 +14651,10 @@
         "BATTLE.ATTACK.PROJECTILE_DEFLECTION"
       ],
       "profileId": "spell.invocation-wind-wall"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.COUNTERCHARM"],
+      "profileId": "unit-feature.failed-saving-throw-reaction-reroll"
     }
   ],
   "qntOwnerRoles": [
@@ -31558,6 +31573,7 @@
     "unit-feature.emanation-aura-member-grant",
     "unit-feature.emanation-aura-radius",
     "unit-feature.enemy-zero-hit-point-temporary-hit-points",
+    "unit-feature.failed-saving-throw-reaction-reroll",
     "unit-feature.failed-saving-throw-reroll",
     "unit-feature.feature-failed-save-damage-roll",
     "unit-feature.fighter-tactical-master",

@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 595,
-      "numerator": 504,
+      "denominator": 596,
+      "numerator": 505,
       "percent": "84.7%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 683,
-      "numerator": 591,
+      "denominator": 684,
+      "numerator": 592,
       "percent": "86.5%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 592
+      "value": 593
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 319,
@@ -143,28 +143,28 @@
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 592,
-      "numerator": 592,
+      "denominator": 593,
+      "numerator": 593,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 240,
-      "numerator": 235,
+      "denominator": 241,
+      "numerator": 236,
       "percent": "97.9%"
     },
     "qntProofCoverage": {
-      "denominator": 240,
-      "numerator": 229,
+      "denominator": 241,
+      "numerator": 230,
       "percent": "95.4%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 286,
-      "numerator": 261,
+      "denominator": 287,
+      "numerator": 262,
       "percent": "91.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 286,
-      "numerator": 284,
+      "denominator": 287,
+      "numerator": 285,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "84.6%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 240,
-      "numerator": 235,
+      "denominator": 241,
+      "numerator": 236,
       "percent": "97.9%"
     },
     "runtimeParityCoverage": {
-      "denominator": 240,
-      "numerator": 235,
+      "denominator": 241,
+      "numerator": 236,
       "percent": "97.9%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 505,
+      "denominator": 506,
       "numerator": 319,
-      "percent": "63.2%"
+      "percent": "63%"
     }
   },
   "profiles": [
@@ -10804,18 +10804,53 @@
           "ownerPath": "packages/mcp/src/sculpt-spells-sight-play.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.failed-saving-throw-reaction-reroll",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/countercharm.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-queries.ts",
+        "packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-outcome-rerolls.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-reroll-fills.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts"
+      ],
+      "sourceBoundary": "Battle Unit admission reads the authored Surface failed_saving_throw_reaction_reroll shape (a Reaction, a failed Saving Throw by the feature's owner or a creature within its range, the conditions the save's effect must apply, and a new roll with Advantage) without authored-identity dispatch. A spell save hole whose failed save applies a stated condition (Charm Person, Fear and the other fixed-condition save spells) offers the reroll, while the save as it stands is failed, to each character with the feature whose conditions match and who can take a Reaction. Taking it spends that character's Reaction once per roll across subject replays; the new roll has Advantage unless a Disadvantage on the save cancels it, and it stands whether it succeeds or fails. The engine has no positions, so a reactor that isn't the roller states that the roller is within range. Other save paths (repeat saves, area control saves, monster actions) do not offer it yet.",
+      "taskRefs": [
+        "GH580-BARD-COUNTERCHARM-QNT",
+        "GH580-BARD-COUNTERCHARM"
+      ],
+      "title": "Unit feature takes a Reaction to reroll a failed Saving Throw against a condition effect, with Advantage on the new roll",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/countercharm-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/countercharm-play.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 286,
-        "numerator": 261,
+        "denominator": 287,
+        "numerator": 262,
         "percent": "91.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 286,
-        "numerator": 284,
+        "denominator": 287,
+        "numerator": 285,
         "percent": "99.3%"
       }
     },
@@ -15783,6 +15818,22 @@
         "profileKind": "battle-procedure",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.COUNTERCHARM",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Countercharm uses a Reaction to replace a qualifying failed Saving Throw with a new Saving Throw with Advantage"
+          }
+        ],
+        "profileId": "unit-feature.failed-saving-throw-reaction-reroll",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/countercharm.qnt"
         ]
       }
     ],
@@ -31802,6 +31853,22 @@
         "character-sheet.class-feature-use-count-resource"
       ],
       "taskId": "GH1216-LIMITED-USE-OUTSIDE-BATTLE"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Character-to-battle tests build a real-catalog Wizard 5, Bard 7 and Fighter 5. A Bard 7 who fails a save against Charm Person is offered Countercharm; a new roll with Advantage that succeeds or fails stands and spends the Reaction, and declining keeps both the failed save and the Reaction. An ally's failed save needs the table's word that it is within 30 feet. A new roll without Advantage, a successful save, a Bard without a Reaction, a Bard 6 and Burning Hands are refused or offer nothing.",
+      "profileIds": [
+        "unit-feature.failed-saving-throw-reaction-reroll"
+      ],
+      "taskId": "GH580-BARD-COUNTERCHARM"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The rule core offers Countercharm on a failed save by the Bard or a creature within 30 feet against a source that applies Charmed or Frightened while the Bard has its Reaction, spends the Reaction, gives the new roll Advantage that a Disadvantage source cancels, and keeps the new result whether it succeeds or fails.",
+      "profileIds": [
+        "unit-feature.failed-saving-throw-reaction-reroll"
+      ],
+      "taskId": "GH580-BARD-COUNTERCHARM-QNT"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -31862,16 +31929,16 @@
         "unsupportedOrOtherUnits": 72
       },
       {
-        "executableUnitDenominator": 153,
-        "installedUnitDenominator": 153,
+        "executableUnitDenominator": 154,
+        "installedUnitDenominator": 154,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 229,
-        "profileSubsetSupportedUnits": 15,
+        "profileFactDenominator": 230,
+        "profileSubsetSupportedUnits": 16,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 107,
+        "selectedIdentityReplayDenominator": 108,
         "selectedIdentityReplayGapUnits": 6,
-        "selectedIdentityReplayWitnessUnits": 101,
+        "selectedIdentityReplayWitnessUnits": 102,
         "supportedProfileUnits": 136,
         "unsupportedOrOtherUnits": 2
       }
@@ -35299,6 +35366,99 @@
       ],
       "sourceRecordPath": "packages/surface/content/bard_font_of_inspiration.json",
       "unitId": "bard_font_of_inspiration"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime failed saving throw reaction reroll owner plus the table's range fact",
+          "reason": "The runtime owns the feature's admission, the condition match, the Reaction spend, the roll mode and the replacement. Whether the roller is within 30 feet of the Bard is a table-reported fact, because the engine has no positions."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future save owners that state the conditions their failed save applies",
+              "reason": "Only the spell save hole states which conditions its failed save applies. Until the other save holes state it, they do not offer Countercharm."
+            },
+            "mechanic": "the offer on saves outside spell save holes with a fixed failed-save condition: repeat saves at the end of a turn, area control saves (Hypnotic Pattern), condition choice saves, and stat block actions or features (a Frightful Presence, Abjure Foes)"
+          }
+        ],
+        "profileIds": [
+          "unit-feature.failed-saving-throw-reaction-reroll"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001",
+          "RAW-PTG-REACTIONS-002"
+        ],
+        "supportedMechanics": [
+          "Bard grants Countercharm as a level-7 class feature Unit",
+          "battle Unit support admits the Surface failed_saving_throw_reaction_reroll mechanics as a typed range and condition list, without authored-identity dispatch",
+          "a spell save hole whose failed save applies Charmed or Frightened offers the Bard's Reaction when the Bard or another creature fails the save, while the save stands failed and the Bard can take a Reaction",
+          "the new roll has Advantage unless a Disadvantage on the save cancels it; it stands whether it succeeds or fails, and the Bard's Reaction is spent once per roll across subject replays",
+          "a reactor that isn't the roller must state that the roller is within 30 feet; the reroll is refused on a success, without a Reaction, under the wrong roll mode, below Bard level 7 and on a save whose effect applies neither condition"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH580-BARD-COUNTERCHARM"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH580-BARD-COUNTERCHARM"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.failed-saving-throw-reaction-reroll",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/countercharm.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-queries.ts",
+            "packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts",
+            "packages/battle-runtime/src/battle-reducer/d20-test-outcome-rerolls.ts",
+            "packages/battle-runtime/src/battle-reducer/d20-test-reroll-fills.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts"
+          ],
+          "sourceBoundary": "Battle Unit admission reads the authored Surface failed_saving_throw_reaction_reroll shape (a Reaction, a failed Saving Throw by the feature's owner or a creature within its range, the conditions the save's effect must apply, and a new roll with Advantage) without authored-identity dispatch. A spell save hole whose failed save applies a stated condition (Charm Person, Fear and the other fixed-condition save spells) offers the reroll, while the save as it stands is failed, to each character with the feature whose conditions match and who can take a Reaction. Taking it spends that character's Reaction once per roll across subject replays; the new roll has Advantage unless a Disadvantage on the save cancels it, and it stands whether it succeeds or fails. The engine has no positions, so a reactor that isn't the roller states that the roller is within range. Other save paths (repeat saves, area control saves, monster actions) do not offer it yet.",
+          "taskRefs": [
+            "GH580-BARD-COUNTERCHARM-QNT",
+            "GH580-BARD-COUNTERCHARM"
+          ],
+          "title": "Unit feature takes a Reaction to reroll a failed Saving Throw against a condition effect, with Advantage on the new roll",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/countercharm-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/countercharm-play.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/bard_countercharm.json",
+      "unitId": "bard_countercharm"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

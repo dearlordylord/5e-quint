@@ -35,13 +35,13 @@
       "spell-level": 667
     },
     "rowsByBattleReadinessStatus": {
-      "accepted": 721,
-      "accepted-no-battle-effect": 330,
+      "accepted": 722,
+      "accepted-no-battle-effect": 329,
       "owner-evidence-required": 3
     },
     "rowsByCatalogAdmission": {
-      "installed": 1019,
-      "not-installed": 35
+      "installed": 1020,
+      "not-installed": 34
     },
     "rowsByCategory": {
       "character-creation or progression mechanic": 196,
@@ -55,9 +55,9 @@
       "subclass selection": 12
     },
     "rowsByFinalDisposition": {
-      "catalog-installed-owner-evidence-present": 725,
+      "catalog-installed-owner-evidence-present": 726,
       "catalog-installed-owner-evidence-required": 3,
-      "catalog-only/dead-for-now": 209,
+      "catalog-only/dead-for-now": 208,
       "missing-authored-runtime-closed": 9,
       "non-runtime": 108
     },
@@ -94,9 +94,9 @@
     },
     "rowsByUnitProfileDisposition": {
       "not-recorded": 11,
-      "profile-subset-supported": 209,
+      "profile-subset-supported": 210,
       "supported-profile": 385,
-      "unsupported-profile": 449
+      "unsupported-profile": 448
     }
   },
   "rows": [
@@ -14244,26 +14244,28 @@
       },
       "supportSnapshot": {
         "authoredContent": {
-          "state": "missing-authored-record"
+          "sourceRecordPath": "packages/surface/content/bard_countercharm.json",
+          "state": "authored-record-present",
+          "unitId": "bard_countercharm"
         },
         "battleReadiness": {
           "state": "recorded",
-          "status": "accepted-no-battle-effect"
+          "status": "accepted"
         },
         "battleReadinessClosure": {
-          "kind": "outside-battle-runtime",
-          "owner": "future class-feature triggered-Reaction save-failure reroll owner plus condition-application and range-witness owners",
-          "reason": "A future owner must consume a selected Countercharm source fact, observe an in-flight failed Saving Throw event, verify that the failed save's source effect applies the Charmed or Frightened condition, verify the triggering creature is the Bard or is within 30 feet through caller/table range witnesses, open an optional Reaction window for the Bard, spend the Bard's existing Reaction resource on commit, and reroll the same Saving Throw with Advantage while preserving the ordinary save outcome pipeline. The closure must not model Countercharm as a passive save bonus, preemptively grant Advantage to all Charmed/Frightened saves, copy spell or condition state into Bard-local storage, create a second Reaction ledger, or dispatch on Bard, Countercharm, Charmed/Frightened source spell, or condition authored identity.",
-          "source": "unit-claim",
+          "kind": "profile-subset-remaining-mechanics-closed",
+          "owner": "future save owners that state the conditions their failed save applies",
+          "reason": "Only the spell save hole states which conditions its failed save applies. Until the other save holes state it, they do not offer Countercharm.",
+          "source": "deferred-mechanics",
           "state": "recorded"
         },
         "catalogAdmission": {
-          "state": "not-installed",
+          "state": "installed",
           "unitId": "bard_countercharm"
         },
-        "finalDisposition": "catalog-only/dead-for-now",
+        "finalDisposition": "catalog-installed-owner-evidence-present",
         "unitProfile": {
-          "disposition": "unsupported-profile",
+          "disposition": "profile-subset-supported",
           "state": "recorded"
         }
       }

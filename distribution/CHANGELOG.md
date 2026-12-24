@@ -50,6 +50,15 @@
 - Breaking: `unitIsSupportedClassFeatureSpellFreeCastResource` is removed from
   `@dearlordylord/dnd-sdk/battle`. Use `characterBattleResourceSupportedForUnit`
   to ask whether battle supports a Unit's resource.
+- Added: a Bard of level 7 has Countercharm. When the Bard or another creature
+  fails the save of a spell that makes it Charmed or Frightened, the save's
+  question is asked again with the new `failedSavingThrowReactionRerolls`: the
+  Bard can take a Reaction to reroll the save, and the new roll has Advantage
+  unless a Disadvantage cancels it. The new roll stands. For another creature,
+  the answer says `reactorWithinRange: true`, the table's word that it is within
+  30 feet. The question's new `failedSaveConditions` names the conditions a failed
+  save applies. Repeat saves, Hypnotic Pattern and stat block actions don't offer
+  it yet.
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as

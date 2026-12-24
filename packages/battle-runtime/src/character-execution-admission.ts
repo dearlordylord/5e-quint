@@ -2097,6 +2097,10 @@ export function unitSupportProcedureExecution(
         kind: value.kind,
         spellSaveProtectedCreatures: value.spellSaveProtectedCreatures,
       }),
+      failedSavingThrowReactionReroll: (value) => ({
+        kind: value.kind,
+        failedSavingThrowReactionReroll: value.failedSavingThrowReactionReroll,
+      }),
       passiveSpeedBonus: (value) => ({
         kind: value.kind,
         deltaFeet: value.deltaFeet,

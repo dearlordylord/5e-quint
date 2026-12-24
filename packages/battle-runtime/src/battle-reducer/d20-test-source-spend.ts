@@ -1,3 +1,4 @@
+// KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.COUNTERCHARM
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.HEROIC_INSPIRATION_REROLL
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_SAVING_THROW_REROLL
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.FAILED_D20_TEST_ADDED_DIE
@@ -51,6 +52,7 @@ export type D20TestSpendRecord = keyof Pick<
   | "acceptedHeroicInspirationRerolls"
   | "acceptedFailedSavingThrowRerolls"
   | "acceptedFailedSavingThrowSuccesses"
+  | "acceptedFailedSavingThrowReactionRerolls"
   | "acceptedBardicInspirationDice"
   | "acceptedD20TestFeatureDice"
 >;
@@ -139,6 +141,7 @@ const D20_TEST_SPEND_RECORD_ENTRY_PAID: {
   acceptedHeroicInspirationRerolls: () => true,
   acceptedFailedSavingThrowRerolls: () => true,
   acceptedFailedSavingThrowSuccesses: () => true,
+  acceptedFailedSavingThrowReactionRerolls: () => true,
   acceptedBardicInspirationDice: () => true,
   acceptedD20TestFeatureDice: (entry) => entry.useSpent,
 };

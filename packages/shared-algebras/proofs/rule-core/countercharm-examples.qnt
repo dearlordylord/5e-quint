@@ -1,4 +1,5 @@
 // -*- mode: Bluespec; -*-
+// UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof unit-feature.failed-saving-throw-reaction-reroll
 
 module countercharmExamples {
   import actionTurnProcedures.* from "./action-turn-procedures"

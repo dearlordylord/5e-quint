@@ -5865,6 +5865,12 @@ export type BattleExpendedBardicInspirationDie = BattleD20TestRollKey & {
 };
 
 /** A roll that took its roller's D20 Test feature die. */
+/** A failed saving throw that a reactor's Reaction had rerolled (Countercharm). */
+export type BattleTakenFailedSavingThrowReactionReroll =
+  BattleD20TestRollKey & {
+    readonly reactorId: CombatantId;
+  };
+
 export type BattleTakenD20TestFeatureDie = BattleD20TestRollKey & {
   readonly procedureRef: BattleProcedureExecutionRef;
   /** Refunded checks also retain the procedure to preserve the decision on replay. */
@@ -5935,6 +5941,8 @@ export type BattleAcceptedSubjectReplayEvidence = {
   readonly acceptedFailedSavingThrowRerolls?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
   /** The saving throws of this subject that spent a use of a trait to succeed on a failure. */
   readonly acceptedFailedSavingThrowSuccesses?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
+  /** The failed saving throws of this subject that a reactor spent its Reaction to have rerolled. */
+  readonly acceptedFailedSavingThrowReactionRerolls?: ReadonlyNonEmptyArray<BattleTakenFailedSavingThrowReactionReroll>;
   /**
    * The saving throw holes of this subject whose after-roll decisions were
    * accepted, a decline included. Once a Reaction interrupted the subject, it
@@ -6610,6 +6618,7 @@ export type BattleSavingThrowRerollHoleOptions =
     readonly failedSavingThrowRerolls?: readonly [
       BattleFailedSavingThrowRerollOption,
     ];
+    readonly failedSavingThrowReactionRerolls?: ReadonlyNonEmptyArray<BattleFailedSavingThrowReactionRerollOption>;
   };
 /**
  * The dice a D20 Test hole offers to add to a test that stands failed, once
@@ -7395,6 +7404,51 @@ export type BattleFailedSavingThrowRerollOption = {
    */
   readonly bonus: ClassLevel;
 };
+export const FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND =
+  "failed_saving_throw_reaction_reroll";
+/**
+ * A Reaction another creature, or the roller itself, can take to have a saving
+ * throw that stands failed rerolled; the new roll has Advantage (Countercharm).
+ * The hole offers one for each creature that could take it.
+ */
+export type BattleFailedSavingThrowReactionRerollOption = {
+  readonly effectKind: typeof FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND;
+  readonly label: string;
+  /** The creature that takes the Reaction. */
+  readonly reactorId: CombatantId;
+  /** The creature whose failed saving throw is rerolled. */
+  readonly rollerId: CombatantId;
+  readonly procedureRef: BattleProcedureExecutionRef;
+  /** How near the roller must be to a reactor that isn't the roller. */
+  readonly rangeFeet: MovementFeet;
+  /**
+   * `required` when the reactor isn't the roller: the engine has no
+   * positions, so the decision states that the roller is within range.
+   */
+  readonly reactorWithinRangeFact: "required" | "notRequired";
+  /**
+   * The mode of the new roll: Advantage, unless a Disadvantage on the save
+   * cancels it.
+   */
+  readonly newRollMode: "advantage" | "normal";
+};
+/**
+ * The decision on a failed saving throw Reaction reroll: no one takes it, or a
+ * reactor takes its Reaction and the new roll replaces the save. A reactor
+ * that isn't the roller states that the roller is within its range.
+ */
+export type BattleFailedSavingThrowReactionRerollDecision =
+  | {
+      readonly kind: "decline";
+      readonly effectKind: typeof FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND;
+    }
+  | {
+      readonly kind: "reroll";
+      readonly effectKind: typeof FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND;
+      readonly reactorId: CombatantId;
+      readonly reactorWithinRange?: true;
+      readonly replacement: BattleD20TestOutcomeReplacement;
+    };
 /**
  * A failed saving throw reroll's decision. Under Advantage or Disadvantage it
  * rerolls one chosen die; each replacement states the new roll and the
@@ -7514,7 +7568,8 @@ export type BattleRolledOutcomeAddedDieDecisions = readonly [
 export type BattleRolledOutcomeD20TestRerollDecision =
   | BattleD20TestNaturalOneRerollOutcomeDecision
   | BattleHeroicInspirationOutcomeRerollDecision
-  | BattleFailedSavingThrowRerollDecision;
+  | BattleFailedSavingThrowRerollDecision
+  | BattleFailedSavingThrowReactionRerollDecision;
 /**
  * A rolled outcome's D20 Test reroll decisions in the order the roller made
  * them, as on an attack roll (ASSUMPTIONS.md A55).
@@ -9071,6 +9126,12 @@ export type BattleSpellSavingThrowOutcomeHole =
     readonly failedSavingThrowRerolls?: readonly [
       BattleFailedSavingThrowRerollOption,
     ];
+    readonly failedSavingThrowReactionRerolls?: ReadonlyNonEmptyArray<BattleFailedSavingThrowReactionRerollOption>;
+    /**
+     * The conditions the save's effect applies to a creature that fails it,
+     * when it applies any.
+     */
+    readonly failedSaveConditions?: ReadonlyNonEmptyArray<Condition>;
     readonly failedSavingThrowSuccesses?: readonly [
       BattleFailedSavingThrowSuccessOption,
     ];

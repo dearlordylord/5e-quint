@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reaction-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
@@ -1572,7 +1573,21 @@ export function spellSavingThrowOutcomeHole(
       "everyCombatant",
     ),
     ...cover.fact,
+    ...spellFailedSaveConditionsField(invocation),
   };
+}
+
+/** The conditions a failed save surely applies (Countercharm's trigger). */
+function spellFailedSaveConditionsField(
+  invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
+): { readonly failedSaveConditions?: readonly [Condition] } {
+  if (invocation.procedure !== "saveGatedCondition") {
+    return {};
+  }
+  const { effect } = invocation;
+  return effect.kind === "fixed" || effect.kind === "dropHeldAndDashAway"
+    ? { failedSaveConditions: [effect.condition] }
+    : {};
 }
 
 /**

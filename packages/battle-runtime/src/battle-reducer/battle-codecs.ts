@@ -282,6 +282,7 @@ import {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   BATTLE_CREATURE_AWAY_PLACES,
   D20_TEST_FEATURE_DIE_EFFECT_KIND,
+  FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
   FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
   FAILED_SAVING_THROW_SUCCESS_EFFECT_KIND,
   HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
@@ -2197,10 +2198,37 @@ const FailedSavingThrowRerollHoleOptionsFields = (() => {
   };
 })();
 
+const FailedSavingThrowReactionRerollHoleOptionsFields = (() => {
+  const member = pairedBattleHoleNestedMember({
+    effectKind: Schema.Literal(FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND),
+    reactorId: CombatantId,
+    rollerId: CombatantId,
+    procedureRef: BattleProcedureExecutionRef,
+    rangeFeet: MovementFeet,
+    reactorWithinRangeFact: Schema.Literals(["required", "notRequired"]),
+    newRollMode: Schema.Literals(["advantage", "normal"]),
+  });
+  return {
+    labeled: {
+      failedSavingThrowReactionRerolls: Schema.optionalKey(
+        Schema.NonEmptyArray(member.labeled),
+      ),
+    },
+    mechanical: {
+      failedSavingThrowReactionRerolls: Schema.optionalKey(
+        Schema.NonEmptyArray(member.mechanical),
+      ),
+    },
+  };
+})();
+
 /** Every reroll a saving throw hole can offer. */
 const SavingThrowRerollHoleOptionsFields = mergeBattleHoleFieldPairs(
-  D20TestRerollHoleOptionsFields,
-  FailedSavingThrowRerollHoleOptionsFields,
+  mergeBattleHoleFieldPairs(
+    D20TestRerollHoleOptionsFields,
+    FailedSavingThrowRerollHoleOptionsFields,
+  ),
+  FailedSavingThrowReactionRerollHoleOptionsFields,
 );
 
 const FailedSavingThrowSuccessHoleOptionsFields = (() => {
@@ -3464,6 +3492,9 @@ const BattleSpellSavingThrowOutcomeHoleFieldsSchema = {
     Schema.NonEmptyArray(CombatantId),
   ),
   saveCover: Schema.optionalKey(BattleSpellSaveCoverSchema),
+  failedSaveConditions: Schema.optionalKey(
+    Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
+  ),
   relationshipFactRequest: Schema.optionalKey(
     BattleSavingThrowRelationshipFactRequestSchema,
   ),
@@ -5447,6 +5478,24 @@ const BattleRolledOutcomeD20TestRerollDecisionsSchema = Schema.NonEmptyArray(
     battleD20TestOutcomeRerollDecisionSchema(
       FAILED_SAVING_THROW_REROLL_EFFECT_KIND,
     ),
+    Schema.Struct({
+      kind: Schema.Literal("decline"),
+      effectKind: Schema.Literal(
+        FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+      ),
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("reroll"),
+      effectKind: Schema.Literal(
+        FAILED_SAVING_THROW_REACTION_REROLL_EFFECT_KIND,
+      ),
+      reactorId: CombatantId,
+      reactorWithinRange: Schema.optionalKey(Schema.Literal(true)),
+      replacement: Schema.Struct({
+        succeeded: Schema.Boolean,
+        d20TestRoll: BattleD20TestRollSchema,
+      }),
+    }),
   ]),
 );
 
