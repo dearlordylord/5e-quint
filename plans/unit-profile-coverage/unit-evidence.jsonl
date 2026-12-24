@@ -218,6 +218,7 @@
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"B5-CLASS-FEATURE-IDENTITY-BATCH-2"},"unitId":"paladin_paladins_smite"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/paladin-faithful-steed.test.ts","tag":"deterministic-admission-projection","taskId":"GH561-PALADIN-FAITHFUL-STEED"},"unitId":"paladin_faithful_steed"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/resources.test.ts","tag":"deterministic-admission-projection","taskId":"GH561-PALADIN-FAITHFUL-STEED"},"unitId":"paladin_faithful_steed"}
+{"evidence":{"ownerPath":"packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"GH561-PALADIN-FAITHFUL-STEED"},"unitId":"paladin_faithful_steed"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/contact-patron.test.ts","tag":"deterministic-admission-projection","taskId":"L19C-04-CONTACT-PATRON-SHEET-SESSION"},"unitId":"warlock_contact_patron"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/contact-patron.test.ts","tag":"deterministic-admission-projection","taskId":"L19C-04-CONTACT-PATRON-SHEET-SESSION"},"unitId":"contact_other_plane"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/contact-patron.test.ts","tag":"selected-identity-replay","taskId":"L19C-04-CONTACT-PATRON-SHEET-SESSION"},"unitId":"warlock_contact_patron"}

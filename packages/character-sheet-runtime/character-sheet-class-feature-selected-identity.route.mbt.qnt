@@ -84,6 +84,11 @@ module characterSheetClassFeatureSelectedIdentityRouteMbt {
     recordRoute(projectClassFeatureSelectedReferenceRoute(qRoute)),
   }
 
+  action doProjectPaladinFaithfulSteed = all {
+    qState.ready,
+    recordRoute(projectClassFeatureSelectedReferenceRoute(qRoute)),
+  }
+
   action doProjectRangerFavoredEnemy = all {
     qState.ready,
     recordRoute(projectClassFeatureSelectedReferenceRoute(qRoute)),
@@ -119,6 +124,10 @@ module characterSheetClassFeatureSelectedIdentityRouteMbt {
     doProjectPaladinsSmite,
   }
 
+  action stepProjectPaladinFaithfulSteed = any {
+    doProjectPaladinFaithfulSteed,
+  }
+
   action stepProjectRangerFavoredEnemy = any {
     doProjectRangerFavoredEnemy,
   }
@@ -137,6 +146,7 @@ module characterSheetClassFeatureSelectedIdentityRouteMbt {
     doProjectDruidCircleLandSpells,
     doProjectPaladinOathDevotionSpells,
     doProjectPaladinsSmite,
+    doProjectPaladinFaithfulSteed,
     doProjectRangerFavoredEnemy,
     doProjectSorcererDraconicSpells,
     doProjectWarlockFiendSpells,

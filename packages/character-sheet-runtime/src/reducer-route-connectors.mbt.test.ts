@@ -199,6 +199,7 @@ const classFeatureSelectedReferenceRouteDriverSchema = {
   doProjectDruidCircleLandSpells: {},
   doProjectPaladinOathDevotionSpells: {},
   doProjectPaladinsSmite: {},
+  doProjectPaladinFaithfulSteed: {},
   doProjectRangerFavoredEnemy: {},
   doProjectSorcererDraconicSpells: {},
   doProjectWarlockFiendSpells: {},
@@ -728,6 +729,14 @@ const classFeatureSelectedReferenceRouteActions = {
     build: classFeatureBuild({ startingClass: "class_paladin", totalLevel: 2 }),
     expectedClassFeatureUnitId: "paladin_paladins_smite",
   }),
+  doProjectPaladinFaithfulSteed:
+    projectPublicClassFeatureSelectedReferenceRoute({
+      build: classFeatureBuild({
+        startingClass: "class_paladin",
+        totalLevel: 5,
+      }),
+      expectedClassFeatureUnitId: "paladin_faithful_steed",
+    }),
   doProjectRangerFavoredEnemy: projectPublicClassFeatureSelectedReferenceRoute({
     build: classFeatureBuild({ startingClass: "class_ranger", totalLevel: 2 }),
     expectedClassFeatureUnitId: "ranger_favored_enemy",
@@ -1238,7 +1247,7 @@ function projectPublicClassFeatureSelectedReferenceRoute(input: {
 
 function classFeatureBuild(input: {
   readonly startingClass: string;
-  readonly totalLevel: 2 | 3;
+  readonly totalLevel: 2 | 3 | 5;
   readonly features?: FixtureBuild["features"];
 }): FixtureBuild {
   return {
