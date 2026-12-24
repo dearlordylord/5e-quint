@@ -436,28 +436,14 @@ describe.each(SURFACES)("a raging Barbarian 3 on the %s surface", (surface) => {
       expect(resultTag(slain)).toBe("resolved");
       expect(combatant(slain, "goblin")).toMatchObject({ hp: 0 });
 
-      // Shield lasts until the start of the Wizard's next turn, and the
-      // battle can't end while it or the Rage lasts. The Rage ends with the
-      // Barbarian's next turn, in which it doesn't attack.
-      let ended = await table.endTurn("barbarian");
-      const order: string[] = [];
-      while (
-        get(ended, "projection.battleState.currentActorId") !== "barbarian"
-      ) {
-        const actor = String(
-          get(ended, "projection.battleState.currentActorId"),
-        );
-        order.push(actor);
-        ended = await table.endTurn(actor);
-      }
-      expect(order).toEqual(["wizard"]);
-      const early = await table.send("end_battle", {});
-      expect(early.isError).toBe(true);
-      expect(get(early.payload, "operation.result.details.code")).toBe(
-        "CHARACTER_SESSION_HANDOFF_INVALID",
-      );
-      await table.endTurn("barbarian");
-      await table.accepted("end_battle", {});
+      // The battle ends while the Rage and Shield last, and names both.
+      const ended = await table.accepted("end_battle", {});
+      expect(get(ended, "operation.result.leftToTable")).toMatchObject({
+        effects: [
+          { name: "Rage", on: { combatantId: "barbarian" } },
+          { name: "Shield", on: { combatantId: "wizard" } },
+        ],
+      });
     } finally {
       await table.close();
     }
