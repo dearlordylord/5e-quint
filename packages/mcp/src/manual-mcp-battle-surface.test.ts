@@ -778,7 +778,11 @@ describe("manual MCP battle surface coverage", () => {
       fill: movementFill(requireHole(move.initialHoles, "movement"), {
         distanceFeet: 30,
         provokedOpportunityAttacks: [
-          { reactorId: goblinId, distanceFeet: 5, ...selection },
+          {
+            reactorId: goblinId,
+            distanceFeet: movementFeet(5),
+            ...selection,
+          },
         ],
       }),
     });

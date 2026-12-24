@@ -25,6 +25,7 @@ import { describe, expect, test } from "vitest";
 import {
   attackExecutionSelectionForSubjectForTest,
   interruptDecisionFill,
+  requireResolved,
   resolveBattleInterrupt,
   spellTargetAllocationFill,
   transactionHoleForTest,
@@ -800,17 +801,18 @@ describe("a wand's last charge", () => {
       destructionRoll(battleRuntimeSessionWithState(waiting, spent)),
     ).toBeUndefined();
 
-    const obeyed = resolveBattleInterrupt({
-      state: spent,
-      fill: interruptDecisionFill(decisionHole, {
-        kind: "decline",
-        responderId: holderId,
+    const { state: obeyed } = requireResolved(
+      resolveBattleInterrupt({
+        state: spent,
+        fill: interruptDecisionFill(decisionHole, {
+          kind: "decline",
+          responderId: holderId,
+        }),
       }),
-    });
-    expect(obeyed).toMatchObject({ tag: "resolved" });
+    );
     expect(
       chargePool(
-        rollForWand(battleRuntimeSessionWithState(waiting, obeyed.state), 2),
+        rollForWand(battleRuntimeSessionWithState(waiting, obeyed), 2),
       ),
     ).toEqual({ kind: "live", remaining: 0 });
   });
