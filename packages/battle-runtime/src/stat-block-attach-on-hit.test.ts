@@ -68,6 +68,16 @@ import {
   abilityCheckFill,
   requireCombatant,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
+import {
+  orcRelentlessEnduranceUnitId,
+  unitLibrary,
+} from "./unit-profile-admission-catalog.test-support.ts";
+import { ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE } from "./unit-profile-admission.test-support.ts";
+import {
+  castDeathWard,
+  damageProtections,
+  deathWardClericSeed,
+} from "./death-ward.test-support.ts";
 
 const PROBOSCIS = "Proboscis";
 const ATTACH = "Attach";
@@ -86,7 +96,10 @@ const DETACH_DC = { cloaker: 14, darkmantle: 13 } as const;
 const battle = (
   attacker: Attacker,
   target:
-    | { readonly seed: Partial<Parameters<typeof characterSeed>[0]> }
+    | {
+        readonly seed: Partial<Parameters<typeof characterSeed>[0]>;
+        readonly character?: typeof characterSeed;
+      }
     | { readonly monster: string } = { seed: {} },
 ): BattleState =>
   startBattleRight({
@@ -95,7 +108,7 @@ const battle = (
       monster(attacker, goblinId, 20),
       "monster" in target
         ? monster(target.monster, fighterId, 10)
-        : characterSeed({
+        : (target.character ?? characterSeed)({
             initiative: 10,
             currentHp: 200,
             maxHp: 200,
@@ -676,6 +689,44 @@ describe("battle runtime: a darkmantle that covers its target", () => {
     expect(isAttached(after)).toBe(false);
     expect(exhaustion(last)).toBe(5);
     expect(exhaustion(after)).toBe(4);
+  });
+
+  test("Death Ward negates that death once, and ends", () => {
+    const warded = castDeathWard(
+      battle("darkmantle", {
+        seed: { initiative: 30 },
+        character: deathWardClericSeed,
+      }),
+      fighterId,
+      fighterId,
+    ).state;
+    const hit = covered(afterTurnOf(warded, fighterId));
+    const nearly: BattleState = {
+      ...hit,
+      combatants: new Map(hit.combatants).set(fighterId, {
+        ...requireCombatant(hit, fighterId),
+        exhaustionLevel: 5,
+      }),
+    };
+    const afterItsTurn = (state: BattleState) =>
+      afterTurnOf(
+        afterTurnOf(afterTurnOf(state, goblinId), helperId),
+        fighterId,
+      );
+    const spared = afterItsTurn(nearly);
+
+    expect(damageProtections(nearly, fighterId)).toHaveLength(1);
+    expect(requireCombatant(spared, fighterId)).toMatchObject({
+      hp: requireCombatant(nearly, fighterId).hp,
+      exhaustionLevel: 5,
+    });
+    expect(attachments(spared)[0]?.covering?.exhaustionLevelsGained).toBe(0);
+    expect(damageProtections(spared, fighterId)).toEqual([]);
+    expect(
+      zeroHpLifecycleIsTerminal(
+        requireCombatant(afterItsTurn(spared), fighterId),
+      ),
+    ).toBe(true);
   });
 
   test("a creature immune to Exhaustion doesn't gain any", () => {

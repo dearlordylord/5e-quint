@@ -2981,6 +2981,9 @@ target.
   cover it, unless it has Immunity to Exhaustion. It loses the levels it gained
   this way when nothing covers it any more, also when it has died: if it is
   brought back, it can breathe.
+- Gaining the sixth level is "an effect that would kill it instantly without
+  dealing damage", so Death Ward negates it and ends. The creature stays at five
+  levels, and dies a turn later if it is still covered.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Stirge,"
 "Cloaker" and "Darkmantle." Only the Darkmantle's text says that it "moves with
