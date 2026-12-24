@@ -19,12 +19,11 @@ import {
   characterBoundWeaponAttacks,
   isCharacterBattleCreatureState,
 } from "./battle-reducer/creature-state-queries.ts";
-import { attackActionOptionName } from "./battle-reducer/statblock-attacks.ts";
 import type { CombatantId } from "./identity.ts";
 import { Match, Result } from "effect";
 import { PositiveInteger, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { StatBlockProcedureOrdinal } from "@dnd/surface/surface/stat-block-types";
-import type { WeaponRecord } from "@dnd/surface/surface/types";
+import type { DamageType, WeaponRecord } from "@dnd/surface/surface/types";
 import type { StatBlockProjectionIssue } from "./stat-block-execution-state.ts";
 import { statBlockTraitsAreSupported } from "./statblock-action-execution-support.ts";
 import type {
@@ -485,7 +484,13 @@ export function attackActionOptionPresentationName(
   attack: SupportedAttackActionOption,
 ): Result.Result<string, AttackPresentationJoinIssue> {
   if (attack.kind === "unarmedStrike") {
-    return Result.succeed(attackActionOptionName(attack));
+    return Result.succeed(
+      unarmedStrikePresentationName(
+        state,
+        actorId,
+        attack.effect.damage.damageType,
+      ),
+    );
   }
   if (attack.kind === "weapon") {
     const characterContext = context.characters.get(actorId);
@@ -516,13 +521,31 @@ export function attackActionOptionPresentationName(
       source.success,
     );
     return Result.succeed(
-      formatWeaponPresentationName(
+      formatPresentationName(
         characterWeaponItemName(attack, source.success),
         suffixes,
       ),
     );
   }
   return statBlockAttackPresentationName(state, context, actorId, attack);
+}
+
+/**
+ * A strike whose damage type is a choice is named with the chosen one, as a
+ * weapon is: "Unarmed Strike (force)".
+ */
+export function unarmedStrikePresentationName(
+  state: BattleState,
+  actorId: CombatantId,
+  damageType: DamageType | undefined,
+): string {
+  const actor = state.combatants.get(actorId);
+  return damageType === undefined ||
+    actor === undefined ||
+    !isCharacterBattleCreatureState(actor) ||
+    actor.origin.unarmedStrike.alternateDamageType === undefined
+    ? UNARMED_STRIKE_NAME
+    : formatPresentationName(UNARMED_STRIKE_NAME, [damageType]);
 }
 
 /** A magic weapon item is named with the bonus it gives: "Longsword +1". */
@@ -592,7 +615,7 @@ function characterWeaponDamageTypeSuffix(
     : [];
 }
 
-function formatWeaponPresentationName(
+function formatPresentationName(
   name: string,
   suffixes: readonly string[],
 ): string {

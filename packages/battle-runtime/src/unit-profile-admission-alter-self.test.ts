@@ -805,6 +805,109 @@ describe("L12G Alter Self self-transformation Spell Unit admission", () => {
     });
   });
 
+  // SRD 5.2.1 classes.md:5204: Force "or its normal damage type", which is the
+  // type of the natural weapon while the spell lasts.
+  test("a Natural Weapons strike with a Force choice deals the spell's damage of either type", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(alterSelfUnitId)],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+    });
+    const caster = session.state.combatants.get(spellCasterId);
+    if (caster?.origin.kind !== "character")
+      throw new Error("Expected the character caster.");
+    const { unarmedStrike } = caster.origin;
+    const state = {
+      ...session.state,
+      combatants: new Map(session.state.combatants).set(spellCasterId, {
+        ...caster,
+        origin: {
+          ...caster.origin,
+          unarmedStrike: {
+            ...unarmedStrike,
+            alternateDamageType: "force" as const,
+          },
+        },
+      }),
+    };
+    const act = spellAct({ session, spellId: alterSelfUnitId, slotLevel: 2 });
+    const mode = {
+      kind: "selfTransformationModeChoice",
+      holeId: requireHole(act.initialHoles, "selfTransformationModeChoice")
+        .holeId,
+      value: "naturalWeapons",
+    } as const;
+    const damageType = requireResultHole(
+      resolveBattleSubject({ state, subject: act.subject, fills: [mode] }),
+      "damageTypeChoice",
+    );
+    const cast = resolveBattleSubject({
+      state,
+      subject: act.subject,
+      fills: [
+        mode,
+        {
+          kind: "damageTypeChoice",
+          holeId: damageType.holeId,
+          value: "slashing",
+        },
+      ],
+    });
+    if (cast.tag !== "resolved")
+      throw new Error("Expected Natural Weapons Alter Self to resolve.");
+    const targetTurn = endTurn({ state: cast.state, actorId: spellCasterId });
+    if (targetTurn.tag !== "resolved") throw new Error("Expected End Turn.");
+    const casterTurn = endTurn({
+      state: targetTurn.state,
+      actorId: spellTargetId,
+    });
+    if (casterTurn.tag !== "resolved") throw new Error("Expected End Turn.");
+    const strikes = discoverBattleActs(
+      battleRuntimeSessionForTest({ ...session, state: casterTurn.state }),
+    ).flatMap(({ subject, initialHoles, presentation }) =>
+      subject.tag === "action" &&
+      subject.action === "attack" &&
+      subject.procedureRef === unarmedStrike.procedureRef
+        ? [{ subject, initialHoles, presentation }]
+        : [],
+    );
+    expect(
+      strikes.map(({ subject, initialHoles, presentation }) => {
+        const target = attackTargetFill(
+          requireHole(initialHoles, "targetChoice"),
+          spellCasterId,
+          spellTargetId,
+        );
+        const roll = requireResultHole(
+          resolveBattleSubject({
+            state: casterTurn.state,
+            subject,
+            fills: [target],
+          }),
+          "attackRoll",
+        );
+        return [
+          presentation,
+          requireResultHole(
+            resolveBattleSubject({
+              state: casterTurn.state,
+              subject,
+              fills: [
+                target,
+                attackRollFill(roll, { total: 15, naturalD20: 10 }),
+              ],
+            }),
+            "rolledDice",
+          ).label,
+        ];
+      }),
+    ).toEqual(
+      ["slashing", "force"].map((type) => [
+        expect.objectContaining({ name: `Unarmed Strike (${type})` }),
+        `Unarmed Strike damage (1d6+3-${type})`,
+      ]),
+    );
+  });
+
   test("rejects a stale Natural Weapons damage type fill after switching modes", () => {
     const spell = spellRecord(alterSelfUnitId);
     const state = spellBattle({

@@ -43,7 +43,10 @@ import {
   attackActionOptionsForActor,
   offHandAttackActionOptionsForActor,
 } from "./battle-reducer/attack-damage-apply.ts";
-import { attackActionOptionPresentationName } from "./stat-block-presentation.ts";
+import {
+  attackActionOptionPresentationName,
+  unarmedStrikePresentationName,
+} from "./stat-block-presentation.ts";
 import { maxFixedCostMovementReplacementDistanceFeet } from "./battle-reducer/fixed-cost-movement-replacement.ts";
 import { boundFixedCostMovementReplacementEffect } from "./battle-reducer/spell-modifier-binding.ts";
 import {
@@ -336,7 +339,8 @@ function intrinsicSubjectPresentation(
       subject.command === "retaliationAttack")
   ) {
     const attack = attackActionOptionsForActor(state, subject.reactorId).find(
-      (candidate) => candidate.procedureRef === subject.procedureRef,
+      (candidate) =>
+        boundAttackExecutionSelectionMatchesOption(subject, candidate),
     );
     if (attack === undefined) return undefined;
     const name = attackActionOptionPresentationName(
@@ -510,7 +514,7 @@ function intrinsicActPresentationText(
     subject,
   );
   if (statBlockText !== undefined) return statBlockText;
-  const label = intrinsicActPresentationLabel(subject);
+  const label = intrinsicActPresentationLabel(state, subject);
   return { label, summary: `Use ${label}.` };
 }
 
@@ -906,6 +910,7 @@ const INTRINSIC_RUNTIME_COMMAND_LABELS = {
 >;
 
 function intrinsicActPresentationLabel(
+  state: BattleState,
   subject: IntrinsicBattleSubject,
 ): string {
   return Match.value(subject).pipe(
@@ -922,7 +927,7 @@ function intrinsicActPresentationLabel(
       value.action === "offHandAttack"
         ? "Light Property Bonus Action Attack"
         : value.action === "martialArtsUnarmedStrike"
-          ? "Martial Arts Bonus Unarmed Strike"
+          ? `Martial Arts Bonus ${unarmedStrikePresentationName(state, value.actorId, value.attackDamageType)}`
           : "Bonus Action",
     ),
     byTag("companionLifecycle", (value) =>
@@ -937,7 +942,8 @@ function intrinsicActPresentationLabel(
     byTag("attackActionOffHandAttack", () => "Nick Extra Attack"),
     byTag(
       "monkFocusFlurryOfBlowsStrike",
-      () => "Flurry of Blows Unarmed Strike",
+      (value) =>
+        `Flurry of Blows ${unarmedStrikePresentationName(state, value.actorId, value.attackDamageType)}`,
     ),
     Match.exhaustive,
   );
