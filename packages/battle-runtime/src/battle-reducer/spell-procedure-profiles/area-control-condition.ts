@@ -1,10 +1,8 @@
 import { isConditionActiveEffectEndingBy } from "../../active-effect/condition-ledger.ts";
 import { combatantConditions } from "../combatant-conditions.ts";
-import { NO_SAVE_METAMAGIC_SELECTIONS } from "../spells-damage-fills.ts";
 import type { AdmittedSpellFacts } from "./profile.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
-import { savingThrowMetamagicHoles } from "../saving-throw-metamagic-holes.ts";
-import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
+import { discoverSavingThrowSpellCastActs } from "../saving-throw-metamagic-holes.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-hypnotic-pattern-control spell.invocation-glyph-stored-concentration-full-duration
 import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
 //
@@ -38,7 +36,6 @@ import { bindStoredSpellProcedureExecutionFacts } from "../../character-executio
 import type { SpellProcedureExecution } from "../../character-execution.ts";
 import type {
   ActionSpellBattleResolutionInput,
-  BattleActDiscoveryCandidate,
   BattleExecutableSpellInvocation,
   BattleInterruptedProcedure,
   BattleResolutionResult,
@@ -109,11 +106,6 @@ import {
   LeveledSpellAccessSchema,
   LeveledSpellInvocationResourceSchema,
 } from "../codec-building-blocks.ts";
-import {
-  discoverSpellMetamagicSelections,
-  spellMetamagicApplications,
-} from "../metamagic-support.ts";
-import { spellSavingThrowOutcomeHole } from "../spells-holes-fills.ts";
 import { failedSavingThrowTargetIds } from "../saving-throw-outcomes.ts";
 
 type SaveGatedAreaControlSpellInvocation = Extract<
@@ -856,46 +848,6 @@ function isSaveGatedAreaControlShakeAwakeEffect(
   );
 }
 
-function discoverSaveGatedAreaControlCastAct(
-  state: BattleState,
-  actorId: CombatantId,
-  invocation: BattleExecutableSpellInvocation<SaveGatedAreaControlSpellInvocation>,
-): readonly BattleActDiscoveryCandidate[] {
-  const savingThrowHole = spellSavingThrowOutcomeHole(
-    state,
-    actorId,
-    invocation,
-    { metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS },
-  );
-  const baseCastAct = actionSpellCastCandidate(
-    actorId,
-    invocation.sourceProcedureRef,
-    [savingThrowHole],
-  );
-  const actor = state.combatants.get(actorId);
-  if (actor === undefined) {
-    return [baseCastAct];
-  }
-  return [
-    baseCastAct,
-    ...discoverSpellMetamagicSelections({ actor, invocation }).map(
-      (metamagic) => {
-        const applications = spellMetamagicApplications(actor, metamagic);
-        return {
-          ...baseCastAct,
-          subject: { ...baseCastAct.subject, metamagic },
-          initialHoles: savingThrowMetamagicHoles(
-            state,
-            actorId,
-            invocation,
-            applications,
-          ),
-        };
-      },
-    ),
-  ];
-}
-
 function saveGatedAreaControlReleaseResourceState(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
@@ -983,6 +935,7 @@ function resolveSaveGatedAreaControl(
     fills: input.input.fills,
     metamagicApplications,
     savingThrowOutcomes: input.fillSet.savingThrowOutcomes,
+    storedGlyphRelease: input.storedGlyphRelease !== undefined,
   });
   if (areaSave.tag !== "ready") {
     return areaSave;
@@ -1241,7 +1194,7 @@ export const saveGatedAreaControlProfile = {
       facts.dc.kind === "caster_spell_save_dc" ? "required" : "unused",
   }),
   admitMechanics: admitSaveGatedAreaControlMechanics,
-  discoverCastAct: discoverSaveGatedAreaControlCastAct,
+  discoverCastAct: discoverSavingThrowSpellCastActs,
   resolve: resolveSaveGatedAreaControl,
 } satisfies SpellProcedureDeclaration<
   "saveGatedAreaControl",

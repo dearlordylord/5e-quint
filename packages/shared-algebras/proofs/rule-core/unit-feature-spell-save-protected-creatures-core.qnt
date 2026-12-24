@@ -1,0 +1,86 @@
+// -*- mode: Bluespec; -*-
+// RAW-COVERAGE: qnt-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
+// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.spell-save-protected-creatures
+// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
+
+module unitFeatureSpellSaveProtectedCreaturesCore {
+  // RAW anchors:
+  // - .references/srd-5.2.1/classes.md:11534: Sculpt Spells: "When you cast
+  //   an Evocation spell that affects other creatures that you can see, you
+  //   can choose a number of them equal to 1 plus the spell's level. The
+  //   chosen creatures automatically succeed on their saving throws against
+  //   the spell, and they take no damage if they would normally take half
+  //   damage on a successful save."
+  // - .references/srd-5.2.1/spells.md:105: a spell cast with a higher slot
+  //   "takes on the higher level for that casting".
+  // - UBIQUITOUS_LANGUAGE.md: Saving Throw, Damage, Spell Slot.
+
+  type SpellSchool =
+    | Abjuration | Conjuration | Divination | Enchantment
+    | Evocation | Illusion | Necromancy | Transmutation
+
+  // What a successful save against the spell does to its damage.
+  type SuccessDamage =
+    | HalfOnSuccess
+    | NoneOnSuccess
+
+  // The feature names the school of the spells it protects creatures from.
+  type ProtectedCreaturesFeature = { school: SpellSchool }
+
+  // One cast: its school, the level it is cast at, its caster, and the
+  // creatures it affects (the table rules which of them the caster sees).
+  type SaveCast = {
+    school: SpellSchool,
+    castLevel: int,
+    caster: str,
+    affected: Set[str],
+    successDamage: SuccessDamage,
+  }
+
+  pure def featureAdmitsCast(feature: ProtectedCreaturesFeature, cast: SaveCast): bool =
+    feature.school == cast.school
+
+  // "1 plus the spell's level", at the level the spell is cast at.
+  pure def maxProtectedCreatures(cast: SaveCast): int = 1 + cast.castLevel
+
+  pure def listHasNoRepeats(chosen: List[str]): bool =
+    chosen.indices().forall(i => chosen.indices().forall(j =>
+      i == j or chosen[i] != chosen[j]
+    ))
+
+  // The caster may choose none; every chosen creature is another creature the
+  // spell affects, each named once, up to the count.
+  pure def protectedChoiceLegal(
+    feature: ProtectedCreaturesFeature,
+    cast: SaveCast,
+    chosen: List[str],
+  ): bool =
+    featureAdmitsCast(feature, cast) and
+    chosen.length() <= maxProtectedCreatures(cast) and
+    listHasNoRepeats(chosen) and
+    chosen.foldl(true, (legal, creature) =>
+      legal and creature != cast.caster and cast.affected.contains(creature)
+    )
+
+  pure def isProtected(chosen: List[str], creature: str): bool =
+    chosen.foldl(false, (found, candidate) => found or candidate == creature)
+
+  // A protected creature succeeds without rolling; another keeps its roll.
+  pure def saveSucceeds(chosen: List[str], creature: str, rolledSuccess: bool): bool =
+    isProtected(chosen, creature) or rolledSuccess
+
+  // The damage a creature takes from the spell's rolled damage.
+  pure def damageTaken(
+    cast: SaveCast,
+    chosen: List[str],
+    creature: str,
+    rolledSuccess: bool,
+    rolledDamage: int,
+  ): int =
+    if (isProtected(chosen, creature)) 0
+    else if (not(rolledSuccess)) rolledDamage
+    else match cast.successDamage {
+      | HalfOnSuccess => rolledDamage / 2
+      | NoneOnSuccess => 0
+    }
+}

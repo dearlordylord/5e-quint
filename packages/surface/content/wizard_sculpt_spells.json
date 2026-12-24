@@ -1,0 +1,24 @@
+{
+  "acquiredAtLevel": 6,
+  "className": "wizard",
+  "id": "wizard_sculpt_spells",
+  "kind": "class_feature",
+  "mechanics": {
+    "creatures": "other_affected_creatures_caster_sees",
+    "family": "spell_save_protected_creatures",
+    "maxCreatures": {
+      "kind": "one_plus_spell_level"
+    },
+    "savingThrow": "automatic_success",
+    "spellFilter": {
+      "kind": "spell_school",
+      "school": "evocation"
+    },
+    "successDamage": "none_instead_of_half"
+  },
+  "name": "Sculpt Spells",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:11532-11535"
+  }
+}

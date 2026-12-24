@@ -8,12 +8,22 @@
   Steed yet, in battle or outside it, with the free cast or a Spell Slot:
   spending the free cast only marks it as used, and the table plays the steed.
   Find Steed (`find_steed`) joins the SRD unit catalog so the grant resolves.
-  Saved Paladins of level 5 and higher get the feature without a change to the
-  save.
 - Fixed in the SRD unit catalog: Summon Dragon's rules text no longer includes 38
   other spells, and its Draconic Spirit has AC 19 and Rend 1d6 + 9 at spell level
   5, as the Character Sheet's cast already did. The record no longer states a
   command range or saving throw proficiencies, which the SRD doesn't give it.
+- Breaking: an Evoker gains Sculpt Spells at Wizard level 6
+  (`wizard_sculpt_spells`, family `spell_save_protected_creatures`). When the
+  Evoker casts an Evocation spell that makes the creatures in its area save, or
+  releases a Readied one, battle asks a `spellTargetList` hole before the
+  `savingThrowOutcome`: the creatures to protect, up to 1 plus the level the
+  spell is cast at. A client has to answer it, with empty `targetIds` to protect
+  none; a save outcome sent alone brings the question back. The hole's
+  `minTargets` is `0`, which was always `1` before. A protected creature must be
+  in the save outcome, succeeds with `withoutRoll: true`, and takes no damage
+  where a success halves it. Wall of Fire, Wind Wall, Moonbeam, a lasting spell's
+  later saves and a spell with a single target don't offer the choice yet, and a
+  spell a glyph releases has none (ASSUMPTIONS A164).
 - The class spell lists of the Bard, Druid, Sorcerer and Warlock now have their
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure

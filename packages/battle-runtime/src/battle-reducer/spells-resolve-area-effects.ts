@@ -72,6 +72,7 @@ import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import {
+  isStoredGlyphSpellRelease,
   saveMetamagicSelectionState,
   resolveSavingThrowOutcomes,
 } from "./spells-resolve-save-gates.ts";
@@ -1414,6 +1415,7 @@ export function resolveDirectionalPersistentAreaSpellAct(input: {
     fills: input.input.fills,
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
+    storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {

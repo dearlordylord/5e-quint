@@ -25,6 +25,7 @@ import type {
   BattleSubject,
   CombatantId,
 } from "./index.ts";
+import { sculptSpellsUnitRef } from "./sculpt-spells.test-support.ts";
 import { damageRollFillWithGroups } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   battleObscurementZones,
@@ -449,6 +450,30 @@ describe("Wall of Fire and Evasion", () => {
       TARGET_HP - FULL,
     );
   });
+});
+
+test("an Evoker chooses no creature to protect from the wall yet (ASSUMPTIONS A164)", () => {
+  const session = battle({
+    casterClassLevels: [{ className: "wizard", level: 7 }],
+    casterUnitRefs: [sculptSpellsUnitRef()],
+  });
+  expect(
+    spellAct({
+      session,
+      spellId: wallOfFireUnitId,
+      slotLevel: 4,
+    }).initialHoles.map(({ kind }) => kind),
+  ).toEqual(["spellAreaChoice"]);
+  const state = withWall(session);
+  const save = requireResultHole(
+    resolveBattleSubject({
+      state,
+      subject: areaTrigger(state, "appearsInArea"),
+      fills: [],
+    }),
+    "savingThrowOutcome",
+  );
+  expect(save.targetAutomaticSuccesses).toBeUndefined();
 });
 
 describe("Wall of Fire after it appeared", () => {

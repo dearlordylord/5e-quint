@@ -225,6 +225,10 @@ import {
   WIZARD_CLASS_LEVELS,
 } from "./empowered-evocation.test-support.ts";
 import {
+  PROTECTED_CREATURES_LABEL,
+  sculptSpellsUnitRef,
+} from "./sculpt-spells.test-support.ts";
+import {
   ReplayContinuationExecution,
   resolveReplayContinuationFromState,
 } from "./battle-reducer/replay-continuation.ts";
@@ -3572,6 +3576,51 @@ describe("SRD Glyph of Warding durable occurrence admission", () => {
     expect(Number(released.state.combatants.get(spellTargetId)?.hp)).toBe(18);
     expect(released.state.interruptStack).toEqual([]);
   });
+
+  // SRD 5.2.1 spells.md "Glyph of Warding": "The spell being stored has no
+  // immediate effect when cast in this way." Its caster chose nobody then.
+  test.each([
+    { label: "Fireball", storedId: fireballUnitId, slotLevel: 3 },
+    { label: "Gust of Wind", storedId: gustOfWindUnitId, slotLevel: 2 },
+  ] as const)(
+    "a stored $label asks an Evoker for no protected creatures as it takes effect",
+    ({ storedId, slotLevel }) => {
+      const session = sculptingEvokerSession(storedId, slotLevel);
+      expect(
+        spellAct({ session, spellId: storedId, slotLevel }).initialHoles.map(
+          ({ label }) => label,
+        ),
+      ).toEqual([PROTECTED_CREATURES_LABEL]);
+      const state = stateWithGlyphEffect(
+        requireCompletedGlyphEffect({
+          anchor: { kind: "surface", areaId: glyphSurfaceAnchorAreaId },
+          release: {
+            kind: "spellGlyph",
+            storedInvocation: storedSpellInvocationIn(
+              session,
+              storedId,
+              slotLevel,
+            ),
+          },
+        }),
+        session.state,
+      );
+      const released = releaseGlyphStoredSpell({
+        executionRegistry,
+        state,
+        profile: requireGlyphStoredSpellProfile(),
+        witness: storedAreaReleaseWitness({
+          effectRef: glyphEffectRef(state),
+          originAnchorId: spellTargetId,
+          fills: [],
+        }),
+      });
+      if (released.tag !== "needsHoles") throw new Error(released.tag);
+      expect(requireFrontierHoles(released).map(({ kind }) => kind)).toEqual([
+        "savingThrowOutcome",
+      ]);
+    },
+  );
 
   test("rejects non-Concentration save-gated condition stored spells outside Task 29 scope", () => {
     const storedInvocation = storedSpellInvocation(blindnessDeafnessUnitId, 2);
@@ -7103,6 +7152,19 @@ function glyphBattleSession(
   input: Parameters<typeof spellBattle>[0] = {},
 ): BattleRuntimeSession {
   return spellBattle({ preparedSpells: [], spellSlots: [], ...input });
+}
+
+/** A Wizard 6 Evoker with Sculpt Spells, who prepared the spell to store. */
+function sculptingEvokerSession(
+  storedId: string,
+  slotLevel: TestSpellSlotLevel,
+): BattleRuntimeSession {
+  return spellBattle({
+    casterClassLevels: [{ className: "wizard", level: 6 }],
+    casterUnitRefs: [sculptSpellsUnitRef()],
+    preparedSpells: [spellRecord(storedId)],
+    spellSlots: [{ spellLevel: slotLevel, count: 1 }],
+  });
 }
 
 function stateWithGlyphEffect(

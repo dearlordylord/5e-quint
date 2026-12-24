@@ -751,3 +751,4 @@
 {"unitId":"black_tentacles","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-BLACK-TENTACLES","ownerPath":"packages/battle-runtime/src/unit-profile-admission-black-tentacles.test.ts"}}
 {"unitId":"wall_of_fire","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L4-WALL-OF-FIRE","ownerPath":"packages/battle-runtime/src/unit-profile-admission-wall-of-fire.test.ts"}}
 {"unitId":"wind_wall","evidence":{"tag":"deterministic-admission-projection","taskId":"SPELLS-L3-WIND-WALL","ownerPath":"packages/battle-runtime/src/unit-profile-admission-wind-wall.test.ts"}}
+{"unitId":"wizard_sculpt_spells","evidence":{"tag":"deterministic-admission-projection","taskId":"L6-WIZARD-SCULPT-SPELLS","ownerPath":"packages/battle-runtime/src/sculpt-spells-runtime.test.ts"}}

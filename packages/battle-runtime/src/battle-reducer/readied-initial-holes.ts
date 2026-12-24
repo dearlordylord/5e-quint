@@ -10,12 +10,11 @@ import { isReadiedSpellInvocation } from "./spells-discovery.ts";
 import {
   spellDamageTypeChoiceHole,
   spellObjectTargetHole,
-  NO_SAVE_METAMAGIC_SELECTIONS,
-  spellSavingThrowOutcomeHole,
   spellTargetAllocationHole,
   spellTargetHole,
 } from "./spells-holes-fills.ts";
 import { readiedMovementHole } from "./movement-holes.ts";
+import { savingThrowOpeningHoles } from "./saving-throw-metamagic-holes.ts";
 
 export function readiedSpellInitialHoles(
   state: BattleState,
@@ -37,11 +36,7 @@ export function readiedSpellInitialHoles(
   if (invocation.procedure === "saveGatedDamage") {
     return invocation.targeting.kind === "singleCombatant"
       ? [spellTargetHole(state, casterId, invocation)]
-      : [
-          spellSavingThrowOutcomeHole(state, casterId, invocation, {
-            metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
-          }),
-        ];
+      : savingThrowOpeningHoles(state, casterId, invocation);
   }
   if (invocation.procedure === "repeatedDamageAllocation") {
     return [spellTargetAllocationHole(state, casterId, invocation)];

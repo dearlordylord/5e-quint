@@ -333,8 +333,21 @@ function savingThrowHoleTargets(
   ];
 }
 
+/** The creatures a hole says succeed without rolling. */
+function automaticallySucceedingTargets(
+  hole: Extract<BattleHole, { kind: "savingThrowOutcome" }>,
+): ReadonlySet<CombatantId> {
+  return new Set(
+    "targetAutomaticSuccesses" in hole
+      ? hole.targetAutomaticSuccesses
+      : undefined,
+  );
+}
+
+/** The creatures the latest choice names, passing over a list of only protected ones. */
 function savingThrowTargetsFromPriorFills(
   fills: readonly BattleFill[],
+  succeedingTargets: ReadonlySet<CombatantId>,
 ): readonly CombatantId[] {
   const precedingFills = [...fills].reverse();
   for (const fill of precedingFills) {
@@ -343,7 +356,12 @@ function savingThrowTargetsFromPriorFills(
         .filter((outcome) => outcome.withoutRoll !== true)
         .map(({ targetId }) => targetId);
     }
-    if (fill.kind === "spellTargetList") return fill.value.targetIds;
+    if (fill.kind === "spellTargetList") {
+      if (fill.value.targetIds.some((id) => !succeedingTargets.has(id))) {
+        return fill.value.targetIds;
+      }
+      continue;
+    }
     if (fill.kind === "spellTargetAllocation") {
       return fill.value.allocations.map(({ targetId }) => targetId);
     }
@@ -358,9 +376,12 @@ function savingThrowTargets(
   fills: readonly BattleFill[],
 ): readonly CombatantId[] {
   const holeTargets = savingThrowHoleTargets(hole);
-  return holeTargets.length > 0
-    ? [...new Set(holeTargets)]
-    : savingThrowTargetsFromPriorFills(fills);
+  const succeedingTargets = automaticallySucceedingTargets(hole);
+  const targets =
+    holeTargets.length > 0
+      ? [...new Set(holeTargets)]
+      : savingThrowTargetsFromPriorFills(fills, succeedingTargets);
+  return targets.filter((targetId) => !succeedingTargets.has(targetId));
 }
 
 type D20TestRequestProjectionInput = Readonly<{

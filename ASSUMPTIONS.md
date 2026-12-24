@@ -603,6 +603,7 @@ this spell-specific protection as the exception.
 [Blight](.references/srd-5.2.1/spells.md#blight) says “A Plant creature automatically
 fails the save.” Careful Spell's success wins over that failure too: Careful Spell
 is the casting's own exception to what the spell does, as it is to its damage.
+Sculpt Spells reads the same (A164).
 
 [Automatic-success precedence](packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts) ·
 [Protected/unprotected Unconscious-target witness](packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts) ·
@@ -3176,3 +3177,46 @@ the rest of a declared move, or of another attack it had already provoked.
 
 [Movement](packages/battle-runtime/src/battle-reducer/battle-movement.ts) ·
 [Command, Fear and Turn Undead](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).
+
+## A164: Sculpt Spells counts the level a spell is cast at, and which saves offer its choice
+
+**Assumption:** Sculpt Spells protects up to 1 plus the level the spell is
+cast at: Burning Hands cast with a level 2 slot protects up to 3 creatures. The
+caster may choose none. A protected creature must be one the save outcome then
+names as affected. It succeeds without rolling, even where a condition would
+fail the save for it, as A75 reads Careful Spell, and takes no damage where a
+success halves it. One that Careful Spell protects too is protected once. The
+runtime has no sight check, so the table offers only creatures the caster can
+see, as it does for Careful Spell.
+
+The choice comes before the save:
+
+- an Evocation spell whose casting makes the creatures in its area save asks as
+  it is cast: Burning Hands, Fireball, Faerie Fire, Gust of Wind;
+- a Readied one asks as it is released, when its caster takes the Reaction and
+  the creatures it affects are known;
+- one stored in a glyph never asks: it affected no creature when it was cast,
+  and as it takes effect nobody casts it.
+
+The feature covers these saves too, but they offer no choice yet: the save as a
+Wall of Fire, a Wind Wall or a Moonbeam appears; a lasting spell's later saves,
+so a creature protected from Gust of Wind still rolls when it ends its turn in
+the Line; and the save of a spell with a single target.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Sculpt Spells":
+"When you cast an Evocation spell that affects other creatures that you can
+see, you can choose a number of them equal to 1 plus the spell's level. The
+chosen creatures automatically succeed on their saving throws against the
+spell". `.references/srd-5.2.1/spells.md`, "Using a Higher-Level Spell Slot":
+"When a spellcaster casts a spell using a slot that is of a higher level than
+the spell, the spell takes on the higher level for that casting." So "the
+spell's level" is the cast level. The feature doesn't say when the choice for a
+Readied or a stored spell is made. `.references/srd-5.2.1/rules-glossary.md`,
+"Ready": "you cast it as normal (expending any resources used to cast it) but
+hold its energy, which you release with your Reaction when the trigger occurs."
+`.references/srd-5.2.1/spells.md`, "Glyph of Warding": "The spell being stored
+has no immediate effect when cast in this way."
+
+[Choice](packages/battle-runtime/src/battle-reducer/spell-save-protected-creatures.ts) ·
+[Routes](packages/battle-runtime/src/battle-reducer/saving-throw-metamagic-holes.ts) ·
+[Save](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts).
