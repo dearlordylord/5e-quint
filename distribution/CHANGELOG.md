@@ -33,6 +33,8 @@
   allocation to nobody now ends the release in the same way, and the question says
   so with `endsReactionIfImpossible`. Cast on one's own turn, it still needs a
   target.
+- Fixed: a readied Chromatic Orb that leapt dealt the damage of its first hit again
+  with every answer that followed. It deals it once.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.

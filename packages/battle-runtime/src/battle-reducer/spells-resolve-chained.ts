@@ -323,17 +323,21 @@ type PendingChainedSpellStep = {
 };
 
 /**
- * A replay after a Reaction keeps the battle its question returns, and the
- * answer resolves from there again. So its question waits on the battle from
- * before the step, with the progress up to it. A replay without progress (a
- * Readied or stored spell's release) starts from the first attack each time,
- * so it waits on the battle it began from.
+ * A cast inside a Reaction or after one keeps the battle its question returns,
+ * and the answer resolves from there again. So after a Reaction to this cast
+ * its question waits on the battle from before the step, with the progress up
+ * to it. Without progress (a Readied or stored spell's release) the cast starts
+ * from the first attack each time, so it waits on the battle it began from.
  */
 function retainPendingChainedSpellStep<Result extends BattleResolutionResult>(
   result: Result,
   step: PendingChainedSpellStep,
 ): Result | Extract<BattleResolutionResult, { readonly tag: "needsHoles" }> {
-  if (step.input.handledInterruptTrigger === undefined) return result;
+  if (
+    step.input.handledInterruptTrigger === undefined &&
+    step.input.state.interruptStack.length === 0
+  )
+    return result;
   return step.input.spellAttackSequenceProgress === undefined
     ? spellAttackQuestionFrom(result, step.input.state, undefined)
     : spellAttackQuestionFrom(result, step.stateBeforeStep, step.beforeStep);
