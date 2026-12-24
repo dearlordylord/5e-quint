@@ -124,10 +124,13 @@ export class Table {
     await new Table(surface, await connected(surface)).#play(battle, game);
   }
 
-  /** Plays on a server that saves each call's game, so it can be reopened. */
+  /**
+   * Plays on a server that saves each call's game, so it can be reopened. With
+   * no battle dealt, the game makes its characters and its battles itself.
+   */
   static async playSaved(
     surface: Surface,
-    battle: Battle,
+    battle: Battle | undefined,
     game: (table: Table) => Promise<void>,
   ): Promise<void> {
     const directory = await mkdtemp(join(tmpdir(), "dnd-saved-table-"));
@@ -141,7 +144,7 @@ export class Table {
   }
 
   async #play(
-    { session, sheets }: Battle,
+    battle: Battle | undefined,
     game: (table: Table) => Promise<void>,
   ): Promise<void> {
     try {
@@ -149,22 +152,26 @@ export class Table {
       this.#playSessionId = Schema.decodeUnknownSync(
         Schema.Struct({ playSessionId: PlaySessionIdSchema }),
       )(json).playSessionId;
-      const dealt = await this.#connection.host.playSessions.run(
-        Schema.decodeUnknownSync(PlaySessionIdSchema)(this.#playSessionId),
-        this.#databasePath === undefined ? LOCAL_HOST : SAVED_HOST,
-        ({ sessionStore }) => {
-          for (const sheet of sheets) {
-            const { battleId } = session.state;
-            sessionStore.characters.set({ tag: "inBattle", sheet, battleId });
-          }
-          return sessionStore.storeActiveBattle(session);
-        },
-      );
-      expect(Result.isSuccess(dealt)).toBe(true);
+      if (battle !== undefined) await this.#deal(battle);
       await game(this);
     } finally {
       await this.#connection.close();
     }
+  }
+
+  async #deal({ session, sheets }: Battle): Promise<void> {
+    const dealt = await this.#connection.host.playSessions.run(
+      Schema.decodeUnknownSync(PlaySessionIdSchema)(this.#playSessionId),
+      this.#databasePath === undefined ? LOCAL_HOST : SAVED_HOST,
+      ({ sessionStore }) => {
+        for (const sheet of sheets) {
+          const { battleId } = session.state;
+          sessionStore.characters.set({ tag: "inBattle", sheet, battleId });
+        }
+        return sessionStore.storeActiveBattle(session);
+      },
+    );
+    expect(Result.isSuccess(dealt)).toBe(true);
   }
 
   /** Stops the server, and starts another that opens the saved game. */
