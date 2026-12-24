@@ -1279,6 +1279,14 @@ describe("battle mechanical frontier", () => {
         { reactorId: "projection-second-reactor", newRollMode: "advantage" },
       ],
     });
+    expect(
+      Result.isSuccess(
+        Schema.decodeUnknownResult(
+          BattleMechanicalOrdinaryHoleSchema,
+          STRICT_OBJECT_PARSE_OPTIONS,
+        )(savingThrows[1]),
+      ),
+    ).toBe(true);
     const order = projectedHoles.find(
       (hole) => hole.kind === "simultaneousEffectOrder",
     );
