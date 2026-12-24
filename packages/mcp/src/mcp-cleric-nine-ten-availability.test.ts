@@ -1,6 +1,9 @@
 import { describe, expect, test } from "vitest";
 
-import { completeClassLevelPathDraft } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import {
+  completeClassLevelPathDraft,
+  createClassLevelPathBuild,
+} from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { clericLevelPathScenario } from "../../character-creation-runtime/src/cleric-level-path-scenario.test-support.ts";
 import { initialProgressionFill } from "../test-support/creation-hole-ids.ts";
 import { createMcpPlaySessionRoot } from "./composition-root.ts";
@@ -37,7 +40,7 @@ describe("MCP level 9 and 10 Cleric availability", () => {
   });
 
   test.each([9, 10] as const)(
-    "finalizes a complete Cleric %i draft",
+    "finalizes a complete Cleric %i draft with the spells it chose",
     (level) => {
       const root = createMcpPlaySessionRoot();
       const draft = completeClassLevelPathDraft(
@@ -51,8 +54,22 @@ describe("MCP level 9 and 10 Cleric availability", () => {
         draftId: draft.draftId,
       });
 
+      const chosen = createClassLevelPathBuild(
+        clericLevelPathScenario,
+        root.unitLibrary,
+        level,
+      ).spellcasting?.sources.map(
+        ({ sourceUnitId, cantrips, preparedSpells }) => ({
+          sourceUnitId,
+          cantrips,
+          preparedSpells,
+        }),
+      );
       expect(jsonContentPayload(finalized)).toMatchObject({
-        finalization: { tag: "ready" },
+        finalization: {
+          tag: "ready",
+          build: { spellcasting: { sources: chosen } },
+        },
       });
       expect(root.sessionStore.characters.size).toBe(1);
     },
