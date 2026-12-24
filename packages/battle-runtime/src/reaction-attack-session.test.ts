@@ -809,8 +809,15 @@ describe("a Hydra struck by Lightning Blade", () => {
 });
 
 describe("Claws whose hit a Reaction could answer", () => {
-  /** The attacks an Allosaurus's Claws grant against a wizard with Shield. */
-  const granted = (hp: number, answersHit: "shield" | "decline") => {
+  /**
+   * The attacks an Allosaurus's Claws grant against a wizard with Shield, when
+   * each question is answered on its own after the battle is saved and loaded.
+   */
+  const granted = (
+    hp: number,
+    answersHit: "shield" | "decline",
+    total: number,
+  ) => {
     const session = startBattleSessionRight({
       battleId: battleId("claws-against-shield"),
       combatants: [
@@ -854,10 +861,11 @@ describe("Claws whose hit a Reaction could answer", () => {
     const offered = host.answer(
       asked,
       attackRollFill(transactionHoleForTest(asked, "attackRoll"), {
-        total: 30,
+        total,
         naturalD20: 15,
       }),
     );
+    host.reload();
     const frontier = host.frontierOf(offered);
     if (frontier.kind !== "interruptDecision")
       throw new Error("Expected Shield to be offered.");
@@ -884,28 +892,42 @@ describe("Claws whose hit a Reaction could answer", () => {
             },
       ),
     });
-    const damaged = host.answer(
-      rolls,
-      lowestDamage(transactionHoleForTest(rolls, "rolledDice")),
-    );
-    if (hp === 1)
-      host.answer(
-        damaged,
-        attackDamageDispositionFill(
-          transactionHoleForTest(damaged, "attackDamageDisposition"),
-          { kind: "ordinaryDamage" },
-        ),
+    if (rolls.tag === "needsHoles") {
+      host.reload();
+      const damaged = host.answer(
+        rolls,
+        lowestDamage(transactionHoleForTest(rolls, "rolledDice")),
       );
+      if (damaged.tag === "needsHoles") {
+        host.reload();
+        host.answer(
+          damaged,
+          attackDamageDispositionFill(
+            transactionHoleForTest(damaged, "attackDamageDisposition"),
+            { kind: "ordinaryDamage" },
+          ),
+        );
+      }
+    }
     return host
       .state()
       .currentTurnResources.actionResources.map(({ source }) => source);
   };
 
   test.each([
-    ["Shield is declined", 200, "decline"],
-    ["Shield is cast and they still hit", 200, "shield"],
-    ["Shield is declined and they drop the target to 0", 1, "decline"],
-  ] as const)("grant one Bite when %s", (_case, hp, answersHit) => {
-    expect(granted(hp, answersHit)).toEqual(["statBlockHitGrantedAttack"]);
+    ["one Bite when Shield is declined", 200, "decline", 30, 1],
+    [
+      "one Bite when Shield is declined and they drop the target to 0",
+      1,
+      "decline",
+      30,
+      1,
+    ],
+    ["one Bite when they hit through Shield", 200, "shield", 30, 1],
+    ["no Bite when Shield makes them miss", 200, "shield", 13, 0],
+  ] as const)("grant %s", (_case, hp, answersHit, total, bites) => {
+    expect(granted(hp, answersHit, total)).toEqual(
+      Array.from({ length: bites }, () => "statBlockHitGrantedAttack"),
+    );
   });
 });
