@@ -123,6 +123,18 @@ describe("character spell procedure admission result", () => {
       procedure: "saveGatedDamage",
     },
     {
+      spellId: "fireball",
+      fault: "a save of the caster's own, like Contact Other Plane",
+      mechanics: withFirstPhase({ attachment: { kind: "self" } }),
+      procedure: "saveGatedDamage",
+    },
+    {
+      spellId: "fireball",
+      fault: "a fixed DC, like Contact Other Plane",
+      mechanics: withFirstPhase({ dc: { kind: "fixed", dc: 15 } }),
+      procedure: "saveGatedDamage",
+    },
+    {
       spellId: "cure_wounds",
       fault: "a condition it ends, like Greater Restoration",
       mechanics: withFirstPhase({

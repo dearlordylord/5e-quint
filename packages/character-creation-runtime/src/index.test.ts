@@ -194,6 +194,8 @@ import {
   decodeProficiencyGrantSubjectOptionId,
   proficiencyGrantSubjectOption,
 } from "./choice-option-codecs.ts";
+import { classFeaturePreparedSpellAccessesForBuild } from "./class-feature-prepared-spells.ts";
+import { paladinPreparedSpellPreference } from "./paladin-level-path-scenario.test-support.ts";
 import {
   choiceFill,
   completeSupportedProgressionDraft,
@@ -4938,6 +4940,7 @@ describe("character creation finalization", () => {
               : manifestFixtureOptionIds(source),
           draftId: `draft:single-class-${progression.startingClass}-${totalLevel}`,
           progression,
+          preferredOptionIdsBySource: paladinPreparedSpellPreference,
           standardArrayAssignment: {
             str: 8,
             dex: 15,
@@ -4954,6 +4957,20 @@ describe("character creation finalization", () => {
         result.tag,
         `${progressionClassPath(progression)}: ${JSON.stringify(result)}`,
       ).toBe("ready");
+      if (
+        result.tag === "ready" &&
+        progression.startingClass === "class_paladin"
+      ) {
+        const { build } = result;
+        const alwaysPrepared = classFeaturePreparedSpellAccessesForBuild({
+          build,
+          unitLibrary,
+        }).flatMap(({ spellIds }) => spellIds);
+        const picks = build.spellcasting?.sources.flatMap(
+          ({ preparedSpells }) => preparedSpells,
+        );
+        expect(picks?.filter((id) => alwaysPrepared.includes(id))).toEqual([]);
+      }
     }
   });
 
@@ -8307,6 +8324,26 @@ describe("character creation finalization", () => {
       failure: {
         code: "invalidListPreparedSpellChoice",
         spellId: "hunters_mark",
+      },
+    });
+    expect(
+      advanceWithRequiredClassChoices({
+        build: finalized.build,
+        unitLibrary,
+        levelGain: {
+          ...levelGain,
+          preparedSpellcasting: {
+            ...levelGain.preparedSpellcasting,
+            gainedCantrips: [authoredUnitId("shillelagh")],
+          },
+        },
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        code: "invalidListPreparedCantripGainCount",
+        expectedGains: 0,
+        actualGains: 1,
       },
     });
 

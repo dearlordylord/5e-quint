@@ -597,9 +597,34 @@ export function resolvePersistentAreaReport(
     return allowedFillIssue;
   }
   const parsed = parsePersistentAreaSaveDamageProcedure(report);
-  return parsed.tag === "parsed"
-    ? resolveParsedPersistentAreaSaveDamage(parsed.procedure)
-    : invalidResult(resolution.state, "staleSubject", parsed.message);
+  if (parsed.tag !== "parsed") {
+    return invalidResult(resolution.state, "staleSubject", parsed.message);
+  }
+  return (
+    persistentAreaReportFirstFillIssue(report) ??
+    resolveParsedPersistentAreaSaveDamage(parsed.procedure)
+  );
+}
+
+/**
+ * A report's fills begin with the answer to its first question. Without it the
+ * others answer something else, such as the neighbouring report of the same
+ * area, and keeping them would refuse the right answers that follow.
+ */
+function persistentAreaReportFirstFillIssue(
+  report: PersistentAreaReport,
+): Extract<BattleResolutionResult, { readonly tag: "invalid" }> | null {
+  const { fills, state } = report.resolution;
+  const first = persistentAreaReportHole(report);
+  return fills.length === 0 ||
+    first === null ||
+    fills.some(({ holeId }) => holeId === first.holeId)
+    ? null
+    : invalidResult(
+        state,
+        "invalidFill",
+        `${persistentAreaProcedureName(report.kind)} save received a fill for an unrelated hole.`,
+      );
 }
 
 /**
@@ -2887,13 +2912,16 @@ function persistentAreaSavingThrowHoleFacts<
   };
 }
 
+// A host can make a report for another creature than the one it was shown with,
+// so the first question of a report has the same id for each creature. Whatever
+// is asked after it names the creature in its id: an answer may name none.
 export function stationaryPersistentAreaSaveDamageSavingThrowOutcomeHole(
   state: BattleState,
   targetId: CombatantId,
   effect: StationaryPersistentAreaAreaHazardEffect,
   trigger: BattleStationaryPersistentAreaSaveDamageTrigger,
 ): BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole {
-  const key = `battle:stationary-persistent-area-save-damage-save:${targetId}:${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}`;
+  const key = `battle:stationary-persistent-area-save-damage-save:${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}`;
   return {
     kind: "savingThrowOutcome",
     holeId: holeId(key),
@@ -2920,7 +2948,14 @@ function stationaryPersistentAreaSaveDamageDamageRollHole(
   trigger: BattleStationaryPersistentAreaSaveDamageTrigger,
 ): BattleStationaryPersistentAreaSaveDamageRollHole {
   const expr = `${effect.damage.expr.dice}d${effect.damage.expr.dieSize}`;
-  const key = `battle:stationary-persistent-area-save-damage-damage:${targetId}:${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}:${expr}`;
+  // A creature that enters a wall takes its damage without a save. That first
+  // question can't name the creature, so its id changes with each report.
+  const occurrence =
+    trigger === "entersArea" &&
+    effect.hazard.kind === "damageWithoutSaveAfterAppearance"
+      ? `${currentActorId(state)}:${state.initiative.round}:${effect.damagedWithoutSaveThisTurn.firstEntryOnTurn.length}`
+      : targetId;
+  const key = `battle:stationary-persistent-area-save-damage-damage:${occurrence}:${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}:${expr}`;
   return laterSpellDamageRollHole<BattleStationaryPersistentAreaSaveDamageRollHole>(
     state,
     persistentAreaDamageRoll(effect, targetId),
@@ -2984,7 +3019,9 @@ export function translatingPersistentAreaSaveDamageSavingThrowOutcomeHole(
   trigger: BattleTranslatingPersistentAreaSaveDamageTrigger,
   sourceTurn?: BattleStartTurnOccurrenceSequenceCheckpoint["sourceTurn"],
 ): BattleTranslatingPersistentAreaSaveDamageSavingThrowOutcomeHole {
-  const key = `battle:translating-persistent-area-save-damage-save:${targetId}:${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}${persistentAreaSourceTurnTranslationSourceTurnKey(trigger, sourceTurn)}`;
+  // One start of a turn asks for every creature the area moved onto.
+  const creature = sourceTurn === undefined ? "" : `${targetId}:`;
+  const key = `battle:translating-persistent-area-save-damage-save:${creature}${effect.effectRef}:${trigger}${persistentAreaAppearanceOccurrenceKey(effect, trigger)}${persistentAreaSourceTurnTranslationSourceTurnKey(trigger, sourceTurn)}`;
   return {
     kind: "savingThrowOutcome",
     holeId: holeId(key),
@@ -3051,7 +3088,7 @@ export function originAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole(
   effect: OriginAttachedPersistentAreaAreaHazardEffect,
   trigger: BattleOriginAttachedPersistentAreaSaveDamageTrigger,
 ): BattleOriginAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole {
-  const key = `battle:origin-attached-persistent-area-save-damage-save:${targetId}:${effect.effectRef}:${trigger}`;
+  const key = `battle:origin-attached-persistent-area-save-damage-save:${effect.effectRef}:${trigger}`;
   return {
     kind: "savingThrowOutcome",
     holeId: holeId(key),
@@ -3108,7 +3145,7 @@ function casterMoveRepositionSavingThrowOutcomeHole(
   effect: CasterMoveRepositionPersistentAreaAreaHazardEffect,
   trigger: BattleCasterMoveRepositionPersistentAreaSaveDamageTrigger,
 ): BattleCasterMoveRepositionPersistentAreaSaveDamageSavingThrowOutcomeHole {
-  const key = `battle:caster-move-reposition-persistent-area-save-damage-save:${targetId}:${effect.effectRef}:${trigger}`;
+  const key = `battle:caster-move-reposition-persistent-area-save-damage-save:${effect.effectRef}:${trigger}`;
   return {
     kind: "savingThrowOutcome",
     holeId: holeId(key),
@@ -3171,7 +3208,7 @@ function spatialManifestationSavingThrowOutcomeHole(
   effect: SpatialManifestationPersistentAreaAreaHazardEffect,
   trigger: BattleSpatialManifestationPersistentAreaSaveDamageTrigger,
 ): BattleSpatialManifestationPersistentAreaSaveDamageSavingThrowOutcomeHole {
-  const key = `battle:spatial-manifestation-persistent-area-save-damage-save:${targetId}:${effect.effectRef}:${trigger}`;
+  const key = `battle:spatial-manifestation-persistent-area-save-damage-save:${effect.effectRef}:${trigger}`;
   return {
     kind: "savingThrowOutcome",
     holeId: holeId(key),

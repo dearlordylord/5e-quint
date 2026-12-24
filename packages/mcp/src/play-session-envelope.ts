@@ -119,6 +119,28 @@ export function pendingBattleUnresolvedInputs(
   );
 }
 
+const BattleActsSchema = Schema.Struct({
+  frontier: Schema.Struct({
+    acts: Schema.Array(
+      Schema.Struct({ initialHoles: Schema.Array(Schema.Unknown) }),
+    ),
+  }),
+});
+
+// `unresolvedInputs` leaves out what an act asks for until it is started.
+function offersActWithInputs(operationResult: unknown): boolean {
+  if (!isJsonObject(operationResult)) return false;
+  const battle = Schema.decodeUnknownResult(BattleActsSchema)(
+    operationResult.envelope ?? operationResult.battleEnvelope,
+  );
+  return (
+    Result.isSuccess(battle) &&
+    battle.success.frontier.acts.some(
+      ({ initialHoles }) => initialHoles.length > 0,
+    )
+  );
+}
+
 function hasBattleEnvelope(value: unknown): boolean {
   if (!isJsonObject(value)) return false;
   return (
@@ -253,6 +275,7 @@ function embeddedBattleEnvelope(
 function nextOperationsForEnvelope(
   input: {
     readonly operationName: PlaySessionExecutionOperationName;
+    readonly operationResult: unknown;
     readonly hasAvailableCharacterSession?: boolean;
   },
   projection: McpSessionSummary,
@@ -261,7 +284,7 @@ function nextOperationsForEnvelope(
   return nextOperationsFrom(
     playSessionProjectionOperationName(input.operationName),
     projection,
-    unresolvedInputs,
+    unresolvedInputs.length > 0 || offersActWithInputs(input.operationResult),
     input.hasAvailableCharacterSession === true,
   );
 }

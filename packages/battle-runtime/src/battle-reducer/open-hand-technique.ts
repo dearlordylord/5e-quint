@@ -255,6 +255,14 @@ function openHandTechniqueSavingThrowHole(
       actorId: hit.actorId,
       targetId: hit.targetId,
       ability,
+      ...(choice === "applyConditionOnFailedSave"
+        ? {
+            avoidsConditions: [
+              hit.execution.technique.effects.applyConditionOnFailedSave
+                .condition,
+            ] as const,
+          }
+        : {}),
       against: AGAINST_NONMAGICAL_EFFECT,
       dc: {
         kind: "fixed",

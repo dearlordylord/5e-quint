@@ -20,6 +20,7 @@ const bardClassUnitId = unitId("class_bard");
 const bardChoice = (choiceKey: UnitChoiceKey) =>
   classChoice(bardClassUnitId, choiceKey);
 export const bardPreparedSpells = bardChoice(CLASS_PREPARED_SPELL_CHOICE_KEY);
+export const bardCantrips = bardChoice(CLASS_CANTRIP_CHOICE_KEY);
 export const bardPreparedSpellSwap = (
   replaceOptionId: string,
   selectedOptionId: string,
@@ -84,11 +85,7 @@ export const bardLevelPathScenario = {
         bardChoice(CLASS_SUBCLASS_CHOICE_KEY)([
           "subclass_bard_college_of_lore",
         ]),
-        bardChoice(CLASS_CANTRIP_CHOICE_KEY)([
-          "light",
-          "minor_illusion",
-          "vicious_mockery",
-        ]),
+        bardCantrips(["light", "minor_illusion", "vicious_mockery"]),
         bardExpertise(["performance", "persuasion"]),
         classChoice(
           unitId("bard_bonus_proficiencies"),
@@ -117,10 +114,7 @@ export const bardLevelPathScenario = {
       ],
     },
     10: {
-      choices: [
-        bardPreparedSpells(["fireball"]),
-        bardChoice(CLASS_CANTRIP_CHOICE_KEY)(["mage_hand"]),
-      ],
+      choices: [bardPreparedSpells(["fireball"]), bardCantrips(["mage_hand"])],
       replacements: [bardLevelTenSwap],
     },
   },

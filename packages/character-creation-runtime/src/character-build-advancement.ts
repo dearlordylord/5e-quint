@@ -222,6 +222,7 @@ export type CharacterBuildListPreparedSpellcastingOnlyLevelGain = {
 };
 
 export type CharacterBuildListPreparedSpellcastingLevelGain = {
+  readonly gainedCantrips?: readonly UnitRecord["id"][];
   readonly gainedPreparedSpells: readonly UnitRecord["id"][];
   readonly preparedSpellReplacement?: {
     readonly replaceSpellId: UnitRecord["id"];
@@ -525,6 +526,23 @@ export type CharacterBuildAdvancementIssue =
       readonly classLevel: number;
       readonly expectedGains: number;
       readonly actualGains: number;
+      readonly message: string;
+    }
+  | {
+      readonly code: "invalidListPreparedCantripGainCount";
+      readonly classLevel: number;
+      readonly expectedGains: number;
+      readonly actualGains: number;
+      readonly message: string;
+    }
+  | {
+      readonly code: "invalidListPreparedCantripChoice";
+      readonly cantripId: UnitRecord["id"];
+      readonly message: string;
+    }
+  | {
+      readonly code: "duplicateListPreparedCantripSelection";
+      readonly cantripId: UnitRecord["id"];
       readonly message: string;
     }
   | {
@@ -1795,7 +1813,7 @@ function updateListPreparedSpellcasting(
     });
   }
 
-  const preparedSpells = applyListPreparedSpellcastingLevelGain({
+  const spells = applyListPreparedSpellcastingLevelGain({
     build: input.build,
     gainedProgression: input.gainedProgression,
     unitLibrary: input.unitLibrary,
@@ -1803,8 +1821,7 @@ function updateListPreparedSpellcasting(
     source,
     levelGain: input.preparedSpellcasting,
   });
-  if (Result.isFailure(preparedSpells))
-    return Result.fail(preparedSpells.failure);
+  if (Result.isFailure(spells)) return Result.fail(spells.failure);
 
   return Result.succeed({
     ...spellcasting,
@@ -1812,10 +1829,7 @@ function updateListPreparedSpellcasting(
       spellcasting.sources,
       (candidate) =>
         candidate.sourceUnitId === input.classUnitId
-          ? {
-              ...candidate,
-              preparedSpells: preparedSpells.success,
-            }
+          ? { ...candidate, ...spells.success }
           : candidate,
     ),
     slotPools: {
@@ -2643,16 +2657,15 @@ function updateFightingStyleCantrips(
   });
   if (Result.isFailure(cantrips)) return Result.fail(cantrips.failure);
 
-  const preparedSpells = applyListPreparedSpellcastingLevelGain({
+  const spells = applyListPreparedSpellcastingLevelGain({
     build: input.build,
     gainedProgression: input.gainedProgression,
     unitLibrary: input.unitLibrary,
     classUnitId: input.levelGain.classUnitId,
-    source,
+    source: { ...source, cantrips: cantrips.success },
     levelGain: input.levelGain.preparedSpellcasting,
   });
-  if (Result.isFailure(preparedSpells))
-    return Result.fail(preparedSpells.failure);
+  if (Result.isFailure(spells)) return Result.fail(spells.failure);
 
   return Result.succeed({
     ...spellcasting,
@@ -2660,11 +2673,7 @@ function updateFightingStyleCantrips(
       spellcasting.sources,
       (candidate) =>
         candidate.sourceUnitId === input.levelGain.classUnitId
-          ? {
-              ...candidate,
-              cantrips: cantrips.success,
-              preparedSpells: preparedSpells.success,
-            }
+          ? { ...candidate, ...spells.success }
           : candidate,
     ),
     slotPools: {
@@ -2755,7 +2764,10 @@ function applyListPreparedSpellcastingLevelGain(input: {
   readonly classUnitId: ClassUnitId;
   readonly source: CharacterBuildSpellcastingSource;
   readonly levelGain: CharacterBuildListPreparedSpellcastingLevelGain;
-}): Result.Result<readonly UnitRecord["id"][], CharacterBuildAdvancementIssue> {
+}): Result.Result<
+  Pick<CharacterBuildSpellcastingSource, "cantrips" | "preparedSpells">,
+  CharacterBuildAdvancementIssue
+> {
   const classUnit = classUnitRecord(input);
   /* v8 ignore start -- @preserve -- The typed route constructor already admitted this class id from the same catalog. */
   if (Result.isFailure(classUnit)) return Result.fail(classUnit.failure);
@@ -2804,7 +2816,7 @@ function applyListPreparedSpellcastingLevelGain(input: {
   }
   /* v8 ignore stop -- @preserve */
 
-  return applyListPreparedSpellChanges({
+  const preparedSpellChanges = applyListPreparedSpellChanges({
     alwaysPrepared: spellsAlwaysPreparedFromFirstClassLevel(
       facts,
       input.unitLibrary,
@@ -2826,6 +2838,70 @@ function applyListPreparedSpellcastingLevelGain(input: {
     nextSpellcasting,
     unitLibrary: input.unitLibrary,
   });
+  return Result.flatMap(preparedSpellChanges, (preparedSpells) =>
+    Result.map(
+      applyListPreparedCantripGain({
+        classLabel: classUnit.success.name,
+        currentCantrips: input.source.cantrips,
+        levelGain: input.levelGain,
+        nextClassLevel,
+        currentSpellcasting,
+        nextSpellcasting,
+      }),
+      (cantrips) => ({ cantrips, preparedSpells }),
+    ),
+  );
+}
+
+// RAW: classes.md Bard, Cleric, Druid and Sorcerer Spellcasting: at levels 4
+// and 10 the class learns another cantrip from its list, as the table's
+// Cantrips column shows.
+function applyListPreparedCantripGain(input: {
+  readonly classLabel: string;
+  readonly currentCantrips: readonly UnitRecord["id"][];
+  readonly levelGain: CharacterBuildListPreparedSpellcastingLevelGain;
+  readonly nextClassLevel: number;
+  readonly currentSpellcasting: ListPreparedReadableSpellcasting;
+  readonly nextSpellcasting: ListPreparedReadableSpellcasting;
+}): Result.Result<readonly UnitRecord["id"][], CharacterBuildAdvancementIssue> {
+  const { gainedCantrips = [] } = input.levelGain;
+  const noCantrips = { choose: 0, spellIds: [] };
+  const currentAccess = input.currentSpellcasting.cantripAccess ?? noCantrips;
+  const nextAccess = input.nextSpellcasting.cantripAccess ?? noCantrips;
+  const expectedGains = nextAccess.choose - currentAccess.choose;
+  if (gainedCantrips.length !== expectedGains) {
+    return Result.fail({
+      code: "invalidListPreparedCantripGainCount",
+      classLevel: input.nextClassLevel,
+      expectedGains,
+      actualGains: gainedCantrips.length,
+      message: `Cantrips learned at ${input.classLabel} level ${input.nextClassLevel}: ${expectedGains}. preparedSpellcasting.gainedCantrips names ${gainedCantrips.length}.`,
+    });
+  }
+
+  const classCantrips: readonly string[] = nextAccess.spellIds;
+  const invalidCantrip = gainedCantrips.find(
+    (cantripId) => !classCantrips.includes(cantripId),
+  );
+  if (invalidCantrip !== undefined) {
+    return Result.fail({
+      code: "invalidListPreparedCantripChoice",
+      cantripId: invalidCantrip,
+      message: `preparedSpellcasting.gainedCantrips names ${invalidCantrip}, which is not on the ${input.classLabel} cantrip list.`,
+    });
+  }
+
+  const finalCantrips = [...input.currentCantrips, ...gainedCantrips];
+  const duplicateCantrip = duplicateValue(finalCantrips);
+  if (duplicateCantrip !== undefined) {
+    return Result.fail({
+      code: "duplicateListPreparedCantripSelection",
+      cantripId: duplicateCantrip,
+      message: `preparedSpellcasting.gainedCantrips names ${duplicateCantrip}, which the character already knows as a ${input.classLabel} cantrip.`,
+    });
+  }
+
+  return Result.succeed(finalCantrips);
 }
 
 function applyListPreparedSpellChanges(input: {

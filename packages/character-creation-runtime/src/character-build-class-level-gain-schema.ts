@@ -38,6 +38,7 @@ const NonEmptyTrimmedStringSchema = Schema.Trimmed.pipe(
   Schema.check(Schema.isNonEmpty()),
 );
 const ListPreparedSpellcastingGainSchema = Schema.Struct({
+  gainedCantrips: Schema.optionalKey(Schema.Array(UnitId)),
   gainedPreparedSpells: Schema.Array(UnitId),
   preparedSpellReplacement: Schema.optionalKey(PreparedSpellReplacementSchema),
 });

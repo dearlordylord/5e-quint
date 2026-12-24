@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { battleRuntimeSessionForTest } from "../battle-runtime-session.test-support.ts";
+import { withDamageCurse } from "../bestow-curse.test-support.ts";
 import { requireResolved } from "../battle-runtime.test-support.ts";
 import { battleAreaId, combatantId, type CombatantId } from "../identity.ts";
 import {
@@ -7,6 +8,7 @@ import {
   endTurn,
   resolveBattleSubject,
   type BattleFill,
+  type BattleHole,
   type BattleRuntimeSession,
   type BattleSubject,
 } from "../index.ts";
@@ -253,6 +255,113 @@ test.each<
   },
 );
 
+// One act can stand for the reports of several creatures, so its question has to
+// fit each of them. A question that follows names its creature: an answer to it
+// says nothing else of whom it is for.
+test.each<
+  readonly [string, 3 | 4 | 5, AreaChoice, moment: string, followUp: boolean]
+>([
+  [
+    "wall_of_fire",
+    4,
+    pointArea("anchoredPointOriginWallArea"),
+    "appearsInArea",
+    true,
+  ],
+  [
+    "wall_of_fire",
+    4,
+    pointArea("anchoredPointOriginWallArea"),
+    "firstEntryOnTurn",
+    false,
+  ],
+  [
+    "insect_plague",
+    5,
+    pointArea("anchoredPointOriginSphereArea"),
+    "firstEntryOnTurn",
+    true,
+  ],
+  [
+    "cloudkill",
+    5,
+    pointArea("anchoredPointOriginSphereArea"),
+    "firstEntryOnTurn",
+    true,
+  ],
+  [
+    "black_tentacles",
+    4,
+    seenArea("unanchoredPointOriginGroundSquareArea"),
+    "firstEntryOnTurn",
+    true,
+  ],
+  [
+    "spirit_guardians",
+    3,
+    {
+      kind: "casterDesignatedSelfEmanationArea",
+      areaId,
+      unaffectedCreatureIds: [],
+    },
+    "firstEntryOnTurn",
+    true,
+  ],
+  [
+    "conjure_animals",
+    3,
+    seenArea("unoccupiedSpaceOriginEmanationArea"),
+    "firstEntryOnTurn",
+    true,
+  ],
+  // Its damage is fixed: only the curses on the creature are rolled.
+  [
+    "guardian_of_faith",
+    4,
+    seenArea("unoccupiedSpaceOriginEmanationArea"),
+    "enemyFirstEntryOnTurn",
+    true,
+  ],
+])(
+  "%s: the first question of a report is the same for each creature, and only that one",
+  (spellId, slotLevel, area, moment, followUp) => {
+    const battle = battleWith([[spellId, slotLevel]]);
+    const { procedureRef } = spellAct({ session: battle, spellId }).subject;
+    const standing = cast(battle, spellId, area);
+    const state = [TARGET, allyId].reduce(
+      (cursed, targetId) =>
+        withDamageCurse(cursed, {
+          casterId: CASTER,
+          targetId,
+          sourceProcedureRef: procedureRef,
+        }),
+      standing.state,
+    );
+    const questions = offeredReports(at(standing, state))
+      .filter(
+        ({ subject }) =>
+          [TARGET, allyId].includes(subject.actorId) &&
+          "areaMembershipTrigger" in subject &&
+          subject.areaMembershipTrigger.kind === moment,
+      )
+      .map(({ subject, initialHoles: [first] }) => {
+        if (first?.kind !== "savingThrowOutcome") return [first?.holeId];
+        const { actorId } = subject;
+        const failed = resolveBattleSubject({
+          state,
+          subject,
+          fills: [singleTargetSavingThrowOutcomeFill(first, actorId, false)],
+        });
+        return [first.holeId, requireResultHole(failed, "rolledDice").holeId];
+      });
+    expect(questions).toHaveLength(2);
+    const [ofTarget = [], ofAlly = []] = questions;
+    expect(ofTarget).toHaveLength(followUp ? 2 : 1);
+    expect(ofAlly[0]).toBe(ofTarget[0]);
+    if (followUp) expect(ofAlly[1]).not.toBe(ofTarget[1]);
+  },
+);
+
 // ASSUMPTIONS.md A147: the limit is per turn, not per round.
 test.each<readonly [string, 2 | 3, AreaChoice]>([
   ["web", 2, pointArea("pointOriginCubeArea")],
@@ -290,6 +399,45 @@ test.each<readonly [string, 2 | 3, AreaChoice]>([
       resolveBattleSubject({ state: saved, subject: entry.subject, fills: [] }),
     ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
     expect(ofTarget(nextTurn(at(standing, saved), CASTER))).toHaveLength(2);
+  },
+);
+
+// A battle that kept the answer to another report could never finish this one:
+// each right answer after it would come beside one that answers nothing.
+test.each<readonly [spellId: string, slotLevel: 4 | 5, AreaChoice]>([
+  ["wall_of_fire", 4, pointArea("anchoredPointOriginWallArea")],
+  ["insect_plague", 5, pointArea("anchoredPointOriginSphereArea")],
+])(
+  "%s: a report refuses the answer to any other report as it is given",
+  (spellId, slotLevel, area) => {
+    const session = cast(battleWith([[spellId, slotLevel]]), spellId, area);
+    const { state } = session;
+    const reports = offeredReports(session);
+    const answer = (hole: BattleHole | undefined, targetId: CombatantId) =>
+      hole?.kind === "savingThrowOutcome"
+        ? singleTargetSavingThrowOutcomeFill(hole, targetId, false)
+        : hole?.kind === "rolledDice"
+          ? damageRollFillWithGroups(hole, [[1, 1, 1, 1, 1]])
+          : undefined;
+    const answers = reports.flatMap(({ subject, initialHoles: [hole] }) => {
+      const fill = answer(hole, subject.actorId);
+      return fill === undefined ? [] : [{ subject, fill }];
+    });
+    expect(answers).toHaveLength(reports.length);
+
+    for (const { subject, fill } of answers) {
+      const own = resolveBattleSubject({ state, subject, fills: [fill] });
+      expect(own.tag).not.toBe("invalid");
+      for (const other of answers) {
+        if (other.fill.holeId === fill.holeId) continue;
+        expect(
+          resolveBattleSubject({ state, subject, fills: [other.fill] }),
+        ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      }
+    }
+    expect(
+      new Set(answers.map(({ fill }) => fill.holeId)).size,
+    ).toBeGreaterThan(1);
   },
 );
 

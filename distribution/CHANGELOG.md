@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: a level gain that takes a Bard, Cleric, Druid or Sorcerer to class
+  level 4 or 10 names the cantrip it learns in the new
+  `preparedSpellcasting.gainedCantrips`, as creation does. A wrong count, a
+  cantrip off the class list or one already known fails with
+  `invalidListPreparedCantripGainCount`, `invalidListPreparedCantripChoice` or
+  `duplicateListPreparedCantripSelection`.
 - Paladins gain Faithful Steed (`paladin_faithful_steed`) at level 5: Find Steed
   is always prepared, and the Character Sheet tracks one free cast of it (a
   `spellAccessFreeCast` resource) that a Long Rest restores. Nothing casts Find
@@ -30,8 +36,24 @@
   hinders was accepted, and then no saving throw report was, so the cast could
   be neither finished nor cancelled. The answer is now refused as it is given,
   with what is allowed, and a creature in an Antimagic Field is no longer among
-  the `choices`. A chosen creature that the save outcome doesn't name changes
-  nothing, where it refused the outcome before (ASSUMPTIONS A164).
+  the `choices`. A chosen creature that the save outcome doesn't name no longer
+  refuses the outcome. The choice then changes nothing, except that Heightened
+  Spell's creature still has Disadvantage on its later saves against that Grease
+  or Gust of Wind (ASSUMPTIONS A164).
+- Fixed: a Halfling's Brave gives Advantage on the saving throw against Abjure
+  Foes. The question lists it in `targetRollModes`; a save rolled with it was
+  refused before.
+- Fixed: Abjure Foes limits a creature to one of move, action or Bonus Action
+  only while it is Frightened. The limit stayed for the turn when Aura of Courage
+  or damage had already lifted the condition. It is back when the creature leaves
+  the aura, and what the creature did that turn counts (ASSUMPTIONS A166). A
+  monster that takes Multiattack under the limit makes all its attacks, no longer
+  only the first.
+- Fixed: `fill_battle_hole` could start one act with the `holeId` of another, such
+  as `Wall of Fire Appears on` a creature with that of the same creature's entry.
+  The battle kept the answer and then refused every right one, for good. The first
+  answer now has to name a question of the act in `subject`, or it is refused with
+  `BATTLE_FILL_HOLE_MISMATCH` and nothing starts.
 - Fixed: Spirit Guardians accepted an area of another kind, or a damage type it
   doesn't offer, and then refused every answer to its other question. Each is
   now refused as it is given, and the question stays open.
@@ -70,6 +92,21 @@
   text says which creature and which moment it reports. `discoverBattleActs`
   lists these acts for an SDK host too. The report is also taken before a
   creature follows Command's order.
+- Breaking, over MCP: the reports of one standing area about one moment are one
+  act for all the creatures the battle asks the same thing. The act names one
+  creature and lists the others in `otherActorIds`: to report one of those, send
+  its id as the subject's `actorId` and as `targetId` in a saving throw's
+  outcome, and leave `effectRef` and `holeId` as they are. A ChatGPT host still
+  picks a report by its creature in `chatGptBattleOperations.acts`, and
+  `discoverBattleActs` still gives an SDK host one act for each. The first
+  question of these acts now has one `holeId` for all the creatures, so an SDK
+  host that keeps questions by `holeId` must keep them by act as well. Where
+  that question is the damage itself, as on entering a Wall of Fire, each report
+  changes the `holeId`: take the next one from the answer.
+- Breaking, over MCP: `unresolvedInputs` no longer repeats the inputs of acts
+  that aren't started, which makes an answer during a battle 15 to 25% shorter.
+  Read them in each act's `initialHoles`. It still lists what a started act
+  waits for.
 - Fixed: Sleet Storm's and Stinking Cloud's saves were not offered as acts
   either, and are now (`persistentAreaSaveCompositeSave`). A creature moved into
   Web or Sleet Storm on another creature's turn makes its save then; the battle

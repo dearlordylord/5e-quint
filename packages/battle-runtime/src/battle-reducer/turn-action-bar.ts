@@ -1,42 +1,72 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-turn-start-poison-area
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.TURN_START_POISON_AREA
 //
-// Whether an effect keeps the creature whose turn it is from actions and Bonus
-// Actions. RAW: .references/srd-5.2.1/spells.md, "Stinking Cloud": "While
-// Poisoned in this way, the creature can't take an action or a Bonus Action."
-// The bar follows the condition, so it lifts as soon as the condition ends or
-// the creature becomes immune to it.
+// What an effect's condition keeps the creature whose turn it is from doing.
+// RAW: .references/srd-5.2.1/spells.md, "Stinking Cloud": "While Poisoned in
+// this way, the creature can't take an action or a Bonus Action."; classes.md,
+// Paladin, "Abjure Foes": "While Frightened in this way, a target can do only
+// one of the following on its turns: move, take an action, or take a Bonus
+// Action."
+// The limit follows the condition: it lifts as soon as the condition ends or
+// the creature becomes immune to it, and is back if the immunity ends first
+// (ASSUMPTIONS A166).
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { withActionAndBonusActionBarred } from "@dnd/shared-algebras/action-economy-algebra";
+import {
+  disableMovementActionBonusActionExclusion,
+  enableMovementActionBonusActionExclusion,
+  withActionAndBonusActionBarred,
+} from "@dnd/shared-algebras/action-economy-algebra";
 import type {
   BattleCreatureState,
   BattleState,
+  BattleTurnResources,
 } from "../battle-state-execution.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { combatantConditions } from "./combatant-conditions.ts";
 
-function actionAndBonusActionBarred(
+function turnRestrictionInEffect(
   state: BattleState,
   creature: BattleCreatureState,
+  restriction: "noActionOrBonusAction" | "moveActionOrBonusAction",
 ): boolean {
   const conditions = combatantConditions(state, creature);
   return creature.activeEffects.some(
     (effect) =>
       effect.kind === "condition" &&
-      effect.turnRestriction?.kind === "noActionOrBonusAction" &&
+      effect.turnRestriction?.kind === restriction &&
       effect.conditions.some((condition) =>
         hasCondition(conditions, condition),
       ),
   );
 }
 
+/** What the actor has already done this turn counts as its one of the three. */
+export function moveActionOrBonusActionTurnResources(
+  state: BattleState,
+  resources: BattleTurnResources,
+  actor: BattleCreatureState | undefined,
+): BattleTurnResources {
+  return actor !== undefined &&
+    turnRestrictionInEffect(state, actor, "moveActionOrBonusAction")
+    ? enableMovementActionBonusActionExclusion(
+        resources,
+        Number(actor.movementSpentFeet) > 0,
+      )
+    : disableMovementActionBonusActionExclusion(resources);
+}
+
 export function battleStateWithReconciledActionBar(
   state: BattleState,
 ): BattleState {
   const actor = state.combatants.get(currentActorId(state));
-  const currentTurnResources = withActionAndBonusActionBarred(
-    state.currentTurnResources,
-    actor !== undefined && actionAndBonusActionBarred(state, actor),
+  const currentTurnResources = moveActionOrBonusActionTurnResources(
+    state,
+    withActionAndBonusActionBarred(
+      state.currentTurnResources,
+      actor !== undefined &&
+        turnRestrictionInEffect(state, actor, "noActionOrBonusAction"),
+    ),
+    actor,
   );
   return currentTurnResources === state.currentTurnResources
     ? state
