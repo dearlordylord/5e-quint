@@ -543,6 +543,8 @@
   and a species trait can give too (ASSUMPTIONS A156).
 - A repeated save against a condition from an item's spell keeps the DC that the
   item prints.
+- Disciple of Life adds nothing to a healing spell cast without a Spell Slot,
+  such as Magic Initiate's. It used to add 2 plus the spell's level.
 - A character attuned to an item can start a battle when Magic Initiate or a
   species trait gives it a spell it casts once without a Spell Slot.
   Initialization used to throw.
