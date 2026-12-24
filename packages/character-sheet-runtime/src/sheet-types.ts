@@ -115,6 +115,8 @@ export const CHARACTER_SHEET_USE_COUNT_RESOURCE_UNIT_IDS = [
   authoredUnitId("bard_bardic_inspiration"),
   // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
   authoredUnitId("fighter_action_surge"),
+  // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
+  authoredUnitId("fighter_second_wind"),
   DRUID_WILD_SHAPE_UNIT_ID,
   MONK_MONKS_FOCUS_UNIT_ID,
   // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
