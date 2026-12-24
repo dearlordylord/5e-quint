@@ -59,6 +59,9 @@
 - Fixed: a battle could get stuck when a spell's save named the wrong creature, or
   came without its area, and that creature had a decision to make after the roll,
   such as Legendary Resistance. Such a save is now refused with its question open.
+- Fixed: Cleave, Horde Breaker and Deflect Attacks' redirect can't be declined any
+  more once their target is named. The SDK accepted that, and the battle could get
+  stuck.
 - Fixed: a battle could get stuck when Command or Dissonant Whispers made a
   creature move that had less room than its Speed, or none. Where the question has
   the new `acceptsNotTaken`, `{kind: "notTaken", holeId}` says that the creature has

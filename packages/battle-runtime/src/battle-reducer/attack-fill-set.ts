@@ -688,24 +688,42 @@ function processParsedTargetChoiceFill(input: {
   });
 }
 
-type UseDecisionWithTargetQuestion =
-  | "weaponMasteryCleaveDecision"
-  | "huntersPreyHordeBreakerDecision"
-  | "attackDamageReductionRedirectDecision";
+type UseWithTargetQuestion = {
+  readonly decision:
+    | "weaponMasteryCleaveDecision"
+    | "huntersPreyHordeBreakerDecision"
+    | "attackDamageReductionRedirectDecision";
+  readonly target:
+    | "weaponMasteryCleaveTarget"
+    | "huntersPreyHordeBreakerTarget"
+    | "attackDamageReductionRedirectTarget";
+};
 
 /** The uses whose target question takes a decline, by that question. */
-const DECISION_DECLINED_AT_TARGET_HOLE: ReadonlyMap<
+const USE_DECLINED_AT_TARGET_HOLE: ReadonlyMap<
   BattleFill["holeId"],
-  UseDecisionWithTargetQuestion
+  UseWithTargetQuestion
 > = new Map([
-  [WEAPON_MASTERY_CLEAVE_TARGET_HOLE_ID, "weaponMasteryCleaveDecision"],
+  [
+    WEAPON_MASTERY_CLEAVE_TARGET_HOLE_ID,
+    {
+      decision: "weaponMasteryCleaveDecision",
+      target: "weaponMasteryCleaveTarget",
+    },
+  ],
   [
     HUNTERS_PREY_HORDE_BREAKER_TARGET_HOLE_ID,
-    "huntersPreyHordeBreakerDecision",
+    {
+      decision: "huntersPreyHordeBreakerDecision",
+      target: "huntersPreyHordeBreakerTarget",
+    },
   ],
   [
     ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_TARGET_HOLE_ID,
-    "attackDamageReductionRedirectDecision",
+    {
+      decision: "attackDamageReductionRedirectDecision",
+      target: "attackDamageReductionRedirectTarget",
+    },
   ],
 ]);
 
@@ -715,15 +733,19 @@ const DECISION_DECLINED_AT_TARGET_HOLE: ReadonlyMap<
  */
 function declineUseWithoutTarget(
   fill: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>,
-  usedDecision: UseDecisionWithTargetQuestion,
+  use: UseWithTargetQuestion,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
-  const decision = context[usedDecision];
-  if (fill.value !== "decline" || decision?.value !== "use")
+  const decision = context[use.decision];
+  if (
+    fill.value !== "decline" ||
+    decision?.value !== "use" ||
+    context[use.target] !== undefined
+  )
     return selectedAttackFillError(
-      "Only a chosen use can be declined at its target question.",
+      "Only a chosen use whose target isn't named yet can be declined at its target question.",
     );
-  context[usedDecision] = { ...decision, value: "decline" };
+  context[use.decision] = { ...decision, value: "decline" };
   return null;
 }
 
@@ -731,9 +753,8 @@ function processUnitFeatureDecisionFill(
   fill: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>,
   context: SelectedAttackFillContext,
 ): SelectedAttackFillProcessingResult {
-  const usedDecision = DECISION_DECLINED_AT_TARGET_HOLE.get(fill.holeId);
-  if (usedDecision !== undefined)
-    return declineUseWithoutTarget(fill, usedDecision, context);
+  const use = USE_DECLINED_AT_TARGET_HOLE.get(fill.holeId);
+  if (use !== undefined) return declineUseWithoutTarget(fill, use, context);
   if (
     fill.holeId ===
     ATTACK_DAMAGE_REDUCTION_ZERO_DAMAGE_REDIRECT_DECISION_HOLE_ID
