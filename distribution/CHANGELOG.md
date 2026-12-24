@@ -42,6 +42,14 @@
   refuse the choice. An area spell's opening hole doesn't count Blindsight or
   Truesight yet (ASSUMPTIONS A164). Careful Spell still offers every creature the
   spell can affect.
+- Fixed: the spells a subclass always has prepared (Life Domain, Oath of
+  Devotion, Draconic Sorcery, Fiend Patron, Circle of the Land) and the other
+  always-prepared spells of class features are offered in battle with Spell
+  Slots, as far as battle has a procedure for them. `classSpellBattleSupport`
+  lists them too, so a client sees which of them battle can't cast.
+- Breaking: `unitIsSupportedClassFeatureSpellFreeCastResource` is removed from
+  `@dearlordylord/dnd-sdk/battle`. Use `characterBattleResourceSupportedForUnit`
+  to ask whether battle supports a Unit's resource.
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as

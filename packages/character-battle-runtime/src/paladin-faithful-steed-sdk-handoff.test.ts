@@ -73,5 +73,6 @@ test("a Paladin 5 enters battle with Find Steed prepared, and battle doesn't off
   expect(four.prepared).not.toContain("find_steed");
   expect(five.prepared.filter((id) => id === "find_steed")).toHaveLength(1);
   expect(four.offered).toContain("bless");
-  expect(five.offered).toEqual(four.offered);
+  // Aid joins at 5 from Oath of Devotion Spells (classes.md:6025-6026).
+  expect(five.offered).toEqual(new Set([...four.offered, "aid"]));
 });
