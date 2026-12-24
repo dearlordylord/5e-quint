@@ -2,6 +2,11 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: a character with Extra Attack keeps the other attacks of its Attack
+  action when the first attack is a Grapple or a Shove, whether the target
+  saves or not. Before, the Grapple or Shove spent the whole action. A Grapple
+  or Shove made with an attack that is already owed, or with a Flurry of Blows
+  strike, still opens no new attacks.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
   SDK, the operation `spendLimitedUse` with the result `limitedUseSpent` over MCP,

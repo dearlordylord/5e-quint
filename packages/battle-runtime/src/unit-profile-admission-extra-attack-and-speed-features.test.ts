@@ -76,7 +76,14 @@ import type {
   BattleState,
   UnitRecord,
 } from "./unit-profile-admission.test-support.ts";
-import { characterBattleFeatureInitForTest } from "./battle-runtime.test-support.ts";
+import {
+  battleProcedureExecutionRefForTest,
+  characterBattleFeatureInitForTest,
+  grappleOutcomeFill,
+  requireResolved,
+  shoveOutcomeFill,
+  targetFill,
+} from "./battle-runtime.test-support.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 
 const syntheticExtraAttackCounts = [1, 2, 3] as const;
@@ -432,6 +439,225 @@ describe("QMBT37 deterministic Extra Attack admission", () => {
   });
 });
 
+describe("Extra Attack after a Grapple or Shove", () => {
+  const unarmedStrikeOptions = [
+    {
+      name: "a Grapple the target escapes",
+      followUpRollMode: "normal",
+      resolve: (state: BattleState) => resolveGrapple(state, true),
+    },
+    {
+      name: "a Grapple the target fails to escape",
+      followUpRollMode: "normal",
+      resolve: (state: BattleState) => resolveGrapple(state, false),
+    },
+    {
+      name: "a Shove the target saves against",
+      followUpRollMode: "normal",
+      resolve: (state: BattleState) =>
+        resolveShove(state, { succeeded: true, withoutRoll: true }),
+    },
+    {
+      name: "a Shove that knocks the target Prone",
+      // A Prone target within 5 feet gives the later attacks Advantage.
+      followUpRollMode: "advantage",
+      resolve: (state: BattleState) =>
+        resolveShove(state, {
+          succeeded: false,
+          withoutRoll: true,
+          failedEffect: { kind: "prone" },
+        }),
+    },
+  ] as const;
+
+  test.each(
+    unarmedStrikeOptions.flatMap((option) =>
+      syntheticExtraAttackCounts.map(
+        (additionalAttacks) =>
+          [option.name, additionalAttacks, option] as const,
+      ),
+    ),
+  )(
+    "%s as the first attack leaves %i more attack(s) of the Attack action",
+    (_name, additionalAttacks, option) => {
+      const state = extraAttackBattle([
+        syntheticExtraAttackBattleUnitRef(additionalAttacks),
+      ]);
+      const first = option.resolve(state);
+      expect(classFeatureExtraAttackSlotCount(first.state)).toBe(
+        additionalAttacks,
+      );
+
+      let currentState = first.state;
+      for (
+        let expectedRemaining = additionalAttacks - 1;
+        expectedRemaining >= 0;
+        expectedRemaining -= 1
+      ) {
+        const result = resolveWeaponAttackMiss(
+          currentState,
+          option.followUpRollMode,
+        );
+        if (result.tag !== "resolved") {
+          throw new Error(
+            `Expected Extra Attack slot to resolve, got ${result.tag}: ${"message" in result ? result.message : ""}`,
+          );
+        }
+        expect(classFeatureExtraAttackSlotCount(result.state)).toBe(
+          expectedRemaining,
+        );
+        currentState = result.state;
+      }
+      expect(currentState.currentTurnResources.actionResources).toEqual([]);
+    },
+  );
+
+  test("a Fighter 5 Grapple after a Longsword attack spends the owed attack and opens no other", () => {
+    const state = extraAttackBattle([extraAttackBattleUnitRef()]);
+    const first = resolveWeaponAttackMiss(state);
+    if (first.tag !== "resolved") {
+      throw new Error("Expected the Longsword attack to resolve.");
+    }
+    expect(classFeatureExtraAttackSlotCount(first.state)).toBe(1);
+
+    const grappled = resolveGrapple(first.state, false);
+    expect(grappled.state.currentTurnResources.actionResources).toEqual([]);
+    expect(grappled.state.grapples).toEqual([
+      expect.objectContaining({
+        grapplerId: spellCasterId,
+        targetId: spellTargetId,
+      }),
+    ]);
+  });
+
+  test("a Fighter 5 Shove after a Longsword attack spends the owed attack and opens no other", () => {
+    const state = extraAttackBattle([extraAttackBattleUnitRef()]);
+    const first = resolveWeaponAttackMiss(state);
+    if (first.tag !== "resolved") {
+      throw new Error("Expected the Longsword attack to resolve.");
+    }
+
+    const shoved = resolveShove(first.state, {
+      succeeded: true,
+      withoutRoll: true,
+    });
+    expect(shoved.state.currentTurnResources.actionResources).toEqual([]);
+  });
+
+  test.each([
+    ["Grapple", (state: BattleState) => resolveGrapple(state, false)],
+    [
+      "Shove",
+      (state: BattleState) =>
+        resolveShove(state, { succeeded: true, withoutRoll: true }),
+    ],
+  ] as const)(
+    "a %s that a Flurry of Blows strike pays for opens no Extra Attack",
+    (_name, resolve) => {
+      const state = extraAttackBattle([extraAttackBattleUnitRef()]);
+      const flurryResource = {
+        kind: "action",
+        source: "monkFocusFlurryOfBlows",
+        sourceOwnerId: spellCasterId,
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "grapple-shove-flurry-of-blows",
+        ),
+      } as const;
+      const flurryOnly: BattleState = {
+        ...state,
+        currentTurnResources: {
+          ...state.currentTurnResources,
+          actionResources: [flurryResource, flurryResource],
+        },
+      };
+
+      const after = resolve(flurryOnly);
+      expect(after.state.currentTurnResources.actionResources).toEqual([
+        flurryResource,
+      ]);
+      expect(classFeatureExtraAttackSlotCount(after.state)).toBe(0);
+    },
+  );
+});
+
+const grappleReach = [
+  {
+    kind: "grappleTargetWithinReach",
+    grapplerId: spellCasterId,
+    targetId: spellTargetId,
+  },
+] as const;
+const shoveReach = [
+  {
+    kind: "shoveTargetWithinReach",
+    shoverId: spellCasterId,
+    targetId: spellTargetId,
+  },
+] as const;
+
+function resolveGrapple(state: BattleState, targetEscapes: boolean) {
+  const subject = {
+    tag: "action",
+    actorId: spellCasterId,
+    action: "grapple",
+  } as const;
+  const target = requireResultHole(
+    resolveBattleSubject({ state, subject, fills: [] }),
+    "targetChoice",
+  );
+  const outcome = requireResultHole(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [targetFill(target, spellTargetId, grappleReach)],
+    }),
+    "grappleOutcome",
+  );
+  return requireResolved(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [
+        targetFill(target, spellTargetId, grappleReach),
+        grappleOutcomeFill(outcome, targetEscapes),
+      ],
+    }),
+  );
+}
+
+function resolveShove(
+  state: BattleState,
+  value: Parameters<typeof shoveOutcomeFill>[1],
+) {
+  const subject = {
+    tag: "action",
+    actorId: spellCasterId,
+    action: "shove",
+  } as const;
+  const target = requireResultHole(
+    resolveBattleSubject({ state, subject, fills: [] }),
+    "targetChoice",
+  );
+  const outcome = requireResultHole(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [targetFill(target, spellTargetId, shoveReach)],
+    }),
+    "shoveOutcome",
+  );
+  return requireResolved(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [
+        targetFill(target, spellTargetId, shoveReach),
+        shoveOutcomeFill(outcome, value),
+      ],
+    }),
+  );
+}
+
 function syntheticExtraAttackBattleUnitRef(
   additionalAttacks: SyntheticExtraAttackCount,
 ): Parameters<typeof extraAttackBattle>[0][number] {
@@ -500,6 +726,7 @@ function classFeatureExtraAttackSlotCount(state: BattleState): number {
 
 function resolveWeaponAttackMiss(
   state: BattleState,
+  rollMode: "advantage" | "normal" = "normal",
 ): ReturnType<typeof resolveBattleSubject> {
   const subject = singleCharacterWeaponAttackSubject(state, "Longsword");
   const target = requireResultHole(
@@ -519,7 +746,7 @@ function resolveWeaponAttackMiss(
     subject,
     fills: [
       attackTargetFill(target, spellCasterId, spellTargetId),
-      attackRollFill(attackRoll, { total: 1, naturalD20: 1 }),
+      attackRollFill(attackRoll, { total: 1, naturalD20: 1, rollMode }),
     ],
   });
 }

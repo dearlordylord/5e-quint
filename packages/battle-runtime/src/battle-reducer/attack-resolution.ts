@@ -1490,7 +1490,14 @@ function resolveGrapple(
   /* v8 ignore stop -- @preserve */
   const nextState = applyGrappleSavingThrowOutcome({
     state: stateWithWeaponChangeAfterUnarmedStrikeOption(
-      { ...input.state, currentTurnResources: spent.success.state },
+      {
+        ...input.state,
+        currentTurnResources: openClassFeatureExtraAttackResource({
+          state: { ...input.state, currentTurnResources: spent.success.state },
+          actorId: input.subject.actorId,
+          spentResource: spent.success.spentResource,
+        }),
+      },
       input.subject,
       spent.success.spentResource,
     ),
@@ -1661,7 +1668,14 @@ function resolveShove(
     state: stateWithWeaponChangeAfterUnarmedStrikeOption(
       {
         ...savingThrowExtendedState,
-        currentTurnResources: spent.success.state,
+        currentTurnResources: openClassFeatureExtraAttackResource({
+          state: {
+            ...savingThrowExtendedState,
+            currentTurnResources: spent.success.state,
+          },
+          actorId: input.subject.actorId,
+          spentResource: spent.success.spentResource,
+        }),
       },
       input.subject,
       spent.success.spentResource,
