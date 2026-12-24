@@ -204,7 +204,10 @@ describe("compelledNextTurnBehavior static admission", () => {
         ...context,
         castingSource: source.castingSource,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(2), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(2),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
       },
     );
@@ -266,7 +269,10 @@ describe("compelledNextTurnBehavior static admission", () => {
     const castContext = {
       ...context,
       spellCastOptions: [
-        { spellLevel: spellSlotLevel(1), payment: { tag: "slot" as const } },
+        {
+          spellLevel: spellSlotLevel(1),
+          payment: { tag: "slot" as const, slotPool: "spellcasting" as const },
+        },
       ],
     };
     const originalInvocation = original.admitted.admit(
@@ -751,7 +757,7 @@ describe("QMBT14 deterministic Command control option admission", () => {
       expect.objectContaining({
         procedure: "compelledNextTurnBehavior",
         actionCost: "magicAction",
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         ability: "wis",
         targeting: { kind: "targetList", minTargets: 1, maxTargets: 2 },
       }),

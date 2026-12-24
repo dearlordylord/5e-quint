@@ -1186,7 +1186,7 @@ describe("manual MCP battle surface coverage", () => {
     expect(warlock?.origin.kind).toBe("character");
     if (warlock?.origin.kind !== "character") return;
     expect(warlock.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 0 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 0 },
     ]);
   });
 
@@ -1277,7 +1277,14 @@ describe("manual MCP battle surface coverage", () => {
               origin: expect.objectContaining({
                 kind: "character",
                 spellcasting: expect.objectContaining({
-                  spellSlots: [{ spellLevel: 1, count: 1, expended: 1 }],
+                  spellSlots: [
+                    {
+                      slotPool: "spellcasting",
+                      spellLevel: 1,
+                      count: 1,
+                      expended: 1,
+                    },
+                  ],
                 }),
               }),
             }),
@@ -2181,7 +2188,7 @@ describe("manual MCP battle surface coverage", () => {
     expect(favoredEnemyOwnership?.unit.id).toBe("ranger_favored_enemy");
     expect(favoredEnemyResource.usesRemaining).toBe(1);
     expect(ranger.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 0 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 0 },
     ]);
   });
 

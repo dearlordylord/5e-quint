@@ -2226,7 +2226,7 @@
                 "path": "draft.progression.initial"
               },
               "capabilities": {
-                "singleClassLevelFrontiers": [
+                "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
                     "throughClassLevel": 8
@@ -2274,56 +2274,6 @@
                   {
                     "classUnitId": "class_wizard",
                     "throughClassLevel": 9
-                  }
-                ],
-                "firstMulticlassLevelGains": [
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_barbarian"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_bard"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_cleric"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_druid"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_monk"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_paladin"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_ranger"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_rogue"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_sorcerer"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_warlock"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_wizard"
-                  },
-                  {
-                    "startingClassUnitId": "class_wizard",
-                    "gainedClassUnitId": "class_fighter"
                   }
                 ]
               },
@@ -8771,7 +8721,7 @@
                 "path": "draft.progression.initial"
               },
               "capabilities": {
-                "singleClassLevelFrontiers": [
+                "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
                     "throughClassLevel": 8
@@ -8819,56 +8769,6 @@
                   {
                     "classUnitId": "class_wizard",
                     "throughClassLevel": 9
-                  }
-                ],
-                "firstMulticlassLevelGains": [
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_barbarian"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_bard"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_cleric"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_druid"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_monk"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_paladin"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_ranger"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_rogue"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_sorcerer"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_warlock"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_wizard"
-                  },
-                  {
-                    "startingClassUnitId": "class_wizard",
-                    "gainedClassUnitId": "class_fighter"
                   }
                 ]
               },
@@ -9144,7 +9044,7 @@
                 "path": "draft.progression.initial"
               },
               "capabilities": {
-                "singleClassLevelFrontiers": [
+                "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
                     "throughClassLevel": 8
@@ -9192,56 +9092,6 @@
                   {
                     "classUnitId": "class_wizard",
                     "throughClassLevel": 9
-                  }
-                ],
-                "firstMulticlassLevelGains": [
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_barbarian"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_bard"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_cleric"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_druid"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_monk"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_paladin"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_ranger"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_rogue"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_sorcerer"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_warlock"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_wizard"
-                  },
-                  {
-                    "startingClassUnitId": "class_wizard",
-                    "gainedClassUnitId": "class_fighter"
                   }
                 ]
               },
@@ -15689,7 +15539,7 @@
                 "path": "draft.progression.initial"
               },
               "capabilities": {
-                "singleClassLevelFrontiers": [
+                "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
                     "throughClassLevel": 8
@@ -15737,56 +15587,6 @@
                   {
                     "classUnitId": "class_wizard",
                     "throughClassLevel": 9
-                  }
-                ],
-                "firstMulticlassLevelGains": [
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_barbarian"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_bard"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_cleric"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_druid"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_monk"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_paladin"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_ranger"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_rogue"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_sorcerer"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_warlock"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_wizard"
-                  },
-                  {
-                    "startingClassUnitId": "class_wizard",
-                    "gainedClassUnitId": "class_fighter"
                   }
                 ]
               },
@@ -22406,7 +22206,7 @@
                 "path": "draft.progression.initial"
               },
               "capabilities": {
-                "singleClassLevelFrontiers": [
+                "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
                     "throughClassLevel": 8
@@ -22454,56 +22254,6 @@
                   {
                     "classUnitId": "class_wizard",
                     "throughClassLevel": 9
-                  }
-                ],
-                "firstMulticlassLevelGains": [
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_barbarian"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_bard"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_cleric"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_druid"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_monk"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_paladin"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_ranger"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_rogue"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_sorcerer"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_warlock"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_wizard"
-                  },
-                  {
-                    "startingClassUnitId": "class_wizard",
-                    "gainedClassUnitId": "class_fighter"
                   }
                 ]
               },
@@ -28816,7 +28566,7 @@
                 "path": "draft.progression.initial"
               },
               "capabilities": {
-                "singleClassLevelFrontiers": [
+                "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
                     "throughClassLevel": 8
@@ -28864,56 +28614,6 @@
                   {
                     "classUnitId": "class_wizard",
                     "throughClassLevel": 9
-                  }
-                ],
-                "firstMulticlassLevelGains": [
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_barbarian"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_bard"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_cleric"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_druid"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_monk"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_paladin"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_ranger"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_rogue"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_sorcerer"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_warlock"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_wizard"
-                  },
-                  {
-                    "startingClassUnitId": "class_wizard",
-                    "gainedClassUnitId": "class_fighter"
                   }
                 ]
               },
@@ -35457,7 +35157,7 @@
                 "path": "draft.progression.initial"
               },
               "capabilities": {
-                "singleClassLevelFrontiers": [
+                "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
                     "throughClassLevel": 8
@@ -35505,56 +35205,6 @@
                   {
                     "classUnitId": "class_wizard",
                     "throughClassLevel": 9
-                  }
-                ],
-                "firstMulticlassLevelGains": [
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_barbarian"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_bard"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_cleric"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_druid"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_monk"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_paladin"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_ranger"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_rogue"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_sorcerer"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_warlock"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_wizard"
-                  },
-                  {
-                    "startingClassUnitId": "class_wizard",
-                    "gainedClassUnitId": "class_fighter"
                   }
                 ]
               },
@@ -42100,7 +41750,7 @@
                 "path": "draft.progression.initial"
               },
               "capabilities": {
-                "singleClassLevelFrontiers": [
+                "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
                     "throughClassLevel": 8
@@ -42148,56 +41798,6 @@
                   {
                     "classUnitId": "class_wizard",
                     "throughClassLevel": 9
-                  }
-                ],
-                "firstMulticlassLevelGains": [
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_barbarian"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_bard"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_cleric"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_druid"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_monk"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_paladin"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_ranger"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_rogue"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_sorcerer"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_warlock"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_wizard"
-                  },
-                  {
-                    "startingClassUnitId": "class_wizard",
-                    "gainedClassUnitId": "class_fighter"
                   }
                 ]
               },
@@ -48815,7 +48415,7 @@
                 "path": "draft.progression.initial"
               },
               "capabilities": {
-                "singleClassLevelFrontiers": [
+                "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
                     "throughClassLevel": 8
@@ -48863,56 +48463,6 @@
                   {
                     "classUnitId": "class_wizard",
                     "throughClassLevel": 9
-                  }
-                ],
-                "firstMulticlassLevelGains": [
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_barbarian"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_bard"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_cleric"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_druid"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_monk"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_paladin"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_ranger"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_rogue"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_sorcerer"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_warlock"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_wizard"
-                  },
-                  {
-                    "startingClassUnitId": "class_wizard",
-                    "gainedClassUnitId": "class_fighter"
                   }
                 ]
               },
@@ -55610,7 +55160,7 @@
                 "path": "draft.progression.initial"
               },
               "capabilities": {
-                "singleClassLevelFrontiers": [
+                "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
                     "throughClassLevel": 8
@@ -55658,56 +55208,6 @@
                   {
                     "classUnitId": "class_wizard",
                     "throughClassLevel": 9
-                  }
-                ],
-                "firstMulticlassLevelGains": [
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_barbarian"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_bard"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_cleric"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_druid"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_monk"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_paladin"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_ranger"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_rogue"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_sorcerer"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_warlock"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_wizard"
-                  },
-                  {
-                    "startingClassUnitId": "class_wizard",
-                    "gainedClassUnitId": "class_fighter"
                   }
                 ]
               },
@@ -62013,7 +61513,7 @@
                 "path": "draft.progression.initial"
               },
               "capabilities": {
-                "singleClassLevelFrontiers": [
+                "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
                     "throughClassLevel": 8
@@ -62061,56 +61561,6 @@
                   {
                     "classUnitId": "class_wizard",
                     "throughClassLevel": 9
-                  }
-                ],
-                "firstMulticlassLevelGains": [
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_barbarian"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_bard"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_cleric"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_druid"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_monk"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_paladin"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_ranger"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_rogue"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_sorcerer"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_warlock"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_wizard"
-                  },
-                  {
-                    "startingClassUnitId": "class_wizard",
-                    "gainedClassUnitId": "class_fighter"
                   }
                 ]
               },
@@ -62394,7 +61844,7 @@
                 "path": "draft.progression.initial"
               },
               "capabilities": {
-                "singleClassLevelFrontiers": [
+                "classLevelFrontiers": [
                   {
                     "classUnitId": "class_barbarian",
                     "throughClassLevel": 8
@@ -62442,56 +61892,6 @@
                   {
                     "classUnitId": "class_wizard",
                     "throughClassLevel": 9
-                  }
-                ],
-                "firstMulticlassLevelGains": [
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_barbarian"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_bard"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_cleric"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_druid"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_monk"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_paladin"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_ranger"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_rogue"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_sorcerer"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_warlock"
-                  },
-                  {
-                    "startingClassUnitId": "class_fighter",
-                    "gainedClassUnitId": "class_wizard"
-                  },
-                  {
-                    "startingClassUnitId": "class_wizard",
-                    "gainedClassUnitId": "class_fighter"
                   }
                 ]
               },

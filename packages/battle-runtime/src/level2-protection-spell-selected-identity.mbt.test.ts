@@ -358,7 +358,7 @@ function resolveEnhanceAbilityHigherSlotPerTarget(): Level2ProtectionSpellSelect
     );
   }
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 3, count: 1, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 3, count: 1, expended: 1 },
   ]);
   return expectedProjection("enhanceAbilityHigherSlotPerTarget");
 }

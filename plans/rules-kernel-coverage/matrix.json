@@ -5424,6 +5424,10 @@
       "parityWitnesses": [
         {
           "kind": "contract-test",
+          "ownerPath": "packages/battle-runtime/src/two-class-spellcasting.test.ts"
+        },
+        {
+          "kind": "contract-test",
           "ownerPath": "packages/battle-runtime/src/battle-runtime-spellcasting-actions-and-slots.test.ts"
         },
         {
@@ -5435,7 +5439,7 @@
       "qntOwners": [
         "packages/battle-runtime/battle-runtime-spell-access-casting.qnt"
       ],
-      "reason": "Required spell-access execution references preserve source identity and ability for cantrip, ordinary-slot, and free-cast acts, whether a Magic Initiate feat or a species trait grants the spell. The runtime and QNT admit free-cast and ordinary-slot payments as honest SpellAdmissionCastOption values, spend the casting action and exact source-and-spell pool atomically without marking a slot use, cap free casts at one per Long Rest or at the Proficiency Bonus for the Forest Gnome, require a slot of at least the spell's level, keep slot and free availability independent, and settle the exact expenditure to the Character Sheet.",
+      "reason": "Required spell-access execution references preserve source identity and ability for cantrip, ordinary-slot, and free-cast acts, whether a Magic Initiate feat or a species trait grants the spell or one of several spellcasting classes prepares it. The runtime and QNT admit free-cast and ordinary-slot payments as honest SpellAdmissionCastOption values, spend the casting action and exact source-and-spell pool atomically without marking a slot use, cap free casts at one per Long Rest or at the Proficiency Bonus for the Forest Gnome, require a slot of at least the spell's level, keep slot and free availability independent, and settle the exact expenditure to the Character Sheet.",
       "runtime": "battle",
       "runtimeOwners": [
         "packages/battle-runtime/src/character-battle-resources.ts",
@@ -5448,6 +5452,7 @@
       ],
       "status": "covered",
       "surfaceEvidence": [
+        ".references/srd-5.2.1/character-creation.md#Spellcasting",
         ".references/srd-5.2.1/feats.md#Magic Initiate",
         ".references/srd-5.2.1/character-origins.md#Elven Lineage",
         ".references/srd-5.2.1/character-origins.md#Fiendish Legacy",
@@ -6655,6 +6660,10 @@
           "ownerPath": "packages/character-battle-runtime/src/bard-feature-sdk.test.ts"
         },
         {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-creation-runtime/src/new-class-level-gain.test.ts"
+        },
+        {
           "deterministicReplayRationale": "The literal driver replays the finite grant, eligibility, and lifecycle cases for this source-owned projection. The reusable semantic core owns legality; random traces would repeat these closed boundary facts.",
           "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/granted-proficiency-choice.mbt.test.ts",
@@ -6666,16 +6675,18 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/granted-choice-selection.qnt"
       ],
-      "reason": "Surface grant_proficiencies facts own exact cardinality and eligible skill choices. Discovery excludes already-owned proficiency; finalization and actual class level gain reuse the same canonical selection algorithm and durable proficiency projection.",
+      "reason": "Surface grant_proficiencies facts own exact cardinality and eligible skill choices. Discovery excludes already-owned proficiency; finalization and actual class level gain reuse the same canonical selection algorithm and durable proficiency projection. The first level in a new class offers its multiclass proficiencies the same way.",
       "runtime": "character-creation",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/discovery.ts",
         "packages/character-creation-runtime/src/finalization.ts",
-        "packages/character-creation-runtime/src/character-build-advancement.ts"
+        "packages/character-creation-runtime/src/character-build-advancement.ts",
+        "packages/character-creation-runtime/src/new-class-level-gain.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [
-        ".references/srd-5.2.1/classes.md#Level 3: Bonus Proficiencies"
+        ".references/srd-5.2.1/classes.md#Level 3: Bonus Proficiencies",
+        ".references/srd-5.2.1/character-creation.md#Proficiencies"
       ],
       "title": "Character Creation grants exactly the selected eligible distinct skill proficiencies"
     },
@@ -9273,7 +9284,7 @@
       "qntOwners": [
         "packages/shared-algebras/proofs/rule-core/multiclass-prerequisite-core.qnt"
       ],
-      "reason": "The QNT owner names each class's prerequisite and requires it of the new class and of every current one. The runtime reads the same requirement from the Primary Ability facts of the class records in the supplied catalog, checks a created character's class path with the scores after the background's increases, and checks a class level gain with the scores before that level's own feats. Gaining another level in an owned class asks nothing.",
+      "reason": "The QNT owner names each class's prerequisite and requires it of the new class and of every current one. The runtime reads the same requirement from the Primary Ability facts of the class records in the supplied catalog, and checks each new class of a created character's class path, or of a class level gain, with the scores the character has before that level: the background's increases and the feats of earlier levels. Gaining another level in an owned class asks nothing.",
       "runtime": "character-creation",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/multiclass-prerequisites.ts",
@@ -9299,6 +9310,10 @@
         {
           "kind": "contract-test",
           "ownerPath": "packages/character-creation-runtime/src/multiclass-spell-slots.test.ts"
+        },
+        {
+          "kind": "contract-test",
+          "ownerPath": "packages/character-creation-runtime/src/new-class-level-gain.test.ts"
         }
       ],
       "profiles": [],
@@ -9306,11 +9321,12 @@
         "packages/shared-algebras/proofs/rule-core/multiclass-spell-slots-core.qnt",
         "packages/shared-algebras/proofs/rule-core/multiclass-spell-slots-core-examples.qnt"
       ],
-      "reason": "The QNT owner keeps one Spellcasting class on its own table, counts Paladin and Ranger levels by half, rounded up class by class, and looks the total up in the Multiclass Spellcaster table. The runtime reads which classes have Spellcasting, and one class's own slots, from the class records in the supplied catalog, and leaves Pact Magic slots apart. The tests check all 20 table rows, every ordered pair of casting classes at creation, and level gains.",
+      "reason": "The QNT owner keeps one Spellcasting class on its own table, counts Paladin and Ranger levels by half, rounded up class by class, and looks the total up in the Multiclass Spellcaster table. The runtime reads which classes have Spellcasting, and one class's own slots, from the class records in the supplied catalog, and leaves Pact Magic slots apart. The tests check all 20 table rows, every ordered pair of casting classes at creation, and level gains, a first level in each class included.",
       "runtime": "character-creation",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/multiclass-spell-slots.ts",
-        "packages/shared-algebras/src/multiclass-spell-slots-algebra.ts"
+        "packages/shared-algebras/src/multiclass-spell-slots-algebra.ts",
+        "packages/character-creation-runtime/src/new-class-level-gain.ts"
       ],
       "status": "covered",
       "surfaceEvidence": [

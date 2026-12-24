@@ -6,7 +6,9 @@ import type {
   BattleRolledDiceFill,
   BattleState,
 } from "../battle-state-execution.ts";
-import type { CombatantId } from "../identity.ts";
+import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
+import { characterCastingSourceForProcedure } from "./spell-save-dc.ts";
 import {
   additionAmountForGroup,
   selectedSpellDamageRollAbilityModifierAdditions,
@@ -21,6 +23,7 @@ import { spellDamageRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
  */
 export type GlyphExplosiveRuneDamageRollSource = {
   readonly sourceCombatantId: CombatantId;
+  readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly school: SpellSchool;
   readonly damageType: DamageType;
 };
@@ -31,17 +34,20 @@ export type GlyphExplosiveRuneDamageRollSource = {
  * the rune deals the ancestry's type; never Empowered Evocation, Glyph of
  * Warding being an Abjuration spell). The glyph has no castable procedure in
  * battle, so the filter reads the school from the admitted spell and the
- * class Spellcasting from the caster's battle spellcasting, the source its
- * save DC also reads. The rune is the casting's one damage roll, and the
- * glyph ends when it triggers, so no use is recorded for a later roll.
+ * class Spellcasting from the source its save DC also reads. The rune is the
+ * casting's one damage roll, and the glyph ends when it triggers, so no use is
+ * recorded for a later roll.
  */
 export function glyphExplosiveRuneDamageRollAbilityModifierOptions(
   state: BattleState,
   source: GlyphExplosiveRuneDamageRollSource,
 ): SpellDamageRollAbilityModifierOptions {
   const caster = state.combatants.get(source.sourceCombatantId);
-  if (caster?.origin.kind !== "character") return null;
-  const castingSource = caster.origin.spellcasting?.spellcastingSource;
+  if (!isCharacterBattleCreatureState(caster)) return null;
+  const castingSource = characterCastingSourceForProcedure(
+    caster,
+    source.sourceProcedureRef,
+  );
   // A character casting through spell access alone has no class Spellcasting,
   // so no class feature that adds a modifier.
   if (castingSource?.tag !== "classSpellcasting") return null;

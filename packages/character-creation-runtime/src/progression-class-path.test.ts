@@ -42,26 +42,18 @@ const background = authoredUnitId("background_soldier");
 describe("guided class paths", () => {
   test("discovers class labels and capabilities limited to class references in the catalog", () => {
     const draft = createCharacterDraft({ unitLibrary });
-    const unresolvableGains = [
-      { startingClassUnitId: absentClass, gainedClassUnitId: fighter },
-      { startingClassUnitId: wizard, gainedClassUnitId: background },
-    ];
     const hole = discoverCreationHoles({
       draft,
       unitLibrary,
       supportProfile: {
         ...profile,
         progressionCapabilities: {
-          singleClassLevelFrontiers: [
-            ...profile.progressionCapabilities.singleClassLevelFrontiers,
-            {
-              classUnitId: absentClass,
+          classLevelFrontiers: [
+            ...profile.progressionCapabilities.classLevelFrontiers,
+            ...[absentClass, background].map((classUnitId) => ({
+              classUnitId,
               throughClassLevel: characterClassLevel(1),
-            },
-          ],
-          firstMulticlassLevelGains: [
-            ...profile.progressionCapabilities.firstMulticlassLevelGains,
-            ...unresolvableGains,
+            })),
           ],
         },
       },
@@ -91,16 +83,14 @@ describe("guided class paths", () => {
         supportProfile: {
           ...profile,
           progressionCapabilities: {
-            singleClassLevelFrontiers: [],
-            firstMulticlassLevelGains: [],
+            classLevelFrontiers: [],
           },
         },
       }).find((hole) => hole.kind === "progression"),
     ).toMatchObject({
       classes: [],
       capabilities: {
-        singleClassLevelFrontiers: [],
-        firstMulticlassLevelGains: [],
+        classLevelFrontiers: [],
       },
     });
   });
@@ -137,7 +127,12 @@ describe("guided class paths", () => {
         },
       ],
     });
-    const unsupported = submit([fighter, wizard, fighter]);
+    // Fighter is supported through level 8.
+    const unsupported = submit([
+      fighter,
+      wizard,
+      ...Array.from({ length: 8 }, () => fighter),
+    ]);
     expect(unsupported.draft).toBe(draft);
     expect(unsupported).toMatchObject({
       tag: "rejected",

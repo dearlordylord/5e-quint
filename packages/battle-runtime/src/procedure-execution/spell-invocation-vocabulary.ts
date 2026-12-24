@@ -1,4 +1,8 @@
-import type { MovementFeet, SpellSlotLevel } from "@dnd/shared/types";
+import type {
+  MovementFeet,
+  SpellSlotLevel,
+  SpellSlotPool,
+} from "@dnd/shared/types";
 import type { Ability, DcSource } from "@dnd/surface/surface/types";
 import type {
   BattleResourcePoolExecutionRef,
@@ -78,6 +82,7 @@ export type CantripSpellInvocationResource =
 /** Authored-identity-free spell-slot spend retained for spell execution. */
 export type SpellSlotInvocationResource = {
   readonly tag: "spellSlot";
+  readonly slotPool: SpellSlotPool;
   readonly slotLevel: SpellSlotLevel;
 };
 export type SpellAccessFreeCastInvocationResource = {

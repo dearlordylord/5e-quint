@@ -89,6 +89,7 @@ import {
   movementFeet,
   resourceCount,
   type MovementFeet,
+  type SpellSlotPool,
 } from "@dnd/shared/types";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import { Option } from "effect";
@@ -1130,7 +1131,9 @@ describe("level 1 SDK RAW integration", () => {
       build: sorcererBuild,
       casterId: poisonSpraySorcererId,
       expectedSpellAttackBonus: 4,
-      expectedSpellSlots: [{ spellLevel: 1, count: 2, expended: 0 }],
+      expectedSpellSlots: [
+        { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
+      ],
     });
     assertLevelOnePoisonSpray({
       battleIdText: "battle:l1-sdk-poison-spray-wizard",
@@ -1138,7 +1141,9 @@ describe("level 1 SDK RAW integration", () => {
       build: wizardBuild,
       casterId: poisonSprayWizardId,
       expectedSpellAttackBonus: 5,
-      expectedSpellSlots: [{ spellLevel: 1, count: 2, expended: 0 }],
+      expectedSpellSlots: [
+        { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
+      ],
     });
   });
 
@@ -1172,7 +1177,9 @@ describe("level 1 SDK RAW integration", () => {
       build: druidBuild,
       casterId: poisonSprayDruidId,
       expectedSpellAttackBonus: 4,
-      expectedSpellSlots: [{ spellLevel: 1, count: 2, expended: 0 }],
+      expectedSpellSlots: [
+        { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
+      ],
     });
     assertLevelOnePoisonSpray({
       battleIdText: "battle:l1-sdk-poison-spray-warlock",
@@ -1180,7 +1187,9 @@ describe("level 1 SDK RAW integration", () => {
       build: warlockBuild,
       casterId: poisonSprayWarlockId,
       expectedSpellAttackBonus: 4,
-      expectedSpellSlots: [{ spellLevel: 1, count: 1, expended: 0 }],
+      expectedSpellSlots: [
+        { slotPool: "pactMagic", spellLevel: 1, count: 1, expended: 0 },
+      ],
     });
   });
 
@@ -1202,7 +1211,9 @@ describe("level 1 SDK RAW integration", () => {
       build: druidBuild,
       casterId: produceFlameDruidId,
       expectedSpellAttackBonus: 4,
-      expectedSpellSlots: [{ spellLevel: 1, count: 2, expended: 0 }],
+      expectedSpellSlots: [
+        { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
+      ],
     });
   });
 
@@ -1223,7 +1234,9 @@ describe("level 1 SDK RAW integration", () => {
       characterIdText: "character:l1-sdk-shillelagh-druid",
       build: druidBuild,
       casterId: shillelaghDruidId,
-      expectedSpellSlots: [{ spellLevel: 1, count: 2, expended: 0 }],
+      expectedSpellSlots: [
+        { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
+      ],
     });
   });
 
@@ -1267,7 +1280,9 @@ describe("level 1 SDK RAW integration", () => {
       characterIdText: "character:l1-sdk-thaumaturgy-cleric",
       build: clericBuild,
       casterId: thaumaturgyClericId,
-      expectedSpellSlots: [{ spellLevel: 1, count: 2, expended: 0 }],
+      expectedSpellSlots: [
+        { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
+      ],
     });
   });
 
@@ -1672,7 +1687,9 @@ describe("level 1 SDK RAW integration", () => {
       build: sorcererBuild,
       casterId: chillTouchSorcererId,
       expectedSpellAttackBonus: 4,
-      expectedSpellSlots: [{ spellLevel: 1, count: 2, expended: 0 }],
+      expectedSpellSlots: [
+        { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
+      ],
     });
     assertLevelOneChillTouch({
       battleIdText: "battle:l1-sdk-chill-touch-warlock",
@@ -1680,7 +1697,9 @@ describe("level 1 SDK RAW integration", () => {
       build: warlockBuild,
       casterId: chillTouchWarlockId,
       expectedSpellAttackBonus: 4,
-      expectedSpellSlots: [{ spellLevel: 1, count: 1, expended: 0 }],
+      expectedSpellSlots: [
+        { slotPool: "pactMagic", spellLevel: 1, count: 1, expended: 0 },
+      ],
     });
     assertLevelOneChillTouch({
       battleIdText: "battle:l1-sdk-chill-touch-wizard",
@@ -1688,7 +1707,9 @@ describe("level 1 SDK RAW integration", () => {
       build: wizardBuild,
       casterId: chillTouchWizardId,
       expectedSpellAttackBonus: 5,
-      expectedSpellSlots: [{ spellLevel: 1, count: 2, expended: 0 }],
+      expectedSpellSlots: [
+        { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
+      ],
     });
   });
 
@@ -1787,7 +1808,7 @@ describe("level 1 SDK RAW integration", () => {
       false,
     );
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 1 },
+      { slotPool: "pactMagic", spellLevel: 1, count: 1, expended: 1 },
     ]);
     expect(caster.concentration).toEqual({
       sourceProcedureRef: act.subject.procedureRef,
@@ -2402,7 +2423,7 @@ function assertLevelOneBurningHands(input: {
   expect(requireCombatant(resolved.state, secondMonsterId).hp).toBe(Hp(7));
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -2541,7 +2562,7 @@ function assertLevelOneThunderwave(input: {
   expect(requireCombatant(resolved.state, secondMonsterId).hp).toBe(Hp(9));
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -2695,7 +2716,7 @@ function assertLevelOneDissonantWhispers(input: {
   });
   expect(snapshotBattle(failedSave.state).turn.actionResources).toEqual([]);
   expect(failedSaveCaster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 
   const successfulSaveFill = savingThrowOutcomeFill(save, [
@@ -2731,7 +2752,7 @@ function assertLevelOneDissonantWhispers(input: {
   });
   expect(snapshotBattle(successfulSave.state).turn.actionResources).toEqual([]);
   expect(successfulSaveCaster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -2863,7 +2884,7 @@ function assertLevelOneViciousMockery(input: {
   });
   expect(snapshotBattle(failedSave.state).turn.actionResources).toEqual([]);
   expect(failedSaveCaster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
   ]);
 
   const monsterTurn = requireResolved(
@@ -2938,7 +2959,7 @@ function assertLevelOneViciousMockery(input: {
   });
   expect(snapshotBattle(successfulSave.state).turn.actionResources).toEqual([]);
   expect(successfulSaveCaster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
   ]);
 }
 
@@ -3035,7 +3056,7 @@ function assertLevelOneAcidSplash(input: {
   expect(requireCombatant(resolved.state, secondMonsterId).hp).toBe(Hp(13));
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
   ]);
 }
 
@@ -3168,7 +3189,7 @@ function assertLevelOneSorcerousBurst(input: {
   expect(requireCombatant(resolved.state, monsterId).hp).toBe(Hp(2));
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
   ]);
 }
 
@@ -3179,6 +3200,7 @@ function assertLevelOnePoisonSpray(input: {
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
   readonly expectedSpellSlots: readonly {
+    readonly slotPool: SpellSlotPool;
     readonly spellLevel: number;
     readonly count: number;
     readonly expended: number;
@@ -3298,6 +3320,7 @@ function assertLevelOneProduceFlame(input: {
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
   readonly expectedSpellSlots: readonly {
+    readonly slotPool: SpellSlotPool;
     readonly spellLevel: number;
     readonly count: number;
     readonly expended: number;
@@ -3483,6 +3506,7 @@ function assertLevelOneShillelagh(input: {
   readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellSlots: readonly {
+    readonly slotPool: SpellSlotPool;
     readonly spellLevel: number;
     readonly count: number;
     readonly expended: number;
@@ -3751,7 +3775,7 @@ function assertLevelOneSacredFlame(input: {
   expect(requireCombatant(failedSave.state, monsterId).hp).toBe(Hp(6));
   expect(snapshotBattle(failedSave.state).turn.actionResources).toEqual([]);
   expect(failedSaveCaster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
   ]);
 
   const successfulSave = requireResolved(
@@ -3774,7 +3798,7 @@ function assertLevelOneSacredFlame(input: {
   expect(requireCombatant(successfulSave.state, monsterId).hp).toBe(Hp(13));
   expect(snapshotBattle(successfulSave.state).turn.actionResources).toEqual([]);
   expect(successfulSaveCaster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
   ]);
 }
 
@@ -3784,6 +3808,7 @@ function assertLevelOneThaumaturgyBoomingVoice(input: {
   readonly build: FixtureBuild;
   readonly casterId: CombatantId;
   readonly expectedSpellSlots: readonly {
+    readonly slotPool: SpellSlotPool;
     readonly spellLevel: number;
     readonly count: number;
     readonly expended: number;
@@ -3979,7 +4004,7 @@ function assertLevelOneInflictWounds(input: {
   expect(requireCombatant(failedSave.state, monsterId).hp).toBe(Hp(3));
   expect(snapshotBattle(failedSave.state).turn.actionResources).toEqual([]);
   expect(failedSaveCaster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 
   const successfulSaveFill = savingThrowOutcomeFill(save, [
@@ -4012,7 +4037,7 @@ function assertLevelOneInflictWounds(input: {
   expect(requireCombatant(successfulSave.state, monsterId).hp).toBe(Hp(8));
   expect(snapshotBattle(successfulSave.state).turn.actionResources).toEqual([]);
   expect(successfulSaveCaster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -4116,7 +4141,7 @@ function assertLevelOneSanctuary(input: {
   ]);
   expect(caster.concentration).toBeNull();
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -4237,7 +4262,7 @@ function assertLevelOneBless(input: {
     { kind: "committed", combatantId: input.casterId },
   ]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -4367,7 +4392,7 @@ function assertLevelOneShieldOfFaith(input: {
     { kind: "committed", combatantId: input.casterId },
   ]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -4498,7 +4523,7 @@ function assertLevelOneHealingWord(input: {
   expect(caster.concentration).toBeNull();
   expect(caster.activeEffects).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -4622,7 +4647,7 @@ function assertLevelOneCureWounds(input: {
   expect(caster.concentration).toBeNull();
   expect(caster.activeEffects).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -4793,7 +4818,7 @@ function assertLevelOneAnimalFriendship(input: {
   expect(caster.concentration).toBeNull();
   expect(caster.activeEffects).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -4884,7 +4909,7 @@ function assertLevelOneHuntersMark(input: {
   );
   expect(resolved.state.currentTurnResources.spellSlotUsesThisTurn).toEqual([]);
   expect(ranger.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
   ]);
   expect(characterResources(ranger)).toEqual(
     expect.arrayContaining([
@@ -5095,7 +5120,7 @@ function assertLevelOneHuntersMarkSpellSlot(input: {
     { kind: "committed", combatantId: input.casterId },
   ]);
   expect(ranger.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
   expect(characterResources(ranger)).toEqual(
     expect.arrayContaining([
@@ -5323,7 +5348,7 @@ function assertLevelOneGuidingBolt(input: {
   });
   expect(snapshotBattle(guided.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 
   const allyTurn = requireResolved(
@@ -5387,6 +5412,7 @@ function assertLevelOneChillTouch(input: {
   readonly casterId: CombatantId;
   readonly expectedSpellAttackBonus: number;
   readonly expectedSpellSlots: readonly {
+    readonly slotPool: SpellSlotPool;
     readonly spellLevel: number;
     readonly count: number;
     readonly expended: number;
@@ -5640,7 +5666,7 @@ function assertLevelOneEldritchBlast(input: {
   expect(requireCombatant(resolved.state, monsterId).hp).toBe(Hp(4));
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 1, expended: 0 },
+    { slotPool: "pactMagic", spellLevel: 1, count: 1, expended: 0 },
   ]);
 }
 
@@ -5758,7 +5784,7 @@ function assertLevelOneFireBolt(input: {
   expect(requireCombatant(resolved.state, monsterId).hp).toBe(Hp(6));
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
   ]);
 }
 
@@ -5889,7 +5915,7 @@ function assertLevelOneRayOfFrost(input: {
   });
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
   ]);
 
   const afterCasterTurn = requireResolved(
@@ -6048,7 +6074,7 @@ function assertLevelOneShockingGrasp(input: {
   });
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 0 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 0 },
   ]);
 
   const afterInterveningTurnStart = requireResolved(
@@ -6278,7 +6304,7 @@ function assertLevelOneChromaticOrb(input: {
   expect(requireCombatant(resolved.state, secondMonsterId).hp).toBe(Hp(13));
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -6357,7 +6383,7 @@ function assertLevelOneMageArmor(input: {
   );
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -6430,7 +6456,7 @@ function assertLevelOneFalseLife(input: {
   expect(caster.activeEffects).toEqual([]);
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 
@@ -6574,7 +6600,7 @@ function assertLevelOneRayOfSickness(input: {
   );
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 
   const afterCasterTurn = requireResolved(
@@ -6733,7 +6759,7 @@ function assertLevelOneMagicMissile(input: {
   expect(requireCombatant(resolved.state, secondMonsterId).hp).toBe(Hp(8));
   expect(snapshotBattle(resolved.state).turn.actionResources).toEqual([]);
   expect(caster.origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 1, count: 2, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
   ]);
 }
 

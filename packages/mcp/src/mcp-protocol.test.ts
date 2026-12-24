@@ -2801,7 +2801,11 @@ describe("MCP protocol server", () => {
           fills: [
             {
               ...progressionFill,
-              classPath: ["class_fighter", "class_wizard", "class_wizard"],
+              // Fighter is supported through level 8.
+              classPath: [
+                "class_wizard",
+                ...Array.from({ length: 9 }, () => "class_fighter"),
+              ],
             },
           ],
         },

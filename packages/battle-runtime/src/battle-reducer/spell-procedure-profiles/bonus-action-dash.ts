@@ -672,7 +672,7 @@ function resolveGrantedAlternateActionCost(
         input.input.state,
       ),
     ),
-    Match.when({ tag: "spellSlot" }, ({ slotLevel }) => {
+    Match.when({ tag: "spellSlot" }, (slot) => {
       const slotTurnResources = markSpellSlotExpendedThisTurn(
         spent.success,
         input.input.subject.actorId,
@@ -689,7 +689,7 @@ function resolveGrantedAlternateActionCost(
       const slotted = expendSpellSlot(
         afterPriorConcentration,
         subject.actorId,
-        slotLevel,
+        slot,
       );
       return {
         tag: "resolved" as const,

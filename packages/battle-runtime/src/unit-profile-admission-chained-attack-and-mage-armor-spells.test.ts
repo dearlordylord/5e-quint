@@ -83,7 +83,7 @@ describe("QMBT14 deterministic chained attack and Mage Armor admission", () => {
     expect(spellHoleInvocation(session, [attackRoll])).toEqual(
       expect.objectContaining({
         procedure: "attackBurstSaveDamage",
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         targeting: { kind: "singleCombatant" },
         attackKind: "ranged_spell_attack",
         damage: {
@@ -145,7 +145,7 @@ describe("QMBT14 deterministic chained attack and Mage Armor admission", () => {
     expect(spellHoleInvocation(session, [damageType])).toEqual(
       expect.objectContaining({
         procedure: "chainedSpellAttackDamage",
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         targeting: { kind: "singleCombatant" },
         attackKind: "ranged_spell_attack",
         attackBonus: 5,

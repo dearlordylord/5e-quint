@@ -409,6 +409,7 @@ function directConditionInvocation(
     access: { tag: "prepared" },
     resource: {
       tag: "spellSlot",
+      slotPool: "spellcasting",
       slotLevel: spellSlotLevel(spellSlotLevelForBattle(slotLevel)),
     },
     procedure: "directCondition",

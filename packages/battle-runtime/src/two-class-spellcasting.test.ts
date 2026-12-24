@@ -1,0 +1,373 @@
+// KERNEL-COVERAGE: parity-witness BATTLE.SPELL_ACCESS.SOURCE_SCOPED_CASTING
+import { classLevel } from "@dnd/shared/types";
+import { classSpellListForSpellcastingClassRecord } from "@dnd/surface/surface/unit-catalog";
+import { Result } from "effect";
+import { expect, test } from "vitest";
+
+import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
+import {
+  battleId,
+  characterBattleFeatureInitForTest,
+  characterSeed,
+  endTurn,
+  fighterId,
+  goblinId,
+  innateSorceryResource,
+  rangerFavoredEnemyResource,
+  requireCharacterUnitProcedureRefForTest,
+  requireHole,
+  requireResolved,
+  resolveBattleSubject,
+  resolveReadySpellForTest,
+  spellRecord,
+  spellSaveDcForCaster,
+  startBattle,
+  startBattleSessionRight,
+  statBlockCreatureInit,
+  unitLibrary,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
+import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+  type BattleState,
+} from "./index.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import {
+  casterClass,
+  castsOf,
+  twoClassCaster,
+  type Session,
+} from "./two-class-spellcasting.test-support.ts";
+
+/** The save DCs among the spell's acts, each once. */
+function saveDcsOf(session: Session, spellId: string, state?: BattleState) {
+  return [
+    ...new Set(
+      castsOf(session, spellId).map(({ procedureRef }) =>
+        spellSaveDcForCaster(state ?? session.state, fighterId, procedureRef),
+      ),
+    ),
+  ];
+}
+
+test("each class's spell uses that class's ability for its save DC", () => {
+  const session = startBattleSessionRight(
+    twoClassCaster(
+      casterClass("cleric", 1, { cantrips: [spellRecord("sacred_flame")] }),
+      casterClass("wizard", 3, { cantrips: [spellRecord("acid_splash")] }),
+    ),
+  );
+
+  expect(saveDcsOf(session, "sacred_flame")).toEqual([11]);
+  expect(saveDcsOf(session, "acid_splash")).toEqual([13]);
+  // The character has two spell save DCs, so none without a spell to go by.
+  expect(spellSaveDcForCaster(session.state, fighterId)).toBeNull();
+});
+
+test("a spell prepared through both classes is offered once for each", () => {
+  const spells = { preparedSpells: [spellRecord("charm_person")] };
+  const session = startBattleSessionRight(
+    twoClassCaster(
+      casterClass("druid", 1, spells),
+      casterClass("wizard", 3, spells),
+    ),
+  );
+
+  expect(
+    castsOf(session, "charm_person").map(({ invocation }) => invocation),
+  ).toMatchObject([
+    {
+      tag: "spellSlot",
+      source: { tag: "classSpellcasting", className: "druid" },
+    },
+    {
+      tag: "spellSlot",
+      source: { tag: "classSpellcasting", className: "wizard" },
+    },
+  ]);
+  expect(saveDcsOf(session, "charm_person")).toEqual([11, 13]);
+});
+
+test("a readied spell keeps its class through a saved battle until its release", () => {
+  const spells = { preparedSpells: [spellRecord("burning_hands")] };
+  const session = startBattleSessionRight(
+    twoClassCaster(
+      casterClass("sorcerer", 1, spells),
+      casterClass("wizard", 3, spells),
+    ),
+  );
+  const wizardCast = castsOf(session, "burning_hands").find(
+    ({ invocation }) =>
+      invocation.tag === "spellSlot" &&
+      invocation.source.tag === "classSpellcasting" &&
+      invocation.source.className === "wizard",
+  );
+  if (wizardCast === undefined) throw new Error("Expected the Wizard's cast.");
+  const readied = requireResolved(
+    resolveReadySpellForTest({
+      state: session.state,
+      actorId: fighterId,
+      procedureRef: wizardCast.procedureRef,
+      trigger: "attackHit",
+    }),
+  );
+  const restored = Result.getOrThrow(
+    restoreBattleRuntimeContinuation(
+      Result.getOrThrow(
+        retainBattleRuntimeContinuation(
+          battleRuntimeSessionForTest({
+            state: readied.state,
+            context: session.context,
+          }),
+          null,
+        ),
+      ),
+    ),
+  ).session;
+  const { state } = requireResolved(
+    endTurn({ state: restored.state, actorId: fighterId }),
+  );
+  const release = {
+    tag: "runtimeCommand",
+    actorId: goblinId,
+    command: "releaseReadiedSpell",
+    readiedSpellCasterId: fighterId,
+    procedureRef: wizardCast.procedureRef,
+  } as const;
+
+  const save = requireHole(
+    resolveBattleSubject({ state, subject: release, fills: [] }),
+    "savingThrowOutcome",
+  );
+  expect(save).toMatchObject({
+    dc: { kind: "caster_spell_save_dc" },
+    sourceProcedureRef: wizardCast.procedureRef,
+  });
+  expect(spellSaveDcForCaster(state, fighterId, wizardCast.procedureRef)).toBe(
+    13,
+  );
+  const caster = state.combatants.get(fighterId);
+  expect(
+    caster?.origin.kind === "character" &&
+      caster.origin.spellcasting?.spellSlots,
+  ).toEqual([
+    { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
+  ]);
+});
+
+test("a spell a class feature prepares belongs to that feature's class", () => {
+  const huntersMark = {
+    sourceUnitId: unitLibrary.requireUnit("ranger_favored_enemy").id,
+    spell: spellRecord("hunters_mark"),
+  };
+  const favoredEnemy = { resources: [rangerFavoredEnemyResource()] };
+  const session = startBattleSessionRight(
+    twoClassCaster(
+      casterClass("wizard", 3),
+      casterClass("ranger", 1),
+      favoredEnemy,
+      { featurePreparedSpells: [huntersMark] },
+    ),
+  );
+
+  expect(
+    castsOf(session, "hunters_mark").map(({ invocation }) => invocation),
+  ).toMatchObject([
+    { source: { tag: "classSpellcasting", className: "ranger" } },
+    { source: { tag: "classSpellcasting", className: "ranger" } },
+  ]);
+
+  const withoutRanger = startBattle(
+    twoClassCaster(
+      casterClass("wizard", 3),
+      casterClass("cleric", 1),
+      favoredEnemy,
+      { featurePreparedSpells: [huntersMark] },
+    ),
+  );
+  expect(
+    Result.isFailure(withoutRanger) &&
+      battleInitializationIssueMessage(withoutRanger.failure),
+  ).toContain("Feature-prepared spells require their class's Spellcasting.");
+});
+
+test("Circle Spells belong to the Druid's Spellcasting", () => {
+  const circleSpells = unitLibrary.requireUnit(
+    "druid_circle_of_the_land_spells",
+  );
+  const classLevels = [
+    { className: "wizard", level: classLevel(1) },
+    { className: "druid", level: classLevel(3) },
+  ] as const;
+  const session = startBattleSessionRight(
+    twoClassCaster(
+      casterClass("wizard", 3),
+      casterClass("druid", 1),
+      {
+        classLevels,
+        characterUnitRefs: [{ unit: circleSpells, supportProfiles: [] }],
+      },
+      {
+        druidCircleLandSpells: {
+          sourceUnitId: circleSpells.id,
+          land: "arid",
+          spells: ["blur", "burning_hands", "fire_bolt"].map(spellRecord),
+        },
+      },
+    ),
+  );
+
+  expect(saveDcsOf(session, "burning_hands")).toEqual([11]);
+  for (const spellId of ["burning_hands", "fire_bolt"]) {
+    const sources = castsOf(session, spellId).map(
+      ({ invocation }) => "source" in invocation && invocation.source,
+    );
+    expect(sources).toContainEqual({
+      tag: "classSpellcasting",
+      className: "druid",
+    });
+    expect(new Set(sources.map((source) => JSON.stringify(source))).size).toBe(
+      1,
+    );
+  }
+});
+
+test("a Magic Initiate spell's save DC uses the feat's ability", () => {
+  const magicInitiate = unitLibrary.requireUnit("feat_magic_initiate_wizard");
+  const wizard = unitLibrary.requireUnit("class_wizard");
+  if (
+    magicInitiate.kind !== "feat" ||
+    wizard.kind !== "class" ||
+    wizard.className !== "wizard" ||
+    wizard.spellcasting?.kind !== "wizard_spellcasting_creation"
+  ) {
+    throw new Error("Expected the Magic Initiate and Wizard units.");
+  }
+  const session = startBattleSessionRight({
+    battleId: battleId("magic-initiate-save-dc"),
+    combatants: [
+      characterSeed({
+        initiative: 20,
+        attack: null,
+        classLevels: [{ className: "cleric", level: classLevel(1) }],
+        resources: [
+          {
+            unit: magicInitiate,
+            spellAccessFreeCast: {
+              spellId: spellRecord("burning_hands").id,
+              count: 1,
+            },
+            usesRemaining: 1,
+          },
+        ],
+        spellcasting: {
+          ...wizardSpellcasting({
+            cantrips: [spellRecord("sacred_flame")],
+            preparedSpells: [],
+          }),
+          spellcastingSource: {
+            tag: "classSpellcasting",
+            className: "cleric",
+            abilityModifier: 1,
+          },
+          spellAccesses: [
+            {
+              source: {
+                tag: "feat",
+                sourceUnit: magicInitiate,
+                spellList: {
+                  className: wizard.className,
+                  ...classSpellListForSpellcastingClassRecord(wizard),
+                },
+              },
+              spellcastingAbilityModifier: 3,
+              cantrips: [spellRecord("acid_splash"), spellRecord("light")],
+              levelOneSpell: spellRecord("burning_hands"),
+            },
+          ],
+        },
+      }),
+      statBlockCreatureInit({ initiative: 10 }),
+    ],
+  });
+
+  expect(saveDcsOf(session, "sacred_flame")).toEqual([11]);
+  expect(saveDcsOf(session, "acid_splash")).toEqual([13]);
+  expect(saveDcsOf(session, "burning_hands")).toEqual([13]);
+});
+
+test("Turn Undead uses the Cleric's spell save DC", () => {
+  const turnUndead = unitLibrary.requireUnit("cleric_turn_undead");
+  const classLevels = [
+    { className: "wizard", level: classLevel(1) },
+    { className: "cleric", level: classLevel(2) },
+  ] as const;
+  const session = startBattleSessionRight(
+    twoClassCaster(casterClass("wizard", 3), casterClass("cleric", 1), {
+      classLevels,
+      unitFeatures: [
+        characterBattleFeatureInitForTest(turnUndead, classLevels),
+      ],
+      resources: [
+        {
+          unit: unitLibrary.requireUnit("cleric_channel_divinity"),
+          usesRemaining: 2,
+        },
+      ],
+    }),
+  );
+
+  expect(
+    spellSaveDcForCaster(
+      session.state,
+      fighterId,
+      requireCharacterUnitProcedureRefForTest(
+        session,
+        fighterId,
+        turnUndead.id,
+      ),
+    ),
+  ).toBe(11);
+});
+
+test("Innate Sorcery raises the save DC of Sorcerer spells only", () => {
+  const session = startBattleSessionRight(
+    twoClassCaster(
+      casterClass("sorcerer", 3, { cantrips: [spellRecord("acid_splash")] }),
+      casterClass("cleric", 1, { cantrips: [spellRecord("sacred_flame")] }),
+      { resources: [innateSorceryResource()] },
+    ),
+  );
+  const { state } = requireResolved(
+    resolveBattleSubject({
+      state: session.state,
+      subject: {
+        tag: "unitFeature",
+        actorId: fighterId,
+        procedureRef: requireCharacterUnitProcedureRefForTest(
+          session,
+          fighterId,
+          "sorcerer_innate_sorcery",
+        ),
+      },
+      fills: [],
+    }),
+  );
+
+  expect(saveDcsOf(session, "acid_splash", state)).toEqual([14]);
+  expect(saveDcsOf(session, "sacred_flame", state)).toEqual([11]);
+});
+
+test("a class can't give spells twice", () => {
+  const started = startBattle(
+    twoClassCaster(casterClass("wizard", 3), casterClass("wizard", 1), {
+      classLevels: [{ className: "wizard", level: classLevel(1) }],
+    }),
+  );
+
+  expect(
+    Result.isFailure(started) &&
+      battleInitializationIssueMessage(started.failure),
+  ).toContain("Battle spellcasting source classes must be distinct.");
+});

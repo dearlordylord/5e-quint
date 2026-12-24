@@ -109,25 +109,22 @@ module characterBattleSettlementRouteMbt {
         )
       )
 
-  pure def rejectMixedSpellAndPactSlotSettlementRoute(
+  pure def settleMixedSpellAndPactSlotExpenditureRoute(
     route: List[CharacterBattleRouteEvent],
   ): List[CharacterBattleRouteEvent] =
     route
       .append(
-        routeRejectCharacterBattleHandoff(
+        routeSettleBattleToCharacterSheet(
           HandoffResourceProjectionRouteSubject,
-          HandoffSettlementRejectionFill,
-          Set(
-            HandoffSpellResourceProjectionHoleFamily,
-            HandoffSettlementConflictHoleFamily,
-          ),
+          HandoffResourceDeltaFill,
+          Set(),
           CharacterBattleResourceProjectionOwner,
         )
       )
       .append(
         routeRecordCharacterBattleHandoffFacts(
           HandoffResourceProjectionRouteSubject,
-          Set(HandoffSettlementConflictFact),
+          Set(HandoffSourceExactSpellSlotDeltaFact, HandoffSourceExactPactSlotDeltaFact),
           CharacterBattleResourceProjectionOwner,
         )
       )
@@ -249,9 +246,9 @@ module characterBattleSettlementRouteMbt {
     recordRoute(settlePurePactMagicSlotExpenditureRoute(qRoute), 2),
   }
 
-  action doRejectMixedSpellAndPactSlotSettlement = all {
+  action doSettleMixedSpellAndPactSlotExpenditure = all {
     qState.replayIndex == 2,
-    recordRoute(rejectMixedSpellAndPactSlotSettlementRoute(qRoute), 3),
+    recordRoute(settleMixedSpellAndPactSlotExpenditureRoute(qRoute), 3),
   }
 
   action doRejectAmbiguousCreatedSpellSlotSource = all {
@@ -292,7 +289,7 @@ module characterBattleSettlementRouteMbt {
   action step = any {
     doSettleHitPointsConditionsSlotsAndPreservedSheetState,
     doSettlePurePactMagicSlotExpenditure,
-    doRejectMixedSpellAndPactSlotSettlement,
+    doSettleMixedSpellAndPactSlotExpenditure,
     doSettleFeatureResourceExpenditure,
     doRejectAmbiguousCreatedSpellSlotSource,
     doRejectMismatchedCharacterIdentity,

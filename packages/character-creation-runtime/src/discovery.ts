@@ -452,8 +452,16 @@ function wizardPreparedSpellHoleForSelectedSpellbook(
         : [],
     ),
   );
+  return preparedSpellHoleFromSpellbook(hole, selectedSpellbookOptionIds);
+}
+
+/** The prepared-spell hole with only spellbook spells, unless the spellbook holds too few. */
+export function preparedSpellHoleFromSpellbook(
+  hole: ChoiceCreationHole,
+  spellbookOptionIds: ReadonlySet<CreationChoiceOptionId>,
+): ChoiceCreationHole {
   const options = hole.options.filter((option) =>
-    selectedSpellbookOptionIds.has(option.optionId),
+    spellbookOptionIds.has(option.optionId),
   );
   return options.length >= choiceCardinalityMax(hole.cardinality)
     ? { ...hole, options }
@@ -3289,7 +3297,7 @@ function magicInitiateFeatUsesAnySpellList(
   return facts.tag === "readable" && spellLists.includes(facts.value.spellList);
 }
 
-function proficiencyGrantChoiceHoles(
+export function proficiencyGrantChoiceHoles(
   sourceUnitId: UnitRecord["id"],
   proficiency: ProficiencyGrant,
   ownedSkillProficiencies: readonly Skill[] = [],
@@ -3602,27 +3610,15 @@ function initialProgressionHole(
     .listUnits()
     .filter((unit) => unit.kind === "class");
   const catalogClassIds = new Set(classUnits.map((unit) => unit.id));
-  const { singleClassLevelFrontiers, firstMulticlassLevelGains } =
-    supportProfile.progressionCapabilities;
   const capabilities = {
-    singleClassLevelFrontiers: singleClassLevelFrontiers.filter((frontier) =>
-      catalogClassIds.has(frontier.classUnitId),
-    ),
-    firstMulticlassLevelGains: firstMulticlassLevelGains.filter(
-      (gain) =>
-        catalogClassIds.has(gain.startingClassUnitId) &&
-        catalogClassIds.has(gain.gainedClassUnitId),
-    ),
+    classLevelFrontiers:
+      supportProfile.progressionCapabilities.classLevelFrontiers.filter(
+        (frontier) => catalogClassIds.has(frontier.classUnitId),
+      ),
   };
-  const classIds = new Set([
-    ...capabilities.singleClassLevelFrontiers.map(
-      (frontier) => frontier.classUnitId,
-    ),
-    ...capabilities.firstMulticlassLevelGains.flatMap((gain) => [
-      gain.startingClassUnitId,
-      gain.gainedClassUnitId,
-    ]),
-  ]);
+  const classIds = new Set(
+    capabilities.classLevelFrontiers.map((frontier) => frontier.classUnitId),
+  );
 
   const source = draftSource(INITIAL_PROGRESSION_DRAFT_PATH);
   return {

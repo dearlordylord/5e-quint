@@ -641,7 +641,7 @@ describe("battle runtime: spellcasting actions and slots", () => {
       throw new Error("Expected the character caster.");
     }
     expect(caster.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 2, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 2, expended: 1 },
     ]);
     expect(
       caster.origin.resources.map((resource) => resource.usesRemaining),

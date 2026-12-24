@@ -1519,9 +1519,14 @@ describe("level 5 SDK tracer bullets", () => {
         ]),
       );
       expect(caster.origin.spellcasting?.spellSlots).toEqual([
-        { spellLevel: 1, count: 4, expended: 0 },
-        { spellLevel: 2, count: 3, expended: 0 },
-        { spellLevel: hasteCastLevel, count: 2, expended: 1 },
+        { slotPool: "spellcasting", spellLevel: 1, count: 4, expended: 0 },
+        { slotPool: "spellcasting", spellLevel: 2, count: 3, expended: 0 },
+        {
+          slotPool: "spellcasting",
+          spellLevel: hasteCastLevel,
+          count: 2,
+          expended: 1,
+        },
       ]);
       expect(caster.activeEffects).toEqual(
         expect.arrayContaining([
@@ -3390,9 +3395,14 @@ describe("level 5 SDK tracer bullets", () => {
       );
       expect(caster.concentration).toBeNull();
       expect(caster.origin.spellcasting?.spellSlots).toEqual([
-        { spellLevel: 1, count: 4, expended: 0 },
-        { spellLevel: 2, count: 3, expended: 0 },
-        { spellLevel: massHealingWordCastLevel, count: 2, expended: 1 },
+        { slotPool: "spellcasting", spellLevel: 1, count: 4, expended: 0 },
+        { slotPool: "spellcasting", spellLevel: 2, count: 3, expended: 0 },
+        {
+          slotPool: "spellcasting",
+          spellLevel: massHealingWordCastLevel,
+          count: 2,
+          expended: 1,
+        },
       ]);
     }
   });

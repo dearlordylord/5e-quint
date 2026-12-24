@@ -204,8 +204,14 @@ describe("repeatedDamageAllocation static admission", () => {
         ...context,
         castingSource: source.castingSource,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(1), payment: { tag: "slot" } },
-          { spellLevel: spellSlotLevel(3), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(1),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
+          {
+            spellLevel: spellSlotLevel(3),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
       },
     );
@@ -433,7 +439,7 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
         spellRuleFacts: expect.objectContaining({
           level: spell.mechanics.level,
         }),
-        resource: { tag: "spellSlot", slotLevel: 1 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 1 },
         targeting: {
           kind: "repeatedEffectTargetAllocation",
           repeatedEffectCount: 3,
@@ -1656,7 +1662,7 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
     expect(spellHoleInvocation(state, [savingThrow])).toEqual(
       expect.objectContaining({
         procedure: "saveGatedDamage",
-        resource: { tag: "spellSlot", slotLevel: 3 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 3 },
         ability: "con",
         targeting: { kind: "singleCombatant" },
         damage: {
@@ -1716,7 +1722,7 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
     expect(spellHoleInvocation(state, [savingThrow])).toEqual(
       expect.objectContaining({
         procedure: "saveGatedDamage",
-        resource: { tag: "spellSlot", slotLevel: 3 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 3 },
         ability: "wis",
         targeting: { kind: "singleCombatant" },
         damage: {
@@ -2107,7 +2113,7 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
     expect(spellHoleInvocation(state, [savingThrow])).toEqual(
       expect.objectContaining({
         procedure: "saveGatedDamage",
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         ability: "dex",
         targeting: { kind: "selfOriginCone", lengthFeet: 15 },
         damage: {
@@ -2161,7 +2167,7 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
     expect(spellHoleInvocation(state, [savingThrow])).toEqual(
       expect.objectContaining({
         procedure: "saveGatedDamage",
-        resource: { tag: "spellSlot", slotLevel: 4 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 4 },
         ability: "dex",
         targeting: { kind: "selfOriginLine", lengthFeet: 100, widthFeet: 5 },
         damage: {
@@ -2216,7 +2222,7 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
     expect(spellHoleInvocation(state, [savingThrow])).toEqual(
       expect.objectContaining({
         procedure: "saveGatedDamage",
-        resource: { tag: "spellSlot", slotLevel: 5 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 5 },
         ability: "con",
         targeting: { kind: "selfOriginCone", lengthFeet: 60 },
         damage: {
@@ -2271,7 +2277,7 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
     expect(spellHoleInvocation(state, [savingThrow])).toEqual(
       expect.objectContaining({
         procedure: "saveGatedDamage",
-        resource: { tag: "spellSlot", slotLevel: 5 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 5 },
         ability: "dex",
         targeting: {
           kind: "pointOriginCylinder",
@@ -2458,7 +2464,7 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
     expect(spellHoleInvocation(state, [savingThrow])).toEqual(
       expect.objectContaining({
         procedure: "saveGatedDamage",
-        resource: { tag: "spellSlot", slotLevel: 4 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 4 },
         ability: "dex",
         targeting: { kind: "pointOriginSphere", radiusFeet: 20 },
         damage: {
@@ -2859,7 +2865,9 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
       )?.origin,
     ).toMatchObject({
       spellcasting: {
-        spellSlots: [{ spellLevel: 3, count: 1, expended: 0 }],
+        spellSlots: [
+          { slotPool: "spellcasting", spellLevel: 3, count: 1, expended: 0 },
+        ],
       },
     });
     const rejected = resolveBattleSubject({
@@ -2913,7 +2921,9 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
       )?.origin,
     ).toMatchObject({
       spellcasting: {
-        spellSlots: [{ spellLevel: 3, count: 1, expended: 1 }],
+        spellSlots: [
+          { slotPool: "spellcasting", spellLevel: 3, count: 1, expended: 1 },
+        ],
       },
     });
     for (const targetId of targetIds)
@@ -2951,7 +2961,7 @@ describe("QMBT14 deterministic damage Spell Unit admission", () => {
     expect(spellHoleInvocation(state, [savingThrow])).toEqual(
       expect.objectContaining({
         procedure: "saveGatedDamage",
-        resource: { tag: "spellSlot", slotLevel: 3 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 3 },
         ability: "con",
         targeting: { kind: "pointOriginSphere", radiusFeet: 10 },
         damage: {

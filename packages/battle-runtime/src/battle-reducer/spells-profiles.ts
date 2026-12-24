@@ -52,7 +52,11 @@ import { spellProcedureNonEmpty } from "./spell-procedure-profiles/spell-mechani
 import type { RegisteredSpellProcedureAdmissionIssue } from "./spell-procedure-profiles/registry.ts";
 import { spellAdmissionContextFor } from "./spell-procedure-profiles/admission-context.ts";
 import { activeOngoingFeaturesPreventSpellInvocation } from "./spells-invocation-guards.ts";
-import { characterBattleResourcePoolRefHasUsesRemaining } from "../character-battle-resource-execution.ts";
+import {
+  characterBattleResourcePoolRefHasUsesRemaining,
+  classSpellcastingFor,
+  classSpellcastingSource,
+} from "../character-battle-resource-execution.ts";
 
 type AdmittedSpellActsResult =
   | {
@@ -105,7 +109,6 @@ export function admittedSpellActs(
       admissionContext.actor,
     ),
   );
-  const spellcastingSource = spellcasting.spellcastingSource;
   admittedSpellSources.push(
     ...spellcasting.spellAccesses.map(admittedSpellToAdmissionSource),
   );
@@ -166,20 +169,19 @@ export function admittedSpellActs(
   if (nonEmptyProfileAdmissionIssues !== undefined) {
     return { tag: "rejected", issues: nonEmptyProfileAdmissionIssues };
   }
+  const warlock = classSpellcastingFor(
+    spellcasting.classSpellcastings,
+    "warlock",
+  );
   const admittedInvocations = [
     ...profileAdmissions,
     ...spellcasting.invocationSpellAccesses.flatMap((access) =>
-      access.tag === "armorOfShadowsMageArmor" &&
-      spellcastingSource.tag === "classSpellcasting"
+      access.tag === "armorOfShadowsMageArmor" && warlock !== undefined
         ? admitPersistentArmorEffectInvocationSpellAccess(actor.combatantId, {
             spell: {
               ...access.admission.spell,
               spellAccessFreeCastResourcePoolRefs: [],
-              castingSource: {
-                tag: "classSpellcasting",
-                className: spellcastingSource.className,
-                abilityModifier: spellcastingSource.abilityModifier,
-              },
+              castingSource: classSpellcastingSource(warlock),
             },
             executionFacts: access.admission.executionFacts,
           })
@@ -227,17 +229,19 @@ function spellbookRitualStaticMechanics(
 } {
   const staticMechanics: RegisteredAdmittedStaticSpellMechanics[] = [];
   const issues: RegisteredSpellProcedureAdmissionIssue[] = [];
-  const spellcastingSource = spellcasting.spellcastingSource;
-  if (spellcastingSource.tag !== "classSpellcasting") {
+  const wizard = classSpellcastingFor(
+    spellcasting.classSpellcastings,
+    "wizard",
+  );
+  if (wizard === undefined) {
     return { staticMechanics, issues };
   }
   for (const { spell } of spellcasting.spellbookRitualSpellAccesses) {
     if (admittedSpellSources.some((source) => source.id === spell.id)) continue;
-    const source = spellRecordToAdmissionSource(spell, {
-      tag: "classSpellcasting",
-      className: spellcastingSource.className,
-      abilityModifier: spellcastingSource.abilityModifier,
-    });
+    const source = spellRecordToAdmissionSource(
+      spell,
+      classSpellcastingSource(wizard),
+    );
     const admission = admitRegisteredStaticSpellMechanics(source);
     Match.value(admission).pipe(
       Match.discriminatorsExhaustive("tag")({

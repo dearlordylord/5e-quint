@@ -192,7 +192,7 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
     expect(spellHoleInvocation(session, [area])).toEqual(
       expect.objectContaining({
         procedure: "persistentAreaSaveConditionEscape",
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         ability: "dex",
         dc: { kind: "caster_spell_save_dc" },
         targeting: { kind: "pointOriginCube", sideFeet: movementFeet(20) },
@@ -203,7 +203,7 @@ describe("L12G deterministic Web restraint-hazard admission", () => {
     expect(spellHoleInvocation(session, thirdLevelAct.initialHoles)).toEqual(
       expect.objectContaining({
         procedure: "persistentAreaSaveConditionEscape",
-        resource: { tag: "spellSlot", slotLevel: 3 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 3 },
       }),
     );
   });

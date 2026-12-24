@@ -1127,16 +1127,11 @@ export type CharacterChoiceSelection =
     };
 
 export const ProgressionCapabilitiesSchema = Schema.Struct({
-  singleClassLevelFrontiers: Schema.Array(
+  /** The highest supported level in each class; a class path may mix them. */
+  classLevelFrontiers: Schema.Array(
     Schema.Struct({
       classUnitId: UnitIdSchema,
       throughClassLevel: CharacterClassLevelSchema,
-    }),
-  ),
-  firstMulticlassLevelGains: Schema.Array(
-    Schema.Struct({
-      startingClassUnitId: UnitIdSchema,
-      gainedClassUnitId: UnitIdSchema,
     }),
   ),
 });

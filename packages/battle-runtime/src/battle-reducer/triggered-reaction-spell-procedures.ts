@@ -795,7 +795,7 @@ export function resolveTriggeredReactionSaveGatedDamage(
   const slotted = expendSpellSlot(
     damaged,
     input.subject.reactorId,
-    input.invocation.resource.slotLevel,
+    input.invocation.resource,
   );
   const nextTurnResources = markSpellSlotExpendedThisTurn(
     slotted.currentTurnResources,

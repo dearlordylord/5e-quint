@@ -116,7 +116,7 @@ describe("QMBT14 deterministic Grease ground hazard admission", () => {
     expect(spellHoleInvocation(session, [savingThrow])).toEqual(
       expect.objectContaining({
         procedure: "persistentAreaSaveCondition",
-        resource: { tag: "spellSlot", slotLevel: 1 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 1 },
         ability: "dex",
         targeting: { kind: "pointOriginGroundSquare", sideFeet: 10 },
         durationTicks: elapsedTimeTicks(10),

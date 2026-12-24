@@ -963,7 +963,7 @@ describe("Shield Reaction spell", () => {
       effectedState: resolved.state,
       errorState: resolved.state,
       casterId: spellCasterId,
-      slotLevel: spellSlotLevel(1),
+      slot: { slotPool: "spellcasting", slotLevel: spellSlotLevel(1) },
     });
     expect(defensiveFinalization).toMatchObject({
       tag: "invalid",
@@ -980,7 +980,14 @@ describe("Shield Reaction spell", () => {
             combatantId: spellCasterId,
             origin: expect.objectContaining({
               spellcasting: expect.objectContaining({
-                spellSlots: [{ spellLevel: 1, count: 2, expended: 1 }],
+                spellSlots: [
+                  {
+                    slotPool: "spellcasting",
+                    spellLevel: 1,
+                    count: 2,
+                    expended: 1,
+                  },
+                ],
               }),
             }),
           }),

@@ -133,7 +133,7 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
     )?.classUnitId;
     if (
       wizardId === undefined ||
-      !progression?.capabilities.singleClassLevelFrontiers.some(
+      !progression?.capabilities.classLevelFrontiers.some(
         (entry) =>
           entry.classUnitId === wizardId && entry.throughClassLevel >= 4,
       )

@@ -5,6 +5,7 @@ import { spellMechanicsHeaderPath } from "@dnd/surface/surface/spell-mechanics-p
 
 import { spellBattleSupport } from "../consumer-protocol.ts";
 import { wizardSpellcasting } from "../battle-runtime.test-support.ts";
+import { classSpellcastingSource } from "../character-battle-resource-execution.ts";
 import { battleId, combatantId } from "../identity.ts";
 import { characterCreature } from "../unit-profile-admission-creature-fixture.test-support.ts";
 import { spellCasterId } from "../unit-profile-admission-catalog.test-support.ts";
@@ -195,13 +196,11 @@ describe("character spell procedure admission result", () => {
       throw new Error("Expected test spellcaster and runtime context.");
     }
     const spellcasting = characterContext.spellcastingPresentationSource;
-    if (
-      spellcasting === undefined ||
-      spellcasting.spellcastingSource.tag !== "classSpellcasting"
-    ) {
+    const [classSpellcasting] = spellcasting?.classSpellcastings ?? [];
+    if (spellcasting === undefined || classSpellcasting === undefined) {
       throw new Error("Expected class spellcasting source.");
     }
-    const castingSource = spellcasting.spellcastingSource;
+    const castingSource = classSpellcastingSource(classSpellcasting);
     const malformedSpells = malformedRestorationSpells();
     const result = admittedSpellActs(actor, session.state, {
       ...spellcasting,

@@ -1105,7 +1105,7 @@ function expectTouchResourcesPaid(session: BattleRuntimeSession) {
   if (origin?.kind !== "character")
     throw new Error("Expected the original caster.");
   expect(origin.spellcasting?.spellSlots).toEqual([
-    { spellLevel: 3, count: 1, expended: 1 },
+    { slotPool: "spellcasting", spellLevel: 3, count: 1, expended: 1 },
   ]);
   expect(session.state.currentTurnResources.actionTakenThisTurn).toBe(true);
   expect(session.state.currentTurnResources.actionResources).toEqual([]);
@@ -1537,7 +1537,11 @@ function replayUpcastSiphoningRepeat() {
   expect(caster?.hp).toBe(22);
   expect(caster?.origin).toMatchObject({
     kind: "character",
-    spellcasting: { spellSlots: [{ spellLevel: 4, count: 1, expended: 1 }] },
+    spellcasting: {
+      spellSlots: [
+        { slotPool: "spellcasting", spellLevel: 4, count: 1, expended: 1 },
+      ],
+    },
   });
   const defender = driver.session().state.combatants.get(fighterId);
   expect(defender?.hp).toBe(22);

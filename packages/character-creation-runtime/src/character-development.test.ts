@@ -1284,8 +1284,7 @@ test("restoring with the caller's support profile checks the original class path
       supportProfile: {
         ...CHARACTER_CREATION_SUPPORT_PROFILE,
         progressionCapabilities: {
-          singleClassLevelFrontiers: [],
-          firstMulticlassLevelGains: [],
+          classLevelFrontiers: [],
         },
       },
     }),

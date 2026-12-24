@@ -20,9 +20,9 @@ export type BattleAttunementEndFacts = {
   readonly weapons: readonly BoundCharacterWeaponAttackActionOption[];
   readonly unarmedStrike?: Origin["unarmedStrike"];
   readonly procedures: readonly CharacterProcedureBinding[];
-  readonly spellcastingSource?: NonNullable<
+  readonly classSpellcastings?: NonNullable<
     Origin["spellcasting"]
-  >["spellcastingSource"];
+  >["classSpellcastings"];
   readonly wornItems: NonNullable<
     Origin["selectedLoadout"]["wornItems"]
   >[number][];
@@ -238,10 +238,10 @@ export function attunementEndFacts(
         ),
     ),
     ...optionalProperty(
-      "spellcastingSource",
+      "classSpellcastings",
       changed(
-        from.spellcasting?.spellcastingSource,
-        to.spellcasting?.spellcastingSource,
+        from.spellcasting?.classSpellcastings,
+        to.spellcasting?.classSpellcastings,
       ),
     ),
     wornItems: (to.selectedLoadout.wornItems ?? []).filter(
@@ -317,9 +317,9 @@ function spellcastingWithoutAttunement(
   facts: BattleAttunementEndFacts,
 ): Origin["spellcasting"] {
   return origin.spellcasting === undefined ||
-    facts.spellcastingSource === undefined
+    facts.classSpellcastings === undefined
     ? origin.spellcasting
-    : { ...origin.spellcasting, spellcastingSource: facts.spellcastingSource };
+    : { ...origin.spellcasting, classSpellcastings: facts.classSpellcastings };
 }
 
 function resourcesWithoutAttunement(
@@ -421,7 +421,7 @@ const ATTUNEMENT_END_FACT_KEYS = new Set([
   "weapons",
   "unarmedStrike",
   "procedures",
-  "spellcastingSource",
+  "classSpellcastings",
   "wornItems",
   "armor",
   "shield",

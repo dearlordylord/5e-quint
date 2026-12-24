@@ -115,7 +115,7 @@ describe("L12G-SPELL-SCORCHING-RAY deterministic Scorching Ray admission", () =>
     expect(spellHoleInvocation(session, [attackRoll])).toEqual(
       expect.objectContaining({
         access: { tag: "prepared" },
-        resource: { tag: "spellSlot", slotLevel: 2 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
         procedure: "spellAttackSequence",
         targeting: {
           kind: "spellAttackSequenceCreatureOrObject",
@@ -158,7 +158,7 @@ describe("L12G-SPELL-SCORCHING-RAY deterministic Scorching Ray admission", () =>
     );
     expect(spellHoleInvocation(session, [upcastAttackRoll])).toEqual(
       expect.objectContaining({
-        resource: { tag: "spellSlot", slotLevel: 3 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 3 },
         targeting: {
           kind: "spellAttackSequenceCreatureOrObject",
           countSource: "spellSlotLevel",

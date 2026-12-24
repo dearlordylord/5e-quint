@@ -116,6 +116,7 @@ describe("casting Bestow Curse", () => {
     expect(requireCombatant(state, spellCasterId).concentration).toBeNull();
     expect(slotsLeft({ state })).toEqual(
       [3, 4, 5, 6, 7, 8, 9].map((spellLevel) => ({
+        slotPool: "spellcasting",
         spellLevel,
         count: 1,
         expended: spellLevel === 3 ? 1 : 0,

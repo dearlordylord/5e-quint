@@ -142,7 +142,7 @@ describe("battle runtime: Favored Enemy", () => {
         ?.usesRemaining,
     ).toBe(resourceCount(1));
     expect(ranger.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 0 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 0 },
     ]);
     expect(
       markedSession.state.currentTurnResources.spellSlotUsesThisTurn.some(
@@ -541,7 +541,7 @@ describe("battle runtime: Favored Enemy", () => {
         ?.usesRemaining,
     ).toBe(resourceCount(0));
     expect(ranger.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 1 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 1 },
     ]);
     expect(
       markedSession.state.currentTurnResources.spellSlotUsesThisTurn.some(
@@ -643,7 +643,7 @@ describe("battle runtime: Paladin's Smite", () => {
     }
     expect(paladinsSmiteResourceState.usesRemaining).toBe(resourceCount(0));
     expect(paladin.origin.spellcasting?.spellSlots).toEqual([
-      { spellLevel: 1, count: 1, expended: 0 },
+      { slotPool: "spellcasting", spellLevel: 1, count: 1, expended: 0 },
     ]);
     expect(
       resolved.state.currentTurnResources.spellSlotUsesThisTurn.some(

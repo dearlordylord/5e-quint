@@ -3,6 +3,7 @@ import {
   LETHAL_EXHAUSTION_LEVEL,
   type BattleCreatureInit,
   type BattleExhaustionLevel,
+  type CharacterBattleSpellSlotState,
 } from "@dnd/battle-runtime/consumer-protocol";
 import type { CharacterBuildProjectionIssue } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
@@ -14,7 +15,6 @@ import {
   characterSheetTempHp,
   type CharacterSheet,
   type CharacterSheetHitPointMaximumProjectionIssue,
-  type CharacterSheetSpellSlotState,
   type CharacterSheetStableRecovery,
 } from "@dnd/character-sheet-runtime/battle-init-protocol";
 
@@ -106,17 +106,6 @@ export function characterSheetBattleInitWithRoute(
   if (Result.isFailure(initialConditions)) {
     return Result.fail(initialConditions.failure);
   }
-  if (hasMixedSpellAndPactSlotState(sheet)) {
-    return Result.fail({
-      tag: "battleCreatureInitIssue",
-      message: mixedSpellAndPactSlotStateMessage,
-      ...characterBattleInitIssueFactFields({
-        kind: "characterBuildProjection",
-        phase: "spellcasting",
-      }),
-      routeEvents: rejectMixedSpellAndPactSlotBattleInitRoute(),
-    });
-  }
   const selectedReference =
     characterBattleOriginFeatSelectedReferenceProjection({
       build: sheet.build,
@@ -194,7 +183,7 @@ function isCharacterBuildProjectionIssues(
 function acceptedCharacterSheetBattleInitRoute(input: {
   readonly sheet: CharacterSheet<BattleSheetHistory>;
 }): readonly CharacterBattleRouteEvent[] {
-  const baseRoute = hasPurePactSlotState(input.sheet)
+  const baseRoute = hasPactSlotState(input.sheet)
     ? [
         projectCharacterSheetToBattleRoute({
           subject: "handoffResourceProjection",
@@ -202,7 +191,9 @@ function acceptedCharacterSheetBattleInitRoute(input: {
         }),
         recordCharacterBattleHandoffFactsRoute({
           subject: "handoffResourceProjection",
-          facts: ["sourceExactPactSlotDelta"],
+          facts: hasSpellcastingSlotState(input.sheet)
+            ? ["sourceExactPactSlotDelta", "sourceExactSpellSlotDelta"]
+            : ["sourceExactPactSlotDelta"],
           owner: "characterBattleResourceProjection",
         }),
         enterBattleRuntimeRoute({
@@ -250,17 +241,6 @@ function selectedReferenceBattleInitRouteEvents(): readonly CharacterBattleRoute
     enterBattleRuntimeRoute({
       subject: "handoffSelectedReference",
       owner: "characterBattleRuntime",
-    }),
-  ];
-}
-
-function rejectMixedSpellAndPactSlotBattleInitRoute(): readonly CharacterBattleRouteEvent[] {
-  return [
-    rejectCharacterBattleHandoffRoute({
-      subject: "handoffResourceProjection",
-      fill: "resourceDelta",
-      holes: ["spellResourceProjection"],
-      owner: "characterBattleResourceProjection",
     }),
   ];
 }
@@ -435,46 +415,37 @@ function withDefinedCharacterBattleSheetState(
 
 function characterSheetBattleSpellSlots(
   sheet: CharacterSheet<BattleSheetHistory>,
-): readonly CharacterSheetSpellSlotState[] | undefined {
+): readonly CharacterBattleSpellSlotState[] | undefined {
   const spellSlots = characterSheetSpellSlots(sheet);
   const pactSlots = characterSheetPactSlots(sheet);
-  if (
-    pactSlots !== undefined &&
-    (spellSlots === undefined || spellSlots.length === 0)
-  ) {
-    return [
-      {
-        spellLevel: pactSlots.slotLevel,
-        count: pactSlots.count,
-        expended: pactSlots.expended,
-      },
-    ];
-  }
-  return spellSlots;
+  if (spellSlots === undefined) return undefined;
+  return [
+    ...spellSlots.map((slot) => ({
+      slotPool: "spellcasting" as const,
+      ...slot,
+    })),
+    ...(pactSlots === undefined
+      ? []
+      : [
+          {
+            slotPool: "pactMagic" as const,
+            spellLevel: pactSlots.slotLevel,
+            count: pactSlots.count,
+            expended: pactSlots.expended,
+          },
+        ]),
+  ];
 }
 
-export const mixedSpellAndPactSlotStateMessage =
-  "Battle handoff cannot project mixed Spell Slot and Pact Slot state without source-distinct battle slots.";
+function hasPactSlotState(sheet: CharacterSheet<BattleSheetHistory>): boolean {
+  return characterSheetPactSlots(sheet) !== undefined;
+}
 
-export function hasMixedSpellAndPactSlotState(
+function hasSpellcastingSlotState(
   sheet: CharacterSheet<BattleSheetHistory>,
 ): boolean {
   const spellSlots = characterSheetSpellSlots(sheet);
-  return (
-    characterSheetPactSlots(sheet) !== undefined &&
-    spellSlots !== undefined &&
-    spellSlots.length > 0
-  );
-}
-
-function hasPurePactSlotState(
-  sheet: CharacterSheet<BattleSheetHistory>,
-): boolean {
-  const spellSlots = characterSheetSpellSlots(sheet);
-  return (
-    characterSheetPactSlots(sheet) !== undefined &&
-    (spellSlots === undefined || spellSlots.length === 0)
-  );
+  return spellSlots !== undefined && spellSlots.length > 0;
 }
 
 function characterSheetPositiveHpUnconscious(

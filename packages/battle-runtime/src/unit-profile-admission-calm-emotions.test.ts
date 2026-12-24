@@ -59,7 +59,10 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
         [
           {
             spellLevel: spellSlotLevel(1),
-            payment: { tag: "slot" as const },
+            payment: {
+              tag: "slot" as const,
+              slotPool: "spellcasting" as const,
+            },
           },
         ],
       ),
@@ -107,6 +110,7 @@ describe("L12G deterministic Calm Emotions Spell Unit admission", () => {
         procedure: "saveGatedConditionImmunity",
         resource: {
           tag: "spellSlot",
+          slotPool: "spellcasting",
           slotLevel: 2,
         },
         ability: "cha",

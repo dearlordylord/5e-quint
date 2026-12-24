@@ -172,7 +172,10 @@ describe("SR-04G-B3 static spell procedure admission", () => {
           kind: "character",
           battle: undefined,
           spellCastOptions: [
-            { spellLevel: spellSlotLevel(1), payment: { tag: "slot" } },
+            {
+              spellLevel: spellSlotLevel(1),
+              payment: { tag: "slot", slotPool: "spellcasting" },
+            },
           ],
         },
       ),
@@ -201,7 +204,10 @@ describe("SR-04G-B3 static spell procedure admission", () => {
         kind: "character",
         battle: undefined,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(1), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(1),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
       },
     );
@@ -279,7 +285,10 @@ describe("SR-04G-B3 static spell procedure admission", () => {
         kind: "character",
         battle: undefined,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(2), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(2),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
       },
     );
@@ -405,7 +414,10 @@ describe("SR-04G-B3 static spell procedure admission", () => {
         kind: "character",
         battle: undefined,
         spellCastOptions: [
-          { spellLevel: spellSlotLevel(3), payment: { tag: "slot" } },
+          {
+            spellLevel: spellSlotLevel(3),
+            payment: { tag: "slot", slotPool: "spellcasting" },
+          },
         ],
       },
     );

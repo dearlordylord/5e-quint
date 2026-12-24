@@ -324,6 +324,7 @@ export {
   fighterLevelGainWithFightingStyleReplacement,
   fightingStyleCantripUnitId,
   fightingStyleFeatUnitId,
+  newClassLevelGainChoiceHoles,
   sorcererClassUnitId,
   sorcererLevelGain,
   weaponMasteryFeatureUnitId,
@@ -422,6 +423,7 @@ export {
 } from "./phase1-manifest.ts";
 export {
   CHARACTER_CREATION_SUPPORT_PROFILE,
+  isSupportedClassPath,
   supportedHoleOptionIds,
   type CharacterCreationSupportProfile,
 } from "./support-gates.ts";

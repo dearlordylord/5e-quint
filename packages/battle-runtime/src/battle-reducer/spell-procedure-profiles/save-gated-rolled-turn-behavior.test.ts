@@ -175,7 +175,12 @@ function invocation(level: SpellSlotLevel) {
     {
       ...context,
       castingSource: confusion.castingSource,
-      spellCastOptions: [{ spellLevel: level, payment: { tag: "slot" } }],
+      spellCastOptions: [
+        {
+          spellLevel: level,
+          payment: { tag: "slot", slotPool: "spellcasting" },
+        },
+      ],
     },
   );
   if (admitted === undefined) throw new Error("Expected an invocation.");

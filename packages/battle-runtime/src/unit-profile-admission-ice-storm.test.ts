@@ -50,7 +50,7 @@ describe("Ice Storm", () => {
     expect(spellHoleInvocation(session, [savingThrow])).toEqual(
       expect.objectContaining({
         procedure: "saveGatedDamage",
-        resource: { tag: "spellSlot", slotLevel: 5 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 5 },
         ability: "dex",
         targeting: {
           kind: "pointOriginCylinder",

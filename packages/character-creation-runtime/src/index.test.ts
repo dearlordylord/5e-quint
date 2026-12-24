@@ -103,7 +103,6 @@ import {
   replaceDruidWildShapeKnownForm,
   sorcererMetamagicOptionId,
   sorcererLevelGain,
-  startingClassUnitId,
   unitChoiceKey,
   unitChoiceSourceHoleIdText,
   unitChoiceSourceKey,
@@ -145,7 +144,7 @@ import {
 import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
   isSupportedProgression,
-  supportedCharacterProgressions,
+  fixedProgressionForClassPath,
   supportedHoleOptionIds,
   type CharacterCreationSupportProfile,
   type SupportedLoadoutChoice,
@@ -4881,13 +4880,13 @@ describe("character creation finalization", () => {
   });
 
   test("finalizes every single-class progression derived through its capability frontier", () => {
-    const singleClassProgressions = supportedCharacterProgressions(
-      CHARACTER_CREATION_SUPPORT_PROFILE,
-    ).filter((progression) =>
-      progression.advancements.every(
-        (entry) => entry.classUnitId === progression.startingClass,
-      ),
-    );
+    const singleClassProgressions =
+      CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.classLevelFrontiers.flatMap(
+        ({ classUnitId, throughClassLevel }) =>
+          Array.from({ length: throughClassLevel }, (_, index) =>
+            testProgression(unitLibrary, classUnitId, index + 1),
+          ),
+      );
 
     for (const progression of singleClassProgressions) {
       const totalLevel = computeTotalLevel(progression);
@@ -4920,17 +4919,11 @@ describe("character creation finalization", () => {
   });
 
   test("finalizes a draft's rolled Hit Die and refuses one above the Hit Die", () => {
-    const fighterLevelTwo = supportedCharacterProgressions(
-      CHARACTER_CREATION_SUPPORT_PROFILE,
-    ).find(
-      (progression) =>
-        progression.startingClass === "class_fighter" &&
-        progression.advancements.length === 1 &&
-        progression.advancements[0]?.classUnitId === "class_fighter",
+    const fighterLevelTwo = testProgression(
+      unitLibrary,
+      authoredUnitId("class_fighter"),
+      2,
     );
-    if (fighterLevelTwo === undefined) {
-      expect.fail("The support profile offers Fighter 2.");
-    }
     const draft = completeSupportedProgressionDraft({
       unitLibrary,
       draftId: "draft:rolled-fighter-2",
@@ -5378,9 +5371,7 @@ describe("character creation finalization", () => {
       unitLibrary,
       fixtureOptionIds: manifestFixtureOptionIds,
       draftId: "draft:srd-multiclass-cleric-thaumaturge-feature-choice",
-      progression: supportedMulticlassProgressionForClass(
-        authoredUnitId("class_cleric"),
-      ),
+      progression: multiclassEntryProgression(authoredUnitId("class_cleric")),
       preferredOptionIdsBySource: {
         [testUnitChoiceSourceKey(
           authoredUnitId("cleric_divine_order"),
@@ -5396,9 +5387,7 @@ describe("character creation finalization", () => {
       unitLibrary,
       fixtureOptionIds: manifestFixtureOptionIds,
       draftId: "draft:srd-multiclass-druid-magician-feature-choice",
-      progression: supportedMulticlassProgressionForClass(
-        authoredUnitId("class_druid"),
-      ),
+      progression: multiclassEntryProgression(authoredUnitId("class_druid")),
       preferredOptionIdsBySource: {
         [testUnitChoiceSourceKey(
           authoredUnitId("druid_primal_order"),
@@ -9073,7 +9062,7 @@ describe("character creation finalization", () => {
       authoredUnitId("class_fighter"),
       6,
     );
-    const supportProfile = supportProfileWithSingleClassLevelFrontier(
+    const supportProfile = supportProfileWithClassLevelFrontier(
       authoredUnitId("class_fighter"),
       characterClassLevel(6),
     );
@@ -9259,7 +9248,7 @@ describe("character creation finalization", () => {
 
   test("finalizes each supported SRD multiclass-entry source facts from Surface class records", () => {
     for (const classUnitId of SRD_LEVEL_ONE_CLASS_UNIT_IDS) {
-      const progression = supportedMulticlassProgressionForClass(
+      const progression = multiclassEntryProgression(
         authoredUnitId(classUnitId),
       );
       const draft = completeSupportedProgressionDraft({
@@ -12686,21 +12675,20 @@ function unitCatalogWithUnsupportedLanguageGrant(input: {
   };
 }
 
-function supportedMulticlassProgressionForClass(
-  classUnitId: UnitRecord["id"],
+/** The class gained at character level 2 by a Fighter, or by a Wizard for Fighter. */
+function multiclassEntryProgression(
+  gainedClassUnitId: UnitRecord["id"],
 ): CharacterProgression {
-  const progression = supportedCharacterProgressions(
-    CHARACTER_CREATION_SUPPORT_PROFILE,
-  ).find(
-    (candidate) =>
-      startingClassUnitId(candidate) !== classUnitId &&
-      candidate.advancements.some((entry) => entry.classUnitId === classUnitId),
-  );
-  if (progression == null) {
-    throw new Error(`No supported multiclass progression for ${classUnitId}.`);
-  }
-
-  return progression;
+  return fixedProgressionForClassPath([
+    classUnitId(
+      authoredUnitId(
+        gainedClassUnitId === "class_fighter"
+          ? "class_wizard"
+          : "class_fighter",
+      ),
+    ),
+    classUnitId(gainedClassUnitId),
+  ]);
 }
 
 function selectedChoiceOptionIds(
@@ -14063,12 +14051,12 @@ function supportProfileWith(
   return { ...CHARACTER_CREATION_SUPPORT_PROFILE, ...overrides };
 }
 
-function supportProfileWithSingleClassLevelFrontier(
+function supportProfileWithClassLevelFrontier(
   classUnitId: UnitRecord["id"],
   throughClassLevel: CharacterClassLevel,
 ): CharacterCreationSupportProfile {
-  const singleClassLevelFrontiers =
-    CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.singleClassLevelFrontiers.map(
+  const classLevelFrontiers =
+    CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.classLevelFrontiers.map(
       (frontier) =>
         frontier.classUnitId === classUnitId
           ? {
@@ -14078,10 +14066,7 @@ function supportProfileWithSingleClassLevelFrontier(
           : frontier,
     );
   return supportProfileWith({
-    progressionCapabilities: {
-      ...CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities,
-      singleClassLevelFrontiers,
-    },
+    progressionCapabilities: { classLevelFrontiers },
   });
 }
 

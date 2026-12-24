@@ -37,7 +37,7 @@ export const composeScenarioCharacters: ScenarioCharacters = ({
         const classId = hole.classes.find(
           (entry) => entry.classUnitId === "class_fighter",
         )?.classUnitId;
-        const supported = hole.capabilities.singleClassLevelFrontiers.some(
+        const supported = hole.capabilities.classLevelFrontiers.some(
           (entry) =>
             entry.classUnitId === classId && entry.throughClassLevel >= 1,
         );

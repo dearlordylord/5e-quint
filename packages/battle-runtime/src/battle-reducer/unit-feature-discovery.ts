@@ -347,10 +347,8 @@ function magicActionAreaSaveDamageHealingActs(
   state: BattleState,
   actor: CharacterBattleCreatureState,
 ): readonly BattleActDiscoveryCandidate[] {
-  const spellSaveDc = spellSaveDcForCaster(state, actor.combatantId);
   if (
     !canSpendAction(state.currentTurnResources, "magic") ||
-    spellSaveDc === null ||
     combatantInsideActiveMagicSuppressionEmanation(state, actor.combatantId)
   ) {
     return [];
@@ -370,7 +368,14 @@ function magicActionAreaSaveDamageHealingActs(
           candidate.resourcePoolRef ===
           unitFeature.damageHealing.spends.resourcePoolRef,
       );
-      return resource !== undefined && resourceHasUsesRemaining(resource)
+      const spellSaveDc = spellSaveDcForCaster(
+        state,
+        actor.combatantId,
+        procedureRef,
+      );
+      return spellSaveDc !== null &&
+        resource !== undefined &&
+        resourceHasUsesRemaining(resource)
         ? [
             {
               subject: {
@@ -397,10 +402,8 @@ function magicActionSaveGatedConditionActs(
   actor: CharacterBattleCreatureState,
   battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleActDiscoveryCandidate[] {
-  const spellSaveDc = spellSaveDcForCaster(state, actor.combatantId);
   if (
     !canSpendAction(state.currentTurnResources, "magic") ||
-    spellSaveDc === null ||
     combatantInsideActiveMagicSuppressionEmanation(state, actor.combatantId)
   ) {
     return [];
@@ -427,7 +430,13 @@ function magicActionSaveGatedConditionActs(
         unitFeature,
         battleObserverSenses,
       );
-      return resource !== undefined &&
+      const spellSaveDc = spellSaveDcForCaster(
+        state,
+        actor.combatantId,
+        procedureRef,
+      );
+      return spellSaveDc !== null &&
+        resource !== undefined &&
         resourceHasUsesRemaining(resource) &&
         choices.length > 0
         ? [

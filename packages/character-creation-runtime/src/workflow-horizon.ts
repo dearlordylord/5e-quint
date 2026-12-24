@@ -1,12 +1,9 @@
 import { characterClassLevel } from "@dnd/shared/game-facts";
-import {
-  computeTotalLevel,
-  startingClassUnitId,
-} from "./character-progression-types.ts";
+import { startingClassUnitId } from "./character-progression-types.ts";
 import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
   supportedBackgroundUnitIds,
-  supportedCharacterProgressions,
+  supportedProgressionsThrough,
   supportedLoadoutChoices,
   supportedSpeciesUnitIds,
   type CharacterCreationSupportProfile,
@@ -53,17 +50,15 @@ export type CharacterCreationWorkflowRootIssues = readonly [
 
 /**
  * Derive the progression paths that the production creation reducer can
- * discover inside the level-one/two workflow horizon. Filtering the existing
- * support profile's progression capabilities keeps this operation tied to the
- * one admission owner while retaining the first multiclass gains.
+ * discover inside the level-one/two workflow horizon, from the support
+ * profile's progression capabilities.
  */
 export function characterCreationWorkflowProgressions(
   supportProfile: CharacterCreationSupportProfile = CHARACTER_CREATION_SUPPORT_PROFILE,
 ): readonly CharacterProgression[] {
-  return supportedCharacterProgressions(supportProfile).filter(
-    (progression) =>
-      computeTotalLevel(progression) <=
-      CHARACTER_CREATION_WORKFLOW_HORIZON.maxCharacterLevel,
+  return supportedProgressionsThrough(
+    CHARACTER_CREATION_WORKFLOW_HORIZON.maxCharacterLevel,
+    supportProfile,
   );
 }
 

@@ -12,6 +12,7 @@ import {
   type CharacterBattleInvocationFeature,
   type CharacterBattleClassLevelInit,
   type CharacterBattleWeaponMasterySelection,
+  type CharacterBattleClassSpellcastingInit,
   type CharacterBattleFeaturePreparedSpellInit,
   type CharacterBattleDruidCircleLandSpellInit,
   type CharacterBattleBookOfShadowsSpellAccessInit,
@@ -75,7 +76,6 @@ import {
   type CharacterBuildMagicInitiateSpellAccess,
   type CharacterEquipmentItemId,
   type CharacterBuildSpellcastingSource,
-  type NonEmptyReadonlyArray,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import {
   characterSheetArmorClassState,
@@ -1976,7 +1976,6 @@ export function characterSpellcasting(input: {
   if (Result.isFailure(projectedSpellAccesses)) {
     return Result.fail(projectedSpellAccesses.failure);
   }
-  const spellcasting = build.spellcasting;
   const canCastSpells = characterBattleSpellcastingCanCast(
     input,
     projectedSpellAccesses.success,
@@ -1986,28 +1985,13 @@ export function characterSpellcasting(input: {
       battleCreatureInitIssueMessage(canCastSpells.failure),
     );
   }
-  const sources =
-    spellcasting === undefined
-      ? Result.succeed(null)
-      : spellcastingSourcesWithOneAbilityAndClass({
-          unitLibrary,
-          sources: spellcasting.sources,
-        });
-  if (Result.isFailure(sources)) {
-    return battleCreatureInitIssue(
-      battleCreatureInitIssueMessage(sources.failure),
-    );
-  }
-  const spellRecords = characterBattleSpellRecordsForSources({
-    sources: sources.success,
-    unitLibrary,
-  });
-  if (Result.isFailure(spellRecords)) {
-    return Result.fail(spellRecords.failure);
+  const classSpellcastings = characterBattleClassSpellcastings(input);
+  if (Result.isFailure(classSpellcastings)) {
+    return Result.fail(classSpellcastings.failure);
   }
   const additionalSpellAccesses = characterBattleAdditionalSpellAccesses({
     build,
-    spellcastingSources: spellcasting?.sources ?? [],
+    spellcastingSources: build.spellcasting?.sources ?? [],
     unitLibrary,
     bookOfShadowsPresence: input.bookOfShadowsPresence,
     druidCircleLand: input.druidCircleLand,
@@ -2017,32 +2001,14 @@ export function characterSpellcasting(input: {
   }
 
   const spellSlots =
-    input.spellSlots ??
-    characterBuildSpellcastingSlotCapacity(build).map((slot) => ({
-      spellLevel: spellSlotLevel(slot.spellLevel),
-      count: resourceCount(slot.count),
-      expended: resourceCount(0),
-    }));
+    input.spellSlots ?? characterBuildUnexpendedSpellSlots(build);
 
   return Result.succeed({
-    spellcastingSource:
-      sources.success === null
-        ? { tag: "spellAccessOnly" }
-        : {
-            tag: "classSpellcasting",
-            className: sources.success.sourceClassName,
-            abilityModifier: battleAbilityModifier(
-              scoreModifier(
-                build.abilityScores[sources.success.spellcastingAbility],
-              ),
-            ),
-          },
+    ...classSpellcastingInitFields(classSpellcastings.success),
     proficiencyBonus: proficiencyBonusForCharacterLevel(
       characterBuildLevel(build),
     ),
     canCastSpells: canCastSpells.success,
-    cantrips: spellRecords.success.cantrips,
-    preparedSpells: spellRecords.success.preparedSpells,
     featurePreparedSpells:
       additionalSpellAccesses.success.featurePreparedSpells,
     ...additionalSpellAccesses.success.circleSpellcasting,
@@ -2054,14 +2020,86 @@ export function characterSpellcasting(input: {
     invocationSpellAccesses:
       additionalSpellAccesses.success.invocationSpellAccesses,
     spellSlots: spellSlots.map((slot) => ({
+      slotPool: slot.slotPool,
       spellLevel: slot.spellLevel,
       count: slot.count,
     })),
     spellSlotExpenditures: spellSlots.map((slot) => ({
+      slotPool: slot.slotPool,
       spellLevel: slot.spellLevel,
       expended: slot.expended,
     })),
   });
+}
+
+/** The Spell Slots the build gives after a Long Rest, from each slot pool. */
+function characterBuildUnexpendedSpellSlots(
+  build: CharacterBuildProjection,
+): readonly CharacterBattleSpellSlotState[] {
+  const pactMagic = build.spellcasting?.slotPools.pactMagic;
+  return [
+    ...characterBuildSpellcastingSlotCapacity(build).map((slot) => ({
+      slotPool: "spellcasting" as const,
+      spellLevel: spellSlotLevel(slot.spellLevel),
+      count: resourceCount(slot.count),
+      expended: resourceCount(0),
+    })),
+    ...(pactMagic === undefined
+      ? []
+      : [
+          {
+            slotPool: "pactMagic" as const,
+            spellLevel: spellSlotLevel(pactMagic.slotLevel),
+            count: resourceCount(pactMagic.count),
+            expended: resourceCount(0),
+          },
+        ]),
+  ];
+}
+
+/** Each class that gives the build spells. */
+function characterBattleClassSpellcastings(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  readonly CharacterBattleClassSpellcastingInit[],
+  BattleCreatureInitIssue
+> {
+  const { build, unitLibrary } = input;
+  if (build.spellcasting === undefined) return Result.succeed([]);
+  return Result.all(
+    build.spellcasting.sources.map((source) =>
+      characterBattleClassSpellcasting({ build, source, unitLibrary }),
+    ),
+  );
+}
+
+/** The first class's spells stand beside its source, which holds the others. */
+function classSpellcastingInitFields(
+  classes: readonly CharacterBattleClassSpellcastingInit[],
+): Pick<
+  NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
+  "spellcastingSource" | "cantrips" | "preparedSpells"
+> {
+  const [first, ...otherClasses] = classes;
+  if (first === undefined) {
+    return {
+      spellcastingSource: { tag: "spellAccessOnly" },
+      cantrips: [],
+      preparedSpells: [],
+    };
+  }
+  const { className, abilityModifier, cantrips, preparedSpells } = first;
+  return {
+    spellcastingSource: {
+      tag: "classSpellcasting",
+      className,
+      abilityModifier,
+      ...(otherClasses.length === 0 ? {} : { otherClasses }),
+    },
+    cantrips,
+    preparedSpells,
+  };
 }
 
 /**
@@ -2093,42 +2131,37 @@ function characterBattleSpellcastingCanCast(
   return spellcastingAllowedByArmorTraining(input.build, input.unitLibrary);
 }
 
-type CharacterBattleSpellcastingSources = {
-  readonly spellcastingAbility: CharacterBuildSpellcastingSource["spellcastingAbility"];
-  readonly sourceClassName: ClassName;
-  readonly sources: readonly CharacterBuildSpellcastingSource[];
-};
-
-function characterBattleSpellRecordsForSources(input: {
-  readonly sources: CharacterBattleSpellcastingSources | null;
+/** The class a build's spellcasting source is for, its ability and spells. */
+function characterBattleClassSpellcasting(input: {
+  readonly build: CharacterBuildProjection;
+  readonly source: CharacterBuildSpellcastingSource;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
-  {
-    readonly cantrips: readonly SpellRecord[];
-    readonly preparedSpells: readonly SpellRecord[];
-  },
+  CharacterBattleClassSpellcastingInit,
   BattleCreatureInitIssue
 > {
-  const cantrips =
-    input.sources === null
-      ? Result.succeed([] as readonly SpellRecord[])
-      : battleProjectedSpellRecordsForIds({
-          unitLibrary: input.unitLibrary,
-          sourceClassName: input.sources.sourceClassName,
-          spellIds: input.sources.sources.flatMap((source) => source.cantrips),
-          selectionKind: "cantrip",
-        });
-  const preparedSpells =
-    input.sources === null
-      ? Result.succeed([] as readonly SpellRecord[])
-      : battleProjectedSpellRecordsForIds({
-          unitLibrary: input.unitLibrary,
-          sourceClassName: input.sources.sourceClassName,
-          spellIds: input.sources.sources.flatMap(
-            (source) => source.preparedSpells,
-          ),
-          selectionKind: "leveledSpell",
-        });
+  const { build, source, unitLibrary } = input;
+  const className = classUnitIdToClassName({
+    unitLibrary,
+    classUnitId: source.sourceUnitId,
+  });
+  if (Result.isFailure(className)) {
+    return battleCreatureInitIssue(
+      "Battle spellcasting projection requires a class spellcasting source.",
+    );
+  }
+  const cantrips = battleProjectedSpellRecordsForIds({
+    unitLibrary,
+    sourceClassName: className.success,
+    spellIds: source.cantrips,
+    selectionKind: "cantrip",
+  });
+  const preparedSpells = battleProjectedSpellRecordsForIds({
+    unitLibrary,
+    sourceClassName: className.success,
+    spellIds: source.preparedSpells,
+    selectionKind: "leveledSpell",
+  });
   const issues = [cantrips, preparedSpells].flatMap((projection) =>
     Result.isFailure(projection)
       ? [battleCreatureInitIssueMessage(projection.failure)]
@@ -2145,6 +2178,10 @@ function characterBattleSpellRecordsForSources(input: {
           { kind: "characterBuildProjection", phase: "spellcasting" },
         )
     : Result.succeed({
+        className: className.success,
+        abilityModifier: battleAbilityModifier(
+          scoreModifier(build.abilityScores[source.spellcastingAbility]),
+        ),
         cantrips: cantrips.success,
         preparedSpells: preparedSpells.success,
       });
@@ -2788,56 +2825,6 @@ function featurePreparedSpellAccess(input: {
     }
   }
   return Result.succeed(featurePreparedSpells);
-}
-
-function spellcastingSourcesWithOneAbilityAndClass(input: {
-  readonly unitLibrary: UnitCatalog;
-  readonly sources: NonEmptyReadonlyArray<CharacterBuildSpellcastingSource>;
-}): Result.Result<
-  {
-    readonly spellcastingAbility: CharacterBuildSpellcastingSource["spellcastingAbility"];
-    readonly sourceClassName: ClassName;
-    readonly sources: readonly CharacterBuildSpellcastingSource[];
-  },
-  BattleCreatureInitIssue
-> {
-  const firstSource = input.sources[0];
-  const firstClassName = classUnitIdToClassName({
-    unitLibrary: input.unitLibrary,
-    classUnitId: firstSource.sourceUnitId,
-  });
-  if (Result.isFailure(firstClassName)) {
-    return battleCreatureInitIssue(
-      "Battle spellcasting projection requires a class spellcasting source.",
-    );
-  }
-  if (
-    !input.sources.every((source) => {
-      const className = classUnitIdToClassName({
-        unitLibrary: input.unitLibrary,
-        classUnitId: source.sourceUnitId,
-      });
-      return (
-        Result.isSuccess(className) &&
-        className.success === firstClassName.success
-      );
-    })
-  ) {
-    return battleCreatureInitIssue(
-      "Battle spellcasting projection requires one source class.",
-    );
-  }
-  return input.sources.every(
-    (source) => source.spellcastingAbility === firstSource.spellcastingAbility,
-  )
-    ? Result.succeed({
-        spellcastingAbility: firstSource.spellcastingAbility,
-        sourceClassName: firstClassName.success,
-        sources: input.sources,
-      })
-    : battleCreatureInitIssue(
-        "Battle spellcasting projection requires one spellcasting ability.",
-      );
 }
 
 function characterBuildLevel(build: CharacterBuildProjection) {

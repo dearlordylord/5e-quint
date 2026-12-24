@@ -1,4 +1,7 @@
-import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
+import {
+  characterClassLevel,
+  unitId as authoredUnitId,
+} from "@dnd/shared/game-facts";
 import { SUPPORTED_ABILITY_SCORE_METHODS } from "@dnd/shared-algebras/ability-score-algebra";
 import { describe, expect, test } from "vitest";
 import { DieRollResult } from "@dnd/shared/types";
@@ -29,6 +32,7 @@ import {
 import {
   CHARACTER_CREATION_SUPPORT_PROFILE,
   finalizableSpeciesUnitIds,
+  fixedProgressionForClassPath,
   isSupportedClassPath,
   isSupportedProgression,
   speciesUnitIdsWithSupportedTraitChoices,
@@ -37,7 +41,7 @@ import {
   supportedEquipmentPurchaseChoiceCount,
   supportedLoadoutChoices,
   supportedHoleOptionIds,
-  supportedCharacterProgressions,
+  supportedProgressionsThrough,
   supportedPurchasableEquipmentUnitIds,
   supportedPurchasableEquipmentUnitIdsForClass,
   supportedSpeciesUnitIds,
@@ -61,116 +65,138 @@ const DEFAULT_CLASS_FRONTIERS = [
   ["class_warlock", 8],
   ["class_wizard", 9],
 ] as const;
-const supportedProgressions = supportedCharacterProgressions(
-  CHARACTER_CREATION_SUPPORT_PROFILE,
-);
 const progressionCapabilities =
   CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities;
+const testClassUnitId = (id: string) => classUnitId(authoredUnitId(id));
+const levels = (id: string, count: number) =>
+  Array.from({ length: count }, () => testClassUnitId(id));
+const supportsClassLevels = (
+  startingClass: string,
+  higherLevelClasses: readonly ReturnType<typeof testClassUnitId>[],
+) =>
+  isSupportedClassPath(
+    [testClassUnitId(startingClass), ...higherLevelClasses],
+    progressionCapabilities,
+  );
 
 describe("character creation support-profile boundaries", () => {
   test.each(DEFAULT_CLASS_FRONTIERS)(
-    "derives every %s progression through its level-%i capability frontier",
+    "supports %s through level %i, alone or beside another class",
     (classId, throughClassLevel) => {
-      const classUnit = classUnitId(authoredUnitId(classId));
+      const otherClass =
+        classId === "class_fighter" ? "class_wizard" : "class_fighter";
+
       expect(
-        supportedProgressions
-          .filter((progression) =>
-            progressionClassPath(progression).every(
-              (unitId) => unitId === classId,
-            ),
-          )
-          .map(computeTotalLevel),
-      ).toEqual(
-        Array.from({ length: throughClassLevel }, (_, index) => index + 1),
-      );
-      expect(
-        isSupportedClassPath(
-          [
-            classUnit,
-            ...Array.from({ length: throughClassLevel - 1 }, () => classUnit),
-          ],
-          progressionCapabilities,
-        ),
+        supportsClassLevels(classId, levels(classId, throughClassLevel - 1)),
       ).toBe(true);
       expect(
-        isSupportedClassPath(
-          [
-            classUnit,
-            ...Array.from({ length: throughClassLevel }, () => classUnit),
-          ],
-          progressionCapabilities,
-        ),
+        supportsClassLevels(classId, levels(classId, throughClassLevel)),
+      ).toBe(false);
+      expect(
+        supportsClassLevels(otherClass, levels(classId, throughClassLevel)),
+      ).toBe(true);
+      expect(
+        supportsClassLevels(otherClass, levels(classId, throughClassLevel + 1)),
       ).toBe(false);
     },
   );
 
-  test("admits every inventory path with fixed or rolled programmatic Hit Points", () => {
-    for (const progression of supportedProgressions) {
-      const rolled: CharacterProgression = {
-        ...progression,
-        advancements: progression.advancements.map((entry) => ({
-          ...entry,
-          hitPointRule: {
-            tag: "rolledHigherLevelGain",
-            hitDieResult: DieRollResult(3),
-          },
-        })),
-      };
+  test("counts each class's levels in any order", () => {
+    const alternating = Array.from({ length: 7 }, () => [
+      testClassUnitId("class_wizard"),
+      testClassUnitId("class_fighter"),
+    ]).flat();
+
+    // Fighter 8 / Wizard 7, then a ninth Fighter level.
+    expect(supportsClassLevels("class_fighter", alternating)).toBe(true);
+    expect(
+      supportsClassLevels("class_fighter", [
+        ...alternating,
+        testClassUnitId("class_fighter"),
+      ]),
+    ).toBe(false);
+  });
+
+  test("stops at character level 20", () => {
+    const levelTwenty = [
+      ...levels("class_ranger", 12),
+      ...levels("class_rogue", 7),
+    ];
+
+    expect(supportsClassLevels("class_ranger", levelTwenty)).toBe(true);
+    expect(
+      supportsClassLevels("class_ranger", [
+        ...levelTwenty,
+        testClassUnitId("class_rogue"),
+      ]),
+    ).toBe(false);
+  });
+
+  test("refuses a class that the profile doesn't list", () => {
+    const fighter = testClassUnitId("class_fighter");
+    const wizard = testClassUnitId("class_wizard");
+    const fighterOnly = {
+      classLevelFrontiers: progressionCapabilities.classLevelFrontiers.filter(
+        (frontier) => frontier.classUnitId === fighter,
+      ),
+    };
+
+    expect(isSupportedClassPath([fighter, fighter], fighterOnly)).toBe(true);
+    expect(isSupportedClassPath([fighter, wizard], fighterOnly)).toBe(false);
+    expect(isSupportedClassPath([wizard, fighter], fighterOnly)).toBe(false);
+  });
+
+  test("lists every class path through a character level", () => {
+    const classPaths = supportedProgressionsThrough(
+      characterClassLevel(2),
+      CHARACTER_CREATION_SUPPORT_PROFILE,
+    ).map((progression) => progressionClassPath(progression));
+    const classIds = DEFAULT_CLASS_FRONTIERS.map(([id]) => id);
+
+    expect(classPaths).toEqual([
+      ...classIds.map((id) => [id]),
+      ...classIds.flatMap((starting) =>
+        classIds.map((gained) => [starting, gained]),
+      ),
+    ]);
+  });
+
+  test("lists no class path past a class's own frontier", () => {
+    const fighter = testClassUnitId("class_fighter");
+
+    expect(
+      supportedProgressionsThrough(characterClassLevel(4), {
+        ...CHARACTER_CREATION_SUPPORT_PROFILE,
+        progressionCapabilities: {
+          classLevelFrontiers: [
+            { classUnitId: fighter, throughClassLevel: characterClassLevel(2) },
+          ],
+        },
+      }).map(computeTotalLevel),
+    ).toEqual([1, 2]);
+  });
+
+  test("ignores Hit Point rules when it checks a class path", () => {
+    const fixed = fixedProgressionForClassPath([
+      testClassUnitId("class_fighter"),
+      testClassUnitId("class_wizard"),
+    ]);
+    const rolled: CharacterProgression = {
+      ...fixed,
+      advancements: fixed.advancements.map((entry) => ({
+        ...entry,
+        hitPointRule: {
+          tag: "rolledHigherLevelGain",
+          hitDieResult: DieRollResult(3),
+        },
+      })),
+    };
+
+    for (const progression of [fixed, rolled]) {
       expect(
         isSupportedProgression(progression, CHARACTER_CREATION_SUPPORT_PROFILE),
       ).toBe(true);
-      expect(
-        isSupportedProgression(rolled, CHARACTER_CREATION_SUPPORT_PROFILE),
-      ).toBe(true);
     }
-  });
-
-  test("admits exactly the supported ordered pairs and rejects longer mixed paths", () => {
-    const classIds = DEFAULT_CLASS_FRONTIERS.map(([id]) =>
-      classUnitId(authoredUnitId(id)),
-    );
-    const levelTwoPaths = supportedProgressions
-      .filter((progression) => computeTotalLevel(progression) === 2)
-      .map((progression) => progressionClassPath(progression));
-    for (const startingClass of classIds) {
-      for (const gainedClass of classIds) {
-        const isSupported =
-          startingClass === gainedClass ||
-          startingClass === "class_fighter" ||
-          (startingClass === "class_wizard" && gainedClass === "class_fighter");
-        const classPath = [startingClass, gainedClass] as const;
-        expect(isSupportedClassPath(classPath, progressionCapabilities)).toBe(
-          isSupported,
-        );
-        expect(
-          levelTwoPaths.some(
-            ([starting, gained]) =>
-              starting === startingClass && gained === gainedClass,
-          ),
-        ).toBe(isSupported);
-
-        if (startingClass !== gainedClass) {
-          expect(
-            isSupportedClassPath(
-              [startingClass, gainedClass, startingClass],
-              progressionCapabilities,
-            ),
-          ).toBe(false);
-        }
-      }
-    }
-  });
-
-  test("preserves the union of a custom profile's level frontiers and explicit gains", () => {
-    const fighter = classUnitId(authoredUnitId("class_fighter"));
-    expect(
-      isSupportedClassPath([fighter, fighter], {
-        singleClassLevelFrontiers: [],
-        firstMulticlassLevelGains: [
-          { startingClassUnitId: fighter, gainedClassUnitId: fighter },
-        ],
-      }),
-    ).toBe(true);
   });
 
   test("projects catalog admission sets from their single support-profile owners", () => {

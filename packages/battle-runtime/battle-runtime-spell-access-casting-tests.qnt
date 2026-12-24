@@ -17,6 +17,7 @@ module battleRuntimeSpellAccessCastingTests {
       { source: FeatSpellAccess({ sourceIdentity: SecondFeatSource }), spell: PreparedSpell({ spellLevel: 1 }) } -> 0
     ),
     ordinarySlotUsesRemaining: Map(1 -> 2),
+    pactSlotUsesRemaining: Map(),
   }
 
   pure val higherLevelResources: SpellAccessResourceState = {
@@ -27,6 +28,7 @@ module battleRuntimeSpellAccessCastingTests {
       { source: FeatSpellAccess({ sourceIdentity: SecondFeatSource }), spell: PreparedSpell({ spellLevel: 1 }) } -> 0
     ),
     ordinarySlotUsesRemaining: Map(2 -> 1),
+    pactSlotUsesRemaining: Map(),
   }
 
   pure val featLevelOneIntelligence: SpellAccess = {
@@ -47,7 +49,7 @@ module battleRuntimeSpellAccessCastingTests {
 
   pure val classLevelOneWisdom: SpellAccess = {
     identity: {
-      source: ClassSpellAccess,
+      source: ClassSpellAccess({ sourceIdentity: FirstClassSource }),
       spell: PreparedSpell({ spellLevel: 1 }),
     },
     spellcastingAbility: Wisdom,
@@ -55,10 +57,19 @@ module battleRuntimeSpellAccessCastingTests {
 
   pure val classCantripWisdom: SpellAccess = {
     identity: {
-      source: ClassSpellAccess,
+      source: ClassSpellAccess({ sourceIdentity: FirstClassSource }),
       spell: CantripSpell,
     },
     spellcastingAbility: Wisdom,
+  }
+
+  // The same spell, prepared again through a second class.
+  pure val secondClassLevelOneIntelligence: SpellAccess = {
+    identity: {
+      source: ClassSpellAccess({ sourceIdentity: SecondClassSource }),
+      spell: PreparedSpell({ spellLevel: 1 }),
+    },
+    spellcastingAbility: Intelligence,
   }
 
   run test_source_scope_and_chosen_access_ability = {
@@ -188,10 +199,63 @@ module battleRuntimeSpellAccessCastingTests {
     }
   }
 
+  run test_each_class_casts_with_its_own_ability_from_shared_slots = {
+    val slot = OrdinarySlotPayment({ slotLevel: 1 })
+    all {
+      assert(match resolveSpellAccessCast(classLevelOneWisdom, freshResources, slot) {
+        | SpellAccessCastAccepted(first) => all {
+            first.spellcastingAbility == Wisdom,
+            first.state.ordinarySlotUsesRemaining == Map(1 -> 1),
+            match resolveSpellAccessCast(
+              secondClassLevelOneIntelligence,
+              { ...first.state, actionsRemaining: 1 },
+              slot
+            ) {
+              | SpellAccessCastAccepted(second) => all {
+                  second.spellcastingAbility == Intelligence,
+                  second.state.ordinarySlotUsesRemaining == Map(1 -> 0),
+                }
+              | SpellAccessCastRejected => false
+            },
+          }
+        | SpellAccessCastRejected => false
+      }),
+    }
+  }
+
+  // A Warlock with another class: either class's spell fits either pool, and a
+  // cast expends only the pool that it is paid from.
+  run test_pact_slots_and_spell_slots_are_spent_apart_by_either_class = {
+    val bothPools = { ...freshResources, pactSlotUsesRemaining: Map(1 -> 1) }
+    val ordinarySlot = OrdinarySlotPayment({ slotLevel: 1 })
+    val pactSlot = PactSlotPayment({ slotLevel: 1 })
+    Set(classLevelOneWisdom, secondClassLevelOneIntelligence).forall(access => all {
+      assert(match resolveSpellAccessCast(access, bothPools, ordinarySlot) {
+        | SpellAccessCastAccepted(data) => all {
+            data.state.ordinarySlotUsesRemaining == Map(1 -> 1),
+            data.state.pactSlotUsesRemaining == bothPools.pactSlotUsesRemaining,
+          }
+        | SpellAccessCastRejected => false
+      }),
+      assert(match resolveSpellAccessCast(access, bothPools, pactSlot) {
+        | SpellAccessCastAccepted(data) => all {
+            data.state.ordinarySlotUsesRemaining == bothPools.ordinarySlotUsesRemaining,
+            data.state.pactSlotUsesRemaining == Map(1 -> 0),
+            // The Spell Slots left don't pay for a cast from Pact Magic.
+            resolveSpellAccessCast(
+              access,
+              { ...data.state, actionsRemaining: 1 },
+              pactSlot
+            ) == SpellAccessCastRejected,
+          }
+        | SpellAccessCastRejected => false
+      }),
+    })
+  }
+
   run test_free_and_slot_transitions_remain_distinct = {
     val freeSpent = spendSpellAccessFreeCast(featLevelOneIntelligence, freshResources)
     val bothSpent = spendSpellAccessFreeCast(featLevelOneCharisma, freeSpent)
-    val slotSpent = spendSpellAccessOrdinarySlot(freshResources, 1)
     val restored = restoreSpellAccessFreeCastsAfterLongRest(bothSpent)
     all {
       assert(freeSpent.freeCastExpended.get(featLevelOneIntelligence.identity) == 1),
@@ -199,8 +263,7 @@ module battleRuntimeSpellAccessCastingTests {
       assert(freeSpent.ordinarySlotUsesRemaining.get(1) == freshResources.ordinarySlotUsesRemaining.get(1)),
       assert(bothSpent.freeCastExpended.get(featLevelOneIntelligence.identity) == 1),
       assert(bothSpent.freeCastExpended.get(featLevelOneCharisma.identity) == 1),
-      assert(slotSpent.freeCastExpended == freshResources.freeCastExpended),
-      assert(slotSpent.ordinarySlotUsesRemaining.get(1) == 1),
+      assert(spendSlot(freshResources.ordinarySlotUsesRemaining, 1) == Map(1 -> 1)),
       assert(restored.freeCastExpended.get(featLevelOneIntelligence.identity) == 0),
       assert(restored.freeCastExpended.get(featLevelOneCharisma.identity) == 0),
       assert(restored.ordinarySlotUsesRemaining.get(1) == freshResources.ordinarySlotUsesRemaining.get(1)),
@@ -265,6 +328,7 @@ module battleRuntimeSpellAccessCastingTests {
       forestGnomeLevelOneIntelligence.identity -> 0
     ),
     ordinarySlotUsesRemaining: Map(1 -> 1, 2 -> 1),
+    pactSlotUsesRemaining: Map(),
   }
 
   run test_species_trait_free_casts_count_up_to_their_cap = {

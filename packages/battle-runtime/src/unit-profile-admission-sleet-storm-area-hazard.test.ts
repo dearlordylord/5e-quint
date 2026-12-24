@@ -263,7 +263,7 @@ describe("Task 11 deterministic Sleet Storm area-hazard admission", () => {
     expect(spellHoleInvocation(state, [area])).toEqual(
       expect.objectContaining({
         procedure: "persistentAreaSaveComposite",
-        resource: { tag: "spellSlot", slotLevel: 3 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 3 },
         ability: "dex",
         dc: { kind: "caster_spell_save_dc" },
         targeting: {
@@ -278,7 +278,7 @@ describe("Task 11 deterministic Sleet Storm area-hazard admission", () => {
     expect(spellHoleInvocation(state, fourthLevelAct.initialHoles)).toEqual(
       expect.objectContaining({
         procedure: "persistentAreaSaveComposite",
-        resource: { tag: "spellSlot", slotLevel: 4 },
+        resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 4 },
       }),
     );
   });

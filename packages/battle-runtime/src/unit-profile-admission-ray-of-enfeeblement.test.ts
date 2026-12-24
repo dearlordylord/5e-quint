@@ -186,7 +186,10 @@ describe("Ray of Enfeeblement D20 lifecycle profile admission", () => {
         [
           {
             spellLevel: spellSlotLevel(1),
-            payment: { tag: "slot" as const },
+            payment: {
+              tag: "slot" as const,
+              slotPool: "spellcasting" as const,
+            },
           },
         ],
       ),

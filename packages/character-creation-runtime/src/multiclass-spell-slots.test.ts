@@ -22,7 +22,6 @@ import {
   casterClassId,
   casterPairs,
   twoCasterBuild,
-  twoCasterSupportProfile,
   wizardLevelGain,
   withWizardLevel,
 } from "./two-caster-build.test-support.ts";
@@ -113,7 +112,6 @@ describe("spell slots of a character with two casting classes", () => {
       advanceCharacterBuildClassLevel({
         build,
         unitLibrary,
-        supportProfile: twoCasterSupportProfile,
         levelGain: {
           ...gain,
           gainedChoices: Array.map(gain.gainedChoices, (choice) =>
@@ -183,7 +181,6 @@ describe("spell slots of a character with two casting classes", () => {
       advanceWithRequiredClassChoices({
         build: blessedWarrior,
         unitLibrary,
-        supportProfile: twoCasterSupportProfile,
         levelGain: Result.getOrThrow(
           classLevelGainWithFightingStyleCantripReplacement({
             unitLibrary,
@@ -227,7 +224,6 @@ describe("spell slots of a character with two casting classes", () => {
       retainCharacterBuild({
         build,
         unitLibrary,
-        supportProfile: twoCasterSupportProfile,
       }),
     );
 
@@ -235,7 +231,6 @@ describe("spell slots of a character with two casting classes", () => {
       restoreCharacterBuild({
         retained,
         unitLibrary,
-        supportProfile: twoCasterSupportProfile,
       }),
     ).toEqual(Result.succeed(build));
   });

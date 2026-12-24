@@ -101,6 +101,8 @@ import {
   characterSpellcastingStateInitIssue,
   characterSpellcastingExecutionState,
   characterSpellcastingState,
+  classSpellcastingInits,
+  featurePreparedSpellsByClass,
   parseCharacterBattleInvocationSpellAccesses,
   parseCharacterBattleClassLevels,
   type CharacterBattleInvocationSpellAccessIssue,
@@ -1800,6 +1802,10 @@ function characterSpellcastingInitAdmission(
     tag: "admitted",
     state: {
       ...spellcasting,
+      featurePreparedSpells: featurePreparedSpellsByClass(
+        spellcasting,
+        spellAccessUnits,
+      ),
       bookOfShadowsSpellAccesses: spellcasting.bookOfShadowsSpellAccesses ?? [],
       invocationSpellAccesses: invocationSpellAccesses.invocationSpellAccesses,
     },
@@ -1819,8 +1825,9 @@ function characterSpellbookRitualSpellAccessAdmissionIssue(
   }
   if (
     spellcasting.spellbookRitualSpellAccesses.length > 0 &&
-    (spellcasting.spellcastingSource.tag !== "classSpellcasting" ||
-      spellcasting.spellcastingSource.className !== "wizard")
+    !classSpellcastingInits(spellcasting).some(
+      ({ className }) => className === "wizard",
+    )
   ) {
     return "Spellbook Ritual Spell Access requires Wizard spellcasting.";
   }
@@ -1840,9 +1847,14 @@ function characterSpellcastingSourceClassIssue(
   spellcasting: NonNullable<CharacterBattleCreatureInit["spellcasting"]>,
   classLevels: CharacterBattleClassLevels,
 ): string | null {
-  const source = spellcasting.spellcastingSource;
-  return source.tag === "spellAccessOnly" ||
-    classLevels.some((classLevel) => classLevel.className === source.className)
+  const classNames = classSpellcastingInits(spellcasting).map(
+    ({ className }) => className,
+  );
+  if (new Set(classNames).size !== classNames.length)
+    return "Battle spellcasting source classes must be distinct.";
+  return classNames.every((className) =>
+    classLevels.some((classLevel) => classLevel.className === className),
+  )
     ? null
     : "Battle spellcasting source class must match a character class level.";
 }

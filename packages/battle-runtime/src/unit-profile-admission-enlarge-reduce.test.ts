@@ -400,8 +400,14 @@ describe("creature size-change static mechanics admission", () => {
       ...context,
       castingSource: source.castingSource,
       spellCastOptions: [
-        { spellLevel: spellSlotLevel(1), payment: { tag: "slot" as const } },
-        { spellLevel: spellSlotLevel(2), payment: { tag: "slot" as const } },
+        {
+          spellLevel: spellSlotLevel(1),
+          payment: { tag: "slot" as const, slotPool: "spellcasting" as const },
+        },
+        {
+          spellLevel: spellSlotLevel(2),
+          payment: { tag: "slot" as const, slotPool: "spellcasting" as const },
+        },
       ],
     };
     const executionSource = battleSpellExecutionSourceFromAdmission(source);
@@ -470,7 +476,10 @@ describe("creature size-change static mechanics admission", () => {
       ...context,
       castingSource: original.castingSource,
       spellCastOptions: [
-        { spellLevel: spellSlotLevel(2), payment: { tag: "slot" as const } },
+        {
+          spellLevel: spellSlotLevel(2),
+          payment: { tag: "slot" as const, slotPool: "spellcasting" as const },
+        },
       ],
     };
 
