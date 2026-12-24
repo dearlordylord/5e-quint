@@ -391,11 +391,19 @@ function heroCasts(
   });
 }
 
+const insectPlague = (creatures: number) =>
+  goblinsAndCaster("insect_plague", 5, creatures);
+const wallOfFire = () => goblinsAndCaster("wall_of_fire", 4, 4);
+
 /** The caster, its target and goblins from goblin-10 on. */
-function insectPlague(creatures: number): BattleRuntimeSession {
+function goblinsAndCaster(
+  spellId: string,
+  spellLevel: 4 | 5,
+  creatures: number,
+): BattleRuntimeSession {
   return spellBattle({
-    preparedSpells: [spellRecord("insect_plague")],
-    spellSlots: [{ spellLevel: 5, count: 1 }],
+    preparedSpells: [spellRecord(spellId)],
+    spellSlots: [{ spellLevel, count: 1 }],
     targetHp: HERO_HP,
     targetMaxHp: HERO_HP,
     extraTargetIds: Array.from({ length: creatures - 2 }, (_, index) =>
@@ -461,7 +469,7 @@ describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
         expect(again.text).toContain(
           surface === "chatgpt"
             ? "BATTLE_ACT_KEY_NOT_AVAILABLE"
-            : "BATTLE_ACT_NOT_AVAILABLE",
+            : "BATTLE_FILL_HOLE_MISMATCH",
         );
         expect(await table.reports("Wall of Fire", "ogre")).toEqual([
           "ogre Ends Its Turn in Wall of Fire",
@@ -760,6 +768,64 @@ it("refuses a ChatGPT host one creature's damage again while another's is asked"
     await table.played("provide_battle_input", elevensDamage);
     expect(await table.hp("goblin-10")).toBe(HERO_HP - 36);
     expect(await table.hp("goblin-11")).toBe(HERO_HP - 36);
+  });
+});
+
+// A creature that enters the wall takes the damage without a save: the damage is
+// the first question, and the answer names no creature.
+it("refuses a ChatGPT host the damage of one creature's entry again while another's is asked, that turn or the next", async () => {
+  await Table.withBattle("chatgpt", wallOfFire(), async (table) => {
+    await table.act("Wall of Fire", wall("fire"));
+    const enters = async (creature: string) => {
+      const entry = await table.offer(`${creature} Enters Wall of Fire`);
+      const damage = askedBy(await table.start(entry, {}));
+      return { fill: { ...damage, value: rolls(2, 2, 2, 2, 2) } };
+    };
+    const tensDamage = await enters("goblin-10");
+    await table.played("provide_battle_input", tensDamage);
+    for (const hpLeft of [HERO_HP - 10, HERO_HP - 20]) {
+      const elevensDamage = await enters("goblin-11");
+      const again = await table.call("provide_battle_input", tensDamage);
+      expect(again.refused).toBe(true);
+      expect(again.text).toContain("BATTLE_FILL_HOLE_MISMATCH");
+      await table.played("provide_battle_input", elevensDamage);
+      expect(await table.hp("goblin-11")).toBe(hpLeft);
+      expect(await table.hp("goblin-10")).toBe(HERO_HP - 10);
+      if (hpLeft === HERO_HP - 10) await table.endTurn(CASTER);
+    }
+  });
+});
+
+it("takes several reports from one list when they ask for a save first, and one when they ask for the damage", async () => {
+  await Table.withBattle("regular", insectPlague(4), async (table) => {
+    await table.act("Insect Plague", LOCUSTS);
+    const listed = await table.offers();
+    for (const creature of ["goblin-10", "goblin-11", TARGET]) {
+      const appears = listed.find(
+        ({ label }) => label === `Insect Plague Appears on ${creature}`,
+      );
+      if (appears === undefined) throw new Error("Expected the report.");
+      const stung = {
+        savingThrowOutcome: failsSave(creature),
+        rolledDice: rolls(2, 2, 2, 2),
+      };
+      await table.finish(appears, await table.start(appears, stung), stung);
+      expect(await table.hp(creature)).toBe(HERO_HP - 8);
+    }
+  });
+  await Table.withBattle("regular", wallOfFire(), async (table) => {
+    await table.act("Wall of Fire", wall("fire"));
+    const burned = { rolledDice: rolls(2, 2, 2, 2, 2) };
+    const ten = await table.offer("goblin-10 Enters Wall of Fire");
+    const eleven = await table.offer("goblin-11 Enters Wall of Fire");
+    expect(eleven.initialHoles).toEqual(ten.initialHoles);
+    await table.finish(ten, await table.start(ten, burned), burned);
+    const fromTheOldList = await table.start(eleven, burned);
+    expect(fromTheOldList.refused).toBe(true);
+    expect(fromTheOldList.text).toContain("BATTLE_FILL_HOLE_MISMATCH");
+    expect(await table.hp("goblin-11")).toBe(HERO_HP);
+    await table.act("goblin-11 Enters Wall of Fire", burned);
+    expect(await table.hp("goblin-11")).toBe(HERO_HP - 10);
   });
 });
 
