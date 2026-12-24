@@ -2,11 +2,6 @@
 import { abilityScore, DieRollResult } from "@dnd/shared/types";
 import { characterClassLevel, unitId } from "@dnd/shared/game-facts";
 import { Array as Arr, Option, Result } from "effect";
-import {
-  classSpellcastingCreationAtLevel,
-  isListPreparedSpellcastingCreation,
-} from "./class-spellcasting.ts";
-import { classLevelForUnit } from "./character-progression-types.ts";
 import { expect, test } from "vitest";
 import {
   advanceCharacterBuildClassLevel,
@@ -25,6 +20,7 @@ import { CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY } from "./phase1-manife
 import {
   buildFor,
   draftFor,
+  listPreparedSpellGainForNextLevel,
   unitLibrary,
 } from "./repeated-feat-grants.test-support.ts";
 function success<A, E>(result: Result.Result<A, E>): A {
@@ -206,37 +202,6 @@ function listPreparedClassLevelGain(
     CharacterBuildClassLevelGain["gainedChoices"]
   >[number][],
 ) {
-  const record = unitLibrary.requireUnit(classUnitIdValue);
-  if (
-    record.kind !== "class" ||
-    !("spellcasting" in record) ||
-    record.spellcasting === undefined ||
-    !isListPreparedSpellcastingCreation(record.spellcasting)
-  )
-    throw new Error("List-prepared casting");
-  const level = classLevelForUnit(build.progression, classUnitIdValue);
-  const current = classSpellcastingCreationAtLevel(record.spellcasting, level),
-    next = classSpellcastingCreationAtLevel(record.spellcasting, level + 1);
-  const source = build.spellcasting?.sources[0];
-  if (
-    current === undefined ||
-    next === undefined ||
-    !isListPreparedSpellcastingCreation(current) ||
-    !isListPreparedSpellcastingCreation(next) ||
-    source === undefined
-  )
-    throw new Error("List-prepared rows");
-  const highest = Math.max(
-    ...next.spellSlotProjection.slots.map((slot) => slot.spellLevel),
-  );
-  const gainedPreparedSpells = next.preparedAccess.spells
-    .filter(
-      (spell) =>
-        spell.spellLevel <= highest &&
-        !source.preparedSpells.includes(spell.spellId),
-    )
-    .slice(0, next.preparedAccess.choose - current.preparedAccess.choose)
-    .map((spell) => spell.spellId);
   return advanceCharacterBuildClassLevel({
     build,
     unitLibrary,
@@ -245,7 +210,11 @@ function listPreparedClassLevelGain(
       classUnitId: classUnitIdValue,
       hitPointRule: base.hitPointRule,
       ...(Arr.isReadonlyArrayNonEmpty(gainedChoices) ? { gainedChoices } : {}),
-      preparedSpellcasting: { gainedPreparedSpells },
+      preparedSpellcasting: listPreparedSpellGainForNextLevel({
+        build,
+        unitLibrary,
+        classUnitId: classUnitIdValue,
+      }),
     },
   });
 }

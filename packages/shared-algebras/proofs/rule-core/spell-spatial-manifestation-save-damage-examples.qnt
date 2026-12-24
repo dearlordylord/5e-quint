@@ -11,6 +11,7 @@ module spellSpatialManifestationSaveDamageExamples {
     moment: CreatureEnters,
     currentActor: 1,
     succeeded: false,
+    hasEvasion: false,
     defense: OrdinaryDefense,
     curseDamage: 0,
   }
@@ -68,14 +69,36 @@ module spellSpatialManifestationSaveDamageExamples {
     }
   }
 
-  run test_spatial_manifestation_counts_the_damage_dealt = {
+  // The total once rose by what the creature took: 10 for a Resistant one and
+  // nothing for an Immune one.
+  run test_spatial_manifestation_counts_the_damage_dealt_not_the_damage_taken = {
     val succeeds = { ...ENTERS, succeeded: true }
+    val resistant = { ...ENTERS, defense: ResistantToDamage }
+    val vulnerable = { ...ENTERS, defense: VulnerableToDamage }
+    val immune = { ...ENTERS, defense: ImmuneToDamage }
     all {
+      assert(damageOf(saveAgainst(appeared, ENTERS)) == 20),
+      assert(dealtBy(after(appeared, ENTERS)) == 20),
       assert(damageOf(saveAgainst(appeared, succeeds)) == 10),
       assert(dealtBy(after(appeared, succeeds)) == 10),
-      assert(dealtBy(after(appeared, { ...ENTERS, defense: ResistantToDamage })) == 10),
-      assert(dealtBy(after(appeared, { ...succeeds, defense: ResistantToDamage })) == 5),
-      assert(dealtBy(after(appeared, { ...ENTERS, defense: ImmuneToDamage })) == 0),
+      assert(damageOf(saveAgainst(appeared, resistant)) == 10),
+      assert(dealtBy(after(appeared, resistant)) == 20),
+      assert(damageOf(saveAgainst(appeared, { ...resistant, succeeded: true })) == 5),
+      assert(dealtBy(after(appeared, { ...resistant, succeeded: true })) == 10),
+      assert(damageOf(saveAgainst(appeared, vulnerable)) == 40),
+      assert(dealtBy(after(appeared, vulnerable)) == 20),
+      assert(damageOf(saveAgainst(appeared, immune)) == 0),
+      assert(dealtBy(after(appeared, immune)) == 20),
+    }
+  }
+
+  run test_spatial_manifestation_evasion_changes_the_damage_dealt = {
+    val evades = { ...ENTERS, hasEvasion: true }
+    all {
+      assert(damageOf(saveAgainst(appeared, evades)) == 10),
+      assert(dealtBy(after(appeared, evades)) == 10),
+      assert(damageOf(saveAgainst(appeared, { ...evades, succeeded: true })) == 0),
+      assert(dealtBy(after(appeared, { ...evades, succeeded: true })) == 0),
     }
   }
 
@@ -86,6 +109,8 @@ module spellSpatialManifestationSaveDamageExamples {
       // The damage that takes it past its total is dealt in full.
       assert(damageOf(saveAgainst(hasDealt(55), ENTERS)) == 20),
       assert(after(hasDealt(55), ENTERS) == Vanished),
+      // An Immune creature wears it down too.
+      assert(after(hasDealt(40), { ...ENTERS, defense: ImmuneToDamage }) == Vanished),
     }
   }
 

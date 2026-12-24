@@ -410,7 +410,7 @@ describe("public Saving Throw outcome validation", () => {
       {
         value: { area, outcomes: [] },
         expected:
-          "hit-point-budget condition Saving Throw outcomes must cover every selected target that is not an automatic success.",
+          "hit-point-budget condition Saving Throw outcomes must cover every selected target except those that do not sleep or have Exhaustion Immunity.",
       },
       { value: { area, outcomes: [outcome(spellTargetId)] }, expected: null },
     ];

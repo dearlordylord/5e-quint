@@ -86,21 +86,10 @@ module ownedPotionEffectsCore {
   pure def rolledDurationIsLegal(rolled: int, dice: int, dieSize: int): bool =
     dice <= rolled and rolled <= dice * dieSize
 
-  pure def isSizeChange(effect: LastingEffect): bool =
-    match effect {
-      | SizeChange(_) => true
-      | _ => false
-    }
-
-  // A size change ends the one before it (ASSUMPTIONS A49).
   pure def withLastingEffect(
     effects: List[TimedEffect], effect: LastingEffect, rounds: int,
-  ): List[TimedEffect] = {
-    val kept =
-      if (isSizeChange(effect)) effects.select(timed => not(isSizeChange(timed.effect)))
-      else effects
-    kept.append({ effect: effect, roundsLeft: rounds })
-  }
+  ): List[TimedEffect] =
+    effects.append({ effect: effect, roundsLeft: rounds })
 
   pure def afterSwallowing(recipient: PotionRecipient, potion: LastingPotion): PotionRecipient = {
     temporaryHitPoints:
@@ -178,11 +167,14 @@ module ownedPotionEffectsCore {
     appliedAmountTotal(castings, castings.foldl(List(), (ones, _) => ones.append(1)))
   }
 
-  // How many sizes larger the creature is, or smaller when negative.
+  // How many sizes larger the creature is, or smaller when negative. Only the
+  // most recent size change applies, and one under it applies again when the
+  // later one ends (ASSUMPTIONS A49). A casting that a potion's size change
+  // ends, with its Concentration, isn't in the recipient's effects.
   pure def sizeSteps(recipient: PotionRecipient): int =
     recipient.effects.foldl(0, (steps, timed) =>
       match timed.effect {
-        | SizeChange(change) => steps + (if (change.increases) 1 else -1)
+        | SizeChange(change) => if (change.increases) 1 else -1
         | _ => steps
       })
 

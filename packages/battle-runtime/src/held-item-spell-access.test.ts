@@ -1,6 +1,8 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ITEM.HELD_CHARGE_SPELLCASTING
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test magic-item.held-charge-spellcasting
+import { unitId } from "@dnd/shared/game-facts";
 import { resourceCount, spellSlotLevel } from "@dnd/shared/types";
+import type { ItemChargeSpellCasting } from "@dnd/surface/surface/schema";
 import { expect, test } from "vitest";
 
 import { unitLibrary } from "./battle-runtime.test-support.ts";
@@ -132,3 +134,47 @@ test("an item only changes a Cone or options that its spell has", () => {
     );
   }
 });
+
+test.each([
+  { spellId: "fireball", supported: true },
+  { spellId: "command", supported: true },
+  { spellId: "fear", supported: true },
+  { spellId: "hold_person", supported: true },
+  // Battle doesn't cast it, so nothing asks for its save.
+  { spellId: "polymorph", supported: true },
+  // Their later saves would use the caster's own DC.
+  { spellId: "slow", supported: false },
+  { spellId: "hideous_laughter", supported: false },
+  { spellId: "phantasmal_killer", supported: false },
+  { spellId: "contagion", supported: false },
+  { spellId: "web", supported: false },
+])(
+  "supports a save DC an item prints for $spellId: $supported",
+  ({ spellId, supported }) => {
+    const [{ saveDc, chargeCost, condition }] = fireballs.mechanics.castings;
+    const level = spellSlotLevel(9);
+    const casting = {
+      spellId: unitId(spellId),
+      condition,
+      chargeCost,
+      castLevels: { minimum: level, maximum: level },
+    };
+    const issue = (itemCasting: ItemChargeSpellCasting) => {
+      const item = {
+        ...fireballs,
+        mechanics: {
+          ...fireballs.mechanics,
+          castings: [itemCasting] as const,
+        },
+      };
+      return heldItemSpellAccessInitIssue(pool(item), [access(item, spellId)]);
+    };
+    if (saveDc === undefined) throw new Error("Expected a printed save DC.");
+    expect(issue(casting)).toBeNull();
+    expect(issue({ ...casting, saveDc })).toBe(
+      supported
+        ? null
+        : "Battle doesn't support a save DC that an item prints for this spell.",
+    );
+  },
+);

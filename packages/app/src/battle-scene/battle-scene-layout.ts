@@ -1,4 +1,5 @@
 import type { BattlePresentedCreatureSnapshot, BattlePresentedSnapshot, CombatantId } from "@dnd/battle-runtime"
+import type { SpellSlotPool } from "@dnd/shared/types"
 import {
   deathSaveStateFailures,
   deathSaveStateIsDead,
@@ -6,6 +7,7 @@ import {
 } from "@dnd/shared-algebras/death-saves-algebra"
 import { Match, Result } from "effect"
 
+import { type CreatureSpellSlots, creatureSpellSlots } from "./spell-slots.ts"
 import type {
   BattleGridPosition,
   WizardBattleDemoMeta,
@@ -48,6 +50,7 @@ export interface CreatureLayout {
     readonly x: number
     readonly y: number
     readonly level: number
+    readonly slotPool: SpellSlotPool
     readonly filled: number
     readonly total: number
   }>
@@ -110,7 +113,7 @@ export interface InitiativeCreatureSnapshot {
   readonly unconscious: boolean
   readonly dead: boolean
   readonly reactionAvailable: boolean
-  readonly slotsByLevel: ReadonlyArray<{ readonly current: number; readonly level: number; readonly max: number }>
+  readonly slotsByLevel: ReadonlyArray<CreatureSpellSlots>
   readonly preparedSpells: ReadonlyArray<string>
   readonly isActive: boolean
   readonly isReacting: boolean
@@ -328,11 +331,11 @@ function slotRows(
   tempHpBar: BarLayout | null,
   config: LayoutConfig
 ): CreatureLayout["slotRows"] {
-  if (combatant.origin.kind !== "character" || combatant.origin.spellcasting === null) return []
-  return combatant.origin.spellcasting.spellSlots.map((slot, index) => ({
-    filled: Math.max(0, Number(slot.count) - Number(slot.expended)),
-    level: Number(slot.spellLevel),
-    total: Number(slot.count),
+  return creatureSpellSlots(combatant).map(({ current, level, max, slotPool }, index) => ({
+    filled: current,
+    level,
+    slotPool,
+    total: max,
     x: barX,
     y:
       contentYAfterHealthBars(hpBarY, tempHpBar, config) +
@@ -363,14 +366,7 @@ function initiativeCreatureSnapshot(
     name: combatant.displayName,
     preparedSpells: combatantMeta?.preparedSpellIds ?? [],
     reactionAvailable: combatant.reactionAvailable,
-    slotsByLevel:
-      combatant.origin.kind === "character" && combatant.origin.spellcasting !== null
-        ? combatant.origin.spellcasting.spellSlots.map((slot) => ({
-            current: Math.max(0, Number(slot.count) - Number(slot.expended)),
-            level: Number(slot.spellLevel),
-            max: Number(slot.count)
-          }))
-        : [],
+    slotsByLevel: creatureSpellSlots(combatant),
     team: combatantMeta?.team ?? "blue",
     unconscious: combatant.conditions.includes("unconscious")
   }

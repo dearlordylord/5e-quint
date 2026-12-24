@@ -2233,7 +2233,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 9
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -2245,7 +2245,7 @@
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_monk",
@@ -2273,7 +2273,7 @@
                   },
                   {
                     "classUnitId": "class_wizard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   }
                 ]
               },
@@ -8728,7 +8728,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 9
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -8740,7 +8740,7 @@
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_monk",
@@ -8768,7 +8768,7 @@
                   },
                   {
                     "classUnitId": "class_wizard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   }
                 ]
               },
@@ -9051,7 +9051,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 9
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -9063,7 +9063,7 @@
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_monk",
@@ -9091,7 +9091,7 @@
                   },
                   {
                     "classUnitId": "class_wizard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   }
                 ]
               },
@@ -15546,7 +15546,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 9
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -15558,7 +15558,7 @@
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_monk",
@@ -15586,7 +15586,7 @@
                   },
                   {
                     "classUnitId": "class_wizard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   }
                 ]
               },
@@ -22213,7 +22213,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 9
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -22225,7 +22225,7 @@
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_monk",
@@ -22253,7 +22253,7 @@
                   },
                   {
                     "classUnitId": "class_wizard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   }
                 ]
               },
@@ -28573,7 +28573,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 9
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -28585,7 +28585,7 @@
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_monk",
@@ -28613,7 +28613,7 @@
                   },
                   {
                     "classUnitId": "class_wizard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   }
                 ]
               },
@@ -35164,7 +35164,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 9
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -35176,7 +35176,7 @@
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_monk",
@@ -35204,7 +35204,7 @@
                   },
                   {
                     "classUnitId": "class_wizard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   }
                 ]
               },
@@ -41757,7 +41757,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 9
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -41769,7 +41769,7 @@
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_monk",
@@ -41797,7 +41797,7 @@
                   },
                   {
                     "classUnitId": "class_wizard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   }
                 ]
               },
@@ -48422,7 +48422,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 9
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -48434,7 +48434,7 @@
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_monk",
@@ -48462,7 +48462,7 @@
                   },
                   {
                     "classUnitId": "class_wizard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   }
                 ]
               },
@@ -55167,7 +55167,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 9
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -55179,7 +55179,7 @@
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_monk",
@@ -55207,7 +55207,7 @@
                   },
                   {
                     "classUnitId": "class_wizard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   }
                 ]
               },
@@ -61520,7 +61520,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 9
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -61532,7 +61532,7 @@
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_monk",
@@ -61560,7 +61560,7 @@
                   },
                   {
                     "classUnitId": "class_wizard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   }
                 ]
               },
@@ -61851,7 +61851,7 @@
                   },
                   {
                     "classUnitId": "class_bard",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 9
                   },
                   {
                     "classUnitId": "class_cleric",
@@ -61863,7 +61863,7 @@
                   },
                   {
                     "classUnitId": "class_fighter",
-                    "throughClassLevel": 8
+                    "throughClassLevel": 10
                   },
                   {
                     "classUnitId": "class_monk",
@@ -61891,7 +61891,7 @@
                   },
                   {
                     "classUnitId": "class_wizard",
-                    "throughClassLevel": 9
+                    "throughClassLevel": 10
                   }
                 ]
               },

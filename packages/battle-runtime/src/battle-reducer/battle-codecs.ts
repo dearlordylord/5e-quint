@@ -8720,6 +8720,7 @@ const StatBlockMultipleHeadsStateSchema = Schema.Struct({
   damageTakenThisTurn: HeadCountSchema,
   growthPrevented: Schema.Boolean,
   opportunityAttackReactionsSpent: HeadCountSchema,
+  headsAtMultiattack: HeadCountSchema,
 });
 
 const StatBlockBonusActionOptionProcedureSchema = Schema.Struct({
@@ -8874,8 +8875,11 @@ function statBlockExecutionSnapshotGraphIsValid(
   const procedureRefs = snapshot.procedureBindings.map(
     (binding) => binding.procedureRef,
   );
-  const procedureOrdinalKeys = snapshot.procedureBindings.map((binding) =>
-    runtimeProcedureOrdinalKey(binding.procedure),
+  const procedureOrdinalKeys = snapshot.procedureBindings.flatMap(
+    ({ procedure }) =>
+      procedure.kind === "emanationAura"
+        ? []
+        : [runtimeProcedureOrdinalKey(procedure)],
   );
 
   const actionAttackRefs = new Set(
@@ -9216,17 +9220,16 @@ function creaturePoolCardinalitiesAreValid(
   );
 }
 
+/** A trait's aura has no procedure ordinal; its reference alone is unique. */
 function runtimeProcedureOrdinalKey(
-  procedure: StatBlockProcedureBindingInvariantInput["procedure"],
+  procedure: Exclude<
+    StatBlockProcedureBindingInvariantInput["procedure"],
+    { readonly kind: "emanationAura" }
+  >,
 ): string {
   if (procedure.kind === "unarmedStrike") return "actions:unarmedStrike";
   if (procedure.kind === "effectOccurrenceSource") {
     return `effectOccurrenceSource:${procedure.effectRef}`;
-  }
-  // A trait has no procedure ordinal. No SRD Stat Block has two aura traits,
-  // and two with the same facts would be one trait printed twice.
-  if (procedure.kind === "emanationAura") {
-    return `traits:emanationAura:${JSON.stringify(procedure.aura)}`;
   }
   const section =
     procedure.kind === "attack"
@@ -9519,14 +9522,26 @@ type EncodedCharacterBattleCreatureOrigin = AssignableTo<
   >
 >;
 
+function zeroHpLifecycleSnapshotIsDead(
+  lifecycle: BattleCreatureSnapshotInvariantInput["zeroHpLifecycle"],
+): boolean {
+  return lifecycle.policy === "diesAtZeroHp"
+    ? lifecycle.dead
+    : lifecycle.deathSaves.tag === "dead";
+}
+
 function battleCreatureSnapshotInvariantsHold(
   snapshot: BattleCreatureSnapshotInvariantInput,
 ): boolean {
   if (!battleCreatureSnapshotCommonInvariantsHold(snapshot)) return false;
   if (snapshot.origin.kind === "statBlock") {
-    return battleStatBlockExecutionScopeRefBelongsToCombatant(
-      snapshot.origin.execution.scopeRef,
-      snapshot.combatantId,
+    return (
+      battleStatBlockExecutionScopeRefBelongsToCombatant(
+        snapshot.origin.execution.scopeRef,
+        snapshot.combatantId,
+      ) &&
+      (snapshot.origin.execution.multipleHeads?.livingHeads !== 0 ||
+        zeroHpLifecycleSnapshotIsDead(snapshot.zeroHpLifecycle))
     );
   }
   return characterBattleCreatureSnapshotInvariantsHold(

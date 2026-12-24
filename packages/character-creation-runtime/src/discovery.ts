@@ -161,10 +161,10 @@ import {
   isListPreparedSpellcastingCreation,
   isPactMagicSpellcastingCreation,
   isWizardSpellcastingCreation,
-  listPreparedSpellOptionsAvailableToSpellcasting,
   spellsAlwaysPreparedFromFirstClassLevel,
   type ReadableClassSpellcasting,
 } from "./class-spellcasting.ts";
+import { listPreparedSpellOptionsAtClassLevel } from "./prepared-spell-list-expansion.ts";
 import {
   projectCharacterDefinition,
   type CharacterDefinitionProjection,
@@ -484,9 +484,12 @@ export function classSpellcastingChoiceHoles(
       facts,
       unitLibrary,
     );
-    const preparedSpells = listPreparedSpellOptionsAvailableToSpellcasting(
+    const preparedSpells = listPreparedSpellOptionsAtClassLevel({
+      facts,
       spellcasting,
-    ).filter((spell) => !alwaysPrepared.has(authoredUnitId(spell.spellId)));
+      classLevel,
+      unitLibrary,
+    }).filter((spell) => !alwaysPrepared.has(authoredUnitId(spell.spellId)));
     return compactChoiceHoles([
       ...(spellcasting.cantripAccess == null
         ? []
@@ -715,10 +718,13 @@ function discoverSelectedSubclassFeatureGrantHoles(
       grant.level <= classLevel
         ? discoverClassFeatureGrantHoles(
             grant.unitId,
-            classLevel,
             input.draft,
             input.unitLibrary,
-            { supportProfile: input.supportProfile, grantLevel: grant.level },
+            {
+              levels: { classLevel },
+              supportProfile: input.supportProfile,
+              grantLevel: grant.level,
+            },
           )
         : [],
     );
@@ -751,8 +757,23 @@ function discoverAdditionalClassGrantedHoles(
     false,
     supportProfile,
   );
+  const subclassInput = { draft, unitLibrary, supportProfile };
+  const selectedSubclassFeatureGrantHoles =
+    discoverSelectedSubclassFeatureGrantHoles(
+      classUnitId,
+      classLevel,
+      projection.value.facts,
+      subclassInput,
+    );
   return [
     ...classFeatureGrantHoles,
+    ...discoverSubclassHoles(
+      classUnitId,
+      classLevel,
+      projection.value.facts,
+      subclassInput,
+    ),
+    ...selectedSubclassFeatureGrantHoles,
     ...proficiencyGrantChoiceHoles(
       classUnitId,
       projection.value.facts.multiclassProficiencies,
@@ -771,7 +792,7 @@ function discoverAdditionalClassGrantedHoles(
       draft,
       supportProfile,
       unitLibrary,
-      classFeatureGrantHoles,
+      [...classFeatureGrantHoles, ...selectedSubclassFeatureGrantHoles],
     ),
   ];
 }
@@ -793,17 +814,17 @@ function discoverClassFeatureGrantHolesInLevelOrder(
     }
 
     holes.push(
-      ...discoverClassFeatureGrantHoles(
-        grant.unitId,
-        classLevel,
-        draft,
-        unitLibrary,
-        {
-          grantLevel: grant.level,
-          deferOwnedSkillExpertiseChoices: deferLaterOwnedSkillExpertiseChoices,
-          supportProfile,
-        },
-      ),
+      ...discoverClassFeatureGrantHoles(grant.unitId, draft, unitLibrary, {
+        levels: classFeatureOccurrenceLevels(
+          featureGrants,
+          grant,
+          classLevel,
+          unitLibrary,
+        ),
+        grantLevel: grant.level,
+        deferOwnedSkillExpertiseChoices: deferLaterOwnedSkillExpertiseChoices,
+        supportProfile,
+      }),
     );
 
     if (
@@ -819,6 +840,56 @@ function discoverClassFeatureGrantHolesInLevelOrder(
   }
 
   return holes;
+}
+
+type ClassFeatureOccurrenceLevels = {
+  readonly classLevel: number;
+  readonly classLevelBeforeRepeatingExpertiseGrant?: number;
+};
+
+/** A class may grant one Expertise feature at several levels (Bard 2 and 9). */
+export function classFeatureOccurrenceLevels(
+  featureGrants: ReadableClassCreationFacts["featureGrants"],
+  grant: ReadableClassCreationFacts["featureGrants"][number],
+  classLevel: number,
+  unitLibrary: UnitCatalog,
+): ClassFeatureOccurrenceLevels {
+  if (!classFeatureHasOwnedSkillExpertiseChoice(grant.unitId, unitLibrary))
+    return { classLevel };
+  const levels = featureGrants
+    .filter((other) => other.unitId === grant.unitId)
+    .map((other) => other.level);
+  const later = levels.filter(
+    (level) => level > grant.level && level <= classLevel,
+  );
+  return {
+    classLevel: later.length === 0 ? classLevel : Math.min(...later) - 1,
+    ...(levels.some((level) => level < grant.level)
+      ? { classLevelBeforeRepeatingExpertiseGrant: grant.level - 1 }
+      : {}),
+  };
+}
+
+export function isClassFeatureProficiencySelectionForGrant(
+  selection: CharacterChoiceSelection,
+  featureUnitId: UnitRecord["id"],
+  grantLevel: number | undefined,
+  unitLibrary: UnitCatalog,
+): boolean {
+  if (
+    selection.kind !== "unitChoice" ||
+    selection.source.unitId !== featureUnitId ||
+    selection.source.choiceKey !== CLASS_FEATURE_PROFICIENCY_CHOICE_KEY
+  )
+    return false;
+  const acquiredAtLevel = projectClassFeatureFacts(
+    unitLibrary,
+    featureUnitId,
+  )?.acquiredAtLevel;
+  return (
+    (selection.source.grantLevel ?? acquiredAtLevel) ===
+    (grantLevel ?? acquiredAtLevel)
+  );
 }
 
 function classFeatureHasOwnedSkillExpertiseChoice(
@@ -2065,24 +2136,30 @@ function sameMultiset<T>(
 
 export function discoverClassFeatureGrantHoles(
   featureUnitId: UnitRecord["id"],
-  classLevel: number,
   draft: CreationSelectionsInput,
   unitLibrary: UnitCatalog,
   input: {
+    readonly levels: ClassFeatureOccurrenceLevels;
     readonly deferOwnedSkillExpertiseChoices?: boolean;
     readonly grantLevel?: number;
     readonly supportProfile: CharacterCreationSupportProfile;
   },
 ): readonly CreationHole[] {
   return classFeatureGrantChoiceHoles(featureUnitId, unitLibrary, {
-    classLevel,
+    ...input.levels,
     ...(input.grantLevel === undefined ? {} : { grantLevel: input.grantLevel }),
     deferOwnedSkillExpertiseChoices:
       input.deferOwnedSkillExpertiseChoices ?? false,
-    ownedSkillExpertise: draftOwnedSkillExpertise(
-      draft,
-      featureUnitId,
+    ownedSkillExpertise: skillExpertiseFromChoiceSelections(
+      draft.selections.choices,
       unitLibrary,
+      (selection) =>
+        isClassFeatureProficiencySelectionForGrant(
+          selection,
+          featureUnitId,
+          input.grantLevel,
+          unitLibrary,
+        ),
     ),
     ownedSkillProficiencies: draftOwnedSkillProficiencies(
       draft,
@@ -2896,21 +2973,6 @@ export function eligibleExpertiseSkills(
         uniqueOwnedSkills.filter((skill) => listed.skills.includes(skill)),
     ),
     Match.exhaustive,
-  );
-}
-
-function draftOwnedSkillExpertise(
-  draft: CreationSelectionsInput,
-  expertiseChoiceSourceUnitId: UnitRecord["id"],
-  unitLibrary: UnitCatalog,
-): readonly Skill[] {
-  return skillExpertiseFromChoiceSelections(
-    draft.selections.choices,
-    unitLibrary,
-    (selection) =>
-      selection.kind === "unitChoice" &&
-      selection.source.unitId === expertiseChoiceSourceUnitId &&
-      selection.source.choiceKey === CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
   );
 }
 

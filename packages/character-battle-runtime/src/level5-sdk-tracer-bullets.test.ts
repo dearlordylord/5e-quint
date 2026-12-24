@@ -93,6 +93,7 @@ import type {
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
 import { describe, expect, test } from "vitest";
 
+import { mixedClassBuild } from "../../character-creation-runtime/src/two-caster-build.test-support.ts";
 import {
   attackRollFill,
   attackSubject,
@@ -518,6 +519,45 @@ describe("level 5 SDK tracer bullets", () => {
       attackName: "Longsword",
     });
   });
+
+  // SRD 5.2.1 character-creation.md "Multiclassing" > "Extra Attack".
+  test.each([fighterExtraAttackUnitId, paladinExtraAttackUnitId])(
+    "a created Fighter 5 / Paladin 5 has %s and still opens exactly one added attack slot",
+    (sourceUnitId) => {
+      const build = mixedClassBuild([
+        ["fighter", 5],
+        ["paladin", 5],
+      ]);
+      const daggerUnitId = authoredUnitId("weapon_dagger");
+      const loadout = requireSuccess(
+        setCharacterSheetEquipmentLoadout({
+          build,
+          patch: {
+            weapon: {
+              itemId: characterEquipmentItemId({
+                slot: "main",
+                unitId: requireSuccess(
+                  characterEquipmentItemUnitId(daggerUnitId),
+                ),
+              }),
+              grip: "one_handed",
+            },
+          },
+          unitLibrary,
+        }),
+      );
+      assertLevelFiveExtraAttackHandoff({
+        actorId: legalExtraAttackFighterId,
+        battleIdText: "battle:l5-tracer-extra-attack-fighter-paladin",
+        characterIdText: "character:l5-tracer-extra-attack-fighter-paladin",
+        classUnitId: authoredUnitId("class_fighter"),
+        build: { ...build, equipment: { ...build.equipment, loadout } },
+        sourceUnitId: authoredUnitId(sourceUnitId),
+        weaponUnitId: daggerUnitId,
+        attackName: "Dagger",
+      });
+    },
+  );
 
   test.each([
     { scope: "creation", fighterLevel: 4, barbarianLevel: 0, attacks: 1 },

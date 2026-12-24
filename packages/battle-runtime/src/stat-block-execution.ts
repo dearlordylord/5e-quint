@@ -722,6 +722,7 @@ function startingHeads(
     damageTakenThisTurn: NonNegativeInteger(0),
     growthPrevented: false,
     opportunityAttackReactionsSpent: NonNegativeInteger(0),
+    headsAtMultiattack: NonNegativeInteger(0),
   };
 }
 

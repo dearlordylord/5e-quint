@@ -351,7 +351,7 @@ function discoverBattleActCandidatesInternal(
   return state.interruptStack.length > 0 ||
     state.subjectResolutionPhase.kind === "subjectContinuation"
     ? acts
-    : actsWithOwedDestructionRolls(state, actorId, acts);
+    : actsWithOwedDestructionRolls(state, acts);
 }
 
 /** The act of a current frame that resolves on its own, resuming no procedure. */

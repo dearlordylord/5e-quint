@@ -1,16 +1,22 @@
 import {
   battleActSpellPresentation,
+  battleTablePositionId,
   combatantId,
   discoverBattleActs,
   type AvailableBattleAct,
+  type BattleFill,
   type BattleHole,
   type BattleRuntimeCommand,
   type BattleRuntimeSession,
+  type CombatantId,
 } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { unitId } from "@dnd/shared/game-facts";
 import { OwnedItemInstanceIdSchema, resourceCount } from "@dnd/shared/types";
+import { spellTargetListFill } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
+import { settle } from "./potion-sdk.test-support.ts";
 import {
+  areaSavingThrowOutcomeFill,
   battleSessionFromSheets,
   characterSheet,
   damageRollFillWithGroups,
@@ -18,11 +24,13 @@ import {
   levelFiveWizardBuild,
   requireCharacterCombatant,
   requireHoleFromList,
+  savingThrowOutcomeFill,
   type FixtureBuild,
 } from "./sdk-integration.test-support.ts";
 
 export const holderId = combatantId("wand-holder");
 export const enemyId = combatantId("wand-enemy");
+export const allyId = combatantId("wand-ally");
 const instanceId = OwnedItemInstanceIdSchema.make("wand:held");
 export const heldItem = { kind: "itemInstance", instanceId } as const;
 
@@ -58,11 +66,15 @@ function holding(
   };
 }
 
-/** The holder of a charged item, and an enemy whose turn comes next. */
+/**
+ * The holder of a charged item, and an enemy whose turn comes next. An ally's
+ * turn comes before both.
+ */
 export function chargedItemBattle(
   holder: FixtureBuild,
   held: Holding,
   {
+    ally,
     enemy = nonCaster(),
     enemyHp,
     enemyConditions,
@@ -70,9 +82,10 @@ export function chargedItemBattle(
   }: Partial<
     Pick<
       Parameters<typeof characterSheet>[0],
-      "currentHp" | "druidWildShapeKnownFormStatBlockIds"
+      "currentHp" | "druidWildShapeKnownFormStatBlockIds" | "unitLibrary"
     >
   > & {
+    readonly ally?: FixtureBuild;
     readonly enemy?: FixtureBuild;
     readonly enemyHp?: number;
     readonly enemyConditions?: CharacterSheet["conditions"];
@@ -95,6 +108,16 @@ export function chargedItemBattle(
   const session = battleSessionFromSheets({
     battleIdText: "battle:charged-wand",
     characters: [
+      ...(ally === undefined
+        ? []
+        : [
+            characterSheet({
+              characterIdText: "character:wand-ally",
+              combatantId: allyId,
+              build: ally,
+              initiative: 30,
+            }),
+          ]),
       opening,
       enemyConditions === undefined
         ? other
@@ -142,6 +165,67 @@ export const roll =
   (...groups: readonly (readonly number[])[]) =>
   (holes: readonly BattleHole[]) =>
     damageRollFillWithGroups(requireHoleFromList(holes, "rolledDice"), groups);
+
+type Answer = Parameters<typeof settle>[2][number];
+
+export const outcome = (succeeded: boolean) => ({
+  targetId: enemyId,
+  succeeded,
+  withoutRoll: true as const,
+});
+
+export const fails: Answer = (holes) =>
+  savingThrowOutcomeFill(requireHoleFromList(holes, "savingThrowOutcome"), [
+    outcome(false),
+  ]);
+
+export const failsInConeOf =
+  (casterId: CombatantId): Answer =>
+  (holes) =>
+    areaSavingThrowOutcomeFill(
+      requireHoleFromList(holes, "savingThrowOutcome"),
+      casterId,
+      [outcome(false)],
+    );
+
+/** Where one of the frightened Fighter's weapon and Shield lands. */
+export const drops: Answer = (holes) => ({
+  kind: "compelledDropPosition",
+  holeId: requireHoleFromList(holes, "compelledDropPosition").holeId,
+  value: { positionId: battleTablePositionId("wand:enemy-space") },
+});
+
+export const targetsEnemy =
+  (spellId: string, casterId = holderId): Answer =>
+  (holes) =>
+    spellTargetListFill(
+      requireHoleFromList(holes, "spellTargetList"),
+      casterId,
+      spellId,
+      [enemyId],
+    );
+
+export function orders(
+  value: Extract<
+    BattleFill,
+    { readonly kind: "compelledBehaviorOptionChoice" }
+  >["value"],
+): Answer {
+  return (holes) => ({
+    kind: "compelledBehaviorOptionChoice",
+    holeId: requireHoleFromList(holes, "compelledBehaviorOptionChoice").holeId,
+    value,
+  });
+}
+
+export function endTurn(
+  session: BattleRuntimeSession,
+  ...answers: readonly Answer[]
+): BattleRuntimeSession {
+  const act = runtimeCommandAct(session, "endTurn");
+  if (act === undefined) throw new Error("Expected the turn to end.");
+  return settle(session, act.subject, answers);
+}
 
 export function runtimeCommandAct(
   session: BattleRuntimeSession,

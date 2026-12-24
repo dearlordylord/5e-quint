@@ -2109,7 +2109,7 @@ describe("battle runtime: Sleep", () => {
     for (const [outcomes, message] of [
       [
         [],
-        "hit-point-budget condition Saving Throw outcomes must cover every selected target that is not an automatic success.",
+        "hit-point-budget condition Saving Throw outcomes must cover every selected target except those that do not sleep or have Exhaustion Immunity.",
       ],
       [
         [outcome, outcome],

@@ -19,7 +19,10 @@ import {
   strengthOrDexteritySavingThrowChoices,
 } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
-import type { BattleState } from "./battle-state-execution.ts";
+import type {
+  BattleSavingThrowOutcome,
+  BattleState,
+} from "./battle-state-execution.ts";
 import {
   applyCondition,
   battleId,
@@ -156,8 +159,14 @@ describe("Greater Magic Resistance on saving throws", () => {
         classLevels: [{ className: "wizard", level: 3 }],
         spellcasting: wizardSpellcasting({
           cantrips: [spellRecord("acid_splash")],
-          preparedSpells: [spellRecord("blindness_deafness")],
-          spellSlots: [{ spellLevel: 2, count: 1 }],
+          preparedSpells: [
+            spellRecord("blindness_deafness"),
+            spellRecord("sleep"),
+          ],
+          spellSlots: [
+            { spellLevel: 1, count: 1 },
+            { spellLevel: 2, count: 1 },
+          ],
         }),
       }),
       statBlockCreatureInit({
@@ -226,6 +235,58 @@ describe("Greater Magic Resistance on saving throws", () => {
         withoutRoll: true,
       }).result?.tag,
     ).toBe("needsHoles");
+  });
+
+  test("Sleep takes the same outcomes from it as any other spell", () => {
+    const subject = magicSubject("sleep");
+    const sleep = (outcome: BattleSavingThrowOutcome) => {
+      const { holeId } = requireHole(
+        resolveBattleSubject({ session: base, subject, fills: [] }),
+        "savingThrowOutcome",
+      );
+      return resolveBattleSubject({
+        session: base,
+        subject,
+        fills: [
+          {
+            kind: "savingThrowOutcome",
+            holeId,
+            value: {
+              area: {
+                originAnchorId: wizardId,
+                affectedTargetIds: [goblinId],
+              },
+              outcomes: [outcome],
+            },
+          },
+        ],
+      });
+    };
+    const isIncapacitated = (result: ReturnType<typeof sleep>) => {
+      const { state } = requireResolved(result);
+      return combatantConditions(state, requireCombatant(state, goblinId))
+        .directIncapacitated;
+    };
+    expect(
+      isIncapacitated(
+        sleep({ targetId: goblinId, succeeded: true, withoutRoll: true }),
+      ),
+    ).toBe(false);
+    expect(
+      isIncapacitated(
+        sleep({ targetId: goblinId, succeeded: false, withoutRoll: true }),
+      ),
+    ).toBe(true);
+    expect(
+      sleep({
+        targetId: goblinId,
+        succeeded: false,
+        d20TestRoll: { tag: "single", naturalD20: DieRollResult(3) },
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: `${goblinId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
+    });
   });
 
   test("it succeeds where a condition would fail the save", () => {

@@ -412,15 +412,22 @@ function modifierWithPrintedModifiers(
     : printed.statBlock + increase;
 }
 
+// What the traits of a creature's own Stat Block, or of its form's, give.
+function statBlockTraitFacts(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState,
+) {
+  return combatant.origin.kind === "statBlock"
+    ? combatant.origin.mechanics
+    : activeDruidWildShapeForm(state, combatant)?.statBlock;
+}
+
 /** The saving throw Advantage the traits of its own or its form's Stat Block give. */
 export function combatantStatBlockSavingThrowRollModes(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): BattleStatBlockCombatantMechanics["savingThrowRollModes"] {
-  return combatant.origin.kind === "statBlock"
-    ? combatant.origin.mechanics.savingThrowRollModes
-    : (activeDruidWildShapeForm(state, combatant)?.statBlock
-        .savingThrowRollModes ?? []);
+  return statBlockTraitFacts(state, combatant)?.savingThrowRollModes ?? [];
 }
 
 /** The attack roll modes the traits of its own or its form's Stat Block give. */
@@ -428,10 +435,7 @@ export function combatantStatBlockStateAttackRollModes(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): BattleStatBlockCombatantMechanics["stateAttackRollModes"] {
-  return combatant.origin.kind === "statBlock"
-    ? combatant.origin.mechanics.stateAttackRollModes
-    : (activeDruidWildShapeForm(state, combatant)?.statBlock
-        .stateAttackRollModes ?? []);
+  return statBlockTraitFacts(state, combatant)?.stateAttackRollModes ?? [];
 }
 
 /** The ability check roll modes its own or its form's Stat Block gives. */
@@ -439,10 +443,7 @@ export function combatantStatBlockAbilityCheckRollModes(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): BattleStatBlockCombatantMechanics["abilityCheckRollModes"] {
-  return combatant.origin.kind === "statBlock"
-    ? combatant.origin.mechanics.abilityCheckRollModes
-    : (activeDruidWildShapeForm(state, combatant)?.statBlock
-        .abilityCheckRollModes ?? []);
+  return statBlockTraitFacts(state, combatant)?.abilityCheckRollModes ?? [];
 }
 
 /** The movement its own or its form's traits keep from provoking Opportunity Attacks. */
@@ -450,10 +451,7 @@ export function combatantStatBlockUnprovokingMovements(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): BattleStatBlockCombatantMechanics["unprovokingMovements"] {
-  return combatant.origin.kind === "statBlock"
-    ? combatant.origin.mechanics.unprovokingMovements
-    : (activeDruidWildShapeForm(state, combatant)?.statBlock
-        .unprovokingMovements ?? []);
+  return statBlockTraitFacts(state, combatant)?.unprovokingMovements ?? [];
 }
 
 export function removeEndedDruidWildShapeEffects(

@@ -49,7 +49,6 @@ import {
 } from "./index.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import {
-  spellAccessFreeCastSpellInvocationRef,
   spellSlotInvocationRef,
   type BattleInterruptSubject,
 } from "./battle-subjects.ts";
@@ -59,6 +58,7 @@ import {
   battleFrontierInterruptDecisionForState,
   characterSpellInvocationRefForProcedureRefForTest,
   requireCharacterSpellProcedureRefForTest,
+  spellAccessFreeCastRefForTest,
 } from "./battle-runtime.test-support.ts";
 
 const unitCatalogResult = buildUnitCatalog({
@@ -165,10 +165,10 @@ describe("Feather Fall Reaction spell", () => {
       throw new Error("Expected Feather Fall free-cast resource state.");
     }
     const resourcePoolRef = freeCastResource.resourcePoolRef;
-    const invocationRef = spellAccessFreeCastSpellInvocationRef(
+    const invocationRef = spellAccessFreeCastRefForTest(
+      session,
+      casterId,
       featherFallUnitId,
-      resourcePoolRef,
-      "fallingCreatureMitigationReaction",
     );
     const awaitingReaction = openFeatherFallWindow(
       session,

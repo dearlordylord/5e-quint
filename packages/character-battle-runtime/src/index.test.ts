@@ -1481,6 +1481,120 @@ describe("Character Sheet battle handoff", () => {
     ).toBe(false);
   });
 
+  test("retains spent Second Wind through settlement, restore and the next Battle", () => {
+    const actorId = combatantId("second-wind-fighter");
+    const sheet = expectSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:second-wind-fighter"),
+        build: buildFor("fighter", 3),
+        currentHp: Hp(10),
+        tempHp: Hp(0),
+        unitLibrary,
+      }),
+    );
+    const enter = (input: {
+      readonly sheet: CharacterSheet<FixtureHistory>;
+      readonly battleId: ReturnType<typeof battleId>;
+    }) =>
+      expectSuccess(
+        startBattle({
+          battleId: input.battleId,
+          combatants: [
+            expectSuccess(
+              characterSheetBattleInit({
+                sheet: input.sheet,
+                unitLibrary,
+                statBlockCatalog,
+                combatantId: actorId,
+                displayName: "Fighter",
+                initiative: initiativeScore(20),
+                ammunitionStocks: [],
+              }),
+            ),
+          ],
+        }),
+      );
+    const secondWindUsesRemaining = (session: ReturnType<typeof enter>) => {
+      const ownership = session.context.characters
+        .get(actorId)
+        ?.resourceOwnership.find(
+          (resource) => resource.unit.id === "fighter_second_wind",
+        );
+      const fighter = session.state.combatants.get(actorId);
+      if (ownership === undefined || fighter?.origin.kind !== "character") {
+        throw new Error("Expected Second Wind resource.");
+      }
+      return fighter.origin.resources.find(
+        (resource) => resource.resourcePoolRef === ownership.resourcePoolRef,
+      )?.usesRemaining;
+    };
+    const session = enter({
+      sheet,
+      battleId: battleId("battle:second-wind-first"),
+    });
+    expect(secondWindUsesRemaining(session)).toBe(2);
+    const act = discoverBattleActs(session).find(
+      (candidate) =>
+        candidate.subject.tag === "unitFeature" &&
+        battleActUnitPresentation(candidate)?.unitId === "fighter_second_wind",
+    );
+    if (act?.subject.tag !== "unitFeature")
+      throw new Error("Expected Second Wind act.");
+    const hole = requireHole(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [],
+      }),
+      "rolledDice",
+    );
+    const healed = requireResolvedBattleSubject(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [rolledDiceFill(hole, 4)],
+      }),
+    );
+    const settled = expectSuccess(
+      settleCharacterSheetFromBattle({
+        sheet,
+        battleSession: battleRuntimeSessionForTest({
+          state: healed.state,
+          context: session.context,
+        }),
+        combatantId: actorId,
+        unitLibrary,
+        statBlockCatalog,
+      }),
+    );
+    expect(settled.resourceExpenditures).toContainEqual({
+      tag: "useCountResource",
+      unitId: "fighter_second_wind",
+      expended: 1,
+    });
+    const restored = expectSuccess(
+      parseCharacterSheet(
+        JSON.parse(
+          JSON.stringify(
+            expectSuccess(
+              retainCharacterSheet({ sheet: settled, unitLibrary }),
+            ),
+          ),
+        ),
+        unitLibrary,
+        statBlockCatalog,
+      ),
+    );
+    expect(
+      secondWindUsesRemaining(
+        enter({
+          sheet: restored,
+          battleId: battleId("battle:second-wind-next"),
+        }),
+      ),
+    ).toBe(1);
+  });
+
   test.each([
     {
       name: "Circle of the Land selection and Wild Shape forms",

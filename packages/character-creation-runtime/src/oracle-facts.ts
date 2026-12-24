@@ -703,6 +703,7 @@ const CreationFinalizationUnsupportedCauseFactSchema = Schema.Union([
   Schema.Struct({ tag: Schema.Literal("duplicateMagicInitiateSpellList") }),
   Schema.Struct({ tag: Schema.Literal("missingSpellcastingFacts") }),
   Schema.Struct({ tag: Schema.Literal("preparedSpellSelectionMismatch") }),
+  Schema.Struct({ tag: Schema.Literal("preparedSpellListExpansionExceeded") }),
   Schema.Struct({ tag: Schema.Literal("duplicateWizardSpellbookSelection") }),
   Schema.Struct({ tag: Schema.Literal("unsupportedEquipmentSelection") }),
 ]);
@@ -2079,6 +2080,10 @@ function creationFinalizationUnsupportedCauseFact(
       return { tag };
     }),
     byTag("preparedSpellSelectionMismatch", ({ tag, ...unprojected }) => {
+      noUnprojectedFields(unprojected);
+      return { tag };
+    }),
+    byTag("preparedSpellListExpansionExceeded", ({ tag, ...unprojected }) => {
       noUnprojectedFields(unprojected);
       return { tag };
     }),

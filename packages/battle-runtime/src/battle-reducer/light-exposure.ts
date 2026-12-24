@@ -1,8 +1,8 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ROLL_MODE_COLLECTOR BATTLE.ABILITY_CHECK.ROLL_MODE_COLLECTOR BATTLE.SAVING_THROW.MODIFIER_COLLECTOR
 //
 // Whether a creature is in a light that one of its Stat Block traits names.
-// The battle has no positions and no light sources, so the table reports it
-// (ASSUMPTIONS A148).
+// The battle stores the lights its effects shed, but not where creatures stand
+// or what else lights the place, so the table reports it (ASSUMPTIONS A148).
 // RAW: .references/srd-5.2.1/monsters-A-Z.md, "Kobold Warrior", Sunlight
 // Sensitivity ("While in sunlight, the kobold has Disadvantage on ability
 // checks and attack rolls"), "Shadow", Sunlight Weakness ("While in sunlight,

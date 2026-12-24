@@ -8,14 +8,12 @@ import assert from "node:assert/strict";
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { declineAttackDamageUsesAsync } from "./attack-damage-uses.ts";
 import {
-  CHARACTER_CREATION_SUPPORT_PROFILE,
   PHASE1_WEAPON_FLAIL_UNIT_ID,
   PHASE1_WEAPON_LONGSWORD_UNIT_ID,
   PHASE1_WEAPON_QUARTERSTAFF_UNIT_ID,
   PHASE1_WEAPON_SPEAR_UNIT_ID,
   characterClassLevel,
   characterDraftId,
-  type CharacterCreationSupportProfile,
 } from "@dnd/character-creation-runtime";
 import { Schema } from "effect";
 import { ELAPSED_TIME_TICKS_PER_HOUR } from "@dnd/shared/elapsed-time";
@@ -53,7 +51,7 @@ const CatalogUnitDetailProtocolSchema = Schema.Struct({
   unitRecordJson: Schema.String,
 });
 
-function testCharacterId(draftId: string) {
+export function testCharacterId(draftId: string) {
   return characterIdFromDraftId(characterDraftId(draftId));
 }
 
@@ -178,28 +176,17 @@ const levelTenFighterChampionDraftId =
 const levelTenFighterChampionBattleId =
   "battle:stdio-level-ten-fighter-champion";
 const levelTenFighterChampionCombatantId = "fighter-level-10";
-const levelTenFighterClassPath = sameClassPath("class_fighter", 10);
-const levelTenClassLevelFrontiers =
-  CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.classLevelFrontiers.map(
-    (frontier) =>
-      frontier.classUnitId === unitId("class_fighter")
-        ? { ...frontier, throughClassLevel: characterClassLevel(10) }
-        : frontier,
-  );
-export const LEVEL_TEN_FIGHTER_CHARACTER_CREATION_SUPPORT_PROFILE = {
-  ...CHARACTER_CREATION_SUPPORT_PROFILE,
-  progressionCapabilities: {
-    ...CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities,
-    classLevelFrontiers: levelTenClassLevelFrontiers,
-  },
-} satisfies CharacterCreationSupportProfile;
-const levelTenFighterWeaponMasteries = [
+export const levelTenFighterWeaponMasteries = [
   PHASE1_WEAPON_LONGSWORD_UNIT_ID,
   PHASE1_WEAPON_SPEAR_UNIT_ID,
   PHASE1_WEAPON_FLAIL_UNIT_ID,
   unitId("weapon_greataxe"),
   PHASE1_WEAPON_QUARTERSTAFF_UNIT_ID,
 ] as const;
+// Weapon Mastery grows from four to five weapons at Fighter level 10.
+export const levelEightFighterWeaponMasteries =
+  levelTenFighterWeaponMasteries.slice(0, 4);
+type FighterChampionLevel = 8 | 9 | 10;
 
 const agentConversationScenarios = [
   {
@@ -348,12 +335,12 @@ const agentConversationScenarios = [
     userSays:
       "Create an Orc Soldier Fighter 10 Champion, show the sheet, then start battle.",
     agentReads:
-      "The Level 10 scenario fixture admits Fighter 10 through the same MCP creation tools, then create/discover/fill/finalize returns draft revisions, the Fighter 10 progression option, five Weapon Mastery choices, subclass selection, Ability Score Improvement choices, equipment, loadout, and the finalized Character Sheet id.",
+      "The ordinary MCP server admits Fighter 10, and create/discover/fill/finalize returns draft revisions, the Fighter 10 progression option, five Weapon Mastery choices, subclass selection, Ability Score Improvement choices, equipment, loadout, and the finalized Character Sheet id.",
     agentDecision:
       "It fills only returned Level 10 hole ids and option ids, verifies the Character Sheet exposes Fighter 10 state and selected Champion/ASI facts, starts battle from the returned character id, and discovers the returned battle acts.",
     executableCoverage: "verifyLevelTenFighterChampionBattleHandoff",
     insufficiency:
-      "MCP can hand off the Level 10 sheet to battle, but Fighter Heroic Warrior is a passive turn-start runtime behavior and has no returned MCP battle act or hole yet; runtime behavior remains owned by the battle lane.",
+      "The Level 10 handoff stops at discovering acts. Heroic Warrior arrives as a turn-start hole on the returned Start Turn act; the Fighter Champion level-progression scenario resolves it.",
   },
   {
     id: "select-monsters",
@@ -2785,6 +2772,30 @@ export async function verifyLevelNineRangerExpertiseBattleHandoff(
   );
 }
 
+export async function verifyLevelTenWizardCreationAvailability(client: Client) {
+  const draftId = "draft:level-ten-wizard-availability";
+  const created = await callTool(client, "create_character_draft", { draftId });
+  const applied = await callTool(client, "apply_character_creation_choices", {
+    draftId,
+    expectedRevision: returnedDraftRevision(created),
+    fills: [
+      progressionFillFromReturnedHole(
+        created,
+        sameClassPath("class_wizard", 10),
+      ),
+    ],
+  });
+  assert.equal(get(applied, "result.tag"), "accepted", JSON.stringify(applied));
+  const holes = await callTool(client, "get_character_creation_choices", {
+    draftId,
+  });
+  assert.ok(
+    holeIds(holes).includes(
+      unitHoleId("class_wizard", "wizard_spellbook_choices"),
+    ),
+  );
+}
+
 export async function verifyLevelTenFighterChampionSheetScenario(
   client: Client,
 ) {
@@ -2805,9 +2816,10 @@ export async function verifyLevelTenFighterChampionSheetScenario(
     ),
   );
 
-  const finalizedFighter = await createAndFinalizeOrcFighterTenChampion(
+  const finalizedFighter = await createAndFinalizeOrcFighterChampion(
     client,
     levelTenFighterChampionDraftId,
+    10,
   );
   assert.equal(get(finalizedFighter, "finalization.tag"), "ready");
   assert.equal(
@@ -2839,9 +2851,10 @@ export async function verifyLevelTenFighterChampionSheetScenario(
 export async function verifyLevelTenFighterChampionBattleHandoff(
   client: Client,
 ) {
-  const finalizedFighter = await createAndFinalizeOrcFighterTenChampion(
+  const finalizedFighter = await createAndFinalizeOrcFighterChampion(
     client,
     levelTenFighterChampionDraftId,
+    10,
   );
   assert.equal(get(finalizedFighter, "finalization.tag"), "ready");
   const returnedCharacterIds = stringArrayAt(
@@ -3377,7 +3390,7 @@ async function createAndFinalizeElfWizardFour(client: Client, draftId: string) {
   });
 }
 
-async function createAndFinalizeElfWizardFive(
+export async function createAndFinalizeElfWizardFive(
   client: Client,
   draftId: string,
   secondThirdLevelSpell:
@@ -3679,18 +3692,17 @@ export async function createAndFinalizeOrcRangerNineWithExpertise(
   assert.fail("Ranger 9 creation still has holes after iterative fills.");
 }
 
-async function createAndFinalizeOrcFighterTenChampion(
+export async function createAndFinalizeOrcFighterChampion(
   client: Client,
   draftId: string,
+  level: FighterChampionLevel,
 ) {
+  const preferences = fighterChampionCreationPreferences(level);
   const created = await callTool(client, "create_character_draft", { draftId });
   let current = await callTool(client, "apply_character_creation_choices", {
     draftId,
     expectedRevision: returnedDraftRevision(created),
-    fills: creationFillsForReturnedHoles(
-      created,
-      fighterTenCreationPreferences,
-    ),
+    fills: creationFillsForReturnedHoles(created, preferences),
   });
   assert.equal(get(current, "result.tag"), "accepted");
 
@@ -3704,10 +3716,7 @@ async function createAndFinalizeOrcFighterTenChampion(
     current = await callTool(client, "apply_character_creation_choices", {
       draftId,
       expectedRevision: returnedDraftRevision(holes),
-      fills: creationFillsForReturnedHoles(
-        holes,
-        fighterTenCreationPreferences,
-      ),
+      fills: creationFillsForReturnedHoles(holes, preferences),
     });
     assert.equal(
       get(current, "result.tag"),
@@ -3716,7 +3725,9 @@ async function createAndFinalizeOrcFighterTenChampion(
     );
   }
 
-  assert.fail("Fighter 10 creation still has holes after iterative fills.");
+  assert.fail(
+    `Fighter ${level} creation still has holes after iterative fills.`,
+  );
 }
 
 async function createAndFinalizeElfSoldierWizardWithAsi(
@@ -4013,8 +4024,10 @@ const rangerNineCreationPreferences: CreationPreferences = {
   optionIdsForReturnedHole: rangerNinePreferredOptionIds,
 };
 
-const fighterTenCreationPreferences: CreationPreferences = {
-  classPath: levelTenFighterClassPath,
+const fighterChampionCreationPreferences = (
+  level: FighterChampionLevel,
+): CreationPreferences => ({
+  classPath: sameClassPath("class_fighter", level),
   abilityScores: {
     str: 15,
     dex: 14,
@@ -4023,9 +4036,10 @@ const fighterTenCreationPreferences: CreationPreferences = {
     wis: 10,
     cha: 12,
   },
-  unsupportedHoleMessage: "Unsupported Fighter 10 creation hole kind",
-  optionIdsForReturnedHole: fighterTenPreferredOptionIds,
-};
+  unsupportedHoleMessage: `Unsupported Fighter ${level} creation hole kind`,
+  optionIdsForReturnedHole: (holeId) =>
+    fighterChampionPreferredOptionIds(holeId, level),
+});
 
 function creationFillsForReturnedHoles(
   payload: JsonObject,
@@ -4152,8 +4166,9 @@ function rangerNinePreferredOptionIds(
   return choices[holeId];
 }
 
-function fighterTenPreferredOptionIds(
+function fighterChampionPreferredOptionIds(
   holeId: string,
+  level: FighterChampionLevel,
 ): readonly string[] | undefined {
   const choices: Readonly<Record<string, readonly string[]>> = {
     "cc:draft:draft.background": ["background_soldier"],
@@ -4192,7 +4207,9 @@ function fighterTenPreferredOptionIds(
       characterClassLevel(8),
     )]: ["ability_score:int:+2:max20"],
     [unitHoleId("fighter_weapon_mastery", "weapon_mastery_options")]:
-      levelTenFighterWeaponMasteries,
+      level === 10
+        ? levelTenFighterWeaponMasteries
+        : levelEightFighterWeaponMasteries,
     [unitHoleId("class_fighter", "class_subclass_choice")]: [
       "subclass_fighter_champion",
     ],
@@ -4297,7 +4314,7 @@ async function fillBaseCharacter(
   });
 }
 
-async function callTool(client: Client, name: string, args: JsonObject) {
+export async function callTool(client: Client, name: string, args: JsonObject) {
   const routedArgs = await acceptancePlaySessionRoutedArgs(client, name, args);
   const result = await client.callTool({
     name,
@@ -4314,7 +4331,11 @@ async function callTool(client: Client, name: string, args: JsonObject) {
   return operationPayload(parseToolPayload(result, name), name);
 }
 
-async function expectToolError(client: Client, name: string, args: JsonObject) {
+export async function expectToolError(
+  client: Client,
+  name: string,
+  args: JsonObject,
+) {
   const routedArgs = await acceptancePlaySessionRoutedArgs(client, name, args);
   const result = await client.callTool({
     name,
@@ -4340,7 +4361,7 @@ export async function acceptancePlaySessionRoutedArgs(
   };
 }
 
-function playSessionId(client: Client): Promise<string> {
+export function playSessionId(client: Client): Promise<string> {
   return playSessionAccess(client).then(({ playSessionId }) => playSessionId);
 }
 
@@ -4861,7 +4882,7 @@ function combatantHp(payload: JsonObject, combatantId: string) {
   return combatant.hp;
 }
 
-function battleCombatant(payload: JsonObject, combatantId: string) {
+export function battleCombatant(payload: JsonObject, combatantId: string) {
   const combatants = jsonObjectArrayAt(
     payload,
     "envelope.checkpoint.combatants",
@@ -4886,7 +4907,7 @@ function declineAttackDamageUses(
   );
 }
 
-function resultHole(payload: JsonObject, kind: string) {
+export function resultHole(payload: JsonObject, kind: string) {
   const holes = get(payload, "envelope.frontier.holes") as
     | ReadonlyArray<{ readonly kind: string; readonly holeId: string }>
     | undefined;
@@ -4924,7 +4945,7 @@ function wizardSpellSlotsFor(payload: JsonObject, combatantId: string) {
   return wizard.origin.spellcasting?.spellSlots;
 }
 
-function battleActByLabel(payload: JsonObject, label: string) {
+export function battleActByLabel(payload: JsonObject, label: string) {
   return (
     get(payload, "envelope.frontier.acts") as ReadonlyArray<{
       readonly label: string;
@@ -4934,7 +4955,7 @@ function battleActByLabel(payload: JsonObject, label: string) {
   ).find((act) => act.label === label);
 }
 
-function singleInitialHoleOfKind(
+export function singleInitialHoleOfKind(
   act: { readonly initialHoles: readonly JsonObject[] },
   kind: string,
 ) {
@@ -5090,7 +5111,7 @@ function proficiencyChoiceSkills(
   });
 }
 
-function get(value: unknown, path: string): unknown {
+export function get(value: unknown, path: string): unknown {
   return path.split(".").reduce<unknown>((current, key) => {
     if (current == null) return undefined;
     if (Array.isArray(current)) return current[Number(key)];
@@ -5108,7 +5129,7 @@ function stringArrayAt(payload: JsonObject, path: string) {
   return strings;
 }
 
-function jsonObjectArrayAt(payload: JsonObject, path: string) {
+export function jsonObjectArrayAt(payload: JsonObject, path: string) {
   const value = get(payload, path);
   assert.ok(Array.isArray(value), `${path} must be an array`);
   const objects: JsonObject[] = [];
@@ -5119,7 +5140,7 @@ function jsonObjectArrayAt(payload: JsonObject, path: string) {
   return objects;
 }
 
-function isJsonObject(value: unknown): value is JsonObject {
+export function isJsonObject(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 

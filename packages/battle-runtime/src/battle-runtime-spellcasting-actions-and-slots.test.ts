@@ -196,32 +196,30 @@ describe("battle runtime: spellcasting actions and slots", () => {
               ? "spellAccessFreeCast"
               : "none",
       })),
-    ).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          source: expect.objectContaining({
-            tag: "classSpellcasting",
-            className: "wizard",
-            abilityModifier: 3,
-          }),
-          payment: "slot",
+    ).toEqual([
+      expect.objectContaining({
+        source: expect.objectContaining({
+          tag: "classSpellcasting",
+          className: "wizard",
+          abilityModifier: 3,
         }),
-        expect.objectContaining({
-          source: expect.objectContaining({
-            tag: "spellAccess",
-            abilityModifier: -1,
-          }),
-          payment: "slot",
+        payment: "slot",
+      }),
+      expect.objectContaining({
+        source: expect.objectContaining({
+          tag: "spellAccess",
+          abilityModifier: -1,
         }),
-        expect.objectContaining({
-          source: expect.objectContaining({
-            tag: "spellAccess",
-            abilityModifier: -1,
-          }),
-          payment: "spellAccessFreeCast",
+        payment: "slot",
+      }),
+      expect.objectContaining({
+        source: expect.objectContaining({
+          tag: "spellAccess",
+          abilityModifier: -1,
         }),
-      ]),
-    );
+        payment: "spellAccessFreeCast",
+      }),
+    ]);
     const featRefs = invocations.flatMap((invocation) =>
       invocation.spellRuleFacts.castingSource.tag === "spellAccess"
         ? [invocation.spellRuleFacts.castingSource.spellAccessRef]

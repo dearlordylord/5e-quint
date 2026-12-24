@@ -17,7 +17,7 @@ import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { Hp } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
-import { Schema } from "effect";
+import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { firstMeleeAttack } from "./attack-roll-spatial.test-support.ts";
 import { requiredInitiativeRollModeForCombatant } from "./battle-reducer/api-lifecycle.ts";
@@ -35,6 +35,10 @@ import {
 } from "./battle-reducer/saving-throw-modifier-collector.ts";
 import type { BattleTraitLight } from "./battle-action-options.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import {
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
+} from "./battle-runtime-transaction.ts";
 import {
   battleId,
   battleProcedureExecutionRefForTest,
@@ -438,6 +442,41 @@ describe("Aura of Authority", () => {
         Schema.encodeUnknownSync(BattleSnapshotSchema)(snapshot),
       ),
     ).toEqual(snapshot);
+  });
+
+  test("a battle with a synthetic creature that has the aura twice restores", () => {
+    const captain = creatureInit(
+      "stat_block_hobgoblin_captain",
+      creatureId,
+      20,
+    );
+    const aura = captain.statBlock.statBlock.traits?.find(
+      ({ name }) => name === "Aura of Authority",
+    );
+    if (aura === undefined) throw new Error("Expected the Captain's aura.");
+    const twice = startBattleSessionRight({
+      battleId: battleId("battle-two-equal-auras"),
+      combatants: [
+        {
+          ...captain,
+          statBlock: {
+            ...captain.statBlock,
+            statBlock: {
+              ...captain.statBlock.statBlock,
+              traits: [aura, aura],
+            },
+          },
+        },
+        characterSeed({ initiative: 10 }),
+      ],
+    });
+    expect(snapshotBattle(twice.state).emanationAuras).toHaveLength(2);
+    const saved = Result.getOrThrow(
+      retainBattleRuntimeContinuation(twice, null),
+    );
+    expect(
+      Result.getOrThrow(restoreBattleRuntimeContinuation(saved)).session.state,
+    ).toEqual(twice.state);
   });
 
   test("a creature in two Captains' auras keeps the Advantage while either lasts", () => {

@@ -2674,8 +2674,8 @@ describe("MCP server route", () => {
           ]),
           capabilities: {
             classLevelFrontiers: expect.arrayContaining([
-              { classUnitId: "class_fighter", throughClassLevel: 8 },
-              { classUnitId: "class_wizard", throughClassLevel: 9 },
+              { classUnitId: "class_fighter", throughClassLevel: 10 },
+              { classUnitId: "class_wizard", throughClassLevel: 10 },
             ]),
           },
         }),
@@ -9098,7 +9098,14 @@ describe("MCP server route", () => {
         hitDice: [
           { classUnitId: "class_fighter", dieSize: 10, total: 1, spent: 0 },
         ],
-        resources: [],
+        resources: [
+          {
+            tag: "useCountResource",
+            unitId: "fighter_second_wind",
+            count: 2,
+            expended: 0,
+          },
+        ],
       }),
     ]);
     expect(characterList.characters[0]).not.toHaveProperty("spellSlots");

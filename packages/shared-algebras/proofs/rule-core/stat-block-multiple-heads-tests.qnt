@@ -16,6 +16,12 @@ module statBlockMultipleHeadsTests {
   pure def hitByFire(heads: Heads, damage: int): Heads =
     afterDamage(hydra, heads, damage, true)
 
+  pure def livingAfterOwnTurn(heads: Heads): Heads =
+    afterOwnTurn(hydra, heads, false)
+
+  pure def livingHitPointsRegained(heads: Heads): int =
+    hitPointsRegained(hydra, heads, false)
+
   run oneHeadDiesOnceTheTurnsDamageReachesTwentyFive = all {
     assert(fiveHeads.hit(24).livingHeads == 5),
     assert(fiveHeads.hit(25).livingHeads == 4),
@@ -35,8 +41,8 @@ module statBlockMultipleHeadsTests {
     all {
       assert(creatureDies(lastHead, lastHead.hit(25))),
       assert(not(creatureDies(fiveHeads, fiveHeads.hit(25)))),
-      assert(afterOwnTurn(hydra, lastHead.hit(25)).livingHeads == 0),
-      assert(hitPointsRegained(hydra, lastHead.hit(25)) == 0),
+      assert(livingAfterOwnTurn(lastHead.hit(25)).livingHeads == 0),
+      assert(livingHitPointsRegained(lastHead.hit(25)) == 0),
     }
   }
 
@@ -45,7 +51,7 @@ module statBlockMultipleHeadsTests {
     all {
       assert(died.livingHeads == 0),
       assert(afterRevival(died).livingHeads == 1),
-      assert(afterOwnTurn(hydra, afterRevival(died)).livingHeads == 3),
+      assert(livingAfterOwnTurn(afterRevival(died)).livingHeads == 3),
       assert(afterRevival(fiveHeads.hit(25)) == fiveHeads.hit(25)),
     }
   }
@@ -53,22 +59,32 @@ module statBlockMultipleHeadsTests {
   run twoHeadsGrowForEachThatDiedAndHitPointsComeBackOnce = {
     pure val twoDied = fiveHeads.hit(25).atTurnStart(false).hit(25)
     all {
-      assert(afterOwnTurn(hydra, twoDied).livingHeads == 7),
-      assert(hitPointsRegained(hydra, twoDied) == 20),
-      assert(afterOwnTurn(hydra, fiveHeads) == fiveHeads),
-      assert(hitPointsRegained(hydra, fiveHeads) == 0),
+      assert(livingAfterOwnTurn(twoDied).livingHeads == 7),
+      assert(livingHitPointsRegained(twoDied) == 20),
+      assert(livingAfterOwnTurn(fiveHeads) == fiveHeads),
+      assert(livingHitPointsRegained(fiveHeads) == 0),
+    }
+  }
+
+  run aCreatureDeadWithHeadsLeftGrowsNone = {
+    pure val lostOne = fiveHeads.hit(25)
+    all {
+      assert(livingAfterOwnTurn(lostOne).livingHeads == 6),
+      assert(livingHitPointsRegained(lostOne) == 20),
+      assert(afterOwnTurn(hydra, lostOne, true) == lostOne),
+      assert(hitPointsRegained(hydra, lostOne, true) == 0),
     }
   }
 
   run fireKeepsHeadsFromGrowingUntilItsTurnEnds = {
     pure val burned = fiveHeads.hitByFire(1).atTurnStart(false).hit(25)
-    pure val turnEnded = afterOwnTurn(hydra, burned)
+    pure val turnEnded = livingAfterOwnTurn(burned)
     all {
       assert(turnEnded.livingHeads == 4),
-      assert(hitPointsRegained(hydra, burned) == 0),
+      assert(livingHitPointsRegained(burned) == 0),
       assert(not(turnEnded.growthPrevented)),
-      assert(afterOwnTurn(hydra, turnEnded.atTurnStart(false)).livingHeads == 4),
-      assert(afterOwnTurn(hydra, turnEnded.atTurnStart(false).hit(25)).livingHeads == 5),
+      assert(livingAfterOwnTurn(turnEnded.atTurnStart(false)).livingHeads == 4),
+      assert(livingAfterOwnTurn(turnEnded.atTurnStart(false).hit(25)).livingHeads == 5),
     }
   }
 

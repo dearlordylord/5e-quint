@@ -60,6 +60,7 @@ import {
   characterSpellInvocationRefForProcedureRefForTest,
   requireCharacterSpellProcedureRefForTest,
   resolveBattleSubject,
+  spellAccessFreeCastRefForTest,
 } from "./battle-runtime.test-support.ts";
 
 const unitCatalogResult = buildUnitCatalog({
@@ -365,16 +366,10 @@ describe("Counterspell Reaction spell", () => {
 
   test("spends a source-scoped free cast when Counterspell ends the spell", () => {
     const session = battleWithCounterspell({ casterSpellAccessFreeCast: true });
-    const caster = session.state.combatants.get(casterId);
-    if (caster?.origin.kind !== "character")
-      throw new Error("Expected character caster.");
-    const resourcePoolRef = caster.origin.resources[0]?.resourcePoolRef;
-    if (resourcePoolRef === undefined)
-      throw new Error("Expected free-cast resource.");
-    const invocationRef = spellAccessFreeCastSpellInvocationRef(
+    const invocationRef = spellAccessFreeCastRefForTest(
+      session,
+      casterId,
       magicMissileUnitId,
-      resourcePoolRef,
-      "repeatedDamageAllocation",
     );
     const awaitingReaction = startMagicMissile({
       session,
@@ -725,10 +720,10 @@ describe("Counterspell Reaction spell", () => {
     if (resourcePoolRef === undefined) {
       throw new Error("Expected free-cast resource.");
     }
-    const invocationRef = spellAccessFreeCastSpellInvocationRef(
+    const invocationRef = spellAccessFreeCastRefForTest(
+      session,
+      casterId,
       magicMissileUnitId,
-      resourcePoolRef,
-      "repeatedDamageAllocation",
     );
     const awaitingReaction = startMagicMissile({
       session,
