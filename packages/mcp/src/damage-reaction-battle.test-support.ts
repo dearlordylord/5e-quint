@@ -2,18 +2,37 @@
 // client on either surface, and the answers of its table.
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { combatantId, type BattleRuntimeSession } from "@dnd/battle-runtime";
-import { statBlockId } from "@dnd/shared/game-facts";
+import {
+  battleId,
+  combatantId,
+  type BattleRuntimeSession,
+} from "@dnd/battle-runtime";
+import type { CharacterSheet } from "@dnd/character-sheet-runtime";
+import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { classLevel } from "@dnd/shared/types";
 import { Result, Schema } from "effect";
 import { expect } from "vitest";
 import { spellBattle } from "../../battle-runtime/src/unit-profile-admission-spell-battle.test-support.ts";
 import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
 import { bardLevelPathScenario } from "../../character-creation-runtime/src/bard-level-path-scenario.test-support.ts";
 import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
+import { fighterLevelPathScenario } from "../../character-creation-runtime/src/fighter-level-path-scenario.test-support.ts";
 import { barbarianLevelPathScenario } from "../../character-creation-runtime/src/barbarian-level-path-scenario.test-support.ts";
-import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import { EQUIPMENT_PURCHASE_CHOICE_KEY } from "../../character-creation-runtime/src/phase1-manifest.ts";
+import {
+  classChoice,
+  createClassLevelPathBuild,
+} from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
-import { attackExecutionSelectionForSubjectForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import {
+  attackExecutionSelectionForSubjectForTest,
+  characterBattleFeatureInitForTest,
+  characterSeed,
+  startBattleSessionRight,
+  statBlockCreatureInit,
+  supportedBattleUnitRef,
+  testCharacterWeaponAttackForUnit,
+} from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import {
   attackSubject,
   battleSessionFromSheets,
@@ -32,6 +51,8 @@ export type Json = Readonly<Record<string, unknown>>;
 const LOCAL_HOST = { tag: "localProcess" } as const;
 export const BARBARIAN = "barbarian";
 export const OGRE = "ogre";
+export const SATYR = "satyr";
+export const FIGHTER = "fighter";
 
 const JsonSchema = Schema.Record(Schema.String, Schema.Unknown);
 const ReadyCallSchema = Schema.Struct({
@@ -102,17 +123,30 @@ type Played = typeof PlayedSchema.Type;
 /** What the table answers to a question, or nothing if it isn't asked that. */
 export type Answer = (hole: Json) => Json | undefined;
 
+const TakesReactionSchema = Schema.Struct({
+  fill: Schema.Struct({
+    value: Schema.Struct({ choice: Schema.Struct({ kind: Schema.String }) }),
+  }),
+});
+
 /** A battle, and the saved sheets its characters return to when it ends. */
 type Battle = {
   readonly session: BattleRuntimeSession;
-  readonly sheets: readonly ReturnType<typeof characterSheet>["sheet"][];
+  readonly sheets: readonly CharacterSheet[];
 };
+
+/** Whether the sheet has the history of its creation, which a session keeps. */
+const hasCreationHistory = (
+  sheet: ReturnType<typeof characterSheet>["sheet"],
+): sheet is CharacterSheet => sheet.build.development !== undefined;
 
 const battleOf = (
   input: Parameters<typeof battleSessionFromSheets>[0],
 ): Battle => ({
   session: battleSessionFromSheets(input),
-  sheets: input.characters.map(({ sheet }) => sheet),
+  sheets: input.characters.flatMap(({ sheet }) =>
+    hasCreationHistory(sheet) ? [sheet] : [],
+  ),
 });
 
 /** A host that plays one battle through an MCP client. */
@@ -223,7 +257,9 @@ export class Table {
     const acts = await this.acts();
     const act = acts.find(match);
     if (act === undefined) {
-      throw new Error(`Not among ${acts.map(({ label }) => label).join("; ")}`);
+      throw new Error(
+        `Not among ${acts.map(({ summary }) => summary).join("; ")}`,
+      );
     }
     const [ready] = act.readyCalls ?? [];
     if (this.#surface === "chatgpt") {
@@ -286,15 +322,20 @@ export class Table {
       value: {
         kind: "resolve",
         responderId: reactorId,
-        choice: { kind, selection, fills: [] },
+        choice:
+          kind === "castTriggeredReactionSpell"
+            ? { kind, procedureRef: selection.procedureRef, fills: [] }
+            : { kind, selection, fills: [] },
       },
     };
-    const ready = offered.chatGptBattleOperations?.readyCalls?.find(
-      ({ tool }) => tool === "attack",
+    const ready = offered.chatGptBattleOperations?.readyCalls?.find((call) =>
+      Schema.is(TakesReactionSchema)(call.arguments)
+        ? call.arguments.fill.value.choice.kind === command
+        : false,
     );
     return this.settle(
       this.#surface === "chatgpt"
-        ? await this.played("attack", ready?.arguments ?? { fill })
+        ? await this.played(ready?.tool ?? "attack", ready?.arguments ?? {})
         : await this.answer(replaySubject, fill),
       answers,
     );
@@ -454,23 +495,19 @@ const hasAdvantage = (hole: Json, targetId: string): boolean =>
   );
 
 export const hits: Answer = (hole) =>
-  hole.kind === "attackRoll"
-    ? { value: { total: 25, d20TestRoll: { tag: "single", naturalD20: 15 } } }
-    : undefined;
+  hole.kind === "attackRoll" ? { value: rolled(hole, 25, 15) } : undefined;
 
-/** Misses, with two equal dice when the question asks for Advantage. */
+/** The roll, with two equal dice when the question asks for Advantage. */
+const rolled = (hole: Json, total: number, face: number): Json => ({
+  total,
+  d20TestRoll:
+    hole.rollMode === "advantage"
+      ? { tag: "multiple", first: face, second: face, rollMode: "advantage" }
+      : { tag: "single", naturalD20: face },
+});
+
 export const misses: Answer = (hole) =>
-  hole.kind === "attackRoll"
-    ? {
-        value: {
-          total: 5,
-          d20TestRoll:
-            hole.rollMode === "advantage"
-              ? { tag: "multiple", first: 2, second: 2, rollMode: "advantage" }
-              : { tag: "single", naturalD20: 2 },
-        },
-      }
-    : undefined;
+  hole.kind === "attackRoll" ? { value: rolled(hole, 5, 2) } : undefined;
 
 const DiceSchema = Schema.Struct({
   damageDice: Schema.Struct({
@@ -565,25 +602,114 @@ export const declines: Answer = (hole) =>
     ? { value: "decline" }
     : undefined;
 
+const barbarian = (initiative: number, level: 9 | 10 = 10) =>
+  characterSheet({
+    characterIdText: "character:barbarian",
+    combatantId: combatantId(BARBARIAN),
+    build: createClassLevelPathBuild(
+      barbarianLevelPathScenario,
+      unitLibrary,
+      level,
+    ),
+    initiative,
+    unitLibrary,
+  });
+
+/** A Berserker 10 beside a Satyr, whose turn it is. */
+export const berserkerAndSatyr = () =>
+  battleOf({
+    battleIdText: "battle:pushed",
+    characters: [barbarian(1)],
+    monsters: [satyr(20)],
+  });
+
+const satyr = (initiative: number) =>
+  monsterBattleInput(
+    combatantId(SATYR),
+    initiative,
+    srdStatBlock(statBlockId("stat_block_satyr")),
+  );
+
+const longswordFighterScenario = {
+  ...fighterLevelPathScenario,
+  levels: {
+    ...fighterLevelPathScenario.levels,
+    8: {
+      choices: [
+        ...fighterLevelPathScenario.levels[8].choices,
+        classChoice(
+          unitId("class_fighter"),
+          EQUIPMENT_PURCHASE_CHOICE_KEY,
+        )(["weapon_longsword"]),
+      ],
+    },
+  },
+};
+
+/** A Fighter 10 with a Longsword and Tactical Master beside a Berserker 10. */
+export const tacticalMasterAndBerserker = () =>
+  battleOf({
+    battleIdText: "battle:pushed",
+    characters: [
+      characterSheet({
+        characterIdText: "character:fighter",
+        combatantId: combatantId(FIGHTER),
+        build: createClassLevelPathBuild(
+          longswordFighterScenario,
+          unitLibrary,
+          10,
+        ),
+        initiative: 20,
+        unitLibrary,
+      }),
+      barbarian(1),
+    ],
+    monsters: [],
+  });
+
+/**
+ * A Barbarian 10 who holds a Pike, which character creation doesn't sell yet,
+ * beside a Satyr. It has no sheet to return to, so its battle can't end.
+ */
+export function pikeBarbarianAndSatyr(): Battle {
+  const retaliation = unitLibrary.requireUnit(unitId("barbarian_retaliation"));
+  return {
+    sheets: [],
+    session: startBattleSessionRight({
+      battleId: battleId("battle:pushed"),
+      combatants: [
+        statBlockCreatureInit({
+          combatantId: combatantId(SATYR),
+          statBlock: srdStatBlock(statBlockId("stat_block_satyr")),
+          initiative: 20,
+        }),
+        characterSeed({
+          combatantId: combatantId(BARBARIAN),
+          displayName: "Berserker",
+          initiative: 1,
+          currentHp: 60,
+          maxHp: 60,
+          attack: testCharacterWeaponAttackForUnit(unitId("weapon_pike")),
+          classLevels: [{ className: "barbarian", level: 10 }],
+          unitFeatures: [
+            characterBattleFeatureInitForTest(retaliation, [
+              { className: "barbarian", level: classLevel(10) },
+            ]),
+          ],
+          characterUnitRefs: [supportedBattleUnitRef(retaliation)],
+        }),
+      ],
+    }),
+  };
+}
+
 export function berserkerAndOgre(
   first: "barbarian" | "ogre",
   level: 9 | 10 = 10,
 ) {
   return battleOf({
     battleIdText: "battle:retaliation",
-    characters: [
-      characterSheet({
-        characterIdText: "character:barbarian",
-        combatantId: combatantId(BARBARIAN),
-        build: createClassLevelPathBuild(
-          barbarianLevelPathScenario,
-          unitLibrary,
-          level,
-        ),
-        initiative: first === "barbarian" ? 20 : 1,
-        unitLibrary,
-      }),
-    ],
+    characters: [barbarian(first === "barbarian" ? 20 : 1, level)],
     monsters: [
       monsterBattleInput(
         combatantId(OGRE),
@@ -680,17 +806,7 @@ export function berserkerAndCaster(
         initiative: 20,
         unitLibrary,
       }),
-      characterSheet({
-        characterIdText: "character:barbarian",
-        combatantId: combatantId(BARBARIAN),
-        build: createClassLevelPathBuild(
-          barbarianLevelPathScenario,
-          unitLibrary,
-          10,
-        ),
-        initiative: 1,
-        unitLibrary,
-      }),
+      barbarian(1),
     ],
     monsters: [],
   });

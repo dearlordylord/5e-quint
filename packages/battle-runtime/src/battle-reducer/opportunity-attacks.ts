@@ -143,6 +143,7 @@ import {
   attackTargetAdmission,
   attackTargetStatedCover,
 } from "./attack-spatial.ts";
+import { distanceAfterPushField } from "./distance-after-push.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { stateWithAttackSpellDamageRollAbilityModifierUses } from "./attack-spell-damage-roll-ability-modifier.ts";
@@ -2270,6 +2271,13 @@ function resolveReactionAttackDamageTransaction(input: {
       facts: targetSpatialFacts,
       damagedId: subject.targetId,
       damageSourceId: subject.reactorId,
+    }),
+    ...distanceAfterPushField({
+      attackerId: subject.reactorId,
+      targetId: subject.targetId,
+      facts: targetSpatialFacts,
+      pushes: input.shovePushesBeforeDamage,
+      relocatedCreatureIds: input.afterDamage.earlier.relocatedCreatureIds,
     }),
   };
   const workAfterDamage = {

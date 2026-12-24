@@ -6,23 +6,29 @@ import {
   BARBARIAN,
   berserkerAndCaster,
   berserkerAndOgre,
+  berserkerAndSatyr,
   CASTER,
   casts,
   declines,
   failsSave,
+  FIGHTER,
   FIREBALL_AREA,
   hits,
+  keepsListedOrder,
   misses,
   noting,
   offeredCommands,
   OGRE,
+  pikeBarbarianAndSatyr,
   protectsNobody,
   reactionIsAvailable,
   reportsAsAsked,
   rollsSpellDamage,
   rollsTwos,
+  SATYR,
   SURFACES,
   Table,
+  tacticalMasterAndBerserker,
   THUNDERWAVE_AREA,
   walksAwayFrom,
   type Answer,
@@ -127,3 +133,110 @@ describe.each(SURFACES)(
     });
   },
 );
+
+/** The push that comes with the hit, straight away from its attacker. */
+const pushed = (distanceFeet: number) => ({
+  kind: "pushed",
+  distanceFeet,
+  destinationId: "pushed-away",
+  provokesOpportunityAttacks: false,
+});
+
+const satyrPushes = (feet: number) => (): readonly Json[] => [
+  {
+    kind: "attackForcedMovement",
+    attackerId: SATYR,
+    targetId: BARBARIAN,
+    disposition: pushed(feet),
+  },
+];
+
+/** The Champion's Heroic Warrior asks at the start of its turn. */
+const declinesInspiration: Answer = (hole) =>
+  hole.kind === "turnStartHeroicInspirationChoice"
+    ? { value: "decline" }
+    : undefined;
+
+/** Tactical Master gives the Longsword the Push property for this attack. */
+const pushesWithLongsword: readonly Answer[] = [
+  attacksFrom(BARBARIAN, 5, (hole) => [
+    {
+      kind: "weaponMasteryPushDisposition",
+      attackerId: FIGHTER,
+      targetId: BARBARIAN,
+      ...Schema.decodeUnknownSync(
+        Schema.Struct({
+          attack: Schema.Struct({
+            selection: Schema.Record(Schema.String, Schema.Unknown),
+          }),
+        }),
+      )(hole).attack.selection,
+      disposition: pushed(10),
+    },
+  ]),
+  (hole) =>
+    hole.label === "Tactical Master mastery replacement"
+      ? { value: "push" }
+      : undefined,
+  (hole) => (hole.label === "Use Push" ? { value: "use" } : undefined),
+  hits,
+  keepsListedOrder,
+  rollsTwos,
+  declines,
+];
+
+// monsters-A-Z.md, Satyr, "Hooves": "If the target is a Medium or smaller
+// creature, the satyr pushes the target up to 10 feet straight away from
+// itself." equipment.md, Push: "you can push the creature up to 10 feet straight
+// away from yourself if it is Large or smaller."
+describe.each(SURFACES)("a hit that pushes, on the %s surface", (surface) => {
+  const satyrKicks = (table: Table, feet: number) =>
+    table.act(
+      ({ summary }) => summary.includes("with Hooves"),
+      [attacksFrom(BARBARIAN, 5, satyrPushes(feet)), hits, rollsTwos, declines],
+    );
+
+  it("offers no Retaliation from 15 feet after the Satyr's Hooves", async () => {
+    await Table.play(surface, berserkerAndSatyr(), async (table) => {
+      expect(offeredCommands(await satyrKicks(table, 10))).toEqual([]);
+      await table.goesOn();
+    });
+  });
+
+  it("offers no Retaliation from 15 feet after a hit with the Push property", async () => {
+    await Table.play(surface, tacticalMasterAndBerserker(), async (table) => {
+      await table.act(
+        ({ label }) => label === "Start Turn",
+        [declinesInspiration],
+      );
+      const struck = await table.act(
+        ({ summary }) => summary.includes("with Longsword"),
+        pushesWithLongsword,
+      );
+      expect(offeredCommands(struck)).toEqual([]);
+      await table.goesOn();
+    });
+  });
+
+  it("offers Retaliation from 10 feet with a Pike, but no Unarmed Strike", async () => {
+    await Table.play(surface, pikeBarbarianAndSatyr(), async (table) => {
+      const offered = await satyrKicks(table, 5);
+      expect(offeredCommands(offered)).toEqual(["retaliationAttack"]);
+      const struck = await table.react(offered, "retaliationAttack", [
+        attacksFrom(SATYR, 10),
+        hits,
+        rollsTwos,
+        declines,
+      ]);
+      expect(reactionIsAvailable(struck, BARBARIAN)).toBe(false);
+      await table.endTurn();
+    });
+  });
+
+  it("offers no Retaliation from 15 feet with a Pike either", async () => {
+    await Table.play(surface, pikeBarbarianAndSatyr(), async (table) => {
+      expect(offeredCommands(await satyrKicks(table, 10))).toEqual([]);
+      await table.endTurn();
+    });
+  });
+});

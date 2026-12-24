@@ -1431,6 +1431,11 @@ export type BattleAfterDamageEvent = {
   readonly damageSourceId: CombatantId;
   readonly damagedId: CombatantId;
   readonly damageAmount: DamageAmount;
+  /**
+   * How far apart a push before the damage left the two creatures, when that is
+   * known. The reported facts say where they stood at the hit.
+   */
+  readonly distanceAfterPushFeet?: MovementFeet;
   readonly reactionSpellTargetFacts: readonly BattleTargetSpatialFact[];
 };
 export type BattlePendingAttackDamageReduction = {
@@ -1731,6 +1736,7 @@ export type BattleInterruptCheckpoint =
     })
   | (BattleInterruptCheckpointWithContinuationBase & {
       readonly trigger: "afterDamage";
+      readonly distanceAfterPushFeet?: BattleAfterDamageEvent["distanceAfterPushFeet"];
       readonly damageSourceId: CombatantId;
       readonly damagedId: CombatantId;
       readonly damageAmount: DamageAmount;

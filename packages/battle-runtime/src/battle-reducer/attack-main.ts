@@ -217,6 +217,7 @@ import {
   needsHolesResult,
   needsHolesResultWithProcedure,
 } from "./needs-holes-result.ts";
+import { distanceAfterPushField } from "./distance-after-push.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 
 import { attackKindForDeflectRedirect } from "./movement-speed.ts";
@@ -2923,6 +2924,14 @@ function resolveSelectedAttackBeforeDamage<
           damagedId: target.combatantId,
           damageSourceId: attackerId,
         }),
+        ...distanceAfterPushField({
+          attackerId,
+          targetId: target.combatantId,
+          facts: fillSet.targetSpatialFacts,
+          pushes: shovePushes,
+          relocatedCreatureIds:
+            hitUses.afterDamage.earlier.relocatedCreatureIds,
+        }),
       },
       deferredMarkedSecondary: fixedDamage.deferredMarkedSecondary,
       saveFailedAtDamage: null,
@@ -3530,6 +3539,14 @@ function resolveSelectedAttackBeforeDamage<
           facts: fillSet.targetSpatialFacts,
           damagedId: target.combatantId,
           damageSourceId: attackerId,
+        }),
+        ...distanceAfterPushField({
+          attackerId,
+          targetId: target.combatantId,
+          facts: fillSet.targetSpatialFacts,
+          pushes: shovePushes,
+          relocatedCreatureIds:
+            hitUses.afterDamage.earlier.relocatedCreatureIds,
         }),
       },
       deferredMarkedSecondary: rolledDamage.deferredMarkedSecondary,
