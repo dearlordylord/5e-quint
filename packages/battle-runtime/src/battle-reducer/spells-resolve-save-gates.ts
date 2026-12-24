@@ -380,16 +380,14 @@ function featureSaveProtectionState(input: SaveSelectionInput):
             "Protected creatures require a caster feature that protects creatures from this spell's save.",
         };
   }
+  const hole = spellSaveProtectedCreaturesHole(
+    input.state,
+    input.actorId,
+    input.invocation,
+    protection,
+  );
   if (fill === undefined) {
-    return {
-      tag: "needsHole",
-      hole: spellSaveProtectedCreaturesHole(
-        input.state,
-        input.actorId,
-        input.invocation,
-        protection,
-      ),
-    };
+    return { tag: "needsHole", hole };
   }
   if (fill.kind !== "spellTargetList" || extraFills.length > 0) {
     return {
@@ -398,11 +396,10 @@ function featureSaveProtectionState(input: SaveSelectionInput):
         "Protected creatures must fill the protected-creatures target-list hole once.",
     };
   }
-  const issue = spellSaveProtectedCreaturesSelectionIssue({
-    actorId: input.actorId,
-    protection,
-    targetIds: fill.value.targetIds,
-  });
+  const issue = spellSaveProtectedCreaturesSelectionIssue(
+    hole,
+    fill.value.targetIds,
+  );
   return issue === null
     ? { tag: "ok", protectedTargetIds: fill.value.targetIds }
     : { tag: "invalid", message: issue };
@@ -4099,8 +4096,13 @@ function validateSavingThrowOutcomeSelections(input: {
       return "Careful Spell protected targets must be non-caster spell targets that succeed on the saving throw without rolling.";
     }
   }
-  if (!affectedAndSucceedWithoutRoll(input, featureProtectedTargetIds)) {
-    return "Protected creatures must be creatures the spell affects that succeed on the saving throw without rolling.";
+  // The choice came before the area: a creature outside it needed no
+  // protection, and the cast goes on (ASSUMPTIONS A164).
+  const affectedProtectedTargetIds = featureProtectedTargetIds.filter(
+    (targetId) => input.allowedTargetIds.has(targetId),
+  );
+  if (!affectedAndSucceedWithoutRoll(input, affectedProtectedTargetIds)) {
+    return "Each protected creature the spell affects must succeed on the saving throw without rolling.";
   }
   return heightenedSpellTargetIssue(
     heightenedSpellTargetId,

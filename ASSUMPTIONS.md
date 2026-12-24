@@ -3201,14 +3201,17 @@ the rest of a declared move, or of another attack it had already provoked.
 
 **Assumption:** Sculpt Spells protects up to 1 plus the level the spell is
 cast at: Burning Hands cast with a level 2 slot protects up to 3 creatures. The
-caster may choose none. A protected creature must be one the save outcome then
-names as affected. It succeeds without rolling, even where a condition would
-fail the save for it, as A75 reads Careful Spell, and takes no damage where a
-success halves it. One that Careful Spell protects too is protected once. The
-runtime has no sight check, so the table offers only creatures the caster can
-see, as it does for Careful Spell.
+caster may choose none. A protected creature succeeds without rolling, even
+where a condition would fail the save for it, as A75 reads Careful Spell, and
+takes no damage where a success halves it. One that Careful Spell protects too
+is protected once. A creature in an Antimagic Field can't be chosen, since the
+spell can't affect it. The runtime has no sight check, so the table offers only
+creatures the caster can see, as it does for Careful Spell.
 
-The choice comes before the save:
+The choice comes before the save, and so before the table says which creatures
+the spell affects. A protected creature the save outcome doesn't name wasn't
+affected: protecting it did nothing, the choice isn't made again, and the cast
+goes on. When the choice is asked:
 
 - an Evocation spell whose casting makes the creatures in its area save asks as
   it is cast: Burning Hands, Fireball, Faerie Fire, Gust of Wind;

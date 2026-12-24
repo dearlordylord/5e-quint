@@ -244,7 +244,7 @@ describe("Sculpt Spells asks for the choice before any save", () => {
     expect(cast(false)).toMatchObject({
       tag: "invalid",
       message:
-        "Protected creatures must be creatures the spell affects that succeed on the saving throw without rolling.",
+        "Each protected creature the spell affects must succeed on the saving throw without rolling.",
     });
   });
 });

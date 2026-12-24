@@ -27,6 +27,7 @@ import {
   canSpendBonusAction,
   canSpendMovement,
   canSpendUnarmedStrikeActionResource,
+  canSpendUnlistedAction,
   canChargeObjectInteraction,
   chargeObjectInteraction,
   disableActionOrBonusActionExclusion,
@@ -44,6 +45,7 @@ import {
   spendActivationResource,
   spendMatchingActionResource,
   spendUnarmedStrikeActionResource,
+  spendUnlistedAction,
   unarmedStrikeActionResourceAllows,
   withActionAndBonusActionBarred,
   type ActionEconomyState,
@@ -413,6 +415,75 @@ describe("action-economy-algebra", () => {
     expect(
       actionResourceAllows(classFeatureExtraAttackActionResource, "magic"),
     ).toBe(false);
+  });
+
+  // An action such as extinguishing a fire isn't on the list of actions that
+  // Haste's action allows, and isn't an attack. Action Surge: "one additional
+  // action, except the Magic action" (classes.md, "Action Surge").
+  it.each([
+    ["the turn's action", turnActionResource, true],
+    ["Action Surge's action", unitActionResource, true],
+    ["a unit's unrestricted action", unrestrictedUnitActionResource, true],
+    [
+      "a unit's action limited to listed ones",
+      {
+        ...unitActionResource,
+        restriction:
+          ATTACK_ONCE_OR_DASH_DISENGAGE_HIDE_UTILIZE_ACTION_RESTRICTION,
+      },
+      false,
+    ],
+    ["Haste's action", spellEffectActionResource, false],
+    ["a Multiattack's attack", statBlockMultiattackActionResource, false],
+    ["an Extra Attack", classFeatureExtraAttackActionResource, false],
+    ["a Flurry of Blows strike", monkFocusFlurryOfBlowsActionResource, false],
+    [
+      "an attack that a hit grants",
+      statBlockHitGrantedAttackActionResource,
+      false,
+    ],
+  ] as const satisfies ReadonlyArray<
+    readonly [string, RuntimeActionResource, boolean]
+  >)("an unlisted action paid with %s", (_name, resource, pays) => {
+    const state = {
+      ...emptyActionEconomyState(),
+      actionResources: [resource],
+    };
+    expect(canSpendUnlistedAction(state)).toBe(pays);
+
+    const spent = spendUnlistedAction(state);
+    expect(Result.isSuccess(spent)).toBe(pays);
+    if (Result.isFailure(spent)) return;
+    expect(spent.success.actionResources).toEqual([]);
+    expect(spent.success.actionTakenThisTurn).toBe(true);
+  });
+
+  it("spends Action Surge's action on an unlisted action before the turn's own", () => {
+    const spent = spendUnlistedAction(grantTestUnitActionResource());
+    expect(Result.isSuccess(spent)).toBe(true);
+    if (Result.isFailure(spent)) return;
+    expect(spent.success.actionResources).toEqual([turnActionResource]);
+    expect(canSpendUnlistedAction(spent.success)).toBe(true);
+  });
+
+  it("allows no unlisted action while an effect bars actions or after the turn's one choice went elsewhere", () => {
+    const turn = resetTurnActionEconomy(emptyActionEconomyState());
+    expect(canSpendUnlistedAction(turn)).toBe(true);
+    expect(
+      canSpendUnlistedAction(withActionAndBonusActionBarred(turn, true)),
+    ).toBe(false);
+
+    const bonusActionSpent = spendActivationResource(
+      enableActionOrBonusActionExclusion(turn),
+      { kind: "bonusAction" },
+    );
+    expect(Result.isSuccess(bonusActionSpent)).toBe(true);
+    if (Result.isFailure(bonusActionSpent)) return;
+    expect(canSpendUnlistedAction(bonusActionSpent.success)).toBe(false);
+
+    const moved = enableMovementActionBonusActionExclusion(turn, true);
+    expect(canSpendUnlistedAction(moved)).toBe(false);
+    expect(Result.isFailure(spendUnlistedAction(moved))).toBe(true);
   });
 
   it("spends restricted unit action resources before the ordinary turn action", () => {
