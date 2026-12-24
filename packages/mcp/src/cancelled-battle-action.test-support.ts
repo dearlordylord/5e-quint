@@ -84,6 +84,20 @@ const CASTERS = {
       "revivify",
     ],
   },
+  class_druid: {
+    cantrips: ["guidance", "produce_flame", "shillelagh"],
+    prepared: [
+      "flaming_sphere",
+      "moonbeam",
+      "entangle",
+      "cure_wounds",
+      "faerie_fire",
+      "hold_person",
+      "heat_metal",
+      "call_lightning",
+      "healing_word",
+    ],
+  },
 } as const;
 type CasterClass = keyof typeof CASTERS;
 
@@ -116,8 +130,21 @@ function casterSheet(
     build: finalized.build,
     initiative,
     unitLibrary,
+    ...(className === "class_druid" ? DRUID_CHOICES : {}),
   });
 }
+
+const DRUID_CHOICES = {
+  druidCircleLand: { land: "arid" },
+  druidWildShapeKnownFormStatBlockIds: [
+    "stat_block_cat",
+    "stat_block_rat",
+    "stat_block_wolf",
+    "stat_block_spider",
+    "stat_block_lizard",
+    "stat_block_riding_horse",
+  ].map(statBlockId),
+} as const;
 
 const casterAnd = (
   className: CasterClass,
@@ -141,6 +168,9 @@ export const casterAndOgre = (className: CasterClass) =>
 
 /** A Sorcerer of level 5 on its turn, before that of a Satyr. */
 export const sorcererAndSatyr = () => casterAnd("class_sorcerer", SATYR);
+
+/** A Druid of level 5 on its turn, before that of a Satyr. */
+export const druidAndSatyr = () => casterAnd("class_druid", SATYR);
 
 /** A Sorcerer of level 5, then an Ogre, and a Balor with Legendary Resistance. */
 export const sorcererOgreAndBalor = () =>

@@ -312,7 +312,13 @@ function actionCancellation(
           return { kind: "unavailable", reason: "checkpointProgress" };
         if (pending.fills.some(isOutcomeAnswer))
           return { kind: "unavailable", reason: "acceptedOutcome" };
-        if (tellsOfNamedTarget(pending.fills, pending.frontier.holes))
+        if (
+          tellsOfNamedTarget(
+            pending.subject,
+            pending.fills,
+            pending.frontier.holes,
+          )
+        )
           return { kind: "unavailable", reason: "revealedDefense" };
         return { kind: "available" };
       },
@@ -3129,13 +3135,9 @@ function invalidTransactionWithRetryOwner(
       );
 }
 
-function acceptedOperationBeforeInvalid(input: {
-  readonly session: BattleRuntimeSession;
-  readonly transaction: BattlePendingTransaction | null;
-  readonly pendingData: BattlePendingTransactionData | null;
-  readonly operation: BattleRuntimeTransactionOperation;
-  readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
-}): Extract<
+function acceptedOperationBeforeInvalid(
+  input: OperationToResolve,
+): Extract<
   BattleRuntimeTransactionOperation,
   { readonly kind: "ordinarySubject" }
 > | null {
@@ -3175,13 +3177,83 @@ function acceptedOperationBeforeInvalid(input: {
   return null;
 }
 
-function resolveOperation(input: {
+type OperationToResolve = {
   readonly session: BattleRuntimeSession;
   readonly transaction: BattlePendingTransaction | null;
   readonly pendingData: BattlePendingTransactionData | null;
   readonly operation: BattleRuntimeTransactionOperation;
   readonly statBlockCatalog?: BattleStatBlockExecutionCatalog;
-}): BattleRuntimeResolutionResult {
+};
+
+export const ANSWER_AHEAD_OF_ROLL_MESSAGE =
+  "A roll is asked again, and an answer after it answers no open question. Answer the roll first.";
+
+function resolveOperation(
+  input: OperationToResolve,
+): BattleRuntimeResolutionResult {
+  const resolution = resolveOperationAnswers(input);
+  return sendsAnswerAheadOfRoll(input, resolution)
+    ? invalidTransactionRetryResolution(input.session, input.transaction, {
+        reason: "invalidFill",
+        message: ANSWER_AHEAD_OF_ROLL_MESSAGE,
+      })
+    : resolution;
+}
+
+/**
+ * Whether the operation answers a question that isn't open while a roll before
+ * it is asked again. Nobody has read that answer. The transaction would keep it,
+ * and what the roller decides can leave it without a question, so that every
+ * true answer is refused.
+ */
+function sendsAnswerAheadOfRoll(
+  input: OperationToResolve,
+  resolution: BattleRuntimeResolutionResult,
+): boolean {
+  if (
+    resolution.tag !== "needsHoles" ||
+    resolution.envelope.frontier.kind !== "holes"
+  )
+    return false;
+  const { holes, replaySubject } = resolution.envelope.frontier;
+  const open = new Set(holes.map(({ holeId }) => holeId));
+  const isOpen = ({ holeId }: BattleFill) => open.has(holeId);
+  const { kept, submitted } = answersGivenTo(replaySubject, input);
+  const asked = submitted.findIndex(isOpen);
+  return (
+    (asked !== -1 || kept.some(isOpen)) &&
+    submitted.slice(asked + 1).some((fill) => !isOpen(fill))
+  );
+}
+
+const NO_ANSWERS = { kept: [], submitted: [] };
+
+/**
+ * The answers that this subject had before the operation, and those that the
+ * operation gives it. The answers to a finished Reaction aren't for what it
+ * interrupted, which can ask under the same identities.
+ */
+function answersGivenTo(
+  subject: BattleSubject,
+  { pendingData, operation }: OperationToResolve,
+): {
+  readonly kept: readonly BattleFill[];
+  readonly submitted: readonly BattleFill[];
+} {
+  const isPending =
+    pendingData !== null && sameBattleSubject(subject, pendingData.subject);
+  if (operation.kind === "interruptDecision")
+    return isPending
+      ? NO_ANSWERS
+      : { kept: [], submitted: acceptedFillsForInterrupt(operation.fill) };
+  return sameBattleSubject(subject, operation.subject)
+    ? { kept: isPending ? pendingData.fills : [], submitted: operation.fills }
+    : NO_ANSWERS;
+}
+
+function resolveOperationAnswers(
+  input: OperationToResolve,
+): BattleRuntimeResolutionResult {
   return Match.value(input.operation).pipe(
     Match.when({ kind: "interruptDecision" }, ({ fill }) =>
       resolveBattleRuntimeInterrupt({ session: input.session, fill }),

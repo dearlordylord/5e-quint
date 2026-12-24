@@ -2,6 +2,7 @@
 import { Match } from "effect";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import type { BattleRuntimeCommand, BattleSubject } from "./battle-subjects.ts";
+import type { CombatantId } from "./identity.ts";
 
 /**
  * What an answer says. A choice and a fact of the table commit nothing until
@@ -122,20 +123,6 @@ const tellsOfDefense = (hole: BattleHole): boolean =>
   );
 
 /**
- * Whether an open question tells the player how the target they named is
- * defended: a ward's save, the target's own save, the DC a spell on it sets, or
- * an attack roll with Advantage or Disadvantage. Cancelling then would let them
- * look, and act against somebody else. These questions always have a true
- * answer, so nobody gets stuck on them.
- */
-export const tellsOfNamedTarget = (
-  fills: readonly BattleFill[],
-  holes: readonly BattleHole[],
-): boolean =>
-  fills.some(({ kind }) => TARGET_ANSWERS.has(kind)) &&
-  holes.some(tellsOfDefense);
-
-/**
  * The runtime commands a creature's player chooses. The others are what the
  * table reports, a turn's start and end, what a creature has to do or roll,
  * and Reactions, which are declined and not cancelled.
@@ -209,5 +196,56 @@ const CHOSEN_COMMANDS = {
   retaliationAttack: false,
 } as const satisfies Record<BattleRuntimeCommand, boolean>;
 
-export const isChosenAct = (subject: BattleSubject): boolean =>
+type ChosenCommand = {
+  [Command in BattleRuntimeCommand]: (typeof CHOSEN_COMMANDS)[Command] extends true
+    ? Command
+    : never;
+}[BattleRuntimeCommand];
+type ChosenAct =
+  | Exclude<BattleSubject, { readonly tag: "runtimeCommand" }>
+  | Extract<BattleSubject, { readonly command: ChosenCommand }>;
+
+export const isChosenAct = (subject: BattleSubject): subject is ChosenAct =>
   subject.tag !== "runtimeCommand" || CHOSEN_COMMANDS[subject.command];
+
+type CreatureFieldOf<Act> = Act extends unknown
+  ? {
+      [Field in keyof Act]-?: [Act[Field]] extends [never]
+        ? never
+        : Act[Field] extends CombatantId
+          ? Field
+          : never;
+    }[keyof Act]
+  : never;
+
+/**
+ * The fields in which a chosen act names a creature, and whether that creature
+ * is the one the act is aimed at.
+ */
+const CREATURE_FIELDS = {
+  actorId: "own",
+  companionId: "own",
+  familiarId: "own",
+  targetId: "target",
+} as const satisfies Record<CreatureFieldOf<ChosenAct>, "own" | "target">;
+
+/** A ram, for one, names its target itself, and no answer does. */
+const namesItsTarget = (act: ChosenAct): boolean =>
+  Object.entries(CREATURE_FIELDS).some(
+    ([field, creature]) => creature === "target" && field in act,
+  );
+
+/**
+ * Whether an open question tells the player how the target they named is
+ * defended: a ward's save, the target's own save, the DC a spell on it sets, or
+ * an attack roll with Advantage or Disadvantage. Cancelling then would let them
+ * look, and act against somebody else. These questions always have a true
+ * answer, so nobody gets stuck on them.
+ */
+export const tellsOfNamedTarget = (
+  act: ChosenAct,
+  fills: readonly BattleFill[],
+  holes: readonly BattleHole[],
+): boolean =>
+  (namesItsTarget(act) || fills.some(({ kind }) => TARGET_ANSWERS.has(kind))) &&
+  holes.some(tellsOfDefense);
