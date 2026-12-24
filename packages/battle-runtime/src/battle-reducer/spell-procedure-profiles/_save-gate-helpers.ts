@@ -1178,6 +1178,7 @@ const HUMANOID_PARALYSIS_TARGET_CREATURE_TYPES = [
 ] as const satisfies readonly [CreatureType, ...CreatureType[]];
 const CREATURE_PARALYSIS_BASE_SPELL_LEVEL = 5;
 const CREATURE_PARALYSIS_RANGE_FEET = 90;
+const CREATURE_TYPE_CHARM_SPELL_LEVEL = 1;
 const ANY_CREATURE_CHARM_SPELL_LEVEL = 4;
 const BEAST_DOMINATION_SPELL_LEVEL = 4;
 const BEAST_DOMINATION_RANGE_FEET = 60;
@@ -2268,10 +2269,17 @@ function saveGatedConditionVariantFromCondition(
     : "charm";
 }
 
+/** The levels of the charms that run: Charm Person, Charm Monster and their kin. */
+const RUNNING_CHARM_SPELL_LEVELS: readonly number[] = [
+  CREATURE_TYPE_CHARM_SPELL_LEVEL,
+  ANY_CREATURE_CHARM_SPELL_LEVEL,
+  BEAST_DOMINATION_SPELL_LEVEL,
+];
+
 /**
  * Dominate Beast is the one charm on a single chosen creature that runs. A
- * charm that differs from it in both level and creature type is another spell,
- * such as Dominate Person, Geas or Suggestion, not a malformed Dominate Beast.
+ * charm on another creature type, at a level no charm that runs has, is another
+ * spell, such as Dominate Person, Geas or Suggestion, not a malformed one.
  */
 function isAnotherSingleTargetCharm(
   spell: ActivationSpellMechanicsSource,
@@ -2279,7 +2287,7 @@ function isAnotherSingleTargetCharm(
 ): boolean {
   return (
     saveGatedConditionVariant(spell, phase) === "domination" &&
-    spell.mechanics.level !== BEAST_DOMINATION_SPELL_LEVEL &&
+    !RUNNING_CHARM_SPELL_LEVELS.includes(spell.mechanics.level) &&
     !isSingleCreatureTypeFilter(phaseTargetTypeFilter(phase), "beast")
   );
 }
@@ -2499,7 +2507,10 @@ function charmVariantFacts(
       ? (targetCreatureType ?? null)
       : "humanoid";
   return {
-    level: creatureType === null ? ANY_CREATURE_CHARM_SPELL_LEVEL : 1,
+    level:
+      creatureType === null
+        ? ANY_CREATURE_CHARM_SPELL_LEVEL
+        : CREATURE_TYPE_CHARM_SPELL_LEVEL,
     rangeFeet: 30,
     ability: "wis",
     duration: {
@@ -5488,9 +5499,12 @@ function representedSaveGatedDamage(
   const phase = spell.mechanics.phases[0];
   if (phase?.kind !== "save_gate") return null;
   if (!isSaveGatedDamageRootShape(phase)) return null;
-  // A minute of casting, like Contact Other Plane's, is no malformed action.
+  // Contact Other Plane: a minute of casting, and a DC that isn't the caster's.
   const { castingTime } = spell.mechanics;
-  if (castingTime.kind === "minutes" || castingTime.kind === "hours") {
+  if (
+    phase.dc.kind === "fixed" &&
+    (castingTime.kind === "minutes" || castingTime.kind === "hours")
+  ) {
     return null;
   }
   return {

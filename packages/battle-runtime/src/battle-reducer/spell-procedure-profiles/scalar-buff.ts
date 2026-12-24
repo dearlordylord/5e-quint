@@ -1424,10 +1424,16 @@ function scalarBuffOngoingEffectProjection(
   return projection;
 }
 
-/** Identify or Telepathic Bond: the record states there is no effect to apply. */
+/**
+ * Identify or Telepathic Bond: the record states there is no effect to apply.
+ * A lasting spell that is no Ritual, such as Longstrider, has lost its effect.
+ */
 function isNoEffectRoot(
   mechanics: Extract<SpellMechanics, { readonly family: "activation" }>,
 ): boolean {
+  const { castingTime, duration } = mechanics;
+  const isRitual = "ritual" in castingTime && castingTime.ritual === true;
+  if (duration.kind !== "instantaneous" && !isRitual) return false;
   return mechanics.phases.every((phase) => {
     if (phase.kind !== "direct") return false;
     const effects = phase.effects;
