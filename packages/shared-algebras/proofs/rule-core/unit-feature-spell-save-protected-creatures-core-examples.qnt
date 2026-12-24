@@ -12,6 +12,7 @@ module unitFeatureSpellSaveProtectedCreaturesCoreExamples {
     castLevel: 1,
     caster: "evoker",
     affected: Set("ally", "skeleton", "second skeleton"),
+    couldBeSeen: Set("ally", "skeleton", "second skeleton", "far goblin"),
     successDamage: HalfOnSuccess,
   }
 
@@ -21,6 +22,7 @@ module unitFeatureSpellSaveProtectedCreaturesCoreExamples {
     castLevel: 0,
     caster: "evoker",
     affected: Set("skeleton"),
+    couldBeSeen: Set("ally", "skeleton"),
     successDamage: NoneOnSuccess,
   }
 
@@ -63,15 +65,39 @@ module unitFeatureSpellSaveProtectedCreaturesCoreExamples {
       assert(not(protectedChoiceLegal(sculptSpells, sacredFlameAtTheSkeleton, ["ally"]))),
       assert(not(protectedChoiceLegal(
         sculptSpells,
-        { ...sacredFlameAtTheSkeleton, affected: Set("evoker") },
+        {
+          ...sacredFlameAtTheSkeleton,
+          affected: Set("evoker"),
+          couldBeSeen: Set("evoker"),
+        },
         ["evoker"],
       ))),
     }
   }
 
+  run test_only_a_creature_the_caster_could_see_can_be_chosen = {
+    val invisibleAlly = {
+      ...burningHandsAtLevelOne,
+      couldBeSeen: Set("skeleton", "second skeleton"),
+    }
+    val blinded = { ...burningHandsAtLevelOne, couldBeSeen: Set() }
+    val blindedAtTheSkeleton = { ...sacredFlameAtTheSkeleton, couldBeSeen: Set() }
+    all {
+      assert(not(protectedChoiceLegal(sculptSpells, invisibleAlly, ["ally"]))),
+      assert(protectedChoiceLegal(sculptSpells, invisibleAlly, ["skeleton"])),
+      assert(not(protectedChoiceLegal(sculptSpells, blinded, ["skeleton"]))),
+      assert(protectedChoiceLegal(sculptSpells, blinded, [])),
+      assert(not(protectedChoiceLegal(sculptSpells, blindedAtTheSkeleton, ["skeleton"]))),
+    }
+  }
+
   run test_rejects_caster_repeated_and_other_school = {
     all {
-      assert(not(protectedChoiceLegal(sculptSpells, burningHandsAtLevelOne, ["evoker"]))),
+      assert(not(protectedChoiceLegal(
+        sculptSpells,
+        { ...burningHandsAtLevelOne, couldBeSeen: Set("evoker") },
+        ["evoker"],
+      ))),
       assert(not(protectedChoiceLegal(sculptSpells, burningHandsAtLevelOne, ["ally", "ally"]))),
       assert(not(protectedChoiceLegal(
         sculptSpells,

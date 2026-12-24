@@ -1418,6 +1418,7 @@ export function resolveDirectionalPersistentAreaSpellAct(input: {
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
     storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {

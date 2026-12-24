@@ -22,7 +22,7 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { spellId, type CombatantId } from "./identity.ts";
-import { discoverBattleActs } from "./index.ts";
+import { discoverBattleActs, type ObserverSightSpatialFacts } from "./index.ts";
 
 export const PROTECTED_CREATURES_LABEL =
   "Creatures the caster protects from the spell's save";
@@ -131,9 +131,17 @@ export function protectedCreaturesHole(holes: readonly BattleHole[]) {
   return hole;
 }
 
+/** The table's word on sight, as a spellTarget entry carries it. */
+function spellTargetSight(sight: ObserverSightSpatialFacts) {
+  const { distanceFeet, cover, ...targetSightFacts } = sight;
+  return { distanceFeet, cover, targetSightFacts };
+}
+
+/** Protects the creatures, with what the table says of the caster's sight. */
 export function protectedCreaturesFill(
   hole: BattleHole,
   targetIds: readonly CombatantId[],
+  sight?: ObserverSightSpatialFacts,
 ): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
   return {
     kind: "spellTargetList",
@@ -144,6 +152,7 @@ export function protectedCreaturesFill(
       casterId: wizardId,
       targetId,
       sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(hole),
+      ...(sight === undefined ? {} : spellTargetSight(sight)),
     })),
   };
 }

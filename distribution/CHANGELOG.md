@@ -32,13 +32,16 @@
   outcome for it is refused. A protected creature the cast didn't affect stays
   unprotected. A `directionalPersistentArea` effect has the new required
   `featureProtectedTargetIds` (ASSUMPTIONS A164).
-- Fixed: Sculpt Spells offers only creatures the Evoker can see. A Blinded
-  Evoker is offered none, and an Invisible ally isn't offered. Its
-  `spellTargetList` hole has a new optional `targetSightRequest` that names the
-  creatures only the table's sight facts can settle; give them as
-  `targetSightFacts` with `distanceFeet` on the creature's `spellTarget` entry.
-  Facts that say the Evoker can't see a creature refuse the choice. Careful
-  Spell still offers every creature the spell can affect.
+- Fixed: Sculpt Spells offers only creatures the Evoker can see, with senses such
+  as Darkvision. An Invisible ally isn't offered. With nobody to choose, the hole
+  isn't asked: for a Blinded Evoker, or for a Sacred Flame at a creature it can't
+  see. The `spellTargetList` hole has a new optional `targetSightRequest` that
+  names the creatures only the table's sight facts can settle; give them as
+  `targetSightFacts` with `distanceFeet` on the creature's `spellTarget` entry,
+  whose `casterId` is the Evoker. Facts that say the Evoker can't see a creature
+  refuse the choice. An area spell's opening hole doesn't count Blindsight or
+  Truesight yet (ASSUMPTIONS A164). Careful Spell still offers every creature the
+  spell can affect.
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as

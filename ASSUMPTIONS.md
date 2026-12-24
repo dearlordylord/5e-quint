@@ -3208,14 +3208,22 @@ is protected once. A creature in an Antimagic Field can't be chosen, since the
 spell can't affect it.
 
 Only creatures the caster can see can be chosen, by the shared sight decision
-of A106. Before the table places them, the choice leaves out a creature no
-place could let the caster see: a Blinded Evoker is offered none, and an
-Invisible ally isn't offered. The table's sight facts on a chosen creature's
-`spellTarget` entry can rule it out too, and the question names the creatures
-that only those facts can settle. The senses are the ones the battle state
-records, so the cast's discovery and its resolution offer the same creatures.
-Careful Spell asks for no sight: it still offers every creature the spell can
-affect.
+of A106 with the caster's own senses: with Darkvision it can protect an ally in
+the dark. Before the table places them, the choice leaves out a creature no
+place could let the caster see, such as an Invisible ally. With nobody left to
+choose there is no question: for a Blinded Evoker, or when a single-target
+spell's target is one the Evoker can't see. The table's sight facts on a chosen
+creature's `spellTarget` entry, with the Evoker as its caster, can rule it out
+too, and the question names the creatures that only those facts can settle.
+Sight counts when the question is asked, as the spell is cast or released, and
+not at a later save. Careful Spell asks for no sight: it still offers every
+creature the spell can affect.
+
+**Gap:** an area spell's opening question, as the battle lists the cast or the
+release, doesn't count Blindsight or Truesight. It can leave out a creature that
+only such a sense shows, or not be asked. The cast itself counts them: it accepts
+that creature, and asks for the choice even after the save. A creature whose
+rolled save was already given then can't be protected.
 
 An area spell asks before the save, and so before the table says which creatures
 the spell affects. A protected creature the save outcome doesn't name wasn't

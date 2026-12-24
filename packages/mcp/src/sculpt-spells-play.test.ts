@@ -9,6 +9,7 @@ import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { withSightConditions } from "../../battle-runtime/src/creature-sight-cases.test-support.ts";
 import {
   gustOfWindAreaId,
   gustOfWindNorthDirectionId,
@@ -34,6 +35,7 @@ import {
   declines,
   keepsConcentration,
   noting,
+  rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import {
@@ -313,6 +315,11 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
         minTargets: 0,
         maxTargets: 1,
         choices: [SECOND_SKELETON],
+        targetSightRequest: {
+          kind: "actorSeesTarget",
+          actorId: EVOKER,
+          sightFactsRequiredFor: [],
+        },
       });
       const spared = await table.settle(
         await table.answer(undefined, {
@@ -328,6 +335,43 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
       });
       expect(spared.operation.result.result?.tag).toBe("resolved");
       expect(hp(spared, SECOND_SKELETON)).toBe(hp(before, SECOND_SKELETON));
+      await table.goesOn();
+    });
+  });
+
+  it("asks nobody to be spared when the Evoker can't see Sacred Flame's target", async () => {
+    const battle = createdEvokerBattle(sacredFlameEvoker());
+    const session = withSightConditions(
+      battle.session,
+      { targetInvisible: true },
+      {
+        observerId: combatantId(EVOKER),
+        targetId: combatantId(SECOND_SKELETON),
+      },
+    );
+    await Table.play(surface, { ...battle, session }, async (table) => {
+      const questions: Json[] = [];
+      const played = await table.act(casts("Use Sacred Flame"), [
+        noting(questions),
+        castsAt(SECOND_SKELETON),
+        saves({
+          outcomes: [
+            {
+              targetId: SECOND_SKELETON,
+              succeeded: true,
+              d20TestRoll: rolledD20(18),
+            },
+          ],
+        }),
+        rollsSpellDamage(2, 2),
+      ]);
+      // Potent Cantrip halves the damage of a cantrip whose save succeeds.
+      expect(questions.map(({ kind }) => kind)).toEqual([
+        "targetChoice",
+        "savingThrowOutcome",
+        "rolledDice",
+      ]);
+      expect(played.operation.result.result?.tag).toBe("resolved");
       await table.goesOn();
     });
   });

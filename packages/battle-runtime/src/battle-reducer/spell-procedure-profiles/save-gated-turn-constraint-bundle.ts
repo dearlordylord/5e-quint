@@ -1254,6 +1254,7 @@ function resolveSaveGatedTurnConstraintBundle(
     metamagicApplications: input.metamagicApplications,
     savingThrowOutcomes: input.fillSet.savingThrowOutcomes,
     storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   if (areaSave.tag !== "ready") {
     return areaSave;

@@ -1,8 +1,10 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.spell-save-protected-creatures
 import { combatantId } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { withSightConditions } from "../../battle-runtime/src/creature-sight-cases.test-support.ts";
 import {
   battleSessionFromSheets,
   characterSheet,
@@ -16,6 +18,7 @@ import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wi
 import {
   attacksFrom,
   declines,
+  noting,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
 import {
@@ -41,7 +44,9 @@ const hasCreationHistory = (
 ): sheet is CharacterSheet => sheet.build.development !== undefined;
 
 /** A created Evoker 8 and Fighter 5, a Skeleton and an Invisible Skeleton. */
-function evokerAndUnseenSkeleton(): Battle {
+function evokerAndUnseenSkeleton(
+  evoker: { readonly blinded?: true } = {},
+): Battle {
   const characters = [
     characterSheet({
       characterIdText: "character:evoker",
@@ -59,50 +64,55 @@ function evokerAndUnseenSkeleton(): Battle {
   ];
   const skeleton = srdStatBlock(statBlockId("stat_block_skeleton"));
   return {
-    session: battleSessionFromSheets({
-      battleIdText: "battle:sculpt-spells-sight",
-      characters,
-      monsters: [
-        monsterBattleInput(combatantId(SKELETON), 10, skeleton),
-        {
-          ...monsterBattleInput(combatantId(UNSEEN), 8, skeleton),
-          conditions: ["invisible"],
-        },
-      ],
-    }),
+    session: withSightConditions(
+      battleSessionFromSheets({
+        battleIdText: "battle:sculpt-spells-sight",
+        characters,
+        monsters: [
+          monsterBattleInput(combatantId(SKELETON), 10, skeleton),
+          monsterBattleInput(combatantId(UNSEEN), 8, skeleton),
+        ],
+      }),
+      { ...evoker, targetInvisible: true },
+      { observerId: combatantId(EVOKER), targetId: combatantId(UNSEEN) },
+    ),
     sheets: characters.flatMap(({ sheet }) =>
       hasCreationHistory(sheet) ? [sheet] : [],
     ),
   };
 }
 
-/** The ally succeeds without a roll; the Skeletons roll and fail, one at half. */
-const fireballSaves: Answer = (hole) =>
-  hole.kind === "savingThrowOutcome"
-    ? {
-        value: {
-          area: {
-            kind: "pointOriginSphereSaveDamageArea",
-            originAnchor: { kind: "combatant", combatantId: SKELETON },
-            affectedTargetIds: [ALLY, SKELETON, UNSEEN],
-            objectIgnitionFacts: [],
+const PROTECTED = { succeeded: true, withoutRoll: true };
+const ROLLED_WELL = {
+  succeeded: true,
+  d20TestRoll: { tag: "single", naturalD20: 19 },
+};
+
+/** The ally's save is as given; the Skeletons roll, and one takes half. */
+const fireballSaves =
+  (allySave: Json): Answer =>
+  (hole) =>
+    hole.kind === "savingThrowOutcome"
+      ? {
+          value: {
+            area: {
+              kind: "pointOriginSphereSaveDamageArea",
+              originAnchor: { kind: "combatant", combatantId: SKELETON },
+              affectedTargetIds: [ALLY, SKELETON, UNSEEN],
+              objectIgnitionFacts: [],
+            },
+            outcomes: [
+              { targetId: ALLY, ...allySave },
+              { targetId: SKELETON, ...ROLLED_WELL },
+              {
+                targetId: UNSEEN,
+                succeeded: false,
+                d20TestRoll: { tag: "single", naturalD20: 2 },
+              },
+            ],
           },
-          outcomes: [
-            { targetId: ALLY, succeeded: true, withoutRoll: true },
-            {
-              targetId: SKELETON,
-              succeeded: true,
-              d20TestRoll: { tag: "single", naturalD20: 19 },
-            },
-            {
-              targetId: UNSEEN,
-              succeeded: false,
-              d20TestRoll: { tag: "single", naturalD20: 2 },
-            },
-          ],
-        },
-      }
-    : undefined;
+        }
+      : undefined;
 
 const missesThroughShield: Answer = (hole) =>
   hole.kind === "attackRoll"
@@ -141,7 +151,15 @@ const CancellationSchema = Schema.Struct({
   ),
 });
 
-const SIGHT_INSTRUCTION = "The acting creature must see each chosen target.";
+const SIGHT_INSTRUCTION =
+  "The acting creature must see each chosen target. When distance, cover, the sight line, light or obscurement could stop it, state the table's targetSightFacts, with distanceFeet, for the target on that target's own spatialFacts entry.";
+const fireballDamage = rollsSpellDamage(2, 2, 2, 2, 2, 2, 2, 2);
+const IN_THE_DARK = {
+  distanceFeet: 30,
+  cover: "none",
+  targetSightFacts: { hasSightLine: true, illumination: "darkness" },
+};
+const FOG = { hasSightLine: false, illumination: "brightLight" };
 
 /**
  * Casts Fireball and checks its Sculpt Spells question. Returns how to answer
@@ -200,9 +218,10 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
         tag: "invalid",
         message: `Choose 0 to 4 different creatures from: ${ALLY}, ${SKELETON}.`,
       });
-      const burned = await table.settle(await protecting([ALLY]), [
-        fireballSaves,
-        rollsSpellDamage(2, 2, 2, 2, 2, 2, 2, 2),
+      // The Evoker is an Orc, whose Darkvision reaches the ally in the dark.
+      const burned = await table.settle(await protecting([ALLY], IN_THE_DARK), [
+        fireballSaves(PROTECTED),
+        fireballDamage,
       ]);
       expect(burned.operation.result.result?.tag).toBe("resolved");
       expect(hp(burned, SKELETON)).toBe(5);
@@ -225,11 +244,48 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
     });
   });
 
+  it("doesn't take the Skeleton's sight of the ally for the Evoker's", async () => {
+    await Table.play(surface, evokerAndUnseenSkeleton(), async (table) => {
+      const protecting = await opensFireball(table, surface);
+      const burned = await table.settle(
+        await protecting([ALLY], {
+          casterId: SKELETON,
+          distanceFeet: 10,
+          targetSightFacts: FOG,
+        }),
+        [fireballSaves(PROTECTED), fireballDamage],
+      );
+      expect(burned.operation.result.result?.tag).toBe("resolved");
+      await table.goesOn();
+    });
+  });
+
+  it("asks a Blinded Evoker for the saves at once, and the battle ends", async () => {
+    await Table.play(
+      surface,
+      evokerAndUnseenSkeleton({ blinded: true }),
+      async (table) => {
+        const questions: Json[] = [];
+        const burned = await table.act(casts("Fireball"), [
+          noting(questions),
+          fireballSaves(ROLLED_WELL),
+          fireballDamage,
+        ]);
+        expect(questions.map(({ kind }) => kind)).toEqual([
+          "savingThrowOutcome",
+          "rolledDice",
+        ]);
+        expect(burned.operation.result.result?.tag).toBe("resolved");
+        expect(hp(burned, SKELETON)).toBe(5);
+        await table.goesOn();
+      },
+    );
+  });
+
   it("refuses each wrong protection once, then cancels Fireball and the battle ends", async () => {
     await Table.play(surface, evokerAndUnseenSkeleton(), async (table) => {
       const protecting = await opensFireball(table, surface);
       const offered = `Choose 0 to 4 different creatures from: ${ALLY}, ${SKELETON}.`;
-      const fog = { hasSightLine: false, illumination: "brightLight" };
       const wrong: readonly [readonly string[], Json | undefined, string][] = [
         [[UNSEEN], undefined, offered],
         [[EVOKER], undefined, offered],
@@ -237,12 +293,12 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
         [[ALLY, SKELETON, UNSEEN, EVOKER, "nobody"], undefined, offered],
         [
           [ALLY],
-          { distanceFeet: 10, targetSightFacts: fog },
+          { distanceFeet: 10, targetSightFacts: FOG },
           `${ALLY}: The user can't see the target.`,
         ],
         [
           [ALLY],
-          { targetSightFacts: fog },
+          { targetSightFacts: FOG },
           `${ALLY}: sight facts for a protected creature need its distanceFeet.`,
         ],
       ];

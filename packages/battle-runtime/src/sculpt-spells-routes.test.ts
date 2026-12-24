@@ -29,6 +29,15 @@ import type {
 import type { BattleSubject } from "./battle-subjects.ts";
 import type { ObserverSightLineFacts } from "./battle-reducer/observer-sight.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { battleTable } from "./battle-table.test-support.ts";
+import {
+  at,
+  DARK,
+  senseUnitRefs,
+  SIGHT_CASES,
+  withSightConditions,
+  type SightCase,
+} from "./creature-sight-cases.test-support.ts";
 import {
   battleProcedureExecutionRefForSpellHoleForTest,
   battleResolutionHolesForTest,
@@ -271,6 +280,142 @@ describe("Sculpt Spells asks for the choice before any save", () => {
 // classes.md:11534, Sculpt Spells: "When you cast an Evocation spell that
 // affects other creatures that you can see, you can choose a number of them".
 describe('Sculpt Spells chooses from "other creatures that you can see"', () => {
+  type Conditions = Pick<SightCase, "blinded" | "targetInvisible" | "sense">;
+
+  /** The Evoker's battle under the case's conditions on it and a creature. */
+  const battleWith = (sightCase: Conditions, targetId: CombatantId) =>
+    withSightConditions(
+      evokerBattle({
+        evoker: {
+          characterUnitRefs: [
+            sculptSpellsUnitRef(),
+            ...senseUnitRefs(sightCase.sense, "wizard"),
+          ],
+        },
+      }),
+      sightCase,
+      { observerId: wizardId, targetId },
+    );
+
+  /** The spell's questions once these answers are in, as a host is asked them. */
+  const askedAtTheTable = (
+    session: EvokerSession,
+    subject: BattleSubject,
+    fills: readonly BattleFill[] = [],
+  ) => {
+    const table = battleTable(session);
+    const frontier = table.answer(subject, ...fills);
+    if (frontier.kind !== "holes") throw new Error("Expected questions.");
+    return { table, holes: frontier.holes };
+  };
+
+  const offersProtection = (holes: readonly BattleHole[]) =>
+    labels(holes).includes(PROTECTED_CREATURES_LABEL);
+
+  // The reducer is told the caster's senses; discovery isn't yet (A164).
+  test.each(SIGHT_CASES)("$name", (sightCase) => {
+    const session = battleWith(sightCase, fighterId);
+    const { subject } = castAct(session, "burning_hands", 1);
+    const { table, holes } = askedAtTheTable(session, subject);
+    if (sightCase.blinded === true && sightCase.needs === false) {
+      expect(holes.map(({ kind }) => kind)).toEqual(["savingThrowOutcome"]);
+      return;
+    }
+    const hole = protectedCreaturesHole(holes);
+    expect(hole.choices.includes(fighterId)).toBe(sightCase.needs !== false);
+    if (sightCase.needs === false) return;
+    // Blinding the caster puts every other creature beyond its normal sight.
+    const needed = sightCase.blinded === true ? hole.choices : [fighterId];
+    expect(hole.targetSightRequest).toEqual({
+      kind: "actorSeesTarget",
+      actorId: wizardId,
+      sightFactsRequiredFor: sightCase.needs === "required" ? needed : [],
+    });
+    const answer = table.tryAnswer(
+      subject,
+      protectedCreaturesFill(hole, [fighterId], sightCase.sightFacts),
+    );
+    expect(
+      answer.tag === "invalid" ? answer.resolution.message : undefined,
+    ).toBe(
+      sightCase.refused &&
+        {
+          factsMissing: `${fighterId}: Whether the caster sees it depends on a special sense: supply distanceFeet and targetSightFacts on its spellTarget entry.`,
+          notSeen: `${fighterId}: The user can't see the target.`,
+        }[sightCase.refused],
+    );
+  });
+
+  test("another caster's sight of a creature isn't the Evoker's", () => {
+    const session = evokerBattle();
+    const { subject } = castAct(session, "burning_hands", 1);
+    const { table, holes } = askedAtTheTable(session, subject);
+    const dark = protectedCreaturesFill(
+      protectedCreaturesHole(holes),
+      [fighterId],
+      at(30, DARK),
+    );
+    expect(table.tryAnswer(subject, dark).tag).toBe("invalid");
+    expect(
+      table.tryAnswer(subject, {
+        ...dark,
+        spatialFacts: dark.spatialFacts?.map((fact) => ({
+          ...fact,
+          casterId: skeletonId,
+        })),
+      }).tag,
+    ).toBe("needsHoles");
+  });
+
+  /** What Sacred Flame asks after its target. */
+  const askedAtTheSkeleton = (sightCase: Conditions) => {
+    const session = battleWith(sightCase, skeletonId);
+    const { subject, initialHoles } = castAct(session, "sacred_flame", null);
+    const [target] = initialHoles;
+    if (target?.kind !== "targetChoice") throw new Error("Expected a target.");
+    return askedAtTheTable(session, subject, [targetFill(target, skeletonId)])
+      .holes;
+  };
+
+  test.each<Conditions & { readonly name: string }>([
+    { name: "a Blinded Evoker", blinded: true },
+    { name: "an Invisible target", targetInvisible: true },
+  ])("Sacred Flame asks nobody to be spared for $name", (sightCase) => {
+    expect(askedAtTheSkeleton(sightCase).map(({ kind }) => kind)).toEqual([
+      "savingThrowOutcome",
+    ]);
+  });
+
+  test.each<Conditions & { readonly name: string }>([
+    { name: "Blinded with Blindsight", blinded: true, sense: "blindsight" },
+    {
+      name: "Invisible target with Truesight",
+      targetInvisible: true,
+      sense: "truesight",
+    },
+  ])("Sacred Flame asks the table to place its target: $name", (sightCase) => {
+    expect(protectedCreaturesHole(askedAtTheSkeleton(sightCase))).toMatchObject(
+      {
+        choices: [skeletonId],
+        maxTargets: 1,
+        targetSightRequest: { sightFactsRequiredFor: [skeletonId] },
+      },
+    );
+  });
+
+  test("a Readied Burning Hands counts sight as it is released", () => {
+    const readied = withReadied(evokerBattle(), "burning_hands", 1);
+    const blinded = withSightConditions(
+      battleRuntimeSessionForTest({ ...evokerBattle(), state: readied }),
+      { blinded: true },
+      { observerId: wizardId, targetId: fighterId },
+    ).state;
+    expect(offersProtection(releaseAct(readied).initialHoles)).toBe(true);
+    const act = releaseAct(blinded);
+    expect(offersProtection(act.initialHoles)).toBe(false);
+    expect(act.initialHoles).toEqual(asked(blinded, act.subject));
+  });
+
   /** Protects the ally, with what the table says about the caster's sight of it. */
   const protectingAlly = (
     session: EvokerSession,
@@ -279,8 +424,10 @@ describe('Sculpt Spells chooses from "other creatures that you can see"', () => 
       readonly targetSightFacts?: ObserverSightLineFacts;
     },
   ) => {
-    const { initialHoles, subject } = castAct(session, "burning_hands", 1);
-    const hole = protectedCreaturesHole(initialHoles);
+    const { subject } = castAct(session, "burning_hands", 1);
+    const hole = protectedCreaturesHole(
+      castAct(evokerBattle(), "burning_hands", 1).initialHoles,
+    );
     return resolveBattleSubject({
       state: session.state,
       subject,
@@ -304,22 +451,17 @@ describe('Sculpt Spells chooses from "other creatures that you can see"', () => 
     });
   };
 
-  test("a Blinded Evoker can see no other creature, so it can choose none", () => {
+  test("a Blinded Evoker can see no other creature, so it isn't asked", () => {
     const session = evokerBattle({ evoker: { conditions: ["blinded"] } });
-    const hole = protectedCreaturesHole(
-      castAct(session, "burning_hands", 1).initialHoles,
-    );
-    expect(hole).toMatchObject({
-      choices: [],
-      targetSightRequest: {
-        kind: "actorSeesTarget",
-        actorId: wizardId,
-        sightFactsRequiredFor: [],
-      },
-    });
+    const { subject, initialHoles } = castAct(session, "burning_hands", 1);
+    expect(initialHoles.map(({ kind }) => kind)).toEqual([
+      "savingThrowOutcome",
+    ]);
+    expect(initialHoles).toEqual(asked(session.state, subject));
     expect(protectingAlly(session, {})).toMatchObject({
       tag: "invalid",
-      message: "Choose 0 to 2 different creatures from: none.",
+      message:
+        "Protected creatures require a caster feature that protects creatures from this spell's save, and another creature the spell can affect that the caster could see.",
     });
   });
 
@@ -437,7 +579,7 @@ describe("Sculpt Spells beside other rules", () => {
 
   // spells.md, Careful Spell: "choose a number of those creatures up to your
   // Charisma modifier" asks for no sight.
-  test("a Blinded caster's Careful Spell still offers every creature, and Sculpt Spells none", () => {
+  test("a Blinded caster's Careful Spell still offers every creature, and Sculpt Spells isn't asked", () => {
     const session = evokerSorcerer(
       {
         effectKind: "saving_throw_protection",
@@ -447,12 +589,14 @@ describe("Sculpt Spells beside other rules", () => {
       { conditions: ["blinded"] },
     );
     const { initialHoles } = castAct(session, "burning_hands", 1, true);
-    const [careful, sculpt] = initialHoles;
+    expect(labels(initialHoles)).toEqual([
+      "Spell Careful Spell protected targets",
+    ]);
+    const [careful] = initialHoles;
     expect(careful).toMatchObject({
       choices: [fighterId, skeletonId, secondSkeletonId],
     });
     expect(careful).not.toHaveProperty("targetSightRequest");
-    expect(sculpt).toMatchObject({ choices: [] });
   });
 
   test("the table is asked about the creatures that roll, not the protected ones", () => {

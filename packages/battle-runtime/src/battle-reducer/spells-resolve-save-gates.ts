@@ -178,6 +178,7 @@ import {
   type BattleSavingThrowOutcome,
   type BattleSpellAreaChoice,
   type BattleSpellSavingThrowOutcomeValue,
+  type BattleSpellTargetListHole,
   type BattleState,
   type BattleImmediateAreaPushDisposition,
   type BonusActionSpellBattleResolutionInput,
@@ -216,7 +217,7 @@ import {
 type SaveMetamagicSelectionHole =
   | ReturnType<typeof carefulSpellProtectedTargetsHole>
   | ReturnType<typeof heightenedSpellTargetChoiceHole>
-  | ReturnType<typeof spellSaveProtectedCreaturesHole>;
+  | BattleSpellTargetListHole;
 
 type SaveSelectionState<Selections> =
   | ({ readonly tag: "ok" } & Selections)
@@ -295,6 +296,8 @@ type SaveSelectionInput = Parameters<typeof saveMetamagicSelectionState>[0] & {
    * A164).
    */
   readonly storedGlyphRelease: boolean;
+  /** The session's senses, which a sight-limited choice reads. */
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 };
 
 /** Whether the spell takes effect from a glyph that stored it. */
@@ -346,40 +349,38 @@ export function spellSaveSelectionState(
 
 /**
  * The question which creatures a caster feature protects from this cast's save,
- * if one can protect any. A spell with a single target affects only that
- * creature, so it is the only choice, and there is none when the caster aims at
- * itself.
+ * or null when it can protect nobody: for a Blinded caster, or for a single
+ * target that is the caster itself or that it can't see.
  */
 function featureSaveProtectionHole(
   input: SaveSelectionInput,
-): ReturnType<typeof spellSaveProtectedCreaturesHole> | null {
+): BattleSpellTargetListHole | null {
   const protection = input.storedGlyphRelease
     ? null
     : spellSaveProtectedCreaturesForCast(
         input.state.combatants.get(input.actorId),
         input.invocation,
       );
-  if (protection === null) return null;
-  const hole = spellSaveProtectedCreaturesHole(
-    input.state,
-    input.actorId,
-    input.invocation,
-    protection,
-  );
-  if (spellSavingThrowTargeting(input.invocation).kind !== "singleCombatant") {
-    return hole;
-  }
-  const choices = hole.choices.filter((id) => id === input.targetId);
-  return isReadonlyArrayNonEmpty(choices)
-    ? { ...hole, maxTargets: choices.length, choices }
-    : null;
+  return protection === null
+    ? null
+    : spellSaveProtectedCreaturesHole({
+        state: input.state,
+        actorId: input.actorId,
+        invocation: input.invocation,
+        protection,
+        battleObserverSenses: input.battleObserverSenses,
+        affects:
+          spellSavingThrowTargeting(input.invocation).kind === "singleCombatant"
+            ? { kind: "singleTarget", targetId: input.targetId }
+            : { kind: "area" },
+      });
 }
 
 function featureSaveProtectionState(input: SaveSelectionInput):
   | { readonly tag: "ok"; readonly protectedTargetIds: readonly CombatantId[] }
   | {
       readonly tag: "needsHole";
-      readonly hole: ReturnType<typeof spellSaveProtectedCreaturesHole>;
+      readonly hole: BattleSpellTargetListHole;
     }
   | { readonly tag: "invalid"; readonly message: string } {
   const holeId = spellSaveProtectedCreaturesHoleId(input.invocation);
@@ -392,7 +393,7 @@ function featureSaveProtectionState(input: SaveSelectionInput):
       : {
           tag: "invalid",
           message:
-            "Protected creatures require a caster feature that protects creatures from this spell's save.",
+            "Protected creatures require a caster feature that protects creatures from this spell's save, and another creature the spell can affect that the caster could see.",
         };
   }
   if (fill === undefined) {
@@ -407,12 +408,13 @@ function featureSaveProtectionState(input: SaveSelectionInput):
   }
   const issue =
     creatureSelectionIssue(hole, fill.value.targetIds) ??
-    protectedCreaturesSightIssue(
-      input.state,
-      input.actorId,
-      fill.value.targetIds,
-      fill.spatialFacts,
-    );
+    protectedCreaturesSightIssue({
+      state: input.state,
+      actorId: input.actorId,
+      targetIds: fill.value.targetIds,
+      spatialFacts: fill.spatialFacts,
+      battleObserverSenses: input.battleObserverSenses,
+    });
   return issue === null
     ? { tag: "ok", protectedTargetIds: fill.value.targetIds }
     : { tag: "invalid", message: issue };
@@ -595,6 +597,7 @@ export function resolveAreaSaveMetamagicFills(input: {
     | undefined;
   readonly savingThrowOutcomes: BattleSpellSavingThrowOutcomeValue | undefined;
   readonly storedGlyphRelease: boolean;
+  readonly battleObserverSenses: BattleObserverSenses | undefined;
 }):
   | BattleResolutionResult
   | (SaveMetamagicSelections & {
@@ -609,6 +612,7 @@ export function resolveAreaSaveMetamagicFills(input: {
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
     storedGlyphRelease: input.storedGlyphRelease,
+    battleObserverSenses: input.battleObserverSenses,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (selection.tag === "invalid") {
@@ -777,6 +781,7 @@ export function resolvePersistentAreaSaveConditionSpellAct(input: {
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
     storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -1056,6 +1061,7 @@ export function resolveSaveGatedConditionWithRepeatSpellAct(input: {
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
     storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -1556,6 +1562,7 @@ export function resolveSaveGateDamageSpellAct(input: {
     metamagicApplications: input.metamagicApplications,
     targetId: input.fillSet.targetId,
     storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -2902,6 +2909,7 @@ export function resolveSaveGateConditionSpellAct(input: {
     metamagicApplications: input.metamagicApplications,
     targetId: input.fillSet.targetId,
     storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -3107,6 +3115,7 @@ export function resolveSaveGateConditionImmunitySpellAct(input: {
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
     storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -3346,6 +3355,7 @@ export function resolveCompelledNextTurnBehaviorSpellAct(input: {
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
     storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -3489,6 +3499,7 @@ export function resolveSaveGateAttackRollAdvantageSpellAct(input: {
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
     storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
+    battleObserverSenses: input.input.battleObserverSenses,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {

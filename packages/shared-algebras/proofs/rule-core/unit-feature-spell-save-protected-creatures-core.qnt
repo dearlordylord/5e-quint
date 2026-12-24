@@ -33,14 +33,16 @@ module unitFeatureSpellSaveProtectedCreaturesCore {
     | SingleTarget
     | AreaTargets
 
-  // One cast: its school, the level it is cast at, its caster, and the
-  // creatures it affects (the table rules which of them the caster sees).
+  // One cast: its school, the level it is cast at, its caster, the creatures it
+  // affects, and those its caster could see as it is cast or released (decided
+  // in observer-sight.qnt).
   type SaveCast = {
     school: SpellSchool,
     targeting: SaveTargeting,
     castLevel: int,
     caster: str,
     affected: Set[str],
+    couldBeSeen: Set[str],
     successDamage: SuccessDamage,
   }
 
@@ -55,10 +57,13 @@ module unitFeatureSpellSaveProtectedCreaturesCore {
       i == j or chosen[i] != chosen[j]
     ))
 
-  // Only the target of a single-target spell can be protected. The caster of an
-  // area may name a creature that then isn't affected (ASSUMPTIONS A164).
+  // "Other creatures that you can see": never the caster, and only one it could
+  // see. Only the target of a single-target spell can be protected. The caster
+  // of an area may name a creature that then isn't affected (ASSUMPTIONS A164).
   pure def canBeChosen(cast: SaveCast, creature: str): bool =
-    creature != cast.caster and match cast.targeting {
+    creature != cast.caster and
+    cast.couldBeSeen.contains(creature) and
+    match cast.targeting {
       | SingleTarget => cast.affected.contains(creature)
       | AreaTargets => true
     }
