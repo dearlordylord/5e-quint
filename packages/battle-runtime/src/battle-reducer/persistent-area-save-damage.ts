@@ -1295,8 +1295,11 @@ function persistentAreaCandidateKindIssue(
   candidate: PersistentAreaSaveDamageProcedureCandidate,
 ): string | null {
   return Match.value(candidate).pipe(
-    byPersistentAreaProcedureKind("stationaryPersistentArea", (stationary) =>
-      persistentAreaAppearanceIssue(stationary),
+    byPersistentAreaProcedureKind(
+      "stationaryPersistentArea",
+      (stationary) =>
+        persistentAreaHarmlessAfterAppearanceIssue(stationary) ??
+        persistentAreaAppearanceIssue(stationary),
     ),
     byPersistentAreaProcedureKind("translatingPersistentArea", (translating) =>
       persistentAreaAppearanceIssue(translating),
@@ -1334,6 +1337,21 @@ function persistentAreaCandidateKindIssue(
     ),
     Match.exhaustive,
   );
+}
+
+// Wind Wall asks for a save only as it appears, and harms nobody after that.
+function persistentAreaHarmlessAfterAppearanceIssue({
+  locatedEffect,
+  resolution,
+}: Extract<
+  PersistentAreaSaveDamageProcedureCandidate,
+  { readonly kind: "stationaryPersistentArea" }
+>): string | null {
+  return locatedEffect?.effect.hazard.kind ===
+    "deflectingWindAfterAppearance" &&
+    resolution.subject.areaMembershipTrigger.kind !== "appearsInArea"
+    ? "harms a creature only as it appears."
+    : null;
 }
 
 function persistentAreaAppearanceIssue(

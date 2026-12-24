@@ -1,6 +1,9 @@
 -- Wind Wall — SRD 5.2.1 Spell, level 3, Evocation.
 --
--- RAW (Spells/Descriptions-S-Z#Wind Wall):
+-- RAW (spells.md#Wind Wall):
+--   "You can make the wall up to 50 feet long, 15 feet high, and 1 foot
+--    thick. You can shape the wall in any way you choose so long as it
+--    makes one continuous path along the ground."
 --   "When the wall appears, each creature in its area makes a Strength
 --    saving throw, taking 4d8 Bludgeoning damage on a failed save or
 --    half as much damage on a successful one."
@@ -15,8 +18,7 @@
 --
 -- DEFERRED. "Loose, lightweight materials brought into the wall fly
 -- upward" is non-creature object movement; no execution-facing atom yet.
--- Wall shaping is represented as a line footprint; height is recorded
--- in the description but the line area atom is footprint-only.
+-- The wall's path on the ground is the table's: the area gives its size only.
 
 let Effect : Type =
       { kind : Text
@@ -104,7 +106,12 @@ let wallAttachment =
       , label = "wind wall"
       , value =
           { kind = "area"
-          , shape = { kind = "line", lengthFeet = 50, widthFeet = 1 }
+          , shape =
+              { kind = "wall_volume"
+              , maxLengthFeet = 50
+              , maxHeightFeet = 15
+              , thicknessFeet = 1
+              }
           , origin = { kind = "point_within_range" }
           }
       }
@@ -115,7 +122,7 @@ let windWall =
       , name = "Wind Wall"
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "Spells/Descriptions-S-Z#Wind Wall"
+          , section = "spells.md#Wind Wall"
           }
 
       , mechanics =

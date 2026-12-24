@@ -570,16 +570,17 @@ import unitPeer568 from "../../../content/weapon_warhammer.json";
 import unitPeer569 from "../../../content/weapon_whip.json";
 import unitPeer570 from "../../../content/web.json";
 import unitPeer571 from "../../../content/wind_walk.json";
-import unitPeer572 from "../../../content/wizard_ability_score_improvement_l4.json";
-import unitPeer573 from "../../../content/wizard_arcane_recovery.json";
-import unitPeer574 from "../../../content/wizard_empowered_evocation.json";
-import unitPeer575 from "../../../content/wizard_evocation_savant.json";
-import unitPeer576 from "../../../content/wizard_memorize_spell.json";
-import unitPeer577 from "../../../content/wizard_potent_cantrip.json";
-import unitPeer578 from "../../../content/wizard_ritual_adept.json";
-import unitPeer579 from "../../../content/wizard_scholar.json";
-import unitPeer580 from "../../../content/word_of_recall.json";
-import unitPeer581 from "../../../content/zone_of_truth.json";
+import unitPeer572 from "../../../content/wind_wall.json";
+import unitPeer573 from "../../../content/wizard_ability_score_improvement_l4.json";
+import unitPeer574 from "../../../content/wizard_arcane_recovery.json";
+import unitPeer575 from "../../../content/wizard_empowered_evocation.json";
+import unitPeer576 from "../../../content/wizard_evocation_savant.json";
+import unitPeer577 from "../../../content/wizard_memorize_spell.json";
+import unitPeer578 from "../../../content/wizard_potent_cantrip.json";
+import unitPeer579 from "../../../content/wizard_ritual_adept.json";
+import unitPeer580 from "../../../content/wizard_scholar.json";
+import unitPeer581 from "../../../content/word_of_recall.json";
+import unitPeer582 from "../../../content/zone_of_truth.json";
 
 // Generated from the ordered SRD Unit publication membership and canonical strict JSON peers.
 // Regenerate with pnpm generate:surface-unit-aggregate.
@@ -738,13 +739,13 @@ export const srdUnitAggregateInputs = [
   unitPeer521,
   unitPeer526,
   unitPeer522,
-  unitPeer578,
-  unitPeer573,
   unitPeer579,
-  unitPeer572,
   unitPeer574,
+  unitPeer580,
+  unitPeer573,
   unitPeer575,
-  unitPeer577,
+  unitPeer576,
+  unitPeer578,
   unitPeer165,
   unitPeer166,
   unitPeer167,
@@ -854,7 +855,7 @@ export const srdUnitAggregateInputs = [
   unitPeer517,
   unitPeer530,
   unitPeer571,
-  unitPeer580,
+  unitPeer581,
   unitPeer1,
   unitPeer0,
   unitPeer2,
@@ -1040,7 +1041,7 @@ export const srdUnitAggregateInputs = [
   unitPeer514,
   unitPeer501,
   unitPeer502,
-  unitPeer581,
+  unitPeer582,
   unitPeer508,
   unitPeer513,
   unitPeer152,
@@ -1087,7 +1088,7 @@ export const srdUnitAggregateInputs = [
   unitPeer559,
   unitPeer546,
   unitPeer536,
-  unitPeer576,
+  unitPeer577,
   unitPeer38,
   unitPeer40,
   unitPeer540,
@@ -1166,4 +1167,5 @@ export const srdUnitAggregateInputs = [
   unitPeer210,
   unitPeer60,
   unitPeer212,
+  unitPeer572,
 ] as const;

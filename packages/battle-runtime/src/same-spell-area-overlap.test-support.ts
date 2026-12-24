@@ -1,7 +1,8 @@
 // A battle where two casters each have Conjure Woodland Beings, Spirit
-// Guardians, Insect Plague, Black Tentacles and Wall of Fire prepared, for the
-// same-spell overlap tests: the first caster acts first, the target second and the second caster third, so the second
-// caster's castings are always the more recent.
+// Guardians, Insect Plague, Black Tentacles, Wall of Fire and Wind Wall
+// prepared, for the same-spell overlap tests: the first caster acts first, the
+// target second and the second caster third, so the second caster's castings
+// are always the more recent.
 import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import conjureWoodlandBeingsInput from "../../surface/content/conjure_woodland_beings.json";
@@ -9,6 +10,7 @@ import spiritGuardiansInput from "../../surface/content/spirit_guardians.json";
 import insectPlagueInput from "../../surface/content/insect_plague.json";
 import blackTentaclesInput from "../../surface/content/black_tentacles.json";
 import wallOfFireInput from "../../surface/content/wall_of_fire.json";
+import windWallInput from "../../surface/content/wind_wall.json";
 import { POINT_IN_PLAIN_VIEW } from "./call-lightning.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { wizardSpellcasting } from "./battle-runtime.test-support.ts";
@@ -58,7 +60,8 @@ export type OverlapSpell =
   | "spirit_guardians"
   | "insect_plague"
   | "black_tentacles"
-  | "wall_of_fire";
+  | "wall_of_fire"
+  | "wind_wall";
 export type OverlapSlotLevel = 4 | 5 | 6;
 export type AreaEffect = Extract<
   BattleActiveEffect,
@@ -80,6 +83,7 @@ const SPELLS = [
   spellRecord(insectPlagueInput),
   spellRecord(blackTentaclesInput),
   spellRecord(wallOfFireInput),
+  spellRecord(windWallInput),
 ];
 const SLOTS = [
   { spellLevel: 4, count: 2 },
@@ -124,6 +128,14 @@ export function turnOf(state: BattleState, actorId: CombatantId): BattleState {
   return next;
 }
 
+function wallArea(areaId: BattleAreaId): BattleSpellAreaIdentityChoice {
+  return {
+    kind: "anchoredPointOriginWallArea",
+    areaId,
+    originAnchor: { kind: "tableSelectedPoint" },
+  };
+}
+
 const AREA_VALUES: Record<
   Exclude<OverlapSpell, "insect_plague">,
   (areaId: BattleAreaId) => BattleSpellAreaIdentityChoice
@@ -139,11 +151,8 @@ const AREA_VALUES: Record<
     areaId,
     casterSightFacts: POINT_IN_PLAIN_VIEW,
   }),
-  wall_of_fire: (areaId) => ({
-    kind: "anchoredPointOriginWallArea",
-    areaId,
-    originAnchor: { kind: "tableSelectedPoint" },
-  }),
+  wall_of_fire: wallArea,
+  wind_wall: wallArea,
 };
 
 /** The current actor casts the spell at this level; nobody is designated. */
@@ -226,7 +235,10 @@ export function saveSubject(
   state: BattleState,
   casterId: CombatantId,
   sameSpellAreaMembership?: SameSpellAreaMembership,
-  trigger: "turnEndInArea" | "firstEntryOnTurn" = "turnEndInArea",
+  trigger:
+    | "turnEndInArea"
+    | "firstEntryOnTurn"
+    | "appearsInArea" = "turnEndInArea",
 ) {
   const effect = areaOf(state, casterId);
   return {

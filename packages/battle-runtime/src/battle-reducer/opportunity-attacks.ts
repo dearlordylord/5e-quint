@@ -123,10 +123,12 @@ import {
   opportunityAttackOptionForReactor,
 } from "./movement-speed.ts";
 import {
+  attackDeflectionIssue,
   qualifyAttackEnemyProximity,
   attackTargetAdmission,
   attackTargetStatedCover,
 } from "./attack-spatial.ts";
+import { attackRollVerdicts } from "./projectile-deflection.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { stateWithAttackSpellDamageRollAbilityModifierUses } from "./attack-spell-damage-roll-ability-modifier.ts";
@@ -231,8 +233,13 @@ type ReactionAttackDamagePath =
       readonly cunningStrike: CunningStrikeContext | null;
     };
 
+type ReactionAttackTargetAdmission = Pick<
+  NonNullable<ReturnType<typeof attackTargetAdmission>>,
+  "cover" | "projectileDeflected"
+>;
+
 type ReactionAttackCommandContext = {
-  readonly targetCover: import("@dnd/shared-algebras/cover-algebra").DirectTargetCover;
+  readonly targetAdmission: ReactionAttackTargetAdmission;
   readonly input: OpportunityAttackResolutionInput;
   readonly commandLabel: string;
   readonly reactor: BattleCreatureState;
@@ -388,14 +395,17 @@ function reactionAttackAfterRollResult(input: {
   const targetArmorClass = armorClassAgainstAttack(
     input.context.input.state,
     input.context.target,
-    input.context.targetCover,
+    input.context.targetAdmission.cover,
   );
-  const hits = (roll: BattleAttackRollResult) =>
-    attackRollHitsWithCriticalThreshold(
-      roll,
-      targetArmorClass,
-      criticalThreshold,
-    );
+  const verdicts = attackRollVerdicts(
+    input.context.targetAdmission.projectileDeflected,
+    (roll) =>
+      attackRollHitsWithCriticalThreshold(
+        roll,
+        targetArmorClass,
+        criticalThreshold,
+      ),
+  );
   const afterRoll = attackRollAfterRollDecisions({
     state: input.context.input.state,
     subject: input.context.input.subject,
@@ -403,7 +413,7 @@ function reactionAttackAfterRollResult(input: {
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     attackRoll: input.attackRoll,
     requiredRollMode: input.requiredRollMode,
-    misses: (roll) => !hits(roll),
+    misses: verdicts.isMissAnAddedDieCouldMend,
   });
   if (afterRoll.tag === "decisionsRequired") {
     return {
@@ -436,7 +446,11 @@ function reactionAttackAfterRollResult(input: {
           afterRoll.issue,
         ),
       }
-    : { ...afterRoll, hits: hits(afterRoll.roll), criticalThreshold };
+    : {
+        ...afterRoll,
+        hits: verdicts.hits(afterRoll.roll),
+        criticalThreshold,
+      };
 }
 
 function prepareReactionAttackRoll(
@@ -618,7 +632,7 @@ function resolveReactionAttackCommand(
     }),
     fillSet,
     targetSpatialFacts: targetSpatialFacts.facts,
-    targetCover: targetSpatialFacts.cover,
+    targetAdmission: targetSpatialFacts.targetAdmission,
     enemyProximity: targetSpatialFacts.enemyProximity,
   };
   const rollPreparation = prepareReactionAttackRoll(context);
@@ -751,7 +765,7 @@ function reactionAttackTargetSpatialFacts(input: {
   | {
       readonly tag: "ok";
       readonly facts: readonly BattleTargetSpatialFact[];
-      readonly cover: import("@dnd/shared-algebras/cover-algebra").DirectTargetCover;
+      readonly targetAdmission: ReactionAttackTargetAdmission;
       readonly enemyProximity:
         | import("./ranged-attack-close-combat.ts").RangedAttackEnemyProximityEvidence
         | null;
@@ -773,6 +787,16 @@ function reactionAttackTargetSpatialFacts(input: {
   }
   const facts = reactionAttackDistanceFacts(input, suppliedDistanceFeet);
   if (facts === undefined) return missingReactionAttackDistance(input.fillSet);
+  const deflectionIssue = attackDeflectionIssue(
+    input.state,
+    input.subject.reactorId,
+    input.subject.targetId,
+    input.attack,
+    facts,
+  );
+  if (deflectionIssue !== null) {
+    return { tag: "invalid", message: deflectionIssue };
+  }
   const admission = attackTargetAdmission(
     input.state,
     input.subject.reactorId,
@@ -798,7 +822,7 @@ function reactionAttackTargetSpatialFacts(input: {
     facts,
   );
   if (landingIssue !== null) return { tag: "invalid", message: landingIssue };
-  return { tag: "ok", facts, enemyProximity, cover: admission.cover };
+  return { tag: "ok", facts, enemyProximity, targetAdmission: admission };
 }
 
 /**

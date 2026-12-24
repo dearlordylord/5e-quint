@@ -218,6 +218,10 @@ import {
   withThrownWeaponReleased,
 } from "./thrown-weapon-release.ts";
 import { qualifyAttackTargetFacts } from "./attack-spatial.ts";
+import {
+  attackRollVerdicts,
+  projectileDeflectionIssue,
+} from "./projectile-deflection.ts";
 
 import {
   attackTargetHole,
@@ -737,6 +741,7 @@ function resolveOrdinaryObjectAttack<
     );
   }
   const targetAdmission = admitOrdinaryObjectAttackTarget({
+    state: input.input.state,
     target: fillSet.target,
     attackerId,
     attack,
@@ -812,6 +817,7 @@ function ordinaryObjectAttackIsUnsupported<
 function admitOrdinaryObjectAttackTarget<
   Attack extends BoundSupportedAttackActionOption,
 >(input: {
+  readonly state: BattleState;
   readonly target: OrdinaryObjectAttackFillSet["target"];
   readonly attackerId: CombatantId;
   readonly attack: Attack;
@@ -828,6 +834,7 @@ function admitOrdinaryObjectAttackTarget<
       : undefined;
   const targetCover = directTargetCover(objectFact?.cover);
   const issues = ordinaryObjectAttackTargetIssues({
+    state: input.state,
     objectFact,
     targetCover,
     attackerId: input.attackerId,
@@ -842,35 +849,43 @@ function admitOrdinaryObjectAttackTarget<
 function ordinaryObjectAttackTargetIssues<
   Attack extends BoundSupportedAttackActionOption,
 >(input: {
+  readonly state: BattleState;
   readonly objectFact: OrdinaryObjectAttackTableFact | undefined;
   readonly targetCover: DirectTargetCover | null;
   readonly attackerId: CombatantId;
   readonly objectId: OrdinaryObjectAttackFillSet["target"]["objectId"];
   readonly attack: Attack;
 }): readonly string[] {
-  return input.objectFact === undefined
-    ? ["exactly one object attack table fact is required"]
-    : [
-        ...(input.objectFact.actorId === input.attackerId
-          ? []
-          : ["the table fact actor does not match the attacker"]),
-        ...(input.objectFact.objectId === input.objectId
-          ? []
-          : ["the table fact object does not match the selected object"]),
-        ...(input.targetCover === null
-          ? ["Total Cover prevents direct targeting"]
-          : []),
-        ...(attackTargetConstraint(input.attack).kind ===
-        input.objectFact.range.kind
-          ? []
-          : ["the table range fact does not satisfy the selected attack"]),
-        ...(attackRequiresObjectFlammability(input.attack) &&
-        input.objectFact.flammability === undefined
-          ? [
-              "the attack starts fires, so the table fact must state the object's flammability",
-            ]
-          : []),
-      ];
+  if (input.objectFact === undefined) {
+    return ["exactly one object attack table fact is required"];
+  }
+  const deflectionIssue = projectileDeflectionIssue(
+    input.state,
+    input.attack,
+    input.objectFact.projectileDeflectedBy,
+  );
+  return [
+    ...(input.objectFact.actorId === input.attackerId
+      ? []
+      : ["the table fact actor does not match the attacker"]),
+    ...(input.objectFact.objectId === input.objectId
+      ? []
+      : ["the table fact object does not match the selected object"]),
+    ...(input.targetCover === null
+      ? ["Total Cover prevents direct targeting"]
+      : []),
+    ...(attackTargetConstraint(input.attack).kind ===
+    input.objectFact.range.kind
+      ? []
+      : ["the table range fact does not satisfy the selected attack"]),
+    ...(deflectionIssue === null ? [] : [deflectionIssue]),
+    ...(attackRequiresObjectFlammability(input.attack) &&
+    input.objectFact.flammability === undefined
+      ? [
+          "the attack starts fires, so the table fact must state the object's flammability",
+        ]
+      : []),
+  ];
 }
 
 type OrdinaryObjectAttackRollPreparation =
@@ -900,26 +915,29 @@ type OrdinaryObjectAttackRollContext<
   readonly targetCover: DirectTargetCover;
 };
 
-/** Whether an ordinary object attack roll as it stands hits the object. */
-function ordinaryObjectAttackRollHits<
+/** How ordinary object attack rolls fare against the object. */
+function ordinaryObjectAttackRollVerdicts<
   Attack extends BoundSupportedAttackActionOption,
 >(
   context: Pick<
     OrdinaryObjectAttackRollContext<Attack>,
     "input" | "attack" | "attackerId" | "objectFact" | "targetCover"
   >,
-  attackRoll: BattleAttackRollResult,
-): boolean {
-  return attackRollHitsWithCriticalThreshold(
-    attackRoll,
-    armorClassBehindCover(
-      Number(context.objectFact.armorClass),
-      context.targetCover,
-    ),
-    criticalThresholdForAttack(
-      context.input.state.combatants.get(context.attackerId),
-      context.attack,
-    ),
+): ReturnType<typeof attackRollVerdicts> {
+  return attackRollVerdicts(
+    context.objectFact.projectileDeflectedBy !== undefined,
+    (roll) =>
+      attackRollHitsWithCriticalThreshold(
+        roll,
+        armorClassBehindCover(
+          Number(context.objectFact.armorClass),
+          context.targetCover,
+        ),
+        criticalThresholdForAttack(
+          context.input.state.combatants.get(context.attackerId),
+          context.attack,
+        ),
+      ),
   );
 }
 
@@ -998,7 +1016,7 @@ function prepareOrdinaryObjectAttackRoll<
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     attackRoll,
     requiredRollMode,
-    misses: (roll) => !ordinaryObjectAttackRollHits(input, roll),
+    misses: ordinaryObjectAttackRollVerdicts(input).isMissAnAddedDieCouldMend,
   });
   if (afterRoll.tag === "decisionsRequired") {
     return {
@@ -1116,8 +1134,7 @@ function resolveOrdinaryObjectAttackRoll<
       effectiveAttackRoll: input.rollPreparation.effectiveAttackRoll,
     };
   }
-  const hit = ordinaryObjectAttackRollHits(
-    input,
+  const hit = ordinaryObjectAttackRollVerdicts(input).hits(
     input.rollPreparation.effectiveAttackRoll,
   );
   const attackRollState = battleStateAfterAttackRollAfterRollUses(
@@ -1694,6 +1711,15 @@ function settleAttackRoll<Attack extends BoundSupportedAttackActionOption>({
     target,
     targetAdmission.cover,
   );
+  const verdicts = attackRollVerdicts(
+    targetAdmission.projectileDeflected,
+    (roll) =>
+      attackRollHitsWithCriticalThreshold(
+        roll,
+        targetArmorClass,
+        criticalThreshold,
+      ),
+  );
   const afterRoll = attackRollAfterRollDecisions({
     state: input.state,
     subject: input.subject,
@@ -1701,12 +1727,7 @@ function settleAttackRoll<Attack extends BoundSupportedAttackActionOption>({
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     attackRoll: attackRoll,
     requiredRollMode: resolvedRequiredRollMode,
-    misses: (roll) =>
-      !attackRollHitsWithCriticalThreshold(
-        roll,
-        targetArmorClass,
-        criticalThreshold,
-      ),
+    misses: verdicts.isMissAnAddedDieCouldMend,
   });
   if (afterRoll.tag === "decisionsRequired") {
     return needsHolesResult(input.state, input.subject, [
@@ -1732,11 +1753,7 @@ function settleAttackRoll<Attack extends BoundSupportedAttackActionOption>({
     return invalidResult(input.state, "invalidFill", afterRoll.issue);
   }
   const effectiveAttackRoll = afterRoll.roll;
-  const ordinaryHit = attackRollHitsWithCriticalThreshold(
-    effectiveAttackRoll,
-    targetArmorClass,
-    criticalThreshold,
-  );
+  const ordinaryHit = verdicts.hits(effectiveAttackRoll);
   const missToHitReplacement = selectedAttackRollMissToHitReplacement({
     state: input.state,
     subject: input.subject,
@@ -5902,7 +5919,10 @@ function resolveAdditionalWeaponAttackRoll(input: {
     | import("@dnd/shared-algebras/runtime-hole-algebra").AttackRollMode
     | undefined;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-  readonly targetCover: DirectTargetCover;
+  readonly targetAdmission: Pick<
+    NonNullable<ReturnType<typeof huntersPreyHordeBreakerTargetAdmission>>,
+    "cover" | "projectileDeflected"
+  >;
   readonly attackRollHole: BattleAttackRollHole;
 }): AdditionalWeaponAttackRollResolution {
   const { attackRoll } = input.family.fills;
@@ -5958,18 +5978,21 @@ function resolveAdditionalWeaponAttackRoll(input: {
   const targetArmorClass = armorClassAgainstAttack(
     input.state,
     input.target,
-    input.targetCover,
+    input.targetAdmission.cover,
   );
   const criticalThreshold = criticalThresholdForAttack(
     input.state.combatants.get(input.subject.actorId),
     input.attack,
   );
-  const hits = (roll: BattleAttackRollResult) =>
-    attackRollHitsWithCriticalThreshold(
-      roll,
-      targetArmorClass,
-      criticalThreshold,
-    );
+  const verdicts = attackRollVerdicts(
+    input.targetAdmission.projectileDeflected,
+    (roll) =>
+      attackRollHitsWithCriticalThreshold(
+        roll,
+        targetArmorClass,
+        criticalThreshold,
+      ),
+  );
   const afterRoll = attackRollAfterRollDecisions({
     state: input.state,
     subject: input.subject,
@@ -5977,7 +6000,7 @@ function resolveAdditionalWeaponAttackRoll(input: {
     attackRollHoleId: input.attackRollHole.holeId,
     attackRoll: attackRoll.value,
     requiredRollMode,
-    misses: (roll) => !hits(roll),
+    misses: verdicts.isMissAnAddedDieCouldMend,
   });
   if (afterRoll.tag === "decisionsRequired") {
     return {
@@ -5999,7 +6022,7 @@ function resolveAdditionalWeaponAttackRoll(input: {
     tag: "ok",
     fill: attackRoll,
     attackRoll: afterRoll.roll,
-    hits: hits(afterRoll.roll),
+    hits: verdicts.hits(afterRoll.roll),
     criticalThreshold,
     afterRollUses: afterRoll.uses,
   };
@@ -7430,6 +7453,7 @@ function prepareWeaponMasteryCleaveAttack(input: {
   const cleaveTargetFacts =
     additionalWeaponAttackTargetSpatialFacts(targetFill);
   const targetAdmission = weaponMasteryCleaveTargetAdmission({
+    state: input.state,
     attackerId: input.subject.actorId,
     firstTargetId: input.firstTargetId,
     secondTarget: input.state.combatants.get(secondTargetId),
@@ -7471,7 +7495,7 @@ function prepareWeaponMasteryCleaveAttack(input: {
     target: secondTarget,
     requiredRollMode: cleaveRollMode,
     targetSpatialFacts: cleaveTargetFacts,
-    targetCover: targetAdmission.cover,
+    targetAdmission,
     attackRollHole: weaponMasteryCleaveAttackRollHole(
       input.state,
       input.subject.actorId,
@@ -7789,7 +7813,7 @@ function prepareHuntersPreyHordeBreakerAttack(input: {
     target: secondTarget,
     requiredRollMode: hordeBreakerRollMode,
     targetSpatialFacts: targetFacts,
-    targetCover: targetAdmission.cover,
+    targetAdmission,
     attackRollHole: huntersPreyHordeBreakerAttackRollHole(
       input.state,
       input.subject.actorId,

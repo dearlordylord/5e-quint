@@ -1780,6 +1780,10 @@ export function spellAreaTargetingLabel(
       () => "point-origin ground square",
     ),
     Match.when({ kind: "pointOriginWall" }, () => "point-origin wall"),
+    Match.when(
+      { kind: "pointOriginDeflectingWall" },
+      () => "point-origin deflecting wall",
+    ),
     Match.when({ kind: "selfOriginCube" }, () => "self-origin Cube"),
     Match.when({ kind: "selfOriginCone" }, () => "self-origin Cone"),
     Match.when({ kind: "selfOriginLine" }, () => "self-origin Line"),
