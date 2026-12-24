@@ -13,7 +13,7 @@ module unitFeatureUnarmedStrikeDamageTypeCoreExamples {
     all {
       assert(unarmedStrikeDamageTypeAllowed(empoweredStrike, Bludgeoning)),
       assert(unarmedStrikeDamageTypeAllowed(empoweredStrike, Force)),
-      assert(not(unarmedStrikeDamageTypeAllowed(empoweredStrike, OtherDamageType("fire")))),
+      assert(not(unarmedStrikeDamageTypeAllowed(empoweredStrike, Fire))),
       assert(unarmedStrikeDamageTypes(empoweredStrike).size() == 2),
     }
   }
@@ -26,9 +26,9 @@ module unitFeatureUnarmedStrikeDamageTypeCoreExamples {
   }
 
   run test_replaced_unarmed_strike_damage_keeps_its_own_normal_type = {
-    val naturalWeapons = { ...empoweredStrike, normalDamageType: OtherDamageType("piercing") }
+    val naturalWeapons = { ...empoweredStrike, normalDamageType: Piercing }
     all {
-      assert(unarmedStrikeDamageTypeAllowed(naturalWeapons, OtherDamageType("piercing"))),
+      assert(unarmedStrikeDamageTypeAllowed(naturalWeapons, Piercing)),
       assert(unarmedStrikeDamageTypeAllowed(naturalWeapons, Force)),
       assert(not(unarmedStrikeDamageTypeAllowed(naturalWeapons, Bludgeoning))),
       assert(unarmedStrikeDamageTypes({ ...empoweredStrike, normalDamageType: Force }).size() == 1),

@@ -55,6 +55,8 @@ module battleRuntimeEmpoweredStrikesMbt {
       qScenarioOutcome: lastResult,
       protocol:
         if (lastResult == Init) witnessInit(WitnessProtocolHole)
+        else if (lastResult == ForgedFireStrikeRejected)
+          witnessInvalid(WitnessProtocolHole, WUnsupportedActOption)
         else witnessResolved(WitnessProtocolHole),
     },
   }
@@ -73,10 +75,7 @@ module battleRuntimeEmpoweredStrikesMbt {
 
   action doForgedFireStrikeRejected = all {
     scenarioOutcome == Init,
-    recordProjection(
-      skeletonHpLost(OtherDamageType("fire")),
-      ForgedFireStrikeRejected,
-    ),
+    recordProjection(skeletonHpLost(Fire), ForgedFireStrikeRejected),
   }
 
   action step = any {

@@ -10,7 +10,20 @@ module unitFeatureUnarmedStrikeDamageTypeCore {
   //   damage or its normal damage type.
   // - UBIQUITOUS_LANGUAGE.md: Unarmed Strike, Damage Type.
 
-  type UnarmedStrikeDamageType = Bludgeoning | Force | OtherDamageType(str)
+  type UnarmedStrikeDamageType =
+    | Acid
+    | Bludgeoning
+    | Cold
+    | Fire
+    | Force
+    | Lightning
+    | Necrotic
+    | Piercing
+    | Poison
+    | Psychic
+    | Radiant
+    | Slashing
+    | Thunder
 
   type UnarmedStrikeDamageTypeFacts = {
     normalDamageType: UnarmedStrikeDamageType,

@@ -35,6 +35,7 @@ type EmpoweredStrikesLastResult =
 type EmpoweredStrikesProjection = {
   readonly targetHpLost: number;
   readonly lastResult: EmpoweredStrikesLastResult;
+  readonly lastInvalidReason: string;
 };
 
 defineSelectedIdentityReplayAndQntReplay({
@@ -56,8 +57,19 @@ defineSelectedIdentityReplayAndQntReplay({
       ForgedFireStrikeRejected: "forgedFireStrikeRejected",
     },
   },
-  projectionSchema: { targetHpLost: "int", lastResult: "variant" },
-  initialProjection: { targetHpLost: 0, lastResult: "init" },
+  witnessInvalidScenarioReasons: {
+    forgedFireStrikeRejected: "unsupportedActOption",
+  },
+  projectionSchema: {
+    targetHpLost: "int",
+    lastResult: "variant",
+    lastInvalidReason: "str",
+  },
+  initialProjection: {
+    targetHpLost: 0,
+    lastResult: "init",
+    lastInvalidReason: "",
+  },
   units: [
     {
       unitId: "monk_empowered_strikes",
@@ -115,7 +127,8 @@ function unarmedStrikeHit(
     attackDamageType: damageType,
   };
   const opened = resolveBattleSubject({ state, subject, fills: [] });
-  if (opened.tag === "invalid") return { targetHpLost: 0, lastResult };
+  if (opened.tag === "invalid")
+    return { targetHpLost: 0, lastResult, lastInvalidReason: opened.reason };
   const targetHole = requireHole(opened, "targetChoice");
   const target = attackTargetFill(
     targetHole,
@@ -124,7 +137,6 @@ function unarmedStrikeHit(
     attackExecutionSelectionForSubjectForTest(subject),
   );
   const aimed = resolveBattleSubject({ state, subject, fills: [target] });
-  if (aimed.tag === "invalid") return { targetHpLost: 0, lastResult };
   const roll = requireHole(aimed, "attackRoll");
   const struck = resolveBattleSubject({
     state,
@@ -137,6 +149,7 @@ function unarmedStrikeHit(
   return {
     targetHpLost: hp(state) - hp(struck.state),
     lastResult,
+    lastInvalidReason: "",
   };
 }
 
