@@ -28,6 +28,8 @@ module ruleCoreFeaturesMbt {
   var qDisengaged: bool
   var qHidden: bool
   var qRageActive: bool
+  // Rage's Advantage on Strength checks and Strength saving throws.
+  var qStrengthTestAdvantage: bool
   var qRecklessActive: bool
   var qIncomingAttackAdvantage: bool
   var qSneakAttackUsedThisTurn: bool
@@ -87,6 +89,7 @@ module ruleCoreFeaturesMbt {
     qDisengaged' = disengaged,
     qHidden' = hidden,
     qRageActive' = rageActive,
+    qStrengthTestAdvantage' = rageActive,
     qRecklessActive' = recklessActive,
     qIncomingAttackAdvantage' = incomingAttackAdvantage,
     qSneakAttackUsedThisTurn' = sneakAttackUsedThisTurn,
