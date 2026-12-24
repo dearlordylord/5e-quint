@@ -41,6 +41,12 @@
 - Fixed: a Halfling's Brave gives Advantage on the saving throw against Abjure
   Foes. The question lists it in `targetRollModes`; a save rolled with it was
   refused before.
+- Fixed: Abjure Foes limits a creature to one of move, action or Bonus Action
+  only while it is Frightened. The limit stayed for the turn when Aura of Courage
+  or damage had already lifted the condition. It is back when the creature leaves
+  the aura, and what the creature did that turn counts (ASSUMPTIONS A166). A
+  monster that takes Multiattack under the limit makes all its attacks, no longer
+  only the first.
 - Fixed: Spirit Guardians accepted an area of another kind, or a damage type it
   doesn't offer, and then refused every answer to its other question. Each is
   now refused as it is given, and the question stays open.
