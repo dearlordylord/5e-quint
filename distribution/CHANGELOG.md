@@ -2,6 +2,9 @@
 
 ## 0.2.0 — unreleased
 
+- While a battle with a spellcasting monster waits for an answer, `end_turn`,
+  `end_battle` and `list_characters` give their ordinary answers again, no
+  longer "MCP operation output projection failed."
 - The class spell lists of the Bard, Druid, Sorcerer and Warlock now have their
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure

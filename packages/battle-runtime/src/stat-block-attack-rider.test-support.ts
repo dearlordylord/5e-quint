@@ -1,5 +1,6 @@
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { statBlockId } from "@dnd/shared/game-facts";
+import { STRICT_OBJECT_PARSE_OPTIONS } from "@dnd/shared/json-schema";
 import { movementFeet, resourceCount } from "@dnd/shared/types";
 import type { Condition, DamageType, MovementFeet } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -393,6 +394,12 @@ export const snapshotRoundTrip = (state: BattleState) =>
     ),
   );
 
+/** Refuses a hole field that the schema doesn't know, as the MCP server does. */
+const encodedEnvelope = Schema.encodeSync(
+  BattleCheckpointFrontierEnvelopeSchema,
+  STRICT_OBJECT_PARSE_OPTIONS,
+);
+
 /**
  * What a battle asks for next, encoded with its checkpoint and read back. This
  * checks that each effect a hole names is one the checkpoint holds, of the kind
@@ -401,7 +408,7 @@ export const snapshotRoundTrip = (state: BattleState) =>
 export const pendingHolesRoundTrip = (pending: BattleResolutionResult) => {
   const { frontier, snapshot } = requireNeedsHoles(pending);
   if (frontier.kind !== "holes") throw new Error("Expected pending holes.");
-  const encoded = Schema.encodeSync(BattleCheckpointFrontierEnvelopeSchema)({
+  const encoded = encodedEnvelope({
     checkpoint: snapshot,
     frontier: { ...frontier, continuation: { kind: "ordinaryReplay" } },
   });
@@ -415,11 +422,7 @@ export const pendingHolesRoundTrip = (pending: BattleResolutionResult) => {
 export const offeredActsRoundTrip = (state: BattleState) => {
   const { frontier } = Schema.decodeUnknownSync(
     BattleCheckpointFrontierEnvelopeSchema,
-  )(
-    Schema.encodeSync(BattleCheckpointFrontierEnvelopeSchema)(
-      battleCheckpointFrontierEnvelope(state),
-    ),
-  );
+  )(encodedEnvelope(battleCheckpointFrontierEnvelope(state)));
   return frontier.kind === "acts" ? frontier.acts : [];
 };
 
