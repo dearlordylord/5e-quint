@@ -1332,12 +1332,20 @@ describe("Hellish Rebuke Reaction spell", () => {
       hellishRebukeReactorCanSeeSource: false,
     });
     expect(unseenWithinThirtyFeet).toMatchObject({ tag: "needsHoles" });
-    const reportedForSixtyFeet = resolveUnarmedStrikeAgainstCaster({
-      state: battleWithHellishRebuke(spell),
-      includeHellishRebukeTriggerFact: true,
-      hellishRebukeReactorCanSeeSource: false,
-    });
-    expect(reportedForSixtyFeet).toMatchObject({ tag: "resolved" });
+    expect(
+      resolveUnarmedStrikeAgainstCaster({
+        state: battleWithHellishRebuke(spell),
+        includeHellishRebukeTriggerFact: false,
+      }),
+    ).toMatchObject({ tag: "needsHoles" });
+    // The Unarmed Strike's own distance reports the source, but not that the
+    // caster sees it, which Hellish Rebuke needs.
+    expect(
+      resolveUnarmedStrikeAgainstCaster({
+        state: battleWithHellishRebuke(base),
+        includeHellishRebukeTriggerFact: false,
+      }),
+    ).toMatchObject({ tag: "resolved" });
   });
 
   test("is not offered when the damaged caster has no Reaction available", () => {
@@ -1409,7 +1417,7 @@ describe("Hellish Rebuke Reaction spell", () => {
         kind: "afterDamageSequenceWithPrimaryAttackFollowUp",
         events: [],
       },
-      reactionSpellTargetFacts: [
+      reactionSpellTargetFacts: expect.arrayContaining([
         {
           kind: "damageSourceWithinReactionRange",
           reactorId: spellCasterId,
@@ -1418,7 +1426,7 @@ describe("Hellish Rebuke Reaction spell", () => {
           rangeFeet: movementFeet(60),
           reactorCanSeeSource: true,
         },
-      ],
+      ]),
     });
     const choice = battleFrontierInterruptDecisionForState(
       awaitingReaction.state,

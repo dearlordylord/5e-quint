@@ -7,6 +7,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-conjure-woodland-beings-moving-emanation
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 import { attackRequiresObjectFlammability } from "./burning.ts";
+import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
 import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
 import { projectileDeflectionRequest } from "./projectile-deflection.ts";
@@ -465,6 +466,7 @@ export function attackTargetHole(
 ): BattleTargetChoiceHole & {
   readonly attack: NonNullable<BattleTargetChoiceHole["attack"]>;
 } {
+  const choices = attackTargetChoices(state, actorId, attack);
   return {
     kind: "targetChoice",
     holeId: ATTACK_TARGET_HOLE_ID,
@@ -504,7 +506,12 @@ export function attackTargetHole(
       ),
       ...projectileDeflectionRequest(state, attack),
     },
-    choices: attackTargetChoices(state, actorId, attack),
+    choices,
+    ...damageTakenReactionRequestsField(state, {
+      damageSourceId: actorId,
+      damagedIds: choices,
+      distanceIsAsked: true,
+    }),
   };
 }
 

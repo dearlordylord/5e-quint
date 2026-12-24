@@ -29,7 +29,6 @@ import {
   mechanicalD20TestRollModeSources,
   type StrengthOrDexteritySaveHole,
 } from "../d20-test-circumstance.ts";
-import { D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE } from "./d20-test-natural-one-reroll.ts";
 import {
   d20TestOutcomeThatStands,
   isD20TestOutcome,
@@ -82,14 +81,24 @@ export function savingThrowOutcomeRollModeIssue(input: {
 }): string | null {
   const { d20TestRoll } = input.outcome;
   if (d20TestRoll === undefined) return null;
-  return d20TestRollMode(d20TestRoll) ===
-    combineD20TestRollMode(
-      mechanicalD20TestRollModeSources(input.requiredRollMode),
-      admittedTableSource(input.outcome),
-    )
+  const required = combineD20TestRollMode(
+    mechanicalD20TestRollModeSources(input.requiredRollMode),
+    admittedTableSource(input.outcome),
+  );
+  return d20TestRollMode(d20TestRoll) === required
     ? null
-    : D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE;
+    : SAVING_THROW_ROLL_MODE_MESSAGES[required];
 }
+
+/** Why a saving throw rolled in another mode than its hole asks for is refused. */
+export const SAVING_THROW_ROLL_MODE_MESSAGES = {
+  advantage:
+    'This saving throw is rolled with Advantage: roll two d20s, use the higher, and send both in d20TestRoll with rollMode "advantage".',
+  normal:
+    "This saving throw is rolled with one d20, with neither Advantage nor Disadvantage.",
+  disadvantage:
+    'This saving throw is rolled with Disadvantage: roll two d20s, use the lower, and send both in d20TestRoll with rollMode "disadvantage".',
+} as const satisfies Readonly<Record<AttackRollMode, string>>;
 
 /** Why a saving throw's outcome without a roll, or word that there was none, is refused. */
 export const SAVING_THROW_ROLL_REQUIRED_MESSAGE =
@@ -163,17 +172,20 @@ export function strengthOrDexteritySaveOutcomeIssue(
       ? null
       : `${targetId} automatically fails Strength and Dexterity saving throws; its outcome is a failure without a roll.`;
   }
-  return rolledChoices.some(
-    (choice) =>
-      savingThrowOutcomeRollModeIssue({
-        outcome,
-        requiredRollMode: choice.targetRollModes.find(
-          (projection) => projection.targetId === targetId,
-        )?.rollMode,
-      }) === null,
-  )
-    ? null
-    : D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE;
+  const issues = rolledChoices.map((choice) => ({
+    ability: choice.ability,
+    issue: savingThrowOutcomeRollModeIssue({
+      outcome,
+      requiredRollMode: choice.targetRollModes.find(
+        (projection) => projection.targetId === targetId,
+      )?.rollMode,
+    }),
+  }));
+  if (issues.some(({ issue }) => issue === null)) return null;
+  const messages = new Set(issues.map(({ issue }) => issue));
+  return messages.size === 1
+    ? [...messages].join("")
+    : issues.map(({ ability, issue }) => `${ability}: ${issue}`).join(" ");
 }
 
 /**

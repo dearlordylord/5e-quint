@@ -1,6 +1,7 @@
 import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 
+import { spellBattle } from "../../battle-runtime/src/unit-profile-admission-spell-battle.test-support.ts";
 import { battleToolNames } from "./battle-tool-input.ts";
 import { CharacterSessionQueryOutputSchema } from "./character-session-query-tool-output.ts";
 import { characterToolNames } from "./character-tool-input.ts";
@@ -26,7 +27,30 @@ import {
   PlaySessionIdSchema,
 } from "./play-session.ts";
 import { availablePlaySessionEnvelope } from "./play-session-envelope.ts";
+import { playSessionToolNames } from "./play-session-tool-contract.ts";
 import { jsonContentPayload } from "./tool-content.ts";
+
+const PLAY_SESSION_ID = Schema.decodeUnknownSync(PlaySessionIdSchema)(
+  "play-session:00000000-0000-4000-8000-000000000000",
+);
+
+/** What the host reads after this operation gave this result. */
+function sessionAnswer(
+  root: ReturnType<typeof createMcpPlaySessionRoot>,
+  operationName: Parameters<
+    typeof availablePlaySessionEnvelope
+  >[0]["operationName"],
+  operationResult: unknown,
+): unknown {
+  const answer = availablePlaySessionEnvelope({
+    playSessionId: PLAY_SESSION_ID,
+    operationName,
+    operationResult,
+    projection: root.sessionStore.snapshot(),
+    tenure: { tag: "ephemeral", persistence: "processLifetime" },
+  });
+  return "structuredContent" in answer ? answer.structuredContent : undefined;
+}
 
 describe("Play Session operation projection", () => {
   test("returns a typed issue when a success payload drifts from its operation schema", () => {
@@ -188,15 +212,6 @@ describe("Play Session operation projection", () => {
       throw new Error("Expected a typed Battle start result.");
     }
 
-    const envelope = availablePlaySessionEnvelope({
-      playSessionId: Schema.decodeUnknownSync(PlaySessionIdSchema)(
-        "play-session:00000000-0000-4000-8000-000000000000",
-      ),
-      operationName: battleToolNames.startBattle,
-      operationResult: started.structuredContent,
-      projection: root.sessionStore.snapshot(),
-      tenure: { tag: "ephemeral", persistence: "processLifetime" },
-    });
     const answer = Schema.decodeUnknownSync(
       Schema.Struct({
         operation: Schema.Struct({
@@ -213,7 +228,13 @@ describe("Play Session operation projection", () => {
         unresolvedInputs: Schema.Array(Schema.Unknown),
         nextOperations: Schema.Array(Schema.String),
       }),
-    )("structuredContent" in envelope ? envelope.structuredContent : undefined);
+    )(
+      sessionAnswer(
+        root,
+        battleToolNames.startBattle,
+        started.structuredContent,
+      ),
+    );
     expect(
       answer.operation.result.envelope.frontier.acts.flatMap(
         ({ initialHoles }) => initialHoles,
@@ -221,6 +242,56 @@ describe("Play Session operation projection", () => {
     ).not.toEqual([]);
     expect(answer.unresolvedInputs).toEqual([]);
     expect(answer.nextOperations).toContain(battleToolNames.fillBattleHole);
+  });
+
+  test("names every battle operation on a turn whose acts ask for nothing", () => {
+    const root = createMcpPlaySessionRoot();
+    root.sessionStore.storeActiveBattle(
+      spellBattle({ casterConditions: ["paralyzed"] }),
+    );
+    const discovered = handleToolCall(
+      root,
+      battleToolNames.discoverBattleActs,
+      {},
+    );
+    if (!("structuredContent" in discovered))
+      throw new Error("Expected the battle's acts.");
+    const { structuredContent } = discovered;
+    expect(structuredContent).toMatchObject({
+      envelope: {
+        frontier: { acts: [{ label: "End Turn", initialHoles: [] }] },
+      },
+    });
+    expect(
+      sessionAnswer(
+        root,
+        battleToolNames.discoverBattleActs,
+        structuredContent,
+      ),
+    ).toMatchObject({
+      nextOperations: [
+        battleToolNames.discoverBattleActs,
+        battleToolNames.readBattleState,
+        battleToolNames.battleLifecycle,
+        battleToolNames.endBattle,
+      ],
+    });
+    const { envelope: battleEnvelope } = Schema.decodeUnknownSync(
+      Schema.Struct({ envelope: Schema.Unknown }),
+    )(structuredContent);
+    expect(
+      sessionAnswer(root, playSessionToolNames.read, {
+        tag: "playSessionResumed",
+        playSessionId: PLAY_SESSION_ID,
+        battleEnvelope,
+      }),
+    ).toMatchObject({
+      nextOperations: [
+        battleToolNames.discoverBattleActs,
+        battleToolNames.readBattleState,
+        battleToolNames.battleLifecycle,
+      ],
+    });
   });
 });
 

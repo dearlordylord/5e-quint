@@ -19,6 +19,7 @@ import type {
   BattleAttackHitContinuation,
   BattleFill,
   BattleHandledInterruptOccurrence,
+  BattleActiveInterruptProcedure,
   BattleInterruptCheckpoint,
   BattleInterruptDecision,
   BattleInterruptFrame,
@@ -368,6 +369,7 @@ export function resolveInterruptLifecycleDecision(input: {
     ...frame,
     activeInterrupt: {
       responderId: input.fill.value.responderId,
+      ...optionalProperty("reactionCommand", command),
       subject: choice.subject,
       fills: admittedChoice.selection.fills,
       ...optionalProperty(
@@ -616,10 +618,62 @@ export function resolveActiveInterruptProcedure(input: {
     },
     [admittedActiveInterruptProcedure]: true,
   });
-  return completeResolvedActiveInterruptIfPending(
-    interruptResult,
-    input.execution,
-  );
+  return reactionAttackCannotBeMade(interruptResult)
+    ? endReactionWithoutItsAttack({
+        state: input.resolution.state,
+        frame,
+        activeInterrupt,
+        execution: input.execution,
+      })
+    : completeResolvedActiveInterruptIfPending(
+        interruptResult,
+        input.execution,
+      );
+}
+
+function reactionAttackCannotBeMade(result: BattleResolutionResult): boolean {
+  return result.tag === "invalid" && result.reactionAttackCannotBeMade === true;
+}
+
+/**
+ * A chosen Reaction attack whose target turns out to be where the attack can't
+ * be made: a push that came with the damage moved it, say. No attack was made,
+ * so the battle goes on as if the Reaction had been declined.
+ */
+function endReactionWithoutItsAttack(input: {
+  readonly state: BattleState;
+  readonly frame: BattleInterruptCheckpoint;
+  readonly activeInterrupt: BattleActiveInterruptProcedure;
+  readonly execution: InterruptLifecycleExecution;
+}): BattleResolutionResult {
+  const { responderId, reactionCommand } = input.activeInterrupt;
+  const unspentIds = [
+    responderId,
+    ...(reactionCommand === undefined ? [] : [reactionCommand.controllerId]),
+  ];
+  return advanceInterruptCheckpointAfterResponder({
+    state: unspentIds.reduce(stateWithUnspentReaction, input.state),
+    frame: input.frame,
+    responderId,
+    execution: input.execution,
+  });
+}
+
+/** Undoes {@link spendReaction} for a Reaction that was not taken after all. */
+function stateWithUnspentReaction(
+  state: BattleState,
+  reactorId: CombatantId,
+): BattleState {
+  const reactor = state.combatants.get(reactorId);
+  return reactor === undefined
+    ? state
+    : {
+        ...state,
+        combatants: new Map(state.combatants).set(reactorId, {
+          ...reactor,
+          reactionAvailable: true,
+        }),
+      };
 }
 
 /**

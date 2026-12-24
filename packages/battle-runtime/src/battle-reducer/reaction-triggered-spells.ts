@@ -8,7 +8,10 @@
 import { CombatantId } from "../identity.ts";
 import type { MovementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
-import { damageTakenReactionTriggerMatches } from "./damage-taken-reaction-trigger-match.ts";
+import {
+  damageTakenReactionTriggerMatches,
+  reportedDistanceBetween,
+} from "./damage-taken-reaction-trigger-match.ts";
 import type { SpellCurseDamageRider } from "../active-effect/types.ts";
 import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
 import type { SpellProcedureExecution } from "../character-execution.ts";
@@ -297,9 +300,10 @@ export function afterDamageRetaliationReactionSpellMatchesTrigger(
 }
 
 /**
- * The reported facts an afterDamage window keeps: the damage source's distance
- * from the damaged creature for its damage-taken Reactions, and the reverse
- * pair, for a Reaction the damage source may take to a Reaction's damage.
+ * The reported facts an afterDamage window keeps: the distance between the two
+ * creatures that an attack or a spell reported, the damage source's range from the damaged creature
+ * for its damage-taken Reactions, and the reverse pair, for a Reaction the
+ * damage source may take to a Reaction's damage.
  */
 export function reactionSpellTargetFactsForAfterDamage(input: {
   readonly facts: readonly BattleTargetSpatialFact[];
@@ -308,11 +312,13 @@ export function reactionSpellTargetFactsForAfterDamage(input: {
 }): readonly BattleTargetSpatialFact[] {
   return input.facts.filter(
     (fact) =>
-      fact.kind === "damageSourceWithinReactionRange" &&
-      ((fact.reactorId === input.damagedId &&
-        fact.damageSourceId === input.damageSourceId) ||
-        (fact.reactorId === input.damageSourceId &&
-          fact.damageSourceId === input.damagedId)),
+      reportedDistanceBetween(fact, input.damagedId, input.damageSourceId) !==
+        null ||
+      (fact.kind === "damageSourceWithinReactionRange" &&
+        ((fact.reactorId === input.damagedId &&
+          fact.damageSourceId === input.damageSourceId) ||
+          (fact.reactorId === input.damageSourceId &&
+            fact.damageSourceId === input.damagedId))),
   );
 }
 

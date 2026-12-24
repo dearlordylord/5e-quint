@@ -421,15 +421,20 @@ export function meleeWeaponOrUnarmedStrikeOptionForReactor(
   });
 }
 
+/**
+ * The melee attacks a reactor can make against the target. Given how far away it
+ * now is, those that don't reach it are left out.
+ */
 export function meleeWeaponOrUnarmedStrikeSelectionsForReactor(
   state: BattleState,
   reactorId: CombatantId,
   targetId: CombatantId,
+  targetDistanceFeet?: MovementFeet,
 ): readonly BattleInterruptAttackExecutionSelection[] {
   return attackActionOptionsForActor(state, reactorId).flatMap((attack) => {
     if (attack.kind !== "weapon" && attack.kind !== "unarmedStrike") return [];
     const selection = attackExecutionSelectionForOption(attack);
-    return attackTargetConstraint(attack).kind === "meleeReach" &&
+    return meleeAttackReaches(attack, targetDistanceFeet) &&
       meleeWeaponOrUnarmedStrikeOptionForReactor(
         state,
         reactorId,
@@ -439,6 +444,17 @@ export function meleeWeaponOrUnarmedStrikeSelectionsForReactor(
       ? [selection]
       : [];
   });
+}
+
+function meleeAttackReaches(
+  attack: BoundSupportedAttackActionOption,
+  distanceFeet: MovementFeet | undefined,
+): boolean {
+  const constraint = attackTargetConstraint(attack);
+  return (
+    constraint.kind === "meleeReach" &&
+    (distanceFeet === undefined || distanceFeet <= constraint.reachFeet)
+  );
 }
 
 export type BattleOpportunityAttackExecutionCandidate = Readonly<{

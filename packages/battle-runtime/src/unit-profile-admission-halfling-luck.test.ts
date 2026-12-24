@@ -42,11 +42,11 @@ import {
   D20_TEST_NATURAL_ONE_REROLL_DIE_FACE_REQUIRED_MESSAGE,
   D20_TEST_NATURAL_ONE_REROLL_MODIFIER_MESSAGE,
   D20_TEST_NATURAL_ONE_REROLL_DIE_SELECTION_REQUIRED_MESSAGE,
-  D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE,
   D20_TEST_NATURAL_ONE_REROLL_TRIGGER_MESSAGE,
   D20_TEST_NATURAL_ONE_REROLL_UNAVAILABLE_MESSAGE,
   d20TestNaturalOneRerollOffered,
 } from "./battle-reducer/d20-test-natural-one-reroll.ts";
+import { SAVING_THROW_ROLL_MODE_MESSAGES } from "./battle-reducer/saving-throw-outcome-check.ts";
 import {
   abilityCheckValueThatStands,
   d20TestOutcomeThatStands,
@@ -2122,7 +2122,7 @@ function expectWrongSavingThrowRollMode(input: {
   });
   expect(result).toMatchObject({
     tag: "invalid",
-    message: D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE,
+    message: SAVING_THROW_ROLL_MODE_MESSAGES[input.expectedRollMode],
   });
 }
 

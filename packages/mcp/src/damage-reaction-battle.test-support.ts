@@ -1,0 +1,247 @@
+// Battles in which a creature can react to damage.
+import { battleId, combatantId } from "@dnd/battle-runtime";
+import type { CharacterSheet } from "@dnd/character-sheet-runtime";
+import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { classLevel } from "@dnd/shared/types";
+import { spellBattle } from "../../battle-runtime/src/unit-profile-admission-spell-battle.test-support.ts";
+import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
+import { bardLevelPathScenario } from "../../character-creation-runtime/src/bard-level-path-scenario.test-support.ts";
+import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
+import { fighterLevelPathScenario } from "../../character-creation-runtime/src/fighter-level-path-scenario.test-support.ts";
+import { barbarianLevelPathScenario } from "../../character-creation-runtime/src/barbarian-level-path-scenario.test-support.ts";
+import { EQUIPMENT_PURCHASE_CHOICE_KEY } from "../../character-creation-runtime/src/phase1-manifest.ts";
+import {
+  classChoice,
+  createClassLevelPathBuild,
+} from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import {
+  attackExecutionSelectionForSubjectForTest,
+  characterBattleFeatureInitForTest,
+  characterSeed,
+  startBattleSessionRight,
+  statBlockCreatureInit,
+  supportedBattleUnitRef,
+  testCharacterWeaponAttackForUnit,
+} from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import {
+  attackSubject,
+  battleSessionFromSheets,
+  characterSheet,
+  monsterBattleInput,
+  srdStatBlock,
+} from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
+import {
+  type Answer,
+  BARBARIAN,
+  type Battle,
+  CASTER,
+  FIGHTER,
+  OGRE,
+  SATYR,
+  WARLOCK,
+} from "./damage-reaction-table.test-support.ts";
+
+/** Whether the sheet has the history of its creation, which a session keeps. */
+const hasCreationHistory = (
+  sheet: ReturnType<typeof characterSheet>["sheet"],
+): sheet is CharacterSheet => sheet.build.development !== undefined;
+
+const battleOf = (
+  input: Parameters<typeof battleSessionFromSheets>[0],
+): Battle => ({
+  session: battleSessionFromSheets(input),
+  sheets: input.characters.flatMap(({ sheet }) =>
+    hasCreationHistory(sheet) ? [sheet] : [],
+  ),
+});
+
+const barbarian = (initiative: number, level: 9 | 10 = 10) =>
+  characterSheet({
+    characterIdText: "character:barbarian",
+    combatantId: combatantId(BARBARIAN),
+    build: createClassLevelPathBuild(
+      barbarianLevelPathScenario,
+      unitLibrary,
+      level,
+    ),
+    initiative,
+    unitLibrary,
+  });
+
+/** A Berserker 10 beside a Satyr, whose turn it is. */
+export const berserkerAndSatyr = () =>
+  battleOf({
+    battleIdText: "battle:pushed",
+    characters: [barbarian(1)],
+    monsters: [satyr(20)],
+  });
+
+const satyr = (initiative: number) =>
+  monsterBattleInput(
+    combatantId(SATYR),
+    initiative,
+    srdStatBlock(statBlockId("stat_block_satyr")),
+  );
+
+const longswordFighterScenario = {
+  ...fighterLevelPathScenario,
+  levels: {
+    ...fighterLevelPathScenario.levels,
+    8: {
+      choices: [
+        ...fighterLevelPathScenario.levels[8].choices,
+        classChoice(
+          unitId("class_fighter"),
+          EQUIPMENT_PURCHASE_CHOICE_KEY,
+        )(["weapon_longsword"]),
+      ],
+    },
+  },
+};
+
+/** A Fighter 10 with a Longsword and Tactical Master beside a Berserker 10. */
+export const tacticalMasterAndBerserker = () =>
+  battleOf({
+    battleIdText: "battle:pushed",
+    characters: [
+      characterSheet({
+        characterIdText: "character:fighter",
+        combatantId: combatantId(FIGHTER),
+        build: createClassLevelPathBuild(
+          longswordFighterScenario,
+          unitLibrary,
+          10,
+        ),
+        initiative: 20,
+        unitLibrary,
+      }),
+      barbarian(1),
+    ],
+    monsters: [],
+  });
+
+/**
+ * A Barbarian 10 who holds a Pike, which character creation doesn't sell yet,
+ * beside a Satyr. It has no sheet to return to, so its battle can't end.
+ */
+export function pikeBarbarianAndSatyr(): Battle {
+  const retaliation = unitLibrary.requireUnit(unitId("barbarian_retaliation"));
+  return {
+    sheets: [],
+    session: startBattleSessionRight({
+      battleId: battleId("battle:pushed"),
+      combatants: [
+        statBlockCreatureInit({
+          combatantId: combatantId(SATYR),
+          statBlock: srdStatBlock(statBlockId("stat_block_satyr")),
+          initiative: 20,
+        }),
+        characterSeed({
+          combatantId: combatantId(BARBARIAN),
+          displayName: "Berserker",
+          initiative: 1,
+          currentHp: 60,
+          maxHp: 60,
+          attack: testCharacterWeaponAttackForUnit(unitId("weapon_pike")),
+          classLevels: [{ className: "barbarian", level: 10 }],
+          unitFeatures: [
+            characterBattleFeatureInitForTest(retaliation, [
+              { className: "barbarian", level: classLevel(10) },
+            ]),
+          ],
+          characterUnitRefs: [supportedBattleUnitRef(retaliation)],
+        }),
+      ],
+    }),
+  };
+}
+
+export function berserkerAndOgre(
+  first: "barbarian" | "ogre",
+  level: 9 | 10 = 10,
+) {
+  return battleOf({
+    battleIdText: "battle:retaliation",
+    characters: [barbarian(first === "barbarian" ? 20 : 1, level)],
+    monsters: [
+      monsterBattleInput(
+        combatantId(OGRE),
+        10,
+        srdStatBlock(statBlockId("stat_block_ogre")),
+      ),
+    ],
+  });
+}
+
+/** A caster of Hellish Rebuke with an unspent slot, on an Ogre's turn. */
+export const hellishRebukeBattle = (): Battle => ({
+  sheets: [],
+  session: spellBattle({
+    casterId: combatantId(WARLOCK),
+    preparedSpells: [spellRecord("hellish_rebuke")],
+    casterMaxHp: 30,
+    casterHp: 30,
+    statBlockTargets: [
+      {
+        combatantId: combatantId(OGRE),
+        statBlock: srdStatBlock(statBlockId("stat_block_ogre")),
+        initiative: 30,
+      },
+    ],
+  }),
+});
+
+/** A Berserker 10 beside a spellcaster 9, whose turn it is. */
+export function berserkerAndCaster(
+  scenario: typeof bardLevelPathScenario | typeof wizardLevelPathScenario,
+) {
+  return battleOf({
+    battleIdText: "battle:retaliation-spells",
+    characters: [
+      characterSheet({
+        characterIdText: "character:caster",
+        combatantId: combatantId(CASTER),
+        build: createClassLevelPathBuild(scenario, unitLibrary, 9),
+        initiative: 20,
+        unitLibrary,
+      }),
+      barbarian(1),
+    ],
+    monsters: [],
+  });
+}
+
+/** How the ogre attacks with its Greatclub, on its own turn or as a Reaction. */
+const greatclubSelection = () =>
+  attackExecutionSelectionForSubjectForTest(
+    attackSubject(
+      berserkerAndOgre("ogre").session,
+      combatantId(OGRE),
+      "Greatclub",
+    ),
+  );
+
+/** Walks 10 feet out of the creature's reach, which its Greatclub can answer. */
+export const walksAwayFrom =
+  (reactorId: string): Answer =>
+  (hole) =>
+    hole.kind === "movement"
+      ? {
+          value: {
+            speedKind: "walk",
+            path: [
+              {
+                distanceFeet: 10,
+                activity: "ordinary",
+                difficultTerrain: "none",
+                movesCloserThroughDirectionalArea: false,
+                draggedGrappledTargetIds: [],
+              },
+            ],
+            provokedOpportunityAttacks: [
+              { reactorId, distanceFeet: 5, ...greatclubSelection() },
+            ],
+          },
+        }
+      : undefined;

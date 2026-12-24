@@ -442,7 +442,12 @@ describe("Chromatic Orb chained spell attack", () => {
       ),
       "targetChoice",
     );
-    const targetFill = spellTargetFill(targetHole, firstTargetId);
+    // Within both ranges the reports below name.
+    const targetFill = spellTargetFill(
+      targetHole,
+      firstTargetId,
+      movementFeet(5),
+    );
     const damageContextFacts = [
       {
         kind: "damageSourceWithinReactionRange",
@@ -494,7 +499,11 @@ describe("Chromatic Orb chained spell attack", () => {
         damagedId: firstTargetId,
         damageSourceId: spellCasterId,
       }),
-    ).toEqual(damageContextFacts.slice(0, 2));
+    ).toEqual([
+      // The spell's own distance settles the range of a Reaction to its damage.
+      expect.objectContaining({ kind: "spellTarget", distanceFeet: 5 }),
+      ...damageContextFacts.slice(0, 2),
+    ]);
     expect(
       enemyZeroHitPointTemporaryHitPointsTriggerApplies({
         procedureRef: invocation.sourceProcedureRef,
@@ -2127,6 +2136,7 @@ function damageTypeFill(
 function spellTargetFill(
   hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
   targetId: CombatantId,
+  distanceFeet = movementFeet(30),
 ): Extract<BattleFill, { readonly kind: "targetChoice" }> {
   return {
     kind: "targetChoice",
@@ -2139,7 +2149,7 @@ function spellTargetFill(
         targetId,
         sourceProcedureRef:
           battleProcedureExecutionRefForSpellHoleForTest(hole),
-        distanceFeet: movementFeet(30),
+        distanceFeet,
       },
       {
         kind: "rangedAttackEnemyProximity",

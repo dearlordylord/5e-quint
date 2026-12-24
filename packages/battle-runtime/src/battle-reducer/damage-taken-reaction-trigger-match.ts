@@ -1,3 +1,4 @@
+import type { MovementFeet } from "@dnd/shared/types";
 import type { DamageTakenReactionTrigger } from "../damage-taken-reaction-trigger.ts";
 import type {
   BattleInterruptCheckpointInput,
@@ -15,7 +16,9 @@ export type DamageTakenReactionCandidate = {
 /**
  * Whether a damage-taken Reaction's trigger holds at a window: the reactor took
  * damage above 0 from another creature, and the table reports that creature
- * within the trigger's range (and seen, when the trigger needs sight).
+ * within the trigger's range (and seen, when the trigger needs sight). The
+ * distance of the attack or spell that dealt the damage is such a report, but it
+ * says nothing about the reactor's sight.
  */
 export function damageTakenReactionTriggerMatches(
   candidate: DamageTakenReactionCandidate,
@@ -40,12 +43,66 @@ function damageSourceFactMeetsTrigger(
   candidate: DamageTakenReactionCandidate,
   damageSourceId: CombatantId,
 ): boolean {
+  const distance = reportedDistanceBetween(
+    fact,
+    candidate.reactorId,
+    damageSourceId,
+  );
+  return distance === null
+    ? damageSourceReportMeetsTrigger(fact, candidate, damageSourceId)
+    : distanceMeetsTrigger(distance, candidate.trigger);
+}
+
+/** A distance alone settles only a trigger that needs no sight. */
+function distanceMeetsTrigger(
+  distance: MovementFeet,
+  trigger: DamageTakenReactionTrigger,
+): boolean {
+  return distance <= trigger.rangeFeet && !trigger.requiresVisibleSource;
+}
+
+/** The table's own report of the damage source, made for this Reaction. */
+function damageSourceReportMeetsTrigger(
+  fact: BattleTargetSpatialFact,
+  { trigger, reactorId, sourceProcedureRef }: DamageTakenReactionCandidate,
+  damageSourceId: CombatantId,
+): boolean {
   return (
     fact.kind === "damageSourceWithinReactionRange" &&
-    fact.reactorId === candidate.reactorId &&
+    fact.reactorId === reactorId &&
     fact.damageSourceId === damageSourceId &&
-    fact.sourceProcedureRef === candidate.sourceProcedureRef &&
-    fact.rangeFeet === candidate.trigger.rangeFeet &&
-    (fact.reactorCanSeeSource || !candidate.trigger.requiresVisibleSource)
+    fact.sourceProcedureRef === sourceProcedureRef &&
+    fact.rangeFeet === trigger.rangeFeet &&
+    (fact.reactorCanSeeSource || !trigger.requiresVisibleSource)
+  );
+}
+
+/**
+ * The distance between two creatures that an attack's or a spell's target fact
+ * reports, whichever of the two attacked; null when it reports none.
+ */
+export function reportedDistanceBetween(
+  fact: BattleTargetSpatialFact,
+  one: CombatantId,
+  other: CombatantId,
+): MovementFeet | null {
+  if (fact.kind !== "attackTargetDistance" && fact.kind !== "spellTarget") {
+    return null;
+  }
+  const attackerId = fact.kind === "spellTarget" ? fact.casterId : fact.actorId;
+  return attackIsBetween({ attackerId, targetId: fact.targetId }, one, other)
+    ? (fact.distanceFeet ?? null)
+    : null;
+}
+
+/** Whether one of the two creatures attacked the other. */
+function attackIsBetween(
+  attack: { readonly attackerId: CombatantId; readonly targetId: CombatantId },
+  one: CombatantId,
+  other: CombatantId,
+): boolean {
+  return (
+    (attack.attackerId === one && attack.targetId === other) ||
+    (attack.attackerId === other && attack.targetId === one)
   );
 }

@@ -42,6 +42,41 @@ module unitFeatureRageRecklessCoreExamples {
     }
   }
 
+  run test_rage_grants_advantage_on_strength_checks_and_saves_while_it_lasts = {
+    val state = {
+      turn: initialTurnProcedureState,
+      pool: { usesRemaining: 2, maximumUses: 2 },
+      occurrence: NoRageOccurrence,
+      concentration: {
+        interruptedActor: NoConcentration,
+        reactor: NoConcentration,
+      },
+    }
+    val raging = startRage(state, {
+      wearingHeavyArmor: false,
+      incapacitated: false,
+      persistentRage: false,
+    })
+    val ended = endRageIfBlocked(raging, {
+      madeAttackRollAgainstEnemy: false,
+      forcedEnemySavingThrow: false,
+      spendsBonusAction: false,
+      incapacitated: true,
+      unconscious: false,
+      wearingHeavyArmor: false,
+    })
+    all {
+      assert(rageGrantsD20TestAdvantage(raging, RageStrengthCheck)),
+      assert(rageGrantsD20TestAdvantage(raging, RageStrengthSavingThrow)),
+      // Another ability's check or save, and an attack roll that uses Strength.
+      assert(not(rageGrantsD20TestAdvantage(raging, RageOtherRoll))),
+      assert(not(rageGrantsD20TestAdvantage(state, RageStrengthCheck))),
+      assert(not(rageGrantsD20TestAdvantage(state, RageStrengthSavingThrow))),
+      assert(not(rageGrantsD20TestAdvantage(ended, RageStrengthCheck))),
+      assert(not(rageGrantsD20TestAdvantage(ended, RageStrengthSavingThrow))),
+    }
+  }
+
   run test_rage_heavy_armor_and_incapacitated_block_or_end = {
     val state = {
       turn: initialTurnProcedureState,

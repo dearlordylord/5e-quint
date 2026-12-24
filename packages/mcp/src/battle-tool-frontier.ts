@@ -49,9 +49,7 @@ export function pendingFillFrontierIssue(
       ? frontier.holes
       : frontier.kind === "interruptDecision"
         ? [frontier.decisionHole]
-        : fill.kind === "objectTargetChoice"
-          ? ordinaryHolesForSubject(frontier, subject)
-          : frontier.acts.flatMap((act) => act.initialHoles);
+        : initialHolesForFill(frontier, subject);
   const matchingHoles = holes.filter((hole) => hole.holeId === fill.holeId);
   if (matchingHoles.length === 0) {
     return {
@@ -77,6 +75,27 @@ export function pendingFillFrontierIssue(
       requestedFill: fill,
     },
   };
+}
+
+/**
+ * The questions a first fill may answer: those of the act it starts. Another
+ * act's question has no answer here, even when it asks for the same kind: a
+ * battle that kept such a fill could never finish the act. A subject that no
+ * act offers is refused as unavailable afterwards, whichever hole it names.
+ */
+function initialHolesForFill(
+  frontier: Extract<
+    BattleCheckpointFrontierEnvelope["frontier"],
+    { readonly kind: "acts" }
+  >,
+  subject: BattleSubject,
+): readonly BattleHole[] {
+  const started = frontier.acts.find((act) =>
+    sameBattleSubject(act.subject, subject),
+  );
+  return started === undefined
+    ? frontier.acts.flatMap((act) => act.initialHoles)
+    : started.initialHoles;
 }
 
 /** Find the canonical attack-target Hole for this decoded subject and fill. */

@@ -2,7 +2,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE BATTLE.STAT_BLOCK.AUTOMATIC_MAGIC_DEFENSE
 // KERNEL-COVERAGE: runtime-owner BATTLE.SAVING_THROW.MODIFIER_COLLECTOR BATTLE.FEATURE.EMANATION_AURA_SAVING_THROW_BONUS
-// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-saving-throw-roll-mode unit-feature.emanation-aura
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-saving-throw-roll-mode unit-feature.emanation-aura unit-feature.bonus-action-ongoing-rage
 //
 // Every saving throw route asks this collector which Advantage, Disadvantage
 // and bonuses reach each target. Each source is written once here.
@@ -15,7 +15,8 @@
 // against spells and other magical effects"), "Greater Magic Resistance" ("The
 // rakshasa automatically succeeds on saving throws against spells and other
 // magical effects") and "Bloodied Frenzy" ("While Bloodied, the berserker has
-// Advantage on attack rolls and saving throws").
+// Advantage on attack rolls and saving throws"). classes.md, "Rage" ("You have
+// Advantage on Strength checks and Strength saving throws").
 import { combatantConditions } from "./combatant-conditions.ts";
 import { Match } from "effect";
 import {
@@ -44,6 +45,7 @@ import type { RuntimeSpellProcedureExecution } from "../character-execution.ts";
 import { nonEmptyArrayProperty } from "../optional-property.ts";
 import { passiveSavingThrowRollModeDisposition } from "../unit-feature-execution-constants.ts";
 import { characterUnitProcedureExecutionsOfKind } from "../character-execution-queries.ts";
+import { activeOngoingFeatureSavingThrowRollModes } from "./creature-state-queries.ts";
 import { hasDodgeBenefit } from "./dodge-benefit.ts";
 import {
   activeCreatureSizeChangeEffect,
@@ -77,6 +79,7 @@ export const SAVING_THROW_ROLL_MODE_SOURCES = [
   "dodgingTarget",
   "targetCondition",
   "passiveFeature",
+  "ongoingFeature",
   "statBlockTrait",
   "activeEffect",
   "abilityD20TestEffect",
@@ -283,6 +286,21 @@ function passiveFeatureContributions(
   return execution === undefined
     ? []
     : rollModeContributions("passiveFeature", execution.savingThrow.mode);
+}
+
+// An active ongoing feature's roll mode on the target's saves with the ability
+// (Rage: "Advantage on ... Strength saving throws").
+function ongoingFeatureContributions(
+  state: BattleState,
+  target: BattleCreatureState,
+  ability: Ability,
+): readonly RollModeContribution[] {
+  return activeOngoingFeatureSavingThrowRollModes(state, target).flatMap(
+    (rollMode) =>
+      rollMode.ability === ability
+        ? rollModeContributions("ongoingFeature", rollMode.mode)
+        : [],
+  );
 }
 
 function savingThrowIsAgainstMagicalEffect(
@@ -556,6 +574,7 @@ function targetCarriedContributions(
     ...targetConditionContributions(state, target, ability),
     ...automaticFailureContributions(state, target, ability),
     ...passiveFeatureContributions(state, target, ability, avoidsConditions),
+    ...ongoingFeatureContributions(state, target, ability),
     ...statBlockTraitContributions(state, target, context.against),
     ...target.activeEffects.flatMap((effect) =>
       activeEffectRollModeContributions(effect, ability, avoidsConditions),
