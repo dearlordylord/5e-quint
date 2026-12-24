@@ -147,7 +147,7 @@ function everyReport(session: BattleRuntimeSession): readonly AreaReport[] {
           }),
         );
       }
-      const command = "persistentAreaSaveDamageSave";
+      const command = "persistentAreaSaveDamageSave" as const;
       return [
         ...(
           [
