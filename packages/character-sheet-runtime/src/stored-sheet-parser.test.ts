@@ -553,18 +553,18 @@ test("both public parsers restore a character made with a supplied support profi
         baseProfile.progressionCapabilities.classLevelFrontiers.map(
           (frontier) =>
             frontier.classUnitId === fighter
-              ? { ...frontier, throughClassLevel: characterClassLevel(9) }
+              ? { ...frontier, throughClassLevel: characterClassLevel(11) }
               : frontier,
         ),
     },
   };
-  const draft = draftFor("fighter", 8);
+  const draft = draftFor("fighter", 10);
   const finalized = finalizeCharacterDraft({
     draft: {
       ...draft,
       selections: {
         ...draft.selections,
-        progression: testProgression(unitLibrary, fighter, 9),
+        progression: testProgression(unitLibrary, fighter, 11),
       },
     },
     unitLibrary,

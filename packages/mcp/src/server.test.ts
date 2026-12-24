@@ -2674,8 +2674,8 @@ describe("MCP server route", () => {
           ]),
           capabilities: {
             classLevelFrontiers: expect.arrayContaining([
-              { classUnitId: "class_fighter", throughClassLevel: 8 },
-              { classUnitId: "class_wizard", throughClassLevel: 9 },
+              { classUnitId: "class_fighter", throughClassLevel: 10 },
+              { classUnitId: "class_wizard", throughClassLevel: 10 },
             ]),
           },
         }),
