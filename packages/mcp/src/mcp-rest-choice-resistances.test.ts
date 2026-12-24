@@ -17,14 +17,14 @@ import {
   availableCharacterSession,
   type AvailableCharacterSessionInput,
 } from "./session-store.ts";
-import { jsonContentPayload } from "./tool-content.ts";
 
 type Root = ReturnType<typeof createMcpPlaySessionRoot>;
 
 function call(root: Root, name: string, args: unknown) {
-  return jsonContentPayload(
-    handleToolCall(root, name, battleToolWireArgs(name, args)),
-  );
+  const text = handleToolCall(root, name, battleToolWireArgs(name, args))
+    .content[0]?.text;
+  if (text === undefined) throw new Error(`Expected a ${name} payload.`);
+  return JSON.parse(text);
 }
 
 function withCharacter(
