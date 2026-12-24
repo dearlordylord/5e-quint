@@ -12,8 +12,8 @@ export const FORCED_MOVEMENT_INSTRUCTION =
 
 /** SRD 5.2.1 "Wind Wall" (ASSUMPTIONS A155). */
 export const PROJECTILE_DEFLECTION_INSTRUCTION =
-  "When hole.attack.projectileDeflectingEffectRefs is present, the target is behind one of those walls and the projectile is ordinary (an arrow, not a boulder), put that wall's reference in projectileDeflectedBy on the target's attackTargetDistance or attackObjectTarget fact; the attack then misses whatever its roll.";
+  "When the target is behind a wall listed in hole.attack.projectileDeflectingEffectRefs and the projectile is ordinary (an arrow, not a boulder), set projectileDeflectedBy to that wall on the target's attackTargetDistance or attackObjectTarget fact: the attack misses.";
 
 /** SRD 5.2.1 "Prone" and "Opportunity Attacks" (ASSUMPTIONS A160). */
 export const STOPPED_WALK_INSTRUCTION =
-  "A Reaction's hit can stop a declared walk: a mover it knocks Prone or leaves with a Speed of 0 stays where it was hit, and the walk spends no movement.";
+  "When a Reaction's hit knocks a walking mover Prone or makes its Speed 0, it stops where it was hit, and the walk spends no movement.";

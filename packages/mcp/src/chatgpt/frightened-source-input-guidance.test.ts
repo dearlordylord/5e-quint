@@ -145,7 +145,7 @@ describe("guidance for a Frightened creature's input", () => {
   test("a movement says that a hit can stop it", () => {
     for (const frightened of [true, false]) {
       expect(guidanceFor(moveHole(frightened)).instructions).toContain(
-        "stays where it was hit",
+        "stops where it was hit",
       );
     }
   });
