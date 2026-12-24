@@ -283,3 +283,4 @@
 {"profileId":"spell.invocation-wall-area-save-damage","obligationIds":["BATTLE.SPELL.WALL_AREA_SAVE_DAMAGE"]}
 {"profileId":"spell.invocation-wind-wall","obligationIds":["BATTLE.SPELL.WIND_WALL","BATTLE.ATTACK.PROJECTILE_DEFLECTION"]}
 {"profileId":"unit-feature.ability-check-ability-substitution","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
+{"profileId":"unit-feature.failed-saving-throw-reaction-reroll","obligationIds":["BATTLE.FEATURE.COUNTERCHARM"]}

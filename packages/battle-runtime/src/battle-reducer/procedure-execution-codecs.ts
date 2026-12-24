@@ -645,6 +645,22 @@ export const AbilityCheckAbilitySubstitutionProcedureExecutionSchema =
     }),
   });
 
+/**
+ * A Reaction that has a failed saving throw rerolled with Advantage, when the
+ * save's effect applies one of the conditions and the roller is the reactor
+ * or within range of it (SRD 5.2.1 classes.md: Countercharm).
+ */
+export const FailedSavingThrowReactionRerollProcedureExecutionSchema =
+  Schema.Struct({
+    kind: Schema.Literal("failedSavingThrowReactionReroll"),
+    failedSavingThrowReactionReroll: Schema.Struct({
+      rangeFeet: PositiveIntegerNumberSchema,
+      againstEffectApplyingAnyOf: Schema.NonEmptyArray(
+        Schema.Literals(CONDITIONS),
+      ),
+    }),
+  });
+
 export const PassiveDamageResistanceProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("passiveDamageResistance"),
   resistance: Schema.Struct({
@@ -1723,6 +1739,7 @@ export const UnitSupportProcedureExecutionSchema = Schema.Union([
   SpellDamageRollAbilityModifierProcedureExecutionSchema,
   SpellSaveProtectedCreaturesProcedureExecutionSchema,
   AbilityCheckAbilitySubstitutionProcedureExecutionSchema,
+  FailedSavingThrowReactionRerollProcedureExecutionSchema,
   PassiveSpeedBonusProcedureExecutionSchema,
   PassiveSpeedKindGrantsProcedureExecutionSchema,
   AcrobaticMovementProcedureExecutionSchema,

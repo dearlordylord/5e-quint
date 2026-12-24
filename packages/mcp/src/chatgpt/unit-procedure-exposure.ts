@@ -45,6 +45,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   extraActionGrant: tool("gain_extra_action"),
   d20TestFeatureDie: boundContinuation(),
   failedSavingThrowReroll: boundContinuation(),
+  failedSavingThrowReactionReroll: boundContinuation(),
   grappler: internal(),
   hideActionObscurementPermission: internal(),
   huntersPrey: boundContinuation(),
@@ -203,6 +204,8 @@ export const UNIT_SUPPORT_EXPOSURE = {
   emanationAuraMemberGrant: UNIT_PROCEDURE_EXPOSURE["emanationAuraMemberGrant"],
   featureFailedSaveDamageRoll:
     UNIT_PROCEDURE_EXPOSURE["featureFailedSaveDamageRoll"],
+  failedSavingThrowReactionReroll:
+    UNIT_PROCEDURE_EXPOSURE["failedSavingThrowReactionReroll"],
   passiveInitiativeRollMode:
     UNIT_PROCEDURE_EXPOSURE["passiveInitiativeRollMode"],
   ...SHARED_UNIT_PROCEDURE_EXPOSURE,

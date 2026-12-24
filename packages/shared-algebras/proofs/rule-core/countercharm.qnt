@@ -1,4 +1,5 @@
 // -*- mode: Bluespec; -*-
+// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.failed-saving-throw-reaction-reroll
 // KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.COUNTERCHARM
 // RAW: .references/srd-5.2.1/classes.md:914-916, Level 7: Countercharm.
 // RAW: .references/srd-5.2.1/playing-the-game.md:405-409, Advantage and Disadvantage.

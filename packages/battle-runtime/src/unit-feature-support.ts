@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ability-check-ability-substitution
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reaction-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
@@ -86,6 +87,7 @@ import type {
   SpellDamageRollAbilityModifierMechanics,
   SpellSaveProtectedCreaturesMechanics,
   Skill,
+  FailedSavingThrowReactionRerollMechanics,
   StandardActionKind,
   AuthoredUnitSource,
   DcSource,
@@ -177,6 +179,8 @@ export const SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE =
   "spellSaveProtectedCreatures";
 export const ABILITY_CHECK_ABILITY_SUBSTITUTION_SUPPORT_PROFILE =
   "abilityCheckAbilitySubstitution";
+export const FAILED_SAVING_THROW_REACTION_REROLL_SUPPORT_PROFILE =
+  "failedSavingThrowReactionReroll";
 export const ACROBATIC_MOVEMENT_SUPPORT_PROFILE = "acrobaticMovement";
 export const D20_TEST_DIE_MINIMUM_SUPPORT_PROFILE = "d20TestDieMinimum";
 export const CREATURE_SPACE_MOVEMENT_PERMISSION_SUPPORT_PROFILE =
@@ -407,6 +411,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE,
   SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE,
   ABILITY_CHECK_ABILITY_SUBSTITUTION_SUPPORT_PROFILE,
+  FAILED_SAVING_THROW_REACTION_REROLL_SUPPORT_PROFILE,
   GRAPPLER_SUPPORT_PROFILE,
   BRUTAL_STRIKE_SUPPORT_PROFILE,
   RETALIATION_REACTION_ATTACK_SUPPORT_PROFILE,
@@ -1308,6 +1313,19 @@ export type BattleAbilityCheckAbilitySubstitutionSupportProfile = {
   readonly kind: typeof ABILITY_CHECK_ABILITY_SUBSTITUTION_SUPPORT_PROFILE;
   readonly substitution: AbilityCheckAbilitySubstitutionProfile;
 };
+/**
+ * A Reaction that has a failed saving throw rerolled with Advantage, when the
+ * save's effect applies one of the conditions and the roller is the reactor
+ * or within range of it (SRD 5.2.1 classes.md: Countercharm).
+ */
+export type FailedSavingThrowReactionRerollProfile = {
+  readonly rangeFeet: FailedSavingThrowReactionRerollMechanics["trigger"]["rangeFeet"];
+  readonly againstEffectApplyingAnyOf: ReadonlyNonEmptyArray<Condition>;
+};
+export type BattleFailedSavingThrowReactionRerollSupportProfile = {
+  readonly kind: typeof FAILED_SAVING_THROW_REACTION_REROLL_SUPPORT_PROFILE;
+  readonly failedSavingThrowReactionReroll: FailedSavingThrowReactionRerollProfile;
+};
 export type BattleSpellSaveProtectedCreaturesSupportProfile = {
   readonly kind: typeof SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE;
   readonly spellSaveProtectedCreatures: SpellSaveProtectedCreaturesProfile;
@@ -1411,6 +1429,7 @@ export type BattleUnitSupportProfile =
   | BattleSpellDamageRollAbilityModifierSupportProfile
   | BattleSpellSaveProtectedCreaturesSupportProfile
   | BattleAbilityCheckAbilitySubstitutionSupportProfile
+  | BattleFailedSavingThrowReactionRerollSupportProfile
   | BattleGrapplerSupportProfile
   | BattleBrutalStrikeSupportProfile
   | BattleRetaliationReactionAttackSupportProfile
@@ -1469,6 +1488,7 @@ export type BattleUnitSupportProfile =
       | "spellDamageRollAbilityModifier"
       | "spellSaveProtectedCreatures"
       | "abilityCheckAbilitySubstitution"
+      | "failedSavingThrowReactionReroll"
       | "brutalStrike"
       | "retaliationReactionAttack"
       | "grappler"
@@ -2176,6 +2196,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     ...battleSpellDamageRollAbilityModifierSupportsForUnit(input.unit),
     ...battleSpellSaveProtectedCreaturesSupportsForUnit(input.unit),
     ...battleAbilityCheckAbilitySubstitutionSupportsForUnit(input.unit),
+    ...battleFailedSavingThrowReactionRerollSupportsForUnit(input.unit),
   );
 
   const passiveSpeedBonusSupport = battlePassiveSpeedBonusSupportForUnit(
@@ -6130,6 +6151,38 @@ export function battleSpellSaveProtectedCreaturesSupportsForUnit(
         ]
       : [],
   );
+}
+
+/**
+ * The battle support profile of a class feature whose Reaction has a failed
+ * saving throw rerolled with Advantage (SRD 5.2.1 classes.md: Countercharm).
+ */
+export function battleFailedSavingThrowReactionRerollSupportsForUnit(
+  unit: AuthoredUnitSource,
+): readonly BattleFailedSavingThrowReactionRerollSupportProfile[] {
+  if (unit.kind !== "class_feature") return [];
+  const parts =
+    unit.mechanics.family === "composite"
+      ? unit.mechanics.parts
+      : [unit.mechanics];
+  return parts.flatMap((part) => {
+    if (part.family !== "failed_saving_throw_reaction_reroll") return [];
+    const [first, ...rest] = part.trigger.againstEffectApplyingAnyOf.flatMap(
+      (condition) =>
+        ALL_CONDITIONS.filter((candidate) => candidate === condition),
+    );
+    return first === undefined
+      ? []
+      : [
+          {
+            kind: FAILED_SAVING_THROW_REACTION_REROLL_SUPPORT_PROFILE,
+            failedSavingThrowReactionReroll: {
+              rangeFeet: part.trigger.rangeFeet,
+              againstEffectApplyingAnyOf: [first, ...rest],
+            },
+          },
+        ];
+  });
 }
 
 function spellDamageRollAbilityModifierSpellFilter(

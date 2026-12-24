@@ -2113,6 +2113,10 @@ export function unitSupportProcedureExecution(
               },
             };
       },
+      failedSavingThrowReactionReroll: (value) => ({
+        kind: value.kind,
+        failedSavingThrowReactionReroll: value.failedSavingThrowReactionReroll,
+      }),
       passiveSpeedBonus: (value) => ({
         kind: value.kind,
         deltaFeet: value.deltaFeet,

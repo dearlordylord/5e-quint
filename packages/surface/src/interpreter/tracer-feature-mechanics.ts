@@ -396,6 +396,20 @@ export function traceClassFeatureMechanics(
         });
         return [indomitableId];
       },
+      failed_saving_throw_reaction_reroll: (m) => {
+        const rerollId = ids("failed-saving-throw-reaction-reroll");
+        nodes.push({
+          id: rerollId,
+          category: "procedure",
+          atomKind: "failed_saving_throw_reaction_reroll",
+          label:
+            `failed_saving_throw_reaction_reroll\n${m.activationCost.kind}\n` +
+            `${m.trigger.kind} ${m.trigger.creatures} ${m.trigger.rangeFeet} ft\n` +
+            `against ${m.trigger.againstEffectApplyingAnyOf.join(" | ")}\n` +
+            `reroll ${m.reroll.rollMode}, must use new roll ${m.reroll.mustUseNewRoll}`,
+        });
+        return [rerollId];
+      },
       weapon_mastery_property_replacement: (m) => {
         const tacticalId = ids("tactical-master");
         nodes.push({

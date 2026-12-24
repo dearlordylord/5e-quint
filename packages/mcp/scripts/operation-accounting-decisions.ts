@@ -5030,6 +5030,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitContinuation,
     ),
+    failedSavingThrowReactionReroll: account(
+      "continuation",
+      "failedSavingThrowReactionReroll",
+      at(
+        "packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts",
+        "failedSavingThrowReactionRerollIssue",
+      ),
+      REASONS.unitContinuation,
+    ),
     grappler: account(
       "internal",
       "grappler",

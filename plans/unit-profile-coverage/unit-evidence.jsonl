@@ -755,3 +755,5 @@
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts","tag":"deterministic-admission-projection","taskId":"GH569-MONK-EMPOWERED-STRIKES"},"unitId":"monk_empowered_strikes"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"GH569-MONK-EMPOWERED-STRIKES"},"unitId":"monk_empowered_strikes"}
 {"unitId":"barbarian_primal_knowledge","evidence":{"tag":"deterministic-admission-projection","taskId":"L3-BARBARIAN-PRIMAL-KNOWLEDGE","ownerPath":"packages/battle-runtime/src/primal-knowledge-battle-checks.test.ts"}}
+{"evidence":{"ownerPath":"packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts","tag":"deterministic-admission-projection","taskId":"GH580-BARD-COUNTERCHARM"},"unitId":"bard_countercharm"}
+{"evidence":{"ownerPath":"packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts","tag":"selected-identity-replay","taskId":"GH580-BARD-COUNTERCHARM"},"unitId":"bard_countercharm"}

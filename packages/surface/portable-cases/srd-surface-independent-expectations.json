@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "835a122b2135342727238691bb0a423cbdcdb59fc3d827a1121154ff0bd9375b",
+  "schemaSha256": "5725c472b1418e2fd5816730b8400b43827751da75af2a5cd24c9c82ec24163c",
   "dependencyContractSha256": "1f148c36f7a768b2cf60ad208a93189cad7f3a668ca5ab5945c86a144541bf2c",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "2e2059ba831a04fdabe66e4a7ac63b91b8a7259ffecb59f78f9fd32943ebcf61",
+      "inputSha256": "d1deca2f708c44db749504556c327fd259d9305df96ad9d1766147f4284c9eec",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "db90d44a5f804aa066b03facf91ddc5e8869e17790c67602df79a177552fc6b8",
+      "inputSha256": "c1e29dffa0008e2b2028d3bcdf9ac114034a9ce12e4bad12ac3f687f95379b01",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -522,19 +522,26 @@
             "code": "dangling-authored-dependency",
             "path": "$.units[1].featureGrants[5].unitId",
             "targetKind": "unit",
-            "targetId": "bard_ability_score_improvement_l4",
+            "targetId": "bard_countercharm",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[1].featureGrants[6].unitId",
             "targetKind": "unit",
-            "targetId": "bard_expertise",
+            "targetId": "bard_ability_score_improvement_l4",
             "relation": "unit-reference"
           },
           {
             "code": "dangling-authored-dependency",
             "path": "$.units[1].featureGrants[7].unitId",
+            "targetKind": "unit",
+            "targetId": "bard_expertise",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[1].featureGrants[8].unitId",
             "targetKind": "unit",
             "targetId": "bard_magical_secrets",
             "relation": "unit-reference"

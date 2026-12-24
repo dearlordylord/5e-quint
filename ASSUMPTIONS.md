@@ -3541,3 +3541,32 @@ Dexterity save.
 
 [Offer](packages/battle-runtime/src/battle-reducer/ability-check-ability-substitution.ts) ·
 [Admission](packages/battle-runtime/src/unit-feature-support.ts).
+
+## A167: Countercharm is offered on the failed save itself, and only where the save names its condition
+
+**Assumption:** Countercharm is offered as a reroll on the saving throw's own
+outcome, after the table states the save failed and before the save's effect
+applies. It is offered only on a spell save whose failure surely applies
+Charmed or Frightened (a fixed failed-save condition, as for Charm Person or
+Fear). Other saves, such as a repeat save at the end of a turn, an area control
+save (Hypnotic Pattern), a save where the caster later chooses the condition,
+or a stat block action, do not offer it yet. When the Bard is not the creature
+that failed, the Bard states that the creature is within 30 feet, because the
+battle has no positions. The new roll has Advantage, and a Disadvantage on the
+save cancels it, so the new roll is then one d20. The Bard takes one Reaction
+for one roll; other Bards can still take theirs for other creatures in the
+same area.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:914-916`, "Level 7:
+Countercharm": "If you or a creature within 30 feet of you fails a saving throw
+against an effect that applies the Charmed or Frightened condition, you can take
+a Reaction to cause the save to be rerolled, and the new roll has Advantage."
+`.references/srd-5.2.1/playing-the-game.md:409`: "If circumstances cause a roll
+to have both Advantage and Disadvantage, the roll has neither of them, and you
+roll one d20." The text doesn't say whether the Reaction opens its own window
+or comes with the save, so the model offers it with the save's other rerolls
+(Indomitable, Heroic Inspiration). Only the save holes that state their failed
+condition can tell whether the effect applies Charmed or Frightened.
+
+[Reroll](packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts) ·
+[Save conditions](packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts).

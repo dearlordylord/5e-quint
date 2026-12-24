@@ -1,4 +1,5 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ability-check-ability-substitution
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reaction-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { Match } from "effect";
@@ -346,6 +347,37 @@ export function abilityCheckAbilitySubstitutionBindings(
       typeof procedure.execution === "object" &&
       procedure.execution.kind === "abilityCheckAbilitySubstitution"
         ? [{ procedureRef, substitution: procedure.execution.substitution }]
+        : [],
+  );
+}
+
+export type FailedSavingThrowReactionReroll = Extract<
+  UnitSupportProcedureExecution,
+  { readonly kind: "failedSavingThrowReactionReroll" }
+>["failedSavingThrowReactionReroll"];
+
+/**
+ * The character's features whose Reaction has a failed saving throw rerolled
+ * with Advantage, each with its feature procedure (SRD 5.2.1 classes.md:
+ * Countercharm).
+ */
+export function failedSavingThrowReactionRerollBindings(
+  execution: CharacterExecutionState,
+): readonly {
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly reroll: FailedSavingThrowReactionReroll;
+}[] {
+  return characterUnitProcedureBindings(execution).flatMap(
+    ({ procedureRef, procedure }) =>
+      procedure.kind === "unitSupportProfile" &&
+      typeof procedure.execution === "object" &&
+      procedure.execution.kind === "failedSavingThrowReactionReroll"
+        ? [
+            {
+              procedureRef,
+              reroll: procedure.execution.failedSavingThrowReactionReroll,
+            },
+          ]
         : [],
   );
 }

@@ -2084,6 +2084,32 @@ type IndomitableMechanicsCodec = Schema.Struct<
 export const IndomitableMechanicsSchema: IndomitableMechanicsCodec =
   Schema.Struct(indomitableMechanicsFields);
 
+/**
+ * When the feature's owner, or a creature within range of it, fails a saving
+ * throw against an effect that applies one of the listed conditions, the owner
+ * can take a Reaction to have the save rerolled, and the new roll has
+ * Advantage (SRD 5.2.1 classes.md: Countercharm).
+ */
+const failedSavingThrowReactionRerollMechanicsFields = codecFields({
+  family: Schema.Literal("failed_saving_throw_reaction_reroll"),
+  activationCost: Schema.Struct({ kind: Schema.Literal("reaction") }),
+  trigger: Schema.Struct({
+    kind: Schema.Literal("creature_fails_saving_throw"),
+    creatures: Schema.Literal("self_or_creature_within_range"),
+    rangeFeet: PositiveIntegerSchema,
+    againstEffectApplyingAnyOf: ReadonlyNonEmptyArrayConditionSchema,
+  }),
+  reroll: Schema.Struct({
+    mustUseNewRoll: Schema.Literal(true),
+    rollMode: Schema.Literal("advantage"),
+  }),
+});
+type FailedSavingThrowReactionRerollMechanicsCodec = Schema.Struct<
+  typeof failedSavingThrowReactionRerollMechanicsFields
+>;
+export const FailedSavingThrowReactionRerollMechanicsSchema: FailedSavingThrowReactionRerollMechanicsCodec =
+  Schema.Struct(failedSavingThrowReactionRerollMechanicsFields);
+
 const tacticalMasterMechanicsFields = codecFields({
   family: Schema.Literal("weapon_mastery_property_replacement"),
   trigger: AttackMadeTriggerSchema,
@@ -2962,6 +2988,7 @@ const classFeatureMechanicsMembers = codecMembers(
   CunningStrikeMechanicsSchema,
   BrutalStrikeMechanicsSchema,
   IndomitableMechanicsSchema,
+  FailedSavingThrowReactionRerollMechanicsSchema,
   TacticalMasterMechanicsSchema,
   MagicActionSaveGatedConditionMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
@@ -3019,6 +3046,7 @@ const bardClassFeatureMechanicsMembers = codecMembers(
   PreparedSpellListExpansionMechanicsSchema,
   ResourceRecoveryMechanicsSchema,
   ChosenPreparedSpellAccessMechanicsSchema,
+  FailedSavingThrowReactionRerollMechanicsSchema,
 );
 type BardClassFeatureMechanicsCodec = Schema.Union<
   typeof bardClassFeatureMechanicsMembers
