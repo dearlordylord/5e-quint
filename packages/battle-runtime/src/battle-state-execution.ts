@@ -6388,6 +6388,12 @@ export type BattleAttackTargetRequest = {
   readonly actorId: CombatantId;
   readonly selection: BattleAttackExecutionSelection;
   readonly targetConstraint: AttackTargetConstraint;
+  /**
+   * The standing areas that can deflect this ranged attack: the target's fact
+   * names one in projectileDeflectedBy if the target is behind it and the
+   * projectile is ordinary.
+   */
+  readonly projectileDeflectingEffectRefs?: ReadonlyNonEmptyArray<BattleEffectExecutionRef>;
 };
 /**
  * The sight a feature's targets turn on. The engine has no positions, so the

@@ -14,8 +14,8 @@
 // creature is as the wall appears, whether an attack's target is behind the
 // wall and whether its projectile is ordinary, and rolls the dice.
 // ASSUMPTIONS.md A155: a deflected attack still makes its attack roll, which
-// misses whatever it shows, so nothing is added to it. A feature that turns a
-// miss into a hit still does.
+// misses whatever it shows. As after any miss, a die can be added to the roll;
+// here it mends nothing. A feature that turns a miss into a hit still does.
 
 module spellWindWall {
   type Wall =
@@ -60,9 +60,10 @@ module spellWindWall {
   pure def attackHits(wall: Wall, attack: Attack): bool =
     not(isDeflected(wall, attack)) and rollHits(attack)
 
-  // An added die is for a miss that it might turn into a hit.
+  // classes.md, "Bardic Inspiration": "when the creature fails a D20 Test, the
+  // creature can roll the Bardic Inspiration die".
   pure def addedDieIsOffered(wall: Wall, attack: Attack): bool =
-    not(isDeflected(wall, attack)) and not(rollHits(attack))
+    not(attackHits(wall, attack))
 
   pure def hitsAfterReplacement(
     wall: Wall,

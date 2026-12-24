@@ -128,7 +128,6 @@ import {
   attackTargetAdmission,
   attackTargetStatedCover,
 } from "./attack-spatial.ts";
-import { attackRollVerdicts } from "./projectile-deflection.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { stateWithAttackSpellDamageRollAbilityModifierUses } from "./attack-spell-damage-roll-ability-modifier.ts";
@@ -397,15 +396,13 @@ function reactionAttackAfterRollResult(input: {
     input.context.target,
     input.context.targetAdmission.cover,
   );
-  const verdicts = attackRollVerdicts(
-    input.context.targetAdmission.projectileDeflected,
-    (roll) =>
-      attackRollHitsWithCriticalThreshold(
-        roll,
-        targetArmorClass,
-        criticalThreshold,
-      ),
-  );
+  const hits = (roll: BattleAttackRollResult) =>
+    !input.context.targetAdmission.projectileDeflected &&
+    attackRollHitsWithCriticalThreshold(
+      roll,
+      targetArmorClass,
+      criticalThreshold,
+    );
   const afterRoll = attackRollAfterRollDecisions({
     state: input.context.input.state,
     subject: input.context.input.subject,
@@ -413,7 +410,7 @@ function reactionAttackAfterRollResult(input: {
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     attackRoll: input.attackRoll,
     requiredRollMode: input.requiredRollMode,
-    misses: verdicts.isMissAnAddedDieCouldMend,
+    misses: (roll) => !hits(roll),
   });
   if (afterRoll.tag === "decisionsRequired") {
     return {
@@ -448,7 +445,7 @@ function reactionAttackAfterRollResult(input: {
       }
     : {
         ...afterRoll,
-        hits: verdicts.hits(afterRoll.roll),
+        hits: hits(afterRoll.roll),
         criticalThreshold,
       };
 }

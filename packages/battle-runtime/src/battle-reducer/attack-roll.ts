@@ -1,6 +1,7 @@
 import type { BattleFrightenedSourceSightWitness } from "../battle-state-execution.ts";
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
+import { projectileDeflectionRequest } from "./projectile-deflection.ts";
 import { combatantSenses } from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
@@ -1173,6 +1174,7 @@ export function huntersPreyHordeBreakerTargetHole(
       actorId: attackerId,
       selection: attackExecutionSelectionForOption(attack),
       targetConstraint: attackTargetConstraint(attack),
+      ...projectileDeflectionRequest(state, attack),
     },
     procedureRef: sourceProcedureRef,
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(

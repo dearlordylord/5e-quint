@@ -217,11 +217,12 @@ import {
   stateWithThrownWeaponReleasedPendingContinuation,
   withThrownWeaponReleased,
 } from "./thrown-weapon-release.ts";
-import { qualifyAttackTargetFacts } from "./attack-spatial.ts";
 import {
-  attackRollVerdicts,
-  projectileDeflectionIssue,
-} from "./projectile-deflection.ts";
+  attackDeflectionIssue,
+  attackTargetIsLegal,
+  qualifyAttackTargetFacts,
+} from "./attack-spatial.ts";
+import { projectileDeflectionIssue } from "./projectile-deflection.ts";
 
 import {
   attackTargetHole,
@@ -235,10 +236,7 @@ import {
 } from "./needs-holes-result.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 
-import {
-  attackKindForDeflectRedirect,
-  attackTargetIsLegal,
-} from "./movement-speed.ts";
+import { attackKindForDeflectRedirect } from "./movement-speed.ts";
 
 import {
   attackDamageReductionRedirectDamageTypeValue,
@@ -859,11 +857,6 @@ function ordinaryObjectAttackTargetIssues<
   if (input.objectFact === undefined) {
     return ["exactly one object attack table fact is required"];
   }
-  const deflectionIssue = projectileDeflectionIssue(
-    input.state,
-    input.attack,
-    input.objectFact.projectileDeflectedBy,
-  );
   return [
     ...(input.objectFact.actorId === input.attackerId
       ? []
@@ -878,14 +871,24 @@ function ordinaryObjectAttackTargetIssues<
     input.objectFact.range.kind
       ? []
       : ["the table range fact does not satisfy the selected attack"]),
-    ...(deflectionIssue === null ? [] : [deflectionIssue]),
-    ...(attackRequiresObjectFlammability(input.attack) &&
-    input.objectFact.flammability === undefined
-      ? [
-          "the attack starts fires, so the table fact must state the object's flammability",
-        ]
-      : []),
+    ...[
+      projectileDeflectionIssue(
+        input.state,
+        input.attack,
+        input.objectFact.projectileDeflectedBy,
+      ),
+      objectFlammabilityIssue(input.attack, input.objectFact),
+    ].filter((issue) => issue !== null),
   ];
+}
+
+function objectFlammabilityIssue(
+  attack: BoundSupportedAttackActionOption,
+  { flammability }: OrdinaryObjectAttackTableFact,
+): string | null {
+  return attackRequiresObjectFlammability(attack) && flammability === undefined
+    ? "the attack starts fires, so the table fact must state the object's flammability"
+    : null;
 }
 
 type OrdinaryObjectAttackRollPreparation =
@@ -915,29 +918,28 @@ type OrdinaryObjectAttackRollContext<
   readonly targetCover: DirectTargetCover;
 };
 
-/** How ordinary object attack rolls fare against the object. */
-function ordinaryObjectAttackRollVerdicts<
+function ordinaryObjectAttackRollHits<
   Attack extends BoundSupportedAttackActionOption,
 >(
   context: Pick<
     OrdinaryObjectAttackRollContext<Attack>,
     "input" | "attack" | "attackerId" | "objectFact" | "targetCover"
   >,
-): ReturnType<typeof attackRollVerdicts> {
-  return attackRollVerdicts(
-    context.objectFact.projectileDeflectedBy !== undefined,
-    (roll) =>
-      attackRollHitsWithCriticalThreshold(
-        roll,
-        armorClassBehindCover(
-          Number(context.objectFact.armorClass),
-          context.targetCover,
-        ),
-        criticalThresholdForAttack(
-          context.input.state.combatants.get(context.attackerId),
-          context.attack,
-        ),
+  attackRoll: BattleAttackRollResult,
+): boolean {
+  return (
+    context.objectFact.projectileDeflectedBy === undefined &&
+    attackRollHitsWithCriticalThreshold(
+      attackRoll,
+      armorClassBehindCover(
+        Number(context.objectFact.armorClass),
+        context.targetCover,
       ),
+      criticalThresholdForAttack(
+        context.input.state.combatants.get(context.attackerId),
+        context.attack,
+      ),
+    )
   );
 }
 
@@ -1016,7 +1018,7 @@ function prepareOrdinaryObjectAttackRoll<
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     attackRoll,
     requiredRollMode,
-    misses: ordinaryObjectAttackRollVerdicts(input).isMissAnAddedDieCouldMend,
+    misses: (roll) => !ordinaryObjectAttackRollHits(input, roll),
   });
   if (afterRoll.tag === "decisionsRequired") {
     return {
@@ -1134,7 +1136,8 @@ function resolveOrdinaryObjectAttackRoll<
       effectiveAttackRoll: input.rollPreparation.effectiveAttackRoll,
     };
   }
-  const hit = ordinaryObjectAttackRollVerdicts(input).hits(
+  const hit = ordinaryObjectAttackRollHits(
+    input,
     input.rollPreparation.effectiveAttackRoll,
   );
   const attackRollState = battleStateAfterAttackRollAfterRollUses(
@@ -1711,15 +1714,13 @@ function settleAttackRoll<Attack extends BoundSupportedAttackActionOption>({
     target,
     targetAdmission.cover,
   );
-  const verdicts = attackRollVerdicts(
-    targetAdmission.projectileDeflected,
-    (roll) =>
-      attackRollHitsWithCriticalThreshold(
-        roll,
-        targetArmorClass,
-        criticalThreshold,
-      ),
-  );
+  const hits = (roll: BattleAttackRollResult) =>
+    !targetAdmission.projectileDeflected &&
+    attackRollHitsWithCriticalThreshold(
+      roll,
+      targetArmorClass,
+      criticalThreshold,
+    );
   const afterRoll = attackRollAfterRollDecisions({
     state: input.state,
     subject: input.subject,
@@ -1727,7 +1728,7 @@ function settleAttackRoll<Attack extends BoundSupportedAttackActionOption>({
     attackRollHoleId: ATTACK_ROLL_HOLE_ID,
     attackRoll: attackRoll,
     requiredRollMode: resolvedRequiredRollMode,
-    misses: verdicts.isMissAnAddedDieCouldMend,
+    misses: (roll) => !hits(roll),
   });
   if (afterRoll.tag === "decisionsRequired") {
     return needsHolesResult(input.state, input.subject, [
@@ -1753,7 +1754,7 @@ function settleAttackRoll<Attack extends BoundSupportedAttackActionOption>({
     return invalidResult(input.state, "invalidFill", afterRoll.issue);
   }
   const effectiveAttackRoll = afterRoll.roll;
-  const ordinaryHit = verdicts.hits(effectiveAttackRoll);
+  const ordinaryHit = hits(effectiveAttackRoll);
   const missToHitReplacement = selectedAttackRollMissToHitReplacement({
     state: input.state,
     subject: input.subject,
@@ -2198,6 +2199,31 @@ function attackRollStageOfResumedHit({
   };
 }
 
+/** Why an attack can't move to the target its attacker chose instead of a warded one. */
+function redirectedAttackTargetIssue(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: BoundSupportedAttackActionOption,
+  {
+    targetId,
+    spatialFacts,
+  }: {
+    readonly targetId: CombatantId;
+    readonly spatialFacts: readonly BattleTargetSpatialFact[];
+  },
+): string | null {
+  return attackTargetIsLegal(state, attackerId, targetId, attack, spatialFacts)
+    ? null
+    : (attackDeflectionIssue(
+        state,
+        attackerId,
+        targetId,
+        attack,
+        spatialFacts,
+      ) ??
+        "attack-redirection ward replacement attack target must be legal for the selected attack.");
+}
+
 function resolveSelectedAttackBeforeDamage<
   Attack extends BoundSupportedAttackActionOption,
 >(
@@ -2345,29 +2371,15 @@ function resolveSelectedAttackBeforeDamage<
     });
   }
   if (interdictionCheck.tag === "newTarget") {
-    const replacementTarget = input.state.combatants.get(
-      interdictionCheck.targetId,
+    const replacementIssue = redirectedAttackTargetIssue(
+      input.state,
+      attackerId,
+      attack,
+      interdictionCheck,
     );
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (
-      replacementTarget === undefined ||
-      replacementTarget.combatantId === attackerId ||
-      !attackTargetIsLegal(
-        input.state,
-        attackerId,
-        replacementTarget.combatantId,
-        attack,
-        interdictionCheck.spatialFacts,
-      )
-    ) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        "attack-redirection ward replacement attack target must be legal for the selected attack.",
-      );
+    if (replacementIssue !== null) {
+      return invalidResult(input.state, "invalidFill", replacementIssue);
     }
-    /* v8 ignore stop -- @preserve */
     const originalTargetFill = input.fills.find(
       (fill): fill is Extract<BattleFill, { readonly kind: "targetChoice" }> =>
         fill.kind === "targetChoice" && fill.value === target.combatantId,
@@ -5984,15 +5996,13 @@ function resolveAdditionalWeaponAttackRoll(input: {
     input.state.combatants.get(input.subject.actorId),
     input.attack,
   );
-  const verdicts = attackRollVerdicts(
-    input.targetAdmission.projectileDeflected,
-    (roll) =>
-      attackRollHitsWithCriticalThreshold(
-        roll,
-        targetArmorClass,
-        criticalThreshold,
-      ),
-  );
+  const hits = (roll: BattleAttackRollResult) =>
+    !input.targetAdmission.projectileDeflected &&
+    attackRollHitsWithCriticalThreshold(
+      roll,
+      targetArmorClass,
+      criticalThreshold,
+    );
   const afterRoll = attackRollAfterRollDecisions({
     state: input.state,
     subject: input.subject,
@@ -6000,7 +6010,7 @@ function resolveAdditionalWeaponAttackRoll(input: {
     attackRollHoleId: input.attackRollHole.holeId,
     attackRoll: attackRoll.value,
     requiredRollMode,
-    misses: verdicts.isMissAnAddedDieCouldMend,
+    misses: (roll) => !hits(roll),
   });
   if (afterRoll.tag === "decisionsRequired") {
     return {
@@ -6022,7 +6032,7 @@ function resolveAdditionalWeaponAttackRoll(input: {
     tag: "ok",
     fill: attackRoll,
     attackRoll: afterRoll.roll,
-    hits: verdicts.hits(afterRoll.roll),
+    hits: hits(afterRoll.roll),
     criticalThreshold,
     afterRollUses: afterRoll.uses,
   };
@@ -7734,6 +7744,16 @@ function hordeBreakerTargetQuestion(
   };
 }
 
+/** Why the table's facts don't give Horde Breaker its second target. */
+function hordeBreakerTargetRefusal(
+  ...facts: Parameters<typeof attackDeflectionIssue>
+): string {
+  return (
+    attackDeflectionIssue(...facts) ??
+    "Hunter's Prey Horde Breaker second target must be different, within 5 feet of the original target, within weapon range, and not already attacked this turn, with at most the attack's one enemy proximity qualification."
+  );
+}
+
 function prepareHuntersPreyHordeBreakerAttack(input: {
   readonly state: BattleState;
   readonly battleObserverSenses: BattleObserverSenses | undefined;
@@ -7768,18 +7788,22 @@ function prepareHuntersPreyHordeBreakerAttack(input: {
     attack: originalFollowUpAttack,
     targetSpatialFacts: targetFacts,
   });
-  /* v8 ignore start -- @preserve -- Malformed fill: the second target must satisfy the spatial constraints encoded by the emitted Horde Breaker target hole. */
   if (targetAdmission === null) {
     return {
       tag: "result",
       result: invalidResult(
         input.state,
         "invalidFill",
-        "Hunter's Prey Horde Breaker second target must be different, within 5 feet of the original target, within weapon range, and not already attacked this turn, with at most the attack's one enemy proximity qualification.",
+        hordeBreakerTargetRefusal(
+          input.state,
+          input.subject.actorId,
+          secondTargetId,
+          originalFollowUpAttack,
+          targetFacts,
+        ),
       ),
     };
   }
-  /* v8 ignore stop -- @preserve */
   const mastery = hordeBreakerAttackMastery(input, decision.attack);
   if (mastery.tag === "result") return mastery;
   const hordeBreakerAttack = followUpAttackWithSameWeapon(

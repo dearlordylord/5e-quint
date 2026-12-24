@@ -48,12 +48,15 @@ module spellWindWallExamples {
       )),
     }
 
-  run test_wind_wall_leaves_nothing_for_an_added_die =
+  run test_wind_wall_miss_is_offered_an_added_die_that_mends_nothing =
     all {
       assert(addedDieIsOffered(WallGone, MISSED)),
-      assert(not(addedDieIsOffered(WallStanding, MISSED))),
-      assert(not(addedDieIsOffered(WallStanding, ARROW))),
       assert(not(addedDieIsOffered(WallGone, ARROW))),
+      assert(Set(MISSED, ARROW).forall(attack =>
+        addedDieIsOffered(WallStanding, attack))),
+      assert(attackHits(WallGone, { ...MISSED, total: MISSED.total + 12 })),
+      assert(1.to(12).forall(die =>
+        not(attackHits(WallStanding, { ...MISSED, total: MISSED.total + die })))),
     }
 
   run test_wind_wall_miss_can_still_be_made_a_hit =

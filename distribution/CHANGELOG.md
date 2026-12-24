@@ -10,7 +10,9 @@
   nobody. When the wall deflects an arrow, a bolt or another ordinary
   projectile, name it by its effect in `projectileDeflectedBy`, on the attack's
   `attackTargetDistance` or `attackObjectTarget` fact: the attack then misses
-  whatever its roll shows (ASSUMPTIONS A155). The table keeps the wall's shape,
+  whatever its roll shows (ASSUMPTIONS A155). A ranged attack's target hole lists
+  the standing walls that can be named in
+  `attack.projectileDeflectingEffectRefs`. The table keeps the wall's shape,
   who is behind it, and the gases and flyers it stops.
 - Breaking: Wall of Fire runs in battle, through `persistentAreaSaveDamage`. Its
   cast takes the table's straight or ringed wall

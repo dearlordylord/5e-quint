@@ -808,6 +808,10 @@ export function attackRollFill(
       BattleFill,
       { readonly kind: "attackRoll" }
     >["value"]["d20TestRerolls"];
+    readonly d20TestAddedDice?: Extract<
+      BattleFill,
+      { readonly kind: "attackRoll" }
+    >["value"]["d20TestAddedDice"];
   },
 ): Extract<BattleFill, { readonly kind: "attackRoll" }> {
   return {
@@ -829,6 +833,9 @@ export function attackRollFill(
       ...(value.d20TestRerolls === undefined
         ? {}
         : { d20TestRerolls: value.d20TestRerolls }),
+      ...(value.d20TestAddedDice === undefined
+        ? {}
+        : { d20TestAddedDice: value.d20TestAddedDice }),
     },
   };
 }

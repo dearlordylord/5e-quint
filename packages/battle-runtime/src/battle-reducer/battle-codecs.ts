@@ -3408,6 +3408,9 @@ const BattleAttackTargetRequestFields = {
       longFeet: MovementFeet,
     }),
   ]),
+  projectileDeflectingEffectRefs: Schema.optionalKey(
+    Schema.NonEmptyArray(BattleEffectExecutionRef),
+  ),
 } as const;
 
 const BattleHolePayloadMembers = [
@@ -10515,6 +10518,16 @@ function serializedBattleHoleExecutionReferences(
         ],
       }),
     );
+  const deflectingAreaReferences = (
+    attack:
+      | {
+          readonly projectileDeflectingEffectRefs?: readonly BattleEffectExecutionRef[];
+        }
+      | undefined,
+  ): readonly SerializedExecutionReferenceOwnership[] =>
+    (attack?.projectileDeflectingEffectRefs ?? []).map((ref) =>
+      boundOccurrence(ref, activeEffect("persistentAreaSaveDamage")),
+    );
   const attackOptionReferences = (
     attack: Extract<
       EncodedBattleHole,
@@ -11003,6 +11016,7 @@ function serializedBattleHoleExecutionReferences(
         ...(value.attack === undefined
           ? []
           : [owned(value.attack.selection.procedureRef, value.attack.actorId)]),
+        ...deflectingAreaReferences(value.attack),
       ],
       targetSpatialFacts: (value) =>
         Match.value(value).pipe(
@@ -11275,6 +11289,9 @@ function serializedBattleHoleExecutionReferences(
         owned(value.sourceProcedureRef, value.sourceCombatantId),
         source(value.triggeringProcedureRef, value.triggeringCombatantId),
         ...d20RollModifierTermReferences(value.d20RollModifiers),
+        ...(value.replacementTargetKind === "attackRoll"
+          ? deflectingAreaReferences(value.attack)
+          : []),
       ],
       abilityCheck: (value) =>
         d20RollModifierTermReferences(value.d20RollModifiers),
