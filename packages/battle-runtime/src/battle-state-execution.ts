@@ -3115,6 +3115,8 @@ export type BattleResolvedMovement = {
   readonly moverId: CombatantId;
   readonly speedKind: BattleMovementSpeedKind;
   readonly movementCostFeet: MovementFeet;
+  /** The whole path is crawled, the only one a Prone mover can take. */
+  readonly crawled?: true;
   readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreat[];
   readonly spendsTurnMovement: boolean;
   readonly acrobaticMovement?: BattleAcrobaticMovementFact;

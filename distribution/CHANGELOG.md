@@ -216,6 +216,12 @@
   They used to be lost when the interrupted turn went on. While a move waits for
   another answer after the Reaction, such as Spike Growth's damage dice, the
   pending battle keeps them in `subjectResolutionPhase.objectOutcomes`.
+- A creature that a Reaction to its move knocks Prone no longer finishes the walk
+  it declared. The move stops, spends no movement and isn't in the result's
+  `movements`, as already happened to the movement of a creature whose Speed
+  became 0 (ASSUMPTIONS A160). A crawl goes on: a resolved movement whose path is
+  all crawled carries `crawled: true`, which a battle saved while a Reaction to a
+  Prone creature's crawl was open lacks and needs added by hand.
 - A Reaction attack that asks for a damage roll or another answer after its attack
   roll keeps that roll. An answer used to be refused when the hit had already
   changed how the target is attacked, as when it knocked the target Prone.

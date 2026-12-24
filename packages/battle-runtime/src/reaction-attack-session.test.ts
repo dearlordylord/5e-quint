@@ -29,6 +29,7 @@ import {
   opportunityAttackProcedureSelectionForTest,
   readyTriggerDescriptionForTest,
   requireAttackDamageDice,
+  requireHole,
   requireResolved,
   resolveBattleSubject,
   simultaneousEffectOrderFill,
@@ -51,6 +52,7 @@ import {
 } from "./battle-runtime-transaction.ts";
 import { battleTablePositionId } from "./identity.ts";
 import {
+  discoverBattleActCandidates,
   endTurn,
   type BattleFill,
   type BattleHole,
@@ -66,10 +68,15 @@ import {
   type TargetFact,
 } from "./stat-block-attack-rider.test-support.ts";
 import {
+  executeCompelledApproachMovementFill,
+  executeCompelledFleeMovementFill,
+  savingThrowOutcomeFill,
   spellAct,
+  spellTargetListFill,
   spikeGrowthAreaFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
+  commandUnitId,
   spikeGrowthAreaId,
   spikeGrowthUnitId,
 } from "./unit-profile-admission-catalog.test-support.ts";
@@ -462,6 +469,143 @@ describe("a Reaction attack answered one question at a time", () => {
     expect(bites).toBe(5);
     expect(hpLost(session.state, host.state())).toBe(5 * (1 + 5));
     expect(movementSpent(host.state())).toBe(30);
+  });
+});
+
+describe("a walk an Opportunity Attack knocks Prone", () => {
+  const walkPast = (slug: string, attackName: string, movement?: Movement) => {
+    const session = sessionWith(monsterAfter(slug));
+    const host = table(session);
+    const attack = monsterAttack(session.state, attackName);
+    const done = host.hit(
+      host.takeOpportunity(host.walkAway([[goblinId, attack]], movement)),
+    );
+    return {
+      spent: movementSpent(host.state()),
+      moved: settledOutcome(done).movements?.length ?? 0,
+    };
+  };
+
+  test("stops there, with no movement spent", () => {
+    expect(walkPast("dire_wolf", "Bite")).toEqual({ spent: 0, moved: 0 });
+    expect(walkPast("goblin_warrior", "Scimitar")).toEqual({
+      spent: 30,
+      moved: 1,
+    });
+  });
+
+  test.each([
+    ["approach", "executeCompelledApproach"],
+    ["flee", "executeCompelledFlee"],
+  ] as const)("Command's %s asks for its route again", (option, command) => {
+    const session = sessionWith(
+      characterSeed({
+        combatantId: wizardId,
+        displayName: "Wizard",
+        initiative: 20,
+        attack: null,
+        spellcasting: wizardSpellcasting({
+          cantrips: [],
+          preparedSpells: [spellRecord(commandUnitId)],
+          spellSlots: [{ spellLevel: 1, count: 1 }],
+        }),
+      }),
+      monsterAfter("dire_wolf"),
+    );
+    const { subject, initialHoles } = spellAct({
+      session,
+      spellId: commandUnitId,
+      slotLevel: 1,
+    });
+    const chosen: readonly BattleFill[] = [
+      spellTargetListFill(
+        findHole(initialHoles, "spellTargetList"),
+        wizardId,
+        commandUnitId,
+        [fighterId],
+      ),
+      {
+        kind: "compelledBehaviorOptionChoice",
+        holeId: findHole(initialHoles, "compelledBehaviorOptionChoice").holeId,
+        value: option,
+      },
+    ];
+    const { state: cast } = session;
+    const save = savingThrowOutcomeFill(
+      requireHole(
+        resolveBattleSubject({ state: cast, subject, fills: chosen }),
+        "savingThrowOutcome",
+      ),
+      [{ targetId: fighterId, succeeded: false, withoutRoll: true }],
+    );
+    const commanded = requireResolved(
+      endTurn({
+        state: requireResolved(
+          resolveBattleSubject({
+            state: cast,
+            subject,
+            fills: [...chosen, save],
+          }),
+        ).state,
+        actorId: wizardId,
+      }),
+    ).state;
+    const host = table(battleRuntimeSessionWithState(session, commanded));
+    const order = discoverBattleActCandidates(commanded).find(
+      (candidate) =>
+        candidate.subject.tag === "runtimeCommand" &&
+        candidate.subject.command === command,
+    )?.subject;
+    if (order === undefined) throw new Error("Expected Command's order.");
+    const asked = host.settle({
+      kind: "ordinarySubject",
+      subject: order,
+      fills: [],
+    });
+    const route = {
+      distanceFeet: 30,
+      provokedOpportunityAttacks: [
+        {
+          reactorId: goblinId,
+          distanceFeet: movementFeet(5),
+          ...monsterAttack(commanded, "Bite"),
+        },
+      ],
+    };
+    const movement = transactionHoleForTest(asked, "movement");
+    const done = host.hit(
+      host.takeOpportunity(
+        host.answer(
+          asked,
+          command === "executeCompelledFlee"
+            ? executeCompelledFleeMovementFill(movement, route)
+            : executeCompelledApproachMovementFill(movement, {
+                ...route,
+                movedWithinFiveFeetOfCaster: false,
+              }),
+        ),
+      ),
+    );
+
+    expect(done.tag).toBe("settled");
+    expect(combatantHasCondition(host.state(), "prone")).toBe(true);
+    expect(movementSpent(host.state())).toBe(0);
+    expect(
+      discoverBattleActCandidates(host.state()).map(
+        (candidate) => candidate.subject,
+      ),
+    ).toContainEqual(order);
+  });
+
+  test("a crawl goes on", () => {
+    const crawl = {
+      path: testMovementPath({ distanceFeet: 10, activity: "crawling" }),
+    };
+
+    expect(walkPast("dire_wolf", "Bite", crawl)).toEqual({
+      spent: 20,
+      moved: 1,
+    });
   });
 });
 
