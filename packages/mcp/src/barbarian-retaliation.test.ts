@@ -68,7 +68,11 @@ const PlayedSchema = Schema.Struct({
         checkpoint: Schema.Struct({
           currentActorId: Schema.String,
           combatants: Schema.Array(
-            Schema.Struct({ combatantId: Schema.String, hp: Schema.Number }),
+            Schema.Struct({
+              combatantId: Schema.String,
+              hp: Schema.Number,
+              movement: Schema.Struct({ speedFeet: Schema.Number }),
+            }),
           ),
         }),
       }),
@@ -96,7 +100,7 @@ class Table {
   readonly #surface: Surface;
   readonly #client: Client;
   #playSessionId = "";
-  /** The act a regular host is playing, which it names with each answer. */
+  /** What a regular host is playing, which it names with each answer. */
   #subject: Json | undefined;
 
   private constructor(surface: Surface, client: Client) {
@@ -176,6 +180,7 @@ class Table {
   /** Sends an answer to an open question as this surface does. */
   answer(replaySubject: Json | undefined, fill: Json) {
     const subject = replaySubject ?? this.#subject;
+    this.#subject = subject;
     return this.#surface === "chatgpt"
       ? this.played("provide_battle_input", { fill })
       : this.played("fill_battle_hole", { subject, fill });
@@ -329,6 +334,20 @@ const hits: Answer = (hole) =>
     ? { value: { total: 25, d20TestRoll: { tag: "single", naturalD20: 15 } } }
     : undefined;
 
+/** Misses, with two equal dice when the question asks for Advantage. */
+const misses: Answer = (hole) =>
+  hole.kind === "attackRoll"
+    ? {
+        value: {
+          total: 5,
+          d20TestRoll:
+            hole.rollMode === "advantage"
+              ? { tag: "multiple", first: 2, second: 2, rollMode: "advantage" }
+              : { tag: "single", naturalD20: 2 },
+        },
+      }
+    : undefined;
+
 const DiceSchema = Schema.Struct({
   damageDice: Schema.Struct({
     groups: Schema.Array(
@@ -345,6 +364,62 @@ const rollsTwos: Answer = (hole) =>
             results: Array<number>(dice).fill(2),
           }),
         ),
+      }
+    : undefined;
+
+const RecklessRollHoleSchema = Schema.Struct({
+  ongoingFeatureActivations: Schema.NonEmptyArray(
+    Schema.Struct({ procedureRef: Schema.String }),
+  ),
+});
+
+/** Hits with Reckless Attack, which the roll's question has to offer. */
+const hitsRecklessly =
+  (rollMode: "advantage" | "normal"): Answer =>
+  (hole) => {
+    if (hole.kind !== "attackRoll") return undefined;
+    const [{ procedureRef }] = Schema.decodeUnknownSync(RecklessRollHoleSchema)(
+      hole,
+    ).ongoingFeatureActivations;
+    return {
+      value: {
+        total: 25,
+        d20TestRoll:
+          rollMode === "advantage"
+            ? { tag: "multiple", first: 15, second: 15, rollMode }
+            : { tag: "single", naturalD20: 15 },
+        activatedOngoingFeatureProcedureRef: procedureRef,
+      },
+    };
+  };
+
+const usesBrutalStrike: Answer = (hole) =>
+  hole.kind === "unitFeatureDecision" && hole.label === "Use Brutal Strike"
+    ? { value: "use" }
+    : undefined;
+
+const choosesHamstringBlow: Answer = (hole) =>
+  hole.kind === "triggeredUseDecision" &&
+  Array.isArray(hole.choices) &&
+  hole.choices.includes("hamstring_blow")
+    ? { value: "hamstring_blow" }
+    : undefined;
+
+const keepsListedOrder: Answer = (hole) =>
+  hole.kind === "simultaneousEffectOrder"
+    ? {
+        value: {
+          effects: Schema.decodeUnknownSync(
+            Schema.Struct({
+              effects: Schema.Array(
+                Schema.Struct({
+                  kind: Schema.String,
+                  useRef: Schema.optionalKey(Schema.String),
+                }),
+              ),
+            }),
+          )(hole).effects,
+        },
       }
     : undefined;
 
@@ -379,6 +454,14 @@ function berserkerAndOgre(first: "barbarian" | "ogre", level: 9 | 10 = 10) {
     ],
   });
 }
+
+/** The questions of these answers' game, for what an attack offered. */
+const noting =
+  (questions: Json[]): Answer =>
+  (hole) => {
+    questions.push(hole);
+    return undefined;
+  };
 
 const offeredCommands = (played: Played): readonly unknown[] =>
   (played.operation.result.envelope.frontier.choices ?? []).map(
@@ -479,6 +562,72 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
         declines,
       ]);
       expect(offeredCommands(hit)).toContain("retaliationAttack");
+    });
+  });
+
+  // .references/srd-5.2.1/classes.md:274 (Reckless Attack): "When you make your
+  // first attack roll on your turn, you can decide to attack recklessly."
+  // classes.md:308 (Brutal Strike): "If you use Reckless Attack, you can forgo
+  // any Advantage on one Strength-based attack roll of your choice on your turn."
+  it("takes Reckless Attack and Brutal Strike on the Barbarian's own turn", async () => {
+    await Table.play(surface, berserkerAndOgre("barbarian"), async (table) => {
+      const provoked = await table.act(
+        ({ label }) => label === "Move",
+        [walksAwayFrom(OGRE)],
+      );
+      const hit = await table.react(provoked, "opportunityAttack", [
+        attacksFrom(BARBARIAN, 5),
+        hits,
+        rollsTwos,
+        declines,
+      ]);
+      const retaliated = await table.react(hit, "retaliationAttack", [
+        attacksFrom(OGRE, 5),
+        usesBrutalStrike,
+        hitsRecklessly("normal"),
+        keepsListedOrder,
+        choosesHamstringBlow,
+        rollsTwos,
+        declines,
+      ]);
+      expect(retaliated.operation.result.result?.tag).toBe("resolved");
+      const speeds =
+        retaliated.operation.result.envelope.checkpoint.combatants.map(
+          ({ combatantId: id, movement }) => [id, movement.speedFeet],
+        );
+      expect(speeds).toContainEqual([OGRE, 25]);
+
+      // Reckless Attack lasts, and Brutal Strike's one roll of the turn is used.
+      const questions: Json[] = [];
+      await table.act(
+        ({ summary }) => summary.includes("with Longsword"),
+        [noting(questions), attacksFrom(OGRE, 5), misses, declines],
+      );
+      expect(questions).toContainEqual(
+        expect.objectContaining({ kind: "attackRoll", rollMode: "advantage" }),
+      );
+      expect(questions.map(({ label }) => label)).not.toContain(
+        "Use Brutal Strike",
+      );
+    });
+  });
+
+  it("does not take Reckless Attack off the Barbarian's turn", async () => {
+    await Table.play(surface, berserkerAndOgre("ogre"), async (table) => {
+      const offered = await ogreAttacks(table, "with Greatclub", 5);
+      const questions: Json[] = [];
+      await table.react(offered, "retaliationAttack", [
+        noting(questions),
+        attacksFrom(OGRE, 5),
+        hits,
+        rollsTwos,
+        declines,
+      ]);
+      expect(questions.map(({ label }) => label)).not.toContain(
+        "Use Brutal Strike",
+      );
+      const roll = questions.find(({ kind }) => kind === "attackRoll");
+      expect(roll).not.toHaveProperty("ongoingFeatureActivations");
     });
   });
 });

@@ -2,6 +2,11 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
+  an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
+  first attack roll of the turn, and Brutal Strike. The attack asks for both as
+  the Attack action does. Reckless Attack not taken with that roll is gone for the
+  turn, because it comes with the first attack roll.
 - Fixed: a Berserker of level 10 or higher is offered Retaliation when an attack
   hits it from within 5 feet. The distance the attack's own question already asks
   for is enough, also for an Opportunity Attack; before, the offer came only if
