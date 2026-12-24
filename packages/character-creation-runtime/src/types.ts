@@ -69,6 +69,7 @@ import type {
 } from "@dnd/surface/surface/types";
 import { RolledHigherLevelClassHitPointRuleSchema } from "./character-progression-types.ts";
 import type { MulticlassPrerequisiteShortfall } from "./multiclass-prerequisites.ts";
+import type { EldritchInvocationPrerequisite } from "./eldritch-invocations.ts";
 import type {
   CharacterBuildProgression,
   CharacterProgression,
@@ -1342,6 +1343,18 @@ export type CharacterBuildProjectionCause =
       readonly tag: "duplicateClassFeatureLanguageChoice";
       readonly featureUnitId: UnitRecord["id"];
       readonly language: Language;
+    }
+  | {
+      readonly tag: "invalidEldritchInvocationSelectionCount";
+      readonly featureUnitId: UnitRecord["id"];
+      readonly warlockLevel: PositiveIntegerType;
+      readonly expectedCount: NonNegativeIntegerType;
+      readonly actualCount: NonNegativeIntegerType;
+    }
+  | {
+      readonly tag: "unmetEldritchInvocationPrerequisite";
+      readonly invocationId: EldritchInvocationId;
+      readonly prerequisite: EldritchInvocationPrerequisite;
     }
   | {
       readonly tag: "unprojectableAbilityCheckBonus";

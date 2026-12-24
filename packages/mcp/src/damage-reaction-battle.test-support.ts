@@ -9,7 +9,21 @@ import { bardLevelPathScenario } from "../../character-creation-runtime/src/bard
 import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
 import { fighterLevelPathScenario } from "../../character-creation-runtime/src/fighter-level-path-scenario.test-support.ts";
 import { barbarianLevelPathScenario } from "../../character-creation-runtime/src/barbarian-level-path-scenario.test-support.ts";
-import { EQUIPMENT_PURCHASE_CHOICE_KEY } from "../../character-creation-runtime/src/phase1-manifest.ts";
+import {
+  CLASS_CANTRIP_CHOICE_KEY,
+  EQUIPMENT_PURCHASE_CHOICE_KEY,
+} from "../../character-creation-runtime/src/phase1-manifest.ts";
+import {
+  classUnitId,
+  creationChoiceOptionId,
+  finalizeCharacterDraft,
+} from "../../character-creation-runtime/src/index.ts";
+import {
+  completeSupportedProgressionDraft,
+  manifestFixtureOptionIds,
+  testProgression,
+  testUnitChoiceSourceKey,
+} from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
 import {
   classChoice,
   createClassLevelPathBuild,
@@ -39,6 +53,7 @@ import {
   FIGHTER,
   OGRE,
   SATYR,
+  SECOND_OGRE,
   WARLOCK,
 } from "./damage-reaction-table.test-support.ts";
 
@@ -191,6 +206,63 @@ export const hellishRebukeBattle = (): Battle => ({
     ],
   }),
 });
+
+function sacredFlameCleric() {
+  const cleric = classUnitId(unitId("class_cleric"));
+  const finalized = finalizeCharacterDraft({
+    draft: completeSupportedProgressionDraft({
+      draftId: "draft:sacred-flame-cleric",
+      unitLibrary,
+      fixtureOptionIds: manifestFixtureOptionIds,
+      progression: testProgression(unitLibrary, cleric, 5),
+      preferredOptionIdsBySource: {
+        [testUnitChoiceSourceKey(cleric, CLASS_CANTRIP_CHOICE_KEY)]: [
+          "sacred_flame",
+          "guidance",
+          "light",
+          "thaumaturgy",
+        ].map(creationChoiceOptionId),
+      },
+    }),
+    unitLibrary,
+  });
+  if (finalized.tag !== "ready") throw new Error("Expected a legal Cleric.");
+  return finalized.build;
+}
+
+const CANTRIP_CASTERS = {
+  "Fire Bolt": () =>
+    createClassLevelPathBuild(wizardLevelPathScenario, unitLibrary, 9),
+  "Sacred Flame": sacredFlameCleric,
+};
+export type ReadiedCantrip = keyof typeof CANTRIP_CASTERS;
+
+/** A caster who knows the cantrip, on its turn before those of two Ogres. */
+export const casterAndTwoOgres = (cantrip: ReadiedCantrip) =>
+  battleOf({
+    battleIdText: "battle:readied-spell",
+    characters: [
+      characterSheet({
+        characterIdText: "character:caster",
+        combatantId: combatantId(CASTER),
+        build: CANTRIP_CASTERS[cantrip](),
+        initiative: 20,
+        unitLibrary,
+      }),
+    ],
+    monsters: [
+      monsterBattleInput(
+        combatantId(OGRE),
+        10,
+        srdStatBlock(statBlockId("stat_block_ogre")),
+      ),
+      monsterBattleInput(
+        combatantId(SECOND_OGRE),
+        5,
+        srdStatBlock(statBlockId("stat_block_ogre")),
+      ),
+    ],
+  });
 
 /** A Berserker 10 beside a spellcaster 9, whose turn it is. */
 export function berserkerAndCaster(

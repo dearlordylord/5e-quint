@@ -5,6 +5,7 @@ module characterCreationWarlockEldritchInvocationsSelectedIdentityMbt {
   type CharacterCreationWarlockEldritchInvocationsSelectedIdentityOutcome =
     | CharacterCreationWarlockEldritchInvocationsSelectedIdentityInit
     | CharacterCreationWarlockEldritchInvocationsSelectedIdentityLevelOneSelected
+    | CharacterCreationWarlockEldritchInvocationsSelectedIdentityLevelTwoCreated
     | CharacterCreationWarlockEldritchInvocationsSelectedIdentityLevelTwoGained
     | CharacterCreationWarlockEldritchInvocationsSelectedIdentityNonRepeatableReplaced
     | CharacterCreationWarlockEldritchInvocationsSelectedIdentityRepeatableReplaced
@@ -131,6 +132,35 @@ module characterCreationWarlockEldritchInvocationsSelectedIdentityMbt {
       1,
       1,
       1,
+      false,
+      false,
+      false,
+    ),
+  }
+
+  // Creation asks for the cantrips first, so that each Repeatable invocation
+  // names a different known cantrip.
+  action doCreateLevelTwoWithRepeatableInvocations = all {
+    qState.outcome == CharacterCreationWarlockEldritchInvocationsSelectedIdentityInit,
+    recordProjection(
+      CharacterCreationWarlockEldritchInvocationsSelectedIdentityLevelTwoCreated,
+      "warlock_eldritch_invocations",
+      3,
+      0,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      2,
+      3,
+      2,
+      1,
+      2,
       false,
       false,
       false,
@@ -274,6 +304,7 @@ module characterCreationWarlockEldritchInvocationsSelectedIdentityMbt {
 
   action step = any {
     doSelectLevelOneArmorOfShadows,
+    doCreateLevelTwoWithRepeatableInvocations,
     doGainLevelTwoInvocations,
     doReplaceArmorWithEldritchMindOnWarlockLevelGain,
     doReplaceRepeatableInvocationByChoice,

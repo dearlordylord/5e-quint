@@ -17,6 +17,7 @@ export type Json = Readonly<Record<string, unknown>>;
 const LOCAL_HOST = { tag: "localProcess" } as const;
 export const BARBARIAN = "barbarian";
 export const OGRE = "ogre";
+export const SECOND_OGRE = "second-ogre";
 export const SATYR = "satyr";
 export const FIGHTER = "fighter";
 
@@ -266,6 +267,7 @@ export class Table {
       tag: _tag,
       actorId: _actorId,
       reactorId,
+      readiedSpellCasterId,
       targetId: _targetId,
       distanceFeet: _distanceFeet,
       command: kind,
@@ -276,9 +278,10 @@ export class Table {
       holeId: decisionHole.holeId,
       value: {
         kind: "resolve",
-        responderId: reactorId,
+        responderId: reactorId ?? readiedSpellCasterId,
         choice:
-          kind === "castTriggeredReactionSpell"
+          kind === "castTriggeredReactionSpell" ||
+          kind === "releaseReadiedSpell"
             ? { kind, procedureRef: selection.procedureRef, fills: [] }
             : { kind, selection, fills: [] },
       },
@@ -330,6 +333,12 @@ export const reactionIsAvailable = (played: Played, id: string) =>
   played.operation.result.envelope.checkpoint.combatants.find(
     ({ combatantId: candidate }) => candidate === id,
   )?.reactionAvailable;
+
+/** The creature's Hit Points. */
+export const hitPointsOf = (played: Played, id: string) =>
+  played.operation.result.envelope.checkpoint.combatants.find(
+    ({ combatantId: candidate }) => candidate === id,
+  )?.hp;
 
 export const offeredCommands = (played: Played): readonly unknown[] =>
   (played.operation.result.envelope.frontier.choices ?? []).map(

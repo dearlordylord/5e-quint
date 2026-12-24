@@ -18,6 +18,7 @@ import { isDeepStrictEqual } from "node:util";
 import {
   battleFrontierInterruptDecisionForState,
   characterAttackSubjectForTest,
+  concentrationSavingThrowFill,
   resolveBattleSubject,
 } from "./battle-runtime.test-support.ts";
 import { resolveReadiedFireBoltObjectScenario } from "./readied-object-spell.test-support.ts";
@@ -89,6 +90,7 @@ import {
   type BattleRolledDiceFill,
   type BattleState,
   type BattleSubject,
+  type BattleTargetSpatialFact,
   cantripSpellInvocationRef,
   characterId,
   combatantId,
@@ -207,6 +209,8 @@ const driverSchema = {
   doRejectSecondSlotSpell: {},
   doReadySpellHold: {},
   doReleaseReadiedSpell: {},
+  doReleaseReadiedSpellOutOfRange: {},
+  doReleaseReadiedSpellBehindTotalCover: {},
   doReadiedSpellCreatureTarget: {},
   doReadiedSpellObjectTarget: {},
   doReadiedSpellObjectOutcomeReplay: {},
@@ -1021,27 +1025,7 @@ function createRuleCoreSpellDriver() {
           }),
           "rolledDice",
         );
-        const attackSubject = targetAttackSubject(state);
-        const attackTarget = requireHole(
-          resolveBattleSubject({ state, subject: attackSubject, fills: [] }),
-          "targetChoice",
-        );
-        const attackRoll = requireHole(
-          resolveBattleSubject({
-            state,
-            subject: attackSubject,
-            fills: [attackTargetFill(attackTarget)],
-          }),
-          "attackRoll",
-        );
-        const attackHit = resolveBattleSubject({
-          state,
-          subject: attackSubject,
-          fills: [
-            attackTargetFill(attackTarget),
-            attackRollFill(attackRoll, { total: 15, naturalD20: 10 }),
-          ],
-        });
+        const attackHit = targetHitsCaster(state);
         if (attackHit.tag !== "needsHoles") {
           recordResult(attackHit);
           return;
@@ -1085,6 +1069,13 @@ function createRuleCoreSpellDriver() {
         readiedReleased =
           lastResult === "resolved" || lastResult === "needsHoles";
       },
+      doReleaseReadiedSpellOutOfRange: () =>
+        endReadiedRayOfFrostRelease({ distanceFeet: movementFeet(65) }),
+      doReleaseReadiedSpellBehindTotalCover: () =>
+        endReadiedRayOfFrostRelease({
+          distanceFeet: movementFeet(5),
+          cover: "total",
+        }),
       doReadiedSpellCreatureTarget: () =>
         recordReadiedSpellTargetSelectionKind(true, false),
       doReadiedSpellObjectTarget: () =>
@@ -1132,6 +1123,58 @@ function createRuleCoreSpellDriver() {
       readiedTargetSelectionKind = "none";
       readiedObjectDamageCount = 0;
       readiedObjectIgnitionCount = 0;
+    }
+
+    /** The readied spell is released at a target that `place` rules out. */
+    function endReadiedRayOfFrostRelease(
+      place: Pick<
+        Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
+        "distanceFeet" | "cover"
+      >,
+    ): void {
+      state = spellBattle();
+      resetProjection();
+      const ready = actionSpellSubject(
+        state,
+        cantripSpellInvocationRef("ray_of_frost", "spellAttackDamage"),
+        { tag: "ready", trigger: "attackHit" },
+      );
+      const { procedureRef } = ready;
+      resolveSubject(ready);
+      recordResult(endTurn({ state, actorId: casterId }));
+      recordResult(targetHitsCaster(state));
+      const release = resolveBattleInterrupt({
+        state,
+        fill: interruptDecisionFill(
+          requireHoleFromList(holes, "interruptDecision"),
+          {
+            kind: "resolve",
+            responderId: casterId,
+            choice: { kind: "releaseReadiedSpell", procedureRef, fills: [] },
+          },
+        ),
+      });
+      recordResult(release);
+      const target = spellTargetFill(
+        requireHole(release, "targetChoice"),
+        procedureRef,
+        casterId,
+        targetId,
+        place,
+      );
+      const releaseSubject: BattleSubject = {
+        tag: "runtimeCommand",
+        actorId: targetId,
+        command: "releaseReadiedSpell",
+        readiedSpellCasterId: casterId,
+        procedureRef,
+      };
+      const ended = resolveSubject(releaseSubject, [target]);
+      const save = requireHole(ended, "concentrationSavingThrow");
+      resolveSubject(targetAttackSubject(state), [
+        concentrationSavingThrowFill(save, true),
+      ]);
+      readiedReleased = !state.readiedSpells.has(casterId);
     }
 
     function recordReadiedSpellTargetSelectionKind(
@@ -1977,6 +2020,25 @@ function actionSpellSubject(
   return act.subject;
 }
 
+/** The target's Unarmed Strike hits the caster. */
+function targetHitsCaster(state: BattleState): BattleResolutionResult {
+  const subject = targetAttackSubject(state);
+  const attackTarget = requireHole(
+    resolveBattleSubject({ state, subject, fills: [] }),
+    "targetChoice",
+  );
+  const target = attackTargetFill(attackTarget);
+  const attackRoll = requireHole(
+    resolveBattleSubject({ state, subject, fills: [target] }),
+    "attackRoll",
+  );
+  return resolveBattleSubject({
+    state,
+    subject,
+    fills: [target, attackRollFill(attackRoll, { total: 15, naturalD20: 10 })],
+  });
+}
+
 function targetAttackSubject(
   state: BattleState,
 ): Extract<
@@ -2059,6 +2121,10 @@ function spellTargetFill(
   sourceProcedureRef: BattleProcedureExecutionRef,
   caster: CombatantId,
   target: CombatantId,
+  place: Pick<
+    Extract<BattleTargetSpatialFact, { readonly kind: "spellTarget" }>,
+    "distanceFeet" | "cover"
+  > = {},
 ): BattleFill {
   if (hole.kind !== "targetChoice") {
     throw new Error("Expected targetChoice hole.");
@@ -2073,6 +2139,7 @@ function spellTargetFill(
         casterId: caster,
         targetId: target,
         sourceProcedureRef,
+        ...place,
       },
     ],
   };

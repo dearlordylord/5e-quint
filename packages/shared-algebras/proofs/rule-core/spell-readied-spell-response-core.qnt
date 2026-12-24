@@ -246,4 +246,20 @@ module spellReadiedSpellResponseCore {
       released: readiedSpellReleaseForHeldEffect(postDissipation.heldEffect),
     }
   }
+
+  // Ready: "you can either take your Reaction right after the trigger finishes
+  // or ignore the trigger". A target out of reach ends the release as if the
+  // trigger had been ignored: the Reaction, the held energy and Concentration
+  // stay.
+  pure def releaseReadiedSpellReactionAt(
+    state: ReadiedSpellProcedureState,
+    report: ReadiedSpellTargetReport
+  ): ReadiedSpellReleaseResult =
+    if (readiedSpellTargetIsOutOfReach(report)) {
+      readiedSpell: state.with("reaction", state.reaction.with(
+        "reactionWindow",
+        declineReactionWindow(state.reaction.reactionWindow)
+      )),
+      released: NoReadiedSpellRelease,
+    } else releaseReadiedSpellReaction(state)
 }
