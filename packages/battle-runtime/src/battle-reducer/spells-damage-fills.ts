@@ -2312,6 +2312,7 @@ export function applyLinkedSpellSelfHealing(
   const caster = state.combatants.get(healing.casterId);
   if (caster === undefined) return state;
   const healed = applySpellHpHealing(
+    state,
     caster,
     Math.floor(healing.dealtDamage / 2),
   );

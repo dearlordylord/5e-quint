@@ -7686,28 +7686,35 @@ export type BattleDuplicateHitInterceptionRollHole = Extract<
     readonly successAtLeast: 3;
   };
 };
+/** A question about an effect that outlives its source names no source. */
+type NoEffectSource = {
+  readonly sourceProcedureRef?: never;
+  readonly sourceCombatantId?: never;
+};
+/** What sets off damage at the start of a turn, and who caused it. */
+export type SpellTurnStartDamageOrigin =
+  | (BattleActiveEffectSource & {
+      readonly trigger:
+        | {
+            readonly kind: "condition";
+            readonly conditions: ReadonlyNonEmptyArray<Condition>;
+          }
+        | {
+            readonly kind: "saveToEnd";
+            readonly ability: Ability;
+            readonly dc: DcSource;
+          }
+        | { readonly kind: "attachedMonster" }
+        | { readonly kind: "smotheringGrapple" };
+    })
+  | (NoEffectSource & { readonly trigger: { readonly kind: "burning" } });
 export type BattleSpellTurnStartDamageRollHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "rolledDice" }
 > & {
-  readonly spellTurnStartDamage: {
+  readonly spellTurnStartDamage: SpellTurnStartDamageOrigin & {
     readonly targetId: CombatantId;
     readonly effectRef: BattleEffectExecutionRef;
-    readonly sourceProcedureRef: BattleProcedureExecutionRef;
-    readonly sourceCombatantId: CombatantId;
-    readonly trigger:
-      | {
-          readonly kind: "condition";
-          readonly conditions: ReadonlyNonEmptyArray<Condition>;
-        }
-      | {
-          readonly kind: "saveToEnd";
-          readonly ability: Ability;
-          readonly dc: DcSource;
-        }
-      | { readonly kind: "burning" }
-      | { readonly kind: "attachedMonster" }
-      | { readonly kind: "smotheringGrapple" };
     readonly damage: SpellTurnStartDamage;
   };
   /** The modifiers the caster's features can add to this later roll. */
@@ -7755,8 +7762,6 @@ export type BattleWoundHitPointLossRollHole = Extract<
   readonly woundHitPointLoss: {
     readonly targetId: CombatantId;
     readonly effectRef: BattleEffectExecutionRef;
-    readonly sourceProcedureRef: BattleProcedureExecutionRef;
-    readonly sourceCombatantId: CombatantId;
     readonly expr: DiceExpr;
   };
 };
@@ -8299,10 +8304,11 @@ export type BattleConditionEndTurnSavingThrowOutcomeHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "savingThrowOutcome";
   readonly label: string;
-  readonly conditionEndTurnSave: {
+  readonly conditionEndTurnSave: (
+    | BattleActiveEffectSource
+    | (NoEffectSource & { readonly effectRef: BattleEffectExecutionRef })
+  ) & {
     readonly targetId: CombatantId;
-    readonly sourceProcedureRef: BattleProcedureExecutionRef;
-    readonly sourceCombatantId: CombatantId;
     readonly conditions: ReadonlyNonEmptyArray<Condition>;
     readonly save: SpellConditionRepeatSave;
     /**

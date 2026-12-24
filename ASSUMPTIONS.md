@@ -1633,17 +1633,12 @@ the spellcasting ability for a spell attack. "Some features let you use
 different ability modifiers," such as Finesse (Strength or Dexterity), so the
 printed bonus overrides the default only when the default doesn't fit it: a
 melee attack Strength doesn't fit is taken as Finesse-like, and a ranged
-attack Dexterity doesn't fit as magic. `.references/srd-5.2.1/equipment.md`,
-"Thrown," has a thrown Melee weapon "use the same ability modifier for the attack
-and damage rolls that you use for a melee attack with that weapon." The ability
-matters only to rules that
-name it, such as Ray of Enfeeblement's Disadvantage on Strength-based D20
-Tests.
-
 attack Dexterity doesn't fit as magic. No default names Constitution, so it is
-the last choice; the Stone Golem's Slow has it as its spellcasting ability. The
-ability matters only to rules that name it, such as Ray of Enfeeblement's
-Disadvantage on Strength-based D20 Tests.
+the last choice; the Stone Golem's Slow has it as its spellcasting ability.
+`.references/srd-5.2.1/equipment.md`, "Thrown," has a thrown Melee weapon "use the
+same ability modifier for the attack and damage rolls that you use for a melee
+attack with that weapon." The ability matters only to rules that name it, such as
+Ray of Enfeeblement's Disadvantage on Strength-based D20 Tests.
 
 [Ruling](packages/surface/src/surface/stat-block-raw-projection.ts).
 
@@ -2622,13 +2617,16 @@ next turn" (the Bone Devil's Infernal Sting) gives it with the hit's damage, as
 one step. The target can still take a Reaction to the damage roll (Cutting
 Words) before it is Paralyzed or Incapacitated, but a Reaction to the damage
 dealt (Hellish Rebuke) comes after the whole step (A90), so a target the hit
-leaves Incapacitated can't take one. "The end of its next turn" is never the
-turn the hit lands in. When the same creature hits again with the same attack,
-the new condition replaces the earlier one. "Until this poison ends" and "While
-Poisoned, the target can't regain Hit Points" both last as long as that attack's
-own Poisoned condition: when it ends early, or the target becomes immune to it,
-the target can regain Hit Points again. Poisoned from another source doesn't
-prevent that.
+leaves Incapacitated can't take one. The same step gives what else limits the
+target: after the Balor's Lightning Blade it can't take Reactions, so it can't
+answer that hit with Hellish Rebuke, and the Speed decreases of A137 apply at
+once. "The end of its next turn" is never the turn the hit lands in. When the
+same creature hits again with the same attack, the new condition replaces the
+earlier one. "Until this poison ends" and "While Poisoned, the target can't
+regain Hit Points" both last as long as that attack's own Poisoned condition:
+when it ends early, or an effect, an aura or a worn item makes the target immune
+to it, the target can regain Hit Points again. Poisoned from another source
+doesn't prevent that.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md` gives the damage
 and the condition in one sentence. `.references/srd-5.2.1/playing-the-game.md`
@@ -2712,15 +2710,17 @@ the Guard) don't say which one they are.
   that stands, after any reroll and added dice. A target that fails without a
   roll has no total, so it gets the ordinary failure.
 - The Homunculus's Poisoned until a turn and its Poisoned for 1 minute can both
-  last. A later, lesser failure neither shortens the minute nor wakes the target;
-  a later failure by 5 or more starts the minute again and knocks the target out
-  again. Ending Poisoned ends the Unconscious that depends on it. A target immune
-  to Poisoned gets neither; one immune only to Unconscious is Poisoned for the
-  minute.
+  last. A later, lesser failure doesn't shorten the minute, and what wakes the
+  target is that Bite's damage, not the failure. A later failure by 5 or more
+  starts the minute again and knocks the target out again. Ending Poisoned ends
+  the Unconscious that depends on it. A target immune to Poisoned gets neither;
+  one immune only to Unconscious is Poisoned for the minute.
 - The target repeats the Cockatrice's save only while the first failure's
   Restrained lasts. A target bitten on its own turn repeats it at the end of its
-  following turn. Another bite starts at its own first failure. A target immune to
-  Petrified is no longer Restrained after its second failure.
+  following turn. A dead creature takes no turn (A73), so one that dies before
+  that save and is revived repeats it at the end of the first turn it takes; so
+  does a creature under Sleep. Another bite starts at its own first failure. A
+  target immune to Petrified is no longer Restrained after its second failure.
 - A creature that was Poisoned before it was Petrified isn't affected by Poisoned
   while it is Petrified, and is again afterwards if the poison still lasts.
 
@@ -2793,7 +2793,7 @@ Devil's Infernal Glaive).
   or printed.
 - A creature has one infernal wound at most, whichever devil gave it, and makes
   no saving throw against the Glaive while it has one. The wound doesn't depend
-  on the devil that gave it.
+  on the devil that gave it, and stays open when that devil leaves the battle.
 - "After a spell restores Hit Points to the target" means Hit Points that the
   target regains from the spell: a casting's healing, the healing from a spell's
   damage (Vampiric Touch) and Aura of Life's 1 Hit Point. A spell that restores
@@ -2829,9 +2829,11 @@ it finishes a Long Rest (the Otyugh's Bite).
   a target already Poisoned that fails it is no worse off: its Hit Point maximum
   doesn't decrease.
 - The later saves are for the table, and so is what their failures do. The
-  engine doesn't ask for them at a Long Rest or as days pass. A Character Sheet
-  keeps the Poisoned condition but not where it came from, and a completed Long
-  Rest restores the sheet's whole Hit Point maximum, which the table corrects.
+  attack says which save comes, its DC, when, and what a failure costs
+  (`laterSave`), but the engine doesn't ask for them at a Long Rest or as days
+  pass. A Character Sheet keeps the Poisoned condition but not where it came
+  from, and a completed Long Rest restores the sheet's whole Hit Point maximum,
+  which the table corrects.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Death Dog,"
 prints "First Failure: The target has the Poisoned condition. While Poisoned,
@@ -2896,11 +2898,11 @@ Elemental's Burn, the Magmin's Touch).
 - A creature is burning or it isn't. A second fire adds nothing to the first: the
   creature takes 1d4 Fire damage at the start of each of its turns, however many
   attacks set it on fire.
-- The fire doesn't depend on the monster that started it. It has no duration, and
-  it burns on when the creature has 0 Hit Points. Its later damage is no
-  creature's: it doesn't end an effect that ends when that monster or its allies
-  damage the target, and nobody counts as having reduced the target to 0 Hit
-  Points.
+- The fire doesn't depend on the monster that started it, and burns on when that
+  monster leaves the battle. It has no duration, and it burns on when the
+  creature has 0 Hit Points. Its later damage is no creature's: it doesn't end
+  an effect that ends when that monster or its allies damage the target, and
+  nobody counts as having reduced the target to 0 Hit Points.
 - Extinguishing the fire takes the whole action. A creature that is already Prone
   can do it too, and only rolls on the ground. A creature that can't have the
   Prone condition can't do it.
@@ -3049,7 +3051,8 @@ still spend a spell slot on a teleport that fails.
 60 feet, itself included, unless the creature is behind Total Cover, even cover
 that can be seen through. The save comes first, then the d20 of a last charge,
 and both take effect together. A 1 destroys the wand and leaves its target
-Paralyzed.
+Paralyzed. So does the holder's leaving the battle: the condition lasts its
+minute without the holder or the wand.
 
 When a creature that a wand has Paralyzed fails its save against the same wand
 again, the minute starts again and the earlier effect ends. Two wands each give

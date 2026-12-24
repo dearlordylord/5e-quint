@@ -182,8 +182,8 @@ export function battleWithStatBlockAttackSavingThrowFailure(
 
 /**
  * The first failure's condition, until the save the target repeats at the end
- * of its next turn. The duration is the second failure's: the effect never
- * outlasts that save with its first condition.
+ * of the next turn it takes. The duration is the second failure's: a creature
+ * that takes no turn while it is dead keeps the first condition until then.
  */
 function conditionUntilRepeatedSave(
   hit: SavingThrowFailureHit,

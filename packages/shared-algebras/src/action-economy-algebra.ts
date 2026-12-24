@@ -377,6 +377,27 @@ export function actionResourceAllows(
   );
 }
 
+/**
+ * Whether the resource pays for an action that isn't one of the standard ones,
+ * such as extinguishing a fire. Action Surge's does: "one additional action,
+ * except the Magic action". One limited to a list of actions (Haste's) doesn't.
+ */
+function actionResourceAllowsUnlistedAction(
+  resource: RuntimeActionResource,
+): boolean {
+  return Match.value(resource).pipe(
+    Match.discriminatorsExhaustive("source")({
+      turn: () => true,
+      unit: ({ restriction }) => restriction.kind !== "allow_only",
+      spellEffect: () => false,
+      statBlockMultiattack: () => false,
+      classFeatureExtraAttack: () => false,
+      monkFocusFlurryOfBlows: () => false,
+      statBlockHitGrantedAttack: () => false,
+    }),
+  );
+}
+
 export function unarmedStrikeActionResourceAllows(
   resource: RuntimeActionResource,
 ): boolean {
@@ -386,29 +407,36 @@ export function unarmedStrikeActionResourceAllows(
   );
 }
 
-function compatibleActionResourceIndex(
+/** The resource to spend: the turn's own action only when no other one pays. */
+function actionResourceIndexThatPays(
   resources: ReadonlyArray<RuntimeActionResource>,
-  action: StandardActionKind,
+  pays: (resource: RuntimeActionResource) => boolean,
 ): number | null {
   const compatible = resources
     .map((resource, index) => ({ resource, index }))
-    .filter(({ resource }) => actionResourceAllows(resource, action));
+    .filter(({ resource }) => pays(resource));
   const restricted = compatible.find(
     ({ resource }) => resource.source !== "turn",
   );
   return (restricted ?? compatible[0])?.index ?? null;
 }
 
+function compatibleActionResourceIndex(
+  resources: ReadonlyArray<RuntimeActionResource>,
+  action: StandardActionKind,
+): number | null {
+  return actionResourceIndexThatPays(resources, (resource) =>
+    actionResourceAllows(resource, action),
+  );
+}
+
 function compatibleUnarmedStrikeActionResourceIndex(
   resources: ReadonlyArray<RuntimeActionResource>,
 ): number | null {
-  const compatible = resources
-    .map((resource, index) => ({ resource, index }))
-    .filter(({ resource }) => unarmedStrikeActionResourceAllows(resource));
-  const restricted = compatible.find(
-    ({ resource }) => resource.source !== "turn",
+  return actionResourceIndexThatPays(
+    resources,
+    unarmedStrikeActionResourceAllows,
   );
-  return (restricted ?? compatible[0])?.index ?? null;
 }
 
 function matchingActionResourceIndex(
@@ -710,6 +738,30 @@ export function canSpendAction(
     compatibleActionResourceIndex(spendableActionResources(state), action) !==
       null
   );
+}
+
+function unlistedActionResourceIndex(state: ActionEconomyState): number | null {
+  return actionOrBonusActionExclusionAllowsAction(state) &&
+    movementActionBonusActionExclusionAllowsAction(state)
+    ? actionResourceIndexThatPays(
+        spendableActionResources(state),
+        actionResourceAllowsUnlistedAction,
+      )
+    : null;
+}
+
+/** Whether the creature can take an action the standard ones don't include. */
+export function canSpendUnlistedAction(state: ActionEconomyState): boolean {
+  return unlistedActionResourceIndex(state) !== null;
+}
+
+export function spendUnlistedAction<T extends ActionEconomyState>(
+  state: T,
+): Result.Result<T, "no action resource available"> {
+  const index = unlistedActionResourceIndex(state);
+  return index === null
+    ? Result.fail("no action resource available")
+    : Result.succeed(spendActionResourceAtIndex(state, index));
 }
 
 export function canSpendUnarmedStrikeActionResource(

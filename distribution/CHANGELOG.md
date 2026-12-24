@@ -27,6 +27,27 @@
   the standing walls that can be named in
   `attack.projectileDeflectingEffectRefs`. The table keeps the wall's shape,
   who is behind it, and the gases and flyers it stops.
+- An effect that by its own rule doesn't depend on the creature that caused it
+  stays when that creature leaves the battle: an infernal wound, Burning, and the
+  Wand of Paralysis's condition. Such an effect has `outlivesSource: true`. The
+  questions about it name no source: `woundHitPointLoss`, a `spellTurnStartDamage`
+  whose `trigger` is `burning`, and the wand's `conditionEndTurnSave`, which has
+  the `effectRef` instead. Every other effect still ends with its source.
+- Fixed: a battle no longer becomes impossible to load when the target of the
+  Allosaurus's granted Bite leaves it, or when a wound or a spell's restraint
+  ends while a creature holds a readied action against it.
+- Fixed: the action that Action Surge gives can stanch a wound, extinguish a
+  fire, detach a monster or shake a creature awake.
+- Fixed: a creature that was dead at the end of the turn on which it had to
+  repeat its saving throw against Sleep or the Cockatrice's Bite repeats it at
+  the end of the first turn it takes after it is revived. It used to be never
+  asked for.
+- Fixed: a poison that keeps its target from regaining Hit Points stops doing so
+  while a worn magic item or an aura makes the target immune to Poisoned.
+- The Death Dog's and the Otyugh's Bites say which saving throw their target
+  owes after the battle: the attack option's `after_battle` condition has a
+  `laterSave` with its ability, DC, when it comes, and what a failure takes off
+  the Hit Point maximum (ASSUMPTIONS A131).
 - Breaking: Wall of Fire runs in battle, through `persistentAreaSaveDamage`. Its
   cast takes the table's straight or ringed wall
   (`anchoredPointOriginWallArea`). A creature in the wall as it appears makes a

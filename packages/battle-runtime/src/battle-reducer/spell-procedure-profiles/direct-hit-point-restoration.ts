@@ -1045,7 +1045,11 @@ function applyDirectSpellHealing(
   for (const targetId of targetIds) {
     const target = combatants.get(targetId);
     if (target === undefined) continue;
-    const healed = applySpellHpHealing(target, amountFor(target));
+    const healed = applySpellHpHealing(
+      { ...state, combatants },
+      target,
+      amountFor(target),
+    );
     combatants.set(targetId, healed);
     restoredOther ||= targetId !== actorId && healed.hp > target.hp;
   }
@@ -1072,6 +1076,7 @@ function restoreCasterAfterSlottedSpellHealing(
   );
   if (recovery === undefined) return resolution;
   const healed = applyHpHealing(
+    resolution.state,
     actor,
     spellSlotHealingCasterRecoveryAmount(
       recovery.flatHealing,

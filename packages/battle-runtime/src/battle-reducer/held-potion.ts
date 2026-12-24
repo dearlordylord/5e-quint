@@ -320,6 +320,7 @@ function resolvePotionHealing(
           used,
           recipient.combatantId,
           applyHpHealing(
+            used,
             recipient,
             healingDiceTotal(recipient, roll.success, outcome.amount) +
               (flat ?? 0),

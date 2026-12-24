@@ -6,6 +6,7 @@ module statBlockTimedConditionOnHitTests {
   pure val COUATL_BITE = { expiry: SourceNextTurnEnd, preventsHitPointRegain: false }
   pure val VULTURE_GOUGE = { expiry: TargetNextTurnEnd, preventsHitPointRegain: false }
   pure val OTYUGH_BITE = { expiry: AfterBattle, preventsHitPointRegain: false }
+  pure val WYVERN_STING = { expiry: SourceNextTurnStart, preventsHitPointRegain: false }
 
   pure def hitWith(rider: TimedConditionRider): TimedCondition =
     timedConditionAfterAttack(NoTimedCondition, rider, AttackHit, false)
@@ -78,6 +79,26 @@ module statBlockTimedConditionOnHitTests {
       // Another hit gives the same condition, not a second one.
       assert(timedConditionAfterAttack(hitWith(OTYUGH_BITE), OTYUGH_BITE, AttackHit, false)
         == hitWith(OTYUGH_BITE)),
+    }
+  }
+
+  run eachOfTwoMonstersConditionsLastsItsOwnTime = {
+    val neither = Set(FirstMonster, SecondMonster).mapBy(_ => NoTimedCondition)
+    val both = neither
+      .heldAfterHitBy(FirstMonster, INFERNAL_STING)
+      .heldAfterHitBy(SecondMonster, WYVERN_STING)
+    val firstEnded = both.heldAfterTurnStartOf(FirstMonster)
+    all {
+      assert(not(targetHasConditionFromEither(neither))),
+      assert(targetHasConditionFromEither(both)),
+      assert(not(targetCanRegainHitPointsUnderBoth(both))),
+      // The second poison doesn't end with the first, and never stopped healing.
+      assert(targetHasConditionFromEither(firstEnded)),
+      assert(targetCanRegainHitPointsUnderBoth(firstEnded)),
+      assert(not(targetHasConditionFromEither(firstEnded.heldAfterTurnStartOf(SecondMonster)))),
+      // The first monster's next hit replaces its own condition, not the other's.
+      assert(both.heldAfterHitBy(FirstMonster, COUATL_BITE).get(SecondMonster)
+        == both.get(SecondMonster)),
     }
   }
 

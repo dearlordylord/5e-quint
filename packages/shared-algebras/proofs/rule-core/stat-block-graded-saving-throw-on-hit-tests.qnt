@@ -40,10 +40,14 @@ module statBlockGradedSavingThrowOnHitTests {
   }
 
   run aLesserFailureDoesNotShortenAGreaterOne = {
-    val both = bitten(bitten(HEALTHY, FailedByFiveOrMore), FailedByLessThanFive)
+    // The second Bite's damage wakes the target before its saving throw.
+    val woken = poisonAfterDamage(bitten(HEALTHY, FailedByFiveOrMore), 1)
+    val both = bitten(woken, FailedByLessThanFive)
     all {
-      assert(isUnconscious(both)),
+      assert(not(isUnconscious(both))),
       assert(isPoisoned(poisonAfterAttackersNextTurn(both))),
+      // The failure itself wakes nobody.
+      assert(isUnconscious(bitten(bitten(HEALTHY, FailedByFiveOrMore), FailedByLessThanFive))),
     }
   }
 

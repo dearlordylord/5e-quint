@@ -52,6 +52,7 @@ import {
   spendActivationResource,
   spendMatchingActionResource,
   spendUnarmedStrikeActionResource,
+  spendUnlistedAction,
 } from "@dnd/shared-algebras/action-economy-algebra";
 
 import { validateRolledDiceForDiceExpr } from "@dnd/shared-algebras/runtime-dice-algebra";
@@ -892,7 +893,7 @@ export function resolveShakeAwakeFromHitPointBudgetCondition(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const spent = spendTurnAction(input.state.currentTurnResources);
+  const spent = spendUnlistedAction(input.state.currentTurnResources);
   if (Result.isFailure(spent)) {
     return invalidResult(
       input.state,
@@ -968,7 +969,7 @@ export function resolveShakeAwakeFromSaveGatedAreaControl(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const spent = spendTurnAction(input.state.currentTurnResources);
+  const spent = spendUnlistedAction(input.state.currentTurnResources);
   if (Result.isFailure(spent)) {
     return invalidResult(
       input.state,

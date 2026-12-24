@@ -24,6 +24,7 @@ import type {
 } from "../identity.ts";
 import { zeroHpLifecycleIsTerminal } from "../zero-hp-lifecycle.ts";
 import { battleWithCreature } from "./battle-with-creature.ts";
+import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
 import { applyHpHealing } from "./damage-apply.ts";
 
 function isWoundEffect(
@@ -72,6 +73,7 @@ export function battleWithStatBlockAttackWound(
       kind: "wound",
       sourceProcedureRef: hit.procedureRef,
       sourceCombatantId: hit.attackerId,
+      outlivesSource: true,
       woundKind,
       turnStartHitPointLoss,
       stanchCheck,
@@ -106,10 +108,11 @@ export function battleWithWoundClosed(
  * wounds. A spell that restores none leaves them open.
  */
 export function applySpellHpHealing(
+  battle: CombatantConditionsBattle,
   creature: BattleCreatureState,
   healingAmount: number,
 ): BattleCreatureState {
-  const healed = applyHpHealing(creature, healingAmount);
+  const healed = applyHpHealing(battle, creature, healingAmount);
   return healed === creature || woundEffects(healed).length === 0
     ? healed
     : {

@@ -214,6 +214,12 @@ describe("Stat Block saving throw on a hit support", () => {
             timedCondition: {
               condition: "poisoned",
               expiresAt: "after_battle",
+              laterSave: {
+                ability: RIDER.ability,
+                dc: RIDER.dc,
+                comes: { kind: "every", amount: 24, unit: "hour" },
+                failureHitPointMaximumDecrease: { dice: 1, dieSize: 10 },
+              },
             },
           },
         },

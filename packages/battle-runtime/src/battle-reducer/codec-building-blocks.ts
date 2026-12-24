@@ -10,7 +10,10 @@ import {
   StatBlockLeveledSpellAccessSchema,
   StatBlockLeveledSpellInvocationResourceSchema,
 } from "../procedure-execution/spell-invocation-codecs.ts";
-import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
+import {
+  ElapsedTimeTicksSchema,
+  TIME_SPAN_UNITS,
+} from "@dnd/shared/elapsed-time";
 import { semanticRefinement } from "@dnd/shared/semantic-refinement";
 // RAW-COVERAGE: runtime-owner RAW-STAT-BLOCK-DAMAGE-PROCEDURE-001
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.ATTACK_PROCEDURE
@@ -494,6 +497,19 @@ const StatBlockAttackTimedConditionRiderSchema = Schema.Union([
   Schema.Struct({
     condition: Schema.Literal("poisoned"),
     expiresAt: Schema.Literal("after_battle"),
+    laterSave: Schema.Struct({
+      ability: AbilitySchema,
+      dc: DifficultyClass,
+      comes: Schema.Union([
+        Schema.Struct({ kind: Schema.Literal("afterEachLongRest") }),
+        Schema.Struct({
+          kind: Schema.Literal("every"),
+          amount: PositiveIntegerSchema,
+          unit: Schema.Literals(TIME_SPAN_UNITS),
+        }),
+      ]),
+      failureHitPointMaximumDecrease: DiceExprSchema,
+    }),
   }),
 ]);
 

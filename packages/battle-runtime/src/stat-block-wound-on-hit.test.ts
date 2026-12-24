@@ -7,6 +7,7 @@
 // after 1 minute, after a spell restores Hit Points to the target, or after the
 // target or a creature within 5 feet of it takes an action to stanch the wound,
 // doing so by succeeding on a DC 12 Wisdom (Medicine) check."
+import { ATTACK_ONCE_OR_DASH_DISENGAGE_HIDE_UTILIZE_ACTION_RESTRICTION } from "@dnd/shared-algebras/action-economy-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { Hp } from "@dnd/shared/types";
 import { Schema } from "effect";
@@ -17,17 +18,23 @@ import { applyHpHealing } from "./battle-reducer/damage-apply.ts";
 import { applyLinkedSpellSelfHealing } from "./battle-reducer/spells-damage-fills.ts";
 import { applySpellHpHealing, woundEffects } from "./battle-reducer/wounds.ts";
 import {
+  actionSurgeResource,
   battleId,
   battleResolutionHolesForTest,
   characterSeed,
   damageRollFillWithGroups,
   endTurn,
   fighterId,
+  findAct,
   findHole,
   goblinId,
+  interruptDecisionFill,
+  readyDeclarationFillForTest,
+  removeBattleCombatantsRight,
   requireHole,
   requireNeedsHoles,
   requireResolved,
+  resolveBattleInterrupt,
   resolveBattleSubject,
   savingThrowOutcomeFill,
   spellRecord,
@@ -60,6 +67,7 @@ import {
   concentrating,
   hpLost,
   monster,
+  pendingHolesRoundTrip,
   rolledAttack,
   rolledOpportunityAttack,
   rolledReadiedAttack,
@@ -243,11 +251,11 @@ describe("battle runtime: a wound's Hit Point loss", () => {
       woundHitPointLoss: {
         targetId: fighterId,
         effectRef: wound(hit).effectRef,
-        sourceProcedureRef: attackSubject(hit, GLAIVE).procedureRef,
-        sourceCombatantId: goblinId,
         expr: { dice: 1, dieSize: 10 },
       },
     });
+    // The loss is the wound's, not the devil's, so the question names none.
+    expect(asked).not.toHaveProperty("woundHitPointLoss.sourceCombatantId");
     expect(
       Schema.decodeUnknownSync(BattleHoleSchema)(
         Schema.encodeSync(BattleHoleSchema)(asked),
@@ -340,9 +348,9 @@ describe("battle runtime: a wound's Hit Point loss", () => {
     ).toEqual(["deathSavingThrow"]);
   });
 
-  test("Relentless Endurance can answer the drop to 0 Hit Points", () => {
+  const enduring = () => {
     const unit = unitLibrary.requireUnit("orc_relentless_endurance");
-    const hit = afterGlaive(
+    return afterGlaive(
       beardedDevil({
         currentHp: 12,
         maxHp: 12,
@@ -355,6 +363,10 @@ describe("battle runtime: a wound's Hit Point loss", () => {
         ],
       }),
     );
+  };
+
+  test("Relentless Endurance can answer the drop to 0 Hit Points", () => {
+    const hit = enduring();
     const { fills, result } = rolledLoss(hit, 10);
     const disposition = requireHole(result, "attackDamageDisposition");
     const [ordinary, replacement] = disposition.choices;
@@ -371,6 +383,7 @@ describe("battle runtime: a wound's Hit Point loss", () => {
       ).state;
 
     expect(replacement.kind).toBe("zeroHitPointReplacement");
+    expect(disposition).not.toHaveProperty("attackerId");
     expect(hitPoints(after(replacement))).toEqual([1, 0]);
     expect(hitPoints(after(ordinary))).toEqual([0, 0]);
     expect(
@@ -407,6 +420,44 @@ describe("battle runtime: a wound's Hit Point loss", () => {
     const deadDevil = withHitPoints(hit, { hp: 0 }, goblinId);
 
     expect(hpLost(hit, fightersTurn(deadDevil, 6))).toBe(6);
+  });
+
+  test("the wound outlasts the devil's place in the battle", () => {
+    const roguesTurn = afterTurnOf(fightersTurn(enduring(), 1), fighterId);
+    const left = removeBattleCombatantsRight({
+      state: roguesTurn,
+      combatantIds: [goblinId],
+    });
+    const start = (fills: readonly BattleFill[]) =>
+      endTurn({ state: left, actorId: rogueId, fills });
+    const pending = requireNeedsHoles(start([]));
+    const roll = lossRoll(pending, 10);
+    const dropping = requireNeedsHoles(start([roll]));
+
+    expect(wound(left)).toEqual(wound(roguesTurn));
+    expect(snapshotRoundTrip(left)).toEqual(snapshotBattle(left));
+    for (const asked of [pending, dropping])
+      expect(pendingHolesRoundTrip(asked)).toEqual(
+        battleResolutionHolesForTest(asked),
+      );
+    expect(
+      hitPoints(requireResolved(start([lossRoll(pending, 2)])).state),
+    ).toEqual([1, 0]);
+  });
+
+  test("what depends on the devil ends when it leaves the battle", () => {
+    const activated = activatedMultiattack(beardedDevil());
+    const hit = afterGlaive(
+      battleAfterAttack({ state: activated, attackName: "Beard" }),
+    );
+    const left = removeBattleCombatantsRight({
+      state: afterTurnOf(fightersTurn(hit, 1), fighterId),
+      combatantIds: [goblinId],
+    });
+
+    expect(combatantHasCondition(hit, "poisoned")).toBe(true);
+    expect(combatantHasCondition(left, "poisoned")).toBe(false);
+    expect(isWounded(left)).toBe(true);
   });
 });
 
@@ -459,10 +510,11 @@ describe("battle runtime: closing a wound", () => {
   });
 
   test("healing from anything but a spell leaves it open", () => {
-    const wounded = requireCombatant(afterGlaive(beardedDevil()), fighterId);
+    const state = afterGlaive(beardedDevil());
+    const wounded = requireCombatant(state, fighterId);
 
-    expect(woundEffects(applyHpHealing(wounded, 5))).toHaveLength(1);
-    expect(woundEffects(applySpellHpHealing(wounded, 5))).toEqual([]);
+    expect(woundEffects(applyHpHealing(state, wounded, 5))).toHaveLength(1);
+    expect(woundEffects(applySpellHpHealing(state, wounded, 5))).toEqual([]);
   });
 });
 
@@ -490,6 +542,18 @@ const afterHealingWord = (state: BattleState): BattleState => {
       subject,
       fills: [target, damageRollFillWithGroups(roll, [[2, 2]])],
     }),
+  ).state;
+};
+
+/** The battle once the devil has taken its Multiattack action. */
+const activatedMultiattack = (state: BattleState): BattleState => {
+  const multiattack = discoverBattleActCandidates(state).find(
+    ({ subject }) =>
+      subject.tag === "action" && subject.action === "multiattack",
+  )?.subject;
+  if (multiattack === undefined) throw new Error("Expected Multiattack.");
+  return requireResolved(
+    resolveBattleSubject({ state, subject: multiattack, fills: [] }),
   ).state;
 };
 
@@ -565,6 +629,155 @@ describe("battle runtime: stanching a wound", () => {
       ),
     ).toBe(false);
     expectNoLoss(toDevilsTurn(closed));
+  });
+
+  test("Action Surge's action stanches it too, but not an action limited to a list", () => {
+    const turn = fightersTurn(
+      afterGlaive(beardedDevil({ resources: [actionSurgeResource()] })),
+      5,
+    );
+    const dodged = requireResolved(
+      resolveBattleSubject({
+        state: turn,
+        subject: { tag: "action", actorId: fighterId, action: "dodge" },
+        fills: [],
+      }),
+    ).state;
+    const surge = discoverBattleActCandidates(dodged).find(
+      ({ subject }) => subject.tag === "unitFeature",
+    );
+    if (surge === undefined) throw new Error("Expected Action Surge.");
+    const surged = requireResolved(
+      resolveBattleSubject({
+        state: dodged,
+        subject: surge.subject,
+        fills: [],
+      }),
+    ).state;
+    const closed = requireResolved(stanched(surged, STANCH_DC)).state;
+    const hasted: BattleState = {
+      ...dodged,
+      currentTurnResources: {
+        ...dodged.currentTurnResources,
+        actionResources: [
+          {
+            kind: "action",
+            source: "spellEffect",
+            sourceEffectRef: wound(turn).effectRef,
+            restriction:
+              ATTACK_ONCE_OR_DASH_DISENGAGE_HIDE_UTILIZE_ACTION_RESTRICTION,
+          },
+        ],
+      },
+    };
+
+    expect(stanchActs(dodged)).toEqual([]);
+    expect(isWounded(closed)).toBe(false);
+    expect(closed.currentTurnResources.actionResources).toEqual([]);
+    expect(stanchActs(hasted)).toEqual([]);
+    expect(
+      discoverBattleActCandidates(hasted).some(
+        ({ subject }) =>
+          subject.tag === "action" && subject.action === "disengage",
+      ),
+    ).toBe(true);
+  });
+
+  /** The devil's next turn, with the Rogue ready to stanch the wound. */
+  const readiedStanch = () => {
+    const roguesTurn = afterTurnOf(
+      fightersTurn(afterGlaive(beardedDevil()), 5),
+      fighterId,
+    );
+    const subject = {
+      tag: "action",
+      actorId: rogueId,
+      action: "ready",
+    } as const;
+    const hole = findHole(
+      findAct(roguesTurn, subject).initialHoles,
+      "readyDeclaration",
+    );
+    const response = hole.responseChoices.find(
+      (choice) =>
+        choice.kind === "action" &&
+        choice.subject.tag === "action" &&
+        choice.subject.action === "stanchWound",
+    );
+    if (response === undefined) throw new Error("Expected Stanch Wound.");
+    const readied = requireResolved(
+      resolveBattleSubject({
+        state: roguesTurn,
+        subject,
+        fills: [
+          readyDeclarationFillForTest(hole, "the devil moves away", response),
+        ],
+      }),
+    ).state;
+    return afterTurnOf(readied, rogueId);
+  };
+
+  test("a readied action to stanch it is saved with the wound still open", () => {
+    const state = readiedStanch();
+
+    expect(state.readiedResponses.has(rogueId)).toBe(true);
+    expect(snapshotRoundTrip(state)).toEqual(snapshotBattle(state));
+  });
+
+  test.each([
+    [
+      "the wound has closed",
+      (state: BattleState) =>
+        requireResolved(stanched(fightersTurn(state, 5), STANCH_DC)).state,
+    ],
+    [
+      "the wounded creature has left the battle",
+      (state: BattleState) =>
+        removeBattleCombatantsRight({ state, combatantIds: [fighterId] }),
+    ],
+  ])(
+    "a battle with that action held is saved after %s, and the action does nothing",
+    (_case, change) => {
+      const state = change(readiedStanch());
+
+      expect(isWounded(state)).toBe(false);
+      expect(state.readiedResponses.has(rogueId)).toBe(true);
+      expect(snapshotRoundTrip(state)).toEqual(snapshotBattle(state));
+    },
+  );
+
+  test("releasing it after the wound has closed is refused, and declining it goes on", () => {
+    const closed = requireResolved(
+      stanched(fightersTurn(readiedStanch(), 5), STANCH_DC),
+    ).state;
+    const reported = resolveBattleSubject({
+      state: closed,
+      subject: {
+        tag: "runtimeCommand",
+        actorId: fighterId,
+        command: "reportReadyTrigger",
+        readiedActorId: rogueId,
+      },
+      fills: [],
+    });
+    const decision = requireHole(reported, "interruptDecision");
+    if (reported.tag !== "needsHoles") throw new Error("Expected a decision.");
+    const answered = (choice: Parameters<typeof interruptDecisionFill>[1]) =>
+      resolveBattleInterrupt({
+        state: reported.state,
+        fill: interruptDecisionFill(decision, choice),
+      });
+
+    expect(
+      answered({
+        kind: "resolve",
+        responderId: rogueId,
+        choice: { kind: "releaseReadiedAction", fills: [] },
+      }),
+    ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
+    expect(
+      requireResolved(answered({ kind: "decline", responderId: rogueId })).tag,
+    ).toBe("resolved");
   });
 
   test("another creature must be within 5 feet, by the table's word", () => {
@@ -666,14 +879,7 @@ describe("battle runtime: stanching a wound", () => {
 describe("battle runtime: the Bearded Devil's Multiattack", () => {
   test("gives one Beard and one Infernal Glaive", () => {
     const start = beardedDevil();
-    const multiattack = discoverBattleActCandidates(start).find(
-      ({ subject }) =>
-        subject.tag === "action" && subject.action === "multiattack",
-    )?.subject;
-    if (multiattack === undefined) throw new Error("Expected Multiattack.");
-    const activated = requireResolved(
-      resolveBattleSubject({ state: start, subject: multiattack, fills: [] }),
-    ).state;
+    const activated = activatedMultiattack(start);
     const after = afterGlaive(
       battleAfterAttack({ state: activated, attackName: "Beard" }),
     );
@@ -682,7 +888,9 @@ describe("battle runtime: the Bearded Devil's Multiattack", () => {
     expect(combatantHasCondition(after, "poisoned")).toBe(true);
     // Beard keeps Hit Points from being restored, so a spell can't close it.
     expect(
-      woundEffects(applySpellHpHealing(requireCombatant(after, fighterId), 5)),
+      woundEffects(
+        applySpellHpHealing(after, requireCombatant(after, fighterId), 5),
+      ),
     ).toHaveLength(1);
   });
 });

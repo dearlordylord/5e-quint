@@ -13,6 +13,7 @@ import { describe, expect, test } from "vitest";
 import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import { creatureIsBurning } from "./battle-reducer/burning.ts";
 import {
+  actionSurgeResource,
   attackRollFill,
   battleId,
   battleObjectId,
@@ -23,6 +24,7 @@ import {
   endTurn,
   fighterId,
   goblinId,
+  removeBattleCombatantsRight,
   requireHole,
   requireNeedsHoles,
   requireResolved,
@@ -212,12 +214,12 @@ describe("battle runtime: a burning creature's turn", () => {
       label: "Turn-start damage (1d4)",
       spellTurnStartDamage: {
         targetId: fighterId,
-        sourceProcedureRef: attackSubject(hit, BURN).procedureRef,
-        sourceCombatantId: goblinId,
         trigger: { kind: "burning" },
         damage: { expr: { dice: 1, dieSize: 4 }, damageType: "fire" },
       },
     });
+    // The damage is no creature's, so the question names none.
+    expect(asked).not.toHaveProperty("spellTurnStartDamage.sourceCombatantId");
     expect(pendingHolesRoundTrip(pending)).toEqual([asked]);
     const first = fightersTurn(hit, 3);
     const second = fightersTurn(toMonstersTurn(first), 4);
@@ -367,6 +369,31 @@ describe("battle runtime: a burning creature's turn", () => {
 
     expect(hpLost(hit, fightersTurn(alone, 4))).toBe(4);
   });
+
+  test("the fire outlasts that monster's place in the battle", () => {
+    const magminsTurn = afterTurnOf(fightersTurn(burnt(), 3), fighterId);
+    const left = removeBattleCombatantsRight({
+      state: magminsTurn,
+      combatantIds: [goblinId],
+    });
+    const pending = requireNeedsHoles(
+      endTurn({ state: left, actorId: magminId }),
+    );
+    const fills = [fireRoll(pending, 4)];
+
+    expect(burningEffects(left)).toEqual(burningEffects(magminsTurn));
+    expect(snapshotRoundTrip(left)).toEqual(snapshotBattle(left));
+    expect(pendingHolesRoundTrip(pending)).toEqual([
+      requireHole(pending, "rolledDice"),
+    ]);
+    expect(
+      hpLost(
+        left,
+        requireResolved(endTurn({ state: left, actorId: magminId, fills }))
+          .state,
+      ),
+    ).toBe(4);
+  });
 });
 
 describe("battle runtime: extinguishing a fire", () => {
@@ -440,6 +467,36 @@ describe("battle runtime: extinguishing a fire", () => {
         "invalid",
       );
     }
+  });
+
+  test("Action Surge's action puts it out too", () => {
+    const turn = fightersTurn(
+      burnt(battle("fire_elemental", { resources: [actionSurgeResource()] })),
+      3,
+    );
+    const dodged = requireResolved(
+      resolveBattleSubject({
+        state: turn,
+        subject: { tag: "action", actorId: fighterId, action: "dodge" },
+        fills: [],
+      }),
+    ).state;
+    const surge = discoverBattleActCandidates(dodged).find(
+      ({ subject }) => subject.tag === "unitFeature",
+    );
+    if (surge === undefined) throw new Error("Expected Action Surge.");
+    const surged = requireResolved(
+      resolveBattleSubject({
+        state: dodged,
+        subject: surge.subject,
+        fills: [],
+      }),
+    ).state;
+    const out = done(surged, "extinguishFire");
+
+    expect(offers(dodged, "extinguishFire")).toEqual([]);
+    expect(isBurning(out)).toBe(false);
+    expect(out.currentTurnResources.actionResources).toEqual([]);
   });
 
   test("it asks for nothing, so it takes no fills", () => {

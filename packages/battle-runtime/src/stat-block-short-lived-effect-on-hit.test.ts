@@ -4,8 +4,9 @@
 // Advantage." Pirate Captain, "Rapier": "the pirate has Advantage on the next
 // attack roll it makes before the end of this turn." Balor, "Lightning Blade":
 // "the target can't take Reactions until the start of the balor's next turn."
-// Frost Giant, "Great Bow": "If the target is a creature, its Speed decreases
-// by 10 feet until the end of its next turn."
+// Frost Giant, "Great Bow": "and the target's Speed decreases by 10 feet until
+// the end of its next turn." Merfolk Skirmisher, "Ocean Spear": "If the target
+// is a creature, its Speed decreases by 10 feet until the end of its next turn."
 import { armorClass } from "@dnd/shared-algebras/armor-class-algebra";
 import { Hp, movementFeet } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
@@ -63,12 +64,6 @@ import {
   snapshotRoundTrip,
 } from "./stat-block-attack-rider.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
-
-/** The Balor's Bonus Action keeps it out of battles. */
-const battleAgainst = (
-  attacker: string,
-  options: Parameters<typeof battleWith>[1] = {},
-) => battleWith(attacker, { onlyItsActions: true, ...options });
 
 const afterTurnOf = (state: BattleState, actorId: CombatantId) =>
   requireResolved(endTurn({ state, actorId })).state;
@@ -154,12 +149,12 @@ describe("battle runtime: a hit gives the next attack roll against its target Ad
     effectsOf(state, fighterId, "nextAttackRollAgainstSelf");
   const bitten = (options?: Parameters<typeof battleWith>[1]) =>
     battleAfterAttack({
-      state: battleAgainst("worg", options),
+      state: battleWith("worg", options),
       attackName: "Bite",
     });
 
   test("a hit does, a miss doesn't", () => {
-    const start = battleAgainst("worg");
+    const start = battleWith("worg");
 
     expect(hpLost(start, bitten())).toBe(7);
     expect(againstFighter(bitten())).toMatchObject([
@@ -209,7 +204,7 @@ describe("battle runtime: a hit gives the next attack roll against its target Ad
 describe("battle runtime: a hit gives its attacker's next attack roll Advantage", () => {
   const byPirate = (state: BattleState) =>
     effectsOf(state, goblinId, "nextAttackRollBySelf");
-  const start = () => activatedMultiattack(battleAgainst("pirate_captain"));
+  const start = () => activatedMultiattack(battleWith("pirate_captain"));
 
   test("the next attack of the Multiattack has it, and only that one", () => {
     const hit = battleAfterAttack({ state: start(), attackName: "Rapier" });
@@ -253,7 +248,7 @@ describe("battle runtime: a hit gives its attacker's next attack roll Advantage"
   });
 
   test("a hit on another creature's turn gives it until that turn ends", () => {
-    const fightersTurn = afterTurnOf(battleAgainst("pirate_captain"), goblinId);
+    const fightersTurn = afterTurnOf(battleWith("pirate_captain"), goblinId);
     const hit = battleAfterOpportunityAttack(fightersTurn, "Rapier");
 
     expect(byPirate(hit)).toHaveLength(1);
@@ -310,20 +305,20 @@ describe("battle runtime: a hit keeps its target from taking Reactions", () => {
     effectsOf(state, fighterId, "reactionsDenied");
   const struck = (options?: Parameters<typeof battleWith>[1]) =>
     battleAfterAttack({
-      state: battleAgainst("balor", options),
+      state: battleWith("balor", options),
       attackName: "Lightning Blade",
     });
 
   test("from the hit to the start of the balor's next turn", () => {
     const fightersTurn = afterTurnOf(struck(), goblinId);
 
-    expect(hpLost(battleAgainst("balor"), struck())).toBe(21 + 22);
+    expect(hpLost(battleWith("balor"), struck())).toBe(21 + 22);
     expect(denied(fightersTurn)).toHaveLength(1);
     expect(denied(afterTurnOf(fightersTurn, fighterId))).toEqual([]);
     expect(
       denied(
         battleAfterAttack({
-          state: battleAgainst("balor"),
+          state: battleWith("balor"),
           attackName: "Lightning Blade",
           roll: MISS,
         }),
@@ -332,7 +327,7 @@ describe("battle runtime: a hit keeps its target from taking Reactions", () => {
   });
 
   test("the target can't make an Opportunity Attack until then", () => {
-    const start = battleAgainst("balor");
+    const start = battleWith("balor");
     const later = afterTurnOf(afterTurnOf(struck(), goblinId), fighterId);
 
     expect(balorsProvokingMove(start).tag).toBe("needsHoles");
@@ -455,7 +450,7 @@ describe("battle runtime: a hit keeps its target from taking Reactions", () => {
   });
 
   test("the balor's Multiattack is one blade and one whip", () => {
-    const start = activatedMultiattack(battleAgainst("balor"));
+    const start = activatedMultiattack(battleWith("balor"));
     const after = ["Lightning Blade", "Flame Whip"].reduce(
       (state, attackName) => battleAfterAttack({ state, attackName }),
       start,
@@ -474,7 +469,7 @@ describe("battle runtime: a hit decreases its target's Speed", () => {
     ["frost_giant", "Great Bow", 17 + 7],
     ["merfolk_skirmisher", "Ocean Spear", 3 + 2],
   ])("%s's %s, by 10 feet", (attacker, attackName, damage) => {
-    const start = battleAgainst(attacker);
+    const start = battleWith(attacker);
     const hit = battleAfterAttack({ state: start, attackName });
 
     expect(hpLost(start, hit)).toBe(damage);
@@ -485,7 +480,7 @@ describe("battle runtime: a hit decreases its target's Speed", () => {
   });
 
   test("to the end of the target's next turn", () => {
-    const start = battleAgainst("frost_giant");
+    const start = battleWith("frost_giant");
     const fightersTurn = afterTurnOf(
       battleAfterAttack({ state: start, attackName: "Great Bow" }),
       goblinId,
@@ -497,7 +492,7 @@ describe("battle runtime: a hit decreases its target's Speed", () => {
 
   test("a hit on the target's own turn lasts through its next one", () => {
     const fightersTurn = afterTurnOf(
-      battleAgainst("merfolk_skirmisher"),
+      battleWith("merfolk_skirmisher"),
       goblinId,
     );
     for (const hit of [
@@ -512,7 +507,7 @@ describe("battle runtime: a hit decreases its target's Speed", () => {
   });
 
   test("two hits of the frost giant's Multiattack each decrease it", () => {
-    const start = activatedMultiattack(battleAgainst("frost_giant"));
+    const start = activatedMultiattack(battleWith("frost_giant"));
     const twice = ["Great Bow", "Great Bow"].reduce(
       (state, attackName) => battleAfterAttack({ state, attackName }),
       start,

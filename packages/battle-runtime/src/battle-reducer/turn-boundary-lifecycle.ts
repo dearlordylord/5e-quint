@@ -31,6 +31,7 @@ import {
   combatantOwnConditions,
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
+import { activeEffectOutlivesSource } from "../active-effect/source.ts";
 import { combatantAfterTransportsLastedFullDuration } from "./away-from-battlefield.ts";
 import {
   combatantConditions,
@@ -47,6 +48,7 @@ import type {
   WoundActiveEffect,
 } from "../active-effect/types.ts";
 import { attachmentsOf } from "./attachments.ts";
+import { battleWithCreature } from "./battle-with-creature.ts";
 import { battleAfterTurnSuffocating } from "./suffocation.ts";
 import { BURNING_TURN_START_DAMAGE, isBurningEffect } from "./burning.ts";
 import { applySpellHpHealing, woundEffects } from "./wounds.ts";
@@ -146,6 +148,7 @@ import type {
   BattleConditionEndTurnSavingThrowOutcomeHole,
   BattleSpellTurnEndDamageRollHole,
   BattleSpellTurnStartDamageRollHole,
+  SpellTurnStartDamageOrigin,
   BattleWoundHitPointLossRollHole,
   BattleSpellTurnStartSavingThrowOutcomeHole,
   BattleStatBlockRechargeRollHole,
@@ -1452,13 +1455,13 @@ function finishOutgoingTurn(fills: OutgoingTurnFills): BattleState {
   ).combatants;
   return battleAfterTurnSuffocating(
     expireEndOfTurnTimings(
-      {
-        ...stateAfterHitPointBudgetConditionRepeatSaves,
-        combatants: combatantsAfterHeadsGrow(
-          combatantsAfterSpellTurnEndDamage,
-          actorId,
-        ),
-      },
+      battleAfterHeadsGrow(
+        {
+          ...stateAfterHitPointBudgetConditionRepeatSaves,
+          combatants: combatantsAfterSpellTurnEndDamage,
+        },
+        actorId,
+      ),
       { actorId, round },
     ),
     actorId,
@@ -1466,14 +1469,14 @@ function finishOutgoingTurn(fills: OutgoingTurnFills): BattleState {
 }
 
 /** Heads grow after the turn's last damage, which can kill one more. */
-function combatantsAfterHeadsGrow(
-  combatants: BattleState["combatants"],
+function battleAfterHeadsGrow(
+  state: BattleState,
   actorId: CombatantId,
-): BattleState["combatants"] {
-  const actor = combatants.get(actorId);
+): BattleState {
+  const actor = state.combatants.get(actorId);
   return actor === undefined
-    ? combatants
-    : new Map(combatants).set(actorId, creatureAfterHeadsGrow(actor));
+    ? state
+    : battleWithCreature(state, creatureAfterHeadsGrow(state, actor));
 }
 
 /**
@@ -2142,23 +2145,32 @@ function spellTurnStartDamageForEffect(
   return { expr, damageType };
 }
 
-function spellTurnStartDamageTrigger(
+function spellTurnStartDamageOrigin(
   effect: SpellTurnStartDamageEffect,
-): BattleSpellTurnStartDamageRollHole["spellTurnStartDamage"]["trigger"] {
+): SpellTurnStartDamageOrigin {
+  // The Burning hazard's damage is no creature's (ASSUMPTIONS A144).
+  if (effect.kind === "burning") return { trigger: { kind: "burning" } };
+  const { sourceProcedureRef, sourceCombatantId } = effect;
+  const source = { sourceProcedureRef, sourceCombatantId };
   if (effect.kind === "condition") {
-    return { kind: "condition", conditions: effect.conditions };
+    return {
+      ...source,
+      trigger: { kind: "condition", conditions: effect.conditions },
+    };
   }
   if (
-    effect.kind === "burning" ||
     effect.kind === "attachedMonster" ||
     effect.kind === "smotheringGrapple"
   ) {
-    return { kind: effect.kind };
+    return { ...source, trigger: { kind: effect.kind } };
   }
   return {
-    kind: "saveToEnd",
-    ability: effect.save.ability,
-    dc: effect.save.dc,
+    ...source,
+    trigger: {
+      kind: "saveToEnd",
+      ability: effect.save.ability,
+      dc: effect.save.dc,
+    },
   };
 }
 
@@ -2236,9 +2248,7 @@ function spellTurnStartDamageRollHole(
       spellTurnStartDamage: {
         targetId,
         effectRef: effect.effectRef,
-        sourceProcedureRef: effect.sourceProcedureRef,
-        sourceCombatantId: effect.sourceCombatantId,
-        trigger: spellTurnStartDamageTrigger(effect),
+        ...spellTurnStartDamageOrigin(effect),
         damage,
       },
     },
@@ -2489,7 +2499,10 @@ function stagedSaveConditionPendingRepeatEffects(
           end: {
             followUpSave: { at },
           },
-        }) => at.combatantId === actorId && at.round === round,
+        }) =>
+          // A dead creature's turn passes without the save (ASSUMPTIONS A73), so
+          // the first turn it takes after that one asks for it.
+          at.combatantId === actorId && Number(at.round) <= Number(round),
       );
 }
 
@@ -2624,8 +2637,12 @@ function conditionEndTurnSavingThrowOutcomeHole(
     }),
     conditionEndTurnSave: {
       targetId,
-      sourceProcedureRef: effect.sourceProcedureRef,
-      sourceCombatantId: effect.sourceCombatantId,
+      ...(activeEffectOutlivesSource(effect)
+        ? { effectRef: effect.effectRef }
+        : {
+            sourceProcedureRef: effect.sourceProcedureRef,
+            sourceCombatantId: effect.sourceCombatantId,
+          }),
       conditions: effect.conditions,
       save: effect.end.save,
       ...optionalProperty(
@@ -4526,7 +4543,7 @@ function resolveOrderedDeathSavingThrowOccurrence(input: {
     {
       ...spent,
       combatants: applyStartTurnDeathSavingThrow(
-        spent.combatants,
+        spent,
         input.input.sourceTurn.actorId,
         afterRoll.roll,
       ),
@@ -4747,7 +4764,7 @@ function spellAuraTurnStartHealingHitPoints(
   return actor === undefined ||
     Number(actor.hp) > 0 ||
     zeroHpLifecycleIsTerminal(actor) ||
-    hitPointRegainPrevented(actor)
+    hitPointRegainPrevented(state, actor)
     ? 0
     : emanationAuraZeroHitPointTurnStartHitPoints(state, actor.combatantId);
 }
@@ -4766,7 +4783,7 @@ function resolveOrderedSpellAuraTurnStartHealingOccurrence(input: {
         ...input.state,
         combatants: new Map(input.state.combatants).set(
           actor.combatantId,
-          applySpellHpHealing(actor, hitPoints),
+          applySpellHpHealing(input.state, actor, hitPoints),
         ),
       });
 }
@@ -4793,8 +4810,6 @@ function woundHitPointLossRollHole(
     woundHitPointLoss: {
       targetId: actorId,
       effectRef: wound.effectRef,
-      sourceProcedureRef: wound.sourceProcedureRef,
-      sourceCombatantId: wound.sourceCombatantId,
       expr: wound.turnStartHitPointLoss,
     },
   };
@@ -4828,19 +4843,20 @@ function woundHitPointLossRoll(
     : { tag: "invalid", message: issue };
 }
 
-/** What can answer a drop to 0 Hit Points from the wound, if anything can. */
+/**
+ * What can answer a drop to 0 Hit Points from the wound, if anything can. The
+ * loss is no creature's, so the question names none (ASSUMPTIONS A124).
+ */
 function woundDropToZeroDispositionHoles(input: {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
-  readonly wound: WoundActiveEffect;
   readonly rollHole: BattleWoundHitPointLossRollHole;
   readonly hitPoints: number;
 }): readonly BattleAttackDamageDispositionHole[] {
-  const { state, target, wound, rollHole, hitPoints } = input;
+  const { state, target, rollHole, hitPoints } = input;
   const key = `${rollHole.holeId}:disposition`;
   const hole = zeroHitPointReplacementDispositionHoleForProjection({
     state,
-    damageSourceId: wound.sourceCombatantId,
     target,
     projection: hitPointLossProjection(target, hitPoints),
     holeKey: {
@@ -4901,7 +4917,6 @@ function resolveOrderedWoundHitPointLossOccurrence(input: {
   const dispositionHoles = woundDropToZeroDispositionHoles({
     state,
     target,
-    wound,
     rollHole,
     hitPoints,
   });

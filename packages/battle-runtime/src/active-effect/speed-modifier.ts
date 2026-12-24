@@ -15,9 +15,10 @@
 //   save, the target's Speed is halved until the start of your next turn".
 //   The SRD has no rule for two uses of one feature on the same creature, so
 //   each halving applies (ASSUMPTIONS A82).
-// - .references/srd-5.2.1/monsters-A-Z.md, Frost Giant, "Great Bow": "its
-//   Speed decreases by 10 feet until the end of its next turn." The SRD has
-//   no rule for two such hits either, so each applies (ASSUMPTIONS A137).
+// - .references/srd-5.2.1/monsters-A-Z.md, Frost Giant, "Great Bow": "and the
+//   target's Speed decreases by 10 feet until the end of its next turn." The
+//   SRD has no rule for two such hits either, so each applies (ASSUMPTIONS
+//   A137).
 // - .references/srd-5.2.1/classes.md, "Steady Aim": "your Speed is 0 until
 //   the end of the current turn."
 import {

@@ -1887,25 +1887,33 @@ const SpellTurnDamageSchema = Schema.Struct({
   damageType: DamageTypeSchema,
 });
 
-const BattleSpellTurnStartDamageSourceSchema = Schema.Struct({
-  ...BattleProcedureSourceSchema,
-  effectRef: BattleEffectExecutionRef,
-  trigger: Schema.Union([
-    Schema.Struct({
-      kind: Schema.Literal("condition"),
-      conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
-    }),
-    Schema.Struct({
-      kind: Schema.Literal("saveToEnd"),
-      ability: AbilitySchema,
-      dc: DcSourceSchema,
-    }),
-    Schema.Struct({ kind: Schema.Literal("burning") }),
-    Schema.Struct({ kind: Schema.Literal("attachedMonster") }),
-    Schema.Struct({ kind: Schema.Literal("smotheringGrapple") }),
-  ]),
-  damage: SpellTurnDamageSchema,
-});
+const BattleSpellTurnStartDamageSourceSchema = Schema.Union([
+  Schema.Struct({
+    ...BattleProcedureSourceSchema,
+    effectRef: BattleEffectExecutionRef,
+    trigger: Schema.Union([
+      Schema.Struct({
+        kind: Schema.Literal("condition"),
+        conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
+      }),
+      Schema.Struct({
+        kind: Schema.Literal("saveToEnd"),
+        ability: AbilitySchema,
+        dc: DcSourceSchema,
+      }),
+      Schema.Struct({ kind: Schema.Literal("attachedMonster") }),
+      Schema.Struct({ kind: Schema.Literal("smotheringGrapple") }),
+    ]),
+    damage: SpellTurnDamageSchema,
+  }),
+  // The Burning hazard outlives whoever started it, so it names no source.
+  Schema.Struct({
+    targetId: CombatantId,
+    effectRef: BattleEffectExecutionRef,
+    trigger: Schema.Struct({ kind: Schema.Literal("burning") }),
+    damage: SpellTurnDamageSchema,
+  }),
+]);
 
 /** The effect each start-of-turn damage roll comes from, by what sets it off. */
 const SPELL_TURN_START_DAMAGE_EFFECT_KINDS = {
@@ -1929,6 +1937,25 @@ const SpellConditionRepeatSaveSchema = Schema.Struct({
   ability: AbilitySchema,
   dc: DcSourceSchema,
 });
+
+const ConditionEndTurnSaveFieldsSchema = {
+  conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
+  save: SpellConditionRepeatSaveSchema,
+  onlyWithoutLineOfSightToSource: Schema.optionalKey(Schema.Literal(true)),
+} as const;
+
+/** An effect that outlives its source names itself instead. */
+const ConditionEndTurnSaveSchema = Schema.Union([
+  Schema.Struct({
+    ...BattleProcedureSourceSchema,
+    ...ConditionEndTurnSaveFieldsSchema,
+  }),
+  Schema.Struct({
+    targetId: CombatantId,
+    effectRef: BattleEffectExecutionRef,
+    ...ConditionEndTurnSaveFieldsSchema,
+  }),
+]);
 
 const EmptySpellAreaChoicesSchema = Schema.Tuple([]);
 
@@ -2875,12 +2902,7 @@ const GenericSavingThrowHoleBaseMembers = [
     ...BattleHoleBaseSchema,
     kind: Schema.Literal("savingThrowOutcome"),
     label: Schema.String,
-    conditionEndTurnSave: Schema.Struct({
-      ...BattleProcedureSourceSchema,
-      conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
-      save: SpellConditionRepeatSaveSchema,
-      onlyWithoutLineOfSightToSource: Schema.optionalKey(Schema.Literal(true)),
-    }),
+    conditionEndTurnSave: ConditionEndTurnSaveSchema,
     ability: AbilitySchema,
     dc: DcSourceSchema,
     areaChoices: EmptySpellAreaChoicesSchema,
@@ -4068,7 +4090,7 @@ const BattleHolePayloadMembers = [
     ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("rolledDice"),
     woundHitPointLoss: Schema.Struct({
-      ...BattleProcedureSourceSchema,
+      targetId: CombatantId,
       effectRef: BattleEffectExecutionRef,
       expr: DiceExprSchema,
     }),
@@ -4478,14 +4500,7 @@ const BattleHolePayloadMembers = [
     {
       ...BattleHoleBaseFieldsSchema,
       kind: Schema.Literal("savingThrowOutcome"),
-      conditionEndTurnSave: Schema.Struct({
-        ...BattleProcedureSourceSchema,
-        conditions: Schema.NonEmptyArray(Schema.Literals(ALL_CONDITIONS)),
-        save: SpellConditionRepeatSaveSchema,
-        onlyWithoutLineOfSightToSource: Schema.optionalKey(
-          Schema.Literal(true),
-        ),
-      }),
+      conditionEndTurnSave: ConditionEndTurnSaveSchema,
       ability: AbilitySchema,
       dc: DcSourceSchema,
       areaChoices: EmptySpellAreaChoicesSchema,
@@ -10638,9 +10653,19 @@ function serializedBattleHoleExecutionReferences(
                 activeEffect("condition"),
               ),
             ),
-            Match.when({ conditionEndTurnSave: Match.any }, (matched) =>
-              procedureSource(matched.conditionEndTurnSave),
-            ),
+            Match.when({ conditionEndTurnSave: Match.any }, (matched) => {
+              const save = matched.conditionEndTurnSave;
+              return "effectRef" in save
+                ? [
+                    boundOccurrence(
+                      save.effectRef,
+                      activeEffect("condition"),
+                      save.targetId,
+                    ),
+                    ...bonuses,
+                  ]
+                : procedureSource(save);
+            }),
             Match.when({ conditionCountedEndTurnSave: Match.any }, (matched) =>
               procedureSource(matched.conditionCountedEndTurnSave),
             ),
@@ -10887,17 +10912,18 @@ function serializedBattleHoleExecutionReferences(
       Match.when({ duplicateHitInterceptionRoll: Match.any }, (hole) =>
         procedureSource(hole.duplicateHitInterceptionRoll),
       ),
-      Match.when({ spellTurnStartDamage: Match.any }, (hole) => [
-        ...activeOccurrenceSource(
-          hole.spellTurnStartDamage,
-          activeEffect(
-            SPELL_TURN_START_DAMAGE_EFFECT_KINDS[
-              hole.spellTurnStartDamage.trigger.kind
-            ],
-          ),
-        ),
-        ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
-      ]),
+      Match.when({ spellTurnStartDamage: Match.any }, (hole) => {
+        const { spellTurnStartDamage: damage } = hole;
+        const effect = activeEffect(
+          SPELL_TURN_START_DAMAGE_EFFECT_KINDS[damage.trigger.kind],
+        );
+        return [
+          ...("sourceProcedureRef" in damage
+            ? activeOccurrenceSource(damage, effect)
+            : [boundOccurrence(damage.effectRef, effect, damage.targetId)]),
+          ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
+        ];
+      }),
       Match.when({ spellTurnEndDamage: Match.any }, (hole) => [
         ...activeOccurrenceSource(hole.spellTurnEndDamage, turnEndDamageEffect),
         ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
@@ -10912,9 +10938,13 @@ function serializedBattleHoleExecutionReferences(
           activeEffect("rolledTurnBehavior"),
         ),
       ),
-      Match.when({ woundHitPointLoss: Match.any }, (hole) =>
-        activeOccurrenceSource(hole.woundHitPointLoss, activeEffect("wound")),
-      ),
+      Match.when({ woundHitPointLoss: Match.any }, (hole) => [
+        boundOccurrence(
+          hole.woundHitPointLoss.effectRef,
+          activeEffect("wound"),
+          hole.woundHitPointLoss.targetId,
+        ),
+      ]),
       Match.when({ movableZone: Match.any }, (hole) => [
         ...procedureSource(hole.movableZone),
         ...spellTargetDamageRiderReferences(hole.spellTargetDamageRiders),
@@ -11725,12 +11755,10 @@ function serializedReadiedResponseIsBound(
           readied.actorId,
           response.procedureRef,
         ),
-      action: (response) =>
-        response.subject.actorId === readied.actorId &&
-        serializedBattleSubjectOwnsBoundExecutionReferences(
-          response.subject,
-          combatants,
-        ),
+      // An effect that the held action names can end first, or leave with its
+      // creature: a wound heals, a spell's restraint breaks. The release then
+      // refuses the stale action, and the checkpoint stays valid.
+      action: (response) => response.subject.actorId === readied.actorId,
     }),
   );
 }

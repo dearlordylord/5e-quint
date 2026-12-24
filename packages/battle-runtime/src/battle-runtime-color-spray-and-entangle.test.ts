@@ -27,10 +27,13 @@ import {
   discoverBattleActs,
   endTurn,
   findAct,
+  findHole,
+  readyDeclarationFillForTest,
   resolveBattleSubject,
   snapshotBattle,
   spellSlotInvocationRef,
 } from "./battle-runtime.test-support.ts";
+import { snapshotRoundTrip } from "./stat-block-attack-rider.test-support.ts";
 import { spellActiveEffectExecutionRef } from "./effect-execution-ref.ts";
 import type { ReplayAddressableActiveEffect } from "./effect-execution-ref.ts";
 import { describe, expect, test } from "vitest";
@@ -445,6 +448,78 @@ describe("battle runtime: Color Spray and Entangle", () => {
     expect(escaped.state.combatants.get(wizardId)?.concentration).toEqual(
       skeletonTurn.combatants.get(wizardId)?.concentration,
     );
+  });
+
+  test("a battle is saved with an escape held ready after Entangle has ended", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-entangle-readied-escape"),
+      combatants: [
+        characterSeed({
+          combatantId: wizardId,
+          displayName: "Druid",
+          initiative: 20,
+          attack: null,
+          spellcasting: wizardSpellcasting({
+            cantrips: [],
+            preparedSpells: [spellRecord("entangle")],
+            spellSlots: [{ spellLevel: 1, count: 1 }],
+          }),
+        }),
+        skeletonCreatureInit({ initiative: 10 }),
+      ],
+    });
+    const entangle = findAct(session, magicSubject("entangle")).subject;
+    const entangled = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: entangle,
+        fills: [
+          savingThrowOutcomeFill(
+            requireHole(
+              resolveBattleSubject({
+                state: session.state,
+                subject: entangle,
+                fills: [],
+              }),
+              "savingThrowOutcome",
+            ),
+            [{ targetId: skeletonId, succeeded: false, withoutRoll: true }],
+          ),
+        ],
+      }),
+    ).state;
+    const skeletonTurn = requireResolved(
+      endTurn({ state: entangled, actorId: wizardId }),
+    ).state;
+    const ready = {
+      tag: "action",
+      actorId: skeletonId,
+      action: "ready",
+    } as const;
+    const hole = findHole(
+      findAct(skeletonTurn, ready).initialHoles,
+      "readyDeclaration",
+    );
+    const escape = hole.responseChoices.find(
+      (choice) =>
+        choice.kind === "action" &&
+        choice.subject.tag === "action" &&
+        choice.subject.action === "escapeSpellRestraint",
+    );
+    if (escape === undefined) throw new Error("Expected the escape.");
+    const held = requireResolved(
+      resolveBattleSubject({
+        state: skeletonTurn,
+        subject: ready,
+        fills: [readyDeclarationFillForTest(hole, "the druid moves", escape)],
+      }),
+    ).state;
+    const broken = breakBattleConcentration(held, wizardId);
+
+    for (const state of [held, broken])
+      expect(snapshotRoundTrip(state)).toEqual(snapshotBattle(state));
+    expect(broken.combatants.get(skeletonId)?.activeEffects).toEqual([]);
+    expect(broken.readiedResponses.has(skeletonId)).toBe(true);
   });
 
   test("Entangle escape actions identify the restraining caster", () => {

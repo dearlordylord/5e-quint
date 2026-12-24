@@ -41,7 +41,6 @@ import type {
   SpellRevival,
 } from "../procedure-execution/spell-execution-vocabulary.ts";
 import {
-  combatantOwnConditions,
   isConditionActiveEffect,
   isConditionActiveEffectEndingBy,
 } from "../active-effect/condition-ledger.ts";
@@ -2044,6 +2043,7 @@ function applyKnockOut(combatant: BattleCreatureState): BattleCreatureState {
 }
 
 export function applyHpHealing(
+  battle: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   healingAmount: number,
 ): BattleCreatureState {
@@ -2051,7 +2051,7 @@ export function applyHpHealing(
   if (
     effectiveHealing <= 0 ||
     zeroHpLifecycleIsTerminal(combatant) ||
-    hitPointRegainPrevented(combatant)
+    hitPointRegainPrevented(battle, combatant)
   ) {
     return combatant;
   }
@@ -2104,26 +2104,32 @@ export function revivedCreature(
  * they regain (Multiple Heads).
  */
 export function creatureAfterHeadsGrow(
+  battle: CombatantConditionsBattle,
   creature: BattleCreatureState,
 ): BattleCreatureState {
   if (zeroHpLifecycleIsTerminal(creature)) return creature;
   const grown = creatureHeadsAfterOwnTurn(creature);
-  return applyHpHealing(grown.creature, grown.hitPointsRegained);
+  return applyHpHealing(battle, grown.creature, grown.hitPointsRegained);
 }
 
 /** Whether an effect keeps the creature from regaining Hit Points. */
 export function hitPointRegainPrevented(
+  battle: CombatantConditionsBattle,
   combatant: BattleCreatureState,
 ): boolean {
   return combatant.activeEffects.some(
     (effect) =>
       effect.kind === "hitPointRegainPrevented" ||
-      conditionPreventsHitPointRegain(combatant, effect),
+      conditionPreventsHitPointRegain(battle, combatant, effect),
   );
 }
 
-/** A condition effect's clause holds while its condition affects the creature. */
+/**
+ * A condition effect's clause holds while its condition affects the creature,
+ * so an aura or a worn item that makes the creature immune lifts it too.
+ */
 function conditionPreventsHitPointRegain(
+  battle: CombatantConditionsBattle,
   combatant: BattleCreatureState,
   effect: BattleActiveEffect,
 ): boolean {
@@ -2131,7 +2137,7 @@ function conditionPreventsHitPointRegain(
     isConditionActiveEffect(effect) &&
     effect.preventsHitPointRegain === true &&
     effect.conditions.some((condition) =>
-      hasCondition(combatantOwnConditions(combatant), condition),
+      hasCondition(combatantConditions(battle, combatant), condition),
     )
   );
 }
@@ -2242,10 +2248,11 @@ export function startTurnDeathSavingThrowRequired(
 // so `resolveOrderedDeathSavingThrowOccurrence`, the sole caller, enforces once
 // per turn via `startTurnOccurrenceHandlesForState`.
 export function applyStartTurnDeathSavingThrow(
-  combatants: ReadonlyMap<CombatantId, BattleCreatureState>,
+  battle: CombatantConditionsBattle,
   actorId: CombatantId,
   roll: DeathSavingThrowRoll,
 ): ReadonlyMap<CombatantId, BattleCreatureState> {
+  const { combatants } = battle;
   const combatant = combatants.get(actorId);
   if (!startTurnDeathSavingThrowRequired(combatant)) {
     return combatants;
@@ -2254,7 +2261,7 @@ export function applyStartTurnDeathSavingThrow(
   const deathSavingThrow = resolveDeathSavingThrow(
     combatant.zeroHpLifecycle.deathSaves,
     roll,
-    hitPointRegainPrevented(combatant) ? "prevented" : "possible",
+    hitPointRegainPrevented(battle, combatant) ? "prevented" : "possible",
   );
   const recoveredHitPoint = deathSavingThrowRegainedHitPoint(
     deathSavingThrow.outcome,

@@ -40,6 +40,7 @@ import {
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import {
+  combatantId,
   discoverBattleActCandidates,
   spellSlotInvocationRef,
   type BattleState,
@@ -53,6 +54,7 @@ import {
   battleAfterReadiedAttack,
   battleWith,
   combatantHasCondition,
+  HIT,
   hpLost,
   MISS,
   monster,
@@ -87,7 +89,8 @@ const timedConditions = (state: BattleState) =>
 
 /** The Hit Points the target has once 5 are healed. */
 const healedHp = (state: BattleState) =>
-  Number(applyHpHealing(fighter(state), 5).hp) - Number(fighter(state).hp);
+  Number(applyHpHealing(state, fighter(state), 5).hp) -
+  Number(fighter(state).hp);
 
 const withFighter = (
   state: BattleState,
@@ -224,6 +227,41 @@ describe("battle runtime: when a hit's timed condition ends", () => {
   });
 });
 
+describe("battle runtime: the same condition from two monsters' hits", () => {
+  const wyvernId = combatantId("wyvern");
+
+  test("each lasts its own time, and the target has it until the last one ends", () => {
+    const start = battleWith("bone_devil", {
+      others: [monster("wyvern", wyvernId, 15)],
+    });
+    const stung = battleAfterAttack({
+      state: start,
+      attackName: "Infernal Sting",
+    });
+    const both = battleAfterAttack({
+      state: afterTurnOf(stung, goblinId),
+      attackerId: wyvernId,
+      attackName: "Sting",
+      roll: HIT,
+    });
+    const devilsTurn = afterTurnOf(afterTurnOf(both, wyvernId), fighterId);
+    const wyvernsTurn = afterTurnOf(devilsTurn, goblinId);
+
+    expect(timedConditions(both)).toMatchObject([
+      { conditions: ["poisoned"], sourceCombatantId: goblinId },
+      { conditions: ["poisoned"], sourceCombatantId: wyvernId },
+    ]);
+    expect(healedHp(both)).toBe(0);
+    // Only the devil's poison stops healing, and it has just ended.
+    expect(timedConditions(devilsTurn)).toMatchObject([
+      { sourceCombatantId: wyvernId },
+    ]);
+    expect(combatantHasCondition(devilsTurn, "poisoned")).toBe(true);
+    expect(healedHp(devilsTurn)).toBe(5);
+    expect(combatantHasCondition(wyvernsTurn, "poisoned")).toBe(false);
+  });
+});
+
 describe("battle runtime: what keeps a hit's timed condition from its target", () => {
   test("an immune target only takes the damage", () => {
     const state = battleWith("wyvern", { target: "zombie" });
@@ -353,8 +391,8 @@ describe("battle runtime: what a hit's timed condition does", () => {
       },
     });
 
-    expect(hitPointRegainPrevented(fighter(hit))).toBe(true);
-    expect(hitPointRegainPrevented(fighter(immune))).toBe(false);
+    expect(hitPointRegainPrevented(hit, fighter(hit))).toBe(true);
+    expect(hitPointRegainPrevented(immune, fighter(immune))).toBe(false);
   });
 
   test("a Paralyzed target loses its Concentration, a Poisoned one doesn't", () => {
