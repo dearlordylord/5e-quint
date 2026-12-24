@@ -1127,9 +1127,9 @@ export type BattleAttackHitAfterDamage = {
   /**
    * The saving throws spell auras called for at the hit (Holy Aura), made
    * whatever its damage and the Reactions to it did to the spell
-   * (ASSUMPTIONS.md A102).
+   * (ASSUMPTIONS.md A102). None when absent.
    */
-  readonly auraSaves: readonly EmanationAuraMeleeHitAttackerSave[];
+  readonly auraSaves?: ReadonlyNonEmptyArray<EmanationAuraMeleeHitAttackerSave>;
 };
 
 /** The hit's work for after its damage, once the damage it dealt is known. */

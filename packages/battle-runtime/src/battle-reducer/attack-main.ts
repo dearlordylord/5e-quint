@@ -2690,6 +2690,7 @@ function journaledAttackDamage(input: {
   /** Fixed damage has no roll to react to. */
   readonly opensDamageWindow: boolean;
   readonly spendAttack: (state: BattleState) => BattleTerminalResolutionResult;
+  readonly settleDamage: SettleAttackDamage;
 }): BattleResolutionResult | null {
   const { journalRun, damageWork, state } = input;
   const { subject, journal } = journalRun.windowContinuation();
@@ -2738,6 +2739,7 @@ function journaledAttackDamage(input: {
       resolvers: ATTACK_RESOLVERS,
       battleObserverSenses: input.battleObserverSenses,
       journalRun,
+      settleDamage: input.settleDamage,
     },
   );
 }
@@ -3140,6 +3142,7 @@ function resolveSelectedAttackAfterHitWindow<
         target: spellReduction.target,
         damageAmount: reducedFixedDamageAmount,
         damageWork,
+        settleDamage,
         opensDamageWindow: false,
         spendAttack: (state) =>
           spendRolledAttack(
@@ -3690,6 +3693,7 @@ function resolveSelectedAttackAfterHitWindow<
         target: spellReduction.target,
         damageAmount: reducedDamageAmount,
         damageWork,
+        settleDamage,
         opensDamageWindow: true,
         spendAttack: (state) =>
           spendRolledAttack(
@@ -4153,7 +4157,10 @@ function resolvePrimaryAttackAfterDamage(input: {
         ({ useRef, choices }) => ({ useRef, choices }),
       ),
       hitEffectSpellUses: input.hitEffectSpellUses,
-      auraSaves: auraSavesOf(input.usesAfterDamage.afterDamage.entries),
+      ...nonEmptyArrayProperty(
+        "auraSaves",
+        auraSavesOf(input.usesAfterDamage.afterDamage.entries),
+      ),
       damageAmount: toDamageAmount(input.usesAfterDamage.damageAmount),
     },
     followUp,
@@ -5461,7 +5468,7 @@ function resumedAttackHitUsesAfterDamage(
         input.subject.actorId,
       ),
       hitEffectSpellUses: work.hitEffectSpellUses,
-      auraSaves: work.auraSaves,
+      auraSaves: work.auraSaves ?? [],
       hitSpellCastReactionFacts: fills.reactionFacts,
       spellCastResume: fills.spellCastResume,
     },

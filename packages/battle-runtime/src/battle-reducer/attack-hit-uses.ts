@@ -19,6 +19,7 @@ import type {
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
+import { nonEmptyArrayProperty } from "../optional-property.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
   brutalStrikeHitUseEntry,
@@ -35,6 +36,7 @@ import { invalidResult } from "./result-helpers.ts";
 import {
   auraSavesOf,
   emanationAuraMeleeHitSaveEntries,
+  type EmanationAuraMeleeHit,
 } from "./emanation-aura-melee-hit-save.ts";
 import { statBlockAttackHitSaveEntry } from "./stat-block-hit-saving-throw.ts";
 import {
@@ -90,7 +92,7 @@ export type AttackHitUsesInput = WeaponMasteryUseInput & {
    */
   readonly hitEffectSpellUses: readonly BattleProcedureExecutionRef[];
   /** The saving throws spell auras called for at the hit, once it is past. */
-  readonly auraSaves?: BattleAttackHitAfterDamage["auraSaves"];
+  readonly auraSaves?: EmanationAuraMeleeHit["auraSaves"];
   /** The table's facts for the Reaction window on a casting at the hit, once asked. */
   readonly hitSpellCastReactionFacts:
     | readonly BattleSpellCastReactionFact[]
@@ -537,7 +539,10 @@ export function attackHitAfterDamage(
       choices,
     })),
     hitEffectSpellUses: input.hitEffectSpellUses,
-    auraSaves: auraSavesOf(input.afterDamage.entries),
+    ...nonEmptyArrayProperty(
+      "auraSaves",
+      auraSavesOf(input.afterDamage.entries),
+    ),
   };
 }
 
@@ -628,7 +633,7 @@ type AnyAttackHitUseInput = {
   readonly fills: TriggeredUseFills;
   /** The hit on a creature, if it is a melee attack roll's. */
   readonly meleeHit: MeleeHitOnCreature | null;
-  readonly auraSaves?: BattleAttackHitAfterDamage["auraSaves"] | undefined;
+  readonly auraSaves?: EmanationAuraMeleeHit["auraSaves"];
 };
 
 /**

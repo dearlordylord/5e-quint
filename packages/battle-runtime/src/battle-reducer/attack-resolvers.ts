@@ -20,6 +20,7 @@ import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { CombatantId } from "../identity.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import type { ActionJournalRun, ActionJournalToRun } from "./action-journal.ts";
+import type { SettleAttackDamage } from "./marked-secondary-damage.ts";
 
 export type BattleAttackContinuationResolutionInput = {
   readonly state: BattleState;
@@ -103,6 +104,11 @@ export type BattleAttackExecution = {
    * frame of their own.
    */
   readonly journalRun?: ActionJournalRun;
+  /**
+   * How the journaled attack settles its own damage: with the answers to its
+   * marked secondary damage, which are kept apart from the attack's others.
+   */
+  readonly settleDamage?: SettleAttackDamage;
 };
 
 export type BattleAttackRouteResolvers = BattleAttackResolvers & {

@@ -512,12 +512,13 @@ function settleResumedAttackDamage(
   );
   const { event, fills } = resumedDamageConsequenceAnswers(input);
   const damage = supportsMarkedDamage
-    ? settleAttributedAttackDamage(
+    ? (attackExecution.settleDamage?.(application, event) ??
+      settleAttributedAttackDamage(
         application,
         event,
         fills,
         attackExecution.battleObserverSenses,
-      )
+      ))
     : settleUnmarkedResumedAttackDamage(application, event, fills);
   if (damage.tag === "invalid")
     return invalidResult(state, "invalidFill", damage.message);

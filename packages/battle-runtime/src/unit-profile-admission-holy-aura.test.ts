@@ -491,13 +491,22 @@ describe("Holy Aura's saving throw for a Fiend or Undead that hits a chosen crea
   });
 
   test.each([
-    ["with nobody to react to the damage", undefined, 0],
-    ["with a Reaction to the damage declined", true, 1],
+    ["Scimitar", "with nobody to react to the damage", undefined, 0],
+    ["Scimitar", "with a Reaction to the damage declined", true, 1],
+    ["Claw", "with a Reaction to the damage declined", true, 1],
   ] as const)(
-    "a host that gives one answer at a time gets that saving throw too, %s",
-    (_name, casterRebukes, windows) => {
+    "a host that gives one answer at a time gets that saving throw too, a %s %s",
+    (attackName, _name, casterRebukes, windows) => {
       const session = holyAuraBattle({
-        attackerType: "fiend",
+        ...(attackName === "Scimitar"
+          ? { attackerType: "fiend" }
+          : {
+              attackerType: "undead",
+              attackerStatBlock: assertStatBlockForTest(
+                statBlockCatalog,
+                statBlockId("stat_block_ghoul"),
+              ),
+            }),
         ...(casterRebukes ? { casterRebukes } : {}),
       });
       const turnSession = battleRuntimeSessionForTest({
@@ -505,12 +514,19 @@ describe("Holy Aura's saving throw for a Fiend or Undead that hits a chosen crea
         state: attackerTurn(reported(castHolyAura(session), [spellCasterId])),
       });
       const answers = {
-        order: [ATTACK_DAMAGE_LABEL, EMANATION_AURA_MELEE_HIT_SAVE_LABEL],
+        order:
+          attackName === "Scimitar"
+            ? [ATTACK_DAMAGE_LABEL, EMANATION_AURA_MELEE_HIT_SAVE_LABEL]
+            : [
+                EMANATION_AURA_MELEE_HIT_SAVE_LABEL,
+                ATTACK_DAMAGE_LABEL,
+                STAT_BLOCK_ATTACK_HIT_SAVE_LABEL,
+              ],
         saveSucceeds: false,
       };
       const cast = castThroughReactions({
         session: turnSession,
-        subject: statBlockAttackAct(turnSession, attackerId, "Scimitar")
+        subject: statBlockAttackAct(turnSession, attackerId, attackName)
           .subject,
         answer: (hole) => {
           if (hole.kind === "attackRoll")
@@ -540,6 +556,15 @@ describe("Holy Aura's saving throw for a Fiend or Undead that hits a chosen crea
       expect(cast.windows).toHaveLength(windows);
       expect(snapshotBattle(cast.state).emanationAuras).toEqual([]);
       expect(blinded(cast.state, attackerId)).toBe(true);
+      expect(
+        hasCondition(
+          combatantConditions(
+            cast.state,
+            requireCombatant(cast.state, spellCasterId),
+          ),
+          "paralyzed",
+        ),
+      ).toBe(attackName === "Claw");
     },
   );
 
