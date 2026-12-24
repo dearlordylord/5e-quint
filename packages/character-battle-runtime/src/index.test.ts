@@ -12658,22 +12658,10 @@ describe("Character Build battle projection", () => {
   });
 
   test("rejects Book of Shadows spells already prepared from feature Spell Access", () => {
+    // Druidic always prepares Speak with Animals, a level 1 Ritual.
     expect(
       characterSpellcasting({
-        build: pactOfTheTomeWarlockBuild({
-          extraFeatures: [
-            {
-              kind: "selectedClassChoice",
-              selectedFromUnitId: authoredUnitId("class_warlock"),
-              unitId: authoredUnitId("warlock_contact_patron"),
-            },
-          ],
-          bookOfShadowsCantrips: [
-            "contact_other_plane",
-            "spare_the_dying",
-            "minor_illusion",
-          ],
-        }),
+        build: warlockDruidTomeBuild(["speak_with_animals", "detect_magic"]),
         unitLibrary,
         bookOfShadowsPresence: { tag: "onPerson" },
       }),
@@ -16598,6 +16586,43 @@ function pactOfTheTomeWarlockBuild(input?: {
           count: 1,
         },
       },
+    },
+  };
+}
+
+function warlockDruidTomeBuild(
+  bookOfShadowsRitualSpells: readonly [string, string],
+): FixtureBuild {
+  const build = pactOfTheTomeWarlockBuild({ bookOfShadowsRitualSpells });
+  const spellcasting = build.spellcasting;
+  if (spellcasting === undefined) {
+    throw new Error("Expected Pact of the Tome spellcasting fixture.");
+  }
+  return {
+    ...build,
+    progression: {
+      ...build.progression,
+      advancements: [
+        {
+          classUnitId: classUnitId(authoredUnitId("class_druid")),
+          hitPointRule: { tag: "fixedHigherLevelGain" },
+          constitutionModifierAtGain: 1,
+        },
+      ],
+    },
+    spellcasting: {
+      ...spellcasting,
+      sources: [
+        ...spellcasting.sources,
+        {
+          sourceUnitId: authoredUnitId("class_druid"),
+          spellcastingAbility: "wis",
+          cantrips: [],
+          spellbook: [],
+          preparedSpells: [],
+          spellcastingFocuses: ["druidic_focus"],
+        },
+      ],
     },
   };
 }

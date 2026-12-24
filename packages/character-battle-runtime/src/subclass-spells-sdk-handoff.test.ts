@@ -31,6 +31,7 @@ import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import { Option, Result } from "effect";
 import { expect, test } from "vitest";
 import { spellTargetFill } from "../../battle-runtime/src/unit-profile-admission-spell-fill.test-support.ts";
+import { characterBuildClassSpellBattleSupport } from "./character-build-class-spell-battle-support.ts";
 import { settleCharacterSheetFromBattle } from "./index.ts";
 import {
   battleSessionFromSheets,
@@ -94,6 +95,11 @@ function createdBuild(input: {
   readonly level: number;
   readonly chosenSpellIds?: readonly string[];
   readonly library?: UnitCatalog;
+  readonly multiclass?: {
+    readonly classUnitId: typeof paladin;
+    readonly subclassId: string;
+    readonly level: number;
+  };
 }) {
   const library = input.library ?? unitLibrary;
   const spellcastingAbility = input.classUnitId === cleric ? "wis" : "cha";
@@ -101,17 +107,29 @@ function createdBuild(input: {
     draft: completeSupportedProgressionDraft({
       draftId: `draft:${input.subclassId}-${input.level}`,
       unitLibrary: library,
-      progression: testProgression(library, input.classUnitId, input.level),
-      standardArrayAssignment: {
-        str: 14,
-        dex: 10,
-        con: 13,
-        int: 8,
-        wis: 12,
-        cha: 12,
-        [spellcastingAbility]: 15,
-      },
+      progression: createdProgression(library, input),
+      ...(input.multiclass === undefined
+        ? {
+            standardArrayAssignment: {
+              str: 14,
+              dex: 10,
+              con: 13,
+              int: 8,
+              wis: 12,
+              cha: 12,
+              [spellcastingAbility]: 15,
+            },
+          }
+        : {}),
       preferredOptionIdsBySource: {
+        ...(input.multiclass === undefined
+          ? {}
+          : {
+              [testUnitChoiceSourceKey(
+                input.multiclass.classUnitId,
+                "class_subclass_choice",
+              )]: [creationChoiceOptionId(input.multiclass.subclassId)],
+            }),
         [testUnitChoiceSourceKey(input.classUnitId, "class_subclass_choice")]: [
           creationChoiceOptionId(input.subclassId),
         ],
@@ -129,6 +147,22 @@ function createdBuild(input: {
   });
   if (finalized.tag !== "ready") throw new Error(JSON.stringify(finalized));
   return finalized.build;
+}
+
+function createdProgression(
+  library: UnitCatalog,
+  input: Parameters<typeof createdBuild>[0],
+) {
+  const first = testProgression(library, input.classUnitId, input.level);
+  if (input.multiclass === undefined) return first;
+  const { classUnitId, level } = input.multiclass;
+  return {
+    ...first,
+    advancements: [
+      ...first.advancements,
+      ...testProgression(library, classUnitId, level + 1).advancements,
+    ],
+  };
 }
 
 function chosenSpellIds(build: ReturnType<typeof createdBuild>) {
@@ -372,6 +406,52 @@ test("an Oath of Devotion Paladin 9 is offered Beacon of Hope and Dispel Magic w
         }),
       }),
     );
+  }
+});
+
+test("a Life Domain Cleric 9 casts Mass Cure Wounds with a level 5 Spell Slot, and is told Greater Restoration has no battle procedure", () => {
+  const id = combatantId("cleric:life-9");
+  const build = createdBuild({
+    classUnitId: cleric,
+    subclassId: "subclass_cleric_life_domain",
+    level: 9,
+  });
+  expect(spellOffers(enterBattle(id, build).session)).toContainEqual(
+    expect.objectContaining({
+      invocation: expect.objectContaining({
+        tag: "spellSlot",
+        spellId: "mass_cure_wounds",
+        slotLevel: 5,
+      }),
+    }),
+  );
+  expect(
+    characterBuildClassSpellBattleSupport({ build, unitLibrary }),
+  ).toContainEqual({
+    spellId: "greater_restoration",
+    admission: expect.objectContaining({ tag: "notBattleOwned" }),
+  });
+});
+
+test("a Life Domain Cleric 5 and Oath of Devotion Paladin 3 is offered each subclass list by that class's level", () => {
+  const id = combatantId("cleric-paladin:5-3");
+  const build = createdBuild({
+    classUnitId: cleric,
+    subclassId: "subclass_cleric_life_domain",
+    level: 5,
+    multiclass: {
+      classUnitId: paladin,
+      subclassId: "subclass_paladin_oath_of_devotion",
+      level: 3,
+    },
+  });
+  const offered = slotOfferSpellIds(enterBattle(id, build).session);
+  for (const spellId of ["mass_healing_word", "shield_of_faith"]) {
+    expect(offered).toContain(spellId);
+  }
+  // Paladin level 5 and Cleric level 7 spells, at character level 8.
+  for (const spellId of ["zone_of_truth", "death_ward"]) {
+    expect(offered).not.toContain(spellId);
   }
 });
 

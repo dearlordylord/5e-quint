@@ -61,7 +61,6 @@ import {
   characterBuildProficiencies,
   characterCreationIssueMessage,
   characterBuildFeatureUnitIds,
-  classFeaturePreparedSpellAccessesWithSpellcastingSource,
   characterBuildSpellcastingSlotCapacity,
   characterBuildSpeciesTraitSpellAccesses,
   equipmentIsAttunedToItem,
@@ -136,6 +135,7 @@ import {
   type MagicTemplateVariantResolution,
 } from "@dnd/surface/surface/unit-catalog-core";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog-core";
+import { battleFeaturePreparedSpellAccesses } from "./battle-feature-prepared-spell-accesses.ts";
 import {
   battleWeaponDefinitionAdmissionIssues,
   characterBattleWeaponMasterySelections,
@@ -2920,12 +2920,7 @@ function featurePreparedSpellAccess(input: {
   BattleCreatureInitIssue
 > {
   const featurePreparedSpells: CharacterBattleFeaturePreparedSpellInit[] = [];
-  for (const {
-    access,
-  } of classFeaturePreparedSpellAccessesWithSpellcastingSource(input)) {
-    if (!grantedByPassiveClassFeature(input.unitLibrary, access.sourceUnitId)) {
-      continue;
-    }
+  for (const access of battleFeaturePreparedSpellAccesses(input)) {
     for (const spellId of access.spellIds) {
       const spell = getRequiredUnit(input.unitLibrary, spellId);
       if (Result.isFailure(spell)) {
@@ -2943,14 +2938,6 @@ function featurePreparedSpellAccess(input: {
     }
   }
   return Result.succeed(featurePreparedSpells);
-}
-
-function grantedByPassiveClassFeature(
-  unitLibrary: UnitCatalog,
-  unitId: UnitRecord["id"],
-): boolean {
-  const unit = Option.getOrUndefined(unitLibrary.getUnit(unitId));
-  return unit?.kind === "class_feature" && unit.mechanics.family === "passive";
 }
 
 function battleCanAdmitSpell(spell: SpellRecord): boolean {

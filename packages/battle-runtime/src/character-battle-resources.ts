@@ -1490,12 +1490,6 @@ export function characterBattleResourceSupportedForUnit(
   return characterBattleResourceForUnitOrNull(unit) !== null;
 }
 
-export function unitIsSupportedClassFeatureSpellFreeCastResource(
-  unit: UnitRecord,
-): boolean {
-  return classFeatureSpellFreeCastResource(unit) !== null;
-}
-
 function characterBattleResourceForUnitOrNull(
   unit: UnitRecord,
 ): CharacterBattleResourceExecutionFacts | null {
