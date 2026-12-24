@@ -29,3 +29,11 @@ export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
 /** A readied spell whose target the table places at its release (SRD 5.2.1 "Ready [Action]"). */
 export const IMPOSSIBLE_READIED_SPELL_INSTRUCTION =
   "When endsReactionIfImpossible is true in hole.spellTargetSpatialFactRequest or hole.spellObjectTargetSpatialFactRequest, a readied spell is being released: report the chosen target's distanceFeet and cover as they are now. A distance beyond rangeFeet, or cover total, is a valid answer: it ends the release with no effect, the Reaction stays unspent, the spell stays readied with its Concentration, and the battle goes on. If the caster chooses another target instead, name that one.";
+
+/** Command, Dissonant Whispers, Fear and Turn Undead (ASSUMPTIONS A96, A116, A167). */
+export const COMPELLED_ROUTE_INSTRUCTION =
+  "When hole.compelledRoute is present, the creature has to move away from compelledRoute.sourceId (fact compelledFlee) or toward it (fact compelledApproach): add that field to value. value.compelledFlee is {kind: compelledFleeFastestAvailableRouteAwayFromSource}, with canGoNoFarther: true when the route ends short of its movement because it can get no farther. value.compelledApproach is {kind: compelledApproachShortestDirectRouteTowardSource, movedWithinFiveFeetOfSource}; the route ends within 5 feet of the source.";
+
+/** A move that has nowhere to go, or an attack that a spell only allows. */
+export const NOT_TAKEN_INSTRUCTION =
+  "When hole.acceptsNotTaken is true, {kind: notTaken, holeId} is an answer too. For a movement it says that the creature has nowhere to go (a wall, a corner, already beside the creature it approaches) and stays where it is; one that can go part of the way moves that far instead. For a targetChoice it says that the spell makes no attack, because no creature is within reach or its caster doesn't want one.";

@@ -1,10 +1,15 @@
-import type { BattleHole } from "@dnd/battle-runtime";
+import {
+  battleHoleAcceptsNotTaken,
+  type BattleHole,
+} from "@dnd/battle-runtime";
 import { Match } from "effect";
 import {
+  COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+  NOT_TAKEN_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
@@ -28,6 +33,10 @@ export function tableFactInputInstructions(
     ...(spellTargetRequest(hole)?.endsReactionIfImpossible === true
       ? [IMPOSSIBLE_READIED_SPELL_INSTRUCTION]
       : []),
+    ...("compelledRoute" in hole && hole.compelledRoute !== undefined
+      ? [COMPELLED_ROUTE_INSTRUCTION]
+      : []),
+    ...(battleHoleAcceptsNotTaken(hole) ? [NOT_TAKEN_INSTRUCTION] : []),
   ];
 }
 

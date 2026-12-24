@@ -77,6 +77,7 @@ export function battleFillKind(fill: BattleFill): BattleFillKind {
         "directedMoveDirectionChoice",
         () => "directedMoveDirectionChoice" as const,
       ),
+      byBattleFillKind("notTaken", () => "notTaken" as const),
       byBattleFillKind("heldObjectFacts", () => "heldObjectFacts" as const),
       byBattleFillKind(
         "frightenedSourceSight",

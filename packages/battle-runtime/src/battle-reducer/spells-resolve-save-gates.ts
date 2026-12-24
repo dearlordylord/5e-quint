@@ -2619,6 +2619,47 @@ function resolveSaveGateDamageSpellCastResources(
   return spendSpellCastResources(resourceInput);
 }
 
+const canMove = (hole: ReturnType<typeof readiedMovementHole>): boolean =>
+  hole.speedKinds.some(
+    ({ movementBudgetFeet }) => Number(movementBudgetFeet) > 0,
+  );
+
+/**
+ * A target that hasn't been given a route is asked for one. One that can't get
+ * away, because it can't move or has nowhere to go, spends its Reaction where
+ * it stands.
+ */
+function resolveForcedReactionMovementWithoutRoute(
+  input: Parameters<typeof resolveFailedSaveForcedReactionMovement>[0],
+  targetId: CombatantId,
+  movementHole: ReturnType<typeof readiedMovementHole>,
+): BattleResolutionResult {
+  if (canMove(movementHole) && input.movementFill === undefined) {
+    return needsHolesResult(input.state, input.subject, [
+      { ...movementHole, acceptsNotTaken: true },
+    ]);
+  }
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (!canMove(movementHole) && input.movementFill !== undefined) {
+    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered save-gate holes or current spell constraints. */
+    return invalidResult(
+      input.state,
+      "invalidFill",
+      "Failed-save forced reaction movement is unavailable when the failed target cannot move.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  return openAfterDamageSequenceInterruptWindow({
+    state: spendReaction(input.state, targetId),
+    subject: input.subject,
+    events: input.afterDamageEvents,
+    objectDamages: input.objectDamages,
+    objectIgnitions: input.objectIgnitions,
+    droppedObjects: [],
+    handledInterruptTrigger: input.handledInterruptTrigger,
+  });
+}
+
 function resolveFailedSaveForcedReactionMovement(input: {
   readonly state: BattleState;
   readonly subject:
@@ -2629,12 +2670,10 @@ function resolveFailedSaveForcedReactionMovement(input: {
     BattleExecutableSpellInvocation,
     { readonly procedure: "saveGatedDamage" }
   >;
-  readonly movementFill:
-    | Extract<
-        ActionSpellBattleResolutionInput["fills"][number],
-        { readonly kind: "movement" }
-      >
-    | undefined;
+  readonly movementFill: Extract<
+    SpellFillSet,
+    { readonly tag: "ok" }
+  >["movement"];
   readonly afterDamageEvents: readonly BattleAfterDamageEvent[];
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly objectIgnitions: readonly BattleObjectIgnitionOutcome[];
@@ -2687,32 +2726,12 @@ function resolveFailedSaveForcedReactionMovement(input: {
   // the caster owes no fact about it.
   const casterId = input.subject.actorId;
   const movementHole = readiedMovementHole(input.state, targetId, casterId);
-  const targetCanMove = movementHole.speedKinds.some(
-    (speedKind) => Number(speedKind.movementBudgetFeet) > 0,
-  );
-  if (!targetCanMove) {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (input.movementFill !== undefined) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered save-gate holes or current spell constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        "Failed-save forced reaction movement is unavailable when the failed target cannot move.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    return openAfterDamageSequenceInterruptWindow({
-      state: spendReaction(input.state, targetId),
-      subject: input.subject,
-      events: input.afterDamageEvents,
-      objectDamages: input.objectDamages,
-      objectIgnitions: input.objectIgnitions,
-      droppedObjects: [],
-      handledInterruptTrigger: input.handledInterruptTrigger,
-    });
-  }
-  if (input.movementFill === undefined) {
-    return needsHolesResult(input.state, input.subject, [movementHole]);
+  if (input.movementFill?.kind !== "movement" || !canMove(movementHole)) {
+    return resolveForcedReactionMovementWithoutRoute(
+      input,
+      targetId,
+      movementHole,
+    );
   }
   const parsedMovement = parseBattleMovement(
     input.state,
