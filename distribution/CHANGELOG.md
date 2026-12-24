@@ -7,6 +7,10 @@
   (a `spellAccessFreeCast` resource) that a Long Rest restores. Find Steed
   (`find_steed`) joins the SRD unit catalog so the grant resolves. Summoning
   and controlling the steed in battle is not supported yet.
+- Fixed in the SRD unit catalog: Summon Dragon's rules text no longer includes 38
+  other spells, and its Draconic Spirit has AC 19 and Rend 1d6 + 9 at spell level
+  5, as the Character Sheet's cast already did. The record no longer states a
+  command range or saving throw proficiencies, which the SRD doesn't give it.
 - The class spell lists of the Bard, Druid, Sorcerer and Warlock now have their
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure

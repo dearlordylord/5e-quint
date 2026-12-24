@@ -14,7 +14,6 @@
       "commandCost": {
         "kind": "no_action_required"
       },
-      "commandRangeFeet": 60,
       "defaultBehavior": "dodge_and_avoid",
       "initiative": "shared_with_caster",
       "turnOrder": "immediately_after_caster"
@@ -32,7 +31,7 @@
         },
         "ac": {
           "axis": "slot",
-          "base": 14,
+          "base": 19,
           "kind": "linear_per_level",
           "perLevel": 1,
           "startingAtLevel": 5
@@ -54,7 +53,7 @@
                     "base": {
                       "dice": 1,
                       "dieSize": 6,
-                      "flat": 4
+                      "flat": 9
                     },
                     "kind": "linear_per_level",
                     "perLevel": {
@@ -166,14 +165,6 @@
             "poison"
           ]
         },
-        "saveProficiencies": [
-          "str",
-          "dex",
-          "con",
-          "int",
-          "wis",
-          "cha"
-        ],
         "senses": [
           {
             "kind": "blindsight",
@@ -242,6 +233,6 @@
   "name": "Summon Dragon",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "spells.md#Summon Dragon; spells.md#Draconic Spirit"
+    "section": "spells.md#Summon Dragon; spells.md:5275-5343"
   }
 }
