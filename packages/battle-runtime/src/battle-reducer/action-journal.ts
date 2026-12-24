@@ -235,7 +235,9 @@ export class ActionJournalRun {
     }
     const { host, answeredIn, journal } = this.toRun;
     const { answers } = this.nextWindow();
-    const newest = this.passedWindows === journal.windows.length - 1;
+    const newest =
+      this.passedWindows === journal.windows.length - 1 &&
+      pendingActionJournal(answeredIn)?.inWindow === true;
     let result: BattleResolutionResult = opened;
     let before = state;
     for (const [index, answer] of answers.entries()) {
@@ -274,6 +276,11 @@ export class ActionJournalRun {
   finish(result: BattleResolutionResult): BattleResolutionResult {
     if (result.tag === "invalid" || this.waiting) return result;
     const { subject, journal } = this.toRun;
+    if (
+      result.tag === "resolved" &&
+      this.passedWindows < journal.windows.length
+    )
+      throw new Error("A journaled window has answers and did not open again.");
     if (this.passedWindows === 0 && !this.asking && !this.waitedBefore())
       return result;
     const asksTheAction =

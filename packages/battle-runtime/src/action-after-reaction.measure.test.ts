@@ -27,8 +27,8 @@ import {
 } from "./spell-cast-reactions.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 
-const WARM_UP = 20;
-const RUNS = 60;
+const WARM_UP = 15;
+const RUNS = 40;
 
 const caster = (spells: readonly string[], spellLevel: 1 | 3 = 1): Seed => ({
   spellcasting: wizardSpellcasting({

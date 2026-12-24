@@ -1077,7 +1077,7 @@ describe("battle runtime: interrupt lifecycle and continuation boundaries", () =
       tag: "invalid",
       reason: "invalidFill",
       message:
-        "Attack damage repeat save fill does not match the pending Saving Throw hole.",
+"Saving throw fill uses an unexpected Attack hole.",
     });
     expect(pendingRepeatSave.state.interruptStack).toEqual(
       interruptStackBeforeWrongFill,

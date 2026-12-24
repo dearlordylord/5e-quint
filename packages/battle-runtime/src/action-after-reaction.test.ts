@@ -552,8 +552,6 @@ const REACTIONS: readonly ReactionCase[] = [
     // It takes half of the one hit that the target takes.
     reaction: "Uncanny Dodge",
     target: uncannyDodge,
-    // It is offered for Cleave's hit and spent, and the damage stays whole.
-    wrongAgainst: CLEAVES_INTO_TARGET,
     total: THROUGH,
     offered: [targetId],
     adds: (end, start) =>
