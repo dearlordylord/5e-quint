@@ -84,11 +84,12 @@ import {
   repositionMovementFillIssue,
 } from "./reposition-movement-fill.ts";
 import {
-  resolveCasterMoveRepositionPersistentAreaSaveDamage,
-  resolveOriginAttachedPersistentAreaAreaSaveDamage,
-  resolveSpatialManifestationPersistentAreaAreaSaveDamage,
-  resolveTranslatingPersistentAreaAreaSaveDamage,
-  resolveStationaryPersistentAreaAreaSaveDamage,
+  casterMovedPersistentAreaReport,
+  originAttachedPersistentAreaReport,
+  resolvePersistentAreaReport,
+  spatialManifestationReport,
+  stationaryPersistentAreaReport,
+  translatingPersistentAreaReport,
 } from "./persistent-area-save-damage.ts";
 import { validateDirectionalPersistentAreaAreaPushFacts } from "./directional-area-push-facts.ts";
 import { revertShapeShiftedCombatantToTrueForm } from "./shape-shifting.ts";
@@ -1104,10 +1105,12 @@ function resolvePersistentAreaSaveDamageCommand(
   ): BattleResolutionResult => {
     const { casterSightFacts, ...subject } = input.subject;
     return casterSightFacts === undefined
-      ? resolveStationaryPersistentAreaAreaSaveDamage({
-          ...input,
-          subject: { ...subject, areaMembershipTrigger },
-        })
+      ? resolvePersistentAreaReport(
+          stationaryPersistentAreaReport({
+            ...input,
+            subject: { ...subject, areaMembershipTrigger },
+          }),
+        )
       : staleSubject(
           "Caster sight facts apply only to an Emanation whose save targets the caster must see.",
         );
@@ -1119,10 +1122,12 @@ function resolvePersistentAreaSaveDamageCommand(
   const translating = (
     areaMembershipTrigger: BattleTranslatingPersistentAreaSaveDamageMembershipTrigger,
   ): BattleResolutionResult =>
-    resolveTranslatingPersistentAreaAreaSaveDamage({
-      ...input,
-      subject: { ...input.subject, areaMembershipTrigger },
-    });
+    resolvePersistentAreaReport(
+      translatingPersistentAreaReport({
+        ...input,
+        subject: { ...input.subject, areaMembershipTrigger },
+      }),
+    );
   type MovingAreaTrigger = Exclude<
     BattleTranslatingPersistentAreaSaveDamageMembershipTrigger,
     { readonly kind: "appearsInArea" }
@@ -1130,26 +1135,32 @@ function resolvePersistentAreaSaveDamageCommand(
   const originAttached = (
     areaMembershipTrigger: MovingAreaTrigger,
   ): BattleResolutionResult =>
-    resolveOriginAttachedPersistentAreaAreaSaveDamage({
-      ...input,
-      subject: { ...input.subject, areaMembershipTrigger },
-    });
+    resolvePersistentAreaReport(
+      originAttachedPersistentAreaReport({
+        ...input,
+        subject: { ...input.subject, areaMembershipTrigger },
+      }),
+    );
   const casterMoveReposition = (
     areaMembershipTrigger: MovingAreaTrigger,
   ): BattleResolutionResult =>
-    resolveCasterMoveRepositionPersistentAreaSaveDamage({
-      ...input,
-      subject: { ...input.subject, areaMembershipTrigger },
-    });
+    resolvePersistentAreaReport(
+      casterMovedPersistentAreaReport({
+        ...input,
+        subject: { ...input.subject, areaMembershipTrigger },
+      }),
+    );
 
   const spatialManifestation = (
     areaMembershipTrigger: BattleEnemyPersistentAreaSaveDamageMembershipTrigger,
   ): BattleResolutionResult => {
     const { casterSightFacts: _unused, ...subject } = input.subject;
-    return resolveSpatialManifestationPersistentAreaAreaSaveDamage({
-      ...input,
-      subject: { ...subject, areaMembershipTrigger },
-    });
+    return resolvePersistentAreaReport(
+      spatialManifestationReport({
+        ...input,
+        subject: { ...subject, areaMembershipTrigger },
+      }),
+    );
   };
 
   return Match.value(lifecycle).pipe(
