@@ -6,6 +6,7 @@ import type {
   BattleInterruptedProcedure,
   BattleInterruptCheckpointInput,
   BattleSpellCastingTimeResource,
+  BattleSpellCastMetamagicCommitment,
   SpellComponent,
   BattleExecutableSpellInvocation,
 } from "../battle-state-execution.ts";
@@ -120,10 +121,7 @@ export function spellCastInterruptFrame(
     metamagicCommitment:
       input.metamagicApplications === undefined
         ? { kind: "none" }
-        : {
-            kind: "applications",
-            applications: input.metamagicApplications,
-          },
+        : metamagicCommitment(input.metamagicApplications),
     concentrationCommitment:
       input.invocation.spellRuleFacts.duration.kind === "concentration"
         ? { kind: "breakExisting" }
@@ -133,6 +131,27 @@ export function spellCastInterruptFrame(
     continuation: input.continuation,
   };
 }
+
+/** What a countered cast still pays, without what the options do to the spell. */
+function metamagicCommitment([first, ...others]: readonly [
+  CharacterBattleMetamagicOptionFact,
+  ...CharacterBattleMetamagicOptionFact[],
+]): BattleSpellCastMetamagicCommitment {
+  return {
+    kind: "applications",
+    applications: [optionFact(first), ...others.map(optionFact)],
+  };
+}
+
+const optionFact = ({
+  effectKind,
+  stackingMode,
+  sorceryPointCost,
+}: CharacterBattleMetamagicOptionFact): CharacterBattleMetamagicOptionFact => ({
+  effectKind,
+  stackingMode,
+  sorceryPointCost,
+});
 
 export function spellComponents(
   invocation: BattleExecutableSpellInvocation,

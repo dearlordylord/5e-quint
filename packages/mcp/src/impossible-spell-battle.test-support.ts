@@ -71,6 +71,7 @@ function levelFiveCaster(
   choices: {
     readonly cantrips: readonly string[];
     readonly prepared: readonly string[];
+    readonly metamagic?: readonly string[];
   },
 ) {
   const casterClass = classUnitId(unitId(className));
@@ -88,7 +89,7 @@ function levelFiveCaster(
         [testUnitChoiceSourceKey(
           unitId("sorcerer_metamagic"),
           SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
-        )]: optionIds(["sorcerer_quickened_spell", "sorcerer_careful_spell"]),
+        )]: optionIds(choices.metamagic ?? []),
       },
     }),
     unitLibrary,
@@ -97,9 +98,16 @@ function levelFiveCaster(
   return finalized.build;
 }
 
-/** Knows Chromatic Orb, Scorching Ray and Quickened Spell. */
-export const sorcerer = () =>
+/** Knows Chromatic Orb, Scorching Ray and Quickened Spell, or this Metamagic and these spells too. */
+export const sorcerer = (
+  metamagic: readonly string[] = [
+    "sorcerer_quickened_spell",
+    "sorcerer_careful_spell",
+  ],
+  alsoPrepared: readonly string[] = [],
+) =>
   levelFiveCaster("class_sorcerer", {
+    metamagic,
     cantrips: [
       "fire_bolt",
       "light",
@@ -111,6 +119,7 @@ export const sorcerer = () =>
       "poison_spray",
     ],
     prepared: [
+      ...alsoPrepared,
       "chromatic_orb",
       "scorching_ray",
       "magic_missile",
