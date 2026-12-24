@@ -28,6 +28,11 @@
   Reaction stays unspent, the spell stays readied with its Concentration, and the
   target's question says so with the new `endsReactionIfImpossible` in
   `spellTargetSpatialFactRequest` or `spellObjectTargetSpatialFactRequest`.
+- Fixed: a battle became unreadable when a Druid in a Wild Shape form readied one
+  of the form's attacks: every call returned an error, and the battle couldn't
+  end. Each attack of a form can be readied, saved and released. A checkpoint also
+  accepts an Opportunity Attack with a form's Unarmed Strike, which made
+  `BattleCheckpointFrontierEnvelopeSchema` throw.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.
