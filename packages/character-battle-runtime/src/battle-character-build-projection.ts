@@ -1499,7 +1499,7 @@ function projectCharacterBattleHeldItemSpellAccesses(
  * The modifier a spell cast from an item uses. The holder chooses between the
  * spellcasting abilities that its classes, feats and species traits give it, and
  * the highest is never a worse choice. Without one, it is +0 (SRD 5.2.1
- * magic-items.md, "Spellcasting Ability"; ASSUMPTIONS A156).
+ * magic-items.md, "Spells Cast from Items"; ASSUMPTIONS A156).
  */
 function highestSpellcastingAbilityModifier(
   { abilityScores, spellcasting }: CharacterBuildProjection,

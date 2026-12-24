@@ -26,9 +26,11 @@ import {
 import type { BattleId, CombatantId } from "../identity.ts";
 import { battleStateWithObjectCustody } from "./battle-object-lifecycle.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
+import { isCompelledBehaviorFollowUpSubject } from "./compelled-behavior-procedures.ts";
 import { heldItemBattleObjectId } from "./character-effective-loadout.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
+import { subjectAnswersDashAwayCondition } from "./dash-away-condition.ts";
 import { lastChargeRollDestroysItem } from "./held-item-roll.ts";
 import { stateWithHeldItemPool } from "./held-item-spell-charges.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
@@ -148,17 +150,27 @@ export function destructionRollActs(
   });
 }
 
+/**
+ * Whether resolving this subject can end its creature's turn, as obeying a
+ * compelled behavior does. Only Fear's flight always leaves the turn going.
+ */
+function subjectCanEndTurn(state: BattleState, subject: BattleSubject) {
+  return isCompelledBehaviorFollowUpSubject(subject)
+    ? subject.command !== "executeCompelledFlee" ||
+        !subjectAnswersDashAwayCondition(state, subject)
+    : subjectEndsTurn(subject, battleSubjectActorId(subject));
+}
+
 /** The turn's options, whose end waits for any destruction roll that is owed. */
 export function actsWithOwedDestructionRolls(
   state: BattleState,
-  actorId: CombatantId,
   acts: readonly BattleActDiscoveryCandidate[],
 ): readonly BattleActDiscoveryCandidate[] {
   const rolls = destructionRollActs(state);
   return rolls.length === 0
     ? acts
     : [
-        ...acts.filter(({ subject }) => !subjectEndsTurn(subject, actorId)),
+        ...acts.filter(({ subject }) => !subjectCanEndTurn(state, subject)),
         ...rolls,
       ];
 }
@@ -168,7 +180,7 @@ export function owedDestructionRollIssue(
   state: BattleState,
   subject: BattleSubject,
 ): string | null {
-  return subjectEndsTurn(subject, battleSubjectActorId(subject)) &&
+  return subjectCanEndTurn(state, subject) &&
     destructionRollActs(state).length > 0
     ? "A held item's last-charge destruction roll must be made before the turn ends."
     : null;
