@@ -4,6 +4,11 @@ import { statBlockId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
+  applyCondition,
+  testBattleCreatureStateWithConditions,
+} from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import { battleRuntimeSessionForTest } from "../../battle-runtime/src/battle-runtime-session.test-support.ts";
+import {
   battleSessionFromSheets,
   characterSheet,
   legalFighterBuild,
@@ -58,17 +63,29 @@ function evokerAndUnseenSkeleton(): Battle {
     }),
   ];
   const skeleton = srdStatBlock(statBlockId("stat_block_skeleton"));
+  const { state, context } = battleSessionFromSheets({
+    battleIdText: "battle:sculpt-spells-sight",
+    characters,
+    monsters: [
+      monsterBattleInput(combatantId(SKELETON), 10, skeleton),
+      monsterBattleInput(combatantId(UNSEEN), 8, skeleton),
+    ],
+  });
+  const unseen = state.combatants.get(combatantId(UNSEEN));
+  if (unseen === undefined) throw new Error("Expected the unseen Skeleton.");
   return {
-    session: battleSessionFromSheets({
-      battleIdText: "battle:sculpt-spells-sight",
-      characters,
-      monsters: [
-        monsterBattleInput(combatantId(SKELETON), 10, skeleton),
-        {
-          ...monsterBattleInput(combatantId(UNSEEN), 8, skeleton),
-          conditions: ["invisible"],
-        },
-      ],
+    session: battleRuntimeSessionForTest({
+      state: {
+        ...state,
+        combatants: new Map(state.combatants).set(
+          combatantId(UNSEEN),
+          testBattleCreatureStateWithConditions(
+            unseen,
+            applyCondition(unseen.standaloneConditions, "invisible"),
+          ),
+        ),
+      },
+      context,
     }),
     sheets: characters.flatMap(({ sheet }) =>
       hasCreationHistory(sheet) ? [sheet] : [],
