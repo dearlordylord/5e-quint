@@ -447,6 +447,8 @@
   A failed save gives the Paralyzed condition for 1 minute, with a new save at
   the end of each of the creature's turns. The last charge asks for the wand's
   d20 next, and nothing is spent before it is answered (ASSUMPTIONS A159).
+- Magic Resistance applies to a repeated save against a magical condition even
+  after the creature that caused it has left the battle.
 - A repeated save against a condition from an item's spell keeps the DC that the
   item prints.
 - A character attuned to an item can start a battle when Magic Initiate or a

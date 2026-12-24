@@ -6110,6 +6110,21 @@ const ItemChargeSaveGatedConditionPhaseSchema = Schema.Struct({
   }),
 });
 
+const ItemChargePhaseSchema = Schema.Union([
+  ItemChargeSelfHealingPhaseSchema,
+  ItemChargeSaveGatedConditionPhaseSchema,
+]);
+
+/**
+ * Whether one roll or save settles the phase. The runtimes play no other phase,
+ * and the roll for an item's last charge follows that one answer.
+ */
+export function itemChargePhaseHasOneEffect(
+  phase: typeof ItemChargePhaseSchema.Type,
+): boolean {
+  return phase.kind !== "direct" || phase.effects.length === 1;
+}
+
 const ItemChargeActivationSchema = Schema.Struct({
   activationId: ItemChargeActivationIdSchema,
   poolId: ItemChargePoolIdSchema,
@@ -6119,10 +6134,7 @@ const ItemChargeActivationSchema = Schema.Struct({
     action: Schema.Literal("magic"),
   }),
   condition: Schema.Struct({ kind: Schema.Literal("holding_item") }),
-  phase: Schema.Union([
-    ItemChargeSelfHealingPhaseSchema,
-    ItemChargeSaveGatedConditionPhaseSchema,
-  ]),
+  phase: ItemChargePhaseSchema,
 });
 
 export const SharedChargePoolMagicItemMechanicsSchema = Schema.Struct({

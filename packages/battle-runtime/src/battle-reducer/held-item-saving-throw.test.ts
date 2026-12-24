@@ -10,7 +10,7 @@
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { ELAPSED_TIME_TICKS_PER_MINUTE } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { statBlockId } from "@dnd/shared/game-facts";
-import { DieRollResult, Hp } from "@dnd/shared/types";
+import { DieRollResult, Hp, movementFeet } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
@@ -59,6 +59,10 @@ import { requireCombatant } from "../unit-profile-admission-creature-fixture.tes
 import { combatantConditions } from "./combatant-conditions.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-queries.ts";
 import { resolveHeldItemChargeActivation } from "./held-item-charge-activation.ts";
+import {
+  fillActivation,
+  recovery,
+} from "./held-item-charge-activation.test-support.ts";
 import { tickDurationEffects } from "./turn-boundary-lifecycle.ts";
 
 const WAND = "magic_item_wand_of_paralysis";
@@ -394,6 +398,31 @@ describe("a Wand of Paralysis", () => {
     ).toBe(notAnswered);
   });
 
+  test("takes cover only from the fact that answers its request", () => {
+    const session = wandSession();
+    const { subject, hole } = ray(session);
+    const fill = chargedItemSaveFill(hole, targetId, { succeeded: false });
+    const [fact] = fill.spatialFacts ?? [];
+    if (fact?.kind !== "unitFeatureVisibleTargetWithinRange")
+      throw new Error("Expected the target's fact.");
+    const elsewhere = {
+      ...fact,
+      rangeFeet: movementFeet(30),
+      sightFacts: {
+        distanceFeet: movementFeet(5),
+        cover: "total" as const,
+        hasSightLine: true,
+        illumination: "brightLight" as const,
+      },
+    };
+    const table = battleTable(session);
+    table.answer(subject);
+    expect(
+      table.tryAnswer(subject, { ...fill, spatialFacts: [fact, elsewhere] })
+        .tag,
+    ).toBe("settled");
+  });
+
   test("asks a raging holder whether it forced an enemy's save", () => {
     const session = wandSession({
       holder: {
@@ -462,6 +491,35 @@ test("an activation whose condition lasts part of a round isn't playable", () =>
   expect(lasting(0.5)).toBeUndefined();
 });
 
+// monsters-A-Z.md, "Aboleth": "Legendary Resistance".
+const aboleth = {
+  combatantId: combatantId("aboleth"),
+  statBlock: assertStatBlockForTest(
+    statBlockCatalog,
+    statBlockId("stat_block_aboleth"),
+  ),
+  unitCatalog: unitLibrary,
+  initiative: initiativeScore(5),
+  inLair: false,
+  ammunitionStocks: [],
+  conditions: [],
+};
+
+/** The same failed save, by a creature that chooses to succeed instead. */
+function withLegendaryResistance(
+  fill: ReturnType<typeof chargedItemSaveFill>,
+): BattleFill {
+  return {
+    ...fill,
+    value: {
+      outcomes: fill.value.outcomes.map((outcome) => ({
+        ...outcome,
+        failedSavingThrowSuccess: { kind: "succeed" as const },
+      })),
+    },
+  };
+}
+
 describe("the wand's last charge", () => {
   test.each([
     { d20: 1, disposition: "destroyed" },
@@ -491,27 +549,12 @@ describe("the wand's last charge", () => {
     });
   });
 
-  // monsters-A-Z.md, "Aboleth": "Legendary Resistance".
   test("a creature chooses to succeed before the d20 is rolled", () => {
-    const aboleth = {
-      combatantId: combatantId("aboleth"),
-      statBlock: assertStatBlockForTest(
-        statBlockCatalog,
-        statBlockId("stat_block_aboleth"),
-      ),
-      unitCatalog: unitLibrary,
-      initiative: initiativeScore(5),
-      inLair: false,
-      ammunitionStocks: [],
-      conditions: [],
-    };
     const session = wandSession({ charges: 1, target: aboleth });
     const { subject, hole } = ray(session);
     const failed = chargedItemSaveFill(hole, aboleth.combatantId, {
       succeeded: false,
     });
-    const [outcome] = failed.value.outcomes;
-    if (outcome === undefined) throw new Error("Expected an outcome.");
     const table = battleTable(session);
     table.answer(subject);
     expect(
@@ -520,14 +563,7 @@ describe("the wand's last charge", () => {
       holeId: hole.holeId,
       failedSavingThrowSuccesses: [{ rollerId: aboleth.combatantId }],
     });
-    const chosen: BattleFill = {
-      ...failed,
-      value: {
-        outcomes: [
-          { ...outcome, failedSavingThrowSuccess: { kind: "succeed" } },
-        ],
-      },
-    };
+    const chosen = withLegendaryResistance(failed);
     const roll = table.hole(table.answer(subject, chosen), "rolledDice");
     const settled = table.tryAnswer(
       subject,
@@ -535,6 +571,50 @@ describe("the wand's last charge", () => {
     );
     if (settled.tag !== "settled") throw new Error("Expected it to settle.");
     expect(isParalyzed(settled.session.state, aboleth.combatantId)).toBe(false);
+  });
+});
+
+describe("a battle saved in the middle of the ray", () => {
+  test("goes on from the ray's save", () => {
+    const session = wandSession();
+    const { subject, hole } = ray(session);
+    const asked = battleTable(session).tryAnswer(subject);
+    if (asked.tag !== "needsHoles") throw new Error("Expected the save.");
+    const settled = fillActivation(
+      recovery(asked),
+      subject,
+      chargedItemSaveFill(hole, targetId, { succeeded: false }),
+    );
+    if (settled.tag !== "settled") throw new Error("Expected it to settle.");
+    expect(isParalyzed(settled.session.state)).toBe(true);
+    expect(pool(settled.session.state)).toEqual({ kind: "live", remaining: 6 });
+  });
+
+  test("goes on from the choice of Legendary Resistance", () => {
+    const session = wandSession({ charges: 1, target: aboleth });
+    const { subject, hole } = ray(session);
+    const failed = chargedItemSaveFill(hole, aboleth.combatantId, {
+      succeeded: false,
+    });
+    const table = battleTable(session);
+    table.answer(subject);
+    const asked = table.tryAnswer(subject, failed);
+    if (asked.tag !== "needsHoles") throw new Error("Expected the choice.");
+    const rolling = fillActivation(
+      recovery(asked),
+      subject,
+      withLegendaryResistance(failed),
+    );
+    if (rolling.tag !== "needsHoles") throw new Error("Expected the d20.");
+    const { frontier } = rolling.resolution.envelope;
+    const settled = fillActivation(
+      recovery(rolling),
+      subject,
+      damageRollFillWithGroups(table.hole(frontier, "rolledDice"), [[20]]),
+    );
+    if (settled.tag !== "settled") throw new Error("Expected it to settle.");
+    expect(isParalyzed(settled.session.state, aboleth.combatantId)).toBe(false);
+    expect(pool(settled.session.state)).toEqual({ kind: "live", remaining: 0 });
   });
 });
 

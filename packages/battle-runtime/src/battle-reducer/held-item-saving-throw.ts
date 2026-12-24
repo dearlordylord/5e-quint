@@ -16,7 +16,6 @@ import { battleCreatureWithActiveEffects } from "../active-effect/condition-ledg
 import type {
   BattleFill,
   BattleState,
-  BattleTargetSpatialFact,
   BattleUnitFeatureSavingThrowOutcomeHole,
 } from "../battle-state-execution.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
@@ -30,7 +29,10 @@ import {
 import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { breakConcentrationIfCombatantIsIncapacitated } from "./damage-apply.ts";
-import { featureTargetEvidenceIssue } from "./feature-target-evidence.ts";
+import {
+  featureTargetEvidenceIssue,
+  featureTargetFacts,
+} from "./feature-target-evidence.ts";
 import {
   MAGIC_ITEM_MAGICAL_EFFECT_SOURCE,
   magicalEffectTargetsInterdictedByMagicSuppressionEmanation,
@@ -57,6 +59,11 @@ export type HeldItemSavingThrow = {
 type HeldItemSavingThrowHole = Extract<
   BattleUnitFeatureSavingThrowOutcomeHole,
   { readonly targetSpatialFactRequest: object }
+>;
+
+type SavingThrowFill = Extract<
+  BattleFill,
+  { readonly kind: "savingThrowOutcome" }
 >;
 
 /** The creatures the holder could see, before the table places them. */
@@ -151,7 +158,7 @@ export function heldItemSavingThrowEffect(
     battleObserverSenses,
   });
   if (evidenceIssue !== null) return Result.fail(evidenceIssue);
-  if (statesTotalCover(fill.spatialFacts, targetId))
+  if (statesTotalCover(hole, fill, targetId))
     return Result.fail("The sightFacts put the target behind Total Cover.");
   const relationshipFacts = parseSavingThrowRelationshipFacts(
     fill.relationshipFacts ?? [],
@@ -183,7 +190,7 @@ export function heldItemSavingThrowEffect(
 /** The one save the fill gives, if it is for a creature the hole lists. */
 function saveOfOneListedCreature(
   hole: HeldItemSavingThrowHole,
-  fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>,
+  fill: SavingThrowFill,
 ) {
   const { outcomes } = savingThrowOutcomesThatStand(fill.value);
   return outcomes.length === 1
@@ -193,16 +200,18 @@ function saveOfOneListedCreature(
 
 /** Whether the holder sees the creature through something it can't target past. */
 function statesTotalCover(
-  spatialFacts: readonly BattleTargetSpatialFact[] | undefined,
+  hole: HeldItemSavingThrowHole,
+  { spatialFacts = [] }: SavingThrowFill,
   targetId: CombatantId,
 ): boolean {
-  return (
-    spatialFacts?.some(
-      (fact) =>
-        fact.kind === "unitFeatureVisibleTargetWithinRange" &&
-        fact.targetId === targetId &&
-        fact.sightFacts?.cover === "total",
-    ) === true
+  return featureTargetFacts(
+    spatialFacts,
+    hole.targetSpatialFactRequest,
+    targetId,
+  ).some(
+    (fact) =>
+      fact.kind === "unitFeatureVisibleTargetWithinRange" &&
+      fact.sightFacts?.cover === "total",
   );
 }
 

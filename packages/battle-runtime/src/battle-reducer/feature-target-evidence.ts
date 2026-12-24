@@ -44,7 +44,7 @@ export function featureTargetEvidenceIssue(input: {
 }
 
 /** The table's facts that answer the hole's request for this target. */
-function featureTargetFacts(
+export function featureTargetFacts(
   facts: readonly BattleTargetSpatialFact[],
   request: BattleUnitFeatureTargetSpatialFactRequest,
   targetId: CombatantId,

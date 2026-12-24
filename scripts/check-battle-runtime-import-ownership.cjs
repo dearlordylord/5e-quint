@@ -73,6 +73,7 @@ const MIXED_SURFACE_EXECUTION_SAFE_SYMBOLS = new Map([
       "DurationSchema",
       "HELD_ITEM_LAST_CHARGE_DESTRUCTION",
       "ItemChargeActivationIdSchema",
+      "itemChargePhaseHasOneEffect",
       "RangeSchema",
       "SharedChargePoolMagicItemMechanicsSchema",
       "SORCERER_METAMAGIC_EFFECT_KINDS",
@@ -1124,7 +1125,7 @@ function runSelfTests() {
       false,
     );
     assertSurfaceImportRequiresAdmission(
-      'import { HELD_ITEM_LAST_CHARGE_DESTRUCTION, ItemChargeActivationIdSchema, SharedChargePoolMagicItemMechanicsSchema, SpellcastingChargePoolMagicItemMechanicsSchema } from "@dnd/surface/surface/schema";\n',
+      'import { HELD_ITEM_LAST_CHARGE_DESTRUCTION, ItemChargeActivationIdSchema, itemChargePhaseHasOneEffect, SharedChargePoolMagicItemMechanicsSchema, SpellcastingChargePoolMagicItemMechanicsSchema } from "@dnd/surface/surface/schema";\n',
       false,
     );
     assertSurfaceImportRequiresAdmission(

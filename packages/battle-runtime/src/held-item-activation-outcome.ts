@@ -5,7 +5,10 @@ import {
   parsePositiveElapsedTimeTicks,
   type PositiveElapsedTimeTicks,
 } from "@dnd/shared-algebras/elapsed-time-algebra";
-import type { SharedChargePoolMagicItemMechanicsSchema } from "@dnd/surface/surface/schema";
+import {
+  itemChargePhaseHasOneEffect,
+  type SharedChargePoolMagicItemMechanicsSchema,
+} from "@dnd/surface/surface/schema";
 import { Match, Result } from "effect";
 
 type Phase =
@@ -37,12 +40,12 @@ export function heldItemActivationOutcome({
 }: {
   readonly phase: Phase;
 }): HeldItemActivationOutcome | undefined {
+  if (!itemChargePhaseHasOneEffect(phase)) return undefined;
   return Match.value(phase).pipe(
-    Match.when({ kind: "direct" }, ({ effects: [effect, ...others] }) =>
-      others.length === 0
-        ? { kind: "healing" as const, amount: effect.amount.expr }
-        : undefined,
-    ),
+    Match.when({ kind: "direct" }, ({ effects: [effect] }) => ({
+      kind: "healing" as const,
+      amount: effect.amount.expr,
+    })),
     Match.when({ kind: "save_gate" }, savingThrowOutcome),
     Match.exhaustive,
   );
