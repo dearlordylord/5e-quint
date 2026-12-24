@@ -79,8 +79,11 @@
   saving throws in battle, and nothing said so. Every question that asks for one
   now lists it, such as the save against a Grapple or Entangle and the check that
   ends either, and it cancels with Disadvantage as elsewhere. A Strength save
-  against a spell is refused if it is rolled without it. The `barbarian_rage`
-  record in the SRD unit catalog states the benefit.
+  whose question lists it is refused if it is rolled with one d20, as against a
+  spell or the Monk's Open Hand Technique. The `barbarian_rage` record in the SRD
+  unit catalog states the benefit.
+- A saving throw rolled in another mode than its question asks for is refused with
+  a message that says how to roll it. Before, the message was about a reroll.
 - Fixed: Spirit Guardians accepted an area of another kind, or a damage type it
   doesn't offer, and then refused every answer to its other question. Each is
   now refused as it is given, and the question stays open.

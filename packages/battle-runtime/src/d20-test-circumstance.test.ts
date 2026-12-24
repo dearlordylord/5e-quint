@@ -80,7 +80,7 @@ import {
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { requireActorAdmittedSpellActForTest } from "./spell-effect-fixture.test-support.ts";
 import { attackRollHasAdvantageSource } from "./battle-reducer/attack-roll.ts";
-import { D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE } from "./battle-reducer/d20-test-natural-one-reroll.ts";
+import { SAVING_THROW_ROLL_MODE_MESSAGES } from "./battle-reducer/saving-throw-outcome-check.ts";
 import { uniqueSavingThrowRollModeProjections } from "./battle-reducer/saving-throw-roll-mode-projections.ts";
 import {
   D20_TEST_KINDS,
@@ -1103,15 +1103,15 @@ describe("Table-authored per-test D20 circumstances", () => {
 
       expect(resolve([chosen, twoDice], [ruling]).tag).not.toBe("invalid");
       expect(resolve([chosen, save(undefined)]).tag).not.toBe("invalid");
-      const mismatch = {
+      const refused = (mode: "advantage" | "normal") => ({
         tag: "invalid",
-        message: D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE,
-      };
+        message: SAVING_THROW_ROLL_MODE_MESSAGES[mode],
+      });
       expect(resolve([chosen, save(undefined)], [ruling])).toMatchObject(
-        mismatch,
+        refused("advantage"),
       );
       // The ruling belongs to the resolution it was sent with.
-      expect(resolve([chosen, twoDice])).toMatchObject(mismatch);
+      expect(resolve([chosen, twoDice])).toMatchObject(refused("normal"));
     },
   );
 
@@ -1609,7 +1609,7 @@ describe("Table-authored per-test D20 circumstances", () => {
     );
     expect(endTurnWith([save], [])).toMatchObject({
       tag: "invalid",
-      message: D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE,
+      message: SAVING_THROW_ROLL_MODE_MESSAGES.normal,
     });
   });
 

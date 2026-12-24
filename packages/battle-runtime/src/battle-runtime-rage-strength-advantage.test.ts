@@ -4,6 +4,7 @@
 // RAW: .references/srd-5.2.1/classes.md, "Rage", Strength Advantage: "You have
 // Advantage on Strength checks and Strength saving throws." Duration: "The Rage
 // lasts until the end of your next turn".
+import { SAVING_THROW_ROLL_MODE_MESSAGES } from "./battle-reducer/saving-throw-outcome-check.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { DieRollResult } from "@dnd/shared/types";
 import { describe, expect, test } from "vitest";
@@ -154,9 +155,12 @@ describe("Rage: Advantage on Strength saving throws", () => {
         state: session.state,
         subject,
         fills: [savingThrowOutcomeFill(hole, [{ ...outcome, d20TestRoll }])],
-      }).tag;
-    expect(roll(rolledOnce)).toBe("invalid");
-    expect(roll(rolledWithAdvantage)).toBe("resolved");
+      });
+    expect(roll(rolledOnce)).toMatchObject({
+      tag: "invalid",
+      message: SAVING_THROW_ROLL_MODE_MESSAGES.advantage,
+    });
+    expect(roll(rolledWithAdvantage).tag).toBe("resolved");
   });
 
   test("a Grapple's Strength save has it, and its Dexterity save doesn't", () => {

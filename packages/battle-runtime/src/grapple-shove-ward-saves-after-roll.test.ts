@@ -25,7 +25,7 @@ import {
 } from "./battle-reducer/battle-codecs.ts";
 import { battleResubmittedFillKeepsAcceptedFill } from "./battle-reducer/battle-fill-equality.ts";
 import { FAILED_SAVING_THROW_SUCCESS_BEFORE_ROLL_DECISIONS_MESSAGE } from "./battle-reducer/d20-test-after-roll-decisions.ts";
-import { D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE } from "./battle-reducer/d20-test-natural-one-reroll.ts";
+import { SAVING_THROW_ROLL_MODE_MESSAGES } from "./battle-reducer/saving-throw-outcome-check.ts";
 import { D20_TEST_REROLL_ROLLER_REQUIRED_MESSAGE } from "./battle-reducer/d20-test-reroll-fills.ts";
 import { FAILED_SAVING_THROW_SUCCESS_UNAVAILABLE_MESSAGE } from "./battle-reducer/failed-saving-throw-success.ts";
 import { SAVING_THROW_ROLL_REQUIRED_MESSAGE } from "./battle-reducer/saving-throw-outcome-check.ts";
@@ -453,7 +453,7 @@ describe("the outcome of a Grapple or Shove save", () => {
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE,
+      message: SAVING_THROW_ROLL_MODE_MESSAGES.normal,
     });
   });
 
@@ -832,7 +832,7 @@ describe("a failed save against Sanctuary", () => {
       attack(resistant, wardFill({ succeeded: true, d20TestRoll: single(18) })),
     ).toMatchObject({
       tag: "invalid",
-      message: D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE,
+      message: SAVING_THROW_ROLL_MODE_MESSAGES.advantage,
     });
   });
 
