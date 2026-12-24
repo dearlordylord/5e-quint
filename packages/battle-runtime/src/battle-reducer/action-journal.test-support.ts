@@ -26,3 +26,14 @@ export function withFirstJournalRun<
     }),
   };
 }
+
+/** A report about an area, with the first run of its command. */
+export function firstRunOfReport<
+  Resolution extends Parameters<typeof withFirstJournalRun>[0],
+  Report,
+>(
+  report: (resolution: Resolution) => Report,
+  resolution: Resolution,
+): [Report, ActionJournalRun] {
+  return [report(resolution), withFirstJournalRun(resolution).journalRun];
+}

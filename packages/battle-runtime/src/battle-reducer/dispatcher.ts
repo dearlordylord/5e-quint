@@ -1055,12 +1055,6 @@ function interruptConsumerRouteOptions(
   return handledInterruptRouteOption;
 }
 
-function handledSaveFailedOccurrenceForRoute(
-  occurrence: ReturnType<typeof handledInterruptOccurrenceForRoute>,
-) {
-  return occurrence?.trigger === "saveFailed" ? occurrence : undefined;
-}
-
 function battleSubjectInterruptRouteProjection(
   options: BattleInterruptRouteOptions,
 ) {
@@ -1074,9 +1068,6 @@ function battleSubjectInterruptRouteProjection(
     "handledInterruptTrigger",
     handledInterruptTrigger,
   );
-  const handledSaveFailedOccurrence = handledSaveFailedOccurrenceForRoute(
-    handledInterruptOccurrence,
-  );
   return {
     handledInterruptOccurrence,
     handledInterruptTrigger,
@@ -1085,10 +1076,6 @@ function battleSubjectInterruptRouteProjection(
       options,
       handledInterruptOccurrence,
       handledInterruptRouteOption,
-    ),
-    persistentSpatialReplayRouteOption: optionalProperty(
-      "handledSaveFailedOccurrence",
-      handledSaveFailedOccurrence,
     ),
   };
 }
@@ -1545,7 +1532,6 @@ function resolveBattleSubjectAfterD20TestRerolls(
     handledInterruptTrigger,
     handledInterruptRouteOption,
     interruptConsumerOptions,
-    persistentSpatialReplayRouteOption,
   } = route;
   const pendingInterruptResult = resolvePendingInterruptSubject({
     input,
@@ -1747,7 +1733,6 @@ function resolveBattleSubjectAfterD20TestRerolls(
       return resolvePersistentSpatialSpellProcedureCommand({
         ...input,
         subject,
-        ...persistentSpatialReplayRouteOption,
       });
     }
     if (subject.tag === "runtimeCommand") {

@@ -1,3 +1,4 @@
+import { firstRunOfReport } from "./battle-reducer/action-journal.test-support.ts";
 import { testMovementPath } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
@@ -448,7 +449,7 @@ describe("L19E deterministic Insect Plague area-hazard admission", () => {
     const stateWithoutTarget = { ...cast, combatants: combatantsWithoutTarget };
     expect(
       resolvePersistentAreaReport(
-        stationaryPersistentAreaReport({
+      ...firstRunOfReport(stationaryPersistentAreaReport, {
           state: stateWithoutTarget,
           subject: appearanceAct.subject,
           fills: [],
@@ -503,7 +504,7 @@ describe("L19E deterministic Insect Plague area-hazard admission", () => {
       "entersArea",
     );
     const duplicate = resolvePersistentAreaReport(
-      stationaryPersistentAreaReport({
+      ...firstRunOfReport(stationaryPersistentAreaReport, {
         state: appeared.state,
         subject: entryAct.subject,
         fills: [],

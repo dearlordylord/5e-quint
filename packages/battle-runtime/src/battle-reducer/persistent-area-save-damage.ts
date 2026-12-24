@@ -48,7 +48,6 @@ import type {
   BattleFill,
   BattleOrdinaryHole,
   BattleOrdinaryNeedsHolesResult,
-  BattleHandledInterruptOccurrence,
   BattleHoleId,
   BattleStationaryPersistentAreaSaveDamageRollHole,
   BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole,
@@ -291,16 +290,15 @@ type PersistentAreaResolvedHoleIds = {
   readonly damageRepeatSaves: readonly BattleHoleId[];
 };
 
-type PersistentAreaResolutionContext =
-  | { readonly kind: "standalone" }
-  | {
-      /** The area moves into a space at the start of its caster's turn. */
-      readonly kind: "startOfTurn";
-      readonly run: ActionJournalRun;
-      readonly entry: BattleTurnStartEntry;
-      readonly sourceTurn: BattleTurnSource;
-      readonly occurrence: BattleTurnBoundaryStartTurnOccurrence;
-    };
+type PersistentAreaResolutionContext = {
+  readonly run: ActionJournalRun;
+  /** Set when the area moves into a space at the start of its caster's turn. */
+  readonly startOfTurn?: {
+    readonly entry: BattleTurnStartEntry;
+    readonly sourceTurn: BattleTurnSource;
+    readonly occurrence: BattleTurnBoundaryStartTurnOccurrence;
+  };
+};
 
 type PersistentAreaSaveDamageStep =
   | {
@@ -336,10 +334,6 @@ type StationaryPersistentAreaResolutionInput = BattleResolutionInput & {
       readonly areaMembershipTrigger: BattleStationaryPersistentAreaMembershipTrigger;
     }
   >;
-  readonly handledSaveFailedOccurrence?: Extract<
-    BattleHandledInterruptOccurrence,
-    { readonly trigger: "saveFailed" }
-  >;
 };
 
 type TranslatingPersistentAreaResolutionInput = BattleResolutionInput & {
@@ -350,10 +344,6 @@ type TranslatingPersistentAreaResolutionInput = BattleResolutionInput & {
       readonly command: "persistentAreaSaveDamageSave";
       readonly areaMembershipTrigger: BattleTranslatingPersistentAreaMembershipTrigger;
     }
-  >;
-  readonly handledSaveFailedOccurrence?: Extract<
-    BattleHandledInterruptOccurrence,
-    { readonly trigger: "saveFailed" }
   >;
 };
 
@@ -379,10 +369,6 @@ type SpatialManifestationPersistentAreaResolutionInput =
         readonly command: "persistentAreaSaveDamageSave";
         readonly areaMembershipTrigger: BattleEnemyPersistentAreaMembershipTrigger;
       }
-    >;
-    readonly handledSaveFailedOccurrence?: Extract<
-      BattleHandledInterruptOccurrence,
-      { readonly trigger: "saveFailed" }
     >;
   };
 
@@ -554,6 +540,7 @@ export type PersistentAreaReport = PersistentAreaSaveDamageProcedureCandidate;
 
 export function resolvePersistentAreaReport(
   report: PersistentAreaReport,
+  run: ActionJournalRun,
 ): BattleResolutionResult {
   const { resolution } = report;
   const allowedFillIssue = persistentAreaAllowedFillIssue(
@@ -569,7 +556,7 @@ export function resolvePersistentAreaReport(
   }
   return (
     persistentAreaReportFirstFillIssue(report) ??
-    resolveParsedPersistentAreaSaveDamage(parsed.procedure)
+    resolveParsedPersistentAreaSaveDamage(parsed.procedure, run)
   );
 }
 
@@ -605,7 +592,7 @@ export function persistentAreaReportHole(
   if (parsed.tag === "refused") return null;
   const { saveHole, damageHole } = persistentAreaProcedureHoles(
     parsed.procedure,
-    { kind: "standalone" },
+    undefined,
   );
   return persistentAreaDamageWithoutSaveTrigger(parsed.procedure) === undefined
     ? saveHole
@@ -776,7 +763,7 @@ export function resolveTranslatingPersistentAreaMovementSaveDamageSequence(input
     }
     const step = resolvePersistentAreaSaveDamageStep({
       procedure: moving.procedure,
-      context: { kind: "startOfTurn", run, ...boundary },
+      context: { run, startOfTurn: boundary },
     });
     if (step.tag === "result") return step;
     run.moveTo(step.state);
@@ -1178,10 +1165,12 @@ function isParsedPersistentAreaSaveDamageProcedure(
 
 function resolveParsedPersistentAreaSaveDamage(
   procedure: ParsedPersistentAreaSaveDamageProcedure,
+  run: ActionJournalRun,
 ): BattleResolutionResult {
+  run.moveTo(procedure.resolution.state);
   const step = resolvePersistentAreaSaveDamageStep({
     procedure,
-    context: { kind: "standalone" },
+    context: { run },
   });
   return Match.value(step).pipe(
     Match.when({ tag: "result" }, ({ result }) => result),
@@ -1243,8 +1232,6 @@ function resolvePersistentAreaAfterSave({
   readonly saveOutcome: BattleSavingThrowOutcome;
 }): PersistentAreaSaveDamageStep {
   if (procedure === null) {
-    if (context.kind === "standalone")
-      throw new Error("A report's own replay reads its area again.");
     return {
       tag: "resolved",
       state: context.run.battle,
@@ -1279,21 +1266,26 @@ function resolvePersistentAreaAfterSave({
 /** The area and the creature read again from the battle the Reactions left. */
 function persistentAreaProcedureAfterReactions(
   procedure: ParsedPersistentAreaSaveDamageProcedure,
-  context: PersistentAreaResolutionContext,
+  { run }: PersistentAreaResolutionContext,
 ): ParsedPersistentAreaSaveDamageProcedure | null {
-  if (
-    context.kind === "standalone" ||
-    procedure.kind !== "translatingPersistentArea"
-  )
-    return procedure;
-  const { effect } = procedure.locatedEffect;
-  const { subject, fills } = procedure.resolution;
-  const again = movingPersistentAreaProcedure(
-    context.run.battle,
-    { effect, subject },
-    fills,
+  const state = run.battle;
+  const again = parsePersistentAreaSaveDamageProcedure(
+    Match.value(procedure).pipe(
+      Match.discriminatorsExhaustive("kind")({
+        stationaryPersistentArea: ({ resolution }) =>
+          stationaryPersistentAreaReport({ ...resolution, state }),
+        translatingPersistentArea: ({ resolution }) =>
+          translatingPersistentAreaReport({ ...resolution, state }),
+        originAttachedPersistentArea: ({ resolution }) =>
+          originAttachedPersistentAreaReport({ ...resolution, state }),
+        casterMoveRepositionPersistentArea: ({ resolution }) =>
+          casterMovedPersistentAreaReport({ ...resolution, state }),
+        spatialManifestationPersistentArea: ({ resolution }) =>
+          spatialManifestationReport({ ...resolution, state }),
+      }),
+    ),
   );
-  return again?.tag === "parsed" ? again.procedure : null;
+  return again.tag === "refused" ? null : again.procedure;
 }
 
 type PersistentAreaSaved<
@@ -1595,37 +1587,19 @@ function persistentAreaSaveFailedReactions(
     resolution,
     locatedEffect: { effect },
   }: ParsedPersistentAreaSaveDamageProcedure,
-  context: PersistentAreaResolutionContext,
+  { run }: PersistentAreaResolutionContext,
 ): BattleResolutionResult | null {
-  const failedSave = {
-    trigger: "saveFailed" as const,
-    targetId: resolution.subject.actorId,
-    sourceProcedureRef: effect.sourceProcedureRef,
-  };
-  if (context.kind === "startOfTurn") {
-    return context.run.reactionsTo((battle, continuation) =>
-      maybeOpenInterruptWindow(
-        battle,
-        { ...failedSave, continuation },
-        undefined,
-      ),
-    );
-  }
-  const handled = resolution.handledSaveFailedOccurrence;
-  return maybeOpenInterruptWindow(
-    resolution.state,
-    {
-      ...failedSave,
-      continuation: {
-        kind: "replay",
-        subject: resolution.subject,
-        fills: resolution.fills,
+  return run.reactionsTo((battle, continuation) =>
+    maybeOpenInterruptWindow(
+      battle,
+      {
+        trigger: "saveFailed",
+        targetId: resolution.subject.actorId,
+        sourceProcedureRef: effect.sourceProcedureRef,
+        continuation,
       },
-    },
-    handled?.targetId === failedSave.targetId &&
-      handled.sourceProcedureRef === failedSave.sourceProcedureRef
-      ? "saveFailed"
-      : undefined,
+      undefined,
+    ),
   );
 }
 
@@ -2007,16 +1981,15 @@ function persistentAreaNeedsHolesResult<
   subject: Subject,
   holes: Holes,
 ): BattleOrdinaryNeedsHolesResult<Holes, Subject> {
-  if (context.kind === "standalone") {
+  const { startOfTurn } = context;
+  if (startOfTurn === undefined) {
     return needsHolesResult(state, subject, holes);
   }
   return turnBoundaryNeedsHolesResult({
     kind: "incomingStartTurnOccurrence",
     state,
     subject,
-    entry: context.entry,
-    sourceTurn: context.sourceTurn,
-    occurrence: context.occurrence,
+    ...startOfTurn,
     holes,
   });
 }
@@ -2024,14 +1997,14 @@ function persistentAreaNeedsHolesResult<
 function persistentAreaContextOwnsAllFills(
   context: PersistentAreaResolutionContext,
 ): boolean {
-  return context.kind === "standalone";
+  return context.startOfTurn === undefined;
 }
 
 const byPersistentAreaProcedureKind = Match.discriminator("kind");
 
 function persistentAreaProcedureHoles(
   procedure: ParsedPersistentAreaSaveDamageProcedure,
-  context: PersistentAreaResolutionContext,
+  context: PersistentAreaResolutionContext | undefined,
 ): PersistentAreaProcedureHoles {
   if (procedure.kind !== "spatialManifestationPersistentArea") {
     return {
@@ -2061,7 +2034,7 @@ function persistentAreaProcedureHoles(
 
 function rolledPersistentAreaProcedureHoles(
   procedure: RolledPersistentAreaSaveDamageProcedure,
-  context: PersistentAreaResolutionContext,
+  context: PersistentAreaResolutionContext | undefined,
 ): RolledPersistentAreaHoles {
   return Match.value(procedure).pipe(
     byPersistentAreaProcedureKind(
@@ -2089,14 +2062,14 @@ function rolledPersistentAreaProcedureHoles(
           translatingPersistentArea.resolution.subject.actorId,
           translatingPersistentArea.locatedEffect.effect,
           translatingPersistentArea.trigger,
-          context.kind === "startOfTurn" ? context.sourceTurn : undefined,
+          context?.startOfTurn?.sourceTurn,
         ),
         damageHole: translatingPersistentAreaSaveDamageDamageRollHole(
           translatingPersistentArea.resolution.state,
           translatingPersistentArea.resolution.subject.actorId,
           translatingPersistentArea.locatedEffect.effect,
           translatingPersistentArea.trigger,
-          context.kind === "startOfTurn" ? context.sourceTurn : undefined,
+          context?.startOfTurn?.sourceTurn,
         ),
       }),
     ),
@@ -2902,8 +2875,8 @@ function persistentAreaConcentrationSavingThrowHole(
   context: PersistentAreaResolutionContext,
   { locatedEffect, target }: ParsedPersistentAreaSaveDamageProcedure,
 ): BattleConcentrationSavingThrowHole {
-  if (context.kind === "standalone") return base;
-  const { sourceTurn } = context;
+  if (context.startOfTurn === undefined) return base;
+  const { sourceTurn } = context.startOfTurn;
   const key = `battle:translatingPersistentArea-movement-concentration:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${locatedEffect.effect.effectRef}:${target.combatantId}:${base.combatantId}`;
   return {
     ...base,

@@ -1,3 +1,4 @@
+import { firstRunOfReport } from "./battle-reducer/action-journal.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection L19E-03-CLOUDKILL-AREA-HAZARD cloudkill
@@ -358,7 +359,7 @@ describe("L19E deterministic Cloudkill area-hazard admission", () => {
       "entersArea",
     );
     const duplicate = resolvePersistentAreaReport(
-      translatingPersistentAreaReport({
+      ...firstRunOfReport(translatingPersistentAreaReport, {
         state: appeared.state,
         subject: entryAct.subject,
         fills: [],
@@ -456,7 +457,7 @@ describe("L19E deterministic Cloudkill area-hazard admission", () => {
 
     expect(
       resolvePersistentAreaReport(
-        translatingPersistentAreaReport({
+      ...firstRunOfReport(translatingPersistentAreaReport, {
           state: stateWithoutTarget,
           subject: saveAct.subject,
           fills: [],

@@ -1,3 +1,4 @@
+import { firstRunOfReport } from "./action-journal.test-support.ts";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { describe, expect, test } from "vitest";
 
@@ -101,7 +102,7 @@ describe("persistent-area save/damage protocol", () => {
   test("rejects an unsupported stationary-area fill before stale-effect parsing", () => {
     const state = persistentAreaBattle();
     const result = resolvePersistentAreaReport(
-      stationaryPersistentAreaReport({
+      ...firstRunOfReport(stationaryPersistentAreaReport, {
         state,
         subject: {
           tag: "runtimeCommand",
@@ -126,7 +127,7 @@ describe("persistent-area save/damage protocol", () => {
   test("rejects an unsupported translating-area fill before stale-effect parsing", () => {
     const state = persistentAreaBattle();
     const result = resolvePersistentAreaReport(
-      translatingPersistentAreaReport({
+      ...firstRunOfReport(translatingPersistentAreaReport, {
         state,
         subject: {
           tag: "runtimeCommand",

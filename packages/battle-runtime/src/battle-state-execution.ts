@@ -1289,6 +1289,7 @@ export const BATTLE_JOURNALED_TURN_COMMANDS = [
   "directionalPersistentAreaSave",
   "movableZoneSave",
   "movableZoneRam",
+  "persistentAreaSaveDamageSave",
 ] as const;
 
 export type BattleJournaledTurnSubject = Extract<

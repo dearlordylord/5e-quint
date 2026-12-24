@@ -40,7 +40,6 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleFill,
-  BattleHandledInterruptOccurrence,
   BattleCollisionRepositionPersistentAreaSaveDamageRollHole,
   BattlePersistentAreaSaveDamageRamMovementHole,
   BattleCollisionRepositionPersistentAreaSaveDamageTrigger,
@@ -186,14 +185,6 @@ type PersistentSpatialRun = {
   readonly reactionsOver?: true;
 };
 
-/** A report's own replay after a window: the failed save it has handled. */
-type PersistentAreaReportReplayRoute = {
-  readonly handledSaveFailedOccurrence?: Extract<
-    BattleHandledInterruptOccurrence,
-    { readonly trigger: "saveFailed" }
-  >;
-};
-
 type PersistentSpatialSpellProcedureSubject = Extract<
   BattleSubject,
   {
@@ -229,7 +220,8 @@ export type PersistentSpatialSaveFailedReplaySubject = Extract<
       | "persistentAreaSaveCompositeSave"
       | "directionalPersistentAreaSave"
       | "movableZoneSave"
-      | "movableZoneRam";
+      | "movableZoneRam"
+      | "persistentAreaSaveDamageSave";
   }
 >;
 
@@ -245,6 +237,8 @@ function persistentSpatialReplayEffectRef(
       directionalPersistentAreaSave: ({ effectRef }) => effectRef,
       movableZoneSave: ({ effectRef }) => effectRef,
       movableZoneRam: ({ effectRef }) => effectRef,
+      persistentAreaSaveDamageSave: ({ areaMembershipTrigger }) =>
+        areaMembershipTrigger.effectRef,
     }),
   );
 }
@@ -397,6 +391,8 @@ export function resolveJournaledPersistentSpatialCommand(
           : resolveMovablePersistentAreaSaveCommand({ ...input, subject }),
       movableZoneRam: (subject) =>
         resolveRamMovablePersistentAreaRamCommand({ ...input, subject }),
+      persistentAreaSaveDamageSave: (subject) =>
+        resolvePersistentAreaSaveDamageCommand({ ...input, subject }),
     }),
   );
 }
@@ -407,13 +403,10 @@ export function resolvePersistentSpatialSpellProcedureCommand(
       PersistentSpatialSpellProcedureSubject,
       PersistentSpatialSaveFailedReplaySubject
     >
-  > &
-    PersistentAreaReportReplayRoute,
+  >,
 ): BattleResolutionResult {
   return Match.value(input.subject).pipe(
     Match.discriminatorsExhaustive("command")({
-      persistentAreaSaveDamageSave: (subject) =>
-        resolvePersistentAreaSaveDamageCommand({ ...input, subject }),
       endPersistentAreaSaveConditionEscapeForDeparture: (subject) =>
         resolvePersistentAreaSaveConditionEscapeRestrainedNoLongerInAreaCommand(
           { ...input, subject },
@@ -1161,7 +1154,7 @@ function persistentAreaSaveDamageLifecycleFor(
 function resolvePersistentAreaSaveDamageCommand(
   input: BattleResolutionInput & {
     readonly subject: PersistentAreaSaveDamageSubject;
-  } & PersistentAreaReportReplayRoute,
+  } & PersistentSpatialRun,
 ): BattleResolutionResult {
   const lifecycle = persistentAreaSaveDamageLifecycleFor(
     input.state,
@@ -1180,6 +1173,7 @@ function resolvePersistentAreaSaveDamageCommand(
             ...input,
             subject: { ...subject, areaMembershipTrigger },
           }),
+          input.journalRun,
         )
       : staleSubject(
           "Caster sight facts apply only to an Emanation whose save targets the caster must see.",
@@ -1197,6 +1191,7 @@ function resolvePersistentAreaSaveDamageCommand(
         ...input,
         subject: { ...input.subject, areaMembershipTrigger },
       }),
+      input.journalRun,
     );
   type MovingAreaTrigger = Exclude<
     BattleTranslatingPersistentAreaSaveDamageMembershipTrigger,
@@ -1210,6 +1205,7 @@ function resolvePersistentAreaSaveDamageCommand(
         ...input,
         subject: { ...input.subject, areaMembershipTrigger },
       }),
+      input.journalRun,
     );
   const casterMoveReposition = (
     areaMembershipTrigger: MovingAreaTrigger,
@@ -1219,6 +1215,7 @@ function resolvePersistentAreaSaveDamageCommand(
         ...input,
         subject: { ...input.subject, areaMembershipTrigger },
       }),
+      input.journalRun,
     );
 
   const spatialManifestation = (
@@ -1230,6 +1227,7 @@ function resolvePersistentAreaSaveDamageCommand(
         ...input,
         subject: { ...subject, areaMembershipTrigger },
       }),
+      input.journalRun,
     );
   };
 
