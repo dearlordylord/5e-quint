@@ -8,9 +8,15 @@
 // successful save."
 import { describe, expect, test } from "vitest";
 
+import {
+  magicSuppressionEmanationEffectTemplateForTest,
+  magicSuppressionEmanationMembershipForTest,
+} from "./antimagic-field.test-support.ts";
+import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import type { BattleFill } from "./battle-state-execution.ts";
 import {
   battleResolutionHolesForTest,
+  battleStateWithAllocatedEffectForTest,
   damageRollFillWithGroups,
   fighterId,
   requireHole,
@@ -24,7 +30,7 @@ import {
 } from "./battle-runtime.test-support.ts";
 import { spellSaveProtectedCreaturesHoleId } from "./battle-reducer/spell-save-protected-creatures.ts";
 import { characterUnitProcedureBindings } from "./character-execution-admission.ts";
-import type { CombatantId } from "./identity.ts";
+import { battleAreaId, combatantId, type CombatantId } from "./identity.ts";
 import {
   castAct,
   evokerBattle,
@@ -175,20 +181,14 @@ describe("Sculpt Spells runtime", () => {
     {
       name: "more creatures than 1 plus the spell's level",
       protectedIds: [fighterId, skeletonId, secondSkeletonId],
-      message:
-        "Protected creatures must number at most 1 plus the spell's level.",
     },
+    { name: "a repeated creature", protectedIds: [fighterId, fighterId] },
+    { name: "the caster", protectedIds: [wizardId] },
     {
-      name: "a repeated creature",
-      protectedIds: [fighterId, fighterId],
-      message: "Protected creatures must not repeat.",
+      name: "a creature that isn't in the battle",
+      protectedIds: [combatantId("ogre one")],
     },
-    {
-      name: "the caster",
-      protectedIds: [wizardId],
-      message: "Protected creatures must be creatures other than the caster.",
-    },
-  ])("rejects $name", ({ protectedIds, message }) => {
+  ])("rejects $name", ({ protectedIds }) => {
     const session = evokerBattle();
     const act = castAct(session, "burning_hands", 1);
     const result = resolveBattleSubject({
@@ -201,29 +201,85 @@ describe("Sculpt Spells runtime", () => {
         ),
       ],
     });
-    expect(result).toMatchObject({ tag: "invalid", message });
+    expect(result).toMatchObject({
+      tag: "invalid",
+      message: `Choose 0 to 2 different creatures from: ${fighterId}, ${skeletonId}, ${secondSkeletonId}.`,
+    });
   });
 
-  test.each([
-    {
-      name: "a creature the spell doesn't affect",
+  test("an ally in an Antimagic Field isn't offered, and choosing it is refused", () => {
+    const open = evokerBattle();
+    const session = battleRuntimeSessionForTest({
+      ...open,
+      state: battleStateWithAllocatedEffectForTest({
+        state: open.state,
+        ownerId: fighterId,
+        effect: magicSuppressionEmanationEffectTemplateForTest({
+          areaId: battleAreaId("field"),
+          aura: magicSuppressionEmanationMembershipForTest({
+            sourceCombatantId: fighterId,
+            originIncluded: true,
+            nonOriginCombatantIds: [],
+          }),
+        }),
+      }),
+    });
+    const act = castAct(session, "burning_hands", 1);
+    const hole = protectedCreaturesHole(act.initialHoles);
+    expect(hole.choices).toEqual([skeletonId, secondSkeletonId]);
+    expect(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [protectedCreaturesFill(hole, [fighterId])],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: `Choose 0 to 2 different creatures from: ${skeletonId}, ${secondSkeletonId}.`,
+    });
+  });
+
+  // ASSUMPTIONS.md A164.
+  test("a protected creature the spell turns out not to affect leaves the cast to finish", () => {
+    const session = evokerBattle();
+    const { act, protection, save, awaitingDamage } = resolveBurningHands({
+      session,
+      slotLevel: 1,
+      protectedIds: [fighterId],
       outcomes: [{ targetId: skeletonId, succeeded: false, naturalD20: 2 }],
-      message:
-        "Protected creatures must be creatures the spell affects that succeed on the saving throw without rolling.",
-    },
-    {
-      name: "a creature that rolls its save",
-      outcomes: [{ targetId: fighterId, succeeded: true, naturalD20: 15 }],
-      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
-    },
-  ])("rejects protecting $name", ({ outcomes, message }) => {
+    });
+    const resolved = requireResolved(
+      resolveBattleSubject({
+        state: session.state,
+        subject: act.subject,
+        fills: [
+          protection,
+          save,
+          damageRollFillWithGroups(requireHole(awaitingDamage, "rolledDice"), [
+            [4, 3, 2],
+          ]),
+        ],
+      }),
+    );
+    expect(hpOf(resolved.state, fighterId)).toBe(
+      hpOf(session.state, fighterId),
+    );
+    expect(hpOf(resolved.state, skeletonId)).toBe(
+      (hpOf(session.state, skeletonId) ?? 0) - 9,
+    );
+  });
+
+  test("a protected creature that rolls its save is refused", () => {
     const { awaitingDamage } = resolveBurningHands({
       session: evokerBattle(),
       slotLevel: 1,
       protectedIds: [fighterId],
-      outcomes,
+      outcomes: [{ targetId: fighterId, succeeded: true, naturalD20: 15 }],
     });
-    expect(awaitingDamage).toMatchObject({ tag: "invalid", message });
+    expect(awaitingDamage).toMatchObject({
+      tag: "invalid",
+      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
+    });
   });
 
   test("a spell of another school asks for no protected creatures and rejects them", () => {

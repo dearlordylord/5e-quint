@@ -19,11 +19,13 @@
   `savingThrowOutcome`: the creatures to protect, up to 1 plus the level the
   spell is cast at. A client has to answer it, with empty `targetIds` to protect
   none; a save outcome sent alone brings the question back. The hole's
-  `minTargets` is `0`, which was always `1` before. A protected creature must be
-  in the save outcome, succeeds with `withoutRoll: true`, and takes no damage
-  where a success halves it. Wall of Fire, Wind Wall, Moonbeam, a lasting spell's
-  later saves and a spell with a single target don't offer the choice yet, and a
-  spell a glyph releases has none (ASSUMPTIONS A164).
+  `minTargets` is `0`, which was always `1` before. A choice outside the hole's
+  `choices`, a repeated one or too many are refused, and the question stays
+  open. A protected creature the spell affects succeeds with `withoutRoll:
+true`, and takes no damage where a success halves it; one the save outcome
+  doesn't name changes nothing. Wall of Fire, Wind Wall, Moonbeam, a lasting
+  spell's later saves and a spell with a single target don't offer the choice
+  yet, and a spell a glyph releases has none (ASSUMPTIONS A164).
 - A Monk of level 6 or higher has Empowered Strikes: each Unarmed Strike deals
   Force damage or its normal damage type. Discovery offers one act for each type
   on the Attack action, the Martial Arts Bonus Action and Flurry of Blows, and
