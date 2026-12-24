@@ -3308,3 +3308,19 @@ caster attack itself.
 
 [Leap](packages/battle-runtime/src/battle-reducer/spells-resolve-chained.ts) ·
 [Rule](packages/battle-runtime/battle-runtime-chained-spell-attack.qnt).
+
+## A168: A ray aimed at a familiar that is gone is lost
+
+**Assumption:** The caster of Scorching Ray or Eldritch Blast names the target of
+every ray or beam before the first attack roll. When an earlier one drops a
+familiar to 0 Hit Points, it disappears, and the later ones aimed at it are lost
+without a roll. Another creature stays where it is at 0 Hit Points, so the later
+ones are still rolled against it.
+
+**Rules basis / gap:** `.references/srd-5.2.1/spells.md:4720`, "Scorching Ray":
+"You can hurl them at one target within range or at several." "Eldritch Blast"
+says the same of its beams. Neither says whether the targets are chosen together
+or one after another. "Find Familiar": "When the familiar drops to 0 Hit Points,
+it disappears."
+
+[Rays](packages/battle-runtime/src/battle-reducer/spells-resolve-attack-sequence.ts).

@@ -40,6 +40,10 @@
   with the new `noLeapTargetRequest`: the table copies that fact, and the spell
   ends with the damage it dealt. It isn't asked when every creature was hit. A
   leap can also go to a creature that is out of the spell's own range.
+- Fixed: Scorching Ray and Eldritch Blast took a target out of range or behind
+  Total Cover for a ray, and then refused every roll. The target is now refused
+  as it is named, and its question stays open. A ray aimed at a familiar that an
+  earlier ray dropped is lost, and the spell goes on; that damage was refused.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.
