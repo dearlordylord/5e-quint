@@ -237,6 +237,12 @@ const StableRecoveryFillArgsSchema = Schema.Struct({
   ),
 });
 
+const FiendishResilienceDamageTypeArgsSchema = Schema.optionalKey(
+  Schema.Literals(DAMAGE_TYPES).annotate({
+    description:
+      "The damage type, other than Force, that Fiendish Resilience resists from this rest on. Required when the character has the feature and no type yet; without it the current type stays.",
+  }),
+);
 const CompleteShortRestOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("completeShortRest"),
   preparedSpellReplacement: Schema.optionalKey(
@@ -247,9 +253,7 @@ const CompleteShortRestOperationArgsSchema = Schema.Struct({
     }),
   ),
   restedTicks: NonNegativeIntegerSchema,
-  fiendishResilienceDamageType: Schema.optionalKey(
-    Schema.Literals(DAMAGE_TYPES),
-  ),
+  fiendishResilienceDamageType: FiendishResilienceDamageTypeArgsSchema,
   ...RestRecoveryArgsFields,
 });
 const InterruptShortRestOperationArgsSchema = Schema.Struct({
@@ -282,9 +286,7 @@ const LongRestCompletionChoiceFields = {
   druidCircleLandChoice: Schema.optionalKey(
     Schema.Literals(DRUID_CIRCLE_LAND_CHOICES),
   ),
-  fiendishResilienceDamageType: Schema.optionalKey(
-    Schema.Literals(DAMAGE_TYPES),
-  ),
+  fiendishResilienceDamageType: FiendishResilienceDamageTypeArgsSchema,
 } as const;
 const LongRestCompletionArgsFields = {
   restedTicks: NonNegativeIntegerSchema,

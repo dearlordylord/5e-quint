@@ -24,6 +24,7 @@ import {
 } from "@dnd/shared-algebras/worn-item-algebra";
 import {
   DRUID_CIRCLE_LAND_HOLE_ID,
+  fiendishResilienceDamageTypeOptions,
   restChoiceResistance,
   type ClassSpellSchoolSpellFilter,
   type DamageType,
@@ -67,13 +68,6 @@ const EMPOWERED_EVOCATION_UNIT_ID = authoredUnitId(
   "wizard_empowered_evocation",
 );
 const AURA_OF_COURAGE_CONDITION_IMMUNITIES = ["frightened"] as const;
-const FIENDISH_RESILIENCE_DAMAGE_TYPES: readonly Exclude<
-  DamageType,
-  "force"
->[] = DAMAGE_TYPES.filter(
-  (damageType): damageType is Exclude<DamageType, "force"> =>
-    damageType !== "force",
-);
 export function fiendishResilienceFromInput(
   input: Pick<
     CharacterSheetInput<SheetBuildHistory>,
@@ -97,7 +91,10 @@ export function fiendishResilienceFromInput(
       "Fiendish Resilience selection requires the Fiendish Resilience feature.",
     );
   }
-  return fiendishResilienceSelection(input.fiendishResilience.damageType);
+  return fiendishResilienceSelection(
+    featureOwned.success,
+    input.fiendishResilience.damageType,
+  );
 }
 
 /**
@@ -107,14 +104,13 @@ export function fiendishResilienceFromInput(
 export function fiendishResilienceDamageTypeChoicesForBuild(input: {
   readonly build: Pick<CharacterBuild, "progression" | "features">;
   readonly unitLibrary: UnitCatalog;
-}): Result.Result<
-  typeof FIENDISH_RESILIENCE_DAMAGE_TYPES | undefined,
-  CharacterSheetIssue
-> {
+}): Result.Result<readonly DamageType[] | undefined, CharacterSheetIssue> {
   return Result.map(
     ownedClassFeature(input, FIENDISH_RESILIENCE_UNIT_ID),
     (feature) =>
-      feature === undefined ? undefined : FIENDISH_RESILIENCE_DAMAGE_TYPES,
+      feature === undefined
+        ? undefined
+        : fiendishResilienceDamageTypes(feature),
   );
 }
 
@@ -552,33 +548,40 @@ function fiendishResilienceAfterRestSelection(input: {
   );
   /* v8 ignore next -- @preserve -- Malformed build/catalog correlation: retained Fiendish Resilience must resolve from its admitted feature Unit. */
   if (Result.isFailure(featureOwned)) return Result.fail(featureOwned.failure);
-  /* v8 ignore start -- @preserve -- Supplying a rest reselection without the retained Fiendish Resilience feature is a malformed rest request. */
-  if (
-    featureOwned.success === undefined &&
-    input.selectedDamageType !== undefined
-  ) {
-    return characterSheetIssue(
-      "Fiendish Resilience selection requires the Fiendish Resilience feature.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
+  const feature = featureOwned.success;
   if (input.selectedDamageType === undefined) {
-    return featureOwned.success !== undefined &&
-      input.sheet.fiendishResilience === undefined
+    return feature !== undefined && input.sheet.fiendishResilience === undefined
       ? characterSheetIssue(
           "Fiendish Resilience requires a damage type when its first rest ends.",
         )
       : Result.succeed(input.sheet.fiendishResilience);
   }
-  return fiendishResilienceSelection(input.selectedDamageType);
+  /* v8 ignore start -- @preserve -- Supplying a rest reselection without the retained Fiendish Resilience feature is a malformed rest request. */
+  if (feature === undefined) {
+    return characterSheetIssue(
+      "Fiendish Resilience selection requires the Fiendish Resilience feature.",
+    );
+  }
+  /* v8 ignore stop -- @preserve */
+  return fiendishResilienceSelection(feature, input.selectedDamageType);
+}
+
+function fiendishResilienceDamageTypes({
+  mechanics,
+}: CharacterSheetClassFeatureFacts): readonly DamageType[] {
+  const grants = mechanics.family === "passive" ? mechanics.grants : [];
+  return grants.flatMap((grant) =>
+    grant.kind === "grant_resistance"
+      ? (fiendishResilienceDamageTypeOptions(grant.damageType) ?? [])
+      : [],
+  );
 }
 
 function fiendishResilienceSelection(
+  feature: CharacterSheetClassFeatureFacts,
   damageType: DamageType,
 ): Result.Result<CharacterSheetFiendishResilience, CharacterSheetIssue> {
-  return FIENDISH_RESILIENCE_DAMAGE_TYPES.some(
-    (candidate) => candidate === damageType,
-  )
+  return fiendishResilienceDamageTypes(feature).includes(damageType)
     ? Result.succeed({
         damageType,
       })
@@ -613,7 +616,7 @@ export function parseStoredFiendishResilience(
     );
   }
   /* v8 ignore stop -- @preserve */
-  return fiendishResilienceSelection(value.damageType);
+  return Result.succeed({ damageType: value.damageType });
 }
 
 function ownedClassFeature(

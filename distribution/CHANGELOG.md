@@ -29,8 +29,12 @@
   `{ kind: "restChoice", holeId, value }`, and the immunity as the new
   `passiveConditionImmunity`. `battleCreatureInitFromCharacterBuild` takes the
   sheet's `fiendishResilience` as it takes `druidCircleLand`.
-- Fixed: a Fiend Warlock can reach level 10 over MCP. It has no damage type for
-  Fiendish Resilience until its first Short or Long Rest, which has to choose one.
+- Fixed: a Fiend Warlock can reach level 10 over MCP, and one can be created at
+  level 10. A new character has already rested, so `finalize_character` asks for
+  the damage type of Fiendish Resilience in the new `fiendishResilience`
+  argument, `{ damageType }` of any type but Force. A Warlock who gains level 10
+  in play has no type until the next Short or Long Rest, which has to choose one.
+  `fiendishResilienceDamageTypeChoicesForBuild` lists the choices.
 - Added: an MCP character sheet projection lists in the new `passiveDefenses`
   the damage types and conditions the character always resists or is immune to,
   by its species, its features and the magic items it wears. The SDK exports
@@ -71,6 +75,8 @@
   only one of move, action or Bonus Action (Abjure Foes), keeps what goes on with
   the one it takes. Under Abjure Foes that is the other attacks of its Attack
   action, and under both a Grapple or Shove as a strike of a Flurry of Blows.
+- Fixed: a slowed creature with the Nick mastery made two attacks in its Attack
+  action. Slow allows one.
 - Fixed: an attack that first equips a stowed melee weapon is offered, such as a
   Longsword put away after the first attack and drawn for the second.
 - Fixed: a Monk with Empowered Strikes in a Wild Shape form had only the

@@ -1606,23 +1606,30 @@ export function restChoiceResistance(
   );
 }
 
+/** The damage types that Fiendish Resilience's record lets a rest choose. */
+export function fiendishResilienceDamageTypeOptions(
+  damageType: DamageTypeRef,
+): readonly DamageType[] | null {
+  return typeof damageType === "object" &&
+    damageType.kind === "hole" &&
+    damageType.holeId === FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID &&
+    typeof damageType.value === "object" &&
+    damageType.value.kind === "choice"
+    ? damageType.value.options
+    : null;
+}
+
 function fiendishResilienceDamageTypeChoice(
   damageType: Exclude<DamageTypeRef, DamageType>,
   choices: RestChoiceResistanceFacts,
 ): RestChoiceResistance | null {
-  if (
-    damageType.kind !== "hole" ||
-    damageType.holeId !== FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID ||
-    typeof damageType.value !== "object" ||
-    damageType.value.kind !== "choice"
-  ) {
-    return null;
-  }
+  const options = fiendishResilienceDamageTypeOptions(damageType);
+  if (options === null) return null;
   const chosen = choices[FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID];
   return restChosenDamageType(
     FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
     chosen,
-    damageType.value.options.find((option) => option === chosen),
+    options.find((option) => option === chosen),
   );
 }
 

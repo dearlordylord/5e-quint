@@ -100,6 +100,13 @@ async function connected(surface: Surface, databasePath?: string) {
 }
 
 /** A host that plays one battle through an MCP client. */
+const dealt =
+  (battle: Battle, game: (table: Table) => Promise<void>) =>
+  async (table: Table): Promise<void> => {
+    await table.deal(battle);
+    await game(table);
+  };
+
 export class Table {
   readonly #surface: Surface;
   readonly #databasePath: string | undefined;
@@ -123,7 +130,7 @@ export class Table {
     battle: Battle,
     game: (table: Table) => Promise<void>,
   ): Promise<void> {
-    await new Table(surface, await connected(surface)).#play(battle, game);
+    await Table.open(surface, dealt(battle, game));
   }
 
   /** Plays on a server that saves each call's game, so it can be reopened. */
@@ -132,10 +139,7 @@ export class Table {
     battle: Battle,
     game: (table: Table) => Promise<void>,
   ): Promise<void> {
-    await inSavedPlayDirectory(async (databasePath) => {
-      const connection = await connected(surface, databasePath);
-      await new Table(surface, connection, databasePath).#play(battle, game);
-    });
+    await Table.openSaved(surface, dealt(battle, game));
   }
 
   /** Like `open`, on a server that saves each call's game, so it can be reopened. */
@@ -171,28 +175,16 @@ export class Table {
     )(json).playSessionId;
   }
 
-  async #play(
-    battle: Battle,
-    game: (table: Table) => Promise<void>,
-  ): Promise<void> {
-    try {
-      await this.#createPlaySession();
-      await this.#deal(battle);
-      await game(this);
-    } finally {
-      await this.#connection.close();
-    }
-  }
-
-  async #deal({ session, sheets }: Battle): Promise<void> {
-    const dealt = await this.#run(({ sessionStore }) => {
+  /** Puts a battle on the table, with the sheets of its characters. */
+  async deal({ session, sheets }: Battle): Promise<void> {
+    const stored = await this.#run(({ sessionStore }) => {
       for (const sheet of sheets) {
         const { battleId } = session.state;
         sessionStore.characters.set({ tag: "inBattle", sheet, battleId });
       }
       return sessionStore.storeActiveBattle(session);
     });
-    expect(Result.isSuccess(dealt)).toBe(true);
+    expect(Result.isSuccess(stored)).toBe(true);
   }
 
   /** Reaches into the game past the tools. */

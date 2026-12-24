@@ -1,22 +1,15 @@
 // A cast can wait at a Reaction window with what its Metamagic changed: the
 // damage type, range, duration or components. The game saved there opens again.
 import { combatantId } from "@dnd/battle-runtime";
-import { unitId } from "@dnd/shared/game-facts";
 import { describe, expect, it } from "vitest";
 import { spellSlotInvocationRef } from "../../battle-runtime/src/battle-subjects.ts";
 import { requireCharacterSpellProcedureRefForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
-import {
-  characterSheet,
-  levelFiveWizardBuild,
-} from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
-import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import { says } from "./cancelled-battle-action.test-support.ts";
 import {
   castsAt,
   hits,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
-import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
 import {
   type Answer,
   type Battle,
@@ -28,41 +21,10 @@ import {
   hitPointsOf,
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
-import { WIZARD, sorcerer } from "./impossible-spell-battle.test-support.ts";
-
-/** A Wizard with Counterspell and a Sorcerer with this Metamagic, in this order. */
-const wizardAndSorcerer = (
-  metamagic: string,
-  wizardInitiative: number,
-): Battle =>
-  battleOf({
-    battleIdText: "battle:saved-casts",
-    characters: [
-      {
-        id: CASTER,
-        initiative: 20,
-        build: sorcerer(
-          [metamagic, "sorcerer_careful_spell"],
-          ["enlarge_reduce", "fly"],
-        ),
-      },
-      {
-        id: WIZARD,
-        initiative: wizardInitiative,
-        build: levelFiveWizardBuild({
-          preparedSpells: ["shield", "counterspell", "mage_armor"].map(unitId),
-        }),
-      },
-    ].map(({ id, ...character }) =>
-      characterSheet({
-        characterIdText: `character:${id}`,
-        combatantId: combatantId(id),
-        unitLibrary,
-        ...character,
-      }),
-    ),
-    monsters: [ogre(OGRE, 10)],
-  });
+import {
+  WIZARD,
+  wizardAndSorcerer,
+} from "./wizard-and-sorcerer-battle.test-support.ts";
 
 /** Casts Light on a stone 30 feet away. */
 const lightsAStone: Answer = (hole) =>

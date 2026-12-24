@@ -1,8 +1,14 @@
 import { unitId } from "@dnd/shared/game-facts";
+import { DAMAGE_TYPES } from "@dnd/shared/types";
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
-import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import {
+  advanceClassLevelPathBuild,
+  createClassLevelPathBuild,
+} from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { warlockLevelPathScenario } from "../../character-creation-runtime/src/warlock-level-path-scenario.test-support.ts";
+import { fiendishResilienceDamageTypeChoicesForBuild } from "./index.ts";
 import { retainCharacterSheet } from "./stored-character-sheet.ts";
 import {
   castContactPatron,
@@ -22,24 +28,27 @@ import {
   type CharacterSheetInput,
 } from "./test-support.test-support.ts";
 
-function createdWarlock(
-  level: 9 | 10,
-  sheetInput: Pick<CharacterSheetInput, "fiendishResilience"> = {},
-) {
-  return createFreshCharacterSheet({
-    characterId: characterSheetId(`character:created-warlock-${level}`),
-    build: createClassLevelPathBuild(
-      warlockLevelPathScenario,
-      unitLibrary,
-      level,
-    ),
+const createdBuild = (level: 9 | 10) =>
+  createClassLevelPathBuild(warlockLevelPathScenario, unitLibrary, level);
+
+type FirstChoice = Pick<CharacterSheetInput, "fiendishResilience">;
+
+const sheetOf = (
+  build: CharacterSheetInput["build"],
+  firstChoice: FirstChoice = {},
+) =>
+  createFreshCharacterSheet({
+    characterId: characterSheetId("character:warlock"),
+    build,
     unitLibrary,
     tempHp: Hp(0),
     hitPointMaximumReduction: Hp(0),
     conditions: [],
-    ...sheetInput,
+    ...firstChoice,
   });
-}
+
+const createdWarlock = (level: 9 | 10, firstChoice?: FirstChoice) =>
+  sheetOf(createdBuild(level), firstChoice);
 
 function savedAndLoaded(sheet: CharacterSheet): CharacterSheet {
   const saved = requireSuccess(retainCharacterSheet({ sheet, unitLibrary }));
@@ -123,10 +132,50 @@ describe("Contact Patron on a created Fiend Warlock 9", () => {
 });
 
 describe("Fiendish Resilience on a created Fiend Warlock 10", () => {
-  test("the sheet needs the damage type, and a Warlock 9 has none to choose", () => {
-    expect(createdWarlock(10)).toMatchObject({
-      failure: [{ code: "fiendishResilienceInvalid" }],
+  test("a Warlock 10 advanced from 9 has no type until a rest chooses one, and then resists what a created one resists", () => {
+    // The type is chosen "whenever you finish a Short or Long Rest"
+    // (classes.md:9790).
+    const ten = requireSuccess(
+      advanceClassLevelPathBuild(
+        warlockLevelPathScenario,
+        unitLibrary,
+        createdBuild(9),
+        10,
+      ),
+    );
+    const advanced = requireSuccess(sheetOf(ten));
+    expect(resistances(advanced)).toEqual([]);
+    expect(completeShortRest({ sheet: advanced, unitLibrary })).toMatchObject({
+      failure: {
+        message:
+          "Fiendish Resilience requires a damage type when its first rest ends.",
+      },
     });
+
+    const rested = requireSuccess(
+      completeShortRest({
+        sheet: advanced,
+        unitLibrary,
+        fiendishResilienceDamageType: "fire",
+      }),
+    );
+    const created = requireSuccess(
+      createdWarlock(10, { fiendishResilience: { damageType: "fire" } }),
+    );
+    expect(resistances(rested)).toEqual(["fire"]);
+    expect(resistances(created)).toEqual(["fire"]);
+  });
+
+  test("the choices are every type but Force, and a Warlock 9 has none to choose", () => {
+    const choices = (level: 9 | 10) =>
+      fiendishResilienceDamageTypeChoicesForBuild({
+        build: createdBuild(level),
+        unitLibrary,
+      });
+    expect(choices(9)).toEqual(Result.succeed(undefined));
+    expect(new Set(requireSuccess(choices(10)))).toEqual(
+      new Set(DAMAGE_TYPES.filter((damageType) => damageType !== "force")),
+    );
     expect(
       createdWarlock(9, { fiendishResilience: { damageType: "fire" } }),
     ).toMatchObject({ failure: [{ code: "fiendishResilienceInvalid" }] });

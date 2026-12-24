@@ -10,10 +10,12 @@ import {
   testProgression,
 } from "@dnd/character-creation-runtime/test-support";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { PositiveInteger } from "@dnd/shared/types";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
   characterSheet,
+  equipmentItemIdForTest,
   legalFighterBuild,
   levelFiveWizardBuild,
   monsterBattleInput,
@@ -80,8 +82,46 @@ function paladinFiveFighterTwo() {
   return result.build;
 }
 
+/** A Fighter 5 with a Shortsword and, in the other hand, a Scimitar (Nick). */
+function fighterWithNick() {
+  const draft = completeSupportedProgressionDraft({
+    draftId: "draft:attacks-in-a-turn-nick",
+    unitLibrary,
+    progression: testProgression(unitLibrary, unitId("class_fighter"), 5),
+    fixtureOptionIds: (source) =>
+      source.choiceKey === "weapon_mastery_options"
+        ? [
+            "weapon_scimitar",
+            "weapon_shortsword",
+            "weapon_longsword",
+            "weapon_spear",
+          ].map(creationChoiceOptionId)
+        : undefined,
+  });
+  const result = finalizeCharacterDraft({ draft, unitLibrary });
+  if (result.tag !== "ready") throw new Error(`Creation: ${result.tag}`);
+  const main = equipmentItemIdForTest("main", "weapon_shortsword");
+  const off = equipmentItemIdForTest("off", "weapon_scimitar");
+  return {
+    ...result.build,
+    equipment: {
+      ...result.build.equipment,
+      owned: [main, off].map((itemId) => ({
+        kind: "catalogItem" as const,
+        itemId,
+        quantity: PositiveInteger(1),
+      })),
+      loadout: {
+        weapon: { itemId: main, grip: "one_handed" as const },
+        offHandWeapon: { itemId: off },
+      },
+    },
+  };
+}
+
 const HEROES = {
   "Fighter 5": { build: () => legalFighterBuild(5), unitLibrary },
+  "Fighter 5 with Nick": { build: fighterWithNick, unitLibrary },
   "Paladin 5 / Fighter 2": { build: paladinFiveFighterTwo, unitLibrary },
   "Monk 9": {
     build: () =>
@@ -298,6 +338,8 @@ const DEEDS = {
     attacks: 1,
   },
   longsword: { match: attackWith("Longsword"), answers: strikes, attacks: 1 },
+  shortsword: { match: attackWith("Shortsword"), answers: strikes, attacks: 1 },
+  nick: { match: labelled("Nick Extra Attack"), answers: strikes, attacks: 1 },
   unarmed: {
     match: attackWith("Unarmed Strike"),
     answers: strikes,
@@ -343,6 +385,7 @@ async function attacksMade(table: Table, deeds: readonly Deed[]) {
     made += DEEDS[deed].attacks;
   }
   for (const deed of [
+    "nick",
     "flurryStrike",
     "longsword",
     "unarmed",
@@ -381,6 +424,8 @@ async function endsBattle(table: Table) {
 // can take either an action or a Bonus Action, not both, and it can make only
 // one attack if it takes the Attack action." Haste: an additional action, for
 // "Attack (one attack only)". Flurry of Blows: two strikes as a Bonus Action.
+// equipment.md, Nick: the Light property's extra attack "as part of the Attack
+// action", so Slow's one attack leaves none.
 const TURNS: readonly (readonly [
   keyof typeof HEROES,
   Before,
@@ -394,6 +439,9 @@ const TURNS: readonly (readonly [
   ["Fighter 5", "Abjure Foes", 2, ["longsword", "stow", "longsword"]],
   ["Fighter 5", "Abjure Foes", 2, ["surge", "shove"]],
   ["Fighter 5", "Slow", 1, ["grapple"]],
+  ["Fighter 5 with Nick", "nothing", 3, ["shortsword", "nick"]],
+  ["Fighter 5 with Nick", "Abjure Foes", 3, ["shortsword", "nick"]],
+  ["Fighter 5 with Nick", "Slow", 1, ["shortsword"]],
   ["Paladin 5 / Fighter 2", "nothing", 2, ["sacred", "grapple"]],
   [
     "Paladin 5 / Fighter 2",

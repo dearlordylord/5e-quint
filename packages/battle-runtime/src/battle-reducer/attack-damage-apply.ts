@@ -128,6 +128,7 @@ import {
 } from "./domain-constants.ts";
 import { activeSelfTransformationNaturalWeaponsEffect } from "./spells-active-effects.ts";
 import { scoreModifier } from "./domain-helpers.ts";
+import { combatantHasSaveGatedTurnConstraintAttackCap } from "./save-gated-turn-constraint-turn-resources.ts";
 import { statBlockAttackActionOptions } from "./statblock.ts";
 import {
   statBlockProcedureBinding,
@@ -1901,7 +1902,9 @@ export function offHandAttackPrerequisiteMet(
 /**
  * The Nick Weapon Mastery that lets the off-hand weapon's Light extra attack
  * be made as part of the Attack action: the off-hand weapon's own mastery
- * property is Nick, and the attacker's Nick procedure is bound.
+ * property is Nick, and the attacker's Nick procedure is bound. A slowed
+ * creature "can make only one attack if it takes the Attack action" (SRD 5.2.1
+ * spells.md, "Slow"), so it has no extra attack as part of that action.
  */
 export function offHandAttackNickProcedureRef(
   state: BattleState,
@@ -1912,7 +1915,8 @@ export function offHandAttackNickProcedureRef(
   if (
     !isCharacterBattleCreatureState(actor) ||
     !("masteryProperty" in offHand.weapon) ||
-    offHand.weapon.masteryProperty !== "nick"
+    offHand.weapon.masteryProperty !== "nick" ||
+    combatantHasSaveGatedTurnConstraintAttackCap(state, actor)
   )
     return undefined;
   return actor.origin.execution.procedureBindings.find(

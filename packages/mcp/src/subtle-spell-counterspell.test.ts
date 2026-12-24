@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { levelTenBattle } from "./chosen-target-battle.test-support.ts";
 import { castsAt } from "./damage-reaction-answers.test-support.ts";
 import {
   type Answer,
+  CASTER,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
-
-const SORCERER = "subtleSorcerer";
-const WIZARD = "wizard";
+import { wizardAndSorcerer } from "./wizard-and-sorcerer-battle.test-support.ts";
 
 const fliesWith =
   (metamagic: boolean) =>
@@ -34,7 +32,7 @@ const choosesOnly =
 // spell with Verbal, Somatic, or Material components".
 describe.each(SURFACES)("a Subtle Fly on the %s surface", (surface) => {
   it("asks for no Counterspell and offers none", async () => {
-    const battle = levelTenBattle([SORCERER, WIZARD]);
+    const battle = wizardAndSorcerer("sorcerer_subtle_spell", 7);
     await Table.play(surface, battle, async (table) => {
       const questions = async (metamagic: boolean) =>
         (await table.acts())
@@ -44,7 +42,7 @@ describe.each(SURFACES)("a Subtle Fly on the %s surface", (surface) => {
         expect(await questions(false)).toContain("targetSpatialFacts");
         expect(await questions(true)).not.toContain("targetSpatialFacts");
       }
-      const cast = await table.act(fliesWith(true), [choosesOnly(SORCERER)]);
+      const cast = await table.act(fliesWith(true), [choosesOnly(CASTER)]);
       const { envelope, result } = cast.operation.result;
       expect(result?.tag).toBe("resolved");
       expect(envelope.frontier.decisionHole).toBeUndefined();
