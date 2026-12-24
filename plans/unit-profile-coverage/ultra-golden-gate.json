@@ -1309,13 +1309,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 220,
-              "numerator": 220,
+              "denominator": 221,
+              "numerator": 221,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 155,
-              "numerator": 155,
+              "denominator": 156,
+              "numerator": 156,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1324,8 +1324,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 277,
-              "numerator": 277,
+              "denominator": 278,
+              "numerator": 278,
               "percent": "100%"
             }
           },
@@ -1568,13 +1568,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 229,
-              "numerator": 229,
+              "denominator": 232,
+              "numerator": 232,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 158,
-              "numerator": 158,
+              "denominator": 160,
+              "numerator": 160,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1583,8 +1583,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 286,
-              "numerator": 286,
+              "denominator": 289,
+              "numerator": 289,
               "percent": "100%"
             }
           },
@@ -1833,13 +1833,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 260,
-              "numerator": 260,
+              "denominator": 263,
+              "numerator": 263,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 166,
-              "numerator": 166,
+              "denominator": 168,
+              "numerator": 168,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -1848,8 +1848,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 325,
-              "numerator": 325,
+              "denominator": 328,
+              "numerator": 328,
               "percent": "100%"
             }
           },
@@ -2102,13 +2102,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 261,
-              "numerator": 261,
+              "denominator": 264,
+              "numerator": 264,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 178,
-              "numerator": 178,
+              "denominator": 180,
+              "numerator": 180,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2117,8 +2117,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 326,
-              "numerator": 326,
+              "denominator": 329,
+              "numerator": 329,
               "percent": "100%"
             }
           },
@@ -2371,13 +2371,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 307,
-              "numerator": 307,
+              "denominator": 310,
+              "numerator": 310,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 186,
-              "numerator": 186,
+              "denominator": 188,
+              "numerator": 188,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2386,8 +2386,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 372,
-              "numerator": 372,
+              "denominator": 375,
+              "numerator": 375,
               "percent": "100%"
             }
           },
@@ -2628,13 +2628,13 @@
               "strictTargetOpenCount": 0
             },
             "selectedIdentityReadiness": {
-              "denominator": 319,
-              "numerator": 319,
+              "denominator": 322,
+              "numerator": 322,
               "percent": "100%"
             },
             "srdAuthoredProductReadiness": {
-              "denominator": 193,
-              "numerator": 193,
+              "denominator": 195,
+              "numerator": 195,
               "percent": "100%"
             },
             "strictFinalSupport": {
@@ -2643,8 +2643,8 @@
               "percent": "100%"
             },
             "strictTargetClosure": {
-              "denominator": 384,
-              "numerator": 384,
+              "denominator": 387,
+              "numerator": 387,
               "percent": "100%"
             }
           },
@@ -2972,15 +2972,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 181,
-            "numerator": 181
+            "denominator": 182,
+            "numerator": 182
           },
           "joinedEvidenceRows": {
-            "denominator": 181,
-            "numerator": 181
+            "denominator": 182,
+            "numerator": 182
           },
           "missingJoinRows": {
-            "denominator": 181,
+            "denominator": 182,
             "numerator": 0
           }
         },
@@ -2991,15 +2991,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 188,
-            "numerator": 188
+            "denominator": 189,
+            "numerator": 189
           },
           "joinedEvidenceRows": {
-            "denominator": 188,
-            "numerator": 188
+            "denominator": 189,
+            "numerator": 189
           },
           "missingJoinRows": {
-            "denominator": 188,
+            "denominator": 189,
             "numerator": 0
           }
         },
@@ -3010,15 +3010,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 189,
-            "numerator": 189
+            "denominator": 190,
+            "numerator": 190
           },
           "joinedEvidenceRows": {
-            "denominator": 189,
-            "numerator": 189
+            "denominator": 190,
+            "numerator": 190
           },
           "missingJoinRows": {
-            "denominator": 189,
+            "denominator": 190,
             "numerator": 0
           }
         },
@@ -3029,93 +3029,39 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 197,
-            "numerator": 197
+            "denominator": 198,
+            "numerator": 198
           },
           "joinedEvidenceRows": {
-            "denominator": 197,
-            "numerator": 196
+            "denominator": 198,
+            "numerator": 198
           },
           "missingJoinRows": {
-            "denominator": 197,
-            "numerator": 1
+            "denominator": 198,
+            "numerator": 0
           }
         },
-        "rowCount": 1,
-        "rows": [
-          {
-            "collectionId": "srd-5.2.1",
-            "evidence": {
-              "ownerPath": "packages/character-battle-runtime/src/fighter-indomitable-sdk-handoff.test.ts",
-              "tag": "selected-identity-replay",
-              "taskId": "L19D-04-FIGHTER-INDOMITABLE"
-            },
-            "kind": "class_feature",
-            "mcpScenarioJoin": {
-              "coveredFlowIds": [],
-              "missingFlowIds": [],
-              "requiredFlowIds": [],
-              "status": "not-applicable"
-            },
-            "parityWitnessJoin": {
-              "joinedRows": [],
-              "status": "missing-unit-profile-join",
-              "unitProfileJoinRowCount": 0,
-              "unitProfileWitnessOwners": []
-            },
-            "profileIds": [
-              "unit-feature.failed-saving-throw-reroll"
-            ],
-            "sourceRecordPath": "packages/surface/content/fighter_indomitable.json",
-            "unitId": "fighter_indomitable"
-          }
-        ],
+        "rowCount": 0,
+        "rows": [],
         "scopeId": "level-1-9"
       },
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 202,
-            "numerator": 202
+            "denominator": 203,
+            "numerator": 203
           },
           "joinedEvidenceRows": {
-            "denominator": 202,
-            "numerator": 201
+            "denominator": 203,
+            "numerator": 203
           },
           "missingJoinRows": {
-            "denominator": 202,
-            "numerator": 1
+            "denominator": 203,
+            "numerator": 0
           }
         },
-        "rowCount": 1,
-        "rows": [
-          {
-            "collectionId": "srd-5.2.1",
-            "evidence": {
-              "ownerPath": "packages/character-battle-runtime/src/fighter-indomitable-sdk-handoff.test.ts",
-              "tag": "selected-identity-replay",
-              "taskId": "L19D-04-FIGHTER-INDOMITABLE"
-            },
-            "kind": "class_feature",
-            "mcpScenarioJoin": {
-              "coveredFlowIds": [],
-              "missingFlowIds": [],
-              "requiredFlowIds": [],
-              "status": "not-applicable"
-            },
-            "parityWitnessJoin": {
-              "joinedRows": [],
-              "status": "missing-unit-profile-join",
-              "unitProfileJoinRowCount": 0,
-              "unitProfileWitnessOwners": []
-            },
-            "profileIds": [
-              "unit-feature.failed-saving-throw-reroll"
-            ],
-            "sourceRecordPath": "packages/surface/content/fighter_indomitable.json",
-            "unitId": "fighter_indomitable"
-          }
-        ],
+        "rowCount": 0,
+        "rows": [],
         "scopeId": "level-1-10"
       }
     ]

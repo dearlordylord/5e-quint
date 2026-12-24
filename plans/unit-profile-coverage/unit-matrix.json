@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 592,
-      "numerator": 500,
-      "percent": "84.5%"
+      "denominator": 595,
+      "numerator": 504,
+      "percent": "84.7%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 680,
-      "numerator": 587,
-      "percent": "86.3%"
+      "denominator": 683,
+      "numerator": 591,
+      "percent": "86.5%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 588
+      "value": 592
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 318,
-      "numerator": 262,
+      "denominator": 319,
+      "numerator": 263,
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 588,
-      "numerator": 588,
+      "denominator": 592,
+      "numerator": 592,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 238,
-      "numerator": 233,
+      "denominator": 240,
+      "numerator": 235,
       "percent": "97.9%"
     },
     "qntProofCoverage": {
-      "denominator": 238,
-      "numerator": 227,
+      "denominator": 240,
+      "numerator": 229,
       "percent": "95.4%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 284,
-      "numerator": 259,
-      "percent": "91.2%"
+      "denominator": 286,
+      "numerator": 261,
+      "percent": "91.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 284,
-      "numerator": 282,
+      "denominator": 286,
+      "numerator": 284,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 304,
-      "numerator": 257,
-      "percent": "84.5%"
+      "denominator": 306,
+      "numerator": 259,
+      "percent": "84.6%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 238,
-      "numerator": 233,
+      "denominator": 240,
+      "numerator": 235,
       "percent": "97.9%"
     },
     "runtimeParityCoverage": {
-      "denominator": 238,
-      "numerator": 233,
+      "denominator": 240,
+      "numerator": 235,
       "percent": "97.9%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 275,
-      "numerator": 213,
+      "denominator": 276,
+      "numerator": 214,
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 501,
-      "numerator": 318,
-      "percent": "63.5%"
+      "denominator": 505,
+      "numerator": 319,
+      "percent": "63.2%"
     }
   },
   "profiles": [
@@ -406,6 +406,39 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.unarmed-strike-damage-type-choice",
+      "profileKind": "passive",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/statblock-attacks.ts",
+        "packages/battle-runtime/src/battle-reducer/monk-focus-discovery.ts",
+        "packages/character-battle-runtime/src/battle-character-build-projection.ts"
+      ],
+      "sourceBoundary": "Character build feature Units and the passive grant_unarmed_strike_damage_type_choice Surface shape. The character build projection reads the typed grant, not the Unit id, and sets the Unarmed Strike's alternate damage type. A record with a condition or another grant beside the choice is refused. Battle offers one Unarmed Strike option for each damage type on the Attack action, the Martial Arts Bonus Action, Flurry of Blows, Reaction attacks and readied attacks, and a selection with any other damage type matches no option.",
+      "taskRefs": [
+        "GH569-MONK-EMPOWERED-STRIKES-QNT",
+        "GH569-MONK-EMPOWERED-STRIKES"
+      ],
+      "title": "Unit feature lets an Unarmed Strike deal Force damage in place of its normal damage type",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts"
         }
       ]
     },
@@ -3894,12 +3927,12 @@
         "packages/mcp/src/character-tools.ts",
         "packages/character-battle-runtime/src/index.ts"
       ],
-      "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+      "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
       "taskRefs": [
         "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
         "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
       ],
-      "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+      "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
       "verificationOwners": [
         {
           "kind": "runtime-test",
@@ -3920,6 +3953,10 @@
         {
           "kind": "runtime-test",
           "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
         }
       ]
     },
@@ -10693,18 +10730,57 @@
           "ownerPath": "packages/battle-runtime/src/projectile-deflection.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.spell-save-protected-creatures",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-queries.ts",
+        "packages/battle-runtime/src/battle-reducer/spell-save-protected-creatures.ts",
+        "packages/battle-runtime/src/battle-reducer/saving-throw-metamagic-holes.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts"
+      ],
+      "sourceBoundary": "Battle Unit admission reads the authored Surface spell_save_protected_creatures shape (a spell school filter and a count of 1 plus the spell's level) without authored-identity dispatch. When the caster casts a spell of that school whose casting makes the creatures in its area save, or releases it after Readying it, the runtime asks before the save for none or up to 1 plus the cast level of the other combatants, rejects the caster, repeats and too many, and then requires each chosen creature to be one the save outcome names as affected and to succeed without rolling. Chosen creatures take no damage where a success halves it; the list merges with Careful Spell's protected targets without counting a creature twice. The table rules which creatures the caster sees and which the spell affects (ASSUMPTIONS A164).",
+      "taskRefs": [
+        "L6-WIZARD-SCULPT-SPELLS-QNT",
+        "L6-WIZARD-SCULPT-SPELLS"
+      ],
+      "title": "Unit feature protects chosen creatures from the save of a spell of its school: they succeed without rolling and take no half damage",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sculpt-spells-runtime.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/sculpt-spells-routes.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/wizard-sculpt-spells-sdk.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 284,
-        "numerator": 259,
-        "percent": "91.2%"
+        "denominator": 286,
+        "numerator": 261,
+        "percent": "91.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 284,
-        "numerator": 282,
+        "denominator": 286,
+        "numerator": 284,
         "percent": "99.3%"
       }
     },
@@ -10826,6 +10902,22 @@
         "profileKind": "passive",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/unit-feature-martial-arts-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.unarmed-strike-damage-type-choice",
+        "profileKind": "passive",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt"
         ]
       },
       {
@@ -15641,6 +15733,22 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.spell-save-protected-creatures",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -15650,9 +15758,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 304,
-          "numerator": 257,
-          "percent": "84.5%"
+          "denominator": 306,
+          "numerator": 259,
+          "percent": "84.6%"
         }
       },
       "units": [
@@ -16097,6 +16205,23 @@
         {
           "joinStatus": "covered",
           "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
             {
               "joinStatus": "covered",
               "obligations": [
@@ -18238,6 +18363,29 @@
             }
           ],
           "unitId": "fighter_improved_critical"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            }
+          ],
+          "unitId": "fighter_indomitable"
         },
         {
           "joinStatus": "covered",
@@ -21083,6 +21231,28 @@
                   "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
                 }
               ],
+              "profileId": "unit-feature.unarmed-strike-damage-type-choice",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "monk_empowered_strikes"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
               "profileId": "unit-feature.save-damage-replacement",
               "profileKind": "passive",
               "qntOwners": [
@@ -21447,6 +21617,23 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -21466,6 +21653,23 @@
         {
           "joinStatus": "covered",
           "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
             {
               "joinStatus": "covered",
               "obligations": [
@@ -23339,6 +23543,23 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -23451,6 +23672,23 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -23492,6 +23730,23 @@
         {
           "joinStatus": "covered",
           "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
             {
               "joinStatus": "covered",
               "obligations": [
@@ -23558,6 +23813,23 @@
         {
           "joinStatus": "covered",
           "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
             {
               "joinStatus": "covered",
               "obligations": [
@@ -25231,6 +25503,7 @@
         "sourceRecordPath": "packages/surface/content/species_dragonborn_draconic_flight.json",
         "support": {
           "profileIds": [
+            "character-sheet.class-feature-use-count-resource",
             "unit-feature.ongoing-feature-fly-speed-grant"
           ],
           "tag": "supported-profile"
@@ -25318,6 +25591,7 @@
         "sourceRecordPath": "packages/surface/content/species_goliath_large_form.json",
         "support": {
           "profileIds": [
+            "character-sheet.class-feature-use-count-resource",
             "unit-feature.ongoing-feature-size-change"
           ],
           "tag": "supported-profile"
@@ -31429,6 +31703,38 @@
         "spell.invocation-wind-wall"
       ],
       "taskId": "SPELLS-L3-WIND-WALL"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model lets the caster protect none or up to 1 plus the cast level of the other creatures a spell of the feature's school affects, rejects the caster, unaffected or repeated creatures and other schools, makes a protected creature succeed, and turns its half damage into none.",
+      "profileIds": [
+        "unit-feature.spell-save-protected-creatures"
+      ],
+      "taskId": "L6-WIZARD-SCULPT-SPELLS-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests admit Sculpt Spells from its Surface record, offer the protected-creature choice on Burning Hands at levels 1 and 2 with 0 to 1 plus the cast level, make the chosen ally succeed without rolling and take no damage while the others take half or full damage, accept an empty choice, reject too many, repeated, caster, unaffected and rolled-save choices, and offer and accept nothing for a spell of another school or a Wizard without the feature; the choice precedes the save on casts of Burning Hands, Acid Splash, Faerie Fire and Gust of Wind and on a Readied release, a glyph's stored spell asks for none, a creature Careful Spell protects too counts once, Evasion, an automatic success and Potent Cantrip keep their own damage beside a protected creature, and a created level 9 Evoker's Cone of Cold spares its ally through saves and restores.",
+      "profileIds": [
+        "unit-feature.spell-save-protected-creatures"
+      ],
+      "taskId": "L6-WIZARD-SCULPT-SPELLS"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Character-to-battle tests build a real-catalog Monk 5 and Monk 6, offer Force Unarmed Strikes only to the Monk 6 on the Attack action, the Martial Arts Bonus Action and Flurry of Blows, name the damage type of each strike there is a choice for, deal Bludgeoning damage doubled by a Skeleton's Vulnerability and Force damage without it on each of these routes with the battle saved and restored at every question, do the same for an Opportunity Attack and a readied strike, and reject a forged Fire selection, a Monk 5 Force selection and a Flurry of Blows strike without the damage type it has to choose.",
+      "profileIds": [
+        "unit-feature.unarmed-strike-damage-type-choice"
+      ],
+      "taskId": "GH569-MONK-EMPOWERED-STRIKES"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Rule-core examples model an Unarmed Strike that deals Force or its normal damage type with the feature, only its normal type without it, a replaced normal type such as Natural Weapons keeping Force as the other choice, and no other damage type.",
+      "profileIds": [
+        "unit-feature.unarmed-strike-damage-type-choice"
+      ],
+      "taskId": "GH569-MONK-EMPOWERED-STRIKES-QNT"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -31475,8 +31781,8 @@
         "unsupportedOrOtherUnits": 1
       },
       {
-        "executableUnitDenominator": 255,
-        "installedUnitDenominator": 255,
+        "executableUnitDenominator": 256,
+        "installedUnitDenominator": 256,
         "kind": "spell",
         "label": "Spell Units",
         "profileFactDenominator": 244,
@@ -31486,20 +31792,20 @@
         "selectedIdentityReplayGapUnits": 1,
         "selectedIdentityReplayWitnessUnits": 153,
         "supportedProfileUnits": 102,
-        "unsupportedOrOtherUnits": 71
+        "unsupportedOrOtherUnits": 72
       },
       {
-        "executableUnitDenominator": 150,
-        "installedUnitDenominator": 150,
+        "executableUnitDenominator": 153,
+        "installedUnitDenominator": 153,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 222,
-        "profileSubsetSupportedUnits": 13,
+        "profileFactDenominator": 229,
+        "profileSubsetSupportedUnits": 15,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 105,
+        "selectedIdentityReplayDenominator": 107,
         "selectedIdentityReplayGapUnits": 6,
-        "selectedIdentityReplayWitnessUnits": 99,
-        "supportedProfileUnits": 135,
+        "selectedIdentityReplayWitnessUnits": 101,
+        "supportedProfileUnits": 136,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -32378,12 +32684,12 @@
             "packages/mcp/src/character-tools.ts",
             "packages/character-battle-runtime/src/index.ts"
           ],
-          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
           "taskRefs": [
             "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
             "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
           ],
-          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
           "verificationOwners": [
             {
               "kind": "runtime-test",
@@ -32404,6 +32710,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
             }
           ]
         },
@@ -32595,12 +32905,12 @@
             "packages/mcp/src/character-tools.ts",
             "packages/character-battle-runtime/src/index.ts"
           ],
-          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
           "taskRefs": [
             "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
             "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
           ],
-          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
           "verificationOwners": [
             {
               "kind": "runtime-test",
@@ -32621,6 +32931,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
             }
           ]
         },
@@ -32969,6 +33283,7 @@
       },
       "claim": {
         "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
           "unit-feature.failed-saving-throw-reroll"
         ],
         "rawRequirementIds": [
@@ -33001,6 +33316,53 @@
       "executableMechanics": true,
       "kind": "class_feature",
       "profiles": [
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
+            }
+          ]
+        },
         {
           "id": "unit-feature.failed-saving-throw-reroll",
           "profileKind": "battle-support-admission",
@@ -33749,6 +34111,7 @@
       },
       "claim": {
         "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
           "unit-feature.bonus-action-ongoing-rage"
         ],
         "rawRequirementIds": [
@@ -33772,6 +34135,53 @@
       "executableMechanics": true,
       "kind": "class_feature",
       "profiles": [
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
+            }
+          ]
+        },
         {
           "id": "unit-feature.bonus-action-ongoing-rage",
           "profileKind": "persistent-effect",
@@ -36587,12 +36997,12 @@
             "packages/mcp/src/character-tools.ts",
             "packages/character-battle-runtime/src/index.ts"
           ],
-          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
           "taskRefs": [
             "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
             "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
           ],
-          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
           "verificationOwners": [
             {
               "kind": "runtime-test",
@@ -36613,6 +37023,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
             }
           ]
         },
@@ -36953,12 +37367,12 @@
             "packages/mcp/src/character-tools.ts",
             "packages/character-battle-runtime/src/index.ts"
           ],
-          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
           "taskRefs": [
             "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
             "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
           ],
-          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
           "verificationOwners": [
             {
               "kind": "runtime-test",
@@ -36979,6 +37393,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
             }
           ]
         },
@@ -37186,12 +37604,12 @@
             "packages/mcp/src/character-tools.ts",
             "packages/character-battle-runtime/src/index.ts"
           ],
-          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
           "taskRefs": [
             "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
             "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
           ],
-          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
           "verificationOwners": [
             {
               "kind": "runtime-test",
@@ -37212,6 +37630,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
             }
           ]
         },
@@ -37433,12 +37855,12 @@
             "packages/mcp/src/character-tools.ts",
             "packages/character-battle-runtime/src/index.ts"
           ],
-          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
           "taskRefs": [
             "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
             "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
           ],
-          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
           "verificationOwners": [
             {
               "kind": "runtime-test",
@@ -37459,6 +37881,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
             }
           ]
         },
@@ -38499,6 +38925,82 @@
       },
       "claim": {
         "profileIds": [
+          "unit-feature.unarmed-strike-damage-type-choice"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "the Monk level-6 class feature grants a typed Unarmed Strike damage-type choice between Force and the strike's normal damage type",
+          "the character build projection reads the typed grant without dispatching on the Unit id",
+          "battle offers a Force and a normal-type Unarmed Strike on the Attack action, the Martial Arts Bonus Action Unarmed Strike, each Flurry of Blows Strike, an Opportunity Attack, a Retaliation and a readied attack",
+          "the name of each offered strike says its damage type when there is a choice",
+          "the damage type is chosen when the attack is declared or readied, not when damage is dealt (ASSUMPTIONS A165)",
+          "a selection that names any other damage type, or Force without the feature, matches no offered option and is rejected"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH569-MONK-EMPOWERED-STRIKES"
+        },
+        {
+          "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH569-MONK-EMPOWERED-STRIKES"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.unarmed-strike-damage-type-choice",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/statblock-attacks.ts",
+            "packages/battle-runtime/src/battle-reducer/monk-focus-discovery.ts",
+            "packages/character-battle-runtime/src/battle-character-build-projection.ts"
+          ],
+          "sourceBoundary": "Character build feature Units and the passive grant_unarmed_strike_damage_type_choice Surface shape. The character build projection reads the typed grant, not the Unit id, and sets the Unarmed Strike's alternate damage type. A record with a condition or another grant beside the choice is refused. Battle offers one Unarmed Strike option for each damage type on the Attack action, the Martial Arts Bonus Action, Flurry of Blows, Reaction attacks and readied attacks, and a selection with any other damage type matches no option.",
+          "taskRefs": [
+            "GH569-MONK-EMPOWERED-STRIKES-QNT",
+            "GH569-MONK-EMPOWERED-STRIKES"
+          ],
+          "title": "Unit feature lets an Unarmed Strike deal Force damage in place of its normal damage type",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-unarmed-strike-damage-type-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/monk-grants-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/monk_empowered_strikes.json",
+      "unitId": "monk_empowered_strikes"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
           "unit-feature.open-hand-technique"
         ],
         "rawRequirementIds": [
@@ -38641,12 +39143,12 @@
             "packages/mcp/src/character-tools.ts",
             "packages/character-battle-runtime/src/index.ts"
           ],
-          "sourceBoundary": "CharacterBuild class-feature resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature and class progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
           "taskRefs": [
             "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
             "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
           ],
-          "title": "Character Sheet tracks rest-reset class-feature use-count resources",
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
           "verificationOwners": [
             {
               "kind": "runtime-test",
@@ -38667,6 +39169,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
             }
           ]
         },
@@ -40370,6 +40876,7 @@
       },
       "claim": {
         "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
           "unit-feature.innate-sorcery-activation"
         ],
         "rawRequirementIds": [
@@ -40398,6 +40905,53 @@
       "executableMechanics": true,
       "kind": "class_feature",
       "profiles": [
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
+            }
+          ]
+        },
         {
           "id": "unit-feature.innate-sorcery-activation",
           "profileKind": "persistent-effect",
@@ -43130,6 +43684,104 @@
       },
       "claim": {
         "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime spell save protected-creatures owner plus table sight and area owners",
+          "reason": "The runtime owns the feature's admission, the school filter, the count at the cast level, the choice, the automatic success and the damage. Which creatures the caster sees and which the spell affects remain table-reported facts, as for Careful Spell."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future persistent-area save and single-target save owners",
+              "reason": "The table reports a creature in a lasting area after the cast has resolved, and the area's effect keeps no list of protected creatures, so those saves have no place yet for a choice made at the casting. Single-target procedures ask for no choice before their save. Until they do, the choice is not offered there (ASSUMPTIONS A164)."
+            },
+            "mechanic": "protection from the saves creatures make as a lasting area appears (Wall of Fire, Wind Wall, Moonbeam), from a lasting spell's later saves (Gust of Wind's at the end of a turn), and from single-target save spells"
+          }
+        ],
+        "profileIds": [
+          "unit-feature.spell-save-protected-creatures"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "unit-feature.spell-save-protected-creatures",
+          "reason": "Sculpt Spells is a passive class feature with no activation or invocation of its own to replay; it adds one choice to the castings of other spells. Deterministic battle tests decode the authored SRD Unit record and admit it through the generic protected-creatures owner, and an SDK test reaches it from a created Evoker.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Evoker grants Sculpt Spells as a level-6 subclass feature Unit",
+          "battle Unit support admits the Surface spell_save_protected_creatures mechanics as a typed school filter and a 1-plus-spell-level count, without authored-identity dispatch",
+          "an Evocation spell whose casting makes the creatures in its area save asks, before that save, for none or up to 1 plus its cast level of the other combatants: as it is cast (area damage spells, Faerie Fire, Gust of Wind) or as it is released after being Readied",
+          "each chosen creature must be one the save outcome names as affected, succeeds without rolling, and takes no damage where a success halves the damage",
+          "the caster, repeated creatures, too many creatures, unaffected creatures, a rolled save for a chosen creature, a spell of another school and a caster without the feature are rejected",
+          "the chosen creatures join Careful Spell's protected targets without counting a creature twice",
+          "a spell takes effect from the glyph that stored it without the choice, because its caster affected no creature when it was cast into the glyph"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/sculpt-spells-runtime.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "L6-WIZARD-SCULPT-SPELLS"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.spell-save-protected-creatures",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-queries.ts",
+            "packages/battle-runtime/src/battle-reducer/spell-save-protected-creatures.ts",
+            "packages/battle-runtime/src/battle-reducer/saving-throw-metamagic-holes.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts"
+          ],
+          "sourceBoundary": "Battle Unit admission reads the authored Surface spell_save_protected_creatures shape (a spell school filter and a count of 1 plus the spell's level) without authored-identity dispatch. When the caster casts a spell of that school whose casting makes the creatures in its area save, or releases it after Readying it, the runtime asks before the save for none or up to 1 plus the cast level of the other combatants, rejects the caster, repeats and too many, and then requires each chosen creature to be one the save outcome names as affected and to succeed without rolling. Chosen creatures take no damage where a success halves it; the list merges with Careful Spell's protected targets without counting a creature twice. The table rules which creatures the caster sees and which the spell affects (ASSUMPTIONS A164).",
+          "taskRefs": [
+            "L6-WIZARD-SCULPT-SPELLS-QNT",
+            "L6-WIZARD-SCULPT-SPELLS"
+          ],
+          "title": "Unit feature protects chosen creatures from the save of a spell of its school: they succeed without rolling and take no half damage",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sculpt-spells-runtime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/sculpt-spells-routes.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/wizard-sculpt-spells-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/wizard_sculpt_spells.json",
+      "unitId": "wizard_sculpt_spells"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
           "kind": "outside-battle-runtime",
           "owner": "character-creation-runtime",
           "reason": "Ability Score Improvement is a character-creation ability score mutation outside promoted battle runtime."
@@ -44709,6 +45361,110 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_extra_attack.json",
       "unitId": "paladin_extra_attack"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "character-fact-and-runtime-detached-split",
+          "owner": "character-sheet-runtime plus the find_steed spell companion-control boundary",
+          "reason": "Faithful Steed owns Character Sheet prepared Spell Access and its free-cast resource only. Casting Find Steed, and the summoned steed's lifecycle, rider and control state, stat block, actions, disappearance and item drop, stay with the find_steed Spell Definition, which remains closed at its companion-control boundary. Paladin class state does not copy steed state, and generic runtime code does not dispatch on the Paladin or Faithful Steed identity."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "companion-control-boundary",
+              "owner": "future mount companion lifecycle/control owner",
+              "reason": "Nothing casts Find Steed, in battle or outside it, so spending the free use only marks it as spent. The find_steed Unit is closed at the same boundary."
+            },
+            "mechanic": "casting Find Steed with the free use, and the steed it summons"
+          }
+        ],
+        "profileIds": [
+          "character-sheet.class-feature-prepared-spell-access",
+          "character-sheet.class-feature-spell-free-cast-resource"
+        ],
+        "supportedMechanics": [
+          "Faithful Steed is authored and installed as a Paladin level-5 Surface class-feature grant on class_paladin",
+          "A finalized Paladin 4 build that advances to Paladin 5 gains the retained Faithful Steed feature ref from the class_paladin level-5 grant, without adding Find Steed to the class prepared-spell choices",
+          "The Surface class-feature record grants prepared Find Steed Spell Access plus one Find Steed free cast that resets on Long Rest, the same shape as Paladin's Smite",
+          "Character Sheet projects Find Steed as prepared access from the retained Faithful Steed feature Unit at Paladin level 5 without storing duplicate prepared-spell state, and projects neither the access nor the free cast at Paladin level 4",
+          "Character Sheet projects the once-per-Long-Rest Faithful Steed free-cast resource, spends it without changing Spell Slot state, rejects a second use before a Long Rest, keeps it spent through a Short Rest, and clears the expenditure on Long Rest"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-sheet-runtime/src/paladin-faithful-steed.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH561-PALADIN-FAITHFUL-STEED"
+        },
+        {
+          "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH561-PALADIN-FAITHFUL-STEED"
+        },
+        {
+          "ownerPath": "packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH561-PALADIN-FAITHFUL-STEED"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "character-sheet.class-feature-prepared-spell-access",
+          "profileKind": "character-sheet",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/class-feature-spells.ts",
+            "packages/character-creation-runtime/src/finalization.ts"
+          ],
+          "sourceBoundary": "Character Creation retains selected subclass feature grants in CharacterBuild feature refs from the selected subclass and class level. Character Sheet consumes those retained feature refs, installed Surface passive grant_spell_access facts, and installed Surface grant_class_level_prepared_spell_access tier facts to derive prepared spell access from the existing build class level, including duplicate-selection rejection for Book of Shadows, without storing a parallel prepared-spell list. Individual Spell Definition legality, spell-list membership, and invocation behavior remain owned by spell profiles.",
+          "taskRefs": [
+            "L3-SUBCLASS-SPELL-ACCESS-PROGRESSION-SPLIT"
+          ],
+          "title": "Character Sheet derives prepared Spell Access from retained class-feature grants",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/class-feature-spells.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "character-sheet.class-feature-spell-free-cast-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/surface/src/surface/types.ts"
+          ],
+          "sourceBoundary": "Character Sheet consumes retained class-feature Unit refs plus supported Surface grant_spell_access and grant_spell_free_casts profiles. It derives count and Long Rest reset from the Surface grant, stores only expended resource state, and leaves individual spell effects to the spell or session invocation owner.",
+          "taskRefs": [
+            "L19C-04-CONTACT-PATRON-SHEET-SESSION"
+          ],
+          "title": "Character Sheet tracks class-feature spell free-cast resources from supported Surface grants",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/contact-patron.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/paladin_faithful_steed.json",
+      "unitId": "paladin_faithful_steed"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -46385,6 +47141,7 @@
       },
       "claim": {
         "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
           "unit-feature.bonus-action-dash-temporary-hit-points"
         ],
         "rawRequirementIds": [
@@ -46408,6 +47165,53 @@
       "executableMechanics": true,
       "kind": "species_trait",
       "profiles": [
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
+            }
+          ]
+        },
         {
           "id": "unit-feature.bonus-action-dash-temporary-hit-points",
           "profileKind": "bonus-action",
@@ -46474,6 +47278,7 @@
       },
       "claim": {
         "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
           "unit-feature.zero-hit-point-replacement"
         ],
         "rawRequirementIds": [
@@ -46497,6 +47302,53 @@
       "executableMechanics": true,
       "kind": "species_trait",
       "profiles": [
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
+            }
+          ]
+        },
         {
           "id": "unit-feature.zero-hit-point-replacement",
           "profileKind": "persistent-effect",
@@ -46913,6 +47765,7 @@
       },
       "claim": {
         "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
           "unit-feature.attack-action-area-save-damage-replacement"
         ],
         "rawRequirementIds": [
@@ -46943,6 +47796,53 @@
       "executableMechanics": true,
       "kind": "species_trait",
       "profiles": [
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
+            }
+          ]
+        },
         {
           "id": "unit-feature.attack-action-area-save-damage-replacement",
           "profileKind": "battle-procedure",
@@ -47091,6 +47991,7 @@
       },
       "claim": {
         "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
           "unit-feature.ongoing-feature-fly-speed-grant"
         ],
         "rawRequirementIds": [
@@ -47109,6 +48010,53 @@
       "executableMechanics": true,
       "kind": "species_trait",
       "profiles": [
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
+            }
+          ]
+        },
         {
           "id": "unit-feature.ongoing-feature-fly-speed-grant",
           "profileKind": "persistent-effect",
@@ -48179,6 +49127,7 @@
       },
       "claim": {
         "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
           "unit-feature.ongoing-feature-size-change"
         ],
         "rawRequirementIds": [
@@ -48197,6 +49146,53 @@
       "executableMechanics": true,
       "kind": "species_trait",
       "profiles": [
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
+            }
+          ]
+        },
         {
           "id": "unit-feature.ongoing-feature-size-change",
           "profileKind": "persistent-effect",
@@ -56053,6 +57049,29 @@
       ],
       "sourceRecordPath": "packages/surface/content/find_familiar.json",
       "unitId": "find_familiar"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "companion-control-boundary",
+          "owner": "future mount companion lifecycle/control owner",
+          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code."
+        },
+        "reason": "Find Steed's Surface record has SRD provenance and partial structured spawned-creature facts for Action casting, 30-foot range, V/S components, instantaneous duration, an inline Otherworldly Steed stat block, caster-chosen Celestial/Fey/Fiend creature type mode, slot-scaled AC and Hit Points, walking and level-4+ flying Speeds, ability scores, a slot-scaled Slam action whose damage type follows the creature type, Life Bond healing, shared-Initiative control metadata with 1-mile telepathy and one steed at a time, and disappearance metadata for 0 Hit Points and equipment left behind. The record leaves out what no typed field states: the steed's disappearance when its caster dies, its independent turn after an Incapacitated caster's, riding it as a controlled mount, and the Bonus Action of each creature type. No promoted battle-runtime profile is claimed because these represented clauses require a mount companion owner for summoned steed identity, rider/control state, stat-block projection and action execution, disappearance, and item-drop boundaries; the existing Find Familiar profile is source-specific and is not admission evidence for Find Steed.",
+        "tag": "unsupported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "spell",
+      "profiles": [],
+      "sourceRecordPath": "packages/surface/content/find_steed.json",
+      "unitId": "find_steed"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -72608,34 +73627,6 @@
       "profiles": [],
       "sourceRecordPath": "packages/surface/content/fighter_epic_boon.json",
       "unitId": "fighter_epic_boon"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "srd-candidate",
-          "planningLane": "QMBT14-QMBT16",
-          "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "claim": {
-        "battleReadinessClosure": {
-          "kind": "companion-control-boundary",
-          "owner": "future mount companion lifecycle/control owner",
-          "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code."
-        },
-        "reason": "Find Steed's Surface record has SRD provenance and partial structured spawned-creature facts for Action casting, 30-foot range, V/S components, instantaneous duration, an inline Otherworldly Steed stat block, caster-chosen Celestial/Fey/Fiend creature type mode, slot-scaled AC and Hit Points, walking and level-4+ flying Speeds, ability scores, Saving Throw proficiencies, caster-language projection, a Radiant placeholder Slam action, Life Bond healing, shared-Initiative control metadata, and disappearance metadata for 0 Hit Points, spell end, caster 0 Hit Points, and equipment left behind. No promoted battle-runtime profile is claimed because these represented clauses require a mount companion owner for summoned steed identity, rider/control state, stat-block projection and action execution, disappearance, and item-drop boundaries; the existing Find Familiar profile is source-specific and is not admission evidence for Find Steed.",
-        "tag": "unsupported-profile"
-      },
-      "collectionId": "srd-5.2.1",
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "spell",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/find_steed.json",
-      "unitId": "find_steed"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
