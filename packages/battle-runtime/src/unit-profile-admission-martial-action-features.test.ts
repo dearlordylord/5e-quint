@@ -28,6 +28,13 @@ import { CONDITIONS } from "@dnd/shared/types";
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { Result } from "effect";
+import type { DamageType } from "@dnd/shared/types";
+import {
+  DRUID_CIRCLE_LAND_HOLE_ID,
+  FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
+  type RestChoiceResistanceFacts,
+  type RestChoiceResistanceHoleId,
+} from "@dnd/surface/surface/types";
 import speciesDragonbornInput from "../../surface/content/species_dragonborn.json";
 import { damageAmountAfterTargetAdjustments } from "./battle-reducer/damage-helpers.ts";
 import {
@@ -892,14 +899,58 @@ describe("L3MSPEC species battle support", () => {
         unit: unitLibrary.requireUnit(fighterActionSurgeUnitId),
       }),
     ).toBeNull();
-    // Fiendish Resilience's Resistance type is chosen each rest, which this
-    // reader doesn't admit yet, so it gives no profile rather than refusing
-    // battle for a level 10 Fiend Warlock.
+  });
+
+  test("Damage Resistance follows the choice a rest made, and a reader of the build alone gives none", () => {
+    const fiendishResilience = unitLibrary.requireUnit(
+      "warlock_fiendish_resilience",
+    );
+    const naturesWard = unitLibrary.requireUnit("druid_natures_ward");
+    const supportFor = (
+      unit: UnitRecord,
+      restChoices?: RestChoiceResistanceFacts,
+    ) => battlePassiveDamageResistanceSupportForUnit({ unit, restChoices });
+    const restChoice = (
+      holeId: RestChoiceResistanceHoleId,
+      value: DamageType,
+    ) => ({
+      kind: PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE,
+      resistance: { damageType: { kind: "restChoice", holeId, value } },
+    });
+
     expect(
-      battlePassiveDamageResistanceSupportForUnit({
-        unit: unitLibrary.requireUnit("warlock_fiendish_resilience"),
+      supportFor(fiendishResilience, {
+        [FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID]: "fire",
       }),
-    ).toBeNull();
+    ).toEqual(restChoice(FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID, "fire"));
+    // SRD 5.2.1 classes.md:9790: "Choose one damage type, other than Force".
+    expect(
+      supportFor(fiendishResilience, {
+        [FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID]: "force",
+      }),
+    ).toBe("unsupported");
+    expect(
+      (
+        [
+          ["arid", "fire"],
+          ["polar", "cold"],
+          ["temperate", "lightning"],
+          ["tropical", "poison"],
+        ] as const
+      ).map(([land, damageType]) => [
+        supportFor(naturesWard, { [DRUID_CIRCLE_LAND_HOLE_ID]: land }),
+        damageType,
+      ]),
+    ).toEqual(
+      (["fire", "cold", "lightning", "poison"] as const).map((damageType) => [
+        restChoice(DRUID_CIRCLE_LAND_HOLE_ID, damageType),
+        damageType,
+      ]),
+    );
+    // Initiative and resource queries read the build alone, before any sheet
+    // names the choice; they get no Resistance rather than a refusal.
+    expect(supportFor(fiendishResilience)).toBeNull();
+    expect(supportFor(naturesWard)).toBeNull();
   });
 
   test("Damage Resistance halves matching spell damage through its reducer route", () => {

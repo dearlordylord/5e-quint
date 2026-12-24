@@ -69,6 +69,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   passiveAbilityCheckRollMode: internal(),
   passiveArmorClassBonus: internal(),
   passiveDamageResistance: internal(),
+  passiveConditionImmunity: internal(),
   spellDamageRollAbilityModifier: internal(),
   spellSaveProtectedCreatures: internal(),
   passiveRangedAttackRollBonus: internal(),
@@ -225,6 +226,7 @@ export const UNIT_SUPPORT_EXPOSURE = {
   markedDamageSecondaryTarget:
     UNIT_PROCEDURE_EXPOSURE["markedDamageSecondaryTarget"],
   passiveDamageResistance: UNIT_PROCEDURE_EXPOSURE["passiveDamageResistance"],
+  passiveConditionImmunity: UNIT_PROCEDURE_EXPOSURE["passiveConditionImmunity"],
   spellDamageRollAbilityModifier:
     UNIT_PROCEDURE_EXPOSURE["spellDamageRollAbilityModifier"],
   spellSaveProtectedCreatures:

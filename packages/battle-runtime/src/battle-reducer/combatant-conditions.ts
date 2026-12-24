@@ -4,8 +4,8 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ITEM.WORN_ITEM_BENEFITS
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-condition-immunity
 // A combatant's conditions in the battle: what its own facts give it, less
-// the conditions the auras it benefits from and the magic items it wears make
-// it immune to.
+// the conditions its features, the auras it benefits from and the magic items
+// it wears make it immune to.
 // RAW: .references/srd-5.2.1/rules-glossary.md, "Immunity": "If you have
 // Immunity to a damage type or a condition, it doesn't affect you in any
 // way."; classes.md, Paladin, "Aura of Courage": "If a Frightened ally enters
@@ -21,6 +21,7 @@ import type {
   BattleCreatureState,
   BattleState,
 } from "../battle-state-execution.ts";
+import { characterUnitProcedureBindings } from "../character-execution-queries.ts";
 import type { CombatantId } from "../identity.ts";
 import {
   emanationAuraConditionImmunities,
@@ -48,13 +49,32 @@ export const BATTLE_WITHOUT_AURAS: CombatantConditionsBattle = {
   objectCustody: new Map(),
 };
 
-// The conditions the auras the combatant benefits from and the magic items it
-// wears make it immune to.
-function auraAndWornItemConditionImmunities(
+/**
+ * The conditions a character's own features make it immune to, such as
+ * Nature's Ward's Poisoned.
+ */
+export function characterFeatureConditionImmunities(
+  creature: BattleCreatureState,
+): readonly Condition[] {
+  if (creature.origin.kind !== "character") return [];
+  return characterUnitProcedureBindings(creature.origin.execution).flatMap(
+    ({ procedure }) =>
+      procedure.kind === "unitSupportProfile" &&
+      typeof procedure.execution === "object" &&
+      procedure.execution.kind === "passiveConditionImmunity"
+        ? procedure.execution.conditions
+        : [],
+  );
+}
+
+// The conditions the combatant's features, the auras it benefits from and the
+// magic items it wears make it immune to.
+function featureAuraAndWornItemConditionImmunities(
   battle: CombatantConditionsBattle,
   creature: BattleCreatureState,
 ): readonly Condition[] {
   return [
+    ...characterFeatureConditionImmunities(creature),
     ...emanationAuraConditionImmunities(battle, creature.combatantId),
     ...wornItemConditionImmunitiesInEffect(battle, creature),
   ];
@@ -63,7 +83,8 @@ function auraAndWornItemConditionImmunities(
 /**
  * The combatant's conditions: its standalone conditions, those its active
  * effects give and those a grapple gives while it holds, less those an effect,
- * an active aura it benefits from, or a magic item it wears makes it immune to.
+ * a feature, an active aura it benefits from, or a magic item it wears makes it
+ * immune to.
  */
 export function combatantConditions(
   battle: CombatantConditionsBattle,
@@ -71,7 +92,7 @@ export function combatantConditions(
 ): ConditionState {
   return combatantConditionsUnderImmunities(
     creature,
-    auraAndWornItemConditionImmunities(battle, creature),
+    featureAuraAndWornItemConditionImmunities(battle, creature),
     conditionsWhileGrappled(battle, creature.combatantId),
   );
 }
@@ -95,8 +116,8 @@ function conditionsWhileGrappled(
 
 /**
  * Whether this effect's Charmed also gives the combatant the Incapacitated
- * condition and a Speed of 0: not while an effect or an active aura makes it
- * immune to Charmed.
+ * condition and a Speed of 0: not while an effect, a feature or an active aura
+ * makes it immune to Charmed.
  */
 export function combatantConditionEffectHasCharmedConsequences(
   battle: CombatantConditionsBattle,
@@ -105,7 +126,7 @@ export function combatantConditionEffectHasCharmedConsequences(
 ): boolean {
   return conditionEffectHasCharmedConsequences(
     creature,
-    auraAndWornItemConditionImmunities(battle, creature),
+    featureAuraAndWornItemConditionImmunities(battle, creature),
     effect,
   );
 }

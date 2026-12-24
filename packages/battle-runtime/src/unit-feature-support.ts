@@ -81,6 +81,8 @@ import type {
   FeatureAugmentAddition,
   MagicActionSaveGatedConditionMechanics,
   PassiveMechanics,
+  RestChoiceResistanceFacts,
+  RestChoiceResistanceHoleId,
   SpeciesLineageChoiceMechanics,
   SpellDamageRollAbilityModifierMechanics,
   SpellSaveProtectedCreaturesMechanics,
@@ -91,6 +93,7 @@ import type {
 import {
   isCombatTurnStartHeroicInspirationMechanics,
   isEffectAtom,
+  restChoiceResistance,
 } from "@dnd/surface/surface/types";
 import type { BattleUnitRef } from "./battle-init.ts";
 import {
@@ -169,6 +172,8 @@ export const PASSIVE_ABILITY_CHECK_ROLL_MODE_SUPPORT_PROFILE =
   "passiveAbilityCheckRollMode";
 export const PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE =
   "passiveDamageResistance";
+export const PASSIVE_CONDITION_IMMUNITY_SUPPORT_PROFILE =
+  "passiveConditionImmunity";
 export const SPELL_DAMAGE_ROLL_ABILITY_MODIFIER_SUPPORT_PROFILE =
   "spellDamageRollAbilityModifier";
 export const SPELL_SAVE_PROTECTED_CREATURES_SUPPORT_PROFILE =
@@ -317,10 +322,11 @@ const DAMAGE_TYPE_VALUES = new Set<string>(DAMAGE_TYPES);
 export type BattleSpeciesLineageId =
   SpeciesLineageChoiceMechanics["options"][number]["id"];
 /**
- * Facts a character's species choices supply to its trait profiles. A species
- * offers at most one of these choices.
+ * Facts a character's choices supply to its Unit profiles: at most one species
+ * choice, since a species offers at most one, and the choices it made when it
+ * last finished a rest.
  */
-export type BattleUnitSupportProfileSourceFacts =
+export type BattleUnitSupportProfileSourceFacts = (
   | {
       readonly draconicAncestryDamageType: DraconicAncestryDamageType;
       readonly speciesLineageId?: never;
@@ -328,7 +334,12 @@ export type BattleUnitSupportProfileSourceFacts =
   | {
       readonly speciesLineageId: BattleSpeciesLineageId;
       readonly draconicAncestryDamageType?: never;
-    };
+    }
+  | {
+      readonly draconicAncestryDamageType?: never;
+      readonly speciesLineageId?: never;
+    }
+) & { readonly restChoices?: RestChoiceResistanceFacts };
 const BARDIC_INSPIRATION_DIE_TIERS = [
   { atLevel: 5, dieSize: 8 },
   { atLevel: 10, dieSize: 10 },
@@ -359,6 +370,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   PASSIVE_SAVING_THROW_ROLL_MODE_SUPPORT_PROFILE,
   PASSIVE_ABILITY_CHECK_ROLL_MODE_SUPPORT_PROFILE,
   PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE,
+  PASSIVE_CONDITION_IMMUNITY_SUPPORT_PROFILE,
   PASSIVE_SPEED_BONUS_SUPPORT_PROFILE,
   PASSIVE_SPEED_KIND_GRANTS_SUPPORT_PROFILE,
   ACROBATIC_MOVEMENT_SUPPORT_PROFILE,
@@ -538,11 +550,20 @@ export type PassiveDamageResistanceProfile = {
     | {
         readonly kind: "fixed";
         readonly value: DamageType;
+      }
+    | {
+        readonly kind: "restChoice";
+        readonly holeId: RestChoiceResistanceHoleId;
+        readonly value: DamageType;
       };
 };
 export type BattlePassiveDamageResistanceSupportProfile = {
   readonly kind: typeof PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE;
   readonly resistance: PassiveDamageResistanceProfile;
+};
+export type BattlePassiveConditionImmunitySupportProfile = {
+  readonly kind: typeof PASSIVE_CONDITION_IMMUNITY_SUPPORT_PROFILE;
+  readonly conditions: ReadonlyNonEmptyArray<Condition>;
 };
 export type BattleAttackActionAttackCountScalingSupportProfile = {
   readonly kind: typeof ATTACK_ACTION_ATTACK_COUNT_SCALING_SUPPORT_PROFILE;
@@ -1353,6 +1374,7 @@ export type BattleUnitSupportProfile =
   | BattlePassiveSavingThrowRollModeSupportProfile
   | BattlePassiveAbilityCheckRollModeSupportProfile
   | BattlePassiveDamageResistanceSupportProfile
+  | BattlePassiveConditionImmunitySupportProfile
   | BattlePassiveSpeedBonusSupportProfile
   | BattlePassiveSpeedKindGrantsSupportProfile
   | BattleAcrobaticMovementSupportProfile
@@ -1412,6 +1434,7 @@ export type BattleUnitSupportProfile =
       | "passiveSavingThrowRollMode"
       | "passiveAbilityCheckRollMode"
       | "passiveDamageResistance"
+      | "passiveConditionImmunity"
       | "passiveSpeedBonus"
       | "passiveSpeedKindGrants"
       | "acrobaticMovement"
@@ -2140,7 +2163,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
   const passiveDamageResistanceSupport =
     battlePassiveDamageResistanceSupportForUnit({
       unit: input.unit,
-      ...speciesChoiceSourceFactValues(input.sourceFacts),
+      ...choiceSourceFactValues(input.sourceFacts),
     });
   /* v8 ignore start -- @preserve -- Each focused hook reader owns malformed-shape conformance; this branch only translates its unsupported sentinel into the aggregate typed issue. */
   if (passiveDamageResistanceSupport === "unsupported") {
@@ -2153,6 +2176,7 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     supportProfiles.push(passiveDamageResistanceSupport);
   }
   supportProfiles.push(
+    ...battlePassiveConditionImmunitySupportsForUnit(input.unit),
     ...battleSpellDamageRollAbilityModifierSupportsForUnit(input.unit),
     ...battleSpellSaveProtectedCreaturesSupportsForUnit(input.unit),
   );
@@ -4093,11 +4117,9 @@ export function battlePassiveAbilityCheckRollModeSupportForUnit(
       };
 }
 
-export function battlePassiveDamageResistanceSupportForUnit(input: {
-  readonly unit: AuthoredUnitSource;
-  readonly draconicAncestryDamageType?: DraconicAncestryDamageType | undefined;
-  readonly speciesLineageId?: BattleSpeciesLineageId | undefined;
-}): BattlePassiveDamageResistanceSupport {
+export function battlePassiveDamageResistanceSupportForUnit(
+  input: PassiveDamageResistanceInput,
+): BattlePassiveDamageResistanceSupport {
   if (!hasPassiveDamageResistanceMechanics(input)) {
     return null;
   }
@@ -4108,6 +4130,22 @@ export function battlePassiveDamageResistanceSupportForUnit(input: {
         kind: PASSIVE_DAMAGE_RESISTANCE_SUPPORT_PROFILE,
         resistance,
       };
+}
+
+/**
+ * The conditions a class feature or species trait passively makes its owner
+ * immune to. SRD 5.2.1 classes.md:4544, Nature's Ward: "You are immune to the
+ * Poisoned condition".
+ */
+export function battlePassiveConditionImmunitySupportsForUnit(
+  unit: AuthoredUnitSource,
+): readonly BattlePassiveConditionImmunitySupportProfile[] {
+  const conditions = battleUnitPassiveGrants({ unit }).flatMap((grant) =>
+    grant.kind === "grant_condition_immunity" ? [grant.condition] : [],
+  );
+  return isReadonlyArrayNonEmpty(conditions)
+    ? [{ kind: PASSIVE_CONDITION_IMMUNITY_SUPPORT_PROFILE, conditions }]
+    : [];
 }
 
 export function battlePassiveSpeedBonusSupportForUnit(
@@ -4711,13 +4749,16 @@ function hasPassiveAbilityCheckRollModeMechanics(
 }
 
 function hasPassiveDamageResistanceMechanics(
-  input: PassiveGrantsInput,
+  input: PassiveDamageResistanceInput,
 ): boolean {
   const grants = unitPassiveGrants(input);
   return (grants ?? []).some(
     (effect) =>
       effect.kind === "grant_resistance" &&
-      passiveResistanceDamageTypeMechanicsAreSupported(effect.damageType),
+      passiveResistanceDamageTypeMechanicsAreSupported(
+        effect.damageType,
+        input.restChoices ?? {},
+      ),
   );
 }
 
@@ -5929,19 +5970,45 @@ function isDamageType(value: string): value is DamageType {
 function passiveResistanceDamageTypeRef(
   damageType: GrantResistanceEffectAtom["damageType"],
   selectedDamageType: DraconicAncestryDamageType | undefined,
+  restChoices: RestChoiceResistanceFacts,
 ): PassiveDamageResistanceProfile["damageType"] | null {
   return (
     fixedResistanceDamageTypeRef(damageType) ??
-    draconicAncestryResistanceDamageTypeRef(damageType, selectedDamageType)
+    draconicAncestryResistanceDamageTypeRef(damageType, selectedDamageType) ??
+    restChoiceResistanceDamageTypeRef(damageType, restChoices)
   );
 }
 
+function restChoiceResistanceDamageTypeRef(
+  damageType: GrantResistanceEffectAtom["damageType"],
+  restChoices: RestChoiceResistanceFacts,
+): PassiveDamageResistanceProfile["damageType"] | null {
+  const resistance = restChoiceResistance(damageType, restChoices);
+  return resistance.tag === "chosen"
+    ? {
+        kind: "restChoice",
+        holeId: resistance.holeId,
+        value: resistance.damageType,
+      }
+    : null;
+}
+
+/**
+ * Whether this reader claims the Resistance: a fixed or species-chosen damage
+ * type, or one a rest choice gives once the character has made it. Without the
+ * choice, as for a reader of the build alone, a rest-chosen Resistance gives
+ * no profile; a choice its record doesn't offer is refused.
+ */
 function passiveResistanceDamageTypeMechanicsAreSupported(
   damageType: GrantResistanceEffectAtom["damageType"],
+  restChoices: RestChoiceResistanceFacts,
 ): boolean {
+  const restChoice = restChoiceResistance(damageType, restChoices).tag;
   return (
     fixedResistanceDamageTypeRef(damageType) !== null ||
-    draconicAncestryResistanceDamageTypeMechanicsAreSupported(damageType)
+    draconicAncestryResistanceDamageTypeMechanicsAreSupported(damageType) ||
+    restChoice === "chosen" ||
+    restChoice === "unmatched"
   );
 }
 
@@ -5956,22 +6023,29 @@ function draconicAncestryResistanceDamageTypeMechanicsAreSupported(
   );
 }
 
-/** Each species choice fact, absent when the character made no such choice. */
-function speciesChoiceSourceFactValues(
+/** Each choice fact, absent when the character made no such choice. */
+function choiceSourceFactValues(
   sourceFacts: BattleUnitSupportProfileSourceFacts | undefined,
 ): {
   readonly draconicAncestryDamageType: DraconicAncestryDamageType | undefined;
   readonly speciesLineageId: BattleSpeciesLineageId | undefined;
+  readonly restChoices: RestChoiceResistanceFacts | undefined;
 } {
   return {
     draconicAncestryDamageType: sourceFacts?.draconicAncestryDamageType,
     speciesLineageId: sourceFacts?.speciesLineageId,
+    restChoices: sourceFacts?.restChoices,
   };
 }
 
 type PassiveGrantsInput = {
   readonly unit: AuthoredUnitSource;
   readonly speciesLineageId?: BattleSpeciesLineageId | undefined;
+};
+
+type PassiveDamageResistanceInput = PassiveGrantsInput & {
+  readonly draconicAncestryDamageType?: DraconicAncestryDamageType | undefined;
+  readonly restChoices?: RestChoiceResistanceFacts | undefined;
 };
 
 type PassiveGrant = PassiveMechanics["grants"][number];
@@ -6103,11 +6177,9 @@ function spellDamageRollAbilityModifierSpellFilter(
   );
 }
 
-export function passiveDamageResistanceProfileForUnit(input: {
-  readonly unit: AuthoredUnitSource;
-  readonly draconicAncestryDamageType?: DraconicAncestryDamageType | undefined;
-  readonly speciesLineageId?: BattleSpeciesLineageId | undefined;
-}): PassiveDamageResistanceProfile | null {
+export function passiveDamageResistanceProfileForUnit(
+  input: PassiveDamageResistanceInput,
+): PassiveDamageResistanceProfile | null {
   const grants = unitPassiveGrants(input);
   if (grants === null) {
     return null;
@@ -6126,6 +6198,7 @@ export function passiveDamageResistanceProfileForUnit(input: {
   const damageType = passiveResistanceDamageTypeRef(
     grant.damageType,
     input.draconicAncestryDamageType,
+    input.restChoices ?? {},
   );
   return damageType === null ? null : { damageType };
 }
