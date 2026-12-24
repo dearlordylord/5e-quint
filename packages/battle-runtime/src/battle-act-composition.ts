@@ -85,6 +85,8 @@ import {
   spellAttackHasSiphoningRepeat,
 } from "./creature-spell-procedure.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state.ts";
+import { characterProcedureBinding } from "./character-execution-queries.ts";
+import type { UnitId } from "@dnd/shared/game-facts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 
 const byTag = Match.discriminator("tag");
@@ -585,6 +587,23 @@ export function battleProcedureSourceName(
   return isCharacterBattleCreatureState(source)
     ? characterFeatureName(source, context, procedureRef)
     : statBlockProcedureName(state, context, sourceId, procedureRef);
+}
+
+/** The item in somebody's hand whose own activation this procedure is, such as a potion. */
+export function battleHeldItemDefinitionId(
+  { combatants }: BattleState,
+  sourceId: CombatantId,
+  procedureRef: BattleProcedureExecutionRef,
+): UnitId | undefined {
+  const source = combatants.get(sourceId);
+  if (!isCharacterBattleCreatureState(source)) return undefined;
+  const { execution, heldConsumable, heldItemChargePool } = source.origin;
+  const kind = characterProcedureBinding(execution, procedureRef)?.procedure
+    .kind;
+  if (kind === "heldConsumable") return heldConsumable?.definitionId;
+  return kind === "heldChargedItem"
+    ? heldItemChargePool?.definitionId
+    : undefined;
 }
 
 function characterFeatureName(

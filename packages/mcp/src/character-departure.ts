@@ -2,8 +2,9 @@
 // (ASSUMPTIONS.md A183).
 import {
   CombatantId,
-  characterLeavesBattle,
-  type CharacterBattleDeparture,
+  battleDeparture,
+  battleWithCharacterAfterBattle,
+  type BattleRuntimeSession,
 } from "@dnd/battle-runtime";
 import {
   settleCharacterSheetFromBattle,
@@ -11,14 +12,15 @@ import {
 } from "@dnd/character-battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { CONDITIONS } from "@dnd/shared/types";
-import { Result, Schema } from "effect";
+import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
+import { Option, Result, Schema } from "effect";
 
 const LEFT_TO_TABLE_NOTE =
   "The battle no longer tracks these effects; the table does.";
 
 /** What a tool that takes characters out of a battle says about them beforehand. */
 export const LASTING_EFFECTS_LEFT_TO_TABLE =
-  "What still runs on a character, such as Mage Armor, Aid, Rage or Concentration, doesn't block this. The battle stops tracking it, and it isn't carried into the next battle: the answer lists each effect in leftToTable, with its source and the time left, for the table to track. The Character Sheet keeps only conditionsKept of them. Hit Points above its maximum are cut to it, as hitPointsCut says. Spent uses stay spent, and a Wild Shape form ends.";
+  "What still runs, such as Mage Armor, Aid, Rage, Concentration, a potion or a grapple, doesn't block this. The battle stops tracking what ran on a combatant that leaves, and what that combatant gave to others or held on them, and none of it is carried into the next battle: the answer lists each in leftToTable, with whom it was on, its source and the time left, for the table to track. That includes a condition with a time limit, however long; the Character Sheet keeps only conditionsKept. Hit Points above a maximum that Aid no longer raises are cut to it, as hitPointsCut says, and nothing else is taken. ammunitionLeft says what each character has left of its ammunition. Spent uses stay spent, and a Wild Shape form ends.";
 
 const ParticipantSchema = Schema.Struct({
   combatantId: CombatantId,
@@ -27,7 +29,7 @@ const ParticipantSchema = Schema.Struct({
 
 const ConditionsSchema = Schema.Array(Schema.Literals(CONDITIONS));
 
-/** What still ran on the characters that left the battle. */
+/** What still ran on, or came from, the combatants that left the battle. */
 export const LeftToTableSchema = Schema.Struct({
   note: Schema.Literal(LEFT_TO_TABLE_NOTE),
   effects: Schema.Array(
@@ -39,7 +41,12 @@ export const LeftToTableSchema = Schema.Struct({
       concentration: Schema.optionalKey(Schema.Literal(true)),
       conditions: Schema.optionalKey(ConditionsSchema),
       conditionsKept: Schema.optionalKey(ConditionsSchema).annotate({
-        description: "The conditions that the Character Sheet keeps.",
+        description:
+          "The conditions that the Character Sheet keeps: those without a set end.",
+      }),
+      exhaustionLevelsEnded: Schema.optionalKey(Schema.Number).annotate({
+        description:
+          "The Exhaustion levels that suffocating gave, gone now that the creature can breathe.",
       }),
     }),
   ),
@@ -52,48 +59,73 @@ export const LeftToTableSchema = Schema.Struct({
       }),
     ),
   ).annotate({
+    description: "Hit Points above the maximum that is left without Aid.",
+  }),
+  ammunitionLeft: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        on: ParticipantSchema,
+        ammunition: Schema.String,
+        magicBonus: Schema.optionalKey(Schema.Number),
+        remaining: Schema.Number,
+      }),
+    ),
+  ).annotate({
     description:
-      "Hit Points above the Character Sheet's maximum, which the sheet can't hold.",
+      "The ammunition a character has left, for its next battle: the Character Sheet doesn't count it.",
   }),
 });
 
-export type CharacterDeparture = Pick<
-  CharacterBattleDeparture,
-  "lastingEffects" | "hitPointsCut"
->;
-
-/** The sheet of a character that leaves the battle, and what stays with the table. */
-export function settleDepartingCharacter(
+/** The sheet of a character that leaves the battle, with nothing running on it. */
+export const settleDepartingCharacter = (
   input: Parameters<typeof settleCharacterSheetFromBattle>[0] & {
     readonly sheet: CharacterSheet;
   },
-): Result.Result<
-  { readonly sheet: CharacterSheet; readonly departure: CharacterDeparture },
-  CharacterSheetBattleHandoffIssue
-> {
-  const { session, ...departure } = characterLeavesBattle(
-    input.battleSession,
-    input.combatantId,
-  );
-  return Result.map(
-    settleCharacterSheetFromBattle({ ...input, battleSession: session }),
-    (sheet) => ({ sheet, departure }),
-  );
-}
+): Result.Result<CharacterSheet, CharacterSheetBattleHandoffIssue> =>
+  settleCharacterSheetFromBattle({
+    ...input,
+    battleSession: battleWithCharacterAfterBattle(
+      input.battleSession,
+      input.combatantId,
+    ),
+  });
 
-export function leftToTable(departures: readonly CharacterDeparture[]): {
-  readonly leftToTable?: typeof LeftToTableSchema.Type;
-} {
-  const effects = departures.flatMap(({ lastingEffects }) => lastingEffects);
-  const hitPointsCut = departures.flatMap((departure) =>
-    departure.hitPointsCut === undefined ? [] : [departure.hitPointsCut],
-  );
-  if (effects.length === 0 && hitPointsCut.length === 0) return {};
+/**
+ * What the table takes over from a battle that is over, or that goes on as
+ * `remaining`. Absent when nothing ran.
+ */
+export function leftToTable(input: {
+  readonly battleSession: BattleRuntimeSession;
+  readonly remaining?: BattleRuntimeSession;
+  readonly unitLibrary: UnitCatalog;
+}): { readonly leftToTable?: typeof LeftToTableSchema.Type } {
+  const { lastingEffects, hitPointsCut, ammunitionLeft } = battleDeparture({
+    session: input.battleSession,
+    ...(input.remaining === undefined
+      ? {}
+      : { remaining: input.remaining.state }),
+    itemName: (definitionId) =>
+      Option.getOrUndefined(input.unitLibrary.getUnit(definitionId))?.name,
+  });
+  if (
+    lastingEffects.length === 0 &&
+    hitPointsCut.length === 0 &&
+    ammunitionLeft.length === 0
+  )
+    return {};
   return {
     leftToTable: {
       note: LEFT_TO_TABLE_NOTE,
-      effects,
+      effects: lastingEffects,
       ...(hitPointsCut.length === 0 ? {} : { hitPointsCut }),
+      ...(ammunitionLeft.length === 0
+        ? {}
+        : {
+            ammunitionLeft: ammunitionLeft.map(({ magic, ...stock }) => ({
+              ...stock,
+              ...(magic === undefined ? {} : { magicBonus: magic.bonus }),
+            })),
+          }),
     },
   };
 }

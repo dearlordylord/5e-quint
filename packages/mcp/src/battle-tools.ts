@@ -162,7 +162,7 @@ export function handleBattleToolCall(
       }
       const committed = root.sessionStore.commitBattleEnd({
         battleSession: state.success,
-        characterSettlements: handoff.success.settlements,
+        characterSettlements: handoff.success,
       });
       if (Result.isFailure(committed)) {
         return battleStateTransitionErrorContent(committed.failure);
@@ -172,7 +172,10 @@ export function handleBattleToolCall(
       return schemaJsonContent(EndBattleOutputSchema, {
         endedBattleId: state.success.state.battleId,
         closedAt: battleInitiativePosition(state.success.state),
-        ...leftToTable(handoff.success.departures),
+        ...leftToTable({
+          battleSession: state.success,
+          unitLibrary: root.unitLibrary,
+        }),
         characters: Array.from(root.sessionStore.characters.entries()).map(
           ([characterId, session]) => ({
             characterId,

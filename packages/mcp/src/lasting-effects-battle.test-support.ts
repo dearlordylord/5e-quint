@@ -2,9 +2,11 @@
 import { combatantId } from "@dnd/battle-runtime";
 import type { UnitChoiceKey } from "@dnd/character-creation-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
+import { OwnedItemInstanceIdSchema, resourceCount } from "@dnd/shared/types";
 import { clericLevelPathScenario } from "../../character-creation-runtime/src/cleric-level-path-scenario.test-support.ts";
 import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { fighterLevelPathScenario } from "../../character-creation-runtime/src/fighter-level-path-scenario.test-support.ts";
+import { rogueLevelPathScenario } from "../../character-creation-runtime/src/rogue-level-path-scenario.test-support.ts";
 import {
   CLASS_CANTRIP_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
@@ -40,8 +42,10 @@ import {
 export const CLERIC = "cleric";
 export const SORCERER = "sorcerer";
 export const DRUID = "druid";
+export const ROGUE = "rogue";
 export const COCKATRICE = "cockatrice";
 export const GHOUL = "ghoul";
+export const CROCODILE = "crocodile";
 
 type Character = ReturnType<typeof characterSheet>;
 
@@ -103,6 +107,38 @@ export const cleric = (currentHp?: number): Character =>
     ...(currentHp === undefined ? {} : { currentHp }),
   });
 
+/** The Cleric 9 with one of this magic item in hand. */
+export function clericHolding(item: string, remaining = 1): Character {
+  const build = createClassLevelPathBuild(
+    clericLevelPathScenario,
+    unitLibrary,
+    9,
+  );
+  const instanceId = OwnedItemInstanceIdSchema.make("item:held");
+  return characterSheet({
+    characterIdText: "character:cleric",
+    combatantId: combatantId(CLERIC),
+    build: {
+      ...build,
+      equipment: {
+        ...build.equipment,
+        owned: [
+          ...build.equipment.owned,
+          {
+            kind: "itemInstance",
+            instanceId,
+            definitionId: unitId(item),
+            remaining: resourceCount(remaining),
+          },
+        ],
+        loadout: { heldItem: { instanceId, hand: "left" } },
+      },
+    },
+    initiative: 20,
+    unitLibrary,
+  });
+}
+
 export const fighter = (currentHp?: number): Character =>
   characterSheet({
     characterIdText: "character:fighter",
@@ -157,6 +193,30 @@ export const sorcerer = (currentHp?: number): Character =>
     ...(currentHp === undefined ? {} : { currentHp }),
   });
 
+/** A Rogue 9 with a Shortbow. */
+export const rogue = (): Character =>
+  characterSheet({
+    characterIdText: "character:rogue",
+    combatantId: combatantId(ROGUE),
+    build: createClassLevelPathBuild(rogueLevelPathScenario, unitLibrary, 9),
+    initiative: 20,
+    unitLibrary,
+  });
+
+/** The Rogue with twenty arrows, and an Ogre. */
+export const rogueWithArrows = (): Battle =>
+  battleOf({
+    battleIdText: "battle:lasting-effects",
+    characters: [rogue()],
+    monsters: [ogre(OGRE, 5)],
+    ammunitionStocksByCombatant: new Map([
+      [
+        combatantId(ROGUE),
+        [{ ammunition: "arrow", remaining: resourceCount(20) }],
+      ],
+    ]),
+  });
+
 export const druid = (): Character =>
   characterSheet({
     characterIdText: "character:druid",
@@ -176,9 +236,9 @@ export const druid = (): Character =>
 
 export { barbarian };
 
-/** The characters beside an Ogre, or a Cockatrice or Ghoul that goes first. */
+/** The characters beside an Ogre, or another monster that goes first. */
 export const battleAgainst = (
-  foe: typeof OGRE | typeof COCKATRICE | typeof GHOUL,
+  foe: typeof OGRE | typeof COCKATRICE | typeof GHOUL | typeof CROCODILE,
   characters: readonly Character[],
 ): Battle =>
   battleOf({

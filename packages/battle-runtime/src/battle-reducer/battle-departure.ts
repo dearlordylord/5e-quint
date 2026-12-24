@@ -2,7 +2,6 @@
 // (ASSUMPTIONS.md A183).
 import type { Condition } from "@dnd/shared/types";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { ELAPSED_TIME_TICKS_PER_MINUTE } from "@dnd/shared-algebras/elapsed-time-algebra";
 import {
   battleCreatureWithActiveEffects,
   isConditionActiveEffect,
@@ -11,20 +10,23 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
 } from "../battle-state-execution.ts";
-import { creatureWithHitPointMaximumReduction } from "./damage-apply.ts";
+import { creatureWithinHitPointMaximum } from "./damage-apply.ts";
 import { KnockedOutConditionState } from "./knocked-out-state.ts";
+import { creatureWithoutMonsterHolds } from "./monster-holds.ts";
 
 /**
- * The conditions of an effect that the creature still has after the battle: a
- * Cockatrice's Petrified, an hour of Poisoned. The effect must end by time
- * alone, without Concentration, and not within a minute, because nothing
- * outside the battle ends it earlier. Unconscious and Grappled need facts that
- * only the battle holds.
+ * The conditions of an effect that the creature still has after the battle:
+ * those without a set end that nothing but a rule outside the battle ends. One
+ * with a time limit would never end on a Character Sheet, which has no clock,
+ * and Unconscious and Grappled need facts that only the battle holds.
  */
 export function conditionsAfterBattle(
   effect: BattleActiveEffect,
 ): readonly Condition[] {
-  if (!isConditionActiveEffect(effect) || !outlastsBattle(effect.expiresAt))
+  if (
+    !isConditionActiveEffect(effect) ||
+    effect.expiresAt.kind !== "untilDispelled"
+  )
     return [];
   const [first] = effect.conditions;
   const conditions: readonly Condition[] =
@@ -39,35 +41,26 @@ export function conditionsAfterBattle(
   );
 }
 
-function outlastsBattle(expiresAt: BattleActiveEffect["expiresAt"]): boolean {
-  return (
-    expiresAt.kind === "untilDispelled" ||
-    (expiresAt.kind === "duration" &&
-      Number(expiresAt.durationTicks) > ELAPSED_TIME_TICKS_PER_MINUTE)
-  );
-}
-
 /**
  * The creature once the battle no longer keeps anything running on it. It is in
- * its own form, and Hit Points that only an ended increase of its maximum held
- * (Aid) are gone.
+ * its own form, it can breathe again if a monster covered it, and Hit Points
+ * that only an ended increase of its maximum held (Aid) are gone.
  */
 export function creatureAfterBattle(
   creature: BattleCreatureState,
 ): BattleCreatureState {
   const kept = creature.activeEffects.flatMap(conditionsAfterBattle);
-  const ended = {
+  return creatureWithinHitPointMaximum({
     ...creatureWithStandaloneConditions(
-      battleCreatureWithActiveEffects(creature, []),
+      battleCreatureWithActiveEffects(
+        creatureWithoutMonsterHolds(creature),
+        [],
+      ),
       kept,
     ),
     concentration: null,
     activeOngoingFeatureOccurrences: new Map(),
-  };
-  return creatureWithHitPointMaximumReduction(
-    ended,
-    ended.hitPointMaximumReduction,
-  );
+  });
 }
 
 function creatureWithStandaloneConditions(

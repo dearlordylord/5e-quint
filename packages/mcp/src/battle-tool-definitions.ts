@@ -141,7 +141,7 @@ export const battleToolDefinitionsByName = {
   [battleToolNames.endBattle]: {
     name: battleToolNames.endBattle,
     title: "End Battle",
-    description: `Finalize the stored battle session and hand character-owned post-battle facts, including current HP, back to durable character session state. It is possible whenever no question is open. ${LASTING_EFFECTS_LEFT_TO_TABLE}`,
+    description: `Finalize the stored battle session and hand character-owned post-battle facts, including current HP, back to durable character session state. It is possible whenever no question is open and no item in hand owes the d20 for its last charge. ${LASTING_EFFECTS_LEFT_TO_TABLE}`,
     inputSchema: endBattleInputSchema,
     annotations: DESTRUCTIVE_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpOutputJsonSchema(EndBattleOutputSchema),

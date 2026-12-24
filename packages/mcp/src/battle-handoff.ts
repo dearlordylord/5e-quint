@@ -6,10 +6,7 @@ import type {
 import type { CharacterSheetId } from "@dnd/character-sheet-runtime";
 import { Result, Match } from "effect";
 
-import {
-  settleDepartingCharacter,
-  type CharacterDeparture,
-} from "./character-departure.ts";
+import { settleDepartingCharacter } from "./character-departure.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import type {
   AvailableCharacterSession,
@@ -48,15 +45,11 @@ export function settleCharacterSessionsFromBattle(
   root: McpPlaySessionRoot,
   battleSession: BattleRuntimeSession,
 ): Result.Result<
-  {
-    readonly settlements: readonly BattleCharacterSessionSettlement[];
-    readonly departures: readonly CharacterDeparture[];
-  },
+  readonly BattleCharacterSessionSettlement[],
   BattleCharacterSessionHandoffIssue
 > {
   const state = battleSession.state;
   const settlements: BattleCharacterSessionSettlement[] = [];
-  const departures: CharacterDeparture[] = [];
   for (const combatant of state.combatants.values()) {
     if (combatant.origin.kind !== "character") continue;
 
@@ -98,11 +91,10 @@ export function settleCharacterSessionsFromBattle(
         message: settledSession.failure.message,
       });
     }
-    settlements.push({ expected: session, next: settledSession.success.sheet });
-    departures.push(settledSession.success.departure);
+    settlements.push({ expected: session, next: settledSession.success });
   }
 
-  return Result.succeed({ settlements, departures });
+  return Result.succeed(settlements);
 }
 
 export function characterSessionHandoffErrorContent(

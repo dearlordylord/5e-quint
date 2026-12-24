@@ -763,8 +763,19 @@ function creatureAfterHitPointMaximumDecrease(
   );
 }
 
+/** The creature without the Hit Points above its maximum, and otherwise the same. */
+export const creatureWithinHitPointMaximum = (
+  creature: BattleCreatureState,
+): BattleCreatureState =>
+  creature.hp > effectiveHitPointMaximum(creature)
+    ? creatureWithHitPointMaximumReduction(
+        creature,
+        creature.hitPointMaximumReduction,
+      )
+    : creature;
+
 /** The creature with this reduction of its maximum, its Hit Points within it. */
-export function creatureWithHitPointMaximumReduction(
+function creatureWithHitPointMaximumReduction(
   creature: BattleCreatureState,
   hitPointMaximumReduction: Hp,
 ): BattleCreatureState {

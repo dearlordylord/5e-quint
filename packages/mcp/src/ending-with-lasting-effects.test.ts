@@ -10,6 +10,8 @@ import {
   declines,
   failsSave,
   hits,
+  keepsConcentration,
+  misses,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import {
@@ -27,14 +29,18 @@ import {
 import {
   CLERIC,
   COCKATRICE,
+  CROCODILE,
   DRUID,
   GHOUL,
+  ROGUE,
   SORCERER,
   barbarian,
   battleAgainst,
   cleric,
+  clericHolding,
   druid,
   fighter,
+  rogueWithArrows,
   sorcerer,
 } from "./lasting-effects-battle.test-support.ts";
 
@@ -47,6 +53,9 @@ const LeftToTableSchema = Schema.optionalKey(
     hitPointsCut: Schema.optionalKey(
       Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
     ),
+    ammunitionLeft: Schema.optionalKey(
+      Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
+    ),
   }),
 );
 const CheckpointSchema = Schema.Struct({
@@ -56,6 +65,7 @@ const CheckpointSchema = Schema.Struct({
         combatantId: Schema.String,
         hp: Schema.Number,
         maxHp: Schema.Number,
+        conditions: Schema.Array(Schema.String),
       }),
     ),
   }),
@@ -68,7 +78,11 @@ const SheetSchema = Schema.Struct({
   }),
   spellSlots: Schema.optionalKey(
     Schema.Array(
-      Schema.Struct({ spellLevel: Schema.Number, expended: Schema.Number }),
+      Schema.Struct({
+        spellLevel: Schema.Number,
+        count: Schema.Number,
+        expended: Schema.Number,
+      }),
     ),
   ),
   resources: Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
@@ -99,11 +113,24 @@ const ends = async (table: Table) =>
   )(resultOf(await accepted(table, "end_battle", {})));
 const endBattle = async (table: Table) => (await ends(table)).leftToTable;
 
+/** Takes the combatant out, and reads what the table is told and who is left. */
 const removes = async (surface: Surface, table: Table, id: string) =>
-  accepted(
-    table,
-    surface === "chatgpt" ? "remove_combatant" : "battle_lifecycle",
-    { operation: { kind: "removeCombatant", combatantId: id } },
+  Schema.decodeUnknownSync(
+    Schema.Struct({
+      result: Schema.Struct({
+        tag: Schema.Literal("combatantRemoved"),
+        leftToTable: LeftToTableSchema,
+      }),
+      envelope: CheckpointSchema,
+    }),
+  )(
+    resultOf(
+      await accepted(
+        table,
+        surface === "chatgpt" ? "remove_combatant" : "battle_lifecycle",
+        { operation: { kind: "removeCombatant", combatantId: id } },
+      ),
+    ),
   );
 
 const sheetOf = async (table: Table, id: string) => {
@@ -117,6 +144,12 @@ const sheetOf = async (table: Table, id: string) => {
   );
   return Schema.decodeUnknownSync(SheetSchema)(sheet);
 };
+
+/** The sheet's level 1 slots, those that Font of Magic created included. */
+const firstLevelSlots = async (table: Table, id: string) =>
+  (await sheetOf(table, id)).spellSlots?.find(
+    ({ spellLevel }) => spellLevel === 1,
+  );
 
 /** How many uses of Innate Sorcery and level 1 slots the sheet has spent. */
 const spending = async (table: Table, id: string) => {
@@ -231,6 +264,11 @@ const mergesEquipment: Answer = (hole) =>
           })),
         },
       }
+    : undefined;
+
+const drinksIt: Answer = (hole) =>
+  hole.kind === "consumableRecipient"
+    ? { value: { recipient: { kind: "drink" }, swallowed: true } }
     : undefined;
 
 const uses =
@@ -364,6 +402,30 @@ const LASTING: readonly LastingCase[] = [
     effects: [{ name: "Wild Shape", on: on(DRUID), timeLeft: "2 hours" }],
   },
   {
+    name: "a Potion of Climbing",
+    battle: () =>
+      battleAgainst(OGRE, [clericHolding("magic_item_potion_of_climbing")]),
+    play: uses("Use Held Potion", [drinksIt]),
+    effects: [
+      { name: "Potion of Climbing", on: on(CLERIC), timeLeft: "1 hour" },
+    ],
+  },
+  {
+    name: "a Potion of Invulnerability",
+    battle: () =>
+      battleAgainst(OGRE, [
+        clericHolding("magic_item_potion_of_invulnerability"),
+      ]),
+    play: uses("Use Held Potion", [drinksIt]),
+    effects: [
+      {
+        name: "Potion of Invulnerability",
+        on: on(CLERIC),
+        timeLeft: "1 minute",
+      },
+    ],
+  },
+  {
     name: "two effects at once",
     battle: () => battleAgainst(OGRE, [sorcerer()]),
     play: async (table) => {
@@ -377,6 +439,42 @@ const LASTING: readonly LastingCase[] = [
     ],
   },
 ];
+
+const reachesForGrapple =
+  (grapplerId: string, targetId: string): Answer =>
+  (hole) =>
+    hole.label === "Grapple target"
+      ? {
+          value: targetId,
+          spatialFacts: [
+            { kind: "grappleTargetWithinReach", grapplerId, targetId },
+          ],
+        }
+      : undefined;
+
+const failsToEvadeGrapple: Answer = (hole) =>
+  hole.kind === "grappleOutcome"
+    ? { value: { succeeded: false, withoutRoll: true } }
+    : undefined;
+
+const PETRIFYING_BITE = {
+  name: "Petrifying Bite",
+  on: on(SORCERER),
+  from: on(COCKATRICE),
+  conditions: ["petrified"],
+};
+
+/** The Cockatrice bites, and the Sorcerer fails both saves. */
+const isPetrified = async (table: Table) => {
+  await table.act(casts("Petrifying Bite"), [
+    attacksFrom(SORCERER, 5),
+    hits,
+    rollsTwos,
+    failsSave(SORCERER),
+  ]);
+  await table.endTurn();
+  await table.act(({ label }) => label === "End Turn", [failsSave(SORCERER)]);
+};
 
 const byName = (left: Json, right: Json) =>
   JSON.stringify([left.name, left.on]).localeCompare(
@@ -409,6 +507,22 @@ describe.each(SURFACES)(
           expect(await endBattle(table)).toBeUndefined();
         },
       );
+    });
+
+    it("says how much ammunition a character has left", async () => {
+      await Table.play(surface, rogueWithArrows(), async (table) => {
+        await table.act(casts("Shortbow"), [
+          attacksFrom(OGRE, 30),
+          misses,
+          declines,
+        ]);
+        expect(await endBattle(table)).toMatchObject({
+          effects: [],
+          ammunitionLeft: [
+            { on: on(ROGUE), ammunition: "arrow", remaining: 19 },
+          ],
+        });
+      });
     });
 
     // spells.md, "Aid": "Each target's Hit Point maximum and current Hit Points
@@ -470,47 +584,57 @@ describe.each(SURFACES)(
     });
 
     // monsters-A-Z.md, Cockatrice, "Petrifying Bite": "the target has the
-    // Petrified condition for 24 hours."
-    it("a Petrified character keeps the condition on its sheet", async () => {
+    // Petrified condition for 24 hours." The sheet has no clock to end it.
+    it("a condition with a time limit, however long, is left to the table", async () => {
       await Table.play(
         surface,
         battleAgainst(COCKATRICE, [sorcerer()]),
         async (table) => {
-          await table.act(casts("Petrifying Bite"), [
-            attacksFrom(SORCERER, 5),
-            hits,
-            rollsTwos,
-            failsSave(SORCERER),
-          ]);
-          await table.endTurn();
-          await table.act(
-            ({ label }) => label === "End Turn",
-            [failsSave(SORCERER)],
-          );
+          await isPetrified(table);
           const { leftToTable, characters } = await ends(table);
           expect(leftToTable?.effects).toMatchObject([
-            {
-              name: "Petrifying Bite",
-              on: on(SORCERER),
-              from: on(COCKATRICE),
-              timeLeft: "23 hours 59 minutes",
-              conditions: ["petrified"],
-              conditionsKept: ["petrified"],
-            },
+            { ...PETRIFYING_BITE, timeLeft: "23 hours 59 minutes" },
           ]);
-          expect(characters[0]?.session.conditions).toEqual(["petrified"]);
+          expect(leftToTable?.effects[0]).not.toHaveProperty("conditionsKept");
+          expect(characters[0]?.session.conditions).toEqual([]);
 
-          await rests(surface, table, SORCERER, "long");
+          // It can act in the next battle.
           await nextBattle(table, SORCERER);
-          await table.endTurn();
+          await uses("Innate Sorcery")(table);
+          expect((await endBattle(table))?.effects).toMatchObject([
+            { name: "Innate Sorcery" },
+          ]);
+        },
+      );
+    });
+
+    it("a condition whose monster is removed is listed on its target", async () => {
+      await Table.play(
+        surface,
+        battleAgainst(COCKATRICE, [sorcerer(), fighter()]),
+        async (table) => {
+          await isPetrified(table);
+          const { result, envelope } = await removes(
+            surface,
+            table,
+            COCKATRICE,
+          );
+          expect(result.leftToTable?.effects).toMatchObject([
+            { ...PETRIFYING_BITE, timeLeft: "1 day" },
+          ]);
+          expect(
+            envelope.checkpoint.combatants.find(
+              ({ combatantId }) => combatantId === SORCERER,
+            )?.conditions,
+          ).toEqual([]);
           expect(await endBattle(table)).toBeUndefined();
         },
       );
     });
 
     // monsters-A-Z.md, Ghoul, "Claw": "the target has the Paralyzed condition
-    // until the end of its next turn." Nothing outside the battle would end it.
-    it("a condition that is over within a minute is only listed", async () => {
+    // until the end of its next turn."
+    it("a condition until the end of a turn is left to the table", async () => {
       await Table.play(
         surface,
         battleAgainst(GHOUL, [sorcerer()]),
@@ -538,26 +662,24 @@ describe.each(SURFACES)(
         async (table) => {
           await uses("Aid", [targetsAll(CLERIC, FIGHTER)])(table);
           await table.endTurn();
-          const { result, envelope } = Schema.decodeUnknownSync(
-            Schema.Struct({
-              result: Schema.Struct({
-                tag: Schema.String,
-                leftToTable: LeftToTableSchema,
-              }),
-              envelope: CheckpointSchema,
-            }),
-          )(resultOf(await removes(surface, table, CLERIC)));
-          expect(result).toMatchObject({
-            tag: "combatantRemoved",
-            leftToTable: {
-              effects: [{ name: "Aid", on: on(CLERIC), timeLeft: "8 hours" }],
-              hitPointsCut: [{ on: on(CLERIC) }],
+          const { result, envelope } = await removes(surface, table, CLERIC);
+          // The Fighter's Aid goes with its caster, and is listed as well.
+          expect(result.leftToTable?.effects).toMatchObject([
+            { name: "Aid", on: on(CLERIC), timeLeft: "8 hours" },
+            {
+              name: "Aid",
+              on: on(FIGHTER),
+              from: on(CLERIC),
+              timeLeft: "8 hours",
             },
-          });
+          ]);
+          expect(result.leftToTable?.hitPointsCut).toMatchObject([
+            { on: on(CLERIC) },
+            { on: on(FIGHTER) },
+          ]);
           const { current, maximum } = (await sheetOf(table, CLERIC)).hitPoints;
           expect(current).toBe(maximum);
 
-          // The Fighter's Aid went with its caster.
           const left = envelope.checkpoint.combatants.find(
             ({ combatantId }) => combatantId === FIGHTER,
           );
@@ -566,6 +688,167 @@ describe.each(SURFACES)(
           await table.goesOn();
           const aided = (await sheetOf(table, FIGHTER)).hitPoints;
           expect(aided.current).toBe(aided.maximum);
+        },
+      );
+    });
+
+    // The rules don't end Aid here, so it takes nothing back from a creature that
+    // has no more than its own maximum.
+    it("removing Aid's caster takes nothing from a wounded character", async () => {
+      await Table.play(
+        surface,
+        battleAgainst(OGRE, [cleric(), sorcerer(5)]),
+        async (table) => {
+          await uses("Aid", [targetsAll(CLERIC, SORCERER)])(table);
+          await table.endTurn();
+          await uses("Blur")(table);
+          await table.endTurn();
+          await table.act(casts("Greatclub"), [
+            attacksFrom(SORCERER, 5),
+            hits,
+            rollsTwos,
+            takesOrdinaryDamage,
+            keepsConcentration,
+          ]);
+          const { result, envelope } = await removes(surface, table, CLERIC);
+          expect(
+            envelope.checkpoint.combatants.find(
+              ({ combatantId }) => combatantId === SORCERER,
+            ),
+          ).toMatchObject({ hp: 2, conditions: [] });
+          expect(result.leftToTable?.effects).toMatchObject([
+            { name: "Aid", on: on(CLERIC) },
+            { name: "Aid", on: on(SORCERER), from: on(CLERIC) },
+          ]);
+          expect(result.leftToTable?.hitPointsCut).toMatchObject([
+            { on: on(CLERIC) },
+          ]);
+          expect((await endBattle(table))?.effects).toMatchObject([
+            { name: "Blur", concentration: true },
+          ]);
+        },
+      );
+    });
+
+    it("lists what a removed caster gave to another", async () => {
+      await Table.play(
+        surface,
+        battleAgainst(OGRE, [cleric(), fighter()]),
+        async (table) => {
+          await uses("Death Ward", [castsAt(FIGHTER)])(table);
+          const { result } = await removes(surface, table, CLERIC);
+          expect(result.leftToTable?.effects).toMatchObject([
+            {
+              name: "Death Ward",
+              on: on(FIGHTER),
+              from: on(CLERIC),
+              timeLeft: "8 hours",
+            },
+          ]);
+          expect(await endBattle(table)).toBeUndefined();
+        },
+      );
+    });
+
+    // monsters-A-Z.md, Crocodile, "Bite": "the target has the Grappled condition
+    // (escape DC 12). While Grappled, the target has the Restrained condition."
+    it.each([
+      "the battle ends",
+      "the target is removed",
+      "the grappler is removed",
+    ])("lists a monster's grapple when %s", async (when) => {
+      await Table.play(
+        surface,
+        battleAgainst(CROCODILE, [sorcerer(), fighter()]),
+        async (table) => {
+          await table.act(casts("Bite"), [
+            attacksFrom(SORCERER, 5),
+            hits,
+            rollsTwos,
+            takesOrdinaryDamage,
+          ]);
+          const left =
+            when === "the battle ends"
+              ? await endBattle(table)
+              : (
+                  await removes(
+                    surface,
+                    table,
+                    when === "the target is removed" ? SORCERER : CROCODILE,
+                  )
+                ).result.leftToTable;
+          expect(left?.effects).toEqual([
+            {
+              name: "Bite",
+              on: expect.objectContaining(on(SORCERER)) as unknown,
+              from: expect.objectContaining(on(CROCODILE)) as unknown,
+              timeLeft: "until the grapple ends",
+              conditions: ["grappled", "restrained"],
+            },
+          ]);
+        },
+      );
+    });
+
+    it("lists a character's grapple on a monster", async () => {
+      await Table.play(
+        surface,
+        battleAgainst(OGRE, [fighter()]),
+        async (table) => {
+          await table.act(casts("Grapple"), [
+            reachesForGrapple(FIGHTER, OGRE),
+            failsToEvadeGrapple,
+          ]);
+          expect((await endBattle(table))?.effects).toMatchObject([
+            {
+              name: "Grapple",
+              on: on(OGRE),
+              from: on(FIGHTER),
+              timeLeft: "until the grapple ends",
+              conditions: ["grappled"],
+            },
+          ]);
+        },
+      );
+    });
+
+    // classes.md, "Font of Magic": "Any spell slot you create with this feature
+    // vanishes when you finish a Long Rest."
+    it("a Sorcerer who spent one of the slots beside a created one ends the battle, and has the rest until a Long Rest", async () => {
+      await Table.play(
+        surface,
+        battleAgainst(OGRE, [sorcerer()]),
+        async (table) => {
+          await endBattle(table);
+          await accepted(
+            table,
+            surface === "chatgpt"
+              ? "convert_font_of_magic_sorcery_points_to_spell_slot"
+              : "apply_character_session_operation",
+            {
+              characterId: `character:${SORCERER}`,
+              operation: {
+                kind: "convertFontOfMagicSorceryPointsToSpellSlot",
+                spellLevel: 1,
+              },
+            },
+          );
+          await nextBattle(table, SORCERER);
+          await uses("Mage Armor", [castsAt(SORCERER)])(table);
+          expect((await endBattle(table))?.effects).toMatchObject([
+            { name: "Mage Armor" },
+          ]);
+          expect(await firstLevelSlots(table, SORCERER)).toEqual({
+            spellLevel: 1,
+            count: 5,
+            expended: 1,
+          });
+          await rests(surface, table, SORCERER, "long");
+          expect(await firstLevelSlots(table, SORCERER)).toEqual({
+            spellLevel: 1,
+            count: 4,
+            expended: 0,
+          });
         },
       );
     });

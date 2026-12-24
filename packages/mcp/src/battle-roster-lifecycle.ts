@@ -127,7 +127,7 @@ function removeCombatant(
       tag: "combatantRemoved",
       combatantId,
       removedCombatantIds: planned.success.removedCombatantIds,
-      ...leftToTable(planned.success.departures),
+      ...planned.success.leftToTable,
     },
   });
 }

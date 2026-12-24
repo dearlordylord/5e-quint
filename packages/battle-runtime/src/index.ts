@@ -211,11 +211,13 @@ export {
 export type { BattleStatBlockActDiscovery } from "./battle-act-composition.ts";
 
 export {
-  characterLeavesBattle,
+  battleDeparture,
+  battleWithCharacterAfterBattle,
+  type BattleAmmunitionLeft,
+  type BattleDeparture,
   type BattleHitPointsCut,
   type BattleLastingEffect,
   type BattleParticipant,
-  type CharacterBattleDeparture,
 } from "./battle-departure.ts";
 
 export {

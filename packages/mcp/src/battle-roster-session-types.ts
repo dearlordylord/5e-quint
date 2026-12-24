@@ -12,7 +12,7 @@ import type {
 } from "@dnd/character-battle-runtime";
 import type { CharacterSheetId } from "@dnd/character-sheet-runtime";
 
-import type { CharacterDeparture } from "./character-departure.ts";
+import type { leftToTable } from "./character-departure.ts";
 import type {
   AvailableCharacterSession,
   InBattleCharacterSession,
@@ -60,7 +60,7 @@ export type ActiveBattleRosterTransitionPreview =
       readonly plan: ActiveBattleRosterTransitionPlan;
       readonly prospectiveBattle: BattleRuntimeSession;
       readonly removedCombatantIds: readonly [CombatantId, ...CombatantId[]];
-      readonly departures: readonly CharacterDeparture[];
+      readonly leftToTable: ReturnType<typeof leftToTable>;
     };
 
 export type ActiveBattleRosterTransitionPlanResult =
@@ -72,7 +72,7 @@ export type ActiveBattleRosterTransitionPlanResult =
       readonly kind: "remove";
       readonly prospectiveBattle: BattleRuntimeSession;
       readonly removedCombatantIds: readonly [CombatantId, ...CombatantId[]];
-      readonly departures: readonly CharacterDeparture[];
+      readonly leftToTable: ReturnType<typeof leftToTable>;
     };
 
 export type ActiveBattleRosterTransitionPlanData = {
@@ -94,12 +94,6 @@ export type CharacterSessionBattleTransition =
       readonly expected: InBattleCharacterSession;
       readonly next: AvailableCharacterSession;
     };
-
-/** The session changes and the lasting effects of a removed combatant, if it is a character. */
-export type BattleRemovalSettlement = {
-  readonly transitions: readonly CharacterSessionBattleTransition[];
-  readonly departures: readonly CharacterDeparture[];
-};
 
 export type McpBattleRosterTransitionIssue =
   | Extract<

@@ -1,6 +1,7 @@
-// A character leaves the battle: what still runs on it is named for the table,
-// and the battle keeps none of it (ASSUMPTIONS.md A183).
+// Combatants leave the battle, or it ends: what stops running is named for the
+// table, and the battle keeps none of it (ASSUMPTIONS.md A183).
 import type { Condition, Hp } from "@dnd/shared/types";
+import type { UnitId } from "@dnd/shared/game-facts";
 import {
   ELAPSED_TIME_TICKS_PER_DAY,
   ELAPSED_TIME_TICKS_PER_HOUR,
@@ -10,12 +11,18 @@ import {
   formatElapsedTimeTicks,
 } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { Match } from "effect";
-import { isConditionActiveEffect } from "./active-effect/condition-ledger.ts";
-import { battleProcedureSourceName } from "./battle-act-composition.ts";
+import { activeEffectConditions } from "./active-effect/condition-ledger.ts";
+import { activeEffectWords } from "./active-effect/effect-words.ts";
+import {
+  battleHeldItemDefinitionId,
+  battleProcedureSourceName,
+} from "./battle-act-composition.ts";
 import {
   conditionsAfterBattle,
   creatureAfterBattle,
 } from "./battle-reducer/battle-departure.ts";
+import { effectiveHitPointMaximum } from "./battle-reducer/hit-point-maximum.ts";
+import { isCoveringEffect } from "./battle-reducer/monster-holds.ts";
 import {
   type BattleRuntimeSession,
   battleRuntimeSessionWithState,
@@ -23,7 +30,11 @@ import {
 import type {
   ActiveOngoingFeatureOccurrence,
   BattleActiveEffect,
+  BattleAmmunitionStock,
   BattleCreatureState,
+  BattleGrappleLink,
+  BattleState,
+  BattleStoredLightEmitter,
 } from "./battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "./identity.ts";
 import { battleCreaturePresentationDisplayName } from "./stat-block-presentation.ts";
@@ -34,18 +45,20 @@ export type BattleParticipant = {
   readonly displayName?: string;
 };
 
-/** Something that still ran on a character when it left the battle. */
+/** Something that ran on a creature until it, its source or the battle was gone. */
 export type BattleLastingEffect = {
   readonly name: string;
   readonly on: BattleParticipant;
   readonly from: BattleParticipant;
   readonly timeLeft: string;
-  /** The character itself concentrated on it. */
+  /** The creature itself concentrated on it. */
   readonly concentration?: true;
-  /** The conditions it gives the character. */
+  /** The conditions it gives the creature. */
   readonly conditions?: readonly Condition[];
   /** Those of them that the Character Sheet keeps. */
   readonly conditionsKept?: readonly Condition[];
+  /** The Exhaustion levels that suffocating under it gave, which end with it. */
+  readonly exhaustionLevelsEnded?: number;
 };
 
 export type BattleHitPointsCut = {
@@ -54,145 +67,334 @@ export type BattleHitPointsCut = {
   readonly to: Hp;
 };
 
-export type CharacterBattleDeparture = {
-  /** The same battle, with nothing running on the character any more. */
-  readonly session: BattleRuntimeSession;
-  readonly lastingEffects: readonly BattleLastingEffect[];
-  readonly hitPointsCut?: BattleHitPointsCut;
+/** What a character has left of one kind of ammunition, which no sheet counts. */
+export type BattleAmmunitionLeft = BattleAmmunitionStock & {
+  readonly on: BattleParticipant;
 };
 
-/** Ends all that runs on the character, and names it. */
-export function characterLeavesBattle(
+export type BattleDeparture = {
+  readonly lastingEffects: readonly BattleLastingEffect[];
+  readonly hitPointsCut: readonly BattleHitPointsCut[];
+  readonly ammunitionLeft: readonly BattleAmmunitionLeft[];
+};
+
+/** The same battle, with nothing running on the character any more. */
+export function battleWithCharacterAfterBattle(
   session: BattleRuntimeSession,
   combatantId: CombatantId,
-): CharacterBattleDeparture {
+): BattleRuntimeSession {
   const creature = session.state.combatants.get(combatantId);
-  if (creature === undefined) return { session, lastingEffects: [] };
-  const after = creatureAfterBattle(creature);
+  return creature === undefined
+    ? session
+    : battleRuntimeSessionWithState(session, {
+        ...session.state,
+        combatants: new Map(session.state.combatants).set(
+          combatantId,
+          creatureAfterBattle(creature),
+        ),
+      });
+}
+
+type DepartureInput = {
+  readonly session: BattleRuntimeSession;
+  /** The battle that goes on without the removed combatants, unless it is over. */
+  readonly remaining?: BattleState;
+  /** The name of an item that somebody held, such as a potion. */
+  readonly itemName: (definitionId: UnitId) => string | undefined;
+};
+
+/** A creature of the battle, before and after the departure. */
+type CreatureDeparture = {
+  readonly before: BattleCreatureState;
+  readonly after: BattleCreatureState;
+  /** Whether the creature itself goes, and doesn't only lose an effect. */
+  readonly leaves: boolean;
+};
+
+/**
+ * Names what ends when combatants leave a battle, or with the whole battle. It
+ * compares every creature with what is left of it, so an effect that a removed
+ * creature gave to another is listed as well, and nothing ends unnamed.
+ */
+export function battleDeparture(input: DepartureInput): BattleDeparture {
+  const departures = [...input.session.state.combatants.values()].map(
+    (before): CreatureDeparture => {
+      const staying = input.remaining?.combatants.get(before.combatantId);
+      return {
+        before,
+        after: staying ?? creatureAfterBattle(before),
+        leaves: staying === undefined,
+      };
+    },
+  );
   return {
-    session: battleRuntimeSessionWithState(session, {
-      ...session.state,
-      combatants: new Map(session.state.combatants).set(combatantId, after),
-    }),
-    lastingEffects: runningCauses(creature).map((cause) =>
-      lastingEffect(session, creature, cause),
+    lastingEffects: departures.flatMap((departure) =>
+      endedCauses(input, departure).map((cause) =>
+        lastingEffect(input, departure, cause),
+      ),
     ),
-    ...(after.hp < creature.hp
-      ? {
-          hitPointsCut: {
-            on: participant(session, combatantId),
-            from: creature.hp,
-            to: after.hp,
-          },
-        }
-      : {}),
+    hitPointsCut: departures
+      .filter(
+        ({ before, after }) =>
+          after.hp < before.hp &&
+          effectiveHitPointMaximum(after) < effectiveHitPointMaximum(before),
+      )
+      .map(({ before, after }) => ({
+        on: participant(input.session, before.combatantId),
+        from: before.hp,
+        to: after.hp,
+      })),
+    ammunitionLeft: departures.flatMap(({ before, leaves }) =>
+      leaves && before.origin.kind === "character"
+        ? before.ammunitionStocks.map((stock) => ({
+            on: participant(input.session, before.combatantId),
+            ...stock,
+          }))
+        : [],
+    ),
   };
 }
 
-/** One spell or feature that runs on a creature, with all it does there. */
-type RunningCause = {
+/** One spell, feature, item or hold that ran on a creature, with all it did there. */
+type EndedCause = {
   readonly sourceCombatantId: CombatantId;
-  /** Absent for a companion's shared senses, which no procedure of a source gives. */
+  /** Absent for a grapple in a hand and for a companion's shared senses. */
   readonly sourceProcedureRef?: BattleProcedureExecutionRef;
   readonly effects: readonly BattleActiveEffect[];
+  readonly lights: readonly BattleStoredLightEmitter[];
+  readonly grapple?: BattleGrappleLink;
   readonly occurrence?: ActiveOngoingFeatureOccurrence;
   readonly concentration?: NonNullable<BattleCreatureState["concentration"]>;
 };
 
-function runningCauses(creature: BattleCreatureState): readonly RunningCause[] {
-  const causes = new Map<string, RunningCause>();
-  const add = ({
-    effects,
-    ...cause
-  }: RunningCause): Map<string, RunningCause> => {
-    const key = `${cause.sourceCombatantId} ${cause.sourceProcedureRef}`;
-    const known = causes.get(key);
-    return causes.set(key, {
-      ...known,
-      ...cause,
-      effects: [...(known?.effects ?? []), ...effects],
-    });
-  };
-  const { combatantId: sourceCombatantId, concentration } = creature;
-  for (const effect of creature.activeEffects)
-    add({
-      sourceCombatantId: effect.sourceCombatantId,
-      ...("sourceProcedureRef" in effect
-        ? { sourceProcedureRef: effect.sourceProcedureRef }
-        : {}),
-      effects: [effect],
-    });
-  for (const [
-    sourceProcedureRef,
-    occurrence,
-  ] of creature.activeOngoingFeatureOccurrences)
-    add({ sourceCombatantId, sourceProcedureRef, effects: [], occurrence });
-  if (concentration !== null)
-    add({
-      sourceCombatantId,
-      sourceProcedureRef: concentration.sourceProcedureRef,
-      effects: [],
-      concentration,
-    });
+const NO_EFFECTS = { effects: [], lights: [] } as const;
+
+function endedCauses(
+  { session, remaining }: DepartureInput,
+  departure: CreatureDeparture,
+): readonly EndedCause[] {
+  const causes = new Map<string, EndedCause>();
+  for (const cause of [
+    ...endedOnCreature(departure),
+    ...endedGrapples(session.state, remaining, departure.before),
+    ...endedLights(session.state, remaining, departure.before),
+  ]) {
+    const key = causeKey(cause);
+    causes.set(key, joinedCause(causes.get(key), cause));
+  }
   return [...causes.values()];
 }
 
-function lastingEffect(
-  session: BattleRuntimeSession,
-  { combatantId }: BattleCreatureState,
-  cause: RunningCause,
-): BattleLastingEffect {
-  const conditions = uniqueConditions(cause.effects, (effect) =>
-    isConditionActiveEffect(effect) ? effect.conditions : [],
+const causeKey = ({
+  sourceCombatantId,
+  sourceProcedureRef,
+  grapple,
+}: EndedCause): string =>
+  `${sourceCombatantId} ${sourceProcedureRef ?? (grapple === undefined ? "senses" : "grapple")}`;
+
+const joinedCause = (
+  known: EndedCause | undefined,
+  cause: EndedCause,
+): EndedCause =>
+  known === undefined
+    ? cause
+    : {
+        ...known,
+        ...cause,
+        effects: [...known.effects, ...cause.effects],
+        lights: [...known.lights, ...cause.lights],
+      };
+
+function endedOnCreature({
+  before,
+  after,
+}: CreatureDeparture): readonly EndedCause[] {
+  const { combatantId: sourceCombatantId, concentration } = before;
+  const lasting = new Set(
+    after.activeEffects.map(({ effectRef }) => effectRef),
   );
-  const conditionsKept = uniqueConditions(cause.effects, conditionsAfterBattle);
+  return [
+    ...before.activeEffects
+      .filter(({ effectRef }) => !lasting.has(effectRef))
+      .map((effect) => ({
+        sourceCombatantId: effect.sourceCombatantId,
+        ...("sourceProcedureRef" in effect
+          ? { sourceProcedureRef: effect.sourceProcedureRef }
+          : {}),
+        ...NO_EFFECTS,
+        effects: [effect],
+      })),
+    ...[...before.activeOngoingFeatureOccurrences]
+      .filter(([ref]) => !after.activeOngoingFeatureOccurrences.has(ref))
+      .map(([sourceProcedureRef, occurrence]) => ({
+        sourceCombatantId,
+        sourceProcedureRef,
+        ...NO_EFFECTS,
+        occurrence,
+      })),
+    ...(concentration === null || after.concentration !== null
+      ? []
+      : [
+          {
+            sourceCombatantId,
+            sourceProcedureRef: concentration.sourceProcedureRef,
+            ...NO_EFFECTS,
+            concentration,
+          },
+        ]),
+  ];
+}
+
+/** The grapples on a creature that end because it or its grappler goes. */
+const endedGrapples = (
+  { grapples }: BattleState,
+  remaining: BattleState | undefined,
+  { combatantId }: BattleCreatureState,
+): readonly EndedCause[] =>
+  grapples
+    .filter(
+      ({ targetId, grapplerId }) =>
+        targetId === combatantId &&
+        !(
+          remaining?.combatants.has(targetId) === true &&
+          remaining.combatants.has(grapplerId)
+        ),
+    )
+    .map((grapple) => ({
+      sourceCombatantId: grapple.grapplerId,
+      ...("attackProcedureRef" in grapple
+        ? { sourceProcedureRef: grapple.attackProcedureRef }
+        : {}),
+      ...NO_EFFECTS,
+      grapple,
+    }));
+
+/** The spells' lights that end, on the creature that carries or cast them. */
+const endedLights = (
+  { lightEmitters }: BattleState,
+  remaining: BattleState | undefined,
+  { combatantId }: BattleCreatureState,
+): readonly EndedCause[] =>
+  lightEmitters
+    .filter(
+      (light) =>
+        lightHostId(light) === combatantId &&
+        remaining?.lightEmitters.some(
+          ({ effectRef }) => effectRef === light.effectRef,
+        ) !== true,
+    )
+    .map((light) => ({
+      sourceCombatantId: light.sourceCombatantId,
+      sourceProcedureRef: light.sourceProcedureRef,
+      ...NO_EFFECTS,
+      lights: [light],
+    }));
+
+const lightHostId = (light: BattleStoredLightEmitter): CombatantId =>
+  light.kind === "spellLightEmitter" && light.attachment.kind === "combatant"
+    ? light.attachment.combatantId
+    : light.sourceCombatantId;
+
+function lastingEffect(
+  input: DepartureInput,
+  departure: CreatureDeparture,
+  cause: EndedCause,
+): BattleLastingEffect {
+  const { session } = input;
+  const conditions = causeConditions(cause);
+  const conditionsKept = keptConditions(departure, cause);
+  const exhaustionLevelsEnded = endedExhaustionLevels(departure, cause);
   return {
-    name: causeName(session, cause, conditions),
-    on: participant(session, combatantId),
+    name: causeName(input, cause, conditions),
+    on: participant(session, departure.before.combatantId),
     from: participant(session, cause.sourceCombatantId),
     timeLeft: timeLeft(session, cause),
     ...(cause.concentration === undefined ? {} : { concentration: true }),
     ...(conditions.length === 0 ? {} : { conditions }),
     ...(conditionsKept.length === 0 ? {} : { conditionsKept }),
+    ...(exhaustionLevelsEnded === 0 ? {} : { exhaustionLevelsEnded }),
   };
 }
 
-const uniqueConditions = (
-  effects: readonly BattleActiveEffect[],
-  conditionsOf: (effect: BattleActiveEffect) => readonly Condition[],
-): readonly Condition[] => [...new Set(effects.flatMap(conditionsOf))];
+const causeConditions = ({
+  effects,
+  grapple,
+}: EndedCause): readonly Condition[] => [
+  ...new Set([
+    ...(grapple === undefined ? [] : (["grappled"] as const)),
+    ...(grapple !== undefined &&
+    "attackProcedureRef" in grapple &&
+    grapple.conditionWhileGrappled !== undefined
+      ? [grapple.conditionWhileGrappled]
+      : []),
+    ...effects.flatMap(activeEffectConditions),
+  ]),
+];
+
+const keptConditions = (
+  { before, leaves }: CreatureDeparture,
+  { effects }: EndedCause,
+): readonly Condition[] =>
+  leaves && before.origin.kind === "character"
+    ? [...new Set(effects.flatMap(conditionsAfterBattle))]
+    : [];
+
+/** At most as many as the creature lost: another monster may still cover it. */
+const endedExhaustionLevels = (
+  { before, after }: CreatureDeparture,
+  { effects }: EndedCause,
+): number =>
+  Math.min(
+    before.exhaustionLevel - after.exhaustionLevel,
+    effects
+      .filter(isCoveringEffect)
+      .reduce((sum, { covering }) => sum + covering.exhaustionLevelsGained, 0),
+  );
 
 function causeName(
-  { state, context }: BattleRuntimeSession,
-  cause: RunningCause,
+  input: DepartureInput,
+  cause: EndedCause,
   conditions: readonly Condition[],
 ): string {
-  const name =
-    cause.sourceProcedureRef === undefined
-      ? undefined
-      : battleProcedureSourceName(
-          state,
-          context,
-          cause.sourceCombatantId,
-          cause.sourceProcedureRef,
-        );
+  const name = sourceName(input, cause);
   if (cause.concentration?.effectKind === "readiedSpell")
     return `Readied ${name ?? "spell"}`;
   return name ?? describedCause(cause, conditions);
 }
 
+function sourceName(
+  { session: { state, context }, itemName }: DepartureInput,
+  { sourceCombatantId, sourceProcedureRef }: EndedCause,
+): string | undefined {
+  if (sourceProcedureRef === undefined) return undefined;
+  const definitionId = battleHeldItemDefinitionId(
+    state,
+    sourceCombatantId,
+    sourceProcedureRef,
+  );
+  return definitionId === undefined
+    ? battleProcedureSourceName(
+        state,
+        context,
+        sourceCombatantId,
+        sourceProcedureRef,
+      )
+    : itemName(definitionId);
+}
+
 /** Names what nothing in the battle names any more, such as after its source left. */
 function describedCause(
-  { effects }: RunningCause,
+  { effects, grapple }: EndedCause,
   conditions: readonly Condition[],
 ): string {
+  if (grapple !== undefined) return "Grapple";
+  const [effect] = effects;
   const words =
     conditions.length > 0
       ? conditions.join(" and ")
-      : (effects[0]?.kind ?? "effect").replace(
-          /[A-Z]/g,
-          (letter) => ` ${letter.toLowerCase()}`,
-        );
+      : effect === undefined
+        ? "ongoing effect"
+        : activeEffectWords(effect);
   return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
 }
 
@@ -208,27 +410,36 @@ function participant(
   return { combatantId, ...(displayName === null ? {} : { displayName }) };
 }
 
-function timeLeft(session: BattleRuntimeSession, cause: RunningCause): string {
+function timeLeft(session: BattleRuntimeSession, cause: EndedCause): string {
   if (cause.occurrence !== undefined)
     return occurrenceTimeLeft(session, cause.occurrence);
   if (cause.concentration?.effectKind === "readiedSpell")
     return "until the start of its caster's next turn";
+  if (cause.grapple !== undefined) return "until the grapple ends";
+  const expiresAt = longestExpiration(session, cause);
+  return expiresAt === undefined
+    ? "while Concentration lasts"
+    : expirationTimeLeft(session, expiresAt);
+}
+
+function longestExpiration(
+  session: BattleRuntimeSession,
+  cause: EndedCause,
+): Expiration | undefined {
   const effects =
     cause.concentration === undefined
       ? cause.effects
       : effectsOfCause(session, cause);
-  const [longest] = effects
+  const [longest] = [...effects, ...cause.lights]
     .map(({ expiresAt }) => expiresAt)
     .sort((left, right) => ticksLeft(right) - ticksLeft(left));
-  return longest === undefined
-    ? "while Concentration lasts"
-    : expirationTimeLeft(session, longest);
+  return longest;
 }
 
 /** What the cause does to anyone, its Concentration's targets included. */
 const effectsOfCause = (
   { state }: BattleRuntimeSession,
-  cause: RunningCause,
+  cause: EndedCause,
 ): readonly BattleActiveEffect[] =>
   [...state.combatants.values()]
     .flatMap(({ activeEffects }) => activeEffects)
@@ -239,7 +450,7 @@ const effectsOfCause = (
         effect.sourceProcedureRef === cause.sourceProcedureRef,
     );
 
-type Expiration = BattleActiveEffect["expiresAt"];
+type Expiration = (BattleActiveEffect | BattleStoredLightEmitter)["expiresAt"];
 
 const ticksLeft = (expiresAt: Expiration): number =>
   "durationTicks" in expiresAt ? Number(expiresAt.durationTicks ?? 0) : 0;
