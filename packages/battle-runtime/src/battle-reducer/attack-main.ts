@@ -2464,6 +2464,8 @@ function resolveSelectedAttackBeforeDamage<
   const attackRollModeWasEstablishedBeforeReplay =
     input.replayingInterruptedProcedure === true ||
     replayingChosenBrutalStrikeRoll;
+  if (journalRun !== undefined && attackRollModeWasEstablishedBeforeReplay)
+    throw new Error("A journaled attack checks its roll in every run.");
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !attackRollModeWasEstablishedBeforeReplay &&
