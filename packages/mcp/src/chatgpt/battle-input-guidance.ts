@@ -5,7 +5,6 @@ import {
   ALLOCATED_SPELL_DAMAGE_CHOICE_REJECTION_PRIORITY,
   type BattleHole,
   type BattleAllocatedSpellDamageRollHole,
-  type BattleTargetSpatialFact,
 } from "@dnd/battle-runtime";
 import { Match, Option, Schema } from "effect";
 import {
@@ -13,10 +12,8 @@ import {
   jsonSchemaRecord as record,
   jsonSchemaAlternatives as alternatives,
   jsonSchemaHasKind as hasKind,
-  resolveLocalSchemaReference,
 } from "../json-schema-sharing.ts";
 import { abilityCheckAbilityInstructions } from "./ability-check-input-instructions.ts";
-import { pinFact } from "./battle-target-fact-schema.ts";
 import { frightenedSourceInputInstructions } from "./frightened-source-input-instructions.ts";
 import { notTakenInputSchemas } from "./not-taken-input-schema.ts";
 import { tableFactInputInstructions } from "./table-fact-input-instructions.ts";
@@ -45,6 +42,7 @@ import {
   heroicInspirationDamageInstructions,
 } from "./dice-input-instructions.ts";
 import { savingThrowInputInstructions } from "./saving-throw-input-instructions.ts";
+import { requestedSpatialFacts } from "./spatial-fact-input-schema.ts";
 
 export const BattleInputGuidanceSchema = Schema.Struct({
   holeId: BattleHoleIdSchema,
@@ -141,90 +139,6 @@ function contextualInputInstructions(
       : []),
   ];
 }
-/** The spatial fact a hole asks for, and how many answers it takes. */
-function spatialFactRequest(hole: BattleHole) {
-  const exactly = (n: number) => ({ minItems: n, maxItems: n });
-  if ("sphereFactRequest" in hole)
-    return { request: hole.sphereFactRequest, count: exactly(1) };
-  if ("sizeChangeSpaceRequest" in hole)
-    return { request: hole.sizeChangeSpaceRequest, count: exactly(1) };
-  if ("meleeAttackerDistanceRequest" in hole)
-    return { request: hole.meleeAttackerDistanceRequest, count: exactly(1) };
-  if ("noLeapTargetRequest" in hole)
-    return { request: hole.noLeapTargetRequest, count: exactly(1) };
-  if ("attachedMonsterReachRequest" in hole)
-    return { request: hole.attachedMonsterReachRequest, count: exactly(1) };
-  if (hole.kind === "abilityCheck")
-    return { request: hole.helperReachRequest, count: exactly(1) };
-
-  return {
-    request:
-      "targetSpatialFactRequest" in hole
-        ? hole.targetSpatialFactRequest
-        : undefined,
-    count: { minItems: 1 },
-  };
-}
-
-type SpatialFactRequest = {
-  readonly kind: BattleTargetSpatialFact["kind"];
-};
-
-/** The fact schemas that answer a request, each field it states pinned. */
-function requestedFactSchema(
-  facts: readonly McpOutputSchema[],
-  request: SpatialFactRequest,
-  definitions: McpOutputSchema,
-): McpOutputSchema {
-  const requested = facts.filter((fact) =>
-    hasKind(fact, request.kind, definitions),
-  );
-  if (requested.length === 0)
-    throw new Error(
-      "The canonical spatial fill must contain its requested fact.",
-    );
-  return { anyOf: requested.map((fact) => pinFact(fact, request)) };
-}
-
-function requestedSpatialFacts(
-  schema: McpOutputSchema,
-  hole: BattleHole,
-  definitions: McpOutputSchema,
-): McpOutputSchema | undefined {
-  const { request, count } = spatialFactRequest(hole);
-  if (request === undefined) return undefined;
-  const array = resolveLocalSchemaReference(schema, definitions);
-  const facts = alternatives(record(array.items), definitions);
-  const required = requestedFactSchema(facts, request, definitions);
-  const beside = [
-    ...(hole.kind === "targetChoice" &&
-    hole.targetHearingFactRequest !== undefined
-      ? [requestedFactSchema(facts, hole.targetHearingFactRequest, definitions)]
-      : []),
-    ...(asksForDamageReactionFacts(hole)
-      ? facts.filter((fact) =>
-          hasKind(fact, "damageSourceWithinReactionRange", definitions),
-        )
-      : []),
-  ];
-  return {
-    ...array,
-    ...count,
-    ...(beside.length === 0
-      ? { items: required }
-      : { contains: required, items: { anyOf: [required, ...beside] } }),
-  };
-}
-
-/**
- * Whether a creature hit by this target's damage could react to it, so its
- * Reaction facts go beside the target's own fact.
- */
-const asksForDamageReactionFacts = (hole: BattleHole): boolean =>
-  "targetSpatialFactRequest" in hole &&
-  "damageTakenReactionRequests" in hole &&
-  hole.damageTakenReactionRequests !== undefined;
-
 function spatialFactInstructions(hole: BattleHole): readonly string[] {
   if ("sphereFactRequest" in hole)
     return [
