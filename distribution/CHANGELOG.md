@@ -34,6 +34,10 @@
   redirect was used and nobody was within reach. The target question now also
   takes a `unitFeatureDecision` fill with `decline`, and says so with the new
   `acceptsDecline`: the use counts as declined and nothing is spent.
+- Fixed: a battle could get stuck when a Reaction's damage ended a flight, such as
+  an Opportunity Attack that dropped a flying Dragonborn to 0 Hit Points or broke
+  the Concentration on Fly. The Reaction and the move it interrupted finish first,
+  and then the table says how the creature falls.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.

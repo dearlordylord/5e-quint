@@ -3185,14 +3185,19 @@ walk provoked still makes it: with Advantage against the Prone walker, and also
 when the first hit made the walker's Speed 0, but not when it left the walker
 dead or Unconscious (A157). A creature that was following
 Command's Approach or Flee, or fleeing from Fear or Turn Undead, is asked for its
-route again.
+route again. A flying creature that such a hit makes Unconscious, or whose Fly
+Speed it ends, stops the same way, and falls once the attacks that the move had
+already provoked are over.
 
 **Rules basis / gap:** `.references/srd-5.2.1/rules-glossary.md`, "Prone": "Your
 only movement options are to crawl or to spend an amount of movement equal to
 half your Speed (round down) to right yourself and thereby end the condition."
 `.references/srd-5.2.1/playing-the-game.md`, "Opportunity Attacks": "The attack
-occurs right before it leaves your reach." The rules don't say what becomes of
-the rest of a declared move, or of another attack it had already provoked.
+occurs right before it leaves your reach." `.references/srd-5.2.1/rules-glossary.md`,
+"Flying": "you fall if you have the Incapacitated or Prone condition or your Fly
+Speed is reduced to 0." The rules don't say what becomes of the rest of a declared
+move, or of another attack it had already provoked, or whether that attack comes
+before the fall.
 
 [Movement](packages/battle-runtime/src/battle-reducer/battle-movement.ts) ·
 [Command, Fear and Turn Undead](packages/battle-runtime/src/battle-reducer/compelled-behavior-procedures.ts).
