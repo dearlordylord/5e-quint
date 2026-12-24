@@ -2417,3 +2417,112 @@ cast one of the spells (save DC 15) on the following table from it", with
 [Ability](packages/character-battle-runtime/src/battle-character-build-projection.ts) ·
 [Item's changes](packages/battle-runtime/src/held-item-spell-access.ts) ·
 [Rule core](packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt).
+
+## A148: The table reports whether a creature is in the light its trait names
+
+**Assumption:** Some Stat Block traits give a creature Disadvantage while it is
+in sunlight (Sunlight Sensitivity, Sunlight Weakness) or in Bright Light (the
+Cloaker's Light Sensitivity). The table reports whether such a creature is in
+the light its trait names, and reports again when that changes:
+
+- until the table reports it, a creature is in neither light, so a battle that
+  starts in sunlight needs the report before the first roll, and so does a
+  Druid that takes a new Wild Shape form with such a trait;
+- sunlight and Bright Light are reported separately, and neither one implies
+  the other;
+- whether a creature that is only partly in the light counts as in it is the
+  table's call;
+- Initiative is rolled before the battle takes any report, so the table applies
+  the trait's Disadvantage to that check itself.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Kobold
+Warrior", Sunlight Sensitivity: "While in sunlight, the kobold has Disadvantage
+on ability checks and attack rolls"; "Shadow", Sunlight Weakness: "While in
+sunlight, the shadow has Disadvantage on D20 Tests"; "Cloaker", Light
+Sensitivity: "While in Bright Light, the cloaker has Disadvantage on attack
+rolls". The rules don't say what being partly in sunlight does. The battle has
+no positions, weather or light sources, so it can't tell which light reaches a
+creature, or whether that light is sunlight.
+
+[Whether a creature is in a light](packages/battle-runtime/src/battle-reducer/light-exposure.ts) ·
+[Light report](packages/battle-runtime/src/battle-reducer/light-exposure-report.ts).
+
+## A153: Greater Magic Resistance decides saves against magic and the attack rolls of spells
+
+**Assumption:** A creature with Greater Magic Resistance (the Rakshasa)
+succeeds on every saving throw against a spell or other magical effect, as A136
+says which those are, and rolls nothing:
+
+- it succeeds even where a condition such as Paralyzed would fail the save;
+- it may still choose to fail, as any creature can;
+- a saving throw against a nonmagical effect, a Grapple or a Shove is rolled as
+  usual, and so is one to keep Concentration;
+- the save a creature makes to attack a target under Sanctuary reaches the
+  battle as the table's result, so the table applies the trait there.
+
+An attack roll of a spell misses it whatever is rolled, a natural 20 included.
+Those are the attack rolls a spell itself calls for. A weapon attack that a
+spell makes or adds to (True Strike, Divine Smite) is the weapon's, and hits as
+usual. An effect that turns a miss into a hit still can.
+
+What the trait says of spells that observe the creature or read its mind,
+creature type or alignment is left to the table.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Rakshasa",
+Greater Magic Resistance: "The rakshasa automatically succeeds on saving throws
+against spells and other magical effects, and the attack rolls of spells
+automatically miss it." The rules don't say which wins when one rule fails a
+save and another succeeds on it. `.references/srd-5.2.1/playing-the-game.md`,
+"Exceptions Supersede General Rules", favors the trait over a condition every
+creature can have. The same reason puts it over "Rolling 20 or 1", where a
+natural 20 "hits regardless of any modifiers or the target's AC". "Saving
+Throws" there: "If you don't want to resist the effect, you can choose to fail
+the save without rolling."
+
+[Saving throws](packages/battle-runtime/src/battle-reducer/saving-throw-modifier-collector.ts) ·
+[Attack rolls](packages/battle-runtime/src/battle-reducer/spell-attack-roll-hits.ts).
+
+## A157: A Hydra's heads
+
+**Assumption:** For a creature with Multiple Heads and Reactive Heads (the
+Hydra):
+
+- At most one head dies on a turn, when the damage it has taken on that turn
+  reaches 25, however far past 25 it goes. Any creature's turn counts, and each
+  starts a new total. Damage that Temporary Hit Points take in its place counts;
+  damage that Immunity or Resistance removes doesn't.
+- When its last head dies the creature dies, whatever Hit Points it had. The
+  battle records it at 0 Hit Points and treats it as dropped to 0. Returned to
+  life, it has that head again, and the others stay dead until they grow back.
+- "Since its last turn" runs from the end of its previous turn, or from the start
+  of the battle, to the end of the turn it is ending. Heads that Fire damage
+  kept from growing back don't grow back on a later turn. Fire damage counts
+  only if the creature took some.
+- What it takes at the end of its turn is settled before its heads grow.
+- It regains the 20 Hit Points once each time heads grow, not once for each
+  head, and none while an effect keeps it from regaining Hit Points.
+- Its Multiattack makes one Bite for each head it has when it takes the action. A
+  head that dies before the last Bite doesn't take one away.
+- When a creature provokes, it may make several Opportunity Attacks against that
+  creature, one for each Reaction it has left. Each uses a head's extra Reaction
+  before the ordinary one. The extra Reactions come back at the start of its
+  turn, as the ordinary one does.
+
+**Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Hydra": "Whenever
+the hydra takes 25 damage or more on a single turn, one of its heads dies. The
+hydra dies if all its heads are dead. At the end of each of its turns when it has
+at least one living head, the hydra grows two heads for each of its heads that
+died since its last turn, unless it has taken Fire damage since its last turn.
+The hydra regains 20 Hit Points when it grows new heads"; "For each head the hydra
+has beyond one, it gets an extra Reaction that can be used only for Opportunity
+Attacks"; "The hydra makes as many Bite attacks as it has heads." The trait
+doesn't say whether 50 damage kills two heads, and names one. No spell that
+returns a creature to life says what becomes of its heads, but the hydra can't
+live without one. The rules don't rank its death against Hit Points left over.
+The official Sage Advice Compendium, written for the 2014 rules with the same
+trait, answers that a hydra can use Reactive Heads to make multiple Opportunity
+Attacks against one creature that provokes them.
+
+[Heads](packages/battle-runtime/src/battle-reducer/multiple-heads.ts) ·
+[Damage](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
+[Multiattack](packages/battle-runtime/src/stat-block-execution-state.ts).

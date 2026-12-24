@@ -5974,7 +5974,7 @@ export function cunningStrikeFeature(input?: {
   );
 }
 
-function evasionFeature(input?: {
+export function evasionFeature(input?: {
   readonly ability?: "dex" | "con";
 }): NonNullable<
   Extract<
@@ -7222,7 +7222,8 @@ export function wizardSpellcasting(input?: {
   };
 }
 
-function dexHalfDamageCantrip(): SpellRecord {
+/** A cantrip whose Dexterity save halves its damage. */
+export function dexHalfDamageCantrip(): SpellRecord {
   const spell = spellRecord("acid_splash");
   if (spell.mechanics.family !== "activation") {
     throw new Error("Expected Acid Splash activation spell.");
@@ -7590,6 +7591,7 @@ export function applyIsolatedHpDamageForTest(
     state: { combatants: new Map([[target.combatantId, target]]) },
     target,
     damageAmount,
+    damageTypes: ["slashing"],
     ...context,
   }).damaged;
 }

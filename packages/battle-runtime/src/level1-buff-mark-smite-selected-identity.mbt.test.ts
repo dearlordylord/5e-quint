@@ -2071,6 +2071,7 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
         state,
         target: markedTarget,
         damageAmount: 1,
+        damageTypes: ["slashing"],
         deathFailuresAtZeroHp: 1,
         damageSourceId: casterId,
       });
@@ -2163,6 +2164,7 @@ function createLevel1BuffMarkSmiteSelectedIdentityRuntime() {
         state,
         target: cursedTarget,
         damageAmount: 1,
+        damageTypes: ["slashing"],
         deathFailuresAtZeroHp: 1,
         damageSourceId: casterId,
       });

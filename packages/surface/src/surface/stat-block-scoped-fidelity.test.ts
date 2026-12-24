@@ -1027,6 +1027,10 @@ describe("whole-lane SRD Stat Block scoped fidelity", () => {
         "The elemental makes two attacks, using Slam in any combination.",
       ),
     ).not.toMatchObject(slamOrRockLaunch);
+    expect(projectMultiattack("Hydra")).toMatchObject({
+      dispatches: [{ procedureName: "Bite", count: 1 }],
+      perLivingHead: true,
+    });
     expect(projectMultiattack("Tarrasque")).toMatchObject({
       dispatches: [
         { procedureName: "Bite", count: 1 },

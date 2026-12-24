@@ -88,7 +88,7 @@ import {
   ongoingFeatureProfileIsRecklessAttackForFrenzy,
 } from "./barbarian-frenzy.ts";
 import { STANDARD_CREATURE_MELEE_REACH_FEET } from "./domain-constants.ts";
-import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
+import { combatantIsMissingHitPoints } from "./hit-point-maximum.ts";
 import {
   FRENZY_DAMAGE_TYPE_HOLE_ID,
   FRENZY_DAMAGE_TYPE_HOLE_INSTANCE,
@@ -1008,7 +1008,7 @@ function huntersPreyColossusSlayerRiders(input: {
   }
   const attack = input.attack;
   const target = input.state.combatants.get(input.targetId);
-  if (target === undefined || target.hp >= effectiveHitPointMaximum(target)) {
+  if (target === undefined || !combatantIsMissingHitPoints(target)) {
     return [];
   }
   const facts = attackOutcomeFactsForAttack(

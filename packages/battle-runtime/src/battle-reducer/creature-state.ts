@@ -162,6 +162,7 @@ export {
   characterResourceSnapshot,
   closeLegendaryActionWindow,
   combatantCanTakeActions,
+  combatantCanTakeOpportunityAttackReaction,
   combatantCanTakeReactions,
   combatantOriginSnapshot,
   combatantSnapshot,

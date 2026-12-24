@@ -267,7 +267,8 @@ describe("GH-227 battle codec properties", () => {
     const ordinalBindings = encoded.procedureBindings.filter(
       (binding) =>
         binding.procedure.kind !== "effectOccurrenceSource" &&
-        binding.procedure.kind !== "unarmedStrike",
+        binding.procedure.kind !== "unarmedStrike" &&
+        binding.procedure.kind !== "emanationAura",
     );
     const first = ordinalBindings[0];
     const second = ordinalBindings[1];
@@ -277,7 +278,9 @@ describe("GH-227 battle codec properties", () => {
       first.procedure.kind === "effectOccurrenceSource" ||
       second.procedure.kind === "effectOccurrenceSource" ||
       first.procedure.kind === "unarmedStrike" ||
-      second.procedure.kind === "unarmedStrike"
+      second.procedure.kind === "unarmedStrike" ||
+      first.procedure.kind === "emanationAura" ||
+      second.procedure.kind === "emanationAura"
     ) {
       throw new Error("Expected two ordinal-bearing procedure bindings.");
     }

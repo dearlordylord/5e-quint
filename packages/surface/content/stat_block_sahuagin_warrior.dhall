@@ -50,18 +50,24 @@ in
     , { feet = { kind = "literal", value = 40 }, kind = "swim" }
     ]
   , traits =
-    [ { description =
-          "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
-      , name = "Blood Frenzy"
-      }
-    , { description =
-          "The sahuagin can breathe air and water, but it must be submerged at least once every 4 hours to avoid suffocating outside water."
-      , name = "Limited Amphibiousness"
-      }
-    , { description =
-          "The sahuagin can magically control sharks within 120 feet of itself, using a special telepathy."
-      , name = "Shark Telepathy"
-      }
+    [ T.trait
+        { name = "Blood Frenzy"
+        , description =
+            "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+        , effectKind = Some "attack_roll_advantage_against_creature_missing_hit_points"
+        }
+    , T.trait
+        { name = "Limited Amphibiousness"
+        , description =
+            "The sahuagin can breathe air and water, but it must be submerged at least once every 4 hours to avoid suffocating outside water."
+        , effectKind = None Text
+        }
+    , T.trait
+        { name = "Shark Telepathy"
+        , description =
+            "The sahuagin can magically control sharks within 120 feet of itself, using a special telepathy."
+        , effectKind = None Text
+        }
     ]
   }
 }

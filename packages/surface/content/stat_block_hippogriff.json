@@ -143,6 +143,9 @@
     "traits": [
       {
         "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+        "effect": {
+          "kind": "flying_does_not_provoke_opportunity_attacks"
+        },
         "name": "Flyby"
       }
     ]

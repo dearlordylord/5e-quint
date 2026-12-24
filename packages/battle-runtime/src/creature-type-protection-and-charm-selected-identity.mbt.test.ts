@@ -391,7 +391,7 @@ const creatureTypeProtectionAndCharmDiscoveries = {
       applyPreparedSlotSpellDamage(
         resolveAnimalFriendshipFailedSave(state),
         beastTargetId,
-        1,
+        { damageAmount: 1, damageTypes: ["slashing"] },
         {
           saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
           damageSourceId: casterId,

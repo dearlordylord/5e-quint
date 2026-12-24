@@ -158,7 +158,65 @@ describe("extracted Stat Block parity branches", () => {
     ).toBe(true);
   });
 
-  test("closes a trait that lets a form succeed on a failed saving throw", () => {
+  test.each([
+    {
+      effect: {
+        kind: "choose_success_on_failed_saving_throw",
+        uses: { kind: "fixed", uses: PositiveInteger(1) },
+      },
+      category: "traitDerivedFailedSavingThrowSuccess",
+      owner: "battle-runtime Stat Block trait failed-saving-throw success",
+    },
+    {
+      effect: { kind: "one_reaction_on_every_turn" },
+      category: "traitDerivedReactionOnEveryTurn",
+      owner: "battle-runtime Stat Block trait Reaction on every turn",
+    },
+    {
+      effect: {
+        kind: "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated",
+      },
+      category: "traitDerivedSaveDamageReplacement",
+      owner: "battle-runtime Stat Block trait save damage replacement",
+    },
+    {
+      effect: { kind: "has_invisible_condition" },
+      category: "traitDerivedConstantCondition",
+      owner: "battle-runtime Stat Block trait constant condition",
+    },
+    {
+      effect: {
+        kind: "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss",
+      },
+      category: "traitDerivedAutomaticMagicDefense",
+      owner: "battle-runtime Stat Block trait automatic magic defense",
+    },
+    {
+      effect: {
+        kind: "multiple_heads",
+        heads: PositiveInteger(5),
+        headDiesAtDamageInTurn: PositiveInteger(25),
+        headsGrownPerDeadHead: PositiveInteger(2),
+        growthPreventedByDamageType: "fire",
+        hitPointsRegainedOnGrowth: PositiveInteger(20),
+      },
+      category: "traitDerivedMultipleHeads",
+      owner: "battle-runtime Stat Block trait multiple heads",
+    },
+    {
+      effect: { kind: "opportunity_attack_reaction_per_head_beyond_first" },
+      category: "traitDerivedOpportunityAttackReactionPerExtraHead",
+      owner: "battle-runtime Stat Block trait Opportunity Attack Reactions",
+    },
+    {
+      effect: {
+        kind: "emanation_attack_roll_and_saving_throw_advantage",
+        radiusFeet: PositiveInteger(10),
+      },
+      category: "traitDerivedEmanationAura",
+      owner: "battle-runtime Stat Block trait Emanation aura",
+    },
+  ] as const)("closes a form's $effect.kind trait", (closed) => {
     const rat = assertStatBlockForTest(
       statBlockCatalog,
       statBlockId("stat_block_rat"),
@@ -171,12 +229,9 @@ describe("extracted Stat Block parity branches", () => {
             ...rat.statBlock,
             traits: [
               {
-                name: "Synthetic Defiance",
+                name: "Synthetic Trait",
                 description: "A synthetic trait description.",
-                effect: {
-                  kind: "choose_success_on_failed_saving_throw",
-                  uses: { kind: "fixed", uses: PositiveInteger(1) },
-                },
+                effect: closed.effect,
               },
             ],
           },
@@ -187,10 +242,8 @@ describe("extracted Stat Block parity branches", () => {
 
     expect(inventory).toContainEqual(
       expect.objectContaining({
-        category: "traitDerivedFailedSavingThrowSuccess",
-        closedBoundary: expect.objectContaining({
-          owner: "battle-runtime Stat Block trait failed-saving-throw success",
-        }),
+        category: closed.category,
+        closedBoundary: expect.objectContaining({ owner: closed.owner }),
       }),
     );
   });

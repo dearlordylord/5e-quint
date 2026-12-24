@@ -185,7 +185,7 @@ describe("saving throw modifier collector", () => {
   );
 
   // ASSUMPTIONS.md A75: a procedure's automatic success wins.
-  test("a target its procedure makes succeed doesn't fail without rolling", () => {
+  test("a target its procedure makes succeed has nothing else count", () => {
     const state = skeletonWith(base.state, "paralyzed");
     const skeleton = requireCombatant(state, skeletonId);
     expect(
@@ -198,7 +198,7 @@ describe("saving throw modifier collector", () => {
           bonuses: [],
         },
       }),
-    ).toEqual([]);
+    ).toEqual([{ role: "automaticSuccess", source: "procedureRule" }]);
   });
 
   test("automatic failure reaches only Strength and Dexterity saving throws", () => {

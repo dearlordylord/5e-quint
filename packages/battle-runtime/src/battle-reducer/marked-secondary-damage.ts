@@ -50,7 +50,7 @@ import {
 import {
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
-  damageAmountByTypeAfterTargetAdjustments,
+  damageTakenByTarget,
 } from "./damage-helpers.ts";
 import {
   resolveDamageRelationshipApplication,
@@ -1000,14 +1000,18 @@ function settleMarkedSecondaryHit(
     ),
   );
   if (reduced.tag !== "ok") return reduced;
-  const amount = canonicalDamageAmount(
-    damageAmountByTypeAfterTargetAdjustments(
-      state,
-      reduced.target,
-      reduced.damageByType,
-    ),
+  const damage = damageTakenByTarget(
+    state,
+    reduced.target,
+    reduced.damageByType,
   );
-  const application = { state, target: reduced.target, damageAmount: amount };
+  const amount = canonicalDamageAmount(damage.damageAmount);
+  const application = {
+    state,
+    target: reduced.target,
+    damageAmount: amount,
+    damageTypes: damage.damageTypes,
+  };
   const repeat = readSecondaryDamageRepeatSaves(answers, hit, application);
   if (repeat.tag !== "ok") return repeat;
   const concentration = readSecondaryDamageConcentration(answers, application);

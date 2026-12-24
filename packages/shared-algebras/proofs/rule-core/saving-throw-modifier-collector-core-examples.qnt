@@ -102,6 +102,28 @@ module savingThrowModifierCollectorCoreExamples {
     assert(magicResistantSavingThrowRequirement(paralyzed, true) == AutomaticallyFailedSave)
   }
 
+  run bloodiedTraitGivesAdvantageOnEverySave = all {
+    val restrained = { ...plainDexteritySave, restrained: true }
+    all {
+      assert(Set(StrengthSave, DexteritySave, ConstitutionSave, IntelligenceSave, WisdomSave, CharismaSave).forall(ability =>
+        bloodiedAdvantageSavingThrowRequirement({ ...plainDexteritySave, ability: ability }, true) == rolledWith(AdvantageD20TestRoll, 0)
+      )),
+      assert(bloodiedAdvantageSavingThrowRequirement(plainDexteritySave, false) == rolledWith(NormalD20TestRoll, 0)),
+      assert(bloodiedAdvantageSavingThrowRequirement(restrained, true) == rolledWith(NormalD20TestRoll, 0)),
+    }
+  }
+
+  run sunlightWeaknessGivesDisadvantageOnEverySave = {
+    val dodging = { ...plainDexteritySave, dodgeBenefit: true }
+    all {
+      assert(Set(StrengthSave, DexteritySave, ConstitutionSave, IntelligenceSave, WisdomSave, CharismaSave).forall(ability =>
+        sunlightWeakSavingThrowRequirement({ ...plainDexteritySave, ability: ability }, true) == rolledWith(DisadvantageD20TestRoll, 0)
+      )),
+      assert(sunlightWeakSavingThrowRequirement(plainDexteritySave, false) == rolledWith(NormalD20TestRoll, 0)),
+      assert(sunlightWeakSavingThrowRequirement(dodging, true) == rolledWith(NormalD20TestRoll, 0)),
+    }
+  }
+
   run grappleTargetChoosesBetweenStrengthAndDexterity = all {
     val restrained = { ...plainDexteritySave, restrained: true }
     val paralyzed = { ...plainDexteritySave, failsStrengthAndDexteritySaves: true }

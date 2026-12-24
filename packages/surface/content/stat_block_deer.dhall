@@ -55,7 +55,7 @@ in  { challengeRating = 0
             { name = "Agile"
             , description =
                 "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
-            , effectKind = None Text
+            , effectKind = Some "movement_does_not_provoke_opportunity_attacks"
             }
         ]
       }

@@ -177,6 +177,9 @@
     "traits": [
       {
         "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+        "effect": {
+          "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+        },
         "name": "Blood Frenzy"
       },
       {

@@ -436,6 +436,7 @@ test("a Potion of Invisibility ends when the creature deals damage", () => {
       state,
       target,
       damageAmount,
+      damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
       ...source,

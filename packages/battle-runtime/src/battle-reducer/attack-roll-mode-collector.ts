@@ -2,6 +2,7 @@ import { frightenedRollHasDisadvantage } from "./frightened-source-sight.ts";
 import { ATTACK_ROLL_HOLE_ID } from "./battle-runtime-protocol.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-holy-aura-emanation-aura
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.EMANATION_AURA_MEMBER_GRANTS
+// KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.EMANATION_AURA_ROLL_ADVANTAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.ROLL_MODE_COLLECTOR
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE BATTLE.ATTACK.PRONE_ATTACKER_ROLL_MODE BATTLE.ATTACK.CONDITION_ROLL_MODE BATTLE.ATTACK.RANGED_CLOSE_COMBAT_ROLL_MODE
@@ -10,7 +11,11 @@ import {
   combatantConditions,
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
-import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
+import { Match } from "effect";
+import {
+  hasCondition,
+  isIncapacitated,
+} from "@dnd/shared-algebras/conditions-algebra";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import type { MovementFeet } from "@dnd/shared/types";
 import { creatureTypeProtectionGrantsAttackDisadvantage } from "../active-effect/creature-type-protection.ts";
@@ -55,9 +60,20 @@ import {
   ongoingFeatureProfileForSourceKey,
 } from "./creature-state-queries.ts";
 import { hasDodgeBenefit } from "./dodge-benefit.ts";
-import { emanationAuraImposesAttackRollDisadvantage } from "./emanation-aura-membership.ts";
+import {
+  emanationAuraGrantsD20RollAdvantage,
+  emanationAuraImposesAttackRollDisadvantage,
+} from "./emanation-aura-membership.ts";
+import { combatantIsInLight } from "./light-exposure.ts";
 import { battleCreatureType } from "./domain-helpers.ts";
-import { combatantD20AbilityScore } from "./druid-wild-shape.ts";
+import {
+  combatantD20AbilityScore,
+  combatantStatBlockStateAttackRollModes,
+} from "./druid-wild-shape.ts";
+import {
+  combatantIsBloodied,
+  combatantIsMissingHitPoints,
+} from "./hit-point-maximum.ts";
 import { combatantHasGrapplerSupportProfile } from "./grappler-support-profile.ts";
 import { ongoingSpellEffectSuppressedByMagicSuppressionEmanation } from "./magic-suppression-ongoing-effect.ts";
 import {
@@ -317,9 +333,15 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
       ),
     ),
   statBlockTrait: (facts) =>
-    forCreatureTarget(facts, (target) =>
-      advantageIf(statBlockTraitGrantsAttackRollAdvantage(facts, target)),
-    ),
+    [
+      forCreatureTarget(facts, (target) =>
+        advantageIf(statBlockTraitGrantsAttackRollAdvantage(facts, target)),
+      ),
+      attackerStateTraitSources(facts),
+      forCreatureTarget(facts, (target) =>
+        targetStateTraitSources(facts, target),
+      ),
+    ].reduce(D20TestRollModeSourcesMonoid.combine, NO_SOURCES),
   activeEffect: (facts) => activeEffectSources(facts),
   ongoingFeature: (facts) => ongoingFeatureSources(facts),
   attackRollDefense: (facts) =>
@@ -360,12 +382,21 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
         ),
     ),
   emanationAura: (facts) =>
-    forCreatureTarget(facts, (target) =>
-      disadvantageIf(
-        emanationAuraImposesAttackRollDisadvantage(
+    D20TestRollModeSourcesMonoid.combine(
+      advantageIf(
+        emanationAuraGrantsD20RollAdvantage(
           facts.state,
-          target.combatantId,
           facts.attackerId,
+          "attackRoll",
+        ),
+      ),
+      forCreatureTarget(facts, (target) =>
+        disadvantageIf(
+          emanationAuraImposesAttackRollDisadvantage(
+            facts.state,
+            target.combatantId,
+            facts.attackerId,
+          ),
         ),
       ),
     ),
@@ -490,6 +521,13 @@ function attackRollMeansIsRanged(means: AttackRollModeMeans): boolean {
     "rangeFeet" in invocation &&
     "sourceProcedureRef" in invocation
   );
+}
+
+function attackRollMeansIsMelee(means: AttackRollModeMeans): boolean {
+  return means.kind === "attack"
+    ? attackTargetConstraint(means.attack).kind !== "rangedRange"
+    : "attackKind" in means.invocation &&
+        means.invocation.attackKind === "melee_spell_attack";
 }
 
 /** SRD "Ranged Attacks", from an ordinary object attack's admitted fact. */
@@ -682,6 +720,52 @@ function statBlockTraitGrantsAttackRollAdvantage(
           facts.targetSpatialFacts,
         ),
     ) ?? false
+  );
+}
+
+// Bloodied Fury, Bloodied Frenzy, Blood Frenzy, Sunlight Sensitivity and Light
+// Sensitivity, on the attacker.
+function attackerStateTraitSources(
+  facts: CollectorFacts,
+): D20TestRollModeSources {
+  const { attacker, state, means } = facts;
+  if (attacker === undefined) return NO_SOURCES;
+  return combatantStatBlockStateAttackRollModes(state, attacker)
+    .map((rollMode) =>
+      Match.value(rollMode).pipe(
+        Match.when({ predicate: "whileBloodied" }, ({ attackRolls }) =>
+          advantageIf(
+            combatantIsBloodied(attacker) &&
+              (attackRolls === "any" || attackRollMeansIsMelee(means)),
+          ),
+        ),
+        Match.when({ predicate: "againstCreatureMissingHitPoints" }, () =>
+          forCreatureTarget(facts, (target) =>
+            advantageIf(combatantIsMissingHitPoints(target)),
+          ),
+        ),
+        Match.when({ predicate: "whileInLight" }, ({ light }) =>
+          disadvantageIf(combatantIsInLight(attacker, light)),
+        ),
+        Match.when(
+          { predicate: "againstSelfUnlessIncapacitated" },
+          () => NO_SOURCES,
+        ),
+        Match.exhaustive,
+      ),
+    )
+    .reduce(D20TestRollModeSourcesMonoid.combine, NO_SOURCES);
+}
+
+// Blurred Form, on the target.
+function targetStateTraitSources(
+  { state }: CollectorFacts,
+  target: BattleCreatureState,
+): D20TestRollModeSources {
+  return disadvantageIf(
+    combatantStatBlockStateAttackRollModes(state, target).some(
+      ({ predicate }) => predicate === "againstSelfUnlessIncapacitated",
+    ) && !isIncapacitated(combatantConditions(state, target)),
   );
 }
 

@@ -4,6 +4,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-grease-ground-hazard spell.invocation-web-restraint-hazard spell.invocation-sleet-storm-area-hazard spell.invocation-insect-plague-area-hazard spell.invocation-cloudkill-area-hazard spell.invocation-gust-of-wind-line spell.invocation-flaming-sphere-hazard-ram spell.invocation-moonbeam-movable-zone
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE BATTLE.SPELL.MOONBEAM_MOVABLE_ZONE_LIFECYCLE
 
+import type { DamageTaken } from "./damage-helpers.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import {
   savingThrowTargetModifiers,
@@ -76,11 +77,7 @@ import { invalidResult } from "./result-helpers.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import { combatantCanTakeActions } from "./creature-state-execution.ts";
-import {
-  ramMovablePersistentAreaDamageAfterSave,
-  ramMovablePersistentAreaMoveDistanceAccepted,
-} from "./collision-reposition-area-hazard.ts";
-import { movablePersistentAreaDamageAfterSave } from "./directed-reposition-area.ts";
+import { ramMovablePersistentAreaMoveDistanceAccepted } from "./collision-reposition-area-hazard.ts";
 import { resolveCasterMovedPackReposition } from "./caster-move-reposition.ts";
 import { repositionMovementFillIssue } from "./reposition-movement-fill.ts";
 import {
@@ -99,6 +96,7 @@ import {
 } from "./turn-boundary-lifecycle.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { saveGatedConditionDamageOccurrenceKeyForHoleTarget } from "./staged-condition-repeat-save.ts";
+import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
 import { applyPreparedSlotSpellDamage } from "./spells-damage-fills.ts";
 import {
   applyPersistentAreaSaveConditionProneToTarget,
@@ -133,7 +131,7 @@ import {
 } from "./persistent-spatial-spell-discovery.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
-  laterSpellDamageAmount,
+  laterSpellDamage,
   type LaterSpellDamageRoll,
   laterSpellDamageRollHole,
   laterSpellDamageRollIssue,
@@ -1715,16 +1713,19 @@ function ramMovablePersistentAreaAdjustedDamage(input: {
   readonly effect: RamMovablePersistentAreaEffect;
   readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
   readonly saveSucceeded: boolean;
-}): number {
-  return laterSpellDamageAmount({
+}): DamageTaken {
+  return laterSpellDamage({
     state: input.state,
     target: input.target,
     damageRoll: spatialAreaDamageRoll(input.effect, input.target.combatantId),
     fill: input.damageFill,
     afterSave: (rolledDamage) =>
-      ramMovablePersistentAreaDamageAfterSave({
-        rolledDamage,
+      damageAfterHalfDamageSave({
+        state: input.state,
+        target: input.target,
+        ability: input.effect.save.ability,
         savingThrowSucceeded: input.saveSucceeded,
+        rolledDamage,
       }),
   });
 }
@@ -1875,13 +1876,14 @@ function resolveRamMovablePersistentAreaSaveDamage(input: {
       damageValidation,
     );
   }
-  const adjustedDamage = ramMovablePersistentAreaAdjustedDamage({
-    state: input.resolution.state,
-    target: input.target,
-    effect: input.effect,
-    damageFill,
-    saveSucceeded: input.saveOutcome.succeeded,
-  });
+  const { damageAmount: adjustedDamage } =
+    ramMovablePersistentAreaAdjustedDamage({
+      state: input.resolution.state,
+      target: input.target,
+      effect: input.effect,
+      damageFill,
+      saveSucceeded: input.saveOutcome.succeeded,
+    });
   const concentration = resolvePersistentAreaConcentrationFill({
     resolution: input.resolution,
     target: input.target,
@@ -2300,7 +2302,7 @@ function prepareRamMovablePersistentAreaDamage(input: {
       effect: input.effect,
       damageFill,
       saveSucceeded: input.saveOutcome.succeeded,
-    }),
+    }).damageAmount,
   );
   if (concentrationHole === null) {
     return input.concentrationFills.length > 0
@@ -2352,13 +2354,14 @@ function resolvePreparedRamMovablePersistentAreaDamage(input: {
     | undefined;
   readonly saveOutcome: BattleSavingThrowOutcome;
 }): BattleResolutionResult {
-  const adjustedDamage = ramMovablePersistentAreaAdjustedDamage({
-    state: input.resolution.state,
-    target: input.target,
-    effect: input.effect,
-    damageFill: input.damageFill,
-    saveSucceeded: input.saveOutcome.succeeded,
-  });
+  const { damageAmount: adjustedDamage } =
+    ramMovablePersistentAreaAdjustedDamage({
+      state: input.resolution.state,
+      target: input.target,
+      effect: input.effect,
+      damageFill: input.damageFill,
+      saveSucceeded: input.saveOutcome.succeeded,
+    });
   const damageRepeatSave = resolveSaveGatedConditionDamageRepeatSave({
     state: input.resolution.state,
     target: input.target,
@@ -2754,16 +2757,19 @@ function movablePersistentAreaAdjustedDamage(input: {
   readonly effect: MovablePersistentAreaEffect;
   readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
   readonly saveSucceeded: boolean;
-}): number {
-  return laterSpellDamageAmount({
+}): DamageTaken {
+  return laterSpellDamage({
     state: input.state,
     target: input.target,
     damageRoll: spatialAreaDamageRoll(input.effect, input.target.combatantId),
     fill: input.damageFill,
     afterSave: (rolledDamage) =>
-      movablePersistentAreaDamageAfterSave({
-        rolledDamage,
+      damageAfterHalfDamageSave({
+        state: input.state,
+        target: input.target,
+        ability: input.effect.save.ability,
         savingThrowSucceeded: input.saveSucceeded,
+        rolledDamage,
       }),
   });
 }
@@ -3006,7 +3012,7 @@ function resolveMovablePersistentAreaSaveDamage(input: {
       damageValidation,
     );
   }
-  const adjustedDamage = movablePersistentAreaAdjustedDamage({
+  const { damageAmount: adjustedDamage } = movablePersistentAreaAdjustedDamage({
     state: input.resolution.state,
     target: input.target,
     effect: input.effect,

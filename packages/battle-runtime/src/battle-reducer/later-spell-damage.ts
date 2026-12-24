@@ -19,8 +19,9 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import {
   addDamageAmountForType,
-  damageAmountByTypeAfterTargetAdjustments,
   damageByTypeWithCurseDamage,
+  damageTakenByTarget,
+  type DamageTaken,
 } from "./damage-helpers.ts";
 import {
   type SpellCurseDamage,
@@ -130,7 +131,7 @@ export function laterFixedSpellDamageAmounts(input: {
   readonly fixedDamage: LaterFixedSpellDamage;
   readonly curseFill: BattleRolledDiceFill | null;
   readonly afterSave: (damage: number) => number;
-}): { readonly total: number; readonly own: number } {
+}): { readonly total: DamageTaken; readonly own: number } {
   const { state, target, fixedDamage, curseFill } = input;
   const own = addDamageAmountForType(
     new Map(),
@@ -149,12 +150,12 @@ export function laterFixedSpellDamageAmounts(input: {
           ),
         );
   return {
-    total: damageAmountByTypeAfterTargetAdjustments(
+    total: damageTakenByTarget(
       state,
       target,
       damageByTypeWithCurseDamage(state, own, curseDamage),
     ),
-    own: damageAmountByTypeAfterTargetAdjustments(state, target, own),
+    own: damageTakenByTarget(state, target, own).damageAmount,
   };
 }
 
@@ -239,20 +240,20 @@ export function laterSpellRolledDamage(
  * The damage a later damage roll deals to the one creature it damages. Its
  * save changes the spell's own damage and leaves the curses' alone.
  */
-export function laterSpellDamageAmount(input: {
+export function laterSpellDamage(input: {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
   readonly damageRoll: LaterSpellDamageRoll;
   readonly fill: BattleRolledDiceFill;
   readonly afterSave?: (rolledDamage: number) => number;
-}): number {
+}): DamageTaken {
   const { state, target, damageRoll, afterSave } = input;
   const { rolledDamage, curseDamage } = laterSpellRolledDamage(
     state,
     damageRoll,
     input.fill,
   );
-  return damageAmountByTypeAfterTargetAdjustments(
+  return damageTakenByTarget(
     state,
     target,
     damageByTypeWithCurseDamage(

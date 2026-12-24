@@ -12,6 +12,7 @@ import {
   type CombatantConditionsBattle,
 } from "./combatant-conditions.ts";
 import { combatantIsAwayFromBattlefield } from "./away-from-battlefield.ts";
+import { hasOpportunityAttackReactionOfAHead } from "./multiple-heads.ts";
 import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type {
   ArmorMagic,
@@ -472,9 +473,31 @@ export function combatantCanTakeReactions(
   state: CombatantConditionsBattle,
   combatant: BattleCreatureState | undefined,
 ): boolean {
+  return combatantMayReact(state, combatant) && combatant.reactionAvailable;
+}
+
+/**
+ * Whether the creature has a Reaction for an Opportunity Attack: its own, or
+ * one a trait gives it for nothing else (Reactive Heads).
+ */
+export function combatantCanTakeOpportunityAttackReaction(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState | undefined,
+): boolean {
+  return (
+    combatantMayReact(state, combatant) &&
+    (combatant.reactionAvailable ||
+      hasOpportunityAttackReactionOfAHead(combatant))
+  );
+}
+
+/** Nothing keeps the creature from reacting, if it has a Reaction left. */
+function combatantMayReact(
+  state: CombatantConditionsBattle,
+  combatant: BattleCreatureState | undefined,
+): combatant is BattleCreatureState {
   return (
     combatantCanTakeActions(state, combatant) &&
-    combatant.reactionAvailable &&
     !combatant.activeEffects.some(
       (effect) =>
         effect.kind === "saveGatedTurnConstraintBundle" ||

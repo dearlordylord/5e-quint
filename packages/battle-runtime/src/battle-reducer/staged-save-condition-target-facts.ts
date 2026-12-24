@@ -21,7 +21,12 @@ export function stagedSaveConditionTargetAutomaticallySucceeds(
       immunities.conditions.includes("exhaustion")
     );
   }
-  return targetIsSleepless(target) || targetHasExhaustionImmunity(target);
+  return (
+    targetIsSleepless(target) ||
+    targetHasExhaustionImmunity(target) ||
+    (target.origin.kind === "statBlock" &&
+      target.origin.mechanics.automaticMagicDefense)
+  );
 }
 
 /**

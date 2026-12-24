@@ -221,6 +221,11 @@ describe("BattleSubject identity", () => {
         auraRef: targetProcedureRef,
         memberIds: [actorId],
       },
+      reportLightExposure: {
+        creatureId: targetId,
+        light: "sunlight",
+        inLight: true,
+      },
       releaseReadiedAction: { reactorId: targetId },
       releaseReadiedAttack: {
         reactorId: targetId,

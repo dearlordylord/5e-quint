@@ -73,6 +73,7 @@ import {
 } from "./battle-reducer/metamagic-transmuted-facts.ts";
 import {
   attackExecutionSelectionKey,
+  BATTLE_TRAIT_LIGHTS,
   STAT_BLOCK_CHOSEN_ATTACK_TYPES,
   WEAPON_ATTACK_DELIVERIES,
 } from "./battle-action-options.ts";
@@ -223,6 +224,7 @@ export const BATTLE_RUNTIME_COMMANDS = [
   "releaseReadiedMovement",
   "reportReadyTrigger",
   "reportEmanationAuraMembers",
+  "reportLightExposure",
   "releaseReadiedAction",
   "releaseReadiedAttack",
   "castTriggeredReactionSpell",
@@ -1491,6 +1493,15 @@ export const BattleSubjectSchema = Schema.Union([
     auraRef: BattleProcedureExecutionRef,
     memberIds: Schema.Array(CombatantId),
   }),
+  // The table reports whether a creature is in a light its traits name.
+  Schema.Struct({
+    tag: Schema.Literal("runtimeCommand"),
+    actorId: CombatantId,
+    command: Schema.Literal("reportLightExposure"),
+    creatureId: CombatantId,
+    light: Schema.Literals(BATTLE_TRAIT_LIGHTS),
+    inLight: Schema.Boolean,
+  }),
   BattleInterruptReleaseReadiedActionSubjectSchema,
   BattleInterruptReleaseReadiedAttackSubjectSchema,
   BattleInterruptCastTriggeredReactionSpellSubjectSchema,
@@ -1903,6 +1914,7 @@ function battleRuntimeCommandProcedureRefs(
       releaseReadiedMovement: noProcedureExecutionReferences,
       reportReadyTrigger: noProcedureExecutionReferences,
       reportEmanationAuraMembers: (value) => [value.auraRef],
+      reportLightExposure: noProcedureExecutionReferences,
       releaseReadiedAction: noProcedureExecutionReferences,
       releaseReadiedAttack: (value) => [value.procedureRef],
       castTriggeredReactionSpell: (value) => [value.procedureRef],
@@ -2010,6 +2022,7 @@ export function battleSubjectProcedureRefsBelongToOwners(
         releaseReadiedMovement: (v) => v.actorId,
         reportReadyTrigger: (v) => v.actorId,
         reportEmanationAuraMembers: (v) => v.originId,
+        reportLightExposure: (v) => v.creatureId,
         releaseReadiedAction: (v) => v.actorId,
         releaseReadiedAttack: (v) => v.reactorId,
         castTriggeredReactionSpell: (v) => v.reactorId,
@@ -2224,6 +2237,7 @@ function battleRuntimeCommandBoundExecutionReferences(
       releaseReadiedMovement: noBoundExecutionReferences,
       reportReadyTrigger: noBoundExecutionReferences,
       reportEmanationAuraMembers: noBoundExecutionReferences,
+      reportLightExposure: noBoundExecutionReferences,
       releaseReadiedAction: noBoundExecutionReferences,
       releaseReadiedAttack: noBoundExecutionReferences,
       castTriggeredReactionSpell: noBoundExecutionReferences,

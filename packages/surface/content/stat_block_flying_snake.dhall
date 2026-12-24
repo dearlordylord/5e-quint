@@ -60,7 +60,7 @@ in  { challengeRating = 0.125
             { name = "Flyby"
             , description =
                 "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
-            , effectKind = None Text
+            , effectKind = Some "flying_does_not_provoke_opportunity_attacks"
             }
         ]
       }

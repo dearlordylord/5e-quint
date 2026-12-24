@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP
+import type { DamageTaken } from "./damage-helpers.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
@@ -64,7 +65,7 @@ import {
   type LaterFixedSpellDamage,
   laterFixedSpellDamageAmounts,
   laterFixedSpellDamageIssue,
-  laterSpellDamageAmount,
+  laterSpellDamage,
   type LaterSpellDamageRoll,
   laterSpellDamageRollHole,
   laterSpellDamageRollIssue,
@@ -127,10 +128,8 @@ import {
   stateAfterSpatialManifestationPersistentAreaSave,
   applyAreaRestraintUntilEscape,
 } from "./spells-active-effects.ts";
-import {
-  applyPreparedSlotSpellDamage,
-  applySaveDamageResult,
-} from "./spells-damage-fills.ts";
+import { damageAfterHalfDamageSave } from "./save-damage-result.ts";
+import { applyPreparedSlotSpellDamage } from "./spells-damage-fills.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import { sameSpellAreaOverlap } from "./same-spell-area-overlap.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
@@ -1710,12 +1709,12 @@ type PersistentAreaDamage =
       readonly kind: "rolledDamage";
       readonly procedure: RolledPersistentAreaSaveDamageProcedure;
       readonly damageFill: PersistentAreaDamageFill;
-      readonly adjustedDamage: number;
+      readonly adjustedDamage: DamageTaken;
     }
   | {
       readonly kind: "fixedDamage";
       readonly procedure: SpatialManifestationPersistentAreaSaveDamageProcedure;
-      readonly adjustedDamage: number;
+      readonly adjustedDamage: DamageTaken;
       /** The spell's own part, without the caster's curses on the creature. */
       readonly ownDamage: number;
     };
@@ -1740,8 +1739,15 @@ function resolvePersistentAreaDamageStage(input: {
   readonly saveOutcome: BattleSavingThrowOutcome;
 }): PersistentAreaStage<PersistentAreaDamage> {
   const { holes, context, damageFills, saveOutcome } = input;
-  const afterSave = (damage: number): number =>
-    applySaveDamageResult(damage, saveOutcome.succeeded ? "half" : "full");
+  const { resolution, target, locatedEffect } = holes.procedure;
+  const afterSave = (rolledDamage: number): number =>
+    damageAfterHalfDamageSave({
+      state: resolution.state,
+      target,
+      ability: locatedEffect.effect.save.ability,
+      savingThrowSucceeded: saveOutcome.succeeded,
+      rolledDamage,
+    });
   return holes.kind === "fixedDamage"
     ? resolvePersistentAreaFixedDamageStage({
         holes,
@@ -1789,7 +1795,7 @@ function resolvePersistentAreaRolledDamageStage({
       kind: "rolledDamage",
       procedure,
       damageFill,
-      adjustedDamage: laterSpellDamageAmount({
+      adjustedDamage: laterSpellDamage({
         state: resolution.state,
         target,
         damageRoll,
@@ -1870,7 +1876,7 @@ function resolvePersistentAreaConcentrationStage(input: {
   const hole = persistentAreaConcentrationSavingThrowHole(
     resolution.state,
     target,
-    input.adjustedDamage,
+    input.adjustedDamage.damageAmount,
     input.context,
   );
   if (hole === null) {
@@ -1923,7 +1929,7 @@ function resolvePersistentAreaDamageRepeatSaveStage(input: {
   const repeatSave = resolveSaveGatedConditionDamageRepeatSave({
     state: resolution.state,
     target,
-    damageAmount: input.adjustedDamage,
+    damageAmount: input.adjustedDamage.damageAmount,
     fills: resolution.fills.filter(
       (
         fill,
@@ -1975,7 +1981,7 @@ function resolvePersistentAreaDispositionStage(input: {
     state: resolution.state,
     damageSourceId: effect.sourceCombatantId,
     target,
-    damageAmount: input.adjustedDamage,
+    damageAmount: input.adjustedDamage.damageAmount,
   });
   const fills =
     hole === null
@@ -2759,6 +2765,7 @@ function persistentAreaSavingThrowHoleFacts<
   | "targetRollModes"
   | "targetBonuses"
   | "targetAutomaticFailures"
+  | "targetAutomaticSuccesses"
 > & {
   readonly ability: Save["ability"];
   readonly dc: Save["dc"];

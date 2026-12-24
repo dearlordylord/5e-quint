@@ -86,9 +86,18 @@ export const STAT_BLOCK_PROCEDURE_PRESSURE_EXECUTION_OWNERS = [
   "battle-runtime Stat Block Multiattack dispatch graph",
   "battle-runtime Stat Block resource graph",
   "battle-runtime Stat Block resource pool",
+  "battle-runtime Stat Block trait Emanation aura",
   "battle-runtime Stat Block trait attack-roll mode",
+  "battle-runtime Stat Block trait Reaction on every turn",
+  "battle-runtime Stat Block trait save damage replacement",
+  "battle-runtime Stat Block trait constant condition",
+  "battle-runtime Stat Block trait automatic magic defense",
+  "battle-runtime Stat Block trait multiple heads",
+  "battle-runtime Stat Block trait Opportunity Attack Reactions",
   "battle-runtime Stat Block trait saving-throw mode",
+  "battle-runtime Stat Block trait state roll mode",
   "battle-runtime Stat Block trait failed-saving-throw success",
+  "battle-runtime Stat Block trait unprovoking movement",
   "battle-runtime delegated Bonus Action procedure",
   "battle-runtime generic Stat Block Multiattack control",
   "battle-runtime generic Stat Block attack procedure",
@@ -111,15 +120,24 @@ export const STAT_BLOCK_PROCEDURE_PRESSURE_RUNTIME_SHAPES = [
   "conditionalAttackRollMode",
   "conditionalSavingThrowRollMode",
   "daily",
+  "emanationAura",
   "failedSavingThrowSuccess",
   "legendaryActions",
   "multiattack",
+  "reactionOnEveryTurn",
+  "saveDamageReplacement",
+  "constantCondition",
+  "automaticMagicDefense",
+  "multipleHeads",
+  "opportunityAttackReactionPerExtraHead",
   "recharge",
   "recharge_after_rest",
   "resourceReference",
   "spellcasting",
   "spellcastingGroup",
   "spellInvocation",
+  "stateRollMode",
+  "unprovokingMovement",
 ] as const;
 
 export type StatBlockProcedurePressureRuntimeShape =
@@ -1217,32 +1235,82 @@ function traitDisposition(
     : never,
 ): StatBlockProcedurePressureDisposition {
   return Match.value(statBlockTraitSupport(trait)).pipe(
-    Match.when({ kind: "textOnly" }, () => ({
-      kind: "textOnly" as const,
-      reason: "untypedTrait" as const,
-    })),
-    Match.when({ kind: "attackRollMode" }, () => ({
-      kind: "executable" as const,
-      owner: "battle-runtime Stat Block trait attack-roll mode" as const,
-      runtimeShape: "conditionalAttackRollMode" as const,
-    })),
-    Match.when({ kind: "savingThrowRollMode" }, () => ({
-      kind: "executable" as const,
-      owner: "battle-runtime Stat Block trait saving-throw mode" as const,
-      runtimeShape: "conditionalSavingThrowRollMode" as const,
-    })),
-    Match.when({ kind: "failedSavingThrowSuccess" }, () => ({
-      kind: "executable" as const,
-      owner:
-        "battle-runtime Stat Block trait failed-saving-throw success" as const,
-      runtimeShape: "failedSavingThrowSuccess" as const,
-    })),
-    Match.when({ kind: "unsupported" }, ({ effect }) => ({
-      kind: "missingOwner" as const,
-      surfaceShape: { kind: "trait" as const, effectKind: effect.kind },
-      failedFacts: ["missingTypedTraitEffectOwner"] as const,
-    })),
-    Match.exhaustive,
+    Match.discriminatorsExhaustive("kind")({
+      textOnly: () => ({
+        kind: "textOnly" as const,
+        reason: "untypedTrait" as const,
+      }),
+      attackRollMode: () => ({
+        kind: "executable" as const,
+        owner: "battle-runtime Stat Block trait attack-roll mode" as const,
+        runtimeShape: "conditionalAttackRollMode" as const,
+      }),
+      savingThrowRollMode: () => ({
+        kind: "executable" as const,
+        owner: "battle-runtime Stat Block trait saving-throw mode" as const,
+        runtimeShape: "conditionalSavingThrowRollMode" as const,
+      }),
+      stateRollMode: () => ({
+        kind: "executable" as const,
+        owner: "battle-runtime Stat Block trait state roll mode" as const,
+        runtimeShape: "stateRollMode" as const,
+      }),
+      emanationAura: () => ({
+        kind: "executable" as const,
+        owner: "battle-runtime Stat Block trait Emanation aura" as const,
+        runtimeShape: "emanationAura" as const,
+      }),
+      unprovokingMovement: () => ({
+        kind: "executable" as const,
+        owner: "battle-runtime Stat Block trait unprovoking movement" as const,
+        runtimeShape: "unprovokingMovement" as const,
+      }),
+      reactionOnEveryTurn: () => ({
+        kind: "executable" as const,
+        owner:
+          "battle-runtime Stat Block trait Reaction on every turn" as const,
+        runtimeShape: "reactionOnEveryTurn" as const,
+      }),
+      saveDamageReplacement: () => ({
+        kind: "executable" as const,
+        owner:
+          "battle-runtime Stat Block trait save damage replacement" as const,
+        runtimeShape: "saveDamageReplacement" as const,
+      }),
+      constantCondition: () => ({
+        kind: "executable" as const,
+        owner: "battle-runtime Stat Block trait constant condition" as const,
+        runtimeShape: "constantCondition" as const,
+      }),
+      automaticMagicDefense: () => ({
+        kind: "executable" as const,
+        owner:
+          "battle-runtime Stat Block trait automatic magic defense" as const,
+        runtimeShape: "automaticMagicDefense" as const,
+      }),
+      multipleHeads: () => ({
+        kind: "executable" as const,
+        owner: "battle-runtime Stat Block trait multiple heads" as const,
+        runtimeShape: "multipleHeads" as const,
+      }),
+      opportunityAttackReactionPerExtraHead: () => ({
+        kind: "executable" as const,
+        owner:
+          "battle-runtime Stat Block trait Opportunity Attack Reactions" as const,
+        runtimeShape: "opportunityAttackReactionPerExtraHead" as const,
+      }),
+      failedSavingThrowSuccess: () => ({
+        kind: "executable" as const,
+        owner:
+          "battle-runtime Stat Block trait failed-saving-throw success" as const,
+        runtimeShape: "failedSavingThrowSuccess" as const,
+      }),
+      unsupported: ({ effect }) => ({
+        kind: "missingOwner" as const,
+        surfaceShape: { kind: "trait" as const, effectKind: effect.kind },
+        failedFacts: ["missingTypedTraitEffectOwner"] as const,
+      }),
+    }),
   );
 }
 

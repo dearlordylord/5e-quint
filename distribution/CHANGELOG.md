@@ -28,6 +28,80 @@
   makes one save on a turn at most. The damage is fixed, so no damage roll is
   asked unless the caster's Bestow Curse adds its die. The area is gone from the
   caster's effects once the guardian has dealt 60 damage.
+- The Hydra's heads run in battles. A head dies when the damage of one turn
+  reaches 25, and the Hydra dies with its last one. At the end of its turn it
+  grows two heads for each that died and regains 20 Hit Points, unless it took
+  Fire damage since its last turn. Its Multiattack makes one Bite for each living
+  head, and each head beyond the first gives it a Reaction for Opportunity
+  Attacks, so it can make several against one creature (ASSUMPTIONS.md A157).
+- Breaking: those traits have the new effect kinds `multiple_heads` and
+  `opportunity_attack_reaction_per_head_beyond_first`, and a Multiattack can have
+  `perLivingHead`. A Stat Block's mechanics in a battle have the new required
+  `opportunityAttackReactionPerExtraHead`, and a creature with heads needs
+  `multipleHeads` in its execution state, so Play Session continuations saved
+  before this change no longer decode.
+- Three more Stat Block traits run in battles. The Assassin's Evasion leaves it
+  no damage on a successful Dexterity saving throw for half damage and half on a
+  failed one, unless it is Incapacitated. The Invisible Stalker has the
+  Invisible condition for the whole battle. The Rakshasa, with Greater Magic
+  Resistance, succeeds on saving throws against spells and other magical effects
+  without rolling, and the attack rolls of spells miss it, a natural 20 too
+  (ASSUMPTIONS.md A153).
+- Fixed: a Monk's or Rogue's Evasion counts against every effect with a
+  Dexterity saving throw for half damage. It was left out for a Dragonborn's
+  Breath Weapon, Dragon's Breath, a Glyph of Warding's explosive rune and spells
+  whose area stays, such as Flaming Sphere.
+- Breaking: every saving throw hole can carry `targetAutomaticSuccesses`, the
+  targets that succeed without rolling, and a rolled outcome for one of them is
+  refused. The new traits have new effect kinds
+  (`dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated`,
+  `has_invisible_condition` and
+  `saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss`),
+  and a Stat Block's mechanics in a battle have the new required
+  `saveDamageReplacements`, `constantConditions` and `automaticMagicDefense`, so
+  Play Session continuations saved before this change no longer decode.
+- Stat Block traits on Opportunity Attacks and Reactions run in battles. A
+  creature with Agile (Deer, and the familiar form Rat) provokes no Opportunity
+  Attacks when it moves, and one with Flyby (Flying Snake, Gargoyle, Giant Owl,
+  Giant Wasp, Hippogriff, Pteranodon, and the familiar form Owl) none when it
+  flies; so does a Druid in such a form. A creature with Reactive (Marilith) can
+  take one Reaction on every turn: a spent one comes back as each turn starts.
+  `opportunityAttackExecutionCandidates` takes the mover's `speedKind`, which
+  decides whether a creature with Flyby is a candidate.
+- Breaking: those traits carry new effect kinds
+  (`movement_does_not_provoke_opportunity_attacks`,
+  `flying_does_not_provoke_opportunity_attacks` and
+  `one_reaction_on_every_turn`), and a Stat Block's mechanics in a battle have
+  the new required `unprovokingMovements` and `reactionOnEveryTurn`, so Play
+  Session continuations saved before this change no longer decode.
+- Stat Block traits that depend on light run in battles: Sunlight Sensitivity
+  (Kobold Warrior, Specter, Drider, Wight and Wraith: attack rolls and ability
+  checks), Sunlight Weakness (Shadow: every D20 Test) and Light Sensitivity
+  (Cloaker: attack rolls in Bright Light). The battle doesn't measure light: the
+  new `reportLightExposure` runtime command (MCP tool `report_light_exposure`),
+  offered between subjects for each creature with such a trait, reports whether
+  it is in the light its trait names (ASSUMPTIONS.md A148). Until a report the
+  creature is in none.
+- The Hobgoblin Captain's Aura of Authority runs in battles: it and the allies
+  in its 10-foot Emanation have Advantage on attack rolls and saving throws. The
+  table reports those allies with the existing `reportEmanationAuraMembers`
+  command. A creature benefits from every such aura it is in. Any feature or
+  trait aura now also ends while the creature it comes from is dead.
+- Breaking: those traits carry new effect kinds
+  (`attack_roll_and_ability_check_disadvantage_in_sunlight`,
+  `d20_test_disadvantage_in_sunlight`, `attack_roll_disadvantage_in_bright_light`
+  and `emanation_attack_roll_and_saving_throw_advantage`), a Stat Block's
+  mechanics in a battle have the new required `abilityCheckRollModes`, and its
+  procedures can be an `emanationAura`, which has no `procedureOrdinal`. Play
+  Session continuations saved before this change no longer decode.
+- Stat Block traits that change rolls by a creature's own state run in battles:
+  Bloodied Fury (Boar, and Giant Boar on melee attack rolls), Bloodied Frenzy
+  (Berserker, saving throws too), Blood Frenzy (Sahuagin Warrior) and Blurred
+  Form (Steam Mephit). They reach any attack roll the creature makes, Unarmed
+  Strikes included, and a Druid in a form that has one. The traits carry new
+  effect kinds, such as `attack_roll_advantage_while_bloodied`. Breaking: a Stat
+  Block's mechanics in a battle have the new required `stateAttackRollModes`, so
+  Play Session continuations saved before this change no longer decode.
 - Breaking: Black Tentacles joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage`. Its cast takes the table's 20-foot square of
   ground with the caster's view of it (`unanchoredPointOriginGroundSquareArea`,

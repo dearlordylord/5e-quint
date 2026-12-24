@@ -240,6 +240,9 @@
       },
       {
         "description": "The marilith can take one Reaction on every turn of combat.",
+        "effect": {
+          "kind": "one_reaction_on_every_turn"
+        },
         "name": "Reactive"
       }
     ]

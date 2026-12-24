@@ -87,6 +87,9 @@
     "traits": [
       {
         "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+        "effect": {
+          "kind": "melee_attack_roll_advantage_while_bloodied"
+        },
         "name": "Bloodied Fury"
       }
     ]

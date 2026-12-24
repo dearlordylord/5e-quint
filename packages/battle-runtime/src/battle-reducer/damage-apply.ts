@@ -32,6 +32,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.HASTE_LETHARGY_LIFECYCLE
 // KERNEL-COVERAGE: runtime-owner BATTLE.STAT_BLOCK.RESOURCE_LIFECYCLE
 
+import type { DamageType } from "@dnd/surface/surface/types";
 import type { ConditionActiveEffect } from "../active-effect/types.ts";
 import type {
   HitPointMaximumDecrease,
@@ -48,6 +49,11 @@ import {
   emanationAuraProtectsHitPointMaximum,
 } from "./emanation-aura-membership.ts";
 import { optionalProperty } from "../optional-property.ts";
+import {
+  creatureHeadsAfterDamage,
+  creatureHeadsAfterOwnTurn,
+  creatureHeadsAfterRevival,
+} from "./multiple-heads.ts";
 import {
   applyCondition,
   hasCondition,
@@ -531,6 +537,8 @@ export type BattleHitPointDamageApplication = {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
   readonly damageAmount: number;
+  /** The types of the damage the target takes (`damageTakenByTarget`). */
+  readonly damageTypes: readonly DamageType[];
   /** The damage also reduces the target's Hit Point maximum (a drain). */
   readonly hitPointMaximumDecrease?: HitPointMaximumDecrease | undefined;
   readonly deathFailuresAtZeroHp: 1 | 2;
@@ -646,6 +654,7 @@ function damagedAndDrainedCreature(
     state: input.state,
     target: input.target,
     damageAmount: input.damageAmount,
+    damageTypes: input.damageTypes,
     deathFailuresAtZeroHp: input.deathFailuresAtZeroHp,
     ...optionalProperty("damageDisposition", input.damageDisposition),
   });
@@ -704,15 +713,7 @@ function creatureWithHitPointMaximumReduction(
 ): BattleCreatureState {
   const reduced = { ...creature, hitPointMaximumReduction };
   const maximum = effectiveHitPointMaximum(reduced);
-  if (maximum === 0) {
-    return applyInstantDeath(
-      battleCreatureStateWithoutKnockOut(
-        reduced,
-        Hp(0),
-        reduced.standaloneConditions,
-      ),
-    );
-  }
+  if (maximum === 0) return creatureDeadAtZeroHitPoints(reduced);
   // A knocked-out creature's 1 Hit Point never exceeds a maximum above 0.
   return reduced.hp > maximum
     ? battleCreatureStateWithoutKnockOut(
@@ -721,6 +722,19 @@ function creatureWithHitPointMaximumReduction(
         reduced.standaloneConditions,
       )
     : reduced;
+}
+
+/** The creature killed outright, its Hit Points at 0. */
+function creatureDeadAtZeroHitPoints(
+  creature: BattleCreatureState,
+): BattleCreatureState {
+  return applyInstantDeath(
+    battleCreatureStateWithoutKnockOut(
+      creature,
+      Hp(0),
+      creature.standaloneConditions,
+    ),
+  );
 }
 
 function damageAttributedConditionEscapes(
@@ -779,6 +793,7 @@ export function finishBattleHitPointDamage(
           state: afterFamiliar,
           target: input.target,
           damageAmount: input.damageAmount,
+          damageTypes: input.damageTypes,
           concentrationSavingThrows:
             input.linkedDefenseResistanceDamageShareConcentrationSavingThrows ??
             [],
@@ -1037,6 +1052,7 @@ function applyLinkedDefenseResistanceDamageShareDamageShare(input: {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
   readonly damageAmount: number;
+  readonly damageTypes: readonly DamageType[];
   readonly concentrationSavingThrows: readonly ConcentrationSavingThrowFill[];
   readonly saveGatedConditionDamageRepeatSave: SaveGatedConditionDamageRepeatSaveContext;
 }): BattleState {
@@ -1066,6 +1082,7 @@ function applyLinkedDefenseResistanceDamageShareDamageShare(input: {
         state,
         target: caster,
         damageAmount: input.damageAmount,
+        damageTypes: input.damageTypes,
         deathFailuresAtZeroHp: 1,
         concentrationSavingThrow,
         saveGatedConditionDamageRepeatSave:
@@ -1232,6 +1249,7 @@ export type AttackDamageApplication = {
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
   readonly damageAmount: DamageAmount;
+  readonly damageTypes: readonly DamageType[];
   readonly deathFailuresAtZeroHp: 1 | 2;
   readonly damageDisposition: BattleAttackDamageDisposition;
   readonly attackDamageRiders: readonly AttackDamageRider[];
@@ -1260,6 +1278,7 @@ export function attackHitPointDamageApplication(
     state: input.state,
     target,
     damageAmount: Number(input.damageAmount),
+    damageTypes: input.damageTypes,
     ...optionalProperty(
       "hitPointMaximumDecrease",
       input.hitPointMaximumDecrease,
@@ -1481,6 +1500,7 @@ type ResolveHpDamageInput = {
   readonly state: Pick<BattleState, "combatants">;
   readonly target: BattleCreatureState;
   readonly damageAmount: number;
+  readonly damageTypes: readonly DamageType[];
   readonly deathFailuresAtZeroHp: 1 | 2;
   readonly damageDisposition?: BattleAttackDamageDisposition;
 };
@@ -1491,8 +1511,22 @@ export function resolveHpDamage(input: ResolveHpDamageInput): {
 } {
   const projection = hpDamageProjection(input.target, input.damageAmount);
   const outcome = projectPositiveHpDamageOutcome({ ...input, projection });
+  const resolved = applyHpDamage(input.target, projection, input, outcome);
+  if (zeroHpLifecycleIsTerminal(input.target)) {
+    return { damaged: resolved, targetReducedToZeroHitPoints: false };
+  }
+  const { creature: damaged, allHeadsDied } = creatureHeadsAfterDamage(
+    resolved,
+    input,
+  );
+  if (allHeadsDied) {
+    return {
+      damaged: creatureDeadAtZeroHitPoints(damaged),
+      targetReducedToZeroHitPoints: true,
+    };
+  }
   return {
-    damaged: applyHpDamage(input.target, projection, input, outcome),
+    damaged,
     // #739 retains the original reduction for optional Relentless Endurance.
     // A mandatory spell replacement or a chosen Knock Out prevents the drop.
     targetReducedToZeroHitPoints: outcome.kind === "ordinaryDropToZero",
@@ -1796,7 +1830,7 @@ export function revivedCreature(
 ): BattleCreatureState {
   return {
     ...battleCreatureStateAfterHitPointIncrease(
-      creature,
+      creatureHeadsAfterRevival(creature),
       Hp(
         Math.min(
           Number(effectiveHitPointMaximum(creature)),
@@ -1810,6 +1844,18 @@ export function revivedCreature(
       revival.exhaustionReduction,
     ),
   };
+}
+
+/**
+ * The creature at the end of its own turn, its heads grown and the Hit Points
+ * they regain (Multiple Heads).
+ */
+export function creatureAfterHeadsGrow(
+  creature: BattleCreatureState,
+): BattleCreatureState {
+  if (zeroHpLifecycleIsTerminal(creature)) return creature;
+  const grown = creatureHeadsAfterOwnTurn(creature);
+  return applyHpHealing(grown.creature, grown.hitPointsRegained);
 }
 
 /** Whether an effect keeps the creature from regaining Hit Points. */

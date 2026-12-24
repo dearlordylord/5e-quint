@@ -133,6 +133,9 @@
     "traits": [
       {
         "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+        "effect": {
+          "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+        },
         "name": "Bloodied Frenzy"
       }
     ]

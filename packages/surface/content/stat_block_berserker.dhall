@@ -10,7 +10,7 @@ in  { challengeRating = 2
         , actions =
             [ T.executable { procedureOrdinal = 1, procedure = (T.meleeAttack { name = "Greataxe", attackAbility = "str", attackBonus = +5, reachFeet = 5, onHit = { first = T.damage { damageType = "slashing", dice = 1, dieSize = 12, flat = (Some +3), static = 9 }, rest = [  ] : List T.Effect } }) }
             ]
-        , traits = [ T.trait { name = "Bloodied Frenzy", description = "While Bloodied, the berserker has Advantage on attack rolls and saving throws.", effectKind = None Text } ]
+        , traits = [ T.trait { name = "Bloodied Frenzy", description = "While Bloodied, the berserker has Advantage on attack rolls and saving throws.", effectKind = Some "attack_roll_and_saving_throw_advantage_while_bloodied" } ]
         , alignment = { order = "neutral", morality = "neutral" }
         , communication = { kind = "spoken_and_understood", languages = { kind = "named", languages = [ "Common" ] } }
         , creatureType = "humanoid"

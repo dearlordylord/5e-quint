@@ -42826,7 +42826,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "While Bloodied, the boar has Advantage on attack rolls."
+                  "description": "While Bloodied, the boar has Advantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -43790,7 +43793,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -44526,7 +44532,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -45211,7 +45220,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied."
+                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+                  "effect": {
+                    "kind": "melee_attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -47022,7 +47034,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -48294,7 +48309,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -50430,7 +50448,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -51235,7 +51256,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -51367,7 +51391,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -55475,7 +55502,10 @@
               "traits": [
                 {
                   "name": "Evasion",
-                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition."
+                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated"
+                  }
                 }
               ]
             },
@@ -57512,7 +57542,10 @@
               "traits": [
                 {
                   "name": "Bloodied Frenzy",
-                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws."
+                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+                  "effect": {
+                    "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -64798,7 +64831,10 @@
               "traits": [
                 {
                   "name": "Light Sensitivity",
-                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls."
+                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_disadvantage_in_bright_light"
+                  }
                 }
               ]
             },
@@ -69287,7 +69323,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 },
                 {
                   "name": "Web Walker",
@@ -72149,7 +72188,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -79575,7 +79617,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -80010,7 +80055,11 @@
               "traits": [
                 {
                   "name": "Aura of Authority",
-                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition."
+                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+                  "effect": {
+                    "kind": "emanation_attack_roll_and_saving_throw_advantage",
+                    "radiusFeet": 10
+                  }
                 }
               ]
             },
@@ -80459,11 +80508,22 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The hydra makes as many Bite attacks as it has heads.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ],
+                    "perLivingHead": true
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -80509,11 +80569,22 @@
                 },
                 {
                   "name": "Multiple Heads",
-                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads."
+                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.",
+                  "effect": {
+                    "kind": "multiple_heads",
+                    "heads": 5,
+                    "headDiesAtDamageInTurn": 25,
+                    "headsGrownPerDeadHead": 2,
+                    "growthPreventedByDamageType": "fire",
+                    "hitPointsRegainedOnGrowth": 20
+                  }
                 },
                 {
                   "name": "Reactive Heads",
-                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.",
+                  "effect": {
+                    "kind": "opportunity_attack_reaction_per_head_beyond_first"
+                  }
                 }
               ]
             },
@@ -81396,7 +81467,10 @@
                 },
                 {
                   "name": "Invisibility",
-                  "description": "The stalker has the Invisible condition."
+                  "description": "The stalker has the Invisible condition.",
+                  "effect": {
+                    "kind": "has_invisible_condition"
+                  }
                 }
               ]
             },
@@ -82027,7 +82101,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -84344,7 +84421,10 @@
                 },
                 {
                   "name": "Reactive",
-                  "description": "The marilith can take one Reaction on every turn of combat."
+                  "description": "The marilith can take one Reaction on every turn of combat.",
+                  "effect": {
+                    "kind": "one_reaction_on_every_turn"
+                  }
                 }
               ]
             },
@@ -85512,7 +85592,10 @@
               "traits": [
                 {
                   "name": "Blurred Form",
-                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
+                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+                  }
                 },
                 {
                   "name": "Death Burst",
@@ -91056,7 +91139,10 @@
               "traits": [
                 {
                   "name": "Greater Magic Resistance",
-                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment."
+                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment.",
+                  "effect": {
+                    "kind": "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss"
+                  }
                 },
                 {
                   "name": "Fiendish Restoration",
@@ -93085,7 +93171,10 @@
               "traits": [
                 {
                   "name": "Blood Frenzy",
-                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+                  }
                 },
                 {
                   "name": "Limited Amphibiousness",
@@ -93979,7 +94068,10 @@
                 },
                 {
                   "name": "Sunlight Weakness",
-                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests."
+                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+                  "effect": {
+                    "kind": "d20_test_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -96547,7 +96639,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -104665,7 +104760,10 @@
               "traits": [
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -105368,7 +105466,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -109323,7 +109424,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -109455,7 +109559,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -111008,7 +111115,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -111140,7 +111250,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -113064,7 +113177,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -113196,7 +113312,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -130854,7 +130973,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "While Bloodied, the boar has Advantage on attack rolls."
+                  "description": "While Bloodied, the boar has Advantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -131682,7 +131804,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -132418,7 +132543,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -132963,7 +133091,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied."
+                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+                  "effect": {
+                    "kind": "melee_attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -134774,7 +134905,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -136046,7 +136180,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -138440,7 +138577,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -142140,7 +142280,10 @@
               "traits": [
                 {
                   "name": "Evasion",
-                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition."
+                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated"
+                  }
                 }
               ]
             },
@@ -144177,7 +144320,10 @@
               "traits": [
                 {
                   "name": "Bloodied Frenzy",
-                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws."
+                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+                  "effect": {
+                    "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -151463,7 +151609,10 @@
               "traits": [
                 {
                   "name": "Light Sensitivity",
-                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls."
+                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_disadvantage_in_bright_light"
+                  }
                 }
               ]
             },
@@ -155952,7 +156101,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 },
                 {
                   "name": "Web Walker",
@@ -158814,7 +158966,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -166240,7 +166395,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -166675,7 +166833,11 @@
               "traits": [
                 {
                   "name": "Aura of Authority",
-                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition."
+                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+                  "effect": {
+                    "kind": "emanation_attack_roll_and_saving_throw_advantage",
+                    "radiusFeet": 10
+                  }
                 }
               ]
             },
@@ -167124,11 +167286,22 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The hydra makes as many Bite attacks as it has heads.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ],
+                    "perLivingHead": true
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -167174,11 +167347,22 @@
                 },
                 {
                   "name": "Multiple Heads",
-                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads."
+                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.",
+                  "effect": {
+                    "kind": "multiple_heads",
+                    "heads": 5,
+                    "headDiesAtDamageInTurn": 25,
+                    "headsGrownPerDeadHead": 2,
+                    "growthPreventedByDamageType": "fire",
+                    "hitPointsRegainedOnGrowth": 20
+                  }
                 },
                 {
                   "name": "Reactive Heads",
-                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.",
+                  "effect": {
+                    "kind": "opportunity_attack_reaction_per_head_beyond_first"
+                  }
                 }
               ]
             },
@@ -168061,7 +168245,10 @@
                 },
                 {
                   "name": "Invisibility",
-                  "description": "The stalker has the Invisible condition."
+                  "description": "The stalker has the Invisible condition.",
+                  "effect": {
+                    "kind": "has_invisible_condition"
+                  }
                 }
               ]
             },
@@ -168692,7 +168879,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -171009,7 +171199,10 @@
                 },
                 {
                   "name": "Reactive",
-                  "description": "The marilith can take one Reaction on every turn of combat."
+                  "description": "The marilith can take one Reaction on every turn of combat.",
+                  "effect": {
+                    "kind": "one_reaction_on_every_turn"
+                  }
                 }
               ]
             },
@@ -172177,7 +172370,10 @@
               "traits": [
                 {
                   "name": "Blurred Form",
-                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
+                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+                  }
                 },
                 {
                   "name": "Death Burst",
@@ -177721,7 +177917,10 @@
               "traits": [
                 {
                   "name": "Greater Magic Resistance",
-                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment."
+                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment.",
+                  "effect": {
+                    "kind": "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss"
+                  }
                 },
                 {
                   "name": "Fiendish Restoration",
@@ -179750,7 +179949,10 @@
               "traits": [
                 {
                   "name": "Blood Frenzy",
-                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+                  }
                 },
                 {
                   "name": "Limited Amphibiousness",
@@ -180644,7 +180846,10 @@
                 },
                 {
                   "name": "Sunlight Weakness",
-                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests."
+                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+                  "effect": {
+                    "kind": "d20_test_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -183212,7 +183417,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -191330,7 +191538,10 @@
               "traits": [
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -192033,7 +192244,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -194327,7 +194541,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "While Bloodied, the boar has Advantage on attack rolls."
+                  "description": "While Bloodied, the boar has Advantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -195291,7 +195508,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -196027,7 +196247,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -196712,7 +196935,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied."
+                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+                  "effect": {
+                    "kind": "melee_attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -198523,7 +198749,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -199795,7 +200024,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -201931,7 +202163,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -202736,7 +202971,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -202868,7 +203106,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -206976,7 +207217,10 @@
               "traits": [
                 {
                   "name": "Evasion",
-                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition."
+                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated"
+                  }
                 }
               ]
             },
@@ -209013,7 +209257,10 @@
               "traits": [
                 {
                   "name": "Bloodied Frenzy",
-                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws."
+                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+                  "effect": {
+                    "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -216299,7 +216546,10 @@
               "traits": [
                 {
                   "name": "Light Sensitivity",
-                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls."
+                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_disadvantage_in_bright_light"
+                  }
                 }
               ]
             },
@@ -220788,7 +221038,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 },
                 {
                   "name": "Web Walker",
@@ -223650,7 +223903,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -231076,7 +231332,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -231511,7 +231770,11 @@
               "traits": [
                 {
                   "name": "Aura of Authority",
-                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition."
+                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+                  "effect": {
+                    "kind": "emanation_attack_roll_and_saving_throw_advantage",
+                    "radiusFeet": 10
+                  }
                 }
               ]
             },
@@ -231960,11 +232223,22 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The hydra makes as many Bite attacks as it has heads.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ],
+                    "perLivingHead": true
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -232010,11 +232284,22 @@
                 },
                 {
                   "name": "Multiple Heads",
-                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads."
+                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.",
+                  "effect": {
+                    "kind": "multiple_heads",
+                    "heads": 5,
+                    "headDiesAtDamageInTurn": 25,
+                    "headsGrownPerDeadHead": 2,
+                    "growthPreventedByDamageType": "fire",
+                    "hitPointsRegainedOnGrowth": 20
+                  }
                 },
                 {
                   "name": "Reactive Heads",
-                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.",
+                  "effect": {
+                    "kind": "opportunity_attack_reaction_per_head_beyond_first"
+                  }
                 }
               ]
             },
@@ -232897,7 +233182,10 @@
                 },
                 {
                   "name": "Invisibility",
-                  "description": "The stalker has the Invisible condition."
+                  "description": "The stalker has the Invisible condition.",
+                  "effect": {
+                    "kind": "has_invisible_condition"
+                  }
                 }
               ]
             },
@@ -233528,7 +233816,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -235845,7 +236136,10 @@
                 },
                 {
                   "name": "Reactive",
-                  "description": "The marilith can take one Reaction on every turn of combat."
+                  "description": "The marilith can take one Reaction on every turn of combat.",
+                  "effect": {
+                    "kind": "one_reaction_on_every_turn"
+                  }
                 }
               ]
             },
@@ -237013,7 +237307,10 @@
               "traits": [
                 {
                   "name": "Blurred Form",
-                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
+                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+                  }
                 },
                 {
                   "name": "Death Burst",
@@ -242557,7 +242854,10 @@
               "traits": [
                 {
                   "name": "Greater Magic Resistance",
-                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment."
+                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment.",
+                  "effect": {
+                    "kind": "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss"
+                  }
                 },
                 {
                   "name": "Fiendish Restoration",
@@ -244586,7 +244886,10 @@
               "traits": [
                 {
                   "name": "Blood Frenzy",
-                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+                  }
                 },
                 {
                   "name": "Limited Amphibiousness",
@@ -245480,7 +245783,10 @@
                 },
                 {
                   "name": "Sunlight Weakness",
-                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests."
+                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+                  "effect": {
+                    "kind": "d20_test_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -248048,7 +248354,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -256166,7 +256475,10 @@
               "traits": [
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -256869,7 +257181,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -260238,7 +260553,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "While Bloodied, the boar has Advantage on attack rolls."
+                  "description": "While Bloodied, the boar has Advantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -261202,7 +261520,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The deer doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -261938,7 +262259,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The snake doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -262623,7 +262947,10 @@
               "traits": [
                 {
                   "name": "Bloodied Fury",
-                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied."
+                  "description": "The boar has Advantage on melee attack rolls while it is Bloodied.",
+                  "effect": {
+                    "kind": "melee_attack_roll_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -264434,7 +264761,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -265706,7 +266036,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The wasp doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -267842,7 +268175,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The owl doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -268647,7 +268983,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The pteranodon doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -268779,7 +269118,10 @@
               "traits": [
                 {
                   "name": "Agile",
-                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach."
+                  "description": "The rat doesn't provoke an Opportunity Attack when it moves out of an enemy's reach.",
+                  "effect": {
+                    "kind": "movement_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -272887,7 +273229,10 @@
               "traits": [
                 {
                   "name": "Evasion",
-                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition."
+                  "description": "If the assassin is subjected to an effect that allows it to make a Dexterity saving throw to take only half damage, the assassin instead takes no damage if it succeeds on the save and only half damage if it fails. It can't use this trait if it has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "dexterity_save_for_half_damage_takes_none_or_half_unless_incapacitated"
+                  }
                 }
               ]
             },
@@ -274924,7 +275269,10 @@
               "traits": [
                 {
                   "name": "Bloodied Frenzy",
-                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws."
+                  "description": "While Bloodied, the berserker has Advantage on attack rolls and saving throws.",
+                  "effect": {
+                    "kind": "attack_roll_and_saving_throw_advantage_while_bloodied"
+                  }
                 }
               ]
             },
@@ -282210,7 +282558,10 @@
               "traits": [
                 {
                   "name": "Light Sensitivity",
-                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls."
+                  "description": "While in Bright Light, the cloaker has Disadvantage on attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_disadvantage_in_bright_light"
+                  }
                 }
               ]
             },
@@ -286699,7 +287050,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the drider has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 },
                 {
                   "name": "Web Walker",
@@ -289561,7 +289915,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The gargoyle doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -296987,7 +297344,10 @@
               "traits": [
                 {
                   "name": "Flyby",
-                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach."
+                  "description": "The hippogriff doesn't provoke an Opportunity Attack when it flies out of an enemy's reach.",
+                  "effect": {
+                    "kind": "flying_does_not_provoke_opportunity_attacks"
+                  }
                 }
               ]
             },
@@ -297422,7 +297782,11 @@
               "traits": [
                 {
                   "name": "Aura of Authority",
-                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition."
+                  "description": "While in a 10-foot Emanation originating from the hobgoblin, the hobgoblin and its allies have Advantage on attack rolls and saving throws, provided the hobgoblin doesn't have the Incapacitated condition.",
+                  "effect": {
+                    "kind": "emanation_attack_roll_and_saving_throw_advantage",
+                    "radiusFeet": 10
+                  }
                 }
               ]
             },
@@ -297871,11 +298235,22 @@
               },
               "actions": [
                 {
-                  "kind": "textOnly",
+                  "kind": "executable",
                   "procedureOrdinal": 1,
-                  "name": "Multiattack",
-                  "description": "The hydra makes as many Bite attacks as it has heads.",
-                  "reason": "unsupported_action_shape",
+                  "procedure": {
+                    "kind": "multiattack",
+                    "name": "Multiattack",
+                    "dispatches": [
+                      {
+                        "procedureOrdinal": 2,
+                        "count": {
+                          "kind": "literal",
+                          "value": 1
+                        }
+                      }
+                    ],
+                    "perLivingHead": true
+                  },
                   "resourceRefs": {
                     "kind": "none"
                   }
@@ -297921,11 +298296,22 @@
                 },
                 {
                   "name": "Multiple Heads",
-                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads."
+                  "description": "The hydra has five heads. Whenever the hydra takes 25 damage or more on a single turn, one of its heads dies. The hydra dies if all its heads are dead. At the end of each of its turns when it has at least one living head, the hydra grows two heads for each of its heads that died since its last turn, unless it has taken Fire damage since its last turn. The hydra regains 20 Hit Points when it grows new heads.",
+                  "effect": {
+                    "kind": "multiple_heads",
+                    "heads": 5,
+                    "headDiesAtDamageInTurn": 25,
+                    "headsGrownPerDeadHead": 2,
+                    "growthPreventedByDamageType": "fire",
+                    "hitPointsRegainedOnGrowth": 20
+                  }
                 },
                 {
                   "name": "Reactive Heads",
-                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks."
+                  "description": "For each head the hydra has beyond one, it gets an extra Reaction that can be used only for Opportunity Attacks.",
+                  "effect": {
+                    "kind": "opportunity_attack_reaction_per_head_beyond_first"
+                  }
                 }
               ]
             },
@@ -298808,7 +299194,10 @@
                 },
                 {
                   "name": "Invisibility",
-                  "description": "The stalker has the Invisible condition."
+                  "description": "The stalker has the Invisible condition.",
+                  "effect": {
+                    "kind": "has_invisible_condition"
+                  }
                 }
               ]
             },
@@ -299439,7 +299828,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the kobold has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -301756,7 +302148,10 @@
                 },
                 {
                   "name": "Reactive",
-                  "description": "The marilith can take one Reaction on every turn of combat."
+                  "description": "The marilith can take one Reaction on every turn of combat.",
+                  "effect": {
+                    "kind": "one_reaction_on_every_turn"
+                  }
                 }
               ]
             },
@@ -302924,7 +303319,10 @@
               "traits": [
                 {
                   "name": "Blurred Form",
-                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition."
+                  "description": "Attack rolls against the mephit are made with Disadvantage unless the mephit has the Incapacitated condition.",
+                  "effect": {
+                    "kind": "attack_roll_against_self_disadvantage_unless_incapacitated"
+                  }
                 },
                 {
                   "name": "Death Burst",
@@ -308468,7 +308866,10 @@
               "traits": [
                 {
                   "name": "Greater Magic Resistance",
-                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment."
+                  "description": "The rakshasa automatically succeeds on saving throws against spells and other magical effects, and the attack rolls of spells automatically miss it. Without the rakshasa's permission, no spell can observe the rakshasa remotely or detect its thoughts, creature type, or alignment.",
+                  "effect": {
+                    "kind": "saving_throw_success_against_magical_effects_and_spell_attack_rolls_miss"
+                  }
                 },
                 {
                   "name": "Fiendish Restoration",
@@ -310497,7 +310898,10 @@
               "traits": [
                 {
                   "name": "Blood Frenzy",
-                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points."
+                  "description": "The sahuagin has Advantage on attack rolls against any creature that doesn't have all its Hit Points.",
+                  "effect": {
+                    "kind": "attack_roll_advantage_against_creature_missing_hit_points"
+                  }
                 },
                 {
                   "name": "Limited Amphibiousness",
@@ -311391,7 +311795,10 @@
                 },
                 {
                   "name": "Sunlight Weakness",
-                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests."
+                  "description": "While in sunlight, the shadow has Disadvantage on D20 Tests.",
+                  "effect": {
+                    "kind": "d20_test_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -313771,7 +314178,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the specter has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -321889,7 +322299,10 @@
               "traits": [
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wight has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },
@@ -322592,7 +323005,10 @@
                 },
                 {
                   "name": "Sunlight Sensitivity",
-                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls."
+                  "description": "While in sunlight, the wraith has Disadvantage on ability checks and attack rolls.",
+                  "effect": {
+                    "kind": "attack_roll_and_ability_check_disadvantage_in_sunlight"
+                  }
                 }
               ]
             },

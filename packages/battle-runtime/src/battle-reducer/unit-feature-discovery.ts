@@ -58,7 +58,7 @@ import {
 import { activeDruidWildShapeEffect } from "./druid-wild-shape.ts";
 import { activationCostIsPayable } from "./activation-alternate-cost.ts";
 import { ongoingFeatureSetAsideByWildShape } from "./creature-state-queries.ts";
-import { effectiveHitPointMaximum } from "./hit-point-maximum.ts";
+import { combatantIsBloodied } from "./hit-point-maximum.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
 import {
   OTHER_MAGICAL_EFFECT_SOURCE,
@@ -866,16 +866,6 @@ export function magicActionHealingPoolSize(
       (level) => level.className === unitFeature.className,
     )?.level ?? 0;
   return Number(classLevel) * unitFeature.healingPool.pool.multiplier;
-}
-
-export function combatantIsBloodied(combatant: BattleCreatureState): boolean {
-  return Number(combatant.hp) <= combatantHalfHitPointMaximum(combatant);
-}
-
-export function combatantHalfHitPointMaximum(
-  combatant: BattleCreatureState,
-): number {
-  return Math.floor(Number(effectiveHitPointMaximum(combatant)) / 2);
 }
 
 export type AttackActionAreaSaveDamageReplacementProfile =

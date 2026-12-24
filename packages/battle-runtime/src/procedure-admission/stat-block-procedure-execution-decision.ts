@@ -428,6 +428,7 @@ function runtimeMultiattackBinding(
     section: "actions",
     procedureOrdinal: entry.procedureOrdinal,
     dispatches,
+    ...optionalProperty("perLivingHead", procedure.perLivingHead),
     resourceRefs: procedureResourceRefs(entry),
   });
 }

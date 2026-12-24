@@ -29,11 +29,12 @@ import {
 import {
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
-  damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeEntriesToMap,
   damageByTypeWithCurseDamage,
   sourceDamageRollPenaltyRollForDamageRoll,
   spellDamageReductionRollForTarget,
+  damageTakenByTarget,
+  type DamageTaken,
 } from "./damage-helpers.ts";
 import {
   damageLifecycleAnswers,
@@ -386,9 +387,8 @@ function resolveRolledRetaliatoryDamage(
   });
 }
 
-type AdjustedRetaliatoryDamage = {
+type AdjustedRetaliatoryDamage = DamageTaken & {
   readonly target: BattleCreatureState;
-  readonly damageAmount: number;
   /** The holes of the rolls that changed the damage. */
   readonly holeIds: readonly BattleHoleId[];
 };
@@ -446,11 +446,7 @@ function adjustedDamage(
   return {
     tag: "ok",
     target: reduced.target,
-    damageAmount: damageAmountByTypeAfterTargetAdjustments(
-      state,
-      reduced.target,
-      reduced.damageByType,
-    ),
+    ...damageTakenByTarget(state, reduced.target, reduced.damageByType),
     holeIds: [penaltyRoll, reductionRoll].flatMap((roll) =>
       roll === undefined ? [] : [roll.holeId],
     ),
@@ -478,7 +474,7 @@ function applyRetaliatoryDamage(
   damage: AdjustedRetaliatoryDamage & { readonly damageRoll: RolledDiceFill },
 ): BattleResolutionResult {
   const { state, subject, frame, fills } = input;
-  const { target, damageAmount, damageRoll } = damage;
+  const { target, damageAmount, damageTypes, damageRoll } = damage;
   const lifecycle = damageLifecycleAnswers({
     state,
     subject,
@@ -498,6 +494,7 @@ function applyRetaliatoryDamage(
       ),
       target,
       damageAmount,
+      damageTypes,
       deathFailuresAtZeroHp: 1,
       damageSourceId: frame.sourceCombatantId,
       ...lifecycle.answers,

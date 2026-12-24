@@ -1854,10 +1854,15 @@ describe("battle fill protocol boundary owners", () => {
       ),
     ).toBe(session.state);
     expect(
-      applyPreparedSlotSpellDamage(session.state, missingTarget, 1, {
-        saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
-        spatialFacts: [],
-      }),
+      applyPreparedSlotSpellDamage(
+        session.state,
+        missingTarget,
+        { damageAmount: 1, damageTypes: ["slashing"] },
+        {
+          saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+          spatialFacts: [],
+        },
+      ),
     ).toBe(session.state);
     const allocation = allocatedSpellDamageDice(
       [

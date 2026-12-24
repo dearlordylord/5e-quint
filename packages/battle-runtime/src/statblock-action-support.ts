@@ -28,6 +28,8 @@ const WILD_SHAPE_FORM_EXECUTABLE_ACTION_SURFACE_CATEGORIES = [
   "multiDamageComponentsOnHit",
   "traitDerivedConditionalAttackRollAdvantage",
   "traitDerivedConditionalSavingThrowAdvantage",
+  "traitDerivedStateRollMode",
+  "traitDerivedUnprovokingMovement",
   ...WILD_SHAPE_FORM_EXECUTABLE_ATTACK_HIT_RIDER_CATEGORIES,
 ] as const;
 
@@ -51,7 +53,14 @@ const WILD_SHAPE_FORM_ACTION_SECTION_CATEGORIES = [
 const WILD_SHAPE_FORM_CLOSED_ACTION_SURFACE_CATEGORIES = [
   ...WILD_SHAPE_FORM_CLOSED_ATTACK_HIT_RIDER_CATEGORIES,
   ...WILD_SHAPE_FORM_ACTION_SECTION_CATEGORIES,
+  "traitDerivedEmanationAura",
   "traitDerivedFailedSavingThrowSuccess",
+  "traitDerivedReactionOnEveryTurn",
+  "traitDerivedSaveDamageReplacement",
+  "traitDerivedConstantCondition",
+  "traitDerivedAutomaticMagicDefense",
+  "traitDerivedMultipleHeads",
+  "traitDerivedOpportunityAttackReactionPerExtraHead",
   "tableOrProseOnlyTrait",
 ] as const;
 
@@ -145,6 +154,41 @@ const WILD_SHAPE_FORM_CLOSED_ACTION_SURFACE_BOUNDARIES = {
     owner: "battle-runtime Stat Block Legendary Action lifecycle owner",
     reason:
       "Surface legendaryActions use Stat Block-only round resources and need a generic lifecycle owner before any Wild Shape form admits them.",
+  },
+  traitDerivedEmanationAura: {
+    owner: "battle-runtime Stat Block trait Emanation aura",
+    reason:
+      "A trait's Emanation aura belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
+  },
+  traitDerivedReactionOnEveryTurn: {
+    owner: "battle-runtime Stat Block trait Reaction on every turn",
+    reason:
+      "A trait's Reaction on every turn belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
+  },
+  traitDerivedSaveDamageReplacement: {
+    owner: "battle-runtime Stat Block trait save damage replacement",
+    reason:
+      "A trait's save damage replacement belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
+  },
+  traitDerivedConstantCondition: {
+    owner: "battle-runtime Stat Block trait constant condition",
+    reason:
+      "A trait's constant condition belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
+  },
+  traitDerivedAutomaticMagicDefense: {
+    owner: "battle-runtime Stat Block trait automatic magic defense",
+    reason:
+      "A trait's automatic defense against magic belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
+  },
+  traitDerivedMultipleHeads: {
+    owner: "battle-runtime Stat Block trait multiple heads",
+    reason:
+      "Heads that die and grow back belong to a creature's own Stat Block, and no Beast a Druid can become has them.",
+  },
+  traitDerivedOpportunityAttackReactionPerExtraHead: {
+    owner: "battle-runtime Stat Block trait Opportunity Attack Reactions",
+    reason:
+      "A Reaction for each extra head belongs to a creature's own Stat Block, and no Beast a Druid can become has one.",
   },
   traitDerivedFailedSavingThrowSuccess: {
     owner: "battle-runtime Stat Block trait failed-saving-throw success",
@@ -279,6 +323,20 @@ function addStatBlockTraitCategory(
         categories.add("traitDerivedConditionalAttackRollAdvantage"),
       savingThrowRollMode: () =>
         categories.add("traitDerivedConditionalSavingThrowAdvantage"),
+      stateRollMode: () => categories.add("traitDerivedStateRollMode"),
+      emanationAura: () => categories.add("traitDerivedEmanationAura"),
+      unprovokingMovement: () =>
+        categories.add("traitDerivedUnprovokingMovement"),
+      reactionOnEveryTurn: () =>
+        categories.add("traitDerivedReactionOnEveryTurn"),
+      saveDamageReplacement: () =>
+        categories.add("traitDerivedSaveDamageReplacement"),
+      constantCondition: () => categories.add("traitDerivedConstantCondition"),
+      automaticMagicDefense: () =>
+        categories.add("traitDerivedAutomaticMagicDefense"),
+      multipleHeads: () => categories.add("traitDerivedMultipleHeads"),
+      opportunityAttackReactionPerExtraHead: () =>
+        categories.add("traitDerivedOpportunityAttackReactionPerExtraHead"),
       failedSavingThrowSuccess: () =>
         categories.add("traitDerivedFailedSavingThrowSuccess"),
       textOnly: () => categories.add("tableOrProseOnlyTrait"),

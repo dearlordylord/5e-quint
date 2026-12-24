@@ -1,14 +1,14 @@
 // -*- mode: Bluespec; -*-
 // RAW-COVERAGE: qnt-owner RAW-QCORE9-UNIT-FEATURE-PROFILES-001
 // UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.passive-ability-check-roll-mode unit-feature.passive-saving-throw-roll-mode unit-feature.save-damage-replacement
-// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS BATTLE.DAMAGE.SPELL_SAVE_ATTACK_BRANCHES
+// KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS BATTLE.DAMAGE.SPELL_SAVE_ATTACK_BRANCHES BATTLE.DAMAGE.SAVE_DAMAGE_REPLACEMENT
 
 module unitFeatureSaveDamageCore {
   import hitPointDamage.* from "./hit-point-damage"
 
   // RAW anchors:
   // - classes.md: Danger Sense.
-  // - classes.md and classes.md: Evasion.
+  // - classes.md, "Evasion", and monsters-A-Z.md, "Assassin": Evasion.
   // - .references/srd-5.2.1/character-origins.md:172 Dwarven Resilience.
   // - .references/srd-5.2.1/character-origins.md:245 Gnomish Cunning.
   // - .references/srd-5.2.1/character-origins.md:276 Goliath Powerful Build.

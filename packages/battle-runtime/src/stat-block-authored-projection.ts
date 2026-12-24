@@ -41,7 +41,17 @@ import {
   type AuthoredExecutableProcedureEntry,
 } from "./procedure-admission/stat-block-procedure-execution-decision.ts";
 import {
+  statBlockTraitAbilityCheckRollModes,
+  statBlockTraitEmanationAuras,
   statBlockTraitSavingThrowRollModes,
+  statBlockTraitConstantConditions,
+  statBlockTraitGivesAutomaticMagicDefense,
+  statBlockTraitGivesOpportunityAttackReactionPerExtraHead,
+  statBlockTraitMultipleHeads,
+  statBlockTraitGivesReactionOnEveryTurn,
+  statBlockTraitSaveDamageReplacements,
+  statBlockTraitStateAttackRollModes,
+  statBlockTraitUnprovokingMovements,
   statBlockFailedSavingThrowSuccessUses,
 } from "./statblock-action-execution-support.ts";
 import { optionalProperty } from "./optional-property.ts";
@@ -298,6 +308,22 @@ function runtimeStatBlockProjection(
     initiativeScore: NonNegativeInteger(source.initiative.score),
     passivePerception: NonNegativeInteger(source.passivePerception),
     savingThrowRollModes: statBlockTraitSavingThrowRollModes(source.traits),
+    stateAttackRollModes: statBlockTraitStateAttackRollModes(source.traits),
+    abilityCheckRollModes: statBlockTraitAbilityCheckRollModes(source.traits),
+    emanationAuras: statBlockTraitEmanationAuras(source.traits),
+    unprovokingMovements: statBlockTraitUnprovokingMovements(source.traits),
+    reactionOnEveryTurn: statBlockTraitGivesReactionOnEveryTurn(source.traits),
+    saveDamageReplacements: statBlockTraitSaveDamageReplacements(source.traits),
+    constantConditions: statBlockTraitConstantConditions(source.traits),
+    automaticMagicDefense: statBlockTraitGivesAutomaticMagicDefense(
+      source.traits,
+    ),
+    ...optionalProperty(
+      "multipleHeads",
+      statBlockTraitMultipleHeads(source.traits),
+    ),
+    opportunityAttackReactionPerExtraHead:
+      statBlockTraitGivesOpportunityAttackReactionPerExtraHead(source.traits),
     ...(source.savingThrowModifiers === undefined
       ? {}
       : { savingThrowModifiers: source.savingThrowModifiers }),
