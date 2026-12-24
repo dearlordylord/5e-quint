@@ -39,6 +39,7 @@ import {
 } from "./character-feature-projection.ts";
 import type { CharacterSheetSpellSource } from "./character-spell-projection.ts";
 import {
+  CHARACTER_SHEET_CONDITIONS,
   characterSheetIssue,
   type CharacterSheet,
   type CharacterSheetAuraOfCourage,
@@ -438,10 +439,11 @@ function naturesWardForLand(
   return Result.succeed({
     sourceUnitId: NATURES_WARD_UNIT_ID,
     conditionImmunities: grants.flatMap((grant) =>
-      grant.kind === "grant_condition_immunity" &&
-      grant.condition !== "unconscious"
-        ? [grant.condition]
-        : [],
+      CHARACTER_SHEET_CONDITIONS.filter(
+        (condition) =>
+          grant.kind === "grant_condition_immunity" &&
+          condition === grant.condition,
+      ),
     ),
     resistance: { land, damageType },
   });

@@ -69,6 +69,17 @@ type Sheet = CharacterSheet<CharacterBuild["development"]>;
 
 const warlockBuild = fiendWarlockLevelTenBuildWithoutReactions();
 const druidBuild = landDruidLevelTenBuild();
+const wizardSheet = requireSuccess(
+  rebuildCharacterSheet({
+    characterId: characterSheetId("character:fire-wizard"),
+    build: levelFiveWizardBuild({ preparedSpells: [unitId("burning_hands")] }),
+    hitPointMaximumReduction: Hp(0),
+    tempHp: Hp(0),
+    conditions: [],
+    companion: { tag: "none" },
+    unitLibrary,
+  }),
+);
 const fireRing = ownedWornItem(
   "resistance-ring:fire",
   "magic_item_ring_of_resistance",
@@ -152,19 +163,7 @@ function battleAgainst(
     battleIdText: `battle:${sheet.characterId}-${firstActor}`,
     characters: [
       {
-        sheet: requireSuccess(
-          rebuildCharacterSheet({
-            characterId: characterSheetId("character:fire-wizard"),
-            build: levelFiveWizardBuild({
-              preparedSpells: [unitId("burning_hands")],
-            }),
-            hitPointMaximumReduction: Hp(0),
-            tempHp: Hp(0),
-            conditions: [],
-            companion: { tag: "none" },
-            unitLibrary,
-          }),
-        ),
+        sheet: wizardSheet,
         combatantId: wizardId,
         initiative: firstActor === "wizard" ? 30 : 5,
       },
@@ -328,26 +327,27 @@ describe("Fiendish Resilience in a battle", () => {
   const fire = warlockSheet("fire");
   const cold = warlockSheet("cold");
 
-  test("a Fiend Warlock 10 who chose Fire takes half the Fire of an attack, a spell and an area", () => {
-    const lost = (sheet: Sheet) => ({
-      hammer: hitPointsLost(
-        battleAgainst(sheet, warlockId, "azer"),
-        warlockId,
-        burningHammer,
-      ),
-      fireBolt: hitPointsLost(
-        battleAgainst(sheet, warlockId, "wizard"),
-        warlockId,
-        spellAttack("fire_bolt"),
-      ),
-      burningHands: hitPointsLost(
-        battleAgainst(sheet, warlockId, "wizard"),
-        warlockId,
-        burningHands,
-      ),
-    });
-    expect(lost(cold)).toEqual({ hammer: 11, fireBolt: 8, burningHands: 12 });
-    expect(lost(fire)).toEqual({ hammer: 9, fireBolt: 4, burningHands: 6 });
+  test.each([
+    ["an attack", "azer", burningHammer, 11, 9],
+    ["a spell", "wizard", spellAttack("fire_bolt"), 8, 4],
+    ["an area", "wizard", burningHands, 12, 6],
+  ] as const)(
+    "a Fiend Warlock 10 who chose Fire takes half the Fire of %s",
+    (_strike, firstActor, strike, coldChoiceLoss, fireChoiceLoss) => {
+      const lost = (sheet: Sheet) =>
+        hitPointsLost(
+          battleAgainst(sheet, warlockId, firstActor),
+          warlockId,
+          strike,
+        );
+      expect({ cold: lost(cold), fire: lost(fire) }).toEqual({
+        cold: coldChoiceLoss,
+        fire: fireChoiceLoss,
+      });
+    },
+  );
+
+  test("the battle shows the Resistance the Warlock chose", () => {
     expect(
       battleResistances(
         battleAgainst(fire, warlockId, "wizard").state,

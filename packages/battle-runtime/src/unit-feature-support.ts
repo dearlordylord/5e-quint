@@ -4131,7 +4131,11 @@ export function battlePassiveConditionImmunitySupportsForUnit(
   unit: AuthoredUnitSource,
 ): readonly BattlePassiveConditionImmunitySupportProfile[] {
   const conditions = battleUnitPassiveGrants({ unit }).flatMap((grant) =>
-    grant.kind === "grant_condition_immunity" ? [grant.condition] : [],
+    ALL_CONDITIONS.filter(
+      (condition) =>
+        grant.kind === "grant_condition_immunity" &&
+        condition === grant.condition,
+    ),
   );
   return isReadonlyArrayNonEmpty(conditions)
     ? [{ kind: PASSIVE_CONDITION_IMMUNITY_SUPPORT_PROFILE, conditions }]
