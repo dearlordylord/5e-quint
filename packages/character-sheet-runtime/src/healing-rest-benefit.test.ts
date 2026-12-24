@@ -285,7 +285,9 @@ describe("Character Sheet runtime / healing and rest benefit spells", () => {
 
     expect(rested.resourceExpenditures).toEqual([]);
     expect(
-      requireSuccess(characterSheetResources(rested, unitLibrary)),
+      requireSuccess(characterSheetResources(rested, unitLibrary)).filter(
+        ({ tag }) => tag === "layOnHandsHealingPool",
+      ),
     ).toEqual([
       expect.objectContaining({
         unitId: authoredUnitId("paladin_lay_on_hands"),

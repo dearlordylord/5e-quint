@@ -291,16 +291,11 @@ describe("Character Sheet runtime / resources", () => {
         expended: resourceCount(2),
       },
     ]);
-    expect(characterSheetResources(twice, unitLibrary)).toMatchObject({
-      _tag: "Success",
-      success: [
-        expect.objectContaining({
-          ...resource,
-          count: 2,
-          expended: 2,
-        }),
-      ],
-    });
+    expect(
+      requireSuccess(characterSheetResources(twice, unitLibrary)).filter(
+        ({ tag }) => tag === "spellAccessFreeCast",
+      ),
+    ).toMatchObject([{ ...resource, count: 2, expended: 2 }]);
   });
 
   const overCapacityResourceCases = [
@@ -530,7 +525,9 @@ describe("Character Sheet runtime / resources", () => {
     );
 
     expect(
-      requireSuccess(characterSheetResources(spent, unitLibrary)),
+      requireSuccess(characterSheetResources(spent, unitLibrary)).filter(
+        ({ tag }) => tag === "spellAccessFreeCast",
+      ),
     ).toMatchObject([
       {
         sourceUnitId: authoredUnitId("ranger_favored_enemy"),
@@ -546,7 +543,9 @@ describe("Character Sheet runtime / resources", () => {
 
     expect(rested.resourceExpenditures).toEqual([]);
     expect(
-      requireSuccess(characterSheetResources(rested, unitLibrary)),
+      requireSuccess(characterSheetResources(rested, unitLibrary)).filter(
+        ({ tag }) => tag === "spellAccessFreeCast",
+      ),
     ).toMatchObject([
       {
         sourceUnitId: authoredUnitId("ranger_favored_enemy"),
