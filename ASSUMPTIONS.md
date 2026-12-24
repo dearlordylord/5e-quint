@@ -3542,7 +3542,7 @@ Dexterity save.
 [Offer](packages/battle-runtime/src/battle-reducer/ability-check-ability-substitution.ts) ·
 [Admission](packages/battle-runtime/src/unit-feature-support.ts).
 
-## A167: Countercharm is offered on the failed save itself, and only where the save names its condition
+## A185: Countercharm is offered on the failed save itself, and only where the save names its condition
 
 **Assumption:** Countercharm is offered as a reroll on the saving throw's own
 outcome, after the table states the save failed and before the save's effect
