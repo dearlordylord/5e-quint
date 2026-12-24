@@ -11477,8 +11477,12 @@ function serializedBattleHoleExecutionReferences(
           ? deflectingAreaReferences(value.attack)
           : []),
       ],
-      abilityCheck: (value) =>
-        d20RollModifierTermReferences(value.d20RollModifiers),
+      abilityCheck: (value) => [
+        ...d20RollModifierTermReferences(value.d20RollModifiers),
+        ...(value.abilitySubstitutions ?? []).map(({ sourceProcedureRef }) =>
+          bound(sourceProcedureRef),
+        ),
+      ],
       attackDamageDisposition: (value) => [
         ...damageOccurrenceReferences(value.damageOccurrence, value.targetId),
         ...value.choices.flatMap((choice) =>
@@ -11503,8 +11507,13 @@ function serializedBattleHoleExecutionReferences(
       grappleOutcome: (value) =>
         Match.value(value).pipe(
           Match.discriminatorsExhaustive("mode")({
-            escapeCheck: (escape) =>
-              d20RollModifierTermReferences(escape.d20RollModifiers),
+            escapeCheck: (escape) => [
+              ...d20RollModifierTermReferences(escape.d20RollModifiers),
+              ...(escape.abilitySubstitutions ?? []).map(
+                ({ sourceProcedureRef }) =>
+                  owned(sourceProcedureRef, escape.actorId),
+              ),
+            ],
             grappleSave: (save) =>
               save.targetSavingThrowChoices.flatMap((choice) =>
                 savingThrowBonusReferences(choice.targetBonuses),

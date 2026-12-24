@@ -245,10 +245,12 @@ export function skillCheck(
     readonly helperReachRequest?: BattleAbilityCheckSpatialFact;
   },
 ): BattleSkillCheck {
-  const { rollMode, stateAfterCheck } = abilityCheckRoll(state, actorId, {
-    ...check,
-    frightenedRollHoleId: hole.holeId,
-  });
+  const rolled = { ...check, frightenedRollHoleId: hole.holeId };
+  const { rollMode, stateAfterCheck } = abilityCheckRoll(
+    state,
+    actorId,
+    rolled,
+  );
   return {
     hole: {
       holeInstanceKey: hole.holeInstanceKey,
@@ -259,7 +261,7 @@ export function skillCheck(
       skill: check.skill,
       dc: hole.dc,
       ...optionalProperty("rollMode", rollMode),
-      ...abilityCheckAbilitySubstitutionsField(state, actorId, check),
+      ...abilityCheckAbilitySubstitutionsField(state, actorId, rolled),
       ...abilityCheckD20RollModifierHoleField(
         state,
         state.combatants.get(actorId),

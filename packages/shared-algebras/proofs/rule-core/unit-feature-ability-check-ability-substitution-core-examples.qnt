@@ -34,6 +34,7 @@ module unitFeatureAbilityCheckAbilitySubstitutionCoreExamples {
         primalKnowledge,
         { ability: Str, skill: "athletics", activeFeatures: Set("rage") },
       ))),
+      assert(not(featureOffers(primalKnowledge, { ...ragingHide, ability: Str }))),
     }
   }
 
