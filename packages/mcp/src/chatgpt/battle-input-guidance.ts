@@ -14,6 +14,7 @@ import {
   jsonSchemaHasKind as hasKind,
   resolveLocalSchemaReference,
 } from "../json-schema-sharing.ts";
+import { abilityCheckAbilityInstructions } from "./ability-check-input-instructions.ts";
 import { frightenedSourceInputInstructions } from "./frightened-source-input-instructions.ts";
 import { notTakenInputSchemas } from "./not-taken-input-schema.ts";
 import { tableFactInputInstructions } from "./table-fact-input-instructions.ts";
@@ -385,6 +386,7 @@ export function battleInputGuidance(hole: BattleHole) {
         }),
         ...attackDiceInstructions(hole),
         ...d20RollModifierInstructions(hole),
+        ...abilityCheckAbilityInstructions(hole),
         ...damageDiceInstructions(hole),
         ...candidateDiceInstructions(hole),
         ...battleAreaInputInstructions(hole),
