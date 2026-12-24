@@ -3,6 +3,7 @@ import { Match } from "effect";
 import {
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
+  IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
@@ -38,20 +39,20 @@ function requestedFactInstructions(hole: BattleHole): readonly string[] {
     : [];
 }
 
+/** What each optional field of an attack's target question asks of the table. */
+const ATTACK_TARGET_FACT_INSTRUCTIONS = [
+  ["straightMovementRiderMinimumFeet", STRAIGHT_MOVEMENT_INSTRUCTION],
+  ["forcedMovementRider", FORCED_MOVEMENT_INSTRUCTION],
+  ["projectileDeflectingEffectRefs", PROJECTILE_DEFLECTION_INSTRUCTION],
+  ["endsReactionIfImpossible", IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION],
+] as const satisfies readonly (readonly [keyof AttackTargetRequest, string])[];
+
 function attackTargetInstructions(
   attack: AttackTargetRequest | undefined,
 ): readonly string[] {
-  return [
-    ...(attack?.straightMovementRiderMinimumFeet === undefined
-      ? []
-      : [STRAIGHT_MOVEMENT_INSTRUCTION]),
-    ...(attack?.forcedMovementRider === undefined
-      ? []
-      : [FORCED_MOVEMENT_INSTRUCTION]),
-    ...(attack?.projectileDeflectingEffectRefs === undefined
-      ? []
-      : [PROJECTILE_DEFLECTION_INSTRUCTION]),
-  ];
+  return ATTACK_TARGET_FACT_INSTRUCTIONS.flatMap(([field, instruction]) =>
+    attack?.[field] === undefined ? [] : [instruction],
+  );
 }
 
 function helperReachInstructions(

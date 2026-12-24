@@ -484,6 +484,7 @@ function openAfterDamageSequenceInterruptWindowInternal(
       damagedId: event.damagedId,
       damageAmount: event.damageAmount,
       reactionSpellTargetFacts: event.reactionSpellTargetFacts,
+      ...optionalProperty("distanceAfterPushFeet", event.distanceAfterPushFeet),
       continuation: retainedAfterDamageSequence(input, remainingEvents),
     },
     input.handledInterruptTrigger,
@@ -1325,6 +1326,7 @@ export function retaliationReactionAttackChoices(
     state,
     reactorId,
     frame.damageSourceId,
+    frame.distanceAfterPushFeet,
   ).map((selection) => ({
     kind: "nestedProcedure" as const,
     initialHoles: [],

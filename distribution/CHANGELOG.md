@@ -12,9 +12,17 @@
   for is enough, also for an Opportunity Attack and for the damage Fire Shield
   deals back; before, the offer came only if the client added a
   `damageSourceWithinReactionRange` fact that no question mentions.
-- Fixed: an answer that reports a creature 10 feet away and also within 5 feet, or
-  unseen and also seen, is refused with the two facts named, and the question
-  stays open. The Reaction was offered before.
+- Fixed: an answer that reports a creature 10 feet away and also within 5 feet is
+  refused with the two facts named, and the question stays open. The Reaction was
+  offered before.
+- Fixed: Retaliation isn't offered with an attack that no longer reaches, when the
+  hit that dealt the damage pushed its target and the distance after it is known.
+- Fixed: a battle could get stuck when a chosen Reaction attack, Retaliation or a
+  readied attack, turned out to be impossible: a push that came with the damage
+  took its target out of reach, or the target was behind Total Cover. Only a false
+  distance went on. The true facts now end the Reaction with no attack, it stays
+  unspent, and the battle goes on. The attack's target question says so with the
+  new `attack.endsReactionIfImpossible`.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.
