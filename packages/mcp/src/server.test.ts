@@ -10195,12 +10195,12 @@ describe("MCP server route", () => {
         storedDraft: before,
       });
     }
-    // Fighter is supported through level 8.
+    // Fighter is supported through level 10.
     expect(
       apply(
         initialProgressionFill([
           "class_wizard",
-          ...Array.from({ length: 9 }, () => "class_fighter"),
+          ...Array.from({ length: 11 }, () => "class_fighter"),
         ]),
       ),
     ).toMatchObject({

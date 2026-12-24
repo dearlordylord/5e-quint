@@ -66,15 +66,15 @@ describe("creation input guidance", () => {
       }).valid;
     };
     const { classLevelFrontiers } = hole.capabilities;
-    const fighterAndWizard = classLevelFrontiers.filter(({ classUnitId }) =>
-      ["class_fighter", "class_wizard"].some((id) => id === classUnitId),
+    const barbarianAndFighter = classLevelFrontiers.filter(({ classUnitId }) =>
+      ["class_barbarian", "class_fighter"].some((id) => id === classUnitId),
     );
 
     expect(acceptsLevels(classLevelFrontiers, 20)).toBe(true);
     expect(acceptsLevels(classLevelFrontiers, 21)).toBe(false);
-    // Fighter 8 / Wizard 9.
-    expect(acceptsLevels(fighterAndWizard, 17)).toBe(true);
-    expect(acceptsLevels(fighterAndWizard, 18)).toBe(false);
+    // Barbarian 8 / Fighter 10.
+    expect(acceptsLevels(barbarianAndFighter, 18)).toBe(true);
+    expect(acceptsLevels(barbarianAndFighter, 19)).toBe(false);
   });
 
   test("empty option sets distinguish optional and impossible choices", () => {
