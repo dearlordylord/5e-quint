@@ -2962,9 +2962,10 @@ target.
   for anything but detaching.
 - A Darkmantle's Speed is 0 because it is attached, so that doesn't stop it from
   spending 5 feet to detach itself. A Speed of 0 for any other reason does.
-- "A creature within 5 feet of it" is a creature within 5 feet of the monster,
-  which the table says. The Darkmantle's target is the only creature that can
-  take an action to detach it.
+- "A creature within 5 feet of it" is read as within 5 feet of the monster, which
+  the table says. Within 5 feet of the target is the other reading; the two
+  differ only when the target is Large or larger. The Darkmantle's target is the
+  only creature that can take an action to detach it.
 - Being attached ends when the monster is detached, when either of the two dies,
   leaves the battle or is taken off the battlefield (Banishment), or when the
   table rules that something moved them apart, such as teleportation or a push.
@@ -2973,8 +2974,11 @@ target.
 - The size limits count when the attack hits. A later change of size detaches or
   uncovers nothing.
 - The Cloaker halves what is left of the damage after its own Resistances,
-  Immunities and Vulnerabilities. Its target takes exactly that amount, with no
-  Resistance of its own, even from the blow that kills the Cloaker.
+  Immunities and Vulnerabilities. "The same amount of damage" is read as that
+  halved amount. Its target takes exactly that, with no Resistance of its own,
+  even from the blow that kills the Cloaker. The target makes its own save to
+  maintain Concentration, and can use Relentless Endurance wherever the battle
+  offers it to the creature that is dealt the damage.
 - A Darkmantle that is attached but doesn't cover its target covers it on a later
   hit with Advantage, which being attached gives it.
 - A covered creature suffocates at once, with no breath to hold. It gains a level
@@ -2982,13 +2986,20 @@ target.
   cover it, unless it has Immunity to Exhaustion. It loses the levels it gained
   this way when nothing covers it any more, also when it has died: if it is
   brought back, it can breathe.
+- Gaining the sixth level is "an effect that would kill it instantly without
+  dealing damage", so Death Ward negates it and ends. The creature stays at five
+  levels, and dies a turn later if it is still covered.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Stirge,"
 "Cloaker" and "Darkmantle." Only the Darkmantle's text says that it "moves with
 the target," and none says when being attached ends without anyone detaching the
 monster. The Cloaker "halves the damage it takes (round down), and the target
-takes the same amount of damage that the cloaker takes," without a word on
-Resistance. `rules-glossary.md`, "Suffocation [Hazard]": "A creature can hold its
+takes the same amount of damage," without a word on Resistance or on which
+amount. `playing-the-game.md`, "Order of Application," puts "multipliers" before
+Resistance, but the damage the Cloaker takes is what its defenses leave.
+`rules-glossary.md`, "Exhaustion [Condition]": "You die if your Exhaustion level
+is 6," which doesn't say whether that is an effect `spells.md`, "Death Ward",
+can negate. `rules-glossary.md`, "Suffocation [Hazard]": "A creature can hold its
 breath for a number of minutes equal to 1 plus its Constitution modifier"; but
 the Darkmantle's target "is suffocating" while it is covered.
 

@@ -26,6 +26,10 @@ import {
   fillsMatchingHoleIds,
   resolveSaveGatedConditionDamageRepeatSave,
 } from "./damage-apply.ts";
+import {
+  sharedDamageDispositionHoles,
+  sharedDamageDispositions,
+} from "./shared-damage-disposition.ts";
 import { casterSeesPoint } from "./caster-sight.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
@@ -548,16 +552,25 @@ function resolveGrantedAreaSaveDamageLifecycle(stage: {
   }
   /* v8 ignore stop -- @preserve */
   const damageDispositionHoles = resolvedDamageEntries.flatMap((entry) => {
+    const damage = {
+      state: input.state,
+      target: entry.targetForHoles,
+      damageAmount: entry.damageAmount,
+    };
     const hole =
       entry.damageAmount <= 0
         ? null
         : zeroHitPointReplacementDispositionHole({
-            state: input.state,
+            ...damage,
             damageSourceId: input.actorId,
-            target: entry.targetForHoles,
-            damageAmount: entry.damageAmount,
           });
-    return hole === null ? [] : [hole];
+    return [
+      ...(hole === null ? [] : [hole]),
+      ...sharedDamageDispositionHoles({
+        ...damage,
+        damageEventHoleId: damageHole.holeId,
+      }),
+    ];
   });
   const damageDispositions = input.fills.filter(
     (
@@ -729,6 +742,13 @@ function applyGrantedAreaSaveDamageEntries(stage: {
           ? { kind: "ordinaryDamage" }
           : (damageDispositionFillFor(damageDispositions, dispositionHole)
               ?.value ?? { kind: "ordinaryDamage" }),
+      sharedDamageDispositions: sharedDamageDispositions({
+        state: damaged,
+        target: spellReduction.target,
+        damageAmount,
+        damageEventHoleId: damageFill.holeId,
+        fills: damageDispositions,
+      }),
     });
   }
   return {

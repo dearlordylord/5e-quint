@@ -89,6 +89,7 @@ import type { SpellCurseDamage } from "./spell-curse-damage.ts";
 import {
   applyBattleHitPointDamage,
   type SaveGatedConditionDamageRepeatSaveContext,
+  type SharedDamageDispositions,
 } from "./damage-apply.ts";
 import {
   attackRollMissToHitReplacementHolePayload,
@@ -2202,6 +2203,7 @@ type ResolvedSpellDamageContext = {
     | undefined;
   readonly saveGatedConditionDamageRepeatSave: SaveGatedConditionDamageRepeatSaveContext;
   readonly damageDisposition?: BattleAttackDamageDisposition | undefined;
+  readonly sharedDamageDispositions?: SharedDamageDispositions;
   readonly damageSourceId?: CombatantId | undefined;
   readonly spatialFacts: readonly BattleTargetSpatialFact[];
   readonly relationshipDecisions?: BattleDamageRelationshipDecisions;
@@ -2256,6 +2258,7 @@ export function resolvedSpellDamageApplication(
     linkedDefenseResistanceDamageShareConcentrationSavingThrows,
     saveGatedConditionDamageRepeatSave,
     damageDisposition = { kind: "ordinaryDamage" },
+    sharedDamageDispositions,
     damageSourceId,
     spatialFacts,
     relationshipDecisions,
@@ -2285,6 +2288,7 @@ export function resolvedSpellDamageApplication(
     ),
     deathFailuresAtZeroHp: critical ? 2 : 1,
     damageDisposition,
+    ...optionalProperty("sharedDamageDispositions", sharedDamageDispositions),
     damageSourceId,
     spatialFacts,
     ...optionalProperty("relationshipDecisions", relationshipDecisions),

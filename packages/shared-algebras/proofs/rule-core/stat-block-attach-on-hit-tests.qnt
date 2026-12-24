@@ -6,7 +6,8 @@ module statBlockAttachOnHitTests {
   pure val CRUSH: Hit = { ...HIT, coversFittingTarget: true }
   pure val UNCOVERING: Attachment = Attached({ covering: false })
   pure val COVERING: Attachment = Attached({ covering: true })
-  pure val BREATHLESS: Host = { exhaustion: 2, fromSuffocating: 0, covers: 1, immune: false }
+  pure val BREATHLESS: Host =
+    { exhaustion: 2, fromSuffocating: 0, covers: 1, immune: false, deathWarded: false }
 
   run aHitAttachesToACreatureThatFits = all {
     assert(attachmentAfterHit(Unattached, HIT) == UNCOVERING),
@@ -52,6 +53,15 @@ module statBlockAttachOnHitTests {
     assert(hostAfterItsTurn({ ...BREATHLESS, covers: 0 }).exhaustion == 2),
     assert(hostAfterItsTurn({ ...BREATHLESS, immune: true }).exhaustion == 2),
     assert(hostIsDead(hostAfterItsTurn({ ...BREATHLESS, exhaustion: 5 }))),
+  }
+
+  run deathWardNegatesTheLastLevelOnce = {
+    pure val warded: Host = { ...BREATHLESS, exhaustion: 5, deathWarded: true }
+    all {
+      assert(hostAfterItsTurn(warded) == { ...warded, deathWarded: false }),
+      assert(hostIsDead(hostAfterItsTurn(hostAfterItsTurn(warded)))),
+      assert(hostAfterItsTurn({ ...warded, exhaustion: 4 }).deathWarded),
+    }
   }
 
   run breathingAgainTakesOnlyTheseLevels = all {

@@ -844,7 +844,7 @@ export type AttachedMonsterActiveEffect = BattleActiveEffectSource &
 export type MonsterCovering = {
   readonly condition: AttachmentCondition;
   /** The levels suffocating has given it, which it loses once uncovered. */
-  readonly exhaustionLevelsGained: number;
+  readonly exhaustionLevelsGained: NonNegativeInteger;
 };
 
 /**

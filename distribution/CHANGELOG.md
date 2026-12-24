@@ -53,6 +53,14 @@
   `attachedMonsterDamage`; a `targetSpatialFacts` hole can have an
   `attachedMonsterReachRequest`; a spatial fact's `kind` can be
   `monsterDetacherWithin5Feet`; and the new action and commands are subjects.
+- Creatures that take the same damage as another (through Warding Bond, a
+  Cloaker or an Animated Rug) are asked about it themselves. Moonbeam, Flaming
+  Sphere, Spike Growth, Eldritch Blast, Scorching Ray, Cloudkill, Insect Plague
+  and the other persistent areas now ask each of them for its Concentration save.
+  One that has Relentless Endurance gets its own `attackDamageDisposition` hole
+  wherever the creature dealt the damage would get one.
+- Death Ward negates death from the sixth level of Exhaustion that suffocating
+  gives: the creature stays at five and the spell ends (ASSUMPTIONS A154).
 - Five more Stat Block attacks run: Hurl Flame of the Barbed Devil and the Horned
   Devil, the Iron Golem's Fiery Bolt, the Stone Golem's Force Bolt and the Violet
   Fungus's Rotting Touch. So do the Multiattacks of the two golems and the Violet

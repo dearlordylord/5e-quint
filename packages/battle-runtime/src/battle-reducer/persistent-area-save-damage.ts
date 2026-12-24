@@ -86,9 +86,14 @@ import type {
 } from "../procedure-execution/spell-procedure-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import {
-  concentrationSavingThrowHole,
   resolveSaveGatedConditionDamageRepeatSave,
+  type SharedDamageDispositions,
 } from "./damage-apply.ts";
+import {
+  damageLifecycleConcentrationAnswers,
+  type DamageConcentrationAnswers,
+} from "./damage-lifecycle-answers.ts";
+import { checkSharedDamageDispositions } from "./shared-damage-disposition.ts";
 import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
@@ -135,7 +140,6 @@ import {
   halfDamageSaveResult,
 } from "./save-damage-result.ts";
 import { applyPreparedSlotSpellDamage } from "./spells-damage-fills.ts";
-import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import type { DamageWithoutSaveTrigger } from "../active-effect/types.ts";
 import { sameSpellAreaOverlap } from "./same-spell-area-overlap.ts";
 import { conditionApplicationPreventedByConditionImmunity } from "./spell-condition-effects-helpers.ts";
@@ -285,8 +289,8 @@ type PersistentAreaResolvedHoleIds = {
   readonly save: BattleHoleId | null;
   /** Null when no damage is rolled: it is fixed, or a save leaves none. */
   readonly damage: BattleHoleId | null;
-  readonly concentration: BattleHoleId | null;
-  readonly disposition: BattleHoleId | null;
+  readonly concentration: readonly BattleHoleId[];
+  readonly disposition: readonly BattleHoleId[];
   readonly damageRepeatSaves: readonly BattleHoleId[];
 };
 
@@ -932,11 +936,11 @@ function addPersistentAreaResolvedHoleIds(
 ): void {
   if (holeIds.save !== null) target.saveHoleIds.add(holeIds.save);
   if (holeIds.damage !== null) target.damageHoleIds.add(holeIds.damage);
-  if (holeIds.concentration !== null) {
-    target.concentrationHoleIds.add(holeIds.concentration);
+  for (const holeId of holeIds.concentration) {
+    target.concentrationHoleIds.add(holeId);
   }
-  if (holeIds.disposition !== null) {
-    target.dispositionHoleIds.add(holeIds.disposition);
+  for (const holeId of holeIds.disposition) {
+    target.dispositionHoleIds.add(holeId);
   }
   for (const holeId of holeIds.damageRepeatSaves) {
     target.damageRepeatSaveHoleIds.add(holeId);
@@ -1476,6 +1480,7 @@ function resolvePersistentAreaDamage(
   const dispositionStage = resolvePersistentAreaDispositionStage({
     procedure,
     context,
+    damageOccurrenceHoleId: persistentAreaDamageOccurrenceHoleId(holes),
     adjustedDamage: damageStage.value.adjustedDamage,
   });
   if (dispositionStage.tag === "result") return dispositionStage;
@@ -1483,8 +1488,8 @@ function resolvePersistentAreaDamage(
   const holeIds = persistentAreaResolvedHoleIds({
     saveHole: save.saveOutcome === null ? null : saveHole,
     damageHole,
-    concentration: concentrationStage.value,
-    dispositionHole: dispositionStage.value.hole,
+    concentrationHoleIds: concentrationStage.value.holeIds,
+    dispositionHoleIds: dispositionStage.value.holeIds,
     damageRepeatSaveHoles: damageRepeatSaveStage.value.holes,
   });
   const consumedFillIssue = persistentAreaConsumedFillIssue({
@@ -1509,10 +1514,8 @@ function resolvePersistentAreaDamage(
         dispositionStage.value.fills,
         resolution.subject.actorId,
       ),
-      ...optionalProperty(
-        "concentrationSavingThrow",
-        persistentAreaConcentrationFill(concentrationStage.value),
-      ),
+      sharedDamageDispositions: dispositionStage.value.shared,
+      ...concentrationStage.value.answers,
       spatialFacts: [],
     },
   );
@@ -1577,8 +1580,8 @@ function resolvePersistentAreaUnharmed(
   const holeIds: PersistentAreaResolvedHoleIds = {
     save: saveHole.holeId,
     damage: null,
-    concentration: null,
-    disposition: null,
+    concentration: [],
+    disposition: [],
     damageRepeatSaves: [],
   };
   return (
@@ -1625,10 +1628,8 @@ function stateAfterPersistentAreaRestraint(
 function persistentAreaResolvedHoleIds(input: {
   readonly saveHole: PersistentAreaSaveDamageSaveHole | null;
   readonly damageHole: PersistentAreaSaveDamageRollHole;
-  readonly concentration: PersistentAreaConcentrationAnswer;
-  readonly dispositionHole: ReturnType<
-    typeof zeroHitPointReplacementDispositionHole
-  >;
+  readonly concentrationHoleIds: readonly BattleHoleId[];
+  readonly dispositionHoleIds: readonly BattleHoleId[];
   readonly damageRepeatSaveHoles: Extract<
     ReturnType<typeof resolveSaveGatedConditionDamageRepeatSave>,
     { readonly tag: "ok" }
@@ -1637,9 +1638,8 @@ function persistentAreaResolvedHoleIds(input: {
   return {
     save: input.saveHole === null ? null : input.saveHole.holeId,
     damage: input.damageHole === null ? null : input.damageHole.holeId,
-    concentration: persistentAreaConcentrationHoleId(input.concentration),
-    disposition:
-      input.dispositionHole === null ? null : input.dispositionHole.holeId,
+    concentration: input.concentrationHoleIds,
+    disposition: input.dispositionHoleIds,
     damageRepeatSaves: input.damageRepeatSaveHoles.map((hole) => hole.holeId),
   };
 }
@@ -1652,39 +1652,6 @@ type PersistentAreaDamageFill = Extract<
   BattleFill,
   { readonly kind: "rolledDice" }
 >;
-
-type PersistentAreaConcentrationFill = Extract<
-  BattleFill,
-  { readonly kind: "concentrationSavingThrow" }
->;
-
-type PersistentAreaConcentrationAnswer =
-  | { readonly tag: "notRequired" }
-  | {
-      readonly tag: "answered";
-      readonly hole: BattleConcentrationSavingThrowHole;
-      readonly fill: PersistentAreaConcentrationFill;
-    };
-
-function persistentAreaConcentrationHoleId(
-  answer: PersistentAreaConcentrationAnswer,
-): BattleHoleId | null {
-  return Match.value(answer).pipe(
-    Match.when({ tag: "notRequired" }, () => null),
-    Match.when({ tag: "answered" }, ({ hole }) => hole.holeId),
-    Match.exhaustive,
-  );
-}
-
-function persistentAreaConcentrationFill(
-  answer: PersistentAreaConcentrationAnswer,
-): PersistentAreaConcentrationFill | undefined {
-  return Match.value(answer).pipe(
-    Match.when({ tag: "notRequired" }, () => undefined),
-    Match.when({ tag: "answered" }, ({ fill }) => fill),
-    Match.exhaustive,
-  );
-}
 
 type PersistentAreaDispositionFill = Extract<
   BattleFill,
@@ -1974,23 +1941,21 @@ function resolvePersistentAreaConcentrationStage(input: {
   readonly context: PersistentAreaResolutionContext;
   readonly procedureName: PersistentAreaProcedureName;
   readonly adjustedDamage: DamageTaken;
-}): PersistentAreaStage<PersistentAreaConcentrationAnswer> {
+}): PersistentAreaStage<{
+  readonly answers: DamageConcentrationAnswers;
+  readonly holeIds: readonly BattleHoleId[];
+}> {
   const { resolution, target } = input.procedure;
-  const hole = persistentAreaConcentrationSavingThrowHole(
-    resolution.state,
+  const concentration = damageLifecycleConcentrationAnswers({
+    state: resolution.state,
     target,
-    input.adjustedDamage.damageAmount,
-    input.context,
-  );
-  if (hole === null) {
-    return { tag: "resolved", value: { tag: "notRequired" } };
-  }
-  const fills = resolution.fills.filter(
-    (fill): fill is PersistentAreaConcentrationFill =>
-      fill.kind === "concentrationSavingThrow" && fill.holeId === hole.holeId,
-  );
-  /* v8 ignore start -- @preserve -- Malformed fill set: a damaged concentrating target exposes at most one Concentration save hole. */
-  if (fills.length > 1) {
+    damageAmount: input.adjustedDamage.damageAmount,
+    fills: resolution.fills,
+    holeOf: (hole) =>
+      persistentAreaConcentrationSavingThrowHole(hole, input.context),
+  });
+  /* v8 ignore start -- @preserve -- Malformed fill set: each concentrating creature that takes the damage has one Concentration save hole. */
+  if (concentration.tag === "duplicateFill") {
     return persistentAreaStepResult(
       input.context,
       invalidResult(
@@ -2001,19 +1966,18 @@ function resolvePersistentAreaConcentrationStage(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
-  const fill = concentrationSavingThrowFillFor(fills, hole);
-  if (fill === undefined) {
+  if (concentration.tag === "needsHoles") {
     return persistentAreaStepResult(
       input.context,
       persistentAreaNeedsHolesResult(
         input.context,
         resolution.state,
         resolution.subject,
-        [hole],
+        concentration.holes,
       ),
     );
   }
-  return { tag: "resolved", value: { tag: "answered", hole, fill } };
+  return { tag: "resolved", value: concentration };
 }
 
 function resolvePersistentAreaDamageRepeatSaveStage(input: {
@@ -2073,10 +2037,15 @@ function resolvePersistentAreaDamageRepeatSaveStage(input: {
 function resolvePersistentAreaDispositionStage(input: {
   readonly procedure: ParsedPersistentAreaSaveDamageProcedure;
   readonly context: PersistentAreaResolutionContext;
+  /** The hole that identifies this damage: its roll's, or its save's. */
+  readonly damageOccurrenceHoleId: BattleHoleId;
   readonly adjustedDamage: DamageTaken;
 }): PersistentAreaStage<{
   readonly hole: ReturnType<typeof zeroHitPointReplacementDispositionHole>;
   readonly fills: readonly PersistentAreaDispositionFill[];
+  /** What the creatures that share the damage answered. */
+  readonly shared: SharedDamageDispositions;
+  readonly holeIds: readonly BattleHoleId[];
 }> {
   const { resolution, target } = input.procedure;
   const { effect } = input.procedure.locatedEffect;
@@ -2115,7 +2084,35 @@ function resolvePersistentAreaDispositionStage(input: {
       ),
     );
   }
-  return { tag: "resolved", value: { hole, fills } };
+  const shared = checkSharedDamageDispositions({
+    state: resolution.state,
+    target,
+    damageAmount: input.adjustedDamage.damageAmount,
+    damageEventHoleId: input.damageOccurrenceHoleId,
+    fills: resolution.fills,
+  });
+  if (shared.tag !== "ok") {
+    return persistentAreaStepResult(
+      input.context,
+      shared.tag === "invalid"
+        ? invalidResult(resolution.state, "invalidFill", shared.message)
+        : persistentAreaNeedsHolesResult(
+            input.context,
+            resolution.state,
+            resolution.subject,
+            shared.holes,
+          ),
+    );
+  }
+  return {
+    tag: "resolved",
+    value: {
+      hole,
+      fills,
+      shared: shared.dispositions,
+      holeIds: [...fills, ...shared.fills].map(({ holeId }) => holeId),
+    },
+  };
 }
 
 function persistentAreaConsumedFillIssue(input: {
@@ -2127,13 +2124,11 @@ function persistentAreaConsumedFillIssue(input: {
   const consumedHoleIds = new Set<BattleHoleId>();
   if (input.holeIds.save !== null) consumedHoleIds.add(input.holeIds.save);
   if (input.holeIds.damage !== null) consumedHoleIds.add(input.holeIds.damage);
-  if (input.holeIds.concentration !== null) {
-    consumedHoleIds.add(input.holeIds.concentration);
-  }
-  if (input.holeIds.disposition !== null) {
-    consumedHoleIds.add(input.holeIds.disposition);
-  }
-  for (const holeId of input.holeIds.damageRepeatSaves) {
+  for (const holeId of [
+    ...input.holeIds.concentration,
+    ...input.holeIds.disposition,
+    ...input.holeIds.damageRepeatSaves,
+  ]) {
     consumedHoleIds.add(holeId);
   }
   /* v8 ignore start -- @preserve -- Malformed fill set: every supplied fill must answer a hole derived for this exact replay subject. */
@@ -3251,17 +3246,14 @@ function persistentAreaSourceTurnTranslationSourceTurnKey(
 }
 
 function persistentAreaConcentrationSavingThrowHole(
-  state: BattleState,
-  target: BattleCreatureState,
-  damageAmount: number,
+  base: BattleConcentrationSavingThrowHole,
   context: PersistentAreaResolutionContext,
-): BattleConcentrationSavingThrowHole | null {
-  const base = concentrationSavingThrowHole(state, target, damageAmount);
-  if (base === null || context.kind === "standalone") return base;
+): BattleConcentrationSavingThrowHole {
+  if (context.kind === "standalone") return base;
   const sourceTurn = persistentAreaSourceTurnTranslationReplaySourceTurn(
     context.replayPlan,
   );
-  const key = `battle:translatingPersistentArea-movement-concentration:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${context.occurrence.effectRef}:${context.occurrence.targetId}`;
+  const key = `battle:translatingPersistentArea-movement-concentration:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${context.occurrence.effectRef}:${base.combatantId}`;
   return {
     ...base,
     holeId: holeId(key),

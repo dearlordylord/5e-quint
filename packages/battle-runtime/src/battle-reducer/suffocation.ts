@@ -19,7 +19,8 @@ import { creatureIsImmuneToExhaustion } from "./staged-save-condition-target-fac
 
 /**
  * The battle once a creature that suffocates has ended its turn: it gains one
- * level, however many monsters cover it, or dies of the last one.
+ * level, however many monsters cover it. The sixth kills it, unless Death Ward
+ * negates that: the creature then stays at five.
  */
 export function battleAfterTurnSuffocating(
   state: BattleState,

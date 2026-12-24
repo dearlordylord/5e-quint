@@ -1,7 +1,5 @@
 import assert from "node:assert/strict";
-import { Result } from "effect";
 import { describe, expect, test } from "vitest";
-import { retainBattleRuntimeContinuation } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "../../battle-runtime/src/battle-runtime-session.test-support.ts";
 import { POINT_IN_PLAIN_VIEW } from "../../battle-runtime/src/call-lightning.test-support.ts";
 import { battleAreaId } from "../../battle-runtime/src/identity.ts";
@@ -12,32 +10,23 @@ import {
   spellBattle,
   spellRecord,
 } from "../../battle-runtime/src/unit-profile-admission.test-support.ts";
-import { createMcpPlaySessionRoot } from "./composition-root.ts";
 import {
-  decodeContinuationGraph,
-  encodeContinuationGraph,
-} from "./continuation-graph.ts";
-import { parseCanonicalContinuation } from "./continuation-validation.ts";
-import { retainPlaySessionContinuation } from "./play-session-continuation.ts";
-
-function value<A, E>(result: Result.Result<A, E>): A {
-  if (Result.isFailure(result)) throw new Error(JSON.stringify(result.failure));
-  return result.success;
-}
+  reopenedWithEffects,
+  requireSuccess,
+} from "./continuation-saved-effect.test-support.ts";
 
 describe("a saved Guardian of Faith", () => {
-  const root = createMcpPlaySessionRoot();
-  const session = spellBattle({
+  const opening = spellBattle({
     preparedSpells: [spellRecord("guardian_of_faith")],
     spellSlots: [{ spellLevel: 4, count: 1 }],
   });
   const { subject, initialHoles } = spellAct({
-    session,
+    session: opening,
     spellId: "guardian_of_faith",
     slotLevel: 4,
   });
   const cast = resolveBattleSubject({
-    state: session.state,
+    state: opening.state,
     subject,
     fills: [
       {
@@ -52,51 +41,20 @@ describe("a saved Guardian of Faith", () => {
     ],
   });
   assert(cast.tag === "resolved");
-  const battle = value(
-    retainBattleRuntimeContinuation(
-      battleRuntimeSessionForTest({ ...session, state: cast.state }),
-      null,
-    ),
-  );
+  const session = battleRuntimeSessionForTest({
+    ...opening,
+    state: cast.state,
+  });
 
-  const reopened = (damageDealt: number) => {
-    const saved = {
-      ...value(retainPlaySessionContinuation(root)),
-      battle: {
-        tag: "activeBattle",
-        selectionId: null,
-        battle: {
-          ...battle,
-          sessions: battle.sessions.map((entry) => ({
-            ...entry,
-            state: {
-              ...entry.state,
-              combatants: new Map(
-                [...entry.state.combatants].map(([id, combatant]) => [
-                  id,
-                  {
-                    ...combatant,
-                    activeEffects: combatant.activeEffects.map((effect) =>
-                      "damageDealt" in effect
-                        ? { ...effect, damageDealt }
-                        : effect,
-                    ),
-                  },
-                ]),
-              ),
-            },
-          })),
-        },
-      },
-    };
-    const graph = value(encodeContinuationGraph(root, saved));
-    return parseCanonicalContinuation(
-      value(decodeContinuationGraph(root, graph)),
+  const reopened = (damageDealt: number) =>
+    reopenedWithEffects(session, (effect) =>
+      "damageDealt" in effect ? { ...effect, damageDealt } : effect,
     );
-  };
 
   test.each([0, 20, 59])("reopens with %d damage dealt", (damageDealt) => {
-    expect(value(reopened(damageDealt)).battle.tag).toBe("activeBattle");
+    expect(requireSuccess(reopened(damageDealt)).battle.tag).toBe(
+      "activeBattle",
+    );
   });
 
   test.each([-40, 0.5])("is refused with %d damage dealt", (damageDealt) => {

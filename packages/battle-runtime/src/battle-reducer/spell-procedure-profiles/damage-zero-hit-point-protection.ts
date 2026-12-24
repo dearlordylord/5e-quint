@@ -1,9 +1,10 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DAMAGE_ZERO_HP_PROTECTION
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-damage-zero-hit-point-protection
 //
-// SRD 5.2.1, spells.md#death-ward. This profile installs
-// one timed damage protection. Issue #945 owns nondamage reductions to
-// 0 HP and the separate instant-death-without-damage clause.
+// SRD 5.2.1, spells.md#death-ward. This profile installs one timed damage
+// protection. The same effect negates the one death without damage that a
+// battle has, from the sixth Exhaustion level (ASSUMPTIONS A154). Issue #945
+// owns other such deaths and nondamage reductions to 0 HP.
 
 import { PositiveInteger } from "@dnd/shared/types";
 import {

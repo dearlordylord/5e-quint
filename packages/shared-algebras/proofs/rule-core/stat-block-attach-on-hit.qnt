@@ -7,8 +7,8 @@
 //   its movement. The target or a creature within 5 feet of it can detach the
 //   stirge as an action."
 // - Cloaker, Attach: "[...] the cloaker can't make Attach attacks against other
-//   targets. [...] the cloaker halves the damage it takes (round down), and the
-//   target takes the same amount of damage that the cloaker takes."
+//   targets. In addition, the cloaker halves the damage it takes (round down),
+//   and the target takes the same amount of damage."
 // - Darkmantle, Crush: "If the target is a Medium or smaller creature and the
 //   darkmantle had Advantage on the attack roll, it covers the target [...]
 //   While attached to a target, the darkmantle can attack only the target but
@@ -16,9 +16,13 @@
 // - rules-glossary.md, "Suffocation [Hazard]": "[...] gains 1 Exhaustion level at
 //   the end of each of its turns. When a creature can breathe again, it removes
 //   all levels of Exhaustion it gained from suffocating."
+// - spells.md, "Death Ward": "If the spell is still in effect when the target is
+//   subjected to an effect that would kill it instantly without dealing damage,
+//   that effect is negated against the target, and the spell ends."
 // - ASSUMPTIONS.md A154: the attached monster must detach before it moves, a
-//   later hit with Advantage covers, and several monsters that cover a creature
-//   suffocate it once.
+//   later hit with Advantage covers, several monsters that cover a creature
+//   suffocate it once, the Cloaker's target takes the halved amount, and Death
+//   Ward negates the sixth level of Exhaustion.
 module statBlockAttachOnHit {
   type AttackLimit =
     | CannotRepeatThisAttack
@@ -39,7 +43,13 @@ module statBlockAttachOnHit {
     | OthersAction({ allowed: bool, within5Feet: bool, checkSucceeds: bool })
     | TableMovesThemApart
 
-  type Host = { exhaustion: int, fromSuffocating: int, covers: int, immune: bool }
+  type Host = {
+    exhaustion: int,
+    fromSuffocating: int,
+    covers: int,
+    immune: bool,
+    deathWarded: bool,
+  }
 
   pure val DETACH_MOVEMENT_FEET: int = 5
   pure val LETHAL_EXHAUSTION: int = 6
@@ -75,11 +85,14 @@ module statBlockAttachOnHit {
     if (detaches(attempt)) Unattached else attachment
 
   pure def hostAfterItsTurn(host: Host): Host =
-    if (host.covers > 0 and not(host.immune) and host.exhaustion < LETHAL_EXHAUSTION) {
+    if (host.covers == 0 or host.immune or host.exhaustion >= LETHAL_EXHAUSTION) host
+    else if (host.deathWarded and host.exhaustion + 1 == LETHAL_EXHAUSTION)
+      { ...host, deathWarded: false }
+    else {
       ...host,
       exhaustion: host.exhaustion + 1,
       fromSuffocating: host.fromSuffocating + 1,
-    } else host
+    }
 
   pure def hostIsDead(host: Host): bool = host.exhaustion >= LETHAL_EXHAUSTION
 

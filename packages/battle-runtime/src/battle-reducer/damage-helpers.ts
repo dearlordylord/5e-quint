@@ -1201,25 +1201,23 @@ function damageSharedWithHeldCreature(
   return damageAmount === 0 ? NO_DAMAGE_TAKEN : { ...taken, damageAmount };
 }
 
+/** What the target takes of damage of one type. */
 export function damageAmountAfterTargetAdjustments(
   state: BattleState,
   target: BattleCreatureState,
   amount: number,
   damageType: DamageType,
 ): number {
-  return damageAmountSharedWithHeldCreature(
-    state,
-    target,
-    damageAmountAfterDefenses(state, target, amount, damageType),
-  );
+  return damageTakenByTarget(state, target, new Map([[damageType, amount]]))
+    .damageAmount;
 }
 
 /**
  * The damage taken by a monster that shares it with the creature it holds, a
  * Cloaker or an Animated Rug: half of it, which that creature takes too.
- * RAW: monsters-A-Z.md, Cloaker, "Attach": "While the cloaker is attached to a
- * target, the cloaker halves the damage it takes (round down), and the target
- * takes the same amount of damage that the cloaker takes."
+ * RAW: monsters-A-Z.md, Cloaker, "Attach": "the cloaker halves the damage it
+ * takes (round down), and the target takes the same amount of damage." The same
+ * amount is read as the halved one (ASSUMPTIONS A154).
  */
 function damageAmountSharedWithHeldCreature(
   state: BattleState,
