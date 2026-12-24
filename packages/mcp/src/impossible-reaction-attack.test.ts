@@ -2,38 +2,42 @@ import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
 import {
+  FIREBALL_AREA,
+  THUNDERWAVE_AREA,
   attacksFrom,
-  BARBARIAN,
-  berserkerAndCaster,
-  berserkerAndOgre,
-  berserkerAndSatyr,
-  CASTER,
-  casts,
   declines,
   failsSave,
-  FIGHTER,
-  FIREBALL_AREA,
   hits,
   keepsListedOrder,
   misses,
   noting,
-  offeredCommands,
-  OGRE,
-  pikeBarbarianAndSatyr,
   protectsNobody,
-  reactionIsAvailable,
   reportsAsAsked,
   rollsSpellDamage,
   rollsTwos,
+} from "./damage-reaction-answers.test-support.ts";
+import {
+  berserkerAndCaster,
+  berserkerAndOgre,
+  berserkerAndSatyr,
+  pikeBarbarianAndSatyr,
+  tacticalMasterAndBerserker,
+  walksAwayFrom,
+} from "./damage-reaction-battle.test-support.ts";
+import {
+  type Answer,
+  BARBARIAN,
+  CASTER,
+  FIGHTER,
+  type Json,
+  OGRE,
   SATYR,
   SURFACES,
   Table,
-  tacticalMasterAndBerserker,
-  THUNDERWAVE_AREA,
-  walksAwayFrom,
-  type Answer,
-  type Json,
-} from "./damage-reaction-battle.test-support.ts";
+  casts,
+  offeredCommands,
+  reactionIsAvailable,
+} from "./damage-reaction-table.test-support.ts";
 
 const EndsReactionIfImpossibleSchema = Schema.Struct({
   attack: Schema.Struct({ endsReactionIfImpossible: Schema.Literal(true) }),

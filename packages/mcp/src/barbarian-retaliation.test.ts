@@ -3,36 +3,40 @@ import { describe, expect, it } from "vitest";
 import { bardLevelPathScenario } from "../../character-creation-runtime/src/bard-level-path-scenario.test-support.ts";
 import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
 import {
-  SURFACES,
-  BARBARIAN,
-  OGRE,
-  Table,
+  FIREBALL_AREA,
   attacksFrom,
-  reportsAsAsked,
   castsAt,
+  choosesHamstringBlow,
+  declines,
   failsSave,
   hits,
-  misses,
-  rollsTwos,
   hitsRecklessly,
-  usesBrutalStrike,
-  choosesHamstringBlow,
   keepsListedOrder,
-  rollsSpellDamage,
-  protectsNobody,
-  declines,
-  berserkerAndOgre,
+  misses,
   noting,
+  protectsNobody,
+  reportsAsAsked,
+  rollsSpellDamage,
+  rollsTwos,
+  usesBrutalStrike,
+} from "./damage-reaction-answers.test-support.ts";
+import {
+  berserkerAndCaster,
+  berserkerAndOgre,
+  hellishRebukeBattle,
+  walksAwayFrom,
+} from "./damage-reaction-battle.test-support.ts";
+import {
+  type Answer,
+  BARBARIAN,
+  type Json,
+  OGRE,
+  SURFACES,
+  Table,
+  WARLOCK,
   casts,
   offeredCommands,
-  WARLOCK,
-  FIREBALL_AREA,
-  hellishRebukeBattle,
-  berserkerAndCaster,
-  walksAwayFrom,
-  type Json,
-  type Answer,
-} from "./damage-reaction-battle.test-support.ts";
+} from "./damage-reaction-table.test-support.ts";
 
 // .references/srd-5.2.1/classes.md:365 (Retaliation): "When you take damage
 // from a creature that is within 5 feet of you, you can take a Reaction to make
