@@ -2,6 +2,17 @@
 
 ## 0.2.0 — unreleased
 
+- A Monk of level 6 or higher has Empowered Strikes: each Unarmed Strike deals
+  Force damage or its normal damage type. Discovery offers one act for each type
+  on the Attack action, the Martial Arts Bonus Action and Flurry of Blows, and
+  names the type: "Unarmed Strike (force)". Opportunity Attacks, Retaliation and
+  readied attacks have the same choice, made when the attack is declared or
+  readied (ASSUMPTIONS A165). A `monkFocusFlurryOfBlowsStrike` subject carries
+  `attackDamageType` when there is a choice, and is refused without it; a Monk
+  below level 6 has no choice and leaves it out. The Unarmed Strike in the
+  battle init can have `alternateDamageType: "force"`. The grant kind is
+  `grant_unarmed_strike_damage_type_choice`. Saved Monks need no change. A battle
+  saved before the update keeps the normal damage type until it ends.
 - The class spell lists of the Bard, Druid, Sorcerer and Warlock now have their
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure
