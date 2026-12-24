@@ -349,7 +349,10 @@ const TARGET = "unit-profile-spell-target";
 const BYSTANDER = "bystander";
 const HERO_HP = 100;
 
-function heroCasts(spellId: string, spellLevel: 3 | 4): BattleRuntimeSession {
+function heroCasts(
+  spellId: string,
+  spellLevel: 2 | 3 | 4,
+): BattleRuntimeSession {
   return spellBattle({
     preparedSpells: [spellRecord(spellId)],
     spellSlots: [{ spellLevel, count: 1 }],
@@ -522,6 +525,36 @@ describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
         expect(await table.hp(BYSTANDER)).toBe(HERO_HP);
       },
     );
+  });
+
+  // SRD 5.2.1 "Web"; ASSUMPTIONS.md A147.
+  it("Web asks a creature pushed into it on another creature's turn, and again as its own turn starts", async () => {
+    await Table.withBattle(surface, heroCasts("web", 2), async (table) => {
+      const saves = {
+        savingThrowOutcome: {
+          outcomes: [{ targetId: TARGET, succeeded: true, withoutRoll: true }],
+        },
+      };
+      await table.act("Web", {
+        spellAreaChoice: {
+          kind: "pointOriginCubeArea",
+          areaId: "web",
+          originAnchor: { kind: "tableSelectedPoint" },
+        },
+      });
+      await table.act(`${TARGET} Enters Web`, saves);
+      expect(await table.reports("Web", TARGET)).toEqual([]);
+      expect(await table.reports("Web", BYSTANDER)).toEqual([
+        `${BYSTANDER} Enters Web`,
+      ]);
+      await table.endTurn(CASTER);
+      expect(await table.reports("Web", TARGET)).toEqual([
+        `${TARGET} Enters Web`,
+        `${TARGET} Starts Its Turn in Web`,
+      ]);
+      await table.act(`${TARGET} Starts Its Turn in Web`, saves);
+      expect(await table.reports("Web", TARGET)).toEqual([]);
+    });
   });
 
   // SRD 5.2.1 "Wind Wall"; ASSUMPTIONS.md A155.
