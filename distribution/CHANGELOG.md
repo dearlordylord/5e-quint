@@ -2,9 +2,13 @@
 
 ## 0.2.0 — unreleased
 
-- A creature saves against Web at most once per turn. One that saved at the start
-  of its turn is no longer offered a save for entering the webs later that turn,
-  or the other way round. Sleet Storm already worked this way.
+- Breaking: a creature saves against Web at most once per turn. One that saved at
+  the start of its turn is no longer offered a save for entering the webs later
+  that turn, or the other way round. Sleet Storm already worked this way. A Web
+  effect lists the creatures that saved in `savedThisTurn`, which replaces
+  `entrySavedThisTurn` and `startTurnSavedThisTurn`. Saved battles and Play
+  Session continuations with an active Web fail to load and must be migrated by
+  hand, by putting the creatures of both old lists in the new one.
 
 - Conjure Animals works in battle. Its cast asks for a `spellAreaChoice` whose
   area is `unoccupiedSpaceOriginEmanation`, answered like Guardian of Faith's.
