@@ -450,11 +450,14 @@ function settleHeldItemFromBattle<History extends BattleSheetHistory>(input: {
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<CharacterSheet<History>, CharacterSheetBattleHandoffIssue> {
   const { sheet, combatant, state, unitLibrary } = input;
-  const source = validateCharacterBattleHeldItem({
-    origin: combatant.origin,
-    equipment: sheet.build.equipment,
-    unitLibrary,
-  });
+  const source = Result.flatMap(
+    validateCharacterBattleHeldItem({
+      origin: combatant.origin,
+      equipment: sheet.build.equipment,
+      unitLibrary,
+    }),
+    heldItemSettlement,
+  );
   if (Result.isFailure(source)) return Result.fail(source.failure);
   if (source.success === undefined) return Result.succeed(sheet);
   const { copy, disposition } = source.success;
@@ -562,23 +565,42 @@ function settleWornItemsFromBattle<History extends BattleSheetHistory>(input: {
 type HeldItemChargePool = NonNullable<
   CharacterBattleCreatureState["origin"]["heldItemChargePool"]
 >;
-/** An item that still owes its last-charge roll can't leave the battle. */
-type SettledChargeDisposition = Exclude<
-  HeldItemChargePool["disposition"],
-  { readonly kind: "lastChargeSpent" }
->;
-
-type HeldItemSettlement = {
+/** The sheet's copy of the item in hand, and what the battle has done to it. */
+type HeldItemInBattle = {
   readonly copy: Extract<
     CharacterBuildEquipment["owned"][number],
     { kind: "itemInstance" }
   >;
   readonly disposition:
-    | SettledChargeDisposition
+    | HeldItemChargePool["disposition"]
     | NonNullable<
         CharacterBattleCreatureState["origin"]["heldConsumable"]
       >["disposition"];
 };
+type HeldItemSettlement = {
+  readonly copy: HeldItemInBattle["copy"];
+  readonly disposition: Exclude<
+    HeldItemInBattle["disposition"],
+    { readonly kind: "lastChargeSpent" }
+  >;
+};
+
+/** An item that still owes its last-charge roll can't leave the battle. */
+function heldItemSettlement(
+  held: HeldItemInBattle | undefined,
+): Result.Result<
+  HeldItemSettlement | undefined,
+  CharacterSheetBattleHandoffIssue
+> {
+  if (held === undefined) return Result.succeed(undefined);
+  const { copy, disposition } = held;
+  return disposition.kind === "lastChargeSpent"
+    ? characterBattleHandoffValidationIssue(
+        "activeBattleLocalState",
+        "Battle handoff is blocked until the held item's last-charge destruction roll is made.",
+      )
+    : Result.succeed({ copy, disposition });
+}
 
 function heldItemCustodyMismatchMessage(
   disposition: HeldItemSettlement["disposition"],
@@ -622,7 +644,7 @@ function settledOwnedEquipment(
 
 function selectedOwnedCopy(
   equipment: CharacterBuildEquipment,
-  instanceId: HeldItemSettlement["copy"]["instanceId"],
+  instanceId: HeldItemInBattle["copy"]["instanceId"],
 ) {
   const copies = equipment.owned.filter(
     (item) => item.kind === "itemInstance" && item.instanceId === instanceId,
@@ -633,18 +655,17 @@ function selectedOwnedCopy(
     : undefined;
 }
 
-function owesLastChargeRoll({
-  heldItemChargePool,
-}: CharacterBattleCreatureState["origin"]): boolean {
-  return heldItemChargePool?.disposition.kind === "lastChargeSpent";
-}
-
+/**
+ * The item in hand must be the one its opening Sheet holds, in a state that the
+ * battle can have brought that copy to. The battle may still be going on, so
+ * the item may owe its last-charge roll; settling it is what waits for the roll.
+ */
 export function validateCharacterBattleHeldItem(input: {
   readonly origin: CharacterBattleCreatureState["origin"];
   readonly equipment: CharacterBuildEquipment;
   readonly unitLibrary: UnitCatalog;
 }): Result.Result<
-  HeldItemSettlement | undefined,
+  HeldItemInBattle | undefined,
   CharacterSheetBattleHandoffIssue
 > {
   const { origin, equipment, unitLibrary } = input;
@@ -666,11 +687,6 @@ export function validateCharacterBattleHeldItem(input: {
       origin.heldConsumable === undefined
       ? Result.succeed(undefined)
       : invalid();
-  if (owesLastChargeRoll(origin))
-    return characterBattleHandoffValidationIssue(
-      "activeBattleLocalState",
-      "Battle handoff is blocked until the held item's last-charge destruction roll is made.",
-    );
   const copy = selectedOwnedCopy(equipment, held.instanceId);
   if (copy === undefined) return invalid();
   const disposition = heldItemDispositionFromOpeningCopy(
@@ -684,15 +700,15 @@ export function validateCharacterBattleHeldItem(input: {
 }
 
 function heldItemDispositionFromOpeningCopy(
-  copy: HeldItemSettlement["copy"],
+  copy: HeldItemInBattle["copy"],
   origin: CharacterBattleCreatureState["origin"],
   unitLibrary: UnitCatalog,
-): HeldItemSettlement["disposition"] | undefined {
+): HeldItemInBattle["disposition"] | undefined {
   const { heldItemChargePool, heldConsumable } = origin;
   if (heldConsumable === undefined)
     return heldItemChargePool === undefined
       ? undefined
-      : settledChargeDisposition(copy, heldItemChargePool, unitLibrary);
+      : chargeDispositionOfCopy(copy, heldItemChargePool, unitLibrary);
   if (heldItemChargePool !== undefined) return undefined;
   const { disposition, ...binding } = heldConsumable;
   const admitted = ownedConsumableForBattle(copy, unitLibrary);
@@ -704,7 +720,7 @@ function heldItemDispositionFromOpeningCopy(
 }
 
 function ownedConsumableForBattle(
-  { definitionId, damageType }: HeldItemSettlement["copy"],
+  { definitionId, damageType }: HeldItemInBattle["copy"],
   unitLibrary: UnitCatalog,
 ) {
   return unitLibrary.getUnit(definitionId).pipe(
@@ -720,12 +736,12 @@ function ownedConsumableForBattle(
   );
 }
 
-/** How the pool settles, or undefined if this copy can't have become it. */
-function settledChargeDisposition(
-  copy: HeldItemSettlement["copy"],
+/** What became of the pool, or undefined if this copy can't have become it. */
+function chargeDispositionOfCopy(
+  copy: HeldItemInBattle["copy"],
   pool: HeldItemChargePool,
   unitLibrary: UnitCatalog,
-): SettledChargeDisposition | undefined {
+): HeldItemChargePool["disposition"] | undefined {
   const admitted = Option.getOrUndefined(
     Option.map(
       unitLibrary.getUnit(copy.definitionId),
@@ -743,8 +759,7 @@ function settledChargeDisposition(
     admitted === undefined ||
     copy.definitionId !== pool.definitionId ||
     copy.remaining > admitted.mechanics.pool.cap.uses ||
-    canonicalStructuralKey(admitted) !== canonicalStructuralKey(boundPool) ||
-    disposition.kind === "lastChargeSpent"
+    canonicalStructuralKey(admitted) !== canonicalStructuralKey(boundPool)
   )
     return undefined;
   return chargeDispositionIsReachable(admitted.mechanics, disposition, copy)
@@ -755,8 +770,8 @@ function settledChargeDisposition(
 /** Whether spending this copy's charges can have left it like this. */
 function chargeDispositionIsReachable(
   mechanics: HeldItemChargePool["mechanics"],
-  disposition: SettledChargeDisposition,
-  copy: HeldItemSettlement["copy"],
+  disposition: HeldItemChargePool["disposition"],
+  copy: HeldItemInBattle["copy"],
 ): boolean {
   if (disposition.kind === "live")
     return disposition.remaining <= copy.remaining;

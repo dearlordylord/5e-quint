@@ -102,11 +102,11 @@ const sessionWith = (...others: readonly SessionSeed[]) =>
 const monsterAfter = (slug: string, id = goblinId) => monster(slug, id, 5);
 
 /** A fighter with a mastered Warhammer, whose hit can push. */
-const pushMaster = () =>
+const pushMaster = (initiative = 5) =>
   characterSeed({
     combatantId: goblinId,
     displayName: "Push Master",
-    initiative: 5,
+    initiative,
     characterUnitRefs: [admittedWeaponMasteryUnitRef("mastery_push")],
     weaponMasteries: [{ weaponUnitId: unitId("weapon_warhammer") }],
     selectedLoadout: {
@@ -276,7 +276,7 @@ function table(start: BattleRuntimeSession) {
       }),
     });
   };
-  /** Answers what the Reaction attack asks until it is over. */
+  /** Answers what the attack asks until it is over. */
   const hit = (
     started: BattleRuntimeTransactionResult,
     facts: readonly TargetFact[] = [],
@@ -287,8 +287,8 @@ function table(start: BattleRuntimeSession) {
       const { frontier } = result.resolution.envelope;
       if (
         frontier.kind !== "holes" ||
-        frontier.replaySubject.tag !== "runtimeCommand" ||
-        !("reactorId" in frontier.replaySubject)
+        (frontier.replaySubject.tag !== "action" &&
+          !("reactorId" in frontier.replaySubject))
       )
         return result;
       const [hole] = frontier.holes;
@@ -930,6 +930,239 @@ describe("Claws whose hit a Reaction could answer", () => {
   ] as const)("grant %s", (_case, hp, answersHit, total, bites) => {
     expect(granted(hp, answersHit, total)).toEqual(
       Array.from({ length: bites }, () => "statBlockHitGrantedAttack"),
+    );
+  });
+});
+
+describe("a wrong fact about a push or a straight move is refused with the target", () => {
+  type Attacker = {
+    readonly seed: (initiative: number) => SessionSeed;
+    readonly attack: (state: BattleState) => AttackSelection;
+  };
+  type Host = ReturnType<typeof table>;
+  /** Answers the attack's target question with these facts beside its distance. */
+  type StatesTarget = (
+    facts: readonly TargetFact[],
+  ) => BattleRuntimeTransactionResult;
+
+  const pushedTo = (feet: number) => ({
+    kind: "pushed" as const,
+    distanceFeet: movementFeet(feet),
+    destinationId: battleTablePositionId("pushed-to"),
+    provokesOpportunityAttacks: false as const,
+  });
+  const names = { attackerId: goblinId, targetId: fighterId };
+  const otherTarget = { ...names, targetId: goblinId };
+  const otherAttacker = { ...names, attackerId: fighterId };
+  const by = (slug: string, attackName: string): Attacker => ({
+    seed: (initiative) => monster(slug, goblinId, initiative),
+    attack: (state) => monsterAttack(state, attackName),
+  });
+
+  const hooves = (
+    disposition: Extract<
+      TargetFact,
+      { readonly kind: "attackForcedMovement" }
+    >["disposition"],
+    ids = names,
+  ): TargetFact => ({ kind: "attackForcedMovement", ...ids, disposition });
+  const ram = (movedFeet: number, ids = names): TargetFact => ({
+    kind: "attackerMovedStraightTowardTarget",
+    ...ids,
+    movedFeet: movementFeet(movedFeet),
+  });
+  const byPushMaster: Attacker = {
+    seed: pushMaster,
+    attack: (state) =>
+      attackExecutionSelectionForSubjectForTest(
+        characterAttackSubjectForTest(state, goblinId, "Warhammer"),
+      ),
+  };
+  const mastery =
+    (feet: number, ids = names) =>
+    (attack: AttackSelection): TargetFact => {
+      if (attack.attackAbility === undefined)
+        throw new Error("Expected a weapon attack.");
+      return {
+        kind: "weaponMasteryPushDisposition",
+        ...ids,
+        ...attack,
+        disposition: pushedTo(feet),
+      };
+    };
+  const PUSHED = [{ targetId: fighterId, disposition: pushedTo(10) }];
+
+  const answersTarget =
+    (host: Host, asked: BattleRuntimeTransactionResult): StatesTarget =>
+    (facts) =>
+      host.answer(
+        asked,
+        attackTargetFill(
+          transactionHoleForTest(asked, "targetChoice"),
+          goblinId,
+          fighterId,
+          undefined,
+          facts,
+        ),
+      );
+  const routes = [
+    {
+      route: "on its own turn",
+      initiative: 20,
+      starts: (host: Host, attack: AttackSelection) =>
+        answersTarget(
+          host,
+          host.settle({
+            kind: "ordinarySubject",
+            subject: {
+              tag: "action",
+              actorId: goblinId,
+              action: "attack",
+              ...attack,
+            },
+            fills: [],
+          }),
+        ),
+    },
+    {
+      route: "as an Opportunity Attack",
+      initiative: 5,
+      starts: (host: Host, attack: AttackSelection): StatesTarget => {
+        const offered = host.walkAway([[goblinId, attack]]);
+        return (facts) =>
+          host.takeOpportunity(offered, [
+            {
+              kind: "targetSpatialFacts",
+              holeId: ATTACK_TARGET_HOLE_ID,
+              spatialFacts: [
+                attackTargetDistanceSpatialFact(
+                  goblinId,
+                  fighterId,
+                  attack,
+                  movementFeet(5),
+                ),
+                ...facts,
+              ],
+            },
+          ]);
+      },
+    },
+    {
+      route: "as a readied attack",
+      initiative: 5,
+      starts: (host: Host, attack: AttackSelection) =>
+        answersTarget(host, host.releaseReadied(attack.procedureRef)),
+    },
+  ] as const;
+
+  /** The attack up to its target question, by one of the three routes. */
+  const startedBy = (
+    { seed, attack }: Attacker,
+    { initiative, starts }: (typeof routes)[number],
+  ) => {
+    const session = sessionWith(seed(initiative));
+    const selection = attack(session.state);
+    const host = table(
+      battleRuntimeSessionWithState(session, {
+        ...session.state,
+        readiedResponses: new Map(session.state.readiedResponses).set(
+          goblinId,
+          {
+            trigger: readyTriggerDescriptionForTest("the fighter moves"),
+            response: { kind: "attack", selection },
+            expiresAt: { kind: "startOfTurn", combatantId: goblinId },
+          },
+        ),
+      }),
+    );
+    return { session, host, selection, states: starts(host, selection) };
+  };
+
+  describe.each(routes)("$route", (route) => {
+    test.each([
+      {
+        what: "a Satyr's push",
+        attacker: by("satyr", "Hooves"),
+        right: () => hooves(pushedTo(10)),
+        wrong: [
+          [() => hooves(pushedTo(15)), "moves its target at most 10 feet"],
+          [
+            () => hooves({ ...pushedTo(10), kind: "pulled" }),
+            "target can only be pushed",
+          ],
+          [
+            () => hooves(pushedTo(10), otherTarget),
+            "must name the attack's attacker and target",
+          ],
+          [
+            () => hooves(pushedTo(10), otherAttacker),
+            "must name the attack's attacker and target",
+          ],
+        ],
+        shovePushes: PUSHED,
+        prone: false,
+      },
+      {
+        what: "the Push mastery property",
+        attacker: byPushMaster,
+        right: mastery(10),
+        wrong: [
+          [mastery(15), "distance must be from 0 to 10 feet"],
+          [
+            mastery(10, otherTarget),
+            "must name the attack, its attacker and its target",
+          ],
+          [
+            mastery(10, otherAttacker),
+            "must name the attack, its attacker and its target",
+          ],
+        ],
+        shovePushes: PUSHED,
+        prone: false,
+      },
+      {
+        what: "an Elk's straight move",
+        attacker: by("elk", "Ram"),
+        right: () => ram(20),
+        wrong: [
+          [
+            () => ram(20, otherTarget),
+            "must name the attack's attacker and target",
+          ],
+          [
+            () => ram(20, otherAttacker),
+            "must name the attack's attacker and target",
+          ],
+        ],
+        shovePushes: undefined,
+        prone: true,
+      },
+    ] as const)(
+      "$what: only the right fact is taken, at once or after wrong ones",
+      ({ attacker, right, wrong, shovePushes, prone }) => {
+        const outcome = (corrects: boolean) => {
+          const { session, host, selection, states } = startedBy(
+            attacker,
+            route,
+          );
+          if (corrects) {
+            for (const [fact, message] of wrong) {
+              expect(() => states([fact(selection)])).toThrow(message);
+            }
+          }
+          const done = host.hit(states([right(selection)]));
+          return {
+            shovePushes: settledOutcome(done).shovePushes,
+            prone: combatantHasCondition(host.state(), "prone"),
+            damage: hpLost(session.state, host.state()),
+          };
+        };
+        const atOnce = outcome(false);
+
+        expect(atOnce).toMatchObject({ shovePushes, prone });
+        expect(atOnce.damage).toBeGreaterThan(0);
+        expect(outcome(true)).toEqual(atOnce);
+      },
     );
   });
 });

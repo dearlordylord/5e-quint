@@ -87,9 +87,6 @@ export function attackHitRiders<
     attack,
     target,
   });
-  if (moved.tag === "invalid") {
-    return invalidHit(input.invalidState, moved.message);
-  }
   const state = applyStatBlockAttackHitConditionRiders({
     state: moved.state,
     attackerId,
@@ -97,8 +94,9 @@ export function attackHitRiders<
     attack,
   });
   return {
-    ...moved,
+    tag: "ok",
     attack: settledAttack,
+    shovePushes: moved.shovePushes,
     state: battleWithStatBlockAttackAttachment({
       state: battleWithStatBlockAttackBurning({
         state: battleWithStatBlockAttackNextAttackRollRider({

@@ -33,6 +33,7 @@ import {
   resolveBattleInterrupt,
   savingThrowOutcomeFill,
   resolveBattleSubject,
+  snapshotBattle,
   startBattleRight,
   statBlockCreatureInit,
   testGrazeWeaponAttack,
@@ -783,9 +784,11 @@ describe("reaction attack Weapon Mastery uses", () => {
   });
 
   // RAW rules-glossary.md, "Grappling": the condition ends "if the grappler has
-  // the Incapacitated condition". The session keeps a Reaction's state while it
-  // waits for a roll, so the grapple has to be gone from that state too.
-  test("a readied attack's Stunning Strike ends the target's grapple before the damage roll", () => {
+  // the Incapacitated condition". The session keeps the battle a Reaction waits
+  // on, and the next answer replays the attack from it. So that battle is the one
+  // before the attack, as on the Monk's own turn, and the strike shows with its
+  // damage.
+  test("a readied attack's Stunning Strike ends the target's grapple with its damage", () => {
     const { started, subject, facts } = beginReaction(
       "releaseReadiedAttack",
       () => ({
@@ -819,20 +822,45 @@ describe("reaction attack Weapon Mastery uses", () => {
       ),
     ];
     const save = requireHole(resolve(used), "savingThrowOutcome");
-    const grapplesAtDamageRoll = (succeeded: boolean) => {
-      const result = resolve([
+    const shown = (state: BattleState) => ({
+      grapples: state.grapples,
+      stunned: snapshotBattle(state)
+        .combatants.find(({ combatantId }) => combatantId === goblinId)
+        ?.conditions.includes("stunned"),
+      focus: resourceUsesRemaining(state),
+      hp: Number(state.combatants.get(goblinId)?.hp),
+    });
+    const beforeAttack = shown(started.state);
+    const strike = (succeeded: boolean) => {
+      const saved = [
         ...used,
         savingThrowOutcomeFill(save, [
           { targetId: goblinId, succeeded, withoutRoll: true as const },
         ]),
-      ]);
-      requireHole(result, "rolledDice");
-      if (result.tag !== "needsHoles") throw new Error("Expected holes.");
-      return result.state.grapples;
+      ];
+      const waiting = resolve(saved);
+      const damage = requireHole(waiting, "rolledDice");
+      if (waiting.tag !== "needsHoles") throw new Error("Expected holes.");
+      expect(shown(waiting.state)).toEqual(beforeAttack);
+      return shown(
+        requireResolved(
+          resolveBattleSubject({
+            state: waiting.state,
+            subject,
+            fills: [...saved, damageRollFill(damage, 4)],
+          }),
+        ).state,
+      );
     };
 
-    expect(grapplesAtDamageRoll(false)).toEqual([]);
-    expect(grapplesAtDamageRoll(true)).toEqual(started.state.grapples);
+    const struck = { focus: [1], hp: beforeAttack.hp - (4 + 3) };
+    expect(beforeAttack).toMatchObject({ stunned: false, focus: [2] });
+    expect(strike(false)).toEqual({ ...struck, grapples: [], stunned: true });
+    expect(strike(true)).toEqual({
+      ...struck,
+      grapples: started.state.grapples,
+      stunned: false,
+    });
   });
 
   test("an Opportunity Attack offers no Stunning Strike once the Monk used it this turn", () => {

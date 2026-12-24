@@ -1178,6 +1178,7 @@ const HUMANOID_PARALYSIS_TARGET_CREATURE_TYPES = [
 ] as const satisfies readonly [CreatureType, ...CreatureType[]];
 const CREATURE_PARALYSIS_BASE_SPELL_LEVEL = 5;
 const CREATURE_PARALYSIS_RANGE_FEET = 90;
+const CREATURE_TYPE_CHARM_SPELL_LEVEL = 1;
 const ANY_CREATURE_CHARM_SPELL_LEVEL = 4;
 const BEAST_DOMINATION_SPELL_LEVEL = 4;
 const BEAST_DOMINATION_RANGE_FEET = 60;
@@ -1482,17 +1483,11 @@ export function saveGatedConditionMechanicsFacts(
   if (spell.mechanics.family !== "activation") {
     return { tag: "notRepresented" };
   }
-  const phase = spell.mechanics.phases[0];
-  if (phase?.kind !== "save_gate") {
-    return { tag: "notRepresented" };
-  }
-  if (!isSaveGatedConditionOnlyShape(phase)) {
-    return { tag: "notRepresented" };
-  }
   const activationSpell: ActivationSpellMechanicsSource = {
     mechanics: spell.mechanics,
   };
-  if (isAnotherSingleTargetCharm(activationSpell, phase)) {
+  const phase = saveGatedConditionRootPhase(activationSpell);
+  if (phase === null || isAnotherSingleTargetCharm(activationSpell, phase)) {
     return { tag: "notRepresented" };
   }
   const parsed = saveGatedConditionMechanicsFailures(activationSpell, phase);
@@ -1587,6 +1582,22 @@ function saveGatedConditionRepeatSaveFromFacts(
   return save;
 }
 
+/** The spell's save gate, if a condition is the main thing it does. */
+function saveGatedConditionRootPhase({
+  mechanics,
+}: ActivationSpellMechanicsSource): SaveGatedConditionRootPhase | null {
+  const phase = mechanics.phases[0];
+  if (
+    phase?.kind !== "save_gate" ||
+    isSaveGatedDamageRootShape(phase) ||
+    isSaveGatedConditionSiblingShape(phase) ||
+    !isSaveGatedConditionRootShape(phase)
+  ) {
+    return null;
+  }
+  return phase;
+}
+
 function isSaveGatedConditionRootShape(
   phase: SaveGatePhase,
 ): phase is SaveGatedConditionRootPhase {
@@ -1623,16 +1634,6 @@ function isSensoryConditionChoiceRoot(
       condition.from,
       SENSORY_CONDITION_CHOICE_FAILED_SAVE_CONDITIONS,
     )
-  );
-}
-
-function isSaveGatedConditionOnlyShape(
-  phase: SaveGatePhase,
-): phase is SaveGatedConditionRootPhase {
-  return (
-    !isSaveGatedDamageRootShape(phase) &&
-    !isSaveGatedConditionSiblingShape(phase) &&
-    isSaveGatedConditionRootShape(phase)
   );
 }
 
@@ -2274,10 +2275,17 @@ function saveGatedConditionVariantFromCondition(
     : "charm";
 }
 
+/** The levels of the charms that run: Charm Person, Charm Monster and their kin. */
+const RUNNING_CHARM_SPELL_LEVELS: readonly number[] = [
+  CREATURE_TYPE_CHARM_SPELL_LEVEL,
+  ANY_CREATURE_CHARM_SPELL_LEVEL,
+  BEAST_DOMINATION_SPELL_LEVEL,
+];
+
 /**
  * Dominate Beast is the one charm on a single chosen creature that runs. A
- * charm that differs from it in both level and creature type is another spell,
- * such as Dominate Person, Geas or Suggestion, not a malformed Dominate Beast.
+ * charm on another creature type, at a level no charm that runs has, is another
+ * spell, such as Dominate Person, Geas or Suggestion, not a malformed one.
  */
 function isAnotherSingleTargetCharm(
   spell: ActivationSpellMechanicsSource,
@@ -2285,7 +2293,7 @@ function isAnotherSingleTargetCharm(
 ): boolean {
   return (
     saveGatedConditionVariant(spell, phase) === "domination" &&
-    spell.mechanics.level !== BEAST_DOMINATION_SPELL_LEVEL &&
+    !RUNNING_CHARM_SPELL_LEVELS.includes(spell.mechanics.level) &&
     !isSingleCreatureTypeFilter(phaseTargetTypeFilter(phase), "beast")
   );
 }
@@ -2505,7 +2513,10 @@ function charmVariantFacts(
       ? (targetCreatureType ?? null)
       : "humanoid";
   return {
-    level: creatureType === null ? ANY_CREATURE_CHARM_SPELL_LEVEL : 1,
+    level:
+      creatureType === null
+        ? ANY_CREATURE_CHARM_SPELL_LEVEL
+        : CREATURE_TYPE_CHARM_SPELL_LEVEL,
     rangeFeet: 30,
     ability: "wis",
     duration: {
@@ -5494,17 +5505,25 @@ function representedSaveGatedDamage(
   const phase = spell.mechanics.phases[0];
   if (phase?.kind !== "save_gate") return null;
   if (!isSaveGatedDamageRootShape(phase)) return null;
-  // A minute of casting, like Contact Other Plane's, is no malformed action.
-  const { castingTime } = spell.mechanics;
-  if (castingTime.kind === "minutes" || castingTime.kind === "hours") {
-    return null;
-  }
+  if (isLongCastingWithFixedDc(spell, phase)) return null;
   return {
     phase,
     phaseCount: spell.mechanics.phases.length,
     secondPhase: spell.mechanics.phases[1],
     isTriggeredReaction: spell.mechanics.family === "triggered_reaction",
   };
+}
+
+/** Contact Other Plane, which no procedure runs, and no malformed Fireball. */
+function isLongCastingWithFixedDc(
+  spell: SpellMechanicsSource,
+  phase: SaveGatePhase,
+): boolean {
+  const castingTime = topLevelSpellCastingTime(spell.mechanics);
+  return (
+    phase.dc.kind === "fixed" &&
+    (castingTime?.kind === "minutes" || castingTime?.kind === "hours")
+  );
 }
 
 function saveGatedDamageRangeFeet(

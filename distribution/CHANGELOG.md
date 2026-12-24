@@ -2,6 +2,9 @@
 
 ## 0.2.0 — unreleased
 
+- While a battle with a spellcasting monster waits for an answer, `end_turn`,
+  `end_battle` and `list_characters` give their ordinary answers again, no
+  longer "MCP operation output projection failed."
 - The class spell lists of the Bard, Druid, Sorcerer and Warlock now have their
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure
@@ -45,9 +48,18 @@
   questions about it name no source: `woundHitPointLoss`, a `spellTurnStartDamage`
   whose `trigger` is `burning`, and the wand's `conditionEndTurnSave`, which has
   the `effectRef` instead. Every other effect still ends with its source.
+- Fixed: a push, a pull or a straight move that the attack can't make is refused
+  with the target, where it can be corrected. A wrong distance used to be
+  accepted there and then refused every roll that hit, and a straight move
+  toward another creature was dropped without a word. The same holds for the
+  Push mastery property.
 - Fixed: a battle no longer becomes impossible to load when the target of the
   Allosaurus's granted Bite leaves it, or when a wound or a spell's restraint
   ends while a creature holds a readied action against it.
+- Fixed: a battle goes on when Haste runs out on the creature that acts first in
+  Initiative. The turn kept the additional action of the spell that had ended,
+  and `end_turn` failed. A Slow that ran out there still kept that turn to either
+  an action or a Bonus Action.
 - Fixed: the action that Action Surge gives can stanch a wound, extinguish a
   fire, detach a monster or shake a creature awake.
 - Fixed: a creature that was dead at the end of the turn on which it had to
@@ -297,6 +309,9 @@
 - A Reaction attack that asks for a damage roll or another answer after its attack
   roll keeps that roll. An answer used to be refused when the hit had already
   changed how the target is attacked, as when it knocked the target Prone.
+- After a Reaction to an attack's hit, the attack's next question comes with the
+  battle as it was before the hit. What the hit does, such as the Prone
+  condition, shows once the attack is over, and happens once.
 
 - Stat Block attacks that deal a second printed amount in one circumstance run
   ("5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is

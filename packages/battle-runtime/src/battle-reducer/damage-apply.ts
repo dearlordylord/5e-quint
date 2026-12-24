@@ -945,6 +945,18 @@ export function fillsMatchingHoleIds<
   return fills.filter((fill) => holeIds.has(fill.holeId));
 }
 
+/** The damaged creature's own answer among those one damage asks for. */
+export function concentrationSavingThrowFillForDamagedTarget(
+  fills: readonly ConcentrationSavingThrowFill[],
+  holes: readonly BattleConcentrationSavingThrowHole[],
+  targetId: CombatantId,
+): ConcentrationSavingThrowFill | undefined {
+  return fills.find((fill) => {
+    const hole = holes.find((candidate) => candidate.holeId === fill.holeId);
+    return hole?.combatantId === targetId;
+  });
+}
+
 export function damageLifecycleConcentrationSavingThrowFillCheck(input: {
   readonly state: BattleState;
   readonly target: BattleCreatureState;
@@ -992,14 +1004,37 @@ export function linkedDefenseResistanceDamageShareConcentrationSavingThrowHoles(
   }
   return creaturesTakingTheSameDamage(input.state, input.target).flatMap(
     (sharer) => {
-      const hole = concentrationSavingThrowHole(
-        input.state,
-        sharer,
-        input.damageAmount,
-      );
+      const hole = sharedDamageConcentrationSavingThrowHole(input, sharer);
       return hole === null ? [] : [hole];
     },
   );
+}
+
+/**
+ * The save of a creature that takes the same damage as the target. The hole
+ * names the target too: an area can also deal the creature damage of its own,
+ * which asks for another save.
+ */
+function sharedDamageConcentrationSavingThrowHole(
+  input: {
+    readonly state: BattleState;
+    readonly target: BattleCreatureState;
+    readonly damageAmount: number;
+  },
+  sharer: BattleCreatureState,
+): BattleConcentrationSavingThrowHole | null {
+  const hole = concentrationSavingThrowHole(
+    input.state,
+    sharer,
+    input.damageAmount,
+  );
+  if (hole === null) return null;
+  const key = `${hole.holeId}:shared-with:${input.target.combatantId}`;
+  return {
+    ...hole,
+    holeId: holeId(key),
+    holeInstanceKey: holeInstanceKey(key),
+  };
 }
 
 export function damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck(input: {
@@ -1114,10 +1149,9 @@ function applyLinkedDefenseResistanceDamageShareDamageShare(input: {
       if (sharer === undefined) {
         return state;
       }
-      const concentrationSave = concentrationSavingThrowHole(
-        input.state,
+      const concentrationSave = sharedDamageConcentrationSavingThrowHole(
+        input,
         sharer,
-        input.damageAmount,
       );
       const concentrationSavingThrow =
         concentrationSave === null

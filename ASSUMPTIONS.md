@@ -36,6 +36,11 @@ conversions count whole rounds without prorating a round based on initiative
 position. A battle summary must not multiply the highest round reached by six:
 that round can be incomplete, and the SRD's six seconds is approximate.
 
+An effect that lasts some rounds ends with the last of them. On the first turn
+of the next round only what the effect does as a turn starts still happens; that
+turn has neither the additional action of a Haste that has ended nor the limits
+of a Slow that has.
+
 **Rules basis / gap:** `.references/srd-5.2.1/playing-the-game.md`, "Combat"
 says that a round represents about 6 seconds and that each participant takes a
 turn during it. The SRD does not define partial-round elapsed-time accounting

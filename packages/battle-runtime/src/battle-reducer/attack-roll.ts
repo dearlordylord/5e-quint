@@ -24,6 +24,10 @@ import type { AdmittedSpellObjectTargetFact } from "./spells-targeting.ts";
 import type { FollowUpAttackProcedure } from "./triggered-use-stage.ts";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import { ammunitionForAttackIsReady } from "../battle-ammunition.ts";
+import {
+  attackMovementFactIssue,
+  weaponMasteryPushDistanceIssue,
+} from "./attack-forced-movement-fact.ts";
 import { attackFiresLoadingWeapon } from "./loading-weapon.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
@@ -860,14 +864,9 @@ export function applyWeaponMasteryPushOnHit(input: {
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    Number(pushDisposition.distanceFeet) < 0 ||
-    Number(pushDisposition.distanceFeet) > 10
-  ) {
-    return {
-      tag: "invalid",
-      message: "Weapon Mastery Push distance must be from 0 to 10 feet.",
-    };
+  const distanceIssue = weaponMasteryPushDistanceIssue(pushDisposition);
+  if (distanceIssue !== null) {
+    return { tag: "invalid", message: distanceIssue };
   }
   /* v8 ignore stop -- @preserve */
   return {
@@ -1357,7 +1356,15 @@ export function huntersPreyHordeBreakerTargetAdmission(input: {
     input.attack,
     input.targetSpatialFacts,
   );
-  return admission === null ? null : { ...admission, target: secondTarget };
+  return admission === null ||
+    attackMovementFactIssue(
+      input.attackerId,
+      secondTarget.combatantId,
+      input.attack,
+      input.targetSpatialFacts,
+    ) !== null
+    ? null
+    : { ...admission, target: secondTarget };
 }
 
 export function huntersPreyHordeBreakerTargetIsLegal(

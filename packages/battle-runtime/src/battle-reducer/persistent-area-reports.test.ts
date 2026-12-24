@@ -186,8 +186,8 @@ function expectOffersWhatResolves(session: BattleRuntimeSession): void {
     right: { readonly subject: AreaReport },
   ) =>
     JSON.stringify(left.subject).localeCompare(JSON.stringify(right.subject));
-  expect(offeredReports(session).toSorted(byReport)).toEqual(
-    open.toSorted(byReport),
+  expect([...offeredReports(session)].sort(byReport)).toEqual(
+    [...open].sort(byReport),
   );
 }
 

@@ -22,10 +22,12 @@ import type { CombatantId } from "../identity.ts";
 import {
   damageDispositionFillFor,
   damageDispositionFillsValidation,
+  damageDispositionForTarget,
   zeroHitPointReplacementDispositionHole,
 } from "./attack-damage-apply.ts";
 import {
   creaturesTakingTheSameDamage,
+  type BattleHitPointDamageApplication,
   type SharedDamageDispositions,
 } from "./damage-apply.ts";
 
@@ -103,6 +105,50 @@ export function sharedDamageDispositions(
       return fill === undefined ? [] : [[hole.targetId, fill.value] as const];
     }),
   );
+}
+
+/**
+ * What one damage asks about a drop to 0 Hit Points: its target's question and
+ * that of each creature sharing it, with the answers given so far. An area asks
+ * this for each creature in turn, on the state the damage before it left: a
+ * creature's own damage and what it shares can drop it to 0 only together.
+ */
+export function damageDispositionQuestions(
+  input: SharedDamage & {
+    readonly damageSourceId: CombatantId;
+    readonly fills: readonly DispositionFill[];
+  },
+): {
+  readonly holes: readonly BattleAttackDamageDispositionHole[];
+  readonly missing: readonly BattleAttackDamageDispositionHole[];
+  readonly answers: Pick<
+    BattleHitPointDamageApplication,
+    "damageDisposition" | "sharedDamageDispositions"
+  >;
+} {
+  const { state, target, damageAmount, damageSourceId, fills } = input;
+  const targetHole = zeroHitPointReplacementDispositionHole({
+    state,
+    target,
+    damageAmount,
+    damageSourceId,
+  });
+  const targetHoles = targetHole === null ? [] : [targetHole];
+  const holes = [...targetHoles, ...sharedDamageDispositionHoles(input)];
+  return {
+    holes,
+    missing: holes.filter(
+      (hole) => damageDispositionFillFor(fills, hole) === undefined,
+    ),
+    answers: {
+      damageDisposition: damageDispositionForTarget(
+        targetHoles,
+        fills,
+        target.combatantId,
+      ),
+      sharedDamageDispositions: sharedDamageDispositions(input),
+    },
+  };
 }
 
 /** Asks each creature sharing the damage its question, or reads the answers. */

@@ -484,30 +484,10 @@ function intrinsicActPresentationText(
     );
     if (presentation !== undefined) return presentation;
   }
-  if (
-    subject.tag === "runtimeCommand" &&
-    (subject.command === "persistentAreaSaveDamageSave" ||
-      subject.command === "persistentAreaSaveCompositeSave" ||
-      subject.command === "persistentAreaSaveConditionEscapeSave")
-  ) {
-    return areaReportPresentationText(state, context, subject);
-  }
   if (subject.tag === "runtimeCommand") {
-    const spellCommandPresentation = runtimeSpellCommandPresentationText(
+    const presentation = runtimeCommandPresentationText(
       state,
       context,
-      subject,
-    );
-    if (spellCommandPresentation !== undefined) {
-      return spellCommandPresentation;
-    }
-  }
-  if (
-    subject.tag === "runtimeCommand" &&
-    subject.command === "fixedCostMovementReplacement"
-  ) {
-    const presentation = fixedCostMovementReplacementPresentationText(
-      state,
       subject,
     );
     if (presentation !== undefined) return presentation;
@@ -520,6 +500,24 @@ function intrinsicActPresentationText(
   if (statBlockText !== undefined) return statBlockText;
   const label = intrinsicActPresentationLabel(subject);
   return { label, summary: `Use ${label}.` };
+}
+
+/** The words of a command that a spell stands behind, if any. */
+function runtimeCommandPresentationText(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: RuntimeCommandSubject,
+): { readonly label: string; readonly summary: string } | undefined {
+  if (
+    subject.command === "persistentAreaSaveDamageSave" ||
+    subject.command === "persistentAreaSaveCompositeSave" ||
+    subject.command === "persistentAreaSaveConditionEscapeSave"
+  ) {
+    return areaReportPresentationText(state, context, subject);
+  }
+  return subject.command === "fixedCostMovementReplacement"
+    ? fixedCostMovementReplacementPresentationText(state, subject)
+    : runtimeSpellCommandPresentationText(state, context, subject);
 }
 
 function statBlockProcedurePresentationText(
@@ -671,6 +669,12 @@ type AreaReportSubject = Extract<
   }
 >;
 
+function areaReportMoment(subject: AreaReportSubject) {
+  return "trigger" in subject
+    ? subject.trigger
+    : subject.areaMembershipTrigger.kind;
+}
+
 /**
  * The text of a report about a standing area. Some hosts see nothing of an act
  * but its text, so it names the creature and says when the report applies.
@@ -707,9 +711,7 @@ function areaReportPresentationText(
     summary: `Report that ${creature} started this turn in ${area}.`,
   };
   const onlyEnemies = "Only an enemy of its caster is affected.";
-  return Match.value(
-    "trigger" in subject ? subject.trigger : subject.areaMembershipTrigger.kind,
-  ).pipe(
+  return Match.value(areaReportMoment(subject)).pipe(
     Match.when("appearsInArea", () => ({
       label: `${spell} Appears on ${creature}`,
       summary: `Report that ${creature} was in ${area} when it appeared this turn.`,

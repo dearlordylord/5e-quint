@@ -1194,28 +1194,36 @@ function parsePersistentAreaSaveDamageProcedure(
   if (alreadyAffectedIssue !== null) {
     return refusedReport(`${name} ${alreadyAffectedIssue}`);
   }
+  return persistentAreaProcedureAfterOverlap(candidate, sightIssue);
+}
+
+/** The report as it stands beside other castings of the spell over the creature. */
+function persistentAreaProcedureAfterOverlap(
+  procedure: ParsedPersistentAreaSaveDamageProcedure,
+  sightIssue: PersistentAreaReportFactsMissing | null,
+): PersistentAreaProcedureParseResult {
   const overlap = sameSpellAreaOverlap({
-    state: candidate.resolution.state,
-    effectRef: candidate.locatedEffect.effect.effectRef,
-    saverId: candidate.resolution.subject.actorId,
-    membership: candidate.resolution.subject.sameSpellAreaMembership,
+    state: procedure.resolution.state,
+    effectRef: procedure.locatedEffect.effect.effectRef,
+    saverId: procedure.resolution.subject.actorId,
+    membership: procedure.resolution.subject.sameSpellAreaMembership,
     ...optionalProperty(
       "withoutSaveTrigger",
-      persistentAreaDamageWithoutSaveTrigger(candidate),
+      persistentAreaDamageWithoutSaveTrigger(procedure),
     ),
     ...optionalProperty(
       "battleObserverSenses",
-      candidate.resolution.battleObserverSenses,
+      procedure.resolution.battleObserverSenses,
     ),
   });
   if (overlap.tag === "setAside") return refusedReport(overlap.message);
   const factsMissing =
     sightIssue ?? (overlap.tag === "factsMissing" ? overlap : null);
   return factsMissing === null
-    ? { tag: "parsed", procedure: candidate }
+    ? { tag: "parsed", procedure }
     : {
         tag: "tableFactsMissing",
-        procedure: candidate,
+        procedure,
         message: factsMissing.message,
       };
 }
@@ -3238,7 +3246,7 @@ function persistentAreaConcentrationSavingThrowHole(
   const sourceTurn = persistentAreaSourceTurnTranslationReplaySourceTurn(
     context.replayPlan,
   );
-  const key = `battle:translatingPersistentArea-movement-concentration:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${context.occurrence.effectRef}:${base.combatantId}`;
+  const key = `battle:translatingPersistentArea-movement-concentration:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${context.occurrence.effectRef}:${context.occurrence.targetId}:${base.combatantId}`;
   return {
     ...base,
     holeId: holeId(key),

@@ -18,7 +18,6 @@
     "packages/battle-runtime/src/battle-act-composition.ts": {
       "module/binding:directSpellProcedurePresentationText": 13,
       "module/binding:intrinsicActPresentation": 11,
-      "module/binding:intrinsicActPresentationText": 10,
       "module/binding:intrinsicSubjectPresentation": 11,
       "module/binding:procedurePresentationJoin": 21
     },
@@ -144,7 +143,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts": {
       "module/binding:glyphDurableOccurrenceReleaseFromCompletedInscription": 10,
-      "module/binding:glyphExplosiveRuneDamageLifecycleCheck": 17,
+      "module/binding:glyphExplosiveRuneDamageLifecycleCheck": 15,
       "module/binding:glyphExplosiveRuneReleaseWitnessValidation": 10,
       "module/binding:glyphExplosiveRuneSavingThrowCheck": 9,
       "module/binding:glyphStoredSpellFullDurationEffectSupportsExpiration": 23,

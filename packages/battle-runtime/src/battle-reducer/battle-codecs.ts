@@ -1959,11 +1959,32 @@ const ConditionEndTurnSaveSchema = Schema.Union([
 
 const EmptySpellAreaChoicesSchema = Schema.Tuple([]);
 
+type FieldOfEach<Hole> = Hole extends unknown ? keyof Hole & string : never;
+
+/**
+ * The optional fields of a hole kind that its schema doesn't know. An MCP server
+ * can't send a hole with one of them.
+ */
+type HoleFieldWithoutSchema<Known> = {
+  [Kind in BattleHole["kind"]]: `${Kind}.${Exclude<
+    FieldOfEach<Extract<BattleHole, { readonly kind: Kind }>>,
+    FieldOfEach<Extract<Known, { readonly kind: Kind }>>
+  >}`;
+}[BattleHole["kind"]];
+
 function exhaustiveBattleHoleSchema<S extends Schema.Schema<BattleHole>>(
   schema: S,
   allBattleHolesAreRepresented: (hole: BattleHole) => S["Type"],
+  // Superior Hunter's Prey and Holy Aura still ask with these.
+  otherFieldsAreRepresented: (
+    field: HoleFieldWithoutSchema<S["Type"]>,
+  ) =>
+    | "unitFeatureDecision.participants"
+    | "savingThrowOutcome.auraRef"
+    | "savingThrowOutcome.auraOriginId",
 ): S {
   void allBattleHolesAreRepresented;
+  void otherFieldsAreRepresented;
   return schema;
 }
 
@@ -5172,6 +5193,7 @@ const BattleHolePayloadUnionSchema = Schema.Union([
 const BattleHolePayloadSchema = exhaustiveBattleHoleSchema(
   BattleHolePayloadUnionSchema,
   (hole) => hole,
+  (field) => field,
 );
 
 export const BattleHoleSchema: Schema.Codec<
