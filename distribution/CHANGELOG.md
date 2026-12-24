@@ -2,6 +2,15 @@
 
 ## 0.2.0 — unreleased
 
+- An Evoker gains Sculpt Spells at Wizard level 6 (`wizard_sculpt_spells`,
+  family `spell_save_protected_creatures`). When the Evoker casts an Evocation
+  spell that makes several creatures save, battle first asks a
+  `spellTargetList` hole for the creatures to protect: none, or up to 1 plus
+  the level the spell is cast at (ASSUMPTIONS A164). A chosen creature must be
+  in the save outcome, succeeds with `withoutRoll: true`, and takes no damage
+  where a success halves it. A `spellTargetList` hole's `minTargets` may now be
+  `0`.
+
 - The class spell lists of the Bard, Druid, Sorcerer and Warlock now have their
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure

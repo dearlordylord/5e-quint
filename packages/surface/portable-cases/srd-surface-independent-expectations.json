@@ -1313,6 +1313,13 @@
             "code": "dangling-authored-dependency",
             "path": "$.units[27].featureGrants[2].unitId",
             "targetKind": "unit",
+            "targetId": "wizard_sculpt_spells",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[27].featureGrants[3].unitId",
+            "targetKind": "unit",
             "targetId": "wizard_empowered_evocation",
             "relation": "unit-reference"
           },

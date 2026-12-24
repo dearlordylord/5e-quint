@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import { Match } from "effect";
 import type { ClassName } from "@dnd/shared/game-facts";
@@ -295,6 +296,37 @@ export function spellDamageRollAbilityModifierBindings(
             {
               procedureRef,
               modifier: procedure.execution.spellDamageRollAbilityModifier,
+            },
+          ]
+        : [],
+  );
+}
+
+export type SpellSaveProtectedCreatures = Extract<
+  UnitSupportProcedureExecution,
+  { readonly kind: "spellSaveProtectedCreatures" }
+>["spellSaveProtectedCreatures"];
+
+/**
+ * The caster's features that protect chosen creatures from the saves of a
+ * spell their filter admits, each with its feature procedure (SRD 5.2.1
+ * classes.md: Sculpt Spells).
+ */
+export function spellSaveProtectedCreaturesBindings(
+  execution: CharacterExecutionState,
+): readonly {
+  readonly procedureRef: BattleProcedureExecutionRef;
+  readonly protection: SpellSaveProtectedCreatures;
+}[] {
+  return characterUnitProcedureBindings(execution).flatMap(
+    ({ procedureRef, procedure }) =>
+      procedure.kind === "unitSupportProfile" &&
+      typeof procedure.execution === "object" &&
+      procedure.execution.kind === "spellSaveProtectedCreatures"
+        ? [
+            {
+              procedureRef,
+              protection: procedure.execution.spellSaveProtectedCreatures,
             },
           ]
         : [],

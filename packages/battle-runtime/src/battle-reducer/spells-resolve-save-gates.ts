@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-failed-save-hit-point-maximum-decrease
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-damage-roll-ability-modifier
 import type {
@@ -124,6 +125,7 @@ import {
   objectDamageComponentsFromMap,
   objectDamageOutcomeFromComponents,
   NO_SAVE_METAMAGIC_SELECTIONS,
+  saveProtectedTargetIds,
   spellSavingThrowOutcomeHole,
   spellSavingThrowTargeting,
   type SpellSavingThrowTargeting,
@@ -181,7 +183,13 @@ import {
   type SpellSelectedFailedSaveConditionEffect,
   type SpellPostSaveAreaEffect,
 } from "../battle-state-execution.ts";
-import { isReadonlyArrayNonEmpty } from "effect/Array";
+import { append as appendArray, isReadonlyArrayNonEmpty } from "effect/Array";
+import {
+  spellSaveProtectedCreaturesForCast,
+  spellSaveProtectedCreaturesHole,
+  spellSaveProtectedCreaturesHoleId,
+  spellSaveProtectedCreaturesSelectionIssue,
+} from "./spell-save-protected-creatures.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { isTargetListSpellInvocation } from "./spells-invocation-guards.ts";
 import {
@@ -204,7 +212,8 @@ import {
 
 type SaveMetamagicSelectionHole =
   | ReturnType<typeof carefulSpellProtectedTargetsHole>
-  | ReturnType<typeof heightenedSpellTargetChoiceHole>;
+  | ReturnType<typeof heightenedSpellTargetChoiceHole>
+  | ReturnType<typeof spellSaveProtectedCreaturesHole>;
 
 type SaveMetamagicSelectionState =
   | ({ readonly tag: "ok" } & SaveMetamagicSelections)
@@ -278,7 +287,101 @@ function carefulSpellProtectedTargetLimit(
   return Math.max(1, spellcastingAbilityModifier);
 }
 
-export function saveMetamagicSelectionState(input: {
+type SaveSelectionInput = Parameters<typeof metamagicSaveSelectionState>[0];
+
+/**
+ * The cast's save selections: its save-affecting Metamagic and the creatures a
+ * caster feature protects from the save (Sculpt Spells).
+ */
+export function saveMetamagicSelectionState(
+  input: SaveSelectionInput,
+): SaveMetamagicSelectionState {
+  const metamagic = metamagicSaveSelectionState(input);
+  if (metamagic.tag === "invalid") {
+    return metamagic;
+  }
+  const feature = featureSaveProtectionState(input);
+  if (feature.tag === "invalid") {
+    return feature;
+  }
+  if (metamagic.tag === "needsHoles") {
+    return {
+      tag: "needsHoles",
+      holes:
+        feature.tag === "needsHole"
+          ? appendArray(metamagic.holes, feature.hole)
+          : metamagic.holes,
+    };
+  }
+  if (feature.tag === "needsHole") {
+    return { tag: "needsHoles", holes: [feature.hole] };
+  }
+  return {
+    ...metamagic,
+    ...optionalProperty(
+      "featureProtectedTargetIds",
+      isReadonlyArrayNonEmpty(feature.protectedTargetIds)
+        ? feature.protectedTargetIds
+        : undefined,
+    ),
+  };
+}
+
+function featureSaveProtectionState(input: SaveSelectionInput):
+  | { readonly tag: "ok"; readonly protectedTargetIds: readonly CombatantId[] }
+  | {
+      readonly tag: "needsHole";
+      readonly hole: ReturnType<typeof spellSaveProtectedCreaturesHole>;
+    }
+  | { readonly tag: "invalid"; readonly message: string } {
+  const holeId = spellSaveProtectedCreaturesHoleId(input.invocation);
+  const filled = input.fills.filter((fill) => fill.holeId === holeId);
+  const protection =
+    spellSavingThrowTargeting(input.invocation).kind === "singleCombatant"
+      ? null
+      : spellSaveProtectedCreaturesForCast(
+          input.state.combatants.get(input.actorId),
+          input.invocation,
+        );
+  const [fill, ...extraFills] = filled;
+  if (protection === null) {
+    return fill === undefined
+      ? { tag: "ok", protectedTargetIds: [] }
+      : {
+          tag: "invalid",
+          message:
+            "Protected creatures require a caster feature that protects creatures from this spell's save.",
+        };
+  }
+  if (fill === undefined) {
+    return {
+      tag: "needsHole",
+      hole: spellSaveProtectedCreaturesHole(
+        input.state,
+        input.actorId,
+        input.invocation,
+        protection,
+      ),
+    };
+  }
+  if (fill.kind !== "spellTargetList" || extraFills.length > 0) {
+    return {
+      tag: "invalid",
+      message:
+        "Protected creatures must fill the protected-creatures target-list hole once.",
+    };
+  }
+  const issue = spellSaveProtectedCreaturesSelectionIssue({
+    actorId: input.actorId,
+    protection,
+    targetIds: fill.value.targetIds,
+  });
+  return issue === null
+    ? { tag: "ok", protectedTargetIds: fill.value.targetIds }
+    : { tag: "invalid", message: issue };
+}
+
+function metamagicSaveSelectionState(input: {
   readonly state: BattleState;
   readonly actorId: CombatantId;
   readonly invocation: Extract<
@@ -1611,8 +1714,7 @@ export function resolveSaveGateDamageSpellAct(input: {
         targetId: outcome.targetId,
         invocation: input.invocation,
         savingThrowSucceeded: outcome.succeeded,
-        carefulSpellProtectedTargetIds:
-          metamagicSelections.carefulSpellProtectedTargetIds,
+        protectedTargetIds: saveProtectedTargetIds(metamagicSelections),
       });
       return saveDamageResult === "none"
         ? []
@@ -2397,19 +2499,19 @@ function potentCantripSaveDamageResultForOutcome(input: {
     { readonly procedure: "saveGatedDamage" }
   >;
   readonly savingThrowSucceeded: boolean;
-  readonly carefulSpellProtectedTargetIds: readonly CombatantId[];
+  readonly protectedTargetIds: readonly CombatantId[];
 }): SaveDamageResult {
   const baseResult = saveGateDamageResultForOutcome(
     input.state,
     input.targetId,
     input.invocation,
     input.savingThrowSucceeded,
-    input.carefulSpellProtectedTargetIds,
+    input.protectedTargetIds,
   );
   if (
     !input.savingThrowSucceeded ||
     baseResult !== "none" ||
-    input.carefulSpellProtectedTargetIds.includes(input.targetId)
+    input.protectedTargetIds.includes(input.targetId)
   ) {
     return baseResult;
   }
@@ -3979,6 +4081,22 @@ function validateSavingThrowOutcomeSelections(input: {
     ) {
       return "Careful Spell protected targets must be non-caster spell targets that succeed on the saving throw without rolling.";
     }
+  }
+  const featureProtectedTargetIds =
+    input.metamagicSelections.featureProtectedTargetIds ?? [];
+  if (
+    !featureProtectedTargetIds.every(
+      (targetId) =>
+        input.allowedTargetIds.has(targetId) &&
+        input.outcomes.some(
+          (outcome) =>
+            outcome.targetId === targetId &&
+            outcome.succeeded &&
+            outcome.withoutRoll === true,
+        ),
+    )
+  ) {
+    return "Protected creatures must be creatures the spell affects that succeed on the saving throw without rolling.";
   }
   if (heightenedSpellTargetId === undefined) {
     return null;

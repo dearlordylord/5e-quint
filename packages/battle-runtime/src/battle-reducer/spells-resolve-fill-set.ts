@@ -1,3 +1,4 @@
+import { spellSaveProtectedCreaturesHoleId } from "./spell-save-protected-creatures.ts";
 import { reactionSpatialFactsFillIssue } from "./reaction-spatial-facts-validation.ts";
 import { withoutSpellForcedDropFills } from "./spell-forced-drop.ts";
 import { withoutSpellEmanationTargetDamageTypeFills } from "./spell-emanation-target-damage.ts";
@@ -1175,7 +1176,10 @@ export function spellFillSet(
     }
 
     if (fill.kind === "spellTargetList") {
-      if (fill.holeId === carefulSpellProtectedTargetsHoleId(invocation)) {
+      if (
+        fill.holeId === carefulSpellProtectedTargetsHoleId(invocation) ||
+        fill.holeId === spellSaveProtectedCreaturesHoleId(invocation)
+      ) {
         continue;
       }
       /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */

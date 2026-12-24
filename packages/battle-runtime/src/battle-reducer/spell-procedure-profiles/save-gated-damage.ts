@@ -8,6 +8,7 @@ import {
 } from "./profile.ts";
 import {
   discoverSavingThrowMetamagicCastActs,
+  savingThrowFeatureProtectionHoles,
   savingThrowMetamagicHolesOr,
 } from "../saving-throw-metamagic-holes.ts";
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
@@ -201,10 +202,18 @@ function discoverAreaSaveGatedDamageCastActs(
     invocation,
     { metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS },
   );
+  const featureHoles = savingThrowFeatureProtectionHoles(
+    state,
+    actorId,
+    invocation,
+  );
   const baseCastAct = actionSpellCastCandidate(
     actorId,
     invocation.sourceProcedureRef,
-    [savingThrowHole, ...saveGatedDamageAbilityChoiceHoles(invocation)],
+    [
+      ...(featureHoles.length === 0 ? [savingThrowHole] : featureHoles),
+      ...saveGatedDamageAbilityChoiceHoles(invocation),
+    ],
   );
   return [
     baseCastAct,
@@ -221,7 +230,7 @@ function discoverAreaSaveGatedDamageCastActs(
           invocation,
           applications,
           [savingThrowHole],
-          saveGatedDamageAbilityChoiceHoles(invocation),
+          [...featureHoles, ...saveGatedDamageAbilityChoiceHoles(invocation)],
         ),
     }),
   ];
