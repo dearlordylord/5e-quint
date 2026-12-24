@@ -639,15 +639,16 @@ describe("Sculpt Spells beyond the cast's own area save", () => {
     expect(ally.hole.targetAutomaticSuccesses).toEqual([fighterId]);
     const answer = (
       outcome: Parameters<typeof savingThrowOutcomeFill>[1][number],
-    ) =>
-      resolveBattleSubject({
+    ) => {
+      const fill = savingThrowOutcomeFill(ally.hole, [outcome]);
+      return resolveBattleSubject({
         state: allyTurn,
         subject: ally.act.subject,
         fills: [
           {
-            kind: "savingThrowOutcome",
-            holeId: ally.hole.holeId,
+            ...fill,
             value: {
+              ...fill.value,
               area: {
                 kind: "directionalPersistentAreaArea",
                 areaId: gustOfWindAreaId,
@@ -656,11 +657,11 @@ describe("Sculpt Spells beyond the cast's own area save", () => {
                 affectedTargetIds: [fighterId],
                 creaturePushes: [],
               },
-              outcomes: [outcome],
             },
           },
         ],
       });
+    };
     expect(
       answer({ targetId: fighterId, succeeded: true, naturalD20: 15 }),
     ).toMatchObject({
