@@ -1,6 +1,7 @@
 import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
 import { retainedAttunementIssue } from "./attunement-end.ts";
+import { isChosenAct, isOutcomeAnswer } from "./battle-action-cancellation.ts";
 import { attackBurstProgressIssue } from "./battle-reducer/attack-burst-progress.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 import {
@@ -246,7 +247,7 @@ export const BATTLE_ACTION_CANCELLATION_UNAVAILABLE_REASONS = [
   "nestedProcedure",
   "interruptDecision",
   "checkpointProgress",
-  "acceptedInput",
+  "acceptedOutcome",
 ] as const;
 export type BattleActionCancellationUnavailableReason =
   (typeof BATTLE_ACTION_CANCELLATION_UNAVAILABLE_REASONS)[number];
@@ -269,10 +270,10 @@ export function battlePendingActionCancellationForSession(
   const pending = lookup.value;
   if (pending.currentSession !== session)
     return { kind: "unavailable", reason: "transactionSessionMismatch" };
-  return unansweredActionCancellation(pending);
+  return actionCancellation(pending);
 }
 
-function unansweredActionCancellation(
+function actionCancellation(
   pending: BattlePendingTransactionData,
 ): BattleActionCancellation {
   return Match.value(pending.completion).pipe(
@@ -295,7 +296,7 @@ function unansweredActionCancellation(
       ({ parent }): BattleActionCancellation => {
         if (parent !== null)
           return { kind: "unavailable", reason: "nestedProcedure" };
-        if (pending.subject.tag === "runtimeCommand")
+        if (!isChosenAct(pending.subject))
           return { kind: "unavailable", reason: "runtimeProcedure" };
         if (
           pending.frontier.kind !== "ordinaryHoles" ||
@@ -304,8 +305,8 @@ function unansweredActionCancellation(
           return { kind: "unavailable", reason: "interruptDecision" };
         if (pending.baseSession !== pending.currentSession)
           return { kind: "unavailable", reason: "checkpointProgress" };
-        if (pending.fills.length > 0)
-          return { kind: "unavailable", reason: "acceptedInput" };
+        if (pending.fills.some(isOutcomeAnswer))
+          return { kind: "unavailable", reason: "acceptedOutcome" };
         return { kind: "available" };
       },
     ),
