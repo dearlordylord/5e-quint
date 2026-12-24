@@ -51,6 +51,7 @@ export function sculptSpellsUnitRef() {
 export function evokerBattle(
   input: {
     readonly evoker?: EvokerSeed;
+    readonly ally?: EvokerSeed;
     readonly enemies?: Combatants;
   } = {},
 ) {
@@ -80,6 +81,7 @@ export function evokerBattle(
         initiative: 9,
         currentHp: 12,
         maxHp: 20,
+        ...input.ally,
       }),
       ...(input.enemies ?? [
         skeletonCreatureInit({ initiative: 10 }),

@@ -7153,6 +7153,8 @@ export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {
   };
   readonly requiresKnownWillingTargets?: true;
   readonly relationshipFactRequest?: BattleSpellTargetListRelationshipFactRequest;
+  /** Present when the chosen creatures must be ones the caster sees (Sculpt Spells). */
+  readonly targetSightRequest?: BattleTargetSightRequest;
 };
 export type BattleAttackRollHole = Extract<
   RuntimeHole & { readonly label: string },

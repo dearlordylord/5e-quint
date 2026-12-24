@@ -191,6 +191,7 @@ import {
   spellSaveProtectedCreaturesHole,
   spellSaveProtectedCreaturesHoleId,
   creatureSelectionIssue,
+  protectedCreaturesSightIssue,
 } from "./spell-save-protected-creatures.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { isTargetListSpellInvocation } from "./spells-invocation-guards.ts";
@@ -404,7 +405,14 @@ function featureSaveProtectionState(input: SaveSelectionInput):
         "Protected creatures must fill the protected-creatures target-list hole once.",
     };
   }
-  const issue = creatureSelectionIssue(hole, fill.value.targetIds);
+  const issue =
+    creatureSelectionIssue(hole, fill.value.targetIds) ??
+    protectedCreaturesSightIssue(
+      input.state,
+      input.actorId,
+      fill.value.targetIds,
+      fill.spatialFacts,
+    );
   return issue === null
     ? { tag: "ok", protectedTargetIds: fill.value.targetIds }
     : { tag: "invalid", message: issue };

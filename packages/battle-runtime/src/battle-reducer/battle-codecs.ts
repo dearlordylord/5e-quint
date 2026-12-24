@@ -3897,6 +3897,7 @@ const BattleHolePayloadMembers = [
     relationshipFactRequest: Schema.optionalKey(
       BattleSpellTargetListRelationshipFactRequestSchema,
     ),
+    targetSightRequest: Schema.optionalKey(BattleTargetSightRequestSchema),
   }),
   pairedBattleHoleMemberWithFields(
     {

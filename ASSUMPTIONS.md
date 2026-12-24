@@ -3205,8 +3205,17 @@ caster may choose none. A protected creature succeeds without rolling, even
 where a condition would fail the save for it, as A75 reads Careful Spell, and
 takes no damage where a success halves it. One that Careful Spell protects too
 is protected once. A creature in an Antimagic Field can't be chosen, since the
-spell can't affect it. The runtime has no sight check, so the table offers only
-creatures the caster can see, as it does for Careful Spell.
+spell can't affect it.
+
+Only creatures the caster can see can be chosen, by the shared sight decision
+of A106. Before the table places them, the choice leaves out a creature no
+place could let the caster see: a Blinded Evoker is offered none, and an
+Invisible ally isn't offered. The table's sight facts on a chosen creature's
+`spellTarget` entry can rule it out too, and the question names the creatures
+that only those facts can settle. The senses are the ones the battle state
+records, so the cast's discovery and its resolution offer the same creatures.
+Careful Spell asks for no sight: it still offers every creature the spell can
+affect.
 
 An area spell asks before the save, and so before the table says which creatures
 the spell affects. A protected creature the save outcome doesn't name wasn't
@@ -3254,7 +3263,8 @@ has no immediate effect when cast in this way."
 
 [Choice](packages/battle-runtime/src/battle-reducer/spell-save-protected-creatures.ts) ·
 [Routes](packages/battle-runtime/src/battle-reducer/saving-throw-metamagic-holes.ts) ·
-[Save](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts).
+[Save](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts) ·
+[Sight](packages/battle-runtime/src/battle-reducer/visible-creature-choice.ts).
 
 ## A165: The damage type of an Empowered Strike is chosen when the attack is declared
 

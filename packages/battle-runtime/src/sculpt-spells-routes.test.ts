@@ -3,7 +3,12 @@
 // rules-glossary.md "Ready [Action]": "When you Ready a spell, you cast it as
 // normal (expending any resources used to cast it) but hold its energy, which
 // you release with your Reaction when the trigger occurs."
-import { classLevel, movementFeet, resourceCount } from "@dnd/shared/types";
+import {
+  classLevel,
+  movementFeet,
+  resourceCount,
+  type MovementFeet,
+} from "@dnd/shared/types";
 import {
   statBlockId,
   unitId as parseSharedUnitId,
@@ -22,8 +27,10 @@ import type {
   BattleState,
 } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
+import type { ObserverSightLineFacts } from "./battle-reducer/observer-sight.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
+  battleProcedureExecutionRefForSpellHoleForTest,
   battleResolutionHolesForTest,
   characterBattleFeatureInitForTest,
   characterSeed,
@@ -261,15 +268,110 @@ describe("Sculpt Spells asks for the choice before any save", () => {
   });
 });
 
+// classes.md:11534, Sculpt Spells: "When you cast an Evocation spell that
+// affects other creatures that you can see, you can choose a number of them".
+describe('Sculpt Spells chooses from "other creatures that you can see"', () => {
+  /** Protects the ally, with what the table says about the caster's sight of it. */
+  const protectingAlly = (
+    session: EvokerSession,
+    sight: {
+      readonly distanceFeet?: MovementFeet;
+      readonly targetSightFacts?: ObserverSightLineFacts;
+    },
+  ) => {
+    const { initialHoles, subject } = castAct(session, "burning_hands", 1);
+    const hole = protectedCreaturesHole(initialHoles);
+    return resolveBattleSubject({
+      state: session.state,
+      subject,
+      fills: [
+        {
+          kind: "spellTargetList",
+          holeId: hole.holeId,
+          value: { targetIds: [fighterId] },
+          spatialFacts: [
+            {
+              kind: "spellTarget",
+              casterId: wizardId,
+              targetId: fighterId,
+              sourceProcedureRef:
+                battleProcedureExecutionRefForSpellHoleForTest(hole),
+              ...sight,
+            },
+          ],
+        },
+      ],
+    });
+  };
+
+  test("a Blinded Evoker can see no other creature, so it can choose none", () => {
+    const session = evokerBattle({ evoker: { conditions: ["blinded"] } });
+    const hole = protectedCreaturesHole(
+      castAct(session, "burning_hands", 1).initialHoles,
+    );
+    expect(hole).toMatchObject({
+      choices: [],
+      targetSightRequest: {
+        kind: "actorSeesTarget",
+        actorId: wizardId,
+        sightFactsRequiredFor: [],
+      },
+    });
+    expect(protectingAlly(session, {})).toMatchObject({
+      tag: "invalid",
+      message: "Choose 0 to 2 different creatures from: none.",
+    });
+  });
+
+  test("an Invisible ally isn't a creature the Evoker can see; the Skeletons are", () => {
+    const session = evokerBattle({ ally: { conditions: ["invisible"] } });
+    expect(
+      protectedCreaturesHole(castAct(session, "burning_hands", 1).initialHoles)
+        .choices,
+    ).toEqual([skeletonId, secondSkeletonId]);
+    expect(protectingAlly(session, {})).toMatchObject({
+      tag: "invalid",
+      message: `Choose 0 to 2 different creatures from: ${skeletonId}, ${secondSkeletonId}.`,
+    });
+  });
+
+  test("the table's sight facts can say the Evoker can't see a creature it was offered", () => {
+    const session = evokerBattle();
+    const fog = { hasSightLine: false, illumination: "brightLight" } as const;
+    expect(
+      protectingAlly(session, {
+        distanceFeet: movementFeet(10),
+        targetSightFacts: fog,
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: `${fighterId}: The user can't see the target.`,
+    });
+    expect(protectingAlly(session, { targetSightFacts: fog })).toMatchObject({
+      tag: "invalid",
+      message: `${fighterId}: sight facts for a protected creature need its distanceFeet.`,
+    });
+    const seen = protectingAlly(session, {
+      distanceFeet: movementFeet(10),
+      targetSightFacts: { hasSightLine: true, illumination: "brightLight" },
+    });
+    expect(
+      requireHole(seen, "savingThrowOutcome").targetAutomaticSuccesses,
+    ).toEqual([fighterId]);
+  });
+});
+
 describe("Sculpt Spells beside other rules", () => {
   /** An Evoker 6 / Sorcerer 3 that knows one Metamagic option. */
   function evokerSorcerer(
     option: NonNullable<
       Parameters<typeof characterSeed>[0]["metamagic"]
     >["knownOptions"][number],
+    evoker: Partial<Parameters<typeof characterSeed>[0]> = {},
   ) {
     return evokerBattle({
       evoker: {
+        ...evoker,
         classLevels: [
           { className: "wizard", level: 6 },
           { className: "sorcerer", level: 3 },
@@ -331,6 +433,26 @@ describe("Sculpt Spells beside other rules", () => {
     expect(damageTaken(state, after, fighterId)).toBe(0);
     expect(damageTaken(state, after, skeletonId)).toBe(0);
     expect(damageTaken(state, after, secondSkeletonId)).toBe(HALF);
+  });
+
+  // spells.md, Careful Spell: "choose a number of those creatures up to your
+  // Charisma modifier" asks for no sight.
+  test("a Blinded caster's Careful Spell still offers every creature, and Sculpt Spells none", () => {
+    const session = evokerSorcerer(
+      {
+        effectKind: "saving_throw_protection",
+        stackingMode: "one_per_spell",
+        sorceryPointCost: resourceCount(1),
+      },
+      { conditions: ["blinded"] },
+    );
+    const { initialHoles } = castAct(session, "burning_hands", 1, true);
+    const [careful, sculpt] = initialHoles;
+    expect(careful).toMatchObject({
+      choices: [fighterId, skeletonId, secondSkeletonId],
+    });
+    expect(careful).not.toHaveProperty("targetSightRequest");
+    expect(sculpt).toMatchObject({ choices: [] });
   });
 
   test("the table is asked about the creatures that roll, not the protected ones", () => {
