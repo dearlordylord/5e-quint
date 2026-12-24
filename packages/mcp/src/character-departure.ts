@@ -118,13 +118,8 @@ export function leftToTable(input: {
       itemName: (definitionId) =>
         Option.getOrUndefined(input.unitLibrary.getUnit(definitionId))?.name,
     });
-  if (
-    lastingEffects.length === 0 &&
-    hitPointsCut.length === 0 &&
-    ammunitionLeft.length === 0 &&
-    leftProne.length === 0
-  )
-    return {};
+  const left = [lastingEffects, hitPointsCut, ammunitionLeft, leftProne];
+  if (left.every(({ length }) => length === 0)) return {};
   return {
     leftToTable: {
       note: LEFT_TO_TABLE_NOTE,
