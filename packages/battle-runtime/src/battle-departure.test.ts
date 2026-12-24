@@ -150,6 +150,80 @@ describe("the conditions a character keeps after the battle", () => {
   });
 });
 
+describe("the time left that the table is told", () => {
+  // The Animated Rug has its turn, in round 1.
+  const itsTurn = { kind: "endOfTurn", combatantId: goblinId } as const;
+  const notItsTurn = { kind: "endOfTurn", combatantId: fighterId } as const;
+  const ticks = (days: number, rest: number) =>
+    elapsedTimeTicks(days * ELAPSED_TIME_TICKS_PER_DAY + rest);
+
+  test.each([
+    [{ kind: "duration", durationTicks: ticks(1, 0) }, "1 day"],
+    [{ kind: "duration", durationTicks: ticks(0, 1) }, "1 round"],
+    [{ kind: "duration", durationTicks: ticks(1, 601) }, "1 day 1 hour"],
+    [
+      { kind: "concentration", combatantId: goblinId },
+      "while Concentration lasts",
+    ],
+    [
+      {
+        kind: "concentration",
+        combatantId: goblinId,
+        durationTicks: ticks(0, 10),
+      },
+      "up to 1 minute, while Concentration lasts",
+    ],
+    [
+      { kind: "startOfTurn", combatantId: goblinId },
+      `until the start of Animated Rug of Smothering's next turn`,
+    ],
+    [
+      { ...itsTurn, round: 1 },
+      `until the end of Animated Rug of Smothering's current turn`,
+    ],
+    [
+      { ...itsTurn, round: 2 },
+      `until the end of Animated Rug of Smothering's next turn`,
+    ],
+    [{ ...notItsTurn, round: 1 }, `until the end of Fighter's next turn`],
+    [
+      { ...notItsTurn, round: 2 },
+      `until the end of Fighter's turn in the next round`,
+    ],
+    [{ ...itsTurn, round: 4 }, "3 rounds"],
+    [
+      { kind: "startOfSourceTurn" },
+      "until the start of its source's next turn",
+    ],
+    [{ kind: "untilDispelled" }, "until dispelled"],
+    [{ kind: "untilExtinguished" }, "until the fire is put out"],
+    [{ kind: "untilDetached" }, "until it detaches"],
+    [{ kind: "untilGrappleEnds" }, "until the grapple ends"],
+  ] as const)("of an effect that ends by %o", (expiresAt, timeLeft) => {
+    const state = battleStateWithAllocatedEffectForTest({
+      state: rug.state,
+      ownerId: fighterId,
+      effect: {
+        kind: "condition",
+        sourceCombatantId: goblinId,
+        sourceProcedureRef: rugProcedureRef,
+        turnStartDamage: null,
+        turnRestriction: null,
+        speed: null,
+        conditions: ["blinded"],
+        end: expiry,
+        expiresAt,
+      } as ConditionTemplate,
+    });
+    expect(
+      battleDeparture({
+        session: battleRuntimeSessionWithState(rug, state),
+        itemName: () => undefined,
+      }).lastingEffects,
+    ).toMatchObject([{ name: "Smother", conditions: ["blinded"], timeLeft }]);
+  });
+});
+
 describe("a creature that suffocates when the battle is over for it", () => {
   const fighter = requireCombatant(smothered, fighterId);
   /** It had a level of its own before the rug gave it two. */
