@@ -790,8 +790,6 @@ function isTranslatingPersistentAreaRepresentation(
   mechanics: SpellMechanics,
 ): mechanics is TranslatingPersistentAreaMechanics {
   if (mechanics.family !== "ongoing_effect") return false;
-  // Silence has Cloudkill's Sphere and range, but nobody saves against it.
-  if (!ongoingSpellAsksForSave(mechanics)) return false;
   const attachment = mechanics.attachment;
   const shape =
     attachment.kind === "hole" && attachment.value.kind === "area"
@@ -809,6 +807,11 @@ function isTranslatingPersistentAreaRepresentation(
       operation.effect.kind === "move_area" &&
       operation.effect.direction === "away_from_caster",
   );
+  // Silence has Cloudkill's Sphere and range, but it stays where it is and
+  // nobody saves against it.
+  if (!moveOperationMatches && !ongoingSpellAsksForSave(mechanics)) {
+    return false;
+  }
   return spellProcedureHasRedundantSignature({
     kind: "oneWitnessMayBeMissing",
     witnesses: [
