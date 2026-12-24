@@ -220,6 +220,12 @@ test.each([
     ],
   },
   {
+    className: "bard",
+    level: 9,
+    spellLevel: 5,
+    offeredSpellIds: ["hold_monster", "mass_cure_wounds"],
+  },
+  {
     className: "wizard",
     level: 9,
     spellLevel: 5,
