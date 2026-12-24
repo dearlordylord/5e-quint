@@ -3705,9 +3705,17 @@ export async function createAndFinalizeOrcFighterChampion(
 }
 
 /** A level 1 Orc Barbarian without armor. */
-export async function createAndFinalizeOrcBarbarianOne(
+export const createAndFinalizeOrcBarbarianOne = (
   client: Client,
   draftId: string,
+) => createAndFinalizeBarbarianOne(client, draftId, "species_orc");
+
+/** A level 1 Barbarian without armor, of this species and its choices by hole. */
+export async function createAndFinalizeBarbarianOne(
+  client: Client,
+  draftId: string,
+  speciesUnitId: string,
+  speciesChoices: Readonly<Record<string, readonly string[]>> = {},
 ) {
   return createAndFinalizeIteratively(client, draftId, {
     classPath: ["class_barbarian"],
@@ -3716,11 +3724,12 @@ export async function createAndFinalizeOrcBarbarianOne(
     optionIdsForReturnedHole: (holeId) =>
       ({
         "cc:draft:draft.background": ["background_soldier"],
-        "cc:draft:draft.species": ["species_orc"],
+        "cc:draft:draft.species": [speciesUnitId],
         "cc:draft:draft.languages": ["Dwarvish", "Goblin"],
         "cc:draft:draft.alignment": ["lawful_good"],
         [unitHoleId("background_soldier", "background_ability_score_increase")]:
           ["two_and_one:str:con"],
+        ...speciesChoices,
       })[holeId],
   });
 }

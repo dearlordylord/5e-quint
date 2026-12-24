@@ -47,6 +47,7 @@ const UNTRACKED_SELF_EFFECT_KINDS = [
   "grant_speed",
   "modify_speed",
   "set_size_category",
+  "grant_sense",
 ] as const satisfies readonly SelfActivationEffect["kind"][];
 
 /** What the sheet does for a feature whose use it can spend. */
@@ -80,7 +81,9 @@ export function spendCharacterSheetLimitedUse<
   const feature = sheetSpendableFeature(unit.success);
   if (feature === undefined) {
     return characterSheetIssue(
-      `${name} can't be used on the Character Sheet outside a battle.`,
+      isUnsupportedBenefitChoice(unit.success)
+        ? `${name} can't be used on the Character Sheet or in a battle yet: the table applies the chosen benefit and counts its uses.`
+        : `${name} can't be used on the Character Sheet outside a battle.`,
     );
   }
   const blocked = activationBlockedIssue(input, name, feature.activation);
@@ -132,6 +135,17 @@ function hasBattleOnlyCost(
       )
     );
   });
+}
+
+/** Whether the trait is only a choice so far: nothing runs its benefits. */
+function isUnsupportedBenefitChoice(unit: UnitRecord): boolean {
+  const projection = projectCharacterSheetFeature(unit);
+  return (
+    projection.tag === "readable" &&
+    projection.value.kind === "species_trait" &&
+    projection.value.facts.mechanics.family ===
+      "species_ancestry_benefit_choice"
+  );
 }
 
 function sheetSpendableFeature(

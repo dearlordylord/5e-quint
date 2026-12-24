@@ -5,12 +5,10 @@ import {
   manifestFixtureOptionIds,
   testProgression,
 } from "@dnd/character-creation-runtime/test-support";
-import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
-  battleSessionFromSheets,
   characterSheet,
   monsterBattleInput,
   srdStatBlock,
@@ -21,11 +19,12 @@ import {
   declines,
   hits,
 } from "./damage-reaction-answers.test-support.ts";
+import { battleOf } from "./damage-reaction-battle.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   type Battle,
   type Json,
-  JsonSchema,
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
@@ -50,22 +49,17 @@ function dwarfBattle(): Battle {
     build: result.build,
     initiative: 20,
   });
-  const sheets: CharacterSheet[] = [];
-  if (dwarf.sheet.build.development !== undefined) sheets.push(dwarf.sheet);
-  return {
-    sheets,
-    session: battleSessionFromSheets({
-      battleIdText: "battle:mcp-stonecunning",
-      characters: [dwarf],
-      monsters: [
-        monsterBattleInput(
-          combatantId(SKELETON),
-          10,
-          srdStatBlock(statBlockId("stat_block_skeleton")),
-        ),
-      ],
-    }),
-  };
+  return battleOf({
+    battleIdText: "battle:mcp-stonecunning",
+    characters: [dwarf],
+    monsters: [
+      monsterBattleInput(
+        combatantId(SKELETON),
+        10,
+        srdStatBlock(statBlockId("stat_block_skeleton")),
+      ),
+    ],
+  });
 }
 
 const hpOf = (played: Awaited<ReturnType<Table["played"]>>, id: string) =>
@@ -112,6 +106,7 @@ const CancellationSchema = Schema.Struct({
 const EndedSchema = Schema.Struct({
   operation: Schema.Struct({
     result: Schema.Struct({
+      leftToTable: Schema.Struct({ effects: Schema.Array(JsonSchema) }),
       characters: Schema.Array(
         Schema.Struct({
           session: Schema.Struct({
@@ -154,7 +149,7 @@ describe.each(SURFACES)("Stonecunning on the %s surface", (surface) => {
         const offered = await table.acts();
         const keys = offered.map(({ label, summary }) => `${label}|${summary}`);
         expect(keys.filter((key) => key.startsWith("Stonecunning|"))).toEqual([
-          "Stonecunning|Use Stonecunning.",
+          "Stonecunning|Gain Tremorsense with a range of 60 feet for 10 minutes, while on or touching stone. It isn't sight, and no question in a Battle uses it yet: the table judges which creatures touching the same surface it pinpoints.",
         ]);
 
         const used = await table.act(
@@ -222,27 +217,23 @@ describe.each(SURFACES)("Stonecunning on the %s surface", (surface) => {
               SKELETON,
             ) ?? 0;
         }
-        // Stonecunning has no early end, and the battle hands the sheet back
-        // only once it has lapsed: 10 minutes, 100 rounds.
-        let rounds = 0;
-        let ended = await table.call("end_battle", {});
-        while (ended.refused && rounds < 120) {
-          const labels = (await table.acts()).map(({ label }) => label);
-          await table.act(
-            ({ label }) =>
-              label ===
-              (labels.includes("End Turn") ? "End Turn" : "Start Turn"),
-            [],
-          );
-          if (labels.includes("End Turn")) rounds += 1;
-          ended = await table.call("end_battle", {});
-        }
-        expect(ended.refused).toBe(false);
-        expect(rounds).toBe(100);
+        // Nothing ends Stonecunning early, so the table takes over what is left
+        // of its 10 minutes.
+        const ended = await table.call("end_battle", {});
+        expect(ended.refused, ended.text).toBe(false);
+        const { leftToTable, characters } = Schema.decodeUnknownSync(
+          EndedSchema,
+        )(ended.json).operation.result;
+        expect(leftToTable.effects).toMatchObject([
+          {
+            name: "Stonecunning",
+            on: { combatantId: DWARF },
+            from: { combatantId: DWARF },
+            timeLeft: expect.stringMatching(/^9 minutes/),
+          },
+        ]);
         // The use spent in the battle stays spent on the sheet.
-        const [handedBack] = Schema.decodeUnknownSync(EndedSchema)(ended.json)
-          .operation.result.characters;
-        expect(handedBack?.session.resourceExpenditures).toEqual([
+        expect(characters[0]?.session.resourceExpenditures).toEqual([
           {
             tag: "useCountResource",
             unitId: "species_dwarf_stonecunning",

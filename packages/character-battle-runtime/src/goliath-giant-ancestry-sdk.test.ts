@@ -76,24 +76,11 @@ describe("Giant Ancestry (SRD 5.2.1 character-origins.md:261)", () => {
     });
   });
 
-  test.each([
-    { level: 1, count: 2 },
-    { level: 5, count: 3 },
-  ])(
-    "the level $level sheet lists $count uses, one per Proficiency Bonus",
-    ({ level, count }) => {
-      expect(giantAncestryUses(goliath(level).sheet)).toMatchObject({
-        count,
-        expended: 0,
-        resetCadence: { kind: "long_rest" },
-      });
-    },
-  );
-
   // The six benefits have no battle mechanics yet, so a battle offers no act
-  // that spends a use and leaves the sheet's uses as they were.
-  test("a battle offers no Giant Ancestry act and spends no use", () => {
+  // that spends a use, and the sheet counts none.
+  test("neither the sheet nor a battle has uses of a benefit that nothing runs", () => {
     const hero = goliath(5);
+    expect(giantAncestryUses(hero.sheet)).toBeUndefined();
     const session = battleSessionFromSheets({
       battleIdText: "battle:goliath-giant-ancestry",
       characters: [hero],
@@ -121,6 +108,6 @@ describe("Giant Ancestry (SRD 5.2.1 character-origins.md:261)", () => {
         unitLibrary,
       }),
     );
-    expect(giantAncestryUses(settled)).toMatchObject({ count: 3, expended: 0 });
+    expect(giantAncestryUses(settled)).toBeUndefined();
   });
 });

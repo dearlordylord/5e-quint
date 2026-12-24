@@ -334,7 +334,7 @@ const SpendLimitedUseOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("spendLimitedUse"),
   unitId: UnitId.annotate({
     description:
-      "The feature whose use to spend outside a Battle: barbarian_rage, sorcerer_innate_sorcery, orc_adrenaline_rush, species_dragonborn_draconic_flight or species_goliath_large_form. The sheet keeps Temporary Hit Points it grants; the table tracks its other benefits. They don't carry into a Battle: to have them there, start the Battle first and use the feature in it.",
+      "The feature whose use to spend outside a Battle: barbarian_rage, sorcerer_innate_sorcery, orc_adrenaline_rush, species_dragonborn_draconic_flight, species_goliath_large_form or species_dwarf_stonecunning. The sheet keeps Temporary Hit Points it grants; the table tracks its other benefits. They don't carry into a Battle: to have them there, start the Battle first and use the feature in it.",
   }),
 });
 const UseMonkUncannyMetabolismWhenRollingInitiativeOperationArgsSchema =

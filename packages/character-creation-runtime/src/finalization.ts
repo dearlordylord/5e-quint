@@ -1691,16 +1691,16 @@ function finalizedSpeciesChoiceFacts(
   FinalizationIssues
 > {
   const draconicSource = draconicAncestryDamageTypeSource(speciesFacts);
-  const lineageSource = speciesTraitChoiceSource(
+  const traitChoiceSource = speciesTraitChoiceSource(
     species,
     speciesFacts,
     unitLibrary,
   );
   /* v8 ignore start -- @preserve -- Support admission rejects unreadable, conflicting, or absent species-choice sources before projection. */
-  if (Result.isFailure(lineageSource)) {
-    return Result.fail(lineageSource.failure);
+  if (Result.isFailure(traitChoiceSource)) {
+    return Result.fail(traitChoiceSource.failure);
   }
-  if (draconicSource !== undefined && lineageSource.success !== undefined) {
+  if (draconicSource !== undefined && traitChoiceSource.success !== undefined) {
     return Result.fail([
       illegalFinalizationIssue({
         tag: "conflictingSpeciesChoiceSources",
@@ -1715,10 +1715,16 @@ function finalizedSpeciesChoiceFacts(
       draconicSource,
     );
   }
-  if (lineageSource.success !== undefined) {
-    return isSpeciesLineageChoiceSource(lineageSource.success)
-      ? finalizedSpeciesLineageChoiceFacts(selections, lineageSource.success)
-      : finalizedGiantAncestryChoiceFacts(selections, lineageSource.success);
+  if (traitChoiceSource.success !== undefined) {
+    return isSpeciesLineageChoiceSource(traitChoiceSource.success)
+      ? finalizedSpeciesLineageChoiceFacts(
+          selections,
+          traitChoiceSource.success,
+        )
+      : finalizedGiantAncestryChoiceFacts(
+          selections,
+          traitChoiceSource.success,
+        );
   }
 
   return selections.draconicAncestry === undefined
@@ -1816,7 +1822,7 @@ function speciesTraitChoiceSource(
         : [];
     },
   );
-  /* v8 ignore start -- @preserve -- The supported species catalog admits at most one trait carrying species lineage mechanics. */
+  /* v8 ignore start -- @preserve -- The supported species catalog admits at most one trait whose option is chosen with the species. */
   if (sources.length > 1) {
     return Result.fail([
       illegalFinalizationIssue({
@@ -6962,9 +6968,8 @@ function speciesTraitBuildResource(
   unitId: UnitRecord["id"],
   { mechanics }: CharacterCreationSpeciesTraitFacts,
 ): CharacterBuildResource | undefined {
-  return (mechanics.family === "activation" ||
-    mechanics.family === "species_ancestry_benefit_choice") &&
-    mechanics.resource !== undefined
+  // Nothing can spend a chosen benefit's uses yet, so the build has none.
+  return mechanics.family === "activation" && mechanics.resource !== undefined
     ? { unitId, resource: mechanics.resource }
     : undefined;
 }

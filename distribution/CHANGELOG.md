@@ -17,8 +17,13 @@
   saves or not. Before, the Grapple or Shove spent the whole action. A Grapple
   or Shove made with an attack that is already owed, or with a Flurry of Blows
   strike, still opens no new attacks.
+- Fixed: a creature Frightened by Abjure Foes, which can do only one of move,
+  action or Bonus Action, keeps the other attacks of the one Attack action it
+  takes. Before, only the first attack was offered.
+- Fixed: an attack that first equips a stowed melee weapon is offered, such as a
+  Longsword put away after the first attack and drawn for the second.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
-  Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
+  Flight, Large Form or Stonecunning outside a battle: `spendCharacterSheetLimitedUse` in the
   SDK, the operation `spendLimitedUse` with the result `limitedUseSpent` over MCP,
   and the ChatGPT tool `spend_limited_use`. The next battle starts with the uses
   that are left. The sheet keeps the Temporary Hit Points of Adrenaline Rush, and
@@ -68,13 +73,17 @@
 - Added: Stonecunning for a Dwarf. As a Bonus Action the Dwarf gains Tremorsense
   with a range of 60 feet for 10 minutes, Proficiency Bonus times per Long Rest.
   The sheet lists the uses, and a use spent in battle stays spent until a Long
-  Rest. The Tremorsense works only while the Dwarf is on or touching stone: the
-  table says so with the new optional `observerTouchingStone` in the sight facts.
-  The trait has no early end, so the battle hands the sheet back only once its 10
-  minutes have passed.
+  Rest. The Tremorsense works only while the Dwarf is on or touching stone. It
+  isn't sight, and no question of a battle uses it yet, so the table judges what it
+  pinpoints; the act says so. An SDK host can ask `combatantSightOfTarget`, whose
+  `spatial` facts take the new optional `observerTouchingStone`. Nothing ends the
+  Tremorsense early: a battle that ends sooner names it in `leftToTable` with the
+  time it has left.
 - Added: Giant Ancestry for a Goliath. Creation asks for one of the six benefits,
-  the build keeps it in `speciesChoiceFacts.giantAncestry`, and the sheet lists its
-  Proficiency Bonus uses per Long Rest. The benefits don't run in battle yet.
+  and the build keeps it in `speciesChoiceFacts.giantAncestry`. The benefits don't
+  run in a battle yet. The question says so, and so does the sheet's inspection
+  over MCP, in the new optional `benefitsLeftToTable`. The sheet counts no uses of
+  a benefit until something can spend them.
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as

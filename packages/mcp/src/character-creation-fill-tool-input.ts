@@ -8,6 +8,7 @@ import {
   creationChoiceOptionId,
   draftRevision,
   ELDRITCH_INVOCATIONS_CHOICE_KEY,
+  GIANT_ANCESTRY_CHOICE_KEY,
   parseCreationHoleId,
   type CharacterDraftId,
   type CreationFill,
@@ -146,6 +147,8 @@ const submitInstructions =
   "Submit this fill through apply_character_creation_choices.fills using the current draft revision as expectedRevision.";
 const eldritchInvocationInstructions =
   "An option that names a cantrip can be combined with the same invocation for another cantrip. Lessons of the First Ones (Warlock level 2+) isn't offered, because the effect of its Origin feat isn't supported.";
+const giantAncestryInstructions =
+  "Tell the player before the choice that none of these benefits runs in a Battle yet: the table applies the chosen one and counts its uses.";
 
 export function creationInputGuidance(holes: readonly CreationHole[]) {
   return holes.map((hole) => {
@@ -210,18 +213,19 @@ export function creationInputGuidance(holes: readonly CreationHole[]) {
     return {
       holeId: hole.holeId,
       fillSchema,
-      instructions: isEldritchInvocationHole(hole)
-        ? `${submitInstructions} ${eldritchInvocationInstructions}`
-        : submitInstructions,
+      instructions: [submitInstructions, ...choiceInstructions(hole)].join(" "),
     };
   });
 }
 
-function isEldritchInvocationHole({ source }: CreationHole): boolean {
-  return (
-    source.tag === "unitChoice" &&
-    source.choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY
-  );
+/** What a host has to know about a choice beside its options. */
+function choiceInstructions({ source }: CreationHole): readonly string[] {
+  if (source.tag !== "unitChoice") return [];
+  if (source.choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY)
+    return [eldritchInvocationInstructions];
+  return source.choiceKey === GIANT_ANCESTRY_CHOICE_KEY
+    ? [giantAncestryInstructions]
+    : [];
 }
 
 type FillCreationHolesArgs = Schema.Schema.Type<
