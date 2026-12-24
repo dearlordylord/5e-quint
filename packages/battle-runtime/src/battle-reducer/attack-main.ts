@@ -298,6 +298,7 @@ import {
   cunningStrikeFailedSave,
   resolveCunningStrikeAfterAttackDamage,
 } from "./cunning-strike.ts";
+import { attackMovementFactIssue } from "./attack-forced-movement-fact.ts";
 import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-damage.ts";
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
 import { attackSmothersInsteadOfDamage } from "./stat-block-smothering.ts";
@@ -7751,8 +7752,10 @@ function hordeBreakerTargetQuestion(
 function hordeBreakerTargetRefusal(
   ...facts: Parameters<typeof attackDeflectionIssue>
 ): string {
+  const [, ...attackAndFacts] = facts;
   return (
     attackDeflectionIssue(...facts) ??
+    attackMovementFactIssue(...attackAndFacts) ??
     "Hunter's Prey Horde Breaker second target must be different, within 5 feet of the original target, within weapon range, and not already attacked this turn, with at most the attack's one enemy proximity qualification."
   );
 }

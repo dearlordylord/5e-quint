@@ -95,19 +95,22 @@ describe("battle runtime: Stat Block riders after a straight move", () => {
   test.each([
     ["no stated move", []],
     ["a move of 19 feet", [movedStraight(19)]],
-    [
-      "another creature's move",
-      [movedStraight(20, { attackerId: fighterId, targetId: goblinId })],
-    ],
-    [
-      "a move toward another creature",
-      [movedStraight(20, { targetId: goblinId })],
-    ],
   ])("a hit after %s is an ordinary one", (_move, facts) => {
     expect(staticAttack(battleWith("elk"), "Ram", facts)).toMatchObject({
       damage: 6,
       prone: false,
     });
+  });
+
+  test.each([
+    ["another creature's move", { attackerId: fighterId, targetId: goblinId }],
+    ["a move toward another creature", { targetId: goblinId }],
+  ])("a statement about %s is refused", (_move, ids) => {
+    expect(() =>
+      staticAttack(battleWith("elk"), "Ram", [movedStraight(20, ids)]),
+    ).toThrow(
+      "A straight movement fact must name the attack's attacker and target.",
+    );
   });
 
   test("two statements about one move are refused, even when they agree", () => {

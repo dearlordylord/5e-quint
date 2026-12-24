@@ -28,7 +28,7 @@ import {
   type SpatialQualificationIssue,
   type RangedAttackEnemyProximityEvidence,
 } from "./ranged-attack-close-combat.ts";
-import { weaponLandingOrForcedMovementFactIssue } from "./attack-forced-movement-fact.ts";
+import { weaponLandingOrMovementFactIssue } from "./attack-forced-movement-fact.ts";
 
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
 
@@ -263,7 +263,7 @@ export function qualifyAttackTargetFacts(
     targetSpatialFacts,
   );
   if (isSpatialQualificationIssue(proximity)) return proximity;
-  const factIssue = weaponLandingOrForcedMovementFactIssue(
+  const factIssue = weaponLandingOrMovementFactIssue(
     attackerId,
     targetId,
     attack,

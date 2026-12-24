@@ -43,6 +43,7 @@ import {
   type CombatantId,
 } from "./index.ts";
 import {
+  attackSubject,
   attackTargetHole,
   battleAfterAttack,
   battleAfterOpportunityAttack,
@@ -233,22 +234,59 @@ describe("battle runtime: a Stat Block attack's hit pushes or pulls its target",
   );
 
   test.each([
-    ["farther than the attack pushes", "satyr", "Hooves", pushed(15)],
-    ["a pull where the attack pushes", "satyr", "Hooves", pulled(10)],
-    ["a push where the attack pulls", "merrow", "Harpoon", pushed(10)],
+    [
+      "farther than the attack pushes",
+      "satyr",
+      "Hooves",
+      pushed(15),
+      "The attack moves its target at most 10 feet.",
+    ],
+    [
+      "a pull where the attack pushes",
+      "satyr",
+      "Hooves",
+      pulled(10),
+      "The attack's target can only be pushed.",
+    ],
+    [
+      "a push where the attack pulls",
+      "merrow",
+      "Harpoon",
+      pushed(10),
+      "The attack's target can only be pulled.",
+    ],
     [
       "less than an exact pull",
       "shambling_mound",
       "Charged Tendril",
       pulled(0),
+      "The attack moves its target exactly 5 feet.",
     ],
-    ["a block farther than the pull", "merrow", "Harpoon", blocked(20)],
-  ])("refuses %s", (_what, attacker, attackName, fact) => {
-    expect(attacked(attacker, attackName, [fact])).toMatchObject({
-      tag: "invalid",
-      reason: "invalidFill",
-    });
-  });
+    [
+      "a block farther than the pull",
+      "merrow",
+      "Harpoon",
+      blocked(20),
+      "The attack moves its target at most 15 feet.",
+    ],
+  ])(
+    "refuses %s with the target, before the attack roll",
+    (_what, attacker, attackName, fact, message) => {
+      const state = battleWith(attacker);
+      const subject = attackSubject(state, attackName);
+      const target = attackTargetFill(
+        attackTargetHole(state, attackName),
+        goblinId,
+        fighterId,
+        undefined,
+        [fact],
+      );
+
+      expect(
+        resolveBattleSubject({ state, subject, fills: [target] }),
+      ).toMatchObject({ tag: "invalid", reason: "invalidFill", message });
+    },
+  );
 
   test("refuses two statements about one target", () => {
     expect(() => attacked("satyr", "Hooves", [pushed(10), pulled(5)])).toThrow(
@@ -459,14 +497,15 @@ describe("battle runtime: a Reaction attack pushes or pulls its target too", () 
     expect(movementsOf(result)).toEqual(outcomeOf(pushed(10)));
   });
 
-  test("it refuses a distance the attack can't push", () => {
-    expect(
+  test("it refuses a distance the attack can't push where it asks", () => {
+    // The refused target answer leaves no attack roll to ask for.
+    expect(() =>
       rolledOpportunityAttack({
         state: battleWith("tough_boss", { initiative: 5 }),
         attackName: "Warhammer",
         facts: [pushed(15)],
       }),
-    ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+    ).toThrow("The attack moves its target at most 10 feet.");
   });
 
   test("it refuses a statement for an attack that moves no target", () => {
