@@ -648,11 +648,14 @@ function resolveBattleSubjectInternal(
       resolveNormalizedBattleSubject(input, options),
     );
   }
-  return resolveWithFrightenedRollQualification(input, (qualified) =>
-    withEndedOngoingFeatureFlightFallCleanup(
-      qualified.state,
-      resolveNormalizedBattleSubject(qualified, options),
-    ),
+  return resolveWithFrightenedRollQualification(
+    input,
+    (qualified) =>
+      withEndedOngoingFeatureFlightFallCleanup(
+        qualified.state,
+        resolveNormalizedBattleSubject(qualified, options),
+      ),
+    () => options.actionJournal?.atWindow.stopped === true,
   );
 }
 

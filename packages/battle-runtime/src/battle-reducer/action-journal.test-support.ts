@@ -21,6 +21,7 @@ export function withFirstJournalRun<
       subject,
       journal: { before: state, fills, windows: [] },
       answeredIn: state,
+      atWindow: { stopped: false },
       host: { decide: noWindow, react: noWindow, commit: noWindow },
     }),
   };

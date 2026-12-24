@@ -948,15 +948,11 @@ describe("QMBT14 deterministic Command movement option admission", () => {
     expect(afterDecline.snapshot).toEqual(snapshotBattle(afterDecline.state));
     expect(snapshotBattle(afterDecline.state)).not.toHaveProperty("acts");
     expect(afterDecline.state.interruptStack).toEqual([
-      {
-        kind: "replayContinuation",
-        continuation: {
-          kind: "replay",
-          subject: fleeAct.subject,
-          fills: [movementFill],
-        },
-        handledInterruptOccurrence: { trigger: "opportunityAttack" },
-      },
+      expect.objectContaining({
+        kind: "actionJournal",
+        subject: fleeAct.subject,
+        journal: expect.objectContaining({ fills: [movementFill] }),
+      }),
     ]);
     const targetAfterDecline = requireCombatant(
       afterDecline.state,

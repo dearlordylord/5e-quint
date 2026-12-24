@@ -25,6 +25,7 @@ import type {
   BattleJournaledActionSubject,
 } from "./battle-state-execution.ts";
 import { invalidResult } from "./battle-reducer/result-helpers.ts";
+import { battleReducerRouteForResolution } from "./battle-reducer/reducer-route.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import {
   isBattleReadyTriggerReportSubject,
@@ -170,7 +171,10 @@ function answerActionJournal(input: {
     const admission = admitBattleResolutionInput({
       state: journal.before,
       subject,
-      fills: standingFills(journal.fills),
+      fills:
+        journal.windows.length === 0 && pendingActionJournal(state) === null
+          ? journal.fills
+          : standingFills(journal.fills),
       ...optionalProperty("battleObserverSenses", battleObserverSenses),
     });
     if (admission.tag === "staleCharacterProcedure") {
@@ -185,7 +189,7 @@ function answerActionJournal(input: {
       spellProcedureExecutionRegistry(),
       BATTLE_ATTACK_ROUTE_RESOLVERS,
       {},
-      { subject, journal, host, answeredIn: state },
+      { subject, journal, host, answeredIn: state, atWindow: { stopped: false } },
     );
   });
   return battleResolutionWithExecutionSnapshot(
@@ -395,13 +399,16 @@ function endTurnWithFills({
     subject,
     fills,
   });
-  return admission.tag === "staleCharacterProcedure"
-    ? invalidResult(
-        state,
-        "staleSubject",
-        "The End Turn procedure is unavailable.",
-      )
-    : resolveAdmittedBattleSubject(admission.input);
+  if (admission.tag === "staleCharacterProcedure") {
+    return invalidResult(
+      state,
+      "staleSubject",
+      "The End Turn procedure is unavailable.",
+    );
+  }
+  const result = resolveAdmittedBattleSubject(admission.input);
+  const routeEvents = battleReducerRouteForResolution(admission.input, result);
+  return routeEvents === undefined ? result : { ...result, routeEvents };
 }
 
 export function deliverTouchSpellThroughSpawnedCompanion(input: {

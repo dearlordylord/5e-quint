@@ -62,6 +62,11 @@ export type ActionJournalToRun = {
   readonly host: ActionJournalHost;
   /** The battle the newest answer was given in. */
   readonly answeredIn: BattleState;
+  /**
+   * Whether the latest run ended at a window. What wraps the action's own
+   * result lets that one through: it asks for a Reaction, not for the action.
+   */
+  readonly atWindow: { stopped: boolean };
 };
 
 /** Where the action goes on after a window, or the result that stops it there. */
@@ -176,7 +181,6 @@ export class ActionJournalRun {
   private passedWindows = 0;
   private waiting = false;
   private asking = false;
-  private stopped = false;
   private objectOutcomes: BattleObjectOutcomeAccumulation | undefined;
 
   private readonly toRun: ActionJournalToRun;
@@ -184,6 +188,7 @@ export class ActionJournalRun {
 
   constructor(toRun: ActionJournalToRun) {
     this.toRun = toRun;
+    toRun.atWindow.stopped = false;
     this.battleNow = toRun.journal.before;
   }
 
@@ -224,7 +229,7 @@ export class ActionJournalRun {
 
   /** Whether the run ends at a window: its result is the window's, as it is. */
   get stoppedAtWindow(): boolean {
-    return this.stopped;
+    return this.toRun.atWindow.stopped;
   }
 
   /** How many windows the run has gone through so far. */
@@ -372,7 +377,7 @@ export class ActionJournalRun {
   }
 
   private stop(result: BattleResolutionResult): ActionJournalWindowOutcome {
-    this.stopped = true;
+    this.toRun.atWindow.stopped = true;
     return { tag: "stopped", result };
   }
 }

@@ -51,6 +51,8 @@ type SightResolution = {
 export function resolveWithFrightenedRollQualification(
   input: AdmittedBattleResolutionInput,
   resolve: (input: AdmittedBattleResolutionInput) => BattleResolutionResult,
+  /** The subject waits at a Reaction window: its roll is another creature's. */
+  waitsAtWindow: () => boolean = () => false,
 ): BattleResolutionResult {
   const sightFills = input.fills.filter(
     (fill): fill is SightFill => fill.kind === "frightenedSourceSight",
@@ -72,7 +74,7 @@ export function resolveWithFrightenedRollQualification(
   };
   let state = input.state;
   for (let step = 0; step <= sightFills.length; step++) {
-    const next = resolveSightStep(resolution, state, resolve);
+    const next = resolveSightStep(resolution, state, resolve, waitsAtWindow);
     if (next.tag === "done") return next.result;
     state = next.state;
   }
@@ -283,12 +285,14 @@ function resolveSightStep(
   resolution: SightResolution,
   state: BattleState,
   resolve: (input: AdmittedBattleResolutionInput) => BattleResolutionResult,
+  waitsAtWindow: () => boolean,
 ): SightStep {
   const result = resolve({
     ...resolution.input,
     state,
     fills: fillsForQualifiedRolls(resolution, state),
   });
+  if (waitsAtWindow()) return { tag: "done", result: result };
   if (result.tag !== "needsHoles")
     return finishSightResolution(
       resolution,
