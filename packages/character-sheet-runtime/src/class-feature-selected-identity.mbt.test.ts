@@ -8,6 +8,8 @@ import type { CharacterSheetInput } from "./sheet-types.ts";
 // UNIT-IDENTITY-REPLAY: B5-CLASS-FEATURE-IDENTITY-BATCH-2 paladin_oath_of_devotion_spells doProjectPaladinOathDevotionSpells
 // UNIT-IDENTITY-REPLAY: B5-CLASS-FEATURE-IDENTITY-BATCH-2 paladin_paladins_smite doProjectPaladinsSmite
 // UNIT-IDENTITY-REPLAY: B5-CLASS-FEATURE-IDENTITY-BATCH-2 ranger_favored_enemy doProjectRangerFavoredEnemy
+// UNIT-IDENTITY-EVIDENCE: selected-identity-replay GH561-PALADIN-FAITHFUL-STEED paladin_faithful_steed
+// UNIT-IDENTITY-REPLAY: GH561-PALADIN-FAITHFUL-STEED paladin_faithful_steed doProjectPaladinFaithfulSteed
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay B6-CLASS-FEATURE-IDENTITY-BATCH-3 sorcerer_draconic_spells warlock_fiend_spells
 // UNIT-IDENTITY-REPLAY: B6-CLASS-FEATURE-IDENTITY-BATCH-3 sorcerer_draconic_spells doProjectSorcererDraconicSpells
 // UNIT-IDENTITY-REPLAY: B6-CLASS-FEATURE-IDENTITY-BATCH-3 warlock_fiend_spells doProjectWarlockFiendSpells
@@ -48,6 +50,7 @@ const CLERIC_LIFE_DOMAIN_SPELLS_UNIT_ID = "cleric_life_domain_spells";
 const DRUID_CIRCLE_LAND_SPELLS_UNIT_ID = "druid_circle_of_the_land_spells";
 const PALADIN_OATH_DEVOTION_SPELLS_UNIT_ID = "paladin_oath_of_devotion_spells";
 const PALADIN_PALADINS_SMITE_UNIT_ID = "paladin_paladins_smite";
+const PALADIN_FAITHFUL_STEED_UNIT_ID = "paladin_faithful_steed";
 const RANGER_FAVORED_ENEMY_UNIT_ID = "ranger_favored_enemy";
 const SORCERER_DRACONIC_SPELLS_UNIT_ID = "sorcerer_draconic_spells";
 const WARLOCK_FIEND_SPELLS_UNIT_ID = "warlock_fiend_spells";
@@ -55,6 +58,7 @@ const CLERIC_LIFE_DOMAIN_LEVEL_3_EXPECTED_SPELL_ID = "aid";
 const DRUID_CIRCLE_LAND_TEMPERATE_EXPECTED_SPELL_ID = "misty_step";
 const PALADIN_OATH_DEVOTION_EXPECTED_SPELL_ID = "protection_from_evil_and_good";
 const PALADINS_SMITE_EXPECTED_SPELL_ID = "divine_smite";
+const PALADIN_FAITHFUL_STEED_EXPECTED_SPELL_ID = "find_steed";
 const RANGER_FAVORED_ENEMY_EXPECTED_SPELL_ID = "hunters_mark";
 const SORCERER_DRACONIC_EXPECTED_SPELL_ID = "alter_self";
 const WARLOCK_FIEND_EXPECTED_SPELL_ID = "burning_hands";
@@ -72,6 +76,7 @@ type ClassFeatureSelectedIdentityResult =
   | "druid-circle-land-spells"
   | "paladin-oath-devotion-spells"
   | "paladins-smite"
+  | "paladin-faithful-steed"
   | "ranger-favored-enemy"
   | "sorcerer-draconic-spells"
   | "warlock-fiend-spells";
@@ -81,6 +86,7 @@ type ClassFeatureSelectedIdentityUnitId =
   | typeof DRUID_CIRCLE_LAND_SPELLS_UNIT_ID
   | typeof PALADIN_OATH_DEVOTION_SPELLS_UNIT_ID
   | typeof PALADIN_PALADINS_SMITE_UNIT_ID
+  | typeof PALADIN_FAITHFUL_STEED_UNIT_ID
   | typeof RANGER_FAVORED_ENEMY_UNIT_ID
   | typeof SORCERER_DRACONIC_SPELLS_UNIT_ID
   | typeof WARLOCK_FIEND_SPELLS_UNIT_ID;
@@ -107,7 +113,8 @@ type SelectedUnitIdentityReplay = {
   readonly taskId:
     | "B4-CLASS-FEATURE-IDENTITY-BATCH-1"
     | "B5-CLASS-FEATURE-IDENTITY-BATCH-2"
-    | "B6-CLASS-FEATURE-IDENTITY-BATCH-3";
+    | "B6-CLASS-FEATURE-IDENTITY-BATCH-3"
+    | "GH561-PALADIN-FAITHFUL-STEED";
   readonly unitId: ClassFeatureSelectedIdentityUnitId;
   readonly actions: readonly ClassFeatureSelectedIdentityDriverAction[];
   readonly sequences: readonly SelectedUnitIdentityReplaySequence[];
@@ -120,6 +127,7 @@ const classFeatureSelectedIdentityDriverSchema = {
   doProjectDruidCircleLandSpells: {},
   doProjectPaladinOathDevotionSpells: {},
   doProjectPaladinsSmite: {},
+  doProjectPaladinFaithfulSteed: {},
   doProjectRangerFavoredEnemy: {},
   doProjectSorcererDraconicSpells: {},
   doProjectWarlockFiendSpells: {},
@@ -131,6 +139,7 @@ const qntStepByDriverAction = {
   doProjectDruidCircleLandSpells: "stepProjectDruidCircleLandSpells",
   doProjectPaladinOathDevotionSpells: "stepProjectPaladinOathDevotionSpells",
   doProjectPaladinsSmite: "stepProjectPaladinsSmite",
+  doProjectPaladinFaithfulSteed: "stepProjectPaladinFaithfulSteed",
   doProjectRangerFavoredEnemy: "stepProjectRangerFavoredEnemy",
   doProjectSorcererDraconicSpells: "stepProjectSorcererDraconicSpells",
   doProjectWarlockFiendSpells: "stepProjectWarlockFiendSpells",
@@ -204,6 +213,18 @@ const selectedUnitIdentityReplays = [
         name: "selected-paladins-smite-projects-divine-smite-access",
         actions: ["doProjectPaladinsSmite"],
         expected: paladinsSmiteProjection(),
+      },
+    ],
+  },
+  {
+    taskId: "GH561-PALADIN-FAITHFUL-STEED",
+    unitId: "paladin_faithful_steed",
+    actions: ["doProjectPaladinFaithfulSteed"],
+    sequences: [
+      {
+        name: "selected-paladin-faithful-steed-projects-find-steed-access",
+        actions: ["doProjectPaladinFaithfulSteed"],
+        expected: paladinFaithfulSteedProjection(),
       },
     ],
   },
@@ -347,6 +368,9 @@ function createClassFeatureSelectedIdentityDriver() {
       },
       doProjectPaladinsSmite: () => {
         projection = paladinsSmiteProjection();
+      },
+      doProjectPaladinFaithfulSteed: () => {
+        projection = paladinFaithfulSteedProjection();
       },
       doProjectRangerFavoredEnemy: () => {
         projection = rangerFavoredEnemyProjection();
@@ -519,6 +543,22 @@ function paladinsSmiteProjection(): ClassFeatureSelectedIdentityProjection {
   });
 }
 
+function paladinFaithfulSteedProjection(): ClassFeatureSelectedIdentityProjection {
+  const access = requiredPreparedSpellAccess(
+    classBuild({
+      startingClass: authoredUnitId("class_paladin"),
+      totalLevel: 5,
+    }),
+    PALADIN_FAITHFUL_STEED_UNIT_ID,
+  );
+  return preparedSpellAccessProjection({
+    outcome: "paladin-faithful-steed",
+    access,
+    expectedUnitId: PALADIN_FAITHFUL_STEED_UNIT_ID,
+    expectedSpellId: authoredUnitId(PALADIN_FAITHFUL_STEED_EXPECTED_SPELL_ID),
+  });
+}
+
 function rangerFavoredEnemyProjection(): ClassFeatureSelectedIdentityProjection {
   const access = requiredPreparedSpellAccess(
     classBuild({
@@ -678,7 +718,7 @@ function druidCircleLandBuild(): FixtureBuild {
 
 function classBuild(input: {
   readonly startingClass: UnitRecord["id"];
-  readonly totalLevel: 2 | 3;
+  readonly totalLevel: 2 | 3 | 5;
   readonly features?: FixtureBuild["features"];
 }): FixtureBuild {
   return {
@@ -767,6 +807,7 @@ function featureUnitIdField(
     raw === DRUID_CIRCLE_LAND_SPELLS_UNIT_ID ||
     raw === PALADIN_OATH_DEVOTION_SPELLS_UNIT_ID ||
     raw === PALADIN_PALADINS_SMITE_UNIT_ID ||
+    raw === PALADIN_FAITHFUL_STEED_UNIT_ID ||
     raw === RANGER_FAVORED_ENEMY_UNIT_ID ||
     raw === SORCERER_DRACONIC_SPELLS_UNIT_ID ||
     raw === WARLOCK_FIEND_SPELLS_UNIT_ID
@@ -828,6 +869,8 @@ const qntOutcomeByVariant = {
   CharacterSheetClassFeatureSelectedIdentityPaladinOathDevotionSpells:
     "paladin-oath-devotion-spells",
   CharacterSheetClassFeatureSelectedIdentityPaladinsSmite: "paladins-smite",
+  CharacterSheetClassFeatureSelectedIdentityPaladinFaithfulSteed:
+    "paladin-faithful-steed",
   CharacterSheetClassFeatureSelectedIdentityRangerFavoredEnemy:
     "ranger-favored-enemy",
   CharacterSheetClassFeatureSelectedIdentitySorcererDraconicSpells:

@@ -84,6 +84,26 @@ describe("committed SRD Surface publication", () => {
     }
   });
 
+  test("gives each spell the rules text of that spell alone", () => {
+    const aggregate = Schema.decodeUnknownSync(
+      PublishedSrdSurfaceSchema,
+      STRICT_OBJECT_PARSE_OPTIONS,
+    )(readPublishedAggregate());
+    const spells = aggregate.units.filter((unit) => unit.kind === "spell");
+    // The line below a spell's name: "_Level 2 Conjuration (Paladin)_".
+    const spellHeader = /^_(?:Level \d \w+|\w+ Cantrip) \(.+\)_$/gm;
+
+    expect(spells.length).toBeGreaterThan(0);
+    expect(
+      spells
+        .map((spell) => ({
+          id: spell.id,
+          spellsInExcerpt: spell.rulesExcerpt.match(spellHeader)?.length ?? 0,
+        }))
+        .filter(({ spellsInExcerpt }) => spellsInExcerpt !== 1),
+    ).toEqual([]);
+  });
+
   test("specializes and decodes every canonical concrete UnitRecord member", () => {
     const aggregate = Schema.decodeUnknownSync(
       PublishedSrdSurfaceSchema,

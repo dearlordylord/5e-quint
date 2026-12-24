@@ -14,10 +14,11 @@
       "commandCost": {
         "kind": "no_action_required"
       },
-      "commandRangeFeet": 60,
-      "defaultBehavior": "independent",
       "initiative": "shared_with_caster",
-      "turnOrder": "immediately_after_caster"
+      "oneAtATime": true,
+      "telepathy": {
+        "rangeFeet": 5280
+      }
     },
     "creature": {
       "kind": "inline",
@@ -32,37 +33,10 @@
         },
         "ac": {
           "axis": "slot",
-          "base": 10,
+          "base": 12,
           "kind": "linear_per_level",
           "perLevel": 1,
           "startingAtLevel": 2
-        },
-        "actions": {
-          "attacks": [
-            {
-              "attackAbility": "spellcasting",
-              "attackBonus": {
-                "kind": "caster_derived",
-                "source": "spell_attack_mod"
-              },
-              "attackType": "melee",
-              "name": "Otherworldly Slam",
-              "onHit": [
-                {
-                  "amount": {
-                    "expr": {
-                      "dice": 1,
-                      "dieSize": 8
-                    },
-                    "kind": "fixed"
-                  },
-                  "damageType": "radiant",
-                  "kind": "damage"
-                }
-              ],
-              "reachFeet": 5
-            }
-          ]
         },
         "creatureType": {
           "kind": "choice",
@@ -76,18 +50,11 @@
         "displayName": "Otherworldly Steed",
         "hp": {
           "axis": "slot",
-          "base": 5,
+          "base": 25,
           "kind": "linear_per_level",
           "perLevel": 10,
           "startingAtLevel": 2
         },
-        "languages": "caster_languages",
-        "saveProficiencies": [
-          "str",
-          "dex",
-          "con",
-          "wis"
-        ],
         "size": "large",
         "speeds": [
           {
@@ -119,9 +86,8 @@
       }
     },
     "dismissal": {
-      "caster0Hp": "disappears",
       "leavesBehind": "equipment",
-      "onSpellEnd": "disappears",
+      "onSpellEnd": "persists",
       "onZeroHp": "disappears"
     },
     "duration": {
@@ -136,6 +102,39 @@
           "displayName": "Celestial",
           "id": "celestial",
           "overrides": {
+            "actions": {
+              "attacks": [
+                {
+                  "attackAbility": "spellcasting",
+                  "attackBonus": {
+                    "kind": "caster_derived",
+                    "source": "spell_attack_mod"
+                  },
+                  "attackType": "melee",
+                  "name": "Otherworldly Slam",
+                  "onHit": [
+                    {
+                      "amount": {
+                        "axis": "slot",
+                        "base": {
+                          "dice": 1,
+                          "dieSize": 8,
+                          "flat": 2
+                        },
+                        "kind": "linear_per_level",
+                        "perLevel": {
+                          "flat": 1
+                        },
+                        "startingAtLevel": 2
+                      },
+                      "damageType": "radiant",
+                      "kind": "damage"
+                    }
+                  ],
+                  "reachFeet": 5
+                }
+              ]
+            },
             "creatureType": "celestial"
           }
         },
@@ -143,6 +142,39 @@
           "displayName": "Fey",
           "id": "fey",
           "overrides": {
+            "actions": {
+              "attacks": [
+                {
+                  "attackAbility": "spellcasting",
+                  "attackBonus": {
+                    "kind": "caster_derived",
+                    "source": "spell_attack_mod"
+                  },
+                  "attackType": "melee",
+                  "name": "Otherworldly Slam",
+                  "onHit": [
+                    {
+                      "amount": {
+                        "axis": "slot",
+                        "base": {
+                          "dice": 1,
+                          "dieSize": 8,
+                          "flat": 2
+                        },
+                        "kind": "linear_per_level",
+                        "perLevel": {
+                          "flat": 1
+                        },
+                        "startingAtLevel": 2
+                      },
+                      "damageType": "psychic",
+                      "kind": "damage"
+                    }
+                  ],
+                  "reachFeet": 5
+                }
+              ]
+            },
             "creatureType": "fey"
           }
         },
@@ -150,6 +182,39 @@
           "displayName": "Fiend",
           "id": "fiend",
           "overrides": {
+            "actions": {
+              "attacks": [
+                {
+                  "attackAbility": "spellcasting",
+                  "attackBonus": {
+                    "kind": "caster_derived",
+                    "source": "spell_attack_mod"
+                  },
+                  "attackType": "melee",
+                  "name": "Otherworldly Slam",
+                  "onHit": [
+                    {
+                      "amount": {
+                        "axis": "slot",
+                        "base": {
+                          "dice": 1,
+                          "dieSize": 8,
+                          "flat": 2
+                        },
+                        "kind": "linear_per_level",
+                        "perLevel": {
+                          "flat": 1
+                        },
+                        "startingAtLevel": 2
+                      },
+                      "damageType": "necrotic",
+                      "kind": "damage"
+                    }
+                  ],
+                  "reachFeet": 5
+                }
+              ]
+            },
             "creatureType": "fiend"
           }
         }
@@ -164,6 +229,6 @@
   "name": "Find Steed",
   "provenance": {
     "kind": "srd-5.2.1",
-    "section": "spells.md#Find Steed; spells.md#Otherworldly Steed"
+    "section": "spells.md#Find Steed; spells.md:2320-2390"
   }
 }
