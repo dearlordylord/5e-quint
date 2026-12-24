@@ -144,7 +144,7 @@
     },
     "packages/battle-runtime/src/battle-reducer/glyph-durable-occurrence.ts": {
       "module/binding:glyphDurableOccurrenceReleaseFromCompletedInscription": 10,
-      "module/binding:glyphExplosiveRuneDamageLifecycleCheck": 17,
+      "module/binding:glyphExplosiveRuneDamageLifecycleCheck": 15,
       "module/binding:glyphExplosiveRuneReleaseWitnessValidation": 10,
       "module/binding:glyphExplosiveRuneSavingThrowCheck": 9,
       "module/binding:glyphStoredSpellFullDurationEffectSupportsExpiration": 23,

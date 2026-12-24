@@ -413,6 +413,11 @@ const cases = Object.entries(AREAS).flatMap(([name, area]) =>
   ),
 );
 
+/** The areas that ask about each drop to 0 on the state it happens in. */
+const inTurn = cases.filter(
+  ([name]) => name !== "Fireball" && name !== "Ice Knife",
+);
+
 describe("battle runtime: an area's own and shared damage to one creature", () => {
   test.each(cases)(
     "%s, %s, asks for a Concentration save for each",
@@ -441,6 +446,37 @@ describe("battle runtime: an area's own and shared damage to one creature", () =
         });
         expect(requireCombatant(after, orcId).concentration).toBeNull();
       }
+    },
+  );
+
+  test.each(inTurn)(
+    "%s, %s, offers Relentless Endurance when only both drop it to 0",
+    (_name, _order, { damage, on }, caught) => {
+      const area = on(caught, damage + damage / 2 - 1);
+      const answers = { saves: [], endures: true };
+      const stood = played(area, caught, answers);
+      const fell = played(area, caught, { ...answers, endures: false });
+
+      expect(
+        ofKind(stood.asked, "attackDamageDisposition").map(
+          ({ targetId }) => targetId,
+        ),
+      ).toEqual([orcId]);
+      expect(orcsHpIn(stood.after)).toBe(1);
+      expect(orcsHpIn(fell.after)).toBe(0);
+    },
+  );
+
+  test.each(inTurn)(
+    "%s, %s, asks once when either would drop it to 0, for it endures once",
+    (_name, _order, { damage, on }, caught) => {
+      const { asked, after } = played(on(caught, damage / 2), caught, {
+        saves: [],
+        endures: true,
+      });
+
+      expect(ofKind(asked, "attackDamageDisposition")).toHaveLength(1);
+      expect(orcsHpIn(after)).toBe(0);
     },
   );
 });
