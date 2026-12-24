@@ -395,6 +395,12 @@
   Fire damage since its last turn. Its Multiattack makes one Bite for each living
   head, and each head beyond the first gives it a Reaction for Opportunity
   Attacks, so it can make several against one creature (ASSUMPTIONS.md A157).
+- In the ChatGPT app, `report_light_exposure` takes `inLight` and
+  `report_aura_members` takes `memberIds` beside the Act's key. Both took the key
+  alone, which could only repeat the last report, so a trait such as Sunlight
+  Sensitivity never applied there and an aura such as Aura of Protection reached
+  only its owner. The summary of these acts now names the creature or the aura
+  and its last report.
 - An Opportunity Attack is no longer offered against a creature that an earlier
   Reaction to the same movement left dead or Unconscious (ASSUMPTIONS.md A157).
 - Breaking: those traits have the new effect kinds `multiple_heads` and

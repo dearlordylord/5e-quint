@@ -38,7 +38,10 @@ import {
   spellActiveEffectForExecutionRef,
   type ReplayAddressableActiveEffect,
 } from "./effect-execution-ref.ts";
-import { boundAttackExecutionSelectionMatchesOption } from "./battle-action-options.ts";
+import {
+  boundAttackExecutionSelectionMatchesOption,
+  type BattleTraitLight,
+} from "./battle-action-options.ts";
 import {
   attackActionOptionsForActor,
   offHandAttackActionOptionsForActor,
@@ -511,7 +514,64 @@ function intrinsicActPresentationText(
   );
   if (statBlockText !== undefined) return statBlockText;
   const label = intrinsicActPresentationLabel(subject);
-  return { label, summary: `Use ${label}.` };
+  return {
+    label,
+    summary: tableReportSummary(state, context, subject) ?? `Use ${label}.`,
+  };
+}
+
+const TRAIT_LIGHT_NAMES = {
+  sunlight: "sunlight",
+  brightLight: "Bright Light",
+} as const satisfies Record<BattleTraitLight, string>;
+
+/** Which creature or aura the table reports on, and what it last reported. */
+function tableReportSummary(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  subject: IntrinsicBattleSubject,
+): string | undefined {
+  if (subject.tag !== "runtimeCommand") return undefined;
+  if (subject.command === "reportLightExposure") {
+    return `Report whether ${subject.creatureId} is in ${TRAIT_LIGHT_NAMES[subject.light]}. Last report: ${subject.inLight ? "it is" : "it isn't"}.`;
+  }
+  if (subject.command === "reportEmanationAuraMembers") {
+    const { originId, auraRef, memberIds } = subject;
+    const aura = emanationAuraPresentationName(
+      state,
+      context,
+      originId,
+      auraRef,
+    );
+    return `Report which creatures the ${aura} of ${originId} reaches. Last report: ${memberIds.length === 0 ? "none" : memberIds.join(", ")}.`;
+  }
+  return undefined;
+}
+
+/** The spell or feature an aura comes from; a Stat Block's aura is unnamed. */
+function emanationAuraPresentationName(
+  state: BattleState,
+  context: BattleRuntimeContext,
+  originId: CombatantId,
+  auraRef: BattleProcedureExecutionRef,
+): string {
+  const origin = state.combatants.get(originId);
+  const spell = spellPresentationSourceForProcedure(
+    state,
+    context,
+    originId,
+    auraRef,
+  )?.invocation.spell;
+  if (spell !== undefined) return spell.name;
+  const unit = isCharacterBattleCreatureState(origin)
+    ? unitForProcedureRef(
+        origin,
+        context,
+        auraRef,
+        CHARACTER_UNIT_FEATURE_PROCEDURE_QUERY,
+      )
+    : undefined;
+  return unit === undefined ? "aura" : battleUnitPresentationName(unit);
 }
 
 function statBlockProcedurePresentationText(
