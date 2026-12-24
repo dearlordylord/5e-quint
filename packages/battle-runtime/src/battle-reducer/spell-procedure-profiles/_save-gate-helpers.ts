@@ -5505,7 +5505,7 @@ function representedSaveGatedDamage(
   const phase = spell.mechanics.phases[0];
   if (phase?.kind !== "save_gate") return null;
   if (!isSaveGatedDamageRootShape(phase)) return null;
-  if (isLongCastingWithFixedDc(spell, phase)) return null;
+  if (isCastersOwnSaveAtFixedDc(phase)) return null;
   return {
     phase,
     phaseCount: spell.mechanics.phases.length,
@@ -5514,16 +5514,12 @@ function representedSaveGatedDamage(
   };
 }
 
-/** Contact Other Plane, which no procedure runs, and no malformed Fireball. */
-function isLongCastingWithFixedDc(
-  spell: SpellMechanicsSource,
-  phase: SaveGatePhase,
-): boolean {
-  const castingTime = topLevelSpellCastingTime(spell.mechanics);
-  return (
-    phase.dc.kind === "fixed" &&
-    (castingTime?.kind === "minutes" || castingTime?.kind === "hours")
-  );
+/**
+ * Contact Other Plane: the caster's own save, against a DC that isn't its own.
+ * No procedure runs it. A Fireball with one of the two is a malformed one.
+ */
+function isCastersOwnSaveAtFixedDc({ attachment, dc }: SaveGatePhase): boolean {
+  return attachment.kind === "self" && dc.kind === "fixed";
 }
 
 function saveGatedDamageRangeFeet(
