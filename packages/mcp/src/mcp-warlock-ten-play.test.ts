@@ -1,7 +1,10 @@
 // SRD 5.2.1 classes.md:8849-8858: a Warlock 10 has two level 5 Pact Magic
-// slots. classes.md:9788-9790: Fiendish Resilience resists one damage type
-// other than Force, chosen on a rest.
+// slots, and classes.md:8982: a Short Rest restores them. classes.md:9788-9790:
+// Fiendish Resilience resists one damage type other than Force, chosen on a
+// rest. spells.md:3201-3203: Hold Monster paralyzes for its Concentration, and
+// a successful repeat save ends it.
 import { characterDraftId } from "@dnd/character-creation-runtime";
+import { ELAPSED_TIME_TICKS_PER_HOUR } from "@dnd/shared/elapsed-time";
 import { characterClassLevel } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
@@ -189,9 +192,48 @@ const ListedSchema = Schema.Struct({
   }),
 });
 
+const CreaturesSchema = Schema.Struct({
+  operation: Schema.Struct({
+    result: Schema.Struct({
+      envelope: Schema.Struct({
+        checkpoint: Schema.Struct({
+          combatants: Schema.Array(
+            Schema.Struct({
+              combatantId: Schema.String,
+              conditions: Schema.Array(Schema.String),
+              concentrating: Schema.Boolean,
+            }),
+          ),
+        }),
+      }),
+    }),
+  }),
+});
+
+/** The creature's conditions and Concentration, as the table sees them now. */
+async function creature(table: Table, id: string) {
+  const { json } = await table.call("discover_battle_acts", {});
+  return Schema.decodeUnknownSync(CreaturesSchema)(
+    json,
+  ).operation.result.envelope.checkpoint.combatants.find(
+    ({ combatantId }) => combatantId === id,
+  );
+}
+
+async function pactSlotsOf(table: Table) {
+  const { characters } = Schema.decodeUnknownSync(ListedSchema)(
+    (await table.call("list_characters", {})).json,
+  ).operation.result;
+  return characters.find(({ characterId }) => characterId === CHARACTER)
+    ?.pactSlots;
+}
+
+const codeOf = (json: unknown) =>
+  /"code":"([A-Z_]+)"/u.exec(JSON.stringify(json))?.[1];
+
 describe.each(SURFACES)("a Warlock 10 created on the %s surface", (surface) => {
-  it("is asked for its Fiendish Resilience type, casts Hold Monster with a level 5 Pact slot, and keeps it spent", async () => {
-    await Table.open(surface, async (table) => {
+  it("is asked for its Fiendish Resilience type, holds an Ogre with a level 5 Pact slot until its save, and gets the slot back on a Short Rest after a reopen", async () => {
+    await Table.openSaved(surface, async (table) => {
       await createWarlockTen(table);
 
       expect(await refusalOf(table, {})).toMatchObject({
@@ -204,8 +246,20 @@ describe.each(SURFACES)("a Warlock 10 created on the %s surface", (surface) => {
           },
         },
       });
-      for (const damageType of ["force", "sorrow"])
-        await refusalOf(table, { fiendishResilience: { damageType } });
+      expect(
+        codeOf(
+          await refusalOf(table, {
+            fiendishResilience: { damageType: "force" },
+          }),
+        ),
+      ).toBe("CHARACTER_SESSION_INVALID");
+      expect(
+        codeOf(
+          await refusalOf(table, {
+            fiendishResilience: { damageType: "sorrow" },
+          }),
+        ),
+      ).toBe("INVALID_ARGUMENTS");
       const finalized = await table.call("finalize_character", {
         draftId: DRAFT,
         fiendishResilience: { damageType: "fire" },
@@ -241,19 +295,53 @@ describe.each(SURFACES)("a Warlock 10 created on the %s surface", (surface) => {
       );
       expect(held.operation.result.result?.tag).toBe("resolved");
       expect(hitPointsOf(held, OGRE)).toBe(hitPointsOf(started, OGRE));
+      expect((await creature(table, OGRE))?.conditions).toContain("paralyzed");
+      expect(await creature(table, WARLOCK)).toMatchObject({
+        concentrating: true,
+      });
       await table.endTurn();
       // The held Ogre repeats the save at the end of its turn and makes it,
       // which ends the spell and the Warlock's Concentration.
       await table.act(({ label }) => label === "End Turn", [makesSave(OGRE)]);
+      expect((await creature(table, OGRE))?.conditions).not.toContain(
+        "paralyzed",
+      );
+      expect(await creature(table, WARLOCK)).toMatchObject({
+        concentrating: false,
+      });
+
       const ended = await table.call("end_battle", {});
       expect(ended.refused, ended.text).toBe(false);
+      expect(await pactSlotsOf(table)).toEqual({
+        slotLevel: 5,
+        count: 2,
+        expended: 1,
+      });
 
-      const { characters } = Schema.decodeUnknownSync(ListedSchema)(
-        (await table.call("list_characters", {})).json,
-      ).operation.result;
-      expect(
-        characters.find(({ characterId }) => characterId === CHARACTER),
-      ).toMatchObject({ pactSlots: { slotLevel: 5, count: 2, expended: 1 } });
+      await table.reopen();
+      expect(await pactSlotsOf(table)).toEqual({
+        slotLevel: 5,
+        count: 2,
+        expended: 1,
+      });
+      const rested = await table.call(
+        surface === "chatgpt"
+          ? "complete_short_rest"
+          : "apply_character_session_operation",
+        {
+          characterId: CHARACTER,
+          operation: {
+            kind: "completeShortRest",
+            restedTicks: ELAPSED_TIME_TICKS_PER_HOUR,
+          },
+        },
+      );
+      expect(rested.refused, rested.text).toBe(false);
+      expect(await pactSlotsOf(table)).toEqual({
+        slotLevel: 5,
+        count: 2,
+        expended: 0,
+      });
     });
   }, 300_000);
 });

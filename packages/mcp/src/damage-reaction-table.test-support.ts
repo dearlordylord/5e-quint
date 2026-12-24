@@ -1,8 +1,5 @@
 // A host that plays a battle in which creatures react to damage, through an MCP
 // client on either surface.
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { type BattleRuntimeSession } from "@dnd/battle-runtime";
@@ -21,6 +18,7 @@ import { decodePrincipalId } from "./play-session-access.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
 import { openSqlitePlaySessionRepository } from "./recoverable-play-session.ts";
+import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 
 export const SURFACES = ["regular", "chatgpt"] as const;
 type Surface = (typeof SURFACES)[number];
@@ -130,22 +128,30 @@ export class Table {
     battle: Battle,
     game: (table: Table) => Promise<void>,
   ): Promise<void> {
-    const directory = await mkdtemp(join(tmpdir(), "dnd-saved-table-"));
-    try {
-      const databasePath = join(directory, "play-sessions.sqlite");
+    await inSavedPlayDirectory(async (databasePath) => {
       const connection = await connected(surface, databasePath);
       await new Table(surface, connection, databasePath).#play(battle, game);
-    } finally {
-      await rm(directory, { force: true, recursive: true });
-    }
+    });
+  }
+
+  /** Like `open`, on a server that saves each call's game, so it can be reopened. */
+  static async openSaved(
+    surface: Surface,
+    game: (table: Table) => Promise<void>,
+  ): Promise<void> {
+    await inSavedPlayDirectory((databasePath) =>
+      Table.open(surface, game, databasePath),
+    );
   }
 
   /** Plays a game that starts with no battle, as a table starts from creation. */
   static async open(
     surface: Surface,
     game: (table: Table) => Promise<void>,
+    databasePath?: string,
   ): Promise<void> {
-    const table = new Table(surface, await connected(surface));
+    const connection = await connected(surface, databasePath);
+    const table = new Table(surface, connection, databasePath);
     try {
       await table.#createPlaySession();
       await game(table);
