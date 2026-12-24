@@ -43,11 +43,6 @@
   Courage, Aura of Devotion and worn items. A Paladin's auras stop while the
   Paladin is Incapacitated. The Nature's Ward record
   (`druid_natures_ward`) now carries the Resistance of each land.
-- Fixed: `finalize_character` couldn't finish a Fiend Warlock 10, whose sheet
-  needs the damage type Fiendish Resilience resists. It now asks for it in the
-  new `fiendishResilience` argument, `{ damageType }` of any type but Force,
-  when the build has the feature, as it asks for `druidCircleLand`.
-  `fiendishResilienceDamageTypeChoicesForBuild` lists the choices.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight, Large Form or Stonecunning outside a battle:
   `spendCharacterSheetLimitedUse` in the SDK, the operation `spendLimitedUse`
@@ -75,6 +70,8 @@
   only one of move, action or Bonus Action (Abjure Foes), keeps what goes on with
   the one it takes. Under Abjure Foes that is the other attacks of its Attack
   action, and under both a Grapple or Shove as a strike of a Flurry of Blows.
+- Fixed: Counterspell isn't offered against a spell cast with Subtle Spell, unless
+  the spell keeps a Material component that it consumes or that has a cost.
 - Fixed: a slowed creature with the Nick mastery made two attacks in its Attack
   action. Slow allows one.
 - Fixed: an attack that first equips a stowed melee weapon is offered, such as a
