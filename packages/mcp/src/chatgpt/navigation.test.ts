@@ -1,5 +1,6 @@
 import { Schema } from "effect";
 import { expect, test } from "vitest";
+import { CANCEL_IMPOSSIBLE_ACTION } from "../battle-action-cancellation-guidance.ts";
 import {
   ChatGptBattleGuidanceSchema,
   INITIAL_INITIATIVE_GUIDANCE_TOOLS,
@@ -27,6 +28,7 @@ test("pending Battle guidance excludes unrelated navigation and preserves cancel
           kind: "available",
           tool: "cancel_battle_action",
           arguments: { expectedSelectionId: "battle-action-selection:1" },
+          instruction: CANCEL_IMPOSSIBLE_ACTION,
         },
       }),
     ),

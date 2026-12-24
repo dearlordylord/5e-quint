@@ -28,6 +28,13 @@
   Reaction stays unspent, the spell stays readied with its Concentration, and the
   target's question says so with the new `endsReactionIfImpossible` in
   `spellTargetSpatialFactRequest` or `spellObjectTargetSpatialFactRequest`.
+- Fixed: a battle could get stuck when a player learned after a first answer that
+  an act can't be done, such as Chromatic Orb's damage type before a target out of
+  range. `cancel_battle_action` now withdraws an act while its accepted answers are
+  only choices and facts: no roll, creature movement or offered Reaction. That
+  includes acts such as Move or Levitate's Altitude Control. Each open question says
+  so in its cancellation's new `instruction`. Breaking: the reason `acceptedInput`
+  is now `acceptedOutcome`.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.

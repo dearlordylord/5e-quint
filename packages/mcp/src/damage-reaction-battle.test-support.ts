@@ -62,7 +62,7 @@ const hasCreationHistory = (
   sheet: ReturnType<typeof characterSheet>["sheet"],
 ): sheet is CharacterSheet => sheet.build.development !== undefined;
 
-const battleOf = (
+export const battleOf = (
   input: Parameters<typeof battleSessionFromSheets>[0],
 ): Battle => ({
   session: battleSessionFromSheets(input),
