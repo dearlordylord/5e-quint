@@ -128,6 +128,7 @@ import {
   saveProtectedTargetIds,
   spellSavingThrowOutcomeHole,
   spellSavingThrowTargeting,
+  type SaveSelectionSpellProcedure,
   type SpellSavingThrowTargeting,
   spellTargetHole,
   spellTargetIsLegal,
@@ -215,8 +216,8 @@ type SaveMetamagicSelectionHole =
   | ReturnType<typeof heightenedSpellTargetChoiceHole>
   | ReturnType<typeof spellSaveProtectedCreaturesHole>;
 
-type SaveMetamagicSelectionState =
-  | ({ readonly tag: "ok" } & SaveMetamagicSelections)
+type SaveSelectionState<Selections> =
+  | ({ readonly tag: "ok" } & Selections)
   | {
       readonly tag: "needsHoles";
       readonly holes: ReadonlyNonEmptyArray<SaveMetamagicSelectionHole>;
@@ -225,6 +226,10 @@ type SaveMetamagicSelectionState =
       readonly tag: "invalid";
       readonly message: string;
     };
+type SaveMetamagicSelectionState = SaveSelectionState<SaveMetamagicSelections>;
+type MetamagicSaveSelectionState = SaveSelectionState<
+  Omit<SaveMetamagicSelections, "featureProtectedTargetIds">
+>;
 
 type SaveGatedSpellResolutionInput =
   | ActionSpellBattleResolutionInput
@@ -287,7 +292,24 @@ function carefulSpellProtectedTargetLimit(
   return Math.max(1, spellcastingAbilityModifier);
 }
 
-type SaveSelectionInput = Parameters<typeof metamagicSaveSelectionState>[0];
+type SaveSelectionInput = Parameters<typeof metamagicSaveSelectionState>[0] & {
+  /**
+   * A glyph's stored spell was cast as the glyph was made, when it affected no
+   * creature, so its caster protects none as it takes effect (ASSUMPTIONS
+   * A164).
+   */
+  readonly storedGlyphRelease: boolean;
+};
+
+/** Whether the spell takes effect from a glyph that stored it. */
+export function isStoredGlyphSpellRelease(
+  input: SaveGatedSpellResolutionInput,
+): boolean {
+  return (
+    "glyphStoredSpellReleaseReplay" in input &&
+    input.glyphStoredSpellReleaseReplay !== undefined
+  );
+}
 
 /**
  * The cast's save selections: its save-affecting Metamagic and the creatures a
@@ -318,12 +340,11 @@ export function saveMetamagicSelectionState(
   }
   return {
     ...metamagic,
-    ...optionalProperty(
-      "featureProtectedTargetIds",
-      isReadonlyArrayNonEmpty(feature.protectedTargetIds)
-        ? feature.protectedTargetIds
-        : undefined,
-    ),
+    featureProtectedTargetIds: isReadonlyArrayNonEmpty(
+      feature.protectedTargetIds,
+    )
+      ? feature.protectedTargetIds
+      : [],
   };
 }
 
@@ -337,6 +358,7 @@ function featureSaveProtectionState(input: SaveSelectionInput):
   const holeId = spellSaveProtectedCreaturesHoleId(input.invocation);
   const filled = input.fills.filter((fill) => fill.holeId === holeId);
   const protection =
+    input.storedGlyphRelease ||
     spellSavingThrowTargeting(input.invocation).kind === "singleCombatant"
       ? null
       : spellSaveProtectedCreaturesForCast(
@@ -386,27 +408,14 @@ function metamagicSaveSelectionState(input: {
   readonly actorId: CombatantId;
   readonly invocation: Extract<
     BattleExecutableSpellInvocation,
-    {
-      readonly procedure:
-        | "saveGatedDamage"
-        | "saveGatedCondition"
-        | "saveGatedConditionImmunity"
-        | "saveGatedAttackRollAdvantage"
-        | "saveGatedConditionWithRepeat"
-        | "saveGatedAreaControl"
-        | "saveGatedTurnConstraintBundle"
-        | "saveGatedRolledTurnBehavior"
-        | "compelledNextTurnBehavior"
-        | "persistentAreaSaveCondition"
-        | "directionalPersistentArea";
-    }
+    { readonly procedure: SaveSelectionSpellProcedure }
   >;
   readonly fills: readonly BattleFill[];
   readonly metamagicApplications:
     | readonly CharacterBattleMetamagicOptionFact[]
     | undefined;
   readonly targetId: CombatantId | undefined;
-}): SaveMetamagicSelectionState {
+}): MetamagicSaveSelectionState {
   const metamagicSelectionFills = saveMetamagicSelectionFills(
     input.fills,
     input.invocation,
@@ -570,14 +579,13 @@ export function resolveAreaSaveMetamagicFills(input: {
     | readonly CharacterBattleMetamagicOptionFact[]
     | undefined;
   readonly savingThrowOutcomes: BattleSpellSavingThrowOutcomeValue | undefined;
+  readonly storedGlyphRelease: boolean;
 }):
   | BattleResolutionResult
-  | {
+  | (SaveMetamagicSelections & {
       readonly tag: "ready";
       readonly savingThrowOutcomes: BattleSpellSavingThrowOutcomeValue;
-      readonly carefulSpellProtectedTargetIds: readonly CombatantId[];
-      readonly heightenedSpellTargetId: CombatantId | undefined;
-    } {
+    }) {
   const selection = saveMetamagicSelectionState({
     state: input.state,
     actorId: input.actorId,
@@ -585,6 +593,7 @@ export function resolveAreaSaveMetamagicFills(input: {
     fills: input.fills,
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
+    storedGlyphRelease: input.storedGlyphRelease,
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (selection.tag === "invalid") {
@@ -620,10 +629,9 @@ export function resolveAreaSaveMetamagicFills(input: {
   }
   /* v8 ignore stop -- @preserve */
   return {
+    ...selection,
     tag: "ready",
     savingThrowOutcomes: validation.success,
-    carefulSpellProtectedTargetIds: selection.carefulSpellProtectedTargetIds,
-    heightenedSpellTargetId: selection.heightenedSpellTargetId,
   };
 }
 
@@ -631,20 +639,7 @@ function saveMetamagicSelectionFills(
   fills: readonly BattleFill[],
   invocation: Extract<
     BattleExecutableSpellInvocation,
-    {
-      readonly procedure:
-        | "saveGatedDamage"
-        | "saveGatedCondition"
-        | "saveGatedConditionImmunity"
-        | "saveGatedAttackRollAdvantage"
-        | "saveGatedConditionWithRepeat"
-        | "saveGatedAreaControl"
-        | "saveGatedTurnConstraintBundle"
-        | "saveGatedRolledTurnBehavior"
-        | "compelledNextTurnBehavior"
-        | "persistentAreaSaveCondition"
-        | "directionalPersistentArea";
-    }
+    { readonly procedure: SaveSelectionSpellProcedure }
   >,
 ):
   | {
@@ -766,6 +761,7 @@ export function resolvePersistentAreaSaveConditionSpellAct(input: {
     fills: input.input.fills,
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
+    storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -1044,6 +1040,7 @@ export function resolveSaveGatedConditionWithRepeatSpellAct(input: {
     fills: input.input.fills,
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
+    storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -1543,6 +1540,7 @@ export function resolveSaveGateDamageSpellAct(input: {
     fills: input.input.fills,
     metamagicApplications: input.metamagicApplications,
     targetId: input.fillSet.targetId,
+    storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -2892,6 +2890,7 @@ export function resolveSaveGateConditionSpellAct(input: {
     fills: input.input.fills,
     metamagicApplications: input.metamagicApplications,
     targetId: input.fillSet.targetId,
+    storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -3096,6 +3095,7 @@ export function resolveSaveGateConditionImmunitySpellAct(input: {
     fills: input.input.fills,
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
+    storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -3334,6 +3334,7 @@ export function resolveCompelledNextTurnBehaviorSpellAct(input: {
     fills: input.input.fills,
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
+    storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -3476,6 +3477,7 @@ export function resolveSaveGateAttackRollAdvantageSpellAct(input: {
     fills: input.input.fills,
     metamagicApplications: input.metamagicApplications,
     targetId: undefined,
+    storedGlyphRelease: isStoredGlyphSpellRelease(input.input),
   });
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (metamagicSelections.tag === "invalid") {
@@ -4043,6 +4045,26 @@ export function resolveSavingThrowOutcomes(
   return savingThrowOutcomeResult(value, issue);
 }
 
+/** Whether the spell affects each protected creature, and each succeeds unrolled. */
+function affectedAndSucceedWithoutRoll(
+  input: {
+    readonly outcomes: readonly BattleSavingThrowOutcome[];
+    readonly allowedTargetIds: ReadonlySet<CombatantId>;
+  },
+  protectedTargetIds: readonly CombatantId[],
+): boolean {
+  const successesWithoutRoll = new Set(
+    input.outcomes
+      .filter((outcome) => outcome.succeeded && outcome.withoutRoll === true)
+      .map((outcome) => outcome.targetId),
+  );
+  return protectedTargetIds.every(
+    (targetId) =>
+      input.allowedTargetIds.has(targetId) &&
+      successesWithoutRoll.has(targetId),
+  );
+}
+
 function validateSavingThrowOutcomeSelections(input: {
   readonly outcomes: readonly BattleSavingThrowOutcome[];
   readonly state: BattleState;
@@ -4051,8 +4073,11 @@ function validateSavingThrowOutcomeSelections(input: {
   readonly metamagicSelections: SaveMetamagicSelections;
   readonly spellcastingAbilityModifier: number;
 }): string | null {
-  const { carefulSpellProtectedTargetIds, heightenedSpellTargetId } =
-    input.metamagicSelections;
+  const {
+    carefulSpellProtectedTargetIds,
+    featureProtectedTargetIds,
+    heightenedSpellTargetId,
+  } = input.metamagicSelections;
   if (carefulSpellProtectedTargetIds.length > 0) {
     const maxProtectedTargets = carefulSpellProtectedTargetLimit(
       input.spellcastingAbilityModifier,
@@ -4066,36 +4091,14 @@ function validateSavingThrowOutcomeSelections(input: {
     ) {
       return "Careful Spell protected targets must not repeat.";
     }
-    const successesWithoutRoll = new Set(
-      input.outcomes
-        .filter((outcome) => outcome.succeeded && outcome.withoutRoll === true)
-        .map((outcome) => outcome.targetId),
-    );
     if (
-      !carefulSpellProtectedTargetIds.every(
-        (targetId) =>
-          targetId !== input.actorId &&
-          input.allowedTargetIds.has(targetId) &&
-          successesWithoutRoll.has(targetId),
-      )
+      carefulSpellProtectedTargetIds.includes(input.actorId) ||
+      !affectedAndSucceedWithoutRoll(input, carefulSpellProtectedTargetIds)
     ) {
       return "Careful Spell protected targets must be non-caster spell targets that succeed on the saving throw without rolling.";
     }
   }
-  const featureProtectedTargetIds =
-    input.metamagicSelections.featureProtectedTargetIds ?? [];
-  if (
-    !featureProtectedTargetIds.every(
-      (targetId) =>
-        input.allowedTargetIds.has(targetId) &&
-        input.outcomes.some(
-          (outcome) =>
-            outcome.targetId === targetId &&
-            outcome.succeeded &&
-            outcome.withoutRoll === true,
-        ),
-    )
-  ) {
+  if (!affectedAndSucceedWithoutRoll(input, featureProtectedTargetIds)) {
     return "Protected creatures must be creatures the spell affects that succeed on the saving throw without rolling.";
   }
   if (heightenedSpellTargetId === undefined) {

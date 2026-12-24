@@ -8,13 +8,9 @@
 // successful save."
 import { describe, expect, test } from "vitest";
 
-import { battleActSpellPresentation } from "./battle-act-composition.ts";
-import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
+import type { BattleFill } from "./battle-state-execution.ts";
 import {
-  battleProcedureExecutionRefForSpellHoleForTest,
   battleResolutionHolesForTest,
-  battleId,
-  characterSeed,
   damageRollFillWithGroups,
   fighterId,
   requireHole,
@@ -22,119 +18,20 @@ import {
   resolveBattleSubject,
   savingThrowOutcomeFill,
   secondSkeletonId,
-  skeletonCreatureInit,
   skeletonId,
-  spellRecord,
-  startBattleSessionRight,
-  statBlockCreatureInit,
-  supportedBattleUnitRef,
-  unitLibrary,
   wizardId,
-  wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { spellSaveProtectedCreaturesHoleId } from "./battle-reducer/spell-save-protected-creatures.ts";
 import { characterUnitProcedureBindings } from "./character-execution-admission.ts";
-import { spellId, type CombatantId } from "./identity.ts";
-import { discoverBattleActs } from "./index.ts";
-
-const sculptSpellsUnit = unitLibrary.requireUnit("wizard_sculpt_spells");
-const PROTECTED_CREATURES_LABEL =
-  "Creatures the caster protects from the spell's save";
-
-function evokerBattle(input: { readonly withSculptSpells: boolean }) {
-  return startBattleSessionRight({
-    battleId: battleId("sculpt-spells-runtime"),
-    combatants: [
-      characterSeed({
-        combatantId: wizardId,
-        displayName: "Evoker",
-        initiative: 20,
-        attack: null,
-        classLevels: [{ className: "wizard", level: 6 }],
-        characterUnitRefs: input.withSculptSpells
-          ? [supportedBattleUnitRef(sculptSpellsUnit)]
-          : [],
-        spellcasting: wizardSpellcasting({
-          cantrips: [],
-          preparedSpells: [
-            spellRecord("burning_hands"),
-            spellRecord("command"),
-          ],
-          spellSlots: [
-            { spellLevel: 1, count: 2 },
-            { spellLevel: 2, count: 1 },
-          ],
-        }),
-      }),
-      skeletonCreatureInit({ initiative: 10 }),
-      characterSeed({
-        combatantId: fighterId,
-        displayName: "Nearby Ally",
-        initiative: 9,
-        currentHp: 12,
-        maxHp: 20,
-      }),
-      statBlockCreatureInit({
-        combatantId: secondSkeletonId,
-        statBlockName: "Second Skeleton",
-        initiative: 8,
-      }),
-    ],
-  });
-}
-
-type EvokerSession = ReturnType<typeof evokerBattle>;
-
-function castAct(
-  session: EvokerSession,
-  spell: "burning_hands" | "command",
-  slotLevel: number,
-) {
-  const act = discoverBattleActs(session).find((candidate) => {
-    const presentation = battleActSpellPresentation(candidate);
-    return (
-      candidate.subject.tag === "actionSpell" &&
-      candidate.subject.mode.tag === "cast" &&
-      candidate.subject.metamagic === undefined &&
-      presentation?.invocation.spellId === spellId(spell) &&
-      presentation.invocation.tag === "spellSlot" &&
-      Number(presentation.invocation.slotLevel) === slotLevel
-    );
-  });
-  if (act === undefined) {
-    throw new Error(`Expected a ${spell} cast at level ${slotLevel}.`);
-  }
-  return act;
-}
-
-function protectedCreaturesHole(holes: readonly BattleHole[]) {
-  const hole = holes.find(
-    (candidate) =>
-      candidate.kind === "spellTargetList" &&
-      candidate.label === PROTECTED_CREATURES_LABEL,
-  );
-  if (hole === undefined || hole.kind !== "spellTargetList") {
-    throw new Error("Expected the protected-creatures hole.");
-  }
-  return hole;
-}
-
-function protectedCreaturesFill(
-  hole: BattleHole,
-  targetIds: readonly CombatantId[],
-): Extract<BattleFill, { readonly kind: "spellTargetList" }> {
-  return {
-    kind: "spellTargetList",
-    holeId: hole.holeId,
-    value: { targetIds },
-    spatialFacts: targetIds.map((targetId) => ({
-      kind: "spellTarget",
-      casterId: wizardId,
-      targetId,
-      sourceProcedureRef: battleProcedureExecutionRefForSpellHoleForTest(hole),
-    })),
-  };
-}
+import type { CombatantId } from "./identity.ts";
+import {
+  castAct,
+  evokerBattle,
+  protectedCreaturesFill,
+  protectedCreaturesHole,
+  PROTECTED_CREATURES_LABEL,
+  type EvokerSession,
+} from "./sculpt-spells.test-support.ts";
 
 function resolveBurningHands(input: {
   readonly session: EvokerSession;
@@ -172,9 +69,7 @@ function hpOf(
 
 describe("Sculpt Spells runtime", () => {
   test("admits the Surface Sculpt Spells record as a battle support profile", () => {
-    const wizard = evokerBattle({
-      withSculptSpells: true,
-    }).state.combatants.get(wizardId);
+    const wizard = evokerBattle().state.combatants.get(wizardId);
     if (wizard?.origin.kind !== "character") {
       throw new Error("Expected the Evoker character.");
     }
@@ -196,7 +91,7 @@ describe("Sculpt Spells runtime", () => {
   });
 
   test("offers 0 to 1 plus the cast level of the other creatures before the save", () => {
-    const session = evokerBattle({ withSculptSpells: true });
+    const session = evokerBattle();
     const levelOne = protectedCreaturesHole(
       castAct(session, "burning_hands", 1).initialHoles,
     );
@@ -213,7 +108,7 @@ describe("Sculpt Spells runtime", () => {
   });
 
   test("a protected creature succeeds without rolling and takes no damage; the others take half or full", () => {
-    const session = evokerBattle({ withSculptSpells: true });
+    const session = evokerBattle();
     const { act, protection, save, saveHole, awaitingDamage } =
       resolveBurningHands({
         session,
@@ -250,7 +145,7 @@ describe("Sculpt Spells runtime", () => {
   });
 
   test("protecting no creature leaves every save as rolled", () => {
-    const session = evokerBattle({ withSculptSpells: true });
+    const session = evokerBattle();
     const { act, protection, save, saveHole, awaitingDamage } =
       resolveBurningHands({
         session,
@@ -293,7 +188,7 @@ describe("Sculpt Spells runtime", () => {
       message: "Protected creatures must be creatures other than the caster.",
     },
   ])("rejects $name", ({ protectedIds, message }) => {
-    const session = evokerBattle({ withSculptSpells: true });
+    const session = evokerBattle();
     const act = castAct(session, "burning_hands", 1);
     const result = resolveBattleSubject({
       state: session.state,
@@ -312,27 +207,26 @@ describe("Sculpt Spells runtime", () => {
     {
       name: "a creature the spell doesn't affect",
       outcomes: [{ targetId: skeletonId, succeeded: false, naturalD20: 2 }],
+      message:
+        "Protected creatures must be creatures the spell affects that succeed on the saving throw without rolling.",
     },
     {
       name: "a creature that rolls its save",
       outcomes: [{ targetId: fighterId, succeeded: true, naturalD20: 15 }],
+      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
     },
-  ])("rejects protecting $name", ({ outcomes }) => {
+  ])("rejects protecting $name", ({ outcomes, message }) => {
     const { awaitingDamage } = resolveBurningHands({
-      session: evokerBattle({ withSculptSpells: true }),
+      session: evokerBattle(),
       slotLevel: 1,
       protectedIds: [fighterId],
       outcomes,
     });
-    expect(awaitingDamage).toMatchObject({
-      tag: "invalid",
-      message:
-        "Protected creatures must be creatures the spell affects that succeed on the saving throw without rolling.",
-    });
+    expect(awaitingDamage).toMatchObject({ tag: "invalid", message });
   });
 
   test("a spell of another school asks for no protected creatures and rejects them", () => {
-    const session = evokerBattle({ withSculptSpells: true });
+    const session = evokerBattle();
     const command = castAct(session, "command", 1);
     expect(
       command.initialHoles.some(
@@ -389,11 +283,11 @@ describe("Sculpt Spells runtime", () => {
   });
 
   test("a Wizard without Sculpt Spells asks for no protected creatures and rejects them", () => {
-    const withFeature = evokerBattle({ withSculptSpells: true });
+    const withFeature = evokerBattle();
     const hole = protectedCreaturesHole(
       castAct(withFeature, "burning_hands", 1).initialHoles,
     );
-    const session = evokerBattle({ withSculptSpells: false });
+    const session = evokerBattle({ evoker: { characterUnitRefs: [] } });
     const act = castAct(session, "burning_hands", 1);
     expect(
       act.initialHoles.some(

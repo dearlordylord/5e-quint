@@ -18,14 +18,13 @@ import type {
   BattleSpellTargetListHole,
   BattleState,
 } from "../battle-state-execution.ts";
-import { spellSaveProtectedCreaturesBindings } from "../character-execution-queries.ts";
-import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import { spellSaveProtectedCreatures } from "../character-execution-queries.ts";
+import type { CombatantId } from "../identity.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { spellInvocationEffectiveSpellLevel } from "./spells-effective-level.ts";
 
 /** A caster feature's protection for one cast, and how many it protects. */
 export type SpellSaveProtectedCreaturesForCast = {
-  readonly procedureRef: BattleProcedureExecutionRef;
   readonly maxCreatures: number;
 };
 
@@ -39,18 +38,12 @@ export function spellSaveProtectedCreaturesForCast(
   invocation: BattleExecutableSpellInvocation,
 ): SpellSaveProtectedCreaturesForCast | null {
   if (caster?.origin.kind !== "character") return null;
-  const binding = spellSaveProtectedCreaturesBindings(
-    caster.origin.execution,
-  ).find(
-    ({ protection }) =>
-      protection.spellFilter.school === invocation.spellRuleFacts.school,
-  );
-  return binding === undefined
-    ? null
-    : {
-        procedureRef: binding.procedureRef,
-        maxCreatures: 1 + spellInvocationEffectiveSpellLevel(invocation),
-      };
+  return spellSaveProtectedCreatures(caster.origin.execution).some(
+    ({ spellFilter }) =>
+      spellFilter.school === invocation.spellRuleFacts.school,
+  )
+    ? { maxCreatures: 1 + spellInvocationEffectiveSpellLevel(invocation) }
+    : null;
 }
 
 export function spellSaveProtectedCreaturesHoleId(invocation: {

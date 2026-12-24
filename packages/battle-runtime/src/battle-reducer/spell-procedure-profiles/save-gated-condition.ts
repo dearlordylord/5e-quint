@@ -1,10 +1,10 @@
 import type { AdmittedSpellFacts } from "./profile.ts";
-import { NO_SAVE_METAMAGIC_SELECTIONS } from "../spells-damage-fills.ts";
 import { leveledSpellInvocationOptions } from "./profile.ts";
 
 import {
   discoverSavingThrowMetamagicCastActs,
   savingThrowMetamagicHoles,
+  savingThrowOpeningHoles,
 } from "../saving-throw-metamagic-holes.ts";
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
 import type { BattleSpellExecutionSource } from "../../battle-state-execution.ts";
@@ -151,7 +151,6 @@ export const SpellFailedSaveConditionEffectExecutionSchema = Schema.Union([
 import {
   saveGatedConditionHasConditionChoice,
   spellConditionChoiceHole,
-  spellSavingThrowOutcomeHole,
   spellTargetListHole,
 } from "../spells-holes-fills.ts";
 
@@ -259,17 +258,14 @@ function discoverAreaSaveGatedConditionCastActs(
   actor: BattleCreatureState | undefined,
   invocation: BattleExecutableSpellInvocation<SaveGatedConditionSpellInvocation>,
 ): readonly BattleActDiscoveryCandidate[] {
-  const savingThrowHole = spellSavingThrowOutcomeHole(
-    state,
-    actorId,
-    invocation,
-    { metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS },
-  );
   const conditionChoiceHoles = saveGatedConditionChoiceHoles(invocation);
   const baseCastAct = actionSpellCastCandidate(
     actorId,
     invocation.sourceProcedureRef,
-    [savingThrowHole, ...conditionChoiceHoles],
+    [
+      ...savingThrowOpeningHoles(state, actorId, invocation),
+      ...conditionChoiceHoles,
+    ],
   );
   return [
     baseCastAct,
@@ -279,18 +275,10 @@ function discoverAreaSaveGatedConditionCastActs(
       actor,
       invocation,
       baseCastAct,
-      initialHoles: (applications) => {
-        const saveHoles = savingThrowMetamagicHoles(
-          state,
-          actorId,
-          invocation,
-          applications,
-        );
-        return [
-          ...(saveHoles.length === 0 ? [savingThrowHole] : saveHoles),
-          ...conditionChoiceHoles,
-        ];
-      },
+      initialHoles: (applications) => [
+        ...savingThrowOpeningHoles(state, actorId, invocation, applications),
+        ...conditionChoiceHoles,
+      ],
     }),
   ];
 }

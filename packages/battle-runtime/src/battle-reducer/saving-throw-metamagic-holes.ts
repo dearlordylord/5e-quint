@@ -37,16 +37,10 @@ export function discoverSavingThrowSpellCastActs(
   actorId: CombatantId,
   invocation: SavingThrowInvocation,
 ): readonly BattleActDiscoveryCandidate[] {
-  const savingThrowHole = spellSavingThrowOutcomeHole(
-    state,
-    actorId,
-    invocation,
-    { metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS },
-  );
   const baseCastAct = actionSpellCastCandidate(
     actorId,
     invocation.sourceProcedureRef,
-    [savingThrowHole],
+    savingThrowOpeningHoles(state, actorId, invocation),
   );
   return [
     baseCastAct,
@@ -57,9 +51,7 @@ export function discoverSavingThrowSpellCastActs(
       invocation,
       baseCastAct,
       initialHoles: (applications) =>
-        savingThrowMetamagicHolesOr(state, actorId, invocation, applications, [
-          savingThrowHole,
-        ]),
+        savingThrowOpeningHoles(state, actorId, invocation, applications),
     }),
   ];
 }
@@ -102,10 +94,9 @@ export function savingThrowMetamagicHoles(
   actorId: CombatantId,
   invocation: SavingThrowInvocation,
   metamagicApplications: ReadonlyArray<{ readonly effectKind: string }>,
-  initialHoles: readonly BattleHole[] = [],
 ): readonly BattleHole[] {
   const targeting = spellSavingThrowTargeting(invocation);
-  const holes = [...initialHoles];
+  const holes: BattleHole[] = [];
 
   if (
     targeting.kind !== "singleCombatant" &&
@@ -128,10 +119,40 @@ export function savingThrowMetamagicHoles(
 }
 
 /**
+ * What a spell that opens with its save asks first: the choices the caster's
+ * Metamagic and features make before the save, or else the save itself. The
+ * resolver asks for the same choices before it reads the save
+ * (saveMetamagicSelectionState).
+ */
+export function savingThrowOpeningHoles(
+  state: BattleState,
+  actorId: CombatantId,
+  invocation: SavingThrowInvocation,
+  metamagicApplications: ReadonlyArray<{ readonly effectKind: string }> = [],
+): readonly BattleHole[] {
+  const choices = [
+    ...savingThrowMetamagicHoles(
+      state,
+      actorId,
+      invocation,
+      metamagicApplications,
+    ),
+    ...savingThrowFeatureProtectionHoles(state, actorId, invocation),
+  ];
+  return choices.length > 0
+    ? choices
+    : [
+        spellSavingThrowOutcomeHole(state, actorId, invocation, {
+          metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
+        }),
+      ];
+}
+
+/**
  * The hole a caster feature asks before a cast's save: the creatures it
  * protects from the save (Sculpt Spells). A single-target save has none.
  */
-export function savingThrowFeatureProtectionHoles(
+function savingThrowFeatureProtectionHoles(
   state: BattleState,
   actorId: CombatantId,
   invocation: SavingThrowInvocation,
@@ -174,22 +195,4 @@ export function discoverSavingThrowMetamagicCastActs(input: {
       initialHoles: input.initialHoles(applications),
     };
   });
-}
-
-export function savingThrowMetamagicHolesOr(
-  state: BattleState,
-  actorId: CombatantId,
-  invocation: SavingThrowInvocation,
-  applications: readonly CharacterBattleMetamagicOptionFact[],
-  fallbackHoles: readonly BattleHole[],
-  additionalHoles: readonly BattleHole[] = [],
-): readonly BattleHole[] {
-  const holes = savingThrowMetamagicHoles(
-    state,
-    actorId,
-    invocation,
-    applications,
-    additionalHoles,
-  );
-  return holes.length === 0 ? fallbackHoles : holes;
 }

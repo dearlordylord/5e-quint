@@ -1274,36 +1274,59 @@ export function spellSavingThrowOutcomeHoleId(
 }
 
 /**
- * The save-affecting Metamagic its caster selected for one cast: Careful
- * Spell's protected targets (none without Careful Spell) and Heightened
- * Spell's target. A cast can use both when it may use two Metamagic options.
- * A caster feature can protect creatures from the same save too (Sculpt
- * Spells); a creature both protect is protected once.
+ * The procedures whose resolver reads what the caster selected for the cast's
+ * save (saveMetamagicSelectionState).
+ */
+export const SAVE_SELECTION_SPELL_PROCEDURES = [
+  "saveGatedDamage",
+  "saveGatedCondition",
+  "saveGatedConditionImmunity",
+  "saveGatedAttackRollAdvantage",
+  "saveGatedConditionWithRepeat",
+  "saveGatedAreaControl",
+  "saveGatedTurnConstraintBundle",
+  "saveGatedRolledTurnBehavior",
+  "compelledNextTurnBehavior",
+  "persistentAreaSaveCondition",
+  "directionalPersistentArea",
+] as const satisfies readonly RuntimeSpellProcedure["procedure"][];
+export type SaveSelectionSpellProcedure =
+  (typeof SAVE_SELECTION_SPELL_PROCEDURES)[number];
+
+type SaveProtectedTargetIds = readonly [] | ReadonlyNonEmptyArray<CombatantId>;
+
+/**
+ * What the caster selected for one cast's save: Careful Spell's protected
+ * targets (none without Careful Spell), Heightened Spell's target, and the
+ * creatures a caster feature protects (Sculpt Spells; none without one). A
+ * cast can use several of them.
  */
 export type SaveMetamagicSelections = {
-  readonly carefulSpellProtectedTargetIds:
-    | readonly []
-    | ReadonlyNonEmptyArray<CombatantId>;
+  readonly carefulSpellProtectedTargetIds: SaveProtectedTargetIds;
   readonly heightenedSpellTargetId: CombatantId | undefined;
-  readonly featureProtectedTargetIds?: ReadonlyNonEmptyArray<CombatantId>;
+  readonly featureProtectedTargetIds: SaveProtectedTargetIds;
 };
 
-/** The creatures that succeed on the cast's save without rolling. */
+/**
+ * The creatures that succeed on the cast's save without rolling. One that both
+ * Careful Spell and a feature protect is protected once.
+ */
 export function saveProtectedTargetIds(
   selections: SaveMetamagicSelections,
 ): readonly CombatantId[] {
   return [
     ...new Set([
       ...selections.carefulSpellProtectedTargetIds,
-      ...(selections.featureProtectedTargetIds ?? []),
+      ...selections.featureProtectedTargetIds,
     ]),
   ];
 }
 
-/** A cast with no save-affecting Metamagic, or a save no Metamagic reaches. */
+/** A cast whose caster selected nothing, or a save no selection reaches. */
 export const NO_SAVE_METAMAGIC_SELECTIONS: SaveMetamagicSelections = {
   carefulSpellProtectedTargetIds: [],
   heightenedSpellTargetId: undefined,
+  featureProtectedTargetIds: [],
 };
 
 /** What a cast's save-affecting Metamagic adds to each target's save. */
