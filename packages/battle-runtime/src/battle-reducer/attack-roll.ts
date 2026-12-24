@@ -2050,6 +2050,23 @@ export function attackRollModeMatches(
   );
 }
 
+/**
+ * Whether a roll has the mode it needs. A Reaction to its hit finds the roll
+ * made: what the hit did since, such as setting off Multiattack Defense
+ * (classes.md:6831, "all other attack rolls"), doesn't change its mode.
+ */
+export function attackRollModeStands(input: {
+  readonly roll: BattleAttackRollResult;
+  readonly requiredMode: AttackRollMode | undefined;
+  /** The Reaction window that has had its turn in this attack. */
+  readonly handledInterruptTrigger: BattleInterruptTrigger | undefined;
+}): boolean {
+  return (
+    input.handledInterruptTrigger === "attackHit" ||
+    attackRollModeMatches(input.roll, input.requiredMode)
+  );
+}
+
 export function qualifiedAttackRollMode(
   state: BattleState,
   attackerId: CombatantId,
