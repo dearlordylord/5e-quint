@@ -1441,21 +1441,32 @@ function validateUniqueAttackTargetSpatialFacts(
   return (
     validateUniqueAttackTargetDistanceFacts(spatialFacts) ??
     validateUniqueAttackSightFacts(spatialFacts) ??
-    validateUniqueAttackForcedMovementFacts(spatialFacts)
+    validateUniqueAttackMovementFacts(
+      spatialFacts,
+      "attackForcedMovement",
+      "Attack forced movement",
+    ) ??
+    validateUniqueAttackMovementFacts(
+      spatialFacts,
+      "attackerMovedStraightTowardTarget",
+      "Attacker straight movement",
+    )
   );
 }
 
-function validateUniqueAttackForcedMovementFacts(
+function validateUniqueAttackMovementFacts(
   facts: readonly BattleTargetSpatialFact[],
+  kind: "attackForcedMovement" | "attackerMovedStraightTowardTarget",
+  label: string,
 ): string | null {
-  const movedCreatures = facts.flatMap((fact) =>
-    fact.kind === "attackForcedMovement"
+  const movements = facts.flatMap((fact) =>
+    fact.kind === kind
       ? [JSON.stringify([fact.attackerId, fact.targetId])]
       : [],
   );
-  return new Set(movedCreatures).size === movedCreatures.length
+  return new Set(movements).size === movements.length
     ? null
-    : "Attack forced movement facts must contain at most one movement for each attacker and target.";
+    : `${label} facts must contain at most one movement for each attacker and target.`;
 }
 
 function validateUniqueAttackTargetDistanceFacts(

@@ -2583,8 +2583,9 @@ that distance with the attack's target. The engine doesn't work it out from the
 movement it recorded, and with no stated distance the attack counts as made with
 no such move. The extra damage and the Prone condition both need the distance and
 the target's size, judged when the attack is made. A target immune to Prone still
-takes the extra damage. A readied attack or an Opportunity Attack can carry a
-stated distance too. The same statement decides which of two printed amounts the
+takes the extra damage. A readied attack asks for the distance too. An
+Opportunity Attack doesn't ask, but it counts a distance the table states with
+the attack. The same statement decides which of two printed amounts the
 Goat's and Giant Seahorse's Ram deal.
 
 **Rules basis / gap:** `.references/srd-5.2.1/animals.md`, "Elk," gives the
@@ -2655,8 +2656,10 @@ distance: anything up to the printed one for "up to", and exactly the printed on
 for the Shambling Mound's Charged Tendril ("pulls the target 5 feet"). It
 doesn't check the place, so the table sees that the line is straight and the
 space is free. The statement counts only on a hit, and only for a target within
-the attack's size limit. The movement comes after the attack's damage and
-doesn't provoke Opportunity Attacks. A push that leaves the two farther apart
+the attack's size limit. One that names another attacker or target, or comes with
+an attack that moves no target, is refused. The engine applies the movement with
+the hit, before the damage, and reports it once the attack is over. It doesn't
+provoke Opportunity Attacks. A push that leaves the two farther apart
 than a grapple's reach ends a grapple between them: the engine adds the push to
 the distance the table stated for the attack. The Balor's Prone condition and
 the Fire Giant's Disadvantage don't depend on whether the target moved.

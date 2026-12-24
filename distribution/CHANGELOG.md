@@ -199,16 +199,18 @@
   Giant's Hammer Throw push, the Merrow's Harpoon, the Shambling Mound's Charged
   Tendril and the Balor's Flame Whip pull, and the Ettin's Morningstar gives its
   target Disadvantage on its next attack roll, as the Hammer Throw does. With
-  them the Multiattacks of the Ettin, Fire Giant, Merrow and Tough Boss run.
-  The table states where the target ends up in an `attackForcedMovement` fact
-  with the attack's target, and the target hole says which way and how far with
-  `forcedMovementRider`; with no fact the target stays where it is (ASSUMPTIONS
-  A115). The result reports the movement in `shovePushes`. The Ettin and the Fire
-  Giant now run in full, and the Merrow all but a trait. The Shambling Mound's
-  and the Balor's Multiattacks stay text-only. Breaking: an authored attack's
-  `onHit` can hold a `forced_movement` or a `next_attack_roll_disadvantage`, a
-  battle's attack option can carry a `forcedMovementRider` and a
-  `nextAttackRollRider`, and a `shovePushes` disposition can be `pulled`.
+  them the Multiattacks of the Ettin, Fire Giant, Merrow and Tough Boss run. The
+  table states where the target ends up in an `attackForcedMovement` fact with
+  the attack's target, and the target hole says which way and how far with
+  `forcedMovementRider`; with no fact the target stays where it is, and a fact
+  for another attacker or target, or for an attack that moves no target, is
+  refused (ASSUMPTIONS A115). The result reports the movement in `shovePushes`.
+  The Ettin and the Fire Giant now run in full, and the Merrow all but a trait.
+  The Shambling Mound's and the Balor's Multiattacks stay text-only. Breaking:
+  an authored attack's `onHit` can hold a `forced_movement` or a
+  `next_attack_roll_disadvantage`, a battle's attack option can carry a
+  `forcedMovementRider` and a `nextAttackRollRider`, and a `shovePushes`
+  disposition can be `pulled`.
 - A result's `shovePushes` now include the pushes of a Reaction attack (an
   Opportunity Attack or a readied attack), as with the Push mastery property.
   They used to be lost when the interrupted turn went on.
@@ -267,11 +269,11 @@
   Boar, Elk, Giant Boar, Giant Elk, Giant Goat, Minotaur of Baphomet, Minotaur
   Skeleton, Rhinoceros, Triceratops, Warhorse and Warhorse Skeleton now run in
   full; the Elephant, Mammoth and Gorgon run the attack but still have a
-  text-only action, and the Wereboar still can't start a battle
-  (form-restricted Speeds). The table states the move in an
-  `attackerMovedStraightTowardTarget` fact with the attack's target, which the
-  target hole asks for with `straightMovementRiderMinimumFeet` (ASSUMPTIONS
-  A110). Breaking: an authored attack's `onHit` can hold a
+  text-only action, and the Wereboar still can't start a battle (form-restricted
+  Speeds). The table states the move in an `attackerMovedStraightTowardTarget`
+  fact with the attack's target, which the target hole asks for with
+  `straightMovementRiderMinimumFeet`, and can state one move for an attacker and
+  target (ASSUMPTIONS A110). Breaking: an authored attack's `onHit` can hold a
   `straight_movement_rider`, and a battle's `statBlockDamageSelection` a
   `straightMovementBonusDamageComponent`.
 - A Stat Block attack that knocks its target Prone on a hit (the Dire Wolf's
