@@ -1,16 +1,25 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.magic-action-restore-or-save-damage
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH1256-CLERIC-DIVINE-SPARK cleric_divine_spark
-import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
+import {
+  HEROIC_INSPIRATION_AVAILABLE,
+  unitId as parseSharedUnitId,
+} from "@dnd/shared/game-facts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { PositiveInteger, type ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import {
+  DieRollResult,
+  PositiveInteger,
+  type ReadonlyNonEmptyArray,
+} from "@dnd/shared/types";
 import type { CharacterBattleClassLevel } from "./character-class-level.ts";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { battleActUnitPresentation } from "./battle-act-composition.ts";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
+import { HEROIC_INSPIRATION_REROLL_EFFECT_KIND } from "./battle-state-execution.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./battle-reducer/creature-state-execution.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import {
   attackDamageDispositionFill,
   ZERO_HIT_POINT_REPLACEMENT_SUPPORT_PROFILE,
@@ -179,16 +188,21 @@ describe("Cleric Divine Spark", () => {
     });
   });
 
-  test("refuses a target the table reports the Cleric can't see", () => {
+  test.each([
+    [
+      "the Cleric can't see",
+      { hasSightLine: false, cover: "none" },
+      "The user can't see the target.",
+    ],
+  ] as const)("refuses a target the table reports %s", (_, place, message) => {
     const session = divineSparkBattle();
     const procedureRef = divineSparkProcedureRef(session);
-    const fill = targetFill(session, procedureRef, goblinId);
 
     expect(
       resolve(session, [
         effectFill(session, "radiantDamage"),
         {
-          ...fill,
+          ...targetFill(session, procedureRef, goblinId),
           spatialFacts: [
             {
               kind: "unitFeatureVisibleTargetWithinRange",
@@ -197,19 +211,15 @@ describe("Cleric Divine Spark", () => {
               sourceProcedureRef: procedureRef,
               rangeFeet: movementFeet(30),
               sightFacts: {
-                hasSightLine: false,
+                ...place,
                 illumination: "brightLight",
                 distanceFeet: movementFeet(10),
-                cover: "none",
               },
             },
           ],
         },
       ]),
-    ).toMatchObject({
-      tag: "invalid",
-      message: "The user can't see the target.",
-    });
+    ).toMatchObject({ tag: "invalid", message });
   });
 
   test("refuses each wrong answer to its questions", () => {
@@ -412,6 +422,107 @@ describe("Cleric Divine Spark", () => {
     );
     expect(requireCombatant(kept, goblinId).concentration).toBeNull();
     expect(requireCombatant(kept, goblinId).hp).toBe(30 - 8);
+  });
+
+  // spells.md, "Resistance": "When the creature takes damage of the chosen type
+  // before the spell ends, the creature reduces the total damage taken by 1d4."
+  // spells.md, "Ray of Enfeeblement": "it also subtracts 1d8 from all its
+  // damage rolls".
+  test.each([
+    {
+      spell: "Resistance on the target",
+      on: goblinId,
+      effect: {
+        ...CAST_BY_ALLY,
+        kind: "spellDamageReduction",
+        amount: { dice: 1, dieSize: 4 },
+        damageType: "radiant",
+        usedThisTurn: false,
+      },
+      failed: 5,
+      saved: 1,
+    },
+    {
+      spell: "Ray of Enfeeblement on the Cleric",
+      on: spellCasterId,
+      effect: {
+        ...CAST_BY_ALLY,
+        kind: "sourceDamageRollPenalty",
+        amount: { dice: 1, dieSize: 8 },
+      },
+      failed: 5,
+      saved: 2,
+    },
+  ] as const)(
+    "rolls the die of $spell, and takes it off the damage",
+    ({ on, effect, failed, saved }) => {
+      const session = withEffect(divineSparkBattle(), on, effect);
+      const hitPointsLost = (succeeded: boolean) => {
+        const fills = [
+          ...damageFills(session, "radiantDamage", goblinId, [5]),
+          saveFill(session, goblinId, succeeded),
+        ];
+        const hole = requireHole(
+          pending(resolve(session, fills)),
+          "rolledDice",
+        );
+        const die = {
+          kind: "rolledDice" as const,
+          holeId: hole.holeId,
+          value: rolledDiceGroups([[3]]),
+        };
+        expect(resolve(session, [...fills, die, die]).tag).toBe("invalid");
+        const { hp } = requireCombatant(
+          resolved(resolve(session, [...fills, die])),
+          goblinId,
+        );
+        return 30 - Number(hp);
+      };
+
+      expect(hitPointsLost(false)).toBe(failed);
+      expect(hitPointsLost(true)).toBe(saved);
+    },
+  );
+
+  test("reads the save that stands after the target's Heroic Inspiration", () => {
+    const session = withInspiredAlly(divineSparkBattle());
+    const asked = damageFills(session, "radiantDamage", allyId, [5]);
+    const hole = requireHole(
+      pending(resolve(session, asked)),
+      "savingThrowOutcome",
+    );
+    const failure = {
+      targetId: allyId,
+      succeeded: false,
+      d20TestRoll: { tag: "single" as const, naturalD20: DieRollResult(4) },
+    };
+    const fails = savingThrowOutcomeFill(hole, [failure]);
+
+    expect(
+      requireHole(
+        pending(resolve(session, [...asked, fails])),
+        "savingThrowOutcome",
+      ),
+    ).toMatchObject({ undecidedRollerIds: [allyId] });
+    const rerolled = savingThrowOutcomeFill(hole, [
+      {
+        ...failure,
+        d20TestRerolls: [
+          {
+            kind: "reroll",
+            effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+            replacement: {
+              succeeded: true,
+              d20TestRoll: { tag: "single", naturalD20: DieRollResult(18) },
+            },
+          },
+        ],
+      },
+    ]);
+    expect(
+      requireCombatant(resolved(resolve(session, [...asked, rerolled])), allyId)
+        .hp,
+    ).toBe(20 - 4);
   });
 
   test("lets an Orc's Relentless Endurance answer the damage that would drop it", () => {
@@ -837,6 +948,48 @@ function saveFill(
   return savingThrowOutcomeFill(hole, [
     { targetId, succeeded, withoutRoll: true },
   ]);
+}
+
+type CastEffect = Parameters<
+  typeof battleStateWithAllocatedEffectForTest
+>[0]["effect"];
+/** An effect the ally's spell put on a creature, not cast in this battle. */
+const CAST_BY_ALLY = {
+  sourceProcedureRef: battleProcedureExecutionRefForTest("ally-spell"),
+  sourceCombatantId: allyId,
+  expiresAt: { kind: "concentration", combatantId: allyId },
+} as const;
+
+function withEffect(
+  session: BattleRuntimeSession,
+  ownerId: CombatantId,
+  effect: CastEffect,
+): BattleRuntimeSession {
+  return withState(
+    session,
+    battleStateWithAllocatedEffectForTest({
+      state: session.state,
+      ownerId,
+      effect,
+    }),
+  );
+}
+
+function withInspiredAlly(session: BattleRuntimeSession): BattleRuntimeSession {
+  const ally = requireCombatant(session.state, allyId);
+  if (ally.origin.kind !== "character") {
+    throw new Error("Expected a character ally.");
+  }
+  return withState(session, {
+    ...session.state,
+    combatants: new Map(session.state.combatants).set(allyId, {
+      ...ally,
+      origin: {
+        ...ally.origin,
+        heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+      },
+    }),
+  });
 }
 
 function withDownedAlly(state: BattleState): BattleState {

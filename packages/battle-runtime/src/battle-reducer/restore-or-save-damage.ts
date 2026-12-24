@@ -41,10 +41,6 @@ import {
   type CharacterBattleCreatureState,
   type UnitFeatureBattleResolutionInput,
 } from "../battle-state-execution.ts";
-import {
-  extendSavingThrowOngoingFeatures,
-  ongoingFeatureEnemyRelationshipDecisionRequired,
-} from "./attack-roll.ts";
 import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { applyHpHealing } from "./damage-apply.ts";
@@ -63,15 +59,27 @@ import {
 import { needsHolesResult } from "./needs-holes-result.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
-import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import {
+  stateWithUnitFeatureSavingThrowRelationships,
+  unitFeatureSingleTargetSavingThrowProjection,
+} from "./unit-feature-saving-throw.ts";
 import { savingThrowOutcomeFillThatStands } from "./d20-test-rolls-that-stand.ts";
 import { spellSaveDcForCaster } from "./spell-save-dc.ts";
 import type { MechanicalUnitFeature } from "./unit-feature-discovery.ts";
-import { damageLifecycleAnswers } from "./damage-lifecycle-answers.ts";
-import { damageTakenByTarget } from "./damage-helpers.ts";
+import {
+  damageLifecycleAnswers,
+  fillsAnswerDistinctHoles,
+  fillsOfKind,
+} from "./damage-lifecycle-answers.ts";
+import {
+  applyAvailableSourceDamageRollPenalty,
+  applyAvailableSpellDamageReduction,
+  damageTakenByTarget,
+  sourceDamageRollPenaltyRollForDamageRoll,
+  spellDamageReductionRollForTarget,
+  type DamageTaken,
+} from "./damage-helpers.ts";
 import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
-import { fillsBelongToDeclaredHoles } from "./fill-hole-protocol.ts";
 import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
 import {
   normalizeBattleGrapples,
@@ -290,26 +298,14 @@ function saveHole(
     holeId: restoreOrSaveDamageHoleIds(procedureRef).save,
     holeInstanceKey: holeInstanceKey(protocolId(procedureRef, "saving-throw")),
     label: "Constitution Saving Throw against the damage",
-    ...(ongoingFeatureEnemyRelationshipDecisionRequired(
+    ...unitFeatureSingleTargetSavingThrowProjection({
       state,
       actorId,
-      "enemySavingThrow",
-    )
-      ? {
-          relationshipFactRequest: {
-            kind: "savingThrowTargetIsEnemy" as const,
-            actorId,
-          },
-        }
-      : {}),
-    ability,
-    dc: { kind: "fixed", dc: spellSaveDc },
-    targetIds: [targetId],
-    ...savingThrowTargetModifiers(
-      state,
-      { ability, against: OTHER_MAGICAL_EFFECT_SOURCE },
-      [targetId],
-    ),
+      targetId,
+      ability,
+      dc: { kind: "fixed", dc: spellSaveDc },
+      against: OTHER_MAGICAL_EFFECT_SOURCE,
+    }),
   };
 }
 
@@ -626,19 +622,13 @@ function savedDamage(
   const actorId = input.actor.combatantId;
   const { rest } = input.fills;
   const assessed = assessedDamage(input, target, save);
-  if (assessed === undefined) {
-    return invalidResult(
-      state,
-      "invalidFill",
-      "The Saving Throw answer must name only the target, with the facts its hole asks for.",
-    );
-  }
-  const { damage, relationshipFacts } = assessed;
+  if (assessed.tag === "result") return assessed.result;
+  const { damage } = assessed;
   const lifecycle = damageLifecycleAnswers({
     state,
     subject,
     fills: rest,
-    target,
+    target: assessed.target,
     damageAmount: damage.damageAmount,
     damageRollHoleId: input.roll.holeId,
     damageSourceId: actorId,
@@ -647,13 +637,8 @@ function savedDamage(
   const spatialFacts = input.target.spatialFacts ?? [];
   const settled = settleAttributedCreatureDamage(
     {
-      state: extendSavingThrowOngoingFeatures(
-        input.paid,
-        actorId,
-        [target.combatantId],
-        relationshipFacts,
-      ),
-      target,
+      state: assessed.paid,
+      target: assessed.target,
       ...damage,
       ...lifecycle.answers,
       deathFailuresAtZeroHp: 1,
@@ -670,7 +655,13 @@ function savedDamage(
   if (settled.tag === "needsHoles") {
     return needsHolesResult(state, subject, settled.holes);
   }
-  if (hasUnaskedAnswers(rest, lifecycle.holeIds, settled)) {
+  if (
+    hasUnaskedAnswers(
+      rest,
+      [...assessed.holeIds, ...lifecycle.holeIds],
+      settled,
+    )
+  ) {
     return invalidResult(
       state,
       "invalidFill",
@@ -687,43 +678,112 @@ function savedDamage(
   });
 }
 
-/** The damage the target takes, after its save and its Resistance. */
+/**
+ * The damage the target takes: the roll after what lowers its user's damage
+ * rolls (Ray of Enfeeblement), halved by the save, then lowered by a die of the
+ * target (Resistance) and by what the target resists.
+ */
 function assessedDamage(
   input: DamageInput,
   target: BattleCreatureState,
   save: SaveFill,
-) {
+):
+  | {
+      readonly tag: "ok";
+      /** The paid state, with what the save extends for the user. */
+      readonly paid: BattleState;
+      readonly target: BattleCreatureState;
+      readonly damage: DamageTaken;
+      readonly holeIds: readonly BattleFill["holeId"][];
+    }
+  | { readonly tag: "result"; readonly result: BattleResolutionResult } {
   const { state } = input.input;
-  const actorId = input.actor.combatantId;
+  const { actor, damageType, roll } = input;
   const outcome = singleOutcome(save, target.combatantId);
-  const relationshipFacts = parseSavingThrowRelationshipFacts(
-    save.relationshipFacts ?? [],
-    actorId,
-    [target.combatantId],
-    ongoingFeatureEnemyRelationshipDecisionRequired(
-      state,
-      actorId,
-      "enemySavingThrow",
-    ),
+  const paid = stateWithUnitFeatureSavingThrowRelationships({
+    relationshipRequestState: state,
+    state: input.paid,
+    actorId: actor.combatantId,
+    targetId: target.combatantId,
+    savingThrow: save,
+  });
+  if (outcome === undefined || paid === null) {
+    return {
+      tag: "result",
+      result: invalidResult(
+        state,
+        "invalidFill",
+        "The Saving Throw answer must name only the target, with the facts its hole asks for.",
+      ),
+    };
+  }
+  const rolls = fillsOfKind(input.fills.rest, "rolledDice");
+  const rolled = new Map([[damageType, input.total]]);
+  const penaltyRoll = sourceDamageRollPenaltyRollForDamageRoll(
+    rolls,
+    actor,
+    rolled,
+    roll.holeId,
   );
-  if (outcome === undefined || relationshipFacts === null) return undefined;
-  const damage = damageTakenByTarget(
-    state,
+  const penalized = applyAvailableSourceDamageRollPenalty(
+    actor,
+    rolled,
+    roll.holeId,
+    penaltyRoll,
+  );
+  if (penalized.tag !== "ok") return loweringDieResult(input, penalized);
+  const saved = new Map([
+    [
+      damageType,
+      damageAfterHalfDamageSave({
+        state,
+        target,
+        ability: input.unitFeature.restoreOrDamage.save.ability,
+        savingThrowSucceeded: outcome.succeeded,
+        rolledDamage: penalized.damageByType.get(damageType) ?? 0,
+      }),
+    ],
+  ]);
+  const reductionRoll = spellDamageReductionRollForTarget(rolls, target, saved);
+  const reduced = applyAvailableSpellDamageReduction(
     target,
-    new Map([
-      [
-        input.damageType,
-        damageAfterHalfDamageSave({
-          state,
-          target,
-          ability: input.unitFeature.restoreOrDamage.save.ability,
-          savingThrowSucceeded: outcome.succeeded,
-          rolledDamage: input.total,
-        }),
-      ],
-    ]),
+    saved,
+    reductionRoll,
   );
-  return { damage, relationshipFacts };
+  if (reduced.tag !== "ok") return loweringDieResult(input, reduced);
+  return {
+    tag: "ok",
+    paid,
+    target: reduced.target,
+    damage: damageTakenByTarget(state, reduced.target, reduced.damageByType),
+    holeIds: [penaltyRoll, reductionRoll].flatMap((lowering) =>
+      lowering === undefined ? [] : [lowering.holeId],
+    ),
+  };
+}
+
+/** The die that lowers the damage, asked, or a roll that isn't its, refused. */
+function loweringDieResult(
+  { input: { state, subject } }: DamageInput,
+  lowered: Exclude<
+    ReturnType<
+      | typeof applyAvailableSourceDamageRollPenalty
+      | typeof applyAvailableSpellDamageReduction
+    >,
+    { readonly tag: "ok" }
+  >,
+): { readonly tag: "result"; readonly result: BattleResolutionResult } {
+  return {
+    tag: "result",
+    result:
+      lowered.tag === "needsHoles"
+        ? needsHolesResult(state, subject, lowered.holes)
+        : invalidResult(
+            state,
+            "invalidFill",
+            "A die that lowers the damage doesn't match its question.",
+          ),
+  };
 }
 
 type SettledDamage = Extract<
@@ -744,7 +804,7 @@ function hasUnaskedAnswers(
   const marked = rest.filter(belongsToMarkedSecondaryDamage);
   return (
     settled.consumed !== marked.length ||
-    !fillsBelongToDeclaredHoles(
+    !fillsAnswerDistinctHoles(
       rest.filter((fill) => !marked.includes(fill)),
       answered,
     )
