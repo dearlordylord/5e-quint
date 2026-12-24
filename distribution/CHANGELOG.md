@@ -123,10 +123,14 @@
   (`agonizing_blast:eldritch_blast`), so that each can be chosen again for
   another cantrip. Lessons of the First Ones still comes only with a level
   gain, because the effect of its Origin feat isn't supported. In the SDK,
-  `LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS` and
-  `levelOneEldritchInvocationChoiceOptions` become
-  `CREATION_ELDRITCH_INVOCATION_OPTIONS` and
-  `eldritchInvocationCreationChoiceOptions`.
+  `CREATION_ELDRITCH_INVOCATION_OPTIONS` replaces
+  `LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS` with another meaning: no longer the
+  five invocations without a prerequisite, but every invocation that creation
+  offers at some Warlock level, so check `prerequisites` before you use one.
+  `eldritchInvocationCreationChoiceOptions` replaces
+  `levelOneEldritchInvocationChoiceOptions`; it takes the unit library, the
+  Warlock level and the known Warlock cantrips and returns the options of the
+  creation question.
 - While a battle with a spellcasting monster waits for an answer, `end_turn`,
   `end_battle` and `list_characters` give their ordinary answers again, no
   longer "MCP operation output projection failed."
