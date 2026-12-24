@@ -49,6 +49,11 @@
   the aura, and what the creature did that turn counts (ASSUMPTIONS A166). A
   monster that takes Multiattack under the limit makes all its attacks, no longer
   only the first.
+- Fixed: `fill_battle_hole` could start one act with the `holeId` of another, such
+  as `Wall of Fire Appears on` a creature with that of the same creature's entry.
+  The battle kept the answer and then refused every right one, for good. The first
+  answer now has to name a question of the act in `subject`, or it is refused with
+  `BATTLE_FILL_HOLE_MISMATCH` and nothing starts.
 - Fixed: Spirit Guardians accepted an area of another kind, or a damage type it
   doesn't offer, and then refused every answer to its other question. Each is
   now refused as it is given, and the question stays open.

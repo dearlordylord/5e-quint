@@ -8,6 +8,7 @@ import {
   endTurn,
   resolveBattleSubject,
   type BattleFill,
+  type BattleHole,
   type BattleRuntimeSession,
   type BattleSubject,
 } from "../index.ts";
@@ -398,6 +399,45 @@ test.each<readonly [string, 2 | 3, AreaChoice]>([
       resolveBattleSubject({ state: saved, subject: entry.subject, fills: [] }),
     ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
     expect(ofTarget(nextTurn(at(standing, saved), CASTER))).toHaveLength(2);
+  },
+);
+
+// A battle that kept the answer to another report could never finish this one:
+// each right answer after it would come beside one that answers nothing.
+test.each<readonly [spellId: string, slotLevel: 4 | 5, AreaChoice]>([
+  ["wall_of_fire", 4, pointArea("anchoredPointOriginWallArea")],
+  ["insect_plague", 5, pointArea("anchoredPointOriginSphereArea")],
+])(
+  "%s: a report refuses the answer to any other report as it is given",
+  (spellId, slotLevel, area) => {
+    const session = cast(battleWith([[spellId, slotLevel]]), spellId, area);
+    const { state } = session;
+    const reports = offeredReports(session);
+    const answer = (hole: BattleHole | undefined, targetId: CombatantId) =>
+      hole?.kind === "savingThrowOutcome"
+        ? singleTargetSavingThrowOutcomeFill(hole, targetId, false)
+        : hole?.kind === "rolledDice"
+          ? damageRollFillWithGroups(hole, [[1, 1, 1, 1, 1]])
+          : undefined;
+    const answers = reports.flatMap(({ subject, initialHoles: [hole] }) => {
+      const fill = answer(hole, subject.actorId);
+      return fill === undefined ? [] : [{ subject, fill }];
+    });
+    expect(answers).toHaveLength(reports.length);
+
+    for (const { subject, fill } of answers) {
+      const own = resolveBattleSubject({ state, subject, fills: [fill] });
+      expect(own.tag).not.toBe("invalid");
+      for (const other of answers) {
+        if (other.fill.holeId === fill.holeId) continue;
+        expect(
+          resolveBattleSubject({ state, subject, fills: [other.fill] }),
+        ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+      }
+    }
+    expect(
+      new Set(answers.map(({ fill }) => fill.holeId)).size,
+    ).toBeGreaterThan(1);
   },
 );
 
