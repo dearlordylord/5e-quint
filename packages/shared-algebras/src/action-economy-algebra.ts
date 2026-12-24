@@ -409,7 +409,11 @@ export function unarmedStrikeActionResourceAllows(
   );
 }
 
-/** The resource to spend: the turn's own action only when no other one pays. */
+/**
+ * The resource to spend: first what goes on with an action already taken, such
+ * as the attacks left of the Attack action, and the turn's own action only when
+ * no other one pays.
+ */
 function actionResourceIndexThatPays(
   state: ActionEconomyState,
   pays: (resource: RuntimeActionResource) => boolean,
@@ -420,10 +424,13 @@ function actionResourceIndexThatPays(
       ({ resource }) =>
         actionResourceIsSpendable(state, resource) && pays(resource),
     );
-  const restricted = compatible.find(
-    ({ resource }) => resource.source !== "turn",
-  );
-  return (restricted ?? compatible[0])?.index ?? null;
+  const chosen =
+    compatible.find(
+      ({ resource }) => !actionResourceConsumptionTakesAction(resource),
+    ) ??
+    compatible.find(({ resource }) => resource.source !== "turn") ??
+    compatible[0];
+  return chosen?.index ?? null;
 }
 
 function compatibleActionResourceIndex(
@@ -456,9 +463,10 @@ function matchingActionResourceIndex(
 }
 
 /**
- * Whether no effect keeps the creature from the resource. Once it has done its
- * one of move, action or Bonus Action, only what goes on with that action or
- * Bonus Action is left, such as the rest of a Multiattack.
+ * Whether no effect keeps the creature from the resource. Once a creature that
+ * can take one action or Bonus Action (Slow), or do one of move, action or Bonus
+ * Action (Abjure Foes), has done it, only what goes on with it is left: the
+ * other attacks of its Attack action, a Multiattack or a Flurry of Blows.
  */
 function actionResourceIsSpendable(
   state: ActionEconomyState,
@@ -466,7 +474,8 @@ function actionResourceIsSpendable(
 ): boolean {
   return (
     !state.actionAndBonusActionBarred &&
-    (movementActionBonusActionExclusionAllowsAction(state) ||
+    ((actionOrBonusActionExclusionAllowsAction(state) &&
+      movementActionBonusActionExclusionAllowsAction(state)) ||
       !actionResourceConsumptionTakesAction(resource))
   );
 }
@@ -751,17 +760,11 @@ export function canSpendAction(
   state: ActionEconomyState,
   action: StandardActionKind,
 ): boolean {
-  return (
-    actionOrBonusActionExclusionAllowsAction(state) &&
-    compatibleActionResourceIndex(state, action) !== null
-  );
+  return compatibleActionResourceIndex(state, action) !== null;
 }
 
 function unlistedActionResourceIndex(state: ActionEconomyState): number | null {
-  return actionOrBonusActionExclusionAllowsAction(state) &&
-    movementActionBonusActionExclusionAllowsAction(state)
-    ? actionResourceIndexThatPays(state, actionResourceAllowsUnlistedAction)
-    : null;
+  return actionResourceIndexThatPays(state, actionResourceAllowsUnlistedAction);
 }
 
 /** Whether the creature can take an action the standard ones don't include. */
@@ -781,10 +784,7 @@ export function spendUnlistedAction<T extends ActionEconomyState>(
 export function canSpendUnarmedStrikeActionResource(
   state: ActionEconomyState,
 ): boolean {
-  return (
-    actionOrBonusActionExclusionAllowsAction(state) &&
-    compatibleUnarmedStrikeActionResourceIndex(state) !== null
-  );
+  return compatibleUnarmedStrikeActionResourceIndex(state) !== null;
 }
 
 export function canSpendBonusAction(state: ActionEconomyState): boolean {

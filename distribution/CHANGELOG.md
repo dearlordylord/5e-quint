@@ -17,9 +17,10 @@
   saves or not. Before, the Grapple or Shove spent the whole action. A Grapple
   or Shove made with an attack that is already owed, or with a Flurry of Blows
   strike, still opens no new attacks.
-- Fixed: a creature Frightened by Abjure Foes, which can do only one of move,
-  action or Bonus Action, keeps the other attacks of the one Attack action it
-  takes. Before, only the first attack was offered.
+- Fixed: a creature that can take only an action or a Bonus Action (Slow), or do
+  only one of move, action or Bonus Action (Abjure Foes), keeps what goes on with
+  the one it takes: the other attacks of its Attack action under Abjure Foes, and
+  the strikes of a Flurry of Blows under both.
 - Fixed: an attack that first equips a stowed melee weapon is offered, such as a
   Longsword put away after the first attack and drawn for the second.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic

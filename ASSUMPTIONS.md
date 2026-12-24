@@ -3531,7 +3531,9 @@ its first attack. Using it spends the action, and every attack of that action is
 still to make: one, or two with Extra Attack. Only attacks can follow. Grapple
 and Shove are Unarmed Strikes, so they count as attacks of the action. Sacred
 Weapon isn't offered once an attack of the action is made, and it isn't offered
-again on the attacks it left.
+again on the attacks it left. So a Paladin who takes Action Surge with an attack
+still left isn't offered it for the second action until that attack is made. With
+nobody in reach of the attack, they can't use it on that action.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md:6045`, "Sacred Weapon":
 "When you take the Attack action, you can expend one use of your Channel

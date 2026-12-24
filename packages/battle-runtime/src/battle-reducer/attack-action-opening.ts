@@ -5,10 +5,7 @@
 // follow, as for the attacks Extra Attack leaves. SRD 5.2.1 classes.md, Level 3:
 // Sacred Weapon: "When you take the Attack action, you can expend one use of
 // your Channel Divinity to imbue one Melee weapon that you are holding".
-import {
-  actionResourceAllowsAdditionalAttacks,
-  type BattleAttackActionAdditionalAttacks,
-} from "@dnd/shared-algebras/action-economy-algebra";
+import type { BattleAttackActionAdditionalAttacks } from "@dnd/shared-algebras/action-economy-algebra";
 import { Result } from "effect";
 
 import type {
@@ -18,11 +15,10 @@ import type {
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { canOpenAttackAction } from "./attack-action-start.ts";
 import {
-  classFeatureExtraAttackForActor,
+  extraAttackOfAttackAction,
   spendAttackActionResource,
+  turnResourcesWithAttacksLeft,
 } from "./attack-resolution.ts";
-import { ATTACK_ONLY_ACTION_RESOURCE_EXCLUDED_ACTIONS } from "./battle-runtime-protocol.ts";
-import { combatantHasSaveGatedTurnConstraintAttackCap } from "./save-gated-turn-constraint-turn-resources.ts";
 
 /**
  * The turn after the creature starts an Attack action without attacking: the
@@ -39,31 +35,19 @@ export function turnResourcesWithOpenedAttackAction(input: {
   }
   const spent = spendAttackActionResource(resources);
   if (Result.isFailure(spent)) return Result.fail("no Attack action to start");
-  const actor = input.state.combatants.get(input.actorId);
-  const extraAttack =
-    actionResourceAllowsAdditionalAttacks(spent.success.spentResource) &&
-    !combatantHasSaveGatedTurnConstraintAttackCap(input.state, actor)
-      ? classFeatureExtraAttackForActor(actor)
-      : null;
-  return Result.succeed({
-    ...spent.success.state,
-    actionResources: [
-      ...spent.success.state.actionResources,
-      {
-        kind: "action",
-        source: "classFeatureExtraAttack",
-        sourceOwnerId: input.actorId,
-        sourceProcedureRef:
-          extraAttack?.sourceProcedureRef ?? input.sourceProcedureRef,
-        restriction: {
-          kind: "exclude",
-          actions: ATTACK_ONLY_ACTION_RESOURCE_EXCLUDED_ACTIONS,
-        },
-        remainingAttacks: attacksOfOpenedAction(extraAttack?.additionalAttacks),
-        firedLoadingWeaponObjectIds: [],
-      },
-    ],
+  const extraAttack = extraAttackOfAttackAction({
+    state: input.state,
+    actorId: input.actorId,
+    spentResource: spent.success.spentResource,
   });
+  return Result.succeed(
+    turnResourcesWithAttacksLeft(spent.success.state, {
+      actorId: input.actorId,
+      sourceProcedureRef:
+        extraAttack?.sourceProcedureRef ?? input.sourceProcedureRef,
+      remainingAttacks: attacksOfOpenedAction(extraAttack?.additionalAttacks),
+    }),
+  );
 }
 
 /**
