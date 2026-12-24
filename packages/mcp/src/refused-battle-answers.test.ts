@@ -3,12 +3,15 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { BattleRuntimeSession } from "@dnd/battle-runtime";
+import { unitId } from "@dnd/shared/game-facts";
+import { resourceCount } from "@dnd/shared/types";
 import { Result, Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
   fighterId,
   secondSkeletonId,
   skeletonId,
+  unitLibrary,
   wizardId,
 } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import { evokerBattle } from "../../battle-runtime/src/sculpt-spells.test-support.ts";
@@ -166,6 +169,36 @@ async function castOver(
   };
 }
 
+/** A multiclass Sorcerer, an ally and two Skeletons. */
+function sorcererBattle() {
+  return evokerBattle({
+    evoker: {
+      characterUnitRefs: [],
+      classLevels: [
+        { className: "wizard", level: 6 },
+        { className: "sorcerer", level: 3 },
+      ],
+      resources: [
+        {
+          unit: unitLibrary.requireUnit("sorcerer_font_of_magic"),
+          pointsRemaining: resourceCount(3),
+        },
+      ],
+      metamagic: {
+        sorceryPointResourceUnitId: unitId("sorcerer_font_of_magic"),
+        spellUseLimit: "one_per_spell_unless_option_allows_stacking",
+        knownOptions: [
+          {
+            effectKind: "saving_throw_protection",
+            stackingMode: "one_per_spell",
+            sorceryPointCost: resourceCount(1),
+          },
+        ],
+      },
+    },
+  });
+}
+
 function hpAtStart(session: BattleRuntimeSession, id: typeof fighterId) {
   return Number(session.state.combatants.get(id)?.hp);
 }
@@ -186,12 +219,12 @@ describe.each(SURFACES)("a wrong answer on the %s surface", (surface) => {
     const cast = await castOver(surface, battle, "Burning Hands");
     try {
       for (const targetIds of [["ogre one"], [fighterId, fighterId]]) {
-        expect(await cast.answer("spellTargetList", { targetIds })).toEqual(
-          expect.objectContaining({
-            tag: "invalid",
-            message: `Choose 0 to 2 different creatures from: ${fighterId}, ${skeletonId}, ${secondSkeletonId}.`,
-          }),
-        );
+        expect(
+          await cast.answer("spellTargetList", { targetIds }),
+        ).toMatchObject({
+          tag: "invalid",
+          message: `Choose 0 to 2 different creatures from: ${fighterId}, ${skeletonId}, ${secondSkeletonId}.`,
+        });
       }
       await cast.answer("spellTargetList", { targetIds: [fighterId] });
       await cast.answer(
@@ -201,10 +234,42 @@ describe.each(SURFACES)("a wrong answer on the %s surface", (surface) => {
           { targetId: skeletonId, succeeded: false, withoutRoll: true },
         ]),
       );
-      const cooled = await cast.answer("rolledDice", [{ results: [4, 3, 2] }]);
-      expect(cooled.tag).toBe("resolved");
-      expect(cooled.hp(fighterId)).toBe(hpAtStart(battle, fighterId));
-      expect(cooled.hp(skeletonId)).toBe(hpAtStart(battle, skeletonId) - 9);
+      const settled = await cast.answer("rolledDice", [{ results: [4, 3, 2] }]);
+      expect(settled.tag).toBe("resolved");
+      expect(settled.hp(fighterId)).toBe(hpAtStart(battle, fighterId));
+      expect(settled.hp(skeletonId)).toBe(hpAtStart(battle, skeletonId) - 9);
+    } finally {
+      await cast.close();
+    }
+  });
+
+  it("Careful Spell names whom it can protect, and the cast finishes", async () => {
+    const battle = sorcererBattle();
+    const cast = await castOver(
+      surface,
+      battle,
+      "Burning Hands — Careful Spell",
+    );
+    try {
+      for (const targetIds of [[], ["ogre one"], [fighterId, fighterId]]) {
+        expect(
+          await cast.answer("spellTargetList", { targetIds }),
+        ).toMatchObject({
+          tag: "invalid",
+          message: `Choose 1 to 3 different creatures from: ${fighterId}, ${skeletonId}, ${secondSkeletonId}.`,
+        });
+      }
+      await cast.answer("spellTargetList", { targetIds: [fighterId] });
+      // The Cone then misses the protected ally.
+      await cast.answer(
+        "savingThrowOutcome",
+        burningHands([
+          { targetId: skeletonId, succeeded: false, withoutRoll: true },
+        ]),
+      );
+      const settled = await cast.answer("rolledDice", [{ results: [4, 3, 2] }]);
+      expect(settled.tag).toBe("resolved");
+      expect(settled.hp(skeletonId)).toBe(hpAtStart(battle, skeletonId) - 9);
     } finally {
       await cast.close();
     }

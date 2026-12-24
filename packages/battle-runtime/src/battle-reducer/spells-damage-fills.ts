@@ -98,6 +98,7 @@ import {
   signedModifier,
 } from "./statblock-attacks.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./ongoing-feature-relationship.ts";
+import { creaturesTheSpellCanAffect } from "./spell-save-protected-creatures.ts";
 import { spellTargetHasNonSpatialPrerequisites } from "./spell-target-prerequisites.ts";
 import { wornItemsNegateRepeatedDamageAllocation } from "./worn-items.ts";
 import {
@@ -1684,9 +1685,7 @@ export function carefulSpellProtectedTargetsHole(
     minTargets: 1,
     maxTargets: maxProtectedTargets,
     spatialTargeting: { kind: "individualTargets" },
-    choices: combatantIdsOnBattlefield(state).filter(
-      (targetId) => targetId !== actorId,
-    ),
+    choices: creaturesTheSpellCanAffect(state, actorId),
     requiresTableSpatialFact: true,
   };
 }
@@ -1721,9 +1720,7 @@ export function heightenedSpellTargetChoiceHole(
     ),
     label: `Spell Heightened Spell target`,
     procedureRef: invocation.sourceProcedureRef,
-    choices: combatantIdsOnBattlefield(state).filter(
-      (targetId) => targetId !== actorId,
-    ),
+    choices: creaturesTheSpellCanAffect(state, actorId),
   };
 }
 

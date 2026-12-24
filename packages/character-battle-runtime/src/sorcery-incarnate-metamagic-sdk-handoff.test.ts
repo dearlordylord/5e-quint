@@ -13,6 +13,7 @@ import {
   type BattleRuntimeResolutionResult,
   type BattleRuntimeSession,
   type BattleSubject,
+  type CombatantId,
 } from "@dnd/battle-runtime";
 import { battleRuntimeSessionForTest } from "@dnd/battle-runtime/test-support";
 import {
@@ -210,6 +211,68 @@ describe("Sorcery Incarnate's Metamagic limit", () => {
     expect(resolved.state.combatants.get(skeletonA)?.hp).toBe(13);
     expect(resolved.state.combatants.get(skeletonB)?.hp).toBe(4);
     expect(sorceryPointsSpent(session, resolved.state)).toBe(3);
+  });
+
+  // ASSUMPTIONS.md A164.
+  test("Careful Spell and Heightened Spell refuse a wrong choice as it is given, and the cast finishes without the creatures it missed", () => {
+    const session = activateInnateSorcery(
+      sorcererBattle(7, [
+        "sorcerer_careful_spell",
+        "sorcerer_heightened_spell",
+      ]),
+    );
+    const subject = burningHandsWith(session, [
+      { effectKind: "saving_throw_protection" },
+      { effectKind: "saving_throw_disadvantage" },
+    ]);
+    const resolveWith = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state: session.state, subject, fills });
+    const stranger = combatantId("skeleton a");
+
+    const careful = requireHole(resolveWith([]), "spellTargetList");
+    const protects = (targetIds: readonly CombatantId[]): BattleFill => ({
+      kind: "spellTargetList",
+      holeId: careful.holeId,
+      value: { targetIds },
+      spatialFacts: [],
+    });
+    for (const wrong of [[], [stranger], [sorcererId], [wizardId, skeletonA]]) {
+      expect(resolveWith([protects(wrong)])).toMatchObject({
+        tag: "invalid",
+        message: `Choose 1 creature from: ${wizardId}, ${skeletonA}, ${skeletonB}.`,
+      });
+    }
+
+    const protection = protects([wizardId]);
+    const heightened = requireHole(resolveWith([protection]), "targetChoice");
+    const disadvantages = (value: CombatantId): BattleFill => ({
+      kind: "targetChoice",
+      holeId: heightened.holeId,
+      value,
+    });
+    expect(resolveWith([protection, disadvantages(stranger)])).toMatchObject({
+      tag: "invalid",
+      message: `Choose 1 creature from: ${wizardId}, ${skeletonA}, ${skeletonB}.`,
+    });
+
+    // The Cone then reaches neither the protected Wizard nor Skeleton B.
+    const choices = [protection, disadvantages(skeletonB)];
+    const save = areaSavingThrowOutcomeFill(
+      requireHole(resolveWith(choices), "savingThrowOutcome"),
+      sorcererId,
+      [{ targetId: skeletonA, succeeded: false, withoutRoll: true }],
+    );
+    const damage = requireHole(resolveWith([...choices, save]), "rolledDice");
+    const { state } = requireResolved(
+      resolveWith([
+        ...choices,
+        save,
+        damageRollFillWithGroups(damage, [[4, 3, 2]]),
+      ]),
+    );
+    expect(state.combatants.get(skeletonA)?.hp).toBe(4);
+    expect(state.combatants.get(skeletonB)?.hp).toBe(13);
+    expect(sorceryPointsSpent(session, state)).toBe(3);
   });
 
   test("Quickened Spell and Careful Spell both modify one Burning Hands on a later turn of Innate Sorcery", () => {
