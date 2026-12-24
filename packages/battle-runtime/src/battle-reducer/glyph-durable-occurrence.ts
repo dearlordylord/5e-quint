@@ -152,6 +152,7 @@ import {
 } from "./spells-effective-level.ts";
 import {
   applyBattleHitPointDamage,
+  concentrationSavingThrowFillForDamagedTarget,
   damageLifecycleConcentrationSavingThrowFillCheck,
   damageLifecycleConcentrationSavingThrowHoles,
   damageLifecycleSaveGatedConditionWithRepeatDamageRepeatSaveFillCheck,
@@ -3296,17 +3297,6 @@ function hasUnexpectedOrDuplicateFills(
     }
     seen.add(fillHoleId);
     return false;
-  });
-}
-
-function concentrationSavingThrowFillForDamagedTarget(
-  fills: readonly GlyphExplosiveRuneConcentrationSavingThrowFill[],
-  holes: readonly BattleConcentrationSavingThrowHole[],
-  targetId: CombatantId,
-): GlyphExplosiveRuneConcentrationSavingThrowFill | undefined {
-  return fills.find((fill) => {
-    const hole = holes.find((candidate) => candidate.holeId === fill.holeId);
-    return hole?.combatantId === targetId;
   });
 }
 

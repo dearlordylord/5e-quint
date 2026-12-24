@@ -3271,7 +3271,7 @@ function persistentAreaConcentrationSavingThrowHole(
   const sourceTurn = persistentAreaSourceTurnTranslationReplaySourceTurn(
     context.replayPlan,
   );
-  const key = `battle:translatingPersistentArea-movement-concentration:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${context.occurrence.effectRef}:${base.combatantId}`;
+  const key = `battle:translatingPersistentArea-movement-concentration:${sourceTurn.actorId}:${Number(sourceTurn.round)}:${context.occurrence.effectRef}:${context.occurrence.targetId}:${base.combatantId}`;
   return {
     ...base,
     holeId: holeId(key),
