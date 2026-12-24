@@ -1,6 +1,7 @@
 // KERNEL-COVERAGE: runtime-owner CREATION.ELDRITCH_INVOCATION.CHOICE_LIFECYCLE
-import { unitId } from "@dnd/shared/game-facts";
+import { unitId, type ClassName } from "@dnd/shared/game-facts";
 import { PositiveInteger } from "@dnd/shared/types";
+import { allCantripsFromClassSpellList } from "@dnd/surface/surface/unit-catalog-core";
 import {
   isFixedDistancePointRange,
   type EffectAtom,
@@ -14,6 +15,7 @@ import {
   eldritchInvocationId,
   type CharacterBuildEldritchInvocationRepeatableChoice,
   type CharacterBuildEldritchInvocationSelection,
+  type CharacterBuildProjection,
   type CreationChoiceOption,
   type CreationChoiceOptionId,
   type EldritchInvocationId,
@@ -69,6 +71,7 @@ type DirectPhaseEffect = NonNullable<
 >[number];
 
 const ORIGIN_FEAT_CATEGORY = "origin" as const satisfies FeatRecord["category"];
+const WARLOCK_CLASS_NAME = "warlock" as const satisfies ClassName;
 
 function invocationOption(input: {
   readonly invocationId: string | EldritchInvocationId;
@@ -298,16 +301,88 @@ export const SRD_ELDRITCH_INVOCATION_OPTIONS = [
   }),
 ] as const satisfies ReadonlyArray<EldritchInvocationOption>;
 
-export const LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS =
+export type NonRepeatableEldritchInvocationOption = EldritchInvocationOption & {
+  readonly repeatability: { readonly kind: "once" };
+};
+
+export const CREATION_ELDRITCH_INVOCATION_OPTIONS: readonly NonRepeatableEldritchInvocationOption[] =
   SRD_ELDRITCH_INVOCATION_OPTIONS.filter(
-    (option) => option.prerequisites.length === 0,
+    (option): option is NonRepeatableEldritchInvocationOption =>
+      option.repeatability.kind === "once",
   );
 
-export function levelOneEldritchInvocationChoiceOptions(): readonly CreationChoiceOption[] {
-  return LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS.map((option) => ({
-    optionId: option.optionId,
-    label: option.label,
-  }));
+export type EldritchInvocationPrerequisiteFacts = {
+  readonly unitLibrary: UnitCatalog;
+  readonly warlockLevel: number;
+  readonly knownInvocationIds: readonly EldritchInvocationId[];
+  readonly knownWarlockCantripIds: readonly UnitRecord["id"][];
+};
+
+// SRD 5.2.1 classes.md:8966: an invocation with a prerequisite is learned only once it is met.
+export function unmetEldritchInvocationPrerequisite(
+  option: EldritchInvocationOption,
+  facts: EldritchInvocationPrerequisiteFacts,
+): EldritchInvocationPrerequisite | undefined {
+  return option.prerequisites.find(
+    (prerequisite) => !eldritchInvocationPrerequisiteMet(prerequisite, facts),
+  );
+}
+
+function eldritchInvocationPrerequisiteMet(
+  prerequisite: EldritchInvocationPrerequisite,
+  facts: EldritchInvocationPrerequisiteFacts,
+): boolean {
+  if (prerequisite.kind === "minimumWarlockLevel") {
+    return facts.warlockLevel >= prerequisite.level;
+  }
+  if (prerequisite.kind === "knownInvocation") {
+    return facts.knownInvocationIds.includes(prerequisite.invocationId);
+  }
+  return facts.knownWarlockCantripIds.some((cantripId) =>
+    knownWarlockCantripSatisfiesEldritchInvocationRule({
+      unitLibrary: facts.unitLibrary,
+      cantripId,
+      cantrip: prerequisite.cantrip,
+    }),
+  );
+}
+
+export function knownWarlockCantripIds(input: {
+  readonly build: Pick<CharacterBuildProjection, "spellcasting">;
+  readonly classUnitId: UnitRecord["id"];
+  readonly unitLibrary: UnitCatalog;
+}): readonly UnitRecord["id"][] {
+  /* v8 ignore start -- @preserve -- A Warlock build always has its Pact Magic spellcasting source. */
+  const cantripIds =
+    input.build.spellcasting?.sources.find(
+      (source) => source.sourceUnitId === input.classUnitId,
+    )?.cantrips ?? [];
+  /* v8 ignore stop -- @preserve */
+  return cantripIds.filter((cantripId) =>
+    allCantripsFromClassSpellList({
+      className: WARLOCK_CLASS_NAME,
+      spellIds: [cantripId],
+      unitLibrary: input.unitLibrary,
+    }),
+  );
+}
+
+/** Every invocation that some answer to the creation question can include at this Warlock level. */
+export function eldritchInvocationCreationChoiceOptions(input: {
+  readonly unitLibrary: UnitCatalog;
+  readonly warlockLevel: number;
+}): readonly CreationChoiceOption[] {
+  const answerableInvocationIds = CREATION_ELDRITCH_INVOCATION_OPTIONS.map(
+    (option) => option.invocationId,
+  );
+  return CREATION_ELDRITCH_INVOCATION_OPTIONS.filter(
+    (option) =>
+      unmetEldritchInvocationPrerequisite(option, {
+        ...input,
+        knownInvocationIds: answerableInvocationIds,
+        knownWarlockCantripIds: [],
+      }) === undefined,
+  ).map((option) => ({ optionId: option.optionId, label: option.label }));
 }
 
 export function eldritchInvocationIdForOptionId(

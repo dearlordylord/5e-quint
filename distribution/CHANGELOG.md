@@ -111,6 +111,17 @@
   Shape form doesn't offer it yet. The Unarmed Strike in the battle init can have
   `alternateDamageType: "force"`. The grant kind is
   `grant_unarmed_strike_damage_type_choice`.
+- Fixed: a Warlock created at level 7 or 8 now chooses its 6 Eldritch
+  Invocations and can gain a level. Before, it got none, and every level gain
+  was refused. Creation at any level offers every invocation whose
+  prerequisites the Warlock can meet, such as Devil's Sight from level 2, and
+  refuses one whose prerequisite is unmet, such as Thirsting Blade without
+  Pact of the Blade. A Repeatable invocation, such as Agonizing Blast, still
+  comes only with a level gain. In the SDK,
+  `LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS` and
+  `levelOneEldritchInvocationChoiceOptions` become
+  `CREATION_ELDRITCH_INVOCATION_OPTIONS` and
+  `eldritchInvocationCreationChoiceOptions`.
 - While a battle with a spellcasting monster waits for an answer, `end_turn`,
   `end_battle` and `list_characters` give their ordinary answers again, no
   longer "MCP operation output projection failed."
