@@ -39,6 +39,7 @@ import type {
   Condition,
   DamageDieSize,
   MovementFeet,
+  NonNegativeInteger,
   ReadonlyNonEmptyArray,
   Round as RoundType,
 } from "@dnd/shared/types";
@@ -942,8 +943,11 @@ export type BattleActiveEffect = (
         readonly castOn: BattleTurnAnchor;
         readonly areaId: BattleAreaId;
         readonly savedThisTurn: readonly CombatantId[];
-        /** The spell's own damage dealt so far: it ends once this reaches its total. */
-        readonly damageDealt: number;
+        /**
+         * The damage the spell has dealt, before the creatures' defenses. It
+         * ends once this reaches its total.
+         */
+        readonly damageDealt: NonNegativeInteger;
         readonly expiresAt: Extract<
           BattleActiveEffectExpiration,
           { readonly kind: "duration" }

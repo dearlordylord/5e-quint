@@ -59,6 +59,7 @@ import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { currentActing } from "@dnd/shared-algebras/initiative-algebra";
 import {
   movementFeet,
+  NonNegativeInteger,
   type Ability,
   type MovementFeet,
 } from "@dnd/shared/types";
@@ -2928,7 +2929,7 @@ export function applySpatialManifestationPersistentAreaCastEffect(input: {
       castOn: currentTurnAnchor(input.state),
       areaId: input.areaId,
       savedThisTurn: [],
-      damageDealt: 0,
+      damageDealt: NonNegativeInteger(0),
       expiresAt: {
         kind: "duration" as const,
         durationTicks: input.invocation.durationTicks,
@@ -3437,7 +3438,9 @@ export function stateAfterSpatialManifestationPersistentAreaSave(
         ) {
           return [current];
         }
-        const damageDealt = current.damageDealt + input.damageDealt;
+        const damageDealt = NonNegativeInteger(
+          current.damageDealt + input.damageDealt,
+        );
         if (damageDealt >= input.endsAfterTotalDamage) return [];
         return [
           {

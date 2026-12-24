@@ -2213,15 +2213,18 @@ most once per turn, whichever comes first. A creature that saves against Web at
 the start of its turn doesn't save again when it leaves the webs and comes back
 on the same turn. The limit is per turn, not per round: a creature moved into the
 area on another creature's turn saves then, and again at the start of its own
-turn if it is still there. Web and Sleet Storm read this way.
+turn if it is still there. Web and Sleet Storm read this way, and A146 reads
+Guardian of Faith the same.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Web": "The first time
 a creature enters the webs on a turn or starts its turn there, it must succeed on
 a Dexterity saving throw"; "Sleet Storm" has the same two triggers. The text
 doesn't say whether the two add up. "The first time on a turn" reads as a limit
-to one save per turn. Other areas, such as Insect Plague, state that limit
-outright ("A creature makes this save only once per turn"), and these two don't,
-so counting the triggers separately is the other possible reading.
+to one save per turn. That areas such as Insect Plague add "A creature makes
+this save only once per turn" is no argument against it. They save when a
+creature enters or ends its turn there, so one that walks in and stays would
+otherwise save twice on that turn. A creature that starts its turn in an area is
+already inside, and no area that saves at a turn's start has that sentence.
 
 [Shared limit](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts) ·
 [Trigger timing](packages/battle-runtime/battle-runtime-area-trigger-timing.qnt).
@@ -2286,21 +2289,31 @@ turn counts for that turn. The table says who is an enemy and reports both
 moments. A creature already within 10 feet when the guardian appears doesn't
 save for that.
 
-The damage counted towards 60 is the Radiant damage the guardian deals after
-the save and the creature's Resistance, Immunity or Vulnerability. What
-Temporary Hit Points absorb and what is left over at 0 Hit Points count too. The
-extra damage of the caster's Bestow Curse on the creature doesn't: the curse
-deals it. The damage that brings the total to 60 or past it is dealt in full, and
-the guardian vanishes after it. When two guardians hold a creature, A107 decides
-which one it saves against, and only that one's total rises.
+The damage counted towards 60 is what the guardian deals, not what the creature
+takes: 20 on a failed save and 10 on a successful one, or 10 and none against
+Evasion, which changes what the save gives. The creature's Resistance,
+Vulnerability, Immunity and other reductions don't change the count. An Immune
+creature loses no Hit Points and still adds 20, a Resistant one loses 10 and a
+Vulnerable one 40. What Temporary Hit Points absorb and what is left over at 0
+Hit Points count too. The extra damage of the caster's Bestow Curse on the
+creature doesn't: the curse deals it. The damage that brings the total to 60 or
+past it is dealt in full, and the guardian vanishes after it. When two guardians
+hold a creature, A107 decides which one it saves against, and only that one's
+total rises.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Guardian of Faith":
 "Any enemy that moves to a space within 10 feet of the guardian for the first
 time on a turn or starts its turn there makes a Dexterity saving throw", and
 "The guardian vanishes when it has dealt a total of 60 damage." The entry
 doesn't say how its two moments combine on one turn. It has no save for the
-guardian's appearance, where other areas name one. It doesn't say which damage
-counts, or cap the last hit.
+guardian's appearance, where other areas name one. It doesn't say how a
+creature's defenses bear on the 60, or cap the last hit. Elsewhere the rules tell
+damage dealt from damage taken. The Clay, Flesh and Iron Golem and the Shambling
+Mound are Immune to a type and regain Hit Points equal to its damage "dealt":
+`monsters-A-Z.md`, "Clay Golem", "it takes no damage and instead regains a number
+of Hit Points equal to the Acid damage dealt". `rules-glossary.md`, "Damage
+Threshold", has an object that "takes no damage if 9 damage is dealt to it".
+Counting the damage taken is the other reading.
 
 [Save and damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Total and vanishing](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts).
