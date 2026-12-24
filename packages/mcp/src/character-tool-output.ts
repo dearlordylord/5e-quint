@@ -262,7 +262,10 @@ export const CharacterSessionSheetProjectionSchema = Schema.Struct({
   passiveDefenses: Schema.Struct({
     damageResistances: Schema.Array(Schema.Literals(DAMAGE_TYPES)),
     damageImmunities: Schema.Array(Schema.Literals(DAMAGE_TYPES)),
-    conditionImmunities: Schema.Array(Schema.Literals(CONDITIONS)),
+    conditionImmunities: Schema.Array(Schema.Literals(CONDITIONS)).annotate({
+      description:
+        "A Paladin's Charmed (Aura of Devotion) and Frightened (Aura of Courage) stop while the Paladin is Incapacitated. Allies in the Aura of Protection share them.",
+    }),
   }),
 });
 

@@ -61,6 +61,7 @@ const FIENDISH_RESILIENCE_UNIT_ID = authoredUnitId(
 );
 const NATURES_WARD_UNIT_ID = authoredUnitId("druid_natures_ward");
 const AURA_OF_COURAGE_UNIT_ID = authoredUnitId("paladin_aura_of_courage");
+const AURA_OF_DEVOTION_UNIT_ID = authoredUnitId("paladin_aura_of_devotion");
 const SELF_RESTORATION_UNIT_ID = authoredUnitId("monk_self_restoration");
 const EMPOWERED_EVOCATION_UNIT_ID = authoredUnitId(
   "wizard_empowered_evocation",
@@ -184,6 +185,10 @@ export function characterSheetPassiveDefenseProjection(input: {
   /* v8 ignore next -- @preserve -- Aura of Courage projection rejection is malformed retained build/catalog correlation. */
   if (Result.isFailure(auraOfCourage))
     return Result.fail(auraOfCourage.failure);
+  const auraOfDevotion = auraOfDevotionConditionImmunities(input);
+  /* v8 ignore next -- @preserve -- Aura of Devotion projection rejection is malformed retained build/catalog correlation. */
+  if (Result.isFailure(auraOfDevotion))
+    return Result.fail(auraOfDevotion.failure);
   const selfRestoration = selfRestorationForSheet(input);
   /* v8 ignore start -- @preserve -- A retained feature lookup failure indicates a build/catalog correlation error, not a passive-defense outcome. */
   if (Result.isFailure(selfRestoration)) {
@@ -212,6 +217,7 @@ export function characterSheetPassiveDefenseProjection(input: {
   const conditionImmunities = distinctValues([
     ...(naturesWard.success?.conditionImmunities ?? []),
     ...(auraOfCourage.success?.conditionImmunities ?? []),
+    ...auraOfDevotion.success,
     ...wornItems.success.flatMap(wornItemConditionImmunities),
   ]);
 
@@ -486,6 +492,20 @@ function auraOfCourageForSheet(input: {
       condition: "frightened",
     },
   });
+}
+
+/** SRD 5.2.1 classes.md:6053, Oath of Devotion: "Immunity to the Charmed condition while in your Aura of Protection". */
+function auraOfDevotionConditionImmunities(input: {
+  readonly sheet: Pick<CharacterSheet<SheetBuildHistory>, "build">;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<readonly ["charmed"] | readonly [], CharacterSheetIssue> {
+  return Result.map(
+    ownedClassFeature(
+      { build: input.sheet.build, unitLibrary: input.unitLibrary },
+      AURA_OF_DEVOTION_UNIT_ID,
+    ),
+    (feature) => (feature === undefined ? [] : ["charmed"]),
+  );
 }
 
 function selfRestorationForSheet(input: {

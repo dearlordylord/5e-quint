@@ -18,7 +18,8 @@ export type CharacterBuildClassSpellBattleSupport = {
 /**
  * Chosen class spells and always-prepared spells. A rejected chosen spell blocks
  * Battle entry; a rejected spell that is only always prepared is left out of
- * Battle, so it is left out here too.
+ * Battle, so it is left out here too. Battle doesn't offer a spell that only a
+ * choice of the feature prepares (Bard "Magical Discoveries").
  */
 export function characterBuildClassSpellBattleSupport(input: {
   readonly build: CharacterBuildProjection;
@@ -33,13 +34,27 @@ export function characterBuildClassSpellBattleSupport(input: {
   const alwaysPrepared = battleFeaturePreparedSpellAccesses(input).flatMap(
     ({ spellIds }) => spellIds,
   );
-  return [...new Set([...chosen, ...alwaysPrepared])].flatMap((spellId) => {
-    const admission = classSpellAdmission(input.unitLibrary, spellId);
-    return admission.tag === "rejected" && !chosen.has(spellId)
-      ? []
-      : [{ spellId, admission }];
-  });
+  const read = new Set([...chosen, ...alwaysPrepared]);
+  const chosenByFeature = input.build.features.flatMap((feature) =>
+    feature.kind === "selectedPreparedSpellAccess" ? feature.spellIds : [],
+  );
+  return [
+    ...[...read].flatMap((spellId) => {
+      const admission = classSpellAdmission(input.unitLibrary, spellId);
+      return admission.tag === "rejected" && !chosen.has(spellId)
+        ? []
+        : [{ spellId, admission }];
+    }),
+    ...chosenByFeature
+      .filter((spellId) => !read.has(spellId))
+      .map((spellId) => ({ spellId, admission: NOT_OFFERED_IN_BATTLE })),
+  ];
 }
+
+const NOT_OFFERED_IN_BATTLE = {
+  tag: "notBattleOwned",
+  reason: { kind: "noMatchingBattleProcedure" },
+} as const;
 
 function classSpellAdmission(
   unitLibrary: UnitCatalog,

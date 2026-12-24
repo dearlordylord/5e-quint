@@ -36,7 +36,8 @@
   by its species, its features and the magic items it wears. The SDK exports
   `characterFeatureDamageResistances` for the first two and
   `characterSheetPassiveDefenseProjection`, which reads rest choices, Aura of
-  Courage and worn items. The Nature's Ward record
+  Courage, Aura of Devotion and worn items. A Paladin's auras stop while the
+  Paladin is Incapacitated. The Nature's Ward record
   (`druid_natures_ward`) now carries the Resistance of each land.
 - Fixed: `finalize_character` couldn't finish a Fiend Warlock 10, whose sheet
   needs the damage type Fiendish Resilience resists. It now asks for it in the

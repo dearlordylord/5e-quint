@@ -108,7 +108,7 @@ function classSpellBattleSupportInstructions(
       : []),
     ...(support.some(({ tag }) => tag === "spellRecordUnavailable")
       ? [
-          "For resolveSpellRecordAvailability, the selected spell record could not be read. This alone establishes neither Battle entry nor a casting route. Canonical character-to-Battle admission determines whether an absent selection is runtime-detached or a handoff issue.",
+          "For resolveSpellRecordAvailability, the catalog has no record of the spell. The character enters Battle without that spell, and the table plays it.",
         ]
       : []),
   ];
