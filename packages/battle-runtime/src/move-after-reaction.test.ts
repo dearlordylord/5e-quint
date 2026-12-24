@@ -21,8 +21,13 @@ import {
   attackRollFill,
   concentrationSavingThrowFill,
   requireCharacterSpellProcedureRefForTest,
+  requireCharacterUnitProcedureRefForTest,
+  requireResolved,
+  resolveBattleSubject,
   spellSlotInvocationRef,
+  supportedBattleUnitRef,
   testMovementPath,
+  unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import {
   battleRuntimeSessionWithState,
@@ -35,6 +40,7 @@ import {
   combatantHasCondition,
 } from "./stat-block-attack-rider.test-support.ts";
 import {
+  START_HP,
   moverId,
   firstId,
   secondId,
@@ -183,6 +189,52 @@ describe("a flight whose Concentration an Opportunity Attack breaks", () => {
         actorId: moverId,
         targetId: moverId,
       },
+    ]);
+  });
+
+  // A trait's flight, not a spell's: its end is found by comparing the battle
+  // before the answer with the one after it.
+  test("Draconic Flight ends in one fall when the first of two attacks fells the flier", () => {
+    const flight = unitLibrary.requireUnit(
+      "species_dragonborn_draconic_flight",
+    );
+    const grounded = battle(
+      mover({
+        currentHp: 2,
+        maxHp: START_HP,
+        classLevels: [{ className: "fighter", level: 5 }],
+        characterUnitRefs: [supportedBattleUnitRef(flight)],
+        resources: [{ unit: flight, usesRemaining: 1 }],
+      }),
+      ...twoOgres,
+    );
+    const { state: flying } = requireResolved(
+      resolveBattleSubject({
+        state: grounded.state,
+        subject: {
+          tag: "unitFeature",
+          actorId: moverId,
+          procedureRef: requireCharacterUnitProcedureRefForTest(
+            grounded,
+            moverId,
+            flight.id,
+          ),
+        },
+        fills: [],
+      }),
+    );
+    const session = battleRuntimeSessionWithState(grounded, flying);
+    const { state, offered } = walked({
+      session,
+      movement: { distanceFeet: 30, speedKind: "fly" },
+      threats: bothClubs,
+    });
+
+    expect(offered).toEqual([firstId]);
+    expect(Number(creature(state, moverId).hp)).toBe(0);
+    expect(spent(state)).toBe(0);
+    expect(state.interruptStack.map(({ kind }) => kind)).toEqual([
+      "grantedFlightEndFallCleanup",
     ]);
   });
 
