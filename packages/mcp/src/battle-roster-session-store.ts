@@ -418,19 +418,7 @@ function activeBattleRosterTransitionPlan(
 ): ActiveBattleRosterTransitionPreview {
   const plan = createActiveBattleRosterTransitionPlan();
   activeBattleRosterTransitionPlanData.set(plan, input);
-  return input.result.kind === "add"
-    ? {
-        kind: "add",
-        plan,
-        prospectiveBattle: input.result.prospectiveBattle,
-      }
-    : {
-        kind: "remove",
-        plan,
-        prospectiveBattle: input.result.prospectiveBattle,
-        removedCombatantIds: input.result.removedCombatantIds,
-        leftToTable: input.result.leftToTable,
-      };
+  return { ...input.result, plan };
 }
 
 function nonEmptyCombatantIds(

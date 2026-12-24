@@ -9,7 +9,7 @@ import { Result, Match } from "effect";
 import type { BattleLifecycleToolInput } from "./battle-lifecycle-tool-input.ts";
 import { battlePresentationIssueContent } from "./battle-tool-payloads.ts";
 import { BattleLifecycleOutputSchema } from "./battle-tool-output.ts";
-import { leftToTable, type LeftToTableSchema } from "./character-departure.ts";
+import type { LeftToTableSchema } from "./character-departure.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import {
   type ActiveBattleRosterTransitionPreview,
