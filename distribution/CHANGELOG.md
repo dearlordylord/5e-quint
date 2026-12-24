@@ -38,6 +38,9 @@
   with what is allowed, and a creature in an Antimagic Field is no longer among
   the `choices`. A chosen creature that the save outcome doesn't name changes
   nothing, where it refused the outcome before (ASSUMPTIONS A164).
+- Fixed: a Halfling's Brave gives Advantage on the saving throw against Abjure
+  Foes. The question lists it in `targetRollModes`; a save rolled with it was
+  refused before.
 - Fixed: Spirit Guardians accepted an area of another kind, or a damage type it
   doesn't offer, and then refused every answer to its other question. Each is
   now refused as it is given, and the question stays open.
