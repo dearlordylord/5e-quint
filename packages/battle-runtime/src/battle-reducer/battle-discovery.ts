@@ -349,10 +349,7 @@ function discoverBattleActCandidatesInternal(
   ).filter(
     ({ subject }) => awayFromBattlefieldSubjectIssue(state, subject) === null,
   );
-  return state.interruptStack.length > 0 ||
-    state.subjectResolutionPhase.kind === "subjectContinuation"
-    ? acts
-    : actsWithOwedDestructionRolls(state, acts);
+  return actsWithOwedDestructionRolls(state, acts);
 }
 
 /** The act of a current frame that resolves on its own, resuming no procedure. */

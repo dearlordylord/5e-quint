@@ -161,12 +161,20 @@ function subjectCanEndTurn(state: BattleState, subject: BattleSubject) {
     : subjectEndsTurn(subject, battleSubjectActorId(subject));
 }
 
+/** A subject that has begun, or a Reaction to it, goes on before any roll. */
+function subjectIsInProgress(state: BattleState): boolean {
+  return (
+    state.interruptStack.length > 0 ||
+    state.subjectResolutionPhase.kind === "subjectContinuation"
+  );
+}
+
 /** The turn's options, whose end waits for any destruction roll that is owed. */
 export function actsWithOwedDestructionRolls(
   state: BattleState,
   acts: readonly BattleActDiscoveryCandidate[],
 ): readonly BattleActDiscoveryCandidate[] {
-  const rolls = destructionRollActs(state);
+  const rolls = subjectIsInProgress(state) ? [] : destructionRollActs(state);
   return rolls.length === 0
     ? acts
     : [
@@ -180,7 +188,8 @@ export function owedDestructionRollIssue(
   state: BattleState,
   subject: BattleSubject,
 ): string | null {
-  return subjectCanEndTurn(state, subject) &&
+  return !subjectIsInProgress(state) &&
+    subjectCanEndTurn(state, subject) &&
     destructionRollActs(state).length > 0
     ? "A held item's last-charge destruction roll must be made before the turn ends."
     : null;
