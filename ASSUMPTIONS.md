@@ -2543,6 +2543,9 @@ Hydra):
   creature, one for each Reaction it has left. Each uses a head's extra Reaction
   before the ordinary one. The extra Reactions come back at the start of its
   turn, as the ordinary one does.
+- It makes no more of them once the creature is dead or Unconscious: that
+  creature no longer leaves its reach. The same goes for any other creature the
+  same movement provoked.
 
 **Rules basis / gap:** `.references/srd-5.2.1/monsters-A-Z.md`, "Hydra": "Whenever
 the hydra takes 25 damage or more on a single turn, one of its heads dies. The
@@ -2561,6 +2564,13 @@ damage". The last head dies from damage, and the creature from having no head.
 The official Sage Advice Compendium, written for the 2014 rules with the same
 trait, answers that a hydra can use Reactive Heads to make multiple Opportunity
 Attacks against one creature that provokes them.
+`.references/srd-5.2.1/rules-glossary.md`, "Opportunity Attacks", needs a creature
+that "leaves your reach using its action, its Bonus Action, its Reaction, or one
+of its speeds", and "Unconscious" leaves it none of these: "You have the
+Incapacitated and Prone conditions" and "Your Speed is 0 and can't increase."
+`.references/srd-5.2.1/playing-the-game.md`, "Falling Unconscious", gives that
+condition to a character who reaches 0 Hit Points and doesn't die. The rules
+don't say what becomes of an attack the movement had already provoked.
 
 [Heads](packages/battle-runtime/src/battle-reducer/multiple-heads.ts) ·
 [Damage](packages/battle-runtime/src/battle-reducer/damage-apply.ts) ·
@@ -3163,7 +3173,8 @@ before the hit included, because the engine doesn't know how long that part was.
 The creature keeps the movement it had, to right itself or to crawl. A move
 declared as a crawl goes on. A second creature whose Opportunity Attack the same
 walk provoked still makes it: with Advantage against the Prone walker, and also
-when the first hit made the walker's Speed 0. A creature that was following
+when the first hit made the walker's Speed 0, but not when it left the walker
+dead or Unconscious (A157). A creature that was following
 Command's Approach or Flee, or fleeing from Fear or Turn Undead, is asked for its
 route again.
 

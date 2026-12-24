@@ -26,6 +26,7 @@ import {
   nonEmptyArrayProperty,
   optionalProperty,
 } from "../optional-property.ts";
+import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { Match, Option } from "effect";
 import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
 import { longCastingCompletionResource } from "./long-casting-readiness.ts";
@@ -47,6 +48,7 @@ import {
   combatantCanTakeReactions,
 } from "./creature-state-execution.ts";
 import { creatureAfterOpportunityAttackReaction } from "./multiple-heads.ts";
+import { combatantConditions } from "./combatant-conditions.ts";
 import { breakBattleConcentration } from "./damage-apply.ts";
 import {
   meleeWeaponOrUnarmedStrikeSelectionsForReactor,
@@ -89,6 +91,7 @@ export {
 import type {
   BattleAfterDamageEvent,
   BattleAttackHostSubject,
+  BattleCreatureState,
   BattleFill,
   BattleAttackDamageContinuationConcentrationFrame,
   BattleAttackDamageContinuationRepeatSaveFrame,
@@ -1262,6 +1265,12 @@ export function opportunityAttackReactionChoices(
   moverId: CombatantId,
   threats: readonly BattleOpportunityAttackThreat[],
 ): readonly BattleInterruptProcedureChoice[] {
+  const mover = state.combatants.get(moverId);
+  if (mover === undefined || combatantIsDeadOrUnconscious(state, mover)) {
+    // Dropped by an earlier Opportunity Attack against the same movement, it
+    // no longer leaves anyone's reach (ASSUMPTIONS.md A157).
+    return [];
+  }
   return threats.flatMap((threat) => {
     const reactorId = threat.reactorId;
     const reactor = state.combatants.get(reactorId);
@@ -1328,6 +1337,16 @@ export function retaliationReactionAttackChoices(
       ...selection,
     },
   }));
+}
+
+function combatantIsDeadOrUnconscious(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): boolean {
+  return (
+    Number(combatant.hp) === 0 ||
+    hasCondition(combatantConditions(state, combatant), "unconscious")
+  );
 }
 
 /**

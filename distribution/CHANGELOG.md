@@ -395,6 +395,8 @@
   Fire damage since its last turn. Its Multiattack makes one Bite for each living
   head, and each head beyond the first gives it a Reaction for Opportunity
   Attacks, so it can make several against one creature (ASSUMPTIONS.md A157).
+- An Opportunity Attack is no longer offered against a creature that an earlier
+  Reaction to the same movement left dead or Unconscious (ASSUMPTIONS.md A157).
 - Breaking: those traits have the new effect kinds `multiple_heads` and
   `opportunity_attack_reaction_per_head_beyond_first`, and a Multiattack can have
   `perLivingHead`. A Stat Block's mechanics in a battle have the new required
