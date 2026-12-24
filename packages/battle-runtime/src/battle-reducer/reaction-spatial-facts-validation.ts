@@ -24,7 +24,9 @@ type DamageSourceWithinReactionRangeFact = Extract<
 
 /**
  * One authoritative observation per Reaction trigger, creature pair, procedure
- * and range, and none that the attack's own distance or sight contradicts.
+ * and range, and none that the attack's own distance contradicts. An attacker
+ * unseen for its attack can be seen when the damage lands: hiding ends with the
+ * attack roll (rules-glossary.md:877).
  */
 export function reactionSpatialFactsFillIssue(fill: BattleFill): string | null {
   if (!("spatialFacts" in fill) || fill.spatialFacts === undefined) return null;
@@ -58,9 +60,7 @@ function reactionTriggerContradiction(
 ): string | null {
   if (fact.kind !== "damageSourceWithinReactionRange") return null;
   for (const reported of answered) {
-    const contradiction =
-      distanceContradiction(reported, fact) ??
-      sightContradiction(reported, fact);
+    const contradiction = distanceContradiction(reported, fact);
     if (contradiction !== null) return contradiction;
   }
   return null;
@@ -77,23 +77,6 @@ function distanceContradiction(
       : null;
   return distanceFeet !== null && distanceFeet > rangeFeet
     ? `${damageSourceId} is reported ${distanceFeet} feet from ${reactorId}, so it can't be within ${rangeFeet} feet of it too. Correct the distance, or leave the damageSourceWithinReactionRange fact out.`
-    : null;
-}
-
-/** The reactor is reported both unable and able to see the damage source. */
-function sightContradiction(
-  reported: SpatialFactOfFill,
-  {
-    reactorId,
-    damageSourceId,
-    reactorCanSeeSource,
-  }: DamageSourceWithinReactionRangeFact,
-): string | null {
-  return reported.kind === "attackTargetCannotSeeAttacker" &&
-    reported.attackerId === damageSourceId &&
-    reported.targetId === reactorId &&
-    reactorCanSeeSource
-    ? `${reactorId} is reported unable to see ${damageSourceId}, so reactorCanSeeSource can't be true. Correct one of the two facts.`
     : null;
 }
 

@@ -292,4 +292,32 @@ describe.each(SURFACES)("Hellish Rebuke on the %s surface", (surface) => {
       expect(offeredCommands(await ogreHits(table, () => []))).toEqual([]);
     });
   });
+
+  // rules-glossary.md:877 (Hide): "You stop being hidden immediately after any of
+  // the following occurs: [...] you make an attack roll". The attacker unseen for
+  // its attack is seen when the damage lands.
+  it("answers an attacker that was unseen until it struck", async () => {
+    await Table.play(surface, hellishRebukeBattle(), async (table) => {
+      const offered = await ogreHits(table, (hole) => [
+        ...reportsAsAsked(hole),
+        {
+          kind: "attackTargetCannotSeeAttacker",
+          attackerId: OGRE,
+          targetId: WARLOCK,
+        },
+      ]);
+      const rebuked = await table.react(offered, "castTriggeredReactionSpell", [
+        failsSave(OGRE),
+        rollsSpellDamage(5, 5),
+      ]);
+      const [before, after] = [offered, rebuked].map(
+        (played) =>
+          played.operation.result.envelope.checkpoint.combatants.find(
+            ({ combatantId: id }) => id === OGRE,
+          )?.hp,
+      );
+      expect(Number(before) - Number(after)).toBe(10);
+      await table.endTurn();
+    });
+  });
 });
