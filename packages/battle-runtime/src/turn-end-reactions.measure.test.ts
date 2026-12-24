@@ -33,11 +33,25 @@ const replaceMap = (_key: string, value: unknown): unknown =>
 
 test("measures", { timeout: 800_000 }, () => {
   const lines: string[] = [];
-  for (const { name, noRay } of [
-    { name: "3 creatures in the cloud, nobody can react", noRay: true },
-    { name: "3 creatures in the cloud, 3 windows declined", noRay: false },
+  for (const { name, noRay, reached } of [
+    {
+      name: "3 creatures in the cloud, nobody can react",
+      noRay: true,
+      reached: everybody,
+    },
+    {
+      name: "1 creature in the cloud, 1 window declined",
+      noRay: false,
+      reached: [spellTargetId],
+    },
+    {
+      name: "3 creatures in the cloud, 3 windows declined",
+      noRay: false,
+      reached: everybody,
+    },
   ]) {
     const session = boundarySession(noRay);
+    try {
     const play = (reopen: typeof reopenedCast) => {
       const kinds: string[] = [];
       const { outcome, windows } = castThroughReactions({
@@ -49,7 +63,7 @@ test("measures", { timeout: 800_000 }, () => {
         },
         answer: (hole) => {
           kinds.push(hole.kind);
-          return answerTurnEnd(hole, {}, everybody);
+          return answerTurnEnd(hole, {}, reached);
         },
         decide: (responderId) => {
           kinds.push("decline");
@@ -58,7 +72,7 @@ test("measures", { timeout: 800_000 }, () => {
         reopen,
       });
       expect(outcome).toBe("settled");
-      expect(windows).toHaveLength(noRay ? 0 : 3);
+      expect(windows).toHaveLength(noRay ? 0 : reached.length);
       return kinds;
     };
     const times: number[][] = [];
@@ -101,6 +115,13 @@ test("measures", { timeout: 800_000 }, () => {
       `  save+load ms: ${columns(loads)}`,
       `  save KB: ${sizes.map((size) => Math.round(size / 1024)).join(" ")}`,
     );
+    } catch (refusal) {
+      // The base can't play every scene to its end.
+      lines.push(name, `  refused: ${String(refusal)}`);
+    }
   }
+  const spent = (globalThis as { journalSpent?: Record<string, number> })
+    .journalSpent;
+  if (spent !== undefined) lines.push(JSON.stringify(spent));
   console.log(lines.map((line) => `MEASURE ${line}`).join("\n"));
 });
