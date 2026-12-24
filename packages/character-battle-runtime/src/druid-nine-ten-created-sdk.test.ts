@@ -77,7 +77,7 @@ function battleSpellIds(session: BattleRuntimeSession) {
     throw new Error("Expected Druid spellcasting.");
   return {
     prepared: spellcasting.preparedSpells.map(({ spell }) => spell.id),
-    offered: new Set(
+    offered: new Set<string>(
       discoverBattleActs(session).flatMap((act) => {
         const spellId = battleActSpellPresentation(act)?.invocation.spellId;
         return spellId === undefined ? [] : [spellId];

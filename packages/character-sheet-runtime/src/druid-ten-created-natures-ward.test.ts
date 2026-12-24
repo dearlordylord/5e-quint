@@ -40,7 +40,9 @@ function druidSheet(build: CharacterBuild, land: Land) {
   );
 }
 
-const passiveDefenses = (sheet: ReturnType<typeof druidSheet>) =>
+const passiveDefenses = (
+  sheet: Parameters<typeof characterSheetPassiveDefenseProjection>[0]["sheet"],
+) =>
   requireSuccess(
     characterSheetPassiveDefenseProjection({ sheet, unitLibrary }),
   );
