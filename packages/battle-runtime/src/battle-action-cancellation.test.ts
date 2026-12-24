@@ -1,14 +1,20 @@
+import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   battlePendingActionCancellationForSession,
+  restoreBattleRuntimeContinuation,
+  retainBattleRuntimeContinuation,
   settleBattleRuntimeTransaction,
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
 import {
   attackInitialTargetHole,
+  attackRollFill,
+  attackRollHoleAfterTarget,
   battleId,
   battleRuntimeContextForStateForTest,
   characterSeed,
+  combatantId,
   cuttingWordsAttackOnlyUnit,
   cuttingWordsResource,
   fighterAttackSubject,
@@ -23,6 +29,7 @@ import {
   targetFill,
 } from "./battle-runtime.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
+import type { BattleFill } from "./battle-state-execution.ts";
 
 function pending(result: BattleRuntimeTransactionResult) {
   if (result.tag !== "needsHoles")
@@ -30,6 +37,22 @@ function pending(result: BattleRuntimeTransactionResult) {
       `Expected pending action, got ${result.tag}${result.tag === "invalid" ? ": " + result.resolution.message : ""}`,
     );
   return result;
+}
+
+function savedAndRestored({
+  resolution,
+  transaction,
+}: ReturnType<typeof pending>) {
+  const saved = retainBattleRuntimeContinuation(
+    resolution.session,
+    transaction,
+  );
+  if (Result.isFailure(saved)) throw new Error(saved.failure);
+  const restored = restoreBattleRuntimeContinuation(
+    structuredClone(saved.success),
+  );
+  if (Result.isFailure(restored)) throw new Error(restored.failure);
+  return restored.success;
 }
 
 function selectAttack() {
@@ -52,7 +75,7 @@ function selectAttack() {
 }
 
 describe("Battle pending action cancellation safety", () => {
-  test("offers cancellation only for the owning unanswered action", () => {
+  test("offers cancellation only for the owning action", () => {
     const { session, selection } = selectAttack();
     const other = selectAttack();
     expect(
@@ -76,31 +99,48 @@ describe("Battle pending action cancellation safety", () => {
     ).toEqual({ kind: "unavailable", reason: "transactionSessionMismatch" });
   });
 
-  test("refuses accepted inputs even when the checkpoint has not advanced", () => {
+  test("offers cancellation after a chosen target and refuses it after the attack roll", () => {
     const { session, subject, selection } = selectAttack();
-    const answer = pending(
-      settleBattleRuntimeTransaction({
-        session,
-        transaction: selection.transaction,
-        operation: {
-          kind: "ordinarySubject",
-          subject,
-          fills: [
-            targetFill(
-              attackInitialTargetHole(session.state, subject),
-              goblinId,
-            ),
-          ],
-        },
+    const target = attackInitialTargetHole(session.state, subject);
+    const answer = (
+      transaction: typeof selection.transaction,
+      fill: BattleFill,
+    ) =>
+      pending(
+        settleBattleRuntimeTransaction({
+          session,
+          transaction,
+          operation: { kind: "ordinarySubject", subject, fills: [fill] },
+        }),
+      );
+    const aimed = answer(selection.transaction, targetFill(target, goblinId));
+    expect(aimed.resolution.session).toBe(session);
+    expect(
+      battlePendingActionCancellationForSession(aimed.transaction, session),
+    ).toEqual({ kind: "available" });
+    const restored = savedAndRestored(aimed);
+    expect(
+      battlePendingActionCancellationForSession(
+        restored.transaction,
+        restored.session,
+      ),
+    ).toEqual({ kind: "available" });
+    expect(restored.session.state).toEqual(session.state);
+
+    const rolled = answer(
+      aimed.transaction,
+      attackRollFill(attackRollHoleAfterTarget(session.state, target), {
+        total: 20,
+        naturalD20: 15,
       }),
     );
-    expect(answer.resolution.session).toBe(session);
+    expect(rolled.resolution.session).toBe(session);
     expect(
-      battlePendingActionCancellationForSession(answer.transaction, session),
-    ).toEqual({ kind: "unavailable", reason: "acceptedInput" });
+      battlePendingActionCancellationForSession(rolled.transaction, session),
+    ).toEqual({ kind: "unavailable", reason: "acceptedOutcome" });
   });
 
-  test("keeps runtime event and turn-boundary continuations outside selection cancellation", () => {
+  test("offers cancellation for a move its player chose", () => {
     const { session } = selectAttack();
     const move = findAct(session, {
       tag: "runtimeCommand",
@@ -120,6 +160,43 @@ describe("Battle pending action cancellation safety", () => {
     );
     expect(
       battlePendingActionCancellationForSession(selection.transaction, session),
+    ).toEqual({ kind: "available" });
+  });
+
+  test("keeps turn-boundary continuations outside selection cancellation", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("synthetic-cancel-turn-boundary"),
+      combatants: [
+        characterSeed({ initiative: 20 }),
+        characterSeed({
+          combatantId: combatantId("synthetic-dying-fighter"),
+          displayName: "Synthetic Dying Fighter",
+          initiative: 10,
+          currentHp: 0,
+          attack: null,
+        }),
+      ],
+    });
+    const deathSave = pending(
+      settleBattleRuntimeTransaction({
+        session,
+        transaction: null,
+        operation: {
+          kind: "ordinarySubject",
+          subject: {
+            tag: "runtimeCommand",
+            actorId: fighterId,
+            command: "endTurn",
+          },
+          fills: [],
+        },
+      }),
+    );
+    expect(
+      battlePendingActionCancellationForSession(
+        deathSave.transaction,
+        deathSave.resolution.session,
+      ),
     ).toEqual({ kind: "unavailable", reason: "runtimeProcedure" });
   });
 
