@@ -334,7 +334,7 @@ const SpendLimitedUseOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("spendLimitedUse"),
   unitId: UnitId.annotate({
     description:
-      "The feature whose use to spend, such as barbarian_rage. The sheet spends only a feature a character uses on itself with a Bonus Action; Temporary Hit Points it grants are kept, and its other timed benefits are for the table to track.",
+      "The feature whose use to spend outside a Battle: barbarian_rage, sorcerer_innate_sorcery, orc_adrenaline_rush, species_dragonborn_draconic_flight or species_goliath_large_form. The sheet keeps Temporary Hit Points it grants; the table tracks its other benefits. They don't carry into a Battle: to have them there, start the Battle first and use the feature in it.",
   }),
 });
 const UseMonkUncannyMetabolismWhenRollingInitiativeOperationArgsSchema =

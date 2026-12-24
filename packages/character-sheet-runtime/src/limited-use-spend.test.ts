@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.class-feature-use-count-resource
 import { finalizeCharacterDraft } from "@dnd/character-creation-runtime";
 import {
   completeSupportedProgressionDraft,
@@ -5,7 +6,9 @@ import {
 } from "@dnd/character-creation-runtime/test-support";
 import { creationChoiceOptionId } from "@dnd/character-creation-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import { Result } from "effect";
+import { decodeUnitRecordSync } from "@dnd/surface/surface/schema";
+import type { UnitRecord } from "@dnd/surface/surface/types";
+import { Option, Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import { spendCharacterSheetLimitedUse } from "./index.ts";
@@ -22,16 +25,20 @@ import type { CharacterSheetCondition } from "./sheet-types.ts";
 
 type Build = Parameters<typeof rebuildCharacterSheetFixture>[0]["build"];
 
-function levelFiveBuild(className: string, species: string): Build {
+function createdBuild(
+  className: string,
+  species: string,
+  level: number,
+): Build {
   const result = finalizeCharacterDraft({
     draft: completeSupportedProgressionDraft({
-      draftId: `limited-use-spend-${className}-${species}`,
+      draftId: `limited-use-spend-${className}-${species}-${level}`,
       unitLibrary,
       speciesUnitId: unitId(species),
       progression: testProgression(
         unitLibrary,
         unitId(`class_${className}`),
-        5,
+        level,
       ),
       fixtureOptionIds: (source) => {
         if (source.choiceKey === "class_feature_ability_score_increase_choice")
@@ -52,6 +59,9 @@ function levelFiveBuild(className: string, species: string): Build {
   if (result.tag !== "ready") throw new Error(JSON.stringify(result));
   return result.build;
 }
+
+const levelFiveBuild = (className: string, species: string) =>
+  createdBuild(className, species, 5);
 
 function sheetFor(
   build: Build,
@@ -229,5 +239,129 @@ describe("Character Sheet runtime / spend a limited use outside a battle", () =>
     expect(
       failureMessage(spend(sheetFor(barbarian), "species_goliath_large_form")),
     ).toBe("The Character Sheet has no uses of Large Form.");
+  });
+
+  test("exactly five features of the SRD collection can be spent", () => {
+    // A new feature of this shape needs a look at the rest of its rules before
+    // it joins the list: what else a use costs, ends or forbids.
+    const sheet = sheetFor(barbarian);
+    const spendable = unitLibrary
+      .listUnits()
+      .filter(({ id, name }) => {
+        const result = spend(sheet, id);
+        return (
+          Result.isSuccess(result) ||
+          result.failure.message !==
+            `${name} can't be used on the Character Sheet outside a battle.`
+        );
+      })
+      .map(({ id }) => id);
+    expect(new Set(spendable)).toEqual(
+      new Set([
+        "barbarian_rage",
+        "orc_adrenaline_rush",
+        "sorcerer_innate_sorcery",
+        "species_dragonborn_draconic_flight",
+        "species_goliath_large_form",
+      ]),
+    );
+  });
+
+  test("Innate Sorcery without uses names the cost that Sorcery Incarnate adds", () => {
+    // SRD 5.2.1 classes.md, Sorcery Incarnate (Sorcerer level 7): "you can use
+    // it if you spend 2 Sorcery Points". The sheet can't take them yet.
+    const refusalWithoutUses = (level: number) => {
+      const fresh = sheetFor(createdBuild("sorcerer", "species_orc", level));
+      const spent = [1, 2].reduce(
+        (sheet) => requireSuccess(spend(sheet, "sorcerer_innate_sorcery")),
+        fresh,
+      );
+      return failureMessage(spend(spent, "sorcerer_innate_sorcery"));
+    };
+    expect(refusalWithoutUses(6)).toBe("Innate Sorcery has no remaining uses.");
+    expect(refusalWithoutUses(7)).toBe(
+      "Innate Sorcery has no remaining uses. The Character Sheet can't take its other cost yet; a Battle can.",
+    );
+  });
+
+  describe("a feature of another shape is not spent on the sheet", () => {
+    const rush = unitLibrary.requireUnit("orc_adrenaline_rush");
+    if (rush.kind !== "species_trait") throw new Error("Expected a trait.");
+    /** Adrenaline Rush with other mechanics. */
+    const rushWith = (changed: object) =>
+      decodeUnitRecordSync({
+        ...rush,
+        mechanics: { ...rush.mechanics, ...changed },
+      });
+    const phase = {
+      kind: "direct",
+      attachment: { kind: "self" },
+      effects: [
+        { kind: "grant_temp_hp", amount: { kind: "proficiency_bonus" } },
+      ],
+    };
+    const spendSynthetic = (unit: UnitRecord) =>
+      spendCharacterSheetLimitedUse({
+        sheet: sheetFor(barbarian),
+        unitLibrary: {
+          ...unitLibrary,
+          getUnit: (id) =>
+            id === unit.id ? Option.some(unit) : unitLibrary.getUnit(id),
+        },
+        unitId: unit.id,
+      });
+
+    test("the unchanged trait is spent", () => {
+      const unchanged = rushWith({ phases: [phase] });
+      expect(unchanged).toEqual(rush);
+      expect(Result.isSuccess(spendSynthetic(unchanged))).toBe(true);
+    });
+
+    test.each([
+      [
+        "a Magic action",
+        { activationCost: { kind: "standard_action", action: "magic" } },
+      ],
+      [
+        "a target",
+        {
+          phases: [
+            {
+              ...phase,
+              attachment: { kind: "target", selection: { mode: "one" } },
+            },
+          ],
+        },
+      ],
+      [
+        "Temporary Hit Points of another amount",
+        {
+          phases: [
+            {
+              ...phase,
+              effects: [
+                {
+                  kind: "grant_temp_hp",
+                  amount: {
+                    kind: "fixed",
+                    expr: { dice: 0, dieSize: 1, flat: 9 },
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    ])("%s", (_shape, changed) => {
+      expect(failureMessage(spendSynthetic(rushWith(changed)))).toBe(
+        "Adrenaline Rush can't be used on the Character Sheet outside a battle.",
+      );
+    });
+
+    test("a feat", () => {
+      expect(failureMessage(spend(sheetFor(barbarian), "feat_archery"))).toBe(
+        "Archery can't be used on the Character Sheet outside a battle.",
+      );
+    });
   });
 });

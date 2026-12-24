@@ -3704,7 +3704,7 @@ export async function createAndFinalizeOrcFighterChampion(
   );
 }
 
-/** A level 1 Orc Barbarian with a Greataxe and no armor. */
+/** A level 1 Orc Barbarian without armor. */
 export async function createAndFinalizeOrcBarbarianOne(
   client: Client,
   draftId: string,

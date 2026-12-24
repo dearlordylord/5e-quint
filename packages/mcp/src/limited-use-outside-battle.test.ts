@@ -1,3 +1,4 @@
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-sheet.class-feature-use-count-resource
 // SRD 5.2.1 classes.md, Rage: "You can enter it as a Bonus Action if you
 // aren't wearing Heavy armor." No battle is needed, so a Barbarian can spend a
 // Rage at the table, and the next battle starts with the uses that are left.

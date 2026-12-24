@@ -2,6 +2,17 @@
 
 ## 0.2.0 — unreleased
 
+- A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
+  Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
+  SDK, the operation `spendLimitedUse` with the result `limitedUseSpent` over MCP,
+  and the ChatGPT tool `spend_limited_use`. The next battle starts with the uses
+  that are left. The sheet keeps the Temporary Hit Points of Adrenaline Rush, and
+  the table tracks the other benefits. They don't carry into a battle: to have
+  them there, start the battle first and use the feature in it. A use is refused
+  when none is left, in Heavy armor for Rage, and for an Incapacitated character
+  or one at 0 Hit Points. Every other limited use is refused outside a battle,
+  and so is Innate Sorcery for 2 Sorcery Points. A Berserker's Mindless Rage
+  doesn't end the sheet's Charmed or Frightened condition (ASSUMPTIONS A178).
 - Fixed: a Monk with Empowered Strikes in a Wild Shape form had only the
   form's Bludgeoning Unarmed Strike. Wild Shape keeps class features, so the
   form's Unarmed Strike now offers Bludgeoning and Force, named "Unarmed Strike

@@ -3306,17 +3306,29 @@ one. The limit is on what a creature does on its turn, so the model counts it.
 ## A178: A limited use spent outside a battle keeps only its Temporary Hit Points
 
 **Assumption:** Outside a battle, the Character Sheet spends one use of a
-limited-use feature that a character uses on itself with a Bonus Action and that
-only changes the character for a time: Rage, Innate Sorcery, Adrenaline Rush,
-Draconic Flight and Large Form. The use stays spent until the rest that restores
-it, and the next battle starts with the uses that are left. Of the benefits, the
-sheet keeps only Temporary Hit Points, which it sets to the higher of the old and
-the new amount. The Resistances, Speeds, size, Advantage and the like last a
-minute or ten, and the table tracks them. The sheet refuses a use the character
-can't make: none left, Heavy armor for Rage, or a character who is Incapacitated
-or at 0 Hit Points. It also refuses a feature with a target, a save, a
-transformation or healing (Breath Weapon, Wild Shape, Second Wind), which stays
-in battle. It doesn't check that a Goliath has a big enough space for Large Form.
+limited-use feature that a character uses on itself with a Bonus Action and whose
+other effects the table tracks: Rage, Innate Sorcery, Adrenaline Rush, Draconic
+Flight and Large Form. The use stays spent until the rest that restores it, and
+the next battle starts with the uses that are left. Of the benefits, the sheet
+keeps only Temporary Hit Points, which it sets to the higher of the old and the
+new amount. The Resistances, Speeds, size, Advantage and the like, and the Dash
+of Adrenaline Rush, are the table's. A benefit that still lasts doesn't carry
+into a battle: to have it there, start the battle first and use the feature in
+it. The sheet refuses a use the character can't make: none left, Heavy armor for
+Rage, or a character who is Incapacitated or at 0 Hit Points.
+
+These are limits of the sheet, not rules:
+
+- it can't do a feature with a target, a save, a transformation or healing yet
+  (Breath Weapon, Wild Shape, Second Wind). Nothing in the SRD keeps these in a
+  battle;
+- a Sorcerer of level 7 can use Innate Sorcery without a use left for 2 Sorcery
+  Points (Sorcery Incarnate). The sheet refuses that, and says that a battle can;
+- a Berserker of level 6 who enters a Rage loses the Charmed and Frightened
+  conditions (Mindless Rage). The sheet keeps them, and the table removes them;
+- Rage ends Concentration, but a Find Familiar Ritual under way stays on the
+  sheet;
+- it doesn't check that a Goliath has a big enough space for Large Form.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md:236`, "Rage": "You can
 enter it as a Bonus Action if you aren't wearing Heavy armor."
@@ -3330,8 +3342,13 @@ your size to Large as a Bonus Action if you're in a big enough space."
 take the Dash action as a Bonus Action. When you do so, you gain a number of
 Temporary Hit Points equal to your Proficiency Bonus."
 `.references/srd-5.2.1/rules-glossary.md:927`, "Incapacitated": "You can't take
-any action, Bonus Action, or Reaction." None of these needs a battle, but the
-sheet has no place for a timed effect outside one, so the table keeps it.
+any action, Bonus Action, or Reaction." `.references/srd-5.2.1/classes.md:7710`,
+"Sorcery Incarnate": "If you have no uses of Innate Sorcery left, you can use it
+if you spend 2 Sorcery Points when you take the Bonus Action to activate it."
+`.references/srd-5.2.1/classes.md:361`, "Mindless Rage": "If you're Charmed or
+Frightened when you enter your Rage, the condition ends on you." None of these
+needs a battle, but the sheet has no place for a timed effect outside one, so the
+table keeps it.
 `.references/srd-5.2.1/playing-the-game.md:1262`, "They Don't Stack": "you
 decide whether to keep the ones you have or to gain the new ones." The sheet
 keeps the higher amount, as Tireless does.
