@@ -132361,19 +132361,26 @@
               "code": "dangling-authored-dependency",
               "path": "$.units[1].featureGrants[5].unitId",
               "targetKind": "unit",
-              "targetId": "bard_ability_score_improvement_l4",
+              "targetId": "bard_countercharm",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[1].featureGrants[6].unitId",
               "targetKind": "unit",
-              "targetId": "bard_expertise",
+              "targetId": "bard_ability_score_improvement_l4",
               "relation": "unit-reference"
             },
             {
               "code": "dangling-authored-dependency",
               "path": "$.units[1].featureGrants[7].unitId",
+              "targetKind": "unit",
+              "targetId": "bard_expertise",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[1].featureGrants[8].unitId",
               "targetKind": "unit",
               "targetId": "bard_magical_secrets",
               "relation": "unit-reference"
