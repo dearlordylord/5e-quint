@@ -991,6 +991,13 @@ const OngoingFeatureDamageModifierProcedureExecutionSchema = Schema.Struct({
   weaponUsageFilter: Schema.optionalKey(WeaponUsageSchema),
 });
 
+const OngoingFeatureAbilityRollModesProcedureExecutionSchema = Schema.Array(
+  Schema.Struct({
+    mode: Schema.Literals(ATTACK_ROLL_MODES),
+    ability: AbilitySchema,
+  }),
+);
+
 export const OngoingFeatureProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("ongoingFeature"),
   activationTrigger: Schema.Literals(["bonusAction", "firstAttackRoll"]),
@@ -1015,12 +1022,8 @@ export const OngoingFeatureProcedureExecutionSchema = Schema.Struct({
     }),
   ),
   sizeSetting: Schema.optionalKey(Schema.Struct({ size: SizeSchema })),
-  abilityCheckRollModes: Schema.Array(
-    Schema.Struct({
-      mode: Schema.Literals(ATTACK_ROLL_MODES),
-      ability: AbilitySchema,
-    }),
-  ),
+  abilityCheckRollModes: OngoingFeatureAbilityRollModesProcedureExecutionSchema,
+  savingThrowRollModes: OngoingFeatureAbilityRollModesProcedureExecutionSchema,
   speedBonuses: Schema.Array(Schema.Struct({ deltaFeet: MovementDeltaFeet })),
   wildShapeRetention: Schema.Literals(ONGOING_FEATURE_WILD_SHAPE_RETENTIONS),
 });

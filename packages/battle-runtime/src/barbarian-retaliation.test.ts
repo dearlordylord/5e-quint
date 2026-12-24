@@ -40,7 +40,6 @@ import {
 import type { BattleState } from "./battle-runtime.test-support.ts";
 import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import { battleRetaliationReactionAttackSupportForUnit } from "./unit-feature-support.ts";
-import type { BattleProcedureExecutionRef } from "./identity.ts";
 
 describe("battle runtime: Barbarian Retaliation", () => {
   test("opens an after-damage Reaction attack against the damaging creature within 5 feet", () => {
@@ -190,7 +189,7 @@ describe("battle runtime: Barbarian Retaliation", () => {
     });
   });
 
-  test("does not offer Retaliation without the selected unit or within-5-foot damage witness", () => {
+  test("does not offer Retaliation without the selected unit", () => {
     const noSelectedUnit = resolveGoblinScimitarDamage({
       state: barbarianRetaliationBattle({ includeRetaliationUnit: false }),
       includeRetaliationWitness: true,
@@ -201,15 +200,27 @@ describe("battle runtime: Barbarian Retaliation", () => {
       },
     });
     expect(noSelectedUnit).toMatchObject({ tag: "resolved" });
-
-    const noWitness = resolveGoblinScimitarDamage({
-      state: barbarianRetaliationBattle(),
-      includeRetaliationWitness: false,
-    });
-    expect(noWitness).toMatchObject({ tag: "resolved" });
   });
 
-  test("checks the reported damage source against Retaliation's own 5-foot trigger, without sight", () => {
+  // .references/srd-5.2.1/classes.md:365 (Retaliation): "When you take damage
+  // from a creature that is within 5 feet of you, you can take a Reaction to
+  // make one melee attack against that creature".
+  test("reads the damage source's range from the distance of its attack", () => {
+    expect(
+      resolveGoblinScimitarDamage({
+        state: barbarianRetaliationBattle(),
+        includeRetaliationWitness: false,
+      }),
+    ).toMatchObject({
+      tag: "needsHoles",
+      frontier: {
+        kind: "interruptDecision",
+        decisionHole: { trigger: "afterDamage" },
+      },
+    });
+  });
+
+  test("accepts a report of the damage source that the reactor cannot see", () => {
     // retaliationDamageSourceFactForTest reports a source the reactor cannot see:
     // "a creature that is within 5 feet of you" needs no sight.
     expect(
@@ -218,22 +229,6 @@ describe("battle runtime: Barbarian Retaliation", () => {
         includeRetaliationWitness: true,
       }),
     ).toMatchObject({ tag: "needsHoles" });
-
-    const otherRange = resolveGoblinScimitarDamage({
-      state: barbarianRetaliationBattle(),
-      includeRetaliationWitness: true,
-      retaliationWitness: { rangeFeet: movementFeet(10) },
-    });
-    expect(otherRange).toMatchObject({ tag: "resolved" });
-
-    const otherProcedure = resolveGoblinScimitarDamage({
-      state: barbarianRetaliationBattle(),
-      includeRetaliationWitness: true,
-      retaliationWitness: {
-        sourceProcedureRef: "another-reaction" as BattleProcedureExecutionRef,
-      },
-    });
-    expect(otherProcedure).toMatchObject({ tag: "resolved" });
   });
 
   test("reads the damage-taken trigger's range from the record", () => {

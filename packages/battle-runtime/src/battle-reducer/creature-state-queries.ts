@@ -21,7 +21,7 @@ import {
 } from "./creature-state-leaves.ts";
 import type { BoundCharacterWeaponAttackActionOption } from "../battle-action-options.ts";
 import type {
-  OngoingFeatureAbilityCheckRollMode,
+  OngoingFeatureAbilityRollMode,
   OngoingFeatureSizeSetting,
   OngoingFeatureSpeedGrant,
 } from "../unit-feature-execution-constants.ts";
@@ -152,9 +152,19 @@ export function activeOngoingFeatureSizeSetting(
 export function activeOngoingFeatureAbilityCheckRollModes(
   state: BattleState,
   combatant: BattleCreatureState,
-): readonly OngoingFeatureAbilityCheckRollMode[] {
+): readonly OngoingFeatureAbilityRollMode[] {
   return activeOngoingFeatureProfiles(state, combatant).flatMap(
     (profile) => profile.abilityCheckRollModes,
+  );
+}
+
+/** The saving throw roll modes the combatant's active ongoing features give it. */
+export function activeOngoingFeatureSavingThrowRollModes(
+  state: BattleState,
+  combatant: BattleCreatureState,
+): readonly OngoingFeatureAbilityRollMode[] {
+  return activeOngoingFeatureProfiles(state, combatant).flatMap(
+    (profile) => profile.savingThrowRollModes,
   );
 }
 

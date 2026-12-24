@@ -46,8 +46,7 @@
       "module/binding:resolveAttackDamageReductionZeroDamageRedirectAfterReduction": 17
     },
     "packages/battle-runtime/src/battle-reducer/attack-main.ts": {
-      "module/binding:brutalStrikeSelection": 10,
-      "module/binding:resolveSelectedAttackBeforeDamage": 145
+      "module/binding:resolveSelectedAttackBeforeDamage": 126
     },
     "packages/battle-runtime/src/battle-reducer/attack-resolution.ts": {
       "module/binding:classFeatureExtraAttackForActor": 10,
