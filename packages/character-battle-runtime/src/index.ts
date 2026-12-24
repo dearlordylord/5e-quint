@@ -199,6 +199,7 @@ export {
 } from "./battle-character-build-projection.ts";
 export {
   characterBattleSupportProjection,
+  characterFeatureDamageResistances,
   characterBattleWeaponMasterySelections,
   type CharacterBattleSupportProjection,
   type BattleSupportProfileIssue,

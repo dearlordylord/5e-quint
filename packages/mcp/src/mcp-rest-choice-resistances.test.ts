@@ -36,16 +36,17 @@ const path = (classUnitId: string): readonly [string, ...string[]] => [
   classUnitId,
   ...Array<string>(7).fill(classUnitId),
 ];
-const ORIGIN = ["background_soldier", "species_human"];
+const SOLDIER = "background_soldier";
 
-/** A Druid 8 of the arid land. */
+/** A Dwarf Druid 8 of the arid land. */
 const landDruid = (table: Table) =>
   createsCharacter(table, {
     name: DRUID,
     classPath: path("class_druid"),
     abilityScores: { str: 12, dex: 14, con: 13, int: 10, wis: 15, cha: 8 },
     options: [
-      ...ORIGIN,
+      SOLDIER,
+      "species_dwarf",
       "subclass_druid_circle_of_the_land",
       "druidcraft",
       "produce_flame",
@@ -76,7 +77,8 @@ const fiendWarlock = (table: Table) =>
     classPath: path("class_warlock"),
     abilityScores: { str: 8, dex: 14, con: 13, int: 10, wis: 12, cha: 15 },
     options: [
-      ...ORIGIN,
+      SOLDIER,
+      "species_human",
       "subclass_warlock_fiend_patron",
       "feat_ability_score_improvement",
       "hellish_rebuke",
@@ -268,8 +270,9 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
           druid,
           druidGain(["mass_cure_wounds", "contagion"], []),
         );
+        // Dwarven Resilience, SRD 5.2.1 character-origins.md:172.
         expect(await defensesOf(table, druid)).toMatchObject({
-          damageResistances: [],
+          damageResistances: ["poison"],
           conditionImmunities: [],
         });
         await gainsLevel(
@@ -279,7 +282,7 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
           druidGain(["insect_plague"], ["mending"]),
         );
         expect(await defensesOf(table, druid)).toEqual({
-          damageResistances: ["fire"],
+          damageResistances: ["poison", "fire"],
           damageImmunities: [],
           conditionImmunities: ["poisoned"],
         });
@@ -316,7 +319,7 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
         });
         expect(moved.refused).toBe(false);
         expect(await defensesOf(table, druid)).toMatchObject({
-          damageResistances: ["cold"],
+          damageResistances: ["poison", "cold"],
         });
         await startsBattle(table, "polar", foes);
         const rested = await hitPointsNow(table, DRUID);

@@ -1,7 +1,9 @@
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import {
   admitCharacterBattleResourceForUnit,
+  battleUnitForSelectedFeatureOption,
   battleUnitRefWithSupportProfiles,
+  passiveDamageResistanceProfileForUnit,
   TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
   type CharacterBattleCreatureInit,
   type BattleUnitRef,
@@ -15,7 +17,7 @@ import {
   type CharacterBuildProjection,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { traverseValidation } from "@dnd/shared/validation";
-import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
+import type { DamageType, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
   DRUID_CIRCLE_LAND_HOLE_ID,
   FIENDISH_RESILIENCE_DAMAGE_TYPE_HOLE_ID,
@@ -380,6 +382,47 @@ export function restChoiceResistanceFacts(input: {
       ? {}
       : { [DRUID_CIRCLE_LAND_HOLE_ID]: input.druidCircleLand.land }),
   };
+}
+
+/**
+ * The damage types the character's species traits and class features make it
+ * resist, as its battles read them. What it wears isn't among them.
+ */
+export function characterFeatureDamageResistances(input: {
+  readonly build: CharacterBuildProjection;
+  readonly unitLibrary: UnitCatalog;
+  readonly fiendishResilience?: CharacterSheetFiendishResilience | undefined;
+  readonly druidCircleLand?: CharacterSheetDruidCircleLand | undefined;
+}): Result.Result<readonly DamageType[], BattleSupportProfileIssue> {
+  const { build, unitLibrary } = input;
+  return Result.map(
+    battleSupportProfileSourceFactsForBuild(
+      build,
+      unitLibrary,
+      restChoiceResistanceFacts(input),
+    ),
+    (sourceFacts) => [
+      ...new Set(
+        characterBuildUnitRefs(build, unitLibrary).flatMap(
+          ({ unitId, selectedOption }) =>
+            Option.match(unitLibrary.getUnit(unitId), {
+              onNone: () => [],
+              onSome: (unit) => {
+                const played = Result.getOrElse(
+                  battleUnitForSelectedFeatureOption(unit, selectedOption),
+                  () => unit,
+                );
+                const profile = passiveDamageResistanceProfileForUnit({
+                  unit: played,
+                  ...sourceFacts,
+                });
+                return profile === null ? [] : [profile.damageType.value];
+              },
+            }),
+        ),
+      ),
+    ],
+  );
 }
 
 function speciesChoiceSourceFactsForBuild(

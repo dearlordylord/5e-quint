@@ -22,9 +22,12 @@
   sheet's `fiendishResilience` as it takes `druidCircleLand`.
 - Fixed: a Fiend Warlock can reach level 10 over MCP. It has no damage type for
   Fiendish Resilience until its first Short or Long Rest, which has to choose one.
-- Added: an MCP character sheet projection lists the sheet's Resistances and
-  Immunities in the new `passiveDefenses`, and the SDK exports
-  `characterSheetPassiveDefenseProjection`. The Nature's Ward record
+- Added: an MCP character sheet projection lists in the new `passiveDefenses`
+  the damage types and conditions the character always resists or is immune to,
+  by its species, its features and the magic items it wears. The SDK exports
+  `characterFeatureDamageResistances` for the first two and
+  `characterSheetPassiveDefenseProjection`, which reads rest choices, Aura of
+  Courage and worn items. The Nature's Ward record
   (`druid_natures_ward`) now carries the Resistance of each land.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
