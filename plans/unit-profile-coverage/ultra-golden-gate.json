@@ -3029,15 +3029,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 198,
-            "numerator": 198
+            "denominator": 197,
+            "numerator": 197
           },
           "joinedEvidenceRows": {
-            "denominator": 198,
-            "numerator": 198
+            "denominator": 197,
+            "numerator": 197
           },
           "missingJoinRows": {
-            "denominator": 198,
+            "denominator": 197,
             "numerator": 0
           }
         },
@@ -3048,15 +3048,15 @@
       {
         "metrics": {
           "auditedEvidenceRows": {
-            "denominator": 203,
-            "numerator": 203
+            "denominator": 202,
+            "numerator": 202
           },
           "joinedEvidenceRows": {
-            "denominator": 203,
-            "numerator": 203
+            "denominator": 202,
+            "numerator": 202
           },
           "missingJoinRows": {
-            "denominator": 203,
+            "denominator": 202,
             "numerator": 0
           }
         },

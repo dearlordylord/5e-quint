@@ -34009,13 +34009,13 @@
         "state": "installed",
         "unitId": "warlock_contact_patron"
       },
-      "unitProfileDisposition": "supported-profile",
+      "unitProfileDisposition": "profile-subset-supported",
       "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
-        "source": "unit-claim",
-        "kind": "outside-battle-runtime",
-        "owner": "character-sheet-runtime Contact Patron session invocation",
-        "reason": "Contact Patron is a nonbattle Warlock feature and table-facing spell invocation override. The promoted owner is Character Sheet/session runtime; battle reducers do not need a standalone Unit procedure unless a future battle handoff consumes this nonbattle invocation fact."
+        "source": "deferred-mechanics",
+        "kind": "profile-subset-remaining-mechanics-closed",
+        "owner": "future MCP nonbattle spell-casting session operation",
+        "reason": "castContactPatron runs only from tests: no MCP session operation calls it. Battle lists the always-prepared Contact Other Plane but never offers it, because the spell has no battle procedure. Issue #1247 tracks prepared spells that MCP can't cast."
       },
       "ownerEvidence": [
         {
@@ -69973,7 +69973,7 @@
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "future generic nonbattle spell invocation/session owner for ordinary Contact Other Plane casting",
-        "reason": "The completed level-9 Warlock Contact Patron subset is executable and playable. Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override."
+        "reason": "The level-9 Warlock Contact Patron subset runs on the Character Sheet, and no MCP operation casts it yet (#1247). Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override."
       },
       "ownerEvidence": [
         {
@@ -70639,7 +70639,7 @@
         "source": "deferred-mechanics",
         "kind": "profile-subset-remaining-mechanics-closed",
         "owner": "future generic nonbattle spell invocation/session owner for ordinary Contact Other Plane casting",
-        "reason": "The completed level-9 Warlock Contact Patron subset is executable and playable. Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override."
+        "reason": "The level-9 Warlock Contact Patron subset runs on the Character Sheet, and no MCP operation casts it yet (#1247). Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override."
       },
       "ownerEvidence": [
         {

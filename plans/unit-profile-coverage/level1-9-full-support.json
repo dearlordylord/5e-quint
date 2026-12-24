@@ -1986,7 +1986,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "spell",
-      "reason": "The completed level-9 Warlock Contact Patron subset is executable and playable. Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
+      "reason": "The level-9 Warlock Contact Patron subset runs on the Character Sheet, and no MCP operation casts it yet (#1247). Ordinary casting remains a separate nonbattle spell invocation/session workflow because Contact Other Plane is not a battle reducer procedure and requires table-mediated answers plus failed-save consequences outside the Contact Patron automatic-success override.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -9825,6 +9825,43 @@
     },
     {
       "catalogStatus": "installed",
+      "claimTag": "profile-subset-supported",
+      "closureKinds": [
+        "outside-battle-runtime"
+      ],
+      "collectionId": "srd-5.2.1",
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "reason": "castContactPatron runs only from tests: no MCP session operation calls it. Battle lists the always-prepared Contact Other Plane but never offers it, because the spell has no battle procedure. Issue #1247 tracks prepared spells that MCP can't cast.",
+      "selectedIdentity": {
+        "reason": "The Unit has selected-identity-replay evidence.",
+        "status": "witness-present"
+      },
+      "sourceRecordPath": "packages/surface/content/warlock_contact_patron.json",
+      "sourceRows": [
+        {
+          "battleReadinessStatus": "accepted",
+          "catalogAdmissionState": "installed",
+          "category": "class feature",
+          "concept": "Warlock Contact Patron",
+          "finalDisposition": "catalog-installed-owner-evidence-present",
+          "id": "srd521:classes:level-9:class-feature-grant:warlock_contact_patron",
+          "levelBand": "level-9",
+          "rowKind": "class-feature-grant",
+          "source": {
+            "lineEnd": 9015,
+            "lineStart": 9010,
+            "path": ".references/srd-5.2.1/classes.md"
+          },
+          "unitProfileDisposition": "profile-subset-supported"
+        }
+      ],
+      "status": "closed-outside-battle-runtime-boundary",
+      "strictTargetClosed": true,
+      "unitId": "warlock_contact_patron"
+    },
+    {
+      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "outside-runtime-presentation-exploration"
@@ -10195,7 +10232,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 218,
+      "count": 217,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10404,7 +10441,6 @@
         "vicious_mockery",
         "warding_bond",
         "warlock_ability_score_improvement_l4",
-        "warlock_contact_patron",
         "warlock_dark_ones_blessing",
         "warlock_dark_ones_own_luck",
         "warlock_eldritch_invocations",
@@ -10524,7 +10560,7 @@
       ]
     },
     {
-      "count": 41,
+      "count": 42,
       "description": "The remaining residuals are explicitly outside promoted battle-runtime ownership.",
       "status": "closed-outside-battle-runtime-boundary",
       "unitIds": [
@@ -10568,6 +10604,7 @@
         "sorcerer_metamagic",
         "stinking_cloud",
         "stoneskin",
+        "warlock_contact_patron",
         "wizard_sculpt_spells"
       ]
     },
@@ -10642,9 +10679,9 @@
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 216,
+      "denominator": 215,
       "numerator": 172,
-      "percent": "79.6%"
+      "percent": "80%"
     },
     "strictFinalSupport": {
       "denominator": 387,
@@ -10653,8 +10690,8 @@
     },
     "strictRuntimeProfileSupport": {
       "denominator": 376,
-      "numerator": 218,
-      "percent": "58%"
+      "numerator": 217,
+      "percent": "57.7%"
     },
     "strictTargetClosure": {
       "denominator": 376,
@@ -15330,9 +15367,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 216,
+        "denominator": 215,
         "numerator": 172,
-        "percent": "79.6%"
+        "percent": "80%"
       }
     },
     "units": [
@@ -21411,26 +21448,6 @@
         "unitId": "warlock_ability_score_improvement_l4"
       },
       {
-        "joinStatus": "mapped-open",
-        "profiles": [
-          {
-            "joinStatus": "mapped-open",
-            "obligations": [
-              {
-                "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
-                "runtime": "character-sheet",
-                "status": "covered",
-                "title": "Character Sheet projects retained class-feature always-prepared Spell Access without duplicating class prepared-spell state"
-              }
-            ],
-            "profileId": "character-sheet.class-feature-prepared-spell-access",
-            "profileKind": "character-sheet",
-            "qntOwners": []
-          }
-        ],
-        "unitId": "warlock_contact_patron"
-      },
-      {
         "joinStatus": "covered",
         "profiles": [
           {
@@ -23700,8 +23717,8 @@
   "summary": {
     "candidateUnitIdsBeforeExclusions": 400,
     "groupsByClaimTag": {
-      "profile-subset-supported": 93,
-      "supported-profile": 218,
+      "profile-subset-supported": 94,
+      "supported-profile": 217,
       "unsupported-profile": 65
     },
     "groupsByStatus": {
@@ -23709,11 +23726,11 @@
       "closed-character-fact-and-runtime-detached-split": 4,
       "closed-companion-control-boundary": 7,
       "closed-later-level-only": 1,
-      "closed-outside-battle-runtime-boundary": 41,
+      "closed-outside-battle-runtime-boundary": 42,
       "closed-runtime-detached-table-adjudication": 97,
-      "supported-profile": 218
+      "supported-profile": 217
     },
-    "nonSupportedFrontier": 158,
+    "nonSupportedFrontier": 159,
     "strictDenominator": 376
   }
 }
