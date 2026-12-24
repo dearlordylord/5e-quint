@@ -122,6 +122,7 @@ import {
 import {
   battleMovementPathCostFeet,
   battleMovementPathDragsGrappledCreature,
+  battleMovementPathIsCrawled,
   plainStepMovementActivity,
   priceBattleMovementPath,
   type BattleMovementPathCost,
@@ -786,6 +787,9 @@ export function parseBattleMovement(
       ),
       speedKind: fill.value.speedKind,
       movementCostFeet,
+      ...(battleMovementPathIsCrawled(fill.value.path)
+        ? { crawled: true as const }
+        : {}),
       provokedOpportunityAttacks: threats.threats,
       spendsTurnMovement:
         mode.kind === "budgetedMovement"
@@ -1347,7 +1351,7 @@ function settledMovementDamageRequests(
   after: BattleState,
   movement: BattleResolvedMovement,
 ): readonly AreaMovementDistanceDamageRequest[] {
-  return after === before && movement.carriedCreaturePlacement !== undefined
+  return after === before
     ? []
     : areaMovementDistanceDamageRequests(after, movement);
 }
@@ -1580,9 +1584,18 @@ export function settledMoveResult(input: {
     tag: "resolved",
     state: movementEffects.state,
     snapshot: snapshotBattle(movementEffects.state),
-    movements: [
-      settledMoveOutcome(input.state, movementEffects.state, input.movement),
-    ],
+    // A move its interruption stopped left the battle as it was.
+    ...(movementEffects.state === input.state
+      ? {}
+      : {
+          movements: [
+            settledMoveOutcome(
+              input.state,
+              movementEffects.state,
+              input.movement,
+            ),
+          ],
+        }),
   };
 }
 

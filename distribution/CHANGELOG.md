@@ -232,19 +232,32 @@
   Giant's Hammer Throw push, the Merrow's Harpoon, the Shambling Mound's Charged
   Tendril and the Balor's Flame Whip pull, and the Ettin's Morningstar gives its
   target Disadvantage on its next attack roll, as the Hammer Throw does. With
-  them the Multiattacks of the Ettin, Fire Giant, Merrow and Tough Boss run.
-  The table states where the target ends up in an `attackForcedMovement` fact
-  with the attack's target, and the target hole says which way and how far with
-  `forcedMovementRider`; with no fact the target stays where it is (ASSUMPTIONS
-  A115). The result reports the movement in `shovePushes`. The Ettin and the Fire
-  Giant now run in full, and the Merrow all but a trait. The Shambling Mound's
-  and the Balor's Multiattacks stay text-only. Breaking: an authored attack's
-  `onHit` can hold a `forced_movement` or a `next_attack_roll_disadvantage`, a
-  battle's attack option can carry a `forcedMovementRider` and a
-  `nextAttackRollRider`, and a `shovePushes` disposition can be `pulled`.
+  them the Multiattacks of the Ettin, Fire Giant, Merrow and Tough Boss run. The
+  table states where the target ends up in an `attackForcedMovement` fact with
+  the attack's target, and the target hole says which way and how far with
+  `forcedMovementRider`; with no fact the target stays where it is, and a fact
+  for another attacker or target, or for an attack that moves no target, is
+  refused (ASSUMPTIONS A115). The result reports the movement in `shovePushes`.
+  The Ettin and the Fire Giant now run in full, and the Merrow all but a trait.
+  The Shambling Mound's and the Balor's Multiattacks stay text-only. Breaking:
+  an authored attack's `onHit` can hold a `forced_movement` or a
+  `next_attack_roll_disadvantage`, a battle's attack option can carry a
+  `forcedMovementRider` and a `nextAttackRollRider`, and a `shovePushes`
+  disposition can be `pulled`.
 - A result's `shovePushes` now include the pushes of a Reaction attack (an
   Opportunity Attack or a readied attack), as with the Push mastery property.
-  They used to be lost when the interrupted turn went on.
+  They used to be lost when the interrupted turn went on. While a move waits for
+  another answer after the Reaction, such as Spike Growth's damage dice, the
+  pending battle keeps them in `subjectResolutionPhase.objectOutcomes`.
+- A creature that a Reaction to its move knocks Prone no longer finishes the walk
+  it declared. The move stops, spends no movement and isn't in the result's
+  `movements`, as already happened to the movement of a creature whose Speed
+  became 0 (ASSUMPTIONS A160). A crawl goes on: a resolved movement whose path is
+  all crawled carries `crawled: true`, which a battle saved while a Reaction to a
+  Prone creature's crawl was open lacks and needs added by hand.
+- A Reaction attack that asks for a damage roll or another answer after its attack
+  roll keeps that roll. An answer used to be refused when the hit had already
+  changed how the target is attacked, as when it knocked the target Prone.
 
 - Stat Block attacks that deal a second printed amount in one circumstance run
   ("5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is
@@ -302,11 +315,11 @@
   Boar, Elk, Giant Boar, Giant Elk, Giant Goat, Minotaur of Baphomet, Minotaur
   Skeleton, Rhinoceros, Triceratops, Warhorse and Warhorse Skeleton now run in
   full; the Elephant, Mammoth and Gorgon run the attack but still have a
-  text-only action, and the Wereboar still can't start a battle
-  (form-restricted Speeds). The table states the move in an
-  `attackerMovedStraightTowardTarget` fact with the attack's target, which the
-  target hole asks for with `straightMovementRiderMinimumFeet` (ASSUMPTIONS
-  A110). Breaking: an authored attack's `onHit` can hold a
+  text-only action, and the Wereboar still can't start a battle (form-restricted
+  Speeds). The table states the move in an `attackerMovedStraightTowardTarget`
+  fact with the attack's target, which the target hole asks for with
+  `straightMovementRiderMinimumFeet`, and can state one move for an attacker and
+  target (ASSUMPTIONS A110). Breaking: an authored attack's `onHit` can hold a
   `straight_movement_rider`, and a battle's `statBlockDamageSelection` a
   `straightMovementBonusDamageComponent`.
 - A Stat Block attack that knocks its target Prone on a hit (the Dire Wolf's

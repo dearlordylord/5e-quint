@@ -12,11 +12,17 @@ import {
 } from "./creature-state-leaves.ts";
 import { updateControlledVerticalSuspensionAltitude } from "./controlled-vertical-suspension.ts";
 import { readiedMovementBudgetForActor } from "./movement-holes.ts";
+import { plainStepMovementActivity } from "./movement-path.ts";
 import {
   battleMovementBudgetForActor,
   combatantCanMoveWithBudget,
 } from "./movement-speed.ts";
 
+/**
+ * The battle once the movement is made. A mover that can't make it any more,
+ * because a hit since it was declared took its Speed or knocked it Prone,
+ * stays, and spends no movement (ASSUMPTIONS A160).
+ */
 export function applyBattleMovement(
   state: BattleState,
   movement: BattleResolvedMovement,
@@ -38,7 +44,10 @@ export function applyBattleMovement(
             movement.moverId,
             movement.speedKind,
           ),
-    )
+    ) ||
+    // Prone since it declared a walk: its only movement is now to crawl.
+    (movement.crawled !== true &&
+      plainStepMovementActivity(state, mover) === "crawling")
   ) {
     return state;
   }

@@ -18,6 +18,7 @@ import type {
   BattleState,
   BattleAcceptedSubjectReplayEvidence,
   BattleInterruptRouteOptions,
+  BattleObjectOutcomeAccumulation,
 } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import {
@@ -489,6 +490,10 @@ function battleResolutionWithExecutionSnapshot(
                         continuation.admittedMovement,
                       ),
                       ...acceptedSubjectReplayEvidence(continuation),
+                      ...optionalProperty(
+                        "objectOutcomes",
+                        continuation.objectOutcomes,
+                      ),
                       ...(continuation.handledInterruptTrigger !== undefined
                         ? {
                             handledInterruptTrigger:
@@ -575,6 +580,7 @@ function continuationMetadata(
     BattleState["subjectResolutionPhase"],
     { readonly kind: "subjectContinuation" }
   >["admittedMovement"];
+  readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
 } & BattleAcceptedSubjectReplayEvidence {
   if (
     result.tag === "invalid" ||
@@ -585,18 +591,21 @@ function continuationMetadata(
       admittedMovement: undefined,
     };
   }
+  const phase = result.state.subjectResolutionPhase;
   return {
     ...(pendingSubject !== null &&
-    sameBattleSubject(
-      result.state.subjectResolutionPhase.subject,
-      pendingSubject,
-    )
-      ? acceptedSubjectReplayEvidence(result.state.subjectResolutionPhase)
+    sameBattleSubject(phase.subject, pendingSubject)
+      ? {
+          ...acceptedSubjectReplayEvidence(phase),
+          // A frame of the stack keeps them instead, once there is one.
+          ...(result.state.interruptStack.length === 0
+            ? optionalProperty("objectOutcomes", phase.objectOutcomes)
+            : {}),
+        }
       : {}),
     handledInterruptTrigger:
-      result.state.subjectResolutionPhase.handledInterruptTrigger ??
-      handledInterruptTrigger,
-    admittedMovement: result.state.subjectResolutionPhase.admittedMovement,
+      phase.handledInterruptTrigger ?? handledInterruptTrigger,
+    admittedMovement: phase.admittedMovement,
   };
 }
 

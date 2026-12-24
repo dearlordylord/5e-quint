@@ -16,6 +16,7 @@ import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-dam
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
 import { attackSmothersInsteadOfDamage } from "./stat-block-smothering.ts";
 import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
+import { attackForcedMovementFactIssue } from "./attack-forced-movement-fact.ts";
 // Opportunity attack resolution owns the movement-triggered Reaction procedure.
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
@@ -813,12 +814,15 @@ function reactionAttackTargetSpatialFacts(input: {
     facts,
   );
   if (isSpatialQualificationIssue(enemyProximity)) return enemyProximity;
-  const landingIssue = thrownWeaponLandingIssue(
-    input.subject.reactorId,
-    input.attack,
-    facts,
-  );
-  if (landingIssue !== null) return { tag: "invalid", message: landingIssue };
+  const factIssue =
+    thrownWeaponLandingIssue(input.subject.reactorId, input.attack, facts) ??
+    attackForcedMovementFactIssue(
+      input.subject.reactorId,
+      input.subject.targetId,
+      input.attack,
+      facts,
+    );
+  if (factIssue !== null) return { tag: "invalid", message: factIssue };
   return { tag: "ok", facts, enemyProximity, targetAdmission: admission };
 }
 
@@ -883,14 +887,59 @@ function reactionAttackDistanceFact(input: {
   );
 }
 
-function resolveReactionAttackAfterRoll(afterRollInput: {
+type ReactionAttackAfterRollInput = {
   readonly context: ReactionAttackCommandContext;
   readonly pendingAttackDamageReductions: readonly BattlePendingAttackDamageReduction[];
   readonly rollPreparation: Extract<
     ReactionAttackRollPreparation,
     { readonly tag: "ready" }
   >;
-}): BattleResolutionResult {
+};
+
+/**
+ * A question the attack asks after its roll waits on the battle before that
+ * roll, less the ammunition or thrown weapon the roll expended. The session
+ * keeps the battle a Reaction waits on, and each answer replays the attack from
+ * its roll there: what the roll and the hit did would happen twice, and a
+ * target the hit knocked Prone would change the roll that hit it.
+ */
+function resolveReactionAttackAfterRoll(
+  input: ReactionAttackAfterRollInput,
+): BattleResolutionResult {
+  const result = resolveReactionAttackRolled(input);
+  if (result.tag !== "needsHoles" || result.frontier.kind !== "holes") {
+    return result;
+  }
+  const state = stateWithReactionAttackWeaponExpended(
+    input.context,
+    input.context.input.state,
+  );
+  return { ...result, state, snapshot: snapshotBattle(state) };
+}
+
+/** The accepted roll fired its ammunition or threw its weapon, once. */
+function stateWithReactionAttackWeaponExpended(
+  { input, attack, targetSpatialFacts }: ReactionAttackCommandContext,
+  state: BattleState,
+): BattleState {
+  const { subject } = input;
+  return stateWithThrownWeaponReleasedPendingContinuation({
+    state: spendAmmunitionForAcceptedAttackPendingContinuation({
+      state,
+      actorId: subject.reactorId,
+      attack,
+      subject,
+    }),
+    attackerId: subject.reactorId,
+    attack,
+    facts: targetSpatialFacts,
+    subject,
+  });
+}
+
+function resolveReactionAttackRolled(
+  afterRollInput: ReactionAttackAfterRollInput,
+): BattleResolutionResult {
   const {
     input: resolutionInput,
     target,
@@ -906,36 +955,27 @@ function resolveReactionAttackAfterRoll(afterRollInput: {
   const { pendingAttackDamageReductions } = afterRollInput;
   const input = resolutionInput;
   const { hits: hit, criticalThreshold } = afterRollInput.rollPreparation;
-  let attackRolledState = consumeHelpAttackForAttackRoll(
-    recordAttackRollOngoingFeatures(
-      revealHidden(
-        battleStateAfterAttackRollAfterRollUses(
-          input.state,
-          afterRollInput.rollPreparation.afterRollUses,
+  const attackRolledState = stateWithReactionAttackWeaponExpended(
+    afterRollInput.context,
+    consumeHelpAttackForAttackRoll(
+      recordAttackRollOngoingFeatures(
+        revealHidden(
+          battleStateAfterAttackRollAfterRollUses(
+            input.state,
+            afterRollInput.rollPreparation.afterRollUses,
+          ),
+          subject.reactorId,
         ),
         subject.reactorId,
+        subject.targetId,
+        null,
+        attackRollRelationshipFacts,
+        hit,
       ),
       subject.reactorId,
       subject.targetId,
-      null,
-      attackRollRelationshipFacts,
-      hit,
     ),
-    subject.reactorId,
-    subject.targetId,
   );
-  attackRolledState = stateWithThrownWeaponReleasedPendingContinuation({
-    state: spendAmmunitionForAcceptedAttackPendingContinuation({
-      state: attackRolledState,
-      actorId: subject.reactorId,
-      attack,
-      subject: input.subject,
-    }),
-    attackerId: subject.reactorId,
-    attack,
-    facts: afterRollInput.context.targetSpatialFacts,
-    subject: input.subject,
-  });
   const critical = attackRollHitIsCritical({
     battle: attackRolledState,
     roll: effectiveAttackRoll,

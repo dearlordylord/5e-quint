@@ -110,6 +110,17 @@ describe("battle runtime: Stat Block riders after a straight move", () => {
     });
   });
 
+  test("two statements about one move are refused, even when they agree", () => {
+    for (const movedFeet of [10, 20]) {
+      expect(() =>
+        staticAttack(battleWith("elk"), "Ram", [
+          movedStraight(movedFeet),
+          movedStraight(20),
+        ]),
+      ).toThrow("at most one movement for each attacker and target");
+    }
+  });
+
   test("a miss does nothing, however far the attacker moved", () => {
     expect(
       staticAttack(battleWith("elk"), "Ram", [movedStraight(60)], MISS),

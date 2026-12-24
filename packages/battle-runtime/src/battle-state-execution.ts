@@ -3123,6 +3123,8 @@ export type BattleResolvedMovement = {
   readonly moverId: CombatantId;
   readonly speedKind: BattleMovementSpeedKind;
   readonly movementCostFeet: MovementFeet;
+  /** The whole path is crawled, the only one a Prone mover can take. */
+  readonly crawled?: true;
   readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreat[];
   readonly spendsTurnMovement: boolean;
   readonly acrobaticMovement?: BattleAcrobaticMovementFact;
@@ -5933,6 +5935,11 @@ export type BattleSubjectResolutionPhase =
       readonly kind: "subjectContinuation";
       readonly subject: BattleSubject;
       readonly handledInterruptTrigger?: BattleInterruptTrigger;
+      /**
+       * What the Reactions that interrupted the subject did, reported once it
+       * resolves, while it waits on a question with no frame of its own.
+       */
+      readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
       readonly admittedMovement?: Extract<
         BattleInterruptedProcedure,
         { readonly kind: "movement" }

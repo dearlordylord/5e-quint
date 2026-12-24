@@ -188,14 +188,24 @@ describe("battle runtime: a Stat Block attack's hit pushes or pulls its target",
     expect(movementsOf(attacked("satyr", "Hooves", []))).toEqual([]);
   });
 
-  test("a statement about another creature moves nothing", () => {
-    const elsewhere = { ...pushed(10), targetId: goblinId };
-
-    expect(movementsOf(attacked("satyr", "Hooves", [elsewhere]))).toEqual([]);
-  });
-
-  test("an attack without a push ignores the statement", () => {
-    expect(movementsOf(attacked("merrow", "Claw", [pulled(5)]))).toEqual([]);
+  test.each([
+    [
+      "about another target",
+      "satyr",
+      "Hooves",
+      { ...pushed(10), targetId: goblinId },
+    ],
+    [
+      "about another attacker",
+      "satyr",
+      "Hooves",
+      { ...pushed(10), attackerId: fighterId },
+    ],
+    ["for an attack that moves no target", "merrow", "Claw", pulled(5)],
+  ])("refuses a statement %s", (_what, attacker, attackName, fact) => {
+    expect(() => attacked(attacker, attackName, [fact])).toThrow(
+      /forced movement fact/,
+    );
   });
 
   test.each([
@@ -457,6 +467,16 @@ describe("battle runtime: a Reaction attack pushes or pulls its target too", () 
         facts: [pushed(15)],
       }),
     ).toMatchObject({ tag: "invalid", reason: "invalidFill" });
+  });
+
+  test("it refuses a statement for an attack that moves no target", () => {
+    expect(() =>
+      rolledReadiedAttack(
+        battleWith("goblin_warrior", { initiative: 5 }),
+        "Scimitar",
+        [pushed(5)],
+      ),
+    ).toThrow("Only an attack that pushes or pulls its target");
   });
 
   test("a readied attack does", () => {
