@@ -64,7 +64,7 @@
   Advantage, for a battle check with Acrobatics, Intimidation, Perception,
   Stealth or Survival (Primal Knowledge): Hide, Search, an Acrobatics check to
   escape a Grapple, and any other check of those skills that a battle asks for. The question lists it under
-  `abilitySubstitutions`; the answer is still the total (ASSUMPTIONS A183).
+  `abilitySubstitutions`; the answer is still the total (ASSUMPTIONS A184).
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as

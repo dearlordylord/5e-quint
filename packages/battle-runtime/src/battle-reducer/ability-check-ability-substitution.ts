@@ -3,7 +3,7 @@
 // your Rage is active, ... whenever you make an ability check using one of the
 // following skills, you can make it as a Strength check even if it normally
 // uses a different ability: Acrobatics, Intimidation, Perception, Stealth, or
-// Survival." The answer is the total; ASSUMPTIONS.md A183 says how its rerolls
+// Survival." The answer is the total; ASSUMPTIONS.md A184 says how its rerolls
 // are read.
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { isReadonlyArrayNonEmpty } from "effect/Array";

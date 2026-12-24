@@ -10816,7 +10816,7 @@
         "packages/battle-runtime/src/character-execution-queries.ts",
         "packages/battle-runtime/src/battle-reducer/ability-check-ability-substitution.ts"
       ],
-      "sourceBoundary": "Battle Unit admission reads the authored Surface offer_ability_substitution_for_ability_checks grant (an ability, a fixed skill list and the class feature that must be active) without authored-identity dispatch, and binds the required feature to that feature's Ongoing Feature procedure. While that Ongoing Feature is active, a skill check with a listed skill that uses another ability lists the substitute ability with the roll mode the check has with it, and the check's rerolls keep the roll mode of whichever ability the reported roll shows. The answer gives a total, so the table rules which ability the roller used. (ASSUMPTIONS A183)",
+      "sourceBoundary": "Battle Unit admission reads the authored Surface offer_ability_substitution_for_ability_checks grant (an ability, a fixed skill list and the class feature that must be active) without authored-identity dispatch, and binds the required feature to that feature's Ongoing Feature procedure. While that Ongoing Feature is active, a skill check with a listed skill that uses another ability lists the substitute ability with the roll mode the check has with it, and the check's rerolls keep the roll mode of whichever ability the reported roll shows. The answer gives a total, so the table rules which ability the roller used. (ASSUMPTIONS A184)",
       "taskRefs": [
         "L3-BARBARIAN-PRIMAL-KNOWLEDGE-QNT",
         "L3-BARBARIAN-PRIMAL-KNOWLEDGE"
@@ -34921,7 +34921,7 @@
             "packages/battle-runtime/src/character-execution-queries.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-ability-substitution.ts"
           ],
-          "sourceBoundary": "Battle Unit admission reads the authored Surface offer_ability_substitution_for_ability_checks grant (an ability, a fixed skill list and the class feature that must be active) without authored-identity dispatch, and binds the required feature to that feature's Ongoing Feature procedure. While that Ongoing Feature is active, a skill check with a listed skill that uses another ability lists the substitute ability with the roll mode the check has with it, and the check's rerolls keep the roll mode of whichever ability the reported roll shows. The answer gives a total, so the table rules which ability the roller used. (ASSUMPTIONS A183)",
+          "sourceBoundary": "Battle Unit admission reads the authored Surface offer_ability_substitution_for_ability_checks grant (an ability, a fixed skill list and the class feature that must be active) without authored-identity dispatch, and binds the required feature to that feature's Ongoing Feature procedure. While that Ongoing Feature is active, a skill check with a listed skill that uses another ability lists the substitute ability with the roll mode the check has with it, and the check's rerolls keep the roll mode of whichever ability the reported roll shows. The answer gives a total, so the table rules which ability the roller used. (ASSUMPTIONS A184)",
           "taskRefs": [
             "L3-BARBARIAN-PRIMAL-KNOWLEDGE-QNT",
             "L3-BARBARIAN-PRIMAL-KNOWLEDGE"
