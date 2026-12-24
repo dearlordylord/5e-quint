@@ -4092,12 +4092,7 @@
       "unitId": "fear"
     },
     {
-      "catalogDisposition": {
-        "category": "srd-candidate",
-        "planningLane": "QMBT14-QMBT16",
-        "reason": "SRD spell Unit with executable mechanics; spell admission evidence needs a dedicated tracer and expansion lane."
-      },
-      "catalogStatus": "not-in-unit-catalog",
+      "catalogStatus": "installed",
       "claimTag": "unsupported-profile",
       "closureKinds": [
         "companion-control-boundary"
@@ -4114,7 +4109,7 @@
       "sourceRows": [
         {
           "battleReadinessStatus": "accepted-no-battle-effect",
-          "catalogAdmissionState": "not-installed",
+          "catalogAdmissionState": "installed",
           "category": "spell Unit pressure",
           "concept": "Paladin spell list Find Steed",
           "finalDisposition": "catalog-only/dead-for-now",
@@ -10124,7 +10119,7 @@
   "generatedBy": "scripts/unit-profile-coverage-check.cjs",
   "groups": [
     {
-      "count": 228,
+      "count": 229,
       "description": "An executable Unit profile exists for this strict accounting scope.",
       "status": "supported-profile",
       "unitIds": [
@@ -10273,6 +10268,7 @@
         "paladin_aura_of_protection",
         "paladin_channel_divinity",
         "paladin_extra_attack",
+        "paladin_faithful_steed",
         "paladin_fighting_style",
         "paladin_lay_on_hands",
         "paladin_oath_of_devotion_spells",
@@ -10562,8 +10558,8 @@
       "numerator": 1089,
       "percent": "99.5%",
       "rowsByStatus": {
-        "accepted": 734,
-        "accepted-no-battle-effect": 355,
+        "accepted": 735,
+        "accepted-no-battle-effect": 354,
         "owner-evidence-required": 2,
         "partial-battle-runtime": 4
       }
@@ -10579,9 +10575,9 @@
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 219,
+      "denominator": 220,
       "numerator": 174,
-      "percent": "79.5%"
+      "percent": "79.1%"
     },
     "strictFinalSupport": {
       "denominator": 399,
@@ -10589,13 +10585,13 @@
       "percent": "100%"
     },
     "strictRuntimeProfileSupport": {
-      "denominator": 383,
-      "numerator": 228,
-      "percent": "59.5%"
+      "denominator": 384,
+      "numerator": 229,
+      "percent": "59.6%"
     },
     "strictTargetClosure": {
-      "denominator": 383,
-      "numerator": 383,
+      "denominator": 384,
+      "numerator": 384,
       "percent": "100%"
     }
   },
@@ -11137,47 +11133,6 @@
           }
         ],
         "unitId": "monk_empowered_strikes"
-      },
-      {
-        "inventoryAccounting": [
-          {
-            "battleReadinessClosure": {
-              "kind": "character-fact-and-runtime-detached-split",
-              "owner": "future character-sheet-runtime Paladin Faithful Steed prepared Spell Access and once-per-Long-Rest casting owner plus existing Find Steed companion-control boundary",
-              "reason": "SRD Faithful Steed grants a Paladin Find Steed as always prepared and one casting without expending a Spell Slot, recovered on a Long Rest. A future Character Sheet owner should derive the prepared Spell Access and Long Rest-cleared casting marker from the Paladin level-5 feature and existing Spell Slot and rest state, while the existing find_steed Unit remains closed at the companion-control boundary for summoned steed lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop handling. Paladin class state must not copy steed identity, companion lifecycle, or mount execution state, and generic runtime code must not dispatch on Paladin or Faithful Steed authored identity.",
-              "source": "unit-claim",
-              "state": "recorded"
-            },
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "concept": "Paladin Faithful Steed",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "levelBand": "level-5",
-            "rowId": "srd521:classes:level-5:class-feature-grant:paladin_faithful_steed",
-            "rowKind": "class-feature-grant",
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "reason": "The SRD row has level-5 class-feature pressure, but no Unit matrix row exists yet.",
-        "sourceRows": [
-          {
-            "battleReadinessStatus": "accepted-no-battle-effect",
-            "catalogAdmissionState": "not-installed",
-            "category": "class feature",
-            "concept": "Paladin Faithful Steed",
-            "finalDisposition": "catalog-only/dead-for-now",
-            "id": "srd521:classes:level-5:class-feature-grant:paladin_faithful_steed",
-            "levelBand": "level-5",
-            "rowKind": "class-feature-grant",
-            "source": {
-              "lineEnd": 5695,
-              "lineStart": 5690,
-              "path": ".references/srd-5.2.1/classes.md"
-            },
-            "unitProfileDisposition": "unsupported-profile"
-          }
-        ],
-        "unitId": "paladin_faithful_steed"
       },
       {
         "inventoryAccounting": [
@@ -15664,9 +15619,9 @@
   "rulesKernelSupportedUnitJoin": {
     "metrics": {
       "rulesKernelSupportedUnitCoverage": {
-        "denominator": 219,
+        "denominator": 220,
         "numerator": 174,
-        "percent": "79.5%"
+        "percent": "79.1%"
       }
     },
     "units": [
@@ -19780,6 +19735,26 @@
             "joinStatus": "mapped-open",
             "obligations": [
               {
+                "obligationId": "SHEET.SPELL_ACCESS.CLASS_FEATURE_PREPARED_PROJECTION",
+                "runtime": "character-sheet",
+                "status": "covered",
+                "title": "Character Sheet projects retained class-feature always-prepared Spell Access without duplicating class prepared-spell state"
+              }
+            ],
+            "profileId": "character-sheet.class-feature-prepared-spell-access",
+            "profileKind": "character-sheet",
+            "qntOwners": []
+          }
+        ],
+        "unitId": "paladin_faithful_steed"
+      },
+      {
+        "joinStatus": "mapped-open",
+        "profiles": [
+          {
+            "joinStatus": "mapped-open",
+            "obligations": [
+              {
                 "obligationId": "CREATION.CLASS_FEATURE_FEAT.CHOICE_FINALIZATION",
                 "runtime": "character-creation",
                 "status": "covered",
@@ -22062,16 +22037,16 @@
     "blockingRows": [],
     "blockingRowsByStatus": {},
     "metrics": {
-      "denominator": 315,
-      "numerator": 315,
+      "denominator": 316,
+      "numerator": 316,
       "percent": "100%"
     },
     "readyRowsByStatus": {
-      "not-applicable": 66,
+      "not-applicable": 67,
       "witness-present": 249
     },
     "rowsByStatus": {
-      "not-applicable": 66,
+      "not-applicable": 67,
       "not-required": 68,
       "witness-present": 249
     }
@@ -22666,8 +22641,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 10",
         "metrics": {
-          "denominator": 117,
-          "numerator": 117,
+          "denominator": 118,
+          "numerator": 118,
           "percent": "100%"
         },
         "rows": [
@@ -23314,6 +23289,15 @@
             "kind": "class_feature",
             "ownerUnitId": "class_paladin",
             "ready": true,
+            "relation": "class.featureGrants.level-5",
+            "sourceRecordPath": "packages/surface/content/paladin_faithful_steed.json",
+            "status": "installed",
+            "unitId": "paladin_faithful_steed"
+          },
+          {
+            "kind": "class_feature",
+            "ownerUnitId": "class_paladin",
+            "ready": true,
             "relation": "class.featureGrants.level-6",
             "sourceRecordPath": "packages/surface/content/paladin_aura_of_protection.json",
             "status": "installed",
@@ -23726,7 +23710,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 117
+          "installed": 118
         }
       },
       {
@@ -24022,8 +24006,8 @@
       }
     ],
     "metrics": {
-      "denominator": 193,
-      "numerator": 193,
+      "denominator": 194,
+      "numerator": 194,
       "percent": "100%"
     },
     "openBlockerCount": 0
@@ -24033,7 +24017,7 @@
     "candidateUnitIdsBeforeExclusions": 412,
     "groupsByClaimTag": {
       "profile-subset-supported": 87,
-      "supported-profile": 228,
+      "supported-profile": 229,
       "unsupported-profile": 68
     },
     "groupsByStatus": {
@@ -24043,9 +24027,9 @@
       "closed-later-level-only": 1,
       "closed-outside-battle-runtime-boundary": 40,
       "closed-runtime-detached-table-adjudication": 95,
-      "supported-profile": 228
+      "supported-profile": 229
     },
     "nonSupportedFrontier": 155,
-    "strictDenominator": 383
+    "strictDenominator": 384
   }
 }

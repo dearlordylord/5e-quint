@@ -203,7 +203,7 @@ describe("character-creation Surface records", () => {
     });
   });
 
-  test("decodes and reads Paladin level 5 Extra Attack grant", () => {
+  test("decodes and reads Paladin level 5 Extra Attack and Faithful Steed grants", () => {
     const classRecord = decodeClassRecordSync(classPaladinInput);
     const unit = decodeUnitRecordSync(classPaladinInput);
     const result = readClassCreationFacts(unit);
@@ -216,6 +216,7 @@ describe("character-creation Surface records", () => {
         className: "paladin",
         featureGrants: expect.arrayContaining([
           { level: 5, unitId: "paladin_extra_attack" },
+          { level: 5, unitId: "paladin_faithful_steed" },
         ]),
       },
     });

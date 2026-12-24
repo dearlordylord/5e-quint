@@ -475,8 +475,7 @@
       "character-creation or progression mechanic": 12
     },
     "levelFiveClassRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 15,
-      "catalog-only/dead-for-now": 1,
+      "catalog-installed-owner-evidence-present": 16,
       "non-runtime": 12
     },
     "levelSixClassRowsByDisposition": {
@@ -550,11 +549,11 @@
       "character-creation or progression mechanic": 12
     },
     "allRowsByDisposition": {
-      "catalog-installed-owner-evidence-present": 752,
+      "catalog-installed-owner-evidence-present": 753,
       "non-runtime": 240,
       "class-progression-follow-up-required": 79,
       "catalog-installed-owner-evidence-required": 4,
-      "catalog-only/dead-for-now": 281,
+      "catalog-only/dead-for-now": 280,
       "missing-authored-runtime-closed": 10,
       "missing-authored-record": 82,
       "catalog-authored-review-required": 63
@@ -29462,22 +29461,35 @@
         "state": "current-surface-can-express-source-facts"
       },
       "authoredContent": {
-        "state": "missing-authored-record"
+        "state": "authored-record-present",
+        "unitId": "paladin_faithful_steed",
+        "sourceRecordPath": "packages/surface/content/paladin_faithful_steed.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "paladin_faithful_steed"
       },
-      "unitProfileDisposition": "unsupported-profile",
-      "finalDisposition": "catalog-only/dead-for-now",
+      "unitProfileDisposition": "supported-profile",
+      "finalDisposition": "catalog-installed-owner-evidence-present",
       "battleReadinessClosure": {
         "source": "unit-claim",
         "kind": "character-fact-and-runtime-detached-split",
-        "owner": "future character-sheet-runtime Paladin Faithful Steed prepared Spell Access and once-per-Long-Rest casting owner plus existing Find Steed companion-control boundary",
-        "reason": "SRD Faithful Steed grants a Paladin Find Steed as always prepared and one casting without expending a Spell Slot, recovered on a Long Rest. A future Character Sheet owner should derive the prepared Spell Access and Long Rest-cleared casting marker from the Paladin level-5 feature and existing Spell Slot and rest state, while the existing find_steed Unit remains closed at the companion-control boundary for summoned steed lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop handling. Paladin class state must not copy steed identity, companion lifecycle, or mount execution state, and generic runtime code must not dispatch on Paladin or Faithful Steed authored identity."
+        "owner": "character-sheet-runtime plus the find_steed spell companion-control boundary",
+        "reason": "Faithful Steed owns Character Sheet prepared Spell Access and its free-cast resource only. Casting Find Steed, and the summoned steed's lifecycle, rider and control state, stat block, actions, disappearance and item drop, stay with the find_steed Spell Definition, which remains closed at its companion-control boundary. Paladin class state does not copy steed state, and generic runtime code does not dispatch on the Paladin or Faithful Steed identity."
       },
-      "ownerEvidence": [],
-      "battleReadinessStatus": "accepted-no-battle-effect"
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit paladin_faithful_steed is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "character-sheet-runtime",
+          "evidence": "plans/unit-profile-coverage/unit-claims.jsonl records this SRD Unit as supported or subset-supported; plans/unit-profile-coverage/unit-evidence.jsonl records deterministic-admission-projection evidence; GH561-PALADIN-FAITHFUL-STEED at packages/character-sheet-runtime/src/resources.test.ts",
+          "status": "owner evidence present"
+        }
+      ],
+      "battleReadinessStatus": "accepted"
     },
     {
       "id": "srd521:classes:level-5:class-feature-grant:ranger_extra_attack",
@@ -49253,7 +49265,7 @@
         "sourceRecordPath": "packages/surface/content/find_steed.json"
       },
       "catalogAdmission": {
-        "state": "not-installed",
+        "state": "installed",
         "unitId": "find_steed"
       },
       "unitProfileDisposition": "unsupported-profile",
@@ -49264,7 +49276,18 @@
         "owner": "future mount companion lifecycle/control owner",
         "reason": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code."
       },
-      "ownerEvidence": [],
+      "ownerEvidence": [
+        {
+          "owner": "Unit catalog/admission",
+          "evidence": "candidate Unit find_steed is installed in srdUnitCollection",
+          "status": "catalog evidence"
+        },
+        {
+          "owner": "future mount companion lifecycle/control owner",
+          "evidence": "Find Steed's Surface-represented runtime behavior is closed at the companion-control boundary: a future mount companion owner must model summoned mount lifecycle, rider/control state, stat-block projection and actions, disappearance, and item-drop boundaries without autonomous companion action selection or authored-identity dispatch in generic runtime code.",
+          "status": "catalog-only/dead-for-now closure"
+        }
+      ],
       "battleReadinessStatus": "accepted-no-battle-effect"
     },
     {

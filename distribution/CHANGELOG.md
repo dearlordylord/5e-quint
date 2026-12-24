@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- Paladins gain Faithful Steed (`paladin_faithful_steed`) at level 5: Find
+  Steed is always prepared, and the Character Sheet tracks one free cast of it
+  (a `spellAccessFreeCast` resource) that a Long Rest restores. Find Steed
+  (`find_steed`) joins the SRD unit catalog so the grant resolves. Summoning
+  and controlling the steed in battle is not supported yet.
+
 - Breaking: Black Tentacles joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage`. Its cast takes the table's 20-foot square of
   ground with the caster's view of it (`unanchoredPointOriginGroundSquareArea`,

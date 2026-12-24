@@ -8743,6 +8743,50 @@ describe("SRD Unit catalog boundary", () => {
     });
   });
 
+  test("installs Paladin Faithful Steed as prepared Find Steed with one Long Rest free cast", () => {
+    const result = buildUnitCatalog({ collections: [srdUnitCollection] });
+
+    expect(result.tag).toBe("ok");
+    if (result.tag !== "ok") return;
+
+    expect(result.catalog.requireUnit("class_paladin")).toMatchObject({
+      featureGrants: expect.arrayContaining([
+        { level: 5, unitId: "paladin_faithful_steed" },
+      ]),
+    });
+    expect(result.catalog.requireUnit("paladin_faithful_steed")).toEqual({
+      acquiredAtLevel: 5,
+      className: "paladin",
+      id: "paladin_faithful_steed",
+      kind: "class_feature",
+      mechanics: {
+        family: "passive",
+        grants: [
+          {
+            kind: "grant_spell_access",
+            mode: "prepared",
+            spellId: "find_steed",
+          },
+          {
+            count: 1,
+            kind: "grant_spell_free_casts",
+            resetCadence: "long_rest",
+            spellId: "find_steed",
+          },
+        ],
+      },
+      name: "Faithful Steed",
+      provenance: {
+        kind: "srd-5.2.1",
+        section: "classes.md#Level 5: Faithful Steed",
+      },
+    });
+    expect(result.catalog.requireUnit("find_steed")).toMatchObject({
+      kind: "spell",
+      name: "Find Steed",
+    });
+  });
+
   test("installs Rogue Fast Hands as delegated Bonus Action options", () => {
     const result = buildUnitCatalog({ collections: [srdUnitCollection] });
 
