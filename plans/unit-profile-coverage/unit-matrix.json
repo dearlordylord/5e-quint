@@ -42442,9 +42442,9 @@
           "character-creation.warlock-pact-magic-advancement"
         ],
         "supportedMechanics": [
-          "Level 1 Warlock character creation discovers the Eldritch Invocation choice from the Surface class-feature record",
-          "Character Creation admits the level-1 eligible invocation options by filtering the SRD invocation option catalog to options with no prerequisites at level 1",
-          "Character Creation finalizes one selected invocation as selected Eldritch Invocation ownership with selectedFromUnitId warlock_eldritch_invocations",
+          "Warlock character creation at any supported level discovers the Eldritch Invocation choice, with the count for that level, from the Surface class-feature record",
+          "Character Creation offers every invocation whose Warlock level is reached, with each Repeatable cantrip invocation once per chosen Warlock cantrip that fits it, and refuses an answer that lacks an invocation required by another one; Lessons of the First Ones is not offered",
+          "Character Creation finalizes the selected invocations, each Repeatable one with its cantrip, as selected Eldritch Invocation ownership with selectedFromUnitId warlock_eldritch_invocations",
           "Character Creation finalizes Warlock level-1 Pact Magic cantrips, prepared spells, and Pact Slot capacity from Surface class spellcasting facts",
           "When a Warlock level is gained, Character Creation derives the required selected invocation count from the Surface Warlock Invocations column and requires exactly the newly gained invocation choices",
           "When a Warlock level is gained, Character Creation can replace one selected invocation selection, including one Repeatable invocation instance identified by its associated choice, with another invocation selection for which the final build qualifies",
