@@ -7,7 +7,7 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof unit-feature.fighter-tactical-master
 // KERNEL-COVERAGE: qnt-owner BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 // UNIT-PROFILE-COVERAGE: verification-owner:qnt-proof unit-feature.brutal-strike unit-feature.fighter-tactical-master unit-feature.innate-sorcery-activation unit-feature.magic-action-save-gated-condition unit-feature.passive-ability-check-roll-mode unit-feature.passive-saving-throw-roll-mode unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow
-// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.brutal-strike unit-feature.fighter-tactical-master unit-feature.magic-action-save-gated-condition unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow unit-feature.magic-action-restore-or-save-damage
+// UNIT-PROFILE-COVERAGE: qnt-owner unit-feature.brutal-strike unit-feature.fighter-tactical-master unit-feature.magic-action-save-gated-condition unit-feature.weapon-mastery-push unit-feature.weapon-mastery-slow
 
 module battleRuntimeFeatureBridge {
   import actionTurnProcedures.* from "../shared-algebras/proofs/rule-core/action-turn-procedures"

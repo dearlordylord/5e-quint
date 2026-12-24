@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 598,
-      "numerator": 507,
+      "denominator": 599,
+      "numerator": 508,
       "percent": "84.8%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 686,
-      "numerator": 594,
+      "denominator": 687,
+      "numerator": 595,
       "percent": "86.6%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 595
+      "value": 596
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 318,
@@ -143,28 +143,28 @@
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 595,
-      "numerator": 595,
+      "denominator": 596,
+      "numerator": 596,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 243,
-      "numerator": 238,
-      "percent": "97.9%"
+      "denominator": 244,
+      "numerator": 239,
+      "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 243,
-      "numerator": 232,
+      "denominator": 244,
+      "numerator": 233,
       "percent": "95.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 289,
-      "numerator": 264,
-      "percent": "91.3%"
+      "denominator": 290,
+      "numerator": 265,
+      "percent": "91.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 289,
-      "numerator": 287,
+      "denominator": 290,
+      "numerator": 288,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,14 +173,14 @@
       "percent": "85%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 243,
-      "numerator": 238,
-      "percent": "97.9%"
+      "denominator": 244,
+      "numerator": 239,
+      "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 243,
-      "numerator": 238,
-      "percent": "97.9%"
+      "denominator": 244,
+      "numerator": 239,
+      "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
       "denominator": 275,
@@ -188,9 +188,9 @@
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 508,
+      "denominator": 509,
       "numerator": 318,
-      "percent": "62.6%"
+      "percent": "62.5%"
     }
   },
   "profiles": [
@@ -7227,6 +7227,38 @@
       ]
     },
     {
+      "id": "unit-feature.magic-action-restore-or-save-damage",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/restore-or-save-damage-support.ts",
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts"
+      ],
+      "sourceBoundary": "Battle Unit admission consumes authored class-feature restore-or-save-damage facts: one resource use, another visible creature within a range, dice that grow at class levels plus an ability modifier, a Constitution Saving Throw against the class spell save DC, a choice of damage types, and half damage on a success. Runtime spends the existing feature resource and the Magic action, asks the effect before the roll, takes the target's sight and range as table evidence, restores Hit Points through the shared healing owner, and deals damage through the shared damage lifecycle, Concentration, zero-Hit-Point disposition and after-damage Reaction owners, without duplicating resources, Hit Points or map visibility.",
+      "taskRefs": [
+        "GH1256-CLERIC-DIVINE-SPARK-QNT",
+        "GH1256-CLERIC-DIVINE-SPARK"
+      ],
+      "title": "Unit feature spends a Magic Action and resource to restore Hit Points to, or deal save-halved damage to, another creature",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-divine-spark.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/cleric-divine-spark-play.test.ts"
+        }
+      ]
+    },
+    {
       "id": "unit-feature.feature-failed-save-damage-roll",
       "profileKind": "battle-procedure",
       "qntOwners": [
@@ -10938,13 +10970,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 289,
-        "numerator": 264,
-        "percent": "91.3%"
+        "denominator": 290,
+        "numerator": 265,
+        "percent": "91.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 289,
-        "numerator": 287,
+        "denominator": 290,
+        "numerator": 288,
         "percent": "99.3%"
       }
     },
@@ -14270,6 +14302,22 @@
         "profileKind": "battle-procedure",
         "qntOwners": [
           "packages/battle-runtime/battle-runtime-feature-bridge.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.magic-action-restore-or-save-damage",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt"
         ]
       },
       {
@@ -31330,6 +31378,14 @@
       "taskId": "GH695-CLERIC-TURN-UNDEAD"
     },
     {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests and an MCP play on both tool surfaces offer Divine Spark as a Magic action that spends one Channel Divinity use, ask the heal-or-damage choice before the 1d8 to 4d8 plus Wisdom roll, refuse the Cleric itself, an unseen creature and a creature without range evidence, restore Hit Points to a creature at 0 Hit Points, and deal Necrotic or Radiant damage on a failed Constitution save or half on a success, with Resistance, the dice of the Resistance cantrip and of Ray of Enfeeblement, Concentration, Relentless Endurance and Hellish Rebuke. A target behind Total Cover is refused.",
+      "profileIds": [
+        "unit-feature.magic-action-restore-or-save-damage"
+      ],
+      "taskId": "GH1256-CLERIC-DIVINE-SPARK"
+    },
+    {
       "claimKind": "qnt-proof",
       "note": "The focused Quint run-block examples settle a Turn Undead use with Sear Undead rolled, declined and at the one-die minimum, reject a roll with the wrong dice count, and keep the use's Sear damage from ending its own effect while other damage ends it.",
       "profileIds": [
@@ -32128,6 +32184,14 @@
         "unit-feature.paladin-sacred-weapon"
       ],
       "taskId": "GH1243-SACRED-WEAPON-ATTACK-ACTION-QNT"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The model rolls 1d8 to 4d8 by Cleric level, restores the total up to the Hit Point maximum or deals it on a failed save, takes half rounded down on a success for every roll and Wisdom modifier, takes a penalty on the damage roll off before the save halves it and a reduction of the damage off after, deals no less than 0, and spends only the Cleric's own Channel Divinity. The order of the questions, the target and the Reactions aren't in the model; the runtime tests and the MCP play cover them.",
+      "profileIds": [
+        "unit-feature.magic-action-restore-or-save-damage"
+      ],
+      "taskId": "GH1256-CLERIC-DIVINE-SPARK-QNT"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -32188,12 +32252,12 @@
         "unsupportedOrOtherUnits": 72
       },
       {
-        "executableUnitDenominator": 154,
-        "installedUnitDenominator": 154,
+        "executableUnitDenominator": 155,
+        "installedUnitDenominator": 155,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 233,
-        "profileSubsetSupportedUnits": 17,
+        "profileFactDenominator": 234,
+        "profileSubsetSupportedUnits": 18,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 108,
         "selectedIdentityReplayGapUnits": 6,
@@ -36918,6 +36982,115 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_preserve_life.json",
       "unitId": "cleric_preserve_life"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "outside-battle-runtime",
+          "owner": "battle-runtime magic-action restore-or-save-damage feature owner plus table/spatial range and sight owner",
+          "reason": "The promoted runtime owns the resource spend, the effect choice, the roll, healing, the save and damage. Sight and range remain table spatial evidence. The deferred mechanics below are not checked."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future held or worn item requirement owner",
+              "reason": "Battle doesn't track whether the Cleric holds, wears or bears a Holy Symbol, so the table rules on it."
+            },
+            "mechanic": "pointing a Holy Symbol as part of the Magic action"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Cleric 17 Supreme Healing owner",
+              "reason": "Supreme Healing is not supported in battle, so the table rolls the healing dice."
+            },
+            "mechanic": "Supreme Healing at Cleric level 17, which takes the highest number on each healing die"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future owner of Heroic Inspiration on healing and damage dice outside weapon attacks and Second Wind",
+              "reason": "Heroic Inspiration can reroll any die, and battle doesn't offer it on this one, so the table reports the die that stands."
+            },
+            "mechanic": "Heroic Inspiration on the Divine Spark die"
+          }
+        ],
+        "profileIds": [
+          "unit-feature.magic-action-restore-or-save-damage"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime magic-action restore-or-save-damage feature owner",
+          "reason": "Divine Spark is admitted from its typed Surface restore-or-save-damage mechanics and runs through the shared resource spend, healing, saving throw and damage lifecycle owners. Focused runtime tests bind the authored SRD Unit record to the executable Magic Action profile; no separate selected Unit identity replay was run for this finite feature procedure.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "Battle Unit admission consumes the authored Divine Spark Surface shape without Cleric authored-identity dispatch, from Cleric level 2",
+          "the feature is discovered as a Magic Action that spends one use of the Cleric's own Channel Divinity and the actor's Action, and is not offered with no use left",
+          "the first question chooses to restore Hit Points or to deal Necrotic or Radiant damage, before the roll",
+          "the target question offers every living creature other than the Cleric that it may see, and asks the table for sight and within-30-feet range evidence, and refuses a target behind Total Cover",
+          "the roll is 1d8, 2d8 at Cleric level 7, 3d8 at 13 and 4d8 at 18, plus the Wisdom modifier",
+          "healing restores Hit Points through the shared healing owner and raises a creature at 0 Hit Points",
+          "damage asks a Constitution Saving Throw against the Cleric's spell save DC; a failure takes the total and a success takes half, rounded down, then Resistance and Vulnerability apply",
+          "damage asks for the die that Ray of Enfeeblement on the Cleric takes off the roll before the save halves it, and for the die that the Resistance cantrip on the target takes off after it",
+          "damage asks the shared Concentration, zero-Hit-Point disposition such as Relentless Endurance, and after-damage Reaction questions such as Hellish Rebuke"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-divine-spark.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH1256-CLERIC-DIVINE-SPARK"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.magic-action-restore-or-save-damage",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/restore-or-save-damage-support.ts",
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts"
+          ],
+          "sourceBoundary": "Battle Unit admission consumes authored class-feature restore-or-save-damage facts: one resource use, another visible creature within a range, dice that grow at class levels plus an ability modifier, a Constitution Saving Throw against the class spell save DC, a choice of damage types, and half damage on a success. Runtime spends the existing feature resource and the Magic action, asks the effect before the roll, takes the target's sight and range as table evidence, restores Hit Points through the shared healing owner, and deals damage through the shared damage lifecycle, Concentration, zero-Hit-Point disposition and after-damage Reaction owners, without duplicating resources, Hit Points or map visibility.",
+          "taskRefs": [
+            "GH1256-CLERIC-DIVINE-SPARK-QNT",
+            "GH1256-CLERIC-DIVINE-SPARK"
+          ],
+          "title": "Unit feature spends a Magic Action and resource to restore Hit Points to, or deal save-halved damage to, another creature",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-cleric-divine-spark.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/cleric-divine-spark-play.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/cleric_divine_spark.json",
+      "unitId": "cleric_divine_spark"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
