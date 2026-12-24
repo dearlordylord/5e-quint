@@ -31,7 +31,8 @@
   new triggers `enemyFirstEntryOnTurn` and `enemyTurnStartInArea`. A creature
   makes one save on a turn at most. The damage is fixed, so no damage roll is
   asked unless the caster's Bestow Curse adds its die. The area is gone from the
-  caster's effects once the guardian has dealt 60 damage.
+  caster's effects once the guardian has dealt 60 damage, counted before the
+  creatures' Resistance, Vulnerability and Immunity (ASSUMPTIONS A146).
 - The Hydra's heads run in battles. A head dies when the damage of one turn
   reaches 25, and the Hydra dies with its last one. At the end of its turn it
   grows two heads for each that died and regains 20 Hit Points, unless it took

@@ -65,7 +65,6 @@ import {
   hydraStatBlock,
   withHeadGrowthPreventedBy,
 } from "./multiple-heads-damage-type.test-support.ts";
-import { statBlockWithCreatureType } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   counterspellSeesCasterFact,
   spellBattleWithTargetReadiedRay,
@@ -273,8 +272,15 @@ function havingDealt(state: BattleState, damageDealt: number): BattleState {
   };
 }
 
+const statBlockOf = (id: string) =>
+  assertStatBlockForTest(statBlockCatalog, statBlockId(id));
+
 const RADIANT_DEFENSES = {
+  "no defense": {},
   resistance: { resistances: { kind: "fixed", damageTypes: ["radiant"] } },
+  vulnerability: {
+    vulnerabilities: { kind: "fixed", damageTypes: ["radiant"] },
+  },
   immunity: {
     immunities: decodeCreatureImmunityDeclarationSync({
       damageTypes: ["radiant"],
@@ -282,8 +288,9 @@ const RADIANT_DEFENSES = {
   },
 } as const;
 
+/** An Ogre, which has 68 Hit Points and none of these defenses of its own. */
 function radiantDefense(defense: keyof typeof RADIANT_DEFENSES) {
-  const target = statBlockWithCreatureType("fiend");
+  const target = statBlockOf("stat_block_ogre");
   return {
     ...target,
     statBlock: { ...target.statBlock, ...RADIANT_DEFENSES[defense] },
@@ -627,10 +634,12 @@ describe("Guardian of Faith against creatures with traits", () => {
     { outcome: "success", succeeded: true, damage: 0 },
     { outcome: "failure", succeeded: false, damage: 10 },
   ])(
-    "Evasion leaves $damage of its 20 damage on a $outcome",
+    "Evasion leaves $damage of its 20 damage on a $outcome, and that counts",
     ({ succeeded, damage }) => {
       const state = withGuardian(battle({ targetStatBlock: mediumAssassin }));
-      expect(hp(state) - hp(entered(state, succeeded))).toBe(damage);
+      const after = entered(state, succeeded);
+      expect(hp(state) - hp(after)).toBe(damage);
+      expect(guardian(after).damageDealt).toBe(damage);
     },
   );
 
@@ -667,19 +676,49 @@ describe("Guardian of Faith vanishes at 60 damage", () => {
     expect(guardian(state).damageDealt).toBe(59);
   });
 
-  test.each([
-    { defense: "resistance" as const, dealt: 10 },
-    { defense: "immunity" as const, dealt: 0 },
-  ])("a creature's $defense lowers what counts", ({ defense, dealt }) => {
+  // The total once rose by what the creature lost: 10 with Resistance, 40 with
+  // Vulnerability, nothing with Immunity.
+  describe.each([
+    { defense: "no defense", lost: 20 },
+    { defense: "resistance", lost: 10 },
+    { defense: "vulnerability", lost: 40 },
+    { defense: "immunity", lost: 0 },
+  ] as const)(
+    "a creature with $defense against it, which loses $lost",
+    (row) => {
+      const { defense, lost } = row;
+      const base = withGuardian(
+        battle({ targetStatBlock: radiantDefense(defense) }),
+      );
+
+      test("now counts the 20 damage dealt to it, not the damage it loses", () => {
+        const state = entered(base);
+        expect(hp(base) - hp(state)).toBe(lost);
+        expect(guardian(state)).toMatchObject({
+          damageDealt: 20,
+          savedThisTurn: [spellTargetId],
+        });
+        expect(guardian(entered(base, true)).damageDealt).toBe(10);
+      });
+
+      test("ends the guardian with the save that brings 40 dealt to 60", () => {
+        const state = entered(havingDealt(base, 40));
+        expect(hp(base) - hp(state)).toBe(lost);
+        expect(guardians(state)).toEqual([]);
+        expect(guardians(entered(havingDealt(base, 39)))).toHaveLength(1);
+      });
+    },
+  );
+
+  test("three failed saves of an Immune creature end it, and cost no Hit Points", () => {
     const base = withGuardian(
-      battle({ targetStatBlock: radiantDefense(defense) }),
+      battle({ targetStatBlock: radiantDefense("immunity") }),
     );
-    const state = entered(base);
-    expect(hp(base) - hp(state)).toBe(dealt);
-    expect(guardian(state)).toMatchObject({
-      damageDealt: dealt,
-      savedThisTurn: [spellTargetId],
-    });
+    const second = entered(nextTurn(entered(base)));
+    expect(guardian(second).damageDealt).toBe(40);
+    const third = entered(nextTurn(second));
+    expect(guardians(third)).toEqual([]);
+    expect(hp(third)).toBe(hp(base));
   });
 
   test("damage its Temporary Hit Points absorb or that is left over counts", () => {
@@ -773,10 +812,7 @@ describe("the guardian's part of the protocol", () => {
     ({ id, automaticSuccesses }) => {
       const state = withGuardian(
         battle({
-          targetStatBlock: assertStatBlockForTest(
-            statBlockCatalog,
-            statBlockId(id),
-          ),
+          targetStatBlock: statBlockOf(id),
         }),
       );
       const save = requireResultHole(

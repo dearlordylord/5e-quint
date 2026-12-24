@@ -9,16 +9,19 @@
 //   Radiant damage on a failed save or half as much damage on a successful one.
 //   The guardian vanishes when it has dealt a total of 60 damage."
 // - .references/srd-5.2.1/rules-glossary.md, "Resistance": "damage of that type
-//   is halved against you (round down)."
+//   is halved against you (round down)."; "Vulnerability": "damage of that type
+//   is doubled against you."
+// - .references/srd-5.2.1/classes.md, "Evasion": "you instead take no damage if
+//   you succeed on the saving throw and only half damage if you fail."
 //
 // Scope: one guardian and the creatures that save against it. The table says
 // who is an enemy of the caster and when one enters the area or starts its turn
 // there.
 // ASSUMPTIONS.md A146: a creature makes one save on a turn at most, whichever
-// trigger comes first; the damage a creature takes counts towards the total,
-// with what its Temporary Hit Points absorb and what is left over at 0 Hit
-// Points; the damage of a curse on it doesn't; and the damage that reaches the
-// total is dealt in full.
+// trigger comes first; the damage the guardian deals after the save counts
+// towards the total, whatever the creature's defenses leave of it; the damage
+// of a curse on it doesn't; and the damage that reaches the total is dealt in
+// full.
 
 module spellSpatialManifestationSaveDamage {
   type CreatureId = int
@@ -32,6 +35,7 @@ module spellSpatialManifestationSaveDamage {
   type Defense =
     | OrdinaryDefense
     | ResistantToDamage
+    | VulnerableToDamage
     | ImmuneToDamage
 
   type Manifestation =
@@ -45,6 +49,7 @@ module spellSpatialManifestationSaveDamage {
     moment: Moment,
     currentActor: CreatureId,
     succeeded: bool,
+    hasEvasion: bool,
     defense: Defense,
     // The extra damage of the caster's curse on the creature, after its own
     // defenses. No save halves it.
@@ -74,15 +79,16 @@ module spellSpatialManifestationSaveDamage {
     match defense {
       | OrdinaryDefense => damage
       | ResistantToDamage => damage / 2
+      | VulnerableToDamage => damage * 2
       | ImmuneToDamage => 0
     }
 
-  // The spell's own damage to the creature.
-  pure def ownDamage(occurrence: Occurrence): int =
-    afterDefense(
-      if (occurrence.succeeded) FIXED_DAMAGE / 2 else FIXED_DAMAGE,
-      occurrence.defense
-    )
+  // The spell's own damage, dealt after the save and before the creature's
+  // defenses.
+  pure def damageDealtAfterSave(occurrence: Occurrence): int =
+    if (occurrence.succeeded and occurrence.hasEvasion) 0
+    else if (occurrence.succeeded or occurrence.hasEvasion) FIXED_DAMAGE / 2
+    else FIXED_DAMAGE
 
   pure def saveAgainst(
     manifestation: Manifestation,
@@ -98,10 +104,11 @@ module spellSpatialManifestationSaveDamage {
           )
             NoSave
           else {
-            val own = ownDamage(occurrence)
-            val dealt = guardian.damageDealt + own
+            val dealtNow = damageDealtAfterSave(occurrence)
+            val dealt = guardian.damageDealt + dealtNow
             Saved({
-              damageTaken: own + occurrence.curseDamage,
+              damageTaken:
+                afterDefense(dealtNow, occurrence.defense) + occurrence.curseDamage,
               manifestation:
                 if (dealt >= DAMAGE_TOTAL) Vanished
                 else

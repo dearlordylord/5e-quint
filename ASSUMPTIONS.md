@@ -2282,21 +2282,31 @@ turn counts for that turn. The table says who is an enemy and reports both
 moments. A creature already within 10 feet when the guardian appears doesn't
 save for that.
 
-The damage counted towards 60 is the Radiant damage the guardian deals after
-the save and the creature's Resistance, Immunity or Vulnerability. What
-Temporary Hit Points absorb and what is left over at 0 Hit Points count too. The
-extra damage of the caster's Bestow Curse on the creature doesn't: the curse
-deals it. The damage that brings the total to 60 or past it is dealt in full, and
-the guardian vanishes after it. When two guardians hold a creature, A107 decides
-which one it saves against, and only that one's total rises.
+The damage counted towards 60 is what the guardian deals, not what the creature
+takes: 20 on a failed save and 10 on a successful one, or 10 and none against
+Evasion, which changes what the save gives. The creature's Resistance,
+Vulnerability, Immunity and other reductions don't change the count. An Immune
+creature loses no Hit Points and still adds 20, a Resistant one loses 10 and a
+Vulnerable one 40. What Temporary Hit Points absorb and what is left over at 0
+Hit Points count too. The extra damage of the caster's Bestow Curse on the
+creature doesn't: the curse deals it. The damage that brings the total to 60 or
+past it is dealt in full, and the guardian vanishes after it. When two guardians
+hold a creature, A107 decides which one it saves against, and only that one's
+total rises.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Guardian of Faith":
 "Any enemy that moves to a space within 10 feet of the guardian for the first
 time on a turn or starts its turn there makes a Dexterity saving throw", and
 "The guardian vanishes when it has dealt a total of 60 damage." The entry
 doesn't say how its two moments combine on one turn. It has no save for the
-guardian's appearance, where other areas name one. It doesn't say which damage
-counts, or cap the last hit.
+guardian's appearance, where other areas name one. It doesn't say how a
+creature's defenses bear on the 60, or cap the last hit. Elsewhere the rules tell
+damage dealt from damage taken. The Clay, Flesh and Iron Golem and the Shambling
+Mound are Immune to a type and regain Hit Points equal to its damage "dealt":
+`monsters-A-Z.md`, "Clay Golem", "it takes no damage and instead regains a number
+of Hit Points equal to the Acid damage dealt". `rules-glossary.md`, "Damage
+Threshold", has an object that "takes no damage if 9 damage is dealt to it".
+Counting the damage taken is the other reading.
 
 [Save and damage](packages/battle-runtime/src/battle-reducer/persistent-area-save-damage.ts) ·
 [Total and vanishing](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts).

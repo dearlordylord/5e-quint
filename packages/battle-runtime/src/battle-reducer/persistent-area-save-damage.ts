@@ -1715,8 +1715,8 @@ type PersistentAreaDamage =
       readonly kind: "fixedDamage";
       readonly procedure: SpatialManifestationPersistentAreaSaveDamageProcedure;
       readonly adjustedDamage: DamageTaken;
-      /** The spell's own part, without the caster's curses on the creature. */
-      readonly ownDamage: number;
+      /** What the spell deals, whatever the creature takes of it. */
+      readonly damageDealt: number;
     };
 
 type PersistentAreaDamageStageInput<
@@ -1836,7 +1836,7 @@ function resolvePersistentAreaFixedDamageStage({
       invalidResult(resolution.state, "invalidFill", damageIssue),
     );
   }
-  const { total, own } = laterFixedSpellDamageAmounts({
+  const { dealt, taken } = laterFixedSpellDamageAmounts({
     state: resolution.state,
     target,
     fixedDamage,
@@ -1848,8 +1848,8 @@ function resolvePersistentAreaFixedDamageStage({
     value: {
       kind: "fixedDamage",
       procedure,
-      adjustedDamage: total,
-      ownDamage: own,
+      adjustedDamage: taken,
+      damageDealt: dealt,
     },
   };
 }
@@ -2413,7 +2413,7 @@ function stateAfterPersistentAreaSaveDamage(
     targetId: resolution.subject.actorId,
     effectOwnerId: locatedEffect.effectOwnerId,
     effectRef: locatedEffect.effect.effectRef,
-    damageDealt: damage.ownDamage,
+    damageDealt: damage.damageDealt,
     endsAfterTotalDamage: locatedEffect.effect.endsAfterTotalDamage,
   });
 }
