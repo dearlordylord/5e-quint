@@ -122,7 +122,7 @@ export function savingThrowMetamagicHoles(
  * What a spell that opens with its save asks first: the choices the caster's
  * Metamagic and features make before the save, or else the save itself. The
  * resolver asks for the same choices before it reads the save
- * (saveMetamagicSelectionState).
+ * (spellSaveSelectionState).
  */
 export function savingThrowOpeningHoles(
   state: BattleState,

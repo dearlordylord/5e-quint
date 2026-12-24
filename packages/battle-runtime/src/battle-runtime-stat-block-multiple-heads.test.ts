@@ -909,10 +909,14 @@ describe("Reactive Heads", () => {
     "it stops when its Bite leaves a character Unconscious, %s",
     (_name, outcome, hitPoints) => {
       const battle = start();
+      const healthy = requireCombatant(battle, fighterId);
+      if (healthy.positiveHpUnconscious !== null) {
+        throw new Error("Expected a conscious Fighter.");
+      }
       const wounded: BattleState = {
         ...battle,
         combatants: new Map(battle.combatants).set(fighterId, {
-          ...requireCombatant(battle, fighterId),
+          ...healthy,
           hp: Hp(5),
         }),
       };

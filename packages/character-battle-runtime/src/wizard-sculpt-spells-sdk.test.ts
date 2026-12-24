@@ -13,6 +13,7 @@ import {
   type CombatantId,
 } from "@dnd/battle-runtime";
 import { characterBuildUnitRefs } from "@dnd/character-creation-runtime";
+import { characterSheetCurrentHp } from "@dnd/character-sheet-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { expect, test } from "vitest";
@@ -186,13 +187,15 @@ test("a created level 9 Evoker's Cone of Cold spares the ally it protects, saved
   if (settled.tag !== "settled") throw new Error(settled.tag);
   expect(hp(settled.session, ogreId)).toBe(hp(opening, ogreId) - 8);
   expect(
-    requireResultSuccess(
-      settleCharacterSheetFromBattle({
-        battleSession: settled.session,
-        combatantId: allyId,
-        sheet: ally.sheet,
-        unitLibrary,
-      }),
-    ).currentHp,
-  ).toBe(ally.sheet.currentHp);
+    characterSheetCurrentHp(
+      requireResultSuccess(
+        settleCharacterSheetFromBattle({
+          battleSession: settled.session,
+          combatantId: allyId,
+          sheet: ally.sheet,
+          unitLibrary,
+        }),
+      ),
+    ),
+  ).toBe(characterSheetCurrentHp(ally.sheet));
 });
