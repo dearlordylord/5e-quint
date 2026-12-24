@@ -1,8 +1,8 @@
-{"toolCount":150,"totalBytes":262178,"definitionCount":165,"responseBytes":262212}
+{"toolCount":150,"totalBytes":262572,"definitionCount":165,"responseBytes":262606}
 {"name":"activate_held_magic_item","totalBytes":1365,"inputBytes":651,"outputBytes":0,"descriptionBytes":423,"definitionCount":0,"sha256":"ed0a561ac7076931a7ae00f275f96527c9005db126a90655bd31503cdbe3acb6"}
 {"name":"add_combatant","totalBytes":4121,"inputBytes":3738,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"d6f8e43d8e4d82838228ea606a607f45713ea71a04098942b63ba57f52bad1bb"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
-{"name":"advance_class_level","totalBytes":8397,"inputBytes":8017,"outputBytes":0,"descriptionBytes":99,"definitionCount":10,"sha256":"82c24d4d6d4f36d590770a1bb648673165aa9669d9c0a2e62cc8825f88ac6bef"}
+{"name":"advance_class_level","totalBytes":8791,"inputBytes":8411,"outputBytes":0,"descriptionBytes":99,"definitionCount":10,"sha256":"e1eb1a3cda1b62fb13e8b7b794f05810645f1077ea7055e24f47ad1695ca2372"}
 {"name":"allocate_ongoing_spell_damage","totalBytes":1320,"inputBytes":651,"outputBytes":0,"descriptionBytes":368,"definitionCount":0,"sha256":"956fe67e6cf95005f72f36a094945ae5deb39df9bae8aa1efa151068032a1ffb"}
 {"name":"apply_area_damage_and_healing","totalBytes":1323,"inputBytes":651,"outputBytes":0,"descriptionBytes":371,"definitionCount":0,"sha256":"af7bd6ef8f807d454dabfb8ac4b704a0efcf2de52846ca3ea7783c8c659bb378"}
 {"name":"apply_character_creation_choices","totalBytes":3539,"inputBytes":3064,"outputBytes":0,"descriptionBytes":115,"definitionCount":0,"sha256":"9a88448c7d60b9e55271f1f84e353694ab7b2598ef6a82b78921a943483dd130"}
