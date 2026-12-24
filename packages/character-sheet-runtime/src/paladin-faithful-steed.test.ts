@@ -16,14 +16,15 @@ import { classSpellListForClassName } from "@dnd/surface/surface/unit-catalog-co
 import { describe, expect, test } from "vitest";
 import { characterSheetSpellAccessesForBuild } from "./class-feature-spells.ts";
 import { spendCharacterSheetSpellAccessFreeCast } from "./resources.ts";
+import { retainCharacterSheet } from "./stored-character-sheet.ts";
 import {
   Hp,
   characterSheetId,
   characterSheetResources,
   completeLongRest,
+  parseCharacterSheet,
   rebuildCharacterSheetFixture,
   requireSuccess,
-  resourceCount,
   unitLibrary,
 } from "./test-support.test-support.ts";
 
@@ -56,7 +57,7 @@ function finalizedPaladin(level: number) {
 }
 
 describe("Character Sheet runtime / Paladin Faithful Steed", () => {
-  test("a Paladin advances from level 4 to 5 and uses the Faithful Steed free cast once per Long Rest", () => {
+  test("a Paladin who advances from level 4 to 5 has Find Steed always prepared and one free cast", () => {
     const paladinFour = finalizedPaladin(4);
     const preparedAtFour =
       paladinFour.spellcasting?.sources.find(
@@ -135,47 +136,46 @@ describe("Character Sheet runtime / Paladin Faithful Steed", () => {
         expect.objectContaining({ ...faithfulSteed, count: 1, expended: 0 }),
       ]),
     );
+  });
 
-    const spent = requireSuccess(
-      spendCharacterSheetSpellAccessFreeCast({
-        sheet,
+  test("a saved Paladin 5 loads with its Faithful Steed free cast as it was left", () => {
+    const sheet = requireSuccess(
+      rebuildCharacterSheetFixture({
+        characterId: characterSheetId("character:paladin-faithful-steed-saved"),
+        build: finalizedPaladin(5),
         unitLibrary,
-        resource: faithfulSteed,
+        currentHp: Hp(20),
+        tempHp: Hp(0),
       }),
     );
-    expect(spent).toEqual({
-      ...sheet,
-      resourceExpenditures: [
-        {
-          tag: "spellAccessFreeCast",
-          ...faithfulSteed,
-          expended: resourceCount(1),
-        },
-      ],
-    });
-    expect(
+    const spend = (from: typeof sheet) =>
       spendCharacterSheetSpellAccessFreeCast({
-        sheet: spent,
+        sheet: from,
         unitLibrary,
         resource: faithfulSteed,
-      }),
-    ).toMatchObject({
+      });
+    const save = (from: typeof sheet) =>
+      JSON.stringify(
+        requireSuccess(retainCharacterSheet({ sheet: from, unitLibrary })),
+      );
+    const load = (saved: string) =>
+      requireSuccess(parseCharacterSheet(JSON.parse(saved), unitLibrary));
+
+    // An unspent save doesn't name the feature, so it equals one made before
+    // the feature existed.
+    const unspentSave = save(sheet);
+    expect(unspentSave).not.toContain("paladin_faithful_steed");
+    expect(spend(load(unspentSave))).toMatchObject({ _tag: "Success" });
+
+    const loadedSpent = load(save(requireSuccess(spend(sheet))));
+    expect(spend(loadedSpent)).toMatchObject({
       _tag: "Failure",
       failure: { message: "Spell Access free cast is exhausted." },
     });
-
-    const rested = requireSuccess(
-      completeLongRest({ sheet: spent, unitLibrary }),
-    );
-    expect(rested.resourceExpenditures).toEqual([]);
     expect(
-      requireSuccess(
-        spendCharacterSheetSpellAccessFreeCast({
-          sheet: rested,
-          unitLibrary,
-          resource: faithfulSteed,
-        }),
-      ).resourceExpenditures,
-    ).toEqual(spent.resourceExpenditures);
+      spend(
+        requireSuccess(completeLongRest({ sheet: loadedSpent, unitLibrary })),
+      ),
+    ).toMatchObject({ _tag: "Success" });
   });
 });

@@ -2,11 +2,14 @@
 
 ## 0.2.0 — unreleased
 
-- Paladins gain Faithful Steed (`paladin_faithful_steed`) at level 5: Find
-  Steed is always prepared, and the Character Sheet tracks one free cast of it
-  (a `spellAccessFreeCast` resource) that a Long Rest restores. Find Steed
-  (`find_steed`) joins the SRD unit catalog so the grant resolves. Summoning
-  and controlling the steed in battle is not supported yet.
+- Paladins gain Faithful Steed (`paladin_faithful_steed`) at level 5: Find Steed
+  is always prepared, and the Character Sheet tracks one free cast of it (a
+  `spellAccessFreeCast` resource) that a Long Rest restores. Nothing casts Find
+  Steed yet, in battle or outside it, with the free cast or a Spell Slot:
+  spending the free cast only marks it as used, and the table plays the steed.
+  Find Steed (`find_steed`) joins the SRD unit catalog so the grant resolves.
+  Saved Paladins of level 5 and higher get the feature without a change to the
+  save.
 - Fixed in the SRD unit catalog: Summon Dragon's rules text no longer includes 38
   other spells, and its Draconic Spirit has AC 19 and Rend 1d6 + 9 at spell level
   5, as the Character Sheet's cast already did. The record no longer states a
