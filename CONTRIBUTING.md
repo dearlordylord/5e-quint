@@ -1,0 +1,42 @@
+# Contributing
+
+## When A Capability Is Ready
+
+A capability is ready when the table has played it itself. The table is whoever
+runs the game, a person or an AI host.
+
+Played means through the MCP tools, on both tool surfaces, from the act the
+tools offer to its last consequence: `end_battle` for a battle, the changed
+sheet for a character. The play answers what the tools ask and volunteers no
+fact that they don't ask for. A capability that needs a direct call, a prepared
+draft or a volunteered fact isn't ready, whatever its model and its runtime
+tests say. No scope is too small for this.
+
+## Before Opening A PR
+
+Each of these would have caught something we had to repair.
+
+- The capability is played as [the section above](#when-a-capability-is-ready)
+  says. In a battle, a Reaction such as Shield comes in the middle.
+- Each new question gets every wrong answer once, then `cancel_battle_action`,
+  `end_turn` and `end_battle`. The battle never gets stuck.
+- No two acts of a turn have the same label and summary.
+- Every "that you can see" and "within ... feet" of the rule has a test, and
+  every number in a new record has its SRD line.
+- With the feature switched off, the new tests fail.
+- The touched packages pass on today's master, `pnpm check:complexity` passes,
+  and `distribution/CHANGELOG.md` has a line.
+- Every touched package passes its typecheck, tests included, for example
+  `pnpm --filter @dnd/battle-runtime typecheck`.
+- Independent agents that wrote none of the PR have reviewed it, one against the
+  rule text and the issue, one for the code and its tests. The PR says what they
+  found and what you did about it.
+- The PR lists what doesn't run. A feature that runs only in part is claimed as
+  `profile-subset-supported`.
+
+## Old Saves
+
+Old saves never block a change. Add no compatibility shims, migrations or legacy
+replay rules for them. In a review, don't ask for any of these or for a release
+note about the break, and don't hold a PR for them.
+[Saved Data](ARCHITECTURE.md#saved-data) has the design decision behind this.
