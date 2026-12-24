@@ -400,6 +400,9 @@
   said only `caster_spell_save_dc`, and a caster with two spellcasting classes
   has two. That form remains in a hole only when the battle can't tell the
   number, as when the caster has left it.
+- In the ChatGPT app, castings of one spell that read the same now differ in
+  their summary: the slot level and whether it is a Spell Slot, a Pact Slot or a
+  free casting, and the class where a caster has several.
 - In the ChatGPT app, `report_light_exposure` takes `inLight` and
   `report_aura_members` takes `memberIds` beside the Act's key. Both took the key
   alone, which could only repeat the last report, so a trait such as Sunlight
