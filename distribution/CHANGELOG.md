@@ -39,8 +39,9 @@ true`, and takes no damage where a success halves it; one the save outcome
   readied attacks have the same choice, made when the attack is declared or
   readied (ASSUMPTIONS A165). A `monkFocusFlurryOfBlowsStrike` subject carries
   `attackDamageType` when there is a choice, and is refused without it; a Monk
-  below level 6 has no choice and leaves it out. The Unarmed Strike in the
-  battle init can have `alternateDamageType: "force"`. The grant kind is
+  below level 6 has no choice and leaves it out. The Unarmed Strike of a Wild
+  Shape form doesn't offer it yet. The Unarmed Strike in the battle init can have
+  `alternateDamageType: "force"`. The grant kind is
   `grant_unarmed_strike_damage_type_choice`.
 - While a battle with a spellcasting monster waits for an answer, `end_turn`,
   `end_battle` and `list_characters` give their ordinary answers again, no
