@@ -297,9 +297,10 @@ export function afterDamageRetaliationReactionSpellMatchesTrigger(
 }
 
 /**
- * The reported facts an afterDamage window keeps: the damage source's distance
- * from the damaged creature for its damage-taken Reactions, and the reverse
- * pair, for a Reaction the damage source may take to a Reaction's damage.
+ * The reported facts an afterDamage window keeps: the distance of the attack
+ * that dealt the damage, the damage source's range from the damaged creature
+ * for its damage-taken Reactions, and the reverse pair, for a Reaction the
+ * damage source may take to a Reaction's damage.
  */
 export function reactionSpellTargetFactsForAfterDamage(input: {
   readonly facts: readonly BattleTargetSpatialFact[];
@@ -308,11 +309,14 @@ export function reactionSpellTargetFactsForAfterDamage(input: {
 }): readonly BattleTargetSpatialFact[] {
   return input.facts.filter(
     (fact) =>
-      fact.kind === "damageSourceWithinReactionRange" &&
-      ((fact.reactorId === input.damagedId &&
-        fact.damageSourceId === input.damageSourceId) ||
-        (fact.reactorId === input.damageSourceId &&
-          fact.damageSourceId === input.damagedId)),
+      (fact.kind === "attackTargetDistance" &&
+        fact.actorId === input.damageSourceId &&
+        fact.targetId === input.damagedId) ||
+      (fact.kind === "damageSourceWithinReactionRange" &&
+        ((fact.reactorId === input.damagedId &&
+          fact.damageSourceId === input.damageSourceId) ||
+          (fact.reactorId === input.damageSourceId &&
+            fact.damageSourceId === input.damagedId))),
   );
 }
 

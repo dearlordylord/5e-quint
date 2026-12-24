@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: a Berserker of level 10 or higher is offered Retaliation when an attack
+  hits it from within 5 feet. The distance the attack's own question already asks
+  for is enough, also for an Opportunity Attack; before, the offer came only if
+  the client added a `damageSourceWithinReactionRange` fact that no question
+  mentions. Hellish Rebuke still needs that fact, because an attack's distance
+  doesn't say whether the caster sees the attacker.
 - Breaking: a level gain that takes a Bard, Cleric, Druid or Sorcerer to class
   level 4 or 10 names the cantrip it learns in the new
   `preparedSpellcasting.gainedCantrips`, as creation does. A wrong count, a

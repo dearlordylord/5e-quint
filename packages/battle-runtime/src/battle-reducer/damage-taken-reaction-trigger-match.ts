@@ -15,7 +15,9 @@ export type DamageTakenReactionCandidate = {
 /**
  * Whether a damage-taken Reaction's trigger holds at a window: the reactor took
  * damage above 0 from another creature, and the table reports that creature
- * within the trigger's range (and seen, when the trigger needs sight).
+ * within the trigger's range (and seen, when the trigger needs sight). The
+ * distance of the attack that dealt the damage is such a report, but it says
+ * nothing about the reactor's sight.
  */
 export function damageTakenReactionTriggerMatches(
   candidate: DamageTakenReactionCandidate,
@@ -40,6 +42,14 @@ function damageSourceFactMeetsTrigger(
   candidate: DamageTakenReactionCandidate,
   damageSourceId: CombatantId,
 ): boolean {
+  if (fact.kind === "attackTargetDistance") {
+    return (
+      fact.actorId === damageSourceId &&
+      fact.targetId === candidate.reactorId &&
+      fact.distanceFeet <= candidate.trigger.rangeFeet &&
+      !candidate.trigger.requiresVisibleSource
+    );
+  }
   return (
     fact.kind === "damageSourceWithinReactionRange" &&
     fact.reactorId === candidate.reactorId &&
