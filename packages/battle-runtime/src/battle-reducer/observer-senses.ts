@@ -3,7 +3,8 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
-import type { CombatantConditionsBattle } from "./combatant-conditions.ts";
+import { optionalProperty } from "../optional-property.ts";
+import { activeOngoingFeatureSenseGrants } from "./creature-state-queries.ts";
 import { activeDruidWildShapeForm } from "./druid-wild-shape.ts";
 import {
   gatherObserverSightFacts,
@@ -17,12 +18,12 @@ import {
 
 /**
  * The special senses the battle state itself records for a combatant: a Stat
- * Block's senses, or a character's active Wild Shape form's and Eldritch
- * Invocations'. A runtime session adds the senses its character features and
- * traits grant.
+ * Block's senses, or a character's active Wild Shape form's, Eldritch
+ * Invocations' and active ongoing features'. A runtime session adds the senses
+ * its character features and traits grant.
  */
 export function combatantStateSenses(
-  state: CombatantConditionsBattle,
+  state: BattleState,
   combatant: BattleCreatureState,
 ): readonly BattleObserverSense[] {
   if (combatant.origin.kind === "statBlock") {
@@ -34,6 +35,13 @@ export function combatantStateSenses(
       feature.tag === "normalSightInTheDark"
         ? [{ kind: feature.tag, rangeFeet: feature.rangeFeet }]
         : [],
+    ),
+    ...activeOngoingFeatureSenseGrants(state, combatant).map(
+      ({ sense, rangeFeet, requiresContactWith }) => ({
+        kind: sense,
+        rangeFeet,
+        ...optionalProperty("requiresContactWith", requiresContactWith),
+      }),
     ),
   ];
 }

@@ -1,5 +1,6 @@
 // KERNEL-COVERAGE: runtime-owner CREATION.CHOICE_DISCOVERY_CARDINALITY
 // UNIT-PROFILE-COVERAGE: runtime-owner character-creation.grappler-general-feat character-creation.origin-feat-proficiency-choice character-creation.species-trait-proficiency-choice character-creation.species-origin-feat-choice character-creation.species-origin-feat-proficiency-choice character-creation.species-lineage-choice character-sheet.cleric-divine-intervention-session-invocation
+// UNIT-PROFILE-COVERAGE: runtime-owner character-creation.species-ancestry-benefit-choice
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 import { abilityScore, PositiveInteger } from "@dnd/shared/types";
 import {
@@ -25,6 +26,7 @@ import {
   ELDRITCH_INVOCATIONS_CHOICE_KEY,
   GNOMISH_LINEAGE_CHOICE_KEY,
   ELVEN_LINEAGE_CHOICE_KEY,
+  GIANT_ANCESTRY_CHOICE_KEY,
   FIENDISH_LEGACY_CHOICE_KEY,
   SPECIES_LINEAGE_SPELLCASTING_ABILITY_CHOICE_KEY,
   WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
@@ -528,6 +530,7 @@ const SUPPORTED_ALL_UNIT_CHOICE_KEYS = [
   FIENDISH_LEGACY_CHOICE_KEY,
   SPECIES_LINEAGE_SPELLCASTING_ABILITY_CHOICE_KEY,
   ELDRITCH_INVOCATIONS_CHOICE_KEY,
+  GIANT_ANCESTRY_CHOICE_KEY,
 ] as const satisfies readonly UnitChoiceKey[];
 
 const SUPPORTED_ALL_UNIT_CHOICE_KEY_SET: ReadonlySet<UnitChoiceKey> = new Set(

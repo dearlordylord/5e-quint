@@ -267,6 +267,30 @@ describe("Character Sheet runtime / spend a limited use outside a battle", () =>
     );
   });
 
+  // Stonecunning grants a sense and Giant Ancestry's benefits don't run, so
+  // neither is a feature of the shape above.
+  test.each([
+    {
+      species: "species_dwarf",
+      trait: "species_dwarf_stonecunning",
+      name: "Stonecunning",
+    },
+    {
+      species: "species_goliath",
+      trait: "species_goliath_giant_ancestry",
+      name: "Giant Ancestry",
+    },
+  ])(
+    "$name has uses on the sheet but is spent only in a battle",
+    ({ species, trait, name }) => {
+      const sheet = sheetFor(levelFiveBuild("fighter", species));
+      expect(pool(sheet, trait)).toMatchObject({ count: 3, expended: 0 });
+      expect(failureMessage(spend(sheet, trait))).toBe(
+        `${name} can't be used on the Character Sheet outside a battle.`,
+      );
+    },
+  );
+
   test("Innate Sorcery without uses names the cost that Sorcery Incarnate adds", () => {
     // SRD 5.2.1 classes.md, Sorcery Incarnate (Sorcerer level 7): "you can use
     // it if you spend 2 Sorcery Points". The sheet can't take them yet.

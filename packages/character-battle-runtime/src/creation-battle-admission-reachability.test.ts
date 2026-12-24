@@ -16,6 +16,7 @@ import {
   finalizeCharacterDraft,
   ELVEN_LINEAGE_CHOICE_KEY,
   FIENDISH_LEGACY_CHOICE_KEY,
+  GIANT_ANCESTRY_CHOICE_KEY,
   GNOMISH_LINEAGE_CHOICE_KEY,
   SPECIES_LINEAGE_SPELLCASTING_ABILITY_CHOICE_KEY,
   PHASE1_CLASS_FIGHTER_UNIT_ID,
@@ -133,7 +134,14 @@ const SPECIES_REACHABILITY_OPTIONS = {
     },
   },
   species_halfling: {},
-  species_goliath: {},
+  species_goliath: {
+    preferredOptionIdsBySource: {
+      [testUnitChoiceSourceKey(
+        authoredUnitId("species_goliath_giant_ancestry"),
+        GIANT_ANCESTRY_CHOICE_KEY,
+      )]: [creationChoiceOptionId("stones_endurance")],
+    },
+  },
   species_orc: {},
   species_tiefling: {
     preferredOptionIdsBySource: {

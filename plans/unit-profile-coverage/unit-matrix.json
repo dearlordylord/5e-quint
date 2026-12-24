@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 595,
-      "numerator": 504,
-      "percent": "84.7%"
+      "denominator": 597,
+      "numerator": 506,
+      "percent": "84.8%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 683,
-      "numerator": 591,
-      "percent": "86.5%"
+      "denominator": 685,
+      "numerator": 593,
+      "percent": "86.6%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 592
+      "value": 594
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 319,
-      "numerator": 263,
-      "percent": "82.4%"
+      "denominator": 320,
+      "numerator": 264,
+      "percent": "82.5%"
     },
     "profileClassificationCoverage": {
-      "denominator": 592,
-      "numerator": 592,
+      "denominator": 594,
+      "numerator": 594,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 240,
-      "numerator": 235,
+      "denominator": 241,
+      "numerator": 236,
       "percent": "97.9%"
     },
     "qntProofCoverage": {
-      "denominator": 240,
-      "numerator": 229,
+      "denominator": 241,
+      "numerator": 230,
       "percent": "95.4%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 286,
-      "numerator": 261,
+      "denominator": 287,
+      "numerator": 262,
       "percent": "91.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 286,
-      "numerator": 284,
+      "denominator": 287,
+      "numerator": 285,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 306,
-      "numerator": 259,
-      "percent": "84.6%"
+      "denominator": 307,
+      "numerator": 260,
+      "percent": "84.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 240,
-      "numerator": 235,
+      "denominator": 241,
+      "numerator": 236,
       "percent": "97.9%"
     },
     "runtimeParityCoverage": {
-      "denominator": 240,
-      "numerator": 235,
+      "denominator": 241,
+      "numerator": 236,
       "percent": "97.9%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 276,
+      "denominator": 277,
       "numerator": 214,
-      "percent": "77.5%"
+      "percent": "77.3%"
     },
     "supportedProfileCoverage": {
-      "denominator": 505,
-      "numerator": 319,
-      "percent": "63.2%"
+      "denominator": 507,
+      "numerator": 320,
+      "percent": "63.1%"
     }
   },
   "profiles": [
@@ -10804,18 +10804,69 @@
           "ownerPath": "packages/mcp/src/sculpt-spells-sight-play.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.ongoing-feature-sense-grant",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/observer-sight.ts"
+      ],
+      "sourceBoundary": "Species trait Unit authored with a Bonus Action activation, a Proficiency Bonus use-count resource reset on a Long Rest, a fixed ten-minute ongoing lifecycle, and a grant_sense Tremorsense with a range and a stone-contact requirement. The table reports whether the observer is on or touching stone and whether it shares a surface with the target.",
+      "taskRefs": [
+        "SPECIES-DWARF-STONECUNNING"
+      ],
+      "title": "Unit feature spends a Bonus Action and a Proficiency Bonus use for a ten-minute Tremorsense that works only on stone",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/dwarf-stonecunning-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "character-creation.species-ancestry-benefit-choice",
+      "profileKind": "character-creation",
+      "qntOwners": [],
+      "runtimeOwners": [
+        "packages/character-creation-runtime/src/discovery.ts",
+        "packages/character-creation-runtime/src/finalization.ts",
+        "packages/character-creation-runtime/src/support-gates.ts"
+      ],
+      "sourceBoundary": "Character Creation consumes the selected species' species_ancestry_benefit_choice trait. It discovers one benefit choice hole keyed by the trait's own choice key, admits only the Surface-listed options, and retains the selected benefit as CharacterBuild speciesChoiceFacts. The trait's use-count resource is a CharacterBuild resource; the benefits' effects are not in battle.",
+      "taskRefs": [
+        "SPECIES-GOLIATH-GIANT-ANCESTRY"
+      ],
+      "title": "Character Creation finalizes a species trait's benefit choice as a retained build source fact",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 286,
-        "numerator": 261,
+        "denominator": 287,
+        "numerator": 262,
         "percent": "91.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 286,
-        "numerator": 284,
+        "denominator": 287,
+        "numerator": 285,
         "percent": "99.3%"
       }
     },
@@ -15784,6 +15835,22 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/unit-feature-spell-save-protected-creatures-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.ongoing-feature-sense-grant",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -15793,9 +15860,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 306,
-          "numerator": 259,
-          "percent": "84.6%"
+          "denominator": 307,
+          "numerator": 260,
+          "percent": "84.7%"
         }
       },
       "units": [
@@ -23808,6 +23875,45 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "SHEET.FEATURE_RESOURCES.TRANSITIONS",
+                  "runtime": "character-sheet",
+                  "status": "covered",
+                  "title": "Character Sheet non-slot feature-resource spend, recovery, reset, conversion, and battle bridge transitions"
+                }
+              ],
+              "profileId": "character-sheet.class-feature-use-count-resource",
+              "profileKind": "character-sheet",
+              "qntOwners": [
+                "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt",
+                "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.ongoing-feature-sense-grant",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "species_dwarf_stonecunning"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
                   "runtime": "battle",
                   "status": "covered",
@@ -24597,7 +24703,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 65,
+    "rowCount": 67,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -25553,6 +25659,24 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/species_dwarf_stonecunning.json",
+        "support": {
+          "profileIds": [
+            "character-sheet.class-feature-use-count-resource",
+            "unit-feature.ongoing-feature-sense-grant"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "species_dwarf_stonecunning"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "species_trait",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/species_elf_elven_lineage.json",
         "support": {
           "profileIds": [
@@ -25614,6 +25738,24 @@
           "tag": "supported-profile"
         },
         "unitId": "species_gnome_gnomish_cunning"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "species_trait",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
+        "support": {
+          "profileIds": [
+            "character-creation.species-ancestry-benefit-choice",
+            "character-sheet.class-feature-use-count-resource"
+          ],
+          "tag": "profile-subset-supported"
+        },
+        "unitId": "species_goliath_giant_ancestry"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -31802,6 +31944,30 @@
         "character-sheet.class-feature-use-count-resource"
       ],
       "taskId": "GH1216-LIMITED-USE-OUTSIDE-BATTLE"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Ongoing-feature sense grant Quint facts cover Proficiency Bonus uses, Bonus Action and one-use activation, ten minutes, a Long Rest restoring uses, and Tremorsense locating a creature only within 60 feet, on a shared surface and while touching stone.",
+      "profileIds": [
+        "unit-feature.ongoing-feature-sense-grant"
+      ],
+      "taskId": "SPECIES-DWARF-STONECUNNING"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused character-battle-runtime tests cover a sheet-built Dwarf's Stonecunning uses at levels 1 and 5, the Bonus Action spending one use, and Tremorsense locating a creature behind total cover at 30 feet only while on stone, and not at 65 feet.",
+      "profileIds": [
+        "unit-feature.ongoing-feature-sense-grant"
+      ],
+      "taskId": "SPECIES-DWARF-STONECUNNING"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused Character Creation and character-battle-runtime tests cover the one Giant Ancestry hole with six benefits, the refusal of an unlisted id, the retained speciesChoiceFacts, and the sheet's Proficiency Bonus uses reset on a Long Rest.",
+      "profileIds": [
+        "character-creation.species-ancestry-benefit-choice"
+      ],
+      "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -48547,6 +48713,120 @@
         "status": "installed"
       },
       "claim": {
+        "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
+          "unit-feature.ongoing-feature-sense-grant"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/dwarf-stonecunning-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPECIES-DWARF-STONECUNNING"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "species_trait",
+      "profiles": [
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/character-sheet-runtime/src/limited-use-spend.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Outside a battle it spends one use of a feature or trait that its character uses on itself with a Bonus Action and that only has effects the table tracks or Temporary Hit Points equal to the Proficiency Bonus (ASSUMPTIONS A178). Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS",
+            "GH1216-LIMITED-USE-OUTSIDE-BATTLE"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/limited-use-spend.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/limited-use-outside-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.ongoing-feature-sense-grant",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/observer-sight.ts"
+          ],
+          "sourceBoundary": "Species trait Unit authored with a Bonus Action activation, a Proficiency Bonus use-count resource reset on a Long Rest, a fixed ten-minute ongoing lifecycle, and a grant_sense Tremorsense with a range and a stone-contact requirement. The table reports whether the observer is on or touching stone and whether it shares a surface with the target.",
+          "taskRefs": [
+            "SPECIES-DWARF-STONECUNNING"
+          ],
+          "title": "Unit feature spends a Bonus Action and a Proficiency Bonus use for a ten-minute Tremorsense that works only on stone",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/dwarf-stonecunning-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/species_dwarf_stonecunning.json",
+      "unitId": "species_dwarf_stonecunning"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
         "battleReadinessClosure": {
           "kind": "outside-runtime-presentation-exploration",
           "owner": "sight/illumination projection owner",
@@ -49369,6 +49649,177 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_human_versatile.json",
       "unitId": "species_human_versatile"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "selection-grant-container",
+          "owner": "character-creation-runtime species ancestry benefit owner plus character-sheet use-count resource owner",
+          "reason": "Character Creation owns the benefit selection and the sheet owns its uses; no battle procedure runs a benefit yet."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+            },
+            "mechanic": "Cloud's Jaunt: a Bonus Action teleport of up to 30 feet to an unoccupied space the Goliath can see"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+            },
+            "mechanic": "Fire's Burn: 1d10 extra Fire damage on an attack roll hit that deals damage"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+            },
+            "mechanic": "Frost's Chill: 1d6 extra Cold damage on an attack roll hit that deals damage and the target's Speed reduced by 10 feet until the start of the Goliath's next turn"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+            },
+            "mechanic": "Hill's Tumble: the Prone condition on a Large or smaller creature hit by an attack roll that deals damage"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+            },
+            "mechanic": "Stone's Endurance: a Reaction on taking damage to reduce it by 1d12 plus the Constitution modifier"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+            },
+            "mechanic": "Storm's Thunder: a Reaction on taking damage from a creature within 60 feet to deal it 1d8 Thunder damage"
+          }
+        ],
+        "profileIds": [
+          "character-creation.species-ancestry-benefit-choice",
+          "character-sheet.class-feature-use-count-resource"
+        ],
+        "rawRequirementIds": [],
+        "supportedMechanics": [
+          "Surface authors Giant Ancestry as a species_ancestry_benefit_choice with the six benefits Cloud's Jaunt, Fire's Burn, Frost's Chill, Hill's Tumble, Stone's Endurance and Storm's Thunder, a Proficiency Bonus use-count resource and a Long Rest reset",
+          "Character Creation discovers one benefit choice hole from the selected Giant Ancestry trait Unit, refuses any other option and retains the selection on CharacterBuild.speciesChoiceFacts",
+          "The Character Sheet lists the trait's Proficiency Bonus uses and restores them on a Long Rest"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "species_trait",
+      "profiles": [
+        {
+          "id": "character-creation.species-ancestry-benefit-choice",
+          "profileKind": "character-creation",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/discovery.ts",
+            "packages/character-creation-runtime/src/finalization.ts",
+            "packages/character-creation-runtime/src/support-gates.ts"
+          ],
+          "sourceBoundary": "Character Creation consumes the selected species' species_ancestry_benefit_choice trait. It discovers one benefit choice hole keyed by the trait's own choice key, admits only the Surface-listed options, and retains the selected benefit as CharacterBuild speciesChoiceFacts. The trait's use-count resource is a CharacterBuild resource; the benefits' effects are not in battle.",
+          "taskRefs": [
+            "SPECIES-GOLIATH-GIANT-ANCESTRY"
+          ],
+          "title": "Character Creation finalizes a species trait's benefit choice as a retained build source fact",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/character-sheet-runtime/src/limited-use-spend.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Outside a battle it spends one use of a feature or trait that its character uses on itself with a Bonus Action and that only has effects the table tracks or Temporary Hit Points equal to the Proficiency Bonus (ASSUMPTIONS A178). Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS",
+            "GH1216-LIMITED-USE-OUTSIDE-BATTLE"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/limited-use-spend.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/limited-use-outside-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
+      "unitId": "species_goliath_giant_ancestry"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

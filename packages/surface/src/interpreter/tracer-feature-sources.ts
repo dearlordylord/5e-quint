@@ -17,6 +17,7 @@ import type {
   PassiveMechanics,
   RestTriggeredHeroicInspirationMechanics,
   SleeplessTranceMechanics,
+  SpeciesAncestryBenefitChoiceMechanics,
   SpeciesLineageAbilitySpellAccessMechanics,
   SpeciesLineageChoiceMechanics,
   SpeciesTraitRecord,
@@ -419,6 +420,8 @@ export function traceSpeciesTraitUnit(trait: SpeciesTraitRecord): TraceDraft {
         traceTriggeredReplacementMechanics(m, nodes, edges, ids),
       species_lineage_choice: (m) =>
         traceSpeciesLineageChoiceMechanics(m, nodes, edges, ids),
+      species_ancestry_benefit_choice: (m) =>
+        traceSpeciesAncestryBenefitChoiceMechanics(m, nodes, edges, ids),
       d20_test_natural_one_reroll: (m) =>
         traceD20TestNaturalOneRerollMechanics(m, nodes, ids),
       creature_space_movement_permission: (m) =>
@@ -616,6 +619,34 @@ function traceSpeciesLineageAbilitySpellAccessMechanics(
   );
   edges.push({ from: procId, to: grantId, relation: "grants" });
   return procId;
+}
+
+function traceSpeciesAncestryBenefitChoiceMechanics(
+  mechanics: SpeciesAncestryBenefitChoiceMechanics,
+  nodes: TraceNode[],
+  edges: TraceEdge[],
+  ids: IdGen,
+): TraceNodeId {
+  const choiceId = ids("ancestry");
+  nodes.push({
+    id: choiceId,
+    category: "procedure",
+    atomKind: mechanics.family,
+    label:
+      `${mechanics.family}\n${mechanics.choiceKey}\n${mechanics.timing}\n` +
+      `${mechanics.resource.kind} ${mechanics.resource.cap.kind} per ${mechanics.resetCadence.kind}`,
+  });
+  for (const option of mechanics.options) {
+    const optionId = ids(option.id);
+    nodes.push({
+      id: optionId,
+      category: "procedure",
+      atomKind: "species_ancestry_benefit_option",
+      label: `species_ancestry_benefit_option\n${option.displayName}`,
+    });
+    edges.push({ from: choiceId, to: optionId, relation: "offers" });
+  }
+  return choiceId;
 }
 
 function traceSleeplessTranceMechanics(

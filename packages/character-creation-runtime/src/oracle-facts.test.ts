@@ -564,6 +564,20 @@ describe("Character Creation owner facts", () => {
         spellcastingAbility: "int",
       },
     });
+
+    const goliathFact = characterBuildFact({
+      ...build,
+      speciesChoiceFacts: {
+        giantAncestry: { kind: "giantAncestry", benefitId: "storms_thunder" },
+      },
+    });
+    expect(goliathFact.speciesChoiceFacts).toEqual({
+      giantAncestry: { kind: "giantAncestry", benefitId: "storms_thunder" },
+    });
+    expect(decodeCharacterBuildFact(goliathFact)).toHaveProperty(
+      "_tag",
+      "Success",
+    );
   });
 
   test("projects a build without spellcasting slot pools", () => {
