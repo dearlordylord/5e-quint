@@ -87,15 +87,31 @@ describe("character spell procedure admission result", () => {
       support: { tag: "admitted" },
       invocationCount: 1,
     },
-    {
-      spellId: "identify",
-      className: "wizard",
+    // All but Identify look like a spell that runs: Fireball, Dominate Beast,
+    // Cure Wounds, Longstrider, Cloudkill or Flaming Sphere. None of them is a
+    // malformed one.
+    ...(
+      [
+        ["identify", "wizard"],
+        ["contact_other_plane", "wizard"],
+        ["dominate_person", "wizard"],
+        ["geas", "wizard"],
+        ["suggestion", "wizard"],
+        ["greater_restoration", "cleric"],
+        ["telepathic_bond", "wizard"],
+        ["silence", "cleric"],
+        ["daylight", "cleric"],
+        ["remove_curse", "cleric"],
+      ] as const
+    ).map(([spellId, className]) => ({
+      spellId,
+      className,
       support: {
         tag: "notBattleOwned",
         reason: { kind: "noMatchingBattleProcedure" },
       },
       invocationCount: 0,
-    },
+    })),
   ] as const)(
     "preflight predicts Battle spell availability: $spellId",
     ({ spellId, className, support, invocationCount }) => {

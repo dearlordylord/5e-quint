@@ -2,6 +2,19 @@
 
 ## 0.2.0 — unreleased
 
+- The class spell lists of the Bard, Druid, Sorcerer and Warlock now have their
+  level 4 and 5 spells, the Wizard's its missing level 4 spells and the
+  Ranger's Locate Creature, so creation and level-ups offer them. Conjure
+  Minor Elementals, Conjure Woodland Beings, Arcane Eye and Fabricate join the
+  SRD unit catalog. Still missing, with no record yet: Faithful Hound, Giant
+  Insect, Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret
+  Chest.
+- A character with Contact Other Plane, Daylight, Dimension Door, Dominate
+  Person, Geas, Greater Restoration, Remove Curse, Silence, Suggestion or
+  Telepathic Bond prepared can enter battle. None of these spells has a battle
+  procedure, so none is offered there; until now each was taken for an
+  unsupported form of a spell that has one, and stopped the battle from
+  starting.
 - Breaking: Wall of Fire runs in battle, through `persistentAreaSaveDamage`. Its
   cast takes the table's straight or ringed wall
   (`anchoredPointOriginWallArea`). A creature in the wall as it appears makes a
@@ -287,6 +300,12 @@
 - A Stat Block attack that knocks its target Prone on a hit (the Dire Wolf's
   Bite) now also does so as an Opportunity Attack or a readied attack.
 
+- A Fighter's Second Wind uses spent in a battle now stay spent afterwards.
+  Settling a battle, and `end_battle`, report them in `resourceExpenditures`, a
+  Fighter's sheet resources and `list_characters` show them, and the next battle
+  starts with the uses that are left. A Short Rest gives back one use and a Long
+  Rest all of them. Saved characters need no change: one saved before has all its
+  uses. Indomitable uses are still lost after a battle.
 - Breaking: a creature saves against Web at most once per turn. One that saved at
   the start of its turn is no longer offered a save for entering the webs later
   that turn, or the other way round. Sleet Storm already worked this way. A Web

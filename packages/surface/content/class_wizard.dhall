@@ -157,11 +157,25 @@
       , "tongues"
       , "vampiric_touch"
       , "water_breathing"
+      , "arcane_eye"
+      , "banishment"
+      , "black_tentacles"
+      , "blight"
+      , "charm_monster"
       , "confusion"
+      , "conjure_minor_elementals"
       , "control_water"
       , "dimension_door"
+      , "divination"
+      , "fabricate"
+      , "fire_shield"
+      , "greater_invisibility"
       , "ice_storm"
+      , "locate_creature"
       , "phantasmal_killer"
+      , "polymorph"
+      , "stone_shape"
+      , "stoneskin"
       , "vitriolic_sphere"
       , "wall_of_fire"
       , "animate_objects"
@@ -294,11 +308,25 @@
       , { spellId = "tongues", spellLevel = 3 }
       , { spellId = "vampiric_touch", spellLevel = 3 }
       , { spellId = "water_breathing", spellLevel = 3 }
+      , { spellId = "arcane_eye", spellLevel = 4 }
+      , { spellId = "banishment", spellLevel = 4 }
+      , { spellId = "black_tentacles", spellLevel = 4 }
+      , { spellId = "blight", spellLevel = 4 }
+      , { spellId = "charm_monster", spellLevel = 4 }
       , { spellId = "confusion", spellLevel = 4 }
+      , { spellId = "conjure_minor_elementals", spellLevel = 4 }
       , { spellId = "control_water", spellLevel = 4 }
       , { spellId = "dimension_door", spellLevel = 4 }
+      , { spellId = "divination", spellLevel = 4 }
+      , { spellId = "fabricate", spellLevel = 4 }
+      , { spellId = "fire_shield", spellLevel = 4 }
+      , { spellId = "greater_invisibility", spellLevel = 4 }
       , { spellId = "ice_storm", spellLevel = 4 }
+      , { spellId = "locate_creature", spellLevel = 4 }
       , { spellId = "phantasmal_killer", spellLevel = 4 }
+      , { spellId = "polymorph", spellLevel = 4 }
+      , { spellId = "stone_shape", spellLevel = 4 }
+      , { spellId = "stoneskin", spellLevel = 4 }
       , { spellId = "vitriolic_sphere", spellLevel = 4 }
       , { spellId = "wall_of_fire", spellLevel = 4 }
       , { spellId = "animate_objects", spellLevel = 5 }

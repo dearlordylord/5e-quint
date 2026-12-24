@@ -9,6 +9,7 @@ import type {
 import {
   ongoingAreaSpellDurationTicks,
   ongoingAreaSpellFacts,
+  ongoingSpellAsksForSave,
 } from "../ongoing-concentration-area-spell.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-flaming-sphere-hazard-ram
 import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
@@ -666,6 +667,8 @@ function isRamMovablePersistentAreaRepresentation(
   ) {
     return false;
   }
+  // Daylight sheds light from a Sphere too, but nobody saves against it.
+  if (!ongoingSpellAsksForSave(mechanics)) return false;
   // Keep the gate stable when one of the required lifecycle triggers is
   // malformed: Flaming Sphere's authored ignition/light witnesses still
   // identify this sibling while the projection reports the exact bad branch.

@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 583,
-      "numerator": 480,
-      "percent": "82.3%"
+      "denominator": 592,
+      "numerator": 494,
+      "percent": "83.4%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 671,
-      "numerator": 567,
-      "percent": "84.5%"
+      "denominator": 680,
+      "numerator": 581,
+      "percent": "85.4%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,62 +135,62 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 568
+      "value": 582
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 303,
+      "denominator": 317,
       "numerator": 262,
-      "percent": "86.5%"
+      "percent": "82.6%"
     },
     "profileClassificationCoverage": {
-      "denominator": 568,
-      "numerator": 568,
+      "denominator": 582,
+      "numerator": 582,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 232,
-      "numerator": 227,
-      "percent": "97.8%"
+      "denominator": 235,
+      "numerator": 230,
+      "percent": "97.9%"
     },
     "qntProofCoverage": {
-      "denominator": 232,
-      "numerator": 221,
+      "denominator": 235,
+      "numerator": 224,
       "percent": "95.3%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 278,
-      "numerator": 253,
-      "percent": "91%"
+      "denominator": 281,
+      "numerator": 256,
+      "percent": "91.1%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 278,
-      "numerator": 276,
+      "denominator": 281,
+      "numerator": 279,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 289,
-      "numerator": 242,
-      "percent": "83.7%"
+      "denominator": 303,
+      "numerator": 256,
+      "percent": "84.5%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 232,
-      "numerator": 227,
-      "percent": "97.8%"
+      "denominator": 235,
+      "numerator": 230,
+      "percent": "97.9%"
     },
     "runtimeParityCoverage": {
-      "denominator": 232,
-      "numerator": 227,
-      "percent": "97.8%"
+      "denominator": 235,
+      "numerator": 230,
+      "percent": "97.9%"
     },
     "selectedIdentityReplayCoverage": {
-      "denominator": 260,
+      "denominator": 274,
       "numerator": 213,
-      "percent": "81.9%"
+      "percent": "77.7%"
     },
     "supportedProfileCoverage": {
-      "denominator": 481,
-      "numerator": 303,
-      "percent": "63%"
+      "denominator": 495,
+      "numerator": 317,
+      "percent": "64%"
     }
   },
   "profiles": [
@@ -3238,6 +3238,7 @@
       "runtimeOwners": [
         "packages/battle-runtime/src/battle-state-execution.ts",
         "packages/battle-runtime/src/battle-reducer/creature-size-change-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/creature-size-change-application.ts",
         "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
         "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
         "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.ts",
@@ -6487,7 +6488,8 @@
         "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
         "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
         "packages/shared-algebras/src/action-economy-algebra.ts",
-        "packages/shared-algebras/src/speed-algebra.ts"
+        "packages/shared-algebras/src/speed-algebra.ts",
+        "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
       ],
       "sourceBoundary": "The runtime consumes Haste's typed Surface direct target-effect shape rather than authored spell identity: Magic Action and level-3-or-higher Spell Slot spend, caster-owned Concentration up to 1 minute, one visible willing creature target, doubled Speed ratio, +2 Armor Class, Dexterity Saving Throw Advantage, one target-turn spell-effect action resource restricted to Attack with one attack only, Dash, Disengage, Hide, or Utilize, and the spell-end target state. The profile carries the spell-end state as a source-owned active effect while Haste is active, then Concentration or duration cleanup promotes source-owned Incapacitated plus Speed 0 until the end of the target's next turn. Promoted Incapacitated uses the shared Concentration teardown path to end any target-owned Concentration. Incapacitated is not treated as a Speed shortcut; the Speed 0 effect has its own source-owned lifetime, and cleanup preserves unrelated Incapacitated sources. Automatic target choice and spatial visibility derivation remain caller/table facts.",
       "taskRefs": [
@@ -8799,14 +8801,17 @@
       "id": "magic-item.held-last-charge-destruction",
       "profileKind": "resource",
       "qntOwners": [
-        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+        "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
       ],
       "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts"
+        "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+        "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
       ],
-      "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty.",
+      "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
       "taskRefs": [
-        "WAVE53-HELD-LAST-CHARGE-DESTRUCTION"
+        "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
+        "GH648-SPELLCASTING-WANDS"
       ],
       "title": "Held magic item makes a destruction roll when its last charge is spent",
       "verificationOwners": [
@@ -8817,6 +8822,46 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.held-charge-spellcasting",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/held-item-spell-access.ts",
+        "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
+      ],
+      "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+      "taskRefs": [
+        "GH648-SPELLCASTING-WANDS",
+        "GH648-FEAR-WAND-HEALING-STAFF"
+      ],
+      "title": "Held magic item casts a spell for its charges",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
         }
       ]
     },
@@ -8972,9 +9017,10 @@
         "packages/battle-runtime/src/battle-reducer/held-potion.ts",
         "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
       ],
-      "sourceBoundary": "The Common Potion of Healing is a nonattuned owned consumable. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
+      "sourceBoundary": "The common, greater, superior and supreme Potions of Healing are nonattuned owned consumables, each with its own dice and bonus. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
       "taskRefs": [
-        "GH599-OWNED-HEALING-POTION"
+        "GH599-OWNED-HEALING-POTION",
+        "GH648-HEALING-AND-POISON-POTIONS"
       ],
       "title": "Owned held healing potion is drunk or administered with a Bonus Action",
       "verificationOwners": [
@@ -8985,6 +9031,123 @@
         {
           "kind": "qnt-proof",
           "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.owned-consumable-effects",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
+        "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+        "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
+        "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+        "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+        "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+      ],
+      "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+      "taskRefs": [
+        "GH648-LASTING-POTIONS",
+        "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+        "GH648-SIZE-AND-SPEED-POTIONS"
+      ],
+      "title": "Owned held potion gives whoever swallows it effects that last",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.owned-consumable-restoration",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+      ],
+      "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle ends the conditions its record names, with the effects that gave them, and every Exhaustion level if the record removes those, and Character Sheet settlement keeps both. Magical contagions, and the most Hit Points from each Hit Point Die spent in the 24 hours after a Potion of Vitality, are left to the table.",
+      "taskRefs": [
+        "GH648-HEALING-AND-POISON-POTIONS"
+      ],
+      "title": "Owned held potion ends conditions and Exhaustion on whoever swallows it",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "magic-item.owned-consumable-poison",
+      "profileKind": "resource",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core.qnt",
+        "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core-examples.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+        "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+        "packages/battle-runtime/src/battle-reducer/held-potion-poison.ts"
+      ],
+      "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. The table supplies the damage roll, then the save of a creature that is still alive. Damage comes in full whatever the save; the Poisoned condition lasts for the time the record gives. No Reaction to this damage is offered, and what the potion seems to be before it is swallowed is left to the table.",
+      "taskRefs": [
+        "GH648-HEALING-AND-POISON-POTIONS"
+      ],
+      "title": "Owned held poison damages and may Poison whoever swallows it",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
         }
       ]
     },
@@ -10001,42 +10164,6 @@
       ]
     },
     {
-      "id": "magic-item.owned-consumable-effects",
-      "profileKind": "persistent-effect",
-      "qntOwners": [
-        "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
-      ],
-      "runtimeOwners": [
-        "packages/battle-runtime/src/battle-reducer/held-potion.ts",
-        "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
-        "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
-        "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-        "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
-      ],
-      "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
-      "taskRefs": [
-        "GH648-LASTING-POTIONS",
-        "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
-      ],
-      "title": "Owned held potion gives whoever swallows it effects that last",
-      "verificationOwners": [
-        {
-          "kind": "qnt-proof",
-          "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
-        },
-        {
-          "kind": "runtime-test",
-          "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
-        },
-        {
-          "kind": "runtime-test",
-          "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
-        }
-      ]
-    },
-    {
       "id": "magic-item.worn-armor-class-bonus",
       "profileKind": "persistent-effect",
       "qntOwners": [
@@ -10478,13 +10605,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 278,
-        "numerator": 253,
-        "percent": "91%"
+        "denominator": 281,
+        "numerator": 256,
+        "percent": "91.1%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 278,
-        "numerator": 276,
+        "denominator": 281,
+        "numerator": 279,
         "percent": "99.3%"
       }
     },
@@ -14464,13 +14591,31 @@
             "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
             "runtime": "battle",
             "status": "covered",
-            "title": "Last held charge asks for a destruction roll before atomic settlement"
+            "title": "Last held charge asks for a destruction roll, before an activation settles or after a spell"
           }
         ],
         "profileId": "magic-item.held-last-charge-destruction",
         "profileKind": "resource",
         "qntOwners": [
-          "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt"
+          "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+          "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.HELD_CHARGE_SPELLCASTING",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Held item casts its own spell for charges"
+          }
+        ],
+        "profileId": "magic-item.held-charge-spellcasting",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
         ]
       },
       {
@@ -14560,7 +14705,7 @@
             "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
             "runtime": "battle",
             "status": "covered",
-            "title": "Owned common healing potion consumption and Hit Point recovery"
+            "title": "Owned healing potion consumption and Hit Point recovery"
           }
         ],
         "profileId": "magic-item.owned-consumable-healing",
@@ -14568,6 +14713,60 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
           "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+          }
+        ],
+        "profileId": "magic-item.owned-consumable-effects",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Owned potions that end conditions and Exhaustion"
+          }
+        ],
+        "profileId": "magic-item.owned-consumable-restoration",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_POISON",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Owned poison that is swallowed: its damage, and a Constitution save against the Poisoned condition"
+          }
+        ],
+        "profileId": "magic-item.owned-consumable-poison",
+        "profileKind": "resource",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core-examples.qnt",
+          "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core.qnt",
           "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
         ]
       },
@@ -15091,24 +15290,6 @@
         "joinStatus": "covered",
         "obligations": [
           {
-            "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
-            "runtime": "battle",
-            "status": "covered",
-            "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
-          }
-        ],
-        "profileId": "magic-item.owned-consumable-effects",
-        "profileKind": "persistent-effect",
-        "qntOwners": [
-          "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
-          "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
-          "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
-        ]
-      },
-      {
-        "joinStatus": "covered",
-        "obligations": [
-          {
             "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
             "runtime": "battle",
             "status": "covered",
@@ -15321,9 +15502,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 289,
-          "numerator": 242,
-          "percent": "83.7%"
+          "denominator": 303,
+          "numerator": 256,
+          "percent": "84.5%"
         }
       },
       "units": [
@@ -19291,6 +19472,30 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions that end conditions and Exhaustion"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-restoration",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_elixir_of_health"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
@@ -19398,7 +19603,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -19422,7 +19627,31 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_diminution"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -19446,7 +19675,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -19470,7 +19699,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -19494,7 +19723,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -19518,7 +19747,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -19542,7 +19771,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -19566,7 +19795,103 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_growth"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned healing potion consumption and Hit Point recovery"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-healing",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_healing_greater"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned healing potion consumption and Hit Point recovery"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-healing",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_healing_superior"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned healing potion consumption and Hit Point recovery"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-healing",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_healing_supreme"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -19590,7 +19915,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -19614,7 +19939,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -19635,10 +19960,34 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_POISON",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned poison that is swallowed: its damage, and a Constitution save against the Poisoned condition"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-poison",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_poison"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed and a higher Strength"
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
                 }
               ],
               "profileId": "magic-item.owned-consumable-effects",
@@ -19651,6 +20000,54 @@
             }
           ],
           "unitId": "magic_item_potion_of_resistance"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_EFFECTS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions whose effects last: Resistance, Temporary Hit Points, the effect of a spell, the Invisible condition, a Climb or Fly Speed, a higher Strength, a change of size and Haste without its lethargy"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-effects",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_speed"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_RESTORATION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Owned potions that end conditions and Exhaustion"
+                }
+              ],
+              "profileId": "magic-item.owned-consumable-restoration",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_potion_of_vitality"
         },
         {
           "joinStatus": "covered",
@@ -19763,6 +20160,46 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.ITEM.HELD_CHARGE_SPELLCASTING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Held item casts its own spell for charges"
+                }
+              ],
+              "profileId": "magic-item.held-charge-spellcasting",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Last held charge asks for a destruction roll, before an activation settles or after a spell"
+                }
+              ],
+              "profileId": "magic-item.held-last-charge-destruction",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_staff_of_healing"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "BATTLE.ITEM.WORN_ITEM_BENEFITS",
                   "runtime": "battle",
                   "status": "covered",
@@ -19793,6 +20230,166 @@
             }
           ],
           "unitId": "magic_item_stone_of_good_luck_luckstone"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_CHARGE_SPELLCASTING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Held item casts its own spell for charges"
+                }
+              ],
+              "profileId": "magic-item.held-charge-spellcasting",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Last held charge asks for a destruction roll, before an activation settles or after a spell"
+                }
+              ],
+              "profileId": "magic-item.held-last-charge-destruction",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_wand_of_fear"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_CHARGE_SPELLCASTING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Held item casts its own spell for charges"
+                }
+              ],
+              "profileId": "magic-item.held-charge-spellcasting",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Last held charge asks for a destruction roll, before an activation settles or after a spell"
+                }
+              ],
+              "profileId": "magic-item.held-last-charge-destruction",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_wand_of_fireballs"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_CHARGE_SPELLCASTING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Held item casts its own spell for charges"
+                }
+              ],
+              "profileId": "magic-item.held-charge-spellcasting",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Last held charge asks for a destruction roll, before an activation settles or after a spell"
+                }
+              ],
+              "profileId": "magic-item.held-last-charge-destruction",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_wand_of_lightning_bolts"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_CHARGE_SPELLCASTING",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Held item casts its own spell for charges"
+                }
+              ],
+              "profileId": "magic-item.held-charge-spellcasting",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.ITEM.HELD_LAST_CHARGE_DESTRUCTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Last held charge asks for a destruction roll, before an activation settles or after a spell"
+                }
+              ],
+              "profileId": "magic-item.held-last-charge-destruction",
+              "profileKind": "resource",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+                "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "magic_item_wand_of_magic_missiles"
         },
         {
           "joinStatus": "covered",
@@ -21085,7 +21682,7 @@
                   "obligationId": "BATTLE.ITEM.OWNED_CONSUMABLE_HEALING",
                   "runtime": "battle",
                   "status": "covered",
-                  "title": "Owned common healing potion consumption and Hit Point recovery"
+                  "title": "Owned healing potion consumption and Hit Point recovery"
                 }
               ],
               "profileId": "magic-item.owned-consumable-healing",
@@ -23471,7 +24068,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 50,
+    "rowCount": 64,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -23754,6 +24351,23 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_elixir_of_health.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-restoration"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_elixir_of_health"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_gauntlets_of_ogre_power.json",
         "support": {
           "profileIds": [
@@ -23814,6 +24428,23 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_potion_of_climbing"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_diminution.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_diminution"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -23925,6 +24556,74 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_growth.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_growth"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_greater.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-healing"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_healing_greater"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_superior.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-healing"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_healing_superior"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_supreme.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-healing"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_healing_supreme"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_potion_of_heroism.json",
         "support": {
           "profileIds": [
@@ -23976,6 +24675,23 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_poison.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-poison"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_poison"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_potion_of_resistance.json",
         "support": {
           "profileIds": [
@@ -23984,6 +24700,40 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_potion_of_resistance"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_speed.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-effects"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_speed"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_potion_of_vitality.json",
+        "support": {
+          "profileIds": [
+            "magic-item.owned-consumable-restoration"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_potion_of_vitality"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -24028,6 +24778,24 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/magic_item_staff_of_healing.json",
+        "support": {
+          "profileIds": [
+            "magic-item.held-charge-spellcasting",
+            "magic-item.held-last-charge-destruction"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_staff_of_healing"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/magic_item_stone_of_good_luck_luckstone.json",
         "support": {
           "profileIds": [
@@ -24037,6 +24805,78 @@
           "tag": "supported-profile"
         },
         "unitId": "magic_item_stone_of_good_luck_luckstone"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_wand_of_fear.json",
+        "support": {
+          "profileIds": [
+            "magic-item.held-charge-spellcasting",
+            "magic-item.held-last-charge-destruction"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_wand_of_fear"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_wand_of_fireballs.json",
+        "support": {
+          "profileIds": [
+            "magic-item.held-charge-spellcasting",
+            "magic-item.held-last-charge-destruction"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_wand_of_fireballs"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_wand_of_lightning_bolts.json",
+        "support": {
+          "profileIds": [
+            "magic-item.held-charge-spellcasting",
+            "magic-item.held-last-charge-destruction"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_wand_of_lightning_bolts"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "magic_item",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/magic_item_wand_of_magic_missiles.json",
+        "support": {
+          "profileIds": [
+            "magic-item.held-charge-spellcasting",
+            "magic-item.held-last-charge-destruction"
+          ],
+          "tag": "supported-profile"
+        },
+        "unitId": "magic_item_wand_of_magic_missiles"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -30231,6 +31071,75 @@
         "spell.invocation-restraining-area-save-damage"
       ],
       "taskId": "SPELLS-L4-BLACK-TENTACLES"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Owned potion examples cover the dice and bonus of the four healing potions, the conditions and Exhaustion that the Elixir of Health and the Potion of Vitality end and what they leave, and a poison's damage on either save, its hour of Poisoned, Resistance and Immunity, a creature it kills, one at 0 Hit Points, and refused rolls.",
+      "profileIds": [
+        "magic-item.owned-consumable-healing",
+        "magic-item.owned-consumable-restoration",
+        "magic-item.owned-consumable-poison"
+      ],
+      "taskId": "GH648-HEALING-AND-POISON-POTIONS"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover each published record from a character's owned copy through Battle to the Character Sheet, and in Battle: every condition, an effect behind a condition, Exhaustion and Speed, both saves, the hour, wrong answers, Dwarven Resilience, the Periapt, a die that lowers damage, Concentration, Relentless Endurance, dropping to 0 Hit Points and dying, a charm that ends when its creator's side deals damage, a creature that poisons itself, and a raging giver.",
+      "profileIds": [
+        "magic-item.owned-consumable-healing",
+        "magic-item.owned-consumable-restoration",
+        "magic-item.owned-consumable-poison"
+      ],
+      "taskId": "GH648-HEALING-AND-POISON-POTIONS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Owned potion effect examples cover a size change that applies over an earlier one, which applies again if it outlasts the later one, every hour a 1d4 can show and rolls it can't, and the effect of Haste: Speed, Armor Class, Dexterity saves and one additional action, alone and with a casting of Haste, with nothing left when it ends.",
+      "profileIds": [
+        "magic-item.owned-consumable-effects"
+      ],
+      "taskId": "GH648-SIZE-AND-SPEED-POTIONS"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover each published record from a character's owned copy through drinking and administering, and in Battle: size, Strength checks and saves and attack damage before, during and after; a casting of Reduce that a Potion of Growth replaces, with its Concentration; the duration roll and wrong answers to it; Speed, Armor Class, Dexterity saves and the additional action on the drinker's and on the recipient's turn; no lethargy; and a casting of Haste on the same creature.",
+      "profileIds": [
+        "magic-item.owned-consumable-effects"
+      ],
+      "taskId": "GH648-SIZE-AND-SPEED-POTIONS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Held item spellcasting examples cover each level a wand casts at and its charges, balances that pay for only some of them, an item out of hand or unattuned, a casting nobody perceives, and the last charge's roll with every face of the d20.",
+      "profileIds": [
+        "magic-item.held-charge-spellcasting"
+      ],
+      "taskId": "GH648-SPELLCASTING-WANDS"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover each published wand from a character's owned copy: every level its charges cover, damage that grows with them, the wand's own save DC beside the caster's, unspent Spell Slots, a Readied casting, a wand without its Attunement, Shield but no Counterspell, the last charge's roll with both results, save and restore, and the charges, destruction and ended Attunement on the Character Sheet.",
+      "profileIds": [
+        "magic-item.held-charge-spellcasting",
+        "magic-item.held-last-charge-destruction"
+      ],
+      "taskId": "GH648-SPELLCASTING-WANDS"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Held item spellcasting examples cover the Cone, options and save DC an item prints beside the spell's own, the best of a holder's spellcasting ability modifiers and +0 without one, and each casting of the Wand of Fear and the Staff of Healing.",
+      "profileIds": [
+        "magic-item.held-charge-spellcasting"
+      ],
+      "taskId": "GH648-FEAR-WAND-HEALING-STAFF"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Runtime witnesses cover the Wand of Fear and the Staff of Healing from a character's owned copy: each spell and its charges, the wand's 60-foot Cone beside the holder's own 30-foot Fear, its save DC on the repeated save, Command limited to flee and grovel, healing with the holder's best spellcasting ability, no Spell Slot bonus from Disciple of Life or Blessed Healer, Lesser Restoration as a Bonus Action, and both items without their Attunement.",
+      "profileIds": [
+        "magic-item.held-charge-spellcasting"
+      ],
+      "taskId": "GH648-FEAR-WAND-HEALING-STAFF"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -53542,6 +54451,7 @@
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-state-execution.ts",
             "packages/battle-runtime/src/battle-reducer/creature-size-change-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/creature-size-change-application.ts",
             "packages/battle-runtime/src/battle-reducer/druid-wild-shape.ts",
             "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
             "packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/creature-size-change.ts",
@@ -55638,7 +56548,8 @@
             "packages/battle-runtime/src/battle-reducer/turn-boundary-lifecycle.ts",
             "packages/battle-runtime/src/battle-reducer/battle-codecs.ts",
             "packages/shared-algebras/src/action-economy-algebra.ts",
-            "packages/shared-algebras/src/speed-algebra.ts"
+            "packages/shared-algebras/src/speed-algebra.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
           "sourceBoundary": "The runtime consumes Haste's typed Surface direct target-effect shape rather than authored spell identity: Magic Action and level-3-or-higher Spell Slot spend, caster-owned Concentration up to 1 minute, one visible willing creature target, doubled Speed ratio, +2 Armor Class, Dexterity Saving Throw Advantage, one target-turn spell-effect action resource restricted to Attack with one attack only, Dash, Disengage, Hide, or Utilize, and the spell-end target state. The profile carries the spell-end state as a source-owned active effect while Haste is active, then Concentration or duration cleanup promotes source-owned Incapacitated plus Speed 0 until the end of the target's next turn. Promoted Incapacitated uses the shared Concentration teardown path to end any target-owned Concentration. Incapacitated is not treated as a Speed shortcut; the Speed 0 effect has its own source-owned lifetime, and cleanup preserves unrelated Incapacitated sources. Automatic target choice and spatial visibility derivation remain caller/table facts.",
           "taskRefs": [
@@ -66161,9 +67072,10 @@
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
           ],
-          "sourceBoundary": "The Common Potion of Healing is a nonattuned owned consumable. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
+          "sourceBoundary": "The common, greater, superior and supreme Potions of Healing are nonattuned owned consumables, each with its own dice and bonus. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
           "taskRefs": [
-            "GH599-OWNED-HEALING-POTION"
+            "GH599-OWNED-HEALING-POTION",
+            "GH648-HEALING-AND-POISON-POTIONS"
           ],
           "title": "Owned held healing potion is drunk or administered with a Bonus Action",
           "verificationOwners": [
@@ -66174,6 +67086,14 @@
             {
               "kind": "qnt-proof",
               "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
             }
           ]
         }
@@ -67413,15 +68333,19 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
-            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -67436,6 +68360,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
             }
           ]
         }
@@ -67473,15 +68401,19 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
-            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -67496,6 +68428,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
             }
           ]
         }
@@ -67533,15 +68469,19 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
-            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -67556,6 +68496,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
             }
           ]
         }
@@ -67593,15 +68537,19 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
-            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -67616,6 +68564,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
             }
           ]
         }
@@ -67653,15 +68605,19 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
-            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -67676,6 +68632,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
             }
           ]
         }
@@ -67713,15 +68673,19 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
-            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -67736,6 +68700,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
             }
           ]
         }
@@ -67773,15 +68741,19 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
-            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -67796,6 +68768,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
             }
           ]
         }
@@ -67833,15 +68809,19 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
-            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -67856,6 +68836,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
             }
           ]
         }
@@ -67893,15 +68877,19 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
-            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -67916,6 +68904,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
             }
           ]
         }
@@ -67953,15 +68945,19 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
-            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -67976,6 +68972,10 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
             }
           ]
         }
@@ -68013,15 +69013,19 @@
           ],
           "runtimeOwners": [
             "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
             "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
             "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
             "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
-            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts"
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
           ],
-          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, or a Strength score that raises a lower one, each for the time the record gives. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
           "taskRefs": [
             "GH648-LASTING-POTIONS",
-            "GH648-MOVEMENT-AND-STRENGTH-POTIONS"
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
           ],
           "title": "Owned held potion gives whoever swallows it effects that last",
           "verificationOwners": [
@@ -68036,12 +69040,1048 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
             }
           ]
         }
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_storm.json",
       "unitId": "magic_item_potion_of_giant_strength_storm"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-healing"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion restores 4d4 + 4 Hit Points to its recipient."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-healing",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "The common, greater, superior and supreme Potions of Healing are nonattuned owned consumables, each with its own dice and bonus. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
+          "taskRefs": [
+            "GH599-OWNED-HEALING-POTION",
+            "GH648-HEALING-AND-POISON-POTIONS"
+          ],
+          "title": "Owned held healing potion is drunk or administered with a Bonus Action",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/healing-potion-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_greater.json",
+      "unitId": "magic_item_potion_of_healing_greater"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-healing"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion restores 8d4 + 8 Hit Points to its recipient."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-healing",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "The common, greater, superior and supreme Potions of Healing are nonattuned owned consumables, each with its own dice and bonus. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
+          "taskRefs": [
+            "GH599-OWNED-HEALING-POTION",
+            "GH648-HEALING-AND-POISON-POTIONS"
+          ],
+          "title": "Owned held healing potion is drunk or administered with a Bonus Action",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/healing-potion-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_superior.json",
+      "unitId": "magic_item_potion_of_healing_superior"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-healing"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion restores 10d4 + 20 Hit Points to its recipient."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-healing",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "The common, greater, superior and supreme Potions of Healing are nonattuned owned consumables, each with its own dice and bonus. A Battle-selected intact vial funds one Bonus Action healing instance for the actor or another creature within 5 feet. The table supplies swallowing and other-recipient distance. A validated authored healing roll consumes only the selected vial and updates the recipient through the canonical Hit Point recovery transition. Character Sheet settlement removes that Battle-consumed copy.",
+          "taskRefs": [
+            "GH599-OWNED-HEALING-POTION",
+            "GH648-HEALING-AND-POISON-POTIONS"
+          ],
+          "title": "Owned held healing potion is drunk or administered with a Bonus Action",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/healing-potion-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-healing-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_supreme.json",
+      "unitId": "magic_item_potion_of_healing_supreme"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-restoration"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion ends the Blinded, Deafened, Paralyzed and Poisoned conditions on its recipient. The table cures magical contagions."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-restoration",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle ends the conditions its record names, with the effects that gave them, and every Exhaustion level if the record removes those, and Character Sheet settlement keeps both. Magical contagions, and the most Hit Points from each Hit Point Die spent in the 24 hours after a Potion of Vitality, are left to the table.",
+          "taskRefs": [
+            "GH648-HEALING-AND-POISON-POTIONS"
+          ],
+          "title": "Owned held potion ends conditions and Exhaustion on whoever swallows it",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_elixir_of_health.json",
+      "unitId": "magic_item_elixir_of_health"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-restoration"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion removes every Exhaustion level from its recipient and ends the Poisoned condition on it. For the next 24 hours the table enters the highest number for each Hit Point Die the recipient spends."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-restoration",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle ends the conditions its record names, with the effects that gave them, and every Exhaustion level if the record removes those, and Character Sheet settlement keeps both. Magical contagions, and the most Hit Points from each Hit Point Die spent in the 24 hours after a Potion of Vitality, are left to the table.",
+          "taskRefs": [
+            "GH648-HEALING-AND-POISON-POTIONS"
+          ],
+          "title": "Owned held potion ends conditions and Exhaustion on whoever swallows it",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-restoration-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_vitality.json",
+      "unitId": "magic_item_potion_of_vitality"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-poison"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion deals 4d6 Poison damage to its recipient, who has the Poisoned condition for 1 hour unless it succeeds on a DC 13 Constitution saving throw. The table decides what the potion seems to be."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-poison",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-poison.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. The table supplies the damage roll, then the save of a creature that is still alive. Damage comes in full whatever the save; the Poisoned condition lasts for the time the record gives. No Reaction to this damage is offered, and what the potion seems to be before it is swallowed is left to the table.",
+          "taskRefs": [
+            "GH648-HEALING-AND-POISON-POTIONS"
+          ],
+          "title": "Owned held poison damages and may Poison whoever swallows it",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-poison-potion-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-instant-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-restoration-and-poison.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_poison.json",
+      "unitId": "magic_item_potion_of_poison"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion enlarges its recipient one size for 10 minutes as the Enlarge/Reduce spell does, without Concentration. A size change already on the creature ends."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_growth.json",
+      "unitId": "magic_item_potion_of_growth"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion reduces its recipient one size for the 1d4 hours the table rolls, as the Enlarge/Reduce spell does, without Concentration. A size change already on the creature ends."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_diminution.json",
+      "unitId": "magic_item_potion_of_diminution"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.owned-consumable-effects"
+        ],
+        "supportedMechanics": [
+          "Drunk or administered with a Bonus Action and used up, the potion gives its recipient the effects of the Haste spell for 1 minute without Concentration, and without the lethargy after them. They don't add up with a casting of Haste."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.owned-consumable-effects",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/owned-potion-use-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-potion.ts",
+            "packages/battle-runtime/src/battle-reducer/held-potion-timed-effects.ts",
+            "packages/battle-runtime/src/procedure-admission/held-consumable.ts",
+            "packages/battle-runtime/src/procedure-admission/spell-effect-without-casting.ts",
+            "packages/battle-runtime/src/battle-reducer/active-ability-score-floor.ts",
+            "packages/battle-runtime/src/battle-reducer/character-attack-ability-scores.ts",
+            "packages/battle-runtime/src/battle-reducer/ability-check-roll-mode-collector.ts",
+            "packages/battle-runtime/src/battle-reducer/composite-target-buff-effects.ts"
+          ],
+          "sourceBoundary": "A published potion that asks for no Attunement is an owned consumable in the holder's hand. Battle takes its Resistance, Temporary Hit Points, the roll dice of a named spell's effect, the Invisible condition, a Climb or Fly Speed equal to the creature's Speed, Advantage on Athletics checks to climb, a Strength score that raises a lower one, the size change of a named mode of Enlarge/Reduce, or the effects of Haste without its aftermath, each for the time the record gives, which the table rolls if the record says so. The damage type of a Potion of Resistance is recorded on the owned copy. Battle keeps the larger of two amounts of Temporary Hit Points. A raised Strength leaves the attack and damage bonuses printed in a Stat Block as they are. The table says when a check is made to climb and whether a creature whose flight ends falls. Like the spell, a size change leaves the damage of a Stat Block's attacks as it is. The Potion Miscibility table, Temporary Hit Points left when a potion's hour is over, and suppression by Antimagic Field are not modelled.",
+          "taskRefs": [
+            "GH648-LASTING-POTIONS",
+            "GH648-MOVEMENT-AND-STRENGTH-POTIONS",
+            "GH648-SIZE-AND-SPEED-POTIONS"
+          ],
+          "title": "Owned held potion gives whoever swallows it effects that last",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/owned-potion-effects-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/potion-effects-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-movement-and-strength.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-potion-size-and-speed.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_potion_of_speed.json",
+      "unitId": "magic_item_potion_of_speed"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.held-charge-spellcasting",
+          "magic-item.held-last-charge-destruction"
+        ],
+        "supportedMechanics": [
+          "Held by its owner, the wand casts Magic Missile with a Magic action for 1 to 3 of its 7 charges, at level 1 to 3, without a Spell Slot or components.",
+          "Spending the last charge asks for a d20 before the holder's turn ends, and a 1 destroys the wand.",
+          "The Character Sheet regains 1d6 + 1 charges at dawn, up to 7."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.held-charge-spellcasting",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/held-item-spell-access.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
+          ],
+          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+          "taskRefs": [
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-FEAR-WAND-HEALING-STAFF"
+          ],
+          "title": "Held magic item casts a spell for its charges",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.held-last-charge-destruction",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
+          ],
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "taskRefs": [
+            "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
+            "GH648-SPELLCASTING-WANDS"
+          ],
+          "title": "Held magic item makes a destruction roll when its last charge is spent",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_magic_missiles.json",
+      "unitId": "magic_item_wand_of_magic_missiles"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.held-charge-spellcasting",
+          "magic-item.held-last-charge-destruction"
+        ],
+        "supportedMechanics": [
+          "Held by its attuned owner, the wand casts Fireball with a Magic action for 1 to 3 of its 7 charges, at level 3 to 5, with save DC 15, without a Spell Slot or components.",
+          "Spending the last charge asks for a d20 before the holder's turn ends, and a 1 destroys the wand.",
+          "The Character Sheet regains 1d6 + 1 charges at dawn, up to 7."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.held-charge-spellcasting",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/held-item-spell-access.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
+          ],
+          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+          "taskRefs": [
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-FEAR-WAND-HEALING-STAFF"
+          ],
+          "title": "Held magic item casts a spell for its charges",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.held-last-charge-destruction",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
+          ],
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "taskRefs": [
+            "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
+            "GH648-SPELLCASTING-WANDS"
+          ],
+          "title": "Held magic item makes a destruction roll when its last charge is spent",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_fireballs.json",
+      "unitId": "magic_item_wand_of_fireballs"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.held-charge-spellcasting",
+          "magic-item.held-last-charge-destruction"
+        ],
+        "supportedMechanics": [
+          "Held by its attuned owner, the wand casts Lightning Bolt with a Magic action for 1 to 3 of its 7 charges, at level 3 to 5, with save DC 15, without a Spell Slot or components.",
+          "Spending the last charge asks for a d20 before the holder's turn ends, and a 1 destroys the wand.",
+          "The Character Sheet regains 1d6 + 1 charges at dawn, up to 7."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.held-charge-spellcasting",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/held-item-spell-access.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
+          ],
+          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+          "taskRefs": [
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-FEAR-WAND-HEALING-STAFF"
+          ],
+          "title": "Held magic item casts a spell for its charges",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.held-last-charge-destruction",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
+          ],
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "taskRefs": [
+            "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
+            "GH648-SPELLCASTING-WANDS"
+          ],
+          "title": "Held magic item makes a destruction roll when its last charge is spent",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_lightning_bolts.json",
+      "unitId": "magic_item_wand_of_lightning_bolts"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.held-charge-spellcasting",
+          "magic-item.held-last-charge-destruction"
+        ],
+        "supportedMechanics": [
+          "Held by its attuned owner, the wand casts Command at level 1 for 1 of its 7 charges, with only the options flee and grovel, and Fear at level 3 for 3 charges, in a 60-foot Cone. Both take a Magic action and use save DC 15, also for Fear's repeated saves, without a Spell Slot or components.",
+          "Spending the last charge asks for a d20 before the turn ends, and a 1 destroys the wand.",
+          "The Character Sheet regains 1d6 + 1 charges at dawn, up to 7."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.held-charge-spellcasting",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/held-item-spell-access.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
+          ],
+          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+          "taskRefs": [
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-FEAR-WAND-HEALING-STAFF"
+          ],
+          "title": "Held magic item casts a spell for its charges",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.held-last-charge-destruction",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
+          ],
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "taskRefs": [
+            "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
+            "GH648-SPELLCASTING-WANDS"
+          ],
+          "title": "Held magic item makes a destruction roll when its last charge is spent",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_fear.json",
+      "unitId": "magic_item_wand_of_fear"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "magic-item.held-charge-spellcasting",
+          "magic-item.held-last-charge-destruction"
+        ],
+        "supportedMechanics": [
+          "Held by its attuned owner, a Bard, Cleric or Druid, the staff casts Cure Wounds at level 1 to 4 for 1 of its 10 charges a level, Lesser Restoration for 2 and Mass Cure Wounds for 5, each with the spell's own casting time and without a Spell Slot or components.",
+          "Its healing adds the highest of the holder's spellcasting ability modifiers.",
+          "Spending the last charge asks for a d20 before the turn ends, and a 1 destroys the staff.",
+          "The Character Sheet regains 1d6 + 4 charges at dawn, up to 10."
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [],
+      "executableMechanics": true,
+      "kind": "magic_item",
+      "profiles": [
+        {
+          "id": "magic-item.held-charge-spellcasting",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/held-item-spell-access.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-charges.ts"
+          ],
+          "sourceBoundary": "Battle admits an owned held magic item with spellcasting_charge_pool mechanics whose spells Battle runs. Each level the charges cover is a casting of the spell's own procedure that expends charges, no Spell Slot and no components, with the save DC, Cone length and options the item prints in place of the spell's own, and the highest of the holder's spellcasting ability modifiers. The spell needs no preparation. An item that requires Attunement its holder lacks offers no casting. The Character Sheet keeps the charges left and regains them at dawn.",
+          "taskRefs": [
+            "GH648-SPELLCASTING-WANDS",
+            "GH648-FEAR-WAND-HEALING-STAFF"
+          ],
+          "title": "Held magic item casts a spell for its charges",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/held-item-spell-access.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/item-changed-spells-sdk-handoff.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "magic-item.held-last-charge-destruction",
+          "profileKind": "resource",
+          "qntOwners": [
+            "packages/battle-runtime/battle-runtime-held-item-charge-activation.qnt",
+            "packages/shared-algebras/proofs/rule-core/held-item-spellcasting-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.ts",
+            "packages/battle-runtime/src/battle-reducer/held-item-spell-destruction.ts"
+          ],
+          "sourceBoundary": "Battle owns the d20-on-1 policy for a held physical copy with a fixed-cost immediate self-healing Magic action. The terminal roll follows validated healing evidence for an exact-balance expenditure. Payment and capped healing settle once, with a destroyed disposition on one and a live zero-balance copy on two through twenty. After a spell takes the last charge, the holder makes the same roll as a step of its own before its turn ends; the copy leaves the hand on one.",
+          "taskRefs": [
+            "WAVE53-HELD-LAST-CHARGE-DESTRUCTION",
+            "GH648-SPELLCASTING-WANDS"
+          ],
+          "title": "Held magic item makes a destruction roll when its last charge is spent",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-reducer/held-item-charge-activation.test.ts"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/charged-spell-item-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/magic_item_staff_of_healing.json",
+      "unitId": "magic_item_staff_of_healing"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -69156,7 +71196,7 @@
           "Magic Action level-4-or-higher Spell Slot casting from the authored SRD Guardian of Faith Unit for 8 hours without Concentration, in a space within 30 feet that the caster sees",
           "a Dexterity save for an enemy of the caster that the table says enters the area within 10 feet of the guardian, on any creature's turn, or starts its turn there, one save a turn at most",
           "20 Radiant damage on a failed save and half as much on a success, with no damage roll",
-          "the damage dealt after the save, Resistance and Immunity counts towards the guardian's total, and the guardian vanishes once it has dealt 60",
+          "the damage dealt after the save, before the creature's Resistance, Vulnerability and Immunity, counts towards the guardian's total, and the guardian vanishes once it has dealt 60",
           "the extra damage of the caster's Bestow Curse on the creature, which doesn't count towards the total",
           "the spell ends after 8 hours",
           "two guardians near a creature at once ask it for one save"
@@ -70788,24 +72828,6 @@
       "executableMechanics": true,
       "kind": "magic_item",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_staff_of_healing.json",
-      "unitId": "magic_item_staff_of_healing"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_staff_of_power.json",
       "unitId": "magic_item_staff_of_power"
     },
@@ -70914,80 +72936,8 @@
       "executableMechanics": true,
       "kind": "magic_item",
       "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_fear.json",
-      "unitId": "magic_item_wand_of_fear"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_fireballs.json",
-      "unitId": "magic_item_wand_of_fireballs"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_lightning_bolts.json",
-      "unitId": "magic_item_wand_of_lightning_bolts"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
       "sourceRecordPath": "packages/surface/content/magic_item_wand_of_magic_detection.json",
       "unitId": "magic_item_wand_of_magic_detection"
-    },
-    {
-      "authoredSurfaceDuplicateIdCount": 1,
-      "catalogAdmission": {
-        "disposition": {
-          "category": "intentional-backlog",
-          "planningLane": "future magic item profile intake",
-          "reason": "SRD magic item mechanics are authored, but this QMBT lane is focused on Unit feature and spell admission."
-        },
-        "expectedCollectionId": "srd-5.2.1",
-        "status": "not-in-unit-catalog"
-      },
-      "evidence": [],
-      "executableMechanics": true,
-      "kind": "magic_item",
-      "profiles": [],
-      "sourceRecordPath": "packages/surface/content/magic_item_wand_of_magic_missiles.json",
-      "unitId": "magic_item_wand_of_magic_missiles"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

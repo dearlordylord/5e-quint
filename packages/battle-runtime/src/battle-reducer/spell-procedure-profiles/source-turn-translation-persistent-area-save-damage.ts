@@ -7,6 +7,7 @@ import type {
 import {
   ongoingAreaSpellDurationTicks,
   ongoingAreaSpellFacts,
+  ongoingSpellAsksForSave,
 } from "../ongoing-concentration-area-spell.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-cloudkill-area-hazard
 import { ElapsedTimeTicksSchema } from "@dnd/shared/elapsed-time";
@@ -789,6 +790,8 @@ function isTranslatingPersistentAreaRepresentation(
   mechanics: SpellMechanics,
 ): mechanics is TranslatingPersistentAreaMechanics {
   if (mechanics.family !== "ongoing_effect") return false;
+  // Silence has Cloudkill's Sphere and range, but nobody saves against it.
+  if (!ongoingSpellAsksForSave(mechanics)) return false;
   const attachment = mechanics.attachment;
   const shape =
     attachment.kind === "hole" && attachment.value.kind === "area"

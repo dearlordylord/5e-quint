@@ -113,6 +113,7 @@
       , { spellId = "conjure_woodland_beings", spellLevel = 4 }
       , { spellId = "dominate_beast", spellLevel = 4 }
       , { spellId = "freedom_of_movement", spellLevel = 4 }
+      , { spellId = "locate_creature", spellLevel = 4 }
       , { spellId = "stoneskin", spellLevel = 4 }
       ]
     }
