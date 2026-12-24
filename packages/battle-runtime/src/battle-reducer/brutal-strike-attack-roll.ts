@@ -27,7 +27,9 @@ import {
   combineD20TestRollMode,
   mechanicalD20TestRollModeSources,
 } from "../d20-test-circumstance.ts";
+import type { CharacterProcedureBinding } from "../character-execution-vocabulary.ts";
 import type { CombatantId } from "../identity.ts";
+import type { BrutalStrikeProfile } from "../procedure-execution/brutal-strike.ts";
 import {
   BRUTAL_STRIKE_ROLL_DECISION_CHOICES,
   BRUTAL_STRIKE_SUPPORT_PROFILE,
@@ -76,6 +78,10 @@ type BrutalStrikeOnAttackRoll =
       /** Whether the roll was already made and its attack is being replayed. */
       readonly replayed: boolean;
     }
+  | UnsettledBrutalStrike;
+
+/** Brutal Strike's decision is still to be made, or was answered wrongly. */
+type UnsettledBrutalStrike =
   | {
       readonly tag: "needsDecision";
       readonly hole: BattleUnitFeatureDecisionHole;
@@ -86,12 +92,7 @@ type BrutalStrikeOnAttackRoll =
       readonly message: string;
     };
 
-/**
- * Brutal Strike on an attack roll: "If you use Reckless Attack, you can forgo
- * any Advantage on one Strength-based attack roll of your choice on your turn"
- * (SRD 5.2.1). It is decided before the roll.
- */
-export function brutalStrikeOnAttackRoll(input: {
+type BrutalStrikeAttackRollInput = {
   readonly state: BattleState;
   readonly subject: BattleAttackHostSubject;
   readonly attackerId: CombatantId;
@@ -100,8 +101,17 @@ export function brutalStrikeOnAttackRoll(input: {
   readonly grantedBy: AttackGrant;
   readonly rollMode: AttackRollMode | undefined;
   readonly fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>;
-}): BrutalStrikeOnAttackRoll {
-  const { state, attackerId, attack, grantedBy, fillSet } = input;
+};
+
+/**
+ * Brutal Strike on an attack roll: "If you use Reckless Attack, you can forgo
+ * any Advantage on one Strength-based attack roll of your choice on your turn"
+ * (SRD 5.2.1). It is decided before the roll.
+ */
+export function brutalStrikeOnAttackRoll(
+  input: BrutalStrikeAttackRollInput,
+): BrutalStrikeOnAttackRoll {
+  const { state, attackerId, attack, grantedBy } = input;
   const hole = brutalStrikeDecisionHoleForAttack(
     state,
     attackerId,
@@ -115,24 +125,43 @@ export function brutalStrikeOnAttackRoll(input: {
     input.subject,
     input.targetId,
   );
+  const unsettled =
+    hole === null
+      ? decisionWithoutBrutalStrikeOffer(input, selection, replayedPending)
+      : unsettledBrutalStrikeOffer(hole, input.fillSet);
+  return unsettled ?? settledBrutalStrike(input, selection, replayedPending);
+}
+
+/** An answer to a Brutal Strike the attack roll isn't offered, or null. */
+function decisionWithoutBrutalStrikeOffer(
+  { state, fillSet }: BrutalStrikeAttackRollInput,
+  selection: BrutalStrikeSelection | null,
+  replayedPending: BrutalStrikePending | null,
+): UnsettledBrutalStrike | null {
   const decision = fillSet.brutalStrikeDecision?.value;
-  if (hole === null) {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (
-      decision !== undefined &&
-      (selection === null || replayedPending === null || decision !== "use")
-    ) {
-      return {
-        tag: "invalid",
-        reason: "invalidFill",
-        message:
-          state.currentTurnResources.brutalStrike.kind !== "available"
-            ? "Brutal Strike has already been chosen for an attack roll this turn."
-            : "Brutal Strike is only valid for an eligible Reckless Strength attack.",
-      };
-    }
-    /* v8 ignore stop -- @preserve */
-  } else if (decision === undefined) {
+  if (decision === undefined) return null;
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
+  if (selection === null || replayedPending === null || decision !== "use") {
+    return {
+      tag: "invalid",
+      reason: "invalidFill",
+      message:
+        state.currentTurnResources.brutalStrike.kind !== "available"
+          ? "Brutal Strike has already been chosen for an attack roll this turn."
+          : "Brutal Strike is only valid for an eligible Reckless Strength attack.",
+    };
+  }
+  /* v8 ignore stop -- @preserve */
+  return null;
+}
+
+/** The offered decision while it isn't answered properly, or null. */
+function unsettledBrutalStrikeOffer(
+  hole: BattleUnitFeatureDecisionHole,
+  fillSet: BrutalStrikeAttackRollInput["fillSet"],
+): UnsettledBrutalStrike | null {
+  const decision = fillSet.brutalStrikeDecision?.value;
+  if (decision === undefined) {
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (fillSet.attackRoll != null || fillSet.damageRoll != null) {
       return {
@@ -144,24 +173,30 @@ export function brutalStrikeOnAttackRoll(input: {
     }
     /* v8 ignore stop -- @preserve */
     return { tag: "needsDecision", hole };
-  } else if (!isBrutalStrikeRollDecisionChoice(decision)) {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+  }
+  /* v8 ignore start -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+  if (!isBrutalStrikeRollDecisionChoice(decision)) {
     return {
       tag: "invalid",
       reason: "invalidFill",
       message: "Brutal Strike roll decision must be use or decline.",
     };
-    /* v8 ignore stop -- @preserve */
   }
-  const pending =
-    replayedPending ??
-    (decision === "use"
-      ? ({
-          kind: "pending",
-          subject: input.subject,
-          targetId: input.targetId,
-        } as const)
-      : null);
+  /* v8 ignore stop -- @preserve */
+  return null;
+}
+
+/** Brutal Strike on the roll, as chosen now or before the roll was replayed. */
+function settledBrutalStrike(
+  { subject, targetId, fillSet }: BrutalStrikeAttackRollInput,
+  selection: BrutalStrikeSelection | null,
+  replayedPending: BrutalStrikePending | null,
+): BrutalStrikeOnAttackRoll {
+  const chosenNow =
+    fillSet.brutalStrikeDecision?.value === "use"
+      ? ({ kind: "pending", subject, targetId } as const)
+      : null;
+  const pending = replayedPending ?? chosenNow;
   /* v8 ignore start -- @preserve -- Stale subject: a replayed Brutal Strike roll cannot continue after its admitted support selection disappears. */
   if (pending !== null && selection === null) {
     return {
@@ -308,26 +343,31 @@ export function brutalStrikeSelection(
     grantedBy,
   );
   for (const binding of attacker.origin.execution.procedureBindings) {
-    const procedure = binding.procedure;
+    const profile = brutalStrikeProfileOfBinding(binding);
     if (
-      (procedure.kind === "unitFeature" ||
-        procedure.kind === "unitSupportProfile") &&
-      typeof procedure.execution === "object" &&
-      procedure.execution.kind === BRUTAL_STRIKE_SUPPORT_PROFILE &&
-      attackOutcomeFilterMatches(
-        procedure.execution.brutalStrike.trigger.filter,
-        facts,
-      )
+      profile !== null &&
+      attackOutcomeFilterMatches(profile.trigger.filter, facts)
     ) {
       return {
         attackerId,
         procedureRef: binding.procedureRef,
-        profile: procedure.execution.brutalStrike,
+        profile,
         attack,
       };
     }
   }
   return null;
+}
+
+function brutalStrikeProfileOfBinding({
+  procedure,
+}: CharacterProcedureBinding): BrutalStrikeProfile | null {
+  return (procedure.kind === "unitFeature" ||
+    procedure.kind === "unitSupportProfile") &&
+    typeof procedure.execution === "object" &&
+    procedure.execution.kind === BRUTAL_STRIKE_SUPPORT_PROFILE
+    ? procedure.execution.brutalStrike
+    : null;
 }
 
 function isBrutalStrikeRollDecisionChoice(

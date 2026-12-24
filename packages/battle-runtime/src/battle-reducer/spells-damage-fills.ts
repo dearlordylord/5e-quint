@@ -1473,6 +1473,13 @@ export function spellSavingThrowOutcomeHole(
         : {
             outcomeTargeting: "area" as const,
             areaInput: spellSavingThrowAreaInput(invocation),
+            // A target the spell chose was asked about when it was chosen.
+            ...spellDamageTakenReactionRequestsField(state, {
+              casterId: actorId,
+              invocation,
+              targetIds: combatantIdsOnBattlefield(state),
+              distanceIsAsked: false,
+            }),
           }),
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
@@ -1514,17 +1521,6 @@ export function spellSavingThrowOutcomeHole(
       "everyCombatant",
     ),
     ...cover.fact,
-    // A target the spell chose was asked about when it was chosen.
-    ...(targeting.kind === "singleCombatant" ||
-    targeting.kind === "singleCreatureOrObject" ||
-    targeting.kind === "targetList"
-      ? {}
-      : spellDamageTakenReactionRequestsField(state, {
-          casterId: actorId,
-          invocation,
-          targetIds: combatantIdsOnBattlefield(state),
-          distanceIsAsked: false,
-        })),
   };
 }
 
