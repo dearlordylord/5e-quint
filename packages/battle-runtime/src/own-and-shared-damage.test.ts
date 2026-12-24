@@ -432,8 +432,10 @@ describe("battle runtime: an area's own and shared damage to one creature", () =
       ]);
       expect(new Set(saves.map(({ holeId }) => holeId)).size).toBe(2);
       expect(
-        saves.map(({ damageAmount }) => Number(damageAmount)).toSorted(),
-      ).toEqual([damage, damage / 2].toSorted());
+        saves
+          .map(({ damageAmount }) => Number(damageAmount))
+          .sort((a, b) => b - a),
+      ).toEqual([damage, damage / 2]);
       expect(orcsHpIn(kept.after)).toBe(100 - damage - damage / 2);
       expect(requireCombatant(kept.after, orcId).concentration).not.toBeNull();
       for (const failed of [

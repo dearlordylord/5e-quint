@@ -171,12 +171,12 @@ function directHitPointRestorationStablePhase(
  */
 function directHitPointRestorationEndsConditionForMaterial(
   { components }: SpellMechanics,
-  { effects = [] }: DirectHitPointRestorationActivationPhase,
+  { effects }: DirectHitPointRestorationActivationPhase,
 ): boolean {
   return (
     "materialConsumed" in components &&
     components.materialConsumed === true &&
-    effects.some((effect) => effect.kind === "remove_condition")
+    effects?.some((effect) => effect.kind === "remove_condition") === true
   );
 }
 
