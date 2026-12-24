@@ -9,6 +9,7 @@ import { Result, Match } from "effect";
 import type { BattleLifecycleToolInput } from "./battle-lifecycle-tool-input.ts";
 import { battlePresentationIssueContent } from "./battle-tool-payloads.ts";
 import { BattleLifecycleOutputSchema } from "./battle-tool-output.ts";
+import { leftToTable, type LeftToTableSchema } from "./character-departure.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import {
   type ActiveBattleRosterTransitionPreview,
@@ -126,6 +127,7 @@ function removeCombatant(
       tag: "combatantRemoved",
       combatantId,
       removedCombatantIds: planned.success.removedCombatantIds,
+      ...leftToTable(planned.success.departures),
     },
   });
 }
@@ -142,6 +144,7 @@ function commitBattleLifecycleTransition(input: {
         readonly tag: "combatantRemoved";
         readonly combatantId: CombatantId;
         readonly removedCombatantIds: readonly [CombatantId, ...CombatantId[]];
+        readonly leftToTable?: typeof LeftToTableSchema.Type;
       };
 }) {
   const presentation = battlePresentationForCommit(

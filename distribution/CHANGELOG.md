@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: a battle couldn't be ended, and a character couldn't be taken out of it,
+  while anything still lasted, such as Mage Armor, Aid, Rage, Innate Sorcery or a
+  Petrified character. `end_battle` and `removeCombatant` now work whenever no
+  question is open. The new `leftToTable` lists each effect that still ran on a
+  character, who caused it and how long it had left; the battle no longer tracks
+  these, the table does.
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as

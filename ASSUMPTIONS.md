@@ -89,7 +89,8 @@ choice.
 ## A27: Active Wild Shape does not cross the character-sheet handoff boundary
 
 **Assumption:** A character-sheet handoff requires Wild Shape to have ended; an
-active Beast form is not projected as durable character-sheet state.
+active Beast form is not projected as durable character-sheet state. When the
+table ends the battle or takes the Druid out of it, the form ends first (A183).
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md`, "Level 2:
 Wild Shape" defines the form's duration and ending conditions, including the
@@ -3376,3 +3377,38 @@ readies one attack with its own bonus and damage, so the model holds that one.
 
 [Ready](packages/battle-runtime/src/battle-reducer/ready.ts) ·
 [Checkpoint](packages/battle-runtime/src/battle-reducer/battle-codecs.ts).
+
+## A183: The table can end a battle while spells and features still last
+
+**Assumption:** A battle ends whenever the table says so and no question is
+open. The battle stops counting what still runs on its characters: spells with
+and without Concentration, Rage, a readied spell, a Wild Shape form. Each is
+listed by name, with who has it, who caused it and how long it had left, and the
+table decides how long it goes on. None of it enters the next battle. The same
+holds for one character who leaves a battle that goes on.
+
+The Character Sheet keeps what it can hold:
+
+- Hit Points up to its own maximum. Hit Points above it, which only Aid held, are
+  cut and named. At or below it nothing is taken, though Aid's end in a battle
+  takes its 5 back from a wounded creature as well: here Aid isn't over, and the
+  table takes them back when it is.
+- A condition that ends by time alone, without Concentration, and has more than a
+  minute left or no set end, such as a Cockatrice's Petrified or an hour of
+  Poisoned. A shorter one is over before anything else happens. One that also
+  ends by damage, a repeated saving throw or an action is only listed, because
+  the sheet can't end it so. Unconscious and Grappled are only listed too.
+- Spent uses, spell slots and points, which stay spent.
+
+**Rules basis / gap:** The rules have no end of a battle; effects end by their
+own durations. `.references/srd-5.2.1/spells.md`, "Mage Armor", "Aid", "Death
+Ward" and "Guardian of Faith": "8 hours". `.references/srd-5.2.1/classes.md`,
+"Level 1: Rage": "The Rage lasts until the end of your next turn", "You can
+maintain a Rage for up to 10 minutes". `.references/srd-5.2.1/rules-glossary.md`,
+"Concentration": "If the effect's creator loses Concentration, the effect ends".
+The model counts time only in a battle's turns, so it can't say when an effect
+ends after the last one.
+
+[What a creature keeps](packages/battle-runtime/src/battle-reducer/battle-departure.ts) ·
+[What the table is told](packages/battle-runtime/src/battle-departure.ts) ·
+[Settlement](packages/mcp/src/character-departure.ts).

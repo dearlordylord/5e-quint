@@ -10,6 +10,7 @@ import {
 import { Result, Match } from "effect";
 
 import { publishAdminProjectionBestEffort } from "./admin-mirror.ts";
+import { leftToTable } from "./character-departure.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import { battleToolNames, type BattleToolCall } from "./battle-tool-input.ts";
 export {
@@ -161,7 +162,7 @@ export function handleBattleToolCall(
       }
       const committed = root.sessionStore.commitBattleEnd({
         battleSession: state.success,
-        characterSettlements: handoff.success,
+        characterSettlements: handoff.success.settlements,
       });
       if (Result.isFailure(committed)) {
         return battleStateTransitionErrorContent(committed.failure);
@@ -171,6 +172,7 @@ export function handleBattleToolCall(
       return schemaJsonContent(EndBattleOutputSchema, {
         endedBattleId: state.success.state.battleId,
         closedAt: battleInitiativePosition(state.success.state),
+        ...leftToTable(handoff.success.departures),
         characters: Array.from(root.sessionStore.characters.entries()).map(
           ([characterId, session]) => ({
             characterId,

@@ -3,10 +3,13 @@ import type {
   BattleRuntimeSession,
   CombatantId,
 } from "@dnd/battle-runtime";
-import { settleCharacterSheetFromBattle } from "@dnd/character-battle-runtime";
 import type { CharacterSheetId } from "@dnd/character-sheet-runtime";
 import { Result, Match } from "effect";
 
+import {
+  settleDepartingCharacter,
+  type CharacterDeparture,
+} from "./character-departure.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
 import type {
   AvailableCharacterSession,
@@ -45,11 +48,15 @@ export function settleCharacterSessionsFromBattle(
   root: McpPlaySessionRoot,
   battleSession: BattleRuntimeSession,
 ): Result.Result<
-  readonly BattleCharacterSessionSettlement[],
+  {
+    readonly settlements: readonly BattleCharacterSessionSettlement[];
+    readonly departures: readonly CharacterDeparture[];
+  },
   BattleCharacterSessionHandoffIssue
 > {
   const state = battleSession.state;
   const settlements: BattleCharacterSessionSettlement[] = [];
+  const departures: CharacterDeparture[] = [];
   for (const combatant of state.combatants.values()) {
     if (combatant.origin.kind !== "character") continue;
 
@@ -77,7 +84,7 @@ export function settleCharacterSessionsFromBattle(
         actualBattleId: session.battleId,
       });
     }
-    const settledSession = settleCharacterSheetFromBattle({
+    const settledSession = settleDepartingCharacter({
       battleSession,
       combatantId: combatant.combatantId,
       sheet: session.sheet,
@@ -91,10 +98,11 @@ export function settleCharacterSessionsFromBattle(
         message: settledSession.failure.message,
       });
     }
-    settlements.push({ expected: session, next: settledSession.success });
+    settlements.push({ expected: session, next: settledSession.success.sheet });
+    departures.push(settledSession.success.departure);
   }
 
-  return Result.succeed(settlements);
+  return Result.succeed({ settlements, departures });
 }
 
 export function characterSessionHandoffErrorContent(

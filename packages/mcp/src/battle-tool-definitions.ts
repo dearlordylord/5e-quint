@@ -20,6 +20,7 @@ import {
   SelectStatBlockOutputSchema,
   StartBattleOutputSchema,
 } from "./battle-tool-output.ts";
+import { LASTING_EFFECTS_LEFT_TO_TABLE } from "./character-departure.ts";
 import { MODEL_OUTPUT_SCHEMA_MAX_DEPTH } from "./model-output-json-schema.ts";
 import {
   mcpModelOutputJsonSchema,
@@ -62,8 +63,7 @@ export const battleToolDefinitionsByName = {
   [battleToolNames.battleLifecycle]: {
     name: battleToolNames.battleLifecycle,
     title: "Update Battle Lifecycle",
-    description:
-      "Apply one Battle lifecycle operation: swap Initiative with a willing ally or finalize initial setup, or atomically add/remove a supported Character Session or installed Stat Block combatant while the Battle is active.",
+    description: `Apply one Battle lifecycle operation: swap Initiative with a willing ally or finalize initial setup, or atomically add/remove a supported Character Session or installed Stat Block combatant while the Battle is active. For removeCombatant: ${LASTING_EFFECTS_LEFT_TO_TABLE}`,
     inputSchema: battleLifecycleInputSchema,
     annotations: DESTRUCTIVE_NON_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpModelOutputJsonSchema(
@@ -141,8 +141,7 @@ export const battleToolDefinitionsByName = {
   [battleToolNames.endBattle]: {
     name: battleToolNames.endBattle,
     title: "End Battle",
-    description:
-      "Finalize the stored battle session and hand character-owned post-battle facts, including current HP, back to durable character session state.",
+    description: `Finalize the stored battle session and hand character-owned post-battle facts, including current HP, back to durable character session state. It is possible whenever no question is open. ${LASTING_EFFECTS_LEFT_TO_TABLE}`,
     inputSchema: endBattleInputSchema,
     annotations: DESTRUCTIVE_IDEMPOTENT_CLOSED_WORLD_TOOL_ANNOTATIONS,
     outputSchema: mcpOutputJsonSchema(EndBattleOutputSchema),

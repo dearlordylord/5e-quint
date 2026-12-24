@@ -8,7 +8,6 @@ import {
   type BattleRuntimeSession,
   type CombatantId,
 } from "@dnd/battle-runtime";
-import { settleCharacterSheetFromBattle } from "@dnd/character-battle-runtime";
 import type { SrdStatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
 import { Result, Match, Option } from "effect";
@@ -19,10 +18,12 @@ import {
   type ActiveBattleRosterTransitionPlan,
   type ActiveBattleRosterTransitionPlanData,
   type ActiveBattleRosterTransitionPreview,
+  type BattleRemovalSettlement,
   type CharacterSessionBattleTransition,
   type McpBattleRosterOperation,
   type McpBattleRosterTransitionIssue,
 } from "./battle-roster-session-types.ts";
+import { settleDepartingCharacter } from "./character-departure.ts";
 import { projectCharacterSessionInBattle } from "./character-session-occupancy.ts";
 
 const activeBattleRosterTransitionPlanData = new WeakMap<
@@ -302,12 +303,13 @@ function planRemoveBattleCombatant(input: {
     activeBattleRosterTransitionPlan({
       storeIdentity: input.storeIdentity,
       activeBattle: input.activeBattle,
-      characterSessionTransitions: settled.success,
+      characterSessionTransitions: settled.success.transitions,
       pendingBattleTransaction: null,
       result: {
         kind: "remove",
         prospectiveBattle: removed.success,
         removedCombatantIds,
+        departures: settled.success.departures,
       },
     }),
   );
@@ -319,12 +321,9 @@ function settledCharacterSessionForBattleRemoval(input: {
   readonly characters: CharacterSessionRegistry;
   readonly statBlockCatalog: SrdStatBlockCatalog;
   readonly unitLibrary: UnitCatalog;
-}): Result.Result<
-  ActiveBattleRosterTransitionPlanData["characterSessionTransitions"],
-  McpBattleRosterTransitionIssue
-> {
+}): Result.Result<BattleRemovalSettlement, McpBattleRosterTransitionIssue> {
   if (input.combatant.origin.kind !== "character") {
-    return Result.succeed([]);
+    return Result.succeed({ transitions: [], departures: [] });
   }
   const characterId = input.combatant.origin.characterId;
   const session = input.characters.get(characterId);
@@ -349,7 +348,7 @@ function settledCharacterSessionForBattleRemoval(input: {
       actualBattleId: session.battleId,
     });
   }
-  const settled = settleCharacterSheetFromBattle({
+  const settled = settleDepartingCharacter({
     battleSession: input.activeBattle,
     combatantId: input.combatant.combatantId,
     sheet: session.sheet,
@@ -363,13 +362,11 @@ function settledCharacterSessionForBattleRemoval(input: {
       message: settled.failure.message,
     });
   }
-  return Result.succeed([
-    {
-      kind: "leaveBattle",
-      expected: session,
-      next: settled.success,
-    },
-  ]);
+  const { sheet, departure } = settled.success;
+  return Result.succeed({
+    transitions: [{ kind: "leaveBattle", expected: session, next: sheet }],
+    departures: [departure],
+  });
 }
 
 function transitionCharacterId(transition: CharacterSessionBattleTransition) {
@@ -421,6 +418,7 @@ function activeBattleRosterTransitionPlan(
         plan,
         prospectiveBattle: input.result.prospectiveBattle,
         removedCombatantIds: input.result.removedCombatantIds,
+        departures: input.result.departures,
       };
 }
 
