@@ -95,7 +95,8 @@ ultra-golden aggregate gate. For battle-promoted behavior, the tracer bullet
 includes QNT/parity because battle reducer semantics must be represented in
 QNT. For table-only, exploration-only, character-creation-only, or
 character-sheet-only dispositions, the tracer bullet stops at that explicit
-owner boundary and does not require battle QNT.
+owner boundary and does not require battle QNT. Whatever the runtime executes
+there still needs its MCP scenario.
 
 For promoted battle behavior, the promoted Unit tracer bullet is stricter than
 the generic Unit evidence flow:
@@ -107,8 +108,13 @@ RAW scope
   -> TypeScript battle reducer implementation
   -> deterministic admission/projection evidence
   -> selected Unit identity replay/wiring
-  -> MCP or equivalent production-path scenario when the scope requires it
+  -> MCP scenario: the table plays it through the tools
 ```
+
+The MCP scenario is always required, as
+[When A Capability Is Ready](../../ARCHITECTURE.md#when-a-capability-is-ready)
+says. A supported claim without one, whole or subset, is not ready. Claims that
+predate this rule and lack the scenario are debt, not a precedent.
 
 If behavior is implemented in the battle reducer, it must be represented by a
 QNT obligation and a parity witness. In short: **in reducer means in QNT**. Do
