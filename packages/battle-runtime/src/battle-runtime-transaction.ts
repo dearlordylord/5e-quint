@@ -29,11 +29,9 @@ import {
 import {
   markedExtraAttackPaymentMatches,
   supportsMarkedAttackDamageContinuation,
-  isCunningStrikeAfterDamageAnswer,
 } from "./battle-reducer/interrupt-continuation.ts";
 import {
   belongsToMarkedSecondaryDamage,
-  deferredMarkedDamageAnswerOffset,
   type BattleDeferredMarkedSecondaryDamage,
   markedSecondaryWorkMatchesOwner,
 } from "./battle-reducer/marked-secondary-damage.ts";
@@ -122,6 +120,7 @@ import { spellInvocationCastLevel } from "./battle-reducer/spells-effective-leve
 import { triggeredUseDecisionHoleId } from "./battle-reducer/triggered-use-stage.ts";
 import {
   currentInterruptCheckpoint,
+  currentInterruptFrame,
   interruptDecisionFrontier,
   snapshotBattle,
 } from "./battle-reducer/battle-snapshot.ts";
@@ -145,6 +144,7 @@ import type {
   BattleCreatureState,
   BattleFill,
   BattleInterruptCheckpoint,
+  BattleInterruptFrame,
   BattleSiphoningSpellCastCommitCheckpoint,
   BattleHole,
   BattleInterruptedProcedure,
@@ -3263,7 +3263,6 @@ function resolvePendingTransactionSubject(input: {
     subject: input.subject,
     fills: preparePendingSubjectFills({
       session,
-      subject: input.subject,
       accepted,
       submitted,
     }),
@@ -3271,59 +3270,39 @@ function resolvePendingTransactionSubject(input: {
   });
 }
 
+/**
+ * Who holds the answers a suspended frame's work already has. A frame that
+ * keeps its own is answered with the new ones only: the earlier answers belong
+ * to work that is done, and no question asks for them any more. The others are
+ * resolved again from all the answers their subject was given.
+ */
+const INTERRUPT_FRAME_ANSWER_KEEPERS = {
+  interruptCheckpoint: "transaction",
+  replayContinuation: "transaction",
+  grantedFlightEndFallCleanup: "transaction",
+  fallDamageLandingMitigation: "transaction",
+  meleeHitRetaliatoryDamage: "transaction",
+  attackDamageContinuationConcentration: "frame",
+  attackDamageContinuationRepeatSave: "frame",
+  attackDamageContinuationMarkedSecondary: "frame",
+  attackDamageContinuationCunningStrike: "frame",
+  markedSecondaryAfterPrimary: "frame",
+  primaryAttackFollowUp: "frame",
+  followUpAttack: "frame",
+} as const satisfies Readonly<
+  Record<BattleInterruptFrame["kind"], "transaction" | "frame">
+>;
+
 function preparePendingSubjectFills(input: {
   readonly session: BattleRuntimeSession;
-  readonly subject: BattleSubject;
   readonly accepted: readonly BattleFill[];
   readonly submitted: readonly BattleFill[];
 }): readonly BattleFill[] {
-  const frame = input.session.state.interruptStack.at(-1);
-  if (
-    frame?.kind === "attackDamageContinuationMarkedSecondary" &&
-    sameBattleSubject(frame.continuation.participant, input.subject)
-  ) {
-    return appendFills(
-      input.accepted.filter(
-        (fill) =>
-          belongsToMarkedSecondaryDamage(fill) ||
-          damageRelationshipFillBelongsToEvent(
-            fill,
-            frame.continuation.continuation.damageRelationships
-              ?.damageEventHoleId ??
-              holeId("battle:resumed-primary-attack-damage"),
-          ),
-      ),
-      input.submitted,
-    );
-  }
-  const accepted =
-    frame?.kind === "markedSecondaryAfterPrimary" &&
-    sameBattleSubject(frame.continuation.subject, input.subject)
-      ? withoutConsumedPrimaryCunningAnswers(
-          frame.continuation.deferredMarkedSecondary,
-          input.accepted,
-        )
-      : input.accepted;
-  return appendFills(accepted, input.submitted);
-}
-
-function withoutConsumedPrimaryCunningAnswers(
-  work: BattleDeferredMarkedSecondaryDamage,
-  accepted: readonly BattleFill[],
-): readonly BattleFill[] {
-  const offset = deferredMarkedDamageAnswerOffset(work, accepted);
-  if (offset === null) return accepted;
-  const consumed = new Set<BattleFill["holeId"]>();
-  return accepted.filter((fill, index) => {
-    if (
-      index < offset ||
-      !isCunningStrikeAfterDamageAnswer(fill) ||
-      consumed.has(fill.holeId)
-    )
-      return true;
-    consumed.add(fill.holeId);
-    return false;
-  });
+  const frame = currentInterruptFrame(input.session.state);
+  return frame !== null &&
+    INTERRUPT_FRAME_ANSWER_KEEPERS[frame.kind] === "frame"
+    ? input.submitted
+    : appendFills(input.accepted, input.submitted);
 }
 
 function battleTransactionReplaySession(
@@ -4211,7 +4190,6 @@ function resumePendingLayer(input: {
   const data = input.data;
   const fills = preparePendingSubjectFills({
     session: input.resolution.session,
-    subject: data.subject,
     accepted: data.fills,
     submitted: [],
   });

@@ -81,6 +81,18 @@
   end. Each attack of a form can be readied, saved and released. A checkpoint also
   accepts an Opportunity Attack with a form's Unarmed Strike, which made
   `BattleCheckpointFrontierEnvelopeSchema` throw.
+- Fixed: a battle could get stuck once an attack's damage was halved or deflected
+  while a second creature still had its Opportunity Attack against the same move.
+- Fixed: a battle could get stuck when an attack still asked something after its
+  damage, such as Cleave, Horde Breaker or Stunning Strike, and an earlier answer
+  was a Concentration save with a decision after the roll, such as Dark One's Own
+  Luck, or, after a Reaction, the place where a dropped weapon landed.
+- Fixed: a battle could get stuck when a Reaction attack hit a creature that
+  concentrates and another creature could react to the damage: the Concentration
+  save was never accepted.
+- Fixed: a battle could get stuck when Cleave, Horde Breaker, an Opportunity Attack
+  or Retaliation hit a Ranger with Multiattack Defense and a creature could react
+  to the hit. The hit gave its own roll Disadvantage.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.

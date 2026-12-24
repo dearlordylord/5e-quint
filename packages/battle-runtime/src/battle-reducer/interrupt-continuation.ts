@@ -10,12 +10,6 @@ import {
   stateAfterVexWeaponDamage,
 } from "./weapon-mastery-uses.ts";
 import {
-  CUNNING_STRIKE_END_TURN_COVER_HOLE_ID,
-  CUNNING_STRIKE_MOVEMENT_HOLE_ID,
-  CUNNING_STRIKE_SAVE_HOLE_ID,
-  CUNNING_STRIKE_TOOL_POSSESSION_HOLE_ID,
-} from "./domain-constants.ts";
-import {
   nonEmptyArrayProperty,
   optionalProperty,
 } from "../optional-property.ts";
@@ -61,7 +55,7 @@ import { DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY } from "../battle-state-execut
 import type { BattleAttackExecution } from "./attack-resolvers.ts";
 import {
   battleFillPrefixAccumulated,
-  battleResubmittedFillKeepsAcceptedFill,
+  battleKeptAnswersWithSubmitted,
 } from "./battle-fill-equality.ts";
 import { currentInterruptFrame, snapshotBattle } from "./battle-snapshot.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
@@ -749,17 +743,10 @@ export class InterruptContinuationExecution {
         "invalidFill",
         "Only the committed attack's damage consequence answers belong to this continuation.",
       );
-    const accumulated = frame.acceptedFills.every((accepted, index) => {
-      const submitted = input.fills[index];
-      return (
-        submitted !== undefined &&
-        battleResubmittedFillKeepsAcceptedFill(accepted, submitted)
-      );
-    });
-    const added = accumulated
-      ? input.fills.slice(frame.acceptedFills.length)
-      : input.fills;
-    const fills = [...frame.acceptedFills, ...added];
+    const fills = battleKeptAnswersWithSubmitted(
+      frame.acceptedFills,
+      input.fills,
+    );
     const state = {
       ...input.state,
       interruptStack: input.state.interruptStack.slice(0, -1),
@@ -790,15 +777,7 @@ export class InterruptContinuationExecution {
       alreadyAccepted === null
         ? input.fills
         : input.fills.slice(alreadyAccepted);
-    const retained = work.lifecycleFills;
-    const repeatsPrefix = retained.every((accepted, index) => {
-      const submitted = supplied[index];
-      return (
-        submitted !== undefined &&
-        battleResubmittedFillKeepsAcceptedFill(accepted, submitted)
-      );
-    });
-    const fills = repeatsPrefix ? supplied : [...retained, ...supplied];
+    const fills = battleKeptAnswersWithSubmitted(work.lifecycleFills, supplied);
     const result = resumeMarkedSecondaryAfterPrimary(
       {
         ...input.state,
@@ -1720,21 +1699,6 @@ function isCunningStrikeContinuationFill(
     fill.kind === "movement" ||
     fill.kind === "toolPossessionFacts" ||
     fill.kind === "cunningStrikeEndTurnCoverFacts"
-  );
-}
-
-export function isCunningStrikeAfterDamageAnswer(
-  fill: BattleFill,
-): fill is BattleCunningStrikeContinuationFill {
-  return (
-    (fill.kind === "savingThrowOutcome" &&
-      fill.holeId === CUNNING_STRIKE_SAVE_HOLE_ID) ||
-    (fill.kind === "movement" &&
-      fill.holeId === CUNNING_STRIKE_MOVEMENT_HOLE_ID) ||
-    (fill.kind === "toolPossessionFacts" &&
-      fill.holeId === CUNNING_STRIKE_TOOL_POSSESSION_HOLE_ID) ||
-    (fill.kind === "cunningStrikeEndTurnCoverFacts" &&
-      fill.holeId === CUNNING_STRIKE_END_TURN_COVER_HOLE_ID)
   );
 }
 

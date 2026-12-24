@@ -50,7 +50,7 @@ import {
 } from "./attack-resolution.ts";
 import {
   attackRollHole,
-  attackRollModeMatches,
+  attackRollModeStands,
   attackRollModeWithOptionalOngoingFeature,
   attackRollOngoingFeatureActivationProfile,
   attackRollOngoingFeatureActivations,
@@ -406,7 +406,7 @@ function reactionAttackRollIssue(input: {
   readonly ownTurnUses: ReactionAttackOwnTurnUses;
 }): string | null {
   const { attackRoll, ownTurnUses } = input;
-  const { state, subject } = input.context.input;
+  const { state, subject, handledInterruptTrigger } = input.context.input;
   if (!attackRollResultIsValid(attackRoll)) {
     return `${input.context.commandLabel} attack roll result is outside the d20 attack-roll protocol.`;
   }
@@ -427,7 +427,11 @@ function reactionAttackRollIssue(input: {
       requiredRollMode: input.rollMode,
     });
   }
-  return attackRollModeMatches(attackRoll, input.rollMode)
+  return attackRollModeStands({
+    roll: attackRoll,
+    requiredMode: input.rollMode,
+    handledInterruptTrigger,
+  })
     ? null
     : `${input.context.commandLabel} attack roll mode does not match the current attack-roll rule.`;
 }

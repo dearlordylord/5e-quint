@@ -81,6 +81,7 @@ import {
 import {
   attackRollHole,
   attackRollModeMatches,
+  attackRollModeStands,
   attackRollModeWithOptionalOngoingFeature,
   attackRollOngoingFeatureActivationProfile,
   attackRollOngoingFeatureActivations,
@@ -193,7 +194,7 @@ import {
   openPrimaryAttackAfterDamageSequenceInterruptWindow,
   primaryAttackAfterDamageWork,
 } from "./interrupt-execution.ts";
-import { battleResubmittedFillKeepsAcceptedFill } from "./battle-fill-equality.ts";
+import { battleKeptAnswersWithSubmitted } from "./battle-fill-equality.ts";
 import { DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY } from "../battle-state-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import {
@@ -4722,8 +4723,8 @@ function withQuestionKeptOnFrame(
 /**
  * The answers to a question kept on the frame on top of `state`: `resume`
  * runs the kept work again, the frame popped, with the answers it had
- * accepted and the new ones. A table resubmitting the work's own answers adds
- * nothing. A refusal leaves the battle as it was, frame and all.
+ * accepted and the new ones ({@link battleKeptAnswersWithSubmitted}). A
+ * refusal leaves the battle as it was, frame and all.
  */
 function resumeFromKeptFrame(
   input: {
@@ -4736,15 +4737,12 @@ function resumeFromKeptFrame(
     fills: readonly BattleFill[],
   ) => BattleResolutionResult,
 ): BattleResolutionResult {
-  const added = attackFollowUpFillsAfterPrimaryDamage(input.fills).filter(
-    (fill) =>
-      !input.accepted.some((answer) =>
-        battleResubmittedFillKeepsAcceptedFill(answer, fill),
-      ),
-  );
   const result = resume(
     { ...input.state, interruptStack: input.state.interruptStack.slice(0, -1) },
-    [...input.accepted, ...added],
+    battleKeptAnswersWithSubmitted(
+      input.accepted,
+      attackFollowUpFillsAfterPrimaryDamage(input.fills),
+    ),
   );
   return result.tag === "invalid"
     ? invalidResult(input.state, result.reason, result.message)
@@ -5643,6 +5641,7 @@ function resolveAdditionalWeaponAttackRoll(input: {
   readonly requiredRollMode:
     | import("@dnd/shared-algebras/runtime-hole-algebra").AttackRollMode
     | undefined;
+  readonly handledInterruptTrigger: FollowUpAttackInput["handledInterruptTrigger"];
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
   readonly targetAdmission: Pick<
     NonNullable<ReturnType<typeof huntersPreyHordeBreakerTargetAdmission>>,
@@ -5689,7 +5688,13 @@ function resolveAdditionalWeaponAttackRoll(input: {
   }
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed fill: roll mode must match the Advantage and Disadvantage facts used to emit this additional-attack hole. */
-  if (!attackRollModeMatches(attackRoll.value, requiredRollMode)) {
+  if (
+    !attackRollModeStands({
+      roll: attackRoll.value,
+      requiredMode: requiredRollMode,
+      handledInterruptTrigger: input.handledInterruptTrigger,
+    })
+  ) {
     return {
       tag: "result",
       result: invalidResult(
@@ -7130,14 +7135,9 @@ function followUpAttackFillsThroughAttackRoll(
   );
 }
 
-function prepareWeaponMasteryCleaveAttack(input: {
-  readonly state: BattleState;
-  readonly battleObserverSenses: BattleObserverSenses | undefined;
-  readonly subject: BattleAttackHostSubject;
-  readonly firstTargetId: BattleCreatureState["combatantId"];
-  readonly attack: BoundSupportedAttackActionOption;
-  readonly fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>;
-}): FollowUpAttackPreparation {
+function prepareWeaponMasteryCleaveAttack(
+  input: FollowUpAttackInput,
+): FollowUpAttackPreparation {
   const decision = resolveAdditionalWeaponAttackDecision({
     kind: "weaponMasteryTurn",
     state: input.state,
@@ -7217,6 +7217,7 @@ function prepareWeaponMasteryCleaveAttack(input: {
     family: decision.family,
     target: secondTarget,
     requiredRollMode: cleaveRollMode,
+    handledInterruptTrigger: input.handledInterruptTrigger,
     targetSpatialFacts: cleaveTargetFacts,
     targetAdmission,
     attackRollHole: weaponMasteryCleaveAttackRollHole(
@@ -7469,14 +7470,9 @@ function hordeBreakerTargetRefusal(
   );
 }
 
-function prepareHuntersPreyHordeBreakerAttack(input: {
-  readonly state: BattleState;
-  readonly battleObserverSenses: BattleObserverSenses | undefined;
-  readonly subject: BattleAttackHostSubject;
-  readonly firstTargetId: BattleCreatureState["combatantId"];
-  readonly attack: BoundSupportedAttackActionOption;
-  readonly fillSet: Extract<AttackFillSet, { readonly tag: "ok" }>;
-}): FollowUpAttackPreparation {
+function prepareHuntersPreyHordeBreakerAttack(
+  input: FollowUpAttackInput,
+): FollowUpAttackPreparation {
   const decision = resolveHuntersPreyHordeBreakerDecision(input);
   if (decision.tag !== "use") return decision;
   const originalFollowUpAttack = followUpAttackWithSameWeapon(
@@ -7551,6 +7547,7 @@ function prepareHuntersPreyHordeBreakerAttack(input: {
     family: decision.family,
     target: secondTarget,
     requiredRollMode: hordeBreakerRollMode,
+    handledInterruptTrigger: input.handledInterruptTrigger,
     targetSpatialFacts: targetFacts,
     targetAdmission,
     attackRollHole: huntersPreyHordeBreakerAttackRollHole(
