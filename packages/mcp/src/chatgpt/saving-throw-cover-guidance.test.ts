@@ -109,7 +109,7 @@ describe("Saving throw cover guidance", () => {
     ).toContain(instruction);
   });
 
-  it("keeps staged automatic-success targets in the area without an outcome", () => {
+  it("keeps staged automatic-success targets in the area, and those the spell itself exempts without an outcome", () => {
     const { instructions } = guidanceFor({
       ...saveHole,
       outcomeTargeting: "area",
@@ -117,7 +117,7 @@ describe("Saving throw cover guidance", () => {
       targetAutomaticSuccesses: [combatantId(targetId)],
     });
     expect(instructions).toContain(
-      "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds and omit it from outcomes.",
+      "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds. If it does not sleep or has Immunity to the Exhaustion condition, omit it from outcomes. Otherwise give its outcome succeeded true and withoutRoll true, with no d20TestRoll.",
     );
   });
 
