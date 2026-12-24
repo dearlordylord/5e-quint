@@ -470,7 +470,7 @@ export function completeSupportedProgressionDraft(input: {
   ) => boolean;
   readonly supportProfile?: CharacterCreationSupportProfile;
 }): CharacterDraft {
-  const classPath = progressionClassPath(input.progression);
+  const classPath = progressionFillClassPath(input.progression);
 
   const standardArrayAssignment =
     input.standardArrayAssignment ??
@@ -526,7 +526,7 @@ export function completeSupportedProgressionDraft(input: {
   });
 }
 
-export function progressionClassPath(
+export function progressionFillClassPath(
   progression: CharacterProgression,
 ): ProgressionCreationFill["classPath"] {
   return [

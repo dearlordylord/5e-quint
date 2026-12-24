@@ -44,7 +44,7 @@ import {
   completeCreationDraftWithFill,
   fillCreationDraftUntilComplete,
   manifestFixtureOptionIds,
-  progressionClassPath,
+  progressionFillClassPath,
   supportedFillForHole,
   testProgression,
   type PreferredSupportedFillOptionIdsBySource,
@@ -347,7 +347,7 @@ function creationDraftInput(
   unitLibrary: UnitCatalog,
   level: DecisionLevel,
 ) {
-  const classPath = progressionClassPath(
+  const classPath = progressionFillClassPath(
     testProgression(unitLibrary, scenario.classUnitId, level),
   );
   const preferredOptionIdsBySource = creationPreferences(scenario, level);
