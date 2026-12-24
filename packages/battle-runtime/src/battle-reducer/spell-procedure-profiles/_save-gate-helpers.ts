@@ -1496,6 +1496,9 @@ export function saveGatedConditionMechanicsFacts(
   const activationSpell: ActivationSpellMechanicsSource = {
     mechanics: spell.mechanics,
   };
+  if (isAnotherSingleTargetCharm(activationSpell, phase)) {
+    return { tag: "notRepresented" };
+  }
   const parsed = saveGatedConditionMechanicsFailures(activationSpell, phase);
   if (parsed.tag === "unsupported") {
     return {
@@ -2265,6 +2268,22 @@ function saveGatedConditionVariantFromCondition(
     : "charm";
 }
 
+/**
+ * Dominate Beast is the one charm on a single chosen creature that runs. A
+ * charm that differs from it in both level and creature type is another spell,
+ * such as Dominate Person, Geas or Suggestion, not a malformed Dominate Beast.
+ */
+function isAnotherSingleTargetCharm(
+  spell: ActivationSpellMechanicsSource,
+  phase: SaveGatedConditionRootPhase,
+): boolean {
+  return (
+    saveGatedConditionVariant(spell, phase) === "domination" &&
+    spell.mechanics.level !== BEAST_DOMINATION_SPELL_LEVEL &&
+    !isSingleCreatureTypeFilter(phaseTargetTypeFilter(phase), "beast")
+  );
+}
+
 function isSingleTargetPhase({ attachment }: SaveGatePhase): boolean {
   return (
     attachment.kind === "hole" &&
@@ -2361,14 +2380,7 @@ function saveGatedConditionVariantFacts(
   variant: SaveGatedConditionVariant,
   phase: SaveGatePhase,
 ): SaveGatedConditionVariantFacts {
-  const targetSelection =
-    phase.attachment.kind === "hole" && phase.attachment.value.kind === "target"
-      ? phase.attachment.value.selection
-      : null;
-  const targetTypeFilter =
-    targetSelection === null
-      ? undefined
-      : targetSelectionTypeFilter(targetSelection);
+  const targetTypeFilter = phaseTargetTypeFilter(phase);
   const humanoidTarget =
     targetTypeFilter?.length === 1 && targetTypeFilter[0] === "humanoid";
   return Match.value(variant).pipe(
@@ -2527,6 +2539,14 @@ function saveGatedConditionRangeMatches(
   return variant === "blinded" || variant === "dashAway"
     ? spell.mechanics.range.kind === "self"
     : hasPointRangeFeet(spell, expectedRangeFeet);
+}
+
+function phaseTargetTypeFilter({
+  attachment,
+}: SaveGatePhase): readonly CreatureType[] | undefined {
+  return attachment.kind === "hole" && attachment.value.kind === "target"
+    ? targetSelectionTypeFilter(attachment.value.selection)
+    : undefined;
 }
 
 function targetSelectionTypeFilter(
@@ -5468,6 +5488,11 @@ function representedSaveGatedDamage(
   const phase = spell.mechanics.phases[0];
   if (phase?.kind !== "save_gate") return null;
   if (!isSaveGatedDamageRootShape(phase)) return null;
+  // A minute of casting, like Contact Other Plane's, is no malformed action.
+  const { castingTime } = spell.mechanics;
+  if (castingTime.kind === "minutes" || castingTime.kind === "hours") {
+    return null;
+  }
   return {
     phase,
     phaseCount: spell.mechanics.phases.length,

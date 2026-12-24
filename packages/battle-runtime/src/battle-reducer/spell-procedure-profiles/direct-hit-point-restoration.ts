@@ -153,13 +153,19 @@ function directHitPointRestorationStablePhase(
   const hasHealingEffect = (phase.effects ?? []).some(
     (effect) => effect.kind === "heal_hp",
   );
+  // Greater Restoration has Cure Wounds's header, but it ends a condition.
+  const endsCondition = (phase.effects ?? []).some(
+    (effect) => effect.kind === "remove_condition",
+  );
   const representationMismatchCount =
     representationWitnesses.length -
     representationWitnesses.filter(Boolean).length;
   return hasHealingEffect
     ? representationMismatchCount <=
         DIRECT_HIT_POINT_RESTORATION_MAX_TOLERATED_REPRESENTATION_MISMATCHES
-    : mechanics.phases.length === 1 && representationMismatchCount === 0;
+    : !endsCondition &&
+        mechanics.phases.length === 1 &&
+        representationMismatchCount === 0;
 }
 
 function directHitPointRestorationHasCharacteristicRange(
