@@ -11,7 +11,6 @@ import {
 } from "@dnd/battle-runtime/consumer-protocol";
 import {
   characterBuildUnitRefs,
-  classUnitIdToClassName,
   type CharacterBuildProjection,
 } from "@dnd/character-creation-runtime/consumer-protocol";
 import { traverseValidation } from "@dnd/shared/validation";
@@ -196,36 +195,24 @@ function characterBattleSupportUnitRefs(
   }
   const projectSource = (
     source: (typeof spellcasting.sources)[number],
-  ): (typeof spellcasting.sources)[number] => {
-    const className = classUnitIdToClassName({
-      classUnitId: source.sourceUnitId,
+  ): (typeof spellcasting.sources)[number] => ({
+    ...source,
+    cantrips: omitRuntimeDetachedClassSpellChoices({
       unitLibrary,
-    });
-    if (Result.isFailure(className)) {
-      return source;
-    }
-    return {
-      ...source,
-      cantrips: omitRuntimeDetachedClassSpellChoices({
-        unitLibrary,
-        sourceClassName: className.success,
-        spellIds: source.cantrips,
-        choiceKind: "cantrip",
-      }),
-      spellbook: omitRuntimeDetachedClassSpellChoices({
-        unitLibrary,
-        sourceClassName: className.success,
-        spellIds: source.spellbook,
-        choiceKind: "leveledSpell",
-      }),
-      preparedSpells: omitRuntimeDetachedClassSpellChoices({
-        unitLibrary,
-        sourceClassName: className.success,
-        spellIds: source.preparedSpells,
-        choiceKind: "leveledSpell",
-      }),
-    };
-  };
+      spellIds: source.cantrips,
+      choiceKind: "cantrip",
+    }),
+    spellbook: omitRuntimeDetachedClassSpellChoices({
+      unitLibrary,
+      spellIds: source.spellbook,
+      choiceKind: "leveledSpell",
+    }),
+    preparedSpells: omitRuntimeDetachedClassSpellChoices({
+      unitLibrary,
+      spellIds: source.preparedSpells,
+      choiceKind: "leveledSpell",
+    }),
+  });
   return characterBuildUnitRefs(
     {
       ...build,

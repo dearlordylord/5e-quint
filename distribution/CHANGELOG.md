@@ -52,6 +52,10 @@
   refuse the choice. An area spell's opening hole doesn't count Blindsight or
   Truesight yet (ASSUMPTIONS A164). Careful Spell still offers every creature the
   spell can affect.
+- Fixed: a Bard who took Alarm, Arcane Lock, Create or Destroy Water, Floating
+  Disk, Gentle Repose, Goodberry, Phantom Steed or Purify Food and Drink through
+  Magical Secrets couldn't enter any battle. The battle leaves such a spell out,
+  and `classSpellBattleSupport` marks it `spellRecordUnavailable`.
 - Fixed: the spells a subclass always has prepared (Life Domain, Oath of
   Devotion, Draconic Sorcery, Fiend Patron, Circle of the Land) and the other
   always-prepared spells of class features are offered in battle with Spell
