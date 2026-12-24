@@ -146,14 +146,12 @@ const left = (state: BattleState): readonly string[] => [
   ),
 ];
 
-/** Any Shield cast during a Multiattack is refused, whatever the attack does. */
-const shieldAnswers = (route: AttackRoute): readonly ShieldAnswer[] =>
-  route === "Multiattack" ? ["none", "declined"] : ["none", "declined", "cast"];
+const SHIELD_ANSWERS: readonly ShieldAnswer[] = ["none", "declined", "cast"];
 
 describe.each(HITS)("$hit", ({ routes, damage, leaves, ...attack }) => {
   test.each(
     routes.flatMap((route) =>
-      shieldAnswers(route).map((shield) => ({ route, shield })),
+      SHIELD_ANSWERS.map((shield) => ({ route, shield })),
     ),
   )("$route, Shield $shield", ({ route, shield }) => {
     const { before, after, offered } = playedAttack({

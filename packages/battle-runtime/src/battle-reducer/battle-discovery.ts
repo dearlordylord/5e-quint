@@ -2622,6 +2622,8 @@ const STAT_BLOCK_MULTIATTACK_CONTINUATION_COMMANDS = [
   "detachFromCreature",
   "dropProne",
   "escapeGrappleWithMovement",
+  // The table's report of a readied trigger, not an act of the monster.
+  "reportReadyTrigger",
   ...OBJECT_INTERACTION_COMMANDS,
 ] as const satisfies readonly BattleRuntimeCommand[];
 

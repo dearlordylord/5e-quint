@@ -132,8 +132,10 @@ ordering of the SRD's damage adjustments.
 dispatches remain the open Attack action. Until the dispatches are spent or the
 turn ends, Movement (including Standing from Prone), voluntary Dropping Prone
 between completed attacks, and turn completion remain available; unrelated
-actions, Bonus Actions, spells, features, and unrelated reaction or Legendary
-Action subjects are not part of that continuation. Where the Multiattack lets
+actions, Bonus Actions, spells, features and Legendary Actions are not part of
+that continuation. A Reaction that the battle offers meanwhile, to a hit, to the
+monster's movement or to a readied trigger the table reports, is resolved in
+between, and the attacks left stay open. Where the Multiattack lets
 the creature choose among named attacks ("using Slam or Rock Launch in any
 combination"), each such attack is chosen when it is made, and it uses up one
 of those choice occurrences.
@@ -142,7 +144,8 @@ of those choice occurrences.
 attacks and abilities part of the Attack action. `rules-glossary.md`, Attack and
 Prone, and `playing-the-game.md`, Dropping Prone, supply between-attack movement,
 standing and voluntary prone rules; Bonus Actions normally leaves their timing
-to the creature. The SRD supplies no replay/interleaving protocol for a partially
+to the creature. "Reactions" there lets a Reaction occur "on your turn or on
+someone else's". The SRD supplies no replay/interleaving protocol for a partially
 resolved named Multiattack, and no time at which its choices are made. The narrower continuation above is explicit model
 policy, not a general RAW prohibition on Bonus Actions.
 
