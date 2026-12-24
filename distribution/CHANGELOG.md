@@ -164,7 +164,8 @@
   `eldritchInvocationCreationChoiceOptions` replaces
   `levelOneEldritchInvocationChoiceOptions`; it takes the unit library, the
   Warlock level and the known Warlock cantrips and returns the options of the
-  creation question.
+  creation question. A support profile can't narrow the Eldritch Invocations
+  through `unitOptionIdsByChoiceKey` any more.
 - While a battle with a spellcasting monster waits for an answer, `end_turn`,
   `end_battle` and `list_characters` give their ordinary answers again, no
   longer "MCP operation output projection failed."
