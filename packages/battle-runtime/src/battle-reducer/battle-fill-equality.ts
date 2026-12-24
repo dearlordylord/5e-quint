@@ -348,6 +348,31 @@ export function battleResubmittedFillKeepsAcceptedFill(
 }
 
 /**
+ * The answers suspended work kept, with the submitted ones: a kept roll asked
+ * again is answered by its resubmission, a repeated answer adds nothing, and
+ * the rest are new.
+ */
+export function battleKeptAnswersWithSubmitted(
+  kept: readonly BattleFill[],
+  submitted: readonly BattleFill[],
+): readonly BattleFill[] {
+  return [
+    ...kept.map(
+      (answer) =>
+        submitted.find((fill) =>
+          battleResubmittedFillKeepsAcceptedFill(answer, fill),
+        ) ?? answer,
+    ),
+    ...submitted.filter(
+      (fill) =>
+        !kept.some((answer) =>
+          battleResubmittedFillKeepsAcceptedFill(answer, fill),
+        ),
+    ),
+  ];
+}
+
+/**
  * The resubmitted fill with only the after-roll decisions the accepted fill
  * made, or null when its decisions don't extend the accepted ones. The result
  * is compared by structure only.

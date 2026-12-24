@@ -193,7 +193,7 @@ import {
   openPrimaryAttackAfterDamageSequenceInterruptWindow,
   primaryAttackAfterDamageWork,
 } from "./interrupt-execution.ts";
-import { battleResubmittedFillKeepsAcceptedFill } from "./battle-fill-equality.ts";
+import { battleKeptAnswersWithSubmitted } from "./battle-fill-equality.ts";
 import { DURABLE_CONTINUATION_CHECKPOINT_BOUNDARY } from "../battle-state-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import {
@@ -4722,8 +4722,8 @@ function withQuestionKeptOnFrame(
 /**
  * The answers to a question kept on the frame on top of `state`: `resume`
  * runs the kept work again, the frame popped, with the answers it had
- * accepted and the new ones. A table resubmitting the work's own answers adds
- * nothing. A refusal leaves the battle as it was, frame and all.
+ * accepted and the new ones ({@link battleKeptAnswersWithSubmitted}). A
+ * refusal leaves the battle as it was, frame and all.
  */
 function resumeFromKeptFrame(
   input: {
@@ -4736,15 +4736,12 @@ function resumeFromKeptFrame(
     fills: readonly BattleFill[],
   ) => BattleResolutionResult,
 ): BattleResolutionResult {
-  const added = attackFollowUpFillsAfterPrimaryDamage(input.fills).filter(
-    (fill) =>
-      !input.accepted.some((answer) =>
-        battleResubmittedFillKeepsAcceptedFill(answer, fill),
-      ),
-  );
   const result = resume(
     { ...input.state, interruptStack: input.state.interruptStack.slice(0, -1) },
-    [...input.accepted, ...added],
+    battleKeptAnswersWithSubmitted(
+      input.accepted,
+      attackFollowUpFillsAfterPrimaryDamage(input.fills),
+    ),
   );
   return result.tag === "invalid"
     ? invalidResult(input.state, result.reason, result.message)
