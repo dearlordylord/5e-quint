@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CANCEL_IMPOSSIBLE_ACTION } from "./battle-action-cancellation-guidance.ts";
 import {
   casterAndOgre,
+  druidAndSatyr,
   SECOND_CASTER,
   says,
   seesTheCasting,
@@ -60,10 +61,14 @@ const named =
  * The attack that drops the weapon first. It comes after the one that changes
  * no weapon and the one that stows it, under the same name.
  */
-const droppingFirst = (summary: string) => (): Match => {
+const droppingFirst = (summary: string) => (): Match =>
+  nthOf(3, (act) => act.summary === summary);
+
+/** The first, second, ... of the acts that match, which are named alike. */
+function nthOf(nth: number, match: Match): Match {
   let earlier = 0;
-  return (act) => act.summary === summary && ++earlier === 3;
-};
+  return (act) => match(act) && ++earlier === nth;
+}
 
 /**
  * Everything the host can read about the battle, with what can be done in it.
@@ -471,6 +476,34 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
       ]);
       await refusesToCancel(table, FIRST_SELECTION, "revealedDefense");
       await table.settle(saving, [failsSave(SATYR)]);
+      await table.goesOn();
+    });
+  });
+
+  // .references/srd-5.2.1/spells.md, "Flaming Sphere": "If you move the sphere
+  // into a creature's space, that creature makes the save against the sphere".
+  it("a ram of Flaming Sphere can't be cancelled once its target's save is asked", async () => {
+    await Table.play(surface, druidAndSatyr(), async (table) => {
+      await table.act(named("Flaming Sphere"), [
+        says("spellAreaChoice", {
+          kind: "pointOriginSphereDiameterArea",
+          areaId: "sphere",
+          originAnchor: { kind: "tableSelectedPoint" },
+        }),
+      ]);
+      // The first ram is aimed at the Druid.
+      const saving = await leavesOpen(table, nthOf(2, casts("Ram with")), [
+        says("movableZoneRamMovement", { moveFeet: 10 }),
+      ]);
+      expect(saving.operation.result.envelope.frontier.holes).toMatchObject([
+        {
+          kind: "savingThrowOutcome",
+          targetRollModes: [{ targetId: SATYR, rollMode: "advantage" }],
+        },
+      ]);
+      await refusesToCancel(table, selection(2), "revealedDefense");
+      await table.settle(saving, [failsSave(SATYR), rollsSpellDamage(2, 2)]);
+      await table.act(casts("End Concentration"), []);
       await table.goesOn();
     });
   });

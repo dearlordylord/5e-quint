@@ -312,7 +312,13 @@ function actionCancellation(
           return { kind: "unavailable", reason: "checkpointProgress" };
         if (pending.fills.some(isOutcomeAnswer))
           return { kind: "unavailable", reason: "acceptedOutcome" };
-        if (tellsOfNamedTarget(pending.fills, pending.frontier.holes))
+        if (
+          tellsOfNamedTarget(
+            pending.subject,
+            pending.fills,
+            pending.frontier.holes,
+          )
+        )
           return { kind: "unavailable", reason: "revealedDefense" };
         return { kind: "available" };
       },

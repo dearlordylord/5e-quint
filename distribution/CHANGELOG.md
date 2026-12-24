@@ -83,8 +83,8 @@
   includes acts such as Move or Levitate's Altitude Control. Each open question says
   so in its cancellation's new `instruction`. Breaking: the reason `acceptedInput`
   is now `acceptedOutcome`. An act can't be cancelled while a question tells how
-  the chosen target is defended, such as the save against Sanctuary: the new reason
-  is `revealedDefense`.
+  the chosen target is defended, such as the save against Sanctuary or against a
+  ram of Flaming Sphere: the new reason is `revealedDefense`.
 - Fixed: a battle could get stuck when a readied Magic Missile was released and
   nobody could be a target, for example with everybody behind Total Cover. An
   allocation to nobody now ends the release in the same way, and the question says
