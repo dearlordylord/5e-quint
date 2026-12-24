@@ -198,6 +198,7 @@ export function traceEffectAtomScaling(
         "grant_spell_free_casts",
         "grant_die_token",
         "grant_bonus_action_attack",
+        "grant_unarmed_strike_damage_type_choice",
         "replace_damage_die",
         "substitute_ability_for_rolls",
         "offer_ability_substitution_for_ability_checks",

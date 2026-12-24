@@ -3220,3 +3220,28 @@ has no immediate effect when cast in this way."
 [Choice](packages/battle-runtime/src/battle-reducer/spell-save-protected-creatures.ts) ·
 [Routes](packages/battle-runtime/src/battle-reducer/saving-throw-metamagic-holes.ts) ·
 [Save](packages/battle-runtime/src/battle-reducer/spells-resolve-save-gates.ts).
+
+## A165: The damage type of an Empowered Strike is chosen when the attack is declared
+
+**Assumption:** A Monk with Empowered Strikes chooses Force or the normal damage
+type together with the attack, before the attack roll. Discovery offers one
+Unarmed Strike for each type. A Retaliation offers one attack for each type, and
+so does an Opportunity Attack when the table reports the Monk's threat with
+each. A readied strike names its type when it is readied. On the Monk's own turn
+this costs nothing: no roll or answer between the declaration and the damage
+tells the player more about the target's defenses. The type is also chosen for
+an attack that then misses. A readied strike does lose something. Its type is
+fixed before the trigger, when the player may not know which creature will be
+hit, so a strike readied as Bludgeoning can't turn to Force against a creature
+with Resistance to Bludgeoning.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:5204`, "Empowered
+Strikes": "Whenever you deal damage with your Unarmed Strike, it can deal your
+choice of Force damage or its normal damage type." The choice belongs to the
+moment the damage is dealt, so the assumption is stricter than the text for a
+readied strike. Shillelagh and Pact of the Blade offer their damage types the
+same way.
+
+[Options](packages/battle-runtime/src/battle-reducer/statblock-attacks.ts) ·
+[Flurry of Blows](packages/battle-runtime/src/battle-reducer/monk-focus-discovery.ts) ·
+[Ready](packages/battle-runtime/src/battle-reducer/ready.ts).

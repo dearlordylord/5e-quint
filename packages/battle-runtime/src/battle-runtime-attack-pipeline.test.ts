@@ -67,7 +67,7 @@ import {
   damageDispositionForTarget,
   heldWeaponItemIdForAttack,
   isLightMeleeWeapon,
-  martialArtsBonusUnarmedStrikeActionOptionForActor,
+  martialArtsBonusUnarmedStrikeActionOptionsForActor,
   offHandAttackActionOptionsForActor,
   offHandAttackPrerequisiteMet,
   offHandWeaponItemIdForActor,
@@ -399,8 +399,8 @@ describe("battle runtime: attack pipeline boundaries", () => {
     });
 
     expect(
-      martialArtsBonusUnarmedStrikeActionOptionForActor(state, fighterId),
-    ).toMatchObject({ kind: "unarmedStrike" });
+      martialArtsBonusUnarmedStrikeActionOptionsForActor(state, fighterId),
+    ).toMatchObject([{ kind: "unarmedStrike" }]);
   });
 
   test("Light-property attack projection tracks held weapons, prerequisite, and non-character helper guards", () => {
@@ -480,14 +480,14 @@ describe("battle runtime: attack pipeline boundaries", () => {
     expect(isLightMeleeWeapon(mainAttack.weapon)).toBe(true);
     expect(isLightMeleeWeapon(testLongswordAttack().weapon)).toBe(false);
     expect(
-      martialArtsBonusUnarmedStrikeActionOptionForActor(state, goblinId),
-    ).toBe(undefined);
+      martialArtsBonusUnarmedStrikeActionOptionsForActor(state, goblinId),
+    ).toEqual([]);
     expect(
-      martialArtsBonusUnarmedStrikeActionOptionForActor(
+      martialArtsBonusUnarmedStrikeActionOptionsForActor(
         state,
         combatantId("missing-monk"),
       ),
-    ).toBeUndefined();
+    ).toEqual([]);
   });
 
   test("Light-property projection handles alternate abilities and a dropped off-hand weapon", () => {
