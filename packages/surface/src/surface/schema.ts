@@ -395,6 +395,7 @@ export {
   MagicActionHealingPoolMechanicsSchema,
   MAGIC_ACTION_SAVE_GATED_CONDITION_EARLY_ENDS,
   MagicActionSaveGatedConditionMechanicsSchema,
+  MagicActionHealOrSaveDamageMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
   BrutalStrikeMechanicsSchema,
   CUNNING_STRIKE_OPTION_SELECTION_IDS,

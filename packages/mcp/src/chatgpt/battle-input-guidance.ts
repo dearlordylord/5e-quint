@@ -196,21 +196,34 @@ function requestedSpatialFacts(
   const array = resolveLocalSchemaReference(schema, definitions);
   const facts = alternatives(record(array.items), definitions);
   const required = requestedFactSchema(facts, request, definitions);
-  const hearing =
-    hole.kind === "targetChoice" ? hole.targetHearingFactRequest : undefined;
+  const beside = [
+    ...(hole.kind === "targetChoice" &&
+    hole.targetHearingFactRequest !== undefined
+      ? [requestedFactSchema(facts, hole.targetHearingFactRequest, definitions)]
+      : []),
+    ...(asksForDamageReactionFacts(hole)
+      ? facts.filter((fact) =>
+          hasKind(fact, "damageSourceWithinReactionRange", definitions),
+        )
+      : []),
+  ];
   return {
     ...array,
     ...count,
-    ...(hearing === undefined
+    ...(beside.length === 0
       ? { items: required }
-      : {
-          contains: required,
-          items: {
-            anyOf: [required, requestedFactSchema(facts, hearing, definitions)],
-          },
-        }),
+      : { contains: required, items: { anyOf: [required, ...beside] } }),
   };
 }
+
+/**
+ * Whether a creature hit by this target's damage could react to it, so its
+ * Reaction facts go beside the target's own fact.
+ */
+const asksForDamageReactionFacts = (hole: BattleHole): boolean =>
+  "targetSpatialFactRequest" in hole &&
+  "damageTakenReactionRequests" in hole &&
+  hole.damageTakenReactionRequests !== undefined;
 
 function spatialFactInstructions(hole: BattleHole): readonly string[] {
   if ("sphereFactRequest" in hole)

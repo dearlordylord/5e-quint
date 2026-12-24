@@ -79,6 +79,11 @@ export const CHATGPT_MAGIC_TOOLS = {
     description:
       "Use when a combatant heals a creature using its available healing pool. Start that healing feature and request the target and amount required by the battle.",
   },
+  heal_or_damage_creature: {
+    family: "features",
+    description:
+      "Use when a combatant activates an available feature that either restores Hit Points to one creature or damages it after a Saving Throw. Start the feature and request the effect, the target, the roll and the save result.",
+  },
   heal_self: {
     family: "features",
     description:

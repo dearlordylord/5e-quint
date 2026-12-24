@@ -259,6 +259,13 @@ export class Table {
       : Schema.decodeUnknownSync(PlayedSchema)(json);
   }
 
+  /** Sends an answer that may be wrong, and returns what the tools say to it. */
+  async tries(fill: Json) {
+    return this.#surface === "chatgpt"
+      ? this.call("provide_battle_input", { fill })
+      : this.call("fill_battle_hole", { subject: this.#subject, fill });
+  }
+
   /**
    * Takes the act and answers what it asks, until it is resolved or a Reaction
    * is offered.

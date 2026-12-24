@@ -286,6 +286,22 @@ export function traceClassFeatureMechanics(
         });
         return [areaId];
       },
+      magic_action_heal_or_save_damage: (m) => {
+        const sparkId = ids("heal-or-save-damage");
+        nodes.push({
+          id: sparkId,
+          category: "procedure",
+          atomKind: "magic_action_heal_or_save_damage",
+          label:
+            `magic_action_heal_or_save_damage\n${m.activationCost.kind}:${m.activationCost.action}\n` +
+            `spend ${m.spends.amount} ${m.spends.resourceUnitId}\n` +
+            `${m.targetSelection.kind} ${m.targetSelection.rangeFeet} ft\n` +
+            `${describeDiceAmount(m.amount)}\n` +
+            `${m.healing.kind} or ${m.save.ability} save ${m.save.dc.kind}\n` +
+            `${m.damage.damageTypeChoice.join(" | ")} ${m.damage.onSuccess}`,
+        });
+        return [sparkId];
+      },
       enemy_zero_hit_point_temporary_hit_points: (m) => {
         const tempHpId = ids("enemy-zero-temp-hp");
         nodes.push({

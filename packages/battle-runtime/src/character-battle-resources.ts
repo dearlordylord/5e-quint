@@ -2118,8 +2118,10 @@ function classSpellcastingUseInitIssues(
         "kind" in source &&
         (source.kind === "magicActionAreaSaveDamageHealing"
           ? isMissing(source.damageHealing.save.dc.className)
-          : source.kind === "magicActionSaveGatedCondition" &&
-            isMissing(source.condition.save.dc.className)),
+          : source.kind === "magicActionSaveGatedCondition"
+            ? isMissing(source.condition.save.dc.className)
+            : source.kind === "magicActionRestoreOrSaveDamage" &&
+              isMissing(source.restoreOrDamage.save.dc.className)),
     )
       ? ["A class feature's spell save DC requires that class's Spellcasting."]
       : []),
