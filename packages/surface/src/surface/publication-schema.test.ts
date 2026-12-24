@@ -318,6 +318,10 @@ describe("committed SRD Surface publication", () => {
       process.execPath,
       [
         "--max-old-space-size=512",
+        // Ajv nests an anyOf's members in one another, and V8 parses the result
+        // recursively: the 228 EffectAtom members need more than the default
+        // 984 KB.
+        "--stack-size=2000",
         "--input-type=module",
         "--eval",
         `

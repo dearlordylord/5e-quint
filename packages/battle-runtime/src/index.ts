@@ -962,7 +962,6 @@ export {
   passiveAbilityCheckRollModeProfileForUnit,
   creatureSpaceMovementPermissionProfileForUnit,
   hideActionObscurementPermissionProfileForUnit,
-  passiveDamageResistanceProfileForUnit,
   attackDamageDieFloorProfileForUnit,
   lightExtraAttackDamageAbilityModifierProfileForUnit,
   passiveRangedAttackRollBonusProfileForUnit,
