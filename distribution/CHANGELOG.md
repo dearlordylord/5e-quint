@@ -75,6 +75,10 @@
   The battle kept the answer and then refused every right one, for good. The first
   answer now has to name a question of the act in `subject`, or it is refused with
   `BATTLE_FILL_HOLE_MISMATCH` and nothing starts.
+- Fixed: a Barbarian that declined Brutal Strike on an attack with Reckless Attack
+  and then hit a creature that could react to the hit, with Shield for example,
+  left a battle that refused every answer. The attack now goes on after the
+  Reaction, whether it is taken or declined.
 - Fixed: a raging Barbarian had no Advantage on Strength checks and Strength
   saving throws in battle, and nothing said so. Every question that asks for one
   now lists it, such as the save against a Grapple or Entangle and the check that
