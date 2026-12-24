@@ -1,4 +1,3 @@
-import { characterClassLevel } from "@dnd/shared/game-facts";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
@@ -24,35 +23,12 @@ import {
   type CharacterBuild,
 } from "./index.ts";
 import { unitLibrary } from "./repeated-feat-grants.test-support.ts";
-import {
-  CHARACTER_CREATION_SUPPORT_PROFILE,
-  type CharacterCreationSupportProfile,
-} from "./support-gates.ts";
 
 function bardSource(build: CharacterBuild) {
   return build.spellcasting?.sources.find(
     (source) => source.sourceUnitId === "class_bard",
   );
 }
-
-const profileAheadOfBardFrontier = {
-  ...CHARACTER_CREATION_SUPPORT_PROFILE,
-  progressionCapabilities: {
-    ...CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities,
-    classLevelFrontiers:
-      CHARACTER_CREATION_SUPPORT_PROFILE.progressionCapabilities.classLevelFrontiers.map(
-        (frontier) =>
-          frontier.classUnitId === bard.classUnitId
-            ? { ...frontier, throughClassLevel: characterClassLevel(10) }
-            : frontier,
-      ),
-  },
-} satisfies CharacterCreationSupportProfile;
-
-const bardThroughTen = {
-  ...bard,
-  supportProfile: profileAheadOfBardFrontier,
-} satisfies ClassLevelPathScenario;
 
 function advancedToNine(): CharacterBuild {
   return Result.getOrThrow(
@@ -70,7 +46,7 @@ const bardTenWith = (
   replacements: readonly ClassChoiceReplacement[] = [levelTenSwap],
 ) =>
   ({
-    ...bardThroughTen,
+    ...bard,
     levels: {
       ...bard.levels,
       10: {
@@ -109,7 +85,7 @@ describe("Bard 9: direct creation matches advancing from 8", () => {
 
 describe("Bard 10 direct creation: Magical Secrets", () => {
   test("both paths agree through 10, including the fourth cantrip, before and after retain/restore", () => {
-    expectClassLevelPathsAgree(bardThroughTen, unitLibrary, 10);
+    expectClassLevelPathsAgree(bard, unitLibrary, 10);
   });
 
   test.each([
@@ -154,7 +130,7 @@ describe("Bard 10 direct creation: Magical Secrets", () => {
   ])(
     "both paths reject $gain at 10, keep the level-9 sheet, and accept a retry",
     ({ optionIds, failure, creationCode }) => {
-      expectInvalidDecisionRejected(bardThroughTen, unitLibrary, {
+      expectInvalidDecisionRejected(bard, unitLibrary, {
         level: 10,
         decision: bardCantrips(optionIds),
         failure,

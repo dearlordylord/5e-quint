@@ -53,7 +53,7 @@ import {
 
 const DEFAULT_CLASS_FRONTIERS = [
   ["class_barbarian", 8],
-  ["class_bard", 9],
+  ["class_bard", 10],
   ["class_cleric", 8],
   ["class_druid", 8],
   ["class_fighter", 10],
