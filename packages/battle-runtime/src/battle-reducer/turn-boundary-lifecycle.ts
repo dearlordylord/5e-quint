@@ -2304,13 +2304,17 @@ function applySpellTurnStartDamage(
         occurrenceKey:
           saveGatedConditionWithRepeatDamageRepeatSaveOccurrenceKey,
       },
-      // The Burning hazard's damage is no creature's (ASSUMPTIONS A144).
-      damageSourceId: isBurningEffect(effect)
-        ? undefined
-        : effect.sourceCombatantId,
+      damageSourceId: spellTurnStartDamageSourceId(effect),
       spatialFacts: [],
     },
   );
+}
+
+/** The Burning hazard's damage is no creature's (ASSUMPTIONS A144). */
+function spellTurnStartDamageSourceId(
+  effect: SpellTurnStartDamageEffect,
+): CombatantId | undefined {
+  return isBurningEffect(effect) ? undefined : effect.sourceCombatantId;
 }
 
 /** A save that a spell effect asks of its creature as the turn starts. */
@@ -5410,7 +5414,7 @@ function startTurnDamageDispositionHoles(
   const { damageAmount } = spellTurnStartDamage(state, target, effect, roll);
   const hole = zeroHitPointReplacementDispositionHole({
     state,
-    damageSourceId: effect.sourceCombatantId,
+    ...optionalProperty("damageSourceId", spellTurnStartDamageSourceId(effect)),
     target,
     damageAmount,
     holeKey: {
