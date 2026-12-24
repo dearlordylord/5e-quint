@@ -1,3 +1,4 @@
+import type { BattleSubject } from "@dnd/battle-runtime";
 import { Result } from "effect";
 import type { McpPlaySessionRoot } from "../composition-root.ts";
 import type { PlaySessionId } from "../play-session.ts";
@@ -7,6 +8,7 @@ import { errorContent } from "../tool-content.ts";
 import { battleActSelections } from "./battle-act-selection.ts";
 import {
   ChatGptBattlePublicArgsSchema,
+  type ChatGptBattlePublicInitialArgsSchema,
   ChatGptBattleExecutionArgsSchema,
   type ChatGptBattleExecutionArgs,
 } from "./battle-execution-schema.ts";
@@ -24,6 +26,29 @@ export function resolvePublicBattleSelection(
   if (Result.isFailure(decoded)) return Result.fail(decoded.failure);
   const args = decoded.success;
   if ("fill" in args) return Result.succeed(args);
+  const subject = subjectForActKey(root, playSessionId, name, args);
+  if (Result.isFailure(subject)) return Result.fail(subject.failure);
+  return decodeToolArgs(
+    ChatGptBattleExecutionArgsSchema,
+    {
+      subject: subject.success,
+      ...(args.reactionSpellTargetFacts === undefined
+        ? {}
+        : {
+            reactionSpellTargetFacts: args.reactionSpellTargetFacts,
+          }),
+    },
+    name,
+  );
+}
+
+/** The offered subject an Act key names, with the table's report in it. */
+function subjectForActKey(
+  root: McpPlaySessionRoot,
+  playSessionId: PlaySessionId,
+  name: ChatGptBattleOperationToolName,
+  args: typeof ChatGptBattlePublicInitialArgsSchema.Type,
+): Result.Result<BattleSubject, ToolError> {
   const battle = root.sessionStore.battleState;
   if (battle.tag !== "activeBattle")
     return Result.fail(
@@ -54,18 +79,5 @@ export function resolvePublicBattleSelection(
         allowedTools: route.success.tools,
       }),
     );
-  const subject = subjectWithReportedFacts(name, selection.subject, args);
-  if (Result.isFailure(subject)) return Result.fail(subject.failure);
-  return decodeToolArgs(
-    ChatGptBattleExecutionArgsSchema,
-    {
-      subject: subject.success,
-      ...(args.reactionSpellTargetFacts === undefined
-        ? {}
-        : {
-            reactionSpellTargetFacts: args.reactionSpellTargetFacts,
-          }),
-    },
-    name,
-  );
+  return subjectWithReportedFacts(name, selection.subject, args);
 }

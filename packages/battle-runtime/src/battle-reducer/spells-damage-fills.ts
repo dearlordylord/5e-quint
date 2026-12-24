@@ -1276,7 +1276,7 @@ export function spellSavingThrowOutcomeHoleId(
 
 /**
  * The procedures whose resolver reads what the caster selected for the cast's
- * save (saveMetamagicSelectionState).
+ * save (spellSaveSelectionState).
  */
 export const SAVE_SELECTION_SPELL_PROCEDURES = [
   "saveGatedDamage",
