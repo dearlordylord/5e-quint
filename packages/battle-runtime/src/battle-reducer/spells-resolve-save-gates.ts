@@ -343,14 +343,35 @@ export function spellSaveSelectionState(
   };
 }
 
-/** The caster feature that protects creatures from this cast's save, if any. */
-function featureSaveProtection(input: SaveSelectionInput) {
-  return input.storedGlyphRelease
+/**
+ * The question which creatures a caster feature protects from this cast's save,
+ * if one can protect any. A spell with a single target affects only that
+ * creature, so it is the only choice, and there is none when the caster aims at
+ * itself.
+ */
+function featureSaveProtectionHole(
+  input: SaveSelectionInput,
+): ReturnType<typeof spellSaveProtectedCreaturesHole> | null {
+  const protection = input.storedGlyphRelease
     ? null
     : spellSaveProtectedCreaturesForCast(
         input.state.combatants.get(input.actorId),
         input.invocation,
       );
+  if (protection === null) return null;
+  const hole = spellSaveProtectedCreaturesHole(
+    input.state,
+    input.actorId,
+    input.invocation,
+    protection,
+  );
+  if (spellSavingThrowTargeting(input.invocation).kind !== "singleCombatant") {
+    return hole;
+  }
+  const choices = hole.choices.filter((id) => id === input.targetId);
+  return isReadonlyArrayNonEmpty(choices)
+    ? { ...hole, maxTargets: choices.length, choices }
+    : null;
 }
 
 function featureSaveProtectionState(input: SaveSelectionInput):
@@ -362,9 +383,9 @@ function featureSaveProtectionState(input: SaveSelectionInput):
   | { readonly tag: "invalid"; readonly message: string } {
   const holeId = spellSaveProtectedCreaturesHoleId(input.invocation);
   const filled = input.fills.filter((fill) => fill.holeId === holeId);
-  const protection = featureSaveProtection(input);
+  const hole = featureSaveProtectionHole(input);
   const [fill, ...extraFills] = filled;
-  if (protection === null) {
+  if (hole === null) {
     return fill === undefined
       ? { tag: "ok", protectedTargetIds: [] }
       : {
@@ -373,12 +394,6 @@ function featureSaveProtectionState(input: SaveSelectionInput):
             "Protected creatures require a caster feature that protects creatures from this spell's save.",
         };
   }
-  const hole = spellSaveProtectedCreaturesHole(
-    input.state,
-    input.actorId,
-    input.invocation,
-    protection,
-  );
   if (fill === undefined) {
     return { tag: "needsHole", hole };
   }

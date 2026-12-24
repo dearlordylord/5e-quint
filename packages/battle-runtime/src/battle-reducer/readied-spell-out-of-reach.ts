@@ -93,7 +93,7 @@ export function announcingReleaseEnd(
  */
 export function releaseTargetIsOutOfReach(
   questions: readonly ReadiedSpellTargetQuestion[],
-  answer: BattleFill | undefined,
+  answer: BattleFill,
 ): boolean {
   return questions.some((question) => {
     const placement = chosenTargetPlacement(question, answer);
@@ -120,10 +120,9 @@ type ChosenTargetPlacement = {
 /** What the answer reports of the target it chooses, for this question's spell. */
 function chosenTargetPlacement(
   question: ReadiedSpellTargetQuestion,
-  answer: BattleFill | undefined,
+  answer: BattleFill,
 ): ChosenTargetPlacement | undefined {
-  if (answer === undefined || answer.holeId !== question.holeId)
-    return undefined;
+  if (answer.holeId !== question.holeId) return undefined;
   if (question.kind === "targetChoice")
     return answer.kind === "targetChoice"
       ? chosenCreaturePlacement(question, answer)

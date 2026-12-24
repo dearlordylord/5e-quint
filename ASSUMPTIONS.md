@@ -3208,7 +3208,7 @@ is protected once. A creature in an Antimagic Field can't be chosen, since the
 spell can't affect it. The runtime has no sight check, so the table offers only
 creatures the caster can see, as it does for Careful Spell.
 
-The choice comes before the save, and so before the table says which creatures
+An area spell asks before the save, and so before the table says which creatures
 the spell affects. A protected creature the save outcome doesn't name wasn't
 affected: protecting it did nothing, the choice isn't made again, and the cast
 goes on. The choices of Careful Spell and Heightened Spell read the same, and
@@ -3219,11 +3219,16 @@ Spells asks:
 
 - an Evocation spell whose casting makes the creatures in its area save asks as
   it is cast: Burning Hands, Fireball, Faerie Fire, Gust of Wind;
-- a single-target Evocation spell asks with its target, Sacred Flame for one:
-  the caster may spare even the creature it aims at;
+- a single-target Evocation spell, Sacred Flame for one, asks after its target.
+  That is the one creature it affects, so it is the only choice: the caster may
+  spare the creature it aims at. The feature protects "other creatures", so a
+  caster that aims at itself isn't asked;
 - Gust of Wind keeps the choice for the later saves of its Line: a protected
   creature that the cast affected succeeds without rolling when it ends a turn
-  in the Line. One the cast didn't affect stays unprotected, as above;
+  in the Line, also after the Line changed direction. One the cast didn't affect
+  stays unprotected, and rolls. Careful Spell covers only the save of the cast:
+  it says "its saving throw against the spell", and Sculpt Spells "their saving
+  throws against the spell";
 - a Readied one asks as it is released, when its caster takes the Reaction and
   the creatures it affects are known;
 - one stored in a glyph never asks: it affected no creature when it was cast,

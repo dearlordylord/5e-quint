@@ -211,7 +211,9 @@ export function resolveReleaseReadiedSpellCommand(
     casterId,
     invocation,
   );
-  if (releaseTargetIsOutOfReach(targetQuestions, input.fills.at(-1)))
+  if (
+    input.fills.some((fill) => releaseTargetIsOutOfReach(targetQuestions, fill))
+  )
     return {
       ...invalidResult(
         input.state,

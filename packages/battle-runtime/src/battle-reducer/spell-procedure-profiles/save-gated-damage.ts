@@ -7,7 +7,6 @@ import {
 } from "./profile.ts";
 import {
   discoverSavingThrowMetamagicCastActs,
-  savingThrowFeatureProtectionHoles,
   savingThrowOpeningHoles,
 } from "../saving-throw-metamagic-holes.ts";
 import { actionSpellCastCandidate } from "../spell-cast-candidate.ts";
@@ -165,11 +164,7 @@ function discoverSingleTargetSaveGatedDamageCastActs(
   const baseCastAct = actionSpellCastCandidate(
     actorId,
     invocation.sourceProcedureRef,
-    [
-      targetHole,
-      ...savingThrowFeatureProtectionHoles(state, actorId, invocation),
-      ...saveGatedDamageAbilityChoiceHoles(invocation),
-    ],
+    [targetHole, ...saveGatedDamageAbilityChoiceHoles(invocation)],
   );
   return [
     baseCastAct,

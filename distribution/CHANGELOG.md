@@ -12,13 +12,14 @@
   a readied Unarmed Strike keeps the type chosen when it was readied.
 - Breaking: Sculpt Spells now reaches a single-target Evocation save and the
   later saves of Gust of Wind. An Evoker's Sacred Flame, cast or released after
-  being Readied, asks the same `spellTargetList` hole with its `targetChoice`,
-  up to 1 plus the spell's level (one creature for a cantrip), and a client has
-  to answer it. Gust of Wind keeps the protected creatures its cast affected:
-  each one's end-of-turn Line save lists it in `targetAutomaticSuccesses`, and a
-  rolled outcome for it is refused. A `directionalPersistentArea` effect has the
-  new required `featureProtectedTargetIds`, so Play Session continuations saved
-  with an active Gust of Wind no longer decode (ASSUMPTIONS A164).
+  being Readied, asks the same `spellTargetList` hole after its `targetChoice`.
+  The target is the only one of its `choices`, and a client has to answer it, with
+  empty `targetIds` to spare nobody. An Evoker that aims at itself isn't asked.
+  Gust of Wind keeps the protected creatures its cast affected: each one's
+  end-of-turn Line save lists it in `targetAutomaticSuccesses`, and a rolled
+  outcome for it is refused. A protected creature the cast didn't affect stays
+  unprotected. A `directionalPersistentArea` effect has the new required
+  `featureProtectedTargetIds` (ASSUMPTIONS A164).
 - Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
   an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
   first attack roll of the turn, and Brutal Strike. The attack asks for both as
