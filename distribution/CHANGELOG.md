@@ -75,6 +75,27 @@
   refuse the choice. An area spell's opening hole doesn't count Blindsight or
   Truesight yet (ASSUMPTIONS A164). Careful Spell still offers every creature the
   spell can affect.
+- Fixed: nobody could give a Bardic Inspiration die on the ChatGPT surface. The
+  call for the act was refused with "requires a target creature", and no question
+  followed. It now asks for the target. On both surfaces the question names the
+  facts it needs: `targetSpatialFactRequest` for the target's range and
+  `targetHearingFactRequest` for a target that hears the Bard. Copy each into
+  `spatialFacts` and add the `targetId`.
+- The questions of Grapple, Shove, Shake Awake, Preserve Life and the creature
+  that a Monk carries with Step of the Wind name their fact in the same
+  `targetSpatialFactRequest`. Before, a host had to know its name.
+- The creation question for a Bard's prepared spells says how many of them may
+  come from other classes' lists (Magical Secrets): the hole has
+  `addedSpellListOptions` with `max` and the `optionIds` it counts. An answer with
+  more is refused with the number while the question is open. Before, it was
+  accepted, and the character couldn't be finished or corrected.
+- The creation question for Metamagic and the Sorcerer's level gain say which
+  options a battle offers for only a few spells so far: Distant, Empowered,
+  Extended, Subtle and Twinned Spell.
+- Fixed: a Bard who took Alarm, Arcane Lock, Create or Destroy Water, Floating
+  Disk, Gentle Repose, Goodberry, Phantom Steed or Purify Food and Drink through
+  Magical Secrets couldn't enter any battle. The battle leaves such a spell out,
+  and `classSpellBattleSupport` marks it `spellRecordUnavailable`.
 - Fixed: the spells a subclass always has prepared (Life Domain, Oath of
   Devotion, Draconic Sorcery, Fiend Patron, Circle of the Land) and the other
   always-prepared spells of class features are offered in battle with Spell

@@ -387,6 +387,12 @@ const projectionHoles = [
       poolHitPoints: 5,
       perTargetCap: "halfHitPointMaximum",
     },
+    targetSpatialFactRequest: {
+      kind: "magicActionHealingPoolTargetWithinRange",
+      actorId: "projection-source",
+      sourceProcedureRef: projectionProcedureRef,
+      rangeFeet: 60,
+    },
     choices: [],
   }),
   projectionHole("controlledVerticalSuspensionAltitudeChange", {

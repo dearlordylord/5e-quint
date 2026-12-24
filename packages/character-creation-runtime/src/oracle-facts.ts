@@ -164,6 +164,12 @@ export const CreationHoleFactSchema = Schema.Union([
     source: ChoiceHoleSourceSchema,
     cardinality: ChoiceCardinalitySchema,
     options: Schema.Array(CreationChoiceOptionFactSchema),
+    addedSpellListOptions: Schema.optionalKey(
+      Schema.Struct({
+        max: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
+        optionIds: Schema.Array(CreationChoiceOptionIdSchema),
+      }),
+    ),
   }),
   Schema.Struct({
     kind: Schema.Literal("abilityScores"),
@@ -1001,6 +1007,7 @@ export function creationHoleFact(hole: CreationHole): CreationHoleFact {
         source,
         cardinality,
         options,
+        addedSpellListOptions,
         ...unprojected
       } = choice;
       noUnprojectedFields(unprojected);
@@ -1010,6 +1017,9 @@ export function creationHoleFact(hole: CreationHole): CreationHoleFact {
         source: choiceHoleSourceFact(source),
         cardinality: choiceCardinalityFact(cardinality),
         options: options.map(choiceOptionFact),
+        ...(addedSpellListOptions === undefined
+          ? {}
+          : { addedSpellListOptions }),
       };
     }),
     Match.when({ kind: "abilityScores" }, (abilityScores) => {

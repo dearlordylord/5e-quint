@@ -3611,6 +3611,42 @@ const BattleHolePayloadMembers = [
       }),
     ),
     targetSightRequest: Schema.optionalKey(BattleTargetSightRequestSchema),
+    targetSpatialFactRequest: Schema.optionalKey(
+      Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("bardicInspirationTargetWithinRange"),
+          bardId: CombatantId,
+          sourceProcedureRef: BattleProcedureExecutionRef,
+          rangeFeet: MovementFeet,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("grappleTargetWithinReach"),
+          grapplerId: CombatantId,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("shoveTargetWithinReach"),
+          shoverId: CombatantId,
+        }),
+        Schema.Struct({
+          kind: Schema.Literals([
+            "stagedConditionShakeAwakeActorWithin5Feet",
+            "areaControlShakeAwakePhysicalReachability",
+          ]),
+          actorId: CombatantId,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("heightenedStepOfTheWindCarryEligible"),
+          carrierId: CombatantId,
+        }),
+      ]),
+    ),
+    targetHearingFactRequest: Schema.optionalKey(
+      Schema.Struct({
+        kind: Schema.Literal("bardicInspirationTargetCanHear"),
+        bardId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+      }),
+    ),
     acceptsNotTaken: Schema.optionalKey(Schema.Literal(true)),
     visibleSecondaryDamageTargetRequest: Schema.optionalKey(
       VisibleSecondaryDamageTargetRequest,
@@ -3765,6 +3801,12 @@ const BattleHolePayloadMembers = [
       rangeFeet: MovementFeet,
       poolHitPoints: HpSchema,
       perTargetCap: Schema.Literal("halfHitPointMaximum"),
+    }),
+    targetSpatialFactRequest: Schema.Struct({
+      kind: Schema.Literal("magicActionHealingPoolTargetWithinRange"),
+      actorId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      rangeFeet: MovementFeet,
     }),
     choices: Schema.Array(CombatantId),
   }),
@@ -11195,6 +11237,14 @@ function serializedBattleHoleExecutionReferences(
           ? []
           : [owned(value.attack.selection.procedureRef, value.attack.actorId)]),
         ...deflectingAreaReferences(value.attack),
+        ...[
+          value.targetSpatialFactRequest,
+          value.targetHearingFactRequest,
+        ].flatMap((request) =>
+          request !== undefined && "sourceProcedureRef" in request
+            ? [source(request.sourceProcedureRef, request.bardId)]
+            : [],
+        ),
       ],
       targetSpatialFacts: (value) =>
         Match.value(value).pipe(
@@ -11248,6 +11298,10 @@ function serializedBattleHoleExecutionReferences(
         source(
           value.healingPool.sourceProcedureRef,
           value.healingPool.sourceCombatantId,
+        ),
+        source(
+          value.targetSpatialFactRequest.sourceProcedureRef,
+          value.targetSpatialFactRequest.actorId,
         ),
       ],
       ongoingSpellTargetChoice: (value) => [

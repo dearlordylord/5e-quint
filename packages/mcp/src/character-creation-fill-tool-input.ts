@@ -8,6 +8,7 @@ import {
   creationChoiceOptionId,
   draftRevision,
   ELDRITCH_INVOCATIONS_CHOICE_KEY,
+  SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
   parseCreationHoleId,
   type CharacterDraftId,
   type CreationFill,
@@ -20,6 +21,7 @@ import { CHARACTER_CLASS_LEVELS } from "@dnd/shared/game-facts";
 import { traverseValidation } from "@dnd/shared/validation";
 import { Match, Result, Schema } from "effect";
 
+import { METAMAGIC_IN_BATTLE_INSTRUCTION } from "./metamagic-in-battle-instruction.ts";
 import { errorContent, jsonContentPayload } from "./tool-content.ts";
 import {
   decodeToolArgs,
@@ -210,17 +212,38 @@ export function creationInputGuidance(holes: readonly CreationHole[]) {
     return {
       holeId: hole.holeId,
       fillSchema,
-      instructions: isEldritchInvocationHole(hole)
-        ? `${submitInstructions} ${eldritchInvocationInstructions}`
-        : submitInstructions,
+      instructions: [
+        submitInstructions,
+        ...(isEldritchInvocationHole(hole)
+          ? [eldritchInvocationInstructions]
+          : []),
+        ...(isMetamagicHole(hole) ? [METAMAGIC_IN_BATTLE_INSTRUCTION] : []),
+        ...addedSpellListInstructions(hole),
+      ].join(" "),
     };
   });
+}
+
+function addedSpellListInstructions(hole: CreationHole): readonly string[] {
+  if (hole.kind !== "choice" || hole.addedSpellListOptions === undefined)
+    return [];
+  const { max } = hole.addedSpellListOptions;
+  return [
+    `At most ${max} of the chosen spells may come from other classes' spell lists. The hole's addedSpellListOptions.optionIds names those spells; every other option is on the class's own list.`,
+  ];
 }
 
 function isEldritchInvocationHole({ source }: CreationHole): boolean {
   return (
     source.tag === "unitChoice" &&
     source.choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY
+  );
+}
+
+function isMetamagicHole({ source }: CreationHole): boolean {
+  return (
+    source.tag === "unitChoice" &&
+    source.choiceKey === SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY
   );
 }
 

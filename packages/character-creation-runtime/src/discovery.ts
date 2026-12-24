@@ -124,6 +124,7 @@ import {
   exactChoiceCardinality,
   unitChoiceKey,
   type CharacterChoiceSelection,
+  type AddedSpellListOptions,
   type CharacterDraft,
   type CharacterSelectedChoiceOption,
   type ChoiceCardinality,
@@ -168,7 +169,11 @@ import {
   spellsAlwaysPreparedFromFirstClassLevel,
   type ReadableClassSpellcasting,
 } from "./class-spellcasting.ts";
-import { listPreparedSpellOptionsAtClassLevel } from "./prepared-spell-list-expansion.ts";
+import {
+  addedListPreparedSpellMaximum,
+  listPreparedSpellOptionsAtClassLevel,
+  spellsOutsideOwnList,
+} from "./prepared-spell-list-expansion.ts";
 import {
   projectCharacterDefinition,
   type CharacterDefinitionProjection,
@@ -472,6 +477,23 @@ export function preparedSpellHoleFromSpellbook(
     : hole;
 }
 
+function addedSpellListOptions({
+  spellIds,
+  ...facts
+}: Parameters<typeof addedListPreparedSpellMaximum>[0] & {
+  readonly spellIds: readonly string[];
+}): AddedSpellListOptions | undefined {
+  const max = addedListPreparedSpellMaximum(facts);
+  return max === undefined
+    ? undefined
+    : {
+        max,
+        optionIds: spellsOutsideOwnList({ ...facts, spellIds }).map(
+          creationChoiceOptionId,
+        ),
+      };
+}
+
 export function classSpellcastingChoiceHoles(
   classUnitId: UnitRecord["id"],
   facts: ReadableClassCreationFacts,
@@ -518,6 +540,12 @@ export function classSpellcastingChoiceHoles(
           label: spell.spellId,
           unitRef: { unitId: authoredUnitId(spell.spellId) },
         })),
+        addedSpellListOptions: addedSpellListOptions({
+          facts,
+          classLevel,
+          unitLibrary,
+          spellIds: preparedSpells.map((spell) => spell.spellId),
+        }),
       }),
     ]);
   }

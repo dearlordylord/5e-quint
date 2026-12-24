@@ -112,40 +112,65 @@ export function listPreparedSpellOptionsAtClassLevel(input: {
 }
 
 /**
- * Whether directly created prepared spells stay within what level advancement
- * could have taken from the added lists: each level from the feature's own may
- * add its newly prepared spells and replace one prepared spell from them.
+ * How many of a directly created class's prepared spells may come from the added
+ * lists: what level advancement could have taken from them. Each level from the
+ * feature's own may add its newly prepared spells and replace one prepared spell
+ * from them. Undefined when no feature adds a list.
  *
  * SRD 5.2 gives a class at most one such feature (Bard Magical Secrets). With
- * several, their level windows overlap, so budgets are not summed: `every`
- * holds the whole added-list count to the latest feature's smaller window.
+ * several, their level windows overlap, so budgets are not summed: the latest
+ * feature's smaller window holds the whole added-list count.
  */
+export function addedListPreparedSpellMaximum(input: {
+  readonly facts: ClassPreparedSpellFacts;
+  readonly classLevel: number;
+  readonly unitLibrary: UnitCatalog;
+}): number | undefined {
+  const { facts, classLevel, unitLibrary } = input;
+  const current = listPreparedAt(facts, classLevel);
+  if (current === undefined) return undefined;
+  const maximums = classExpansions(facts, classLevel, unitLibrary).map(
+    ({ acquiredAtLevel }) => {
+      const before = listPreparedAt(facts, acquiredAtLevel - 1)?.choose ?? 0;
+      const replacements = classLevel - acquiredAtLevel + 1;
+      return current.choose - before + replacements;
+    },
+  );
+  return maximums.length === 0 ? undefined : Math.min(...maximums);
+}
+
+/** The prepared spells that the class's own list doesn't hold. */
+export function spellsOutsideOwnList<Id extends string>(input: {
+  readonly facts: ClassPreparedSpellFacts;
+  readonly classLevel: number;
+  readonly spellIds: readonly Id[];
+}): readonly Id[] {
+  const ownSpellIds = new Set<string>(
+    listPreparedAt(input.facts, input.classLevel)?.spells.map(
+      (spell) => spell.spellId,
+    ),
+  );
+  return input.spellIds.filter((spellId) => !ownSpellIds.has(spellId));
+}
+
+/** Whether directly created prepared spells keep to {@link addedListPreparedSpellMaximum}. */
 export function preparedSpellsFitListExpansions(input: {
   readonly facts: ClassPreparedSpellFacts;
   readonly classLevel: number;
   readonly preparedSpellIds: readonly UnitRecord["id"][];
   readonly unitLibrary: UnitCatalog;
 }): boolean {
-  const { facts, classLevel } = input;
-  const listPreparedAt = (level: number) => {
-    const row = classSpellcastingCreationAtLevel(facts.spellcasting, level);
-    return row !== undefined && isListPreparedSpellcastingCreation(row)
-      ? row.preparedAccess
-      : undefined;
-  };
-  const current = listPreparedAt(classLevel);
-  if (current === undefined) return true;
-  const ownSpellIds = new Set<string>(
-    current.spells.map((spell) => spell.spellId),
+  const maximum = addedListPreparedSpellMaximum(input);
+  return (
+    maximum === undefined ||
+    spellsOutsideOwnList({ ...input, spellIds: input.preparedSpellIds })
+      .length <= maximum
   );
-  const fromAddedLists = input.preparedSpellIds.filter(
-    (spellId) => !ownSpellIds.has(spellId),
-  ).length;
-  return classExpansions(facts, classLevel, input.unitLibrary).every(
-    ({ acquiredAtLevel }) => {
-      const before = listPreparedAt(acquiredAtLevel - 1)?.choose ?? 0;
-      const replacements = classLevel - acquiredAtLevel + 1;
-      return fromAddedLists <= current.choose - before + replacements;
-    },
-  );
+}
+
+function listPreparedAt(facts: ClassPreparedSpellFacts, classLevel: number) {
+  const row = classSpellcastingCreationAtLevel(facts.spellcasting, classLevel);
+  return row !== undefined && isListPreparedSpellcastingCreation(row)
+    ? row.preparedAccess
+    : undefined;
 }

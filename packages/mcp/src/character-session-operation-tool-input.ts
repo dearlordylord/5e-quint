@@ -1,3 +1,4 @@
+import { METAMAGIC_IN_BATTLE_INSTRUCTION } from "./metamagic-in-battle-instruction.ts";
 import {
   CHARACTER_SHEET_REST_ACTIVITY_INTERRUPTION_VALUES,
   CharacterSheetIdSchema,
@@ -151,8 +152,11 @@ const AdvanceClassLevelOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("advanceClassLevel"),
   levelGain: CharacterBuildClassLevelGainSchema,
 }).annotate({
-  description:
+  description: [
     "A Bard, Cleric, Druid or Sorcerer level that raises cantripCount must name the new cantrips in levelGain.preparedSpellcasting.gainedCantrips. inspect_catalog_unit on the class Unit returns cantripCount and preparedSpellCount for each level (spellcasting.spellcastingProgression) and the cantrip list (spellcasting.cantripAccess.spellIds).",
+    "A Sorcerer level that gains Metamagic options names them in levelGain.metamagic.gainedOptions.",
+    METAMAGIC_IN_BATTLE_INSTRUCTION,
+  ].join(" "),
 });
 const ReplaceDruidWildShapeKnownFormOperationArgsSchema = Schema.Struct({
   kind: Schema.Literal("replaceDruidWildShapeKnownForm"),

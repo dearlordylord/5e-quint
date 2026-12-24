@@ -2363,6 +2363,12 @@ describe("Stat Block execution references", () => {
             poolHitPoints: 1,
             perTargetCap: "halfHitPointMaximum",
           },
+          targetSpatialFactRequest: {
+            kind: "magicActionHealingPoolTargetWithinRange",
+            actorId,
+            sourceProcedureRef: unboundProcedureRef,
+            rangeFeet: 5,
+          },
           choices: [actorId],
         }),
       ),
