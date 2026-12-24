@@ -1,10 +1,13 @@
-// An action played question by question through the host's transactions, the
-// battle saved and loaded at each of them, with the Reactions to it taken or
-// declined. It knows nothing of how the runtime goes on after a Reaction.
+// An action played question by question through the host's transactions, with
+// the Reactions to it taken or declined. It knows nothing of how the runtime
+// goes on after a Reaction.
 import { DieRollResult, movementFeet } from "@dnd/shared/types";
 import { Match } from "effect";
 
-import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
+import {
+  battleRuntimeSessionWithState,
+  type BattleRuntimeSession,
+} from "./battle-runtime-context.ts";
 import {
   attackDamageDispositionFill,
   attackExecutionSelectionForSubjectForTest,
@@ -12,14 +15,16 @@ import {
   attackTargetDistanceSpatialFact,
   attackTargetFill,
   battleFrontierInterruptDecisionForState,
+  battleProcedureExecutionRefForSpellHoleForTest,
   characterAttackSubjectForTest,
   characterSeed,
   combatantId,
   damageRollFillWithGroups,
   fighterId,
+  movementFill,
+  opportunityAttackProcedureSelectionForTest,
   requireAttackDamageDice,
   requireCharacterSpellProcedureRefForTest,
-  savingThrowOutcomeFill,
   simultaneousEffectOrderFill,
   skeletonId,
   spellSlotInvocationRef,
@@ -28,7 +33,10 @@ import {
   unitFeatureDecisionFill,
   wizardId,
 } from "./battle-runtime.test-support.ts";
-import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
+import {
+  ATTACK_TARGET_HOLE_ID,
+  SPELL_CAST_REACTION_FACTS_HOLE_ID,
+} from "./battle-reducer/battle-runtime-protocol.ts";
 import {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   interruptChoiceResponderId,
@@ -38,6 +46,7 @@ import {
 import type {
   BattleFill,
   BattleHole,
+  BattleInterruptDecision,
   BattleState,
   BattleSubject,
   CombatantId,
@@ -47,6 +56,11 @@ import {
   reopenedCast,
 } from "./spell-cast-reactions.test-support.ts";
 import type { TargetFact } from "./stat-block-attack-rider.test-support.ts";
+import {
+  damageTypeChoiceFill,
+  savingThrowOutcomeFill,
+  spellTargetFill as spellTargetFillForTest,
+} from "./unit-profile-admission-spell-fill.test-support.ts";
 
 type CharacterSeed = Parameters<typeof characterSeed>[0];
 export type Seed = Omit<CharacterSeed, "initiative" | "combatantId">;
@@ -60,10 +74,17 @@ export const allyId = combatantId("ally");
 export type Answers = {
   /** The total of every attack roll, before a die is added to it. */
   readonly total: number;
-  /** The first target of the attack, when it isn't the one that reacts. */
+  /** The total of the action's first attack roll, when it is another. */
+  readonly firstTotal?: number | undefined;
+  /** Whom the first attack is at, when it isn't the one that reacts. */
   readonly firstTarget?: CombatantId;
   /** The facts that come with the attack's target. */
   readonly facts?: readonly TargetFact[];
+  /**
+   * What damage dice show, by their kind and number ("3d8"). Else the first of
+   * a roll shows 3, and each next one 1 more.
+   */
+  readonly dice?: Readonly<Record<string, readonly number[]>>;
   /** Who fails the saving throw against a Reaction spell. */
   readonly spellSaver?: CombatantId;
   /** What the table decides on a feature, by its question; else it uses it. */
@@ -73,10 +94,15 @@ export type Answers = {
 type AttackRollHole = Extract<BattleHole, { readonly kind: "attackRoll" }>;
 type AttackRollFill = Extract<BattleFill, { readonly kind: "attackRoll" }>;
 
+export type Act = (session: BattleRuntimeSession) => BattleSubject;
+
 export type Play = {
   readonly session: BattleRuntimeSession;
-  readonly subject: (state: BattleState) => BattleSubject;
+  /** What the action consists of, each played to its end before the next. */
+  readonly acts: readonly Act[];
   readonly answers: Answers;
+  /** Whether the battle is saved and loaded at every question. */
+  readonly savedAtQuestions: boolean;
   readonly reactions: "taken" | "declined";
   /** Who declines when the others take their Reactions. */
   readonly declines?: CombatantId | undefined;
@@ -92,56 +118,83 @@ export type Played = {
   readonly end: BattleState;
   /** The questions of the action and its Reactions, less who reacts. */
   readonly asked: readonly Question[];
-  /** Who was offered a Reaction, in order. */
+  /** Who was offered a Reaction, in order, less the action's own. */
   readonly offered: readonly CombatantId[];
 };
 
 export function played(play: Play): Played {
   const asked: Question[] = [];
-  const rolls = new Map<string, AttackRollFill>();
-  const answer = (hole: BattleHole): BattleFill => {
-    asked.push({
-      question: `${hole.kind}: ${hole.label}`,
-      ...(hole.kind === "attackRoll"
-        ? { rollMode: hole.rollMode ?? "normal" }
-        : {}),
+  const offered: CombatantId[] = [];
+  let rollsMade = 0;
+  const end = play.acts.reduce((session, act) => {
+    const subject = act(session);
+    const at: Asking = { play, session, subject };
+    const rolls = new Map<string, AttackRollFill>();
+    const answer = (hole: BattleHole): BattleFill => {
+      asked.push({
+        question: `${hole.kind}: ${hole.label}`,
+        ...(hole.kind === "attackRoll"
+          ? { rollMode: hole.rollMode ?? "normal" }
+          : {}),
+      });
+      if (hole.kind !== "attackRoll") return answerTo(hole, at);
+      // A roll is asked for again for the die that its miss lets the attacker add.
+      const made =
+        hole.bardicInspirationDice === undefined
+          ? undefined
+          : rolls.get(hole.holeId);
+      const { total, firstTotal = total } = play.answers;
+      const roll =
+        made === undefined
+          ? attackRoll(hole, rollsMade === 0 ? firstTotal : total)
+          : withAddedDie(made);
+      rollsMade += 1;
+      rolls.set(hole.holeId, roll);
+      return roll;
+    };
+    const { outcome, state } = castThroughReactions({
+      session,
+      subject,
+      firstFills: castingFacts(at),
+      answer,
+      decide: (responderId, pending) => {
+        const choice = reactionOf(responderId, pending);
+        const resolve = (
+          selection: BattleInterruptProcedureSelection,
+        ): BattleInterruptDecision => ({
+          kind: "resolve",
+          responderId,
+          choice: selection,
+        });
+        if (
+          choice.kind === "nestedProcedure" &&
+          choice.subject.command === "opportunityAttack"
+        )
+          return resolve(
+            opportunityAttackProcedureSelectionForTest(
+              choice,
+              choice.initialHoles.map((hole) => answerTo(hole, at)),
+            ),
+          );
+        offered.push(responderId);
+        return play.reactions === "declined" || responderId === play.declines
+          ? { kind: "decline", responderId }
+          : resolve(taken(pending, choice, at));
+      },
+      ...(play.savedAtQuestions ? { reopen: reopenedCast } : {}),
     });
-    if (hole.kind !== "attackRoll") return answerTo(hole, play);
-    // A roll is asked for again for the die that its miss lets the attacker add.
-    const made =
-      hole.bardicInspirationDice === undefined
-        ? undefined
-        : rolls.get(hole.holeId);
-    const roll =
-      made === undefined ? attackRoll(hole, play) : withAddedDie(made);
-    rolls.set(hole.holeId, roll);
-    return roll;
-  };
-  const { outcome, windows, state } = castThroughReactions({
-    session: play.session,
-    subject: play.subject(play.session.state),
-    answer,
-    ...(play.reactions === "declined"
-      ? {}
-      : {
-          decide: (responderId, pending) =>
-            responderId === play.declines
-              ? { kind: "decline", responderId }
-              : {
-                  kind: "resolve",
-                  responderId,
-                  choice: taken(
-                    pending,
-                    reactionOf(responderId, pending),
-                    play,
-                  ),
-                },
-        }),
-    reopen: reopenedCast,
-  });
-  if (outcome !== "settled") throw new Error(`The action is ${outcome}.`);
-  return { end: state, asked, offered: windows };
+    if (outcome !== "settled") throw new Error(`The action is ${outcome}.`);
+    return battleRuntimeSessionWithState(session, state);
+  }, play.session);
+  return { end: end.state, asked, offered };
 }
+
+/** What a question comes from. */
+type Asking = {
+  readonly play: Play;
+  readonly session: BattleRuntimeSession;
+  readonly subject: BattleSubject;
+};
 
 const reactionOf = (
   responderId: CombatantId,
@@ -157,7 +210,7 @@ const reactionOf = (
 const taken = (
   state: BattleState,
   choice: BattleInterruptProcedureChoice,
-  play: Play,
+  at: Asking,
 ): BattleInterruptProcedureSelection => {
   if (choice.kind === "reactionModifier")
     return {
@@ -174,7 +227,7 @@ const taken = (
       kind: "castTriggeredReactionSpell",
       procedureRef: subject.procedureRef,
       fills: choice.initialHoles.flatMap((hole) =>
-        hole.kind === "targetSpatialFacts" ? [answerTo(hole, play)] : [],
+        hole.kind === "targetSpatialFacts" ? [answerTo(hole, at)] : [],
       ),
     };
   if (subject.command !== "retaliationAttack")
@@ -202,8 +255,15 @@ const taken = (
   };
 };
 
-const answerTo = (question: BattleHole, play: Play): BattleFill => {
-  const { total, firstTarget = targetId, facts = [], decisions } = play.answers;
+const answerTo = (question: BattleHole, at: Asking): BattleFill => {
+  const {
+    firstTarget = targetId,
+    facts = [],
+    spellSaver = targetId,
+    dice = {},
+    decisions,
+  } = at.play.answers;
+  const otherTarget = firstTarget === targetId ? secondTargetId : targetId;
   const decided = <Choice extends string>(hole: {
     readonly label: string;
     readonly choices: readonly Choice[];
@@ -230,24 +290,44 @@ const answerTo = (question: BattleHole, play: Play): BattleFill => {
               ? movementFeet(10)
               : movementFeet(5),
           );
+        if (hole.spellTargetSpatialFactRequest !== undefined)
+          return spellTargetFill(hole, firstTarget, otherTarget);
         // Cleave's second target.
-        const second = firstTarget === targetId ? secondTargetId : targetId;
-        return targetFill(hole, second, [
+        return targetFill(hole, otherTarget, [
           attackTargetDistanceSpatialFact(
             attackerId,
-            second,
-            attackSelection(play.subject(play.session.state)),
+            otherTarget,
+            attackSelection(at.subject),
             movementFeet(5),
           ),
           {
             kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
             attackerId,
             firstTargetId: firstTarget,
-            secondTargetId: second,
+            secondTargetId: otherTarget,
           },
           ...damageSourceFacts(hole),
         ]);
       },
+      movement: (hole): BattleFill =>
+        movementFill(hole, {
+          distanceFeet: 5,
+          provokedOpportunityAttacks: [
+            {
+              reactorId: attackerId,
+              distanceFeet: movementFeet(5),
+              ...attackExecutionSelectionForSubjectForTest(
+                characterAttackSubjectForTest(
+                  at.session.state,
+                  attackerId,
+                  "Longsword",
+                ),
+              ),
+            },
+          ],
+        }),
+      damageTypeChoice: (hole): BattleFill =>
+        damageTypeChoiceFill(hole, decided(hole)),
       unitFeatureDecision: (hole): BattleFill =>
         unitFeatureDecisionFill(hole, decided(hole)),
       triggeredUseDecision: (hole): BattleFill =>
@@ -259,28 +339,35 @@ const answerTo = (question: BattleHole, play: Play): BattleFill => {
         holeId: hole.holeId,
         spatialFacts:
           "spellBeingCast" in hole
-            ? counterspellFacts(play.session, hole.spellBeingCast.casterId)
+            ? counterspellFacts(at.session, hole.spellBeingCast.casterId)
             : [],
       }),
-      savingThrowOutcome: (hole): BattleFill =>
-        savingThrowOutcomeFill(hole, [
-          {
-            targetId:
-              "outcomeTargeting" in hole
-                ? (play.answers.spellSaver ?? targetId)
-                : targetId,
-            succeeded: false,
-            withoutRoll: true,
+      savingThrowOutcome: (hole): BattleFill => {
+        const fails = (saverId: CombatantId) =>
+          savingThrowOutcomeFill(hole, [
+            { targetId: saverId, succeeded: false, withoutRoll: true },
+          ]);
+        if (!("outcomeTargeting" in hole)) return fails(targetId);
+        if (hole.outcomeTargeting === "singleTarget") return fails(spellSaver);
+        const { value, ...burst } = fails(targetId);
+        return {
+          ...burst,
+          value: {
+            ...value,
+            area: { originAnchorId: targetId, affectedTargetIds: [targetId] },
           },
-        ]),
+        };
+      },
       attackDamageDisposition: (hole): BattleFill =>
         attackDamageDispositionFill(hole, { kind: "ordinaryDamage" }),
       rolledDice: (hole): BattleFill =>
         damageRollFillWithGroups(
           hole,
-          "damageDice" in hole
-            ? requireAttackDamageDice(hole).map(({ dice }) => threes(dice))
-            : [threes(2)],
+          diceOf(hole).map(
+            ({ count, size }) =>
+              dice[`${count}d${size}`] ??
+              Array.from({ length: count }, (_, die) => DAMAGE_DIE + die),
+          ),
         ),
     }),
     Match.orElse(({ kind, label }) => {
@@ -295,7 +382,7 @@ const attackSelection = (subject: BattleSubject) => {
   return attackExecutionSelectionForSubjectForTest(subject);
 };
 
-const attackRoll = (hole: AttackRollHole, { answers }: Play) => {
+const attackRoll = (hole: AttackRollHole, total: number) => {
   const activation =
     "ongoingFeatureActivations" in hole
       ? hole.ongoingFeatureActivations?.[0]
@@ -305,7 +392,7 @@ const attackRoll = (hole: AttackRollHole, { answers }: Play) => {
       ? "normal"
       : (activation?.rollMode ?? hole.rollMode);
   return attackRollFill(hole, {
-    total: answers.total,
+    total,
     naturalD20: 9,
     ...(rollMode === undefined ? {} : { rollMode }),
     ...(activation === undefined
@@ -328,10 +415,52 @@ const withAddedDie = (roll: AttackRollFill): AttackRollFill => ({
   },
 });
 
-/** Every damage die shows 3, so that half of its damage differs from it. */
+/** What the first die of a damage roll shows, and each next one 1 more. */
 export const DAMAGE_DIE = 3;
-const threes = (count: number): readonly number[] =>
-  Array.from({ length: Number(count) }, () => DAMAGE_DIE);
+
+const diceOf = (hole: Extract<BattleHole, { readonly kind: "rolledDice" }>) =>
+  "damageDice" in hole
+    ? requireAttackDamageDice(hole).map(({ dice, dieSize }) => ({
+        count: Number(dice),
+        size: Number(dieSize),
+      }))
+    : [...hole.label.matchAll(/(\d+)d(\d+)/g)].map(([, dice, size]) => ({
+        count: Number(dice),
+        size: Number(size),
+      }));
+
+const spellTargetFill = (
+  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
+  first: CombatantId,
+  next: CombatantId,
+): BattleFill => {
+  const leap = hole.spellLeapTargetSpatialFactRequest;
+  const fill = spellTargetFillForTest(
+    hole,
+    "",
+    attackerId,
+    leap === undefined ? first : next,
+  );
+  return {
+    ...fill,
+    spatialFacts: [
+      ...(fill.spatialFacts ?? []),
+      ...(leap === undefined
+        ? []
+        : [
+            {
+              kind: "spellLeapTargetWithinRange" as const,
+              previousTargetId: leap.previousTargetId,
+              targetId: next,
+              sourceProcedureRef:
+                battleProcedureExecutionRefForSpellHoleForTest(hole),
+              rangeFeet: leap.rangeFeet,
+            },
+          ]),
+      ...damageSourceFacts(hole),
+    ],
+  };
+};
 
 const damageSourceFacts = (
   hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
@@ -342,6 +471,23 @@ const damageSourceFacts = (
       reactorCanSeeSource: true,
     }),
   );
+
+/** The facts for the Reactions to a casting, which no question asks for. */
+const castingFacts = ({ session, subject }: Asking): readonly BattleFill[] => {
+  const spatialFacts =
+    subject.tag === "actionSpell"
+      ? counterspellFacts(session, subject.actorId)
+      : [];
+  return spatialFacts.length === 0
+    ? []
+    : [
+        {
+          kind: "targetSpatialFacts",
+          holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
+          spatialFacts,
+        },
+      ];
+};
 
 const counterspellFacts = (
   session: BattleRuntimeSession,
