@@ -18,6 +18,7 @@ import type {
   StatBlockAttackDamage,
   StatBlockAttackDamageComponent,
   SupportedCreatureAttackRollMechanics,
+  SupportedStatBlockAttackEffect,
 } from "./battle-action-options.ts";
 import { statBlockAttackDamageSelectionForDamage } from "./battle-action-options.ts";
 import {
@@ -215,19 +216,28 @@ export function statBlockAttackHitEffectIsRider(
 ): boolean {
   return (
     supportedStatBlockAttackHitConditionRiderEffect(effect) !== null ||
-    [
-      statBlockAttackHitEffectIsHitPointMaximumDecrease,
-      statBlockAttackHitEffectIsStraightMovementRider,
-      statBlockAttackHitEffectIsGrapple,
-      statBlockAttackHitEffectIsTimedCondition,
-      statBlockAttackHitEffectIsMovementOrNextAttackRider,
-      statBlockAttackHitEffectIsSavingThrow,
-      statBlockAttackHitEffectIsLimit,
-      statBlockAttackHitEffectIsStartBurning,
-      statBlockAttackHitEffectIsAttach,
-    ].some((isRider) => isRider(effect))
+    riderGuards.some((isRider) => isRider(effect))
   );
 }
+
+/**
+ * The saved session's descriptor is generated from the supported effect types,
+ * so a rider missing from them makes every save with it unreadable. This type
+ * refuses such a rider.
+ */
+const riderGuards: readonly ((
+  effect: CreatureAttackRollMechanics["onHit"][number],
+) => effect is SupportedStatBlockAttackEffect)[] = [
+  statBlockAttackHitEffectIsHitPointMaximumDecrease,
+  statBlockAttackHitEffectIsStraightMovementRider,
+  statBlockAttackHitEffectIsGrapple,
+  statBlockAttackHitEffectIsTimedCondition,
+  statBlockAttackHitEffectIsMovementOrNextAttackRider,
+  statBlockAttackHitEffectIsSavingThrow,
+  statBlockAttackHitEffectIsLimit,
+  statBlockAttackHitEffectIsStartBurning,
+  statBlockAttackHitEffectIsAttach,
+];
 
 function referencedStatBlockBaseDamageComponents(
   effects: readonly SupportedStatBlockAttackDamageEffect[],
