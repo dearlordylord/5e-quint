@@ -4075,7 +4075,7 @@ function validateSavingThrowOutcomeSelections(input: {
     featureProtectedTargetIds,
     heightenedSpellTargetId,
   } = input.metamagicSelections;
-  if (carefulSpellProtectedTargetIds.length > 0) {
+  if (isReadonlyArrayNonEmpty(carefulSpellProtectedTargetIds)) {
     const maxProtectedTargets = carefulSpellProtectedTargetLimit(
       input.spellcastingAbilityModifier,
     );

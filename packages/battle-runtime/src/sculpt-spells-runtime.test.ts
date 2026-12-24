@@ -14,6 +14,7 @@ import {
   damageRollFillWithGroups,
   fighterId,
   requireHole,
+  requireNeedsHoles,
   requireResolved,
   resolveBattleSubject,
   savingThrowOutcomeFill,
@@ -262,11 +263,13 @@ describe("Sculpt Spells runtime", () => {
     ];
     expect(
       battleResolutionHolesForTest(
-        resolveBattleSubject({
-          state: session.state,
-          subject: command.subject,
-          fills: commandFills,
-        }),
+        requireNeedsHoles(
+          resolveBattleSubject({
+            state: session.state,
+            subject: command.subject,
+            fills: commandFills,
+          }),
+        ),
       ).map((hole) => hole.kind),
     ).toEqual(["savingThrowOutcome"]);
     expect(
@@ -307,11 +310,13 @@ describe("Sculpt Spells runtime", () => {
     });
     expect(
       battleResolutionHolesForTest(
-        resolveBattleSubject({
-          state: session.state,
-          subject: act.subject,
-          fills: [],
-        }),
+        requireNeedsHoles(
+          resolveBattleSubject({
+            state: session.state,
+            subject: act.subject,
+            fills: [],
+          }),
+        ),
       ).map((candidate) => candidate.kind),
     ).toEqual(["savingThrowOutcome"]);
   });
