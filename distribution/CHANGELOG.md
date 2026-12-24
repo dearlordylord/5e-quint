@@ -2,6 +2,11 @@
 
 ## 0.2.0 — unreleased
 
+- Paladins gain Faithful Steed (`paladin_faithful_steed`) at level 5: Find
+  Steed is always prepared, and the Character Sheet tracks one free cast of it
+  (a `spellAccessFreeCast` resource) that a Long Rest restores. Find Steed
+  (`find_steed`) joins the SRD unit catalog so the grant resolves. Summoning
+  and controlling the steed in battle is not supported yet.
 - The class spell lists of the Bard, Druid, Sorcerer and Warlock now have their
   level 4 and 5 spells, the Wizard's its missing level 4 spells and the
   Ranger's Locate Creature, so creation and level-ups offer them. Conjure
