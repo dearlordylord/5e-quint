@@ -2634,6 +2634,8 @@ describe("QMBT8 deterministic Unit feature admission expansion", () => {
           },
         ],
         resistances: ["bludgeoning", "piercing", "slashing"],
+        abilityCheckRollModes: [{ mode: "advantage", ability: "str" }],
+        savingThrowRollModes: [{ mode: "advantage", ability: "str" }],
       }),
     );
   });

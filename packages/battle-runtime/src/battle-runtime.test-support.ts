@@ -7015,6 +7015,18 @@ export function barbarianRageUnit(): Extract<
               },
               abilityFilter: ["str"],
             },
+            {
+              kind: "modify_roll_advantage",
+              mode: "advantage",
+              on: ["ability_check"],
+              abilityFilter: ["str"],
+            },
+            {
+              kind: "modify_roll_advantage",
+              mode: "advantage",
+              on: ["saving_throw"],
+              saveAbilityFilter: ["str"],
+            },
           ],
         },
       ],
