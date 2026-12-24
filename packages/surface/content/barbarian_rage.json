@@ -91,6 +91,26 @@
               ]
             },
             "kind": "modify_damage_numeric"
+          },
+          {
+            "abilityFilter": [
+              "str"
+            ],
+            "kind": "modify_roll_advantage",
+            "mode": "advantage",
+            "on": [
+              "ability_check"
+            ]
+          },
+          {
+            "kind": "modify_roll_advantage",
+            "mode": "advantage",
+            "on": [
+              "saving_throw"
+            ],
+            "saveAbilityFilter": [
+              "str"
+            ]
           }
         ],
         "kind": "direct"

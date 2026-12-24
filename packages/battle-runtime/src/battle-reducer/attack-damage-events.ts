@@ -25,6 +25,10 @@ import type { CombatantId } from "../identity.ts";
 import type { SettledHitPointMaximumDecrease } from "../procedure-execution/spell-execution-vocabulary.ts";
 import { attackHitPointMaximumDecrease } from "../statblock-attack-hit-point-maximum-support.ts";
 import { FRENZY_DAMAGE_TYPE_HOLE_ID } from "./battle-runtime-protocol.ts";
+import {
+  BRUTAL_STRIKE_DECISION_HOLE_ID,
+  TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_ID,
+} from "./domain-constants.ts";
 import { isSpellEmanationTargetDamageTypeHoleId } from "./spell-emanation-target-damage.ts";
 import {
   damageAmountByTypeEntriesToMap,
@@ -199,22 +203,31 @@ const ATTACK_HIT_REPLAY_FILL_KINDS: ReadonlySet<BattleFill["kind"]> = new Set([
 
 /**
  * The attack's answers up to its hit, which a Reaction to the hit resumes from.
- * They include a ward's save that let the attack through, so it isn't asked for
- * again.
+ * They include a ward's save that let the attack through, Tactical Master's
+ * choice, and a Brutal Strike that was declined, so none is asked for again.
  */
 export function attackFillsForAttackHitReplay(
   fills: readonly BattleFill[],
-  acceptedMasteryReplacement?: Extract<
-    BattleFill,
-    { readonly kind: "unitFeatureDecision" }
-  >,
 ): readonly BattleFill[] {
   return fills.filter(
     (fill) =>
       ATTACK_HIT_REPLAY_FILL_KINDS.has(fill.kind) ||
-      fill === acceptedMasteryReplacement ||
+      fillDecidesUnrecordedRollFeature(fill) ||
       (fill.kind === "damageTypeChoice" &&
         (fill.holeId === FRENZY_DAMAGE_TYPE_HOLE_ID ||
           isSpellEmanationTargetDamageTypeHoleId(fill.holeId))),
+  );
+}
+
+/**
+ * Whether the fill is a decision made before the attack roll that the battle
+ * state doesn't record. A Brutal Strike that is used is recorded.
+ */
+function fillDecidesUnrecordedRollFeature(fill: BattleFill): boolean {
+  return (
+    fill.kind === "unitFeatureDecision" &&
+    (fill.holeId === TACTICAL_MASTER_REPLACEMENT_DECISION_HOLE_ID ||
+      (fill.holeId === BRUTAL_STRIKE_DECISION_HOLE_ID &&
+        fill.value === "decline"))
   );
 }

@@ -1478,6 +1478,7 @@ function syntheticOngoingFeatureExecution(
     speedGrants: [],
     wildShapeRetention: "retained",
     abilityCheckRollModes: [],
+    savingThrowRollModes: [],
     speedBonuses: [],
   };
 }

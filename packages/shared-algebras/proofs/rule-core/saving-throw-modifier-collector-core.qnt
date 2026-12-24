@@ -36,11 +36,12 @@
 // - .references/srd-5.2.1/monsters-A-Z.md#Hobgoblin Captain, Aura of
 //   Authority: "the hobgoblin and its allies have Advantage on attack rolls
 //   and saving throws". The Emanation aura core adds it as one more source.
-// - Feature, spell and procedure sources (Haste's "Advantage on Dexterity
-//   saving throws", Heightened Spell's Disadvantage, Slow's "-2 penalty to ...
-//   Dexterity saving throws", Warding Bond's "+1 bonus ... to saving throws",
-//   cover's "+2" and "+5 bonus to ... Dexterity saving throws") reach the save
-//   as counted Advantage, Disadvantage and bonuses.
+// - Feature, spell and procedure sources (Rage's "Advantage on ... Strength
+//   saving throws", Haste's "Advantage on Dexterity saving throws", Heightened
+//   Spell's Disadvantage, Slow's "-2 penalty to ... Dexterity saving throws",
+//   Warding Bond's "+1 bonus ... to saving throws", cover's "+2" and "+5 bonus
+//   to ... Dexterity saving throws") reach the save as counted Advantage,
+//   Disadvantage and bonuses.
 //
 // Scope: how the sources that reach one target's saving throw combine. Which
 // feature, effect or procedure gives a source is owned by its own core; this

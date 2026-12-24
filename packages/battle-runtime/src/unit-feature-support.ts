@@ -238,7 +238,7 @@ import {
   type OngoingFeatureLifecycleProfile,
   type OngoingFeatureRollModifier,
   ONGOING_FEATURE_SPEED_GRANT_KINDS,
-  type OngoingFeatureAbilityCheckRollMode,
+  type OngoingFeatureAbilityRollMode,
   type OngoingFeatureSizeSetting,
   type OngoingFeatureSpeedBonus,
   type OngoingFeatureSpeedGrant,
@@ -3146,7 +3146,8 @@ export type SupportedUnitFeatureFacts =
       readonly resistances: readonly DamageType[];
       readonly speedGrants: readonly OngoingFeatureSpeedGrant[];
       readonly sizeSetting?: OngoingFeatureSizeSetting;
-      readonly abilityCheckRollModes: readonly OngoingFeatureAbilityCheckRollMode[];
+      readonly abilityCheckRollModes: readonly OngoingFeatureAbilityRollMode[];
+      readonly savingThrowRollModes: readonly OngoingFeatureAbilityRollMode[];
       readonly speedBonuses: readonly OngoingFeatureSpeedBonus[];
       readonly wildShapeRetention: OngoingFeatureWildShapeRetention;
     }
@@ -8885,6 +8886,7 @@ function parseOngoingFeatureUnitFeatureProfile(
     speedGrants: parsedEffects.effects.speedGrants,
     ...optionalProperty("sizeSetting", parsedEffects.effects.sizeSetting),
     abilityCheckRollModes: parsedEffects.effects.abilityCheckRollModes,
+    savingThrowRollModes: parsedEffects.effects.savingThrowRollModes,
     speedBonuses: parsedEffects.effects.speedBonuses,
     wildShapeRetention: ongoingFeatureWildShapeRetention(source.owner),
   };
@@ -8920,6 +8922,7 @@ type OngoingFeatureEffects = Pick<
   | "speedGrants"
   | "sizeSetting"
   | "abilityCheckRollModes"
+  | "savingThrowRollModes"
   | "speedBonuses"
 >;
 
@@ -9019,6 +9022,7 @@ function parseSpeciesTraitOngoingFeatureEffects(
           spellModifiers: [],
           damageModifiers: [],
           resistances: [],
+          savingThrowRollModes: [],
           ...bearerEffects,
         },
         lifecycle: source.mechanics.ongoingFeature.lifecycle,
@@ -9047,7 +9051,7 @@ function parseClassFeatureOngoingFeatureEffects(
     ?.filter((candidate) => classLevel >= candidate.atClassLevel)
     .at(-1);
   return {
-    effects: { ...effects, ...NO_SPECIES_TRAIT_BEARER_EFFECTS },
+    effects: { ...NO_SPECIES_TRAIT_BEARER_EFFECTS, ...effects },
     lifecycle: override?.lifecycle ?? support.lifecycle,
   };
 }
@@ -9065,7 +9069,7 @@ type SpeciesTraitBearerEffect =
     }
   | {
       readonly kind: "abilityCheckRollModes";
-      readonly rollModes: readonly OngoingFeatureAbilityCheckRollMode[];
+      readonly rollModes: readonly OngoingFeatureAbilityRollMode[];
     }
   | { readonly kind: "speedBonus"; readonly bonus: OngoingFeatureSpeedBonus };
 
@@ -9163,32 +9167,48 @@ function speciesTraitSizeSetting(
     : null;
 }
 
-const SPECIES_TRAIT_ABILITY_CHECK_ROLL_MODE_KEYS: ReadonlySet<string> = new Set(
-  ["kind", "mode", "on", "abilityFilter"],
-);
-
-// Advantage or Disadvantage on the bearer's checks of named abilities, with no
-// other filter (Large Form: "Advantage on Strength checks").
 function speciesTraitAbilityCheckRollModes(
   effect: EffectAtom,
 ): SpeciesTraitBearerEffect | null {
+  const rollModes = bearerAbilityRollModes(effect, "ability_check");
+  return rollModes === null
+    ? null
+    : { kind: "abilityCheckRollModes", rollModes };
+}
+
+// The filter that names the abilities of a bearer's checks or saves.
+const BEARER_ABILITY_ROLL_FILTERS = {
+  ability_check: "abilityFilter",
+  saving_throw: "saveAbilityFilter",
+} as const;
+
+// Advantage or Disadvantage on the bearer's checks or saving throws with named
+// abilities, with no other filter (Large Form: "Advantage on Strength checks";
+// Rage: "Advantage on Strength checks and Strength saving throws").
+function bearerAbilityRollModes(
+  effect: EffectAtom,
+  roll: keyof typeof BEARER_ABILITY_ROLL_FILTERS,
+): readonly OngoingFeatureAbilityRollMode[] | null {
   if (
     effect.kind !== "modify_roll_advantage" ||
     effect.on.length !== 1 ||
-    effect.on[0] !== "ability_check" ||
-    !Array.isArray(effect.abilityFilter) ||
+    effect.on[0] !== roll
+  ) {
+    return null;
+  }
+  const filter = BEARER_ABILITY_ROLL_FILTERS[roll];
+  const abilityFilter = effect[filter];
+  if (
+    !Array.isArray(abilityFilter) ||
     !Object.keys(effect).every((key) =>
-      SPECIES_TRAIT_ABILITY_CHECK_ROLL_MODE_KEYS.has(key),
+      ["kind", "mode", "on", filter].includes(key),
     )
   ) {
     return null;
   }
   const { mode } = effect;
-  const abilities: readonly Ability[] = effect.abilityFilter;
-  return {
-    kind: "abilityCheckRollModes",
-    rollModes: abilities.map((ability) => ({ mode, ability })),
-  };
+  const abilities: readonly Ability[] = abilityFilter;
+  return abilities.map((ability) => ({ mode, ability }));
 }
 
 // A Speed increase in feet (Large Form: "your Speed increases by 10 feet").
@@ -9724,18 +9744,23 @@ function durationToRounds(duration: {
   return Number(ticks.success);
 }
 
+// What a class feature's ongoing feature does to its bearer while it lasts.
+type ClassFeatureOngoingEffects = Omit<
+  OngoingFeatureEffects,
+  "speedGrants" | "sizeSetting" | "speedBonuses"
+>;
+
 function parseOngoingFeatureEffects(
   effects: readonly EffectAtom[],
   classLevel: ClassLevel,
-): Pick<
-  Extract<SupportedUnitFeatureProfile, { readonly kind: "ongoingFeature" }>,
-  "rollModifiers" | "spellModifiers" | "damageModifiers" | "resistances"
-> | null {
+): ClassFeatureOngoingEffects | null {
   const rollModifiers: OngoingFeatureRollModifier[] = [];
   const spellModifiers: OngoingFeatureSpellModifier[] = [];
   const damageModifiers: OngoingFeatureDamageModifier[] = [];
   const resistances: DamageType[] = [];
-  for (const effect of effects) {
+  const { abilityCheckRollModes, savingThrowRollModes, otherEffects } =
+    splitBearerAbilityRollModes(effects);
+  for (const effect of otherEffects) {
     if (
       effect.kind === "grant_resistance" &&
       typeof effect.damageType === "string"
@@ -9825,15 +9850,39 @@ function parseOngoingFeatureEffects(
     damageModifiers.length === 0 &&
     resistances.length === 0
     ? parseSpellBenefitActivationProjectionEffects(effects)
-    : { rollModifiers, spellModifiers, damageModifiers, resistances };
+    : {
+        rollModifiers,
+        spellModifiers,
+        damageModifiers,
+        resistances,
+        abilityCheckRollModes,
+        savingThrowRollModes,
+      };
+}
+
+/** A feature's roll modes on its bearer's checks and saves, and its other effects. */
+function splitBearerAbilityRollModes(
+  effects: readonly EffectAtom[],
+): Pick<
+  ClassFeatureOngoingEffects,
+  "abilityCheckRollModes" | "savingThrowRollModes"
+> & { readonly otherEffects: readonly EffectAtom[] } {
+  const rollModes = (roll: keyof typeof BEARER_ABILITY_ROLL_FILTERS) =>
+    effects.flatMap((effect) => bearerAbilityRollModes(effect, roll) ?? []);
+  return {
+    abilityCheckRollModes: rollModes("ability_check"),
+    savingThrowRollModes: rollModes("saving_throw"),
+    otherEffects: effects.filter(
+      (effect) =>
+        bearerAbilityRollModes(effect, "ability_check") === null &&
+        bearerAbilityRollModes(effect, "saving_throw") === null,
+    ),
+  };
 }
 
 function parseSpellBenefitActivationProjectionEffects(
   effects: readonly EffectAtom[],
-): Pick<
-  Extract<SupportedUnitFeatureProfile, { readonly kind: "ongoingFeature" }>,
-  "rollModifiers" | "spellModifiers" | "damageModifiers" | "resistances"
-> | null {
+): ClassFeatureOngoingEffects | null {
   /* v8 ignore start -- @preserve -- Unsupported structured input: the spell-benefit activation profile is defined by exactly one save-DC atom and one spell-attack atom; other cardinalities are rejected before projection. */
   if (effects.length !== 2) {
     return null;
@@ -9866,6 +9915,8 @@ function parseSpellBenefitActivationProjectionEffects(
     ],
     damageModifiers: [],
     resistances: [],
+    abilityCheckRollModes: [],
+    savingThrowRollModes: [],
   };
 }
 

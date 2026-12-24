@@ -119,8 +119,11 @@ export type OngoingFeatureSpeedGrant = {
 };
 /** The size an ongoing feature gives its bearer while it lasts (Large Form). */
 export type OngoingFeatureSizeSetting = { readonly size: Size };
-/** A roll mode an ongoing feature gives its bearer's checks (Large Form). */
-export type OngoingFeatureAbilityCheckRollMode = {
+/**
+ * A roll mode an ongoing feature gives its bearer's checks (Large Form, Rage)
+ * or saving throws (Rage) with one ability.
+ */
+export type OngoingFeatureAbilityRollMode = {
   readonly mode: AttackRollMode;
   readonly ability: Ability;
 };

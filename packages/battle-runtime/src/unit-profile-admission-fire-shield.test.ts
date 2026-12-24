@@ -3,7 +3,11 @@
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.spell-damage-roll-ability-modifier
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.MELEE_HIT_RETALIATORY_DAMAGE
 
-import { PositiveInteger, type DamageType } from "@dnd/shared/types";
+import {
+  classLevel,
+  PositiveInteger,
+  type DamageType,
+} from "@dnd/shared/types";
 import { SpellRecordSchema } from "@dnd/surface/surface/schema";
 import type {
   SpellMechanics,
@@ -34,6 +38,7 @@ import {
   battleProcedureExecutionRefForTest,
   battleResolutionHolesForTest,
   characterAttackSubjectForTest,
+  characterBattleFeatureInitForTest,
   concentrationSavingThrowFill,
   damageRollFill,
   damageRollFillWithGroups,
@@ -1438,6 +1443,64 @@ describe("Fire Shield", () => {
       throw new Error("Expected Hellish Rebuke's window.");
     expect(battleFrontierInterruptDecisionForState(result.state)).toMatchObject(
       { trigger: "afterDamage" },
+    );
+  });
+
+  // classes.md:365 (Retaliation): "When you take damage from a creature that is
+  // within 5 feet of you". The shield's owner deals the damage, and the attack
+  // that brought it already reported how far away it is.
+  test("the creature that hit can answer the damage with Retaliation", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(fireShieldUnitId)],
+      spellSlots: [{ spellLevel: 4, count: 1 }],
+      casterHp: 60,
+      casterMaxHp: 60,
+      targetHp: 60,
+      targetMaxHp: 60,
+      targetClassLevels: [{ className: "barbarian", level: 10 }],
+      targetUnitFeatures: [
+        characterBattleFeatureInitForTest(
+          unitLibrary.requireUnit("barbarian_retaliation"),
+          [{ className: "barbarian", level: classLevel(10) }],
+        ),
+      ],
+      targetUnitRefs: [
+        supportedBattleUnitRef(
+          unitLibrary.requireUnit("barbarian_retaliation"),
+        ),
+      ],
+    });
+    const state = turnOf(castFireShield(session, "fire"), otherId);
+    const subject = characterAttackSubjectForTest(
+      state,
+      otherId,
+      "Unarmed Strike",
+    );
+    const hit = requireResolvedState(
+      resolveAnswering(state, subject, (hole) =>
+        hole.kind === "attackRoll"
+          ? rollFill(hole)
+          : hole.kind === "targetChoice"
+            ? attackTargetFill(hole, otherId, casterId, [])
+            : undefined,
+      ).result,
+    );
+    const { result } = retaliate(hit);
+    if (result.tag !== "needsHoles")
+      throw new Error("Expected Retaliation's window.");
+    expect(battleFrontierInterruptDecisionForState(result.state)).toMatchObject(
+      {
+        trigger: "afterDamage",
+        choices: expect.arrayContaining([
+          expect.objectContaining({
+            subject: expect.objectContaining({
+              command: "retaliationAttack",
+              reactorId: otherId,
+              targetId: casterId,
+            }),
+          }),
+        ]),
+      },
     );
   });
 

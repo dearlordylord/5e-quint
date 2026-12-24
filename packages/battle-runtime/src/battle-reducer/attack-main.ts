@@ -22,15 +22,6 @@ import {
 } from "./marked-secondary-damage.ts";
 import { qualifiedAttackRollMode } from "./attack-roll.ts";
 import * as Result from "effect/Result";
-import {
-  d20TestRollMode,
-  type AttackRollMode,
-} from "@dnd/shared-algebras/runtime-hole-algebra";
-import {
-  admittedTableSource,
-  combineD20TestRollMode,
-  mechanicalD20TestRollModeSources,
-} from "../d20-test-circumstance.ts";
 // Main Attack action resolution extracted from attack-resolution.ts.
 
 // RAW-COVERAGE: runtime-owner RAW-QCORE7-MOVEMENT-GRAPPLE-001 RAW-PTG-REACTIONS-002 RAW-PTG-REACTIONS-004 RAW-PTG-REACTIONS-005 RAW-PTG-REACTIONS-006 RAW-QCORE9-UNIT-FEATURE-PROFILES-001 RAW-QCORE10-SPELL-PROCEDURE-PROFILES-001
@@ -61,10 +52,7 @@ import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import { Match } from "effect";
 
 import { attackRollResultIsValid } from "@dnd/shared-algebras/attack-roll-algebra";
-import {
-  attackOutcomeFilterMatches,
-  type AttackGrant,
-} from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
+import { type AttackGrant } from "@dnd/shared-algebras/attack-outcome-trigger-algebra";
 
 import {
   damageAmount as toDamageAmount,
@@ -144,11 +132,6 @@ import {
 } from "./triggered-use-stage.ts";
 import { attackHitSpellCastReactionFactsFromFills } from "./spell-cast-reaction-facts-fill.ts";
 import { resolveWeaponMasteryGraze } from "./weapon-mastery-graze.ts";
-
-import {
-  activeOngoingFeatureOccurrencesForCombatant,
-  ongoingFeatureProfileForSourceKey,
-} from "./creature-state-execution.ts";
 
 import {
   attackHitPointDamageApplication,
@@ -234,6 +217,7 @@ import {
   needsHolesResult,
   needsHolesResultWithProcedure,
 } from "./needs-holes-result.ts";
+import { distanceAfterPushField } from "./distance-after-push.ts";
 import { reactionSpellTargetFactsForAfterDamage } from "./reaction-triggered-spells.ts";
 
 import { attackKindForDeflectRedirect } from "./movement-speed.ts";
@@ -257,8 +241,6 @@ import {
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_DISPOSITION_HOLE_ID,
   HUNTERS_PREY_HORDE_BREAKER_DAMAGE_DISPOSITION_HOLE_INSTANCE,
-  BRUTAL_STRIKE_DECISION_HOLE_ID,
-  BRUTAL_STRIKE_DECISION_HOLE_INSTANCE,
 } from "./domain-constants.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
@@ -291,7 +273,6 @@ import {
   type AttackHitDamageSpellCast,
 } from "./attack-hit-damage-spells.ts";
 import { attackHitEffectSpellUses } from "./attack-hit-effect-spells.ts";
-import { ongoingFeatureProfileIsRecklessAttackForFrenzy } from "./barbarian-frenzy.ts";
 import {
   cunningStrikeDamageContinuation,
   cunningStrikeOptionAtHit,
@@ -314,10 +295,18 @@ import {
 import { battleWithAttackersNextAttackRollRider } from "./stat-block-next-attack-roll.ts";
 import { attackLimit } from "../statblock-attack-limit-support.ts";
 import { attackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
-import type {
-  BrutalStrikeEligibleAttack,
-  BrutalStrikeSelection,
-} from "./brutal-strike-effect.ts";
+import {
+  attackRollHoleWithBrutalStrikeForfeiture,
+  attackRollModeAfterBrutalStrike,
+  battleStateAfterBrutalStrikeAttackCompletion,
+  battleStateAfterBrutalStrikeRollSelection,
+  brutalStrikeAttackRollIssue,
+  brutalStrikeDamageRider,
+  brutalStrikeOnAttackRoll,
+  brutalStrikeSelection,
+  type BrutalStrikePending,
+} from "./brutal-strike-attack-roll.ts";
+import type { BrutalStrikeSelection } from "./brutal-strike-effect.ts";
 
 import {
   attackDamageComponents,
@@ -339,12 +328,7 @@ import {
   spendAmmunitionForAcceptedAttack,
   spendAmmunitionForAcceptedAttackPendingContinuation,
 } from "../battle-ammunition.ts";
-import {
-  BRUTAL_STRIKE_ROLL_DECISION_CHOICES,
-  BRUTAL_STRIKE_SUPPORT_PROFILE,
-  type BrutalStrikeRollDecisionChoice,
-  type BattleFollowUpAttack,
-} from "../unit-feature-execution-constants.ts";
+import { type BattleFollowUpAttack } from "../unit-feature-execution-constants.ts";
 
 import {
   ATTACK_ROLL_HOLE_ID,
@@ -397,7 +381,6 @@ import type {
 import {
   isCharacterExtraAttackSubject,
   isOffHandExtraAttackSubject,
-  sameBattleSubject,
 } from "../battle-subjects.ts";
 import type {
   AttackFillSet,
@@ -518,212 +501,8 @@ export {
   ATTACK_TARGET_REQUIRED_BEFORE_ROLL_OR_DAMAGE_MESSAGE,
 } from "./attack-ordering-messages.ts";
 
-function brutalStrikeDecisionHoleForAttack(
-  state: BattleState,
-  attackerId: CombatantId,
-  attack: SupportedAttackActionOption,
-  grantedBy: AttackGrant,
-  rollMode: AttackRollMode | undefined,
-): BattleUnitFeatureDecisionHole | null {
-  if (
-    state.currentTurnResources.brutalStrike.kind !== "available" ||
-    !recklessAttackCanSupplyBrutalStrikeAdvantage(
-      state,
-      attackerId,
-      attack,
-      rollMode,
-    )
-  ) {
-    return null;
-  }
-  const selection = brutalStrikeSelection(state, attackerId, attack, grantedBy);
-  return selection === null
-    ? null
-    : {
-        kind: "unitFeatureDecision",
-        holeId: BRUTAL_STRIKE_DECISION_HOLE_ID,
-        holeInstanceKey: BRUTAL_STRIKE_DECISION_HOLE_INSTANCE,
-        label: "Use Brutal Strike",
-        choices: BRUTAL_STRIKE_ROLL_DECISION_CHOICES,
-      };
-}
-
-function recklessAttackCanSupplyBrutalStrikeAdvantage(
-  state: BattleState,
-  attackerId: CombatantId,
-  attack: SupportedAttackActionOption,
-  rollMode: AttackRollMode | undefined,
-): boolean {
-  const attacker = state.combatants.get(attackerId);
-  return (
-    attacker !== undefined &&
-    (attackRollOngoingFeatureActivations(state, attackerId, attack).some(
-      (activation) => {
-        const profile = ongoingFeatureProfileForSourceKey(
-          attacker,
-          activation.procedureRef,
-        );
-        return (
-          profile !== null &&
-          ongoingFeatureProfileIsRecklessAttackForFrenzy(profile) &&
-          attackRollModeWithOptionalOngoingFeature(rollMode, activation) ===
-            "advantage"
-        );
-      },
-    ) ||
-      (rollMode === "advantage" &&
-        recklessAttackIsActiveForBrutalStrike(state, attackerId)))
-  );
-}
-
-function recklessAttackIsActiveForBrutalStrike(
-  state: BattleState,
-  attackerId: CombatantId,
-): boolean {
-  const attacker = state.combatants.get(attackerId);
-  if (attacker?.origin.kind !== "character") {
-    return false;
-  }
-  return [
-    ...activeOngoingFeatureOccurrencesForCombatant(state, attacker).keys(),
-  ].some((sourceKey) => {
-    const profile = ongoingFeatureProfileForSourceKey(attacker, sourceKey);
-    return (
-      profile !== null &&
-      ongoingFeatureProfileIsRecklessAttackForFrenzy(profile)
-    );
-  });
-}
-
 const byKind = Match.discriminator("kind");
 const byTag = Match.discriminator("tag");
-
-function brutalStrikeSelection(
-  state: BattleState,
-  attackerId: CombatantId,
-  attack: SupportedAttackActionOption,
-  grantedBy: AttackGrant,
-): BrutalStrikeSelection | null {
-  if (attack.kind === "statBlockAttack") {
-    return null;
-  }
-  const attacker = state.combatants.get(attackerId);
-  if (attacker?.origin.kind !== "character") {
-    return null;
-  }
-  // Brutal Strike is chosen for an attack roll before it is rolled and acts
-  // if that roll hits, so the choice is offered for an attack its trigger's
-  // filter matches; admission pins the trigger's event to the hit.
-  const facts = attackOutcomeFactsForAttack(
-    state,
-    attackerId,
-    attack,
-    CREATURE_ATTACK_TARGET,
-    grantedBy,
-  );
-  for (const binding of attacker.origin.execution.procedureBindings) {
-    const procedure = binding.procedure;
-    if (
-      (procedure.kind === "unitFeature" ||
-        procedure.kind === "unitSupportProfile") &&
-      typeof procedure.execution === "object" &&
-      procedure.execution.kind === BRUTAL_STRIKE_SUPPORT_PROFILE &&
-      attackOutcomeFilterMatches(
-        procedure.execution.brutalStrike.trigger.filter,
-        facts,
-      )
-    ) {
-      return {
-        attackerId,
-        procedureRef: binding.procedureRef,
-        profile: procedure.execution.brutalStrike,
-        attack,
-      };
-    }
-  }
-  return null;
-}
-
-function isBrutalStrikeRollDecisionChoice(
-  value: Extract<BattleFill, { readonly kind: "unitFeatureDecision" }>["value"],
-): value is BrutalStrikeRollDecisionChoice {
-  return BRUTAL_STRIKE_ROLL_DECISION_CHOICES.some((choice) => choice === value);
-}
-
-function brutalStrikePendingForSubject(
-  state: BattleState,
-  subject: BattleAttackHostSubject,
-  targetId: CombatantId,
-): Extract<
-  BattleState["currentTurnResources"]["brutalStrike"],
-  { readonly kind: "pending" }
-> | null {
-  const brutalStrike = state.currentTurnResources.brutalStrike;
-  return brutalStrike.kind === "pending" &&
-    brutalStrike.targetId === targetId &&
-    sameBattleSubject(brutalStrike.subject, subject)
-    ? brutalStrike
-    : null;
-}
-
-function battleStateAfterBrutalStrikeRollSelection(
-  state: BattleState,
-  pending: Extract<
-    BattleState["currentTurnResources"]["brutalStrike"],
-    { readonly kind: "pending" }
-  > | null,
-): BattleState {
-  return pending === null
-    ? state
-    : {
-        ...state,
-        currentTurnResources: {
-          ...state.currentTurnResources,
-          brutalStrike: pending,
-        },
-      };
-}
-
-function battleStateAfterBrutalStrikeAttackCompletion(
-  state: BattleState,
-  pending: Extract<
-    BattleState["currentTurnResources"]["brutalStrike"],
-    { readonly kind: "pending" }
-  > | null,
-): BattleState {
-  return pending === null
-    ? state
-    : {
-        ...state,
-        currentTurnResources: {
-          ...state.currentTurnResources,
-          brutalStrike: { kind: "spent" },
-        },
-      };
-}
-
-function brutalStrikeDamageRider(
-  selection: BrutalStrikeSelection,
-): AttackDamageRider {
-  return {
-    attackerId: selection.attackerId,
-    procedureRef: selection.procedureRef,
-    optional: false,
-    damage: {
-      dice: selection.profile.damage.dice,
-      dieSize: selection.profile.damage.dieSize,
-      damageType: attackDamageTypeForBrutalStrike(selection.attack),
-    },
-  };
-}
-
-function attackDamageTypeForBrutalStrike(attack: BrutalStrikeEligibleAttack) {
-  return Match.value(attack).pipe(
-    byKind("weapon", ({ weapon }) => weapon.damage.damageType),
-    byKind("unarmedStrike", ({ effect }) => effect.damage.damageType),
-    Match.exhaustive,
-  );
-}
 
 function resolveOrdinaryObjectAttack<
   Attack extends BoundSupportedAttackActionOption,
@@ -2129,12 +1908,8 @@ type AttackRollStageInput<Attack extends BoundSupportedAttackActionOption> = {
     typeof attackRollOngoingFeatureActivationProfile
   >;
   readonly brutalStrikeSelected: boolean;
-  readonly brutalStrikePending: ReturnType<
-    typeof brutalStrikePendingForSubject
-  >;
-  readonly brutalStrikeSupportSelection: ReturnType<
-    typeof brutalStrikeSelection
-  >;
+  readonly brutalStrikePending: BrutalStrikePending | null;
+  readonly brutalStrikeSupportSelection: BrutalStrikeSelection | null;
   readonly spendAttackProcedure: SpendAttackProcedure<Attack>;
   readonly hostedSpellDamageAdditions: readonly AttackSpellDamageAddition[];
 };
@@ -2498,90 +2273,30 @@ function resolveSelectedAttackBeforeDamage<
       "invalidFill",
       initialRequiredRollMode.message,
     );
-  const brutalStrikeDecisionHole = brutalStrikeDecisionHoleForAttack(
-    input.state,
+  const brutalStrike = brutalStrikeOnAttackRoll({
+    state: input.state,
+    subject: input.subject,
     attackerId,
+    targetId: target.combatantId,
     attack,
     grantedBy,
-    initialRequiredRollMode,
-  );
-  const brutalStrikeSupportSelection = brutalStrikeSelection(
-    input.state,
-    attackerId,
-    attack,
-    grantedBy,
-  );
-  const replayedBrutalStrikePending = brutalStrikePendingForSubject(
-    input.state,
-    input.subject,
-    target.combatantId,
-  );
-  const replayingChosenBrutalStrikeRoll = replayedBrutalStrikePending !== null;
-  if (brutalStrikeDecisionHole === null) {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (
-      fillSet.brutalStrikeDecision !== undefined &&
-      (brutalStrikeSupportSelection === null ||
-        !replayingChosenBrutalStrikeRoll ||
-        fillSet.brutalStrikeDecision.value !== "use")
-    ) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        input.state.currentTurnResources.brutalStrike.kind !== "available"
-          ? "Brutal Strike has already been chosen for an attack roll this turn."
-          : "Brutal Strike is only valid for an eligible Reckless Strength attack.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-  } else if (fillSet.brutalStrikeDecision === undefined) {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-    if (fillSet.attackRoll != null || fillSet.damageRoll != null) {
-      /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-      return invalidResult(
-        input.state,
-        "invalidFill",
-        "Brutal Strike must be chosen or declined before the attack roll.",
-      );
-    }
-    /* v8 ignore stop -- @preserve */
-    return needsHolesResult(input.state, input.subject, [
-      brutalStrikeDecisionHole,
-    ]);
-  } else if (
-    !isBrutalStrikeRollDecisionChoice(fillSet.brutalStrikeDecision.value)
-  ) {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
+    rollMode: initialRequiredRollMode,
+    fillSet,
+  });
+  if (brutalStrike.tag === "needsDecision")
+    return needsHolesResult(input.state, input.subject, [brutalStrike.hole]);
+  if (brutalStrike.tag === "invalid")
     return invalidResult(
       input.state,
-      "invalidFill",
-      "Brutal Strike roll decision must be use or decline.",
+      brutalStrike.reason,
+      brutalStrike.message,
     );
-    /* v8 ignore stop -- @preserve */
-  }
-  const brutalStrikePending =
-    replayedBrutalStrikePending ??
-    (fillSet.brutalStrikeDecision !== undefined &&
-    isBrutalStrikeRollDecisionChoice(fillSet.brutalStrikeDecision.value) &&
-    fillSet.brutalStrikeDecision.value === "use"
-      ? ({
-          kind: "pending",
-          subject: input.subject,
-          targetId: target.combatantId,
-        } as const)
-      : null);
+  const {
+    pending: brutalStrikePending,
+    selection: brutalStrikeSupportSelection,
+    replayed: replayingChosenBrutalStrikeRoll,
+  } = brutalStrike;
   const brutalStrikeSelected = brutalStrikePending !== null;
-  /* v8 ignore start -- @preserve -- Stale subject: a replayed Brutal Strike roll cannot continue after its admitted support selection disappears. */
-  if (brutalStrikeSelected && brutalStrikeSupportSelection === null) {
-    /* v8 ignore next -- @preserve -- Stale subject: reject rider/effect construction without the caller-proven actor/profile selection. */
-    return invalidResult(
-      input.state,
-      "staleSubject",
-      "Brutal Strike support selection is no longer available for the selected attack.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
 
   const baselineRollMode = attackRollModeAfterBrutalStrike(
     initialRequiredRollMode,
@@ -2672,40 +2387,18 @@ function resolveSelectedAttackBeforeDamage<
     );
   }
   /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !attackRollModeWasEstablishedBeforeReplay &&
-    brutalStrikeSelected &&
-    !(
-      (activatedOngoingFeatureProfile !== null &&
-        ongoingFeatureProfileIsRecklessAttackForFrenzy(
-          activatedOngoingFeatureProfile.execution,
-        )) ||
-      recklessAttackIsActiveForBrutalStrike(input.state, attackerId)
-    )
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Brutal Strike requires using or already benefiting from Reckless Attack on the chosen attack roll.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (
-    !attackRollModeWasEstablishedBeforeReplay &&
-    brutalStrikeSelected &&
-    !brutalStrikeAttackRollModeMatches(fillSet.attackRoll, requiredRollMode)
-  ) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Brutal Strike requires Advantage to forgo and an attack roll matching the remaining circumstances.",
-    );
-  }
-  /* v8 ignore stop -- @preserve */
+  const brutalStrikeRollIssue =
+    attackRollModeWasEstablishedBeforeReplay || !brutalStrikeSelected
+      ? null
+      : brutalStrikeAttackRollIssue({
+          state: input.state,
+          attackerId,
+          attackRoll: fillSet.attackRoll,
+          activation: activatedOngoingFeatureProfile,
+          requiredRollMode,
+        });
+  if (brutalStrikeRollIssue !== null)
+    return invalidResult(input.state, "invalidFill", brutalStrikeRollIssue);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (
     !attackRollModeWasEstablishedBeforeReplay &&
@@ -3230,6 +2923,14 @@ function resolveSelectedAttackBeforeDamage<
           facts: fillSet.targetSpatialFacts,
           damagedId: target.combatantId,
           damageSourceId: attackerId,
+        }),
+        ...distanceAfterPushField({
+          attackerId,
+          targetId: target.combatantId,
+          facts: fillSet.targetSpatialFacts,
+          pushes: shovePushes,
+          relocatedCreatureIds:
+            hitUses.afterDamage.earlier.relocatedCreatureIds,
         }),
       },
       deferredMarkedSecondary: fixedDamage.deferredMarkedSecondary,
@@ -3838,6 +3539,14 @@ function resolveSelectedAttackBeforeDamage<
           facts: fillSet.targetSpatialFacts,
           damagedId: target.combatantId,
           damageSourceId: attackerId,
+        }),
+        ...distanceAfterPushField({
+          attackerId,
+          targetId: target.combatantId,
+          facts: fillSet.targetSpatialFacts,
+          pushes: shovePushes,
+          relocatedCreatureIds:
+            hitUses.afterDamage.earlier.relocatedCreatureIds,
         }),
       },
       deferredMarkedSecondary: rolledDamage.deferredMarkedSecondary,
@@ -7882,34 +7591,4 @@ function hordeBreakerFillIsAbsent(
   return additionalWeaponAttackFillsAreAbsent(
     huntersPreyHordeBreakerAdditionalWeaponAttackFills(fillSet),
   );
-}
-
-function attackRollHoleWithBrutalStrikeForfeiture(
-  hole: BattleAttackRollHole,
-  selected: boolean,
-): BattleAttackRollHole {
-  return selected ? { ...hole, forfeitsAdvantage: true } : hole;
-}
-
-function brutalStrikeAttackRollModeMatches(
-  roll: Parameters<typeof attackRollModeMatches>[0],
-  mechanicalMode: AttackRollMode | undefined,
-): boolean {
-  const preForfeitMode = combineD20TestRollMode(
-    mechanicalD20TestRollModeSources(mechanicalMode),
-    admittedTableSource(roll),
-  );
-  return (
-    preForfeitMode === "advantage" &&
-    d20TestRollMode(roll.d20TestRoll) === "normal"
-  );
-}
-
-function attackRollModeAfterBrutalStrike(
-  mode:
-    | import("@dnd/shared-algebras/runtime-hole-algebra").AttackRollMode
-    | undefined,
-  selected: boolean,
-): typeof mode {
-  return selected ? undefined : mode;
 }

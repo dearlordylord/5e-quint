@@ -2,6 +2,35 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: a Reaction attack on the Barbarian's own turn, such as Retaliation after
+  an Opportunity Attack hit it on the move, can use Reckless Attack if it is the
+  first attack roll of the turn, and Brutal Strike. The attack asks for both as
+  the Attack action does. Reckless Attack not taken with that roll is gone for the
+  turn, because it comes with the first attack roll.
+- Fixed: a Berserker of level 10 or higher is offered Retaliation when an attack
+  hits it from within 5 feet. The distance the attack's own question already asks
+  for is enough, also for an Opportunity Attack and for the damage Fire Shield
+  deals back; before, the offer came only if the client added a
+  `damageSourceWithinReactionRange` fact that no question mentions.
+- Fixed: an answer that reports a creature 10 feet away and also within 5 feet is
+  refused with the two facts named, and the question stays open. The Reaction was
+  offered before.
+- Fixed: Retaliation isn't offered with an attack that no longer reaches, when the
+  hit that dealt the damage pushed its target and the distance after it is known.
+- Fixed: a battle could get stuck when a chosen Reaction attack, Retaliation or a
+  readied attack, turned out to be impossible: a push that came with the damage
+  took its target out of reach, or the target was behind Total Cover. Only a false
+  distance went on. The true facts now end the Reaction with no attack, it stays
+  unspent, and the battle goes on. The attack's target question says so with the
+  new `attack.endsReactionIfImpossible`.
+- Fixed: a question that brings damage now names the facts that a Reaction to the
+  damage still needs, in the new optional `damageTakenReactionRequests`: who could
+  react, to whom, within how many feet, and whether it has to see that creature.
+  That covers Retaliation against a spell and Hellish Rebuke against an attack or
+  a spell. The answer is one `damageSourceWithinReactionRange` fact per entry; without it
+  the Reaction isn't offered, as before. The questions of an attack's or a
+  damaging spell's targets and of a damaging spell's area have the field, only
+  while such a Reaction could be taken.
 - Breaking: a level gain that takes a Bard, Cleric, Druid or Sorcerer to class
   level 4 or 10 names the cantrip it learns in the new
   `preparedSpellcasting.gainedCantrips`, as creation does. A wrong count, a
@@ -54,6 +83,20 @@
   The battle kept the answer and then refused every right one, for good. The first
   answer now has to name a question of the act in `subject`, or it is refused with
   `BATTLE_FILL_HOLE_MISMATCH` and nothing starts.
+- Fixed: a hit on a creature that could react to it, with Shield for example, left
+  a battle that refused every answer when the attacker had declined Brutal Strike
+  on an attack with Reckless Attack, or had answered Tactical Master either way.
+  The attack now goes on after the Reaction, whether it is taken or declined, with
+  the mastery property that was chosen.
+- Fixed: a raging Barbarian had no Advantage on Strength checks and Strength
+  saving throws in battle, and nothing said so. Every question that asks for one
+  now lists it, such as the save against a Grapple or Entangle and the check that
+  ends either, and it cancels with Disadvantage as elsewhere. A Strength save
+  whose question lists it is refused if it is rolled with one d20, as against a
+  spell or the Monk's Open Hand Technique. The `barbarian_rage` record in the SRD
+  unit catalog states the benefit.
+- A saving throw rolled in another mode than its question asks for is refused with
+  a message that says how to roll it. Before, the message was about a reroll.
 - Fixed: Spirit Guardians accepted an area of another kind, or a damage type it
   doesn't offer, and then refused every answer to its other question. Each is
   now refused as it is given, and the question stays open.

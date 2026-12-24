@@ -20,6 +20,7 @@ import {
   type DirectTargetCover,
 } from "@dnd/shared-algebras/cover-algebra";
 import { spellAttackHasSiphoningRepeat } from "../creature-spell-procedure.ts";
+import { spellDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { SIZES, type MovementFeet } from "@dnd/shared/types";
 import { Match, Result } from "effect";
 import {
@@ -190,6 +191,12 @@ export function spellTargetHole(
     invocation.procedure === "fallingCreatureMitigationReaction"
       ? {}
       : ordinarySpellTargetSpatialFactRequest(actorId, invocation)),
+    ...spellDamageTakenReactionRequestsField(state, {
+      casterId: actorId,
+      invocation,
+      targetIds: choices,
+      distanceIsAsked: spellAttackRequiresExactDistance(invocation),
+    }),
     ...(spellTargetRequiresAttackRollRelationshipFact(invocation) &&
     ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
@@ -328,6 +335,9 @@ export function spellAttackSequencePartTargetHole(
 ): BattleTargetChoiceHole {
   const holeKey = spellAttackSequencePartTargetHoleKey(invocation, partIndex);
   const partName = spellAttackSequencePartName();
+  const choices = combatantIdsOnBattlefield(state).filter((id) =>
+    spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
+  );
   return {
     kind: "targetChoice",
     holeId: holeId(holeKey),
@@ -355,9 +365,13 @@ export function spellAttackSequencePartTargetHole(
           },
         }
       : {}),
-    choices: combatantIdsOnBattlefield(state).filter((id) =>
-      spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
-    ),
+    ...spellDamageTakenReactionRequestsField(state, {
+      casterId: actorId,
+      invocation,
+      targetIds: choices,
+      distanceIsAsked: spellAttackRequiresExactDistance(invocation),
+    }),
+    choices,
   };
 }
 
@@ -629,6 +643,9 @@ export function spellTargetAllocationHole(
   >,
 ): BattleSpellTargetAllocationHole {
   const holeKey = `battle:spell:target-allocation:${invocation.procedure}`;
+  const choices = combatantIdsOnBattlefield(state).filter((id) =>
+    spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
+  );
   return {
     kind: "spellTargetAllocation",
     holeId: spellTargetAllocationHoleId(invocation),
@@ -645,9 +662,13 @@ export function spellTargetAllocationHole(
       rangeFeet: invocation.rangeFeet,
       visibility: "requiresSight",
     },
-    choices: combatantIdsOnBattlefield(state).filter((id) =>
-      spellTargetHasNonSpatialPrerequisites(state, actorId, id, invocation),
-    ),
+    ...spellDamageTakenReactionRequestsField(state, {
+      casterId: actorId,
+      invocation,
+      targetIds: choices,
+      distanceIsAsked: spellAttackRequiresExactDistance(invocation),
+    }),
+    choices,
   };
 }
 
@@ -685,6 +706,12 @@ export function spellTargetListHole(
     ...(invocation.targeting.kind === "pointOriginSphereTargetList"
       ? {}
       : ordinarySpellTargetSpatialFactRequest(actorId, invocation)),
+    ...spellDamageTakenReactionRequestsField(state, {
+      casterId: actorId,
+      invocation,
+      targetIds: choices,
+      distanceIsAsked: spellAttackRequiresExactDistance(invocation),
+    }),
     ...(spellInvocationRequiresKnownWillingTarget(invocation)
       ? { requiresKnownWillingTargets: true as const }
       : {}),

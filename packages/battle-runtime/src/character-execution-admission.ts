@@ -1575,6 +1575,7 @@ export function unitFeatureProcedureExecution(
         speedGrants: value.speedGrants,
         ...optionalProperty("sizeSetting", value.sizeSetting),
         abilityCheckRollModes: value.abilityCheckRollModes,
+        savingThrowRollModes: value.savingThrowRollModes,
         speedBonuses: value.speedBonuses,
         wildShapeRetention: value.wildShapeRetention,
       }),
