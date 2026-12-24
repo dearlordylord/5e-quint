@@ -55,13 +55,13 @@ import { optionalProperty } from "../optional-property.ts";
 import { abilityCheckValueAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
 import {
   isD20TestOutcome,
-  targetingSaveInterdictionNewTarget,
   type D20TestAbilityCheckValue,
 } from "./d20-test-rolls-that-stand.ts";
 import {
   savingThrowOutcomeRollModeIssue,
   strengthOrDexteritySaveOutcomeIssue,
 } from "./saving-throw-outcome-check.ts";
+import { outcomeFollowsTargetItMoved } from "./targeting-save-interdiction.ts";
 import { isStrengthOrDexteritySaveHole } from "../d20-test-circumstance.ts";
 import type { CombatantId } from "../identity.ts";
 import {
@@ -536,7 +536,7 @@ function oneRollerSavingThrowRollChecks(
   // refuses it.
   if (!isD20TestOutcome(outcome)) return [];
   const hole = oneRollerSavingThrowHoleForFill(input);
-  if (hole === undefined) return savingThrowWithoutHoleChecks(fill, outcome);
+  if (hole === undefined) return savingThrowWithoutHoleChecks(input, outcome);
   const outcomeIssue = isStrengthOrDexteritySaveHole(hole)
     ? strengthOrDexteritySaveOutcomeIssue(hole, outcome)
     : null;
@@ -565,12 +565,15 @@ function oneRollerSavingThrowRollChecks(
  * already paid for.
  */
 function savingThrowWithoutHoleChecks(
-  fill: OneRollerSavingThrowFill,
+  input: D20TestRerollFillContext & { readonly fill: OneRollerSavingThrowFill },
   outcome: BattleD20TestOutcome,
 ): readonly D20TestRollCheck[] {
   if (
-    fill.kind === "targetingSaveInterdictionOutcome" &&
-    targetingSaveInterdictionNewTarget(fill.value) !== undefined
+    input.fill.kind === "targetingSaveInterdictionOutcome" &&
+    outcomeFollowsTargetItMoved(
+      input.fill,
+      input.resolutionInput.fills.slice(0, input.fillIndex),
+    )
   ) {
     return [];
   }

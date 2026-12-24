@@ -655,12 +655,15 @@ describe("a failed save against Sanctuary", () => {
     ).toBe(true);
   });
 
-  test("refuses the choice to succeed before the target that asks for the save", () => {
+  test.each([
+    ["the choice to succeed", wardFill({ ...failed, ...succeed })],
+    ["a decision on a failure", wardFill({ ...failed, ...decline }, moved)],
+  ])("refuses %s before the target that asks for the save", (_, fill) => {
     expect(
       resolveBattleSubject({
         state: withoutUses(state),
         subject,
-        fills: [wardFill({ ...failed, ...succeed }), target],
+        fills: [fill, target],
       }),
     ).toMatchObject({
       tag: "invalid",
