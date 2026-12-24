@@ -6,7 +6,6 @@ import { OwnedItemInstanceIdSchema, resourceCount } from "@dnd/shared/types";
 import { clericLevelPathScenario } from "../../character-creation-runtime/src/cleric-level-path-scenario.test-support.ts";
 import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { fighterLevelPathScenario } from "../../character-creation-runtime/src/fighter-level-path-scenario.test-support.ts";
-import { rogueLevelPathScenario } from "../../character-creation-runtime/src/rogue-level-path-scenario.test-support.ts";
 import {
   CLASS_CANTRIP_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
@@ -42,7 +41,6 @@ import {
 export const CLERIC = "cleric";
 export const SORCERER = "sorcerer";
 export const DRUID = "druid";
-export const ROGUE = "rogue";
 export const COCKATRICE = "cockatrice";
 export const GHOUL = "ghoul";
 export const CROCODILE = "crocodile";
@@ -193,26 +191,16 @@ export const sorcerer = (currentHp?: number): Character =>
     ...(currentHp === undefined ? {} : { currentHp }),
   });
 
-/** A Rogue 9 with a Shortbow. */
-export const rogue = (): Character =>
-  characterSheet({
-    characterIdText: "character:rogue",
-    combatantId: combatantId(ROGUE),
-    build: createClassLevelPathBuild(rogueLevelPathScenario, unitLibrary, 9),
-    initiative: 20,
-    unitLibrary,
-  });
-
-/** The Rogue with twenty arrows, and an Ogre. */
-export const rogueWithArrows = (): Battle =>
+/** A Fighter who carries twenty bolts, and an Ogre. */
+export const fighterWithBolts = (): Battle =>
   battleOf({
     battleIdText: "battle:lasting-effects",
-    characters: [rogue()],
+    characters: [fighter()],
     monsters: [ogre(OGRE, 5)],
     ammunitionStocksByCombatant: new Map([
       [
-        combatantId(ROGUE),
-        [{ ammunition: "arrow", remaining: resourceCount(20) }],
+        combatantId(FIGHTER),
+        [{ ammunition: "bolt", remaining: resourceCount(20) }],
       ],
     ]),
   });

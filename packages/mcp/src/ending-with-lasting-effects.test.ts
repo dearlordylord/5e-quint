@@ -11,7 +11,6 @@ import {
   failsSave,
   hits,
   keepsConcentration,
-  misses,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import {
@@ -32,7 +31,6 @@ import {
   CROCODILE,
   DRUID,
   GHOUL,
-  ROGUE,
   SORCERER,
   barbarian,
   battleAgainst,
@@ -40,7 +38,7 @@ import {
   clericHolding,
   druid,
   fighter,
-  rogueWithArrows,
+  fighterWithBolts,
   sorcerer,
 } from "./lasting-effects-battle.test-support.ts";
 
@@ -510,16 +508,11 @@ describe.each(SURFACES)(
     });
 
     it("says how much ammunition a character has left", async () => {
-      await Table.play(surface, rogueWithArrows(), async (table) => {
-        await table.act(casts("Shortbow"), [
-          attacksFrom(OGRE, 30),
-          misses,
-          declines,
-        ]);
+      await Table.play(surface, fighterWithBolts(), async (table) => {
         expect(await endBattle(table)).toMatchObject({
           effects: [],
           ammunitionLeft: [
-            { on: on(ROGUE), ammunition: "arrow", remaining: 19 },
+            { on: on(FIGHTER), ammunition: "bolt", remaining: 20 },
           ],
         });
       });
