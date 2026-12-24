@@ -6728,10 +6728,7 @@ function supportedCharacterBuildResourceForUnit(
   const projection = projectCharacterCreationFeature(unit);
   if (projection.tag !== "readable") return undefined;
   if (projection.value.kind === "species_trait") {
-    const { mechanics } = projection.value.facts;
-    return mechanics.family === "activation" && mechanics.resource !== undefined
-      ? { unitId: unit.id, resource: mechanics.resource }
-      : undefined;
+    return speciesTraitBuildResource(unit.id, projection.value.facts);
   }
   if (projection.value.kind !== "class_feature") return undefined;
   const mechanics = projection.value.facts.mechanics;
@@ -6750,6 +6747,15 @@ function supportedCharacterBuildResourceForUnit(
     Option.getOrUndefined,
   );
   return resource === undefined ? undefined : { unitId: unit.id, resource };
+}
+
+function speciesTraitBuildResource(
+  unitId: UnitRecord["id"],
+  { mechanics }: CharacterCreationSpeciesTraitFacts,
+): CharacterBuildResource | undefined {
+  return mechanics.family === "activation" && mechanics.resource !== undefined
+    ? { unitId, resource: mechanics.resource }
+    : undefined;
 }
 
 function classFeatureExecutionResource(
