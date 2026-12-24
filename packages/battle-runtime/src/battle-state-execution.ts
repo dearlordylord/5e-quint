@@ -6490,12 +6490,6 @@ export type BattleTargetSightRequest = {
   readonly sightFactsRequiredFor: readonly CombatantId[];
 };
 /**
- * The sources of a Frightened creature's fear. Its attack rolls and ability
- * checks have Disadvantage while one is within its line of sight, so the table
- * answers with one `frightenedSourceSight` fact for each. On an attack roll, a source
- * that is the target is already placed by the attack's own facts.
- */
-/**
  * A fact that a question asks of the table about each target chosen for it, as
  * the table gives it back with the target's id.
  */
@@ -6507,6 +6501,12 @@ export type BattleChosenTargetFactRequest<
       "targetId" | "carriedCreatureId" | "sightFacts"
     >
   : never;
+/**
+ * The sources of a Frightened creature's fear. Its attack rolls and ability
+ * checks have Disadvantage while one is within its line of sight, so the table
+ * answers with one `frightenedSourceSight` fact for each. On an attack roll, a source
+ * that is the target is already placed by the attack's own facts.
+ */
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "targetChoice" }
