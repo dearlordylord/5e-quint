@@ -6495,6 +6495,18 @@ export type BattleTargetSightRequest = {
  * answers with one `frightenedSourceSight` fact for each. On an attack roll, a source
  * that is the target is already placed by the attack's own facts.
  */
+/**
+ * A fact that a question asks of the table about each target chosen for it, as
+ * the table gives it back with the target's id.
+ */
+export type BattleChosenTargetFactRequest<
+  Kind extends BattleTargetSpatialFact["kind"],
+> = Kind extends unknown
+  ? Omit<
+      Extract<BattleTargetSpatialFact, { readonly kind: Kind }>,
+      "targetId" | "carriedCreatureId" | "sightFacts"
+    >
+  : never;
 export type BattleTargetChoiceHole = Extract<
   RuntimeHole & { readonly label: string },
   { readonly kind: "targetChoice" }
@@ -6513,6 +6525,20 @@ export type BattleTargetChoiceHole = Extract<
     readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
     readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
     readonly targetSightRequest?: BattleTargetSightRequest;
+    /** Present when the target needs a fact of the table that no other request names. */
+    readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<
+      | "bardicInspirationTargetWithinRange"
+      | "grappleTargetWithinReach"
+      | "shoveTargetWithinReach"
+      | "stagedConditionShakeAwakeActorWithin5Feet"
+      | "areaControlShakeAwakePhysicalReachability"
+      | "heightenedStepOfTheWindCarryEligible"
+    >;
+    /**
+     * The fact that the target hears the user, which answers a
+     * `targetSightRequest` for sight or hearing without `sightFacts`.
+     */
+    readonly targetHearingFactRequest?: BattleChosenTargetFactRequest<"bardicInspirationTargetCanHear">;
     /** The attack is optional: `notTaken` says that none is made. */
     readonly acceptsNotTaken?: true;
     readonly visibleSecondaryDamageTargetRequest?: {
@@ -9362,6 +9388,7 @@ export type BattleHitPointHealingPoolDistributionHole = {
     readonly poolHitPoints: Hp;
     readonly perTargetCap: "halfHitPointMaximum";
   };
+  readonly targetSpatialFactRequest: BattleChosenTargetFactRequest<"magicActionHealingPoolTargetWithinRange">;
   readonly choices: readonly CombatantId[];
 };
 export type BattleDeathSavingThrowHole = {

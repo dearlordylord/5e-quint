@@ -5,6 +5,7 @@ import {
   ALLOCATED_SPELL_DAMAGE_CHOICE_REJECTION_PRIORITY,
   type BattleHole,
   type BattleAllocatedSpellDamageRollHole,
+  type BattleTargetSpatialFact,
 } from "@dnd/battle-runtime";
 import { Match, Option, Schema } from "effect";
 import {
@@ -14,6 +15,7 @@ import {
   jsonSchemaHasKind as hasKind,
   resolveLocalSchemaReference,
 } from "../json-schema-sharing.ts";
+import { pinFact } from "./battle-target-fact-schema.ts";
 import { frightenedSourceInputInstructions } from "./frightened-source-input-instructions.ts";
 import { notTakenInputSchemas } from "./not-taken-input-schema.ts";
 import { tableFactInputInstructions } from "./table-fact-input-instructions.ts";
@@ -163,6 +165,26 @@ function spatialFactRequest(hole: BattleHole) {
   };
 }
 
+type SpatialFactRequest = {
+  readonly kind: BattleTargetSpatialFact["kind"];
+};
+
+/** The fact schemas that answer a request, each field it states pinned. */
+function requestedFactSchema(
+  facts: readonly McpOutputSchema[],
+  request: SpatialFactRequest,
+  definitions: McpOutputSchema,
+): McpOutputSchema {
+  const requested = facts.filter((fact) =>
+    hasKind(fact, request.kind, definitions),
+  );
+  if (requested.length === 0)
+    throw new Error(
+      "The canonical spatial fill must contain its requested fact.",
+    );
+  return { anyOf: requested.map((fact) => pinFact(fact, request)) };
+}
+
 function requestedSpatialFacts(
   schema: McpOutputSchema,
   hole: BattleHole,
@@ -171,30 +193,21 @@ function requestedSpatialFacts(
   const { request, count } = spatialFactRequest(hole);
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);
-  const facts = alternatives(record(array.items), definitions).filter((fact) =>
-    hasKind(fact, request.kind, definitions),
-  );
-  if (facts.length === 0)
-    throw new Error(
-      "The canonical spatial fill must contain its requested fact.",
-    );
+  const facts = alternatives(record(array.items), definitions);
+  const required = requestedFactSchema(facts, request, definitions);
+  const hearing =
+    hole.kind === "targetChoice" ? hole.targetHearingFactRequest : undefined;
   return {
     ...array,
     ...count,
-    items: {
-      anyOf: facts.map((fact) => ({
-        ...fact,
-        properties: {
-          ...record(fact.properties),
-          ...Object.fromEntries(
-            Object.entries(request).map(([key, value]) => [
-              key,
-              { const: value },
-            ]),
-          ),
-        },
-      })),
-    },
+    ...(hearing === undefined
+      ? { items: required }
+      : {
+          contains: required,
+          items: {
+            anyOf: [required, requestedFactSchema(facts, hearing, definitions)],
+          },
+        }),
   };
 }
 
@@ -215,12 +228,17 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
     return [
       "Supply exactly one spatialFacts entry matching meleeAttackerDistanceRequest, with distanceFeet the table's distance between the two creatures.",
     ];
+  return chosenTargetFactInstructions(hole);
+}
+
+/** What the table says of each chosen target, or of a saving throw's area. */
+function chosenTargetFactInstructions(hole: BattleHole): readonly string[] {
   if (
     "targetSpatialFactRequest" in hole &&
     hole.targetSpatialFactRequest !== undefined
   )
     return [
-      `Supply one spatialFacts entry matching targetSpatialFactRequest for each selected Saving Throw target, confirming that ${Match.value(
+      `Supply one spatialFacts entry matching targetSpatialFactRequest for each ${hole.kind === "savingThrowOutcome" ? "selected Saving Throw" : "chosen"} target, confirming that ${Match.value(
         hole.targetSpatialFactRequest,
       ).pipe(
         Match.discriminatorsExhaustive("kind")({
@@ -228,6 +246,17 @@ function spatialFactInstructions(hole: BattleHole): readonly string[] {
             "it is visible and within range",
           unitFeatureTargetWithinRange: () =>
             "it is within range; it need not be visible",
+          magicActionHealingPoolTargetWithinRange: () =>
+            "it is within range; it need not be visible",
+          bardicInspirationTargetWithinRange: () => "it is within range",
+          grappleTargetWithinReach: () => "it is within reach",
+          shoveTargetWithinReach: () => "it is within reach",
+          stagedConditionShakeAwakeActorWithin5Feet: () =>
+            "it is within 5 feet of the acting creature",
+          areaControlShakeAwakePhysicalReachability: () =>
+            "the acting creature can reach it",
+          heightenedStepOfTheWindCarryEligible: () =>
+            "it is willing and within 5 feet; carriedCreatureId is its id",
         }),
       )}.`,
     ];

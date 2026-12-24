@@ -176,6 +176,7 @@ import {
   attackActionAreaSaveDamageReplacementSavingThrowHole,
   attackActionAreaSaveDamageReplacementSavingThrowHoleId,
   bardicInspirationGrantTargetChoices,
+  bardicInspirationGrantTargetHole,
   bardicInspirationGrantTargetHoleId,
   bardicInspirationTargetCanPerceiveSurroundings,
   characterTotalLevel,
@@ -1638,7 +1639,7 @@ export function resolveBardicInspirationGrantUnitFeature(
   actor: CharacterBattleCreatureState,
   resource: CharacterBattleResourceState,
   unitFeature: MechanicalUnitFeature<"bardicInspirationGrant">,
-): Extract<BattleResolutionResult, { readonly tag: "resolved" | "invalid" }> {
+): BattleResolutionResult {
   const spent = spendActivationResource(input.state.currentTurnResources, {
     kind: "bonusAction",
   });
@@ -1660,16 +1661,17 @@ export function resolveBardicInspirationGrantUnitFeature(
     return invalidResult(input.state, "invalidFill", targetFill.message);
   }
   /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (targetFill.value === undefined) {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
-    return invalidResult(
-      input.state,
-      "invalidFill",
-      "Bardic Inspiration requires a target creature.",
-    );
+    return needsHolesResult(input.state, input.subject, [
+      bardicInspirationGrantTargetHole(
+        input.state,
+        input.subject.actorId,
+        input.subject.procedureRef,
+        unitFeature,
+        input.battleObserverSenses,
+      ),
+    ]);
   }
-  /* v8 ignore stop -- @preserve */
 
   const target = input.state.combatants.get(targetFill.value.value);
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */

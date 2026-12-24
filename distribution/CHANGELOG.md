@@ -52,6 +52,15 @@
   refuse the choice. An area spell's opening hole doesn't count Blindsight or
   Truesight yet (ASSUMPTIONS A164). Careful Spell still offers every creature the
   spell can affect.
+- Fixed: nobody could give a Bardic Inspiration die on the ChatGPT surface. The
+  call for the act was refused with "requires a target creature", and no question
+  followed. It now asks for the target. On both surfaces the question names the
+  facts it needs: `targetSpatialFactRequest` for the target's range and
+  `targetHearingFactRequest` for a target that hears the Bard. Copy each into
+  `spatialFacts` and add the `targetId`.
+- The questions of Grapple, Shove, Shake Awake, Preserve Life and the creature
+  that a Monk carries with Step of the Wind name their fact in the same
+  `targetSpatialFactRequest`. Before, a host had to know its name.
 - The creation question for a Bard's prepared spells says how many of them may
   come from other classes' lists (Magical Secrets): the hole has
   `addedSpellListOptions` with `max` and the `optionIds` it counts. An answer with

@@ -687,6 +687,10 @@ export function grappleTargetHole(
     holeInstanceKey: GRAPPLE_TARGET_HOLE_INSTANCE,
     label: "Grapple target",
     requiresTableSpatialFact: true,
+    targetSpatialFactRequest: {
+      kind: "grappleTargetWithinReach",
+      grapplerId: actorId,
+    },
     choices: grappleTargetChoices(state, actorId),
   };
 }
@@ -701,6 +705,10 @@ export function shoveTargetHole(
     holeInstanceKey: SHOVE_TARGET_HOLE_INSTANCE,
     label: "Shove target",
     requiresTableSpatialFact: true,
+    targetSpatialFactRequest: {
+      kind: "shoveTargetWithinReach",
+      shoverId: actorId,
+    },
     choices: shoveTargetChoices(state, actorId),
   };
 }
@@ -716,6 +724,10 @@ export function hitPointBudgetConditionShakeAwakeTargetHole(
       HIT_POINT_BUDGET_CONDITION_SHAKE_AWAKE_TARGET_HOLE_INSTANCE,
     label: "Hit-point-budget condition target to shake awake",
     requiresTableSpatialFact: true,
+    targetSpatialFactRequest: {
+      kind: "stagedConditionShakeAwakeActorWithin5Feet",
+      actorId,
+    },
     choices: conditionShakeTargetChoices(state, actorId, "within5Feet"),
   };
 }
@@ -730,6 +742,10 @@ export function saveGatedAreaControlShakeAwakeTargetHole(
     holeInstanceKey: SAVE_GATED_AREA_CONTROL_SHAKE_AWAKE_TARGET_HOLE_INSTANCE,
     label: "Area-control condition target to shake awake",
     requiresTableSpatialFact: true,
+    targetSpatialFactRequest: {
+      kind: "areaControlShakeAwakePhysicalReachability",
+      actorId,
+    },
     choices: conditionShakeTargetChoices(state, actorId, "physicalReach"),
   };
 }
