@@ -786,18 +786,22 @@ function translatingPersistentAreaAdmissionIssue(
   };
 }
 
+function isTranslatingPersistentAreaSphere(
+  attachment: TranslatingPersistentAreaMechanics["attachment"],
+): boolean {
+  return (
+    attachment.kind === "hole" &&
+    attachment.value.kind === "area" &&
+    attachment.value.shape.kind === "sphere" &&
+    attachment.value.shape.radiusFeet ===
+      TRANSLATING_PERSISTENT_AREA_RADIUS_FEET
+  );
+}
+
 function isTranslatingPersistentAreaRepresentation(
   mechanics: SpellMechanics,
 ): mechanics is TranslatingPersistentAreaMechanics {
   if (mechanics.family !== "ongoing_effect") return false;
-  const attachment = mechanics.attachment;
-  const shape =
-    attachment.kind === "hole" && attachment.value.kind === "area"
-      ? attachment.value.shape
-      : undefined;
-  const geometryMatches =
-    shape?.kind === "sphere" &&
-    shape.radiusFeet === TRANSLATING_PERSISTENT_AREA_RADIUS_FEET;
   const rangeMatches =
     mechanics.range.kind === "point" &&
     mechanics.range.feet === TRANSLATING_PERSISTENT_AREA_RANGE_FEET;
@@ -815,7 +819,10 @@ function isTranslatingPersistentAreaRepresentation(
   return spellProcedureHasRedundantSignature({
     kind: "oneWitnessMayBeMissing",
     witnesses: [
-      { name: "geometry", present: geometryMatches },
+      {
+        name: "geometry",
+        present: isTranslatingPersistentAreaSphere(mechanics.attachment),
+      },
       { name: "range", present: rangeMatches },
       { name: "moveOperation", present: moveOperationMatches },
     ],

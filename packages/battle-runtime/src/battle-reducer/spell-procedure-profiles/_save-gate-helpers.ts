@@ -1483,21 +1483,11 @@ export function saveGatedConditionMechanicsFacts(
   if (spell.mechanics.family !== "activation") {
     return { tag: "notRepresented" };
   }
-  const phase = spell.mechanics.phases[0];
-  if (phase?.kind !== "save_gate") {
-    return { tag: "notRepresented" };
-  }
-  if (
-    isSaveGatedDamageRootShape(phase) ||
-    isSaveGatedConditionSiblingShape(phase) ||
-    !isSaveGatedConditionRootShape(phase)
-  ) {
-    return { tag: "notRepresented" };
-  }
   const activationSpell: ActivationSpellMechanicsSource = {
     mechanics: spell.mechanics,
   };
-  if (isAnotherSingleTargetCharm(activationSpell, phase)) {
+  const phase = saveGatedConditionRootPhase(activationSpell);
+  if (phase === null || isAnotherSingleTargetCharm(activationSpell, phase)) {
     return { tag: "notRepresented" };
   }
   const parsed = saveGatedConditionMechanicsFailures(activationSpell, phase);
@@ -1590,6 +1580,22 @@ function saveGatedConditionRepeatSaveFromFacts(
   if (repeatFact === "afterDirectedMove")
     return { kind: "afterDirectedMove" as const, save };
   return save;
+}
+
+/** The spell's save gate, if a condition is the main thing it does. */
+function saveGatedConditionRootPhase({
+  mechanics,
+}: ActivationSpellMechanicsSource): SaveGatedConditionRootPhase | null {
+  const phase = mechanics.phases[0];
+  if (
+    phase?.kind !== "save_gate" ||
+    isSaveGatedDamageRootShape(phase) ||
+    isSaveGatedConditionSiblingShape(phase) ||
+    !isSaveGatedConditionRootShape(phase)
+  ) {
+    return null;
+  }
+  return phase;
 }
 
 function isSaveGatedConditionRootShape(
@@ -5499,20 +5505,25 @@ function representedSaveGatedDamage(
   const phase = spell.mechanics.phases[0];
   if (phase?.kind !== "save_gate") return null;
   if (!isSaveGatedDamageRootShape(phase)) return null;
-  // Contact Other Plane: a minute of casting, and a DC that isn't the caster's.
-  const { castingTime } = spell.mechanics;
-  if (
-    phase.dc.kind === "fixed" &&
-    (castingTime.kind === "minutes" || castingTime.kind === "hours")
-  ) {
-    return null;
-  }
+  if (isLongCastingWithFixedDc(spell, phase)) return null;
   return {
     phase,
     phaseCount: spell.mechanics.phases.length,
     secondPhase: spell.mechanics.phases[1],
     isTriggeredReaction: spell.mechanics.family === "triggered_reaction",
   };
+}
+
+/** Contact Other Plane, which no procedure runs, and no malformed Fireball. */
+function isLongCastingWithFixedDc(
+  spell: SpellMechanicsSource,
+  phase: SaveGatePhase,
+): boolean {
+  const castingTime = topLevelSpellCastingTime(spell.mechanics);
+  return (
+    phase.dc.kind === "fixed" &&
+    (castingTime?.kind === "minutes" || castingTime?.kind === "hours")
+  );
 }
 
 function saveGatedDamageRangeFeet(
