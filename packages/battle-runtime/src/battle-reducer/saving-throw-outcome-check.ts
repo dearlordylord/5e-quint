@@ -8,17 +8,25 @@
 // "Stunned" and "Unconscious": "You automatically fail Strength and Dexterity
 // saving throws."
 import { Result } from "effect";
+import {
+  d20TestRollMode,
+  type AttackRollMode,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
 import type {
+  BattleD20TestOutcome,
   BattleFill,
+  BattleGrappleOutcomeValue,
   BattleHole,
   BattleResolutionResult,
   BattleSavingThrowOutcome,
   BattleSavingThrowRelationshipFact,
-  BattleShoveOutcomeHole,
-  BattleStrengthOrDexteritySavingThrowChoices,
 } from "../battle-state-execution.ts";
-import type { CombatantId } from "../identity.ts";
-import { d20TestOutcomeThatStands } from "./d20-test-rolls-that-stand.ts";
+import type { StrengthOrDexteritySaveHole } from "../d20-test-circumstance.ts";
+import { D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE } from "./d20-test-natural-one-reroll.ts";
+import {
+  d20TestOutcomeThatStands,
+  isD20TestOutcome,
+} from "./d20-test-rolls-that-stand.ts";
 import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import { savingThrowOutcomeCoverIssue } from "./saving-throw-cover.ts";
 
@@ -31,7 +39,7 @@ type SavingThrowOutcomeFill = Extract<
   { readonly kind: "savingThrowOutcome" }
 >;
 
-function isFailureWithoutRoll(outcome: BattleSavingThrowOutcome): boolean {
+function isFailureWithoutRoll(outcome: BattleD20TestOutcome): boolean {
   return outcome.withoutRoll === true && !outcome.succeeded;
 }
 
@@ -57,6 +65,22 @@ export function savingThrowOutcomeAutomaticFailureIssue(input: {
     : `${outcome.targetId} automatically fails this saving throw; its outcome is a failure without a roll.`;
 }
 
+/** Why a saving throw's roll doesn't have the mode its hole asks for, or null. */
+export function savingThrowOutcomeRollModeIssue(input: {
+  readonly d20TestRoll: BattleD20TestOutcome["d20TestRoll"];
+  readonly requiredRollMode: AttackRollMode | undefined;
+}): string | null {
+  if (input.d20TestRoll === undefined) return null;
+  return d20TestRollMode(input.d20TestRoll) ===
+    (input.requiredRollMode ?? "normal")
+    ? null
+    : D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE;
+}
+
+/** Why a saving throw's outcome without a roll, or word that there was none, is refused. */
+export const SAVING_THROW_ROLL_REQUIRED_MESSAGE =
+  "The target's saving throw outcome needs its d20TestRoll, or withoutRoll when it made none.";
+
 /**
  * Why a saving throw fill's outcomes don't answer the targets its hole says
  * succeed without rolling, or null. Such a target rolls nothing: its outcome is
@@ -81,49 +105,66 @@ function savingThrowOutcomeAutomaticSuccessIssue(input: {
 /**
  * Why a Grapple or Shove outcome doesn't answer its target's saving throw
  * choices, or null. A target that fails both the Strength and the Dexterity
- * save without rolling can't succeed, whichever it chooses.
+ * save without rolling can't succeed, whichever it chooses. Another target
+ * rolls with the mode of a save it can choose.
  */
-function strengthOrDexteritySaveAutomaticFailureIssue(input: {
-  readonly targetId: CombatantId;
-  readonly targetSavingThrowChoices: BattleStrengthOrDexteritySavingThrowChoices;
-  readonly succeeded: boolean;
-}): string | null {
-  const failsEveryChoice = input.targetSavingThrowChoices.every((choice) =>
-    choice.targetAutomaticFailures.some(
-      ({ targetId }) => targetId === input.targetId,
-    ),
+export function strengthOrDexteritySaveOutcomeIssue(
+  { targetId, targetSavingThrowChoices }: StrengthOrDexteritySaveHole,
+  outcome: BattleD20TestOutcome,
+): string | null {
+  const rolledChoices = targetSavingThrowChoices.filter(
+    (choice) =>
+      !choice.targetAutomaticFailures.some(
+        (failure) => failure.targetId === targetId,
+      ),
   );
-  return input.succeeded && failsEveryChoice
-    ? `${input.targetId} automatically fails Strength and Dexterity saving throws; its outcome is a failure.`
-    : null;
+  if (rolledChoices.length === 0) {
+    return isFailureWithoutRoll(outcome)
+      ? null
+      : `${targetId} automatically fails Strength and Dexterity saving throws; its outcome is a failure without a roll.`;
+  }
+  return rolledChoices.some(
+    (choice) =>
+      savingThrowOutcomeRollModeIssue({
+        d20TestRoll: outcome.d20TestRoll,
+        requiredRollMode: choice.targetRollModes.find(
+          (projection) => projection.targetId === targetId,
+        )?.rollMode,
+      }) === null,
+  )
+    ? null
+    : D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE;
 }
 
 /**
- * A Grapple or Shove outcome's relationship facts, when the outcome answers
- * its hole: it doesn't succeed where the target fails both saves without
- * rolling, and its facts answer the hole's relationship request.
+ * A Grapple or Shove outcome's saving throw and relationship facts, when the
+ * outcome answers its hole.
  */
-export function admitStrengthOrDexteritySaveOutcome(input: {
-  readonly hole: Pick<
-    BattleShoveOutcomeHole,
-    | "actorId"
-    | "targetId"
-    | "targetSavingThrowChoices"
-    | "relationshipFactRequest"
-  >;
+export function admitStrengthOrDexteritySaveOutcome<
+  Value extends BattleGrappleOutcomeValue,
+>(input: {
+  readonly hole: StrengthOrDexteritySaveHole;
   readonly outcome: {
-    readonly value: { readonly succeeded: boolean };
+    readonly value: Value;
     readonly relationshipFacts?: readonly BattleSavingThrowRelationshipFact[];
   };
   readonly relationshipFactsIssue: string;
-}): Result.Result<readonly BattleSavingThrowRelationshipFact[], string> {
-  const automaticFailureIssue = strengthOrDexteritySaveAutomaticFailureIssue({
-    ...input.hole,
-    succeeded: input.outcome.value.succeeded,
-  });
-  if (automaticFailureIssue !== null) {
-    return Result.fail(automaticFailureIssue);
+}): Result.Result<
+  {
+    readonly savingThrow: Value & BattleD20TestOutcome;
+    readonly relationshipFacts: readonly BattleSavingThrowRelationshipFact[];
+  },
+  string
+> {
+  const savingThrow = input.outcome.value;
+  if (!isD20TestOutcome(savingThrow)) {
+    return Result.fail(SAVING_THROW_ROLL_REQUIRED_MESSAGE);
   }
+  const outcomeIssue = strengthOrDexteritySaveOutcomeIssue(
+    input.hole,
+    savingThrow,
+  );
+  if (outcomeIssue !== null) return Result.fail(outcomeIssue);
   const relationshipFacts = parseSavingThrowRelationshipFacts(
     input.outcome.relationshipFacts ?? [],
     input.hole.actorId,
@@ -132,7 +173,7 @@ export function admitStrengthOrDexteritySaveOutcome(input: {
   );
   return relationshipFacts === null
     ? Result.fail(input.relationshipFactsIssue)
-    : Result.succeed(relationshipFacts);
+    : Result.succeed({ savingThrow, relationshipFacts });
 }
 
 /**

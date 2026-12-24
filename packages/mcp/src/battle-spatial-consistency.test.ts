@@ -398,8 +398,9 @@ test.each(["weapon", "spell"] as const)(
       kind: request.kind,
       holeId: request.holeId,
       value: {
-        saveSucceeded: false,
-        outcome: {
+        succeeded: false,
+        withoutRoll: true,
+        failedOutcome: {
           kind: "newTarget",
           targetId: second,
           replacementTargetKind: "attackRoll",
@@ -427,14 +428,18 @@ test.each(["weapon", "spell"] as const)(
       validate({
         kind: request.kind,
         holeId: request.holeId,
-        value: { saveSucceeded: true },
+        value: { succeeded: true, withoutRoll: true },
       }).valid,
     ).toBe(true);
     expect(
       validate({
         kind: request.kind,
         holeId: request.holeId,
-        value: { saveSucceeded: false, outcome: { kind: "loseAttackOrSpell" } },
+        value: {
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: { kind: "loseAttackOrSpell" },
+        },
       }).valid,
     ).toBe(true);
   },

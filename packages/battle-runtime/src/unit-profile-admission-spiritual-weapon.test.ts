@@ -1121,7 +1121,11 @@ describe("L12G deterministic Spiritual Weapon admission", () => {
             battleResolutionHolesForTest(needsSanctuary),
             "targetingSaveInterdictionOutcome",
           ),
-          { saveSucceeded: false, outcome: { kind: "loseAttackOrSpell" } },
+          {
+            succeeded: false,
+            withoutRoll: true,
+            failedOutcome: { kind: "loseAttackOrSpell" },
+          },
         ),
       ],
     });
@@ -2045,7 +2049,11 @@ describe("L12G deterministic Spiritual Weapon admission", () => {
             battleResolutionHolesForTest(needsSanctuary),
             "targetingSaveInterdictionOutcome",
           ),
-          { saveSucceeded: false, outcome: { kind: "loseAttackOrSpell" } },
+          {
+            succeeded: false,
+            withoutRoll: true,
+            failedOutcome: { kind: "loseAttackOrSpell" },
+          },
         ),
       ],
     });

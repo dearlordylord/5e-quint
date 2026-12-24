@@ -18,7 +18,7 @@ import {
   fighterVsGoblinBattle,
   findHole,
   goblinId,
-  grappleOutcomeFill,
+  legendaryGoblinStatBlock,
   shoveOutcomeFill,
   targetFill,
   interruptDecisionFill,
@@ -46,6 +46,8 @@ import {
 import { stateWithOwnedWeaponChange } from "./battle-reducer/owned-weapon-custody.ts";
 import { readiedReleaseWeaponChangeEnd } from "./battle-reducer/readied-attack-weapon-change.ts";
 import type {
+  BattleD20TestOutcome,
+  BattleFailedSavingThrowSuccessDecision,
   BattleFill,
   BattleResolutionResult,
   BattleState,
@@ -191,6 +193,21 @@ function releasedUnarmedStrike(
   weaponChange: ReadiedAttackWeaponChange,
   succeeded: boolean,
 ) {
+  return requireResolved(
+    releasedUnarmedStrikeSave(triggered, action, weaponChange, {
+      succeeded,
+      withoutRoll: true,
+    }),
+  );
+}
+
+/** The release of a readied Grapple or Shove, with the Goblin's save given. */
+function releasedUnarmedStrikeSave(
+  triggered: ReturnType<typeof readiedActionTriggered>,
+  action: "grapple" | "shove",
+  weaponChange: ReadiedAttackWeaponChange | undefined,
+  savingThrow: BattleD20TestOutcome,
+) {
   const started = releaseReadiedAction(triggered, weaponChange);
   if (started.tag !== "needsHoles")
     throw new Error("Expected readied Unarmed Strike target.");
@@ -202,20 +219,22 @@ function releasedUnarmedStrike(
   });
   if (targeted.tag !== "needsHoles")
     throw new Error("Expected readied Unarmed Strike save.");
-  const outcome =
+  const outcome: BattleFill =
     action === "grapple"
-      ? grappleOutcomeFill(requireHole(targeted, "grappleOutcome"), succeeded)
+      ? {
+          kind: "grappleOutcome",
+          holeId: requireHole(targeted, "grappleOutcome").holeId,
+          value: savingThrow,
+        }
       : shoveOutcomeFill(requireHole(targeted, "shoveOutcome"), {
-          succeeded,
+          ...savingThrow,
           failedEffect: { kind: "prone" },
         });
-  return requireResolved(
-    resolveBattleSubject({
-      state: targeted.state,
-      subject: replaySubjectForTest(targeted),
-      fills: [target, outcome],
-    }),
-  );
+  return resolveBattleSubject({
+    state: targeted.state,
+    subject: replaySubjectForTest(targeted),
+    fills: [target, outcome],
+  });
 }
 
 /** The releases of the readied attack against the Goblin. */
@@ -536,6 +555,51 @@ describe("readied Unarmed Strike options share the release weapon change", () =>
         succeeded ? daggerId : undefined,
       );
       expect(resolved.state.grapples.length).toBe(succeeded ? 0 : 1);
+    },
+  );
+
+  // monsters-A-Z.md, "Legendary Resistance (3/Day)": "If the balor fails a
+  // saving throw, it can choose to succeed instead."
+  it.each([
+    { action: "grapple", asked: "grappleOutcome" },
+    { action: "shove", asked: "shoveOutcome" },
+  ] as const)(
+    "a failed save against a readied $action offers the choice to succeed, spent once",
+    ({ action, asked }) => {
+      const triggered = readiedActionTriggered(
+        fighterVsGoblinBattle({ targetStatBlock: legendaryGoblinStatBlock() }),
+        action,
+      );
+      const save = (decision?: BattleFailedSavingThrowSuccessDecision) =>
+        releasedUnarmedStrikeSave(triggered, action, undefined, {
+          succeeded: false,
+          withoutRoll: true,
+          ...(decision === undefined
+            ? {}
+            : { failedSavingThrowSuccess: decision }),
+        });
+      expect(requireHole(save(), asked)).toMatchObject({
+        failedSavingThrowSuccesses: [{ rollerId: goblinId }],
+      });
+      const outcomeOf = (kind: "succeed" | "decline") => {
+        const { state } = requireResolved(save({ kind }));
+        const goblin = state.combatants.get(goblinId);
+        if (goblin?.origin.kind !== "statBlock")
+          throw new Error("Expected the Goblin.");
+        return {
+          uses: goblin.origin.execution.resourcePools.flatMap((pool) =>
+            pool.kind === "failedSavingThrowSuccess"
+              ? [Number(pool.usesRemaining)]
+              : [],
+          ),
+          affected:
+            action === "grapple"
+              ? state.grapples.length > 0
+              : optionalCombatantConditions(goblin)?.prone,
+        };
+      };
+      expect(outcomeOf("succeed")).toEqual({ uses: [2], affected: false });
+      expect(outcomeOf("decline")).toEqual({ uses: [3], affected: true });
     },
   );
 

@@ -417,24 +417,38 @@ function rolledD20TestRequests(
   requests: readonly BattleD20TestCircumstanceRequest[],
   fill: BattleFill | undefined,
 ): readonly BattleD20TestCircumstanceRequest[] {
-  const rolledSavingThrowTargetIds =
-    fill?.kind === "concentrationSavingThrow" && fill.value.withoutRoll === true
-      ? new Set<CombatantId>()
-      : fill?.kind === "savingThrowOutcome"
-        ? new Set(
-            fill.value.outcomes.flatMap((outcome) =>
-              outcome.withoutRoll === true ? [] : [outcome.targetId],
-            ),
-          )
-        : undefined;
-  return rolledSavingThrowTargetIds === undefined
+  const rolledTargetIds =
+    fill === undefined ? undefined : rolledSavingThrowTargetIds(fill);
+  return rolledTargetIds === undefined
     ? requests
     : requests.filter(
         (request) =>
           request.testKind !== "savingThrow" ||
           (request.targetId !== undefined &&
-            rolledSavingThrowTargetIds.has(request.targetId)),
+            rolledTargetIds.has(request.targetId)),
       );
+}
+
+/**
+ * The creatures that rolled the saving throw a fill answers. Undefined when
+ * the fill doesn't say that a creature made its save without a roll.
+ */
+function rolledSavingThrowTargetIds(
+  fill: BattleFill,
+): ReadonlySet<CombatantId> | undefined {
+  if (fill.kind === "savingThrowOutcome") {
+    return new Set(
+      fill.value.outcomes.flatMap((outcome) =>
+        outcome.withoutRoll === true ? [] : [outcome.targetId],
+      ),
+    );
+  }
+  return (fill.kind === "concentrationSavingThrow" ||
+    fill.kind === "grappleOutcome" ||
+    fill.kind === "shoveOutcome") &&
+    fill.value.withoutRoll === true
+    ? new Set()
+    : undefined;
 }
 
 export function resolveBattleRuntimeSubject(

@@ -12,6 +12,7 @@ import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { applyGrappleSavingThrowOutcome } from "./attack-resolution.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
+import { d20TestOutcomeThatStands } from "./d20-test-rolls-that-stand.ts";
 import { grapplerProcedureRef } from "./grappler-support-profile.ts";
 import { grappleOutcomeHole } from "./hole-helpers.ts";
 import {
@@ -227,19 +228,20 @@ function resolvePunchAndGrab(
   if (Result.isFailure(admission)) {
     return { tag: "invalid", message: admission.failure };
   }
+  const savingThrow = d20TestOutcomeThatStands(admission.success.savingThrow);
   const usedState = punchAndGrabSpent(state, hit.attackerId);
   const applied: TriggeredUseBodyResult = {
     tag: "ok",
     state: applyGrappleSavingThrowOutcome({
       state: usedState,
       link: hit.link,
-      relationshipFacts: admission.success,
-      outcome: outcome.value,
+      relationshipFacts: admission.success.relationshipFacts,
+      savingThrow,
     }),
     shovePushes: [],
     movedCreatureIds: [],
   };
-  return outcome.value.succeeded
+  return savingThrow.succeeded
     ? applied
     : afterFailedSave(applied, hit.link.targetId);
 }

@@ -5,7 +5,8 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-natural-one-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.d20-test-die-minimum
 // Checks the after-roll decisions on a subject's rolled D20 Test outcomes
-// (ability checks, saving throws and Concentration saves) before the subject
+// (ability checks, saving throws, Concentration saves, the saves against a
+// Grapple or a Shove, and the save a ward asks for) before the subject
 // resolves: the rerolls, then the dice added to a test that stands failed, then
 // a creature's choice to succeed on a saving throw it failed. A
 // roller who still has a source to decide on is asked the same hole again
@@ -16,17 +17,14 @@
 // stands successful opens its Reaction window first
 // (ability-check-success-window.ts).
 
-import {
-  d20TestRollMode,
-  type AttackRollMode,
-} from "@dnd/shared-algebras/runtime-hole-algebra";
+import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
   AdmittedBattleResolutionInput,
   BattleInterruptRouteOptions,
   BattleReactionReductionRangeFactRequest,
-  BattleConcentrationSavingThrowHole,
+  BattleD20TestOutcome,
   BattleFill,
   BattleHole,
   BattleOrdinaryHole,
@@ -35,10 +33,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
-import {
-  D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE,
-  D20_TEST_REROLL_DECISION_REQUIRED_MESSAGE,
-} from "./d20-test-natural-one-reroll.ts";
+import { D20_TEST_REROLL_DECISION_REQUIRED_MESSAGE } from "./d20-test-natural-one-reroll.ts";
 import { Match } from "effect";
 
 import { abilityCheckD20TestDieMinimum } from "./d20-test-die-minimum.ts";
@@ -58,14 +53,24 @@ import {
 import { invalidResult } from "./result-helpers.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { abilityCheckValueAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
-import type { D20TestAbilityCheckValue } from "./d20-test-rolls-that-stand.ts";
+import {
+  isD20TestOutcome,
+  type D20TestAbilityCheckValue,
+} from "./d20-test-rolls-that-stand.ts";
+import {
+  savingThrowOutcomeRollModeIssue,
+  strengthOrDexteritySaveOutcomeIssue,
+} from "./saving-throw-outcome-check.ts";
+import { outcomeFollowsTargetItMoved } from "./targeting-save-interdiction.ts";
+import { isStrengthOrDexteritySaveHole } from "../d20-test-circumstance.ts";
+import type { CombatantId } from "../identity.ts";
 import {
   abilityCheckSuccessWindow,
   type StandingAbilityCheck,
 } from "./ability-check-success-window.ts";
 
 export const D20_TEST_REROLL_ROLLER_REQUIRED_MESSAGE =
-  "Concentration Saving Throw after-roll decisions need the discovered hole that names the concentrating creature.";
+  "Saving Throw after-roll decisions need the discovered hole that names the creature making the save.";
 
 type D20TestRerollPrefixResolver = (
   input: AdmittedBattleResolutionInput,
@@ -74,8 +79,11 @@ type D20TestRerollPrefixResolver = (
 const D20_TEST_REROLL_DECISION_HOLE_KINDS = [
   "abilityCheck",
   "concentrationSavingThrow",
+  "grappleOutcome",
   "savingThrowOutcome",
+  "shoveOutcome",
   "spellcastingAbilityCheck",
+  "targetingSaveInterdictionOutcome",
 ] as const satisfies readonly BattleOrdinaryHole["kind"][];
 type D20TestRerollDecisionHoleKind =
   (typeof D20_TEST_REROLL_DECISION_HOLE_KINDS)[number];
@@ -91,12 +99,8 @@ function d20TestRerollDecisionHoleAskedAgain(
   reask: D20TestAfterRollReask,
 ): BattleOrdinaryHole | undefined {
   if (hole.kind !== reask.holeKind) return undefined;
-  if (
-    reask.holeKind === "savingThrowOutcome" ||
-    reask.holeKind === "concentrationSavingThrow"
-  ) {
-    return hole.kind === "savingThrowOutcome" ||
-      hole.kind === "concentrationSavingThrow"
+  if (reask.testKind === "savingThrow") {
+    return isAfterRollSavingThrowHole(hole)
       ? savingThrowHoleAskedAfterRoll(hole, reask.ask)
       : undefined;
   }
@@ -107,6 +111,23 @@ function d20TestRerollDecisionHoleAskedAgain(
     return undefined;
   }
   return abilityCheckHoleAskedAgain(hole, reask.ask);
+}
+
+/** A saving throw hole that is asked again for its after-roll decisions. */
+type AfterRollSavingThrowHole = Exclude<
+  D20TestRerollDecisionHole,
+  | { readonly kind: "abilityCheck" | "spellcastingAbilityCheck" }
+  | { readonly mode: "escapeCheck" }
+>;
+
+function isAfterRollSavingThrowHole(
+  hole: D20TestRerollDecisionHole,
+): hole is AfterRollSavingThrowHole {
+  return (
+    hole.kind !== "abilityCheck" &&
+    hole.kind !== "spellcastingAbilityCheck" &&
+    !(hole.kind === "grappleOutcome" && hole.mode === "escapeCheck")
+  );
 }
 
 function abilityCheckHoleAskedAgain(
@@ -140,17 +161,15 @@ type AbilityCheckSuccessReactionRangeAsk = {
  */
 type D20TestAfterRollReask =
   | {
+      readonly testKind: "abilityCheck";
       readonly holeKind: "abilityCheck" | "spellcastingAbilityCheck";
       readonly ask:
         | AbilityCheckAfterRollAsk
         | AbilityCheckSuccessReactionRangeAsk;
     }
   | {
-      readonly holeKind: "savingThrowOutcome";
-      readonly ask: SavingThrowAfterRollAsk;
-    }
-  | {
-      readonly holeKind: "concentrationSavingThrow";
+      readonly testKind: "savingThrow";
+      readonly holeKind: AfterRollSavingThrowHole["kind"];
       readonly ask: SavingThrowAfterRollAsk;
     };
 
@@ -236,18 +255,37 @@ function savingThrowOutcomeHoleForFill(
   );
 }
 
-function concentrationSavingThrowHoleForFill(
-  input: D20TestRerollFillContext & {
-    readonly fill: Extract<
-      BattleFill,
-      { readonly kind: "concentrationSavingThrow" }
-    >;
-  },
-): BattleConcentrationSavingThrowHole | undefined {
+/** A saving throw hole that one creature, named by the hole, answers. */
+type OneRollerSavingThrowHole = Exclude<
+  AfterRollSavingThrowHole,
+  { readonly kind: "savingThrowOutcome" }
+>;
+type OneRollerSavingThrowFill = Extract<
+  BattleFill,
+  { readonly kind: OneRollerSavingThrowHole["kind"] }
+>;
+
+function oneRollerSavingThrowHoleForFill(
+  input: D20TestRerollFillContext & { readonly fill: OneRollerSavingThrowFill },
+): OneRollerSavingThrowHole | undefined {
   return pendingHolesBeforeFill(input).find(
-    (hole): hole is BattleConcentrationSavingThrowHole =>
-      hole.kind === "concentrationSavingThrow" &&
-      hole.holeId === input.fill.holeId,
+    (hole): hole is OneRollerSavingThrowHole =>
+      hole.kind === input.fill.kind &&
+      hole.holeId === input.fill.holeId &&
+      !(hole.kind === "grappleOutcome" && hole.mode === "escapeCheck"),
+  );
+}
+
+/** The creature that makes the saving throw a hole asks for. */
+function savingThrowRollerId(hole: OneRollerSavingThrowHole): CombatantId {
+  return Match.value(hole).pipe(
+    Match.discriminatorsExhaustive("kind")({
+      concentrationSavingThrow: ({ combatantId }) => combatantId,
+      grappleOutcome: ({ targetId }) => targetId,
+      shoveOutcome: ({ targetId }) => targetId,
+      targetingSaveInterdictionOutcome: ({ triggeringCombatantId }) =>
+        triggeringCombatantId,
+    }),
   );
 }
 
@@ -258,17 +296,6 @@ function savingThrowOutcomeRollModeForTarget(
   return hole?.targetRollModes.find(
     (projection) => projection.targetId === targetId,
   )?.rollMode;
-}
-
-function savingThrowOutcomeRollModeIssue(input: {
-  readonly d20TestRoll: BattleSavingThrowOutcome["d20TestRoll"];
-  readonly requiredRollMode: AttackRollMode | undefined;
-}): string | null {
-  if (input.d20TestRoll === undefined) return null;
-  return d20TestRollMode(input.d20TestRoll) ===
-    (input.requiredRollMode ?? "normal")
-    ? null
-    : D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE;
 }
 
 /** What an admitted roll's after-roll decisions cost, by its roll kind. */
@@ -336,7 +363,11 @@ function abilityCheckRollCheck<Roll extends D20TestAbilityCheckValue>(
     tag: "decisionsRequired",
     fillIndex: hole.fillIndex,
     holeId: hole.holeId,
-    reask: { holeKind: hole.holeKind, ask: decisions.ask },
+    reask: {
+      testKind: "abilityCheck",
+      holeKind: hole.holeKind,
+      ask: decisions.ask,
+    },
   };
 }
 
@@ -347,7 +378,7 @@ function savingThrowRollCheck<Roll>(
     SavingThrowAfterRollUses
   >,
   hole: D20TestRollCheckHole & {
-    readonly holeKind: "savingThrowOutcome" | "concentrationSavingThrow";
+    readonly holeKind: AfterRollSavingThrowHole["kind"];
   },
 ): D20TestRollCheck {
   if (decisions.tag === "resolved")
@@ -361,7 +392,11 @@ function savingThrowRollCheck<Roll>(
     tag: "decisionsRequired",
     fillIndex: hole.fillIndex,
     holeId: hole.holeId,
-    reask: { holeKind: hole.holeKind, ask: decisions.ask },
+    reask: {
+      testKind: "savingThrow",
+      holeKind: hole.holeKind,
+      ask: decisions.ask,
+    },
   };
 }
 
@@ -389,8 +424,13 @@ function d20TestRollChecksForFill(
   if (fill.kind === "savingThrowOutcome") {
     return savingThrowOutcomeRollChecks({ ...input, fill });
   }
-  if (fill.kind === "concentrationSavingThrow") {
-    return concentrationSavingThrowRollChecks({ ...input, fill });
+  if (
+    fill.kind === "concentrationSavingThrow" ||
+    fill.kind === "grappleOutcome" ||
+    fill.kind === "shoveOutcome" ||
+    fill.kind === "targetingSaveInterdictionOutcome"
+  ) {
+    return oneRollerSavingThrowRollChecks({ ...input, fill });
   }
   return [];
 }
@@ -486,47 +526,64 @@ function savingThrowOutcomeRollChecks(
   });
 }
 
-function concentrationSavingThrowRollChecks(
-  input: D20TestRerollFillContext & {
-    readonly fill: Extract<
-      BattleFill,
-      { readonly kind: "concentrationSavingThrow" }
-    >;
-  },
+function oneRollerSavingThrowRollChecks(
+  input: D20TestRerollFillContext & { readonly fill: OneRollerSavingThrowFill },
 ): readonly D20TestRollCheck[] {
   const { state, subject } = input.resolutionInput;
-  const scope = { kind: "subject", subject } as const;
   const fill = input.fill;
-  const hole = concentrationSavingThrowHoleForFill({ ...input, fill });
-  if (hole === undefined) {
-    /* v8 ignore start -- @preserve -- Malformed resolution input: after-roll decisions on a Concentration save that the subject never asked for. */
-    return fill.value.d20TestRerolls === undefined &&
-      fill.value.d20TestAddedDice === undefined &&
-      fill.value.failedSavingThrowSuccess === undefined
-      ? []
-      : [
-          {
-            tag: "invalid",
-            message: D20_TEST_REROLL_ROLLER_REQUIRED_MESSAGE,
-          },
-        ];
-    /* v8 ignore stop -- @preserve */
-  }
+  const outcome = fill.value;
+  // An escape check's outcome, which its owner reads; a saving throw's owner
+  // refuses it.
+  if (!isD20TestOutcome(outcome)) return [];
+  const hole = oneRollerSavingThrowHoleForFill(input);
+  if (hole === undefined) return savingThrowWithoutHoleChecks(input, outcome);
+  const outcomeIssue = isStrengthOrDexteritySaveHole(hole)
+    ? strengthOrDexteritySaveOutcomeIssue(hole, outcome)
+    : null;
+  if (outcomeIssue !== null) return [{ tag: "invalid", message: outcomeIssue }];
   return [
     savingThrowRollCheck(
       savingThrowAfterRollDecisions({
         state,
-        scope,
-        roll: { rollerId: hole.combatantId, holeId: fill.holeId },
-        outcome: fill.value,
+        scope: { kind: "subject", subject },
+        roll: { rollerId: savingThrowRollerId(hole), holeId: fill.holeId },
+        outcome,
       }),
       {
         fillIndex: input.fillIndex,
         holeId: fill.holeId,
-        holeKind: "concentrationSavingThrow",
+        holeKind: hole.kind,
       },
     ),
   ];
+}
+
+/**
+ * A saving throw the subject doesn't ask for before this fill. Only a ward's
+ * that moved the attack or spell can bring decisions: a replay records it with
+ * its target already moved, so the save comes again unasked, its decisions
+ * already paid for.
+ */
+function savingThrowWithoutHoleChecks(
+  input: D20TestRerollFillContext & { readonly fill: OneRollerSavingThrowFill },
+  outcome: BattleD20TestOutcome,
+): readonly D20TestRollCheck[] {
+  if (
+    input.fill.kind === "targetingSaveInterdictionOutcome" &&
+    outcomeFollowsTargetItMoved(
+      input.fill,
+      input.resolutionInput.fills.slice(0, input.fillIndex),
+    )
+  ) {
+    return [];
+  }
+  /* v8 ignore start -- @preserve -- Malformed resolution input: after-roll decisions on a saving throw that the subject never asked for. */
+  return outcome.d20TestRerolls === undefined &&
+    outcome.d20TestAddedDice === undefined &&
+    outcome.failedSavingThrowSuccess === undefined
+    ? []
+    : [{ tag: "invalid", message: D20_TEST_REROLL_ROLLER_REQUIRED_MESSAGE }];
+  /* v8 ignore stop -- @preserve */
 }
 
 function validateD20TestRerollFills(input: {
@@ -690,6 +747,7 @@ export function resolveD20TestRerollFills(input: {
             fillIndex: check.fillIndex,
             holeId: check.fill.holeId,
             reask: {
+              testKind: "abilityCheck",
               holeKind: check.hole.kind,
               ask: { stage: "reactionReductionRange", requests },
             },

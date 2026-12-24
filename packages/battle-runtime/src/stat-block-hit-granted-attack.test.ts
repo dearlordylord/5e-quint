@@ -387,8 +387,9 @@ describe("battle runtime: an attack a Stat Block hit grants", () => {
           "targetingSaveInterdictionOutcome",
         ).holeId,
         value: {
-          saveSucceeded: false,
-          outcome: {
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: {
             kind: "newTarget",
             targetId: otherId,
             spatialFacts:
