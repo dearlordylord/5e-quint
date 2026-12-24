@@ -58,6 +58,10 @@
   text says which creature and which moment it reports. `discoverBattleActs`
   lists these acts for an SDK host too. The report is also taken before a
   creature follows Command's order.
+- Fixed: Sleet Storm's and Stinking Cloud's saves were not offered as acts
+  either, and are now (`persistentAreaSaveCompositeSave`). A creature moved into
+  Web or Sleet Storm on another creature's turn makes its save then; the battle
+  refused that save until now (ASSUMPTIONS A147).
 - Wind Wall joins the SRD unit catalog and runs in battle, through
   `persistentAreaSaveDamage` with the new `hazard` kind
   `deflectingWindAfterAppearance`. Its cast takes the table's wall

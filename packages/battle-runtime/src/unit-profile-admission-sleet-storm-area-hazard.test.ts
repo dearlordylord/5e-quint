@@ -447,15 +447,20 @@ describe("Task 11 deterministic Sleet Storm area-hazard admission", () => {
     ).toMatchObject({ tag: "invalid", reason: "staleSubject" });
   });
 
-  test("save commands require a caller-supplied area-membership trigger fact", () => {
+  test("save commands are offered for the table to report, each with its area-membership trigger", () => {
     const { targetTurn } = castSleetStorm();
     expect(
-      discoverBattleActCandidates(targetTurn).some(
-        (act) =>
-          act.subject.tag === "runtimeCommand" &&
-          act.subject.command === "persistentAreaSaveCompositeSave",
+      discoverBattleActCandidates(targetTurn).flatMap(({ subject }) =>
+        subject.tag === "runtimeCommand" &&
+        subject.command === "persistentAreaSaveCompositeSave"
+          ? [[subject.actorId, subject.areaMembershipTrigger.kind]]
+          : [],
       ),
-    ).toBe(false);
+    ).toEqual([
+      [spellCasterId, "firstEntryOnTurn"],
+      [spellTargetId, "firstEntryOnTurn"],
+      [spellTargetId, "turnStartInArea"],
+    ]);
 
     const entryAct = persistentAreaSaveCompositeSaveAct(
       targetTurn,
@@ -516,7 +521,8 @@ describe("Task 11 deterministic Sleet Storm area-hazard admission", () => {
       discoverBattleActCandidates(failed.state).some(
         (act) =>
           act.subject.tag === "runtimeCommand" &&
-          act.subject.command === "persistentAreaSaveCompositeSave",
+          act.subject.command === "persistentAreaSaveCompositeSave" &&
+          act.subject.actorId === spellTargetId,
       ),
     ).toBe(false);
   });
@@ -681,7 +687,8 @@ describe("Task 11 deterministic Sleet Storm area-hazard admission", () => {
       discoverBattleActCandidates(succeeded.state).some(
         (act) =>
           act.subject.tag === "runtimeCommand" &&
-          act.subject.command === "persistentAreaSaveCompositeSave",
+          act.subject.command === "persistentAreaSaveCompositeSave" &&
+          act.subject.actorId === spellTargetId,
       ),
     ).toBe(false);
 
