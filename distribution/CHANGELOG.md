@@ -667,6 +667,18 @@
   with `firstClassLevelTakesGainedChoices`. Breaking: a first level in Barbarian
   needs its Weapon Mastery choice, which was silently left out before, so a
   character saved after such a gain no longer restores.
+- A Sorcerer's Metamagic level gain (`sorcererLevelGain`) also gains the
+  prepared spells and spell slots of the new level, as for Sorcerer 9 to 10.
+  Before, from Sorcerer level 2 such a gain kept the old spells and slots, and
+  naming the new spells failed with
+  `unsupportedSorcererPreparedSpellcastingGain`. Breaking: that issue code is
+  gone, and `preparedSpellcasting` is required on
+  `CharacterBuildSorcererMetamagicLevelGain`. A saved character with a
+  Metamagic level gain taken at Sorcerer level 2 or higher no longer restores:
+  it fails with `invalidListPreparedSpellGainCount`, and in MCP its Play
+  Session doesn't restore. Add the missing spells to that gain's
+  `preparedSpellcasting.gainedPreparedSpells` by hand. There is no automatic
+  migration.
 - A character with Spellcasting from two classes gets the shared spell slots of
   the SRD's Multiclass Spellcaster table, at creation and at each later level:
   a Cleric 1 / Wizard 2 has four level 1 and two level 2 slots, and still
