@@ -35,6 +35,7 @@ const OfferSchema = Schema.Struct({
   summary: Schema.String,
   subject: Schema.optionalKey(Schema.Record(Schema.String, Schema.Unknown)),
   initialHoles: Schema.optionalKey(Schema.Array(HoleSchema)),
+  otherActorIds: Schema.optionalKey(Schema.Array(Schema.String)),
   readyCalls: Schema.optionalKey(
     Schema.Array(
       Schema.Struct({
@@ -160,7 +161,7 @@ class Table {
         surface,
         join(directory, "play.sqlite"),
         async (table) => {
-          await table.#played("start_battle", {
+          await table.played("start_battle", {
             battleId: "standing-areas",
             initiativeMode: "direct",
             companionAdmissions: [],
@@ -213,7 +214,7 @@ class Table {
     return { refused: result.isError === true, text, json };
   }
 
-  async #played(name: string, args: Json) {
+  async played(name: string, args: Json) {
     const { refused, text, json } = await this.call(name, args);
     if (refused) throw new Error(`${name}: ${text}`);
     return Schema.decodeUnknownSync(PlayedSchema)(json);
@@ -226,10 +227,10 @@ class Table {
   }
 
   async offers(): Promise<readonly Offer[]> {
-    const played = await this.#played("discover_battle_acts", {});
+    const played = await this.played("discover_battle_acts", {});
     return (
       played.chatGptBattleOperations?.acts ??
-      played.operation.result.envelope.frontier.acts ??
+      played.operation.result.envelope.frontier.acts?.flatMap(eachReport) ??
       []
     );
   }
@@ -306,19 +307,33 @@ class Table {
   async endTurn(actorId: string): Promise<void> {
     if (this.#surface === "chatgpt") {
       const [ready] = (await this.offer("End Turn")).readyCalls ?? [];
-      await this.#played("end_turn", { ...ready?.arguments });
+      await this.played("end_turn", { ...ready?.arguments });
       return;
     }
-    await this.#played("end_turn", { actorId });
+    await this.played("end_turn", { actorId });
   }
 
   async hp(id: string): Promise<number | undefined> {
-    const { envelope } = (await this.#played("discover_battle_acts", {}))
+    const { envelope } = (await this.played("discover_battle_acts", {}))
       .operation.result;
     return envelope.checkpoint.combatants.find(
       ({ combatantId: candidate }) => candidate === id,
     )?.hp;
   }
+}
+
+/** The act for its own creature and for each of the others it is open for. */
+function eachReport(offer: Offer): readonly Offer[] {
+  const { otherActorIds = [], label, summary, subject } = offer;
+  return [
+    offer,
+    ...otherActorIds.map((actorId) => ({
+      ...offer,
+      label: label.replaceAll(String(subject?.actorId), actorId),
+      summary: summary.replaceAll(String(subject?.actorId), actorId),
+      subject: { ...subject, actorId },
+    })),
+  ];
 }
 
 function pick({ kind, holeId }: typeof HoleSchema.Type) {
@@ -412,7 +427,7 @@ describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
         expect(again.text).toContain(
           surface === "chatgpt"
             ? "BATTLE_ACT_KEY_NOT_AVAILABLE"
-            : "BATTLE_FILL_HOLE_MISMATCH",
+            : "BATTLE_ACT_NOT_AVAILABLE",
         );
         expect(await table.reports("Wall of Fire", "ogre")).toEqual([
           "ogre Ends Its Turn in Wall of Fire",
@@ -437,6 +452,7 @@ describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
       [
         ["efreeti", "stat_block_efreeti"],
         ["ogre", "stat_block_ogre"],
+        ["troll", "stat_block_troll"],
       ],
       async (table) => {
         await table.act("Wall of Fire", wall("fire"));
@@ -445,11 +461,17 @@ describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
         const summaries = [...casting, ...(await table.offers())]
           .filter(({ label }) => /ogre.*Wall|Wall.*ogre/.test(label))
           .map(({ summary }) => summary);
-        expect([...new Set(summaries)]).toEqual([
-          "Report that ogre was in Wall of Fire (fire) itself when it appeared this turn.",
-          "Report that ogre entered Wall of Fire (fire) itself for the first time this turn, by its own move or another's.",
-          "Report, before ending the turn, that ogre ends it in Wall of Fire (fire) itself or within 10 feet of its damaging side.",
-        ]);
+        const others =
+          surface === "regular"
+            ? " This report is open for each of otherActorIds too: put its id in place of ogre in the subject and in the answer."
+            : "";
+        expect(new Set(summaries)).toEqual(
+          new Set([
+            `Report that ogre was in Wall of Fire (fire) itself when it appeared this turn.${others}`,
+            `Report that ogre entered Wall of Fire (fire) itself for the first time this turn, by its own move or another's.${others}`,
+            "Report, before ending the turn, that ogre ends it in Wall of Fire (fire) itself or within 10 feet of its damaging side.",
+          ]),
+        );
       },
     );
   });
@@ -579,6 +601,99 @@ describe.each(SURFACES)("standing areas on the %s surface", (surface) => {
       },
     );
   });
+});
+
+// Every answer carries the reports, so a host pays for them on each call. A
+// ChatGPT host picks a report by its own actKey, so it reads one for each.
+it.each([
+  ["regular", 100],
+  ["chatgpt", 600],
+] as const)(
+  "on the %s surface an area makes one more creature cost at most %i bytes more",
+  async (surface, ceiling) => {
+    const answerSizes = async (creatures: number) => {
+      const sizes: number[] = [];
+      await Table.withBattle(
+        surface,
+        spellBattle({
+          preparedSpells: [spellRecord("insect_plague")],
+          spellSlots: [{ spellLevel: 5, count: 1 }],
+          extraTargetIds: Array.from({ length: creatures - 2 }, (_, index) =>
+            combatantId(`goblin-${index + 10}`),
+          ),
+        }),
+        async (table) => {
+          const measure = async () => {
+            const { text } = await table.call("discover_battle_acts", {});
+            sizes.push(Buffer.byteLength(text));
+          };
+          await measure();
+          await table.act("Insect Plague", {
+            spellAreaChoice: {
+              kind: "anchoredPointOriginSphereArea",
+              areaId: "locusts",
+              originAnchor: { kind: "tableSelectedPoint" },
+            },
+          });
+          await measure();
+          await table.endTurn(CASTER);
+          await measure();
+        },
+      );
+      return sizes;
+    };
+    const eleven = await answerSizes(11);
+    const [before = 0, castersTurn = 0, nextTurn = 0] = (
+      await answerSizes(12)
+    ).map((size, index) => size - Number(eleven[index]));
+    expect(before).toBeGreaterThan(0);
+    expect(castersTurn - before).toBeLessThanOrEqual(ceiling);
+    expect(nextTurn - before).toBeLessThanOrEqual(ceiling);
+  },
+);
+
+// SRD 5.2.1 "Magic Resistance": the efreeti and the imp save with Advantage.
+it("offers a regular host one report for the creatures asked the same thing, and takes it for any of them", async () => {
+  await Table.withMonsters(
+    "regular",
+    [
+      ["efreeti", "stat_block_efreeti"],
+      ["ogre", "stat_block_ogre"],
+      ["imp", "stat_block_imp"],
+      ["troll", "stat_block_troll"],
+    ],
+    async (table) => {
+      const appearances = async () => {
+        const played = await table.played("discover_battle_acts", {});
+        const { acts = [] } = played.operation.result.envelope.frontier;
+        return acts
+          .filter(({ label }) => label.startsWith("Wall of Fire Appears"))
+          .map(({ label, otherActorIds }) => [label, otherActorIds]);
+      };
+      const ogreHp = await table.hp("ogre");
+      const trollHp = Number(await table.hp("troll"));
+      await table.act("Wall of Fire", wall("fire"));
+      expect(await appearances()).toEqual([
+        ["Wall of Fire Appears on efreeti", ["imp"]],
+        ["Wall of Fire Appears on ogre", ["troll"]],
+      ]);
+
+      const burned = {
+        savingThrowOutcome: failsSave("troll"),
+        rolledDice: rolls(2, 2, 2, 2, 2, 2, 2, 2),
+      };
+      const troll = await table.offer("Wall of Fire Appears on troll");
+      const asked = await table.start(troll, burned);
+      await table.restart();
+      await table.finish(troll, asked, burned);
+      expect(await table.hp("troll")).toBe(trollHp - 16);
+      expect(await table.hp("ogre")).toBe(ogreHp);
+      expect(await appearances()).toEqual([
+        ["Wall of Fire Appears on efreeti", ["imp"]],
+        ["Wall of Fire Appears on ogre", undefined],
+      ]);
+    },
+  );
 });
 
 // ASSUMPTIONS.md A107.

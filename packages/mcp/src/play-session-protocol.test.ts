@@ -23,7 +23,9 @@ import {
 import {
   createPlaySessionRegistry,
   decodePlaySessionId,
+  PlaySessionIdSchema,
 } from "./play-session.ts";
+import { availablePlaySessionEnvelope } from "./play-session-envelope.ts";
 import { jsonContentPayload } from "./tool-content.ts";
 
 describe("Play Session operation projection", () => {
@@ -116,7 +118,7 @@ describe("Play Session operation projection", () => {
     const nextOperations = nextOperationsFrom(
       characterToolNames.queryCharacterSession,
       session,
-      unresolved.success,
+      unresolved.success.length > 0,
       false,
     );
     expect(nextOperations).not.toContain(battleToolNames.fillBattleHole);
@@ -151,13 +153,13 @@ describe("Play Session operation projection", () => {
       nextOperationsFrom(
         characterToolNames.createCharacterDraft,
         sessionSummary(root),
-        unresolved.success,
+        unresolved.success.length > 0,
         false,
       ),
     ).toContain(characterToolNames.fillCreationHoles);
   });
 
-  test("preserves Battle-hole guidance from a typed battle presentation", () => {
+  test("says the inputs of an act that isn't started once, in the act", () => {
     const root = createMcpPlaySessionRoot();
     const started = handleToolCall(root, battleToolNames.startBattle, {
       battleId: "battle:protocol-projection-battle",
@@ -186,28 +188,39 @@ describe("Play Session operation projection", () => {
       throw new Error("Expected a typed Battle start result.");
     }
 
-    const unresolved = unresolvedInputsFrom(
-      battleToolNames.startBattle,
-      started.structuredContent,
-    );
-    expect(Result.isSuccess(unresolved)).toBe(true);
-    if (Result.isFailure(unresolved)) return;
-    expect(unresolved.success.length).toBeGreaterThan(0);
-    const source = unresolved.success[0]?.source;
-    expect(source?.kind).toBe("operationResult");
-    if (source?.kind !== "operationResult")
-      throw new Error("Expected operation result input source");
-    expect(source.path).toMatch(
-      /^\$\.envelope\.frontier\.acts\[\d+\]\.initialHoles$/u,
-    );
-    expect(
-      nextOperationsFrom(
-        battleToolNames.startBattle,
-        sessionSummary(root),
-        unresolved.success,
-        false,
+    const envelope = availablePlaySessionEnvelope({
+      playSessionId: Schema.decodeUnknownSync(PlaySessionIdSchema)(
+        "play-session:00000000-0000-4000-8000-000000000000",
       ),
-    ).toContain(battleToolNames.fillBattleHole);
+      operationName: battleToolNames.startBattle,
+      operationResult: started.structuredContent,
+      projection: root.sessionStore.snapshot(),
+      tenure: { tag: "ephemeral", persistence: "processLifetime" },
+    });
+    const answer = Schema.decodeUnknownSync(
+      Schema.Struct({
+        operation: Schema.Struct({
+          result: Schema.Struct({
+            envelope: Schema.Struct({
+              frontier: Schema.Struct({
+                acts: Schema.Array(
+                  Schema.Struct({ initialHoles: Schema.Array(Schema.Unknown) }),
+                ),
+              }),
+            }),
+          }),
+        }),
+        unresolvedInputs: Schema.Array(Schema.Unknown),
+        nextOperations: Schema.Array(Schema.String),
+      }),
+    )("structuredContent" in envelope ? envelope.structuredContent : undefined);
+    expect(
+      answer.operation.result.envelope.frontier.acts.flatMap(
+        ({ initialHoles }) => initialHoles,
+      ),
+    ).not.toEqual([]);
+    expect(answer.unresolvedInputs).toEqual([]);
+    expect(answer.nextOperations).toContain(battleToolNames.fillBattleHole);
   });
 });
 

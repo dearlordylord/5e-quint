@@ -1,6 +1,7 @@
 import { battleActionCancellationGuidance } from "./battle-action-cancellation-guidance.ts";
 import {
   battlePresentedCheckpointFrontierEnvelope,
+  withAreaReportsGrouped,
   type BattleRuntimeSession,
   type CombatantId,
 } from "@dnd/battle-runtime";
@@ -172,10 +173,10 @@ function commitBattleLifecycleTransition(input: {
 }
 
 function battlePresentationForCommit(nextBattle: BattleRuntimeSession) {
-  return Result.mapError(
-    battlePresentedCheckpointFrontierEnvelope(nextBattle),
-    battlePresentationIssueContent,
-  );
+  return Result.mapBoth(battlePresentedCheckpointFrontierEnvelope(nextBattle), {
+    onSuccess: withAreaReportsGrouped,
+    onFailure: battlePresentationIssueContent,
+  });
 }
 
 function rosterTransitionFailure(issue: McpBattleRosterTransitionIssue) {

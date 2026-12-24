@@ -54,16 +54,29 @@ const COMPOSITE_AREA_TRIGGERS = [
 ] as const;
 const ESCAPABLE_AREA_TRIGGERS = ["entersArea", "startsTurnInArea"] as const;
 
+export type PersistentAreaReportSubject = Extract<
+  BattleSubject,
+  {
+    readonly command:
+      | "persistentAreaSaveDamageSave"
+      | "persistentAreaSaveCompositeSave"
+      | "persistentAreaSaveConditionEscapeSave";
+  }
+>;
+
+export function isPersistentAreaReportSubject(
+  subject: BattleSubject,
+): subject is PersistentAreaReportSubject {
+  return (
+    subject.tag === "runtimeCommand" &&
+    (subject.command === "persistentAreaSaveDamageSave" ||
+      subject.command === "persistentAreaSaveCompositeSave" ||
+      subject.command === "persistentAreaSaveConditionEscapeSave")
+  );
+}
+
 type OfferedReport = {
-  readonly subject: Extract<
-    BattleSubject,
-    {
-      readonly command:
-        | "persistentAreaSaveDamageSave"
-        | "persistentAreaSaveCompositeSave"
-        | "persistentAreaSaveConditionEscapeSave";
-    }
-  >;
+  readonly subject: PersistentAreaReportSubject;
   readonly hole: BattleHole | null;
 };
 

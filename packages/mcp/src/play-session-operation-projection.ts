@@ -241,9 +241,6 @@ function battlePresentationUnresolvedInputsFrom(
       readonly frontier:
         | {
             readonly kind: "acts";
-            readonly acts: readonly {
-              readonly initialHoles: readonly unknown[];
-            }[];
           }
         | {
             readonly kind: "holes";
@@ -259,14 +256,8 @@ function battlePresentationUnresolvedInputsFrom(
 ): readonly UnresolvedInputGroup[] {
   if (value.envelope === null) return [];
   const frontier = value.envelope.frontier;
-  if (frontier.kind === "acts") {
-    return frontier.acts.flatMap((act, index) =>
-      nonEmptyInputGroup(
-        `${envelopePath}.frontier.acts[${index}].initialHoles`,
-        act.initialHoles,
-      ),
-    );
-  }
+  // An act that isn't started owes nothing, and carries its own initialHoles.
+  if (frontier.kind === "acts") return [];
   if (frontier.kind === "holes") {
     return nonEmptyInputGroup(`${envelopePath}.frontier.holes`, frontier.holes);
   }
