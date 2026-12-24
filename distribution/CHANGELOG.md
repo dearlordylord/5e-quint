@@ -33,6 +33,11 @@
   questions about it name no source: `woundHitPointLoss`, a `spellTurnStartDamage`
   whose `trigger` is `burning`, and the wand's `conditionEndTurnSave`, which has
   the `effectRef` instead. Every other effect still ends with its source.
+- Fixed: a push, a pull or a straight move that the attack can't make is refused
+  with the target, where it can be corrected. A wrong distance used to be
+  accepted there and then refused every roll that hit, and a straight move
+  toward another creature was dropped without a word. The same holds for the
+  Push mastery property.
 - Fixed: a battle no longer becomes impossible to load when the target of the
   Allosaurus's granted Bite leaves it, or when a wound or a spell's restraint
   ends while a creature holds a readied action against it.

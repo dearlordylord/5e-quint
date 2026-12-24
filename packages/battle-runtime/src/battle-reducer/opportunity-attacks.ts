@@ -15,7 +15,7 @@ import { attackWithSettledAlternativeDamage } from "./stat-block-alternative-dam
 import { attackWithSettledStraightMovementRider } from "./stat-block-straight-movement-rider.ts";
 import { attackSmothersInsteadOfDamage } from "./stat-block-smothering.ts";
 import { attackHitRiders } from "./stat-block-attack-hit-riders.ts";
-import { weaponLandingOrForcedMovementFactIssue } from "./attack-forced-movement-fact.ts";
+import { weaponLandingOrMovementFactIssue } from "./attack-forced-movement-fact.ts";
 // Opportunity attack resolution owns the movement-triggered Reaction procedure.
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_GRAZE
@@ -813,7 +813,7 @@ function reactionAttackTargetSpatialFacts(input: {
     facts,
   );
   if (isSpatialQualificationIssue(enemyProximity)) return enemyProximity;
-  const factIssue = weaponLandingOrForcedMovementFactIssue(
+  const factIssue = weaponLandingOrMovementFactIssue(
     input.subject.reactorId,
     input.subject.targetId,
     input.attack,

@@ -26,22 +26,16 @@ type StatBlockAttackHit = {
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
 };
 
-export type StatBlockAttackForcedMovementResult =
-  | {
-      readonly tag: "ok";
-      readonly state: BattleState;
-      readonly shovePushes: readonly BattleShovePushOutcome[];
-    }
-  | { readonly tag: "invalid"; readonly message: string };
-
 /**
  * The hit's push or pull, where the table places the target (ASSUMPTIONS
  * A115). A target the attack can't move, or no stated movement, leaves the
- * target where it is.
+ * target where it is. A movement the attack can't make is refused with the
+ * target (attack-forced-movement-fact.ts).
  */
-export function resolveStatBlockAttackForcedMovement(
-  hit: StatBlockAttackHit,
-): StatBlockAttackForcedMovementResult {
+export function resolveStatBlockAttackForcedMovement(hit: StatBlockAttackHit): {
+  readonly state: BattleState;
+  readonly shovePushes: readonly BattleShovePushOutcome[];
+} {
   const rider = hit.attack.attack.onHit.forcedMovementRider;
   const disposition = statedForcedMovement(hit);
   if (
@@ -49,16 +43,12 @@ export function resolveStatBlockAttackForcedMovement(
     disposition === undefined ||
     !forcedMovementCanMoveTarget(hit, rider)
   ) {
-    return { tag: "ok", state: hit.state, shovePushes: [] };
+    return { state: hit.state, shovePushes: [] };
   }
-  const issue = forcedMovementIssue(rider, disposition);
-  return issue === null
-    ? {
-        tag: "ok",
-        state: stateAfterForcedMovement(hit, disposition),
-        shovePushes: [{ targetId: hit.target.combatantId, disposition }],
-      }
-    : { tag: "invalid", message: issue };
+  return {
+    state: stateAfterForcedMovement(hit, disposition),
+    shovePushes: [{ targetId: hit.target.combatantId, disposition }],
+  };
 }
 
 function statedForcedMovement(
@@ -87,28 +77,6 @@ function forcedMovementCanMoveTarget(
       targetSizePredicate.maxCreatureSize,
     )
   );
-}
-
-const MOVED_BY_DIRECTION = {
-  awayFromAttacker: "pushed",
-  towardAttacker: "pulled",
-} as const;
-
-function forcedMovementIssue(
-  { direction, distance }: StatBlockAttackForcedMovementRider,
-  disposition: BattleForcedMovementDisposition,
-): string | null {
-  if (disposition.distanceFeet > distance.feet) {
-    return `The attack moves its target at most ${distance.feet} feet.`;
-  }
-  if (disposition.kind === "blocked") return null;
-  if (disposition.kind !== MOVED_BY_DIRECTION[direction]) {
-    return `The attack's target can only be ${MOVED_BY_DIRECTION[direction]}.`;
-  }
-  return distance.kind === "exactly" &&
-    disposition.distanceFeet !== distance.feet
-    ? `The attack moves its target exactly ${distance.feet} feet.`
-    : null;
 }
 
 /**

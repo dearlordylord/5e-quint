@@ -265,13 +265,20 @@ describe("battle runtime: an attack a Stat Block hit grants", () => {
   test.each([
     ["a move of 29 feet", { facts: [moved(29)] }],
     ["no stated move", { facts: [] }],
-    ["a move toward another creature", { facts: [moved(30, otherId)] }],
     ["a miss", { roll: MISS }],
   ])("Claws after %s grant nothing", (_case, options) => {
     const clawed = afterClaws(allosaurus(), options);
 
     expect(combatantHasCondition(clawed, "prone")).toBe(false);
     expect(offeredAttacks(clawed)).toEqual({});
+  });
+
+  test("Claws with a move toward another creature are refused with the target", () => {
+    expect(() =>
+      afterClaws(allosaurus(), { facts: [moved(30, otherId)] }),
+    ).toThrow(
+      "A straight movement fact must name the attack's attacker and target.",
+    );
   });
 
   test("a Huge target is neither knocked Prone nor bitten", () => {
@@ -433,6 +440,76 @@ describe("battle runtime: an attack a Stat Block hit grants", () => {
     expect(combatantHasCondition(clawed, "prone")).toBe(true);
     expect(offeredAttacks(clawed)).toEqual({});
   });
+
+  test.each([
+    ["no move of its own", [], {}],
+    ["a move toward it", [moved(30, otherId)], { Bite: [otherId] }],
+  ])(
+    "Claws that Sanctuary moves to another creature need the move toward that one: %s",
+    (_case, movedFacts, offered) => {
+      const start = againstSpellcaster("sanctuary");
+      const warded = battleStateWithAllocatedEffectForTest({
+        state: start,
+        ownerId: fighterId,
+        effect: {
+          kind: "targetingSaveInterdiction",
+          sourceProcedureRef: spellProcedureRef(
+            start,
+            "targetingSaveInterdiction",
+          ),
+          sourceCombatantId: fighterId,
+          expiresAt: { kind: "duration", durationTicks: elapsedTimeTicks(10) },
+        },
+      });
+      const subject = attackSubject(warded, "Claws");
+      const resolve = (fills: readonly BattleFill[]) =>
+        resolveBattleSubject({ state: warded, subject, fills });
+      const targetHole = requireHole(resolve([]), "targetChoice");
+      const at = (
+        targetId: typeof fighterId | typeof otherId,
+        facts: readonly ReturnType<typeof moved>[],
+      ) => {
+        const fill = attackTargetFill(targetHole, goblinId, targetId);
+        return {
+          ...fill,
+          spatialFacts: [...(fill.spatialFacts ?? []), ...facts],
+        };
+      };
+      const target = at(fighterId, [moved(30)]);
+      const redirected = [
+        target,
+        {
+          kind: "targetingSaveInterdictionOutcome",
+          holeId: requireHole(
+            resolve([target]),
+            "targetingSaveInterdictionOutcome",
+          ).holeId,
+          value: {
+            succeeded: false,
+            withoutRoll: true,
+            failedOutcome: {
+              kind: "newTarget",
+              targetId: otherId,
+              spatialFacts: at(otherId, movedFacts).spatialFacts,
+              replacementTargetKind: "attackRoll",
+            },
+          },
+        },
+      ] as const satisfies readonly BattleFill[];
+      const clawed = requireResolved(
+        resolve([
+          ...redirected,
+          attackRollFill(requireHole(resolve(redirected), "attackRoll"), HIT),
+        ]),
+      ).state;
+
+      expect(hpLost(warded, clawed)).toBe(0);
+      expect(clawed.combatants.get(otherId)?.hp).toBe(
+        Number(warded.combatants.get(otherId)?.hp) - CLAWS_DAMAGE,
+      );
+      expect(offeredAttacks(clawed)).toEqual(offered);
+    },
+  );
 
   test("a Bite that Sanctuary moves to another creature is still the one granted", () => {
     const start = againstSpellcaster("sanctuary");
