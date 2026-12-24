@@ -421,10 +421,11 @@
         "packages/battle-runtime/src/battle-reducer/monk-focus-discovery.ts",
         "packages/character-battle-runtime/src/battle-character-build-projection.ts"
       ],
-      "sourceBoundary": "Character build feature Units and the passive grant_unarmed_strike_damage_type_choice Surface shape. The character build projection reads the typed grant, not the Unit id, and sets the Unarmed Strike's alternate damage type. A record with a condition or another grant beside the choice is refused. Battle offers one Unarmed Strike option for each damage type on the Attack action, the Martial Arts Bonus Action, Flurry of Blows, Reaction attacks and readied attacks, and a selection with any other damage type matches no option.",
+      "sourceBoundary": "Character build feature Units and the passive grant_unarmed_strike_damage_type_choice Surface shape. The character build projection reads the typed grant, not the Unit id, and sets the Unarmed Strike's alternate damage type. A record with a condition or another grant beside the choice is refused. Battle offers one Unarmed Strike option for each damage type on the Attack action, the Martial Arts Bonus Action, Flurry of Blows, Reaction attacks and readied attacks, and on the Unarmed Strike of a Wild Shape form, whose Stat Block attack selection then names its damage type; a selection with any other damage type, or without one where there is a choice, matches no option.",
       "taskRefs": [
         "GH569-MONK-EMPOWERED-STRIKES-QNT",
-        "GH569-MONK-EMPOWERED-STRIKES"
+        "GH569-MONK-EMPOWERED-STRIKES",
+        "GH1214-WILD-SHAPE-EMPOWERED-STRIKES"
       ],
       "title": "Unit feature lets an Unarmed Strike deal Force damage in place of its normal damage type",
       "verificationOwners": [
@@ -439,6 +440,10 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/wild-shape-empowered-strikes.test.ts"
         }
       ]
     },
@@ -31741,6 +31746,14 @@
         "unit-feature.unarmed-strike-damage-type-choice"
       ],
       "taskId": "GH569-MONK-EMPOWERED-STRIKES-QNT"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Battle tests put a Druid 2 / Monk 6 in Wolf form, offer its Unarmed Strike as Bludgeoning and Force only with Empowered Strikes, name each strike with its damage type, deal Bludgeoning damage doubled by a Skeleton's Vulnerability and Force damage without it, and reject a forged damage type and a strike without the damage type it has to choose.",
+      "profileIds": [
+        "unit-feature.unarmed-strike-damage-type-choice"
+      ],
+      "taskId": "GH1214-WILD-SHAPE-EMPOWERED-STRIKES"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -38988,10 +39001,11 @@
             "packages/battle-runtime/src/battle-reducer/monk-focus-discovery.ts",
             "packages/character-battle-runtime/src/battle-character-build-projection.ts"
           ],
-          "sourceBoundary": "Character build feature Units and the passive grant_unarmed_strike_damage_type_choice Surface shape. The character build projection reads the typed grant, not the Unit id, and sets the Unarmed Strike's alternate damage type. A record with a condition or another grant beside the choice is refused. Battle offers one Unarmed Strike option for each damage type on the Attack action, the Martial Arts Bonus Action, Flurry of Blows, Reaction attacks and readied attacks, and a selection with any other damage type matches no option.",
+          "sourceBoundary": "Character build feature Units and the passive grant_unarmed_strike_damage_type_choice Surface shape. The character build projection reads the typed grant, not the Unit id, and sets the Unarmed Strike's alternate damage type. A record with a condition or another grant beside the choice is refused. Battle offers one Unarmed Strike option for each damage type on the Attack action, the Martial Arts Bonus Action, Flurry of Blows, Reaction attacks and readied attacks, and on the Unarmed Strike of a Wild Shape form, whose Stat Block attack selection then names its damage type; a selection with any other damage type, or without one where there is a choice, matches no option.",
           "taskRefs": [
             "GH569-MONK-EMPOWERED-STRIKES-QNT",
-            "GH569-MONK-EMPOWERED-STRIKES"
+            "GH569-MONK-EMPOWERED-STRIKES",
+            "GH1214-WILD-SHAPE-EMPOWERED-STRIKES"
           ],
           "title": "Unit feature lets an Unarmed Strike deal Force damage in place of its normal damage type",
           "verificationOwners": [
@@ -39006,6 +39020,10 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/empowered-strikes-selected-identity.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/wild-shape-empowered-strikes.test.ts"
             }
           ]
         }

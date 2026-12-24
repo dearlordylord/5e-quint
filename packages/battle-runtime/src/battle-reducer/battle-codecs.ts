@@ -1065,6 +1065,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
       attackName: Schema.optionalKey(Schema.Never),
       statBlockDamageSelection: StatBlockAttackDamageSelection,
       statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
+      unarmedStrikeDamageType: Schema.optionalKey(DamageTypeSchema),
       distanceFeet: MovementFeet,
       cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
       attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),

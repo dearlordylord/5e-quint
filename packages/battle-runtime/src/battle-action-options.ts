@@ -951,6 +951,11 @@ export type StatBlockAttackActionOption = {
    * instead of dealing damage. An offered option never has it.
    */
   readonly smothersInsteadOfDamage?: true;
+  /**
+   * Present when a feature such as Empowered Strikes lets the Unarmed Strike
+   * of a Wild Shape form deal another damage type: the type this option deals.
+   */
+  readonly unarmedStrikeDamageType?: DamageType;
 };
 
 export type SupportedAttackActionOption =
@@ -1003,6 +1008,8 @@ export type StatBlockAttackExecutionSelection =
     readonly statBlockDamageSelection: StatBlockAttackDamageSelection;
     /** The chosen type of a "Melee or Ranged" attack; absent for any other. */
     readonly statBlockAttackType?: StatBlockChosenAttackType;
+    /** The chosen damage type of an Unarmed Strike that has a choice. */
+    readonly unarmedStrikeDamageType?: DamageType;
   };
 export type BoundAttackExecutionSelection =
   | CharacterAttackExecutionSelection
@@ -1066,6 +1073,10 @@ export function attackExecutionSelectionForOption(
         "statBlockAttackType",
         statBlockChosenAttackType(attack),
       ),
+      ...optionalProperty(
+        "unarmedStrikeDamageType",
+        attack.unarmedStrikeDamageType,
+      ),
     };
   }
   return {
@@ -1095,6 +1106,7 @@ function statBlockAttackSelectionMatchesOption(
     selection.attackDamageType === undefined &&
     "statBlockDamageSelection" in selection &&
     selection.statBlockAttackType === statBlockChosenAttackType(attack) &&
+    selection.unarmedStrikeDamageType === attack.unarmedStrikeDamageType &&
     statBlockAttackDamageSelectionsEqual(
       selection.statBlockDamageSelection,
       statBlockAttackDamageSelectionForDamage(attack.attack.onHit.damage),
@@ -1155,6 +1167,9 @@ export function attackExecutionSelectionKey(
           ...(selection.statBlockAttackType === undefined
             ? []
             : [selection.statBlockAttackType]),
+          ...(selection.unarmedStrikeDamageType === undefined
+            ? []
+            : [{ unarmedStrikeDamageType: selection.unarmedStrikeDamageType }]),
         ]
       : identity,
   );
