@@ -2713,7 +2713,7 @@ function resolveSelectedAttackAfterHitWindow<
     spellWeaponDamageRiders: settledSpellWeaponDamageRiders,
     spellTargetDamageRiders,
   } = settled;
-  const hitUses = resolveAttackHitUsesWithFollowUpAttacks({
+  const hitUsesInput = {
     state: attackRolledState,
     attacker: requireCurrentAttackParticipant(attackRolledState, attacker),
     target: requireCurrentAttackParticipant(attackRolledState, target),
@@ -2746,32 +2746,38 @@ function resolveSelectedAttackAfterHitWindow<
       settled,
       targetSpatialFacts: fillSet.targetSpatialFacts,
     }),
-  });
-  if (hitUses.tag === "reactionWindow") return hitUses.result;
-  if (hitUses.tag === "invalid") {
-    return invalidResult(input.state, "invalidFill", hitUses.message);
+  };
+  const orderedUses = resolveAttackHitUsesWithFollowUpAttacks(hitUsesInput);
+  if (orderedUses.tag === "reactionWindow") return orderedUses.result;
+  if (orderedUses.tag === "invalid") {
+    return invalidResult(input.state, "invalidFill", orderedUses.message);
   }
-  if (hitUses.tag === "needsHoles") {
-    return needsHolesResult(attackRolledState, input.subject, hitUses.holes);
+  if (orderedUses.tag === "needsHoles") {
+    return needsHolesResult(attackRolledState, input.subject, orderedUses.holes);
   }
   const hitOrderShovePushes = hitOrderShovePushesSoFar(
     input.attackHitOrderProgress,
-    hitUses.shovePushes,
+    orderedUses.shovePushes,
   );
   const damageSpellCast = primaryAttackHitDamageSpellCast({
     input,
-    state: hitUses.state,
+    state: orderedUses.state,
     attack,
     attackerId,
-    target: requireCurrentAttackParticipant(hitUses.state, target),
+    target: requireCurrentAttackParticipant(orderedUses.state, target),
     settled,
-    damageSpellUse: hitUses.damageSpellUse,
+    damageSpellUse: orderedUses.damageSpellUse,
     shovePushes: hitOrderShovePushes,
-    relocatedCreatureIds: [...hitUses.afterDamage.earlier.relocatedCreatureIds],
+    relocatedCreatureIds: [...orderedUses.afterDamage.earlier.relocatedCreatureIds],
     targetSpatialFacts: fillSet.targetSpatialFacts,
     reactionFacts: fillSet.hitSpellCastReactionFacts,
   });
   if (damageSpellCast.tag === "result") return damageSpellCast.result;
+  const hitUses = damageSpellCast.passedWindow
+    ? hitUsesAfterDamageSpellWindow(hitUsesInput, orderedUses, damageSpellCast)
+    : orderedUses;
+  if (hitUses.tag === "invalid")
+    return invalidResult(input.state, "invalidFill", hitUses.message);
   const spellWeaponDamageRiders = spellWeaponDamageRidersWithHitSpell(
     settledSpellWeaponDamageRiders,
     damageSpellCast.damage,
@@ -4034,9 +4040,78 @@ function resolveAttackHitUsesWithFollowUpAttacks(
     readonly subject: BattleAttackHostSubject;
     readonly attack: BoundSupportedAttackActionOption;
     readonly fillSet: ParsedAttackFillSet;
+    readonly order: AttackHitOrder<TriggeredUseReactionWindow>;
   },
-): ReturnType<typeof resolveAttackHitUses> {
+): Exclude<
+  ReturnType<typeof resolveAttackHitUses<TriggeredUseReactionWindow>>,
+  { readonly tag: "useDoneAfterWindow" }
+> {
   const { subject, fillSet, ...uses } = input;
+  const result = resolveAttackHitUsesOnce(input, uses);
+  if (result.tag !== "useDoneAfterWindow") return result;
+  // The use before this had a Reaction window. The rest of the order is what
+  // the hit offers on the battle that window left.
+  const { state, earlier, useRef, shovePushes } = result;
+  const rest = resolveAttackHitUsesWithFollowUpAttacks({
+    ...input,
+    state,
+    attacker: requireCurrentAttackParticipant(state, input.attacker),
+    target: requireCurrentAttackParticipant(state, input.target),
+    order: {
+      ...input.order,
+      resumedAfter: { kind: "triggeredUse", useRef, earlier },
+    },
+  });
+  return rest.tag === "ok"
+    ? { ...rest, shovePushes: [...shovePushes, ...rest.shovePushes] }
+    : rest;
+}
+
+/**
+ * The hit's uses once the spell its damage took has been cast through a
+ * Reaction window: what is still to come after the damage is what the hit
+ * offers on the battle that window left. The uses before the damage are done.
+ */
+function hitUsesAfterDamageSpellWindow(
+  input: Parameters<typeof resolveAttackHitUsesWithFollowUpAttacks>[0],
+  ordered: Extract<
+    ReturnType<typeof resolveAttackHitUsesWithFollowUpAttacks>,
+    { readonly tag: "ok" }
+  >,
+  { state }: Extract<AttackHitDamageSpellCast, { readonly tag: "cast" }>,
+): typeof ordered | { readonly tag: "invalid"; readonly message: string } {
+  const now = resolveAttackHitUsesWithFollowUpAttacks({
+    ...input,
+    state,
+    attacker: requireCurrentAttackParticipant(state, input.attacker),
+    target: requireCurrentAttackParticipant(state, input.target),
+    order: {
+      ...input.order,
+      resumedAfter: {
+        kind: "attackDamageUses",
+        earlier: ordered.afterDamage.earlier,
+      },
+    },
+  });
+  if (now.tag === "ok") return { ...ordered, afterDamage: now.afterDamage };
+  return now.tag === "invalid"
+    ? now
+    : {
+        tag: "invalid",
+        message: "The hit's uses at its damage were already decided.",
+      };
+}
+
+function resolveAttackHitUsesOnce(
+  input: Parameters<typeof resolveAttackHitUsesWithFollowUpAttacks>[0],
+  uses: Omit<
+    Parameters<typeof resolveAttackHitUsesWithFollowUpAttacks>[0],
+    "subject" | "fillSet"
+  >,
+): ReturnType<
+  typeof resolveAttackHitUses<TriggeredUseReactionWindow>
+> {
+  const { subject } = input;
   const followUpAttacks = input.hit
     ? followUpAttackSelections({
         // The hit's own ammunition is spent only once its order has run, so a
@@ -4145,6 +4220,7 @@ function journaledAttackHitOrder(input: {
             tag: "windowPassed",
             state: window.state,
             spellCastCountered: window.decided.spellCastCountered === true,
+            useDone: (done) => done,
           };
     },
   };

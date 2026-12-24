@@ -384,17 +384,31 @@ export type TriggeredUseReactionStep = TriggeredUsesDone & {
 };
 
 /** The Reaction window a step opened, which stops the run there. */
-export type TriggeredUseReactionWindow = {
-  readonly tag: "reactionWindow";
-  readonly result: BattleResolutionResult;
+export type TriggeredUseReactionWindow =
+  | {
+      readonly tag: "reactionWindow";
+      readonly result: BattleResolutionResult;
+    }
+  | TriggeredUseDoneAfterWindow;
+
+/**
+ * A use that ran in full, a Reaction window inside it. The things still to
+ * come were offered on the battle before that window, so the run stops here
+ * and its caller goes on after the use with what is offered now.
+ */
+export type TriggeredUseDoneAfterWindow = TriggeredUsesDone & {
+  readonly tag: "useDoneAfterWindow";
+  readonly useRef: BattleProcedureExecutionRef;
+  readonly earlier: EarlierTriggeredUses;
 };
 
-/** A Reaction window that was a call inside the run: the run goes on after it. */
-export type TriggeredUseReactionWindowPassed = {
+/** A Reaction window that was a call inside a use: the use goes on after it. */
+export type TriggeredUseReactionWindowPassed<Window> = {
   readonly tag: "windowPassed";
   /** The battle its Reactions left. */
   readonly state: BattleState;
   readonly spellCastCountered: boolean;
+  readonly useDone: (done: TriggeredUseDoneAfterWindow) => Window;
 };
 
 /**
@@ -405,7 +419,7 @@ export type TriggeredUseReactionWindows<
   Window extends TriggeredUseReactionWindow,
 > = (
   step: TriggeredUseReactionStep,
-) => Window | TriggeredUseReactionWindowPassed | null;
+) => Window | TriggeredUseReactionWindowPassed<Window> | null;
 
 /**
  * At a point whose uses open no Reaction window of their own (an attack whose
@@ -1474,19 +1488,40 @@ function runUseBodyFrom<Window extends TriggeredUseReactionWindow>(
     reactionTrigger: result.reactionTrigger,
     earlier: earlierWith(before, ran),
   });
-  if (window !== null && window.tag !== "windowPassed") return window;
-  const after = window === null ? ran : { ...ran, state: window.state };
   const trigger = result.reactionTrigger;
-  return trigger.trigger === "spellCastStep" &&
-    window?.spellCastCountered !== true
+  if (window !== null) {
+    if (window.tag !== "windowPassed") return window;
+    const after = { ...ran, state: window.state };
+    const rest: TriggeredUsesRunResult<Window> =
+      trigger.trigger === "spellCastStep" && !window.spellCastCountered
+        ? runUseBodyFrom(
+            trigger.next(after.state),
+            useRef,
+            after,
+            before,
+            reactionWindows,
+          )
+        : { tag: "ok", ...after };
+    return rest.tag === "ok"
+      ? window.useDone({
+          tag: "useDoneAfterWindow",
+          useRef,
+          state: rest.state,
+          shovePushes: rest.shovePushes,
+          movedCreatureIds: rest.movedCreatureIds,
+          earlier: earlierWith(before, rest),
+        })
+      : rest;
+  }
+  return trigger.trigger === "spellCastStep"
     ? runUseBodyFrom(
-        trigger.next(after.state),
+        trigger.next(ran.state),
         useRef,
-        after,
+        ran,
         before,
         reactionWindows,
       )
-    : { tag: "ok", ...after };
+    : { tag: "ok", ...ran };
 }
 
 function relocatedCreatureIds(

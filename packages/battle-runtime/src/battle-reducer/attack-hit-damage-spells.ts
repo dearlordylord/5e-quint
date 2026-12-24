@@ -144,6 +144,8 @@ export type AttackHitDamageSpellCast =
       readonly state: BattleState;
       /** The spell's damage, which joins the attack's; null when countered. */
       readonly damage: AttackSpellDamageAddition | null;
+      /** A Reaction window was open while it was cast, as a call inside it. */
+      readonly passedWindow?: boolean;
     }
   | {
       readonly tag: "result";
@@ -242,18 +244,21 @@ export function journaledAttackHitDamageSpellCast(
       result: needsHolesResult(input.state, input.subject, [factsHole]),
     };
   }
-  const castWindow = journalRun.passWindow(
-    openAttackHitSpellCastWindow(
-      input.stateForWindow(input.state),
-      casting,
-      journalRun.windowContinuation(),
-    ),
-    input.state,
+  const openedAtCasting = openAttackHitSpellCastWindow(
+    input.stateForWindow(input.state),
+    casting,
+    journalRun.windowContinuation(),
   );
+  const castWindow = journalRun.passWindow(openedAtCasting, input.state);
   if (castWindow.tag === "stopped")
     return { tag: "result", result: castWindow.result };
   if (castWindow.decided.spellCastCountered === true)
-    return { tag: "cast", state: castWindow.state, damage: null };
+    return {
+      tag: "cast",
+      state: castWindow.state,
+      damage: null,
+      passedWindow: true,
+    };
   const cast = castAttackHitDamageSpell({
     ...input,
     state: castWindow.state,
@@ -261,21 +266,20 @@ export function journaledAttackHitDamageSpellCast(
       castWindow.state.combatants.get(input.target.combatantId) ?? input.target,
   });
   if (cast.tag !== "resolved") return { tag: "result", result: cast };
-  const afterCastWindow = journalRun.passWindow(
-    openAttackHitPostCastWindow(
-      input.stateForWindow(cast.state),
-      input.subject,
-      casting,
-      journalRun.windowContinuation(),
-    ),
-    cast.state,
+  const openedAfterCasting = openAttackHitPostCastWindow(
+    input.stateForWindow(cast.state),
+    input.subject,
+    casting,
+    journalRun.windowContinuation(),
   );
+  const afterCastWindow = journalRun.passWindow(openedAfterCasting, cast.state);
   if (afterCastWindow.tag === "stopped")
     return { tag: "result", result: afterCastWindow.result };
   const { state } = afterCastWindow;
   return {
     tag: "cast",
     state,
+    passedWindow: openedAtCasting !== null || openedAfterCasting !== null,
     damage: attackHitDamageSpellDamage(
       state,
       input.invocation,

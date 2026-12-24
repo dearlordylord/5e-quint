@@ -75,6 +75,7 @@ import {
   journalWithWindowAnswer,
   pendingActionJournal,
   resultOutsideActionJournal,
+  runActionJournal,
   standingFills,
 } from "./battle-reducer/action-journal.ts";
 import { continueWithPhaseObjectOutcomes } from "./battle-reducer/retained-object-outcomes.ts";
@@ -128,11 +129,19 @@ export function resolveAdmittedBattleSubject(
       battleObserverSenses: input.battleObserverSenses,
     });
   }
-  const executionRegistry = spellProcedureExecutionRegistry();
   const journaled =
     Object.keys(options).length === 0 && input.state.interruptStack.length === 0
       ? journaledActionSubject(input.subject)
       : null;
+  if (journaled !== null) {
+    return answerActionJournal({
+      state: input.state,
+      subject: journaled,
+      journal: { before: input.state, fills: input.fills, windows: [] },
+      battleObserverSenses: input.battleObserverSenses,
+    });
+  }
+  const executionRegistry = spellProcedureExecutionRegistry();
   return battleResolutionWithExecutionSnapshot(
     input.state,
     resolveAdmittedBattleSubjectWithRegistry(
@@ -140,14 +149,6 @@ export function resolveAdmittedBattleSubject(
       executionRegistry,
       BATTLE_ATTACK_ROUTE_RESOLVERS,
       options,
-      journaled === null
-        ? undefined
-        : {
-            subject: journaled,
-            journal: { before: input.state, fills: input.fills, windows: [] },
-            host: actionJournalHost(input.battleObserverSenses),
-            answeredIn: null,
-          },
     ),
     "handledInterruptTrigger" in options
       ? options.handledInterruptTrigger
@@ -155,39 +156,38 @@ export function resolveAdmittedBattleSubject(
   );
 }
 
-/** Runs a journaled action again, with the newest answer in its journal. */
+/** Runs a journaled action from the battle before it, to its next question or its end. */
 function answerActionJournal(input: {
+  /** The battle the newest answer was given in. */
   readonly state: BattleState;
   readonly subject: BattleJournaledActionSubject;
   readonly journal: BattleActionJournal;
   readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): BattleResolutionResult {
-  const { state, subject, journal, battleObserverSenses } = input;
-  const admission = admitBattleResolutionInput({
-    state: journal.before,
-    subject,
-    fills: standingFills(journal.fills),
-    ...optionalProperty("battleObserverSenses", battleObserverSenses),
-  });
-  if (admission.tag === "staleCharacterProcedure") {
-    return invalidResult(
-      state,
-      "staleSubject",
-      "The interrupted character procedure reference is no longer bound to its actor.",
-    );
-  }
-  const result = resolveAdmittedBattleSubjectWithRegistry(
-    admission.input,
-    spellProcedureExecutionRegistry(),
-    BATTLE_ATTACK_ROUTE_RESOLVERS,
-    {},
-    {
+  const { state, subject, battleObserverSenses } = input;
+  const host = actionJournalHost(battleObserverSenses);
+  const result = runActionJournal(input.journal, (journal) => {
+    const admission = admitBattleResolutionInput({
+      state: journal.before,
       subject,
-      journal,
-      host: actionJournalHost(battleObserverSenses),
-      answeredIn: state,
-    },
-  );
+      fills: standingFills(journal.fills),
+      ...optionalProperty("battleObserverSenses", battleObserverSenses),
+    });
+    if (admission.tag === "staleCharacterProcedure") {
+      return invalidResult(
+        state,
+        "staleSubject",
+        "The interrupted character procedure reference is no longer bound to its actor.",
+      );
+    }
+    return resolveAdmittedBattleSubjectWithRegistry(
+      admission.input,
+      spellProcedureExecutionRegistry(),
+      BATTLE_ATTACK_ROUTE_RESOLVERS,
+      {},
+      { subject, journal, host, answeredIn: state },
+    );
+  });
   return battleResolutionWithExecutionSnapshot(
     state,
     result.tag === "invalid"

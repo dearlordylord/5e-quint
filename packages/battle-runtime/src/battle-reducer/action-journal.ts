@@ -57,7 +57,7 @@ export type ActionJournalToRun = {
   readonly journal: BattleActionJournal;
   readonly host: ActionJournalHost;
   /** The battle the newest answer was given in. */
-  readonly answeredIn: BattleState | null;
+  readonly answeredIn: BattleState;
 };
 
 /** Where the action goes on after a window, or the result that stops it there. */
@@ -214,7 +214,7 @@ export class ActionJournalRun {
       const committed = host.commit(before, result);
       if (committed.tag === "invalid") return this.stop(committed);
       before =
-        newest && index === answers.length - 1 && answeredIn !== null
+        newest && index === answers.length - 1
           ? withCheckpointIdentitiesOf(committed.state, answeredIn)
           : committed.state;
       result = answerWindow(host, before, answer);
@@ -278,6 +278,32 @@ export class ActionJournalRun {
   private stop(result: BattleResolutionResult): ActionJournalWindowOutcome {
     return { tag: "stopped", result };
   }
+}
+
+/**
+ * Runs a journaled action. A window that opens takes with it only the answers
+ * up to the one that opened it: a caller may have sent more ahead (a damage
+ * roll with the attack roll), which were given for the battle before it.
+ */
+export function runActionJournal(
+  journal: BattleActionJournal,
+  run: (journal: BattleActionJournal) => BattleResolutionResult,
+): BattleResolutionResult {
+  const opensWindow = (result: BattleResolutionResult) =>
+    result.tag === "needsHoles" &&
+    pendingActionJournal(result.state)?.journal.windows.length ===
+      journal.windows.length + 1;
+  const asked = journal.windows.at(-1)?.fillsBefore ?? 0;
+  let result = run(journal);
+  if (!opensWindow(result)) return result;
+  let { fills } = journal;
+  while (fills.length > asked) {
+    fills = fills.slice(0, -1);
+    const earlier = run({ ...journal, fills });
+    if (!opensWindow(earlier)) return result;
+    result = earlier;
+  }
+  return result;
 }
 
 function answerWindow(
