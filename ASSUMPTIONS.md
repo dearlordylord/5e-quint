@@ -2206,15 +2206,18 @@ most once per turn, whichever comes first. A creature that saves against Web at
 the start of its turn doesn't save again when it leaves the webs and comes back
 on the same turn. The limit is per turn, not per round: a creature moved into the
 area on another creature's turn saves then, and again at the start of its own
-turn if it is still there. Web and Sleet Storm read this way.
+turn if it is still there. Web and Sleet Storm read this way, and A146 reads
+Guardian of Faith the same.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md`, "Web": "The first time
 a creature enters the webs on a turn or starts its turn there, it must succeed on
 a Dexterity saving throw"; "Sleet Storm" has the same two triggers. The text
 doesn't say whether the two add up. "The first time on a turn" reads as a limit
-to one save per turn. Other areas, such as Insect Plague, state that limit
-outright ("A creature makes this save only once per turn"), and these two don't,
-so counting the triggers separately is the other possible reading.
+to one save per turn. That areas such as Insect Plague add "A creature makes
+this save only once per turn" is no argument against it. They save when a
+creature enters or ends its turn there, so one that walks in and stays would
+otherwise save twice on that turn. A creature that starts its turn in an area is
+already inside, and no area that saves at a turn's start has that sentence.
 
 [Shared limit](packages/battle-runtime/src/battle-reducer/spells-active-effects.ts) ·
 [Trigger timing](packages/battle-runtime/battle-runtime-area-trigger-timing.qnt).
