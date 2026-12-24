@@ -437,8 +437,8 @@ function isFillOfKind<Kind extends BattleFill["kind"]>(
 }
 
 /**
- * The effect, then the target, then the roll, in the order the rules ask for
- * them: the choice between healing and damage comes before the roll.
+ * The effect, then the target, then the roll. The rules put the roll before the
+ * choice between healing and damage (ASSUMPTIONS.md A188).
  */
 function chosenEffectAndTarget(
   input: UnitFeatureBattleResolutionInput,

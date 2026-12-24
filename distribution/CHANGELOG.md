@@ -55,9 +55,14 @@
   can see within 30 feet, then rolls 1d8 plus its Wisdom modifier: 2d8 at Cleric
   level 7, 3d8 at 13 and 4d8 at 18. Damage takes a Constitution save against the
   Cleric's spell save DC, and half on a success. It asks the usual damage
-  questions, such as Concentration and Hellish Rebuke. The ChatGPT tool is
+  questions, such as Concentration, Hellish Rebuke and the dice of the
+  Resistance cantrip and Ray of Enfeeblement. The ChatGPT tool is
   `heal_or_damage_creature`. A Cleric with no use left isn't offered it, and
-  uses spent in a battle stay spent after it (ASSUMPTIONS A188).
+  uses spent in a battle stay spent after it (ASSUMPTIONS A188). Not in a battle
+  yet, so the table rules on them: Supreme Healing at Cleric level 17, whether
+  the Cleric holds its Holy Symbol, and Heroic Inspiration on the die.
+- Abjure Foes and Divine Spark can't target a creature behind Total Cover, even
+  one that its user sees, for example through a window.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight, Large Form or Stonecunning outside a battle:
   `spendCharacterSheetLimitedUse` in the SDK, the operation `spendLimitedUse`

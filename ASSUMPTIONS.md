@@ -1428,14 +1428,15 @@ refuse the choice, and the responder can still decline. The Bard answering their
 own check is at their own place, with nothing between.
 
 A feature that chooses a creature its user can see (Deflect Attacks' redirect,
-Abjure Foes, Superior Hunter's Prey) works the same way: it offers every creature
-the user could see from some place, the request names the ones that need the
-table's facts, and the facts come with the chosen creature. Facts that put the
-creature out of the user's sight or beyond the feature's own range from the user
-refuse it, as does Total Cover for a redirected ranged attack. A user that sees
-itself is at its own place and takes no facts. Bardic Inspiration asks the same
-question the other way round, whether its target sees the Bard, and a target
-that hears the Bard within 60 feet doesn't need to.
+Abjure Foes, Divine Spark, Superior Hunter's Prey) works the same way: it offers
+every creature the user could see from some place, the request names the ones
+that need the table's facts, and the facts come with the chosen creature. Facts
+that put the creature out of the user's sight or beyond the feature's own range
+from the user refuse it, as does Total Cover for a redirected ranged attack, for
+Abjure Foes and for Divine Spark. A user that sees itself is at its own place
+and takes no facts. Bardic Inspiration asks the same question the other way
+round, whether its target sees the Bard, and a target that hears the Bard within
+60 feet doesn't need to.
 
 Whether a caster sees a point it picks (Call Lightning's cloud and bolts, or
 Black Tentacles' ground) uses the same decision. The point is never Invisible or
@@ -1473,7 +1474,8 @@ opaque"; "Opportunity Attacks": "a creature that you can see". `classes.md`, "Cu
 Words": "a creature that you can see within 60 feet of yourself"; "Uncanny
 Dodge": "an attacker that you can see"; "Deflect Attacks": "a creature you can
 see within 60 feet of yourself that isn't behind Total Cover"; "Abjure Foes":
-"that you can see within 60 feet of yourself"; "Superior Hunter's Prey": "a
+"that you can see within 60 feet of yourself"; "Divine Spark": "another creature
+you can see within 30 feet of yourself"; "Superior Hunter's Prey": "a
 different creature that you can see"; "Bardic Inspiration": "who can see or hear
 you". `spells.md`,
 "Conjure Woodland Beings": "a creature you can see";
@@ -3653,18 +3655,21 @@ model takes the first moment it could.
 ## A188: Divine Spark asks for the effect and damage type before the roll, and doesn't check the Holy Symbol
 
 **Assumption:** Divine Spark asks one question first: restore Hit Points, deal
-Necrotic damage, or deal Radiant damage. The roll comes after the target. A
-Cleric with a Wisdom penalty deals at least 0 damage. Battle doesn't check that
-the Cleric holds its Holy Symbol, as for Turn Undead; the table rules on it.
+Necrotic damage, or deal Radiant damage. Then it asks for the target, and then
+for the roll. A Cleric with a Wisdom penalty deals at least 0 damage. Battle
+doesn't check that the Cleric holds its Holy Symbol, as for Turn Undead; the
+table rules on it.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md:2221`, "Divine
 Spark": "Roll 1d8 and add your Wisdom modifier. You either restore Hit Points to
 the creature equal to that total or force the creature to make a Constitution
 saving throw. On a failed save, the creature takes Necrotic or Radiant damage
-(your choice) equal to that total." The text doesn't say when the Cleric
-chooses. Asking before the roll keeps the roll from deciding between healing and
-damage, or between the damage types; issue #1256 asks for this order.
-`.references/srd-5.2.1/playing-the-game.md:1156`: "it's possible to deal 0
-damage but not negative damage." Battle doesn't track a held Holy Symbol.
+(your choice) equal to that total." The text puts the roll before the choice
+between healing and damage, and the damage type at the failed save. The model
+asks for both before the roll, which departs from that order; issue #1256 asks
+for it. The target is fixed before the roll in either order, so the order
+matters only to a Cleric who would heal or hurt the same creature depending on
+the number. `.references/srd-5.2.1/playing-the-game.md:1156`: "it's possible to
+deal 0 damage but not negative damage." Battle doesn't track a held Holy Symbol.
 
 [Divine Spark](packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts).
