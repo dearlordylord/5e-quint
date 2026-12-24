@@ -55,7 +55,9 @@ import { Result, Match, Option } from "effect";
 import { characterSheetProficiencyBonusForCharacterLevel } from "./ability-checks.ts";
 import {
   projectCharacterSheetClassFeature,
+  projectCharacterSheetFeature,
   type CharacterSheetClassFeatureFacts,
+  type CharacterSheetFeatureProjection,
 } from "./character-feature-projection.ts";
 import { recoverCharacterSheetHitPoints } from "./hit-points.ts";
 import {
@@ -1299,10 +1301,14 @@ function isShortRestPointPoolRecovery(
   );
 }
 
+// A species trait's use count resets like a class feature's.
 function restResetCadenceForUseCountResourceUnit(
   unit: UnitRecord,
 ): RestResetCadence | undefined {
-  return restResetCadenceForClassFeatureResourceUnit(unit);
+  const projection = projectCharacterSheetFeature(unit);
+  /* v8 ignore next -- @preserve -- Unsupported authored resource data: this projector is called only for admitted class-feature and species-trait resource Units. */
+  if (projection.tag !== "readable") return undefined;
+  return restResetCadenceForResourceMechanics(projection.value.facts.mechanics);
 }
 
 function restResetCadenceForClassFeatureResourceUnit(
@@ -1311,8 +1317,13 @@ function restResetCadenceForClassFeatureResourceUnit(
   /* v8 ignore next -- @preserve -- Unsupported authored resource data: this projector is called only for admitted class-feature resource Units. */
   const projection = projectCharacterSheetClassFeature(unit);
   if (Option.isNone(projection)) return undefined;
-  const mechanics = projection.value.mechanics;
-  /* v8 ignore start -- @preserve -- Malformed admitted resource Unit: its class-feature mechanics omit a reset cadence or carry a cadence outside the closed rest roster. */
+  return restResetCadenceForResourceMechanics(projection.value.mechanics);
+}
+
+function restResetCadenceForResourceMechanics(
+  mechanics: CharacterSheetFeatureProjection["facts"]["mechanics"],
+): RestResetCadence | undefined {
+  /* v8 ignore start -- @preserve -- Malformed admitted resource Unit: its mechanics omit a reset cadence or carry a cadence outside the closed rest roster. */
   if (!("resetCadence" in mechanics) || mechanics.resetCadence === undefined) {
     return undefined;
   }

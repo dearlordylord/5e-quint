@@ -97,7 +97,11 @@ describe("characterBuildSelectedReferencesWithRoute", () => {
       success: {
         build,
         facts: {
-          resources: [{ unitId: "fighter_second_wind" }],
+          resources: [
+            { unitId: "fighter_second_wind" },
+            { unitId: "orc_adrenaline_rush" },
+            { unitId: "orc_relentless_endurance" },
+          ],
           monksFocus: undefined,
           monkUncannyMetabolism: undefined,
           sorcererFontOfMagic: undefined,

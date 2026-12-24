@@ -605,6 +605,18 @@ describe("MCP server route", () => {
             count: 2,
             expended: 0,
           },
+          {
+            tag: "useCountResource",
+            unitId: "orc_adrenaline_rush",
+            count: 2,
+            expended: 0,
+          },
+          {
+            tag: "useCountResource",
+            unitId: "orc_relentless_endurance",
+            count: 1,
+            expended: 0,
+          },
         ],
       }),
     ]);
@@ -9103,6 +9115,18 @@ describe("MCP server route", () => {
             tag: "useCountResource",
             unitId: "fighter_second_wind",
             count: 2,
+            expended: 0,
+          },
+          {
+            tag: "useCountResource",
+            unitId: "orc_adrenaline_rush",
+            count: 2,
+            expended: 0,
+          },
+          {
+            tag: "useCountResource",
+            unitId: "orc_relentless_endurance",
+            count: 1,
             expended: 0,
           },
         ],

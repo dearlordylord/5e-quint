@@ -24,6 +24,7 @@ export const fighterWeaponMasteries = classChoice(
 export const championBuildResourceUnitIds = [
   unitId("fighter_action_surge"),
   unitId("fighter_second_wind"),
+  unitId("fighter_indomitable"),
 ];
 
 export const fighterLevelPathScenario = {

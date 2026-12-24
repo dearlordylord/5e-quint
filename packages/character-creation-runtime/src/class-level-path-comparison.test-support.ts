@@ -116,6 +116,12 @@ type ClassTableSpellSlots = {
   readonly count: number;
 };
 
+/** The limited uses of the Orc, the species every scenario's draft takes. */
+export const ORC_RESOURCE_UNIT_IDS = [
+  unitId("orc_adrenaline_rush"),
+  unitId("orc_relentless_endurance"),
+];
+
 export type ClassTableRow = {
   readonly hitPointMaximum: number;
   readonly hitDice: number;
@@ -123,8 +129,8 @@ export type ClassTableRow = {
   /** Absent at the previous level, present at this one. */
   readonly gainedFeatureUnitIds: readonly UnitRecord["id"][];
   /**
-   * Every feature whose uses the build projects as a resource. The build
-   * carries each scaling rule, not its value.
+   * Every class feature whose uses the build projects as a resource. The
+   * build carries each scaling rule, not its value.
    */
   readonly resourceUnitIds: readonly UnitRecord["id"][];
   /** Counts are of the class's own spellcasting source. */
@@ -647,7 +653,7 @@ function expectClassTableRow(
     expect.arrayContaining([...row.gainedFeatureUnitIds]),
   );
   expect(sorted(facts.resources.map((resource) => resource.unitId))).toEqual(
-    sorted(row.resourceUnitIds),
+    sorted([...row.resourceUnitIds, ...ORC_RESOURCE_UNIT_IDS]),
   );
   expectClassSpellcasting(facts, scenario, row.spellcasting);
 }
