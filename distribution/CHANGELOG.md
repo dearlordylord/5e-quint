@@ -56,6 +56,9 @@
 - Fixed: a battle could get stuck when Ice Knife's hit dropped a familiar to 0 Hit
   Points; its damage was refused. The shard now bursts where the familiar was, and
   the familiar makes no save.
+- Fixed: a battle could get stuck when a spell's save named the wrong creature, or
+  came without its area, and that creature had a decision to make after the roll,
+  such as Legendary Resistance. Such a save is now refused with its question open.
 - Fixed: a battle could get stuck when Command or Dissonant Whispers made a
   creature move that had less room than its Speed, or none. Where the question has
   the new `acceptsNotTaken`, `{kind: "notTaken", holeId}` says that the creature has
