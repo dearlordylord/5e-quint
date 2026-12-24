@@ -582,6 +582,10 @@
     "stoneskin",
     "greater_invisibility",
     "black_tentacles",
-    "guardian_of_faith"
+    "guardian_of_faith",
+    "conjure_woodland_beings",
+    "conjure_minor_elementals",
+    "arcane_eye",
+    "fabricate"
   ]
 }
