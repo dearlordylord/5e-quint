@@ -196,6 +196,8 @@ import {
   battleStateAfterSavingThrowAfterRollUses,
   savingThrowAfterRollDecisions,
   savingThrowHoleAskedAfterRoll,
+  savingThrowOutcomeHoleAskedAfterRoll,
+  type SavingThrowAfterRollAsk,
   type SavingThrowAfterRollUses,
 } from "./d20-test-after-roll-decisions.ts";
 
@@ -2741,24 +2743,39 @@ function glyphExplosiveRuneSavingThrowDecisions(input: {
 }): GlyphExplosiveRuneSavingThrowCheck {
   const outcomes: GlyphExplosiveRuneSavingThrowOutcomes[number][] = [];
   const afterRollUses: SavingThrowAfterRollUses[] = [];
+  const undecided: {
+    readonly rollerId: CombatantId;
+    readonly ask: SavingThrowAfterRollAsk;
+  }[] = [];
   for (const outcome of input.outcomes) {
+    const rollerId = outcome.targetId;
     const decisions = savingThrowAfterRollDecisions({
       state: input.state,
       scope: { kind: "oneStep" },
-      roll: { rollerId: outcome.targetId, holeId: input.hole.holeId },
+      roll: { rollerId, holeId: input.hole.holeId },
       outcome,
     });
-    if (decisions.tag === "decisionsRequired") {
-      return {
-        tag: "needsHoles",
-        holes: [savingThrowHoleAskedAfterRoll(input.hole, decisions.ask)],
-      };
-    }
     if (decisions.tag === "invalid") {
       return { tag: "invalid", reason: "savingThrowOutcomeMismatch" };
     }
+    if (decisions.tag === "decisionsRequired") {
+      undecided.push({ rollerId, ask: decisions.ask });
+      continue;
+    }
     outcomes.push(decisions.roll);
     afterRollUses.push(decisions.uses);
+  }
+  const [first, ...others] = undecided;
+  if (first !== undefined) {
+    return {
+      tag: "needsHoles",
+      holes: [
+        savingThrowOutcomeHoleAskedAfterRoll(input.hole, first.ask, [
+          first.rollerId,
+          ...others.map(({ rollerId }) => rollerId),
+        ]),
+      ],
+    };
   }
   return { tag: "ok", outcomes, afterRollUses };
 }

@@ -89,6 +89,7 @@ export type PlaySessionStorageFailure = {
   readonly reason:
     | "unreadable"
     | "invalidStoredRecord"
+    | "gameWouldNotReopen"
     | "closed"
     | "concurrentWriteConflict";
   readonly message: string;

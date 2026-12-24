@@ -9,7 +9,10 @@ import { type BattleRuntimeSession } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { Result, Schema } from "effect";
 import { expect } from "vitest";
-import { createMcpApplicationServices } from "./composition-root.ts";
+import {
+  createMcpApplicationServices,
+  type McpPlaySessionRoot,
+} from "./composition-root.ts";
 import {
   ActSchema,
   OtherSubjectPendingSchema,
@@ -21,6 +24,7 @@ import { decodePrincipalId } from "./play-session-access.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
 import { openSqlitePlaySessionRepository } from "./recoverable-play-session.ts";
+import { expectSavedShape } from "./saved-game-shape.test-support.ts";
 
 export const SURFACES = ["regular", "chatgpt"] as const;
 type Surface = (typeof SURFACES)[number];
@@ -160,18 +164,23 @@ export class Table {
   }
 
   async #deal({ session, sheets }: Battle): Promise<void> {
-    const dealt = await this.#connection.host.playSessions.run(
+    const dealt = await this.#run(({ sessionStore }) => {
+      for (const sheet of sheets) {
+        const { battleId } = session.state;
+        sessionStore.characters.set({ tag: "inBattle", sheet, battleId });
+      }
+      return sessionStore.storeActiveBattle(session);
+    });
+    expect(Result.isSuccess(dealt)).toBe(true);
+  }
+
+  /** Reaches into the game past the tools. */
+  #run<A>(operation: (root: McpPlaySessionRoot) => A) {
+    return this.#connection.host.playSessions.run(
       Schema.decodeUnknownSync(PlaySessionIdSchema)(this.#playSessionId),
       this.#databasePath === undefined ? LOCAL_HOST : SAVED_HOST,
-      ({ sessionStore }) => {
-        for (const sheet of sheets) {
-          const { battleId } = session.state;
-          sessionStore.characters.set({ tag: "inBattle", sheet, battleId });
-        }
-        return sessionStore.storeActiveBattle(session);
-      },
+      operation,
     );
-    expect(Result.isSuccess(dealt)).toBe(true);
   }
 
   /** Stops the server, and starts another that opens the saved game. */
@@ -196,6 +205,9 @@ export class Table {
             : { playSessionId: this.#playSessionId, ...args },
       }),
     );
+    // A server that saves each call's game checks it itself.
+    if (this.#playSessionId !== "" && this.#databasePath === undefined)
+      await this.#run((root) => expectSavedShape(root, name));
     const [{ text }] = result.content;
     const json: unknown = JSON.parse(text);
     return { refused: result.isError === true, text, json };

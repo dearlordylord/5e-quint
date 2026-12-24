@@ -47,6 +47,7 @@ import {
   battleStateAfterSavingThrowAfterRollUses,
   savingThrowAfterRollDecisions,
   savingThrowHoleAskedAfterRoll,
+  savingThrowOutcomeHoleAskedAfterRoll,
   type AbilityCheckAfterRollAsk,
   type AbilityCheckAfterRollUses,
   type D20TestAfterRoll,
@@ -112,9 +113,14 @@ function d20TestRerollDecisionHoleAskedAgain(
 ): BattleOrdinaryHole | undefined {
   if (hole.kind !== reask.holeKind) return undefined;
   if (reask.testKind === "savingThrow") {
-    return isAfterRollSavingThrowHole(hole)
-      ? savingThrowHoleAskedAfterRoll(hole, reask.ask)
-      : undefined;
+    if (!isAfterRollSavingThrowHole(hole)) return undefined;
+    return hole.kind === "savingThrowOutcome"
+      ? savingThrowOutcomeHoleAskedAfterRoll(
+          hole,
+          reask.ask,
+          reask.undecidedRollerIds,
+        )
+      : savingThrowHoleAskedAfterRoll(hole, reask.ask);
   }
   if (
     hole.kind !== "abilityCheck" &&
@@ -182,7 +188,9 @@ type D20TestAfterRollReask =
   | {
       readonly testKind: "savingThrow";
       readonly holeKind: AfterRollSavingThrowHole["kind"];
+      /** What the first undecided roller has to decide. */
       readonly ask: SavingThrowAfterRollAsk;
+      readonly undecidedRollerIds: ReadonlyNonEmptyArray<CombatantId>;
     };
 
 type D20TestRerollFillValidation =
@@ -417,6 +425,7 @@ function savingThrowRollCheck<Roll>(
   >,
   hole: D20TestRollCheckHole & {
     readonly holeKind: AfterRollSavingThrowHole["kind"];
+    readonly rollerId: CombatantId;
   },
 ): D20TestRollCheck {
   if (decisions.tag === "resolved")
@@ -434,6 +443,7 @@ function savingThrowRollCheck<Roll>(
       testKind: "savingThrow",
       holeKind: hole.holeKind,
       ask: decisions.ask,
+      undecidedRollerIds: [hole.rollerId],
     },
   };
 }
@@ -625,6 +635,7 @@ function savingThrowOutcomeRollChecks(
         fillIndex: input.fillIndex,
         holeId: fill.holeId,
         holeKind: "savingThrowOutcome",
+        rollerId: outcome.targetId,
       },
     );
   });
@@ -645,18 +656,20 @@ function oneRollerSavingThrowRollChecks(
     ? null
     : oneRollerSavingThrowOutcomeIssue(hole, outcome);
   if (outcomeIssue !== null) return [{ tag: "invalid", message: outcomeIssue }];
+  const rollerId = savingThrowRollerId(hole);
   return [
     savingThrowRollCheck(
       savingThrowAfterRollDecisions({
         state,
         scope: { kind: "subject", subject },
-        roll: { rollerId: savingThrowRollerId(hole), holeId: fill.holeId },
+        roll: { rollerId, holeId: fill.holeId },
         outcome,
       }),
       {
         fillIndex: input.fillIndex,
         holeId: fill.holeId,
         holeKind: hole.kind,
+        rollerId,
       },
     ),
   ];
@@ -728,6 +741,34 @@ function stateWithAcceptedDecisions(
   };
 }
 
+/**
+ * What keeps a fill's rolls from standing: a refused roll, whoever else still
+ * has a decision, so that no later answer has to repeat what it refuses; or
+ * what the first undecided roller has to decide, with everyone who is undecided.
+ */
+function unsettledRollCheck(
+  checks: readonly D20TestRollCheck[],
+): Exclude<D20TestRollCheck, { readonly tag: "admitted" }> | undefined {
+  const refused = checks.find((check) => check.tag === "invalid");
+  if (refused !== undefined) return refused;
+  const [first, ...others] = checks.filter(
+    (check) => check.tag === "decisionsRequired",
+  );
+  if (first?.reask.testKind !== "savingThrow") return first;
+  return {
+    ...first,
+    reask: {
+      ...first.reask,
+      undecidedRollerIds: [
+        ...first.reask.undecidedRollerIds,
+        ...others.flatMap(({ reask }) =>
+          reask.testKind === "savingThrow" ? reask.undecidedRollerIds : [],
+        ),
+      ],
+    },
+  };
+}
+
 function validateD20TestRerollFills(input: {
   readonly resolutionInput: AdmittedBattleResolutionInput;
   readonly resolvePrefix: D20TestRerollPrefixResolver;
@@ -739,26 +780,27 @@ function validateD20TestRerollFills(input: {
   let resolutionInput = input.resolutionInput;
   const abilityChecks: StandingAbilityCheck[] = [];
   for (const [fillIndex, fill] of input.resolutionInput.fills.entries()) {
-    const fillUses: D20TestRollCheckUses[] = [];
-    for (const check of d20TestRollChecksForFill({
+    const checks = d20TestRollChecksForFill({
       resolutionInput,
       resolvePrefix: input.resolvePrefix,
       recordedFills: input.interruptRouteOptions.recordedFills ?? [],
       fillIndex,
       fill,
-    })) {
-      if (check.tag === "decisionsRequired") {
-        return { ...check, state: resolutionInput.state };
-      }
-      if (check.tag !== "admitted") return check;
-      fillUses.push(check.uses);
-      if (check.abilityCheck !== undefined)
-        abilityChecks.push(check.abilityCheck);
-    }
+    });
+    const unsettled = unsettledRollCheck(checks);
+    if (unsettled?.tag === "invalid") return unsettled;
+    if (unsettled !== undefined)
+      return { ...unsettled, state: resolutionInput.state };
+    const admitted = checks.filter((check) => check.tag === "admitted");
+    abilityChecks.push(
+      ...admitted.flatMap(({ abilityCheck }) =>
+        abilityCheck === undefined ? [] : [abilityCheck],
+      ),
+    );
     const paid = {
       ...resolutionInput,
-      state: fillUses.reduce(
-        battleStateAfterRollCheckUses,
+      state: admitted.reduce(
+        (state, { uses }) => battleStateAfterRollCheckUses(state, uses),
         resolutionInput.state,
       ),
     };

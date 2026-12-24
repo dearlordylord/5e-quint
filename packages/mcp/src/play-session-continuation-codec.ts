@@ -23,6 +23,23 @@ export function encodePlaySessionContinuation(
   );
 }
 
+/**
+ * The game a call leads to, unless its shape is one that the next call would
+ * refuse to open. A game equal to the stored one has been opened already.
+ */
+export function encodeOpenablePlaySessionContinuation(
+  root: McpPlaySessionRoot,
+  stored: ContinuationGraph,
+): Result.Result<ContinuationGraph, string> {
+  return Result.flatMap(retainPlaySessionContinuation(root), (continuation) =>
+    Result.flatMap(encodeContinuationGraph(root, continuation), (graph) =>
+      JSON.stringify(graph) === JSON.stringify(stored)
+        ? Result.succeed(graph)
+        : Result.map(parseCanonicalContinuation(continuation), () => graph),
+    ),
+  );
+}
+
 export function decodePlaySessionContinuation(
   services: McpApplicationServices,
   seed: DiceSeed,

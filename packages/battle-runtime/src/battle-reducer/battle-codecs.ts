@@ -2314,13 +2314,27 @@ const DeathSavingThrowAfterRollHoleOptionsFields = mergeBattleHoleFieldPairs(
   CheckOrSaveAddedDieHoleOptionsFields,
 );
 
+/** Who still has something to decide about their roll. */
+const UndecidedRollersHoleFields = (() => {
+  const undecidedRollerIds = Schema.optionalKey(
+    Schema.NonEmptyArray(CombatantId),
+  );
+  return {
+    labeled: { undecidedRollerIds },
+    mechanical: { undecidedRollerIds },
+  };
+})();
+
 /**
  * What a saving throw hole can offer after the roll: rerolls, then added dice,
  * then the choice to succeed on a failure.
  */
 const SavingThrowAfterRollHoleOptionsFields = mergeBattleHoleFieldPairs(
-  DeathSavingThrowAfterRollHoleOptionsFields,
-  FailedSavingThrowSuccessHoleOptionsFields,
+  mergeBattleHoleFieldPairs(
+    DeathSavingThrowAfterRollHoleOptionsFields,
+    FailedSavingThrowSuccessHoleOptionsFields,
+  ),
+  UndecidedRollersHoleFields,
 );
 
 /** The reactors whose range a successful ability check asks the table for. */

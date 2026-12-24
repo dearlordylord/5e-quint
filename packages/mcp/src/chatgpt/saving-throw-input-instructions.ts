@@ -1,9 +1,9 @@
 // Instructions for the facts a saving throw fill reports: its roll, the cover
 // on its outcomes, the targets that fail without rolling, an elf the effect
-// spares, whether a failure was by 5 or more, a failed save its creature can
-// choose to succeed on or another creature's Reaction can have rerolled, a
-// Grapple or Shove target's choice of save, and what a failed save against a
-// Shove or a ward does.
+// spares, whether a failure was by 5 or more, who still decides about a roll, a
+// failed save its creature can choose to succeed on or another creature's
+// Reaction can have rerolled, a Grapple or Shove target's choice of save, and
+// what a failed save against a Shove or a ward does.
 import { savingThrowCoverRuling, type BattleHole } from "@dnd/battle-runtime";
 import { coverBonus } from "@dnd/shared-algebras/cover-algebra";
 import { Match } from "effect";
@@ -20,6 +20,7 @@ export function savingThrowInputInstructions(
     ...wardSaveRollInstructions(hole),
     ...unaffectedElfInstructions(hole),
     ...failureByFiveOrMoreInstructions(hole),
+    ...undecidedRollerInstructions(hole),
     ...failedSavingThrowSuccessInstructions(hole),
     ...failedSavingThrowReactionRerollInstructions(hole),
     ...strengthOrDexteritySaveInstructions(hole),
@@ -36,6 +37,15 @@ function savingThrowRollInstructions(hole: BattleHole): readonly string[] {
         "For every rolled Saving Throw, include d20TestRoll with the actual natural d20 result and succeeded after the target's modifiers. withoutRoll: true is only for a rules-supported outcome that required no roll; it is not a replacement for missing roll data.",
       ]
     : [];
+}
+
+function undecidedRollerInstructions(hole: BattleHole): readonly string[] {
+  return hole.kind !== "savingThrowOutcome" ||
+    hole.undecidedRollerIds === undefined
+    ? []
+    : [
+        "The creatures in undecidedRollerIds still have something to decide about their roll, and no other creature has. What this question offers is for the first of them. Give the same fill again with that creature's decision added to its outcome, and keep the other outcomes as they were accepted. The next creature is asked after that.",
+      ];
 }
 
 // SRD 5.2.1 Legendary Resistance: "If the [monster] fails a saving throw, it

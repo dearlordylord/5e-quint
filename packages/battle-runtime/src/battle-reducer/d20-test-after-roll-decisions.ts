@@ -13,7 +13,7 @@
 
 import type { D20TestDieMinimumFace } from "./d20-test-die-minimum.ts";
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
-import type { DifficultyClass } from "@dnd/shared/types";
+import type { DifficultyClass, ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { DeathSavingThrowRoll } from "@dnd/shared-algebras/death-saves-algebra";
 import { d20RollModifierTermsTotal } from "./d20-roll-modifier-terms.ts";
 
@@ -25,9 +25,11 @@ import type {
   BattleD20TestRerollHoleOptions,
   BattleD20TestRollKey,
   BattleFailedSavingThrowSuccessOption,
+  BattleHole,
   BattleSavingThrowAfterRollHoleOptions,
   BattleState,
 } from "../battle-state-execution.ts";
+import type { CombatantId } from "../identity.ts";
 import {
   abilityCheckAddedDice,
   checkOrSaveHoleWithAddedDieOptions,
@@ -313,6 +315,20 @@ export function savingThrowHoleAskedAfterRoll<
   return ask.stage === "rerolls"
     ? savingThrowHoleWithRerollOptions(hole, ask.options)
     : checkOrSaveHoleWithAddedDieOptions(hole, ask.options);
+}
+
+/**
+ * The question of several creatures' saving throws asked again: what the first
+ * undecided roller has to decide next, and everyone who still has a decision.
+ */
+export function savingThrowOutcomeHoleAskedAfterRoll<
+  T extends Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
+>(
+  hole: T,
+  ask: SavingThrowAfterRollAsk,
+  undecidedRollerIds: ReadonlyNonEmptyArray<CombatantId>,
+): T {
+  return { ...savingThrowHoleAskedAfterRoll(hole, ask), undecidedRollerIds };
 }
 
 /** The ability check hole asked again with what its roller has to decide next. */
