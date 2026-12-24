@@ -2,10 +2,12 @@ import {
   createCharacterDraft,
   creationHoleId,
   discoverCreationHoles,
+  fillCreationHoles,
   creationChoiceOptionId,
   exactChoiceCardinality,
   boundedChoiceCardinality,
 } from "@dnd/character-creation-runtime";
+import { unitId } from "@dnd/shared/game-facts";
 import { Match, Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import { createMcpPlaySessionRoot } from "./composition-root.ts";
@@ -157,6 +159,39 @@ describe("creation input guidance", () => {
         optionIds: ["synthetic-first", "synthetic-first"],
       }).valid,
     ).toBe(false);
+  });
+  test("the Eldritch Invocations question says which invocation it leaves out", () => {
+    const { unitLibrary } = createMcpPlaySessionRoot();
+    const draft = createCharacterDraft({ unitLibrary });
+    const progression = discoverCreationHoles({ draft, unitLibrary }).find(
+      (hole) => hole.kind === "progression",
+    );
+    if (progression === undefined)
+      throw new Error("Expected a progression hole.");
+    const { holes } = fillCreationHoles({
+      draft,
+      unitLibrary,
+      expectedRevision: draft.revision,
+      fills: [
+        {
+          kind: "progression",
+          holeId: progression.holeId,
+          classPath: [unitId("class_warlock")],
+        },
+      ],
+    });
+
+    expect(
+      creationInputGuidance(holes).filter(({ instructions }) =>
+        instructions.includes(
+          "Lessons of the First Ones (Warlock level 2+) isn't offered",
+        ),
+      ),
+    ).toEqual([
+      expect.objectContaining({
+        holeId: expect.stringContaining("eldritch_invocations"),
+      }),
+    ]);
   });
   test("current choices publish complete decoder-compatible fill contracts on every continuation", () => {
     const root = createMcpPlaySessionRoot();

@@ -30,6 +30,7 @@ import {
   type UnitChoiceKey,
 } from "./index.ts";
 import {
+  CLASS_CANTRIP_CHOICE_KEY,
   CLASS_FEATURE_ABILITY_SCORE_INCREASE_CHOICE_KEY,
   CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
@@ -81,6 +82,7 @@ const invocationsKey = sourceKey(
   invocationFeatureUnitId,
   ELDRITCH_INVOCATIONS_CHOICE_KEY,
 );
+const cantripsKey = sourceKey(warlockClassUnitId, CLASS_CANTRIP_CHOICE_KEY);
 const preparedSpellsKey = sourceKey(
   warlockClassUnitId,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
@@ -475,6 +477,144 @@ describe("Warlock creation Eldritch Invocations", () => {
     });
 
     expect(selectedInvocationIds(build)).toContain("devils_sight");
+  });
+
+  test("offers a Repeatable invocation once per known cantrip that fits it", () => {
+    // SRD 5.2.1 classes.md:9040, :9081 and :9205. True Strike deals damage with a
+    // weapon attack but has no range of 10+ feet; Mage Hand deals no damage.
+    const { options } = openInvocationHole(
+      draftAskingOnlyInvocations(5, {
+        [cantripsKey]: ["eldritch_blast", "true_strike", "mage_hand"],
+      }),
+    );
+
+    expect(options.filter(({ optionId }) => optionId.includes(":"))).toEqual([
+      {
+        optionId: "agonizing_blast:eldritch_blast",
+        label: "Agonizing Blast (Eldritch Blast)",
+      },
+      {
+        optionId: "agonizing_blast:true_strike",
+        label: "Agonizing Blast (True Strike)",
+      },
+      {
+        optionId: "eldritch_spear:eldritch_blast",
+        label: "Eldritch Spear (Eldritch Blast)",
+      },
+      {
+        optionId: "repelling_blast:eldritch_blast",
+        label: "Repelling Blast (Eldritch Blast)",
+      },
+      {
+        optionId: "repelling_blast:true_strike",
+        label: "Repelling Blast (True Strike)",
+      },
+    ]);
+  });
+
+  test("asks for the invocations once the cantrips they can be tied to are chosen", () => {
+    const creation = warlockCreationInput({ level: 2, decisions: {} });
+    const unanswered = createCharacterDraft({ unitLibrary });
+    const [progression] = discoverCreationHoles({
+      draft: unanswered,
+      unitLibrary,
+    }).filter(({ kind }) => kind === "progression");
+    if (progression === undefined) throw new Error("Expected a class path.");
+    const leveled = fillCreationHoles({
+      draft: unanswered,
+      unitLibrary,
+      expectedRevision: unanswered.revision,
+      fills: [creation.fillForHole(progression)],
+    });
+    const cantrips = leveled.holes.find(
+      ({ source }) =>
+        source.tag === "unitChoice" &&
+        unitChoiceSourceKey(source) === cantripsKey,
+    );
+    if (cantrips === undefined) throw new Error("Expected a cantrip question.");
+
+    expect(leveled.holes.some(isInvocationHole)).toBe(false);
+    expect(
+      fillCreationHoles({
+        draft: leveled.draft,
+        unitLibrary,
+        expectedRevision: leveled.draft.revision,
+        fills: [creation.fillForHole(cantrips)],
+      }).holes.some(isInvocationHole),
+    ).toBe(true);
+  });
+
+  test("takes a Repeatable invocation again only for another cantrip", () => {
+    const draft = draftAskingOnlyInvocations(5, {
+      [cantripsKey]: ["eldritch_blast", "poison_spray", "mage_hand"],
+    });
+    const others = ["armor_of_shadows", "eldritch_mind", "devils_sight"];
+    const refused = answerInvocations(draft, [
+      "agonizing_blast:eldritch_blast",
+      "agonizing_blast:eldritch_blast",
+      ...others,
+    ]);
+    expect(refused).toMatchObject({
+      tag: "rejected",
+      issues: [{ code: "invalidChoice" }],
+    });
+
+    const accepted = answerInvocations(refused.draft, [
+      "agonizing_blast:eldritch_blast",
+      "agonizing_blast:poison_spray",
+      ...others,
+    ]);
+    if (accepted.finalization.tag !== "ready")
+      throw new Error(JSON.stringify(accepted));
+    for (const build of [
+      accepted.finalization.build,
+      retainedAndRestored(accepted.finalization.build),
+    ])
+      expect(
+        build.features.flatMap((feature) =>
+          feature.kind === "selectedEldritchInvocation" &&
+          feature.selection.kind === "repeatable"
+            ? [feature.selection]
+            : [],
+        ),
+      ).toEqual(
+        ["eldritch_blast", "poison_spray"].map((cantripId) => ({
+          kind: "repeatable",
+          invocationId: "agonizing_blast",
+          repeatableChoice: { kind: "knownWarlockCantrip", cantripId },
+        })),
+      );
+  });
+
+  test("a cantrip changed afterwards reopens the invocations tied to it", () => {
+    const others = [
+      "armor_of_shadows",
+      "eldritch_mind",
+      "devils_sight",
+      "misty_visions",
+    ];
+    const answered = answerInvocations(
+      draftAskingOnlyInvocations(5, {
+        [cantripsKey]: ["eldritch_blast", "poison_spray", "mage_hand"],
+      }),
+      ["agonizing_blast:eldritch_blast", ...others],
+    );
+    expect(answered.finalization.tag).toBe("ready");
+
+    const changed = withSelectedOption(
+      answered.draft,
+      "eldritch_blast",
+      "chill_touch",
+    );
+    expect(
+      openInvocationHole(changed).options.flatMap(({ optionId }) =>
+        optionId.startsWith("agonizing_blast") ? [optionId] : [],
+      ),
+    ).toEqual(["agonizing_blast:chill_touch", "agonizing_blast:poison_spray"]);
+    expect(
+      answerInvocations(changed, ["agonizing_blast:chill_touch", ...others])
+        .finalization.tag,
+    ).toBe("ready");
   });
 
   test("refuses an invocation below its Warlock level", () => {

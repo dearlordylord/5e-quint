@@ -117,8 +117,12 @@
   prerequisites the Warlock can meet, such as Devil's Sight from level 2. An
   option that needs another invocation says so, as in "Thirsting Blade
   (requires Pact of the Blade)". An answer without the needed invocation is
-  refused, and the question stays open. A Repeatable invocation, such as Agonizing Blast, still
-  comes only with a level gain. In the SDK,
+  refused, and the question stays open. From level 2 the question comes after
+  the cantrips and offers Agonizing Blast, Eldritch Spear and Repelling Blast
+  once per known cantrip that fits, as in "Agonizing Blast (Eldritch Blast)"
+  (`agonizing_blast:eldritch_blast`), so that each can be chosen again for
+  another cantrip. Lessons of the First Ones still comes only with a level
+  gain, because the effect of its Origin feat isn't supported. In the SDK,
   `LEVEL_ONE_ELDRITCH_INVOCATION_OPTIONS` and
   `levelOneEldritchInvocationChoiceOptions` become
   `CREATION_ELDRITCH_INVOCATION_OPTIONS` and

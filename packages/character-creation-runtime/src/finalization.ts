@@ -192,10 +192,10 @@ import {
   HUNTERS_PREY_CHOICE_KEY,
 } from "./phase1-manifest.ts";
 import {
-  SRD_ELDRITCH_INVOCATION_OPTIONS,
+  chosenWarlockCantripIds,
+  eldritchInvocationSelectionIssue,
   knownWarlockCantripIds,
   selectedEldritchInvocationFeatures,
-  unmetEldritchInvocationPrerequisite,
 } from "./eldritch-invocations.ts";
 import { classLevelChoiceCountAtLevel } from "./class-level-scaling.ts";
 import {
@@ -636,7 +636,7 @@ function eldritchInvocationFeatureIssues(input: {
   readonly build: CharacterBuildProjection;
   readonly unitLibrary: UnitCatalog;
   readonly featureUnitId: UnitRecord["id"];
-}): readonly CharacterBuildProjectionIssue[] {
+}): readonly CreationFinalizationIssue[] {
   const feature = eldritchInvocationFeatureFacts(
     input.unitLibrary,
     input.featureUnitId,
@@ -646,10 +646,10 @@ function eldritchInvocationFeatureIssues(input: {
   /* v8 ignore start -- @preserve -- An earned class feature's class is in the progression. */
   if (Result.isFailure(owner)) return [];
   /* v8 ignore stop -- @preserve */
-  const knownInvocationIds = input.build.features.flatMap((selected) =>
+  const selections = input.build.features.flatMap((selected) =>
     selected.kind === "selectedEldritchInvocation" &&
     selected.selectedFromUnitId === input.featureUnitId
-      ? [selected.selection.invocationId]
+      ? [selected.selection]
       : [],
   );
   const warlockLevel = owner.success.classLevel;
@@ -657,39 +657,37 @@ function eldritchInvocationFeatureIssues(input: {
     feature.mechanics.choiceCount,
     warlockLevel,
   );
-  if (knownInvocationIds.length !== expectedCount)
+  if (selections.length !== expectedCount)
     return [
       characterBuildProjectionIssue({
         tag: "invalidEldritchInvocationSelectionCount",
         featureUnitId: input.featureUnitId,
         warlockLevel: PositiveInteger(warlockLevel),
         expectedCount: NonNegativeInteger(expectedCount),
-        actualCount: NonNegativeInteger(knownInvocationIds.length),
+        actualCount: NonNegativeInteger(selections.length),
       }),
     ];
-  const prerequisiteFacts = {
+  const issue = eldritchInvocationSelectionIssue({
+    selections,
     unitLibrary: input.unitLibrary,
     warlockLevel,
-    knownInvocationIds,
     knownWarlockCantripIds: knownWarlockCantripIds({
       ...input,
       classUnitId: owner.success.classUnitId,
     }),
-  };
-  return SRD_ELDRITCH_INVOCATION_OPTIONS.flatMap((option) => {
-    const prerequisite = knownInvocationIds.includes(option.invocationId)
-      ? unmetEldritchInvocationPrerequisite(option, prerequisiteFacts)
-      : undefined;
-    return prerequisite === undefined
-      ? []
-      : [
-          characterBuildProjectionIssue({
-            tag: "unmetEldritchInvocationPrerequisite",
-            invocationId: option.invocationId,
-            prerequisite,
-          }),
-        ];
   });
+  if (issue === undefined) return [];
+  /* v8 ignore start -- @preserve -- Supported choices match the question, which ties a Repeatable invocation only to a chosen cantrip. */
+  if (issue.code !== "unmetEldritchInvocationPrerequisite")
+    return [unsupportedFinalizationIssue({ tag: "unsupportedChoices" })];
+  /* v8 ignore stop -- @preserve */
+  return [
+    characterBuildProjectionIssue({
+      tag: issue.code,
+      invocationId: issue.invocationId,
+      prerequisite: issue.prerequisite,
+    }),
+  ];
 }
 
 function eldritchInvocationFeatureFacts(
@@ -4216,6 +4214,10 @@ function supportedFinalizationChoiceHoles(
             selection.source.unitId === grant.unitId &&
             selection.source.choiceKey === CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
         ),
+        chosenWarlockCantripIds: chosenWarlockCantripIds({
+          choices: input.selections.choices,
+          unitLibrary: input.unitLibrary,
+        }),
       }),
     )
     .flatMap((hole) => {
