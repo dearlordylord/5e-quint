@@ -52,7 +52,7 @@ const advancedTen = requireSuccess(
 );
 
 describe("Nature's Ward on a Druid of the Land 10", () => {
-  // SRD 5.2.1 Nature's Ward table (classes.md:4546-4571).
+  // SRD 5.2.1 Nature's Ward table (classes.md:4544-4571).
   test.each([
     { land: "arid", damageType: "fire" },
     { land: "polar", damageType: "cold" },

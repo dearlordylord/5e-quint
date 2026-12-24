@@ -86,7 +86,6 @@ function battleSpellIds(session: BattleRuntimeSession) {
   };
 }
 
-/** The slot levels the Druid's first turn offers Cone of Cold at. */
 function coneOfColdSlotLevels(session: BattleRuntimeSession) {
   return discoverBattleActs(session).flatMap((act) => {
     const invocation = battleActSpellSlotPresentation(act)?.invocation;
@@ -106,27 +105,35 @@ function fifthLevelSlots(session: BattleRuntimeSession) {
 }
 
 // SRD 5.2.1 Circle Spells gained at Druid level 9 (classes.md:4438, 4467,
-// 4496, 4525). Wall of Stone and Tree Stride have no battle procedure: the
-// Druid still enters battle with them prepared, and isn't offered them.
+// 4496, 4525).
 test.each(
   [
-    { land: "arid", circleSpell: "wall_of_stone", offered: false },
-    { land: "polar", circleSpell: "cone_of_cold", offered: true },
-    { land: "temperate", circleSpell: "tree_stride", offered: false },
-    { land: "tropical", circleSpell: "insect_plague", offered: true },
+    { land: "arid", circleSpell: "wall_of_stone", hasBattleProcedure: false },
+    { land: "polar", circleSpell: "cone_of_cold", hasBattleProcedure: true },
+    {
+      land: "temperate",
+      circleSpell: "tree_stride",
+      hasBattleProcedure: false,
+    },
+    {
+      land: "tropical",
+      circleSpell: "insect_plague",
+      hasBattleProcedure: true,
+    },
   ].flatMap((row) => [9, 10].map((level) => ({ ...row, level }))) as {
     land: Land;
     circleSpell: string;
-    offered: boolean;
+    hasBattleProcedure: boolean;
     level: 9 | 10;
   }[],
 )(
-  "a created $land Druid $level enters battle with $circleSpell prepared, offered: $offered",
-  ({ land, circleSpell, offered, level }) => {
+  "a created $land Druid $level enters battle with $circleSpell prepared and no spell prepared twice, offered: $hasBattleProcedure",
+  ({ land, circleSpell, hasBattleProcedure, level }) => {
     const spells = battleSpellIds(ogreBattle(createdDruid(level, land)));
 
     expect(spells.prepared).toContain(circleSpell);
-    expect(spells.offered.has(circleSpell)).toBe(offered);
+    expect(new Set(spells.prepared).size).toBe(spells.prepared.length);
+    expect(spells.offered.has(circleSpell)).toBe(hasBattleProcedure);
     expect(spells.offered).toContain("mass_cure_wounds");
   },
 );
@@ -215,10 +222,6 @@ function wildShapeUses(sheet: ReturnType<typeof settle>): unknown {
   );
 }
 
-/**
- * Land's Aid on a Sphere holding the Ogre, which fails its save, and the
- * Druid, who takes the healing. Every die of both rolls shows 1.
- */
 function useLandsAid(session: BattleRuntimeSession, diceCount: number) {
   const act = discoverBattleActs(session).find(
     (candidate) =>

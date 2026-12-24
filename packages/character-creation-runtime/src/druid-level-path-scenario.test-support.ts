@@ -40,10 +40,6 @@ const preparedByLevelEight = [
 const preparedAtLevelNine = ["mass_cure_wounds", "revivify"];
 const preparedAtLevelTen = ["greater_restoration"];
 
-/**
- * Picks for a Druid of any level up to 10. None is a Circle Spell of any land,
- * so the land a sheet picks never prepares one of them twice.
- */
 export const druidPreparedSpellPreference: PreferredSupportedFillOptionIdsBySource =
   {
     [testUnitChoiceSourceKey(

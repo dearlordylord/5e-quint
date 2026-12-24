@@ -69,8 +69,6 @@ describe("Magician Druid of the Land 9 and 10: direct creation matches advancing
     },
   );
 
-  // Direct creation can't be asked this: once the class takes Guidance, the
-  // Magician choice no longer offers it.
   test("advancing to 10 rejects the cantrip Magician gave, keeps the level-9 sheet, and accepts a retry", () => {
     expectInvalidDecisionRejected(druid, unitLibrary, {
       level: 10,

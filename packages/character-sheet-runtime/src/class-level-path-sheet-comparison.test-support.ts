@@ -27,7 +27,6 @@ import type {
   CharacterSheetResourceState,
 } from "./sheet-types.ts";
 
-/** Sheet state a class keeps outside its build, such as a Druid's land and forms. */
 export type ClassLevelSheetState = Pick<
   CharacterSheetInput,
   "druidCircleLand" | "druidWildShapeKnownFormStatBlockIds"
