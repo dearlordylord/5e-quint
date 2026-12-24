@@ -2201,17 +2201,22 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     supportProfiles.push(lightExtraAttackDamageAbilityModifierSupport);
   }
 
-  const martialArtsAttackProjectionSupport =
-    battleMartialArtsAttackProjectionSupportForUnit(input.unit);
-  /* v8 ignore start -- @preserve -- Each focused hook reader owns malformed-shape conformance; this branch only translates its unsupported sentinel into the aggregate typed issue. */
-  if (martialArtsAttackProjectionSupport === "unsupported") {
-    return battleUnitSupportProfileIssue(
-      `Unsupported battle Martial Arts attack projection Unit hook: ${input.unit.id}.`,
-    );
+  const martialArtsAttackProjectionSupport = focusedUnitHookSupportProfiles(
+    battleMartialArtsAttackProjectionSupportForUnit(input.unit),
+    `Unsupported battle Martial Arts attack projection Unit hook: ${input.unit.id}.`,
+  );
+  if (Result.isFailure(martialArtsAttackProjectionSupport)) {
+    return Result.fail(martialArtsAttackProjectionSupport.failure);
   }
-  /* v8 ignore stop -- @preserve */
-  if (martialArtsAttackProjectionSupport === "martialArtsAttackProjection") {
-    supportProfiles.push(MARTIAL_ARTS_ATTACK_PROJECTION_SUPPORT_PROFILE);
+  supportProfiles.push(...martialArtsAttackProjectionSupport.success);
+
+  if (
+    battleUnarmedStrikeDamageTypeChoiceSupportForUnit(input.unit) ===
+    "unsupported"
+  ) {
+    return battleUnitSupportProfileIssue(
+      `Unsupported battle Unarmed Strike damage type choice Unit hook: ${input.unit.id}.`,
+    );
   }
 
   const attackActionAttackCountScalingSupport =
@@ -6544,15 +6549,24 @@ export function martialArtsAttackProjectionProfileForUnit(
 export function unarmedStrikeAlternateDamageTypeForUnit(
   unit: AuthoredUnitSource,
 ): "force" | null {
+  const support = battleUnarmedStrikeDamageTypeChoiceSupportForUnit(unit);
+  return support === "unsupported" ? null : support;
+}
+
+function battleUnarmedStrikeDamageTypeChoiceSupportForUnit(
+  unit: AuthoredUnitSource,
+): "force" | "unsupported" | null {
   if (unit.kind !== "class_feature" || unit.mechanics.family !== "passive") {
     return null;
   }
-  for (const grant of unit.mechanics.grants) {
-    if (grant.kind === "grant_unarmed_strike_damage_type_choice") {
-      return grant.damageTypeChoice[0];
-    }
-  }
-  return null;
+  const { condition, grants } = unit.mechanics;
+  const choice = grants.find(
+    (grant) => grant.kind === "grant_unarmed_strike_damage_type_choice",
+  );
+  if (choice === undefined) return null;
+  return condition === undefined && grants.length === 1
+    ? choice.damageTypeChoice[0]
+    : "unsupported";
 }
 
 function martialArtsAttackProjectionMechanicsForUnit(
