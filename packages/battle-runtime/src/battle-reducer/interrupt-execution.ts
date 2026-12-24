@@ -75,8 +75,8 @@ import { weaponChangeInitialHoles } from "./attack-weapon-change.ts";
 import { interruptDecisionHole, snapshotBattle } from "./battle-snapshot.ts";
 import { interruptChoiceResponderId } from "../battle-state-execution.ts";
 import type { CharacterProcedureBinding } from "../character-execution-vocabulary.ts";
+import { retaliationReactionAttackTrigger } from "./damage-taken-reaction-requests.ts";
 import { damageTakenReactionTriggerMatches } from "./damage-taken-reaction-trigger-match.ts";
-import type { DamageTakenReactionTrigger } from "../damage-taken-reaction-trigger.ts";
 export {
   battleSnapshotProjection,
   battleTurnSnapshot,
@@ -1347,22 +1347,6 @@ function combatantIsDeadOrUnconscious(
     Number(combatant.hp) === 0 ||
     hasCondition(combatantConditions(state, combatant), "unconscious")
   );
-}
-
-/**
- * The damage-taken trigger of a binding that grants a Retaliation-style
- * Reaction attack, or null for any other binding.
- */
-export function retaliationReactionAttackTrigger(
-  binding: CharacterProcedureBinding,
-): DamageTakenReactionTrigger | null {
-  const procedure = binding.procedure;
-  return (procedure.kind === "unitFeature" ||
-    procedure.kind === "unitSupportProfile") &&
-    typeof procedure.execution === "object" &&
-    procedure.execution.kind === "retaliationReactionAttack"
-    ? procedure.execution.retaliation.trigger
-    : null;
 }
 
 function retaliationBindingTriggered(

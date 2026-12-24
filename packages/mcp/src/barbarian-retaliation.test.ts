@@ -4,6 +4,10 @@ import { combatantId, type BattleRuntimeSession } from "@dnd/battle-runtime";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { Result, Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { spellBattle } from "../../battle-runtime/src/unit-profile-admission-spell-battle.test-support.ts";
+import { spellRecord } from "../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
+import { bardLevelPathScenario } from "../../character-creation-runtime/src/bard-level-path-scenario.test-support.ts";
+import { wizardLevelPathScenario } from "../../character-creation-runtime/src/wizard-level-path-scenario.test-support.ts";
 import { barbarianLevelPathScenario } from "../../character-creation-runtime/src/barbarian-level-path-scenario.test-support.ts";
 import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
@@ -301,9 +305,14 @@ const AttackTargetHoleSchema = Schema.Struct({
 
 /** Names the attack's target and answers the facts its question asks for. */
 const attacksFrom =
-  (targetId: string, distanceFeet: number): Answer =>
+  (
+    targetId: string,
+    distanceFeet: number,
+    reports: (hole: Json) => readonly Json[] = () => [],
+  ): Answer =>
   (hole) => {
-    if (hole.kind !== "targetChoice") return undefined;
+    if (hole.kind !== "targetChoice" || hole.attack === undefined)
+      return undefined;
     const { attack } = Schema.decodeUnknownSync(AttackTargetHoleSchema)(hole);
     return {
       value: targetId,
@@ -325,9 +334,88 @@ const attacksFrom =
               },
             ]
           : []),
+        ...reports(hole),
       ],
     };
   };
+
+const ReactionRequestsSchema = Schema.Struct({
+  damageTakenReactionRequests: Schema.NonEmptyArray(
+    Schema.Struct({
+      kind: Schema.String,
+      reactorId: Schema.String,
+      damageSourceId: Schema.String,
+      sourceProcedureRef: Schema.String,
+      rangeFeet: Schema.Number,
+      requiresVisibleSource: Schema.Boolean,
+    }),
+  ),
+});
+
+/** Reports every damage source the question asks about as near and seen. */
+function reportsAsAsked(hole: Json): readonly Json[] {
+  return Schema.decodeUnknownSync(ReactionRequestsSchema)(
+    hole,
+  ).damageTakenReactionRequests.map(
+    ({ requiresVisibleSource: _asked, ...fact }) => ({
+      ...fact,
+      reactorCanSeeSource: true,
+    }),
+  );
+}
+
+/** Chooses a spell's target within its range, and reports what `reports` says. */
+const castsAt =
+  (targetId: string, reports: (hole: Json) => readonly Json[]): Answer =>
+  (hole) => {
+    if (hole.kind !== "targetChoice" || hole.attack !== undefined)
+      return undefined;
+    const { casterId, sourceProcedureRef } = Schema.decodeUnknownSync(
+      Schema.Struct({
+        spellTargetSpatialFactRequest: Schema.Struct({
+          casterId: Schema.String,
+          sourceProcedureRef: Schema.String,
+        }),
+      }),
+    )(hole).spellTargetSpatialFactRequest;
+    return {
+      value: targetId,
+      spatialFacts: [
+        { kind: "spellTarget", casterId, targetId, sourceProcedureRef },
+        ...reports(hole),
+      ],
+    };
+  };
+
+/**
+ * The target fails the save. An area's Dexterity save has Advantage from the
+ * Barbarian's Danger Sense.
+ */
+const failsSave =
+  (targetId: string, area?: Json): Answer =>
+  (hole) =>
+    hole.kind === "savingThrowOutcome"
+      ? {
+          value: {
+            ...(area === undefined ? {} : { area }),
+            outcomes: [
+              {
+                targetId,
+                succeeded: false,
+                d20TestRoll:
+                  area === undefined
+                    ? { tag: "single", naturalD20: 2 }
+                    : {
+                        tag: "multiple",
+                        first: 2,
+                        second: 2,
+                        rollMode: "advantage",
+                      },
+              },
+            ],
+          },
+        }
+      : undefined;
 
 const hits: Answer = (hole) =>
   hole.kind === "attackRoll"
@@ -423,6 +511,18 @@ const keepsListedOrder: Answer = (hole) =>
       }
     : undefined;
 
+/** Rolls a spell's damage, whose question asks for no dice groups. */
+const rollsSpellDamage =
+  (...results: readonly number[]): Answer =>
+  (hole) =>
+    hole.kind === "rolledDice" ? { value: [{ results }] } : undefined;
+
+/** Sculpt Spells protects nobody from the Evoker's area. */
+const protectsNobody: Answer = (hole) =>
+  hole.kind === "spellTargetList"
+    ? { value: { targetIds: [] }, spatialFacts: [] }
+    : undefined;
+
 /** Takes no optional use the attack offers. */
 const declines: Answer = (hole) =>
   hole.kind === "unitFeatureDecision" || hole.kind === "triggeredUseDecision"
@@ -463,10 +563,71 @@ const noting =
     return undefined;
   };
 
+const casts =
+  (spell: string) =>
+  ({ label, summary }: typeof ActSchema.Type): boolean =>
+    `${label} ${summary}`.includes(spell);
+
 const offeredCommands = (played: Played): readonly unknown[] =>
   (played.operation.result.envelope.frontier.choices ?? []).map(
     ({ choice }) => choice?.subject?.command,
   );
+
+const CASTER = "caster";
+const WARLOCK = "warlock";
+
+const FIREBALL_AREA = {
+  kind: "pointOriginSphereSaveDamageArea",
+  originAnchor: { kind: "combatant", combatantId: BARBARIAN },
+  affectedTargetIds: [BARBARIAN],
+  objectIgnitionFacts: [],
+};
+
+/** A caster of Hellish Rebuke with an unspent slot, on an Ogre's turn. */
+const hellishRebukeBattle = () =>
+  spellBattle({
+    casterId: combatantId(WARLOCK),
+    preparedSpells: [spellRecord("hellish_rebuke")],
+    casterMaxHp: 30,
+    casterHp: 30,
+    statBlockTargets: [
+      {
+        combatantId: combatantId(OGRE),
+        statBlock: srdStatBlock(statBlockId("stat_block_ogre")),
+        initiative: 30,
+      },
+    ],
+  });
+
+/** A Berserker 10 beside a spellcaster 9, whose turn it is. */
+function berserkerAndCaster(
+  scenario: typeof bardLevelPathScenario | typeof wizardLevelPathScenario,
+) {
+  return battleSessionFromSheets({
+    battleIdText: "battle:retaliation-spells",
+    characters: [
+      characterSheet({
+        characterIdText: "character:caster",
+        combatantId: combatantId(CASTER),
+        build: createClassLevelPathBuild(scenario, unitLibrary, 9),
+        initiative: 20,
+        unitLibrary,
+      }),
+      characterSheet({
+        characterIdText: "character:barbarian",
+        combatantId: combatantId(BARBARIAN),
+        build: createClassLevelPathBuild(
+          barbarianLevelPathScenario,
+          unitLibrary,
+          10,
+        ),
+        initiative: 1,
+        unitLibrary,
+      }),
+    ],
+    monsters: [],
+  });
+}
 
 /** How the ogre attacks with its Greatclub, on its own turn or as a Reaction. */
 const greatclubSelection = () =>
@@ -628,6 +789,67 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
       );
       const roll = questions.find(({ kind }) => kind === "attackRoll");
       expect(roll).not.toHaveProperty("ongoingFeatureActivations");
+    });
+  });
+
+  it.each([
+    ["is offered", "near", reportsAsAsked, ["retaliationAttack"]],
+    ["is not offered", "nowhere near", () => [], []],
+  ] as const)(
+    "%s after Vicious Mockery from a caster the table reports %s",
+    async (_offer, _where, reports, commands) => {
+      const battle = berserkerAndCaster(bardLevelPathScenario);
+      await Table.play(surface, battle, async (table) => {
+        const mocked = await table.act(casts("Vicious Mockery"), [
+          castsAt(BARBARIAN, reports),
+          failsSave(BARBARIAN),
+          rollsSpellDamage(2, 2),
+        ]);
+        expect([...new Set(offeredCommands(mocked))]).toEqual(commands);
+      });
+    },
+  );
+
+  it("is offered after a Fireball when the table answers the area question", async () => {
+    const battle = berserkerAndCaster(wizardLevelPathScenario);
+    await Table.play(surface, battle, async (table) => {
+      const burns: Answer = (hole) => {
+        const answer = failsSave(BARBARIAN, FIREBALL_AREA)(hole);
+        return answer && { ...answer, spatialFacts: reportsAsAsked(hole) };
+      };
+      const offered = await table.act(casts("Fireball"), [
+        protectsNobody,
+        burns,
+        rollsSpellDamage(2, 2, 2, 2, 2, 2, 2, 2),
+      ]);
+      expect(offeredCommands(offered)).toContain("retaliationAttack");
+    });
+  });
+});
+
+// .references/srd-5.2.1/spells.md (Hellish Rebuke): a Reaction "which you take in
+// response to taking damage from a creature that you can see within 60 feet of
+// yourself". An attack's distance doesn't say whether the caster sees it.
+describe.each(SURFACES)("Hellish Rebuke on the %s surface", (surface) => {
+  const ogreHits = async (
+    table: Table,
+    reports: (hole: Json) => readonly Json[],
+  ) =>
+    table.act(
+      ({ summary }) => summary.includes("with Greatclub"),
+      [attacksFrom(WARLOCK, 5, reports), hits, rollsTwos, declines],
+    );
+
+  it("is offered after an attack whose question asked for sight of the attacker", async () => {
+    await Table.play(surface, hellishRebukeBattle(), async (table) => {
+      const offered = await ogreHits(table, reportsAsAsked);
+      expect(offeredCommands(offered)).toContain("castTriggeredReactionSpell");
+    });
+  });
+
+  it("is not offered when the table says nothing", async () => {
+    await Table.play(surface, hellishRebukeBattle(), async (table) => {
+      expect(offeredCommands(await ogreHits(table, () => []))).toEqual([]);
     });
   });
 });

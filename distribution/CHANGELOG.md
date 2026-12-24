@@ -9,10 +9,17 @@
   turn, because it comes with the first attack roll.
 - Fixed: a Berserker of level 10 or higher is offered Retaliation when an attack
   hits it from within 5 feet. The distance the attack's own question already asks
-  for is enough, also for an Opportunity Attack; before, the offer came only if
-  the client added a `damageSourceWithinReactionRange` fact that no question
-  mentions. Hellish Rebuke still needs that fact, because an attack's distance
-  doesn't say whether the caster sees the attacker.
+  for is enough, also for an Opportunity Attack and for the damage Fire Shield
+  deals back; before, the offer came only if the client added a
+  `damageSourceWithinReactionRange` fact that no question mentions.
+- Fixed: a question that brings damage now names the facts that a Reaction to the
+  damage still needs, in the new optional `damageTakenReactionRequests`: who could
+  react, to whom, within how many feet, and whether it has to see that creature.
+  That covers Retaliation against a spell and Hellish Rebuke against an attack or
+  a spell. The answer is one `damageSourceWithinReactionRange` fact per entry; without it
+  the Reaction isn't offered, as before. The questions of an attack's or a
+  damaging spell's targets and of a damaging spell's area have the field, only
+  while such a Reaction could be taken.
 - Breaking: a level gain that takes a Bard, Cleric, Druid or Sorcerer to class
   level 4 or 10 names the cantrip it learns in the new
   `preparedSpellcasting.gainedCantrips`, as creation does. A wrong count, a

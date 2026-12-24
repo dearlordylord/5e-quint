@@ -1,3 +1,4 @@
+import type { MovementFeet } from "@dnd/shared/types";
 import type { DamageTakenReactionTrigger } from "../damage-taken-reaction-trigger.ts";
 import type {
   BattleInterruptCheckpointInput,
@@ -16,8 +17,8 @@ export type DamageTakenReactionCandidate = {
  * Whether a damage-taken Reaction's trigger holds at a window: the reactor took
  * damage above 0 from another creature, and the table reports that creature
  * within the trigger's range (and seen, when the trigger needs sight). The
- * distance of the attack that dealt the damage is such a report, but it says
- * nothing about the reactor's sight.
+ * distance of the attack or spell that dealt the damage is such a report, but it
+ * says nothing about the reactor's sight.
  */
 export function damageTakenReactionTriggerMatches(
   candidate: DamageTakenReactionCandidate,
@@ -42,11 +43,14 @@ function damageSourceFactMeetsTrigger(
   candidate: DamageTakenReactionCandidate,
   damageSourceId: CombatantId,
 ): boolean {
-  if (fact.kind === "attackTargetDistance") {
+  const distance = reportedDistanceBetween(
+    fact,
+    candidate.reactorId,
+    damageSourceId,
+  );
+  if (distance !== null) {
     return (
-      fact.actorId === damageSourceId &&
-      fact.targetId === candidate.reactorId &&
-      fact.distanceFeet <= candidate.trigger.rangeFeet &&
+      distance <= candidate.trigger.rangeFeet &&
       !candidate.trigger.requiresVisibleSource
     );
   }
@@ -58,4 +62,23 @@ function damageSourceFactMeetsTrigger(
     fact.rangeFeet === candidate.trigger.rangeFeet &&
     (fact.reactorCanSeeSource || !candidate.trigger.requiresVisibleSource)
   );
+}
+
+/**
+ * The distance between two creatures that an attack's or a spell's target fact
+ * reports, whichever of the two attacked; null when it reports none.
+ */
+export function reportedDistanceBetween(
+  fact: BattleTargetSpatialFact,
+  one: CombatantId,
+  other: CombatantId,
+): MovementFeet | null {
+  if (fact.kind !== "attackTargetDistance" && fact.kind !== "spellTarget") {
+    return null;
+  }
+  const actorId = fact.kind === "spellTarget" ? fact.casterId : fact.actorId;
+  const isPair =
+    (actorId === one && fact.targetId === other) ||
+    (actorId === other && fact.targetId === one);
+  return isPair ? (fact.distanceFeet ?? null) : null;
 }

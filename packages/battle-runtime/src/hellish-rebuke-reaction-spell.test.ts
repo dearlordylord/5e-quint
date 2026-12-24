@@ -1332,14 +1332,14 @@ describe("Hellish Rebuke Reaction spell", () => {
       hellishRebukeReactorCanSeeSource: false,
     });
     expect(unseenWithinThirtyFeet).toMatchObject({ tag: "needsHoles" });
-    // The Unarmed Strike's own distance reports the source, but not that the
-    // caster sees it, which Hellish Rebuke needs.
     expect(
       resolveUnarmedStrikeAgainstCaster({
         state: battleWithHellishRebuke(spell),
         includeHellishRebukeTriggerFact: false,
       }),
     ).toMatchObject({ tag: "needsHoles" });
+    // The Unarmed Strike's own distance reports the source, but not that the
+    // caster sees it, which Hellish Rebuke needs.
     expect(
       resolveUnarmedStrikeAgainstCaster({
         state: battleWithHellishRebuke(base),

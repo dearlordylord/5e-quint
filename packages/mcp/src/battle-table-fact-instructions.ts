@@ -1,5 +1,5 @@
-// What a host is told about the facts of an attack's target and of a walk that
-// only the table knows. The regular surface gives them all in the description
+// What a host is told about the facts of an attack's or a spell's target and of a
+// walk that only the table knows. The regular surface gives them all in the description
 // of `fill`; the ChatGPT surface gives each one with the hole that asks for it.
 
 /** SRD 5.2.1 Elk, "Ram" (ASSUMPTIONS A110). */
@@ -17,3 +17,7 @@ export const PROJECTILE_DEFLECTION_INSTRUCTION =
 /** SRD 5.2.1 "Prone" and "Opportunity Attacks" (ASSUMPTIONS A160). */
 export const STOPPED_WALK_INSTRUCTION =
   "When a Reaction's hit knocks a walking mover Prone or makes its Speed 0, it stops where it was hit, and the walk spends no movement.";
+
+/** SRD 5.2.1 "Retaliation" and "Hellish Rebuke". */
+export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
+  "When hole.damageTakenReactionRequests is present, each entry names a creature that could take a Reaction to this damage, such as Retaliation or Hellish Rebuke. For each reactorId that this answer targets, or that is in its area, if damageSourceId is within rangeFeet of it, include one damageSourceWithinReactionRange fact {reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource}; an entry with requiresVisibleSource also needs reactorCanSeeSource to be true. Without the fact that Reaction isn't offered.";
