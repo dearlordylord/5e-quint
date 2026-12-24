@@ -29,6 +29,7 @@ import { berserkerAndOgre } from "./damage-reaction-battle.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
+  BARBARIAN,
   type Battle,
   CASTER,
   type Json,
@@ -539,6 +540,44 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
       await table.goesOn();
     });
   });
+
+  // .references/srd-5.2.1/rules-glossary.md, "Unarmed Strike": "The target must
+  // succeed on a Strength or Dexterity saving throw".
+  it.each([
+    ["Grapple", "grappleTargetWithinReach", "grapplerId"],
+    ["Shove", "shoveTargetWithinReach", "shoverId"],
+  ])(
+    "a %s can't be cancelled once its target's save is asked",
+    async (option, reach, strikerId) => {
+      const kind = `${option.toLowerCase()}Outcome`;
+      await Table.play(
+        surface,
+        berserkerAndOgre("barbarian"),
+        async (table) => {
+          const saving = await leavesOpen(
+            table,
+            casts(`Use Unarmed Strike (${option}).`),
+            [
+              says("targetChoice", OGRE, {
+                spatialFacts: [
+                  { kind: reach, [strikerId]: BARBARIAN, targetId: OGRE },
+                ],
+              }),
+            ],
+          );
+          expect(kindsOf(saving)).toEqual([kind]);
+          await refusesToCancel(table, FIRST_SELECTION, "revealedDefense");
+          await table.settle(saving, [
+            says(kind, {
+              succeeded: true,
+              d20TestRoll: { tag: "single", naturalD20: 15 },
+            }),
+          ]);
+          await table.goesOn();
+        },
+      );
+    },
+  );
 
   // .references/srd-5.2.1/spells.md, "Dispel Magic": "For each ongoing spell of
   // level 4 or higher on the target, make an ability check using your
