@@ -164,8 +164,21 @@ function directHitPointRestorationStablePhase(
     ? representationMismatchCount <=
         DIRECT_HIT_POINT_RESTORATION_MAX_TOLERATED_REPRESENTATION_MISMATCHES
     : !endsCondition &&
+        !directHitPointRestorationCanTargetObject(phase.attachment) &&
         mechanics.phases.length === 1 &&
         representationMismatchCount === 0;
+}
+
+/** Remove Curse has Cure Wounds's header too, but it can target an object. */
+function directHitPointRestorationCanTargetObject(
+  attachment: DirectHitPointRestorationActivationPhase["attachment"],
+): boolean {
+  if (attachment.kind !== "hole" || attachment.value.kind !== "target") {
+    return false;
+  }
+  const targetKinds: readonly string[] =
+    attachment.value.selection.targetKinds ?? [];
+  return targetKinds.includes("object");
 }
 
 function directHitPointRestorationHasCharacteristicRange(

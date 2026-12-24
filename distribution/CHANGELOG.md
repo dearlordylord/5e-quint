@@ -9,11 +9,12 @@
   SRD unit catalog. Still missing, with no record yet: Faithful Hound, Giant
   Insect, Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret
   Chest.
-- A character with Contact Other Plane, Dimension Door, Dominate Person, Geas,
-  Greater Restoration, Suggestion or Telepathic Bond prepared can enter battle.
-  None of these spells has a battle procedure, so none is offered there; until
-  now each was taken for an unsupported form of a spell that has one, and
-  stopped the battle from starting.
+- A character with Contact Other Plane, Daylight, Dimension Door, Dominate
+  Person, Geas, Greater Restoration, Remove Curse, Silence, Suggestion or
+  Telepathic Bond prepared can enter battle. None of these spells has a battle
+  procedure, so none is offered there; until now each was taken for an
+  unsupported form of a spell that has one, and stopped the battle from
+  starting.
 - Breaking: Wall of Fire runs in battle, through `persistentAreaSaveDamage`. Its
   cast takes the table's straight or ringed wall
   (`anchoredPointOriginWallArea`). A creature in the wall as it appears makes a

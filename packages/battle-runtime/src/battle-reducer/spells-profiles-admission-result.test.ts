@@ -87,8 +87,9 @@ describe("character spell procedure admission result", () => {
       support: { tag: "admitted" },
       invocationCount: 1,
     },
-    // The last six look like a spell that runs: Fireball, Dominate Beast, Cure
-    // Wounds or Longstrider. None of them is a malformed one.
+    // All but Identify look like a spell that runs: Fireball, Dominate Beast,
+    // Cure Wounds, Longstrider, Cloudkill or Flaming Sphere. None of them is a
+    // malformed one.
     ...(
       [
         ["identify", "wizard"],
@@ -98,6 +99,9 @@ describe("character spell procedure admission result", () => {
         ["suggestion", "wizard"],
         ["greater_restoration", "cleric"],
         ["telepathic_bond", "wizard"],
+        ["silence", "cleric"],
+        ["daylight", "cleric"],
+        ["remove_curse", "cleric"],
       ] as const
     ).map(([spellId, className]) => ({
       spellId,
