@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- A Fighter's Second Wind uses spent in a battle now stay spent afterwards.
+  Settling a battle, and `end_battle`, report them in `resourceExpenditures`, a
+  Fighter's sheet resources and `list_characters` show them, and the next battle
+  starts with the uses that are left. A Short Rest gives back one use and a Long
+  Rest all of them. Saved characters need no change: one saved before has all its
+  uses. Indomitable uses are still lost after a battle.
 - Breaking: a creature saves against Web at most once per turn. One that saved at
   the start of its turn is no longer offered a save for entering the webs later
   that turn, or the other way round. Sleet Storm already worked this way. A Web

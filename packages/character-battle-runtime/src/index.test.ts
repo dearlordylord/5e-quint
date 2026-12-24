@@ -1514,9 +1514,7 @@ describe("Character Sheet battle handoff", () => {
           ],
         }),
       );
-    const secondWindUsesRemaining = (
-      session: ReturnType<typeof enter>,
-    ): unknown => {
+    const secondWindUsesRemaining = (session: ReturnType<typeof enter>) => {
       const ownership = session.context.characters
         .get(actorId)
         ?.resourceOwnership.find(
