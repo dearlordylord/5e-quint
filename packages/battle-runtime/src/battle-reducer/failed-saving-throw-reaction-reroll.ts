@@ -195,12 +195,28 @@ export function failedSavingThrowReactionRerollIssue(input: {
     return input.recorded || input.options.length > 0
       ? null
       : FAILED_SAVING_THROW_REACTION_REROLL_UNAVAILABLE_MESSAGE;
-  const option = input.options.find(
+  return takenRerollIssue({ ...input, decision });
+}
+
+/** Why a reactor can't take the reroll so, unless its answer was accepted before. */
+function takenRerollIssue({
+  options,
+  recorded,
+  decision,
+}: {
+  readonly options: readonly BattleFailedSavingThrowReactionRerollOption[];
+  readonly recorded: boolean;
+  readonly decision: Extract<
+    BattleFailedSavingThrowReactionRerollDecision,
+    { readonly kind: "reroll" }
+  >;
+}): string | null {
+  const option = options.find(
     (candidate) => candidate.reactorId === decision.reactorId,
   );
   if (option === undefined)
     return FAILED_SAVING_THROW_REACTION_REROLL_UNAVAILABLE_MESSAGE;
-  if (input.recorded) return null;
+  if (recorded) return null;
   const statesRange = decision.reactorWithinRange === true;
   if (statesRange !== (option.reactorWithinRangeFact === "required"))
     return FAILED_SAVING_THROW_REACTION_REROLL_RANGE_MESSAGE;

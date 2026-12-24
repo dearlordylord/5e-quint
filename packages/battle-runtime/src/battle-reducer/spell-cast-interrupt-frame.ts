@@ -171,17 +171,32 @@ export function spellComponents(
   invocation: BattleExecutableSpellInvocation,
   metamagicApplications: readonly CharacterBattleMetamagicOptionFact[] = [],
 ): readonly SpellComponent[] {
-  const components = invocation.spellRuleFacts.components;
-  const suppressed = metamagicApplications.some(
+  const { verbal, somatic, hasMaterial } = invocation.spellRuleFacts.components;
+  const present = { verbal, somatic, material: hasMaterial };
+  const suppressed = suppressedComponents(invocation, metamagicApplications);
+  return COMPONENTS.filter(
+    ({ kind }) => present[kind] && !suppressed.has(kind),
+  ).map(({ letter }) => letter);
+}
+
+const COMPONENTS = [
+  { kind: "verbal", letter: "V" },
+  { kind: "somatic", letter: "S" },
+  { kind: "material", letter: "M" },
+] as const satisfies readonly {
+  readonly kind: SubtleSpellSuppressedComponentFact["kind"];
+  readonly letter: SpellComponent;
+}[];
+
+function suppressedComponents(
+  invocation: BattleExecutableSpellInvocation,
+  metamagicApplications: readonly CharacterBattleMetamagicOptionFact[],
+): ReadonlySet<SubtleSpellSuppressedComponentFact["kind"]> {
+  const isSubtle = metamagicApplications.some(
     ({ effectKind }) => effectKind === SUBTLE_METAMAGIC_EFFECT_KIND,
-  )
-    ? subtleSpellComponentProjectionFact(invocation)?.suppressedComponents
+  );
+  const subtle = isSubtle
+    ? subtleSpellComponentProjectionFact(invocation)
     : undefined;
-  const has = (kind: SubtleSpellSuppressedComponentFact["kind"]) =>
-    suppressed?.some((component) => component.kind === kind) !== true;
-  return [
-    ...(components.verbal && has("verbal") ? (["V"] as const) : []),
-    ...(components.somatic && has("somatic") ? (["S"] as const) : []),
-    ...(components.hasMaterial && has("material") ? (["M"] as const) : []),
-  ];
+  return new Set(subtle?.suppressedComponents?.map(({ kind }) => kind));
 }

@@ -177,14 +177,10 @@ export function characterSheetPassiveDefenseProjection(input: {
   const naturesWard = naturesWardForSheet(input);
   /* v8 ignore next -- @preserve -- Nature's Ward projection rejection is malformed retained build/state correlation. */
   if (Result.isFailure(naturesWard)) return Result.fail(naturesWard.failure);
-  const auraOfCourage = auraOfCourageForSheet(input);
-  /* v8 ignore next -- @preserve -- Aura of Courage projection rejection is malformed retained build/catalog correlation. */
-  if (Result.isFailure(auraOfCourage))
-    return Result.fail(auraOfCourage.failure);
-  const auraOfDevotion = auraOfDevotionConditionImmunities(input);
-  /* v8 ignore next -- @preserve -- Aura of Devotion projection rejection is malformed retained build/catalog correlation. */
-  if (Result.isFailure(auraOfDevotion))
-    return Result.fail(auraOfDevotion.failure);
+  const auras = paladinAuras(input);
+  /* v8 ignore next -- @preserve -- An aura's projection rejection is malformed retained build/catalog correlation. */
+  if (Result.isFailure(auras)) return Result.fail(auras.failure);
+  const { auraOfCourage } = auras.success;
   const selfRestoration = selfRestorationForSheet(input);
   /* v8 ignore start -- @preserve -- A retained feature lookup failure indicates a build/catalog correlation error, not a passive-defense outcome. */
   if (Result.isFailure(selfRestoration)) {
@@ -212,8 +208,7 @@ export function characterSheetPassiveDefenseProjection(input: {
   );
   const conditionImmunities = distinctValues([
     ...(naturesWard.success?.conditionImmunities ?? []),
-    ...(auraOfCourage.success?.conditionImmunities ?? []),
-    ...auraOfDevotion.success,
+    ...auras.success.conditionImmunities,
     ...wornItems.success.flatMap(wornItemConditionImmunities),
   ]);
 
@@ -221,9 +216,7 @@ export function characterSheetPassiveDefenseProjection(input: {
     damageResistances,
     damageImmunities,
     conditionImmunities,
-    ...(auraOfCourage.success === undefined
-      ? {}
-      : { auraOfCourage: auraOfCourage.success }),
+    ...(auraOfCourage === undefined ? {} : { auraOfCourage }),
     ...(selfRestoration.success === undefined
       ? {}
       : { selfRestoration: selfRestoration.success }),
@@ -501,6 +494,28 @@ function auraOfDevotionConditionImmunities(input: {
       AURA_OF_DEVOTION_UNIT_ID,
     ),
     (feature) => (feature === undefined ? [] : ["charmed"]),
+  );
+}
+
+/** The auras of a Paladin, and the conditions that they keep from them. */
+function paladinAuras(input: {
+  readonly sheet: Pick<CharacterSheet<SheetBuildHistory>, "build">;
+  readonly unitLibrary: UnitCatalog;
+}): Result.Result<
+  {
+    readonly auraOfCourage: CharacterSheetAuraOfCourage | undefined;
+    readonly conditionImmunities: CharacterSheetPassiveDefenseProjection["conditionImmunities"];
+  },
+  CharacterSheetIssue
+> {
+  return Result.flatMap(auraOfCourageForSheet(input), (auraOfCourage) =>
+    Result.map(auraOfDevotionConditionImmunities(input), (byDevotion) => ({
+      auraOfCourage,
+      conditionImmunities: [
+        ...(auraOfCourage?.conditionImmunities ?? []),
+        ...byDevotion,
+      ],
+    })),
   );
 }
 
