@@ -7,6 +7,7 @@ import type { BattleCompanionState } from "../companion-state.ts";
 import { battleCompanionEntries } from "../spawned-companion-state.ts";
 import {
   battleAttackExecutionScopeRefForProcedureRef,
+  combatantId,
   type CombatantId,
 } from "../identity.ts";
 import type {
@@ -16,6 +17,7 @@ import type {
   BattleRetiredExecutionScopeOwnership,
   BattleState,
   BattleStateInitIssue,
+  BattleTurnResources,
 } from "../battle-state-execution.ts";
 import {
   currentActorId,
@@ -153,7 +155,10 @@ export function removeCombatantsFromBattle(input: {
       ),
       currentTurnResources: currentRemoved
         ? resetBattleTurnResources(input.state.currentTurnResources)
-        : input.state.currentTurnResources,
+        : turnResourcesAfterRemoval(
+            input.state.currentTurnResources,
+            removeIds,
+          ),
       subjectResolutionPhase:
         input.state.subjectResolutionPhase.kind === "subjectContinuation"
           ? { kind: "subjectSelection" }
@@ -210,6 +215,21 @@ export function removeCombatantsFromBattle(input: {
           : input.state.legendaryActionWindow,
     }),
   );
+}
+
+/** An attack that a hit granted against a creature goes with that creature. */
+function turnResourcesAfterRemoval(
+  resources: BattleTurnResources,
+  removeIds: ReadonlySet<CombatantId>,
+): BattleTurnResources {
+  return {
+    ...resources,
+    actionResources: resources.actionResources.filter(
+      (resource) =>
+        resource.source !== "statBlockHitGrantedAttack" ||
+        !removeIds.has(combatantId(resource.targetId)),
+    ),
+  };
 }
 
 function combatantRemovalIssue(

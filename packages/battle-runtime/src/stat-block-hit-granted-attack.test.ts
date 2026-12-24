@@ -20,12 +20,14 @@ import {
   endTurn,
   fighterId,
   goblinId,
+  removeBattleCombatantsRight,
   requireHole,
   requireResolved,
   resolveBattleSubject,
   spellRecord,
   startBattleRight,
   statBlockProcedurePresentationsForStateForTest,
+  wizardId,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
@@ -104,6 +106,64 @@ const spellProcedureRef = (state: BattleState, procedure: string) => {
   if (binding === undefined) throw new Error(`Expected ${procedure}.`);
   return binding.procedureRef;
 };
+
+/** The battle after Claws that the table lets kill the creature they hit. */
+const afterKillingClaws = (state: BattleState) => {
+  const { subject, fills, result } = rolledAttack({
+    state,
+    attackName: "Claws",
+    facts: [moved(30)],
+    notation: "static",
+  });
+  return requireResolved(
+    resolveBattleSubject({
+      state,
+      subject,
+      fills: [
+        ...fills,
+        attackDamageDispositionFill(
+          requireHole(result, "attackDamageDisposition"),
+          { kind: "ordinaryDamage" },
+        ),
+      ],
+    }),
+  ).state;
+};
+
+/** The Allosaurus against a wizard's bat, which is at the fighter's place. */
+const againstFamiliar = (): BattleState => {
+  const state = startBattleRight({
+    battleId: battleId("battle-hit-granted-attack-familiar"),
+    combatants: [
+      monster("allosaurus", goblinId, 20),
+      characterSeed({ combatantId: wizardId, initiative: 10 }),
+      monster("bat", fighterId, 5),
+    ],
+  });
+  return {
+    ...state,
+    companions: new Map([
+      [
+        wizardId,
+        {
+          status: "present",
+          formAccess: "spawnedCompanion",
+          ownerId: wizardId,
+          identity: { tag: "battleOnly" },
+          protocol: { tag: "ordinaryFamiliarLikeOneAtATime" },
+          creatureTypeOverride: "fey",
+          combatantId: fighterId,
+          placement: { kind: "unoccupiedSpaceWithinSpellRange" },
+        },
+      ],
+    ]),
+  };
+};
+
+const grantedAttacks = (state: BattleState) =>
+  state.currentTurnResources.actionResources.filter(
+    ({ source }) => source === "statBlockHitGrantedAttack",
+  );
 
 const afterClaws = (
   state: BattleState,
@@ -251,28 +311,41 @@ describe("battle runtime: an attack a Stat Block hit grants", () => {
   });
 
   test("a creature the Claws killed can't be bitten", () => {
-    const start = allosaurus({ target: "commoner" });
-    const { subject, fills, result } = rolledAttack({
-      state: start,
-      attackName: "Claws",
-      facts: [moved(30)],
-      notation: "static",
-    });
-    const clawed = requireResolved(
-      resolveBattleSubject({
-        state: start,
-        subject,
-        fills: [
-          ...fills,
-          attackDamageDispositionFill(
-            requireHole(result, "attackDamageDisposition"),
-            { kind: "ordinaryDamage" },
-          ),
-        ],
-      }),
-    ).state;
+    const clawed = afterKillingClaws(allosaurus({ target: "commoner" }));
 
     expect(offeredAttacks(clawed)).toEqual({});
+    expect(snapshotRoundTrip(clawed)).toEqual(snapshotBattle(clawed));
+  });
+
+  test.each([
+    [
+      "is a familiar that disappears at 0 Hit Points",
+      () => afterKillingClaws(againstFamiliar()),
+    ],
+    [
+      "is taken off the roster by the table",
+      () =>
+        removeBattleCombatantsRight({
+          state: afterClaws(allosaurus()),
+          combatantIds: [fighterId],
+        }),
+    ],
+  ])("the Bite is gone when its target %s", (_case, targetLeaves) => {
+    const left = targetLeaves();
+
+    expect(left.combatants.has(fighterId)).toBe(false);
+    expect(grantedAttacks(left)).toEqual([]);
+    expect(snapshotRoundTrip(left)).toEqual(snapshotBattle(left));
+  });
+
+  test("the Bite stays when another creature leaves the battle", () => {
+    const left = removeBattleCombatantsRight({
+      state: afterClaws(allosaurus()),
+      combatantIds: [otherId],
+    });
+
+    expect(offeredAttacks(left)).toEqual({ Bite: [fighterId] });
+    expect(snapshotRoundTrip(left)).toEqual(snapshotBattle(left));
   });
 
   test("the Bite not made is gone after the turn", () => {
