@@ -7932,6 +7932,7 @@ export type BattleSpatialManifestationPersistentAreaSaveDamageSavingThrowOutcome
     readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
     readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
     readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+    readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
   } & BattleSavingThrowAfterRollHoleOptions;
 /**
  * The dice of the caster's curses on a creature the manifestation damages. Its
@@ -7984,6 +7985,7 @@ export type BattleCasterMoveRepositionPersistentAreaSaveDamageSavingThrowOutcome
     readonly targetRollModes: readonly BattleSavingThrowRollModeProjection[];
     readonly targetBonuses: readonly BattleSavingThrowBonusProjection[];
     readonly targetAutomaticFailures: readonly BattleSavingThrowAutomaticFailureProjection[];
+    readonly targetAutomaticSuccesses?: ReadonlyNonEmptyArray<CombatantId>;
   } & BattleSavingThrowAfterRollHoleOptions;
 export type BattleCasterMoveRepositionPersistentAreaSaveDamageRollHole =
   Extract<

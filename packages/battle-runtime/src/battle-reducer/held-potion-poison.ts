@@ -20,8 +20,9 @@ import { optionalProperty } from "../optional-property.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import {
   applyAvailableSpellDamageReduction,
-  damageAmountByTypeAfterTargetAdjustments,
   damageAmountByTypeEntriesToMap,
+  damageTakenByTarget,
+  type DamageTaken,
   spellDamageReductionRollForTarget,
 } from "./damage-helpers.ts";
 import {
@@ -125,7 +126,7 @@ function poisonDamage(input: PoisonInput): Resolved<PoisonDamaged> {
 
 type ReducedPoisonDamage = {
   readonly target: BattleCreatureState;
-  readonly damageAmount: number;
+  readonly damage: DamageTaken;
   readonly holeIds: readonly BattleHoleId[];
 };
 
@@ -158,11 +159,7 @@ function reducedPoisonDamage(
   return {
     tag: "ok",
     target: reduced.target,
-    damageAmount: damageAmountByTypeAfterTargetAdjustments(
-      used,
-      reduced.target,
-      reduced.damageByType,
-    ),
+    damage: damageTakenByTarget(used, reduced.target, reduced.damageByType),
     holeIds: [
       roll.holeId,
       ...(reductionRoll === undefined ? [] : [reductionRoll.holeId]),
@@ -185,7 +182,7 @@ function poisonGiver({
 
 function appliedPoisonDamage(
   input: PoisonInput,
-  { target, damageAmount, holeIds }: ReducedPoisonDamage,
+  { target, damage, holeIds }: ReducedPoisonDamage,
   roll: RolledDiceFill,
 ): Resolved<PoisonDamaged> {
   const { opening, used, subject, fills } = input;
@@ -194,7 +191,7 @@ function appliedPoisonDamage(
     subject,
     fills,
     target,
-    damageAmount,
+    damageAmount: damage.damageAmount,
     damageRollHoleId: roll.holeId,
     ...optionalProperty("damageSourceId", poisonGiver(input)),
   });
@@ -203,7 +200,7 @@ function appliedPoisonDamage(
     application: {
       state: used,
       target,
-      damageAmount,
+      ...damage,
       deathFailuresAtZeroHp: 1,
       ...optionalProperty("damageSourceId", poisonGiver(input)),
       ...lifecycle.answers,

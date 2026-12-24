@@ -1870,7 +1870,7 @@ function resolvePersistentAreaConcentrationStage(input: {
   readonly procedure: ParsedPersistentAreaSaveDamageProcedure;
   readonly context: PersistentAreaResolutionContext;
   readonly procedureName: PersistentAreaProcedureName;
-  readonly adjustedDamage: number;
+  readonly adjustedDamage: DamageTaken;
 }): PersistentAreaStage<PersistentAreaConcentrationAnswer> {
   const { resolution, target } = input.procedure;
   const hole = persistentAreaConcentrationSavingThrowHole(
@@ -1918,7 +1918,7 @@ function resolvePersistentAreaDamageRepeatSaveStage(input: {
   readonly context: PersistentAreaResolutionContext;
   /** The hole that identifies this damage: its roll's, or its save's. */
   readonly damageOccurrenceHoleId: BattleHoleId;
-  readonly adjustedDamage: number;
+  readonly adjustedDamage: DamageTaken;
 }): PersistentAreaStage<
   Extract<
     ReturnType<typeof resolveSaveGatedConditionDamageRepeatSave>,
@@ -1970,7 +1970,7 @@ function resolvePersistentAreaDamageRepeatSaveStage(input: {
 function resolvePersistentAreaDispositionStage(input: {
   readonly procedure: ParsedPersistentAreaSaveDamageProcedure;
   readonly context: PersistentAreaResolutionContext;
-  readonly adjustedDamage: number;
+  readonly adjustedDamage: DamageTaken;
 }): PersistentAreaStage<{
   readonly hole: ReturnType<typeof zeroHitPointReplacementDispositionHole>;
   readonly fills: readonly PersistentAreaDispositionFill[];

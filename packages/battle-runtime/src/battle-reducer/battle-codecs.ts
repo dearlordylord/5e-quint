@@ -2735,6 +2735,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
     ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
+    ),
   }),
   Schema.Struct({
     ...BattleHoleBaseSchema,
@@ -2758,6 +2761,9 @@ const GenericSavingThrowHoleBaseMembers = [
     targetBonuses: Schema.Array(BattleSavingThrowBonusProjectionSchema),
     targetAutomaticFailures: Schema.Array(
       BattleSavingThrowAutomaticFailureProjectionSchema,
+    ),
+    targetAutomaticSuccesses: Schema.optionalKey(
+      Schema.NonEmptyArray(CombatantId),
     ),
   }),
   Schema.Struct({
