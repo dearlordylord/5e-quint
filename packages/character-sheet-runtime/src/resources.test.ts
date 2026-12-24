@@ -30,6 +30,7 @@ import {
   MONK_UNCANNY_METABOLISM_UNIT_ID,
   SORCERER_FONT_OF_MAGIC_UNIT_ID,
   SRD_SORCERY_POINTS_POOL_ID,
+  UNSPENT_ORC_RESOURCES,
   armorClassBuild,
   characterBuildResources,
   characterSheetCurrentHp,
@@ -293,16 +294,12 @@ describe("Character Sheet runtime / resources", () => {
         expended: resourceCount(2),
       },
     ]);
-    expect(characterSheetResources(twice, unitLibrary)).toMatchObject({
-      _tag: "Success",
-      success: [
-        expect.objectContaining({
-          ...resource,
-          count: 2,
-          expended: 2,
-        }),
-      ],
-    });
+    expect(
+      requireSuccess(characterSheetResources(twice, unitLibrary)),
+    ).toMatchObject([
+      { ...resource, count: 2, expended: 2 },
+      ...UNSPENT_ORC_RESOURCES,
+    ]);
   });
 
   const overCapacityResourceCases = [
@@ -540,6 +537,7 @@ describe("Character Sheet runtime / resources", () => {
         count: 2,
         expended: 1,
       },
+      ...UNSPENT_ORC_RESOURCES,
     ]);
 
     const rested = requireSuccess(
@@ -556,6 +554,7 @@ describe("Character Sheet runtime / resources", () => {
         count: 2,
         expended: 0,
       },
+      ...UNSPENT_ORC_RESOURCES,
     ]);
   });
 

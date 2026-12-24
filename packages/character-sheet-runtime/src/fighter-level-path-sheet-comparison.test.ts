@@ -7,10 +7,17 @@ import { unitLibrary } from "./test-support.test-support.ts";
 test("Fighter 9 and 10 sheets agree on proficiency bonus and resource maximums whether created directly or advanced from 8", () => {
   expectClassLevelSheetsAgree(fighterLevelPathScenario, unitLibrary, {
     resourceMaximums: {
-      // SRD 5.2 Fighter table. Indomitable uses are not sheet resources yet
-      // (#1109).
-      9: { fighter_action_surge: 1, fighter_second_wind: 3 },
-      10: { fighter_action_surge: 1, fighter_second_wind: 4 },
+      // SRD 5.2 Fighter table.
+      9: {
+        fighter_action_surge: 1,
+        fighter_indomitable: 1,
+        fighter_second_wind: 3,
+      },
+      10: {
+        fighter_action_surge: 1,
+        fighter_indomitable: 1,
+        fighter_second_wind: 4,
+      },
     },
   });
 });

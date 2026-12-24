@@ -37,7 +37,7 @@
       "summary": "Monk's Focus is read from CharacterBuild resources and the installed Surface feature record, then projected as Character Sheet Focus Point use-count state. The runtime derives capacity from Monk class level, stores only expended Focus Point uses, restores all expended uses on Short or Long Rest, and derives the Focus save DC from the authored Wisdom source, current ability scores, and Proficiency Bonus without storing duplicate DC state.",
       "runtimeProjection": [
         "packages/character-sheet-runtime/src/resources.ts:characterSheetResources",
-        "packages/character-sheet-runtime/src/resources.ts:classFeatureUseCountResourcesForBuild",
+        "packages/character-sheet-runtime/src/resources.ts:useCountResourcesForBuild",
         "packages/character-sheet-runtime/src/resources.ts:recoverShortRestUseCountResources",
         "packages/character-sheet-runtime/src/rests.ts:completeShortRest",
         "packages/character-sheet-runtime/src/rests.ts:completeLongRest",
@@ -131,7 +131,7 @@
       "runtimeProjection": [
         "packages/character-sheet-runtime/src/resources.ts:characterSheetResources",
         "packages/character-sheet-runtime/src/druid-features.ts:characterSheetDruidWildShapeKnownForms",
-        "packages/character-sheet-runtime/src/resources.ts:classFeatureUseCountResourcesForBuild",
+        "packages/character-sheet-runtime/src/resources.ts:useCountResourcesForBuild",
         "packages/character-sheet-runtime/src/druid-features.ts:druidWildShapeKnownFormsFromInput",
         "packages/character-sheet-runtime/src/resources.ts:recoverShortRestUseCountResources",
         "packages/character-sheet-runtime/src/rests.ts:completeShortRest",
