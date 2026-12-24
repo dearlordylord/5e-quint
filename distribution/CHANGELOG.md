@@ -36,8 +36,10 @@
   hinders was accepted, and then no saving throw report was, so the cast could
   be neither finished nor cancelled. The answer is now refused as it is given,
   with what is allowed, and a creature in an Antimagic Field is no longer among
-  the `choices`. A chosen creature that the save outcome doesn't name changes
-  nothing, where it refused the outcome before (ASSUMPTIONS A164).
+  the `choices`. A chosen creature that the save outcome doesn't name no longer
+  refuses the outcome. The choice then changes nothing, except that Heightened
+  Spell's creature still has Disadvantage on its later saves against that Grease
+  or Gust of Wind (ASSUMPTIONS A164).
 - Fixed: Spirit Guardians accepted an area of another kind, or a damage type it
   doesn't offer, and then refused every answer to its other question. Each is
   now refused as it is given, and the question stays open.
