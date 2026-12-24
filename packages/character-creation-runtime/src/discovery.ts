@@ -87,7 +87,11 @@ import {
   ELDRITCH_INVOCATIONS_CHOICE_KEY,
   SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
 } from "./phase1-manifest.ts";
-import { levelOneEldritchInvocationChoiceOptions } from "./eldritch-invocations.ts";
+import {
+  chosenWarlockCantripIds,
+  eldritchInvocationChoiceFollowsCantrips,
+  eldritchInvocationCreationChoiceOptions,
+} from "./eldritch-invocations.ts";
 import {
   characterCreationLanguageTableOptions,
   languageFromCreationChoiceOptionId,
@@ -2170,6 +2174,10 @@ export function discoverClassFeatureGrantHoles(
         selection.source.choiceKey === CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
     ),
     knownLanguages: draftKnownLanguages(draft, featureUnitId, unitLibrary),
+    chosenWarlockCantripIds: chosenWarlockCantripIds({
+      choices: draft.selections.choices,
+      unitLibrary,
+    }),
   }).flatMap((hole) =>
     unselectedUnitChoiceHole(draft, hole, input.supportProfile),
   );
@@ -2225,6 +2233,7 @@ function classFeatureGrantBaseChoiceHoles(
   const optionChoices = classFeatureOptionChoiceHoles(
     featureUnitId,
     feature.mechanics,
+    unitLibrary,
     input,
   );
   if (optionChoices !== undefined) return optionChoices;
@@ -2256,6 +2265,8 @@ type ClassFeatureGrantChoiceInput = {
   readonly ownedSkillProficiencies?: readonly Skill[];
   readonly ownedToolProficiencies?: readonly ToolProficiencyId[];
   readonly knownLanguages?: readonly Language[];
+  /** Undefined while the Warlock's cantrips are still to be chosen. */
+  readonly chosenWarlockCantripIds?: readonly UnitRecord["id"][] | undefined;
 };
 
 function classFeatureSpellChoiceHoles(
@@ -2287,12 +2298,18 @@ function classFeatureSpellChoiceHoles(
 function classFeatureOptionChoiceHoles(
   featureUnitId: UnitRecord["id"],
   mechanics: CharacterCreationClassFeatureFacts["mechanics"],
+  unitLibrary: UnitCatalog,
   input: ClassFeatureGrantChoiceInput,
 ): readonly ChoiceCreationHole[] | undefined {
   if (mechanics.family === "class_feature_acquisition_choice")
     return classFeatureAcquisitionChoiceHoles(featureUnitId, mechanics);
   if (mechanics.family === "feature_choice")
-    return eldritchInvocationChoiceHoles(featureUnitId, mechanics, input);
+    return eldritchInvocationChoiceHoles(
+      featureUnitId,
+      mechanics,
+      unitLibrary,
+      input,
+    );
   if (mechanics.family === "metamagic_options")
     return sorcererMetamagicChoiceHoles(featureUnitId, mechanics, input);
   if (
@@ -2645,36 +2662,38 @@ function sorcererMetamagicChoiceHoles(
 function eldritchInvocationChoiceHoles(
   featureUnitId: UnitRecord["id"],
   mechanics: FeatureChoiceMechanics,
-  input: { readonly classLevel?: number },
+  unitLibrary: UnitCatalog,
+  input: Pick<
+    ClassFeatureGrantChoiceInput,
+    "classLevel" | "chosenWarlockCantripIds"
+  >,
 ): readonly ChoiceCreationHole[] {
-  /* v8 ignore start -- @preserve -- Admitted invocation mechanics use the canonical invocation key and a count supported by the installed roster. */
+  /* v8 ignore start -- @preserve -- Admitted invocation mechanics use the canonical invocation key. */
   if (mechanics.choiceKey !== ELDRITCH_INVOCATIONS_CHOICE_KEY) {
     return [];
   }
-
-  const cardinality = exactChoiceCardinality(
-    classLevelChoiceCountAtLevel(mechanics.choiceCount, input.classLevel ?? 1),
-  );
-  if (cardinality === undefined) {
-    return [];
-  }
-
-  const options = levelOneEldritchInvocationChoiceOptions();
-  if (choiceCardinalityMax(cardinality) > options.length) {
-    return [];
-  }
   /* v8 ignore stop -- @preserve */
 
+  const warlockLevel = input.classLevel ?? 1;
+  if (
+    input.chosenWarlockCantripIds === undefined &&
+    eldritchInvocationChoiceFollowsCantrips(warlockLevel)
+  )
+    return [];
   const hole = requireChoiceCreationHole(
     choiceHole({
       source: unitSource(featureUnitId, ELDRITCH_INVOCATIONS_CHOICE_KEY),
-      cardinality,
-      options,
+      cardinality: exactChoiceCardinality(
+        classLevelChoiceCountAtLevel(mechanics.choiceCount, warlockLevel),
+      ),
+      options: eldritchInvocationCreationChoiceOptions({
+        unitLibrary,
+        warlockLevel,
+        knownWarlockCantripIds: input.chosenWarlockCantripIds ?? [],
+      }),
     }),
   );
-  /* v8 ignore start -- @preserve -- The admitted invocation mechanics produce a well-formed choice hole. */
   return hole === undefined ? [] : [hole];
-  /* v8 ignore stop -- @preserve */
 }
 
 export function passiveGrantChoiceHoles(

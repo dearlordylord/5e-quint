@@ -6,6 +6,7 @@ import {
   nonEmptyArrayProperty,
   optionalProperty,
 } from "../optional-property.ts";
+import { mapReadonlyNonEmptyArray } from "../readonly-non-empty-array.ts";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import {
   battleSubjectForReplay,
@@ -29,6 +30,7 @@ import { breakBattleConcentration } from "./damage-apply.ts";
 import { currentInterruptCheckpoint } from "./interrupt-execution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type {
+  BattleOrdinaryHole,
   BattleResolutionInput,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
@@ -38,8 +40,12 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { INITIAL_TURN_RESOURCES } from "./battle-runtime-protocol.ts";
-import { characterSpellProcedure } from "../character-execution-queries.ts";
-import { isReadiedSpellInvocation } from "./spells-discovery.ts";
+import { heldReadiedSpellInvocation } from "./readied-initial-holes.ts";
+import {
+  announcingReleaseEnd,
+  readiedSpellTargetQuestions,
+  releaseTargetIsOutOfReach,
+} from "./readied-spell-out-of-reach.ts";
 
 import {
   readiedReleaseFills,
@@ -191,22 +197,29 @@ export function resolveReleaseReadiedSpellCommand(
       "No matching readied spell is currently being held.",
     );
   }
-  const caster = input.state.combatants.get(casterId);
-  const invocation =
-    caster?.origin.kind === "character"
-      ? characterSpellProcedure(
-          caster.origin.execution,
-          readied.procedureRef,
-          caster,
-        )
-      : undefined;
-  if (invocation === undefined || !isReadiedSpellInvocation(invocation)) {
+  const invocation = heldReadiedSpellInvocation(input.state, casterId, readied);
+  if (invocation === undefined) {
     return invalidResult(
       input.state,
       "staleSubject",
       "The readied spell procedure is no longer available.",
     );
   }
+
+  const targetQuestions = readiedSpellTargetQuestions(
+    input.state,
+    casterId,
+    invocation,
+  );
+  if (releaseTargetIsOutOfReach(targetQuestions, input.fills.at(-1)))
+    return {
+      ...invalidResult(
+        input.state,
+        "invalidFill",
+        "The readied spell's target is out of its range or behind Total Cover.",
+      ),
+      reactionCannotReachTarget: true,
+    };
 
   const releaseSubject: Extract<
     BattleSubject,
@@ -233,7 +246,11 @@ export function resolveReleaseReadiedSpellCommand(
     },
     { kind: "readiedSpell", invocation },
   );
-  const releasedHoles = replayReadiedSpellHoles(released, input.subject);
+  const releasedHoles = replayReadiedSpellHoles(
+    released,
+    input.subject,
+    (hole) => announcingReleaseEnd(hole, targetQuestions),
+  );
   if (releasedHoles !== undefined) {
     return releasedHoles;
   }
@@ -258,6 +275,7 @@ export function resolveReleaseReadiedSpellCommand(
 function replayReadiedSpellHoles(
   result: BattleResolutionResult,
   subject: BattleSubject,
+  askedHole: (hole: BattleOrdinaryHole) => BattleOrdinaryHole,
 ): BattleResolutionResult | undefined {
   if (result.tag !== "needsHoles") return undefined;
   return {
@@ -266,6 +284,7 @@ function replayReadiedSpellHoles(
       result.frontier.kind === "holes"
         ? {
             ...result.frontier,
+            holes: mapReadonlyNonEmptyArray(result.frontier.holes, askedHole),
             replaySubject: battleSubjectForReplay(subject),
           }
         : result.frontier,

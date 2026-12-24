@@ -39,6 +39,7 @@ import {
   BACKGROUND_EQUIPMENT_CHOICE_KEY,
   CLASS_EQUIPMENT_CHOICE_KEY,
   CLASS_FEATURE_PROFICIENCY_CHOICE_KEY,
+  ELDRITCH_INVOCATIONS_CHOICE_KEY,
   EQUIPMENT_PURCHASE_CHOICE_KEY,
   PHASE1_ALIGNMENT_OPTION_ID,
   PHASE1_BACKGROUND_SOLDIER_UNIT_ID,
@@ -51,6 +52,10 @@ import {
   type CharacterCreationSupportProfile,
 } from "./support-gates.ts";
 import { soldierBackgroundFixtureOptionIds } from "./background-fixture.test-support.ts";
+import {
+  CREATION_ELDRITCH_INVOCATION_OPTIONS,
+  type EldritchInvocationOption,
+} from "./eldritch-invocations.ts";
 
 /**
  * Canonical supported-progression fill helpers (issue #528, Step 2): one
@@ -62,6 +67,30 @@ import { soldierBackgroundFixtureOptionIds } from "./background-fixture.test-sup
  * invalid test fixtures; production APIs keep their `Result`/tagged-union
  * boundaries.
  */
+
+const needsOnlyWarlockLevel = (option: EldritchInvocationOption) =>
+  option.prerequisites.every(
+    (prerequisite) => prerequisite.kind === "minimumWarlockLevel",
+  );
+const LEVEL_ONLY_ELDRITCH_INVOCATION_OPTION_IDS = [
+  ...CREATION_ELDRITCH_INVOCATION_OPTIONS.filter(
+    (option) => option.prerequisites.length === 0,
+  ),
+  ...CREATION_ELDRITCH_INVOCATION_OPTIONS.filter(
+    (option) =>
+      option.prerequisites.length > 0 && needsOnlyWarlockLevel(option),
+  ),
+].map((option) => option.optionId);
+
+function defaultUnitChoiceOptionIds(
+  choiceKey: UnitChoiceKey,
+): readonly CreationChoiceOptionId[] | undefined {
+  if (choiceKey === EQUIPMENT_PURCHASE_CHOICE_KEY)
+    return [creationChoiceOptionId("weapon_dagger")];
+  return choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY
+    ? LEVEL_ONLY_ELDRITCH_INVOCATION_OPTION_IDS
+    : undefined;
+}
 
 export type PreferredSupportedFillOptionIdsBySource = Readonly<
   Partial<Record<UnitChoiceSourceKey, readonly CreationChoiceOptionId[]>>
@@ -415,9 +444,7 @@ export function supportedFillForHole(input: {
       return (
         preferred ??
         (input.fixtureOptionIds ?? soldierBackgroundFixtureOptionIds)(source) ??
-        (source.choiceKey === EQUIPMENT_PURCHASE_CHOICE_KEY
-          ? [creationChoiceOptionId("weapon_dagger")]
-          : undefined)
+        defaultUnitChoiceOptionIds(source.choiceKey)
       );
     }),
     // Loadout holes carry granted equipment rather than chooser preferences, so

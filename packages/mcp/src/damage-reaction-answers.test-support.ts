@@ -77,24 +77,50 @@ export function reportsAsAsked(hole: Json): readonly Json[] {
   );
 }
 
-/** Chooses a spell's target within its range, and reports what `reports` says. */
+const SpellTargetHoleSchema = Schema.Struct({
+  spellTargetSpatialFactRequest: Schema.Struct({
+    casterId: Schema.String,
+    sourceProcedureRef: Schema.String,
+    requiresEnemyProximityQualification: Schema.optionalKey(Schema.Boolean),
+  }),
+});
+
+/**
+ * Chooses a spell's target within its range, or where `place` puts it, and
+ * reports what `reports` says.
+ */
 export const castsAt =
-  (targetId: string, reports: (hole: Json) => readonly Json[]): Answer =>
+  (
+    targetId: string,
+    reports: (hole: Json) => readonly Json[] = () => [],
+    place: { readonly distanceFeet?: number; readonly cover?: string } = {},
+  ): Answer =>
   (hole) => {
     if (hole.kind !== "targetChoice" || hole.attack !== undefined)
       return undefined;
-    const { casterId, sourceProcedureRef } = Schema.decodeUnknownSync(
-      Schema.Struct({
-        spellTargetSpatialFactRequest: Schema.Struct({
-          casterId: Schema.String,
-          sourceProcedureRef: Schema.String,
-        }),
-      }),
+    const { casterId, sourceProcedureRef, ...asked } = Schema.decodeUnknownSync(
+      SpellTargetHoleSchema,
     )(hole).spellTargetSpatialFactRequest;
     return {
       value: targetId,
       spatialFacts: [
-        { kind: "spellTarget", casterId, targetId, sourceProcedureRef },
+        {
+          kind: "spellTarget",
+          casterId,
+          targetId,
+          sourceProcedureRef,
+          ...place,
+        },
+        ...(asked.requiresEnemyProximityQualification === true
+          ? [
+              {
+                kind: "rangedAttackEnemyProximity",
+                attackerId: casterId,
+                procedureRef: sourceProcedureRef,
+                enemies: [],
+              },
+            ]
+          : []),
         ...reports(hole),
       ],
     };
@@ -231,7 +257,9 @@ export const keepsListedOrder: Answer = (hole) =>
 export const rollsSpellDamage =
   (...results: readonly number[]): Answer =>
   (hole) =>
-    hole.kind === "rolledDice" ? { value: [{ results }] } : undefined;
+    hole.kind === "rolledDice" && hole.damageDice === undefined
+      ? { value: [{ results }] }
+      : undefined;
 
 /** Sculpt Spells protects nobody from the Evoker's area. */
 export const protectsNobody: Answer = (hole) =>
@@ -243,6 +271,16 @@ export const protectsNobody: Answer = (hole) =>
 export const declines: Answer = (hole) =>
   hole.kind === "unitFeatureDecision" || hole.kind === "triggeredUseDecision"
     ? { value: "decline" }
+    : undefined;
+
+export const keepsConcentration: Answer = (hole) =>
+  hole.kind === "concentrationSavingThrow"
+    ? {
+        value: {
+          succeeded: true,
+          d20TestRoll: { tag: "single", naturalD20: 15 },
+        },
+      }
     : undefined;
 
 /** The questions of these answers' game, for what an attack offered. */
