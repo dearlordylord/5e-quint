@@ -1,3 +1,4 @@
+import { damageAmount } from "@dnd/shared/types";
 import { rolledDiceTotal } from "@dnd/shared-algebras/runtime-dice-algebra";
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-drop-held-and-dash-away
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.DROP_HELD_AND_DASH_AWAY
@@ -265,6 +266,7 @@ import {
 } from "./persistent-area-save-damage.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./persistent-area-save-damage-binding.ts";
 import type { ActionJournalRun } from "./action-journal.ts";
+import { reactionsToDamage } from "./interrupt-execution.ts";
 import {
   projectReplayChildResult,
   replayParentContinuationFor,
@@ -4624,9 +4626,24 @@ function resolveOrderedSpellTurnStartDamageOccurrence(input: {
     offeredEffect: input.handle.effect,
     fills: input.input.fills,
   });
-  return step.tag === "result"
-    ? step
-    : ordinaryStartTurnOccurrenceAdvance(step.state, step.acceptedFills);
+  if (step.tag === "result") return step;
+  const { run, sourceTurn } = input.input;
+  const damageSourceId = spellTurnStartDamageSourceId(input.handle.effect);
+  const hpOf = (state: BattleState) =>
+    Number(state.combatants.get(sourceTurn.actorId)?.hp ?? 0);
+  const dealt = hpOf(input.state) - hpOf(step.state);
+  run.moveTo(step.state);
+  const stopped =
+    damageSourceId === undefined || dealt <= 0
+      ? null
+      : reactionsToDamage(run, {
+          damageSourceId,
+          damagedId: sourceTurn.actorId,
+          damageAmount: damageAmount(dealt),
+        });
+  return stopped === null
+    ? ordinaryStartTurnOccurrenceAdvance(run.battle, step.acceptedFills)
+    : { tag: "result", result: stopped };
 }
 
 type OrderedTranslatingPersistentAreaMovementFillStage =

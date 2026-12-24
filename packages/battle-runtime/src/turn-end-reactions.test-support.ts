@@ -57,6 +57,8 @@ export type Scene = {
   readonly concentrates?: boolean;
   /** The creature holds no ray at all, so no window can open. */
   readonly noRay?: true;
+  /** What the ray waits for, a failed save when nothing is said. */
+  readonly waitsFor?: "afterDamage";
 };
 
 const resolved = (result: ReturnType<typeof endTurn>): BattleState => {
@@ -65,7 +67,10 @@ const resolved = (result: ReturnType<typeof endTurn>): BattleState => {
 };
 
 /** Round 2, the creature's turn: a sphere beside it and a cloud about to move. */
-export function boundarySession(noRay = false): BattleRuntimeSession {
+export function boundarySession(
+  noRay = false,
+  trigger: Parameters<typeof readyTargetRayOfFrost>[1] = "saveFailed",
+): BattleRuntimeSession {
   const session = spellBattleWithTargetRayOfFrost({
     preparedSpells: [spellRecord(flamingSphereUnitId)],
     spellSlots: [{ spellLevel: 2, count: 1 }],
@@ -126,7 +131,7 @@ export function boundarySession(noRay = false): BattleRuntimeSession {
   const targetAgain = resolved(
     endTurn({ state: casterAgain, actorId: spellCasterId }),
   );
-  return noRay ? at(targetAgain) : readyTargetRayOfFrost(at(targetAgain));
+  return noRay ? at(targetAgain) : readyTargetRayOfFrost(at(targetAgain), trigger);
 }
 
 export function answerTurnEnd(

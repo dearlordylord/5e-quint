@@ -3,6 +3,7 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.MOVING_EMANATION_SAVE_DAMAGE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PERCEPTION.OBSERVER_SIGHT
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL_EFFECTS.SAME_SPELL_AREA_OVERLAP
+import { damageAmount } from "@dnd/shared/types";
 import type { DamageTaken } from "./damage-helpers.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { optionalProperty } from "../optional-property.ts";
@@ -114,7 +115,10 @@ import {
   rolledDiceFillForHole,
   savingThrowOutcomeFillForHole,
 } from "./fill-hole-protocol.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import {
+  maybeOpenInterruptWindow,
+  reactionsToDamage,
+} from "./interrupt-execution.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import {
   type BattleTurnBoundaryStartTurnOccurrence,
@@ -305,6 +309,7 @@ type PersistentAreaSaveDamageStep =
       readonly tag: "resolved";
       readonly state: BattleState;
       readonly holeIds: PersistentAreaResolvedHoleIds;
+      readonly damage?: Parameters<typeof reactionsToDamage>[1];
     }
   | {
       readonly tag: "result";
@@ -768,6 +773,9 @@ export function resolveTranslatingPersistentAreaMovementSaveDamageSequence(input
     if (step.tag === "result") return step;
     run.moveTo(step.state);
     addPersistentAreaResolvedHoleIds(holeIds, step.holeIds);
+    const stopped =
+      step.damage === undefined ? null : reactionsToDamage(run, step.damage);
+    if (stopped !== null) return persistentAreaStepResult(stopped);
   }
   return { tag: "resolved", ...holeIds };
 }
@@ -1387,6 +1395,11 @@ function resolvePersistentAreaDamage(
       stateAfterPersistentAreaSaveDamage(damageStage.value, afterDamage),
     ),
     holeIds,
+    damage: {
+      damageSourceId: effect.sourceCombatantId,
+      damagedId: resolution.subject.actorId,
+      damageAmount: damageAmount(damageStage.value.adjustedDamage.damageAmount),
+    },
   };
 }
 

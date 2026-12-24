@@ -447,6 +447,26 @@ function passSaveFailedAtDamageWindow(
   );
 }
 
+/** Damage a run has just dealt: what stops the run at its Reactions, or null. */
+export function reactionsToDamage(
+  run: ActionJournalRun,
+  damage: Omit<BattleAfterDamageEvent, "reactionSpellTargetFacts">,
+): BattleResolutionResult | null {
+  if (Number(damage.damageAmount) === 0) return null;
+  return run.reactionsTo((battle, continuation) =>
+    maybeOpenInterruptWindow(
+      battle,
+      {
+        trigger: "afterDamage",
+        ...damage,
+        reactionSpellTargetFacts: [],
+        continuation,
+      },
+      undefined,
+    ),
+  );
+}
+
 function passAfterDamageWindow(
   state: BattleState,
   event: BattleAfterDamageEvent,

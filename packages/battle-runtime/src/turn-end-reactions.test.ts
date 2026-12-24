@@ -26,7 +26,7 @@ import {
 import { flamingSphereEndTurnAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 
 function playTurnEnd(scene: Scene): Played {
-  const session = boundarySession(scene.noRay);
+  const session = boundarySession(scene.noRay, scene.waitsFor);
   const asked: string[] = [];
   let window = 0;
   const { outcome, windows, state } = castThroughReactions({
@@ -119,6 +119,28 @@ describe("the end of a turn and the start of the next, with Reactions", () => {
     });
     expect(play.offered).toEqual([spellTargetId, spellTargetId]);
     expect(lost(play, spellTargetId)).toBe(SPHERE_DAMAGE);
+    expect(lost(play, cloudCasterId)).toBe(RAY_DAMAGE);
+  });
+
+  test("damage at the end of a turn opens a Reaction that ends the effect behind it", () => {
+    const play = playTurnEnd({
+      waitsFor: "afterDamage",
+      ray: { window: 1, at: cloudCasterId },
+      concentrates: false,
+    });
+    expect(play.offered).toEqual([spellTargetId]);
+    expect(lost(play, spellTargetId)).toBe(SPHERE_DAMAGE);
+    expect(lost(play, cloudCasterId)).toBe(RAY_DAMAGE);
+    expect(play.asked).not.toContain("persistentAreaSourceTurnTranslation");
+  });
+
+  test("damage at the start of a turn opens a Reaction, and both happen once", () => {
+    const play = playTurnEnd({
+      waitsFor: "afterDamage",
+      ray: { window: 2, at: cloudCasterId },
+    });
+    expect(play.offered).toEqual([spellTargetId, spellTargetId]);
+    expect(lost(play, spellTargetId)).toBe(SPHERE_DAMAGE + CLOUD_DAMAGE);
     expect(lost(play, cloudCasterId)).toBe(RAY_DAMAGE);
   });
 });

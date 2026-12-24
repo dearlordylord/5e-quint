@@ -4,6 +4,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner spell.invocation-grease-ground-hazard spell.invocation-web-restraint-hazard spell.invocation-sleet-storm-area-hazard spell.invocation-insect-plague-area-hazard spell.invocation-cloudkill-area-hazard spell.invocation-gust-of-wind-line spell.invocation-flaming-sphere-hazard-ram spell.invocation-moonbeam-movable-zone
 // KERNEL-COVERAGE: runtime-owner BATTLE.SPELL.GREASE_GROUND_HAZARD_LIFECYCLE BATTLE.SPELL.WEB_RESTRAINT_HAZARD_LIFECYCLE BATTLE.SPELL.SLEET_STORM_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.INSECT_PLAGUE_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.CLOUDKILL_AREA_HAZARD_LIFECYCLE BATTLE.SPELL.GUST_OF_WIND_LINE_LIFECYCLE BATTLE.SPELL.FLAMING_SPHERE_HAZARD_LIFECYCLE BATTLE.SPELL.MOONBEAM_MOVABLE_ZONE_LIFECYCLE
 
+import { damageAmount } from "@dnd/shared/types";
 import type { DamageTaken } from "./damage-helpers.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import {
@@ -71,7 +72,10 @@ import {
   everyFillUsesHoleId,
   fillsBelongToDeclaredHoles,
 } from "./fill-hole-protocol.ts";
-import { maybeOpenInterruptWindow } from "./interrupt-execution.ts";
+import {
+  maybeOpenInterruptWindow,
+  reactionsToDamage,
+} from "./interrupt-execution.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import type { ActionJournalRun } from "./action-journal.ts";
 import { invalidResult, resolvedResult } from "./result-helpers.ts";
@@ -1987,8 +1991,18 @@ function resolveRamMovablePersistentAreaSaveDamage(input: {
     concentration: concentration.answers,
     damageRepeatSave: damageRepeatSave.context,
   });
+  const { journalRun: run, subject } = input.resolution;
+  run.moveTo(damaged);
+  const hpOf = (state: BattleState) =>
+    Number(state.combatants.get(subject.actorId)?.hp ?? 0);
+  const stopped = reactionsToDamage(run, {
+    damageSourceId: input.effect.sourceCombatantId,
+    damagedId: subject.actorId,
+    damageAmount: damageAmount(hpOf(input.resolution.state) - hpOf(damaged)),
+  });
+  if (stopped !== null) return stopped;
   return resolveStagedDelegatedEndTurnCommand(input.resolution, {
-    state: damaged,
+    state: run.battle,
     subject: {
       tag: "runtimeCommand",
       actorId: input.resolution.subject.actorId,
