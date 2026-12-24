@@ -481,6 +481,7 @@ function replayInterruptRouteOptions(
   return {
     replayingInterruptedProcedure: true,
     ...handledInterruptRouteProjection(handledInterruptOccurrence),
+    recordedFills: continuation.fills,
     ...optionalProperty("replayParentPosition", continuation.parentPosition),
     ...optionalProperty(
       "spellAttackSequenceProgress",

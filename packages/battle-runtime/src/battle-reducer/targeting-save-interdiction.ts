@@ -160,27 +160,6 @@ export function targetFillMovedByWard(
   return false;
 }
 
-/**
- * Whether an outcome that moved its target comes after the target answer it
- * moved, as in the answers an interrupted procedure records.
- */
-export function outcomeFollowsTargetItMoved(
-  outcome: TargetingSaveInterdictionOutcomeFill,
-  fillsBefore: readonly BattleFill[],
-): boolean {
-  const newTarget = targetingSaveInterdictionNewTarget(outcome.value);
-  return (
-    newTarget !== undefined &&
-    fillsBefore.some(
-      (fill) =>
-        targetAllocations(fill).length > 0 &&
-        outcome.holeId.endsWith(
-          `:${fill.holeId}:${newTarget.replacementTargetKind}`,
-        ),
-    )
-  );
-}
-
 /** Redirection relates two answers of the same target-question kind. */
 function sameTargetFillKind(
   recorded: BattleFill,

@@ -416,6 +416,10 @@
 - An attack that hits a creature with Sanctuary no longer asks for the
   attacker's save against it again after a Reaction to the hit, and the
   decisions on a readied action's roll are paid for once.
+- An attack or spell goes on after a Reaction when it doesn't ask again for a
+  saving throw that already has decisions, a Concentration saving throw
+  included. Before, the Reaction or every answer after it was refused, and the
+  saved battle didn't load.
 - A saving throw's `failedByFiveOrMore` may change with a reroll or an added
   die, so that it describes the roll that stands.
 - A battle can start with a creature whose uses depend on its lair. Its input

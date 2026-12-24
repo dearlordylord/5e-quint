@@ -5,7 +5,7 @@
 // "If the balor fails a saving throw, it can choose to succeed instead."
 // .references/srd-5.2.1/rules-glossary.md, "Unarmed Strike": the target "must
 // succeed on a Strength or Dexterity saving throw (it chooses which)".
-// .references/srd-5.2.1/spells-descriptions-O-Z.md, "Sanctuary": the attacker
+// .references/srd-5.2.1/spells.md, "Sanctuary": the attacker
 // "must succeed on a Wisdom saving throw or either choose a new target or lose
 // the attack or spell".
 import {
@@ -41,6 +41,7 @@ import {
   characterSeed,
   combatantId,
   damageRollFill,
+  damageRollFillWithGroups,
   endTurn,
   fighterAttackSubject,
   fighterGrapplesGoblin,
@@ -54,6 +55,7 @@ import {
   requireResolved,
   resolveBattleSubject,
   spellRecord,
+  spellTargetAllocationFill,
   startBattleSessionRight,
   statBlockAttackSubjectForTest,
   statBlockCreatureInit,
@@ -82,9 +84,9 @@ import type {
   CombatantId,
 } from "./index.ts";
 import {
+  castReactionSpell,
   castThroughReactions,
-  restoredCast,
-  savedCast,
+  reopenedCast,
 } from "./spell-cast-reactions.test-support.ts";
 import { spellTargetListFillForTest } from "./spell-target-list.test-support.ts";
 import {
@@ -482,6 +484,68 @@ describe("the outcome of a Grapple or Shove save", () => {
   });
 });
 
+describe("a Shove answered through a battle saved at each step", () => {
+  test("takes effect when the target's reroll fails too, and spends the reroll once", () => {
+    const session = startBattleSessionRight({
+      battleId: battleId("battle-shove-reroll"),
+      combatants: [
+        characterSeed({ initiative: 20 }),
+        characterSeed({
+          combatantId: wizardId,
+          displayName: "Wizard",
+          initiative: 10,
+          heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
+        }),
+      ],
+    });
+    const asked: boolean[] = [];
+    const finished = castThroughReactions({
+      session,
+      subject: { tag: "action", actorId: fighterId, action: "shove" },
+      reopen: reopenedCast,
+      answer: (question) =>
+        Match.value(question).pipe(
+          Match.discriminators("kind")({
+            targetChoice: (hole): BattleFill => targetFill(hole, wizardId),
+            shoveOutcome: (hole): BattleFill => {
+              const offered = hole.heroicInspirationRerolls !== undefined;
+              asked.push(offered);
+              return {
+                kind: "shoveOutcome",
+                holeId: hole.holeId,
+                value: {
+                  ...failed,
+                  ...(offered
+                    ? {
+                        d20TestRerolls: [
+                          {
+                            kind: "reroll",
+                            effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+                            replacement: failed,
+                          },
+                        ],
+                      }
+                    : {}),
+                  failedEffect: { kind: "prone" },
+                },
+              };
+            },
+          }),
+          Match.orElse((hole) => {
+            throw new Error(`Unexpected question: ${hole.kind}`);
+          }),
+        ),
+    });
+    const shoved = requireCombatant(finished.state, wizardId);
+    expect(finished.outcome).toBe("settled");
+    expect(asked).toEqual([false, true]);
+    expect(hasCondition(shoved.standaloneConditions, "prone")).toBe(true);
+    expect(
+      shoved.origin.kind === "character" && shoved.origin.heroicInspiration,
+    ).toEqual(NO_HEROIC_INSPIRATION);
+  });
+});
+
 /** The new target of an attack that Sanctuary moves. */
 const replacementId = combatantId("ward-save-replacement");
 
@@ -511,8 +575,8 @@ function wardedBattle(): BattleRuntimeSession {
         heroicInspiration: HEROIC_INSPIRATION_AVAILABLE,
         spellcasting: wizardSpellcasting({
           cantrips: [spellRecord("fire_bolt")],
-          preparedSpells: [],
-          spellSlots: [],
+          preparedSpells: [spellRecord("magic_missile")],
+          spellSlots: [{ spellLevel: 1, count: 1 }],
         }),
       }),
       statBlockCreatureInit({ initiative: 10, statBlock: legendaryGoblin }),
@@ -729,19 +793,24 @@ describe("a failed save against Sanctuary", () => {
   /** The Scimitar, answered through its Reaction window, saved at each step. */
   function strike(
     decision: Pick<BattleD20TestOutcome, "failedSavingThrowSuccess">,
+    decide?: Parameters<typeof castThroughReactions>[0]["decide"],
   ) {
+    let saves = 0;
     const finished = castThroughReactions({
       session: goblinTurn,
       subject,
-      reopen: (pending) => restoredCast(savedCast(pending)),
+      reopen: reopenedCast,
+      ...(decide === undefined ? {} : { decide }),
       answer: (asked) =>
         Match.value(asked).pipe(
           Match.discriminators("kind")({
             targetChoice: () => target,
-            targetingSaveInterdictionOutcome: (hole) =>
-              hole.failedSavingThrowSuccesses === undefined
+            targetingSaveInterdictionOutcome: (hole) => {
+              saves++;
+              return hole.failedSavingThrowSuccesses === undefined
                 ? wardFill(failed, moved)
-                : wardFill({ ...failed, ...decision }, moved),
+                : wardFill({ ...failed, ...decision }, moved);
+            },
             attackRoll: (hole) =>
               attackRollFill(hole, { total: 19, naturalD20: 15 }),
             rolledDice: (hole) => damageRollFill(hole, 1),
@@ -754,6 +823,7 @@ describe("a failed save against Sanctuary", () => {
     return {
       outcome: finished.outcome,
       windows: finished.windows,
+      saves,
       uses: usesLeft(finished.state),
       hurt: hurtBetween(state, finished.state),
     };
@@ -763,6 +833,18 @@ describe("a failed save against Sanctuary", () => {
     expect(strike(succeed)).toEqual({
       outcome: "settled",
       windows: [wizardId],
+      // The roll, then the choice to succeed: not again after the Reaction.
+      saves: 2,
+      uses: 2,
+      hurt: [wizardId],
+    });
+  });
+
+  test("chosen to succeed, spends one use when Shield, cast at the hit, ends the ward", () => {
+    expect(strike(succeed, castReactionSpell)).toEqual({
+      outcome: "settled",
+      windows: [wizardId],
+      saves: 2,
       uses: 2,
       hurt: [wizardId],
     });
@@ -772,6 +854,7 @@ describe("a failed save against Sanctuary", () => {
     expect(strike(decline)).toEqual({
       outcome: "settled",
       windows: [],
+      saves: 2,
       uses: 3,
       hurt: [replacementId],
     });
@@ -809,7 +892,7 @@ describe("a spell cast at a creature with Sanctuary", () => {
     const finished = castThroughReactions({
       session: sorcererTurn,
       subject,
-      reopen: (pending) => restoredCast(savedCast(pending)),
+      reopen: reopenedCast,
       answer: (asked) =>
         Match.value(asked).pipe(
           Match.discriminators("kind")({
@@ -885,6 +968,63 @@ describe("a spell cast at a creature with Sanctuary", () => {
       hurt: [wizardId],
       heroicInspiration: NO_HEROIC_INSPIRATION,
     });
+  });
+
+  test("reaches a spell without an attack roll too", () => {
+    const missile = spellAct({
+      session: sorcererTurn,
+      spellId: "magic_missile",
+    });
+    const asked: boolean[] = [];
+    const finished = castThroughReactions({
+      session: sorcererTurn,
+      subject: missile.subject,
+      reopen: reopenedCast,
+      answer: (question) =>
+        Match.value(question).pipe(
+          Match.discriminators("kind")({
+            spellTargetAllocation: (hole): BattleFill =>
+              spellTargetAllocationFill(
+                hole,
+                [{ targetId: wizardId, count: 3 }],
+                sorcererId,
+              ),
+            targetingSaveInterdictionOutcome: (hole): BattleFill => {
+              const offered = hole.heroicInspirationRerolls !== undefined;
+              asked.push(offered);
+              return {
+                kind: "targetingSaveInterdictionOutcome",
+                holeId: hole.holeId,
+                value: {
+                  ...failed,
+                  ...(offered
+                    ? {
+                        d20TestRerolls: [
+                          {
+                            kind: "reroll",
+                            effectKind: HEROIC_INSPIRATION_REROLL_EFFECT_KIND,
+                            replacement: {
+                              succeeded: true,
+                              d20TestRoll: single(18),
+                            },
+                          },
+                        ],
+                      }
+                    : {}),
+                },
+              };
+            },
+            rolledDice: (hole): BattleFill =>
+              damageRollFillWithGroups(hole, [[1, 1, 1]]),
+          }),
+          Match.orElse((hole) => {
+            throw new Error(`Unexpected question: ${hole.kind}`);
+          }),
+        ),
+    });
+    expect(finished.outcome).toBe("settled");
+    expect(asked).toEqual([false, true]);
+    expect(hurtBetween(state, finished.state)).toEqual([wizardId]);
   });
 
   test("moves to the new target when its caster keeps the failure", () => {

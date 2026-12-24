@@ -5885,6 +5885,12 @@ export type BattleAcceptedSubjectReplayEvidence = {
   /** The saving throws of this subject that spent a use of a trait to succeed on a failure. */
   readonly acceptedFailedSavingThrowSuccesses?: ReadonlyNonEmptyArray<BattleD20TestRollKey>;
   /**
+   * The saving throw holes of this subject whose after-roll decisions were
+   * accepted, a decline included. Once a Reaction interrupted the subject, it
+   * can go on without asking for one of them again.
+   */
+  readonly acceptedSavingThrowDecisions?: ReadonlyNonEmptyArray<BattleHoleId>;
+  /**
    * The rolls of this subject that expended their roller's Bardic Inspiration
    * die, with the die's size, which the roller no longer holds.
    */
@@ -10897,6 +10903,7 @@ export type BattleInterruptRouteOptions =
       readonly replayingInterruptedProcedure?: never;
       readonly handledInterruptTrigger?: BattleInterruptTrigger;
       readonly handledInterruptOccurrence?: never;
+      readonly recordedFills?: never;
       readonly replayParentPosition?: never;
       readonly pendingAttackDamageReductions?: never;
       readonly spatialMeleeSpellAttackProxyCommitCheckpoint?: never;
@@ -10906,6 +10913,8 @@ export type BattleInterruptRouteOptions =
     }
   | (BattleHandledInterruptRouteProjection & {
       readonly replayingInterruptedProcedure: true;
+      /** The answers the interrupted procedure had accepted before its window. */
+      readonly recordedFills?: readonly BattleFill[];
       readonly replayParentPosition?: BattleStartTurnOccurrenceSequenceCheckpoint;
       readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
       readonly pendingAttackDamageReductions?: ReadonlyNonEmptyArray<BattlePendingAttackDamageReduction>;

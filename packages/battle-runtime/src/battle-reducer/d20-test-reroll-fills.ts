@@ -19,6 +19,7 @@
 
 import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 
+import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
   AdmittedBattleResolutionInput,
@@ -51,6 +52,7 @@ import {
   type SavingThrowAfterRollUses,
 } from "./d20-test-after-roll-decisions.ts";
 import { invalidResult } from "./result-helpers.ts";
+import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { abilityCheckValueAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
 import {
@@ -61,7 +63,6 @@ import {
   savingThrowOutcomeRollModeIssue,
   strengthOrDexteritySaveOutcomeIssue,
 } from "./saving-throw-outcome-check.ts";
-import { outcomeFollowsTargetItMoved } from "./targeting-save-interdiction.ts";
 import { isStrengthOrDexteritySaveHole } from "../d20-test-circumstance.ts";
 import type { CombatantId } from "../identity.ts";
 import {
@@ -205,7 +206,33 @@ type D20TestRerollFillContext = {
   readonly resolutionInput: AdmittedBattleResolutionInput;
   readonly fillIndex: number;
   readonly resolvePrefix: D20TestRerollPrefixResolver;
+  /** The answers a replayed subject had accepted before its Reaction window. */
+  readonly recordedFills: readonly BattleFill[];
 };
+
+/** A rolled fill being checked, with the holes its subject asks before it. */
+type D20TestRerollFillCheck<Fill extends BattleFill> =
+  D20TestRerollFillContext & {
+    readonly fill: Fill;
+    readonly askedHoles: readonly BattleHole[];
+    /**
+     * Whether a replayed subject had this answer before its Reaction window. It
+     * was checked then, so what the Reaction changed doesn't judge its roll
+     * again.
+     */
+    readonly recorded: boolean;
+  };
+
+function fillIsRecorded(
+  fill: BattleFill,
+  recordedFills: readonly BattleFill[],
+): boolean {
+  return recordedFills.some(
+    (recorded) =>
+      recorded.holeId === fill.holeId &&
+      canonicalStructuralKey(recorded) === canonicalStructuralKey(fill),
+  );
+}
 
 function pendingHolesBeforeFill(
   input: D20TestRerollFillContext,
@@ -224,32 +251,32 @@ function pendingHolesBeforeFill(
  * The ability check hole a fill answers, and the holes the subject asked
  * with it: those don't depend on how the check turns out.
  */
-function abilityCheckHoleForFill(
-  input: D20TestRerollFillContext & {
-    readonly fill: Extract<BattleFill, { readonly kind: "abilityCheck" }>;
-  },
-): {
+function abilityCheckHoleForFill({
+  fill,
+  askedHoles,
+}: D20TestRerollFillCheck<
+  Extract<BattleFill, { readonly kind: "abilityCheck" }>
+>): {
   readonly hole: D20TestRerollAbilityCheckHole | undefined;
   readonly askedWithHoleIds: readonly BattleFill["holeId"][];
 } {
-  const pending = pendingHolesBeforeFill(input);
   return {
-    hole: pending.find(
+    hole: askedHoles.find(
       (hole): hole is D20TestRerollAbilityCheckHole =>
         (hole.kind === "abilityCheck" ||
           hole.kind === "spellcastingAbilityCheck") &&
-        hole.holeId === input.fill.holeId,
+        hole.holeId === fill.holeId,
     ),
-    askedWithHoleIds: pending.map((hole) => hole.holeId),
+    askedWithHoleIds: askedHoles.map((hole) => hole.holeId),
   };
 }
 
 function savingThrowOutcomeHoleForFill(
-  input: D20TestRerollFillContext & {
-    readonly fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>;
-  },
+  input: D20TestRerollFillCheck<
+    Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
+  >,
 ): D20TestRerollSavingThrowOutcomeHole | undefined {
-  return pendingHolesBeforeFill(input).find(
+  return input.askedHoles.find(
     (hole): hole is D20TestRerollSavingThrowOutcomeHole =>
       hole.kind === "savingThrowOutcome" && hole.holeId === input.fill.holeId,
   );
@@ -266,9 +293,9 @@ type OneRollerSavingThrowFill = Extract<
 >;
 
 function oneRollerSavingThrowHoleForFill(
-  input: D20TestRerollFillContext & { readonly fill: OneRollerSavingThrowFill },
+  input: D20TestRerollFillCheck<OneRollerSavingThrowFill>,
 ): OneRollerSavingThrowHole | undefined {
-  return pendingHolesBeforeFill(input).find(
+  return input.askedHoles.find(
     (hole): hole is OneRollerSavingThrowHole =>
       hole.kind === input.fill.kind &&
       hole.holeId === input.fill.holeId &&
@@ -290,10 +317,10 @@ function savingThrowRollerId(hole: OneRollerSavingThrowHole): CombatantId {
 }
 
 function savingThrowOutcomeRollModeForTarget(
-  hole: D20TestRerollSavingThrowOutcomeHole | undefined,
+  hole: D20TestRerollSavingThrowOutcomeHole,
   targetId: BattleSavingThrowOutcome["targetId"],
 ): AttackRollMode | undefined {
-  return hole?.targetRollModes.find(
+  return hole.targetRollModes.find(
     (projection) => projection.targetId === targetId,
   )?.rollMode;
 }
@@ -418,35 +445,53 @@ function d20TestRollChecksForFill(
   input: D20TestRerollFillContext & { readonly fill: BattleFill },
 ): readonly D20TestRollCheck[] {
   const fill = input.fill;
-  if (fill.kind === "abilityCheck") {
-    return abilityCheckRollChecks({ ...input, fill });
-  }
-  if (fill.kind === "savingThrowOutcome") {
-    return savingThrowOutcomeRollChecks({ ...input, fill });
-  }
+  if (!isRolledD20TestFill(fill)) return [];
+  const askedHoles = pendingHolesBeforeFill(input);
+  // After a Reaction a subject can go on past the point that asked for a save:
+  // the ward ended or moved the attack, or the ray or the step of the hit is
+  // already dealt with. The save's decisions were checked and paid for then.
   if (
+    !askedHoles.some((hole) => hole.holeId === fill.holeId) &&
+    acceptedSavingThrowDecisions(input.resolutionInput).includes(fill.holeId)
+  )
+    return [];
+  const recorded = fillIsRecorded(fill, input.recordedFills);
+  const check = { ...input, fill, askedHoles, recorded };
+  if (fill.kind === "abilityCheck") {
+    return abilityCheckRollChecks({ ...check, fill });
+  }
+  return fill.kind === "savingThrowOutcome"
+    ? savingThrowOutcomeRollChecks({ ...check, fill })
+    : oneRollerSavingThrowRollChecks({ ...check, fill });
+}
+
+type RolledD20TestFill =
+  | Extract<
+      BattleFill,
+      { readonly kind: "abilityCheck" | "savingThrowOutcome" }
+    >
+  | OneRollerSavingThrowFill;
+
+function isRolledD20TestFill(fill: BattleFill): fill is RolledD20TestFill {
+  return (
+    fill.kind === "abilityCheck" ||
+    fill.kind === "savingThrowOutcome" ||
     fill.kind === "concentrationSavingThrow" ||
     fill.kind === "grappleOutcome" ||
     fill.kind === "shoveOutcome" ||
     fill.kind === "targetingSaveInterdictionOutcome"
-  ) {
-    return oneRollerSavingThrowRollChecks({ ...input, fill });
-  }
-  return [];
+  );
 }
 
 function abilityCheckRollChecks(
-  input: D20TestRerollFillContext & {
-    readonly fill: Extract<BattleFill, { readonly kind: "abilityCheck" }>;
-  },
+  input: D20TestRerollFillCheck<
+    Extract<BattleFill, { readonly kind: "abilityCheck" }>
+  >,
 ): readonly D20TestRollCheck[] {
   const { state, subject } = input.resolutionInput;
   const scope = { kind: "subject", subject } as const;
   const fill = input.fill;
-  const { hole, askedWithHoleIds } = abilityCheckHoleForFill({
-    ...input,
-    fill,
-  });
+  const { hole, askedWithHoleIds } = abilityCheckHoleForFill(input);
   const abilityCheckHole = hole?.kind === "abilityCheck" ? hole : undefined;
   const dieMinimum = abilityCheckD20TestDieMinimum(
     abilityCheckHole,
@@ -490,22 +535,26 @@ function abilityCheckRollChecks(
 }
 
 function savingThrowOutcomeRollChecks(
-  input: D20TestRerollFillContext & {
-    readonly fill: Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>;
-  },
+  input: D20TestRerollFillCheck<
+    Extract<BattleFill, { readonly kind: "savingThrowOutcome" }>
+  >,
 ): readonly D20TestRollCheck[] {
   const { state, subject } = input.resolutionInput;
   const scope = { kind: "subject", subject } as const;
   const fill = input.fill;
-  const hole = savingThrowOutcomeHoleForFill({ ...input, fill });
+  const hole = savingThrowOutcomeHoleForFill(input);
   return fill.value.outcomes.map((outcome) => {
-    const rollModeIssue = savingThrowOutcomeRollModeIssue({
-      d20TestRoll: outcome.d20TestRoll,
-      requiredRollMode: savingThrowOutcomeRollModeForTarget(
-        hole,
-        outcome.targetId,
-      ),
-    });
+    // Without its hole, nothing says how the target rolls.
+    const rollModeIssue =
+      hole === undefined || input.recorded
+        ? null
+        : savingThrowOutcomeRollModeIssue({
+            d20TestRoll: outcome.d20TestRoll,
+            requiredRollMode: savingThrowOutcomeRollModeForTarget(
+              hole,
+              outcome.targetId,
+            ),
+          });
     /* v8 ignore start -- @preserve -- Malformed resolution input: a saving-throw roll whose mode contradicts the discovered target's D20 Test mode. */
     if (rollModeIssue !== null)
       return { tag: "invalid", message: rollModeIssue };
@@ -527,7 +576,7 @@ function savingThrowOutcomeRollChecks(
 }
 
 function oneRollerSavingThrowRollChecks(
-  input: D20TestRerollFillContext & { readonly fill: OneRollerSavingThrowFill },
+  input: D20TestRerollFillCheck<OneRollerSavingThrowFill>,
 ): readonly D20TestRollCheck[] {
   const { state, subject } = input.resolutionInput;
   const fill = input.fill;
@@ -536,10 +585,11 @@ function oneRollerSavingThrowRollChecks(
   // refuses it.
   if (!isD20TestOutcome(outcome)) return [];
   const hole = oneRollerSavingThrowHoleForFill(input);
-  if (hole === undefined) return savingThrowWithoutHoleChecks(input, outcome);
-  const outcomeIssue = isStrengthOrDexteritySaveHole(hole)
-    ? strengthOrDexteritySaveOutcomeIssue(hole, outcome)
-    : null;
+  if (hole === undefined) return savingThrowWithoutHoleChecks(outcome);
+  const outcomeIssue =
+    !input.recorded && isStrengthOrDexteritySaveHole(hole)
+      ? strengthOrDexteritySaveOutcomeIssue(hole, outcome)
+      : null;
   if (outcomeIssue !== null) return [{ tag: "invalid", message: outcomeIssue }];
   return [
     savingThrowRollCheck(
@@ -558,37 +608,64 @@ function oneRollerSavingThrowRollChecks(
   ];
 }
 
-/**
- * A saving throw the subject doesn't ask for before this fill. Only a ward's
- * that moved the attack or spell can bring decisions: a replay records it with
- * its target already moved, so the save comes again unasked, its decisions
- * already paid for.
- */
+/** A saving throw the subject never asked for can't bring decisions. */
 function savingThrowWithoutHoleChecks(
-  input: D20TestRerollFillContext & { readonly fill: OneRollerSavingThrowFill },
   outcome: BattleD20TestOutcome,
 ): readonly D20TestRollCheck[] {
-  if (
-    input.fill.kind === "targetingSaveInterdictionOutcome" &&
-    outcomeFollowsTargetItMoved(
-      input.fill,
-      input.resolutionInput.fills.slice(0, input.fillIndex),
-    )
-  ) {
-    return [];
-  }
   /* v8 ignore start -- @preserve -- Malformed resolution input: after-roll decisions on a saving throw that the subject never asked for. */
-  return outcome.d20TestRerolls === undefined &&
-    outcome.d20TestAddedDice === undefined &&
-    outcome.failedSavingThrowSuccess === undefined
-    ? []
-    : [{ tag: "invalid", message: D20_TEST_REROLL_ROLLER_REQUIRED_MESSAGE }];
+  return hasAfterRollDecisions(outcome)
+    ? [{ tag: "invalid", message: D20_TEST_REROLL_ROLLER_REQUIRED_MESSAGE }]
+    : [];
   /* v8 ignore stop -- @preserve */
+}
+
+function hasAfterRollDecisions(outcome: BattleD20TestOutcome): boolean {
+  return (
+    outcome.d20TestRerolls !== undefined ||
+    outcome.d20TestAddedDice !== undefined ||
+    outcome.failedSavingThrowSuccess !== undefined
+  );
+}
+
+/** Whether a fill is a saving throw with a decision made after its roll. */
+function isDecidedSavingThrow(fill: BattleFill): boolean {
+  if (!isRolledD20TestFill(fill) || fill.kind === "abilityCheck") return false;
+  if (fill.kind === "savingThrowOutcome")
+    return fill.value.outcomes.some(hasAfterRollDecisions);
+  return isD20TestOutcome(fill.value) && hasAfterRollDecisions(fill.value);
+}
+
+function acceptedSavingThrowDecisions({
+  state,
+  subject,
+}: AdmittedBattleResolutionInput): readonly BattleFill["holeId"][] {
+  return (
+    subjectContinuationPhaseFor(state, subject).acceptedSavingThrowDecisions ??
+    []
+  );
+}
+
+/** The state that remembers this saving throw's decisions were accepted, for the rest of its subject. */
+function stateWithAcceptedDecisions(
+  input: AdmittedBattleResolutionInput,
+  fill: BattleFill,
+): BattleState {
+  const accepted = acceptedSavingThrowDecisions(input);
+  if (!isDecidedSavingThrow(fill) || accepted.includes(fill.holeId))
+    return input.state;
+  return {
+    ...input.state,
+    subjectResolutionPhase: {
+      ...subjectContinuationPhaseFor(input.state, input.subject),
+      acceptedSavingThrowDecisions: [fill.holeId, ...accepted],
+    },
+  };
 }
 
 function validateD20TestRerollFills(input: {
   readonly resolutionInput: AdmittedBattleResolutionInput;
   readonly resolvePrefix: D20TestRerollPrefixResolver;
+  readonly interruptRouteOptions: BattleInterruptRouteOptions;
 }): D20TestRerollFillValidation {
   // Each fill is checked against the state after the decision costs the
   // earlier fills spend, so a later roll is not offered a spent source.
@@ -599,6 +676,7 @@ function validateD20TestRerollFills(input: {
     for (const check of d20TestRollChecksForFill({
       resolutionInput,
       resolvePrefix: input.resolvePrefix,
+      recordedFills: input.interruptRouteOptions.recordedFills ?? [],
       fillIndex,
       fill,
     })) {
@@ -610,12 +688,16 @@ function validateD20TestRerollFills(input: {
       if (check.abilityCheck !== undefined)
         abilityChecks.push(check.abilityCheck);
     }
-    resolutionInput = {
+    const paid = {
       ...resolutionInput,
       state: fillUses.reduce(
         battleStateAfterRollCheckUses,
         resolutionInput.state,
       ),
+    };
+    resolutionInput = {
+      ...paid,
+      state: stateWithAcceptedDecisions(paid, fill),
     };
   }
   return { tag: "ok", state: resolutionInput.state, abilityChecks };
