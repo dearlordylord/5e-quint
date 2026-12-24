@@ -41,6 +41,7 @@ import type {
   BattleHole,
   BattleRuntimeSession,
   BattleSubject,
+  CombatantId,
 } from "./index.ts";
 import {
   moonbeamUnitId,
@@ -55,6 +56,7 @@ import {
   moonbeamAreaFill,
   moonbeamEndTurnSaveAct,
   spellAct,
+  spellTargetListFill,
   spikeGrowthAreaFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
 import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
@@ -429,5 +431,78 @@ describe("what a creature's player didn't choose can't be cancelled", () => {
     const session = targetsTurnInArea(moonbeamUnitId, moonbeamAreaFill);
     const { subject } = moonbeamEndTurnSaveAct(session);
     expect(cancellationsOf(session, subject, [])).toEqual([NOT_CHOSEN]);
+  });
+});
+
+const TOLD = { kind: "unavailable", reason: "revealedDefense" };
+
+/** Names the only other creature of the battle. */
+const naming =
+  (targetId: CombatantId, facts?: Parameters<typeof targetFill>[2]) =>
+  (holes: readonly BattleHole[]) =>
+    targetFill(questionOf(holes, "targetChoice"), targetId, facts);
+
+const goblinSession = (
+  conditions: Parameters<typeof characterSeed>[0]["conditions"] = [],
+) =>
+  startBattleSessionRight({
+    battleId: battleId("synthetic-cancel-defense"),
+    combatants: [
+      characterSeed({ initiative: 20, conditions }),
+      statBlockCreatureInit({ initiative: 10 }),
+    ],
+  });
+
+describe("an act can't be cancelled once a question tells of the target", () => {
+  test.each([
+    [
+      { tag: "action", actorId: fighterId, action: "grapple" },
+      {
+        kind: "grappleTargetWithinReach",
+        grapplerId: fighterId,
+        targetId: goblinId,
+      },
+    ],
+    [
+      { tag: "action", actorId: fighterId, action: "shove" },
+      {
+        kind: "shoveTargetWithinReach",
+        shoverId: fighterId,
+        targetId: goblinId,
+      },
+    ],
+  ] as const)("$0.action asks for the target's own save", (subject, reach) => {
+    expect(
+      cancellationsOf(goblinSession(), subject, [naming(goblinId, [reach])]),
+    ).toEqual([AVAILABLE, TOLD]);
+  });
+
+  test("an attack roll with Disadvantage shows against whom", () => {
+    const session = goblinSession(["poisoned"]);
+    const subject = fighterAttackSubject(session.state);
+    const target = attackInitialTargetHole(session.state, subject);
+    expect(
+      cancellationsOf(session, subject, [() => targetFill(target, goblinId)]),
+    ).toEqual([AVAILABLE, TOLD]);
+  });
+
+  test("a spell's save tells its DC and the target's roll mode", () => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord("hold_person")],
+      spellSlots: [{ spellLevel: 2, count: 1 }],
+      casterClassLevels: [{ className: "wizard", level: 3 }],
+    });
+    const act = spellAct({ session, spellId: "hold_person", slotLevel: 2 });
+    expect(
+      cancellationsOf(session, act.subject, [
+        (holes) =>
+          spellTargetListFill(
+            questionOf(holes, "spellTargetList"),
+            spellCasterId,
+            "hold_person",
+            [spellTargetId],
+          ),
+      ]),
+    ).toEqual([AVAILABLE, TOLD]);
   });
 });
