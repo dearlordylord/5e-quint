@@ -19,8 +19,8 @@
   strike, still opens no new attacks.
 - Fixed: a creature that can take only an action or a Bonus Action (Slow), or do
   only one of move, action or Bonus Action (Abjure Foes), keeps what goes on with
-  the one it takes: the other attacks of its Attack action under Abjure Foes, and
-  the strikes of a Flurry of Blows under both.
+  the one it takes. Under Abjure Foes that is the other attacks of its Attack
+  action, and under both a Grapple or Shove as a strike of a Flurry of Blows.
 - Fixed: an attack that first equips a stowed melee weapon is offered, such as a
   Longsword put away after the first attack and drawn for the second.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic

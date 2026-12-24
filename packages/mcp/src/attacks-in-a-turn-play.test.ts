@@ -418,8 +418,8 @@ const TURNS: readonly (readonly [
   ["Paladin 5 / Fighter 2", "Slow", 1, ["sacred"]],
   ["Paladin 5 / Fighter 2", "Slow", 1, ["surge", "sacred", "grapple"]],
   ["Paladin 5 / Fighter 2", "Haste", 5, ["surge", "sacred", "grapple"]],
-  ["Monk 9", "Slow", 2, ["flurry"]],
-  ["Monk 9", "Abjure Foes", 2, ["flurry"]],
+  ["Monk 9", "Slow", 2, ["flurry", "grapple"]],
+  ["Monk 9", "Abjure Foes", 2, ["flurry", "shove"]],
 ];
 
 describe.each(SURFACES)("a turn on the %s surface", (surface) => {
