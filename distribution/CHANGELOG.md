@@ -9,6 +9,9 @@
   SRD unit catalog. Still missing, with no record yet: Faithful Hound, Giant
   Insect, Hallucinatory Terrain, Private Sanctum, Resilient Sphere and Secret
   Chest.
+  Known limitation: a character with Contact Other Plane, Dominate Person, Geas,
+  Greater Restoration or Telepathic Bond prepared can't enter battle. That can
+  reach the Bard, Druid and Sorcerer once their level limit passes 8.
 - A character with Dimension Door prepared can enter battle. The spell has no
   battle procedure, so it isn't offered there; until now it was taken for an
   unsupported form of Misty Step and stopped the battle from starting.

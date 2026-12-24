@@ -1,7 +1,6 @@
 // Shared helpers for the Call Lightning tests: the cloud's area fill, the
 // bolts' area save fills, the turns between bolts and the caster's granted
 // bolt action.
-import { movementFeet } from "@dnd/shared/types";
 import { requireResolved } from "./battle-runtime.test-support.ts";
 import type {
   BattleFill,
@@ -18,7 +17,10 @@ import {
 import {
   discoverBattleActCandidates,
   endTurn,
+  POINT_IN_PLAIN_VIEW,
 } from "./unit-profile-admission.test-support.ts";
+
+export { POINT_IN_PLAIN_VIEW };
 
 export type CallLightningSaveOutcome = {
   readonly targetId: CombatantId;
@@ -28,14 +30,6 @@ export type CallLightningSaveOutcome = {
 
 export const CALL_LIGHTNING_TARGET_FAILS: readonly CallLightningSaveOutcome[] =
   [{ targetId: spellTargetId, succeeded: false, withoutRoll: true }];
-
-/** A point 30 feet from the caster, in the open and in Bright Light. */
-export const POINT_IN_PLAIN_VIEW: ObserverSightSpatialFacts = {
-  distanceFeet: movementFeet(30),
-  cover: "none",
-  hasSightLine: true,
-  illumination: "brightLight",
-};
 
 /** The storm cloud the table places, and the caster's view of its point. */
 export function callLightningCloudFill(

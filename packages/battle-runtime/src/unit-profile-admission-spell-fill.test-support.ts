@@ -58,6 +58,14 @@ import {
   type TestD20RolledD20s,
 } from "./battle-runtime.test-support.ts";
 
+/** A point 30 feet from the caster, in the open and in Bright Light. */
+export const POINT_IN_PLAIN_VIEW: ObserverSightSpatialFacts = {
+  distanceFeet: movementFeet(30),
+  cover: "none",
+  hasSightLine: true,
+  illumination: "brightLight",
+};
+
 /** Explicit table distance used by these admission fixtures. */
 const TEST_SPELL_TARGET_DISTANCE_FEET = movementFeet(30);
 
@@ -168,6 +176,7 @@ import {
   thunderwaveObjectId,
   webAreaId,
 } from "./unit-profile-admission-catalog.test-support.ts";
+import type { ObserverSightSpatialFacts } from "./battle-reducer/observer-sight.ts";
 import { requireCombatant } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   battleProcedureExecutionRefForSpellHoleForTest,
@@ -1422,12 +1431,7 @@ export function persistentAreaSaveDamageAreaFill(
     Match.when("pointOriginGroundSquare", () => ({
       kind: "unanchoredPointOriginGroundSquareArea" as const,
       areaId,
-      casterSightFacts: {
-        distanceFeet: movementFeet(30),
-        cover: "none" as const,
-        hasSightLine: true,
-        illumination: "brightLight" as const,
-      },
+      casterSightFacts: POINT_IN_PLAIN_VIEW,
     })),
     Match.orElse(() => {
       throw new Error(

@@ -49,12 +49,6 @@ const levelOneToThreeSpellIds = unitLibrary
       : [],
   );
 
-function battleSupportTag(spellId: UnitId) {
-  const spell = unitLibrary.requireUnit(spellId);
-  if (spell.kind !== "spell") throw new Error(`Expected ${spellId} spell.`);
-  return spellBattleSupport(spell.mechanics).tag;
-}
-
 /** The caster's prepared spells in battle, and the ones its first turn offers. */
 function battleSpellIds(input: {
   readonly className: string;
@@ -136,21 +130,93 @@ function battleSpellIds(input: {
   };
 }
 
-// Each at the first level that has a level 4 slot.
+// Each at the first level that has a level 4 slot, with the level 4 spells of
+// its list that have a battle procedure.
 test.each([
-  { className: "bard", level: 7 },
-  { className: "druid", level: 7 },
-  { className: "ranger", level: 13 },
-  { className: "sorcerer", level: 7 },
-  { className: "warlock", level: 7 },
-  { className: "wizard", level: 7 },
+  {
+    className: "bard",
+    level: 7,
+    offeredSpellIds: [
+      "charm_monster",
+      "compulsion",
+      "confusion",
+      "freedom_of_movement",
+      "greater_invisibility",
+      "phantasmal_killer",
+    ],
+  },
+  {
+    className: "druid",
+    level: 7,
+    offeredSpellIds: [
+      "blight",
+      "charm_monster",
+      "confusion",
+      "conjure_minor_elementals",
+      "conjure_woodland_beings",
+      "dominate_beast",
+      "fire_shield",
+      "freedom_of_movement",
+      "ice_storm",
+      "stoneskin",
+    ],
+  },
+  {
+    className: "ranger",
+    level: 13,
+    offeredSpellIds: [
+      "conjure_woodland_beings",
+      "dominate_beast",
+      "freedom_of_movement",
+      "stoneskin",
+    ],
+  },
+  {
+    className: "sorcerer",
+    level: 7,
+    offeredSpellIds: [
+      "banishment",
+      "blight",
+      "charm_monster",
+      "confusion",
+      "dominate_beast",
+      "fire_shield",
+      "greater_invisibility",
+      "ice_storm",
+      "stoneskin",
+      "vitriolic_sphere",
+    ],
+  },
+  {
+    className: "warlock",
+    level: 7,
+    offeredSpellIds: ["banishment", "blight", "charm_monster"],
+  },
+  {
+    className: "wizard",
+    level: 7,
+    offeredSpellIds: [
+      "banishment",
+      "black_tentacles",
+      "blight",
+      "charm_monster",
+      "confusion",
+      "conjure_minor_elementals",
+      "fire_shield",
+      "greater_invisibility",
+      "ice_storm",
+      "phantasmal_killer",
+      "stoneskin",
+      "vitriolic_sphere",
+    ],
+  },
 ] as const)(
   "a $className $level enters battle with any level 4 spell of its list, and is offered each one that has a battle procedure",
-  ({ className, level }) => {
+  ({ className, level, offeredSpellIds }) => {
     const levelFourSpellIds = (
       classSpellListForClassName({ unitLibrary, className })?.leveled ?? []
     ).flatMap(({ spellId, spellLevel }) => (spellLevel === 4 ? [spellId] : []));
-    expect(levelFourSpellIds).not.toEqual([]);
+    const offeredLevelFourSpellIds = new Set<string>();
 
     for (
       let start = 0;
@@ -167,9 +233,9 @@ test.each([
       expect(new Set(prepared.filter((id) => chosen.includes(id)))).toEqual(
         new Set(chosen),
       );
-      expect(chosen.filter((id) => offered.has(id))).toEqual(
-        chosen.filter((id) => battleSupportTag(id) === "admitted"),
-      );
+      for (const id of chosen)
+        if (offered.has(id)) offeredLevelFourSpellIds.add(id);
     }
+    expect(offeredLevelFourSpellIds).toEqual(new Set<string>(offeredSpellIds));
   },
 );
