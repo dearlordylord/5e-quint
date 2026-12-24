@@ -664,9 +664,11 @@
   `newClassLevelGainChoiceHoles` lists them with their options, and a gain that
   misses one fails with `invalidClassLevelChoices`, naming it. A skill, tool or
   feat the character already has isn't offered. The other level gain tags fail
-  with `firstClassLevelTakesGainedChoices`. Breaking: a first level in Barbarian
-  needs its Weapon Mastery choice, which was silently left out before, so a
-  character saved after such a gain no longer restores.
+  with `firstClassLevelTakesGainedChoices`. Breaking: an earlier version let a
+  character gain its first level in Barbarian, Fighter, Rogue or Sorcerer
+  without all of that level's choices: Weapon Mastery for the first three, a
+  skill and a language too for Rogue, and spells for Sorcerer. A character saved
+  after such a gain no longer restores.
 - A character with Spellcasting from two classes gets the shared spell slots of
   the SRD's Multiclass Spellcaster table, at creation and at each later level:
   a Cleric 1 / Wizard 2 has four level 1 and two level 2 slots, and still
@@ -683,9 +685,7 @@
   `supportProfile`'s `progressionCapabilities`, `classLevelFrontiers` replaces
   `singleClassLevelFrontiers`, and `firstMulticlassLevelGains` is gone: a class
   the profile lists may be mixed with any other it lists. The new export
-  `isSupportedClassPath` checks a path against those capabilities. A class
-  level gain still can't bring a new class's proficiencies or first-level
-  choices.
+  `isSupportedClassPath` checks a path against those capabilities.
 - A character with Spellcasting from two classes enters battle, and settles
   back to its sheet. Each spell uses the ability of the class it was prepared
   for, for its attack rolls and its save DC, and all spend the same slots. A
