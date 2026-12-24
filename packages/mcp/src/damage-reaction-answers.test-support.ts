@@ -166,12 +166,12 @@ const hasAdvantage = (hole: Json, targetId: string): boolean =>
 export const hits: Answer = (hole) =>
   hole.kind === "attackRoll" ? { value: rolled(hole, 25, 15) } : undefined;
 
-/** The roll, with two equal dice when the question asks for Advantage. */
-const rolled = (hole: Json, total: number, face: number): Json => ({
+/** The roll, with two equal dice for Advantage and Disadvantage. */
+const rolled = ({ rollMode }: Json, total: number, face: number): Json => ({
   total,
   d20TestRoll:
-    hole.rollMode === "advantage"
-      ? { tag: "multiple", first: face, second: face, rollMode: "advantage" }
+    rollMode === "advantage" || rollMode === "disadvantage"
+      ? { tag: "multiple", first: face, second: face, rollMode }
       : { tag: "single", naturalD20: face },
 });
 

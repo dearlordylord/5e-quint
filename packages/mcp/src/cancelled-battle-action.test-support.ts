@@ -31,6 +31,7 @@ import {
   type Battle,
   CASTER,
   OGRE,
+  SATYR,
 } from "./damage-reaction-table.test-support.ts";
 
 export const SECOND_CASTER = "second-caster";
@@ -77,7 +78,7 @@ const CASTERS = {
       "cure_wounds",
       "guiding_bolt",
       "healing_word",
-      "aid",
+      "sanctuary",
       "hold_person",
       "revivify",
     ],
@@ -117,19 +118,28 @@ function casterSheet(
   });
 }
 
-/** A caster of level 5 on its turn, before that of an Ogre. */
-export const casterAndOgre = (className: CasterClass): Battle =>
+const casterAnd = (
+  className: CasterClass,
+  monsterId: typeof OGRE | typeof SATYR,
+): Battle =>
   battleOf({
     battleIdText: "battle:cancelled",
     characters: [casterSheet(className, CASTER, 20)],
     monsters: [
       monsterBattleInput(
-        combatantId(OGRE),
+        combatantId(monsterId),
         10,
-        srdStatBlock(statBlockId("stat_block_ogre")),
+        srdStatBlock(statBlockId(`stat_block_${monsterId}`)),
       ),
     ],
   });
+
+/** A caster of level 5 on its turn, before that of an Ogre. */
+export const casterAndOgre = (className: CasterClass) =>
+  casterAnd(className, OGRE);
+
+/** A Sorcerer of level 5 on its turn, before that of a Satyr. */
+export const sorcererAndSatyr = () => casterAnd("class_sorcerer", SATYR);
 
 /** Two Sorcerers of level 5, each with Counterspell. */
 export const twoSorcerers = (): Battle =>

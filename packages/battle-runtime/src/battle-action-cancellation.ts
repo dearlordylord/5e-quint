@@ -1,5 +1,6 @@
 // Which acts can be cancelled, and which accepted answers still allow it.
-import type { BattleFill } from "./battle-state-execution.ts";
+import { Match } from "effect";
+import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import type { BattleRuntimeCommand, BattleSubject } from "./battle-subjects.ts";
 
 /**
@@ -93,6 +94,46 @@ const ANSWER_KINDS = {
 
 export const isOutcomeAnswer = ({ kind }: BattleFill): boolean =>
   ANSWER_KINDS[kind] === "outcome";
+
+/** The answers that say whom or what an act is aimed at. */
+const TARGET_ANSWERS: ReadonlySet<BattleFill["kind"]> = new Set([
+  "ongoingSpellTargetChoice",
+  "spellTargetAllocation",
+  "spellTargetList",
+  "targetChoice",
+]);
+
+/** A save that also asks for its area can turn out to be impossible. */
+const asksForArea = (
+  hole: Extract<BattleHole, { readonly kind: "savingThrowOutcome" }>,
+): boolean => "areaInput" in hole && hole.areaInput !== undefined;
+
+const tellsOfDefense = (hole: BattleHole): boolean =>
+  Match.value(hole).pipe(
+    Match.discriminators("kind")({
+      spellcastingAbilityCheck: () => true,
+      attackRoll: ({ rollMode }) => rollMode !== undefined,
+      grappleOutcome: () => true,
+      savingThrowOutcome: (save) => !asksForArea(save),
+      shoveOutcome: () => true,
+      targetingSaveInterdictionOutcome: () => true,
+    }),
+    Match.orElse(() => false),
+  );
+
+/**
+ * Whether an open question tells the player how the target they named is
+ * defended: a ward's save, the target's own save, the DC a spell on it sets, or
+ * an attack roll with Advantage or Disadvantage. Cancelling then would let them
+ * look, and act against somebody else. These questions always have a true
+ * answer, so nobody gets stuck on them.
+ */
+export const tellsOfNamedTarget = (
+  fills: readonly BattleFill[],
+  holes: readonly BattleHole[],
+): boolean =>
+  fills.some(({ kind }) => TARGET_ANSWERS.has(kind)) &&
+  holes.some(tellsOfDefense);
 
 /**
  * The runtime commands a creature's player chooses. The others are what the
