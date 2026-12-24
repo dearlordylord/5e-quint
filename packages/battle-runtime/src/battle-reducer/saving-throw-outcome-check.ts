@@ -6,19 +6,21 @@
 // "Stunned" and "Unconscious": "You automatically fail Strength and Dexterity
 // saving throws."
 import { Result } from "effect";
-import { d20TestRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
+import {
+  d20TestRollMode,
+  type AttackRollMode,
+} from "@dnd/shared-algebras/runtime-hole-algebra";
 import type {
   BattleD20TestOutcome,
   BattleFill,
-  BattleGrappleOutcomeHole,
   BattleGrappleOutcomeValue,
   BattleHole,
   BattleResolutionResult,
   BattleSavingThrowRelationshipFact,
-  BattleShoveOutcomeHole,
 } from "../battle-state-execution.ts";
+import type { StrengthOrDexteritySaveHole } from "../d20-test-circumstance.ts";
 import { D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE } from "./d20-test-natural-one-reroll.ts";
-import { isGrappleSavingThrowOutcome } from "./d20-test-rolls-that-stand.ts";
+import { isD20TestOutcome } from "./d20-test-rolls-that-stand.ts";
 import { parseSavingThrowRelationshipFacts } from "./roll-trigger-relationship-facts.ts";
 import { savingThrowOutcomeCoverIssue } from "./saving-throw-cover.ts";
 
@@ -57,14 +59,21 @@ export function savingThrowOutcomeAutomaticFailureIssue(input: {
     : `${outcome.targetId} automatically fails this saving throw; its outcome is a failure without a roll.`;
 }
 
-/** The hole of a saving throw its target makes with Strength or Dexterity. */
-export type StrengthOrDexteritySaveHole =
-  | Extract<BattleGrappleOutcomeHole, { readonly mode: "grappleSave" }>
-  | BattleShoveOutcomeHole;
+/** Why a saving throw's roll doesn't have the mode its hole asks for, or null. */
+export function savingThrowOutcomeRollModeIssue(input: {
+  readonly d20TestRoll: BattleD20TestOutcome["d20TestRoll"];
+  readonly requiredRollMode: AttackRollMode | undefined;
+}): string | null {
+  if (input.d20TestRoll === undefined) return null;
+  return d20TestRollMode(input.d20TestRoll) ===
+    (input.requiredRollMode ?? "normal")
+    ? null
+    : D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE;
+}
 
-/** Why a grapple's outcome without a roll, or word that there was none, is refused. */
-export const GRAPPLE_SAVING_THROW_ROLL_REQUIRED_MESSAGE =
-  "A Grapple's saving throw outcome needs the target's d20TestRoll, or withoutRoll when it made none.";
+/** Why a saving throw's outcome without a roll, or word that there was none, is refused. */
+export const SAVING_THROW_ROLL_REQUIRED_MESSAGE =
+  "The target's saving throw outcome needs its d20TestRoll, or withoutRoll when it made none.";
 
 /**
  * Why a Grapple or Shove outcome doesn't answer its target's saving throw
@@ -87,14 +96,14 @@ export function strengthOrDexteritySaveOutcomeIssue(
       ? null
       : `${targetId} automatically fails Strength and Dexterity saving throws; its outcome is a failure without a roll.`;
   }
-  if (outcome.withoutRoll === true) return null;
-  const rollMode = d20TestRollMode(outcome.d20TestRoll);
   return rolledChoices.some(
     (choice) =>
-      rollMode ===
-      (choice.targetRollModes.find(
-        (projection) => projection.targetId === targetId,
-      )?.rollMode ?? "normal"),
+      savingThrowOutcomeRollModeIssue({
+        d20TestRoll: outcome.d20TestRoll,
+        requiredRollMode: choice.targetRollModes.find(
+          (projection) => projection.targetId === targetId,
+        )?.rollMode,
+      }) === null,
   )
     ? null
     : D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE;
@@ -121,8 +130,8 @@ export function admitStrengthOrDexteritySaveOutcome<
   string
 > {
   const savingThrow = input.outcome.value;
-  if (!isGrappleSavingThrowOutcome(savingThrow)) {
-    return Result.fail(GRAPPLE_SAVING_THROW_ROLL_REQUIRED_MESSAGE);
+  if (!isD20TestOutcome(savingThrow)) {
+    return Result.fail(SAVING_THROW_ROLL_REQUIRED_MESSAGE);
   }
   const outcomeIssue = strengthOrDexteritySaveOutcomeIssue(
     input.hole,

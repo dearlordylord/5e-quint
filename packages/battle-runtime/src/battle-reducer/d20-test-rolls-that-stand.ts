@@ -111,10 +111,10 @@ export function concentrationSavingThrowFillThatStands<
 }
 
 /**
- * Whether a grapple outcome is the target's saving throw, which says what it
- * rolled or that it didn't, rather than a check to escape.
+ * Whether an outcome says what was rolled, or that nothing was. A grapple
+ * outcome that doesn't is a check to escape.
  */
-export function isGrappleSavingThrowOutcome(
+export function isD20TestOutcome(
   value: BattleGrappleOutcomeValue,
 ): value is BattleD20TestOutcome {
   return value.d20TestRoll !== undefined || value.withoutRoll === true;

@@ -8,7 +8,6 @@ import type {
   BattleD20TestOutcomeRerollDecision,
   BattleD20TestRollRerollDecision,
   BattleFill,
-  BattleGrappleOutcomeValue,
   BattleMovementFillValueCommon,
   BattleOpportunityAttackThreat,
   BattleRolledDiceFill,
@@ -19,6 +18,10 @@ import { canonicalStructuralKey } from "@dnd/shared/structural-value";
 import { Match } from "effect";
 import { sameMultisetBy } from "../mechanical-equality.ts";
 import { d20TestRollsEqual } from "@dnd/shared-algebras/runtime-hole-algebra";
+import {
+  d20TestOutcomeThatStands,
+  isD20TestOutcome,
+} from "./d20-test-rolls-that-stand.ts";
 import { opportunityAttackThreatEqual } from "./opportunity-attack-equality.ts";
 
 /**
@@ -321,7 +324,7 @@ export function isBattleRerollDecisionFill(
  * keeps the accepted fill: it is the same fill, except that it may add
  * after-roll decisions after the accepted ones, an ability check the table's
  * range facts for the reactors who could lower it, and a saving throw what its
- * failure does.
+ * failure does. A saving throw that now stands successful may leave that out.
  */
 export function battleResubmittedFillKeepsAcceptedFill(
   accepted: BattleFill,
@@ -433,9 +436,13 @@ function resubmittedFillAtAcceptedDecisions(
           d20TestAddedDieDecisionsEqual,
         ),
       grappleOutcome: (fill) => {
+        // A check to escape brings no decisions.
+        if (!isD20TestOutcome(fill.value)) return fill;
         const value = savingThrowOutcomeAtAcceptedDecisions(
           fill.value,
-          accepted.kind === "grappleOutcome" ? accepted.value : undefined,
+          accepted.kind === "grappleOutcome" && isD20TestOutcome(accepted.value)
+            ? accepted.value
+            : undefined,
         );
         return value === null ? null : { ...fill, value };
       },
@@ -443,14 +450,14 @@ function resubmittedFillAtAcceptedDecisions(
         const { failedEffect, ...savingThrow } = fill.value;
         const acceptedValue =
           accepted.kind === "shoveOutcome" ? accepted.value : undefined;
-        const value = savingThrowOutcomeAtAcceptedDecisions(
+        const value = savingThrowWithFailureAtAcceptedDecisions({
+          failureKey: "failedEffect",
           savingThrow,
-          acceptedValue,
-        );
-        if (value === null) return null;
-        return acceptedValue?.failedEffect === undefined
-          ? { ...fill, value }
-          : { ...fill, value: { ...value, failedEffect } };
+          failure: failedEffect,
+          accepted: acceptedValue,
+          acceptedFailure: acceptedValue?.failedEffect,
+        });
+        return value === null ? null : { ...fill, value };
       },
       targetingSaveInterdictionOutcome: (fill) => {
         const { failedOutcome, ...savingThrow } = fill.value;
@@ -458,14 +465,14 @@ function resubmittedFillAtAcceptedDecisions(
           accepted.kind === "targetingSaveInterdictionOutcome"
             ? accepted.value
             : undefined;
-        const value = savingThrowOutcomeAtAcceptedDecisions(
+        const value = savingThrowWithFailureAtAcceptedDecisions({
+          failureKey: "failedOutcome",
           savingThrow,
-          acceptedValue,
-        );
-        if (value === null) return null;
-        return acceptedValue?.failedOutcome === undefined
-          ? { ...fill, value }
-          : { ...fill, value: { ...value, failedOutcome } };
+          failure: failedOutcome,
+          accepted: acceptedValue,
+          acceptedFailure: acceptedValue?.failedOutcome,
+        });
+        return value === null ? null : { ...fill, value };
       },
     }),
   );
@@ -477,8 +484,8 @@ function resubmittedFillAtAcceptedDecisions(
  * is; without one, the resubmission may add it.
  */
 function savingThrowOutcomeAtAcceptedDecisions(
-  outcome: BattleGrappleOutcomeValue,
-  accepted: BattleGrappleOutcomeValue | undefined,
+  outcome: BattleD20TestOutcome,
+  accepted: BattleD20TestOutcome | undefined,
 ): object | null {
   const { failedSavingThrowSuccess, ...undecided } = outcome;
   return valueAtAcceptedAddedDice(
@@ -492,6 +499,33 @@ function savingThrowOutcomeAtAcceptedDecisions(
     accepted?.d20TestAddedDice,
     d20TestAddedDieDecisionsEqual,
   );
+}
+
+/**
+ * A saving throw's outcome with only the accepted after-roll decisions, and
+ * with what its failure does as the accepted outcome has it. The resubmission
+ * may add what the failure does, and may leave it out once the save stands
+ * successful.
+ */
+function savingThrowWithFailureAtAcceptedDecisions<Failure>(input: {
+  readonly failureKey: "failedEffect" | "failedOutcome";
+  readonly savingThrow: BattleD20TestOutcome;
+  readonly failure: Failure | undefined;
+  readonly accepted: BattleD20TestOutcome | undefined;
+  readonly acceptedFailure: Failure | undefined;
+}): object | null {
+  const value = savingThrowOutcomeAtAcceptedDecisions(
+    input.savingThrow,
+    input.accepted,
+  );
+  if (value === null || input.acceptedFailure === undefined) return value;
+  const leftOut =
+    input.failure === undefined &&
+    d20TestOutcomeThatStands(input.savingThrow).succeeded;
+  return {
+    ...value,
+    [input.failureKey]: leftOut ? input.acceptedFailure : input.failure,
+  };
 }
 
 /**

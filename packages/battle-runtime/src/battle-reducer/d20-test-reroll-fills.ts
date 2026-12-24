@@ -17,10 +17,7 @@
 // stands successful opens its Reaction window first
 // (ability-check-success-window.ts).
 
-import {
-  d20TestRollMode,
-  type AttackRollMode,
-} from "@dnd/shared-algebras/runtime-hole-algebra";
+import type { AttackRollMode } from "@dnd/shared-algebras/runtime-hole-algebra";
 
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type {
@@ -36,10 +33,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
-import {
-  D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE,
-  D20_TEST_REROLL_DECISION_REQUIRED_MESSAGE,
-} from "./d20-test-natural-one-reroll.ts";
+import { D20_TEST_REROLL_DECISION_REQUIRED_MESSAGE } from "./d20-test-natural-one-reroll.ts";
 import { Match } from "effect";
 
 import { abilityCheckD20TestDieMinimum } from "./d20-test-die-minimum.ts";
@@ -60,10 +54,15 @@ import { invalidResult } from "./result-helpers.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { abilityCheckValueAfterAcceptedReductions } from "./reaction-lowered-rolls.ts";
 import {
-  isGrappleSavingThrowOutcome,
+  isD20TestOutcome,
+  targetingSaveInterdictionNewTarget,
   type D20TestAbilityCheckValue,
 } from "./d20-test-rolls-that-stand.ts";
-import { strengthOrDexteritySaveOutcomeIssue } from "./saving-throw-outcome-check.ts";
+import {
+  savingThrowOutcomeRollModeIssue,
+  strengthOrDexteritySaveOutcomeIssue,
+} from "./saving-throw-outcome-check.ts";
+import { isStrengthOrDexteritySaveHole } from "../d20-test-circumstance.ts";
 import type { CombatantId } from "../identity.ts";
 import {
   abilityCheckSuccessWindow,
@@ -297,17 +296,6 @@ function savingThrowOutcomeRollModeForTarget(
   return hole?.targetRollModes.find(
     (projection) => projection.targetId === targetId,
   )?.rollMode;
-}
-
-function savingThrowOutcomeRollModeIssue(input: {
-  readonly d20TestRoll: BattleSavingThrowOutcome["d20TestRoll"];
-  readonly requiredRollMode: AttackRollMode | undefined;
-}): string | null {
-  if (input.d20TestRoll === undefined) return null;
-  return d20TestRollMode(input.d20TestRoll) ===
-    (input.requiredRollMode ?? "normal")
-    ? null
-    : D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE;
 }
 
 /** What an admitted roll's after-roll decisions cost, by its roll kind. */
@@ -546,13 +534,12 @@ function oneRollerSavingThrowRollChecks(
   const outcome = fill.value;
   // An escape check's outcome, which its owner reads; a saving throw's owner
   // refuses it.
-  if (!isGrappleSavingThrowOutcome(outcome)) return [];
+  if (!isD20TestOutcome(outcome)) return [];
   const hole = oneRollerSavingThrowHoleForFill(input);
   if (hole === undefined) return savingThrowWithoutHoleChecks(fill, outcome);
-  const outcomeIssue =
-    hole.kind === "grappleOutcome" || hole.kind === "shoveOutcome"
-      ? strengthOrDexteritySaveOutcomeIssue(hole, outcome)
-      : null;
+  const outcomeIssue = isStrengthOrDexteritySaveHole(hole)
+    ? strengthOrDexteritySaveOutcomeIssue(hole, outcome)
+    : null;
   if (outcomeIssue !== null) return [{ tag: "invalid", message: outcomeIssue }];
   return [
     savingThrowRollCheck(
@@ -573,15 +560,20 @@ function oneRollerSavingThrowRollChecks(
 
 /**
  * A saving throw the subject doesn't ask for before this fill. Only a ward's
- * can bring decisions: a replay records the attack or spell with its target
- * already moved, so the save that moved it comes again unasked, its decisions
+ * that moved the attack or spell can bring decisions: a replay records it with
+ * its target already moved, so the save comes again unasked, its decisions
  * already paid for.
  */
 function savingThrowWithoutHoleChecks(
   fill: OneRollerSavingThrowFill,
   outcome: BattleD20TestOutcome,
 ): readonly D20TestRollCheck[] {
-  if (fill.kind === "targetingSaveInterdictionOutcome") return [];
+  if (
+    fill.kind === "targetingSaveInterdictionOutcome" &&
+    targetingSaveInterdictionNewTarget(fill.value) !== undefined
+  ) {
+    return [];
+  }
   /* v8 ignore start -- @preserve -- Malformed resolution input: after-roll decisions on a saving throw that the subject never asked for. */
   return outcome.d20TestRerolls === undefined &&
     outcome.d20TestAddedDice === undefined &&

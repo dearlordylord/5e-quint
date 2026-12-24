@@ -126,7 +126,7 @@ import {
 import {
   abilityCheckValueThatStands,
   d20TestOutcomeThatStands,
-  isGrappleSavingThrowOutcome,
+  isD20TestOutcome,
   shoveConsequenceThatStands,
   type SavingThrowConsequence,
 } from "./d20-test-rolls-that-stand.ts";
@@ -1687,7 +1687,7 @@ function escapeGrappleOutcomeIssue(
     return "Escape Grapple outcome fill does not match the requested hole.";
   }
   /* v8 ignore stop -- @preserve */
-  return isGrappleSavingThrowOutcome(outcome.value)
+  return isD20TestOutcome(outcome.value)
     ? ESCAPE_GRAPPLE_CHECK_ONLY_MESSAGE
     : null;
 }

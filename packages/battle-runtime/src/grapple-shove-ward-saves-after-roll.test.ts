@@ -23,8 +23,9 @@ import { BattleFillSchema } from "./battle-reducer/battle-codecs.ts";
 import { battleResubmittedFillKeepsAcceptedFill } from "./battle-reducer/battle-fill-equality.ts";
 import { FAILED_SAVING_THROW_SUCCESS_BEFORE_ROLL_DECISIONS_MESSAGE } from "./battle-reducer/d20-test-after-roll-decisions.ts";
 import { D20_TEST_NATURAL_ONE_REROLL_MODE_MESSAGE } from "./battle-reducer/d20-test-natural-one-reroll.ts";
+import { D20_TEST_REROLL_ROLLER_REQUIRED_MESSAGE } from "./battle-reducer/d20-test-reroll-fills.ts";
 import { FAILED_SAVING_THROW_SUCCESS_UNAVAILABLE_MESSAGE } from "./battle-reducer/failed-saving-throw-success.ts";
-import { GRAPPLE_SAVING_THROW_ROLL_REQUIRED_MESSAGE } from "./battle-reducer/saving-throw-outcome-check.ts";
+import { SAVING_THROW_ROLL_REQUIRED_MESSAGE } from "./battle-reducer/saving-throw-outcome-check.ts";
 import { TARGETING_SAVE_INTERDICTION_FAILED_OUTCOME_REQUIRED_MESSAGE } from "./battle-reducer/targeting-save-interdiction.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -395,6 +396,14 @@ describe("the outcome of a Grapple or Shove save", () => {
         value: { ...failed, ...decline },
       }),
     ).toBe(false);
+    // It can be left out once the save stands successful.
+    expect(
+      battleResubmittedFillKeepsAcceptedFill(saveFill(shove, failed), {
+        kind: "shoveOutcome",
+        holeId,
+        value: { ...failed, ...succeed },
+      }),
+    ).toBe(true);
   });
 
   test("says what the target of a Grapple rolled", () => {
@@ -410,7 +419,7 @@ describe("the outcome of a Grapple or Shove save", () => {
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: GRAPPLE_SAVING_THROW_ROLL_REQUIRED_MESSAGE,
+      message: SAVING_THROW_ROLL_REQUIRED_MESSAGE,
     });
   });
 
@@ -638,6 +647,25 @@ describe("a failed save against Sanctuary", () => {
         wardFill({ ...failed, ...decline }, { kind: "loseAttackOrSpell" }),
       ),
     ).toBe(false);
+    expect(
+      battleResubmittedFillKeepsAcceptedFill(
+        wardFill(failed, moved),
+        wardFill({ ...failed, ...succeed }),
+      ),
+    ).toBe(true);
+  });
+
+  test("refuses the choice to succeed before the target that asks for the save", () => {
+    expect(
+      resolveBattleSubject({
+        state: withoutUses(state),
+        subject,
+        fills: [wardFill({ ...failed, ...succeed }), target],
+      }),
+    ).toMatchObject({
+      tag: "invalid",
+      message: D20_TEST_REROLL_ROLLER_REQUIRED_MESSAGE,
+    });
   });
 
   test("offers added dice before the choice to succeed", () => {

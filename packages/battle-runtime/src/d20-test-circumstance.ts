@@ -502,14 +502,16 @@ function grappleEscapeCheckRequests(
   ];
 }
 
-type StrengthOrDexteritySaveHole =
+/** The hole of a saving throw its target makes with Strength or Dexterity. */
+export type StrengthOrDexteritySaveHole =
   | Extract<
       BattleHole,
       { readonly kind: "grappleOutcome"; readonly mode: "grappleSave" }
     >
   | Extract<BattleHole, { readonly kind: "shoveOutcome" }>;
 
-function isStrengthOrDexteritySaveHole(
+/** Whether the hole asks for a saving throw its target makes with Strength or Dexterity. */
+export function isStrengthOrDexteritySaveHole(
   hole: BattleHole,
 ): hole is StrengthOrDexteritySaveHole {
   return (
