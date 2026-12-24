@@ -142,7 +142,7 @@ describe("Confusion's casting", () => {
     expect(save).toMatchObject({
       label: "Spell point-origin Sphere Saving Throw outcomes",
       ability: "wis",
-      dc: { kind: "caster_spell_save_dc" },
+      dc: { kind: "fixed", dc: 13 },
       outcomeTargeting: "area",
     });
 
@@ -601,7 +601,7 @@ describe("Confusion's save at the end of a turn", () => {
     const asked = requireNeedsHoles(endTurn({ state, actorId: spellTargetId }));
     expect(requireResultHole(asked, "savingThrowOutcome")).toMatchObject({
       ability: "wis",
-      dc: { kind: "caster_spell_save_dc" },
+      dc: { kind: "fixed", dc: 13 },
       turnConstraintEndTurnSave: {
         targetId: spellTargetId,
         sourceCombatantId: spellCasterId,

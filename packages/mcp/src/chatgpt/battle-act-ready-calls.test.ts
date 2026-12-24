@@ -2,7 +2,12 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { Result, Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import { fireballUnitId } from "../../../battle-runtime/src/unit-profile-admission-catalog.test-support.ts";
+import { statBlockId } from "@dnd/shared/game-facts";
+import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
+import {
+  fireballUnitId,
+  unitLibrary,
+} from "../../../battle-runtime/src/unit-profile-admission-catalog.test-support.ts";
 import { spellBattle } from "../../../battle-runtime/src/unit-profile-admission-spell-battle.test-support.ts";
 import { spellRecord } from "../../../battle-runtime/src/unit-profile-admission-spell-record.test-support.ts";
 import {
@@ -10,12 +15,19 @@ import {
   characterBattleFeatureInitForTest,
   characterSeed,
   monksFocusResource,
+  combatantId,
+  rangerFavoredEnemyResource,
   startBattleSessionRight,
+  statBlockCatalog,
   statBlockCreatureInit,
   supportedBattleUnitRef,
   testUnarmedStrikeDieAttack,
   unitLibrary,
 } from "../../../battle-runtime/src/battle-runtime.test-support.ts";
+import {
+  casterClass,
+  twoClassCaster,
+} from "../../../battle-runtime/src/two-class-spellcasting.test-support.ts";
 import { createDndMcpProtocolServer } from "../protocol-server.ts";
 import { PlaySessionIdSchema } from "../play-session.ts";
 import { ChatGptBattleGuidanceSchema } from "./battle-guidance-schema.ts";
@@ -366,4 +378,280 @@ describe("Opaque Act selection through MCP", () => {
       expect(JSON.stringify(result)).toContain("needsHoles");
     });
   });
+});
+
+describe("Castings of one spell through MCP", () => {
+  /** The summaries of the acts with that label, as a ChatGPT host reads them. */
+  async function summariesOf(session: BattleRuntimeSession, label: string) {
+    let summaries: readonly string[] = [];
+    await withBattle(session, async ({ read }) => {
+      const guidance = await read();
+      if (guidance.kind !== "acts") throw new Error("Expected Acts");
+      summaries = guidance.acts.flatMap((act) =>
+        act.label === label ? [act.summary] : [],
+      );
+    });
+    return summaries;
+  }
+
+  it("names the class and the slot level a two-class caster casts through", async () => {
+    const spells = { preparedSpells: [spellRecord("hideous_laughter")] };
+    const session = startBattleSessionRight(
+      twoClassCaster(
+        casterClass("cleric", 1, spells),
+        casterClass("wizard", 3, spells),
+        {},
+        {
+          spellSlots: [
+            { spellLevel: 1, count: 2 },
+            { spellLevel: 2, count: 1 },
+          ],
+        },
+      ),
+    );
+    expect(await summariesOf(session, "Hideous Laughter")).toEqual(
+      ["Cleric", "Wizard"].flatMap((className) =>
+        [1, 2].map(
+          (level) =>
+            `Use Hideous Laughter. ${className} spell. Level ${level} Spell Slot.`,
+        ),
+      ),
+    );
+  });
+
+  it("tells a Spell Slot from a Pact Slot", async () => {
+    const session = startBattleSessionRight(
+      twoClassCaster(
+        casterClass("sorcerer", 3, {
+          preparedSpells: [spellRecord("burning_hands")],
+        }),
+        casterClass("warlock", 2),
+        {},
+        {
+          spellSlots: [
+            { slotPool: "spellcasting", spellLevel: 1, count: 2 },
+            { slotPool: "pactMagic", spellLevel: 1, count: 1 },
+          ],
+        },
+      ),
+    );
+    expect(await summariesOf(session, "Burning Hands")).toEqual([
+      "Use Burning Hands. Sorcerer spell. Level 1 Spell Slot.",
+      "Use Burning Hands. Sorcerer spell. Level 1 Pact Slot.",
+    ]);
+  });
+
+  it("tells a feature's free casting from one with a Spell Slot", async () => {
+    const session = startBattleSessionRight(
+      twoClassCaster(
+        casterClass("ranger", 1),
+        casterClass("wizard", 3),
+        { resources: [rangerFavoredEnemyResource()] },
+        {
+          featurePreparedSpells: [
+            {
+              sourceUnitId: unitLibrary.requireUnit("ranger_favored_enemy").id,
+              spell: spellRecord("hunters_mark"),
+            },
+          ],
+        },
+      ),
+    );
+    expect(new Set(await summariesOf(session, "Hunter's Mark"))).toEqual(
+      new Set([
+        "Use Hunter's Mark. Ranger spell. Free casting, no Spell Slot.",
+        "Use Hunter's Mark. Ranger spell. Level 1 Spell Slot.",
+      ]),
+    );
+  });
+
+  it("names a single-class caster's slot level only where it can choose one", async () => {
+    const spell = { preparedSpells: [spellRecord(fireballUnitId)] };
+    const casterClassLevels = [{ className: "wizard", level: 5 }] as const;
+    expect(
+      await summariesOf(
+        spellBattle({
+          ...spell,
+          casterClassLevels,
+          spellSlots: [
+            { spellLevel: 3, count: 1 },
+            { spellLevel: 4, count: 1 },
+          ],
+        }),
+        "Fireball",
+      ),
+    ).toEqual([
+      "Use Fireball. Level 3 Spell Slot.",
+      "Use Fireball. Level 4 Spell Slot.",
+    ]);
+    expect(await summariesOf(wizardBattle(), "Fireball")).toEqual([
+      "Use Fireball.",
+    ]);
+  });
+});
+
+describe("Table reports through MCP", () => {
+  const heroId = combatantId("report-hero");
+  const allyId = combatantId("report-ally");
+  const traitCreatureId = combatantId("report-trait-creature");
+  /** The record, Medium where it leaves the size to the table. */
+  function statBlock(id: string) {
+    const record = assertStatBlockForTest(statBlockCatalog, statBlockId(id));
+    return {
+      ...record,
+      statBlock: { ...record.statBlock, size: "medium" as const },
+    };
+  }
+
+  function reportBattle(statBlockName: string) {
+    return startBattleSessionRight({
+      battleId: battleId("synthetic-table-reports"),
+      combatants: [
+        characterSeed({
+          combatantId: heroId,
+          initiative: 20,
+          classLevels: [{ className: "paladin", level: 6 }],
+          characterUnitRefs: [
+            supportedBattleUnitRef(
+              unitLibrary.requireUnit("paladin_aura_of_protection"),
+            ),
+          ],
+        }),
+        statBlockCreatureInit({
+          combatantId: traitCreatureId,
+          statBlock: statBlock(statBlockName),
+          initiative: 15,
+        }),
+        statBlockCreatureInit({ combatantId: allyId, initiative: 10 }),
+      ],
+    });
+  }
+
+  type ReportTool = "report_light_exposure" | "report_aura_members";
+  async function withReports(
+    statBlockName: string,
+    run: (table: {
+      act: (
+        tool: ReportTool,
+        about: string,
+      ) => Promise<{
+        readonly summary: string;
+        readonly requiredArguments: readonly string[];
+      }>;
+      report: (
+        tool: ReportTool,
+        about: string,
+        facts: Readonly<Record<string, unknown>>,
+      ) => Promise<string>;
+      snapshot: () => Promise<unknown>;
+    }) => Promise<void>,
+  ) {
+    await withBattle(
+      reportBattle(statBlockName),
+      async ({ client, playSessionId, read, snapshot }) => {
+        async function offered(tool: ReportTool, about: string) {
+          const guidance = await read();
+          if (guidance.kind !== "acts") throw new Error("Expected Acts");
+          const acts = guidance.acts.flatMap((act) =>
+            act.kind === "tableFactsRequired" &&
+            act.routing.tools.includes(tool) &&
+            act.summary.includes(about)
+              ? [act]
+              : [],
+          );
+          const [act] = acts;
+          if (act === undefined || acts.length !== 1)
+            throw new Error(`Expected one ${tool} Act about ${about}.`);
+          return act;
+        }
+        await run({
+          act: offered,
+          snapshot,
+          async report(tool, about, facts) {
+            const act = await offered(tool, about);
+            const result = await client.callTool({
+              name: tool,
+              arguments: { playSessionId, ...act.arguments, ...facts },
+            });
+            return JSON.stringify(result);
+          },
+        });
+      },
+    );
+  }
+
+  it("records whether a creature is in the light its trait names", async () => {
+    await withReports(
+      "stat_block_kobold_warrior",
+      async ({ act, report, snapshot }) => {
+        const about = `${traitCreatureId} is in sunlight`;
+        const tool = "report_light_exposure";
+        expect(await act(tool, about)).toMatchObject({
+          summary: `Report whether ${about}. Last report: it isn't.`,
+          requiredArguments: ["inLight"],
+        });
+        const before = await snapshot();
+        for (const facts of [
+          {},
+          { inLight: "yes" },
+          { inLight: true, memberIds: [] },
+          { inLight: true, light: "brightLight" },
+        ]) {
+          expect(await report(tool, about, facts)).toContain(
+            "INVALID_ARGUMENTS",
+          );
+          expect(await snapshot()).toEqual(before);
+        }
+        expect(await report(tool, about, { inLight: true })).not.toContain(
+          "INVALID",
+        );
+        expect((await act(tool, about)).summary).toContain(
+          "Last report: it is.",
+        );
+        await report(tool, about, { inLight: false });
+        expect((await act(tool, about)).summary).toContain(
+          "Last report: it isn't.",
+        );
+      },
+    );
+  });
+
+  it.each([
+    { statBlockName: "stat_block_goblin_warrior", originId: heroId },
+    {
+      statBlockName: "stat_block_hobgoblin_captain",
+      originId: traitCreatureId,
+    },
+  ])(
+    "records who is in the aura of $originId",
+    async ({ statBlockName, originId }) => {
+      await withReports(statBlockName, async ({ act, report, snapshot }) => {
+        const about = `of ${originId} reaches`;
+        const tool = "report_aura_members";
+        const offered = await act(tool, about);
+        expect(offered.requiredArguments).toEqual(["memberIds"]);
+        expect(offered.summary).toBe(
+          `Report which creatures the ${originId === heroId ? "Aura of Protection" : "aura"} ${about}. Last report: none.`,
+        );
+        const before = await snapshot();
+        for (const facts of [{}, { inLight: true }]) {
+          expect(await report(tool, about, facts)).toContain(
+            "INVALID_ARGUMENTS",
+          );
+        }
+        expect(
+          await report(tool, about, { memberIds: ["not-in-the-battle"] }),
+        ).toContain("missingCombatant");
+        expect(await snapshot()).toEqual(before);
+        await report(tool, about, { memberIds: [allyId] });
+        expect((await act(tool, about)).summary).toContain(
+          `Last report: ${allyId}.`,
+        );
+        await report(tool, about, { memberIds: [] });
+        expect((await act(tool, about)).summary).toContain(
+          "Last report: none.",
+        );
+      });
+    },
+  );
 });

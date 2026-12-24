@@ -38,6 +38,7 @@ import {
   type SavingThrowContext,
   type SavingThrowProcedureSources,
 } from "./saving-throw-modifier-collector.ts";
+import { saveDcForQuestion } from "./spell-save-dc.ts";
 import {
   directTargetCover,
   type DirectTargetCover,
@@ -1477,7 +1478,14 @@ export function spellSavingThrowOutcomeHole(
         }
       : {}),
     ability,
-    dc: spellSavingThrowDc(invocation),
+    dc: saveDcForQuestion(
+      state,
+      {
+        sourceCombatantId: actorId,
+        sourceProcedureRef: invocation.sourceProcedureRef,
+      },
+      spellSavingThrowDc(invocation),
+    ),
     areaChoices: [],
     ...savingThrowTargetModifiers(
       state,

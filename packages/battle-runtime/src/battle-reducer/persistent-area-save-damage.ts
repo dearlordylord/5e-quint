@@ -7,6 +7,8 @@ import type { DamageTaken } from "./damage-helpers.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { savingThrowTargetModifiers } from "./saving-throw-modifier-collector.ts";
+import { saveDcForQuestion, type SpellSaveEffect } from "./spell-save-dc.ts";
+import type { DcSource } from "@dnd/surface/surface/types";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import {
@@ -2852,7 +2854,7 @@ function persistentAreaSavingThrowHoleFacts<
 >(
   state: BattleState,
   targetId: CombatantId,
-  save: Save,
+  effect: SpellSaveEffect<Save>,
 ): Pick<
   BattleStationaryPersistentAreaSaveDamageSavingThrowOutcomeHole,
   | "areaChoices"
@@ -2862,11 +2864,12 @@ function persistentAreaSavingThrowHoleFacts<
   | "targetAutomaticSuccesses"
 > & {
   readonly ability: Save["ability"];
-  readonly dc: Save["dc"];
+  readonly dc: DcSource;
 } {
+  const { save } = effect;
   return {
     ability: save.ability,
-    dc: save.dc,
+    dc: saveDcForQuestion(state, effect, save.dc),
     areaChoices: [],
     ...savingThrowTargetModifiers(
       state,
@@ -2898,7 +2901,7 @@ export function stationaryPersistentAreaSaveDamageSavingThrowOutcomeHole(
       trigger,
       save: effect.save,
     },
-    ...persistentAreaSavingThrowHoleFacts(state, targetId, effect.save),
+    ...persistentAreaSavingThrowHoleFacts(state, targetId, effect),
   };
 }
 
@@ -2989,7 +2992,7 @@ export function translatingPersistentAreaSaveDamageSavingThrowOutcomeHole(
       trigger,
       save: effect.save,
     },
-    ...persistentAreaSavingThrowHoleFacts(state, targetId, effect.save),
+    ...persistentAreaSavingThrowHoleFacts(state, targetId, effect),
   };
 }
 
@@ -3056,7 +3059,7 @@ export function originAttachedPersistentAreaSaveDamageSavingThrowOutcomeHole(
       trigger,
       save: effect.save,
     },
-    ...persistentAreaSavingThrowHoleFacts(state, targetId, effect.save),
+    ...persistentAreaSavingThrowHoleFacts(state, targetId, effect),
   };
 }
 
@@ -3113,7 +3116,7 @@ function casterMoveRepositionSavingThrowOutcomeHole(
       trigger,
       save: effect.save,
     },
-    ...persistentAreaSavingThrowHoleFacts(state, targetId, effect.save),
+    ...persistentAreaSavingThrowHoleFacts(state, targetId, effect),
   };
 }
 
@@ -3176,7 +3179,7 @@ function spatialManifestationSavingThrowOutcomeHole(
       trigger,
       save: effect.save,
     },
-    ...persistentAreaSavingThrowHoleFacts(state, targetId, effect.save),
+    ...persistentAreaSavingThrowHoleFacts(state, targetId, effect),
   };
 }
 

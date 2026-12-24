@@ -452,6 +452,22 @@
   Fire damage since its last turn. Its Multiattack makes one Bite for each living
   head, and each head beyond the first gives it a Reaction for Opportunity
   Attacks, so it can make several against one creature (ASSUMPTIONS.md A157).
+- Breaking: a saving throw hole against a spell gives its DC as a number,
+  `dc: { kind: "fixed", dc: 16 }`, on the casting and on every later save. It
+  said only `caster_spell_save_dc`, and a caster with two spellcasting classes
+  has two. That form remains in a hole only when the battle can't tell the
+  number, as when the caster has left it.
+- In the ChatGPT app, castings of one spell that read the same now differ in
+  their summary: the slot level and whether it is a Spell Slot, a Pact Slot or a
+  free casting, and the class where a caster has several.
+- In the ChatGPT app, `report_light_exposure` takes `inLight` and
+  `report_aura_members` takes `memberIds` beside the Act's key. Both took the key
+  alone, which could only repeat the last report, so a trait such as Sunlight
+  Sensitivity never applied there and an aura such as Aura of Protection reached
+  only its owner. The summary of these acts now names the creature or the aura
+  and its last report.
+- An Opportunity Attack is no longer offered against a creature that an earlier
+  Reaction to the same movement left dead or Unconscious (ASSUMPTIONS.md A157).
 - Breaking: those traits have the new effect kinds `multiple_heads` and
   `opportunity_attack_reaction_per_head_beyond_first`, and a Multiattack can have
   `perLivingHead`. A Stat Block's mechanics in a battle have the new required

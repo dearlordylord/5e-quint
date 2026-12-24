@@ -132,7 +132,7 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
       expect.objectContaining({
         label: "Spell point-origin Cube Saving Throw outcomes",
         ability: "wis",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: 13 },
       }),
     );
     expect(savingThrow).toMatchObject({ outcomeTargeting: "area" });
@@ -276,7 +276,7 @@ describe("Task 12 deterministic Slow active-penalties admission", () => {
     expect(repeatSave).toEqual(
       expect.objectContaining({
         ability: "wis",
-        dc: { kind: "caster_spell_save_dc" },
+        dc: { kind: "fixed", dc: 13 },
         turnConstraintEndTurnSave: {
           targetId: spellTargetId,
           sourceProcedureRef: slowEffect?.sourceProcedureRef,
