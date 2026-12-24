@@ -11,6 +11,7 @@ import {
   declines,
   failsSave,
   inTurn,
+  keepsConcentration,
   keepsListedOrder,
   noting,
   rolls,
@@ -395,8 +396,108 @@ describe.each(SURFACES)(
         await table.goesOn();
       });
     });
+
+    // The Fighter dodges, and the Advantage of Guiding Bolt cancels that. After
+    // the hit only the Disadvantage is left, and the roll was made without it.
+    describe("at a dodging target with Guiding Bolt's Advantage", () => {
+      const dodgesAndIsGuided = async (table: Table, targetId: string) => {
+        await table.act(({ label }) => label === "Dodge", []);
+        await table.endTurn();
+        const guided = [at(targetId), BARELY, rollsSpellDamage(2, 2, 2, 2)];
+        await table.passes(
+          await table.act(castsSpell("Guiding Bolt"), guided),
+          guided,
+        );
+        await table.endTurn();
+      };
+
+      /** The hit is dealt after its Reactions, and every question was for a normal roll. */
+      const hitsNormally = async (
+        table: Table,
+        targetId: string,
+        act: Parameters<Table["act"]>[0],
+        answers: readonly Answer[],
+      ) => {
+        const questions: Json[] = [];
+        const noted = [noting(questions), ...answers];
+        const hit = await table.act(act, noted);
+        expect(
+          hit.operation.result.envelope.frontier.decisionHole?.trigger,
+        ).toBe("attackHit");
+        const struck = await table.passes(hit, noted);
+        expect(struck.operation.result.result?.tag).toBe("resolved");
+        expect(new Set(attackModes(questions))).toEqual(new Set(["normal"]));
+        expect(Number(hitPointsOf(struck, targetId))).toBeLessThan(
+          Number(hitPointsOf(hit, targetId)),
+        );
+        await table.goesOn();
+      };
+
+      it.each([undefined, "wizard"] as const)(
+        "Fire Bolt keeps its normal roll, with Heroic Inspiration of %s",
+        async (inspired) => {
+          const battle = battleAmong(
+            ["fighter", "cleric", "wizard", "bard"],
+            inspired,
+          );
+          await Table.play(surface, battle, async (table) => {
+            await dodgesAndIsGuided(table, FIGHTER);
+            await hitsNormally(table, FIGHTER, castsSpell("Fire Bolt"), [
+              at(FIGHTER),
+              rerollsSingleDie,
+              rollsSpellDamage(2, 2),
+            ]);
+          });
+        },
+      );
+
+      it.each([undefined, "fighter"] as const)(
+        "a weapon attack keeps its normal roll, with Heroic Inspiration of %s",
+        async (inspired) => {
+          const battle = battleAmong(
+            ["wizard", "cleric", "fighter", "bard"],
+            inspired,
+          );
+          await Table.play(surface, battle, async (table) => {
+            await dodgesAndIsGuided(table, CASTER);
+            const strikes = ({ summary }: { readonly summary: string }) =>
+              summary.includes("with Unarmed Strike");
+            await hitsNormally(table, CASTER, strikes, [
+              attacksFrom(CASTER, 5),
+              rerollsSingleDie,
+              keepsListedOrder,
+              rollsTwos,
+              declines,
+              keepsConcentration,
+            ]);
+          });
+        },
+      );
+    });
   },
 );
+
+/** Hits, and rolls again with Heroic Inspiration where it is offered. */
+const rerollsSingleDie: Answer = (hole) => {
+  const roll = BARELY(hole);
+  if (roll === undefined || hole.heroicInspirationRerolls === undefined)
+    return roll;
+  return {
+    value: {
+      ...(roll.value as Json),
+      d20TestRerolls: [
+        {
+          kind: "reroll",
+          effectKind: "heroic_inspiration_reroll",
+          replacement: {
+            total: 19,
+            d20TestRoll: { tag: "single", naturalD20: 11 },
+          },
+        },
+      ],
+    },
+  };
+};
 
 /** Misses, and hits with Heroic Inspiration's new die where it is offered. */
 const rerollsOneDie: Answer = (hole) => {
