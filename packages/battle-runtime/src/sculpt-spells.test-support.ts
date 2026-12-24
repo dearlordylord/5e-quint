@@ -27,7 +27,7 @@ import { discoverBattleActs } from "./index.ts";
 export const PROTECTED_CREATURES_LABEL =
   "Creatures the caster protects from the spell's save";
 
-const EVOKER_CANTRIPS = ["acid_splash"] as const;
+const EVOKER_CANTRIPS = ["acid_splash", "sacred_flame"] as const;
 const EVOKER_SPELLS = [
   "burning_hands",
   "command",

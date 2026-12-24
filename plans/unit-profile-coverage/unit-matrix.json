@@ -43712,10 +43712,10 @@
           {
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
-              "owner": "future persistent-area save and single-target save owners",
-              "reason": "The table reports a creature in a lasting area after the cast has resolved, and the area's effect keeps no list of protected creatures, so those saves have no place yet for a choice made at the casting. Single-target procedures ask for no choice before their save. Until they do, the choice is not offered there (ASSUMPTIONS A164)."
+              "owner": "future persistent-area save, reaction save and after-hit save owners",
+              "reason": "The table reports a creature in those lasting areas after the cast has resolved, and their effects keep no list of protected creatures yet. Hellish Rebuke and Searing Smite resolve their saves on their own Reaction and after-hit routes, which ask for no choice. Until they do, the choice is not offered there (ASSUMPTIONS A164)."
             },
-            "mechanic": "protection from the saves creatures make as a lasting area appears (Wall of Fire, Wind Wall, Moonbeam), from a lasting spell's later saves (Gust of Wind's at the end of a turn), and from single-target save spells"
+            "mechanic": "protection from the saves creatures make as a lasting area appears (Wall of Fire, Wind Wall, Moonbeam) and from those areas' later saves, from Hellish Rebuke's Reaction save, and from Searing Smite's saves"
           }
         ],
         "profileIds": [
@@ -43733,6 +43733,8 @@
           "Evoker grants Sculpt Spells as a level-6 subclass feature Unit",
           "battle Unit support admits the Surface spell_save_protected_creatures mechanics as a typed school filter and a 1-plus-spell-level count, without authored-identity dispatch",
           "an Evocation spell whose casting makes the creatures in its area save asks, before that save, for none or up to 1 plus its cast level of the other combatants: as it is cast (area damage spells, Faerie Fire, Gust of Wind) or as it is released after being Readied",
+          "a single-target Evocation save spell (Sacred Flame) asks for the choice with its target, and as it is released after being Readied",
+          "Gust of Wind keeps the chosen creatures its cast affected on its Line, and each succeeds without rolling on its later end-of-turn Line saves",
           "each chosen creature must be one the save outcome names as affected, succeeds without rolling, and takes no damage where a success halves the damage",
           "the caster, repeated creatures, too many creatures, unaffected creatures, a rolled save for a chosen creature, a spell of another school and a caster without the feature are rejected",
           "the chosen creatures join Careful Spell's protected targets without counting a creature twice",

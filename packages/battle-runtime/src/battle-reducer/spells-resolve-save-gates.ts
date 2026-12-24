@@ -345,8 +345,7 @@ export function spellSaveSelectionState(
 
 /** The caster feature that protects creatures from this cast's save, if any. */
 function featureSaveProtection(input: SaveSelectionInput) {
-  return input.storedGlyphRelease ||
-    spellSavingThrowTargeting(input.invocation).kind === "singleCombatant"
+  return input.storedGlyphRelease
     ? null
     : spellSaveProtectedCreaturesForCast(
         input.state.combatants.get(input.actorId),

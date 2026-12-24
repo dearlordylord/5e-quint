@@ -14,7 +14,10 @@ import {
   spellTargetHole,
 } from "./spells-holes-fills.ts";
 import { readiedMovementHole } from "./movement-holes.ts";
-import { savingThrowOpeningHoles } from "./saving-throw-metamagic-holes.ts";
+import {
+  savingThrowFeatureProtectionHoles,
+  savingThrowOpeningHoles,
+} from "./saving-throw-metamagic-holes.ts";
 
 export function readiedSpellInitialHoles(
   state: BattleState,
@@ -35,7 +38,10 @@ export function readiedSpellInitialHoles(
   }
   if (invocation.procedure === "saveGatedDamage") {
     return invocation.targeting.kind === "singleCombatant"
-      ? [spellTargetHole(state, casterId, invocation)]
+      ? [
+          spellTargetHole(state, casterId, invocation),
+          ...savingThrowFeatureProtectionHoles(state, casterId, invocation),
+        ]
       : savingThrowOpeningHoles(state, casterId, invocation);
   }
   if (invocation.procedure === "repeatedDamageAllocation") {

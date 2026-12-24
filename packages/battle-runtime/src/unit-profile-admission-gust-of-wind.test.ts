@@ -795,6 +795,7 @@ describe("L12G deterministic Gust of Wind Line admission", () => {
         areaId: gustOfWindAreaId,
         directionId: gustOfWindNorthDirectionId,
         heightenedSpellTargetDisadvantage: null,
+        featureProtectedTargetIds: [],
         castTurn: {
           actorId: spellCasterId,
           round: 1,
