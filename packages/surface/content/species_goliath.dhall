@@ -12,7 +12,8 @@ let goliath =
       , species = "goliath"
       , speed.walkFeet = 35
       , traits =
-        { largeForm = "species_goliath_large_form"
+        { giantAncestry = "species_goliath_giant_ancestry"
+        , largeForm = "species_goliath_large_form"
         , powerfulBuild = "species_goliath_powerful_build"
         }
       }

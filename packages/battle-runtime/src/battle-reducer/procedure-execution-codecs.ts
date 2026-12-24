@@ -1070,6 +1070,15 @@ export const OngoingFeatureProcedureExecutionSchema = Schema.Struct({
       speed: Schema.Literal("equalToSpeed"),
     }),
   ),
+  senseGrants: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        sense: Schema.Literal("tremorsense"),
+        rangeFeet: Schema.Finite,
+        requiresContactWith: Schema.optionalKey(Schema.Literal("stone")),
+      }),
+    ),
+  ),
   sizeSetting: Schema.optionalKey(Schema.Struct({ size: SizeSchema })),
   abilityCheckRollModes: OngoingFeatureAbilityRollModesProcedureExecutionSchema,
   savingThrowRollModes: OngoingFeatureAbilityRollModesProcedureExecutionSchema,

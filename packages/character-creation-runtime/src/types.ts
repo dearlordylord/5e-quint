@@ -58,6 +58,7 @@ import type {
   ActivationResource,
   ArmorTrainingCategory,
   ClassSpellcastingCreation,
+  SpeciesAncestryBenefitId,
   SpeciesLineageChoiceMechanics,
   PointPoolResource,
   Skill,
@@ -173,6 +174,7 @@ export const UNIT_CHOICE_KEYS = [
   "elven_lineage",
   "fiendish_legacy",
   "species_lineage_spellcasting_ability",
+  "giant_ancestry",
   "species_origin_feat_choice",
   "species_origin_feat_proficiency_choice",
   "divine_order",
@@ -1063,14 +1065,27 @@ export type CharacterBuildSpeciesLineageFact = {
   readonly spellcastingAbility: CharacterBuildSpeciesLineageSpellcastingAbility;
 };
 
+/** The Giant Ancestry benefit chosen with the Goliath species. */
+export type CharacterBuildGiantAncestryFact = {
+  readonly kind: "giantAncestry";
+  readonly benefitId: SpeciesAncestryBenefitId;
+};
+
 export type CharacterBuildSpeciesChoiceFacts =
   | {
       readonly draconicAncestry: CharacterBuildDraconicAncestryFact;
       readonly speciesLineage?: never;
+      readonly giantAncestry?: never;
     }
   | {
       readonly speciesLineage: CharacterBuildSpeciesLineageFact;
       readonly draconicAncestry?: never;
+      readonly giantAncestry?: never;
+    }
+  | {
+      readonly giantAncestry: CharacterBuildGiantAncestryFact;
+      readonly draconicAncestry?: never;
+      readonly speciesLineage?: never;
     };
 
 export type CharacterDraftSelections = {

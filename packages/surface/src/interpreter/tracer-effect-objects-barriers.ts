@@ -119,6 +119,16 @@ export function traceStoneShapingEffectAtom(
   return id;
 }
 
+function grantedSenseLabel(
+  effect: Extract<ObjectAndBarrierEffectAtom, { readonly kind: "grant_sense" }>,
+): string {
+  const range = `grant_sense\n${effect.sense} ${effect.rangeFeet} ft`;
+  return effect.sense === "tremorsense" &&
+    effect.requiresContactWith !== undefined
+    ? `${range}\non or touching ${effect.requiresContactWith}`
+    : range;
+}
+
 export function traceObjectAndBarrierEffectAtom(
   e: ObjectAndBarrierEffectAtom,
   nodes: TraceNode[],
@@ -235,7 +245,7 @@ export function traceObjectAndBarrierEffectAtom(
         id,
         category: "effect",
         atomKind: "grant_sense",
-        label: `grant_sense\n${e.sense} ${e.rangeFeet} ft`,
+        label: grantedSenseLabel(e),
       });
       return id;
     }

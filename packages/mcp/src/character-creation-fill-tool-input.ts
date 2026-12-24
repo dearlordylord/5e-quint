@@ -8,6 +8,7 @@ import {
   creationChoiceOptionId,
   draftRevision,
   ELDRITCH_INVOCATIONS_CHOICE_KEY,
+  GIANT_ANCESTRY_CHOICE_KEY,
   SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY,
   parseCreationHoleId,
   type CharacterDraftId,
@@ -148,6 +149,8 @@ const submitInstructions =
   "Submit this fill through apply_character_creation_choices.fills using the current draft revision as expectedRevision.";
 const eldritchInvocationInstructions =
   "An option that names a cantrip can be combined with the same invocation for another cantrip. Lessons of the First Ones (Warlock level 2+) isn't offered, because the effect of its Origin feat isn't supported.";
+const giantAncestryInstructions =
+  "Tell the player before the choice that none of these benefits runs in a Battle yet: the table applies the chosen one and counts its uses.";
 
 export function creationInputGuidance(holes: readonly CreationHole[]) {
   return holes.map((hole) => {
@@ -214,10 +217,7 @@ export function creationInputGuidance(holes: readonly CreationHole[]) {
       fillSchema,
       instructions: [
         submitInstructions,
-        ...(isEldritchInvocationHole(hole)
-          ? [eldritchInvocationInstructions]
-          : []),
-        ...(isMetamagicHole(hole) ? [METAMAGIC_IN_BATTLE_INSTRUCTION] : []),
+        ...choiceInstructions(hole),
         ...addedSpellListInstructions(hole),
       ].join(" "),
     };
@@ -233,18 +233,17 @@ function addedSpellListInstructions(hole: CreationHole): readonly string[] {
   ];
 }
 
-function isEldritchInvocationHole({ source }: CreationHole): boolean {
-  return (
-    source.tag === "unitChoice" &&
-    source.choiceKey === ELDRITCH_INVOCATIONS_CHOICE_KEY
-  );
-}
+/** What a host has to know about some choices beside their options. */
+const CHOICE_INSTRUCTIONS: ReadonlyMap<string, string> = new Map([
+  [ELDRITCH_INVOCATIONS_CHOICE_KEY, eldritchInvocationInstructions],
+  [GIANT_ANCESTRY_CHOICE_KEY, giantAncestryInstructions],
+  [SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY, METAMAGIC_IN_BATTLE_INSTRUCTION],
+]);
 
-function isMetamagicHole({ source }: CreationHole): boolean {
-  return (
-    source.tag === "unitChoice" &&
-    source.choiceKey === SORCERER_METAMAGIC_OPTIONS_CHOICE_KEY
-  );
+function choiceInstructions({ source }: CreationHole): readonly string[] {
+  if (source.tag !== "unitChoice") return [];
+  const instructions = CHOICE_INSTRUCTIONS.get(source.choiceKey);
+  return instructions === undefined ? [] : [instructions];
 }
 
 type FillCreationHolesArgs = Schema.Schema.Type<

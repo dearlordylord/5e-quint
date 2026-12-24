@@ -504,6 +504,7 @@ export {
   OrcSpeciesTraitsSchema,
   RestTriggeredHeroicInspirationMechanicsSchema,
   SleeplessTranceMechanicsSchema,
+  SpeciesAncestryBenefitChoiceMechanicsSchema,
   SpeciesLineageAbilitySpellAccessMechanicsSchema,
   SpeciesRecordSchema,
   SpeciesTraitMechanicsSchema,

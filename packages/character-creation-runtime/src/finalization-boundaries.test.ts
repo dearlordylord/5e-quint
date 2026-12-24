@@ -385,6 +385,53 @@ describe("character finalization boundaries", () => {
         "Character Build cannot carry species lineage fact for species without a species lineage source.",
     },
     {
+      name: "missing required Giant Ancestry",
+      species: "species_goliath",
+      speciesChoiceFacts: undefined,
+      expected:
+        "Character Build requires selected Giant Ancestry fact for species with a Giant Ancestry source.",
+    },
+    {
+      name: "Giant Ancestry on a species without its source",
+      species: "species_dwarf",
+      speciesChoiceFacts: {
+        giantAncestry: { kind: "giantAncestry", benefitId: "fires_burn" },
+      },
+      expected:
+        "Character Build cannot carry Giant Ancestry fact for species without a Giant Ancestry source.",
+    },
+    {
+      name: "Giant Ancestry on a lineage species",
+      species: "species_gnome",
+      speciesChoiceFacts: {
+        giantAncestry: { kind: "giantAncestry", benefitId: "fires_burn" },
+      },
+      expected:
+        "Character Build cannot carry Giant Ancestry fact for species without a Giant Ancestry source.",
+    },
+    {
+      name: "lineage on a Giant Ancestry species",
+      species: "species_goliath",
+      speciesChoiceFacts: {
+        speciesLineage: {
+          kind: "speciesLineage",
+          lineageId: "forest_gnome",
+          spellcastingAbility: "int",
+        },
+      },
+      expected:
+        "Character Build cannot carry species lineage fact for species without a species lineage source.",
+    },
+    {
+      name: "a Giant Ancestry benefit that isn't listed",
+      species: "species_goliath",
+      speciesChoiceFacts: {
+        giantAncestry: { kind: "giantAncestry", benefitId: "dragons_breath" },
+      },
+      expected:
+        "Character Build species choice facts must contain exactly supported species choice facts.",
+    },
+    {
       name: "ancestry on a lineage species",
       species: "species_gnome",
       speciesChoiceFacts: {
@@ -452,6 +499,19 @@ describe("character finalization boundaries", () => {
         message: expected,
       }),
     );
+  });
+
+  test("accepts the chosen Giant Ancestry benefit of a Goliath", () => {
+    const giantAncestry = {
+      giantAncestry: { kind: "giantAncestry", benefitId: "stones_endurance" },
+    } as const;
+    expect(
+      parseCharacterBuildSpeciesChoiceFacts({
+        species: authoredUnitId("species_goliath"),
+        value: giantAncestry,
+        unitLibrary,
+      }),
+    ).toEqual(Result.succeed(giantAncestry));
   });
 
   test("checks background score increases against readable installed facts", () => {

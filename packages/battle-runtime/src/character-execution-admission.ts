@@ -1573,6 +1573,7 @@ export function unitFeatureProcedureExecution(
         damageModifiers: value.damageModifiers,
         resistances: value.resistances,
         speedGrants: value.speedGrants,
+        ...optionalProperty("senseGrants", value.senseGrants),
         ...optionalProperty("sizeSetting", value.sizeSetting),
         abilityCheckRollModes: value.abilityCheckRollModes,
         savingThrowRollModes: value.savingThrowRollModes,

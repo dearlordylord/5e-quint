@@ -24,6 +24,7 @@ import {
   canSpendEscapeGrappleActionResource,
   statBlockMultiattackActionResourceMatchesProcedure,
 } from "./action-resource-kinds.ts";
+import { canOpenAttackAction } from "./attack-action-start.ts";
 import { hitGrantedAttackTargets } from "./stat-block-hit-granted-attack.ts";
 import {
   combatantCanTakeActions,
@@ -293,7 +294,7 @@ function actionResourceEligibilityIssue(
         : ACTION_ELIGIBILITY_ISSUES.unavailable,
     ),
     byTag("heldWeaponActivation", () =>
-      canSpendAction(resources, "attack")
+      canOpenAttackAction(resources, actorId)
         ? null
         : ACTION_ELIGIBILITY_ISSUES.heldWeaponActivationUnavailable,
     ),

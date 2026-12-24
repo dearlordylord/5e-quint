@@ -1333,13 +1333,14 @@ either route.
 ## A106: Sight is one decision; the table gives the geometry it turns on
 
 **Assumption:** Whether a creature sees another is one shared decision. The
-battle owns the observer's conditions (Blinded, Unconscious), senses and effects
-(See Invisibility), and the target's Invisible condition, hiding and plane (and
-what takes their benefit away, such as Faerie Fire). The table gives geometry
-only, never "sees": distance, cover, whether a sight line runs to the target,
-the light at the target and the worst obscurement on the line. Table facts never
-override what the battle owns, and a fact the table hasn't given is unknown, not
-false.
+battle owns the observer's conditions (Blinded, Unconscious), senses (a Stat
+Block's or form's, those of features and traits, and the Tremorsense of a
+running Stonecunning) and effects (See Invisibility), and the target's Invisible
+condition, hiding and plane (and what takes their benefit away, such as Faerie
+Fire). The table gives geometry only, never "sees": distance, cover, whether a
+sight line runs to the target, the light at the target and the worst obscurement
+on the line. Table facts never override what the battle owns, and a fact the
+table hasn't given is unknown, not false.
 
 Each means of sight answers for itself, and the decision names every means that
 succeeds:
@@ -1355,7 +1356,12 @@ succeeds:
 - **Blindsight** sees within range short of Total Cover, Blinded or not, but not
   into the Ethereal Plane.
 - **Tremorsense** places a creature touching the same surface but never counts as
-  seeing it.
+  seeing it. One that needs stone (Stonecunning) works only while the table says
+  that the observer is on or touching stone. That is a fact of its own: a Dwarf on
+  a wooden floor with a hand on a stone wall shares the floor with a creature and
+  touches stone. No question of a battle turns on where Tremorsense places a
+  creature, so none asks for that fact: the table judges it, and an SDK host can
+  give it to `combatantSightOfTarget`.
 
 An Unconscious observer is unaware, so none of these tells it anything. With no
 spatial facts ordinary vision assumes an open line in good light, as before;
@@ -3330,16 +3336,17 @@ one. The limit is on what a creature does on its turn, so the model counts it.
 ## A178: A limited use spent outside a battle keeps only its Temporary Hit Points
 
 **Assumption:** Outside a battle, the Character Sheet spends one use of a
-limited-use feature that a character uses on itself with a Bonus Action and whose
-other effects the table tracks: Rage, Innate Sorcery, Adrenaline Rush, Draconic
-Flight and Large Form. The use stays spent until the rest that restores it, and
-the next battle starts with the uses that are left. Of the benefits, the sheet
-keeps only Temporary Hit Points, which it sets to the higher of the old and the
-new amount. The Resistances, Speeds, size, Advantage and the like, and the Dash
-of Adrenaline Rush, are the table's. A benefit that still lasts doesn't carry
-into a battle: to have it there, start the battle first and use the feature in
-it. The sheet refuses a use the character can't make: none left, Heavy armor for
-Rage, or a character who is Incapacitated or at 0 Hit Points.
+limited-use feature that a character uses on itself with a Bonus Action and
+whose other effects the table tracks: Rage, Innate Sorcery, Adrenaline Rush,
+Draconic Flight, Large Form and Stonecunning. The use stays spent until the rest
+that restores it, and the next battle starts with the uses that are left. Of the
+benefits, the sheet keeps only Temporary Hit Points, which it sets to the higher
+of the old and the new amount. The Resistances, Speeds, size, senses, Advantage
+and the like, and the Dash of Adrenaline Rush, are the table's. A benefit that
+still lasts doesn't carry into a battle: to have it there, start the battle
+first and use the feature in it. The sheet refuses a use the character can't
+make: none left, Heavy armor for Rage, or a character who is Incapacitated or at
+0 Hit Points.
 
 These are limits of the sheet, not rules:
 
@@ -3586,3 +3593,28 @@ the offer.
 
 [Reroll](packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts) ·
 [Save conditions](packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts).
+
+## A186: Sacred Weapon starts the Attack action and leaves all of its attacks
+
+**Assumption:** A Paladin uses Sacred Weapon as the Attack action starts, before
+its first attack. Using it spends the action, and every attack of that action is
+still to make: one, or two with Extra Attack. Only attacks can follow. Grapple
+and Shove are Unarmed Strikes, so they count as attacks of the action. Sacred
+Weapon isn't offered once an attack of the action is made, and it isn't offered
+again on the attacks it left. So a Paladin who takes Action Surge with an attack
+still left isn't offered it for the second action until that attack is made. With
+nobody in reach of the attack, they can't use it on that action.
+
+**Rules basis / gap:** `.references/srd-5.2.1/classes.md:6045`, "Sacred Weapon":
+"When you take the Attack action, you can expend one use of your Channel
+Divinity to imbue one Melee weapon that you are holding with positive energy."
+`.references/srd-5.2.1/rules-glossary.md:237`, "Attack [Action]": "When you take
+the Attack action, you can make one attack roll with a weapon or an Unarmed
+Strike." `.references/srd-5.2.1/classes.md:5688`, "Extra Attack": "You can attack
+twice instead of once whenever you take the Attack action on your turn." The
+feature makes no attack, so it can't use up one. The text doesn't say whether it
+can be used between the attacks of one action. The model takes "when you take
+the Attack action" as the moment the action starts.
+
+[Start](packages/battle-runtime/src/battle-reducer/attack-action-opening.ts) ·
+[Offer](packages/battle-runtime/src/battle-reducer/unit-feature-discovery.ts).

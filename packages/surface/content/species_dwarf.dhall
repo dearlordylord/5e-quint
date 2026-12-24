@@ -15,6 +15,7 @@ let dwarf =
         { darkvision = "dwarf_darkvision"
         , dwarvenResilience = "dwarf_dwarven_resilience"
         , dwarvenToughness = "dwarf_dwarven_toughness"
+        , stonecunning = "species_dwarf_stonecunning"
         }
       }
 

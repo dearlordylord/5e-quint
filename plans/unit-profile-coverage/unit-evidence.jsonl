@@ -757,3 +757,5 @@
 {"unitId":"barbarian_primal_knowledge","evidence":{"tag":"deterministic-admission-projection","taskId":"L3-BARBARIAN-PRIMAL-KNOWLEDGE","ownerPath":"packages/battle-runtime/src/primal-knowledge-battle-checks.test.ts"}}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts","tag":"deterministic-admission-projection","taskId":"GH580-BARD-COUNTERCHARM"},"unitId":"bard_countercharm"}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts","tag":"selected-identity-replay","taskId":"GH580-BARD-COUNTERCHARM"},"unitId":"bard_countercharm"}
+{"unitId":"species_dwarf_stonecunning","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-DWARF-STONECUNNING","ownerPath":"packages/character-battle-runtime/src/dwarf-stonecunning-sdk-handoff.test.ts"}}
+{"unitId":"species_goliath_giant_ancestry","evidence":{"tag":"deterministic-admission-projection","taskId":"SPECIES-GOLIATH-GIANT-ANCESTRY","ownerPath":"packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"}}

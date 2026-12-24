@@ -1,4 +1,5 @@
 import { equippedWeaponBattleBlockersOutput } from "./equipped-weapon-battle-blockers.ts";
+import { benefitsLeftToTableOutput } from "./benefits-left-to-table.ts";
 import { characterBattleSpellSupportOutput } from "./character-battle-spell-support-output.ts";
 import type { CharacterId } from "@dnd/battle-runtime";
 import type { BattleCreatureInitIssue } from "@dnd/character-battle-runtime";
@@ -273,12 +274,17 @@ function availableCharacterSessionDetail(
           });
         }
         /* v8 ignore stop -- @preserve */
+        const benefitsLeftToTable = benefitsLeftToTableOutput({
+          build: sheet.build,
+          unitLibrary: root.unitLibrary,
+        });
         const sheetProjection = parseCharacterSessionSheetProjection({
           equippedWeaponBattleBlockers,
           classSpellBattleSupport: characterBattleSpellSupportOutput({
             build: sheet.build,
             unitLibrary: root.unitLibrary,
           }),
+          ...(benefitsLeftToTable === undefined ? {} : { benefitsLeftToTable }),
           currentHp: characterSessionCurrentHp(sheet),
           companion: characterSheetCompanionProjection(sheet),
           hitPointMaximum: hitPointMaximum.success,

@@ -119,6 +119,13 @@ export type OngoingFeatureSpeedGrant = {
 };
 /** The size an ongoing feature gives its bearer while it lasts (Large Form). */
 export type OngoingFeatureSizeSetting = { readonly size: Size };
+/** The Tremorsense the bearer has while the ongoing feature lasts (Stonecunning). */
+export type OngoingFeatureSenseGrant = {
+  readonly sense: "tremorsense";
+  readonly rangeFeet: number;
+  /** The sense works only while its bearer is on or touching this. */
+  readonly requiresContactWith?: "stone";
+};
 /**
  * A roll mode an ongoing feature gives its bearer's checks (Large Form, Rage)
  * or saving throws (Rage) with one ability.

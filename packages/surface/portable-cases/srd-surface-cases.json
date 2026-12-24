@@ -7031,7 +7031,8 @@
             "traits": {
               "darkvision": "dwarf_darkvision",
               "dwarvenResilience": "dwarf_dwarven_resilience",
-              "dwarvenToughness": "dwarf_dwarven_toughness"
+              "dwarvenToughness": "dwarf_dwarven_toughness",
+              "stonecunning": "species_dwarf_stonecunning"
             },
             "provenance": {
               "kind": "srd-5.2.1",
@@ -7155,6 +7156,7 @@
               "walkFeet": 35
             },
             "traits": {
+              "giantAncestry": "species_goliath_giant_ancestry",
               "largeForm": "species_goliath_large_form",
               "powerfulBuild": "species_goliath_powerful_build"
             },
@@ -15606,6 +15608,58 @@
             "rulesExcerpt": "_Dwarven Toughness._ Your Hit Point maximum increases by 1, and it increases by 1 again whenever you gain a level."
           },
           {
+            "id": "species_dwarf_stonecunning",
+            "name": "Stonecunning",
+            "kind": "species_trait",
+            "species": "dwarf",
+            "mechanics": {
+              "resource": {
+                "kind": "use_count",
+                "cap": {
+                  "kind": "proficiency_bonus"
+                }
+              },
+              "resetCadence": {
+                "kind": "long_rest"
+              },
+              "activationCost": {
+                "kind": "bonus_action"
+              },
+              "ongoingFeature": {
+                "activationTiming": "activation_cost",
+                "lifecycle": {
+                  "kind": "fixed_duration",
+                  "duration": {
+                    "unit": "minute",
+                    "amount": 10
+                  }
+                }
+              },
+              "family": "activation",
+              "phases": [
+                {
+                  "kind": "direct",
+                  "attachment": {
+                    "kind": "self"
+                  },
+                  "effects": [
+                    {
+                      "kind": "grant_sense",
+                      "sense": "tremorsense",
+                      "rangeFeet": 60,
+                      "requiresContactWith": "stone"
+                    }
+                  ]
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "character-origins.md:176-178"
+            },
+            "rulesExcerpt": "_Stonecunning._ As a Bonus Action, you gain Tremorsense with a range of 60 feet for 10 minutes. You must be on a stone surface or touching a stone surface to use this Tremorsense. The stone can be natural or worked.\n\nYou can use this Bonus Action a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest."
+          },
+          {
             "id": "species_gnome_darkvision",
             "name": "Darkvision (Gnome)",
             "kind": "species_trait",
@@ -15987,6 +16041,57 @@
               "section": "character-origins.md#Human"
             },
             "rulesExcerpt": "# Character Origins\n## Character Species\n### Species Descriptions\n#### Human\n\n**Creature Type:** Humanoid\n**Size:** Medium (about 4–7 feet tall) or Small (about 2–4 feet tall), chosen when you select this species\n**Speed:** 30 feet\n\nAs a Human, you have these special traits.\n\n_Resourceful._ You gain Heroic Inspiration whenever you finish a Long Rest.\n\n_Skillful._ You gain proficiency in one skill of your choice.\n\n_Versatile._ You gain an Origin feat of your choice (see \"Feats\"). Skilled is recommended."
+          },
+          {
+            "id": "species_goliath_giant_ancestry",
+            "name": "Giant Ancestry",
+            "kind": "species_trait",
+            "species": "goliath",
+            "mechanics": {
+              "family": "species_ancestry_benefit_choice",
+              "choiceKey": "giant_ancestry",
+              "timing": "species_selection",
+              "resource": {
+                "kind": "use_count",
+                "cap": {
+                  "kind": "proficiency_bonus"
+                }
+              },
+              "resetCadence": {
+                "kind": "long_rest"
+              },
+              "options": [
+                {
+                  "id": "clouds_jaunt",
+                  "displayName": "Cloud's Jaunt"
+                },
+                {
+                  "id": "fires_burn",
+                  "displayName": "Fire's Burn"
+                },
+                {
+                  "id": "frosts_chill",
+                  "displayName": "Frost's Chill"
+                },
+                {
+                  "id": "hills_tumble",
+                  "displayName": "Hill's Tumble"
+                },
+                {
+                  "id": "stones_endurance",
+                  "displayName": "Stone's Endurance"
+                },
+                {
+                  "id": "storms_thunder",
+                  "displayName": "Storm's Thunder"
+                }
+              ]
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "character-origins.md:261-273"
+            },
+            "rulesExcerpt": "_Giant Ancestry._ You are descended from Giants. Choose one of the following benefits—a supernatural boon from your ancestry; you can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest:\n\n**Cloud's Jaunt (Cloud Giant).** As a Bonus Action, you magically teleport up to 30 feet to an unoccupied space you can see.\n\n**Fire's Burn (Fire Giant).** When you hit a target with an attack roll and deal damage to it, you can also deal 1d10 Fire damage to that target.\n\n**Frost's Chill (Frost Giant).** When you hit a target with an attack roll and deal damage to it, you can also deal 1d6 Cold damage to that target and reduce its Speed by 10 feet until the start of your next turn.\n\n**Hill's Tumble (Hill Giant).** When you hit a Large or smaller creature with an attack roll and deal damage to it, you can give that target the Prone condition.\n\n**Stone's Endurance (Stone Giant).** When you take damage, you can take a Reaction to roll 1d12. Add your Constitution modifier to the number rolled and reduce the damage by that total.\n\n**Storm's Thunder (Storm Giant).** When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature."
           },
           {
             "id": "species_goliath_large_form",

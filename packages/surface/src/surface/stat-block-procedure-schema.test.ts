@@ -596,6 +596,21 @@ describe("standalone Stat Block procedure sections", () => {
     ).toThrow();
   });
 
+  test("lets only Tremorsense depend on what its bearer touches", () => {
+    const onStone = (sense: string) => ({
+      kind: "grant_sense",
+      sense,
+      rangeFeet: 60,
+      requiresContactWith: "stone",
+    });
+    expect(decode(EffectAtomSchema, onStone("tremorsense"))).toEqual(
+      onStone("tremorsense"),
+    );
+    for (const sense of ["blindsight", "darkvision", "truesight"]) {
+      expect(() => decode(EffectAtomSchema, onStone(sense))).toThrow();
+    }
+  });
+
   test("distinguishes source- and target-turn Stat Block condition expiration from spell duration", () => {
     const effects = [
       {

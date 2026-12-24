@@ -1647,8 +1647,15 @@ type EffectAtom =
   | { readonly kind: "see_invisible_and_ethereal" }
   | {
       readonly kind: "grant_sense";
-      readonly sense: "darkvision" | "blindsight" | "tremorsense" | "truesight";
+      readonly sense: "darkvision" | "blindsight" | "truesight";
       readonly rangeFeet: number;
+    }
+  | {
+      readonly kind: "grant_sense";
+      readonly sense: "tremorsense";
+      readonly rangeFeet: number;
+      /** The sense works only while the bearer is on or touching this. */
+      readonly requiresContactWith?: "stone";
     }
   | {
       readonly kind: "modify_sense_range";
@@ -4301,13 +4308,14 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
         Schema.Struct({ kind: Schema.Literal("see_invisible_and_ethereal") }),
         Schema.Struct({
           kind: Schema.Literal("grant_sense"),
-          sense: Schema.Literals([
-            "darkvision",
-            "blindsight",
-            "tremorsense",
-            "truesight",
-          ]),
+          sense: Schema.Literals(["darkvision", "blindsight", "truesight"]),
           rangeFeet: Schema.Finite,
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("grant_sense"),
+          sense: Schema.Literal("tremorsense"),
+          rangeFeet: Schema.Finite,
+          requiresContactWith: optionalExact(Schema.Literal("stone")),
         }),
         Schema.Struct({
           kind: Schema.Literal("modify_sense_range"),
