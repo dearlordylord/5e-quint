@@ -1,7 +1,9 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.stunning-strike
+import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import {
@@ -113,6 +115,35 @@ describe("battle runtime: Reaction windows at a step of a hit's order", () => {
     expect(Number(resolved.state.combatants.get(goblinId)?.hp)).toBeLessThan(
       Number(hit.state.combatants.get(goblinId)?.hp),
     );
+  });
+
+  test("a save rolled with Advantage stays accepted once its window closes", () => {
+    const hit = stunningStrikeHit({ goblinSavesWithAdvantage: true });
+    if (hit.save === null) throw new Error("Expected the save.");
+    expect(hit.save).toMatchObject({
+      targetRollModes: [{ targetId: goblinId, rollMode: "advantage" }],
+    });
+    const window = requireWindow(
+      resolveBattleSubject({
+        state: hit.state,
+        subject: hit.subject,
+        fills: [
+          ...hit.fillsBeforeSave,
+          savingThrowOutcomeFill(hit.save, [
+            {
+              targetId: goblinId,
+              succeeded: false,
+              naturalD20: 4,
+              rollMode: "advantage",
+            },
+          ]),
+        ],
+      }),
+    );
+
+    const resolved = requireResolved(declineWindow(window.state));
+    expect(goblinStunned(resolved.state)).toBe(true);
+    expect(goblinHpOf(resolved.state)).toBeLessThan(goblinHpOf(hit.state));
   });
 
   test("Stunning Strike's failed save ordered after the damage opens a saveFailed window after the damage", () => {
@@ -688,9 +719,28 @@ function stunningStrikeHit(
   input: {
     readonly damageFirst?: boolean;
     readonly grappledByGoblin?: boolean;
+    readonly goblinSavesWithAdvantage?: boolean;
   } = {},
 ) {
-  const monkTurn = monkTurnWithReadiedRay();
+  const readiedTurn = monkTurnWithReadiedRay();
+  const monkTurn =
+    input.goblinSavesWithAdvantage === true
+      ? battleStateWithAllocatedEffectForTest({
+          state: readiedTurn,
+          ownerId: goblinId,
+          effect: {
+            kind: "savingThrowRollMode",
+            ability: "con",
+            mode: "advantage",
+            sourceProcedureRef: monkAttackProcedureRef(readiedTurn),
+            sourceCombatantId: goblinId,
+            expiresAt: {
+              kind: "duration",
+              durationTicks: elapsedTimeTicks(10),
+            },
+          },
+        })
+      : readiedTurn;
   const state: BattleState =
     input.grappledByGoblin === true
       ? {
@@ -855,6 +905,14 @@ function attackSubject(state: BattleState): BattleSubject {
     throw new Error("Expected the Monk's attack action.");
   }
   return act.subject;
+}
+
+/** A bound procedure for a test effect to come from. */
+function monkAttackProcedureRef(state: BattleState) {
+  const subject = attackSubject(state);
+  if (subject.tag !== "action" || subject.action !== "attack")
+    throw new Error("Expected the Monk's attack action.");
+  return subject.procedureRef;
 }
 
 /**

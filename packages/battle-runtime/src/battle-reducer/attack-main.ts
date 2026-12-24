@@ -27,7 +27,7 @@ import {
   type AttackRollMode,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
-  admittedAttackRollTableSource,
+  admittedTableSource,
   combineD20TestRollMode,
   mechanicalD20TestRollModeSources,
 } from "../d20-test-circumstance.ts";
@@ -7891,7 +7891,7 @@ function brutalStrikeAttackRollModeMatches(
 ): boolean {
   const preForfeitMode = combineD20TestRollMode(
     mechanicalD20TestRollModeSources(mechanicalMode),
-    admittedAttackRollTableSource(roll),
+    admittedTableSource(roll),
   );
   return (
     preForfeitMode === "advantage" &&

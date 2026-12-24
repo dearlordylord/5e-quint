@@ -1,24 +1,39 @@
-// Instructions for the facts a saving throw fill reports: the cover on its
-// outcomes, the targets that fail without rolling, an elf the effect spares,
-// whether a failure was by 5 or more, a failed save its creature can choose to
-// succeed on, and a Grapple or Shove target's choice of save.
+// Instructions for the facts a saving throw fill reports: its roll, the cover
+// on its outcomes, the targets that fail without rolling, an elf the effect
+// spares, whether a failure was by 5 or more, a failed save its creature can
+// choose to succeed on, a Grapple or Shove target's choice of save, and what a
+// failed save against a Shove or a ward does.
 import { savingThrowCoverRuling, type BattleHole } from "@dnd/battle-runtime";
 import { coverBonus } from "@dnd/shared-algebras/cover-algebra";
 import { Match } from "effect";
 
-/** The instructions for a saving throw hole's cover, automatic failures and choices. */
+/** The instructions for a saving throw hole's roll, cover, automatic failures and choices. */
 export function savingThrowInputInstructions(
   hole: BattleHole,
 ): readonly string[] {
   return [
+    ...savingThrowRollInstructions(hole),
     ...savingThrowCoverInstructions(hole),
     ...savingThrowAutomaticFailureInstructions(hole),
     ...savingThrowAutomaticSuccessInstructions(hole),
+    ...wardSaveRollInstructions(hole),
     ...unaffectedElfInstructions(hole),
     ...failureByFiveOrMoreInstructions(hole),
     ...failedSavingThrowSuccessInstructions(hole),
     ...strengthOrDexteritySaveInstructions(hole),
+    ...savingThrowFailureInstructions(hole),
   ];
+}
+
+function savingThrowRollInstructions(hole: BattleHole): readonly string[] {
+  return hole.kind === "savingThrowOutcome" ||
+    hole.kind === "shoveOutcome" ||
+    hole.kind === "targetingSaveInterdictionOutcome" ||
+    (hole.kind === "grappleOutcome" && hole.mode === "grappleSave")
+    ? [
+        "For every rolled Saving Throw, include d20TestRoll with the actual natural d20 result and succeeded after the target's modifiers. withoutRoll: true is only for a rules-supported outcome that required no roll; it is not a replacement for missing roll data.",
+      ]
+    : [];
 }
 
 // SRD 5.2.1 Legendary Resistance: "If the [monster] fails a saving throw, it
@@ -52,6 +67,22 @@ function savingThrowAutomaticSuccessInstructions(
       ? "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds. If it does not sleep or has Immunity to the Exhaustion condition, omit it from outcomes. Otherwise give its outcome succeeded true and withoutRoll true, with no d20TestRoll."
       : "Each target in targetAutomaticSuccesses succeeds on this saving throw without rolling. Give its outcome succeeded true and withoutRoll true, with no d20TestRoll.",
   ];
+}
+
+// SRD 5.2.1 Sanctuary is a spell, so Magic Resistance and Greater Magic
+// Resistance reach the save it asks an attacker for.
+function wardSaveRollInstructions(hole: BattleHole): readonly string[] {
+  if (hole.kind !== "targetingSaveInterdictionOutcome") return [];
+  if (hole.automaticSuccess === true) {
+    return [
+      "The creature in triggeringCombatantId succeeds on this saving throw without rolling. Give succeeded true and withoutRoll true, with no d20TestRoll.",
+    ];
+  }
+  return hole.rollMode === undefined
+    ? []
+    : [
+        `The creature in triggeringCombatantId makes this saving throw with the ${hole.rollMode} roll mode.`,
+      ];
 }
 
 function savingThrowCoverInstructions(hole: BattleHole): readonly string[] {
@@ -108,8 +139,8 @@ function strengthOrDexteritySaveInstructions(
   hole: BattleHole,
 ): readonly string[] {
   if (
-    !(hole.kind === "grappleOutcome" && hole.mode === "grappleSave") &&
-    hole.kind !== "shoveOutcome"
+    hole.kind !== "shoveOutcome" &&
+    !(hole.kind === "grappleOutcome" && hole.mode === "grappleSave")
   ) {
     return [];
   }
@@ -120,7 +151,21 @@ function strengthOrDexteritySaveInstructions(
   );
   return [
     failsEveryChoice
-      ? "The target automatically fails both the Strength and the Dexterity saving throw, because of the conditions in targetSavingThrowChoices. Give succeeded false."
+      ? "The target automatically fails both the Strength and the Dexterity saving throw, because of the conditions in targetSavingThrowChoices. Give succeeded false and withoutRoll true, with no d20TestRoll."
       : "The target chooses a Strength or a Dexterity saving throw. Roll the save it chooses with that choice's roll mode and bonuses from targetSavingThrowChoices; a choice whose targetAutomaticFailures lists the target fails without rolling.",
   ];
+}
+
+function savingThrowFailureInstructions(hole: BattleHole): readonly string[] {
+  if (hole.kind === "shoveOutcome") {
+    return [
+      "When the target fails, add failedEffect with what the shoving creature chooses: kind prone, or kind pushAway with the push's disposition. Omit it when the target succeeds.",
+    ];
+  }
+  if (hole.kind === "targetingSaveInterdictionOutcome") {
+    return [
+      "When the creature fails, add failedOutcome with what its player chooses: kind newTarget with the new target's facts, or kind loseAttackOrSpell. Omit it when the creature succeeds.",
+    ];
+  }
+  return [];
 }

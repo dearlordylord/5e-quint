@@ -705,8 +705,9 @@ describe("an arrow that a wall of wind deflects", () => {
             kind: "targetingSaveInterdictionOutcome",
             holeId: ward.holeId,
             value: {
-              saveSucceeded: false,
-              outcome: {
+              succeeded: false,
+              withoutRoll: true,
+              failedOutcome: {
                 kind: "newTarget",
                 targetId: skeletonId,
                 replacementTargetKind: "attackRoll",

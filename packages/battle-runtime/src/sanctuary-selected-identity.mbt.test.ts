@@ -514,8 +514,9 @@ function observeDirectAttackLostRoute(): SanctuaryRouteProjection {
       fills: [
         targetFill,
         sanctuaryOutcomeFill(sanctuaryInterdictionHole(needsSanctuary), {
-          saveSucceeded: false,
-          outcome: { kind: "loseAttackOrSpell" },
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: { kind: "loseAttackOrSpell" },
         }),
       ],
     }),
@@ -554,7 +555,8 @@ function observeDirectSpellSuccessfulSaveRoute(): SanctuaryRouteProjection {
       fills: [
         targetFill,
         sanctuaryOutcomeFill(sanctuaryInterdictionHole(needsSanctuary), {
-          saveSucceeded: true,
+          succeeded: true,
+          withoutRoll: true,
         }),
       ],
     }),
@@ -588,8 +590,9 @@ function observeLegalReplacementTargetRoute(): SanctuaryRouteProjection {
       fills: [
         targetFill,
         sanctuaryOutcomeFill(sanctuaryInterdictionHole(needsSanctuary), {
-          saveSucceeded: false,
-          outcome: {
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: {
             kind: "newTarget",
             targetId: replacementId,
             spatialFacts: [attackTargetFact(targetHole, replacementId)],
@@ -630,8 +633,9 @@ function observeIllegalReplacementTargetRoute(): SanctuaryRouteProjection {
     fills: [
       targetFill,
       sanctuaryOutcomeFill(sanctuaryInterdictionHole(needsSanctuary), {
-        saveSucceeded: false,
-        outcome: {
+        succeeded: false,
+        withoutRoll: true,
+        failedOutcome: {
           kind: "newTarget",
           targetId: attackerId,
           spatialFacts: [attackTargetFact(targetHole, attackerId)],
@@ -896,8 +900,9 @@ function projectDirectAttackLost(): SanctuarySelectedIdentityProjection {
       fills: [
         targetFill,
         sanctuaryOutcomeFill(sanctuaryHole, {
-          saveSucceeded: false,
-          outcome: { kind: "loseAttackOrSpell" },
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: { kind: "loseAttackOrSpell" },
         }),
       ],
     }),
@@ -939,7 +944,8 @@ function projectDirectSpellSuccessfulSave(): SanctuarySelectedIdentityProjection
       fills: [
         targetFill,
         sanctuaryOutcomeFill(sanctuaryInterdictionHole(needsSanctuary), {
-          saveSucceeded: true,
+          succeeded: true,
+          withoutRoll: true,
         }),
       ],
     }),
@@ -980,8 +986,9 @@ function projectLegalReplacementTarget(): SanctuarySelectedIdentityProjection {
       fills: [
         targetFill,
         sanctuaryOutcomeFill(sanctuaryInterdictionHole(needsSanctuary), {
-          saveSucceeded: false,
-          outcome: {
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: {
             kind: "newTarget",
             targetId: replacementId,
             spatialFacts: [attackTargetFact(targetHole, replacementId)],
@@ -1026,8 +1033,9 @@ function projectIllegalReplacementTarget(): SanctuarySelectedIdentityProjection 
     fills: [
       targetFill,
       sanctuaryOutcomeFill(sanctuaryInterdictionHole(needsSanctuary), {
-        saveSucceeded: false,
-        outcome: {
+        succeeded: false,
+        withoutRoll: true,
+        failedOutcome: {
           kind: "newTarget",
           targetId: attackerId,
           spatialFacts: [attackTargetFact(targetHole, attackerId)],

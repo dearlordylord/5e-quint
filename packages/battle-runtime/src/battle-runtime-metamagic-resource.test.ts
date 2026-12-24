@@ -5736,8 +5736,9 @@ function sanctuaryRetargetFill(
     kind: "targetingSaveInterdictionOutcome",
     holeId: hole.holeId,
     value: {
-      saveSucceeded: false,
-      outcome: {
+      succeeded: false,
+      withoutRoll: true,
+      failedOutcome: {
         kind: "newTarget",
         targetId,
         spatialFacts: [

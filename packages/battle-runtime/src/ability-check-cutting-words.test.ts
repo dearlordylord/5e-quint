@@ -31,6 +31,7 @@ import {
   cuttingWordsUnit,
   fighterId,
   findHole,
+  goblinId,
   hidePrerequisites,
   interruptDecisionFill,
   reactionModifierChoice,
@@ -51,6 +52,7 @@ import {
   type BattleHole,
   type BattleReactionReductionRangeFactRequest,
 } from "./battle-state-execution.ts";
+import { releasedReadiedHide } from "./readied-hide.test-support.ts";
 import { requireResultHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import {
   settleBattleRuntimeTransaction,
@@ -237,6 +239,47 @@ describe("Cutting Words on a successful Hide check", () => {
     expect(bard.reactionAvailable).toBe(true);
     expect(bard.origin.resources[0]?.usesRemaining).toBe(1);
   });
+
+  test.each([
+    { name: "taken", take: true, hidden: null },
+    {
+      name: "declined",
+      take: false,
+      hidden: { discoveryDc: difficultyClass(17) },
+    },
+  ])(
+    "a Hide released from Ready goes on after the window is $name",
+    ({ take, hidden }) => {
+      const window = cuttingWordsWindow({
+        ...releasedReadiedHide({
+          state: hideCheck({}).state,
+          hiderId: fighterId,
+          nextId: goblinId,
+        }),
+        total: 17,
+      });
+      expect(window.request.reactorId).toBe(bardId);
+
+      const resolved = requireResolved(
+        take
+          ? takeCuttingWords(window.state, 3)
+          : resolveBattleInterrupt({
+              state: window.state,
+              fill: interruptDecisionFill(
+                findHole(
+                  battleResolutionHolesForTest(window),
+                  "interruptDecision",
+                ),
+                { kind: "decline", responderId: bardId },
+              ),
+            }),
+      );
+
+      expect(resolved.state.combatants.get(fighterId)?.hidden).toEqual(hidden);
+      expect(resolved.state.interruptStack).toEqual([]);
+      expect(resolved.state.readiedResponses.has(fighterId)).toBe(false);
+    },
+  );
 
   test("a Bard the table places out of range is not offered the Reaction", () => {
     const { state, subject, check } = hideCheck({});
