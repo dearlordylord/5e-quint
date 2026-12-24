@@ -27,6 +27,7 @@ import {
   type CharacterBuildClassLevelGain,
   type CharacterBuildHitPoints,
   type CharacterBuildListPreparedSpellcastingLevelGain,
+  type CharacterBuildWarlockPactMagicLevelGain,
   type CharacterBuildProficiencies,
   type CharacterBuildSpellSlotPools,
   type CreationFill,
@@ -469,7 +470,8 @@ const isEldritchInvocationSource = (source: ClassChoiceSource) =>
 function preparedSpellcastingGain(
   scenario: ClassLevelPathScenario,
   decisions: ClassLevelDecisions,
-): CharacterBuildListPreparedSpellcastingLevelGain {
+): CharacterBuildListPreparedSpellcastingLevelGain &
+  Pick<CharacterBuildWarlockPactMagicLevelGain, "gainedCantrips"> {
   const [replacement, ...extraReplacements] = decisions.replacements ?? [];
   if (extraReplacements.length > 0)
     throw new Error("A level gain replaces at most one prepared spell.");

@@ -162,7 +162,7 @@ function initializationRequirements(input: {
           },
   } as const satisfies Record<
     InitializationArgument,
-    { readonly instruction: string | undefined }
+    { readonly schema: unknown; readonly instruction: string | undefined }
   >;
 }
 
