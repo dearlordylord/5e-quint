@@ -8309,6 +8309,26 @@ describe("character creation finalization", () => {
         spellId: "hunters_mark",
       },
     });
+    expect(
+      advanceWithRequiredClassChoices({
+        build: finalized.build,
+        unitLibrary,
+        levelGain: {
+          ...levelGain,
+          preparedSpellcasting: {
+            ...levelGain.preparedSpellcasting,
+            gainedCantrips: [authoredUnitId("shillelagh")],
+          },
+        },
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        code: "invalidListPreparedCantripGainCount",
+        expectedGains: 0,
+        actualGains: 1,
+      },
+    });
 
     const result = expectRight(
       advanceWithRequiredClassChoices({
