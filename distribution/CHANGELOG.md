@@ -116,6 +116,8 @@
   open. An answer to a question asked together with the roll is still accepted.
 - Fixed: Dispel Magic on a spell of a higher level than its Spell Slot couldn't be
   finished with the ChatGPT tools: the question about the check was an error.
+- A call in a saved game is faster, because the check of the saved state takes less
+  time.
 - Fixed: a battle could get stuck when Command or Dissonant Whispers made a
   creature move that had less room than its Speed, or none. Where the question has
   the new `acceptsNotTaken`, `{kind: "notTaken", holeId}` says that the creature has
