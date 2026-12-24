@@ -377,8 +377,17 @@ export function rovingBattle(
   return result.success.state;
 }
 
+type CharacterClassLevels = NonNullable<
+  Extract<
+    CharacterBattleCombatantInit["creatureInit"],
+    { readonly kind: "character" }
+  >["classLevels"]
+>;
+
 export function monkUnarmoredMovementBattle(
   input: {
+    readonly classLevels?: CharacterClassLevels;
+    readonly speedBonusFeet?: number;
     readonly armorClass?: Extract<
       CharacterBattleCombatantInit["creatureInit"],
       { readonly kind: "character" }
@@ -389,6 +398,9 @@ export function monkUnarmoredMovementBattle(
     >["selectedLoadout"];
   } = {},
 ): BattleState {
+  const classLevels: CharacterClassLevels = input.classLevels ?? [
+    { className: "monk", level: classLevel(2) },
+  ];
   const result = startBattle({
     battleId: battleId("unit-profile-monk-unarmored-movement-admission"),
     combatants: [
@@ -396,8 +408,13 @@ export function monkUnarmoredMovementBattle(
         combatantId: spellCasterId,
         displayName: "Mobile Monk",
         initiative: 20,
-        characterUnitRefs: [monkUnarmoredMovementBattleUnitRef()],
-        classLevels: [{ className: "monk", level: classLevel(2) }],
+        characterUnitRefs: [
+          monkUnarmoredMovementBattleUnitRef(
+            classLevels,
+            input.speedBonusFeet ?? 10,
+          ),
+        ],
+        classLevels,
         ...(input.armorClass === undefined
           ? {}
           : { armorClass: input.armorClass }),
@@ -827,7 +844,10 @@ export function rovingBattleUnitRef(): Extract<
   return unitRef.success;
 }
 
-export function monkUnarmoredMovementBattleUnitRef(): Extract<
+export function monkUnarmoredMovementBattleUnitRef(
+  classLevels: CharacterClassLevels,
+  speedBonusFeet: number,
+): Extract<
   CharacterBattleCombatantInit["creatureInit"],
   { readonly kind: "character" }
 >["characterUnitRefs"][number] {
@@ -835,11 +855,12 @@ export function monkUnarmoredMovementBattleUnitRef(): Extract<
   const unitRef = battleUnitRefWithSupportProfiles({
     unitRef: { unitId: unit.id },
     unit,
+    classLevels,
   });
   expect(unitRef).toEqual(
     Result.succeed({
       unit: unitLibrary.requireUnit(monkUnarmoredMovementUnitId),
-      supportProfiles: [monkUnarmoredMovementSupportProfile()],
+      supportProfiles: [monkUnarmoredMovementSupportProfile(speedBonusFeet)],
     }),
   );
   if (Result.isFailure(unitRef)) {
@@ -880,10 +901,10 @@ export function fastMovementSupportProfile() {
   } as const;
 }
 
-export function monkUnarmoredMovementSupportProfile() {
+export function monkUnarmoredMovementSupportProfile(speedBonusFeet = 10) {
   return {
     kind: PASSIVE_SPEED_BONUS_SUPPORT_PROFILE,
-    deltaFeet: movementDeltaFeet(10),
+    deltaFeet: movementDeltaFeet(speedBonusFeet),
     condition: {
       kind: "unarmoredUnshielded",
     },

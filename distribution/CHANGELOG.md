@@ -23,6 +23,12 @@
   or one at 0 Hit Points. Every other limited use is refused outside a battle,
   and so is Innate Sorcery for 2 Sorcery Points. A Berserker's Mindless Rage
   doesn't end the sheet's Charmed or Frightened condition (ASSUMPTIONS A178).
+- Fixed: a Monk's Unarmored Movement bonus stayed at 10 feet. It now grows
+  with the Monk level, as the Monk Features table shows: +15 feet at level 6,
+  +20 at 10, +25 at 14 and +30 at 18, in the battle's Speed and in Dash. A
+  character with levels in other classes gets the bonus of its Monk level.
+  Armor or a Shield still removes all of it. The `modify_speed` grant of a
+  Surface record can carry `scaling`, the class levels where the bonus grows.
 - Fixed: a Monk with Empowered Strikes in a Wild Shape form had only the
   form's Bludgeoning Unarmed Strike. Wild Shape keeps class features, so the
   form's Unarmed Strike now offers Bludgeoning and Force, named "Unarmed Strike

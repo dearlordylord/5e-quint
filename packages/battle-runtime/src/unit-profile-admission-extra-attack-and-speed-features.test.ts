@@ -763,6 +763,127 @@ describe("L12G-AUTHOR-MONK-UNARMORED-MOVEMENT deterministic admission", () => {
     );
   });
 
+  // SRD 5.2.1 classes.md, Monk Features table, "Unarmored Movement" column:
+  // +10 ft. at levels 2-5, +15 ft. at 6-9, +20 ft. at 10-13, +25 ft. at
+  // 14-17 and +30 ft. at 18-20.
+  test.each([
+    [2, 10],
+    [5, 10],
+    [6, 15],
+    [9, 15],
+    [10, 20],
+    [13, 20],
+    [14, 25],
+    [17, 25],
+    [18, 30],
+    [20, 30],
+  ])(
+    "a Monk %i has a %i-foot Unarmored Movement bonus in its Speed and Dash",
+    (monkLevel, bonusFeet) => {
+      const unit = unitLibrary.requireUnit(monkUnarmoredMovementUnitId);
+      expect(
+        parseSupportedUnitFeatureProfile(unit, [
+          { className: "monk", level: classLevel(monkLevel) },
+        ]),
+      ).toEqual(
+        expect.objectContaining({
+          kind: "passiveSpeedBonus",
+          speed: {
+            deltaFeet: movementDeltaFeet(bonusFeet),
+            condition: { kind: "unarmoredUnshielded" },
+          },
+        }),
+      );
+      const state = monkUnarmoredMovementBattle({
+        classLevels: [{ className: "monk", level: classLevel(monkLevel) }],
+        speedBonusFeet: bonusFeet,
+      });
+      const speedFeet = 30 + bonusFeet;
+      expect(snapshotBattle(state).combatants).toContainEqual(
+        expect.objectContaining({
+          combatantId: spellCasterId,
+          movement: expect.objectContaining({
+            speedFeet,
+            remainingFeet: speedFeet,
+          }),
+        }),
+      );
+      const dashed = resolveBattleSubject({
+        state,
+        subject: {
+          tag: "action",
+          actorId: spellCasterId,
+          action: "dash",
+          speedKind: "walk",
+        },
+        fills: [],
+      });
+      if (dashed.tag !== "resolved") {
+        throw new Error("Expected Unarmored Movement Dash to resolve.");
+      }
+      expect(dashed.snapshot.turn.dashMovementBonusFeet).toBe(speedFeet);
+      expect(dashed.snapshot.combatants).toContainEqual(
+        expect.objectContaining({
+          combatantId: spellCasterId,
+          movement: expect.objectContaining({
+            speedFeet,
+            remainingFeet: 2 * speedFeet,
+          }),
+        }),
+      );
+    },
+  );
+
+  test.each([
+    [5, 5, 10],
+    [6, 4, 15],
+  ])(
+    "a Monk %i / Fighter %i gets the bonus of its Monk level, %i feet",
+    (monkLevel, fighterLevel, bonusFeet) => {
+      const state = monkUnarmoredMovementBattle({
+        classLevels: [
+          { className: "monk", level: classLevel(monkLevel) },
+          { className: "fighter", level: classLevel(fighterLevel) },
+        ],
+        speedBonusFeet: bonusFeet,
+      });
+      expect(snapshotBattle(state).combatants).toContainEqual(
+        expect.objectContaining({
+          combatantId: spellCasterId,
+          movement: expect.objectContaining({ speedFeet: 30 + bonusFeet }),
+        }),
+      );
+    },
+  );
+
+  test("armor or a Shield removes all of a Monk 18's Unarmored Movement bonus", () => {
+    const monk18 = {
+      classLevels: [{ className: "monk", level: classLevel(18) }],
+      speedBonusFeet: 30,
+    } as const;
+    for (const state of [
+      monkUnarmoredMovementBattle({
+        ...monk18,
+        armorClass: lightArmorClassState(),
+      }),
+      monkUnarmoredMovementBattle({
+        ...monk18,
+        armorClass: shieldArmorClassState(),
+        selectedLoadout: shieldLoadout(),
+      }),
+    ]) {
+      expect(snapshotBattle(state).combatants).toContainEqual(
+        expect.objectContaining({
+          combatantId: spellCasterId,
+          movement: expect.objectContaining({
+            speedFeet: 30,
+            remainingFeet: 30,
+          }),
+        }),
+      );
+    }
+  });
+
   test("Unarmored Movement support gate rejects adjacent passive Speed bonus shapes", () => {
     const unit = unitLibrary.requireUnit(monkUnarmoredMovementUnitId);
     if (unit.kind !== "class_feature" || unit.mechanics.family !== "passive") {
@@ -802,6 +923,52 @@ describe("L12G-AUTHOR-MONK-UNARMORED-MOVEMENT deterministic admission", () => {
           },
         },
       },
+      {
+        ...unit,
+        id: parseSharedUnitId("test_unarmored_movement_fifteen_foot_base"),
+        mechanics: {
+          ...unit.mechanics,
+          grants: [{ ...effect, delta: 15 }],
+        },
+      },
+      {
+        ...unit,
+        id: parseSharedUnitId("test_unarmored_movement_falling_tier"),
+        mechanics: {
+          ...unit.mechanics,
+          grants: [
+            {
+              ...effect,
+              scaling: {
+                axis: "class",
+                tiers: [
+                  { atLevel: 6, delta: 15 },
+                  { atLevel: 10, delta: 15 },
+                ],
+              },
+            },
+          ],
+        },
+      },
+      {
+        ...unit,
+        id: parseSharedUnitId("test_unarmored_movement_unsorted_tier_levels"),
+        mechanics: {
+          ...unit.mechanics,
+          grants: [
+            {
+              ...effect,
+              scaling: {
+                axis: "class",
+                tiers: [
+                  { atLevel: 10, delta: 15 },
+                  { atLevel: 6, delta: 20 },
+                ],
+              },
+            },
+          ],
+        },
+      },
     ] as const satisfies readonly UnitRecord[];
 
     for (const adjacentUnit of adjacentSpeedUnits) {
@@ -822,6 +989,27 @@ describe("L12G-AUTHOR-MONK-UNARMORED-MOVEMENT deterministic admission", () => {
         ]),
       ).toBeNull();
     }
+  });
+
+  test("Unarmored Movement needs a Monk level when the class levels are given", () => {
+    const unit = unitLibrary.requireUnit(monkUnarmoredMovementUnitId);
+    expect(
+      parseSupportedUnitFeatureProfile(unit, [
+        { className: "fighter", level: classLevel(10) },
+      ]),
+    ).toBeNull();
+    expect(
+      battleUnitRefWithSupportProfiles({
+        unitRef: { unitId: unit.id },
+        unit,
+        classLevels: [{ className: "fighter", level: 10 }],
+      }),
+    ).toEqual(
+      Result.fail({
+        tag: "battleUnitSupportProfileIssue",
+        message: `Unsupported battle passive Speed bonus Unit hook: ${unit.id}.`,
+      }),
+    );
   });
 });
 
