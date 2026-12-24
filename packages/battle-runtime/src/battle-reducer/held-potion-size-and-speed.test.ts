@@ -21,16 +21,26 @@ import {
 import type { Ability } from "@dnd/shared/game-facts";
 import { describe, expect, test } from "vitest";
 
+import { battleActSpellPresentation } from "../battle-act-composition.ts";
+import { battleRuntimeSessionWithState } from "../battle-runtime-context.ts";
 import {
   battleProcedureExecutionRefForTest,
   damageRollFillWithGroups,
+  discoverBattleActs,
   resolveBattleSubject,
+  spellRecord,
+  wizardSpellcasting,
 } from "../battle-runtime.test-support.ts";
 import type { BattleState } from "../battle-state-execution.ts";
 import type { BattleActiveEffectOccurrenceTemplate } from "../effect-execution-ref.ts";
 import type { CombatantId } from "../identity.ts";
 import { SpellCombiningKeySchema } from "../procedure-execution/spell-combining-key.ts";
-import { requireCombatant } from "../unit-profile-admission-creature-fixture.test-support.ts";
+import { enlargeReduceUnitId } from "../unit-profile-admission-catalog.test-support.ts";
+import {
+  requireCombatant,
+  requireHole,
+} from "../unit-profile-admission-creature-fixture.test-support.ts";
+import { knownWillingSpellTargetFill } from "../unit-profile-admission-spell-fill.test-support.ts";
 import { abilityCheckRoll } from "./ability-check-roll-mode-collector.ts";
 import { collectedArmorClass } from "./armor-class-collector.ts";
 import { attackActionOptionsForActor } from "./attack-damage-apply.ts";
@@ -169,6 +179,61 @@ const castingFields = ({ recipientId }: PotionBattle) => ({
   },
 });
 
+function endTurn(state: BattleState, actorId: CombatantId): BattleState {
+  const result = resolveBattleSubject({
+    state,
+    subject: { tag: "runtimeCommand", actorId, command: "endTurn" },
+    fills: [],
+  });
+  if (result.tag !== "resolved") throw new Error("Expected the turn to end.");
+  return result.state;
+}
+
+type SizeProcedure = "creatureSizeIncrease" | "creatureSizeDecrease";
+
+/** A potion's battle whose other creature can cast Enlarge/Reduce. */
+const potionBattleWithCaster = (potion: string): PotionBattle =>
+  potionBattle(
+    potion,
+    {},
+    {
+      spellcasting: wizardSpellcasting({
+        preparedSpells: [spellRecord(enlargeReduceUnitId)],
+        spellSlots: [{ spellLevel: 2, count: 1 }],
+      }),
+    },
+  );
+
+/** The other creature's turn, once it has cast Enlarge/Reduce on the drinker. */
+function castOnDrinker(
+  { session, actorId, recipientId }: PotionBattle,
+  drunk: BattleState,
+  procedure: SizeProcedure,
+): BattleState {
+  const state = endTurn(drunk, actorId);
+  const act = discoverBattleActs(
+    battleRuntimeSessionWithState(session, state),
+  ).find(
+    (candidate) =>
+      battleActSpellPresentation(candidate)?.invocation.procedure === procedure,
+  );
+  if (act === undefined) throw new Error(`Expected to cast ${procedure}.`);
+  const result = resolveBattleSubject({
+    state,
+    subject: act.subject,
+    fills: [
+      knownWillingSpellTargetFill(
+        requireHole(act.initialHoles, "targetChoice"),
+        enlargeReduceUnitId,
+        recipientId,
+        actorId,
+      ),
+    ],
+  });
+  if (result.tag !== "resolved") throw new Error("Expected a legal casting.");
+  return result.state;
+}
+
 describe("a Potion of Growth", () => {
   test.each(["drink", "administer"] as const)(
     "enlarges the creature that swallows it for 10 minutes (%s)",
@@ -209,6 +274,40 @@ describe("a Potion of Growth", () => {
     expect(sizeFacts(after, actorId)).toEqual(ENLARGED);
     expect(requireCombatant(after, recipientId).concentration).toBeNull();
   });
+
+  test("applies over a longer potion, which goes on after it", () => {
+    const opening = potionBattle(GROWTH);
+    const { actorId } = opening;
+    const battle = withEffect(opening, actorId, {
+      kind: "spellCreatureSizeChange",
+      direction: "decrease",
+      sourceCombatantId: actorId,
+      sourceProcedureRef: battleProcedureExecutionRefForTest("earlier potion"),
+      expiresAt: {
+        kind: "duration",
+        durationTicks: elapsedTimeTicks(ELAPSED_TIME_TICKS_PER_HOUR),
+      },
+    });
+    const after = resolved(use(battle, "drink"));
+    expect(sizeFacts(after, actorId)).toEqual(ENLARGED);
+    expect(sizeFacts(ticked(after, TEN_MINUTES), actorId)).toEqual(REDUCED);
+    expect(
+      sizeFacts(ticked(after, ELAPSED_TIME_TICKS_PER_HOUR), actorId),
+    ).toEqual(UNCHANGED);
+  });
+
+  test("doesn't come back when it wears off under a later casting", () => {
+    const battle = potionBattleWithCaster(GROWTH);
+    const { actorId, recipientId } = battle;
+    const drunk = ticked(resolved(use(battle, "drink")), TEN_MINUTES - 5);
+    expect(sizeFacts(drunk, actorId)).toEqual(ENLARGED);
+    const cast = castOnDrinker(battle, drunk, "creatureSizeDecrease");
+    const wornOff = ticked(cast, 5);
+    expect(sizeFacts(wornOff, actorId)).toEqual(REDUCED);
+    expect(
+      sizeFacts(breakBattleConcentration(wornOff, recipientId), actorId),
+    ).toEqual(UNCHANGED);
+  });
 });
 
 describe("a Potion of Diminution", () => {
@@ -226,6 +325,33 @@ describe("a Potion of Diminution", () => {
     expect(sizeFacts(almost, actorId)).toEqual(REDUCED);
     expect(sizeFacts(ticked(almost, 1), actorId)).toEqual(UNCHANGED);
   });
+
+  // spells.md, "Combining Spell Effects": "The most recent effect applies if
+  // the castings are equally potent and their durations overlap ... But if the
+  // durations of the spells overlap, the effect continues until the duration of
+  // the second Bless ends." ASSUMPTIONS A49.
+  test.each([
+    { procedure: "creatureSizeIncrease", underCasting: ENLARGED },
+    { procedure: "creatureSizeDecrease", underCasting: REDUCED },
+  ] as const)(
+    "goes on when a later casting of Enlarge/Reduce ends ($procedure)",
+    ({ procedure, underCasting }) => {
+      const battle = potionBattleWithCaster(DIMINUTION);
+      const { actorId, recipientId } = battle;
+      const drunk = resolved(use(battle, "drink", rolls(3)));
+      const cast = castOnDrinker(battle, drunk, procedure);
+      expect(sizeFacts(cast, actorId)).toEqual(underCasting);
+      expect(requireCombatant(cast, recipientId).concentration).not.toBeNull();
+      const ended = breakBattleConcentration(cast, recipientId);
+      expect(sizeFacts(ended, actorId)).toEqual(REDUCED);
+      // It keeps its own time: 3 hours from when the creature drank it.
+      const later = ticked(ended, 2 * ELAPSED_TIME_TICKS_PER_HOUR);
+      expect(sizeFacts(later, actorId)).toEqual(REDUCED);
+      expect(
+        sizeFacts(ticked(later, ELAPSED_TIME_TICKS_PER_HOUR), actorId),
+      ).toEqual(UNCHANGED);
+    },
+  );
 
   test("keeps the potion until its duration is rolled", () => {
     const battle = potionBattle(DIMINUTION);
@@ -264,16 +390,6 @@ describe("a Potion of Speed", () => {
       dexteritySave: saveRollMode(state, id, "dex"),
     };
   };
-  const endTurn = (state: BattleState, actorId: CombatantId): BattleState => {
-    const result = resolveBattleSubject({
-      state,
-      subject: { tag: "runtimeCommand", actorId, command: "endTurn" },
-      fills: [],
-    });
-    if (result.tag !== "resolved") throw new Error("Expected the turn to end.");
-    return result.state;
-  };
-
   /** The holder's turn, begun under another creature's casting of Haste. */
   function hasted(opening: PotionBattle): PotionBattle {
     const fields = castingFields(opening);

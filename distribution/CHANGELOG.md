@@ -521,9 +521,11 @@
 - The Potions of Growth, Diminution and Speed are published and used the same
   way. Growth gives the "enlarge" effect of Enlarge/Reduce for 10 minutes.
   Diminution gives its "reduce" effect for 1d4 hours, and asks for that roll.
-  Each replaces a size change the creature is already under. Speed gives the
-  effects of Haste for 1 minute with no lethargy after them, and they don't add
-  up with a casting of Haste (ASSUMPTIONS A123).
+  Each ends a casting of Enlarge/Reduce the creature is already under. A later
+  casting applies in its place, and the potion goes on when that casting ends
+  (ASSUMPTIONS A49). Speed gives the effects of Haste for 1 minute with no
+  lethargy after them, and they don't add up with a casting of Haste
+  (ASSUMPTIONS A123).
 - The Wands of Magic Missiles, Fireballs and Lightning Bolts are published. Each
   is an owned `itemInstance` with its charges in `remaining`. The spell of a wand
   in hand is offered like any other, once for each level its charges pay for,
