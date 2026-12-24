@@ -213,7 +213,12 @@
   disposition can be `pulled`.
 - A result's `shovePushes` now include the pushes of a Reaction attack (an
   Opportunity Attack or a readied attack), as with the Push mastery property.
-  They used to be lost when the interrupted turn went on.
+  They used to be lost when the interrupted turn went on. While a move waits for
+  another answer after the Reaction, such as Spike Growth's damage dice, the
+  pending battle keeps them in `subjectResolutionPhase.objectOutcomes`.
+- A Reaction attack that asks for a damage roll or another answer after its attack
+  roll keeps that roll. An answer used to be refused when the hit had already
+  changed how the target is attacked, as when it knocked the target Prone.
 
 - Stat Block attacks that deal a second printed amount in one circumstance run
   ("5 (2d4) Piercing damage, or 2 (1d4) Piercing damage if the swarm is

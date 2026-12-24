@@ -8,6 +8,7 @@ import { resolveMoveAfterMovement } from "./battle-reducer/movement-procedures.t
 import { resolveD20TestRerollFills } from "./battle-reducer/d20-test-reroll-fills.ts";
 import { retainAcceptedHeroicInspirationDamageReroll } from "./battle-reducer/heroic-inspiration-weapon-damage.ts";
 import { needsHolesResultCommitsState } from "./battle-reducer/needs-holes-result.ts";
+import { continueWithPhaseObjectOutcomes } from "./battle-reducer/retained-object-outcomes.ts";
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.FRONTIER_AND_RESOURCE_SPEND
 // KERNEL-COVERAGE: runtime-owner BATTLE.D20_TEST.TABLE_CIRCUMSTANCE_DECISION
 import { optionalProperty } from "./optional-property.ts";
@@ -986,7 +987,7 @@ function resolveBattleSubjectFillsWithInterruptRoute(
         mechanical,
         input.state.subjectResolutionPhase,
       )
-    : mechanical;
+    : continueWithPhaseObjectOutcomes(phase, mechanical);
   const routeEvents = battleReducerRouteForResolution(admission.input, result);
   const routed =
     routeEvents === undefined ? result : { ...result, routeEvents };

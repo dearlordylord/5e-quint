@@ -5905,6 +5905,11 @@ export type BattleSubjectResolutionPhase =
       readonly kind: "subjectContinuation";
       readonly subject: BattleSubject;
       readonly handledInterruptTrigger?: BattleInterruptTrigger;
+      /**
+       * What the Reactions that interrupted the subject did, reported once it
+       * resolves, while it waits on a question with no frame of its own.
+       */
+      readonly objectOutcomes?: BattleObjectOutcomeAccumulation;
       readonly admittedMovement?: Extract<
         BattleInterruptedProcedure,
         { readonly kind: "movement" }
