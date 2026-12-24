@@ -218,7 +218,7 @@ const CLASS_LEVEL_FRONTIERS = [
   },
   {
     classUnitId: authoredUnitId(WIDTH_CLASS_WIZARD_UNIT_ID),
-    throughClassLevel: characterClassLevel(9),
+    throughClassLevel: characterClassLevel(10),
   },
 ] as const satisfies ProgressionCapabilities["classLevelFrontiers"];
 

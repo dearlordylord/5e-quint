@@ -2785,6 +2785,30 @@ export async function verifyLevelNineRangerExpertiseBattleHandoff(
   );
 }
 
+export async function verifyLevelTenWizardCreationAvailability(client: Client) {
+  const draftId = "draft:level-ten-wizard-availability";
+  const created = await callTool(client, "create_character_draft", { draftId });
+  const applied = await callTool(client, "apply_character_creation_choices", {
+    draftId,
+    expectedRevision: returnedDraftRevision(created),
+    fills: [
+      progressionFillFromReturnedHole(
+        created,
+        sameClassPath("class_wizard", 10),
+      ),
+    ],
+  });
+  assert.equal(get(applied, "result.tag"), "accepted", JSON.stringify(applied));
+  const holes = await callTool(client, "get_character_creation_choices", {
+    draftId,
+  });
+  assert.ok(
+    holeIds(holes).includes(
+      unitHoleId("class_wizard", "wizard_spellbook_choices"),
+    ),
+  );
+}
+
 export async function verifyLevelTenFighterChampionSheetScenario(
   client: Client,
 ) {
