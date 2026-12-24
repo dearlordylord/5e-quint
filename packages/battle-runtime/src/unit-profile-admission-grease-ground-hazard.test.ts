@@ -20,6 +20,7 @@ import {
   battleStateWithAllocatedEffectForTest,
   battleStateWithAllSpellSlotsExpended,
   characterSeed,
+  requireResolved,
   startBattleSessionRight,
   statBlockCreatureInit,
   Result,
@@ -45,6 +46,7 @@ import {
   type AvailableBattleAct,
   type BattleRuntimeSession,
   type BattleState,
+  type CombatantId,
   discoverBattleActCandidates,
 } from "./index.ts";
 import {
@@ -771,6 +773,23 @@ describe("QMBT14 deterministic Grease ground hazard admission", () => {
       },
     });
   });
+  // SRD 5.2.1 "Heightened Spell": "Disadvantage on saves against the spell".
+  test("Heightened Grease hinders a selected target that enters it later", () => {
+    const { state, context } = castHeightenedGreaseWithSelectedTarget(
+      thunderwaveSecondTargetId,
+    );
+    const targetTurn = requireResolved(
+      endTurn({ state, actorId: spellCasterId }),
+    );
+    const { initialHoles } = persistentAreaSaveConditionSaveAct(
+      battleRuntimeSessionForTest({ state: targetTurn.state, context }),
+      spellTargetId,
+      "entersArea",
+    );
+    expect(
+      requireHole(initialHoles, "savingThrowOutcome").targetRollModes,
+    ).toContainEqual({ targetId: spellTargetId, rollMode: "disadvantage" });
+  });
   test("Heightened Grease end-turn saves project Disadvantage only for the selected target", () => {
     const session = castHeightenedGreaseWithSelectedTarget();
     const cast = session.state;
@@ -1119,7 +1138,9 @@ function heightenedGreaseCastSetup() {
   return { session, act, heightenedTarget };
 }
 
-function castHeightenedGreaseWithSelectedTarget(): BattleRuntimeSession {
+function castHeightenedGreaseWithSelectedTarget(
+  standingThere: CombatantId = spellTargetId,
+): BattleRuntimeSession {
   const { session, act, heightenedTarget } = heightenedGreaseCastSetup();
   const awaitingSave = resolveBattleSubject({
     state: session.state,
@@ -1155,7 +1176,7 @@ function castHeightenedGreaseWithSelectedTarget(): BattleRuntimeSession {
       },
       greaseSavingThrowOutcomeFill(savingThrow, [
         {
-          targetId: spellTargetId,
+          targetId: standingThere,
           succeeded: true,
           withoutRoll: true as const,
         },

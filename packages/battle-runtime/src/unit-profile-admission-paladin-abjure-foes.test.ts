@@ -15,6 +15,7 @@ import {
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.magic-action-save-gated-condition
 import { describe, expect, test } from "vitest";
 
+import { canSpendBonusAction } from "@dnd/shared-algebras/action-economy-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { damageAmount, type ClassLevel } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
@@ -407,8 +408,31 @@ describe("Paladin Abjure Foes Magic Action save-gated condition", () => {
     expect(
       dodged.currentTurnResources.movementActionBonusActionExclusion,
     ).toEqual({ kind: "restricted", choice: "action" });
-    expect(dodged.currentTurnResources.currentHasBonusAction).toBe(false);
+    expect(canSpendBonusAction(dodged.currentTurnResources)).toBe(false);
     expect(hasMoveAct(dodged, spellTargetId)).toBe(false);
+
+    const damagedOnItsTurn = applyBattleHitPointDamage({
+      saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
+      state: dodged,
+      target: requireCombatant(dodged, spellTargetId),
+      damageAmount: damageAmount(1),
+      damageTypes: ["slashing"],
+      deathFailuresAtZeroHp: 1,
+      damageSourceId: secondTargetId,
+    });
+    const unlimited = recordResolvedState(
+      resolveBattleSubject({
+        state: damagedOnItsTurn,
+        subject: {
+          tag: "runtimeCommand",
+          actorId: spellTargetId,
+          command: "dropProne",
+        },
+        fills: [],
+      }),
+    );
+    expect(canSpendBonusAction(unlimited.currentTurnResources)).toBe(true);
+    expect(hasMoveAct(unlimited, spellTargetId)).toBe(true);
 
     const damaged = applyBattleHitPointDamage({
       saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
