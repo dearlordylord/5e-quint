@@ -82,6 +82,8 @@ export type Play = {
   readonly reactions: "taken" | "declined";
   /** Who declines when the others take their Reactions. */
   readonly declines?: CombatantId | undefined;
+  /** Told of each Reaction offered, for a play that ends in a refusal. */
+  readonly onOffered?: (responderId: CombatantId) => void;
 };
 
 export type Question = {
@@ -128,8 +130,9 @@ export function played(play: Play): Played {
     ...(play.reactions === "declined"
       ? {}
       : {
-          decide: (responderId, pending) =>
-            responderId === play.declines
+          decide: (responderId, pending) => {
+            play.onOffered?.(responderId);
+            return responderId === play.declines
               ? { kind: "decline", responderId }
               : {
                   kind: "resolve",
@@ -139,7 +142,8 @@ export function played(play: Play): Played {
                     reactionOf(responderId, pending),
                     play,
                   ),
-                },
+                };
+          },
         }),
     reopen: reopenedCast,
   });

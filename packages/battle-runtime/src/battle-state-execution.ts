@@ -1,4 +1,5 @@
 import type { DamageDiePosition } from "./battle-reducer/heroic-inspiration-damage-die.ts";
+import type { EmanationAuraMeleeHitAttackerSave } from "./battle-reducer/emanation-aura-membership.ts";
 import type { HeldConsumable } from "./held-consumable.ts";
 import type { HeldItemChargePool } from "./held-item-charge-pool.ts";
 import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marked-secondary-damage.ts";
@@ -1123,6 +1124,12 @@ export type BattleAttackHitAfterDamage = {
    * the hit's fills.
    */
   readonly hitEffectSpellUses: readonly BattleProcedureExecutionRef[];
+  /**
+   * The saving throws spell auras called for at the hit (Holy Aura), made
+   * whatever its damage and the Reactions to it did to the spell
+   * (ASSUMPTIONS.md A102).
+   */
+  readonly auraSaves: readonly EmanationAuraMeleeHitAttackerSave[];
 };
 
 /** The hit's work for after its damage, once the damage it dealt is known. */

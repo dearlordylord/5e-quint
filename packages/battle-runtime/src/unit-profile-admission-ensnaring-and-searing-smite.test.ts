@@ -26,11 +26,27 @@ import {
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV31D ensnaring_strike
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SRDINV31E searing_smite
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-after-hit-restraint-turn-start-damage spell.invocation-after-hit-timed-damage-save
-import { movementFeet } from "@dnd/shared/types";
+import { classLevel, movementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
 import { describe, expect, test } from "vitest";
-import { markSpellSlotExpendedThisTurn } from "./battle-reducer/spell-turn-resources.ts";
-import { characterSpellInvocationRefForProcedureRefForTest } from "./battle-runtime.test-support.ts";
+import {
+  attackerId,
+  played,
+  targetId,
+} from "./action-after-reaction.test-support.ts";
+import {
+  battleId,
+  characterBattleFeatureInitForTest,
+  characterSeed,
+  characterSpellInvocationRefForProcedureRefForTest,
+  fighterAttackSubject,
+  startBattleSessionRight,
+  supportedBattleUnitRef,
+  testLongswordAttack,
+  unitLibrary,
+  wizardSpellcasting,
+} from "./battle-runtime.test-support.ts";
+import type { CombatantId } from "./index.ts";
 import {
   ensnaringStrikeHelperId,
   ensnaringStrikeUnitId,
@@ -1753,76 +1769,101 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
     });
   });
 
-  test("ordered after the damage, once a spell in a Reaction window expended this turn's Spell Slot, it is refused for that Spell Slot", () => {
-    const { subject, damaged, declined, decision } =
-      ensnaringAfterARebukeWindow(false);
-    // The attacker cast a spell with a Spell Slot in the window on the damage
-    // (Counterspell on Hellish Rebuke, say): its Bonus Action is still free.
-    const slotSpent = {
-      ...declined.state,
-      currentTurnResources: Result.getOrThrow(
-        markSpellSlotExpendedThisTurn(
-          declined.state.currentTurnResources,
-          spellCasterId,
-        ),
-      ),
-    };
-    expect(
-      resolveBattleSubject({
-        state: slotSpent,
-        subject,
-        fills: [...damaged, triggeredUseDecisionFill(decision, "use")],
-      }),
-    ).toMatchObject({
-      tag: "invalid",
-      message:
-        "The attacker already expended a Spell Slot to cast a spell this turn.",
+  // The attacker casts Shield on its own turn, against the target's Retaliation
+  // to the damage: its Bonus Action is still free.
+  test.each([
+    [
+      "a spell in a Reaction window expended this turn's Spell Slot, it is refused for that Spell Slot",
+      2,
+      "The attacker already expended a Spell Slot to cast a spell this turn.",
+    ],
+    [
+      "its Spell Slot is gone, it is refused for that slot",
+      1,
+      "The spell's Spell Slot or use is no longer available.",
+    ],
+  ])("ordered after the damage, once %s", (_name, slots, refusal) => {
+    const tough = { currentHp: 200, maxHp: 200 };
+    const retaliation = unitLibrary.requireUnit("barbarian_retaliation");
+    const session = startBattleSessionRight({
+      battleId: battleId("ensnaring-after-the-attackers-own-shield"),
+      combatants: [
+        characterSeed({
+          ...tough,
+          initiative: 20,
+          classLevels: [{ className: "ranger", level: classLevel(5) }],
+          spellcasting: wizardSpellcasting({
+            className: "ranger",
+            cantrips: [],
+            preparedSpells: [
+              spellRecord(ensnaringStrikeUnitId),
+              spellRecord("shield"),
+            ],
+            spellSlots: [{ spellLevel: 1, count: slots }],
+          }),
+        }),
+        characterSeed({
+          ...tough,
+          combatantId: targetId,
+          displayName: "Target",
+          initiative: 10,
+          attack: testLongswordAttack(),
+          unitFeatures: [
+            characterBattleFeatureInitForTest(retaliation, [
+              { className: "barbarian", level: classLevel(10) },
+            ]),
+          ],
+          characterUnitRefs: [supportedBattleUnitRef(retaliation)],
+        }),
+      ],
     });
+    const offered: CombatantId[] = [];
+    const play = () =>
+      played({
+        session,
+        subject: (state) => fighterAttackSubject(state, "Longsword"),
+        answers: {
+          total: 20,
+          own: (hole) =>
+            hole.kind === "simultaneousEffectOrder"
+              ? simultaneousEffectOrderFill(hole, [
+                  "The attack's damage",
+                  ATTACK_HIT_EFFECT_SPELL_USE_LABEL,
+                ])
+              : undefined,
+        },
+        reactions: "taken",
+        onOffered: (responderId) => offered.push(responderId),
+      });
+    expect(play).toThrow(refusal);
+    expect(offered).toEqual([targetId, attackerId]);
   });
 
-  test("ordered after the damage, once its Spell Slot is gone, it is refused for that slot", () => {
-    const { subject, damaged, declined, decision } =
-      ensnaringAfterARebukeWindow(false);
-    const slotsGone = structuredClone(declined.state);
-    const attacker = requireCombatant(slotsGone, spellCasterId);
-    if (attacker.origin.kind !== "character") {
-      throw new Error("Expected the attacker to be a character.");
-    }
-    for (const slot of attacker.origin.spellcasting?.spellSlots ?? []) {
-      Reflect.set(slot, "expended", slot.count);
-    }
-    expect(
-      resolveBattleSubject({
-        state: slotsGone,
-        subject,
-        fills: [...damaged, triggeredUseDecisionFill(decision, "use")],
-      }),
-    ).toMatchObject({
-      tag: "invalid",
-      message: "The spell's Spell Slot or use is no longer available.",
-    });
-  });
-
-  test("resumed after the damage, the work refuses to resume within a casting of a spell the hit did not offer to cast on the creature hit", () => {
+  test("a saved window whose journal decides a spell the hit did not offer refuses to go on", () => {
     const { rebukeWindow, smiteRef } = ensnaringAfterARebukeWindow(true);
-    // A saved window whose work after the damage resumes within the smite's
-    // casting, a spell cast with the damage, not after it.
     const forged = structuredClone(rebukeWindow.state);
-    const work = forged.interruptStack.flatMap((entry) =>
+    const [journal] = forged.interruptStack.flatMap((entry) =>
       entry.kind === "interruptCheckpoint" &&
-      "hitUsesAfterDamage" in entry.frame.continuation &&
-      entry.frame.continuation.hitUsesAfterDamage !== undefined
-        ? [entry.frame.continuation.hitUsesAfterDamage]
+      entry.frame.continuation.kind === "actionJournal"
+        ? [entry.frame.continuation.journal]
         : [],
-    )[0];
-    if (work === undefined) {
-      throw new Error("Expected the hit's work after the damage.");
-    }
-    Reflect.set(work, "resumeAfter", {
-      kind: "spellCastUse",
-      useRef: smiteRef,
-      step: "castWindowClosed",
-    });
+    );
+    if (journal === undefined) throw new Error("Expected the journal.");
+    Reflect.set(
+      journal,
+      "fills",
+      journal.fills.map((fill) =>
+        fill.kind === "triggeredUseDecision"
+          ? {
+              ...fill,
+              holeId: String(fill.holeId).replace(
+                String(smiteRef),
+                "a-spell-the-hit-did-not-offer",
+              ),
+            }
+          : fill,
+      ),
+    );
     expect(
       resolveBattleInterrupt({
         state: forged,
@@ -1837,7 +1878,7 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
     ).toMatchObject({
       tag: "invalid",
       message:
-        "The hit's work after its damage resumes within a spell's casting the hit did not offer.",
+        "A triggered use decision names a use the attackHit outcome did not offer.",
     });
   });
 

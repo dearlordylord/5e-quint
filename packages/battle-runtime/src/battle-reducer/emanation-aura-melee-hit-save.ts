@@ -34,7 +34,10 @@ import {
   END_OF_NEXT_TURN_DURING_TURN,
   endOfNextTurnExpiration,
 } from "./spell-end-target-state.ts";
-import type { TriggeredUseBodyEntry } from "./triggered-use-stage.ts";
+import type {
+  TriggeredUseBodyEntry,
+  TriggeredUseEntry,
+} from "./triggered-use-stage.ts";
 
 /** How a hit's order names a spell aura's saving throw for the attacker. */
 export const EMANATION_AURA_MELEE_HIT_SAVE_LABEL =
@@ -46,7 +49,20 @@ export type EmanationAuraMeleeHit = {
   readonly attackerId: CombatantId;
   readonly targetId: CombatantId;
   readonly fills: TriggeredUseFills;
+  /** The saving throws the hit called for, once it is past. */
+  readonly auraSaves?: readonly EmanationAuraMeleeHitAttackerSave[] | undefined;
 };
+
+/** The spell auras' saving throws among a hit's things. */
+export function auraSavesOf(
+  entries: readonly TriggeredUseEntry[],
+): readonly EmanationAuraMeleeHitAttackerSave[] {
+  return entries.flatMap((entry) =>
+    entry.kind === "body" && entry.auraSave !== undefined
+      ? [entry.auraSave]
+      : [],
+  );
+}
 
 /**
  * The saving throws the attacker makes at the hit, one for each spell whose
@@ -59,12 +75,16 @@ export function emanationAuraMeleeHitSaveEntries(
 ): readonly TriggeredUseBodyEntry[] {
   const attacker = hit.state.combatants.get(hit.attackerId);
   if (attacker === undefined) return [];
-  return emanationAuraMeleeHitAttackerSaves(
-    hit.state,
-    hit.targetId,
-    battleCreatureType(attacker),
-  ).map((save) =>
-    hitSavingThrowEntry(
+  const saves =
+    hit.auraSaves ??
+    emanationAuraMeleeHitAttackerSaves(
+      hit.state,
+      hit.targetId,
+      battleCreatureType(attacker),
+    );
+  return saves.map((save) => ({
+    auraSave: save,
+    ...hitSavingThrowEntry(
       {
         useRef: save.aura.auraRef,
         label: EMANATION_AURA_MELEE_HIT_SAVE_LABEL,
@@ -90,7 +110,7 @@ export function emanationAuraMeleeHitSaveEntries(
       },
       point,
     ),
-  );
+  }));
 }
 
 // The attacker has the condition until the end of its next turn.

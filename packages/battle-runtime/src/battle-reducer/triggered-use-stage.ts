@@ -31,6 +31,7 @@ import type {
   TriggeredUseFollowUpFillKind,
 } from "../battle-state-execution.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
+import type { EmanationAuraMeleeHitAttackerSave } from "./emanation-aura-membership.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
   TRIGGERED_USE_FOLLOW_UP_FILL_KINDS,
@@ -307,6 +308,8 @@ export type TriggeredUseQuestion =
   | {
       readonly tag: "needsHoles";
       readonly holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>;
+      /** The battle the last Reaction window before the question left, if one did. */
+      readonly stateAfterWindow?: BattleState;
     }
   | { readonly tag: "invalid"; readonly message: string };
 
@@ -501,6 +504,8 @@ export function tableFactsAtUse(input: {
 export type TriggeredUseBodyEntry = {
   readonly kind: "body";
   readonly offered: OfferedTriggeredUse;
+  /** The spell aura's saving throw it is, when the hit calls for one. */
+  readonly auraSave?: EmanationAuraMeleeHitAttackerSave;
   readonly decide: (
     decisions: readonly BattleTriggeredUseDecisionFill[],
     point: BattleAttackOutcomePoint,
@@ -1511,7 +1516,7 @@ function runUseBodyFrom<Window extends TriggeredUseReactionWindow>(
           movedCreatureIds: rest.movedCreatureIds,
           earlier: earlierWith(before, rest),
         })
-      : rest;
+      : questionAfterWindow(rest, window.state);
   }
   return trigger.trigger === "spellCastStep"
     ? runUseBodyFrom(
@@ -1522,6 +1527,16 @@ function runUseBodyFrom<Window extends TriggeredUseReactionWindow>(
         reactionWindows,
       )
     : { tag: "ok", ...ran };
+}
+
+/** A question asked after a Reaction window, on the battle that window left. */
+export function questionAfterWindow<Result extends { readonly tag: string }>(
+  result: Result,
+  stateAfterWindow: BattleState,
+): Result {
+  return result.tag === "needsHoles"
+    ? { stateAfterWindow, ...result }
+    : result;
 }
 
 function relocatedCreatureIds(

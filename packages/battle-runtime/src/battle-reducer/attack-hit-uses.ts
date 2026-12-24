@@ -32,7 +32,10 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { punchAndGrabHitUseEntry } from "./punch-and-grab.ts";
 import { remarkableAthleteHitUseEntry } from "./remarkable-athlete-critical-movement.ts";
 import { invalidResult } from "./result-helpers.ts";
-import { emanationAuraMeleeHitSaveEntries } from "./emanation-aura-melee-hit-save.ts";
+import {
+  auraSavesOf,
+  emanationAuraMeleeHitSaveEntries,
+} from "./emanation-aura-melee-hit-save.ts";
 import { statBlockAttackHitSaveEntry } from "./stat-block-hit-saving-throw.ts";
 import {
   weaponAttackMeleeHit,
@@ -86,6 +89,8 @@ export type AttackHitUsesInput = WeaponMasteryUseInput & {
    * Strike), as its roll settled it.
    */
   readonly hitEffectSpellUses: readonly BattleProcedureExecutionRef[];
+  /** The saving throws spell auras called for at the hit, once it is past. */
+  readonly auraSaves?: BattleAttackHitAfterDamage["auraSaves"];
   /** The table's facts for the Reaction window on a casting at the hit, once asked. */
   readonly hitSpellCastReactionFacts:
     | readonly BattleSpellCastReactionFact[]
@@ -532,6 +537,7 @@ export function attackHitAfterDamage(
       choices,
     })),
     hitEffectSpellUses: input.hitEffectSpellUses,
+    auraSaves: auraSavesOf(input.afterDamage.entries),
   };
 }
 
@@ -561,6 +567,7 @@ function attackHitUseEntries(
         criticalHit: input.criticalHit,
         fills: input.fills,
         meleeHit: weaponAttackUsesMeleeHit(input),
+        auraSaves: input.auraSaves,
       },
       point,
     ),
@@ -621,6 +628,7 @@ type AnyAttackHitUseInput = {
   readonly fills: TriggeredUseFills;
   /** The hit on a creature, if it is a melee attack roll's. */
   readonly meleeHit: MeleeHitOnCreature | null;
+  readonly auraSaves?: BattleAttackHitAfterDamage["auraSaves"] | undefined;
 };
 
 /**
@@ -644,6 +652,7 @@ function anyAttackHitUseEntries(
             attackerId: input.actorId,
             targetId: input.meleeHit.targetId,
             fills: input.fills,
+            auraSaves: input.auraSaves,
           },
           point,
         )),

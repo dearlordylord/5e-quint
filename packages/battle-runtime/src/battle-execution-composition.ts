@@ -94,6 +94,7 @@ import { resultWithCommittedState } from "./battle-reducer/committed-result-stat
 import { normalizeBattleMonsterHolds } from "./battle-reducer/monster-holds.ts";
 import { normalizeBattleGrapples } from "./battle-reducer/creature-state-leaves.ts";
 import { battleStateWithReconciledActionBar } from "./battle-reducer/turn-action-bar.ts";
+import { battleReducerRouteForInterrupt } from "./battle-reducer/interrupt-route-projection.ts";
 
 const BATTLE_ATTACK_ROUTE_RESOLVERS = {
   ...ATTACK_RESOLVERS,
@@ -302,7 +303,7 @@ function resolveComposedBattleInterrupt(
         "No interrupt checkpoint is pending.",
       );
     }
-    return answerActionJournal({
+    const result = answerActionJournal({
       state: input.state,
       subject: pending.subject,
       journal: journalWithWindowAnswer(pending.journal, {
@@ -311,6 +312,18 @@ function resolveComposedBattleInterrupt(
       }),
       battleObserverSenses: input.battleObserverSenses,
     });
+    // The decision's route goes by what the whole answer came to, not by the
+    // window's own end inside the run.
+    return result.tag === "invalid"
+      ? result
+      : {
+          ...result,
+          routeEvents: battleReducerRouteForInterrupt(
+            input.state,
+            input.fill,
+            result,
+          ),
+        };
   }
   const executionRegistry = spellProcedureExecutionRegistry();
   return battleResolutionWithExecutionSnapshot(

@@ -122,6 +122,7 @@ import {
   FOLLOW_UP_ATTACK_PROCEDURES,
   resolveTriggeredUseBodiesAfterAttackDamage,
   resolveTriggeredUsesAfterAttackDamage,
+  questionAfterWindow,
   triggeredUseFillsAtPointIssue,
   triggeredUseFillsNameAttack,
   type FollowUpAttackProcedure,
@@ -273,6 +274,7 @@ import {
   NO_HIT_SPELL_CASTING,
   type AttackHitOrder,
 } from "./attack-hit-uses.ts";
+import { auraSavesOf } from "./emanation-aura-melee-hit-save.ts";
 import { weaponAttackMeleeHit } from "./melee-hit-on-creature.ts";
 import {
   attackHitDamageSpellCastAt,
@@ -2837,7 +2839,11 @@ function resolveSelectedAttackAfterHitWindow<
     return invalidResult(input.state, "invalidFill", orderedUses.message);
   }
   if (orderedUses.tag === "needsHoles") {
-    return needsHolesResult(attackRolledState, input.subject, orderedUses.holes);
+    return needsHolesResult(
+      orderedUses.stateAfterWindow ?? attackRolledState,
+      input.subject,
+      orderedUses.holes,
+    );
   }
   const hitOrderShovePushes = hitOrderShovePushesSoFar(
     input.attackHitOrderProgress,
@@ -4147,6 +4153,7 @@ function resolvePrimaryAttackAfterDamage(input: {
         ({ useRef, choices }) => ({ useRef, choices }),
       ),
       hitEffectSpellUses: input.hitEffectSpellUses,
+      auraSaves: auraSavesOf(input.usesAfterDamage.afterDamage.entries),
       damageAmount: toDamageAmount(input.usesAfterDamage.damageAmount),
     },
     followUp,
@@ -4229,7 +4236,7 @@ function resolveAttackHitUsesWithFollowUpAttacks(
         shovePushes: [...shovePushes, ...rest.shovePushes],
         stateAfterWindow: rest.stateAfterWindow ?? state,
       }
-    : rest;
+    : questionAfterWindow(rest, state);
 }
 
 /**
@@ -5454,6 +5461,7 @@ function resumedAttackHitUsesAfterDamage(
         input.subject.actorId,
       ),
       hitEffectSpellUses: work.hitEffectSpellUses,
+      auraSaves: work.auraSaves,
       hitSpellCastReactionFacts: fills.reactionFacts,
       spellCastResume: fills.spellCastResume,
     },
@@ -5530,7 +5538,7 @@ function weaponMasteryUsesAfterDamage(
     return {
       tag: "result",
       result: needsHolesResult(
-        input.preDamageState,
+        hitUses.stateAfterWindow ?? input.preDamageState,
         input.subject,
         hitUses.holes,
       ),

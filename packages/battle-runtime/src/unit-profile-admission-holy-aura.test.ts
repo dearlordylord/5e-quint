@@ -60,7 +60,12 @@ import { combatantConditions } from "./battle-reducer/combatant-conditions.ts";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { EMANATION_AURA_MELEE_HIT_SAVE_LABEL } from "./battle-reducer/emanation-aura-melee-hit-save.ts";
 import { STAT_BLOCK_ATTACK_HIT_SAVE_LABEL } from "./battle-reducer/stat-block-hit-saving-throw.ts";
+import {
+  castThroughReactions,
+  reopenedCast,
+} from "./spell-cast-reactions.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
+import { spellRecord } from "./unit-profile-admission-spell-record.test-support.ts";
 import { spellAct } from "./unit-profile-admission-spell-fill.test-support.ts";
 import {
   spellCasterId,
@@ -90,10 +95,18 @@ function holyAuraBattle(input?: {
   readonly attackerType?: StatBlockRecord["statBlock"]["creatureType"];
   readonly attackerCastsSpells?: true;
   readonly attackerStatBlock?: StatBlockRecord;
+  /** Whether the caster can answer damage with Hellish Rebuke. */
+  readonly casterRebukes?: true;
 }) {
   return spellBattle({
-    preparedSpells: [holyAuraSpellRecord()],
-    spellSlots: [{ spellLevel: 8, count: 1 }],
+    preparedSpells: [
+      holyAuraSpellRecord(),
+      ...(input?.casterRebukes ? [spellRecord("hellish_rebuke")] : []),
+    ],
+    spellSlots: [
+      ...(input?.casterRebukes ? [{ spellLevel: 1, count: 1 } as const] : []),
+      { spellLevel: 8, count: 1 },
+    ],
     extraTargetIds: [allyId],
     ...(input?.allyHp === undefined ? {} : { extraTargetHp: input.allyHp }),
     ...(input?.attackerType === undefined
@@ -476,6 +489,59 @@ describe("Holy Aura's saving throw for a Fiend or Undead that hits a chosen crea
     expect(snapshotBattle(result.state).emanationAuras).toEqual([]);
     expect(blinded(result.state, attackerId)).toBe(true);
   });
+
+  test.each([
+    ["with nobody to react to the damage", undefined, 0],
+    ["with a Reaction to the damage declined", true, 1],
+  ] as const)(
+    "a host that gives one answer at a time gets that saving throw too, %s",
+    (_name, casterRebukes, windows) => {
+      const session = holyAuraBattle({
+        attackerType: "fiend",
+        ...(casterRebukes ? { casterRebukes } : {}),
+      });
+      const turnSession = battleRuntimeSessionForTest({
+        ...session,
+        state: attackerTurn(reported(castHolyAura(session), [spellCasterId])),
+      });
+      const answers = {
+        order: [ATTACK_DAMAGE_LABEL, EMANATION_AURA_MELEE_HIT_SAVE_LABEL],
+        saveSucceeds: false,
+      };
+      const cast = castThroughReactions({
+        session: turnSession,
+        subject: statBlockAttackAct(turnSession, attackerId, "Scimitar")
+          .subject,
+        answer: (hole) => {
+          if (hole.kind === "attackRoll")
+            return attackRollFill(hole, {
+              total: 30,
+              naturalD20: 15,
+              ...(hole.rollMode === undefined
+                ? {}
+                : { rollMode: hole.rollMode }),
+            });
+          if (hole.kind !== "targetChoice") return answer(hole, answers);
+          return attackTargetFill(
+            hole,
+            attackerId,
+            spellCasterId,
+            (hole.damageTakenReactionRequests ?? []).map(
+              ({ requiresVisibleSource: _sight, ...fact }) => ({
+                ...fact,
+                reactorCanSeeSource: true,
+              }),
+            ),
+          );
+        },
+        reopen: reopenedCast,
+      });
+      expect(cast).toMatchObject({ outcome: "settled" });
+      expect(cast.windows).toHaveLength(windows);
+      expect(snapshotBattle(cast.state).emanationAuras).toEqual([]);
+      expect(blinded(cast.state, attackerId)).toBe(true);
+    },
+  );
 
   test("a Blinded attacker stays Blinded when the hit's damage then ends the spell", () => {
     const session = holyAuraBattle({ attackerType: "fiend" });
