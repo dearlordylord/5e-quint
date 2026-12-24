@@ -1,4 +1,4 @@
-{"toolCount":150,"totalBytes":263098,"definitionCount":165,"responseBytes":263132}
+{"toolCount":151,"totalBytes":264786,"definitionCount":166,"responseBytes":264820}
 {"name":"activate_held_magic_item","totalBytes":1365,"inputBytes":651,"outputBytes":0,"descriptionBytes":423,"definitionCount":0,"sha256":"ed0a561ac7076931a7ae00f275f96527c9005db126a90655bd31503cdbe3acb6"}
 {"name":"add_combatant","totalBytes":4121,"inputBytes":3738,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"d6f8e43d8e4d82838228ea606a607f45713ea71a04098942b63ba57f52bad1bb"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -11,7 +11,7 @@
 {"name":"apply_lay_on_hands","totalBytes":1261,"inputBytes":842,"outputBytes":0,"descriptionBytes":140,"definitionCount":1,"sha256":"3b6f8b0c61fb96df63c87e2cecd8e1dbdbca5431e70f0eab1f44334ba1e9ca3d"}
 {"name":"apply_spell_rest_benefit","totalBytes":2861,"inputBytes":2436,"outputBytes":0,"descriptionBytes":134,"definitionCount":6,"sha256":"51e98e36ce7c6f49303c95291601ab172018d9518a4a934c711cb0a7cf46406b"}
 {"name":"assume_beast_form","totalBytes":1277,"inputBytes":651,"outputBytes":0,"descriptionBytes":349,"definitionCount":0,"sha256":"eb7fbabeb3b2f72a1edb90cbaa71180cae1c7cbdd5251971f7aafc8df12536f6"}
-{"name":"attack","totalBytes":5351,"inputBytes":4711,"outputBytes":0,"descriptionBytes":385,"definitionCount":14,"sha256":"a09343b5bc7d4113502c35829db3b481a28518d5deacb4e814712592b2541c82"}
+{"name":"attack","totalBytes":5419,"inputBytes":4779,"outputBytes":0,"descriptionBytes":385,"definitionCount":15,"sha256":"7d8671aefc77e1584b021b6573a76fc7ad42cfa0fa0859a216eee5afce3d3513"}
 {"name":"begin_flurry","totalBytes":1288,"inputBytes":651,"outputBytes":0,"descriptionBytes":370,"definitionCount":0,"sha256":"7692ad6ffc7357ad4ed95f2da19117c5343510cdc651c1ebbbbd4be53ae45d3b"}
 {"name":"cancel_battle_action","totalBytes":1601,"inputBytes":480,"outputBytes":0,"descriptionBytes":784,"definitionCount":0,"sha256":"7a31c8eca93161a64e4cf6016ef3f2cf8d944b72953acc97077ba826c863a1d8"}
 {"name":"cast_find_familiar_ritual","totalBytes":4342,"inputBytes":3876,"outputBytes":0,"descriptionBytes":173,"definitionCount":4,"sha256":"9933760793207b814662ae24dc3b627b0ea0ad81f0743dad2c5d4d87f68fd106"}
@@ -137,6 +137,7 @@
 {"name":"shake_awake","totalBytes":2228,"inputBytes":1666,"outputBytes":0,"descriptionBytes":297,"definitionCount":2,"sha256":"4d92fb1a53ff7ed28a152ccb69c1cea39badadf5ddc75c722e9d8eea2f08c646"}
 {"name":"share_companion_senses","totalBytes":1298,"inputBytes":651,"outputBytes":0,"descriptionBytes":360,"definitionCount":0,"sha256":"3786d3b37b063b54df0b29f0d0581acfac32ed1a5cd878fb1ca552d468ec712b"}
 {"name":"shove","totalBytes":2827,"inputBytes":2341,"outputBytes":0,"descriptionBytes":233,"definitionCount":4,"sha256":"531f7cfa887203e8f98452d90759080a69f0e2cdbe8e6ed93007b1b2720a3b96"}
+{"name":"spend_limited_use","totalBytes":1619,"inputBytes":1077,"outputBytes":0,"descriptionBytes":265,"definitionCount":0,"sha256":"b903a8d53d208878e8bde95b1b9a0a6696bfab64c6bd5c58a4263530f21d75bc"}
 {"name":"spend_spell_access_free_cast","totalBytes":1133,"inputBytes":748,"outputBytes":0,"descriptionBytes":86,"definitionCount":1,"sha256":"bda92117a8617064492fc02b247e41b95fdbb143c5f92694510c27ce37467a2a"}
 {"name":"spend_spell_slot_for_feature_use","totalBytes":1330,"inputBytes":651,"outputBytes":0,"descriptionBytes":372,"definitionCount":0,"sha256":"b2f24df56fa205e784cef4270502318c391d4693f7658088209bcf0056f2da75"}
 {"name":"stanch_wound","totalBytes":2267,"inputBytes":1666,"outputBytes":0,"descriptionBytes":334,"definitionCount":2,"sha256":"5a2be17589667c99dba48653140450215be1acb4e343d7b37ac247a314ef8b16"}

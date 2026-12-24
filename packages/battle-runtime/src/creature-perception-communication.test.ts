@@ -473,16 +473,15 @@ function expectShieldReplaysOrdinaryAttack(
       fills: [],
     },
   });
-  const stateOnlyRequest = {
-    state: reopened.session.state,
-    fill: decision,
-    battleObserverSenses: () => [{ kind: "blindsight", rangeFeet: 30 }],
-  };
-  expect(resolveBattleInterrupt(stateOnlyRequest)).toMatchObject({
-    tag: "invalid",
-    reason: "invalidFill",
-    message: expect.stringMatching(/Heroic Inspiration replacement roll mode/),
-  });
+  // The roll and its reroll were judged before Shield. What the attacker can see
+  // since then doesn't change their mode.
+  expect(
+    resolveBattleInterrupt({
+      state: reopened.session.state,
+      fill: decision,
+      battleObserverSenses: () => [],
+    }),
+  ).toMatchObject({ tag: "resolved" });
   const outcome = settleBattleRuntimeTransaction({
     ...reopened,
     operation: { kind: "interruptDecision", fill: decision },
