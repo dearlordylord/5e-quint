@@ -17,6 +17,7 @@ import {
   playedAttack,
   type AttackRoute,
   type PlayedAttack,
+  type ShieldAnswer,
 } from "./stat-block-attack-reaction-window.test-support.ts";
 
 type HitCase = Omit<PlayedAttack, "route" | "shield"> & {
@@ -145,20 +146,14 @@ const left = (state: BattleState): readonly string[] => [
   ),
 ];
 
+/** Any Shield cast during a Multiattack is refused, whatever the attack does. */
+const shieldAnswers = (route: AttackRoute): readonly ShieldAnswer[] =>
+  route === "Multiattack" ? ["none", "declined"] : ["none", "declined", "cast"];
+
 describe.each(HITS)("$hit", ({ routes, damage, leaves, ...attack }) => {
-  // Any Shield cast during a Multiattack is refused, whatever the attack does.
   test.each(
     routes.flatMap((route) =>
-      route === "Multiattack"
-        ? [
-            { route, shield: "none" as const },
-            { route, shield: "declined" as const },
-          ]
-        : [
-            { route, shield: "none" as const },
-            { route, shield: "declined" as const },
-            { route, shield: "cast" as const },
-          ],
+      shieldAnswers(route).map((shield) => ({ route, shield })),
     ),
   )("$route, Shield $shield", ({ route, shield }) => {
     const { before, after, offered } = playedAttack({
