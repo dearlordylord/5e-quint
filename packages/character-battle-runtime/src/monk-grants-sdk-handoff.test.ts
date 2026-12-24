@@ -9,9 +9,12 @@ import {
   combatantId,
   discoverBattleActs,
   snapshotBattle,
+  type AvailableBattleAct,
+  type BattleAttackExecutionSelection,
   type BattleFill,
   type BattleHole,
   type BattleRuntimeSession,
+  type BattleSubject,
 } from "@dnd/battle-runtime";
 import {
   battleTablePositionId,
@@ -737,36 +740,116 @@ function empoweredStrikesBattle(level: 5 | 6) {
   return { session, monkId, skeletonId };
 }
 
+type UnarmedStrikeDamageType = Extract<
+  BattleSubject,
+  { readonly tag: "bonusAction"; readonly action: "martialArtsUnarmedStrike" }
+>["attackDamageType"];
+
+function isMonkUnarmedStrikeAct(
+  act: AvailableBattleAct,
+  monkId: ReturnType<typeof combatantId>,
+): boolean {
+  const subject = act.subject;
+  if (subject.actorId !== monkId || "weaponChange" in subject) return false;
+  if (subject.tag === "bonusAction") {
+    return subject.action === "martialArtsUnarmedStrike";
+  }
+  return (
+    subject.tag === "action" &&
+    subject.action === "attack" &&
+    act.presentation.kind === "attack" &&
+    act.presentation.name === "Unarmed Strike"
+  );
+}
+
 function unarmedStrikeActs(
   session: BattleRuntimeSession,
   monkId: ReturnType<typeof combatantId>,
-) {
-  return discoverBattleActs(session).flatMap((act) => {
-    const { subject } = act;
-    if (subject.actorId !== monkId || "weaponChange" in subject) return [];
-    if (
-      subject.tag === "action" &&
-      subject.action === "attack" &&
-      act.presentation.kind === "attack" &&
-      act.presentation.name === "Unarmed Strike"
-    ) {
-      return [{ ...act, subject }];
-    }
-    return subject.tag === "bonusAction" &&
-      subject.action === "martialArtsUnarmedStrike"
-      ? [{ ...act, subject }]
-      : [];
-  });
+): readonly AvailableBattleAct[] {
+  return discoverBattleActs(session).filter((act) =>
+    isMonkUnarmedStrikeAct(act, monkId),
+  );
+}
+
+function unarmedStrikeDamageType(act: AvailableBattleAct): string | undefined {
+  const subject = act.subject;
+  if (
+    subject.tag === "bonusAction" &&
+    subject.action === "martialArtsUnarmedStrike"
+  ) {
+    return subject.attackDamageType;
+  }
+  if (subject.tag === "action" && subject.action === "attack") {
+    return subject.attackDamageType;
+  }
+  return undefined;
 }
 
 function unarmedStrikeDamageTypes(
   session: BattleRuntimeSession,
   monkId: ReturnType<typeof combatantId>,
-) {
-  return unarmedStrikeActs(session, monkId).map(({ subject }) => [
-    subject.tag,
-    subject.attackDamageType,
-  ]);
+): readonly (readonly [string, string | undefined])[] {
+  return unarmedStrikeActs(session, monkId).map(
+    (act): readonly [string, string | undefined] => [
+      act.subject.tag,
+      unarmedStrikeDamageType(act),
+    ],
+  );
+}
+
+function requireUnarmedStrikeAct(
+  session: BattleRuntimeSession,
+  monkId: ReturnType<typeof combatantId>,
+  tag: "action" | "bonusAction",
+  damageType: string,
+): AvailableBattleAct {
+  const act = unarmedStrikeActs(session, monkId).find(
+    (candidate) =>
+      candidate.subject.tag === tag &&
+      unarmedStrikeDamageType(candidate) === damageType,
+  );
+  if (act === undefined) {
+    throw new Error(`Expected a ${damageType} Unarmed Strike ${tag}.`);
+  }
+  return act;
+}
+
+/** The same Unarmed Strike subject and selection with a forged damage type. */
+function forgedUnarmedStrike(
+  subject: BattleSubject,
+  damageType: UnarmedStrikeDamageType,
+): {
+  readonly subject: BattleSubject;
+  readonly selection: BattleAttackExecutionSelection;
+} {
+  if (
+    subject.tag === "bonusAction" &&
+    subject.action === "martialArtsUnarmedStrike"
+  ) {
+    return {
+      subject: { ...subject, attackDamageType: damageType },
+      selection: {
+        procedureRef: subject.procedureRef,
+        attackAbility: subject.attackAbility,
+        attackDamageType: damageType,
+      },
+    };
+  }
+  if (
+    subject.tag !== "action" ||
+    subject.action !== "attack" ||
+    "statBlockDamageSelection" in subject
+  ) {
+    throw new Error("Expected a character Unarmed Strike subject.");
+  }
+  return {
+    subject: { ...subject, attackDamageType: damageType },
+    selection: {
+      procedureRef: subject.procedureRef,
+      attackAbility: subject.attackAbility,
+      attackDamageType: damageType,
+    },
+  };
 }
 
 test.each([
@@ -810,12 +893,7 @@ test.each([
   "a Monk 6 Unarmed Strike deals $damageType damage to a Skeleton",
   ({ damageType, skeletonHp }) => {
     const { session, monkId, skeletonId } = empoweredStrikesBattle(6);
-    const act = unarmedStrikeActs(session, monkId).find(
-      ({ subject }) =>
-        subject.tag === "action" && subject.attackDamageType === damageType,
-    );
-    if (act === undefined)
-      throw new Error(`Expected a ${damageType} Unarmed Strike.`);
+    const act = requireUnarmedStrikeAct(session, monkId, "action", damageType);
     const target = attackTargetFill(
       requireHoleFromList(act.initialHoles, "targetChoice"),
       monkId,
@@ -865,31 +943,19 @@ test.each([
   "a Monk $level Unarmed Strike rejects a forged $forged damage type",
   ({ level, forged }) => {
     const { session, monkId, skeletonId } = empoweredStrikesBattle(level);
-    const acts = unarmedStrikeActs(session, monkId).filter(
-      ({ subject }) => subject.attackDamageType === "bludgeoning",
-    );
-    expect(acts.map(({ subject }) => subject.tag)).toEqual([
+    const tags: readonly ("action" | "bonusAction")[] = [
       "action",
       "bonusAction",
-    ]);
-    for (const act of acts) {
-      const { subject } = act;
+    ];
+    for (const tag of tags) {
+      const act = requireUnarmedStrikeAct(session, monkId, tag, "bludgeoning");
       const hole = requireHoleFromList(act.initialHoles, "targetChoice");
-      const selection = hole.attack?.selection;
-      if (
-        subject.attackDamageType === undefined ||
-        selection?.attackDamageType === undefined
-      ) {
-        throw new Error("Expected the Unarmed Strike damage type selection.");
-      }
+      const forgedStrike = forgedUnarmedStrike(act.subject, forged);
       const result = resolveBattleRuntimeSubject({
         session,
-        subject: { ...subject, attackDamageType: forged },
+        subject: forgedStrike.subject,
         fills: [
-          attackTargetFill(hole, monkId, skeletonId, {
-            ...selection,
-            attackDamageType: forged,
-          }),
+          attackTargetFill(hole, monkId, skeletonId, forgedStrike.selection),
         ],
       });
       expect(result).toMatchObject({ tag: "invalid" });
