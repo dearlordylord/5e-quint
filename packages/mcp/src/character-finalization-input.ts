@@ -114,10 +114,6 @@ function classSpellBattleSupportInstructions(
   ];
 }
 
-/**
- * Each Character Sheet choice the finished build leaves to the caller: its
- * argument schema, and the instruction when the build needs the choice.
- */
 function initializationRequirements(input: {
   readonly land: readonly DruidCircleLandChoice[] | undefined;
   readonly knownForms:

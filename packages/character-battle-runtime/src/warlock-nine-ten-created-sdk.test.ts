@@ -34,7 +34,6 @@ test.each([9, 10] as const)(
             level,
           ),
           initiative: 20,
-          // A Warlock 10 sheet holds a Fiendish Resilience damage type.
           ...(level === 10
             ? { fiendishResilience: { damageType: "fire" as const } }
             : {}),

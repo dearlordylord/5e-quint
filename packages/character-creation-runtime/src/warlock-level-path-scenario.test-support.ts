@@ -30,7 +30,6 @@ export const warlockInvocations = classChoice(
 // (classes.md:8839-8858).
 const fifthLevelPactSlots = { slotLevel: 5, count: 2 };
 
-/** A Fiend Patron Warlock. */
 export const warlockLevelPathScenario = {
   draftIdStem: "warlock-fiend-level-path",
   classUnitId: warlockClassUnitId,

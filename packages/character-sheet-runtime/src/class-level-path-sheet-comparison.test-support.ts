@@ -27,7 +27,6 @@ import type {
   CharacterSheetResourceState,
 } from "./sheet-types.ts";
 
-/** Sheet state that a build alone doesn't settle, such as a rest choice. */
 export type ClassLevelSheetInput = Pick<
   CharacterSheetInput,
   "fiendishResilience"
