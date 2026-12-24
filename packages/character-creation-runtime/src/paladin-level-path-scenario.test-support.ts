@@ -1,6 +1,6 @@
 import { unitId } from "@dnd/shared/game-facts";
 
-import type { UnitChoiceKey } from "./index.ts";
+import { creationChoiceOptionId, type UnitChoiceKey } from "./index.ts";
 import {
   CLASS_FEATURE_FEAT_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
@@ -14,6 +14,10 @@ import {
   classChoice,
   type ClassLevelPathScenario,
 } from "./class-level-path-comparison.test-support.ts";
+import {
+  testUnitChoiceSourceKey,
+  type PreferredSupportedFillOptionIdsBySource,
+} from "./supported-progression-fill.test-support.ts";
 
 const paladinClassUnitId = unitId("class_paladin");
 const paladinChoice = (choiceKey: UnitChoiceKey) =>
@@ -21,6 +25,28 @@ const paladinChoice = (choiceKey: UnitChoiceKey) =>
 export const paladinPreparedSpells = paladinChoice(
   CLASS_PREPARED_SPELL_CHOICE_KEY,
 );
+
+const preparedByLevelEight = [
+  "bless",
+  "command",
+  "cure_wounds",
+  "divine_favor",
+  "heroism",
+  "lesser_restoration",
+  "magic_weapon",
+];
+const preparedAtLevelNine = ["revivify", "magic_circle"];
+
+/** Picks for a Paladin of any level up to 10: none is a spell it always has prepared. */
+export const paladinPreparedSpellPreference: PreferredSupportedFillOptionIdsBySource =
+  {
+    [testUnitChoiceSourceKey(
+      paladinClassUnitId,
+      CLASS_PREPARED_SPELL_CHOICE_KEY,
+    )]: [...preparedByLevelEight, ...preparedAtLevelNine].map(
+      creationChoiceOptionId,
+    ),
+  };
 
 const paladinResourceUnitIds = [
   unitId("paladin_channel_divinity"),
@@ -66,15 +92,7 @@ export const paladinLevelPathScenario = {
           unitId("paladin_weapon_mastery"),
           WEAPON_MASTERY_OPTIONS_CHOICE_KEY,
         )(["weapon_longsword", "weapon_spear"]),
-        paladinPreparedSpells([
-          "bless",
-          "command",
-          "cure_wounds",
-          "divine_favor",
-          "heroism",
-          "lesser_restoration",
-          "magic_weapon",
-        ]),
+        paladinPreparedSpells(preparedByLevelEight),
         ...abilityScoreImprovementDecisions(
           unitId("paladin_ability_score_improvement_l4"),
           [
@@ -87,7 +105,7 @@ export const paladinLevelPathScenario = {
         ),
       ],
     },
-    9: { choices: [paladinPreparedSpells(["revivify", "magic_circle"])] },
+    9: { choices: [paladinPreparedSpells(preparedAtLevelNine)] },
     10: { choices: [] },
   },
   // SRD 5.2.1 Paladin table (classes.md:5473-5494), d10 Hit Die, fixed gains,
