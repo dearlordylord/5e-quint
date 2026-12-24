@@ -9758,19 +9758,9 @@ function parseOngoingFeatureEffects(
   const spellModifiers: OngoingFeatureSpellModifier[] = [];
   const damageModifiers: OngoingFeatureDamageModifier[] = [];
   const resistances: DamageType[] = [];
-  const abilityCheckRollModes: OngoingFeatureAbilityRollMode[] = [];
-  const savingThrowRollModes: OngoingFeatureAbilityRollMode[] = [];
-  for (const effect of effects) {
-    const checkRollModes = bearerAbilityRollModes(effect, "ability_check");
-    if (checkRollModes !== null) {
-      abilityCheckRollModes.push(...checkRollModes);
-      continue;
-    }
-    const saveRollModes = bearerAbilityRollModes(effect, "saving_throw");
-    if (saveRollModes !== null) {
-      savingThrowRollModes.push(...saveRollModes);
-      continue;
-    }
+  const { abilityCheckRollModes, savingThrowRollModes, otherEffects } =
+    splitBearerAbilityRollModes(effects);
+  for (const effect of otherEffects) {
     if (
       effect.kind === "grant_resistance" &&
       typeof effect.damageType === "string"
@@ -9868,6 +9858,26 @@ function parseOngoingFeatureEffects(
         abilityCheckRollModes,
         savingThrowRollModes,
       };
+}
+
+/** A feature's roll modes on its bearer's checks and saves, and its other effects. */
+function splitBearerAbilityRollModes(
+  effects: readonly EffectAtom[],
+): Pick<
+  ClassFeatureOngoingEffects,
+  "abilityCheckRollModes" | "savingThrowRollModes"
+> & { readonly otherEffects: readonly EffectAtom[] } {
+  const rollModes = (roll: keyof typeof BEARER_ABILITY_ROLL_FILTERS) =>
+    effects.flatMap((effect) => bearerAbilityRollModes(effect, roll) ?? []);
+  return {
+    abilityCheckRollModes: rollModes("ability_check"),
+    savingThrowRollModes: rollModes("saving_throw"),
+    otherEffects: effects.filter(
+      (effect) =>
+        bearerAbilityRollModes(effect, "ability_check") === null &&
+        bearerAbilityRollModes(effect, "saving_throw") === null,
+    ),
+  };
 }
 
 function parseSpellBenefitActivationProjectionEffects(

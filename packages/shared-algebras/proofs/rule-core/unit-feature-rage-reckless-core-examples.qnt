@@ -65,18 +65,15 @@ module unitFeatureRageRecklessCoreExamples {
       unconscious: false,
       wearingHeavyArmor: false,
     })
-    val strengthCheck = { kind: RageAbilityCheck, usesStrength: true }
-    val strengthSave = { kind: RageSavingThrow, usesStrength: true }
     all {
-      assert(rageGrantsD20TestAdvantage(raging, strengthCheck)),
-      assert(rageGrantsD20TestAdvantage(raging, strengthSave)),
-      assert(not(rageGrantsD20TestAdvantage(raging, { ...strengthCheck, usesStrength: false }))),
-      assert(not(rageGrantsD20TestAdvantage(raging, { ...strengthSave, usesStrength: false }))),
-      assert(not(rageGrantsD20TestAdvantage(raging, { kind: RageAttackRoll, usesStrength: true }))),
-      assert(not(rageGrantsD20TestAdvantage(state, strengthCheck))),
-      assert(not(rageGrantsD20TestAdvantage(state, strengthSave))),
-      assert(not(rageGrantsD20TestAdvantage(ended, strengthCheck))),
-      assert(not(rageGrantsD20TestAdvantage(ended, strengthSave))),
+      assert(rageGrantsD20TestAdvantage(raging, RageStrengthCheck)),
+      assert(rageGrantsD20TestAdvantage(raging, RageStrengthSavingThrow)),
+      // Another ability's check or save, and an attack roll that uses Strength.
+      assert(not(rageGrantsD20TestAdvantage(raging, RageOtherRoll))),
+      assert(not(rageGrantsD20TestAdvantage(state, RageStrengthCheck))),
+      assert(not(rageGrantsD20TestAdvantage(state, RageStrengthSavingThrow))),
+      assert(not(rageGrantsD20TestAdvantage(ended, RageStrengthCheck))),
+      assert(not(rageGrantsD20TestAdvantage(ended, RageStrengthSavingThrow))),
     }
   }
 
