@@ -720,9 +720,12 @@ describe("Dragonborn Breath Weapon runtime", () => {
         const changed = structuredClone(saved.success);
         const frame =
           changed.sessions[changed.currentSession].state.interruptStack.at(-1);
-        if (frame?.kind !== "attackDamageContinuationMarkedSecondary")
-          throw new Error("Expected the retained marked damage frame.");
-        Object.assign(frame, { acceptedFills: [{ ...use, value: "decline" }] });
+        if (frame?.kind !== "actionJournal")
+          throw new Error("Expected the retained attack's journal.");
+        changeJournalAnswer(frame.journal, use.holeId, {
+          ...use,
+          value: "decline",
+        });
         expect(
           Result.isFailure(restoreBattleRuntimeContinuation(changed)),
         ).toBe(true);
@@ -968,37 +971,21 @@ describe("Dragonborn Breath Weapon runtime", () => {
         );
         if (Result.isFailure(pending)) throw new Error(pending.failure);
         const contradictory = structuredClone(pending.success);
-        const checkpoint =
-          contradictory.sessions[
-            contradictory.currentSession
-          ]?.state.interruptStack.at(-1);
-        if (
-          checkpoint?.kind !== "interruptCheckpoint" ||
-          checkpoint.frame.continuation.kind !==
-            "afterDamageSequenceWithPrimaryAttackFollowUp" ||
-          checkpoint.frame.continuation.deferredMarkedSecondary === undefined
-        )
-          throw new Error(
-            "Expected deferred secondary work owned by the primary Reaction.",
-          );
-        Object.assign(checkpoint.frame.continuation.deferredMarkedSecondary, {
-          originalTargetId: secondTargetId,
-        });
+        changeJournalAnswer(
+          journalOfWindow(contradictory),
+          choice.holeId,
+          targetFill(choice, spellTargetId),
+        );
         const rejected = restoreBattleRuntimeContinuation(contradictory);
         expect(Result.isFailure(rejected) && rejected.failure).toBe(
-          "Saved marked damage work does not belong to its primary damage Reaction.",
+          "Saved pending Battle transaction differs from its replayed predecessor.",
         );
         const omitted = structuredClone(pending.success);
         const omittedCheckpoint =
           omitted.sessions[omitted.currentSession]?.state.interruptStack.at(-1);
         if (omittedCheckpoint?.kind !== "interruptCheckpoint")
           throw new Error("Expected a retained primary checkpoint.");
-        expect(
-          Reflect.deleteProperty(
-            omittedCheckpoint.frame.continuation,
-            "deferredMarkedSecondary",
-          ),
-        ).toBe(true);
+        changeJournalAnswer(journalOfWindow(omitted), dice.holeId, null);
         const omittedResult = restoreBattleRuntimeContinuation(omitted);
         expect(Result.isFailure(omittedResult) && omittedResult.failure).toBe(
           "Saved pending Battle transaction differs from its replayed predecessor.",
@@ -1040,27 +1027,11 @@ describe("Dragonborn Breath Weapon runtime", () => {
         if (restored.success.transaction === null)
           throw new Error("Expected the retained pending transaction.");
         const forgedRoll = structuredClone(pending.success);
-        const forgedFrame =
-          forgedRoll.sessions[
-            forgedRoll.currentSession
-          ]?.state.interruptStack.at(-1);
-        if (
-          forgedFrame?.kind !== "interruptCheckpoint" ||
-          forgedFrame.frame.continuation.kind !==
-            "afterDamageSequenceWithPrimaryAttackFollowUp" ||
-          forgedFrame.frame.continuation.deferredMarkedSecondary === undefined
-        )
-          throw new Error("Expected the saved marked roll.");
-        const forgedWork =
-          forgedFrame.frame.continuation.deferredMarkedSecondary;
-        const [use, selected, acceptedRoll] = forgedWork.accepted;
-        Object.assign(forgedWork, {
-          accepted: [
-            use,
-            selected,
-            { ...acceptedRoll, value: rolledDiceFill(dice, [1]).value },
-          ],
-        });
+        changeJournalAnswer(
+          journalOfWindow(forgedRoll),
+          dice.holeId,
+          rolledDiceFill(dice, [1]),
+        );
         const forgedRollResult = restoreBattleRuntimeContinuation(forgedRoll);
         expect(
           Result.isFailure(forgedRollResult) && forgedRollResult.failure,
@@ -3246,3 +3217,32 @@ test.each([false, true])(
     ).toEqual([feature]);
   },
 );
+
+type SavedBattle = Parameters<typeof restoreBattleRuntimeContinuation>[0];
+type SavedJournal = ReturnType<typeof journalOfWindow>;
+
+/** The journal of the attack whose Reaction window the battle was saved in. */
+function journalOfWindow(saved: SavedBattle) {
+  const frame =
+    saved.sessions[saved.currentSession]?.state.interruptStack.at(-1);
+  if (
+    frame?.kind !== "interruptCheckpoint" ||
+    frame.frame.continuation.kind !== "actionJournal"
+  )
+    throw new Error("Expected the attack's journal in its Reaction window.");
+  return frame.frame.continuation.journal;
+}
+
+/** Puts another answer in the place of the journal's, or takes it out. */
+function changeJournalAnswer(
+  journal: SavedJournal,
+  holeId: BattleFill["holeId"],
+  answer: BattleFill | null,
+): void {
+  expect(journal.fills.map((fill) => fill.holeId)).toContain(holeId);
+  Object.assign(journal, {
+    fills: journal.fills.flatMap((fill) =>
+      fill.holeId !== holeId ? [fill] : answer === null ? [] : [answer],
+    ),
+  });
+}

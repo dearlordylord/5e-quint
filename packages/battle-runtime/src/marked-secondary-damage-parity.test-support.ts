@@ -111,19 +111,26 @@ function resumePrimary(
     ]?.state.interruptStack.at(-1);
   if (
     checkpoint?.kind !== "interruptCheckpoint" ||
-    checkpoint.frame.continuation.kind !==
-      "afterDamageSequenceWithPrimaryAttackFollowUp" ||
-    checkpoint.frame.continuation.deferredMarkedSecondary === undefined
+    checkpoint.frame.continuation.kind !== "actionJournal"
   )
     throw new Error(
-      "Expected the primary Reaction to own deferred secondary damage.",
+      "Expected the attack's journal in the Reaction window on its damage.",
     );
-  Object.assign(checkpoint.frame.continuation.deferredMarkedSecondary, {
-    originalTargetId: expectedSecondary,
+  // The journal's marked damage goes to the attack's own target instead.
+  const { journal } = checkpoint.frame.continuation;
+  const [attacked, marked] = journal.fills.filter(
+    (fill) => fill.kind === "targetChoice",
+  );
+  if (attacked === undefined || marked?.value !== expectedSecondary)
+    throw new Error("Expected the journal's answer to the marked target.");
+  Object.assign(journal, {
+    fills: journal.fills.map((fill) =>
+      fill === marked ? { ...marked, value: attacked.value } : fill,
+    ),
   });
   const rejected = restoreBattleRuntimeContinuation(contradictory);
   expect(Result.isFailure(rejected) && rejected.failure).toBe(
-    "Saved marked damage work does not belong to its primary damage Reaction.",
+    "Saved pending Battle transaction differs from its replayed predecessor.",
   );
   const resumed = restoreBattleRuntimeContinuation(
     structuredClone(saved.success),
