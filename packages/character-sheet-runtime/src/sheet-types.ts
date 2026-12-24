@@ -104,12 +104,11 @@ export const ARMOR_TRAINING_CATEGORY_VALUES = [
 ] as const;
 // AUTHORED-IDENTITY DEBT — support gate; a tolerated exception, NOT a pattern to
 // copy. Enumerates the authored Unit ids whose use-count resource the sheet tracks
-// here. Admission can't key on the bare shape (class_feature or species_trait +
-// use_count + resetCadence): many SRD features share it (Rage, Action Surge,
-// Breath Weapon, …), so shape alone would over-admit. The durable form is a typed
-// support-profile discriminant in the authored data, not an id list. Keep
-// additions tied to supported Character Sheet resource profiles and focused owner
-// evidence.
+// here; resources.ts admits a few more by their mechanics. The list stays until the
+// authored data carries a typed support-profile discriminant. A battle whose limited
+// use the sheet does not track fails to settle, so a missing id can't lose uses
+// unnoticed. Keep additions tied to supported Character Sheet resource profiles and
+// focused owner evidence.
 // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary
 export const CHARACTER_SHEET_USE_COUNT_RESOURCE_UNIT_IDS = [
   // authored-id-dispatch-allow: character-sheet-resource-support-admission-boundary

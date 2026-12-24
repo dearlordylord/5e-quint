@@ -90,7 +90,6 @@ import {
 } from "@dnd/shared-algebras/death-saves-algebra";
 import type { WornItem } from "@dnd/shared-algebras/worn-item-algebra";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
-import { d20TestFeatureDieOwnUse } from "@dnd/surface/surface/mechanics-admission";
 import type { UnitRecord } from "@dnd/surface/surface/types";
 import type { StatBlockCatalog } from "@dnd/surface/surface/stat-block-catalog-contract";
 import type { UnitCatalog } from "@dnd/surface/surface/unit-catalog";
@@ -2024,31 +2023,18 @@ function characterBattleOwnedUnitResource(input: {
   );
 }
 
+// Every limited use count a battle holds belongs to the sheet. One that the
+// sheet does not list fails settlement, so its spent uses can't come back
+// unnoticed.
 function characterSheetUseCountResourceUnitIdForBattleResource(
   resource: OwnedCharacterBattleResource,
 ): UnitRecord["id"] | null {
-  if (
-    resource.tag !== "unitResource" ||
-    resource.state.resource.kind !== "use_count"
-  )
-    return null;
-  const unit = resource.ownership.unit;
-  if (ownsTypedSheetUseCountResource(unit)) return unit.id;
-  if (
-    unit.kind === "class_feature" &&
-    d20TestFeatureDieOwnUse(unit.mechanics) !== undefined
-  ) {
-    return unit.id;
-  }
-  return isCharacterSheetUseCountResourceUnitId(unit.id) ? unit.id : null;
-}
-
-function ownsTypedSheetUseCountResource(unit: UnitRecord): boolean {
-  return (
-    unit.kind === "class_feature" &&
-    (unit.mechanics.family === "martial_arts_self_healing" ||
-      unit.mechanics.family === "circle_spell_recovery")
-  );
+  if (resource.tag !== "unitResource") return null;
+  const executionFacts = ownedResourceExecutionFacts(resource);
+  return executionFacts.kind === "use_count" &&
+    executionFacts.cap.kind !== "unlimited"
+    ? resource.ownership.unit.id
+    : null;
 }
 
 function sheetPointPoolResourceCapacity(input: {
