@@ -216,8 +216,8 @@ import {
   resolveReleaseReadiedMovementCommand,
   resolveReleaseReadiedSpellCommand,
 } from "./readied-release.ts";
+import { isCompelledBehaviorFollowUpSubject } from "./compelled-behavior-follow-up.ts";
 import {
-  isCompelledBehaviorFollowUpSubject,
   pendingCompelledBehaviorObligationIssue,
   resolveCompelledHaltEndTurn,
   resolveCompelledBehaviorFollowUp,
