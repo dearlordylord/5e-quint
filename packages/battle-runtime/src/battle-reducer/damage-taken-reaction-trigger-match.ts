@@ -48,19 +48,32 @@ function damageSourceFactMeetsTrigger(
     candidate.reactorId,
     damageSourceId,
   );
-  if (distance !== null) {
-    return (
-      distance <= candidate.trigger.rangeFeet &&
-      !candidate.trigger.requiresVisibleSource
-    );
-  }
+  return distance === null
+    ? damageSourceReportMeetsTrigger(fact, candidate, damageSourceId)
+    : distanceMeetsTrigger(distance, candidate.trigger);
+}
+
+/** A distance alone settles only a trigger that needs no sight. */
+function distanceMeetsTrigger(
+  distance: MovementFeet,
+  trigger: DamageTakenReactionTrigger,
+): boolean {
+  return distance <= trigger.rangeFeet && !trigger.requiresVisibleSource;
+}
+
+/** The table's own report of the damage source, made for this Reaction. */
+function damageSourceReportMeetsTrigger(
+  fact: BattleTargetSpatialFact,
+  { trigger, reactorId, sourceProcedureRef }: DamageTakenReactionCandidate,
+  damageSourceId: CombatantId,
+): boolean {
   return (
     fact.kind === "damageSourceWithinReactionRange" &&
-    fact.reactorId === candidate.reactorId &&
+    fact.reactorId === reactorId &&
     fact.damageSourceId === damageSourceId &&
-    fact.sourceProcedureRef === candidate.sourceProcedureRef &&
-    fact.rangeFeet === candidate.trigger.rangeFeet &&
-    (fact.reactorCanSeeSource || !candidate.trigger.requiresVisibleSource)
+    fact.sourceProcedureRef === sourceProcedureRef &&
+    fact.rangeFeet === trigger.rangeFeet &&
+    (fact.reactorCanSeeSource || !trigger.requiresVisibleSource)
   );
 }
 
@@ -76,9 +89,20 @@ export function reportedDistanceBetween(
   if (fact.kind !== "attackTargetDistance" && fact.kind !== "spellTarget") {
     return null;
   }
-  const actorId = fact.kind === "spellTarget" ? fact.casterId : fact.actorId;
-  const isPair =
-    (actorId === one && fact.targetId === other) ||
-    (actorId === other && fact.targetId === one);
-  return isPair ? (fact.distanceFeet ?? null) : null;
+  const attackerId = fact.kind === "spellTarget" ? fact.casterId : fact.actorId;
+  return attackIsBetween({ attackerId, targetId: fact.targetId }, one, other)
+    ? (fact.distanceFeet ?? null)
+    : null;
+}
+
+/** Whether one of the two creatures attacked the other. */
+function attackIsBetween(
+  attack: { readonly attackerId: CombatantId; readonly targetId: CombatantId },
+  one: CombatantId,
+  other: CombatantId,
+): boolean {
+  return (
+    (attack.attackerId === one && attack.targetId === other) ||
+    (attack.attackerId === other && attack.targetId === one)
+  );
 }

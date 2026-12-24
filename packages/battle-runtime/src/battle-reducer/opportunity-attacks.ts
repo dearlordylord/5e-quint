@@ -275,10 +275,9 @@ type ReactionAttackOwnTurnUses = {
   readonly activation: ReturnType<
     typeof attackRollOngoingFeatureActivationProfile
   >;
-  readonly brutalStrike: {
-    readonly pending: BrutalStrikePending;
-    readonly selection: BrutalStrikeSelection;
-  } | null;
+  readonly brutalStrikePending: BrutalStrikePending | null;
+  /** The Brutal Strike chosen for this roll, or null. */
+  readonly brutalStrike: BrutalStrikeSelection | null;
 };
 
 type ReactionAttackRollPreparation =
@@ -532,35 +531,11 @@ function prepareReactionAttackRoll(
         requiredRollMode.message,
       ),
     };
-  const brutalStrike = brutalStrikeOnAttackRoll({
-    state: input.input.state,
-    subject: input.input.subject,
-    attackerId: input.input.subject.reactorId,
-    targetId: input.input.subject.targetId,
-    attack: input.attack,
-    grantedBy: attackGrantForHostSubject(input.input.subject),
-    rollMode: requiredRollMode,
-    fillSet: input.fillSet,
-  });
-  if (brutalStrike.tag !== "settled") {
-    return {
-      tag: "result",
-      result:
-        brutalStrike.tag === "needsDecision"
-          ? needsHolesResult(input.input.state, input.input.subject, [
-              brutalStrike.hole,
-            ])
-          : invalidResult(
-              input.input.state,
-              brutalStrike.reason,
-              brutalStrike.message,
-            ),
-    };
-  }
-  const { pending, selection } = brutalStrike;
-  const brutalStrikeChosen = pending !== null;
-  const attackRoll = input.fillSet.attackRoll;
+  const brutalStrike = reactionAttackBrutalStrike(input, requiredRollMode);
+  if (brutalStrike.tag === "result") return brutalStrike;
+  const { attackRoll } = input.fillSet;
   if (attackRoll == null) {
+    const brutalStrikeChosen = brutalStrike.pending !== null;
     return {
       tag: "result",
       result: reactionAttackMissingRollResult(
@@ -570,24 +545,80 @@ function prepareReactionAttackRoll(
       ),
     };
   }
-  // A replay after a Reaction to the hit finds the feature its roll activated
-  // already active, and its Brutal Strike already chosen.
-  const replaysHit = input.input.handledInterruptTrigger === "attackHit";
-  const activation = attackRollOngoingFeatureActivationProfile(
-    input.input.state,
-    input.input.subject.reactorId,
-    input.attack,
-    attackRoll.activatedOngoingFeatureProcedureRef,
-    replaysHit,
-  );
-  const ownTurnUses: ReactionAttackOwnTurnUses = {
-    activation,
-    brutalStrike:
-      pending === null || selection === null ? null : { pending, selection },
-  };
-  const rollMode = attackRollModeWithOptionalOngoingFeature(
+  return prepareRolledReactionAttack(input, {
+    attackRoll,
     requiredRollMode,
-    activation,
+    ownTurnUses: reactionAttackOwnTurnUses(input, attackRoll, brutalStrike),
+  });
+}
+
+type ReactionAttackBrutalStrike = Extract<
+  ReturnType<typeof brutalStrikeOnAttackRoll>,
+  { readonly tag: "settled" }
+>;
+
+/** Brutal Strike as decided for the roll, or the question or refusal before it. */
+function reactionAttackBrutalStrike(
+  { input, attack, fillSet }: ReactionAttackCommandContext,
+  rollMode: AttackRollMode | undefined,
+):
+  | { readonly tag: "result"; readonly result: BattleResolutionResult }
+  | ReactionAttackBrutalStrike {
+  const { state, subject } = input;
+  const brutalStrike = brutalStrikeOnAttackRoll({
+    state,
+    subject,
+    attackerId: subject.reactorId,
+    targetId: subject.targetId,
+    attack,
+    grantedBy: attackGrantForHostSubject(subject),
+    rollMode,
+    fillSet,
+  });
+  if (brutalStrike.tag === "settled") return brutalStrike;
+  return {
+    tag: "result",
+    result:
+      brutalStrike.tag === "needsDecision"
+        ? needsHolesResult(state, subject, [brutalStrike.hole])
+        : invalidResult(state, brutalStrike.reason, brutalStrike.message),
+  };
+}
+
+function reactionAttackOwnTurnUses(
+  { input, attack }: ReactionAttackCommandContext,
+  attackRoll: BattleAttackRollResult,
+  { pending, selection }: ReactionAttackBrutalStrike,
+): ReactionAttackOwnTurnUses {
+  return {
+    // A replay after a Reaction to the hit finds the feature its roll activated
+    // already active, and its Brutal Strike already chosen.
+    activation: attackRollOngoingFeatureActivationProfile(
+      input.state,
+      input.subject.reactorId,
+      attack,
+      attackRoll.activatedOngoingFeatureProcedureRef,
+      input.handledInterruptTrigger === "attackHit",
+    ),
+    brutalStrikePending: pending,
+    brutalStrike: pending === null ? null : selection,
+  };
+}
+
+/** The roll checked against its mode, with the decisions that follow it made. */
+function prepareRolledReactionAttack(
+  input: ReactionAttackCommandContext,
+  roll: {
+    readonly attackRoll: BattleAttackRollResult;
+    readonly requiredRollMode: AttackRollMode | undefined;
+    readonly ownTurnUses: ReactionAttackOwnTurnUses;
+  },
+): ReactionAttackRollPreparation {
+  const { attackRoll, ownTurnUses } = roll;
+  const brutalStrikeChosen = ownTurnUses.brutalStrike !== null;
+  const rollMode = attackRollModeWithOptionalOngoingFeature(
+    roll.requiredRollMode,
+    ownTurnUses.activation,
   );
   const rollIssue = reactionAttackRollIssue({
     context: input,
@@ -1065,9 +1096,8 @@ function resolveReactionAttackRolled(
     effectiveAttackRoll,
     hiddenBeforeAttack,
     attackRollRelationshipFacts,
-    ownTurnUses,
+    ownTurnUses: { activation, brutalStrike, brutalStrikePending },
   } = afterRollInput.rollPreparation;
-  const brutalStrikePending = ownTurnUses.brutalStrike?.pending ?? null;
   const { pendingAttackDamageReductions } = afterRollInput;
   const input = resolutionInput;
   const { hits: hit, criticalThreshold } = afterRollInput.rollPreparation;
@@ -1085,7 +1115,7 @@ function resolveReactionAttackRolled(
           ),
           subject.reactorId,
           subject.targetId,
-          ownTurnUses.activation,
+          activation,
           attackRollRelationshipFacts,
           hit,
         ),
@@ -1149,20 +1179,15 @@ function resolveReactionAttackRolled(
     hiddenBeforeAttack,
     frenzyDamageType: decisions.frenzyDamageType,
     spellTargetDamageRiders: decisions.spellTargetDamageRiders,
+    brutalStrike,
   });
   const {
+    eligibleDamageRiders,
     eligibleDamageDiceChoiceUnitIds,
     eligibleDamageDieFloorChoiceUnitIds,
     spellWeaponDamageRiders,
     spellTargetDamageRiders,
   } = hitFacts;
-  const brutalStrike = ownTurnUses.brutalStrike?.selection ?? null;
-  const eligibleDamageRiders = [
-    ...hitFacts.eligibleDamageRiders,
-    ...(hit && brutalStrike !== null
-      ? [brutalStrikeDamageRider(brutalStrike)]
-      : []),
-  ];
   if (hit && input.handledInterruptTrigger !== "attackHit") {
     const reactionWindow = maybeOpenSightReactionWindow(
       attackRolledState,
@@ -1259,19 +1284,25 @@ function reactionAttackHitRiderFacts(input: {
     { readonly tag: "decisionRequired" | "invalid" }
   >;
   readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
+  readonly brutalStrike: BrutalStrikeSelection | null;
 }): ReactionAttackHitRiderFacts {
   return {
     eligibleDamageRiders: input.hit
-      ? eligibleAttackDamageRiders(
-          input.state,
-          input.subject.reactorId,
-          input.subject.targetId,
-          input.attack,
-          attackGrantForHostSubject(input.subject),
-          input.effectiveAttackRoll,
-          [],
-          input.frenzyDamageType,
-        )
+      ? [
+          ...eligibleAttackDamageRiders(
+            input.state,
+            input.subject.reactorId,
+            input.subject.targetId,
+            input.attack,
+            attackGrantForHostSubject(input.subject),
+            input.effectiveAttackRoll,
+            [],
+            input.frenzyDamageType,
+          ),
+          ...(input.brutalStrike === null
+            ? []
+            : [brutalStrikeDamageRider(input.brutalStrike)]),
+        ]
       : [],
     spellWeaponDamageRiders: input.hit
       ? activeSpellWeaponDamageRiders(
@@ -1299,6 +1330,7 @@ function reactionAttackHitFacts(input: {
     { readonly tag: "decisionRequired" | "invalid" }
   >;
   readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
+  readonly brutalStrike: BrutalStrikeSelection | null;
 }): ReactionAttackHitFacts {
   const riderFacts = reactionAttackHitRiderFacts(input);
   const {
