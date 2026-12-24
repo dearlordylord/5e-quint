@@ -1428,7 +1428,7 @@ export function persistentAreaSaveDamageAreaFill(
       areaId,
       originAnchor,
     })),
-    Match.when("pointOriginWall", () => ({
+    Match.whenOr("pointOriginWall", "pointOriginDeflectingWall", () => ({
       kind: "anchoredPointOriginWallArea" as const,
       areaId,
       originAnchor,

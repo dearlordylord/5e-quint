@@ -267,6 +267,7 @@ import {
   StatBlockAttackForcedMovementRiderSchema,
   SupportedAttackActionOptionSchema,
   PointOriginWallTargetingSchema,
+  PointOriginDeflectingWallTargetingSchema,
 } from "./codec-building-blocks.ts";
 import { BattleSpellEffectLevel } from "./spells-effective-level.ts";
 import {
@@ -915,6 +916,7 @@ const BattleAttackObjectTargetSpatialFactSchema = Schema.Struct({
   ]),
   attackerCanSeeObject: Schema.Boolean,
   cover: Schema.Literals(COVER_TYPES),
+  projectileDeflectedBy: Schema.optionalKey(BattleEffectExecutionRef),
   armorClass: BattleArmorClassSchema,
   damageDisposition: BattleObjectDamageDispositionSchema,
   flammability: Schema.optionalKey(BattleObjectFlammabilitySchema),
@@ -1051,6 +1053,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
       cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
       attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
       targetSightFacts: Schema.optionalKey(ObserverSightLineFactsSchema),
+      projectileDeflectedBy: Schema.optionalKey(BattleEffectExecutionRef),
     }),
     Schema.Struct({
       kind: Schema.Literal("attackTargetDistance"),
@@ -1066,6 +1069,7 @@ const BattleTargetSpatialFactSchema = Schema.Union([
       cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
       attackerCover: Schema.optionalKey(Schema.Literals(COVER_TYPES)),
       targetSightFacts: Schema.optionalKey(ObserverSightLineFactsSchema),
+      projectileDeflectedBy: Schema.optionalKey(BattleEffectExecutionRef),
     }),
   ]),
   Schema.Struct({
@@ -3404,6 +3408,9 @@ const BattleAttackTargetRequestFields = {
       longFeet: MovementFeet,
     }),
   ]),
+  projectileDeflectingEffectRefs: Schema.optionalKey(
+    Schema.NonEmptyArray(BattleEffectExecutionRef),
+  ),
 } as const;
 
 const BattleHolePayloadMembers = [
@@ -4342,6 +4349,7 @@ const BattleHolePayloadMembers = [
         sideFeet: MovementFeet,
       }),
       PointOriginWallTargetingSchema,
+      PointOriginDeflectingWallTargetingSchema,
       Schema.Struct({
         kind: Schema.Literal("selfOriginEmanation"),
         radiusFeet: MovementFeet,
@@ -10510,6 +10518,16 @@ function serializedBattleHoleExecutionReferences(
         ],
       }),
     );
+  const deflectingAreaReferences = (
+    attack:
+      | {
+          readonly projectileDeflectingEffectRefs?: readonly BattleEffectExecutionRef[];
+        }
+      | undefined,
+  ): readonly SerializedExecutionReferenceOwnership[] =>
+    (attack?.projectileDeflectingEffectRefs ?? []).map((ref) =>
+      boundOccurrence(ref, activeEffect("persistentAreaSaveDamage")),
+    );
   const attackOptionReferences = (
     attack: Extract<
       EncodedBattleHole,
@@ -10998,6 +11016,7 @@ function serializedBattleHoleExecutionReferences(
         ...(value.attack === undefined
           ? []
           : [owned(value.attack.selection.procedureRef, value.attack.actorId)]),
+        ...deflectingAreaReferences(value.attack),
       ],
       targetSpatialFacts: (value) =>
         Match.value(value).pipe(
@@ -11270,6 +11289,9 @@ function serializedBattleHoleExecutionReferences(
         owned(value.sourceProcedureRef, value.sourceCombatantId),
         source(value.triggeringProcedureRef, value.triggeringCombatantId),
         ...d20RollModifierTermReferences(value.d20RollModifiers),
+        ...(value.replacementTargetKind === "attackRoll"
+          ? deflectingAreaReferences(value.attack)
+          : []),
       ],
       abilityCheck: (value) =>
         d20RollModifierTermReferences(value.d20RollModifiers),

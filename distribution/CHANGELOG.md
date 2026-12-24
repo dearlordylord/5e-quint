@@ -15,6 +15,18 @@
   procedure, so none is offered there; until now each was taken for an
   unsupported form of a spell that has one, and stopped the battle from
   starting.
+- Wind Wall joins the SRD unit catalog and runs in battle, through
+  `persistentAreaSaveDamage` with the new `hazard` kind
+  `deflectingWindAfterAppearance`. Its cast takes the table's wall
+  (`anchoredPointOriginWallArea`). A creature in the wall as it appears makes a
+  Strength save against 4d8 Bludgeoning damage; after that the wall harms
+  nobody. When the wall deflects an arrow, a bolt or another ordinary
+  projectile, name it by its effect in `projectileDeflectedBy`, on the attack's
+  `attackTargetDistance` or `attackObjectTarget` fact: the attack then misses
+  whatever its roll shows (ASSUMPTIONS A155). A ranged attack's target hole lists
+  the standing walls that can be named in
+  `attack.projectileDeflectingEffectRefs`. The table keeps the wall's shape,
+  who is behind it, and the gases and flyers it stops.
 - Breaking: Wall of Fire runs in battle, through `persistentAreaSaveDamage`. Its
   cast takes the table's straight or ringed wall
   (`anchoredPointOriginWallArea`). A creature in the wall as it appears makes a

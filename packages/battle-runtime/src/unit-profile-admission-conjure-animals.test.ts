@@ -40,7 +40,6 @@ import {
   statBlockCatalog,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
-import { mediumAssassin } from "./assassin.test-support.ts";
 import { snapshotBattle } from "./battle-reducer/battle-snapshot.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { deathSavingThrowHole } from "./battle-reducer/damage-apply.ts";

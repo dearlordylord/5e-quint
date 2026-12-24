@@ -6,6 +6,7 @@ import fogCloud from "../../content/fog_cloud.json";
 import prismaticWall from "../../content/prismatic_wall.json";
 import wallOfFire from "../../content/wall_of_fire.json";
 import wallOfForce from "../../content/wall_of_force.json";
+import windWall from "../../content/wind_wall.json";
 import { AreaShapeDescriptorSchema, decodeUnitRecordSync } from "./schema.ts";
 
 const decodeArea = Schema.decodeUnknownResult(AreaShapeDescriptorSchema);
@@ -66,6 +67,15 @@ describe("spell area measurements", () => {
           { ...wall, maxLengthFeet: 60, maxHeightFeet: 20, thicknessFeet: 1 },
           ring,
         ],
+      },
+    },
+    {
+      input: windWall,
+      shape: {
+        ...wall,
+        maxLengthFeet: 50,
+        maxHeightFeet: 15,
+        thicknessFeet: 1,
       },
     },
     {

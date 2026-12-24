@@ -1,6 +1,7 @@
 import type { BattleFrightenedSourceSightWitness } from "../battle-state-execution.ts";
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
+import { projectileDeflectionRequest } from "./projectile-deflection.ts";
 import { combatantSenses } from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
@@ -1173,6 +1174,7 @@ export function huntersPreyHordeBreakerTargetHole(
       actorId: attackerId,
       selection: attackExecutionSelectionForOption(attack),
       targetConstraint: attackTargetConstraint(attack),
+      ...projectileDeflectionRequest(state, attack),
     },
     procedureRef: sourceProcedureRef,
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
@@ -1349,6 +1351,7 @@ export function huntersPreyHordeBreakerTargetAdmission(input: {
   )
     return null;
   const admission = creatureAttackTargetAdmission(
+    input.state,
     input.attackerId,
     secondTarget,
     input.attack,
@@ -1492,6 +1495,7 @@ function negativeOnlyAbilityModifier(
 }
 
 export function weaponMasteryCleaveTargetAdmission(input: {
+  readonly state: BattleState;
   readonly attackerId: CombatantId;
   readonly firstTargetId: CombatantId;
   readonly secondTarget: BattleCreatureState | undefined;
@@ -1512,6 +1516,7 @@ export function weaponMasteryCleaveTargetAdmission(input: {
   )
     return null;
   const admission = creatureAttackTargetAdmission(
+    input.state,
     input.attackerId,
     secondTarget,
     input.attack,

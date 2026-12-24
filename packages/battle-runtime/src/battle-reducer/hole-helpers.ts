@@ -9,6 +9,7 @@
 import { attackRequiresObjectFlammability } from "./burning.ts";
 import { attackerHoldsLetAttackTarget } from "./attacker-holds.ts";
 import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
+import { projectileDeflectionRequest } from "./projectile-deflection.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import {
   combatantIdsOnBattlefield,
@@ -491,6 +492,7 @@ export function attackTargetHole(
           ? attack.attack.onHit.forcedMovementRider
           : undefined,
       ),
+      ...projectileDeflectionRequest(state, attack),
     },
     choices: attackTargetChoices(state, actorId, attack),
   };

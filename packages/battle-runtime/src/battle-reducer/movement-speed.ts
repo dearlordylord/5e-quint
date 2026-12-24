@@ -92,7 +92,6 @@ export {
 export {
   attackExecutionSelectionMatchesOption,
   attackTargetDistanceFeet,
-  attackTargetIsLegal,
   attackTargetRangeBand,
 } from "./attack-spatial.ts";
 import {
