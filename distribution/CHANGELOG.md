@@ -346,12 +346,17 @@
 - A Stat Block attack that knocks its target Prone on a hit (the Dire Wolf's
   Bite) now also does so as an Opportunity Attack or a readied attack.
 
-- A Fighter's Second Wind uses spent in a battle now stay spent afterwards.
-  Settling a battle, and `end_battle`, report them in `resourceExpenditures`, a
-  Fighter's sheet resources and `list_characters` show them, and the next battle
-  starts with the uses that are left. A Short Rest gives back one use and a Long
-  Rest all of them. Saved characters need no change: one saved before has all its
-  uses. Indomitable uses are still lost after a battle.
+- Limited uses that a character spends in a battle now stay spent afterwards: a
+  Fighter's Second Wind and Indomitable, a Barbarian's Rage, a Sorcerer's Innate
+  Sorcery, an Orc's Adrenaline Rush and Relentless Endurance, a Dragonborn's
+  Breath Weapon and Draconic Flight, and a Goliath's Large Form. Settling a
+  battle, and `end_battle`, report them in `resourceExpenditures`, the sheet
+  resources and `list_characters` show them, and the next battle starts with the
+  uses that are left. A Short Rest gives back one use of Second Wind and of Rage
+  and all uses of Adrenaline Rush. A Long Rest gives back all uses of each.
+  Settlement refuses a limited use that the sheet doesn't track, instead of
+  dropping it. Breaking: `characterBuildResources` needs the build's `species`,
+  because it now returns a species trait's uses too.
 - Breaking: a creature saves against Web at most once per turn. One that saved at
   the start of its turn is no longer offered a save for entering the webs later
   that turn, or the other way round. Sleet Storm already worked this way. A Web
