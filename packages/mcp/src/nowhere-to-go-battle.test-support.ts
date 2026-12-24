@@ -189,6 +189,12 @@ export const isTurned: Answer = (hole) =>
       }
     : undefined;
 
+/** The frightened creature ends its turn in sight of its source, and makes no save. */
+export const staysFrightened: Answer = (hole) =>
+  hole.kind === "savingThrowOutcome"
+    ? { value: { outcomes: [], lineOfSightToSource: "withinLineOfSight" } }
+    : undefined;
+
 /** The creature holds nothing that it could drop. */
 export const holdsNothing: Answer = (hole) =>
   hole.kind === "heldObjectFacts"

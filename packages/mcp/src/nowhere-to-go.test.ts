@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   castsAt,
   failsSave,
+  hits,
   keepsConcentration,
   noting,
   rollsSpellDamage,
+  rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import {
   CASTER,
@@ -28,7 +30,9 @@ import {
   placesFog,
   placesForce,
   reportsWind,
+  SECOND_MONSTER,
   secondOgreAttacks,
+  staysFrightened,
 } from "./nowhere-to-go-battle.test-support.ts";
 
 type Played = Awaited<ReturnType<Table["act"]>>;
@@ -113,6 +117,13 @@ describe.each(SURFACES)("nowhere to go on the %s surface", (surface) => {
             }),
           ]);
           expect(offeredCommands(offered)).toContain("opportunityAttack");
+          const fled = await table.react(offered, "opportunityAttack", [
+            hits,
+            rollsTwos,
+          ]);
+          expect(hitPointsOf(fled, MONSTER)).toBeLessThan(68);
+          expect(currentActorOf(fled)).toBe(SECOND_MONSTER);
+          await table.goesOn();
         },
       );
     });
@@ -217,6 +228,10 @@ describe.each(SURFACES)("nowhere to go on the %s surface", (surface) => {
       });
       expect(currentActorOf(fled)).toBe(MONSTER);
       expect((await table.acts()).some(casts("Greatclub"))).toBe(keepsAction);
+
+      await table.act(labelled("End Turn"), [staysFrightened]);
+      await table.act(casts("End Concentration"), []);
+      await table.goesOn();
     });
   });
 
