@@ -62,19 +62,28 @@ describe("creation input guidance", () => {
       )({
         kind: "progression",
         holeId: hole.holeId,
-        classPath: Array.from({ length: levels }, () => "class_fighter"),
+        classPath: Array.from(
+          { length: levels },
+          () => classLevelFrontiers[0]?.classUnitId,
+        ),
       }).valid;
     };
     const { classLevelFrontiers } = hole.capabilities;
-    const barbarianAndFighter = classLevelFrontiers.filter(({ classUnitId }) =>
-      ["class_barbarian", "class_fighter"].some((id) => id === classUnitId),
-    );
+    const frontierLevels = (frontiers: typeof classLevelFrontiers) =>
+      frontiers.reduce((sum, frontier) => sum + frontier.throughClassLevel, 0);
+    const pair = classLevelFrontiers
+      .flatMap((first, index) =>
+        classLevelFrontiers.slice(index + 1).map((second) => [first, second]),
+      )
+      .find((frontiers) => frontierLevels(frontiers) < 20);
+    if (pair === undefined)
+      throw new Error("Expected two classes whose frontiers sum below 20.");
+    const pairLevels = frontierLevels(pair);
 
     expect(acceptsLevels(classLevelFrontiers, 20)).toBe(true);
     expect(acceptsLevels(classLevelFrontiers, 21)).toBe(false);
-    // Barbarian 8 / Fighter 10.
-    expect(acceptsLevels(barbarianAndFighter, 18)).toBe(true);
-    expect(acceptsLevels(barbarianAndFighter, 19)).toBe(false);
+    expect(acceptsLevels(pair, pairLevels)).toBe(true);
+    expect(acceptsLevels(pair, pairLevels + 1)).toBe(false);
   });
 
   test("empty option sets distinguish optional and impossible choices", () => {
