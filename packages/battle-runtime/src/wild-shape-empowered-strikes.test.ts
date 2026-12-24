@@ -26,6 +26,7 @@ import {
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import type { BattleState } from "./battle-runtime.test-support.ts";
+import type { BattleSubject } from "./battle-subjects.ts";
 import type { AvailableBattleAct, BattleFill, BattleHole } from "./index.ts";
 import { isCharacterBattleCreatureState } from "./battle-reducer/creature-state-queries.ts";
 import { statBlockProcedureBinding } from "./stat-block-execution-state.ts";
@@ -269,6 +270,36 @@ test("a Force Unarmed Strike in Wolf form skips the Skeleton's Bludgeoning Vulne
   expect(bludgeoning).toBe(force * 2);
 });
 
+type StatBlockAttackSubject = Extract<
+  BattleSubject,
+  {
+    readonly tag: "action";
+    readonly action: "attack";
+    readonly statBlockDamageSelection: unknown;
+  }
+>;
+
+function isStatBlockAttackSubject(
+  subject: BattleSubject,
+): subject is StatBlockAttackSubject {
+  return (
+    subject.tag === "action" &&
+    subject.action === "attack" &&
+    subject.statBlockDamageSelection !== undefined
+  );
+}
+
+/** The act's Stat Block attack subject, which a Wild Shape form's attack has. */
+function requireStatBlockAttackSubject(
+  act: AvailableBattleAct,
+): StatBlockAttackSubject {
+  const subject = act.subject;
+  if (!isStatBlockAttackSubject(subject)) {
+    throw new Error("Expected the Wolf form's Unarmed Strike subject.");
+  }
+  return subject;
+}
+
 test.each([
   { empoweredStrikes: false, forged: "force" },
   { empoweredStrikes: true, forged: "fire" },
@@ -279,14 +310,7 @@ test.each([
     const state = assumeWolfForm(session);
     const [act] = wolfUnarmedStrikeActs(session, state);
     if (act === undefined) throw new Error("Expected an Unarmed Strike act.");
-    const subject = act.subject;
-    if (
-      subject.tag !== "action" ||
-      subject.action !== "attack" ||
-      !("statBlockDamageSelection" in subject)
-    ) {
-      throw new Error("Expected the Wolf form's Unarmed Strike subject.");
-    }
+    const subject = requireStatBlockAttackSubject(act);
     expect(
       resolveBattleSubject({
         state,
@@ -302,14 +326,7 @@ test("a Wolf form Unarmed Strike with a choice is refused without a damage type"
   const state = assumeWolfForm(session);
   const [act] = wolfUnarmedStrikeActs(session, state);
   if (act === undefined) throw new Error("Expected an Unarmed Strike act.");
-  const subject = act.subject;
-  if (
-    subject.tag !== "action" ||
-    subject.action !== "attack" ||
-    !("statBlockDamageSelection" in subject)
-  ) {
-    throw new Error("Expected the Wolf form's Unarmed Strike subject.");
-  }
+  const subject = requireStatBlockAttackSubject(act);
   const { unarmedStrikeDamageType, ...withoutDamageType } = subject;
   expect(unarmedStrikeDamageType).toBe("bludgeoning");
   expect(
@@ -329,7 +346,7 @@ test("a Wolf form Monk can Ready either Unarmed Strike damage type", () => {
   if (declaration?.kind !== "readyDeclaration") {
     throw new Error("Expected the Ready declaration.");
   }
-  const unarmedStrikeRefs = new Set(
+  const unarmedStrikeRefs = new Set<string>(
     wolfUnarmedStrikes(state).map((attack) => attack.procedureRef),
   );
   expect(
