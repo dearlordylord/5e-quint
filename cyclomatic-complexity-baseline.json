@@ -588,7 +588,7 @@
       "module/binding:characterSheetPactSlotExpenditureFromBattle": 9,
       "module/binding:characterSheetSpellSlotSourceStateFromBattle": 16,
       "module/binding:settleBattleCombatantIntoCharacterSheet": 18,
-      "module/binding:spellSlotSourceSpendForBattleDelta": 11
+      "module/binding:spellSlotSourceSpendForBattleDelta": 10
     },
     "packages/character-creation-runtime/src/character-build-advancement.ts": {
       "module/binding:updateSorcererMetamagicOptions": 9,

@@ -8779,7 +8779,7 @@ describe("Character Sheet battle handoff", () => {
     ).toMatchObject({ _tag: "Success" });
   });
 
-  test("carries Font of Magic created Spell Slots into battle and rejects source-ambiguous handoff", () => {
+  test("carries Font of Magic created Spell Slots into battle and spends the ordinary ones first", () => {
     const sheet = expectSuccess(
       rebuildCharacterSheetFixture({
         characterId: characterSheetId("character:sorcerer-font-battle"),
@@ -8871,7 +8871,7 @@ describe("Character Sheet battle handoff", () => {
       createdSpellSlots: [{ spellLevel: 3, count: 1, expended: 0 }],
     });
 
-    const ambiguousHandoff = settleHandoffBranchToCharacterSheet({
+    const ordinaryFirst = settleHandoffBranchToCharacterSheet({
       sheet: created,
       unitLibrary,
       combatant: handoffBranchCombatant({
@@ -8915,15 +8915,12 @@ describe("Character Sheet battle handoff", () => {
       }),
     });
 
-    expect(ambiguousHandoff).toEqual(
-      Result.fail({
-        tag: "characterSheetBattleHandoffIssue",
-        message:
-          "Battle handoff Spell Slot expenditure is source-ambiguous for level 3.",
-        handoffReason: "spellSlotSourceAmbiguous",
-        spellLevel: spellSlotLevel(3),
-      }),
-    );
+    expect(
+      characterSheetSpellSlotSourceState(expectSuccess(ordinaryFirst)),
+    ).toEqual({
+      ordinarySpellSlotExpenditures: [{ spellLevel: 3, expended: 1 }],
+      createdSpellSlots: [{ spellLevel: 3, count: 1, expended: 0 }],
+    });
 
     const ordinarySlotsExhausted = expectSuccess(
       rebuildCharacterSheetFixture({

@@ -104,7 +104,7 @@ export const CHARACTER_BATTLE_SETTLEMENT_ROUTE_ACTIONS = [
   "doSettlePurePactMagicSlotExpenditure",
   "doSettleMixedSpellAndPactSlotExpenditure",
   "doSettleFeatureResourceExpenditure",
-  "doRejectAmbiguousCreatedSpellSlotSource",
+  "doSettleOrdinarySpellSlotBeforeCreated",
   "doRejectMismatchedCharacterIdentity",
   "doRejectMaximumHpDrift",
   "doRejectActiveWildShapeHandoff",
@@ -434,8 +434,8 @@ export function characterBattleSettlementRouteStep(
     Match.when("doSettleFeatureResourceExpenditure", () =>
       settleFeatureResourceExpenditureRoute(route),
     ),
-    Match.when("doRejectAmbiguousCreatedSpellSlotSource", () =>
-      rejectAmbiguousCreatedSpellSlotSourceRoute(route),
+    Match.when("doSettleOrdinarySpellSlotBeforeCreated", () =>
+      settleOrdinarySpellSlotBeforeCreatedRoute(route),
     ),
     Match.when("doRejectMismatchedCharacterIdentity", () =>
       rejectIdentityMismatchRoute(route),
@@ -918,20 +918,20 @@ function settleMixedSpellAndPactSlotExpenditureRoute(
   ];
 }
 
-function rejectAmbiguousCreatedSpellSlotSourceRoute(
+function settleOrdinarySpellSlotBeforeCreatedRoute(
   route: readonly CharacterBattleRouteEvent[],
 ): readonly CharacterBattleRouteEvent[] {
   return [
     ...route,
-    rejectCharacterBattleHandoffRoute({
+    settleBattleToCharacterSheetRoute({
       subject: "handoffResourceProjection",
-      fill: "settlementRejection",
-      holes: ["spellResourceProjection", "settlementConflict"],
+      fill: "resourceDelta",
+      holes: [],
       owner: "characterBattleResourceProjection",
     }),
     recordCharacterBattleHandoffFactsRoute({
       subject: "handoffResourceProjection",
-      facts: ["settlementConflict"],
+      facts: ["sourceExactSpellSlotDelta"],
       owner: "characterBattleResourceProjection",
     }),
   ];
