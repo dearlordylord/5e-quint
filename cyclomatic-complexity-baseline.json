@@ -244,12 +244,9 @@
     "packages/battle-runtime/src/battle-reducer/reaction-triggered-spells.ts": {
       "module/binding:triggeredReactionSpellChoices/call:reactorIds.flatMap:argument-0/call:supportedSpellActs(state, reactor).flatMap:argument-0": 10
     },
-    "packages/battle-runtime/src/battle-reducer/readied-initial-holes.ts": {
-      "module/binding:readiedSpellInitialHoles": 11
-    },
     "packages/battle-runtime/src/battle-reducer/readied-release.ts": {
       "module/binding:resolveReleaseReadiedMovementCommand": 15,
-      "module/binding:resolveReleaseReadiedSpellCommand": 11
+      "module/binding:resolveReleaseReadiedSpellCommand": 9
     },
     "packages/battle-runtime/src/battle-reducer/reducer-route-builders.ts": {
       "module/binding:battleReducerRouteFill": 21,
