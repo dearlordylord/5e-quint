@@ -72,7 +72,8 @@ function hasNoRecklessAttackActionOverrides(
     profile.actionRestrictions.length === 0 &&
     profile.spellModifiers.length === 0 &&
     profile.damageModifiers.length === 0 &&
-    profile.abilityCheckRollModes.length === 0
+    profile.abilityCheckRollModes.length === 0 &&
+    profile.savingThrowRollModes.length === 0
   );
 }
 

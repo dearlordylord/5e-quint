@@ -58,6 +58,8 @@ module ruleCoreFeatureAttackRidersMbt {
   var qDisengaged: bool
   var qHidden: bool
   var qRageActive: bool
+  // Rage's Advantage on Strength checks and Strength saving throws.
+  var qStrengthTestAdvantage: bool
   var qRecklessActive: bool
   var qIncomingAttackAdvantage: bool
   var qSneakAttackUsedThisTurn: bool
@@ -120,6 +122,7 @@ module ruleCoreFeatureAttackRidersMbt {
     qDisengaged' = projection.disengaged,
     qHidden' = projection.hidden,
     qRageActive' = projection.rageActive,
+    qStrengthTestAdvantage' = projection.rageActive,
     qRecklessActive' = projection.recklessActive,
     qIncomingAttackAdvantage' = projection.incomingAttackAdvantage,
     qSneakAttackUsedThisTurn' = projection.sneakAttackUsedThisTurn,

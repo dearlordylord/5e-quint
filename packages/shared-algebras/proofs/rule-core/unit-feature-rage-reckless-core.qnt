@@ -156,9 +156,12 @@ module unitFeatureRageRecklessCore {
     state.occurrence != NoRageOccurrence
 
   pure def rageGrantsResistance(damageType: RageResistanceDamageType): bool =
-    damageType == RageBludgeoningDamage
-      or damageType == RagePiercingDamage
-      or damageType == RageSlashingDamage
+    damageType.in(Set(RageBludgeoningDamage, RagePiercingDamage, RageSlashingDamage))
+
+  // "You have Advantage on Strength checks and Strength saving throws."
+  type RageD20Test = RageStrengthCheck | RageStrengthSavingThrow | RageOtherRoll
+  pure def rageGrantsD20TestAdvantage(state: RageState, d20Test: RageD20Test): bool =
+    state.occurrence != NoRageOccurrence and d20Test != RageOtherRoll
 
   pure def rageDamageBonus(barbarianLevel: int): int =
     if (barbarianLevel >= 16) 4
