@@ -11,6 +11,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   admittedWeaponMasteryUnitRef,
+  attackDamageDispositionFill,
   attackExecutionSelectionForSubjectForTest,
   attackRollFill,
   attackTargetDistanceSpatialFact,
@@ -297,6 +298,7 @@ function table(start: BattleRuntimeSession) {
   };
   return {
     settle,
+    frontierOf,
     answer,
     walkAway,
     isOffered,
@@ -803,5 +805,107 @@ describe("a Hydra struck by Lightning Blade", () => {
   test("makes no Opportunity Attack with any head", () => {
     expect(heads(false)).toBe(true);
     expect(heads(true)).toBe(false);
+  });
+});
+
+describe("Claws whose hit a Reaction could answer", () => {
+  /** The attacks an Allosaurus's Claws grant against a wizard with Shield. */
+  const granted = (hp: number, answersHit: "shield" | "decline") => {
+    const session = startBattleSessionRight({
+      battleId: battleId("claws-against-shield"),
+      combatants: [
+        monster("allosaurus", goblinId, 20),
+        characterSeed({
+          initiative: 10,
+          currentHp: hp,
+          maxHp: 200,
+          attack: null,
+          spellcasting: wizardSpellcasting({
+            cantrips: [],
+            preparedSpells: [spellRecord("shield")],
+            spellSlots: [{ spellLevel: 1, count: 1 }],
+          }),
+        }),
+      ],
+    });
+    const host = table(session);
+    let asked = host.settle({
+      kind: "ordinarySubject",
+      subject: {
+        tag: "action",
+        actorId: goblinId,
+        action: "attack",
+        ...monsterAttack(session.state, "Claws"),
+      },
+      fills: [],
+    });
+    const target = transactionHoleForTest(asked, "targetChoice");
+    asked = host.answer(
+      asked,
+      attackTargetFill(target, goblinId, fighterId, undefined, [
+        {
+          kind: "attackerMovedStraightTowardTarget",
+          attackerId: goblinId,
+          targetId: fighterId,
+          movedFeet: movementFeet(30),
+        },
+      ]),
+    );
+    const offered = host.answer(
+      asked,
+      attackRollFill(transactionHoleForTest(asked, "attackRoll"), {
+        total: 30,
+        naturalD20: 15,
+      }),
+    );
+    const frontier = host.frontierOf(offered);
+    if (frontier.kind !== "interruptDecision")
+      throw new Error("Expected Shield to be offered.");
+    const [choice] = frontier.choices;
+    if (
+      choice?.kind !== "nestedProcedure" ||
+      choice.subject.command !== "castTriggeredReactionSpell"
+    )
+      throw new Error("Expected Shield.");
+    const rolls = host.settle({
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(
+        frontier.decisionHole,
+        answersHit === "decline"
+          ? { kind: "decline", responderId: fighterId }
+          : {
+              kind: "resolve",
+              responderId: fighterId,
+              choice: {
+                kind: "castTriggeredReactionSpell",
+                procedureRef: choice.subject.procedureRef,
+                fills: [],
+              },
+            },
+      ),
+    });
+    const damaged = host.answer(
+      rolls,
+      lowestDamage(transactionHoleForTest(rolls, "rolledDice")),
+    );
+    if (hp === 1)
+      host.answer(
+        damaged,
+        attackDamageDispositionFill(
+          transactionHoleForTest(damaged, "attackDamageDisposition"),
+          { kind: "ordinaryDamage" },
+        ),
+      );
+    return host
+      .state()
+      .currentTurnResources.actionResources.map(({ source }) => source);
+  };
+
+  test.each([
+    ["Shield is declined", 200, "decline"],
+    ["Shield is cast and they still hit", 200, "shield"],
+    ["Shield is declined and they drop the target to 0", 1, "decline"],
+  ] as const)("grant one Bite when %s", (_case, hp, answersHit) => {
+    expect(granted(hp, answersHit)).toEqual(["statBlockHitGrantedAttack"]);
   });
 });

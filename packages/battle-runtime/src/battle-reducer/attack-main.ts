@@ -306,7 +306,10 @@ import {
   attackRequiresObjectFlammability,
   attackSetsObjectOnFire,
 } from "./burning.ts";
-import { hitGrantedAttackTargetLimit } from "./stat-block-hit-granted-attack.ts";
+import {
+  battleWithHitGrantedAttack,
+  hitGrantedAttackTargetLimit,
+} from "./stat-block-hit-granted-attack.ts";
 import { battleWithAttackersNextAttackRollRider } from "./stat-block-next-attack-roll.ts";
 import { attackLimit } from "../statblock-attack-limit-support.ts";
 import { attackTimedConditions } from "../statblock-attack-timed-condition-support.ts";
@@ -2900,6 +2903,24 @@ function resolveSelectedAttackBeforeDamage<
   if (hitRiders.tag === "result") return hitRiders.result;
   attack = hitRiders.attack;
   const hitAppliedState = hitRiders.state;
+  /**
+   * Ends an attack that was rolled. The attack its hit grants comes only now:
+   * a question before this can apply the hit again, but an attack ends once.
+   */
+  const spendRolledAttack = (state: BattleState) =>
+    spendAttackProcedure(
+      hit
+        ? battleWithHitGrantedAttack({
+            state,
+            attackerId,
+            targetId: target.combatantId,
+            attack,
+          })
+        : state,
+      attackerId,
+      attack,
+      { kind: "acceptedAttack" },
+    );
   const shovePushes = [...hitOrderShovePushes, ...hitRiders.shovePushes];
   const damageTarget = requireCurrentAttackParticipant(hitAppliedState, target);
   const { fixedDamageByTypeBeforeTargetAdjustments, fixedDamageAmount } =
@@ -3075,10 +3096,7 @@ function resolveSelectedAttackBeforeDamage<
         return needsAttackDamageConcentrationResult({
           state: sapRedirectState,
           subject: input.subject,
-          spendAcceptedAttack: (state) =>
-            spendAttackProcedure(state, attackerId, attack, {
-              kind: "acceptedAttack",
-            }),
+          spendAcceptedAttack: spendRolledAttack,
           continuation: attackDamageInterruptionFrame({
             participant: input.subject,
             targetId: target.combatantId,
@@ -3183,14 +3201,11 @@ function resolveSelectedAttackBeforeDamage<
     if (fixedDamage.tag === "needsHoles")
       return needsHolesResult(input.state, input.subject, fixedDamage.holes);
     const fixedDamageAppliedState = fixedDamage.state;
-    const spent = spendAttackProcedure(
+    const spent = spendRolledAttack(
       battleStateAfterBrutalStrikeAttackCompletion(
         fixedDamageAppliedState,
         brutalStrikePending,
       ),
-      attackerId,
-      attack,
-      { kind: "acceptedAttack" },
     );
     if (spent.tag === "invalid") {
       return spent;
@@ -3615,14 +3630,11 @@ function resolveSelectedAttackBeforeDamage<
       input.battleObserverSenses,
     );
     if (attackDamageReactionWindow !== null) {
-      const spent = spendAttackProcedure(
+      const spent = spendRolledAttack(
         battleStateAfterBrutalStrikeAttackCompletion(
           attackDamageReactionWindow.state,
           brutalStrikePending,
         ),
-        attackerId,
-        attack,
-        { kind: "acceptedAttack" },
       );
       return spent.tag === "invalid"
         ? spent
@@ -3657,10 +3669,7 @@ function resolveSelectedAttackBeforeDamage<
         return needsAttackDamageConcentrationResult({
           state: sapRedirectState,
           subject: input.subject,
-          spendAcceptedAttack: (state) =>
-            spendAttackProcedure(state, attackerId, attack, {
-              kind: "acceptedAttack",
-            }),
+          spendAcceptedAttack: spendRolledAttack,
           continuation: attackDamageInterruptionFrame({
             participant: input.subject,
             targetId: target.combatantId,
@@ -3802,14 +3811,11 @@ function resolveSelectedAttackBeforeDamage<
       return invalidResult(input.state, "invalidFill", cunningStrike.message);
     }
     /* v8 ignore stop -- @preserve */
-    const spent = spendAttackProcedure(
+    const spent = spendRolledAttack(
       battleStateAfterBrutalStrikeAttackCompletion(
         cunningStrike.state,
         brutalStrikePending,
       ),
-      attackerId,
-      attack,
-      { kind: "acceptedAttack" },
     );
     if (spent.tag === "invalid") {
       return spent;
@@ -3854,14 +3860,11 @@ function resolveSelectedAttackBeforeDamage<
     });
   }
 
-  const spent = spendAttackProcedure(
+  const spent = spendRolledAttack(
     battleStateAfterBrutalStrikeAttackCompletion(
       attackRolledState,
       brutalStrikePending,
     ),
-    attackerId,
-    attack,
-    { kind: "acceptedAttack" },
   );
   if (spent.tag === "invalid") {
     return spent;

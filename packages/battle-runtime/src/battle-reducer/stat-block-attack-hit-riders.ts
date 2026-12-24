@@ -16,7 +16,6 @@ import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { battleWithStatBlockAttackAttachment } from "./stat-block-attachment.ts";
 import { resolveStatBlockAttackForcedMovement } from "./stat-block-forced-movement.ts";
-import { battleWithHitGrantedAttack } from "./stat-block-hit-granted-attack.ts";
 import { battleWithStatBlockAttackNextAttackRollRider } from "./stat-block-next-attack-roll.ts";
 import {
   attackWithSmotheringDecision,
@@ -27,10 +26,11 @@ import { applyStatBlockAttackHitConditionRiders } from "./statblock-attack-hit-c
 /**
  * What a stat block attack's hit does besides its damage, in the order it is
  * printed: a push or pull, then a condition, then Advantage or Disadvantage on
- * a next attack roll, then a fire, then an attachment, then an attack it grants. Conditions until a
- * turn and limits come with the damage instead. A miss, or another kind of attack,
- * changes nothing. A hit that can smother its target asks first whether it does,
- * and the attack it returns says so.
+ * a next attack roll, then a fire, then an attachment. Conditions until a turn
+ * and limits come with the damage instead, and an attack it grants once this one
+ * is over. A miss, or another kind of attack, changes nothing. A hit that can
+ * smother its target asks first whether it does, and the attack it returns says
+ * so.
  */
 export function attackHitRiders<
   Attack extends SupportedAttackActionOption,
@@ -99,15 +99,10 @@ export function attackHitRiders<
   return {
     ...moved,
     attack: settledAttack,
-    state: battleWithHitGrantedAttack({
-      state: battleWithStatBlockAttackAttachment({
-        state: battleWithStatBlockAttackBurning({
-          state: battleWithStatBlockAttackNextAttackRollRider({
-            state,
-            attackerId,
-            targetId,
-            attack,
-          }),
+    state: battleWithStatBlockAttackAttachment({
+      state: battleWithStatBlockAttackBurning({
+        state: battleWithStatBlockAttackNextAttackRollRider({
+          state,
           attackerId,
           targetId,
           attack,
@@ -115,11 +110,11 @@ export function attackHitRiders<
         attackerId,
         targetId,
         attack,
-        attackRoll: input.attackRoll,
       }),
       attackerId,
       targetId,
       attack,
+      attackRoll: input.attackRoll,
     }),
   };
 }
