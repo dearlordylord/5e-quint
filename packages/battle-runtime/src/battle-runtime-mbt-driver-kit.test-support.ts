@@ -9814,10 +9814,10 @@ function publicReplayContinuationAfterAttackDeclines(): {
     !battleResolutionHolesForTest(result).some(
       (hole) => hole.kind === "rolledDice",
     ) ||
-    result.state.interruptStack.at(-1)?.kind !== "replayContinuation"
+    result.state.interruptStack.at(-1)?.kind !== "actionJournal"
   ) {
     throw new Error(
-      "Expected public interrupt decline path to reach replay continuation damage.",
+      "Expected the attack to wait at its damage on its journal once every Reaction is declined.",
     );
   }
   return {

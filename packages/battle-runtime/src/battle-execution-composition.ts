@@ -128,6 +128,7 @@ export function resolveAdmittedBattleSubject(
             fills: input.fills,
           })
         : journalWithActionAnswers(pending.journal, input.fills),
+      ...(pending.inWindow ? {} : { submitted: input.fills }),
       battleObserverSenses: input.battleObserverSenses,
     });
   }
@@ -140,6 +141,7 @@ export function resolveAdmittedBattleSubject(
       state: input.state,
       subject: journaled,
       journal: { before: input.state, fills: input.fills, windows: [] },
+      submitted: input.fills,
       battleObserverSenses: input.battleObserverSenses,
     });
   }
@@ -164,15 +166,24 @@ function answerActionJournal(input: {
   readonly state: BattleState;
   readonly subject: BattleJournaledActionSubject;
   readonly journal: BattleActionJournal;
+  /** The answers to the action that came together with the newest one. */
+  readonly submitted?: readonly BattleFill[];
   readonly battleObserverSenses: BattleObserverSenses | undefined;
 }): BattleResolutionResult {
   const { state, subject, battleObserverSenses } = input;
   const host = actionJournalHost(battleObserverSenses);
+  // A roll is answered again only by a later answer. Twice in one submission,
+  // the action meets both and refuses them.
+  const { submitted = [] } = input;
+  const fillsToRun =
+    standingFills(submitted).length < submitted.length
+      ? (fills: readonly BattleFill[]) => fills
+      : standingFills;
   const result = runActionJournal(input.journal, (journal) => {
     const admission = admitBattleResolutionInput({
       state: journal.before,
       subject,
-      fills: standingFills(journal.fills),
+      fills: fillsToRun(journal.fills),
       ...optionalProperty("battleObserverSenses", battleObserverSenses),
     });
     if (admission.tag === "staleCharacterProcedure") {
