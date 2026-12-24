@@ -527,7 +527,13 @@ export function attackActionOptionPresentationName(
       ),
     );
   }
-  return statBlockAttackPresentationName(state, context, actorId, attack);
+  const name = statBlockAttackPresentationName(state, context, actorId, attack);
+  const damageType = attack.unarmedStrikeDamageType;
+  return damageType === undefined
+    ? name
+    : Result.map(name, (statBlockName) =>
+        formatPresentationName(statBlockName, [damageType]),
+      );
 }
 
 /**

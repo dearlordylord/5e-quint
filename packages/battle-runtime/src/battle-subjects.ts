@@ -853,6 +853,7 @@ const StatBlockAttackExecutionSelectionSchema = Schema.Struct({
   attackName: Schema.optionalKey(Schema.Never),
   statBlockDamageSelection: StatBlockAttackDamageSelection,
   statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
+  unarmedStrikeDamageType: Schema.optionalKey(DamageTypeSchema),
 });
 
 export const BattleAttackExecutionSelectionSchema = Schema.Union([
@@ -1217,6 +1218,7 @@ export const BattleSubjectSchema = Schema.Union([
     statBlockSection: Schema.optionalKey(Schema.Never),
     statBlockDamageSelection: StatBlockAttackDamageSelection,
     statBlockAttackType: Schema.optionalKey(StatBlockChosenAttackTypeSchema),
+    unarmedStrikeDamageType: Schema.optionalKey(DamageTypeSchema),
   }),
   Schema.Struct({
     tag: Schema.Literal("companionAttack"),
