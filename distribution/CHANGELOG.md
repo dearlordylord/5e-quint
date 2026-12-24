@@ -109,8 +109,11 @@
   such as Legendary Resistance. Such a save is now refused with its question open.
 - Fixed: Cleave, Horde Breaker and Deflect Attacks' redirect can't be declined any
   more once their target is named. The SDK accepted that, and the battle could get
-  stuck. It still accepts a decline of Deflect Attacks' redirect that is sent
-  after a save which is asked again.
+  stuck.
+- Fixed: while a roll is asked again for a decision after it, such as Heroic
+  Inspiration, the SDK accepted answers to questions that weren't open yet, and
+  the battle could get stuck. They are now refused, and the roll's question stays
+  open. An answer to a question asked together with the roll is still accepted.
 - Fixed: a battle could get stuck when Command or Dissonant Whispers made a
   creature move that had less room than its Speed, or none. Where the question has
   the new `acceptsNotTaken`, `{kind: "notTaken", holeId}` says that the creature has
