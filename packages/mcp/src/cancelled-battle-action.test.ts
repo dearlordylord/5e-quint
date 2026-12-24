@@ -13,6 +13,7 @@ import {
   attacksFrom,
   castsAt,
   declines,
+  FIREBALL_AREA,
   failsSave,
   hits,
   misses,
@@ -368,6 +369,25 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
     });
   });
 
+  // .references/srd-5.2.1/spells.md, "Fireball": "Each creature in a 20-foot-radius
+  // Sphere centered on that point makes a Dexterity saving throw."
+  it("Fireball can't be cancelled after its save", async () => {
+    const battle = casterAndOgre("class_sorcerer");
+    await Table.play(surface, battle, async (table) => {
+      const saved = await leavesOpen(table, named("Fireball"), [
+        failsSave(OGRE, {
+          ...FIREBALL_AREA,
+          originAnchor: { kind: "combatant", combatantId: OGRE },
+          affectedTargetIds: [OGRE],
+        }),
+      ]);
+      expect(kindsOf(saved)).toEqual(["rolledDice"]);
+      await refusesToCancel(table, FIRST_SELECTION, "acceptedOutcome");
+      await table.settle(saved, [rollsSpellDamage(1, 1, 1, 1, 1, 1, 1, 1)]);
+      await table.goesOn();
+    });
+  });
+
   it("a weapon attack is cancelled until its attack roll, and not after it", async () => {
     const battle = berserkerAndOgre("barbarian");
     await Table.play(surface, battle, async (table) => {
@@ -550,5 +570,26 @@ describe("cancelling an act that Counterspell can answer", () => {
       await refusesToCancel(table, cancellation, "checkpointProgress");
       await table.settle(saved, [misses]);
     });
+  });
+});
+
+// ChatGPT selects a flight before its first question is answered. The regular
+// surface sends both together, so nothing is left to cancel.
+// .references/srd-5.2.1/spells.md, "Command": "Flee. The target spends its turn
+// moving away from you by the fastest available means."
+it("the flight that Command compels can't be cancelled on the chatgpt surface", async () => {
+  const battle = casterAndOgre("class_cleric");
+  await Table.play("chatgpt", battle, async (table) => {
+    await table.act(named("Command"), [
+      says("compelledBehaviorOptionChoice", "flee"),
+      listed(OGRE, IN_RANGE),
+      failsSave(OGRE),
+    ]);
+    await table.endTurn();
+    const fleeing = await leavesOpen(table, casts("Flee"), []);
+    expect(kindsOf(fleeing)).toEqual(["movement"]);
+    await refusesToCancel(table, selection(3), "runtimeProcedure");
+    await table.settle(fleeing, [() => ({ kind: "notTaken" })]);
+    await table.goesOn();
   });
 });
