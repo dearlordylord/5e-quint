@@ -119,14 +119,14 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 595,
-      "numerator": 504,
-      "percent": "84.7%"
+      "denominator": 598,
+      "numerator": 507,
+      "percent": "84.8%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 683,
-      "numerator": 591,
-      "percent": "86.5%"
+      "denominator": 686,
+      "numerator": 594,
+      "percent": "86.6%"
     },
     "classicNonSrdExpressionGate": {
       "denominator": 1,
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 592
+      "value": 595
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 319,
@@ -143,43 +143,43 @@
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 592,
-      "numerator": 592,
+      "denominator": 595,
+      "numerator": 595,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 241,
-      "numerator": 236,
+      "denominator": 243,
+      "numerator": 238,
       "percent": "97.9%"
     },
     "qntProofCoverage": {
-      "denominator": 241,
-      "numerator": 230,
-      "percent": "95.4%"
+      "denominator": 243,
+      "numerator": 232,
+      "percent": "95.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 287,
-      "numerator": 262,
+      "denominator": 289,
+      "numerator": 264,
       "percent": "91.3%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 287,
-      "numerator": 285,
+      "denominator": 289,
+      "numerator": 287,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 306,
-      "numerator": 259,
-      "percent": "84.6%"
+      "denominator": 308,
+      "numerator": 261,
+      "percent": "84.7%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 241,
-      "numerator": 236,
+      "denominator": 243,
+      "numerator": 238,
       "percent": "97.9%"
     },
     "runtimeParityCoverage": {
-      "denominator": 241,
-      "numerator": 236,
+      "denominator": 243,
+      "numerator": 238,
       "percent": "97.9%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 505,
+      "denominator": 508,
       "numerator": 319,
-      "percent": "63.2%"
+      "percent": "62.8%"
     }
   },
   "profiles": [
@@ -5968,13 +5968,16 @@
         "packages/battle-runtime/src/battle-reducer/creature-state.ts",
         "packages/battle-runtime/src/battle-reducer/unit-features.ts",
         "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
-        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+        "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+        "packages/battle-runtime/src/battle-reducer/attack-action-opening.ts"
       ],
       "sourceBoundary": "Battle Unit admission consumes the authored Surface sacred_weapon shape and referenced Paladin Channel Divinity resource and projects typed action, resource-spend, held-melee-weapon, Charisma attack-roll bonus, normal-or-Radiant damage choice, light facts, and dismissal facts without duplicating item or resource state. Battle initialization retains the selected Sacred Weapon support profile on character combatants. Battle resource projection admits only the Paladin Channel Divinity use-count resource required by this Sacred Weapon spend path, not every Channel Divinity-shaped resource container. Battle action discovery and resolution consume existing action economy state, existing Paladin Channel Divinity resource state, and existing selected loadout/weapon attack facts to offer Sacred Weapon only for an available Attack action, an available use, and a held Melee weapon; activation spends the Attack action and one use, records a single active binding to the selected weapon item, rejects stale missing-resource or Ranged-weapon subjects, and replaces the previous binding on recast. The active binding is then consumed by attack, damage-type, light-projection, no-action dismissal, timed-expiration, and no-longer-carried cleanup owners, deriving all executable facts from the support profile, existing character statistics, selected loadout weapon state, and active-effect lifecycle.",
       "taskRefs": [
         "L13UG-A18",
         "L3CF-03-PALADIN-SACRED-WEAPON-ACTIVATION",
-        "L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT"
+        "L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT",
+        "GH1243-SACRED-WEAPON-ATTACK-ACTION",
+        "GH1243-SACRED-WEAPON-ATTACK-ACTION-QNT"
       ],
       "title": "Unit feature activates Sacred Weapon and applies the bound weapon attack, damage, light, and lifecycle effects",
       "verificationOwners": [
@@ -5989,6 +5992,14 @@
         {
           "kind": "focused-mbt",
           "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation.mbt.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/paladin-sacred-weapon-attack-action-sdk.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/sacred-weapon-play.test.ts"
         }
       ]
     },
@@ -10836,18 +10847,104 @@
           "ownerPath": "packages/mcp/src/primal-knowledge-battle-checks.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.failed-saving-throw-reaction-reroll",
+      "profileKind": "battle-procedure",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/countercharm.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/character-execution-queries.ts",
+        "packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-outcome-rerolls.ts",
+        "packages/battle-runtime/src/battle-reducer/d20-test-reroll-fills.ts",
+        "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts"
+      ],
+      "sourceBoundary": "Battle Unit admission reads the authored Surface failed_saving_throw_reaction_reroll shape (a Reaction, a failed Saving Throw by the feature's owner or a creature within its range, the conditions the save's effect must apply, and a new roll with Advantage) without authored-identity dispatch. A spell save hole whose failed save applies a stated condition (Charm Person, Fear and the other fixed-condition save spells) offers the reroll, while the save as it stands is failed, to each character with the feature whose conditions match and who can take a Reaction. Taking it spends that character's Reaction once per roll across subject replays; the new roll has Advantage unless a Disadvantage on the save cancels it, and it stands whether it succeeds or fails. The engine has no positions, so a reactor that isn't the roller states that the roller is within range. Other save paths (repeat saves, area control saves, monster actions) do not offer it yet.",
+      "taskRefs": [
+        "GH580-BARD-COUNTERCHARM-QNT",
+        "GH580-BARD-COUNTERCHARM"
+      ],
+      "title": "Unit feature takes a Reaction to reroll a failed Saving Throw against a condition effect, with Advantage on the new roll",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/countercharm-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/countercharm-play.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "unit-feature.ongoing-feature-sense-grant",
+      "profileKind": "persistent-effect",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/observer-sight.ts"
+      ],
+      "sourceBoundary": "Species trait Unit authored with a Bonus Action activation, a Proficiency Bonus use-count resource reset on a Long Rest, a fixed ten-minute ongoing lifecycle, and a grant_sense Tremorsense with a range and a stone-contact requirement. The table reports whether the observer is on or touching stone and whether it shares a surface with the target.",
+      "taskRefs": [
+        "SPECIES-DWARF-STONECUNNING"
+      ],
+      "title": "Unit feature spends a Bonus Action and a Proficiency Bonus use for a ten-minute Tremorsense that works only on stone",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/dwarf-stonecunning-sdk-handoff.test.ts"
+        }
+      ]
+    },
+    {
+      "id": "character-creation.species-ancestry-benefit-choice",
+      "profileKind": "character-creation",
+      "qntOwners": [],
+      "runtimeOwners": [
+        "packages/character-creation-runtime/src/discovery.ts",
+        "packages/character-creation-runtime/src/finalization.ts",
+        "packages/character-creation-runtime/src/support-gates.ts"
+      ],
+      "sourceBoundary": "Character Creation consumes the selected species' species_ancestry_benefit_choice trait. It discovers one benefit choice hole keyed by the trait's own choice key, admits only the Surface-listed options, and retains the selected benefit as CharacterBuild speciesChoiceFacts. The benefits' effects are not in battle, so the trait's use-count resource is no CharacterBuild resource yet.",
+      "taskRefs": [
+        "SPECIES-GOLIATH-GIANT-ANCESTRY"
+      ],
+      "title": "Character Creation finalizes a species trait's benefit choice as a retained build source fact",
+      "verificationOwners": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 287,
-        "numerator": 262,
+        "denominator": 289,
+        "numerator": 264,
         "percent": "91.3%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 287,
-        "numerator": 285,
+        "denominator": 289,
+        "numerator": 287,
         "percent": "99.3%"
       }
     },
@@ -15832,6 +15929,38 @@
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt"
         ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.COUNTERCHARM",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Countercharm uses a Reaction to replace a qualifying failed Saving Throw with a new Saving Throw with Advantage"
+          }
+        ],
+        "profileId": "unit-feature.failed-saving-throw-reaction-reroll",
+        "profileKind": "battle-procedure",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/countercharm.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.ongoing-feature-sense-grant",
+        "profileKind": "persistent-effect",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt"
+        ]
       }
     ],
     "sourceArtifacts": {
@@ -15841,9 +15970,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 306,
-          "numerator": 259,
-          "percent": "84.6%"
+          "denominator": 308,
+          "numerator": 261,
+          "percent": "84.7%"
         }
       },
       "units": [
@@ -17766,6 +17895,29 @@
             }
           ],
           "unitId": "druid_natural_recovery"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle damage type choice and Resistance spell damage-reduction rolls feed by-type damage math and once-per-turn use state"
+                }
+              ],
+              "profileId": "unit-feature.passive-damage-resistance",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-damage-type-adjustment.qnt",
+                "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt"
+              ]
+            }
+          ],
+          "unitId": "druid_natures_ward"
         },
         {
           "joinStatus": "mapped-open",
@@ -24451,6 +24603,29 @@
               "joinStatus": "covered",
               "obligations": [
                 {
+                  "obligationId": "BATTLE.DAMAGE.TYPE_CHOICE_AND_REDUCTION",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle damage type choice and Resistance spell damage-reduction rolls feed by-type damage math and once-per-turn use state"
+                }
+              ],
+              "profileId": "unit-feature.passive-damage-resistance",
+              "profileKind": "passive",
+              "qntOwners": [
+                "packages/battle-runtime/battle-runtime-damage-type-adjustment.qnt",
+                "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt"
+              ]
+            }
+          ],
+          "unitId": "warlock_fiendish_resilience"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
                   "obligationId": "SHEET.SPELL_SLOTS_PACT_SLOTS.TRANSITIONS",
                   "runtime": "character-sheet",
                   "status": "covered",
@@ -24661,7 +24836,7 @@
       "evidenceTag": "selected-identity-replay"
     },
     "deferredNonApplicableRows": [],
-    "rowCount": 65,
+    "rowCount": 67,
     "rows": [
       {
         "catalogAdmissionStatus": "installed",
@@ -25617,6 +25792,24 @@
           "reason": "The Unit has no selected-identity-replay evidence.",
           "status": "missing-witness"
         },
+        "sourceRecordPath": "packages/surface/content/species_dwarf_stonecunning.json",
+        "support": {
+          "profileIds": [
+            "character-sheet.class-feature-use-count-resource",
+            "unit-feature.ongoing-feature-sense-grant"
+          ],
+          "tag": "profile-subset-supported"
+        },
+        "unitId": "species_dwarf_stonecunning"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "species_trait",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
         "sourceRecordPath": "packages/surface/content/species_elf_elven_lineage.json",
         "support": {
           "profileIds": [
@@ -25678,6 +25871,23 @@
           "tag": "supported-profile"
         },
         "unitId": "species_gnome_gnomish_cunning"
+      },
+      {
+        "catalogAdmissionStatus": "installed",
+        "collectionId": "srd-5.2.1",
+        "kind": "species_trait",
+        "selectedIdentity": {
+          "reason": "The Unit has no selected-identity-replay evidence.",
+          "status": "missing-witness"
+        },
+        "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
+        "support": {
+          "profileIds": [
+            "character-creation.species-ancestry-benefit-choice"
+          ],
+          "tag": "profile-subset-supported"
+        },
+        "unitId": "species_goliath_giant_ancestry"
       },
       {
         "catalogAdmissionStatus": "installed",
@@ -31861,7 +32071,7 @@
     },
     {
       "claimKind": "runtime-evidence",
-      "note": "Character Sheet tests spend Rage, Innate Sorcery, Adrenaline Rush, Draconic Flight and Large Form outside a battle, show that these are the only spendable features of the SRD collection, keep the higher Temporary Hit Points, and refuse a use beyond the maximum, Heavy armor for Rage, an Incapacitated character, one at 0 Hit Points, a feature the character lacks and a feature of another shape. MCP tests on both tool surfaces spend a Barbarian's Rages and Adrenaline Rush, start a battle with the uses that are left and end it with the counts kept.",
+      "note": "Character Sheet tests spend Rage, Innate Sorcery, Adrenaline Rush, Draconic Flight, Large Form and Stonecunning outside a battle, show that these are the only spendable features of the SRD collection, keep the higher Temporary Hit Points, and refuse a use beyond the maximum, Heavy armor for Rage, an Incapacitated character, one at 0 Hit Points, a feature the character lacks and a feature of another shape. MCP tests on both tool surfaces spend a Barbarian's Rages and Adrenaline Rush, start a battle with the uses that are left and end it with the counts kept.",
       "profileIds": [
         "character-sheet.class-feature-use-count-resource"
       ],
@@ -31877,11 +32087,67 @@
     },
     {
       "claimKind": "runtime-evidence",
-      "note": "Battle tests admit Primal Knowledge from its Surface record; while Rage is active, Hide's Dexterity (Stealth) check, Search's Wisdom (Perception) check and a Dexterity (Acrobatics) check to escape a Grapple list Strength with Rage's Advantage, a Strength (Athletics) escape lists nothing, a Poisoned Barbarian's Strength choice cancels to a normal roll whose single-die reroll is taken while a Disadvantage roll keeps Disadvantage, and nothing is listed before Rage, after it ends, or without the feature.",
+      "note": "Battle tests admit Primal Knowledge from its Surface record; while Rage is active, Hide's Dexterity (Stealth) check, Search's Wisdom (Perception) check and a Dexterity (Acrobatics) check to escape a Grapple list Strength with Rage's Advantage, a Strength (Athletics) escape lists nothing, a Poisoned Barbarian's Strength choice cancels to a normal roll whose single-die reroll is taken while a Disadvantage roll keeps Disadvantage, and nothing is listed before Rage, after it ends, without the feature, or for a Wisdom (Medicine) or Strength (Perception) check. A Frightened Barbarian's Disadvantage and the table's own ruling reach the Strength choice too, and a saved question that names an unknown feature is refused.",
       "profileIds": [
         "unit-feature.ability-check-ability-substitution"
       ],
       "taskId": "L3-BARBARIAN-PRIMAL-KNOWLEDGE"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Character-to-battle tests build a real-catalog Wizard 5, Bard 7 and Fighter 5. A Bard 7 who fails a save against Charm Person is offered Countercharm; a new roll with Advantage that succeeds or fails stands and spends the Reaction, and declining keeps both the failed save and the Reaction. An ally's failed save needs the table's word that it is within 30 feet. Fear on the Bard and the Fighter offers one Reaction for one of their saves. A new roll without Advantage, a successful save, a Bard without a Reaction, a Bard 6, Hold Person and Burning Hands are refused or offer nothing. MCP plays on both tool surfaces keep a decline after the Bard's Reaction is spent in the failed-save window, on a readied spell or on another creature's save, and reroll a save with Disadvantage on one d20.",
+      "profileIds": [
+        "unit-feature.failed-saving-throw-reaction-reroll"
+      ],
+      "taskId": "GH580-BARD-COUNTERCHARM"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The rule core offers Countercharm on a failed save by the Bard or a creature within 30 feet against a source that applies Charmed or Frightened while the Bard has its Reaction, spends the Reaction, gives the new roll Advantage that a Disadvantage source cancels, and keeps the new result whether it succeeds or fails.",
+      "profileIds": [
+        "unit-feature.failed-saving-throw-reaction-reroll"
+      ],
+      "taskId": "GH580-BARD-COUNTERCHARM-QNT"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Ongoing-feature sense grant Quint facts cover Proficiency Bonus uses, Bonus Action and one-use activation, a duration of exactly 100 rounds, and a Long Rest restoring uses. observer-sight.qnt owns what a Tremorsense that needs stone locates.",
+      "profileIds": [
+        "unit-feature.ongoing-feature-sense-grant"
+      ],
+      "taskId": "SPECIES-DWARF-STONECUNNING"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused character-battle-runtime tests cover a sheet-built Dwarf's Stonecunning uses at levels 1 and 5, the Bonus Action spending one use, and Tremorsense locating a creature behind total cover at 30 feet only while on stone, and not at 65 feet.",
+      "profileIds": [
+        "unit-feature.ongoing-feature-sense-grant"
+      ],
+      "taskId": "SPECIES-DWARF-STONECUNNING"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused Character Creation and character-battle-runtime tests cover the one Giant Ancestry hole with six benefits, the refusal of an unlisted id, the retained speciesChoiceFacts, and a sheet and a battle that count no uses of a benefit nothing runs yet.",
+      "profileIds": [
+        "character-creation.species-ancestry-benefit-choice"
+      ],
+      "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY"
+    },
+    {
+      "claimKind": "runtime-evidence",
+      "note": "Character-to-battle tests build a real-catalog Oath of Devotion Paladin 3 and Paladin 5 with a Longsword. After Sacred Weapon the Paladin 3 has one attack and the Paladin 5 two, each with the imbued bonus, no action but attacks, Grapple and Shove follows, and Sacred Weapon isn't offered again in that action or after its first attack. A Paladin 5 and a Wizard with Shield play it over both MCP tool surfaces: the attacks with the bonus, Shield on the Ogre's hit, a refused Sacred Weapon, Dodge and third attack, the next turn's dismissal and a plain attack, until the battle ends (ASSUMPTIONS A186).",
+      "profileIds": [
+        "unit-feature.paladin-sacred-weapon"
+      ],
+      "taskId": "GH1243-SACRED-WEAPON-ATTACK-ACTION"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "The Sacred Weapon QNT witness leaves one attack, or two with Extra Attack, after an activation, none when the activation isn't offered, and no activation while the Attack action is under way.",
+      "profileIds": [
+        "unit-feature.paladin-sacred-weapon"
+      ],
+      "taskId": "GH1243-SACRED-WEAPON-ATTACK-ACTION-QNT"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -31942,16 +32208,16 @@
         "unsupportedOrOtherUnits": 72
       },
       {
-        "executableUnitDenominator": 153,
-        "installedUnitDenominator": 153,
+        "executableUnitDenominator": 154,
+        "installedUnitDenominator": 154,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 230,
-        "profileSubsetSupportedUnits": 15,
+        "profileFactDenominator": 233,
+        "profileSubsetSupportedUnits": 16,
         "selectedIdentityDeferredNonApplicableUnits": 0,
-        "selectedIdentityReplayDenominator": 107,
+        "selectedIdentityReplayDenominator": 108,
         "selectedIdentityReplayGapUnits": 6,
-        "selectedIdentityReplayWitnessUnits": 101,
+        "selectedIdentityReplayWitnessUnits": 102,
         "supportedProfileUnits": 136,
         "unsupportedOrOtherUnits": 2
       }
@@ -35429,6 +35695,108 @@
       },
       "claim": {
         "battleReadinessClosure": {
+          "kind": "table-spatial-derivation",
+          "owner": "battle-runtime failed saving throw reaction reroll owner plus the table's range fact",
+          "reason": "The runtime owns the feature's admission, the condition match, the Reaction spend, the roll mode and the replacement. Whether the roller is within 30 feet of the Bard is a table-reported fact, because the engine has no positions."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future offer through the failed-save Reaction window",
+              "reason": "The offer reads the conditions from the spell save hole's failedSaveConditions. The other saves don't carry that field, though a save at the end of a turn names its conditions in its own way, so they do not offer Countercharm yet."
+            },
+            "mechanic": "the offer on the saves that run in battle outside a spell's first save with a fixed failed-save condition: Hypnotic Pattern, Abjure Foes, Turn Undead, and the repeated saves of Fear, Dominate Beast and Compulsion"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future offer through the failed-save Reaction window",
+              "reason": "The save's question takes one decision for all listed reactors, so one save is rerolled this way at most once."
+            },
+            "mechanic": "a second Bard's Reaction to the same save after the first Bard's new roll failed"
+          }
+        ],
+        "profileIds": [
+          "unit-feature.failed-saving-throw-reaction-reroll"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001",
+          "RAW-PTG-REACTIONS-002"
+        ],
+        "supportedMechanics": [
+          "Bard grants Countercharm as a level-7 class feature Unit",
+          "battle Unit support admits the Surface failed_saving_throw_reaction_reroll mechanics as a typed range and condition list, without authored-identity dispatch",
+          "a spell save hole whose failed save applies Charmed or Frightened offers the Bard's Reaction when the Bard or another creature fails the save, while the save stands failed and the Bard can take a Reaction",
+          "the new roll has Advantage unless a Disadvantage on the save cancels it; it stands whether it succeeds or fails, and the Bard's Reaction is spent once per roll across subject replays, and a decline stands when the Reaction is spent on something else before the replay",
+          "one save takes the reroll at most once, whichever of the listed reactors takes it",
+          "a reactor that isn't the roller must state that the roller is within 30 feet; the reroll is refused on a success, without a Reaction, under the wrong roll mode, below Bard level 7 and on a save whose effect applies neither condition"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH580-BARD-COUNTERCHARM"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts",
+          "tag": "selected-identity-replay",
+          "taskId": "GH580-BARD-COUNTERCHARM"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.failed-saving-throw-reaction-reroll",
+          "profileKind": "battle-procedure",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/countercharm.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/character-execution-queries.ts",
+            "packages/battle-runtime/src/battle-reducer/failed-saving-throw-reaction-reroll.ts",
+            "packages/battle-runtime/src/battle-reducer/d20-test-outcome-rerolls.ts",
+            "packages/battle-runtime/src/battle-reducer/d20-test-reroll-fills.ts",
+            "packages/battle-runtime/src/battle-reducer/spells-damage-fills.ts"
+          ],
+          "sourceBoundary": "Battle Unit admission reads the authored Surface failed_saving_throw_reaction_reroll shape (a Reaction, a failed Saving Throw by the feature's owner or a creature within its range, the conditions the save's effect must apply, and a new roll with Advantage) without authored-identity dispatch. A spell save hole whose failed save applies a stated condition (Charm Person, Fear and the other fixed-condition save spells) offers the reroll, while the save as it stands is failed, to each character with the feature whose conditions match and who can take a Reaction. Taking it spends that character's Reaction once per roll across subject replays; the new roll has Advantage unless a Disadvantage on the save cancels it, and it stands whether it succeeds or fails. The engine has no positions, so a reactor that isn't the roller states that the roller is within range. Other save paths (repeat saves, area control saves, monster actions) do not offer it yet.",
+          "taskRefs": [
+            "GH580-BARD-COUNTERCHARM-QNT",
+            "GH580-BARD-COUNTERCHARM"
+          ],
+          "title": "Unit feature takes a Reaction to reroll a failed Saving Throw against a condition effect, with Advantage on the new roll",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/countercharm-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/bard-countercharm-sdk.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/countercharm-play.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/bard_countercharm.json",
+      "unitId": "bard_countercharm"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "character-creation.chosen-prepared-spell-access",
           "reason": "The source retains two chosen always-prepared spells eligible from Cleric, Druid, or Wizard lists and Bard Spell Slots; at most one is replaced on a later Bard level gain."
@@ -37335,10 +37703,11 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "Character Sheet passive defense projection owner",
-          "reason": "Nature's Ward is a passive Character Sheet defense projection over existing selected-land state. The runtime derives immunity and Resistance at the sheet owner rather than adding parallel battle-local or feature-local resistance state."
+          "reason": "Nature's Ward reads the selected land that the Character Sheet already holds. The sheet shows the immunity and the Resistance, and a battle applies both from the same table, through the passive damage Resistance and a passive condition immunity bound to the feature. Neither stores a second choice."
         },
         "profileIds": [
-          "character-sheet.passive-defense-projection"
+          "character-sheet.passive-defense-projection",
+          "unit-feature.passive-damage-resistance"
         ],
         "rawRequirementIds": [
           "RAW-SRD521-DRUID-NATURES-WARD-LEVEL-10"
@@ -37347,7 +37716,9 @@
           "level-10 Circle of the Land Nature's Ward feature ownership is read from retained CharacterBuild feature facts",
           "Poisoned condition immunity projects from the Character Sheet passive-defense owner",
           "damage Resistance is derived from the existing selected Circle of the Land land state",
-          "Long Rest land reselection updates the derived Resistance without storing a duplicate damage-resistance choice"
+          "Long Rest land reselection updates the derived Resistance without storing a duplicate damage-resistance choice",
+          "a battle halves damage of the type that the land gives, read from the sheet's land when the battle starts",
+          "a battle keeps the Druid from being Poisoned, in a Wild Shape form too"
         ],
         "tag": "supported-profile"
       },
@@ -37387,6 +37758,41 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.passive-damage-resistance",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt",
+            "packages/battle-runtime/battle-runtime-damage-type-adjustment.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+            "packages/character-battle-runtime/src/battle-support-profiles.ts"
+          ],
+          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field. A class feature acquisition option's passive Resistance, such as Elemental Affinity's chosen damage type, comes from the passive grants of the option retained on the build.",
+          "taskRefs": [
+            "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE",
+            "L3MSPEC-05-DWARVEN-RESILIENCE-RESISTANCE",
+            "SPECIES-LINEAGES",
+            "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
+          ],
+          "title": "Unit feature passively grants target-side Resistance keyed to a typed or fixed damage fact",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
             }
           ]
         }
@@ -42973,19 +43379,20 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "Character Sheet rest-choice passive defense projection owner",
-          "reason": "Fiendish Resilience is a Character Sheet rest-choice state and passive defense projection. Battle consumers should read the derived resistance projection rather than storing a second damage-type choice."
+          "reason": "Fiendish Resilience's type is a Character Sheet rest choice. The sheet shows the Resistance, and a battle applies it through the passive damage Resistance bound to the feature, read from the sheet when the battle starts. Neither stores a second choice."
         },
         "profileIds": [
-          "character-sheet.passive-defense-projection"
+          "character-sheet.passive-defense-projection",
+          "unit-feature.passive-damage-resistance"
         ],
         "rawRequirementIds": [
           "RAW-SRD521-WARLOCK-FIENDISH-RESILIENCE-LEVEL-10"
         ],
         "supportedMechanics": [
           "level-10 Fiend Patron Fiendish Resilience ownership is read from retained CharacterBuild feature facts",
-          "Character Sheet creation requires explicit current non-Force damage type state when the feature is owned",
+          "a Warlock who gains the feature has no type until the next Short or Long Rest chooses one; Force is refused",
           "Short Rest and Long Rest reselection update the current non-Force damage type",
-          "the passive-defense projection exposes the selected damage Resistance without duplicating resistance state in battle or the feature record"
+          "the passive-defense projection shows the chosen Resistance, and a battle halves damage of that type"
         ],
         "tag": "supported-profile"
       },
@@ -43025,6 +43432,41 @@
             {
               "kind": "runtime-test",
               "ownerPath": "packages/character-sheet-runtime/src/passive-defenses.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.passive-damage-resistance",
+          "profileKind": "passive",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/damage-component-adjustments.qnt",
+            "packages/battle-runtime/battle-runtime-damage-type-adjustment.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/damage-helpers.ts",
+            "packages/character-battle-runtime/src/battle-support-profiles.ts"
+          ],
+          "sourceBoundary": "Character creation preserves selected source facts when a passive Resistance depends on a species-owned choice table, such as Draconic Ancestry. A species lineage choice trait's passive Resistance comes from the passive grants of the lineage option retained on the build, such as a Fiendish Legacy's damage type. Fixed passive Resistance facts, such as Dwarven Resilience's Poison damage Resistance, derive their damage type directly from the passive grant_resistance Surface shape. Battle damage adjustment consumes the admitted character Unit support profile directly from characterUnitRefs without storing a separate resistance-only damage type field. A class feature acquisition option's passive Resistance, such as Elemental Affinity's chosen damage type, comes from the passive grants of the option retained on the build.",
+          "taskRefs": [
+            "L3MSPEC-04-DRAGONBORN-DAMAGE-RESISTANCE",
+            "L3MSPEC-05-DWARVEN-RESILIENCE-RESISTANCE",
+            "SPECIES-LINEAGES",
+            "GH575-ELEMENTAL-AFFINITY-RESISTANCE"
+          ],
+          "title": "Unit feature passively grants target-side Resistance keyed to a typed or fixed damage fact",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/species-lineage-battle.test.ts"
             }
           ]
         }
@@ -45453,13 +45895,16 @@
             "packages/battle-runtime/src/battle-reducer/creature-state.ts",
             "packages/battle-runtime/src/battle-reducer/unit-features.ts",
             "packages/battle-runtime/src/battle-reducer/attack-damage-apply.ts",
-            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts"
+            "packages/battle-runtime/src/battle-reducer/spells-active-effects.ts",
+            "packages/battle-runtime/src/battle-reducer/attack-action-opening.ts"
           ],
           "sourceBoundary": "Battle Unit admission consumes the authored Surface sacred_weapon shape and referenced Paladin Channel Divinity resource and projects typed action, resource-spend, held-melee-weapon, Charisma attack-roll bonus, normal-or-Radiant damage choice, light facts, and dismissal facts without duplicating item or resource state. Battle initialization retains the selected Sacred Weapon support profile on character combatants. Battle resource projection admits only the Paladin Channel Divinity use-count resource required by this Sacred Weapon spend path, not every Channel Divinity-shaped resource container. Battle action discovery and resolution consume existing action economy state, existing Paladin Channel Divinity resource state, and existing selected loadout/weapon attack facts to offer Sacred Weapon only for an available Attack action, an available use, and a held Melee weapon; activation spends the Attack action and one use, records a single active binding to the selected weapon item, rejects stale missing-resource or Ranged-weapon subjects, and replaces the previous binding on recast. The active binding is then consumed by attack, damage-type, light-projection, no-action dismissal, timed-expiration, and no-longer-carried cleanup owners, deriving all executable facts from the support profile, existing character statistics, selected loadout weapon state, and active-effect lifecycle.",
           "taskRefs": [
             "L13UG-A18",
             "L3CF-03-PALADIN-SACRED-WEAPON-ACTIVATION",
-            "L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT"
+            "L3CF-04-PALADIN-SACRED-WEAPON-ATTACK-DAMAGE-LIGHT",
+            "GH1243-SACRED-WEAPON-ATTACK-ACTION",
+            "GH1243-SACRED-WEAPON-ATTACK-ACTION-QNT"
           ],
           "title": "Unit feature activates Sacred Weapon and applies the bound weapon attack, damage, light, and lifecycle effects",
           "verificationOwners": [
@@ -45474,6 +45919,14 @@
             {
               "kind": "focused-mbt",
               "ownerPath": "packages/battle-runtime/src/paladin-sacred-weapon-activation.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/paladin-sacred-weapon-attack-action-sdk.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/sacred-weapon-play.test.ts"
             }
           ]
         }
@@ -48670,6 +49123,141 @@
       },
       "claim": {
         "battleReadinessClosure": {
+          "kind": "table-perception-exploration",
+          "owner": "battle-runtime ongoing feature owner plus table perception adjudication",
+          "reason": "The battle owns the cost, the uses and the duration; the table judges what the Tremorsense pinpoints."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "table-perception-exploration",
+              "owner": "table perception adjudication",
+              "reason": "Every question of a battle that takes sight facts asks whether a creature sees, which Tremorsense never does, so no question over MCP uses it. The act's text says so, and the table judges what the Dwarf pinpoints."
+            },
+            "mechanic": "Pinpointing creatures and moving objects with the Tremorsense at the table"
+          }
+        ],
+        "profileIds": [
+          "character-sheet.class-feature-use-count-resource",
+          "unit-feature.ongoing-feature-sense-grant"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "supportedMechanics": [
+          "A battle offers Stonecunning as a Bonus Action that spends one of the Proficiency Bonus uses, over MCP on both tool surfaces, and the act says what the Tremorsense gives and what the table judges",
+          "The Tremorsense lasts 10 minutes; a battle that ends sooner names it in leftToTable with the time left",
+          "The Character Sheet lists the uses, spends one outside a battle, and restores them on a Long Rest",
+          "The SDK's combatantSightOfTarget answers byTremorsense for a creature within 60 feet on the same surface while the table says that the Dwarf is on or touching stone"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/dwarf-stonecunning-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPECIES-DWARF-STONECUNNING"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "species_trait",
+      "profiles": [
+        {
+          "id": "character-sheet.class-feature-use-count-resource",
+          "profileKind": "character-sheet",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
+            "packages/character-battle-runtime/character-sheet-feature-resources.mbt.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/character-sheet-runtime/src/resources.ts",
+            "packages/character-sheet-runtime/src/limited-use-spend.ts",
+            "packages/app/src/components/character-creation/characterCreationRuntime.ts",
+            "packages/mcp/src/session-store.ts",
+            "packages/mcp/src/character-tools.ts",
+            "packages/character-battle-runtime/src/index.ts"
+          ],
+          "sourceBoundary": "CharacterBuild class-feature and species-trait resources plus installed Surface reset cadence, option metadata, save DC source facts, and known-form roster facts; Character Sheet stores expended use-count state, derives capacity and Short Rest or Long Rest recovery from the feature or trait and the build's progression, and exposes per-feature projections such as Druid Wild Shape known forms and Monk's Focus save DC without storing duplicate derived state. Outside a battle it spends one use of a feature or trait that its character uses on itself with a Bonus Action and that only has effects the table tracks or Temporary Hit Points equal to the Proficiency Bonus (ASSUMPTIONS A178). Wild Shape builds must provide explicit selected known-form identities, and App, MCP, and Character Sheet battle handoff boundaries must pass through or preserve that selected known-form state rather than defaulting from recommendations.",
+          "taskRefs": [
+            "L12G-FOLLOWUP-DRUID-WILD-SHAPE-CHARACTER-FACTS",
+            "L12G-FOLLOWUP-MONK-MONKS-FOCUS-CHARACTER-FACTS",
+            "GH1216-LIMITED-USE-OUTSIDE-BATTLE"
+          ],
+          "title": "Character Sheet tracks rest-reset class-feature and species-trait use-count resources",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/resources.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-sheet-runtime/src/limited-use-spend.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/limited-use-outside-battle.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/app/src/components/character-creation/characterCreationRuntime.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/session-store.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/druid-natural-recovery-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/limited-use-cross-battle-sdk.test.ts"
+            }
+          ]
+        },
+        {
+          "id": "unit-feature.ongoing-feature-sense-grant",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/observer-sight.ts"
+          ],
+          "sourceBoundary": "Species trait Unit authored with a Bonus Action activation, a Proficiency Bonus use-count resource reset on a Long Rest, a fixed ten-minute ongoing lifecycle, and a grant_sense Tremorsense with a range and a stone-contact requirement. The table reports whether the observer is on or touching stone and whether it shares a surface with the target.",
+          "taskRefs": [
+            "SPECIES-DWARF-STONECUNNING"
+          ],
+          "title": "Unit feature spends a Bonus Action and a Proficiency Bonus use for a ten-minute Tremorsense that works only on stone",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/dwarf-stonecunning-sdk-handoff.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/species_dwarf_stonecunning.json",
+      "unitId": "species_dwarf_stonecunning"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
           "kind": "outside-runtime-presentation-exploration",
           "owner": "sight/illumination projection owner",
           "reason": "Darkvision sense grants provide observer sense and range facts; promoted battle execution consumes derived sight and illumination projections plus table-supplied distance and visibility facts rather than executing species trait Units directly."
@@ -49491,6 +50079,127 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_human_versatile.json",
       "unitId": "species_human_versatile"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "battleReadinessClosure": {
+          "kind": "selection-grant-container",
+          "owner": "character-creation-runtime species ancestry benefit owner",
+          "reason": "Character Creation owns the benefit selection; no battle procedure runs a benefit or spends a use yet."
+        },
+        "deferredMechanics": [
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+            },
+            "mechanic": "Cloud's Jaunt: a Bonus Action teleport of up to 30 feet to an unoccupied space the Goliath can see"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+            },
+            "mechanic": "Fire's Burn: 1d10 extra Fire damage on an attack roll hit that deals damage"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+            },
+            "mechanic": "Frost's Chill: 1d6 extra Cold damage on an attack roll hit that deals damage and the target's Speed reduced by 10 feet until the start of the Goliath's next turn"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+            },
+            "mechanic": "Hill's Tumble: the Prone condition on a Large or smaller creature hit by an attack roll that deals damage"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+            },
+            "mechanic": "Stone's Endurance: a Reaction on taking damage to reduce it by 1d12 plus the Constitution modifier"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "The benefit options carry only their identity; no battle procedure runs a chosen benefit or spends a use yet."
+            },
+            "mechanic": "Storm's Thunder: a Reaction on taking damage from a creature within 60 feet to deal it 1d8 Thunder damage"
+          },
+          {
+            "battleReadinessClosure": {
+              "kind": "outside-battle-runtime",
+              "owner": "future Giant Ancestry benefit battle owner",
+              "reason": "Nothing can spend a use yet, so the sheet lists none. The Surface record keeps the count and the reset."
+            },
+            "mechanic": "The benefit's Proficiency Bonus uses per Long Rest on the Character Sheet"
+          }
+        ],
+        "profileIds": [
+          "character-creation.species-ancestry-benefit-choice"
+        ],
+        "rawRequirementIds": [],
+        "supportedMechanics": [
+          "Surface authors Giant Ancestry as a species_ancestry_benefit_choice with the six benefits Cloud's Jaunt, Fire's Burn, Frost's Chill, Hill's Tumble, Stone's Endurance and Storm's Thunder, a Proficiency Bonus use-count resource and a Long Rest reset",
+          "Character Creation discovers one benefit choice hole from the selected Giant Ancestry trait Unit, refuses any other option and retains the selection on CharacterBuild.speciesChoiceFacts",
+          "The creation question and the inspection of the Character Sheet say, over MCP on both tool surfaces, that no battle runs the chosen benefit yet, and that the table applies it and counts its uses"
+        ],
+        "tag": "profile-subset-supported"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "SPECIES-GOLIATH-GIANT-ANCESTRY"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "species_trait",
+      "profiles": [
+        {
+          "id": "character-creation.species-ancestry-benefit-choice",
+          "profileKind": "character-creation",
+          "qntOwners": [],
+          "runtimeOwners": [
+            "packages/character-creation-runtime/src/discovery.ts",
+            "packages/character-creation-runtime/src/finalization.ts",
+            "packages/character-creation-runtime/src/support-gates.ts"
+          ],
+          "sourceBoundary": "Character Creation consumes the selected species' species_ancestry_benefit_choice trait. It discovers one benefit choice hole keyed by the trait's own choice key, admits only the Surface-listed options, and retains the selected benefit as CharacterBuild speciesChoiceFacts. The benefits' effects are not in battle, so the trait's use-count resource is no CharacterBuild resource yet.",
+          "taskRefs": [
+            "SPECIES-GOLIATH-GIANT-ANCESTRY"
+          ],
+          "title": "Character Creation finalizes a species trait's benefit choice as a retained build source fact",
+          "verificationOwners": [
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-creation-runtime/src/index.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
+      "unitId": "species_goliath_giant_ancestry"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,

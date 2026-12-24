@@ -8401,7 +8401,7 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "Character Sheet passive defense projection owner",
-          "reason": "Nature's Ward is a passive Character Sheet defense projection over existing selected-land state. The runtime derives immunity and Resistance at the sheet owner rather than adding parallel battle-local or feature-local resistance state.",
+          "reason": "Nature's Ward reads the selected land that the Character Sheet already holds. The sheet shows the immunity and the Resistance, and a battle applies both from the same table, through the passive damage Resistance and a passive condition immunity bound to the feature. Neither stores a second choice.",
           "source": "unit-claim",
           "state": "recorded"
         },
@@ -8497,7 +8497,7 @@
         "battleReadinessClosure": {
           "kind": "character-fact-and-runtime-detached-split",
           "owner": "Character Sheet rest-choice passive defense projection owner",
-          "reason": "Fiendish Resilience is a Character Sheet rest-choice state and passive defense projection. Battle consumers should read the derived resistance projection rather than storing a second damage-type choice.",
+          "reason": "Fiendish Resilience's type is a Character Sheet rest choice. The sheet shows the Resistance, and a battle applies it through the passive damage Resistance bound to the feature, read from the sheet when the battle starts. Neither stores a second choice.",
           "source": "unit-claim",
           "state": "recorded"
         },
@@ -18314,8 +18314,8 @@
         },
         "battleReadinessClosure": {
           "kind": "profile-subset-remaining-mechanics-closed",
-          "owner": "future save owners that state the conditions their failed save applies",
-          "reason": "Only the spell save hole states which conditions its failed save applies. Until the other save holes state it, they do not offer Countercharm.",
+          "owner": "future offer through the failed-save Reaction window",
+          "reason": "The offer reads the conditions from the spell save hole's failedSaveConditions. The other saves don't carry that field, though a save at the end of a turn names its conditions in its own way, so they do not offer Countercharm yet.; The save's question takes one decision for all listed reactors, so one save is rerolled this way at most once.",
           "source": "deferred-mechanics",
           "state": "recorded"
         },

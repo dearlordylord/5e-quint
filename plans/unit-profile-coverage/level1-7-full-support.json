@@ -537,7 +537,7 @@
       "collectionId": "srd-5.2.1",
       "executableMechanics": true,
       "kind": "class_feature",
-      "reason": "Only the spell save hole states which conditions its failed save applies. Until the other save holes state it, they do not offer Countercharm.",
+      "reason": "The offer reads the conditions from the spell save hole's failedSaveConditions. The other saves don't carry that field, though a save at the end of a turn names its conditions in its own way, so they do not offer Countercharm yet.; The save's question takes one decision for all listed reactors, so one save is rerolled this way at most once.",
       "selectedIdentity": {
         "reason": "The Unit has selected-identity-replay evidence.",
         "status": "witness-present"
@@ -19235,8 +19235,8 @@
         "group": "species-trait-refs",
         "label": "SRD species trait refs",
         "metrics": {
-          "denominator": 30,
-          "numerator": 30,
+          "denominator": 32,
+          "numerator": 32,
           "percent": "100%"
         },
         "rows": [
@@ -19302,6 +19302,15 @@
             "sourceRecordPath": "packages/surface/content/species_dwarf_dwarven_toughness.json",
             "status": "installed",
             "unitId": "dwarf_dwarven_toughness"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_dwarf",
+            "ready": true,
+            "relation": "species.traits.stonecunning",
+            "sourceRecordPath": "packages/surface/content/species_dwarf_stonecunning.json",
+            "status": "installed",
+            "unitId": "species_dwarf_stonecunning"
           },
           {
             "kind": "species_trait",
@@ -19374,6 +19383,15 @@
             "sourceRecordPath": "packages/surface/content/species_gnome_gnomish_lineage.json",
             "status": "installed",
             "unitId": "species_gnome_gnomish_lineage"
+          },
+          {
+            "kind": "species_trait",
+            "ownerUnitId": "species_goliath",
+            "ready": true,
+            "relation": "species.traits.giantAncestry",
+            "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
+            "status": "installed",
+            "unitId": "species_goliath_giant_ancestry"
           },
           {
             "kind": "species_trait",
@@ -19512,7 +19530,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 30
+          "installed": 32
         }
       },
       {
@@ -20662,8 +20680,8 @@
       }
     ],
     "metrics": {
-      "denominator": 169,
-      "numerator": 169,
+      "denominator": 171,
+      "numerator": 171,
       "percent": "100%"
     },
     "openBlockerCount": 0
