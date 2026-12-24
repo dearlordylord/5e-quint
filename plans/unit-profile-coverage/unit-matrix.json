@@ -43706,7 +43706,7 @@
         "battleReadinessClosure": {
           "kind": "table-spatial-derivation",
           "owner": "battle-runtime spell save protected-creatures owner plus table sight and area owners",
-          "reason": "The runtime owns the feature's admission, the school filter, the count at the cast level, the choice, the automatic success and the damage. Which creatures the caster sees and which the spell affects remain table-reported facts, as for Careful Spell."
+          "reason": "The runtime owns the feature's admission, the school filter, the count at the cast level, the choice, which creatures the caster could see from the battle's conditions and effects, the automatic success and the damage. The geometry that sight turns on and which creatures the spell affects remain table-reported facts."
         },
         "deferredMechanics": [
           {
@@ -43733,6 +43733,7 @@
           "Evoker grants Sculpt Spells as a level-6 subclass feature Unit",
           "battle Unit support admits the Surface spell_save_protected_creatures mechanics as a typed school filter and a 1-plus-spell-level count, without authored-identity dispatch",
           "an Evocation spell whose casting makes the creatures in its area save asks, before that save, for none or up to 1 plus its cast level of the other combatants: as it is cast (area damage spells, Faerie Fire, Gust of Wind) or as it is released after being Readied",
+          "only creatures the caster could see are offered, by the shared sight decision: a Blinded caster is offered none and an Invisible creature isn't offered, the question names the creatures only the table's sight facts can settle, and sight facts that say the caster can't see a chosen creature refuse it; Careful Spell's choice asks for no sight",
           "each chosen creature must be one the save outcome names as affected, succeeds without rolling, and takes no damage where a success halves the damage",
           "the caster, repeated creatures, too many creatures, unaffected creatures, a rolled save for a chosen creature, a spell of another school and a caster without the feature are rejected",
           "the chosen creatures join Careful Spell's protected targets without counting a creature twice",
