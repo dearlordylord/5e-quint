@@ -54,6 +54,12 @@
   The battle kept the answer and then refused every right one, for good. The first
   answer now has to name a question of the act in `subject`, or it is refused with
   `BATTLE_FILL_HOLE_MISMATCH` and nothing starts.
+- Fixed: a raging Barbarian had no Advantage on Strength checks and Strength
+  saving throws in battle, and nothing said so. Every question that asks for one
+  now lists it, such as the save against a Grapple or Entangle and the check that
+  ends either, and it cancels with Disadvantage as elsewhere. A Strength save
+  rolled without it is refused. The `barbarian_rage` record in the SRD unit
+  catalog states the benefit.
 - Fixed: Spirit Guardians accepted an area of another kind, or a damage type it
   doesn't offer, and then refused every answer to its other question. Each is
   now refused as it is given, and the question stays open.
