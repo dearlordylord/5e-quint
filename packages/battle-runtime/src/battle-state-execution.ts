@@ -6407,6 +6407,17 @@ export type BattleAttackTargetRequest = {
    * projectile is ordinary.
    */
   readonly projectileDeflectingEffectRefs?: ReadonlyNonEmptyArray<BattleEffectExecutionRef>;
+  /**
+   * The attack's hit does something else after this many feet moved straight
+   * toward the target: the fill states such a move in an attackerMovedStraightTowardTarget
+   * fact.
+   */
+  readonly straightMovementRiderMinimumFeet?: MovementFeet;
+  /**
+   * The attack's hit pushes or pulls the target this way: the fill states
+   * where the target ends in an attackForcedMovement fact.
+   */
+  readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
 };
 /**
  * The sight a feature's targets turn on. The engine has no positions, so the
@@ -6455,17 +6466,6 @@ export type BattleTargetChoiceHole = Extract<
     readonly requiresObjectFlammability?: true;
     /** The attack throws its weapon: the fill needs a thrownWeaponLanding fact. */
     readonly requiresThrownWeaponLanding?: true;
-    /**
-     * The attack's hit does something else after this many feet moved straight
-     * toward the target: the fill states such a move in an attackerMovedStraightTowardTarget
-     * fact.
-     */
-    readonly straightMovementRiderMinimumFeet?: MovementFeet;
-    /**
-     * The attack's hit pushes or pulls the target this way: the fill states
-     * where the target ends in an attackForcedMovement fact.
-     */
-    readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
   };
 };
 export type BattleHelpAttackAllyDecisionHole = {
@@ -9711,7 +9711,8 @@ export type BattleAbilityCheckHole = {
   readonly rollMode?: AttackRollMode;
   /** The roll modifier effects that reach this roll, when any does. */
   readonly d20RollModifiers?: ReadonlyNonEmptyArray<BattleD20RollModifierTerm>;
-  readonly requiresTableSpatialFact?: boolean;
+  /** Another creature makes the check: the fill's fact that it is close enough. */
+  readonly helperReachRequest?: BattleAbilityCheckSpatialFact;
   /** Present when the roller has a d20 minimum for this check. */
   readonly d20TestDieMinimum?: BattleD20TestDieMinimumOption;
   readonly d20TestNaturalOneRerolls?: readonly BattleD20TestNaturalOneRerollOption[];

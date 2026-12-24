@@ -157,7 +157,15 @@ function detachMonsterSkillCheck(
       holeId: holeId(key),
       label: `Detach monster Strength (Athletics) check (DC ${dc})`,
       dc,
-      ...(actorId === hostId ? {} : { requiresTableSpatialFact: true }),
+      ...(actorId === hostId
+        ? {}
+        : {
+            helperReachRequest: {
+              kind: "monsterDetacherWithin5Feet",
+              actorId,
+              targetId: effect.sourceCombatantId,
+            },
+          }),
     },
   );
 }

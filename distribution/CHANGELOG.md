@@ -99,6 +99,12 @@
   `attachedMonsterDamage`; a `targetSpatialFacts` hole can have an
   `attachedMonsterReachRequest`; a spatial fact's `kind` can be
   `monsterDetacherWithin5Feet`; and the new action and commands are subjects.
+- The ability check of a creature that helps another (stanching its wound,
+  detaching a monster from it, or ending a spell's hold on it) names the table's
+  fact that it needs in `helperReachRequest`. Breaking: on an `abilityCheck` hole
+  this field replaces `requiresTableSpatialFact`. When Sanctuary can move an
+  attack, its question carries the attack's `straightMovementRiderMinimumFeet`
+  and `forcedMovementRider` too.
 - Creatures that take the same damage as another (through Warding Bond, a
   Cloaker or an Animated Rug) are asked about it themselves. Moonbeam, Flaming
   Sphere, Spike Growth, Eldritch Blast, Scorching Ray, Cloudkill, Insect Plague
