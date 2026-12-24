@@ -7124,6 +7124,11 @@ export type BattleSpellTargetAllocationHole =
       readonly visibility: "requiresSight";
       readonly requiresExactDistance?: true;
       readonly requiresEnemyProximityQualification?: true;
+      /**
+       * A readied spell is being released: an allocation to nobody ends the
+       * release, as in {@link BattleSpellTargetSpatialFactRequest}.
+       */
+      readonly endsReactionIfImpossible?: true;
     };
   };
 export type BattleSpellTargetListHole = BattleDamageTakenReactionRequests & {

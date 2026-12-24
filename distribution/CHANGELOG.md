@@ -28,6 +28,11 @@
   Reaction stays unspent, the spell stays readied with its Concentration, and the
   target's question says so with the new `endsReactionIfImpossible` in
   `spellTargetSpatialFactRequest` or `spellObjectTargetSpatialFactRequest`.
+- Fixed: a battle could get stuck when a readied Magic Missile was released and
+  nobody could be a target, for example with everybody behind Total Cover. An
+  allocation to nobody now ends the release in the same way, and the question says
+  so with `endsReactionIfImpossible`. Cast on one's own turn, it still needs a
+  target.
 - Fixed: a question that brings damage now names the facts that a Reaction to the
   damage still needs, in the new optional `damageTakenReactionRequests`: who could
   react, to whom, within how many feet, and whether it has to see that creature.

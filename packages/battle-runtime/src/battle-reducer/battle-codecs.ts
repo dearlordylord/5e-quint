@@ -3859,6 +3859,7 @@ const BattleHolePayloadMembers = [
       requiresEnemyProximityQualification: Schema.optionalKey(
         Schema.Literal(true),
       ),
+      endsReactionIfImpossible: Schema.optionalKey(Schema.Literal(true)),
     }),
   }),
   pairedBattleHoleMember({

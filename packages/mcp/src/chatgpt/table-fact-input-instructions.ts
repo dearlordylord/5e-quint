@@ -31,9 +31,10 @@ export function tableFactInputInstructions(
   ];
 }
 
-/** What a spell's question for one creature or object asks of the table. */
+/** What a spell's question for its targets asks of the table. */
 function spellTargetRequest(hole: BattleHole) {
-  if (hole.kind === "targetChoice") return hole.spellTargetSpatialFactRequest;
+  if (hole.kind === "targetChoice" || hole.kind === "spellTargetAllocation")
+    return hole.spellTargetSpatialFactRequest;
   return hole.kind === "objectTargetChoice"
     ? hole.spellObjectTargetSpatialFactRequest
     : undefined;
