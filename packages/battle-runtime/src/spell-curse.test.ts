@@ -1,9 +1,8 @@
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt spell.invocation-bestow-curse
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-bestow-curse
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.CURSE_EFFECTS
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay SPELLS-L3-BESTOW-CURSE bestow_curse
 // UNIT-IDENTITY-REPLAY: SPELLS-L3-BESTOW-CURSE bestow_curse doAbilityCurse doAttackCurse doDodgeCurse doDayLongCurse doLaterCurse doDamageCurse
 
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
   attackCurse,
   cursedTargetAttackRollMode,
@@ -22,7 +21,7 @@ import {
 import { hpOf, playScene } from "./bestow-curse-damage.test-support.ts";
 import { requireResolved } from "./battle-runtime.test-support.ts";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   flameStrikeUnitId,
   spellCasterId,
@@ -127,53 +126,91 @@ function observeCurses(index: number, session: BattleRuntimeSession) {
   };
 }
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel:
     "Bestow Curse's curses and durations agree with the Quint core",
   taskId: "SPELLS-L3-BESTOW-CURSE",
-  specFile: mbtSpecPath(import.meta.dirname, "spell-curse.mbt.qnt"),
-  qntStepActions: [
-    { stepAction: "replayAbilityCurse", observedAction: "doAbilityCurse" },
-    { stepAction: "replayAttackCurse", observedAction: "doAttackCurse" },
-    { stepAction: "replayDodgeCurse", observedAction: "doDodgeCurse" },
-    { stepAction: "replayDayLongCurse", observedAction: "doDayLongCurse" },
-    { stepAction: "replayLaterCurse", observedAction: "doLaterCurse" },
-    { stepAction: "replayDamageCurse", observedAction: "doDamageCurse" },
-  ],
-  quintStateFieldPrefix: "q",
-  projectionSchema: {
-    index: "int",
-    wisdomDisadvantage: "bool",
-    intelligenceDisadvantage: "bool",
-    attackCasterDisadvantage: "bool",
-    attackBystanderDisadvantage: "bool",
-    forcedToDodge: "bool",
-    casterConcentrates: "bool",
-    durationTicks: "int",
-    casterAttackDamage: "int",
-    casterHalvedSpellDamage: "int",
-  },
   initialProjection: initial,
+  expectedInitialProjection: {
+    index: 0,
+    wisdomDisadvantage: false,
+    intelligenceDisadvantage: false,
+    attackCasterDisadvantage: false,
+    attackBystanderDisadvantage: false,
+    forcedToDodge: false,
+    casterConcentrates: false,
+    durationTicks: 0,
+    casterAttackDamage: 0,
+    casterHalvedSpellDamage: 0,
+  },
   units: [
     {
       unitId: "bestow_curse",
       procedures: [
         {
+          projectionAfter: {
+            index: 1,
+            wisdomDisadvantage: true,
+            intelligenceDisadvantage: false,
+            attackCasterDisadvantage: false,
+            attackBystanderDisadvantage: false,
+            forcedToDodge: false,
+            casterConcentrates: true,
+            durationTicks: 10,
+            casterAttackDamage: 4,
+            casterHalvedSpellDamage: 10,
+          },
           actionName: "doAbilityCurse",
           discover: () =>
             observeCurses(1, curse(threeCreatureBattle(), wisdomCurse)),
         },
         {
+          projectionAfter: {
+            index: 2,
+            wisdomDisadvantage: false,
+            intelligenceDisadvantage: false,
+            attackCasterDisadvantage: true,
+            attackBystanderDisadvantage: false,
+            forcedToDodge: false,
+            casterConcentrates: true,
+            durationTicks: 100,
+            casterAttackDamage: 4,
+            casterHalvedSpellDamage: 10,
+          },
           actionName: "doAttackCurse",
           discover: () =>
             observeCurses(2, curse(threeCreatureBattle(), attackCurse, 4)),
         },
         {
+          projectionAfter: {
+            index: 3,
+            wisdomDisadvantage: false,
+            intelligenceDisadvantage: false,
+            attackCasterDisadvantage: false,
+            attackBystanderDisadvantage: false,
+            forcedToDodge: true,
+            casterConcentrates: false,
+            durationTicks: 4800,
+            casterAttackDamage: 4,
+            casterHalvedSpellDamage: 10,
+          },
           actionName: "doDodgeCurse",
           discover: () =>
             observeCurses(3, curse(threeCreatureBattle(), dodgeCurse, 5)),
         },
         {
+          projectionAfter: {
+            index: 4,
+            wisdomDisadvantage: false,
+            intelligenceDisadvantage: true,
+            attackCasterDisadvantage: false,
+            attackBystanderDisadvantage: false,
+            forcedToDodge: false,
+            casterConcentrates: false,
+            durationTicks: 14400,
+            casterAttackDamage: 4,
+            casterHalvedSpellDamage: 10,
+          },
           actionName: "doDayLongCurse",
           discover: () =>
             observeCurses(
@@ -186,6 +223,18 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            index: 5,
+            wisdomDisadvantage: false,
+            intelligenceDisadvantage: false,
+            attackCasterDisadvantage: true,
+            attackBystanderDisadvantage: false,
+            forcedToDodge: false,
+            casterConcentrates: false,
+            durationTicks: -1,
+            casterAttackDamage: 4,
+            casterHalvedSpellDamage: 10,
+          },
           actionName: "doLaterCurse",
           discover: () =>
             observeCurses(
@@ -198,6 +247,18 @@ defineSelectedIdentityReplayAndQntReplay({
             ),
         },
         {
+          projectionAfter: {
+            index: 6,
+            wisdomDisadvantage: false,
+            intelligenceDisadvantage: false,
+            attackCasterDisadvantage: false,
+            attackBystanderDisadvantage: false,
+            forcedToDodge: false,
+            casterConcentrates: false,
+            durationTicks: 4800,
+            casterAttackDamage: 9,
+            casterHalvedSpellDamage: 15,
+          },
           actionName: "doDamageCurse",
           discover: () =>
             observeCurses(6, curse(threeCreatureBattle(), damageCurse, 6)),
