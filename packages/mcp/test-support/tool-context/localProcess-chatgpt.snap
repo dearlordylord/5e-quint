@@ -1,4 +1,4 @@
-{"toolCount":151,"totalBytes":269117,"definitionCount":166,"responseBytes":269151}
+{"toolCount":151,"totalBytes":269204,"definitionCount":166,"responseBytes":269238}
 {"name":"activate_held_magic_item","totalBytes":1365,"inputBytes":651,"outputBytes":0,"descriptionBytes":423,"definitionCount":0,"sha256":"ed0a561ac7076931a7ae00f275f96527c9005db126a90655bd31503cdbe3acb6"}
 {"name":"add_combatant","totalBytes":4121,"inputBytes":3738,"outputBytes":0,"descriptionBytes":114,"definitionCount":2,"sha256":"d6f8e43d8e4d82838228ea606a607f45713ea71a04098942b63ba57f52bad1bb"}
 {"name":"adjust_spell_altitude","totalBytes":1299,"inputBytes":651,"outputBytes":0,"descriptionBytes":363,"definitionCount":0,"sha256":"66f33678526f404d366582b4cd639fc9620ae9632239f061cae1a27196398dd0"}
@@ -13,7 +13,7 @@
 {"name":"assume_beast_form","totalBytes":1277,"inputBytes":651,"outputBytes":0,"descriptionBytes":349,"definitionCount":0,"sha256":"eb7fbabeb3b2f72a1edb90cbaa71180cae1c7cbdd5251971f7aafc8df12536f6"}
 {"name":"attack","totalBytes":5419,"inputBytes":4779,"outputBytes":0,"descriptionBytes":385,"definitionCount":15,"sha256":"7d8671aefc77e1584b021b6573a76fc7ad42cfa0fa0859a216eee5afce3d3513"}
 {"name":"begin_flurry","totalBytes":1288,"inputBytes":651,"outputBytes":0,"descriptionBytes":370,"definitionCount":0,"sha256":"7692ad6ffc7357ad4ed95f2da19117c5343510cdc651c1ebbbbd4be53ae45d3b"}
-{"name":"cancel_battle_action","totalBytes":1547,"inputBytes":480,"outputBytes":0,"descriptionBytes":784,"definitionCount":0,"sha256":"d2e78c705634484970727031d3b7d39c2039b0326d7de7027ffbde28bebc285d"}
+{"name":"cancel_battle_action","totalBytes":1634,"inputBytes":480,"outputBytes":0,"descriptionBytes":871,"definitionCount":0,"sha256":"4d7f9ca99982cfb9c153af9ecabcea13e0e47a971897bd7d4e503440005582e4"}
 {"name":"cast_find_familiar_ritual","totalBytes":4342,"inputBytes":3876,"outputBytes":0,"descriptionBytes":173,"definitionCount":4,"sha256":"9933760793207b814662ae24dc3b627b0ea0ad81f0743dad2c5d4d87f68fd106"}
 {"name":"cast_spell","totalBytes":2356,"inputBytes":1730,"outputBytes":0,"descriptionBytes":363,"definitionCount":2,"sha256":"a31844ca06429ba8404fd3cd52cbbd7159ad781ef1d120bab88d44224b577305"}
 {"name":"cast_spell_through_companion","totalBytes":1325,"inputBytes":651,"outputBytes":0,"descriptionBytes":375,"definitionCount":0,"sha256":"1ba3ba19715686b0ca37ad4623e93c9fb84bf2d220b99fa7f5dfb0d3a363fb71"}
