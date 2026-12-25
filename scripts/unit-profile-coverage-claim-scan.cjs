@@ -133,8 +133,13 @@ function extractSelectedUnitIdentityReplays(
         description: "legacy text-only scanner call",
       }
     : selectedIdentityReducerReachability(root, filePath);
+  const computedExpectations = extractComputedExpectationNames(
+    text,
+    legacyTextOnlyCall ? undefined : filePath,
+  );
   const rows = tableRows.map((row) => ({
     ...row,
+    computedExpectations,
     reducerReachability,
   }));
   if (witnessActions.size > 0) {
@@ -155,12 +160,35 @@ function extractSelectedUnitIdentityReplays(
           taskId,
           unitId,
           actionNames,
+          computedExpectations,
           reducerReachability,
         });
       }
     }
   }
   return uniqueSelectedUnitIdentityReplayRows(rows);
+}
+
+// A function that supplies both the expected value and the runtime value makes
+// the comparison always true. Literal builders named expected* may be shared.
+function extractComputedExpectationNames(text, filePath) {
+  const sources =
+    filePath === undefined
+      ? [text]
+      : replayQntTextSources(text, filePath).map((source) => source.text);
+  const expectationCall =
+    /\b(?:expected|projectionAfter):\s*([A-Za-z_]\w*)\s*\(/g;
+  return sources.flatMap((source) => {
+    const names = new Set(
+      [...source.matchAll(expectationCall)].map((match) => match[1]),
+    );
+    const remainingText = source.replace(expectationCall, "");
+    return [...names].filter(
+      (name) =>
+        !name.startsWith("expected") &&
+        new RegExp(String.raw`(?<!function )\b${name}\(`).test(remainingText),
+    );
+  });
 }
 
 function extractTableSelectedUnitIdentityReplays(text) {
@@ -597,6 +625,7 @@ function escapeRegExp(value) {
 }
 
 module.exports = {
+  extractComputedExpectationNames,
   extractDeclaredReplayActionNames,
   extractReplayQntActionSet,
   extractSelectedUnitIdentityReplays,

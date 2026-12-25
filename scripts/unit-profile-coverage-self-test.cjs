@@ -9,6 +9,7 @@ const {
   selectedIdentityReplayEvidenceTag,
 } = require("./unit-profile-coverage-config.cjs");
 const {
+  extractComputedExpectationNames,
   extractDeclaredReplayActionNames,
   extractReplayQntActionSet,
   extractSelectedUnitIdentityReplays,
@@ -58,6 +59,10 @@ const {
   validateMcpScenarioEvidence,
 } = require("./ultra-golden-gate.cjs");
 const {
+  defaultTestExcludeArgs,
+  selectedIdentityEvidenceLaneIssues,
+} = require("./selected-identity-evidence-lane.cjs");
+const {
   buildSpellProcedureMbtEvidenceGate,
 } = require("./spell-procedure-mbt-evidence-gate.cjs");
 const {
@@ -101,6 +106,117 @@ const mindSpikeFixture = Object.freeze({
   selectedIdentityOwnerPath:
     "packages/battle-runtime/src/mind-spike-selected-identity.mbt.test.ts",
 });
+
+function assertSelectedIdentityEvidenceLane() {
+  const ownerPath = "packages/fixture/src/fixture-selected-identity.test.ts";
+  const mbtOwnerPath =
+    "packages/fixture/src/fixture-selected-identity.mbt.test.ts";
+  const lane = (overrides) =>
+    selectedIdentityEvidenceLaneIssues({
+      defaultLaneFiles: new Set([ownerPath]),
+      readOwner: () => 'it("replays selected Unit identities", () => {});',
+      scannedClaims: {
+        selectedUnitIdentityReplays: [],
+        unitIdentityQntReplays: [],
+      },
+      unitEvidence: [
+        {
+          unitId: "fixture_unit",
+          evidence: { ownerPath, tag: selectedIdentityReplayEvidenceTag },
+        },
+      ],
+      ...overrides,
+    });
+  const mbtEvidence = [
+    {
+      unitId: "fixture_unit",
+      evidence: {
+        ownerPath: mbtOwnerPath,
+        tag: selectedIdentityReplayEvidenceTag,
+      },
+    },
+  ];
+  const cases = [
+    ["a default-lane owner", lane({}), undefined],
+    [
+      "an owner outside the default lane",
+      lane({ defaultLaneFiles: new Set() }),
+      "does not run it",
+    ],
+    [
+      "a skipped owner",
+      lane({ readOwner: () => 'describe.skip("fixture", () => {});' }),
+      "disables tests",
+    ],
+    [
+      "an owner whose expectation is computed",
+      lane({
+        scannedClaims: {
+          selectedUnitIdentityReplays: [
+            { ownerPath, computedExpectations: ["fixtureProjection"] },
+          ],
+          unitIdentityQntReplays: [],
+        },
+      }),
+      "fixtureProjection()",
+    ],
+    [
+      "an MBT owner without a QNT replay",
+      lane({ unitEvidence: mbtEvidence }),
+      "does not run it",
+    ],
+    [
+      "an unmigrated MBT owner with a QNT replay",
+      lane({
+        scannedClaims: {
+          selectedUnitIdentityReplays: [],
+          unitIdentityQntReplays: [{ ownerPath: mbtOwnerPath }],
+        },
+        unitEvidence: mbtEvidence,
+      }),
+      undefined,
+    ],
+  ];
+  for (const [label, issues, expectedText] of cases) {
+    const matches =
+      expectedText === undefined
+        ? issues.length === 0
+        : issues.length === 1 && issues[0].includes(expectedText);
+    if (!matches) {
+      fail(
+        `Self-test failed: selected identity evidence lane for ${label} returned ${JSON.stringify(issues)}`,
+      );
+    }
+  }
+
+  const driver = "function runtimeRow() {}\nconst actual = runtimeRow();\n";
+  const computedNames = [
+    ["expected: runtimeRow(),", ["runtimeRow"]],
+    ["projectionAfter: runtimeRow(),", ["runtimeRow"]],
+    ["expected: { hitPoints: 5 },", []],
+    ["expected: onlyAnExpectation(),", []],
+  ];
+  for (const [row, expectedNames] of computedNames) {
+    const names = extractComputedExpectationNames(`${row}\n${driver}`);
+    if (JSON.stringify(names) !== JSON.stringify(expectedNames)) {
+      fail(
+        `Self-test failed: computed expectations of ${row} were ${JSON.stringify(names)}`,
+      );
+    }
+  }
+
+  const excludeArgs = defaultTestExcludeArgs(
+    'vitest run --exclude "**/*.mbt.test.ts"',
+  );
+  if (excludeArgs?.join(" ") !== "--exclude **/*.mbt.test.ts") {
+    fail(
+      `Self-test failed: default test exclude was read as ${JSON.stringify(excludeArgs)}`,
+    );
+  }
+  if (defaultTestExcludeArgs("vitest run src/one.test.ts") !== undefined) {
+    fail("Self-test failed: a filtered default test script was accepted.");
+  }
+}
 
 function writeFixtureJson(root, relativePath, value) {
   const absolutePath = path.join(root, relativePath);
@@ -1963,6 +2079,7 @@ function runSelfTest(root) {
   if (choiceClosureIssues.length > 0) {
     fail(`Choice closure self-test failed: ${choiceClosureIssues.join("; ")}`);
   }
+  assertSelectedIdentityEvidenceLane();
   assertMiningSourceCompleteness(root);
   assertMiningAuditClassAccess(root);
   const levelTwoBands = characterLevelBands(2);

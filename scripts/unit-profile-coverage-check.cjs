@@ -74,12 +74,17 @@ const {
   renderFeatureProcedureMbtEvidenceGate,
 } = require("./feature-procedure-mbt-evidence-gate.cjs");
 const { scanClaimFiles } = require("./unit-profile-coverage-claim-scan.cjs");
+const {
+  listDefaultLaneOwnerFiles,
+  selectedIdentityEvidenceLaneIssues,
+} = require("./selected-identity-evidence-lane.cjs");
 const { runSelfTest } = require("./unit-profile-coverage-self-test.cjs");
 const {
   validateCoverageInputs,
 } = require("./unit-profile-coverage-validation.cjs");
 const { buildKernelCoverage } = require("./rules-kernel-coverage-check.cjs");
 
+const fs = require("node:fs");
 const path = require("node:path");
 const {
   createGeneratedMarkdownSnapshots,
@@ -298,6 +303,17 @@ function main() {
     },
     { selectedIdentityHardGate },
   );
+  if (issues.length === 0) {
+    issues.push(
+      ...selectedIdentityEvidenceLaneIssues({
+        defaultLaneFiles: listDefaultLaneOwnerFiles(root, unitEvidence),
+        readOwner: (ownerPath) =>
+          fs.readFileSync(path.join(root, ownerPath), "utf8"),
+        scannedClaims,
+        unitEvidence,
+      }),
+    );
+  }
   const rulesKernelCoverage = buildKernelCoverage({ root });
   issues.push(
     ...rulesKernelCoverage.issues.map((issue) => `rules-kernel: ${issue}`),
