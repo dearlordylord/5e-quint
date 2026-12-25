@@ -30,6 +30,17 @@ export function isLinkedDefenseResistanceDamageShareEffect(
   return effect.kind === "linkedDefenseResistanceDamageShare";
 }
 
+/** Either creature of the bond reports that they went too far apart. */
+export function isInTheLinkedDefenseBond(
+  effect: { readonly sourceCombatantId: CombatantId },
+  subject: { readonly actorId: CombatantId; readonly targetId: CombatantId },
+): boolean {
+  return (
+    subject.actorId === effect.sourceCombatantId ||
+    subject.actorId === subject.targetId
+  );
+}
+
 export function combatantHasLinkedDefenseResistanceDamageShareResistance(
   combatant: BattleCreatureState,
 ): boolean {

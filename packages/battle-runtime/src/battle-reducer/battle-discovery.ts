@@ -241,6 +241,7 @@ import type { BattleObserverSenses } from "./observer-sight.ts";
 import { persistentAreaReportActs } from "./persistent-area-reports.ts";
 import { monkFocusActs } from "./monk-focus-discovery.ts";
 import {
+  isInTheLinkedDefenseBond,
   isLinkedDefenseResistanceDamageShareEffect,
   linkedDefenseResistanceDamageShareSeparationFactsHole,
 } from "./linked-defense-damage-share.ts";
@@ -2265,7 +2266,8 @@ function linkedDefenseResistanceDamageShareSeparationActs(
   return [...state.combatants].flatMap(([targetId, combatant]) =>
     combatant.activeEffects.flatMap(
       (effect): readonly BattleActDiscoveryCandidate[] =>
-        isLinkedDefenseResistanceDamageShareEffect(effect)
+        isLinkedDefenseResistanceDamageShareEffect(effect) &&
+        isInTheLinkedDefenseBond(effect, { actorId, targetId })
           ? [
               linkedDefenseResistanceDamageShareSeparationAct(
                 actorId,

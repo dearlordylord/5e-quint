@@ -59,6 +59,16 @@ const KNOWN_GAPS: readonly {
     why: "The target of Haste or Resistance is refused without it (#1357).",
   },
   {
+    fact: "linkedEffectPairedWornComponents",
+    question: "Spell target",
+    why: "Warding Bond is refused without the rings both creatures wear (#1359).",
+  },
+  {
+    fact: "linkedEffectCreaturesDistance",
+    question: "Spell target",
+    why: "Warding Bond is refused without the distance between the two creatures (#1359).",
+  },
+  {
     fact: "spellCasterWithinReactionRange",
     question: "Spell-cast Reaction facts",
     why: "Counterspell isn't offered without it, and the question names only the spell that is cast.",
@@ -117,6 +127,7 @@ const RequestsSchema = Schema.Struct({
     Schema.Struct({ requiresObjectWithinRange: Schema.Boolean }),
   ),
   targetSightRequest: Present,
+  linkedEffectSeparation: Present,
   compelledRoute: Schema.optionalKey(Schema.Struct({ fact: Schema.String })),
   frightenedSourceIds: Present,
   opportunityAttackReactors: Present,
@@ -185,6 +196,8 @@ function namedBy(hole: Json): ReadonlySet<string> {
       ...factsOfAttack(requests),
       ...factsOfSpell(requests),
       requests.targetSightRequest !== undefined && "sightFacts",
+      requests.linkedEffectSeparation !== undefined &&
+        "linkedEffectCreaturesDistance",
       ...(hole.kind === "movement"
         ? [
             ...EVERY_WALK,

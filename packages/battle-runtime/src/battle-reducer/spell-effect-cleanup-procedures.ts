@@ -17,6 +17,7 @@ import {
   battleStateAfterLinkedDefenseResistanceDamageShareSeparation,
   linkedDefenseResistanceDamageShareSeparationFactsAreSatisfied,
   linkedDefenseResistanceDamageShareSeparationFactsHole,
+  isInTheLinkedDefenseBond,
 } from "./linked-defense-damage-share.ts";
 import { areaWindStrengthHole } from "./area-wind-strength.ts";
 
@@ -187,7 +188,7 @@ export function resolveLinkedDefenseResistanceDamageShareSeparationCommand(
   );
   if (
     effect === undefined ||
-    effect.sourceCombatantId !== input.subject.actorId
+    !isInTheLinkedDefenseBond(effect, input.subject)
   ) {
     return invalidResult(
       input.state,
