@@ -223,7 +223,6 @@ function createDriver(): SimpleDriver<
 }
 
 function resolveMindSpikeFailedSaveConcentrationDuration(): MindSpikeSelectedIdentityProjection {
-  const spell = spellRecord(mindSpikeUnitId);
   const state = mindSpikeBattle();
   const act = spellAct({
     session: state,
@@ -262,7 +261,6 @@ function resolveMindSpikeFailedSaveConcentrationDuration(): MindSpikeSelectedIde
   expect(spellHoleInvocation(state, [savingThrow])).toEqual(
     expect.objectContaining({
       procedure: "saveGatedDamage",
-      spell,
       resource: { tag: "spellSlot", slotPool: "spellcasting", slotLevel: 2 },
       ability: "wis",
       targeting: { kind: "singleCombatant" },

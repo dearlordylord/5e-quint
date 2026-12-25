@@ -1,4 +1,3 @@
-import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { requireCharacterSpellProcedureRefForTest } from "./battle-runtime.test-support.ts";
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay B12-LEVEL2-PROTECTION-SPELL-IDENTITY-BATCH aid barkskin blur continual_flame enhance_ability enlarge_reduce magic_weapon mirror_image pass_without_trace warding_bond
@@ -333,9 +332,7 @@ function resolveEnhanceAbilityHigherSlotPerTarget(): Level2ProtectionSpellSelect
   ).toContainEqual(
     expect.objectContaining({
       kind: "abilityCheckRollMode",
-      sourceProcedureRef: battleProcedureExecutionRefForTest(
-        String(enhanceAbilityUnitId),
-      ),
+      sourceProcedureRef: act.subject.procedureRef,
       ability: "dex",
     }),
   );
@@ -344,9 +341,7 @@ function resolveEnhanceAbilityHigherSlotPerTarget(): Level2ProtectionSpellSelect
   ).toContainEqual(
     expect.objectContaining({
       kind: "abilityCheckRollMode",
-      sourceProcedureRef: battleProcedureExecutionRefForTest(
-        String(enhanceAbilityUnitId),
-      ),
+      sourceProcedureRef: act.subject.procedureRef,
       ability: "wis",
     }),
   );

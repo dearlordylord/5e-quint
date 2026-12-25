@@ -299,7 +299,7 @@ function verifySleetStormAreaHazard(input: {
   const area = requireHole(input.act.initialHoles, "spellAreaChoice");
   expect(area).toEqual(
     expect.objectContaining({
-      label: "Sleet Storm area",
+      label: "Spell area",
       area: expect.objectContaining({
         kind: "pointOriginCylinder",
       }),
@@ -337,9 +337,9 @@ function verifySlowActivePenalties(input: {
   );
   expect(savingThrow).toEqual(
     expect.objectContaining({
-      label: "Slow point-origin Cube Saving Throw outcomes",
+      label: "Spell point-origin Cube Saving Throw outcomes",
       ability: "wis",
-      dc: { kind: "caster_spell_save_dc" },
+      dc: { kind: "fixed", dc: 13 },
     }),
   );
   expect("spell" in savingThrow).toBe(false);

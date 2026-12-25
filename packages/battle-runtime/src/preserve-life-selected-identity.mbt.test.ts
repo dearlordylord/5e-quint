@@ -1,13 +1,11 @@
 import { unitId as parseSharedUnitId } from "@dnd/shared/game-facts";
-import {
-  battleProcedureExecutionRefForTest,
-  characterBattleFeatureInitForTest,
-} from "./battle-runtime.test-support.ts";
+import { expect } from "vitest";
+import { characterBattleFeatureInitForTest } from "./battle-runtime.test-support.ts";
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
 // UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.magic-action-healing-pool
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3PUTB-04 cleric_preserve_life
 // UNIT-IDENTITY-REPLAY: L3PUTB-04 cleric_preserve_life doDistributeHealing doSelfHealing doRejectNonBloodied doRejectOverPool doRejectOverCap doRejectMissingRange doRejectMissingResource doRejectMissingMagicAction
-import { Hp, movementFeet } from "@dnd/shared/types";
+import { Hp } from "@dnd/shared/types";
 import { Result } from "effect";
 
 import {
@@ -203,10 +201,15 @@ defineSelectedIdentityReplayAndQntReplay({
             const state = preserveLifeBattle({
               channelDivinityUsesRemaining: 0,
             });
+            expect(discoverBattleActCandidates(state)).not.toContainEqual(
+              expect.objectContaining({
+                subject: preserveLifeAct(preserveLifeBattle()).subject,
+              }),
+            );
             recordInvalidResult(
               resolveBattleSubject({
                 state,
-                subject: preserveLifeAct(state).subject,
+                subject: preserveLifeAct(preserveLifeBattle()).subject,
                 fills: [],
               }),
             );
@@ -229,10 +232,13 @@ defineSelectedIdentityReplayAndQntReplay({
                 actionResources: [],
               },
             };
+            expect(discoverBattleActCandidates(state)).not.toContainEqual(
+              expect.objectContaining({ subject: act.subject }),
+            );
             recordInvalidResult(
               resolveBattleSubject({
                 state,
-                subject: preserveLifeAct(state).subject,
+                subject: act.subject,
                 fills: [
                   preserveLifeDistributionFill(hole, [
                     { targetId: spellTargetId, hitPoints: 8 },
@@ -378,13 +384,8 @@ function preserveLifeDistributionFill(
     spatialFacts: allocations
       .filter((allocation) => allocation.targetId !== spellCasterId)
       .map((allocation) => ({
-        kind: "magicActionHealingPoolTargetWithinRange" as const,
-        actorId: spellCasterId,
+        ...hole.targetSpatialFactRequest,
         targetId: allocation.targetId,
-        sourceProcedureRef: battleProcedureExecutionRefForTest(
-          String(clericPreserveLifeUnitId),
-        ),
-        rangeFeet: movementFeet(30),
       })),
   };
 }
