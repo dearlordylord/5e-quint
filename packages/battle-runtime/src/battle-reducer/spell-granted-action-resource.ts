@@ -92,16 +92,16 @@ function turnResourcesWithGrantedActions(
 }
 
 /**
- * The battle once these effects on the current actor have ended: an action one
- * of them added to this turn, if not taken yet, goes with it, unless another
- * casting of the same spell still adds one.
+ * The battle once effects on the current actor have ended since `before`: an
+ * action one of them added to this turn, if not taken yet, goes with it, unless
+ * another casting of the same spell still adds one.
  */
-export function battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffects(
+export function battleStateWithoutSpellGrantedActionsEndedSince(
+  before: BattleState,
   state: BattleState,
-  endedEffects: readonly BattleActiveEffect[],
 ): BattleState {
   const { currentTurnResources: resources } = state;
-  const endedGrants = endedEffects
+  const endedGrants = currentActorEffectsEndedSince(before, state)
     .filter(isSpellGrantedActionResource)
     .filter((grant) =>
       resources.actionResources.some((resource) =>
@@ -133,6 +133,20 @@ export function battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffe
       stillGranted,
     ),
   };
+}
+
+function currentActorEffectsEndedSince(
+  before: BattleState,
+  after: BattleState,
+): readonly BattleActiveEffect[] {
+  const effectsOfActor = ({ combatants }: BattleState) =>
+    combatants.get(currentActorId(after))?.activeEffects ?? [];
+  const lasting = new Set(
+    effectsOfActor(after).map(({ effectRef }) => effectRef),
+  );
+  return effectsOfActor(before).filter(
+    ({ effectRef }) => !lasting.has(effectRef),
+  );
 }
 
 function isSpellGrantedActionResource(
