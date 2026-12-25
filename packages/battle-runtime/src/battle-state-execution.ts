@@ -6842,7 +6842,18 @@ export type BattleCunningStrikeEndTurnCoverFactsHole = {
   readonly actorId: CombatantId;
   readonly coverDegrees: readonly CunningStrikeEndTurnCoverDegree[];
 };
+/**
+ * What the table has to report before this creature may react to the casting
+ * (Counterspell): a spellCasterWithinReactionRange fact, if the caster is
+ * within `rangeFeet` of the reactor and, with `requiresVisibleCaster`, the
+ * reactor sees it. Without the fact the Reaction isn't offered.
+ */
+export type BattleSpellCastReactionRequest = Omit<
+  BattleSpellCastReactionFact,
+  "reactorCanSeeCaster"
+> & { readonly requiresVisibleCaster: boolean };
 export type BattleSpellCastReactionFactsHole = {
+  readonly spellCastReactionRequests: ReadonlyNonEmptyArray<BattleSpellCastReactionRequest>;
   readonly holeInstanceKey: HoleInstanceKey;
   readonly holeId: BattleHoleId;
   readonly kind: "targetSpatialFacts";

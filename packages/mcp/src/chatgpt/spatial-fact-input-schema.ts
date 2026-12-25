@@ -66,6 +66,12 @@ export function requestedSpatialFacts(
   hole: BattleHole,
   definitions: McpOutputSchema,
 ): McpOutputSchema | undefined {
+  if ("spellCastReactionRequests" in hole)
+    return castReactionFacts(
+      resolveLocalSchemaReference(schema, definitions),
+      hole.spellCastReactionRequests,
+      definitions,
+    );
   const { request, count } = spatialFactRequest(hole);
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);
@@ -91,6 +97,27 @@ export function requestedSpatialFacts(
     ...(beside.length === 0
       ? { items: required }
       : { contains: required, items: { anyOf: [required, ...beside] } }),
+  };
+}
+
+/** Who is near enough to react to a casting, which can be nobody. */
+function castReactionFacts(
+  array: McpOutputSchema,
+  requests: Extract<
+    BattleHole,
+    { readonly spellCastReactionRequests: unknown }
+  >["spellCastReactionRequests"],
+  definitions: McpOutputSchema,
+): McpOutputSchema {
+  const facts = alternatives(record(array.items), definitions);
+  return {
+    ...array,
+    maxItems: requests.length,
+    items: {
+      anyOf: requests.map(({ requiresVisibleCaster: _asked, ...request }) =>
+        requestedFactSchema(facts, request, definitions),
+      ),
+    },
   };
 }
 

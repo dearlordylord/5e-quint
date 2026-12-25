@@ -1,14 +1,24 @@
-import {
-  type BattleState,
-  type BattleExecutableSpellInvocation,
+import type {
+  BattleExecutableSpellInvocation,
+  BattleSpellCastReactionFactsHole,
+  BattleSpellCastReactionRequest,
+  BattleState,
+  BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
 import type { CharacterBattleMetamagicOptionFact } from "../character-battle-resource-execution.ts";
 import type { CombatantId } from "../identity.ts";
+import {
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+  ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
+  SPELL_CAST_REACTION_FACTS_HOLE_ID,
+  SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
+} from "./battle-runtime-protocol.ts";
 import { combatantCanTakeReactions } from "./creature-state-execution.ts";
 import {
   combatantHasSpellSlotUseThisTurn,
   spellHasAvailableSpend,
 } from "./spell-turn-resources.ts";
+import { spellInvocationCastLevel } from "./spells-effective-level.ts";
 import { supportedSpellActs } from "./supported-spell-acts.ts";
 import { spellComponents } from "./spell-cast-interrupt-frame.ts";
 
@@ -57,27 +67,103 @@ export function spellCastInterruptionReactionCapableReactors(
   );
 }
 
-export function spellCastCanTriggerSpellCastInterruption(input: {
+type SpellCastReactionQuestion = {
   readonly casterId: CombatantId;
   readonly invocation: BattleExecutableSpellInvocation;
   readonly metamagicApplications?: readonly CharacterBattleMetamagicOptionFact[];
   readonly reactors: readonly SpellCastInterruptionCapableReactor[];
-}): boolean {
-  const triggeringComponents = spellComponents(
-    input.invocation,
-    input.metamagicApplications,
+};
+
+/**
+ * The question before the Reactions to a casting (Counterspell): one request
+ * for each creature that could take one, and null when nobody could.
+ */
+export function spellCastReactionFactsHole({
+  casterId,
+  invocation,
+  metamagicApplications,
+  reactors,
+}: SpellCastReactionQuestion): BattleSpellCastReactionFactsHole | null {
+  const components = spellComponents(invocation, metamagicApplications);
+  const [first, ...others] = reactors.flatMap(({ combatantId, invocations }) =>
+    combatantId === casterId
+      ? []
+      : invocations
+          .filter(({ triggerComponents }) =>
+            components.some((component) =>
+              triggerComponents.includes(component),
+            ),
+          )
+          .map((reaction) =>
+            spellCastReactionRequest(reaction, combatantId, casterId),
+          ),
   );
-  return (
-    triggeringComponents.length > 0 &&
-    input.reactors.some(
-      (reactor) =>
-        reactor.combatantId !== input.casterId &&
-        reactor.invocations.some((spellCastInterruptionReaction) => {
-          return triggeringComponents.some((component) =>
-            spellCastInterruptionReaction.triggerComponents.includes(component),
-          );
-        }),
-    )
+  return first === undefined
+    ? null
+    : {
+        kind: "targetSpatialFacts",
+        holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
+        holeInstanceKey: SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
+        label: "Spell-cast Reaction facts",
+        spellBeingCast: {
+          casterId,
+          sourceProcedureRef: invocation.sourceProcedureRef,
+          castLevel: spellInvocationCastLevel(invocation),
+          components,
+        },
+        spellCastReactionRequests: [first, ...others],
+        requiresTableSpatialFact: true,
+      };
+}
+
+/**
+ * The table's facts for the Reaction window on a spell cast as an attack hits,
+ * asked under their own hole so that the facts for the casting that made the
+ * attack (True Strike's) never stand in for them.
+ */
+export function attackHitSpellCastReactionFactsHole(
+  question: SpellCastReactionQuestion,
+): BattleSpellCastReactionFactsHole | null {
+  const hole = spellCastReactionFactsHole(question);
+  return hole === null
+    ? null
+    : {
+        ...hole,
+        holeId: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_ID,
+        holeInstanceKey: ATTACK_HIT_SPELL_CAST_REACTION_FACTS_HOLE_INSTANCE,
+      };
+}
+
+/** What this creature needs the table to report before it may react to the casting. */
+function spellCastReactionRequest(
+  reaction: SpellCastInterruptionInvocation,
+  reactorId: CombatantId,
+  casterId: CombatantId,
+): BattleSpellCastReactionRequest {
+  return {
+    kind: "spellCasterWithinReactionRange",
+    reactorId,
+    casterId,
+    sourceProcedureRef: reaction.sourceProcedureRef,
+    rangeFeet: reaction.rangeFeet,
+    requiresVisibleCaster: reaction.triggerRequiresVisibleCaster,
+  };
+}
+
+/** Whether the table reported what {@link spellCastReactionRequest} asks for. */
+export function spellCastReactionIsReported(
+  facts: readonly BattleTargetSpatialFact[],
+  ...reaction: Parameters<typeof spellCastReactionRequest>
+): boolean {
+  const request = spellCastReactionRequest(...reaction);
+  return facts.some(
+    (fact) =>
+      fact.kind === request.kind &&
+      fact.reactorId === request.reactorId &&
+      fact.casterId === request.casterId &&
+      fact.sourceProcedureRef === request.sourceProcedureRef &&
+      fact.rangeFeet === request.rangeFeet &&
+      (fact.reactorCanSeeCaster || !request.requiresVisibleCaster),
   );
 }
 

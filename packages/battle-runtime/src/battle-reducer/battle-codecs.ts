@@ -3771,6 +3771,16 @@ const BattleHolePayloadMembers = [
       castLevel: Schema.Finite,
       components: Schema.Array(Schema.Literals(["V", "S", "M"])),
     }),
+    spellCastReactionRequests: Schema.NonEmptyArray(
+      Schema.Struct({
+        kind: Schema.Literal("spellCasterWithinReactionRange"),
+        reactorId: CombatantId,
+        casterId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        rangeFeet: MovementFeet,
+        requiresVisibleCaster: Schema.Boolean,
+      }),
+    ),
     requiresTableSpatialFact: Schema.Literal(true),
   }),
   pairedBattleHoleMember({
@@ -10071,6 +10081,10 @@ function serializedBattleHoleExecutionReferences(
             source(
               hole.spellBeingCast.sourceProcedureRef,
               hole.spellBeingCast.casterId,
+            ),
+            ...hole.spellCastReactionRequests.map(
+              ({ sourceProcedureRef, reactorId }) =>
+                source(sourceProcedureRef, reactorId),
             ),
           ]),
           Match.exhaustive,

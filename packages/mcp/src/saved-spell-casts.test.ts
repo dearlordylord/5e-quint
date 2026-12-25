@@ -1,19 +1,17 @@
 // A cast can wait at a Reaction window with what its Metamagic changed: the
 // damage type, range, duration or components. The game saved there opens again.
-import { combatantId } from "@dnd/battle-runtime";
 import { describe, expect, it } from "vitest";
-import { spellSlotInvocationRef } from "../../battle-runtime/src/battle-subjects.ts";
-import { requireCharacterSpellProcedureRefForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import { lightsUp } from "./heated-object-answers.test-support.ts";
-import { says } from "./cancelled-battle-action.test-support.ts";
+import {
+  says,
+  seesTheCasting,
+} from "./cancelled-battle-action.test-support.ts";
 import {
   castsAt,
   hits,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
 import {
-  type Answer,
-  type Battle,
   CASTER,
   OGRE,
   SURFACES,
@@ -21,10 +19,7 @@ import {
   hitPointsOf,
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
-import {
-  WIZARD,
-  wizardAndSorcerer,
-} from "./wizard-and-sorcerer-battle.test-support.ts";
+import { wizardAndSorcerer } from "./wizard-and-sorcerer-battle.test-support.ts";
 
 const CHANGED_CASTS = [
   {
@@ -86,33 +81,6 @@ describe.each(SURFACES)(
 // Only the regular surface offers Counterspell against a cast that isn't a
 // Reaction.
 describe("a saved cast that waits for Counterspell", () => {
-  /** The Wizard sees the Sorcerer cast, near enough for Counterspell. */
-  const wizardSees =
-    ({ session }: Battle): Answer =>
-    (hole) =>
-      hole.kind === "targetSpatialFacts"
-        ? {
-            spatialFacts: [
-              {
-                kind: "spellCasterWithinReactionRange",
-                reactorId: WIZARD,
-                casterId: CASTER,
-                sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-                  session,
-                  combatantId(WIZARD),
-                  spellSlotInvocationRef(
-                    "counterspell",
-                    3,
-                    "spellCastInterruptionReaction",
-                  ),
-                ),
-                rangeFeet: 60,
-                reactorCanSeeCaster: true,
-              },
-            ],
-          }
-        : undefined;
-
   const saves = (succeeded: boolean) =>
     says("savingThrowOutcome", {
       outcomes: [
@@ -133,7 +101,7 @@ describe("a saved cast that waits for Counterspell", () => {
     const battle = wizardAndSorcerer(metamagic, 7);
     await Table.playSaved("regular", battle, async (table) => {
       await expect(
-        table.act(({ label }) => label === act, [wizardSees(battle)]),
+        table.act(({ label }) => label === act, [seesTheCasting]),
       ).rejects.toThrow("Nobody answers");
       const seen = await table.played("read_battle_state", {});
       const offered = await table.settle(seen, [aims]);

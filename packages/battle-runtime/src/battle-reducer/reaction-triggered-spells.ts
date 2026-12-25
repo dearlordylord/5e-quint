@@ -34,9 +34,9 @@ import {
 import { saveGatedDamageRollHole } from "./save-gated-damage-roll-options.ts";
 import {
   spellCastInterruptionReactionCapableReactors,
-  spellCastCanTriggerSpellCastInterruption,
+  spellCastReactionFactsHole,
+  spellCastReactionIsReported,
 } from "./spell-cast-interruption-reaction-discovery.ts";
-import { spellCastReactionFactsHole } from "./spell-cast-interrupt-frame.ts";
 import { combatantInsideActiveMagicSuppressionEmanation } from "./magic-suppression-action-interdiction.ts";
 import { isTriggeredReactionSpellInvocation } from "./spell-interrupt-procedure-kinds.ts";
 import type {
@@ -112,19 +112,13 @@ export function triggeredReactionSpellChoices(
           ) {
             return [];
           }
+          const spellCastReactionHole = spellCastReactionFactsHole({
+            casterId: reactorId,
+            invocation: executableInvocation,
+            reactors: spellCastInterruptionReactionReactors,
+          });
           const spellCastReactionFactsHoles =
-            spellCastCanTriggerSpellCastInterruption({
-              casterId: reactorId,
-              invocation: executableInvocation,
-              reactors: spellCastInterruptionReactionReactors,
-            })
-              ? [
-                  spellCastReactionFactsHole({
-                    casterId: reactorId,
-                    invocation,
-                  }),
-                ]
-              : [];
+            spellCastReactionHole === null ? [] : [spellCastReactionHole];
           const initialHoles =
             executableInvocation.procedure === "saveGatedDamage"
               ? [
@@ -266,14 +260,11 @@ export function spellCastInterruptionReactionReactionSpellMatchesTrigger(
     frame.components.some((component) =>
       invocation.triggerComponents.includes(component),
     ) &&
-    frame.reactionSpellTargetFacts.some(
-      (fact) =>
-        fact.kind === "spellCasterWithinReactionRange" &&
-        fact.reactorId === reactorId &&
-        fact.casterId === frame.casterId &&
-        fact.sourceProcedureRef === invocation.sourceProcedureRef &&
-        fact.rangeFeet === invocation.rangeFeet &&
-        (fact.reactorCanSeeCaster || !invocation.triggerRequiresVisibleCaster),
+    spellCastReactionIsReported(
+      frame.reactionSpellTargetFacts,
+      invocation,
+      reactorId,
+      frame.casterId,
     )
   );
 }

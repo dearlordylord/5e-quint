@@ -36,11 +36,6 @@ const KNOWN_GAPS: readonly {
     why: "The target of Deflect Attacks is refused without it (#1319).",
   },
   {
-    fact: "spellCasterWithinReactionRange",
-    question: "Spell-cast Reaction facts",
-    why: "Counterspell isn't offered without it, and the question names only the spell that is cast.",
-  },
-  {
     fact: "weaponMasteryPushDisposition",
     question: "Attack target",
     why: "The hit is refused without it once the attacker uses Push, and no question asks where the target ends.",

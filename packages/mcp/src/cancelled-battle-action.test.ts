@@ -633,10 +633,9 @@ describe("cancelling an act that Counterspell can answer", () => {
   const playSeen = async (
     game: (table: Table, seen: Open, before: unknown) => Promise<void>,
   ) => {
-    const battle = twoSorcerers();
-    await Table.play("regular", battle, async (table) => {
+    await Table.play("regular", twoSorcerers(), async (table) => {
       const before = await stateOf(table);
-      const seen = await leavesOpen(table, orb, [seesTheCasting(battle)]);
+      const seen = await leavesOpen(table, orb, [seesTheCasting]);
       await game(table, seen, before);
       await table.goesOn();
     });

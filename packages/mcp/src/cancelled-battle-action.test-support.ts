@@ -2,8 +2,7 @@
 // table answers to their questions.
 import { combatantId } from "@dnd/battle-runtime";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
-import { spellSlotInvocationRef } from "../../battle-runtime/src/battle-subjects.ts";
-import { requireCharacterSpellProcedureRefForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
+import { Schema } from "effect";
 import {
   characterSheet,
   monsterBattleInput,
@@ -18,6 +17,8 @@ import {
   CLASS_CANTRIP_CHOICE_KEY,
   CLASS_PREPARED_SPELL_CHOICE_KEY,
 } from "../../character-creation-runtime/src/phase1-manifest.ts";
+import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import { paladinLevelPathScenario } from "../../character-creation-runtime/src/paladin-level-path-scenario.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
   completeSupportedProgressionDraft,
@@ -25,6 +26,7 @@ import {
   testProgression,
   testUnitChoiceSourceKey,
 } from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
+import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
 import {
   type Answer,
@@ -187,6 +189,39 @@ export const twoSorcerers = (): Battle =>
     monsters: [],
   });
 
+/** An Ogre on its turn, before two Sorcerers with Shield and Counterspell. */
+export const ogreAndTwoSorcerers = (): Battle =>
+  battleOf({
+    battleIdText: "battle:countered-shield",
+    characters: [
+      casterSheet("class_sorcerer", CASTER, 20),
+      casterSheet("class_sorcerer", SECOND_CASTER, 10),
+    ],
+    monsters: [ogre(OGRE, 30)],
+  });
+
+export const PALADIN = "paladin";
+/** A Paladin 9 on its turn, a Sorcerer with Counterspell, and an Ogre. */
+export const paladinSorcererAndOgre = (): Battle =>
+  battleOf({
+    battleIdText: "battle:countered-smite",
+    characters: [
+      characterSheet({
+        characterIdText: "character:paladin",
+        combatantId: combatantId(PALADIN),
+        build: createClassLevelPathBuild(
+          paladinLevelPathScenario,
+          unitLibrary,
+          9,
+        ),
+        initiative: 25,
+        unitLibrary,
+      }),
+      casterSheet("class_sorcerer", SECOND_CASTER, 10),
+    ],
+    monsters: [ogre(OGRE, 5)],
+  });
+
 /** A Cleric of level 5, and then a Sorcerer with Counterspell. */
 export const clericAndSorcerer = (): Battle =>
   battleOf({
@@ -230,32 +265,27 @@ export const casterWarlockAndRat = (className: CasterClass): Battle =>
     ],
   });
 
-/** The second caster sees the first one cast, near enough for Counterspell. */
-export const seesTheCasting =
-  ({ session }: Battle): Answer =>
-  (hole) =>
-    hole.kind === "targetSpatialFacts"
-      ? {
-          spatialFacts: [
-            {
-              kind: "spellCasterWithinReactionRange",
-              reactorId: SECOND_CASTER,
-              casterId: CASTER,
-              sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-                session,
-                combatantId(SECOND_CASTER),
-                spellSlotInvocationRef(
-                  "counterspell",
-                  3,
-                  "spellCastInterruptionReaction",
-                ),
-              ),
-              rangeFeet: 60,
-              reactorCanSeeCaster: true,
-            },
-          ],
-        }
-      : undefined;
+const CastReactionsSchema = Schema.Struct({
+  spellCastReactionRequests: Schema.NonEmptyArray(
+    Schema.StructWithRest(
+      Schema.Struct({ requiresVisibleCaster: Schema.Boolean }),
+      [JsonSchema],
+    ),
+  ),
+});
+
+/** Whoever could react to the casting is near enough and sees it. */
+export const seesTheCasting: Answer = (hole) =>
+  Schema.is(CastReactionsSchema)(hole)
+    ? {
+        spatialFacts: hole.spellCastReactionRequests.map(
+          ({ requiresVisibleCaster: _asked, ...fact }) => ({
+            ...fact,
+            reactorCanSeeCaster: true,
+          }),
+        ),
+      }
+    : undefined;
 
 /** Answers a question of this kind with the value and its facts. */
 export const says =

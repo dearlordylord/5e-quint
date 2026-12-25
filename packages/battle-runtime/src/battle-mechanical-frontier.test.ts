@@ -631,6 +631,16 @@ const projectionHoles = [
       castLevel: 1,
       components: [],
     },
+    spellCastReactionRequests: [
+      {
+        kind: "spellCasterWithinReactionRange",
+        reactorId: "projection-reactor",
+        casterId: "projection-caster",
+        sourceProcedureRef: projectionProcedureRef,
+        rangeFeet: 60,
+        requiresVisibleCaster: true,
+      },
+    ],
     requiresTableSpatialFact: true,
   }),
   projectionHole("teleportDestination", {
