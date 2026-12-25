@@ -42,6 +42,7 @@ const PRE_BUILD_CHECKS = Object.freeze([
   check("battle-runtime-test-support-boundary", [
     "check:battle-runtime-test-support-boundary",
   ]),
+  check("test-table-facts", ["check:test-table-facts"]),
   check("eslint-rules-self-test", ["check:eslint-rules:self-test"]),
   check("authored-id-dispatch", ["check:authored-id-dispatch"]),
   check("resource-lock", ["check:resource-lock"]),
