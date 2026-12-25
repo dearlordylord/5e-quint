@@ -5,8 +5,11 @@ import {
 import { Match } from "effect";
 import {
   ALLY_BESIDE_TARGET_INSTRUCTION,
+  ATTACK_COVER_INSTRUCTION,
   ATTACK_SIGHT_INSTRUCTION,
   CARRIED_CREATURE_INSTRUCTION,
+  CASTER_AMONG_TARGETS_INSTRUCTION,
+  CASTER_SIGHT_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
@@ -26,6 +29,7 @@ import {
   PROJECTILE_DEFLECTION_INSTRUCTION,
   SPELL_ATTACK_FACTS_INSTRUCTION,
   SPELL_CAST_REACTION_INSTRUCTION,
+  SPELL_COVER_INSTRUCTION,
   SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
@@ -59,6 +63,33 @@ const FACT_INSTRUCTIONS: readonly {
       "damageTakenReactionRequests" in hole &&
       hole.damageTakenReactionRequests !== undefined,
     instruction: DAMAGE_TAKEN_REACTION_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      "attack" in hole &&
+      hole.attack !== undefined &&
+      "factRequests" in hole.attack &&
+      hole.attack.factRequests?.some(
+        (request) => "field" in request && request.field === "cover",
+      ) === true,
+    instruction: ATTACK_COVER_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      "spellTargetSpatialFactRequest" in hole &&
+      hole.spellTargetSpatialFactRequest?.asksForCover === true,
+    instruction: SPELL_COVER_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "spellTargetList" &&
+      hole.requiresCasterAmongTargets === true,
+    instruction: CASTER_AMONG_TARGETS_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "spellAreaChoice" && hole.requiresCasterSight === true,
+    instruction: CASTER_SIGHT_INSTRUCTION,
   },
   {
     applies: asksWhoSeesWhom,

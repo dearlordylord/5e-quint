@@ -3402,6 +3402,47 @@ export function attackTargetFill(
   ]);
 }
 
+type ObjectTargetFillForTest = Extract<
+  BattleFill,
+  { readonly kind: "objectTargetChoice" }
+>;
+type AttackObjectTargetFactForTest = Extract<
+  NonNullable<ObjectTargetFillForTest["spatialFacts"]>[number],
+  { readonly kind: "attackObjectTarget" }
+>;
+
+/**
+ * An object as a melee attack's target, where the hole accepts one: in reach,
+ * seen, and without cover.
+ */
+export function meleeObjectTargetFill(
+  hole: BattleHole,
+  object: Pick<
+    AttackObjectTargetFactForTest,
+    "objectId" | "armorClass" | "damageDisposition"
+  >,
+): ObjectTargetFillForTest {
+  if (hole.kind !== "targetChoice" || hole.attack?.acceptsObjectTarget !== true)
+    throw new Error("Expected an attack target hole that accepts an object.");
+  if (hole.attack.targetConstraint?.kind !== "meleeReach")
+    throw new Error("Expected a melee attack's target hole.");
+  return {
+    kind: "objectTargetChoice",
+    holeId: hole.holeId,
+    value: object.objectId,
+    spatialFacts: [
+      {
+        kind: "attackObjectTarget",
+        actorId: hole.attack.actorId,
+        ...object,
+        range: { kind: "meleeReach" },
+        attackerCanSeeObject: true,
+        cover: "none",
+      },
+    ],
+  };
+}
+
 type AttackTargetSpatialFactForTest = NonNullable<
   Extract<BattleFill, { readonly kind: "targetChoice" }>["spatialFacts"]
 >[number];

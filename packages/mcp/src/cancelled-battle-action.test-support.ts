@@ -38,6 +38,7 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 
 export const SECOND_CASTER = "second-caster";
+export const THIRD_CASTER = "third-caster";
 export const BALOR = "balor";
 
 const CASTERS = {
@@ -104,9 +105,9 @@ const CASTERS = {
 } as const;
 type CasterClass = keyof typeof CASTERS;
 
-function casterSheet(
+export function casterSheet(
   className: CasterClass,
-  id: typeof CASTER | typeof SECOND_CASTER,
+  id: typeof CASTER | typeof SECOND_CASTER | typeof THIRD_CASTER,
   initiative: number,
   prepared: readonly string[] = CASTERS[className].prepared,
 ) {

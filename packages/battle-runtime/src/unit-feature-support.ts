@@ -3297,6 +3297,26 @@ export type SupportedUnitFeatureFacts =
       };
     }
   | {
+      readonly kind: "attackDamageRider";
+      readonly optional: false;
+      readonly usageLimit: "none";
+      readonly trigger: AttackOutcomeTrigger;
+      readonly hitLimit: "everyHit";
+      readonly classLevel: ClassLevel;
+      readonly dice: {
+        readonly kind: "classLevelTable";
+        readonly dieSize: number;
+        readonly diceByLevel: readonly {
+          readonly atLevel: number;
+          readonly count: number;
+        }[];
+      };
+      readonly damageType: {
+        readonly kind: "fixed";
+        readonly damageType: DamageType;
+      };
+    }
+  | {
       readonly kind: "saveDamageReplacement";
       readonly ability: "dex";
       readonly requiredSuccessDamage: "half";
@@ -3754,11 +3774,12 @@ function attackDamageRiderMechanicsProjection(
 ): AttackDamageRiderMechanicsProjection | null {
   const mechanics = attackDamageRiderMechanics(unit);
   if (mechanics === null) return null;
-  return Match.value(mechanics).pipe(
-    Match.when({ optional: true }, rollEligibilityAttackDamageRiderProjection),
-    Match.when({ optional: false }, firstTargetAttackDamageRiderProjection),
-    Match.exhaustive,
-  );
+  if (mechanics.optional) {
+    return rollEligibilityAttackDamageRiderProjection(mechanics);
+  }
+  return mechanics.hitLimit === "every_hit"
+    ? everyHitAttackDamageRiderProjection(mechanics)
+    : firstTargetAttackDamageRiderProjection(mechanics);
 }
 
 /** Once-per-turn extra damage dice of the attack's own type. */
@@ -3874,9 +3895,52 @@ function attackDamageRiderDamageTypeHasSource(
   );
 }
 
+/**
+ * Radiant Strikes names "a Melee weapon or an Unarmed Strike". A Melee weapon
+ * is the weapon's category (A8), so a thrown one counts.
+ */
+const MELEE_WEAPON_OR_UNARMED_STRIKE_HIT = [
+  { attackSource: "weapon", weaponUsage: "melee" },
+  { attackSource: "unarmedStrike" },
+] as const satisfies ReadonlyNonEmptyArray<AttackOutcomeFacets>;
+
+/**
+ * Radiant Strikes' shape: mandatory extra dice of one type at every hit with
+ * the attacks its rule names.
+ */
+function everyHitAttackDamageRiderProjection(
+  mechanics: Extract<
+    AttackDamageRiderMechanics,
+    { readonly hitLimit: "every_hit" }
+  >,
+): AttackDamageRiderMechanicsProjection | null {
+  const trigger = attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger);
+  const { dice, damageType } = mechanics.effect;
+  return attackOutcomeTriggerFiresOnlyForAnyOf(
+    trigger,
+    "attackHit",
+    MELEE_WEAPON_OR_UNARMED_STRIKE_HIT,
+  )
+    ? {
+        optional: false,
+        trigger,
+        hitLimit: "everyHit",
+        dice: {
+          kind: "classLevelTable",
+          dieSize: dice.dieSize,
+          diceByLevel: dice.dice,
+        },
+        damageType: { kind: "fixed", damageType: damageType.damageType },
+      }
+    : null;
+}
+
 /** Frenzy's shape: mandatory, with its prerequisite and first-target limit. */
 function firstTargetAttackDamageRiderProjection(
-  mechanics: Extract<AttackDamageRiderMechanics, { readonly optional: false }>,
+  mechanics: Extract<
+    AttackDamageRiderMechanics,
+    { readonly hitLimit: "first_target_hit_this_turn" }
+  >,
 ): AttackDamageRiderMechanicsProjection | null {
   const trigger = attackOutcomeTriggerForAuthoredTrigger(mechanics.trigger);
   const dice = mechanics.effect.dice;
@@ -9768,6 +9832,19 @@ function parseAttackDamageRiderUnitFeatureProfile(
       usageLimit: "oncePerTurn",
       trigger: mechanics.trigger,
       eligibility: mechanics.eligibility,
+      classLevel,
+      dice: mechanics.dice,
+      damageType: mechanics.damageType,
+    };
+  }
+  if (mechanics.hitLimit === "everyHit") {
+    return {
+      kind: "attackDamageRider",
+      unit,
+      optional: false,
+      usageLimit: "none",
+      trigger: mechanics.trigger,
+      hitLimit: mechanics.hitLimit,
       classLevel,
       dice: mechanics.dice,
       damageType: mechanics.damageType,

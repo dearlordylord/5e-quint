@@ -35,7 +35,10 @@ import {
   savingThrowContributions,
   savingThrowRollModeFromContributions,
 } from "./saving-throw-modifier-collector.ts";
-import { optionalProperty } from "../optional-property.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "../optional-property.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import {
   boundTargetingSaveInterdictionEffect,
@@ -277,6 +280,8 @@ type TargetingSaveInterdictionInput = {
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
   readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
   readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
+  /** Those of the question for the first target. */
+  readonly damageTakenReactionRequests?: BattleTargetChoiceHole["damageTakenReactionRequests"];
 };
 
 export function targetingSaveInterdictionCheck(
@@ -321,6 +326,10 @@ export function targetingSaveInterdictionCheck(
     ...optionalProperty(
       "spellAttackFactRequests",
       input.spellAttackFactRequests,
+    ),
+    ...optionalProperty(
+      "damageTakenReactionRequests",
+      input.damageTakenReactionRequests,
     ),
     ...(input.spellLeapTargetSpatialFactRequest === undefined
       ? {}
@@ -470,6 +479,8 @@ type TargetingSaveInterdictionOutcomeHoleInput = {
   readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
   readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
   readonly spellAttackFactRequests?: BattleTargetChoiceHole["spellAttackFactRequests"];
+  /** Those of the question for the first target. */
+  readonly damageTakenReactionRequests?: BattleTargetChoiceHole["damageTakenReactionRequests"];
 };
 
 function targetingSaveInterdictionOutcomeHole(
@@ -509,6 +520,7 @@ function targetingSaveInterdictionOutcomeHole(
     input.replacementTargetKind,
   ].join(":");
   const roller = input.state.combatants.get(input.triggeringCombatantId);
+  const choices = replacementTargetChoices(input);
   const base = {
     kind: "targetingSaveInterdictionOutcome" as const,
     holeId: holeId(holeKey),
@@ -522,7 +534,12 @@ function targetingSaveInterdictionOutcomeHole(
     triggeringTargetEventId: input.triggeringTargetEventId,
     ability: input.effect.save.ability,
     dc: input.effect.save.dc,
-    choices: replacementTargetChoices(input),
+    choices,
+    ...newTargetDamageTakenReactionRequestsField(
+      input.damageTakenReactionRequests,
+      input.triggeringCombatantId,
+      choices,
+    ),
     ...interdictionSaveRollFields(
       input.state,
       roller,
@@ -568,7 +585,31 @@ function targetingSaveInterdictionOutcomeHole(
             }
           : {}),
       }
-    : { ...base, replacementTargetKind: "nonAttack" };
+    : {
+        ...base,
+        replacementTargetKind: "nonAttack",
+        ...optionalProperty(
+          "spellTargetSpatialFactRequest",
+          input.spellTargetSpatialFactRequest,
+        ),
+      };
+}
+
+/**
+ * The requests for an attack or a spell that takes another target: those of the
+ * first question for the creatures that can still be chosen.
+ */
+function newTargetDamageTakenReactionRequestsField(
+  requests: BattleTargetChoiceHole["damageTakenReactionRequests"],
+  attackerId: CombatantId,
+  targetIds: readonly CombatantId[],
+): Pick<BattleTargetChoiceHole, "damageTakenReactionRequests"> {
+  return nonEmptyArrayProperty(
+    "damageTakenReactionRequests",
+    (requests ?? []).filter(({ reactorId, damageSourceId }) =>
+      targetIds.includes(reactorId === attackerId ? damageSourceId : reactorId),
+    ),
+  );
 }
 
 /**

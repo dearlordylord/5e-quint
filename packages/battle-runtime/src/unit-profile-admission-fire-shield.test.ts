@@ -378,21 +378,6 @@ function statBlockWithMeleeReach(reachFeet: number): StatBlockRecord {
   };
 }
 
-/** The creature's one spell that answers damage with a saving throw. */
-function requireRebukeProcedureRef(state: BattleState, id: CombatantId) {
-  const { origin } = requireCombatant(state, id);
-  const binding =
-    origin.kind === "character"
-      ? origin.execution.procedureBindings.find(
-          ({ procedure }) =>
-            procedure.kind === "spellInvocation" &&
-            procedure.execution.procedure === "saveGatedDamage",
-        )
-      : undefined;
-  if (binding === undefined) throw new Error("Expected Hellish Rebuke.");
-  return binding.procedureRef;
-}
-
 type OngoingMechanics = Extract<
   SpellMechanics,
   { readonly family: "ongoing_effect" }
@@ -1416,22 +1401,21 @@ describe("Fire Shield", () => {
       otherId,
       "Unarmed Strike",
     );
-    const rebuke = requireRebukeProcedureRef(state, otherId);
     const hit = requireResolvedState(
       resolveAnswering(state, subject, (hole) =>
         hole.kind === "attackRoll"
           ? rollFill(hole)
           : hole.kind === "targetChoice"
-            ? attackTargetFill(hole, otherId, casterId, [
-                {
-                  kind: "damageSourceWithinReactionRange",
-                  reactorId: otherId,
-                  damageSourceId: casterId,
-                  sourceProcedureRef: rebuke,
-                  rangeFeet: movementFeet(60),
-                  reactorCanSeeSource: true,
-                },
-              ])
+            ? attackTargetFill(
+                hole,
+                otherId,
+                casterId,
+                damageSourceFactsAsAsked(hole, {
+                  nearSourceId: casterId,
+                  reactorIds: [otherId],
+                  reactorSeesSource: true,
+                }),
+              )
             : undefined,
       ).result,
     );

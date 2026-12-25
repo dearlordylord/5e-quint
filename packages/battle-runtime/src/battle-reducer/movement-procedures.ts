@@ -3,7 +3,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.MOVEMENT.ORDINARY_CREATURE_SPACE_TABLE_ROUTE
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
-import type { DamageTaken } from "./damage-helpers.ts";
 import {
   frightenedSourceApproachIssue,
   type FrightenedRouteLimit,
@@ -97,9 +96,12 @@ import { validateControlledVerticalSuspensionMovementFact } from "./controlled-v
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
   laterSpellDamage,
+  laterSpellDamageReductionStep,
   type LaterSpellDamageRoll,
   laterSpellDamageRollHole,
   laterSpellDamageRollIssue,
+  type LoweredDamageTaken,
+  spellDamageReductionRolls,
 } from "./later-spell-damage.ts";
 import {
   boundAreaMovementDistanceDamageEffect,
@@ -1234,13 +1236,84 @@ function areaMovementDistanceDamage(
   target: BattleCreatureState,
   request: AreaMovementDistanceDamageRequest,
   fill: Extract<BattleFill, { readonly kind: "rolledDice" }>,
-): DamageTaken {
+  reductionRolls: readonly Extract<
+    BattleFill,
+    { readonly kind: "rolledDice" }
+  >[],
+): LoweredDamageTaken {
   return laterSpellDamage({
     state,
     target,
     damageRoll: areaMovementDistanceDamageRoll(request),
     fill,
+    reductionRolls,
   });
+}
+
+/**
+ * Why a move's area damage dice are wrong, or the die of the creature's
+ * Resistance spell to ask before the damage (spells.md:4632). When the die is
+ * answered, it is given back to use up.
+ */
+function checkAreaMovementDistanceDamage(input: {
+  readonly state: BattleState;
+  readonly subject: BattleSubject;
+  readonly nextState: BattleState;
+  readonly target: BattleCreatureState;
+  readonly request: AreaMovementDistanceDamageRequest;
+  readonly damageFill: Extract<BattleFill, { readonly kind: "rolledDice" }>;
+  readonly damageHole: BattleAreaMovementDistanceDamageRollHole;
+  readonly unconsumedFills: readonly BattleFill[];
+}):
+  | {
+      readonly tag: "result";
+      readonly result: Extract<
+        BattleResolutionResult,
+        { readonly tag: "invalid" | "needsHoles" }
+      >;
+    }
+  | {
+      readonly tag: "ok";
+      readonly reductionRolls: readonly Extract<
+        BattleFill,
+        { readonly kind: "rolledDice" }
+      >[];
+    } {
+  const issue = validateAreaMovementDistanceDamageRoll(
+    input.nextState,
+    input.request,
+    input.damageFill,
+    input.damageHole,
+  );
+  if (issue !== null)
+    return {
+      tag: "result",
+      result: invalidResult(input.state, "invalidFill", issue),
+    };
+  const step = laterSpellDamageReductionStep({
+    state: input.state,
+    target: input.target,
+    damageRoll: areaMovementDistanceDamageRoll(input.request),
+    fill: input.damageFill,
+    fills: input.unconsumedFills,
+  });
+  if (step.tag === "needsHole")
+    return {
+      tag: "result",
+      result: needsHolesResult(input.state, input.subject, [step.hole]),
+    };
+  if (step.tag === "invalid")
+    return {
+      tag: "result",
+      result: invalidResult(input.state, "invalidFill", step.issue),
+    };
+  const answered = new Set(step.holes.map((hole) => hole.holeId));
+  return {
+    tag: "ok",
+    reductionRolls: spellDamageReductionRolls(input.unconsumedFills)
+      .filter((fill) => answered.has(fill.holeId))
+      .slice(0, 1),
+  };
 }
 
 type MovementEffectsAfterMovementResult =
@@ -1459,21 +1532,27 @@ export function resolveMovementEffectsAfterMovement(input: {
       return needsHolesResult(input.state, input.subject, [damageHole]);
     }
     consumedFills.add(damageFill);
-    const damageValidation = validateAreaMovementDistanceDamageRoll(
+    const checked = checkAreaMovementDistanceDamage({
+      state: input.state,
+      subject: input.subject,
       nextState,
+      target,
       request,
       damageFill,
       damageHole,
-    );
-    if (damageValidation !== null) {
-      return invalidResult(input.state, "invalidFill", damageValidation);
-    }
+      unconsumedFills: input.extraFills.filter(
+        (fill) => !consumedFills.has(fill),
+      ),
+    });
+    if (checked.tag === "result") return checked.result;
+    checked.reductionRolls.forEach((fill) => consumedFills.add(fill));
 
     const damage = areaMovementDistanceDamage(
       input.state,
       target,
       request,
       damageFill,
+      checked.reductionRolls,
     );
     const { damageAmount } = damage;
     const damageRepeatSave = resolveSaveGatedConditionDamageRepeatSave({

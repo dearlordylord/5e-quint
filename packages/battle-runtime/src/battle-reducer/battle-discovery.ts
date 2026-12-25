@@ -380,7 +380,7 @@ function discoverStandaloneFrameAct(
           command: "resolveGrantedFlightEnd",
           targetId: frame.targetId,
         },
-        initialHoles: [grantedFlightEndDispositionHole(frame)],
+        initialHoles: [grantedFlightEndDispositionHole(state, frame)],
       },
     ];
   }

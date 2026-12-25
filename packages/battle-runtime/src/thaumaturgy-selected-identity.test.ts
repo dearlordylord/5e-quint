@@ -116,7 +116,7 @@ type ThaumaturgyRouteProjection = {
 };
 
 describe("Thaumaturgy selected identity route replay", () => {
-  it("observes Booming Voice qRoute through public reducer events", () => {
+  it("observes Booming Voice route through public reducer events", () => {
     expect(observeThaumaturgyBoomingVoiceRoute()).toEqual({
       route: [
         reducerRouteStartBattle("battleActionEconomy"),

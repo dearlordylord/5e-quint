@@ -136,7 +136,7 @@
     "@effect/ai-typesafe": "4.1.4",
     "@effect/platform-node": "4.1.4",
     "@eslint/js": "^9.39.4",
-    "@informalsystems/quint": "0.35.0",
+    "@informalsystems/quint": "0.35.1",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "@types/node": "22.19.15",
     "@typescript-eslint/parser": "^8.57.2",

@@ -22,6 +22,15 @@
         "chatgpt",
         "regular"
       ]
+    },
+    {
+      "by": "act",
+      "unitId": "resistance",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
     }
   ]
 }

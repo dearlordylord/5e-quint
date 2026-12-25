@@ -523,7 +523,7 @@ export function withResistanceEffect(
   });
 }
 
-// The Companion touch-delivery target hole carries no spatial fact request.
+// The hole asks for `spellTarget`, but the engine accepts only the companion fact written here (#1319).
 export function spawnedCompanionTouchSpellTargetFill(input: {
   readonly hole: Extract<BattleHole, { readonly kind: "targetChoice" }>;
   readonly ownerId: CombatantId;

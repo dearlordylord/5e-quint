@@ -3124,6 +3124,10 @@
                 "level": 10
               },
               {
+                "unitId": "paladin_radiant_strikes",
+                "level": 11
+              },
+              {
                 "unitId": "paladin_aura_expansion",
                 "level": 18
               }
@@ -3444,6 +3448,25 @@
                     {
                       "spellLevel": 3,
                       "count": 2
+                    }
+                  ]
+                },
+                {
+                  "atLevel": 11,
+                  "cantripCount": 0,
+                  "preparedSpellCount": 10,
+                  "spellSlots": [
+                    {
+                      "spellLevel": 1,
+                      "count": 4
+                    },
+                    {
+                      "spellLevel": 2,
+                      "count": 3
+                    },
+                    {
+                      "spellLevel": 3,
+                      "count": 3
                     }
                   ]
                 }
@@ -13912,8 +13935,15 @@
               "resource": {
                 "kind": "use_count",
                 "cap": {
-                  "kind": "fixed",
-                  "uses": 2
+                  "kind": "threshold_tiers",
+                  "axis": "class",
+                  "base": 2,
+                  "tiers": [
+                    {
+                      "atLevel": 11,
+                      "value": 3
+                    }
+                  ]
                 }
               },
               "resetCadence": {
@@ -14413,6 +14443,55 @@
               "section": "classes.md:5708-5710"
             },
             "rulesExcerpt": "#### Level 10: Aura of Courage\n\nYou and your allies have Immunity to the Frightened condition while in your Aura of Protection. If a Frightened ally enters the aura, that condition has no effect on that ally while there."
+          },
+          {
+            "id": "paladin_radiant_strikes",
+            "name": "Radiant Strikes",
+            "kind": "class_feature",
+            "acquiredAtLevel": 11,
+            "className": "paladin",
+            "mechanics": {
+              "family": "on_hit_trigger",
+              "optional": false,
+              "trigger": {
+                "kind": "attack_outcome",
+                "on": "attack_hit",
+                "filter": {
+                  "anyOf": [
+                    {
+                      "attackSource": "weapon",
+                      "weaponUsage": "melee"
+                    },
+                    {
+                      "attackSource": "unarmed_strike"
+                    }
+                  ]
+                }
+              },
+              "hitLimit": "every_hit",
+              "effect": {
+                "kind": "add_attack_damage_dice",
+                "dice": {
+                  "kind": "class_level_table",
+                  "dieSize": 8,
+                  "dice": [
+                    {
+                      "atLevel": 11,
+                      "count": 1
+                    }
+                  ]
+                },
+                "damageType": {
+                  "kind": "fixed",
+                  "damageType": "radiant"
+                }
+              }
+            },
+            "provenance": {
+              "kind": "srd-5.2.1",
+              "section": "classes.md:5712-5714"
+            },
+            "rulesExcerpt": "#### Level 11: Radiant Strikes\n\nYour strikes now carry supernatural power. When you hit a target with an attack roll using a Melee weapon or an Unarmed Strike, the target takes an extra 1d8 Radiant damage."
           },
           {
             "id": "paladin_aura_of_protection",
@@ -122834,6 +122913,10 @@
                 "level": 10
               },
               {
+                "unitId": "paladin_radiant_strikes",
+                "level": 11
+              },
+              {
                 "unitId": "paladin_aura_expansion",
                 "level": 18
               }
@@ -123154,6 +123237,25 @@
                     {
                       "spellLevel": 3,
                       "count": 2
+                    }
+                  ]
+                },
+                {
+                  "atLevel": 11,
+                  "cantripCount": 0,
+                  "preparedSpellCount": 10,
+                  "spellSlots": [
+                    {
+                      "spellLevel": 1,
+                      "count": 4
+                    },
+                    {
+                      "spellLevel": 2,
+                      "count": 3
+                    },
+                    {
+                      "spellLevel": 3,
+                      "count": 3
                     }
                   ]
                 }
@@ -130920,6 +131022,13 @@
             },
             {
               "code": "dangling-authored-dependency",
+              "path": "$.units[6].featureGrants[13].unitId",
+              "targetKind": "unit",
+              "targetId": "paladin_radiant_strikes",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
               "path": "$.units[6].startingEquipment[0].items[3].unitId",
               "targetKind": "unit",
               "targetId": "weapon_javelin",
@@ -132797,6 +132906,13 @@
               "path": "$.units[6].featureGrants[10].unitId",
               "targetKind": "unit",
               "targetId": "paladin_ability_score_improvement_l4",
+              "relation": "unit-reference"
+            },
+            {
+              "code": "dangling-authored-dependency",
+              "path": "$.units[6].featureGrants[13].unitId",
+              "targetKind": "unit",
+              "targetId": "paladin_radiant_strikes",
               "relation": "unit-reference"
             },
             {

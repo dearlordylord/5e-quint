@@ -12,6 +12,10 @@ import {
   damageTakenReactionTriggerMatches,
   reportedDistanceBetween,
 } from "./damage-taken-reaction-trigger-match.ts";
+import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
+import { nonEmptyArrayProperty } from "../optional-property.ts";
+import type { SpellSaveTargetSelection } from "./saving-throw-cover.ts";
 import type { SpellCurseDamageRider } from "../active-effect/types.ts";
 import { spellCurseDamageRiders } from "./spell-curse-damage.ts";
 import type { SpellProcedureExecution } from "../character-execution.ts";
@@ -44,6 +48,7 @@ import type {
   BattleInterruptProcedureChoice,
   BattleExecutableSpellInvocation,
   BattleFallingCreatureMitigationTriggerFact,
+  BattleSpellSavingThrowOutcomeHole,
   BattleState,
   BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
@@ -123,11 +128,11 @@ export function triggeredReactionSpellChoices(
             executableInvocation.procedure === "saveGatedDamage"
               ? [
                   ...spellCastReactionFactsHoles,
-                  spellSavingThrowOutcomeHole(
+                  afterDamageReactionSpellSaveHole(
                     state,
+                    frame,
                     reactorId,
                     executableInvocation,
-                    { metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS },
                   ),
                   saveGatedDamageRollHole(
                     state.combatants.get(reactorId),
@@ -175,6 +180,47 @@ export function triggeredReactionSpellChoices(
       );
     },
   );
+}
+
+/**
+ * The save against a spell cast as a Reaction to damage. The creature that dealt
+ * it can react to the spell's damage in turn, unless a report on that came with
+ * the first damage.
+ */
+export function afterDamageReactionSpellSaveHole(
+  state: BattleState,
+  frame: BattleInterruptCheckpointInput,
+  reactorId: CombatantId,
+  invocation: Parameters<typeof spellSavingThrowOutcomeHole>[2],
+  targetSelection?: SpellSaveTargetSelection,
+): BattleSpellSavingThrowOutcomeHole {
+  const hole = spellSavingThrowOutcomeHole(state, reactorId, invocation, {
+    metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
+    targetSelection,
+  });
+  if (frame.trigger !== "afterDamage") return hole;
+  const { damageSourceId, reactionSpellTargetFacts } = frame;
+  const { damageTakenReactionRequests: requests = [] } =
+    damageTakenReactionRequestsField(state, {
+      damageSourceId: reactorId,
+      damagedIds: [damageSourceId],
+      distanceIsAsked: reactionSpellTargetFacts.some(
+        (fact) =>
+          reportedDistanceBetween(fact, reactorId, damageSourceId) !== null,
+      ),
+    });
+  return {
+    ...hole,
+    ...nonEmptyArrayProperty(
+      "damageTakenReactionRequests",
+      requests.filter(
+        ({ requiresVisibleSource: _asked, ...entry }) =>
+          !reactionSpellTargetFacts.some((fact) =>
+            factAnswersRequest(fact, entry),
+          ),
+      ),
+    ),
+  };
 }
 
 export function triggeredReactionSpellTurnResourceAvailable(

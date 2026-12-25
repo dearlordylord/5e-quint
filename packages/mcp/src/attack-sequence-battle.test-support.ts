@@ -79,26 +79,24 @@ function holdingInBothHands(build: Builder, weapon: string): Builder {
   };
 }
 
-/** A Barbarian 10 with a Greataxe and its mastery, before these Ogres. */
+/** A Barbarian 10 with a Greataxe and its mastery. */
+export const greataxeBarbarian = () =>
+  characterSheet({
+    characterIdText: "character:barbarian",
+    combatantId: combatantId(BARBARIAN),
+    build: holdingInBothHands(
+      createClassLevelPathBuild(barbarianLevelPathScenario, unitLibrary, 10),
+      "weapon_greataxe",
+    ),
+    initiative: 20,
+    unitLibrary,
+  });
+
+/** The Barbarian with a Greataxe, before these Ogres. */
 export const greataxeBarbarianAndOgres = (...ogres: readonly string[]) =>
   battleOf({
     battleIdText: "battle:cleave",
-    characters: [
-      characterSheet({
-        characterIdText: "character:barbarian",
-        combatantId: combatantId(BARBARIAN),
-        build: holdingInBothHands(
-          createClassLevelPathBuild(
-            barbarianLevelPathScenario,
-            unitLibrary,
-            10,
-          ),
-          "weapon_greataxe",
-        ),
-        initiative: 20,
-        unitLibrary,
-      }),
-    ],
+    characters: [greataxeBarbarian()],
     monsters: ogres.map((id, index) => ogre(id, 10 - index)),
   });
 
@@ -116,23 +114,25 @@ const hordeBreakerRangerScenario = buyingLongsword({
   },
 });
 
-/** A Ranger 10 with Horde Breaker, before these Ogres. */
+/** A Ranger 10 with Horde Breaker. */
+export const hordeBreakerRanger = () =>
+  characterSheet({
+    characterIdText: "character:ranger",
+    combatantId: combatantId(RANGER),
+    build: createClassLevelPathBuild(
+      hordeBreakerRangerScenario,
+      unitLibrary,
+      10,
+    ),
+    initiative: 20,
+    unitLibrary,
+  });
+
+/** The Ranger with Horde Breaker, before these Ogres. */
 export const hordeBreakerRangerAndOgres = (...ogres: readonly string[]) =>
   battleOf({
     battleIdText: "battle:horde-breaker",
-    characters: [
-      characterSheet({
-        characterIdText: "character:ranger",
-        combatantId: combatantId(RANGER),
-        build: createClassLevelPathBuild(
-          hordeBreakerRangerScenario,
-          unitLibrary,
-          10,
-        ),
-        initiative: 20,
-        unitLibrary,
-      }),
-    ],
+    characters: [hordeBreakerRanger()],
     monsters: ogres.map((id, index) => ogre(id, 10 - index)),
   });
 

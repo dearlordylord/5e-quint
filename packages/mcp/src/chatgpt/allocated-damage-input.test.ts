@@ -111,7 +111,6 @@ it("publishes allocation-ordered damage groups and resolves preserved faces thro
             casterId: allocation.spellTargetSpatialFactRequest.casterId,
             targetId,
             sourceProcedureRef: allocation.sourceProcedureRef,
-            distanceFeet: 30,
           })),
         },
       },

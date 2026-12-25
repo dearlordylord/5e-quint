@@ -50,6 +50,7 @@ import {
 } from "./interrupt-execution.ts";
 import { currentInterruptCheckpoint } from "./battle-snapshot.ts";
 import {
+  afterDamageReactionSpellSaveHole,
   afterDamageRetaliationReactionSpellMatchesTrigger,
   reactionSpellTargetFactsForAfterDamage,
   triggeredReactionSpellTurnResourceAvailable,
@@ -65,7 +66,6 @@ import {
   saveGateDamageResultForOutcome,
   spellDamageByTypeForTarget,
   NO_SAVE_METAMAGIC_SELECTIONS,
-  spellSavingThrowOutcomeHole,
 } from "./spells-holes-fills.ts";
 import {
   saveGatedDamageRollHole,
@@ -480,14 +480,12 @@ export function resolveTriggeredReactionSaveGatedDamage(
     );
   }
   /* v8 ignore stop -- @preserve */
-  const savingThrowHole = spellSavingThrowOutcomeHole(
+  const savingThrowHole = afterDamageReactionSpellSaveHole(
     input.state,
+    input.frame,
     input.subject.reactorId,
     input.invocation,
-    {
-      metamagicSelections: NO_SAVE_METAMAGIC_SELECTIONS,
-      targetSelection: spellFillSetTargetSelection(fillSet),
-    },
+    spellFillSetTargetSelection(fillSet),
   );
   if (fillSet.savingThrowOutcomes === undefined) {
     return needsHolesResult(input.state, input.subject, [savingThrowHole]);
@@ -821,7 +819,10 @@ export function resolveTriggeredReactionSaveGatedDamage(
         damagedId: input.frame.damageSourceId,
         damageAmount: toDamageAmount(damageAmount),
         reactionSpellTargetFacts: reactionSpellTargetFactsForAfterDamage({
-          facts: input.frame.reactionSpellTargetFacts,
+          facts: [
+            ...input.frame.reactionSpellTargetFacts,
+            ...fillSet.targetSpatialFacts,
+          ],
           damagedId: input.frame.damageSourceId,
           damageSourceId: input.subject.reactorId,
         }),

@@ -253,7 +253,7 @@ defineSelectedIdentityReplayWitness({
 });
 
 describe("Level 2 control spell public reducer route replay", () => {
-  it("observes selected concentration hazard qRoute through public reducer entrypoints", () => {
+  it("observes selected concentration hazard route through public reducer entrypoints", () => {
     expect(replaySpikeGrowthMovementHazardRoute()).toEqual(
       expectedSpikeGrowthMovementHazardRoute(),
     );

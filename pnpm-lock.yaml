@@ -7,8 +7,8 @@ settings:
 catalogs:
   default:
     '@firfi/quint-connect':
-      specifier: 2.0.2-effect4.3
-      version: 2.0.2-effect4.3
+      specifier: 4.1.0
+      version: 4.1.0
 
 overrides:
   '@effect/sql-libsql': 4.1.4
@@ -36,8 +36,8 @@ importers:
         specifier: ^9.39.4
         version: 9.39.4
       '@informalsystems/quint':
-        specifier: 0.35.0
-        version: 0.35.0
+        specifier: 0.35.1
+        version: 0.35.1
       '@modelcontextprotocol/sdk':
         specifier: ^1.29.0
         version: 1.29.0(zod@4.6.7)
@@ -142,7 +142,7 @@ importers:
         version: link:../surface
       '@firfi/quint-connect':
         specifier: 'catalog:'
-        version: 2.0.2-effect4.3(effect@4.1.4)(vitest@4.1.11)(zod@4.3.6)
+        version: 4.1.0(effect@4.1.4)(vitest@4.1.11)(zod@4.3.6)
       '@statelyai/graph':
         specifier: ^0.8.0
         version: 0.8.0(zod@4.3.6)
@@ -312,7 +312,7 @@ importers:
     devDependencies:
       '@firfi/quint-connect':
         specifier: 'catalog:'
-        version: 2.0.2-effect4.3(effect@4.1.4)(vitest@4.1.11)(zod@4.6.7)
+        version: 4.1.0(effect@4.1.4)(vitest@4.1.11)(zod@4.6.7)
       '@types/node':
         specifier: 22.19.15
         version: 22.19.15
@@ -352,7 +352,7 @@ importers:
     devDependencies:
       '@firfi/quint-connect':
         specifier: 'catalog:'
-        version: 2.0.2-effect4.3(effect@4.1.4)(vitest@4.1.11)(zod@4.6.7)
+        version: 4.1.0(effect@4.1.4)(vitest@4.1.11)(zod@4.6.7)
       '@types/node':
         specifier: 22.19.15
         version: 22.19.15
@@ -383,7 +383,7 @@ importers:
     devDependencies:
       '@firfi/quint-connect':
         specifier: 'catalog:'
-        version: 2.0.2-effect4.3(effect@4.1.4)(vitest@4.1.11)(zod@4.3.6)
+        version: 4.1.0(effect@4.1.4)(vitest@4.1.11)(zod@4.3.6)
       '@types/node':
         specifier: 22.19.15
         version: 22.19.15
@@ -423,7 +423,7 @@ importers:
     devDependencies:
       '@firfi/quint-connect':
         specifier: 'catalog:'
-        version: 2.0.2-effect4.3(effect@4.1.4)(vitest@4.1.11)(zod@4.6.7)
+        version: 4.1.0(effect@4.1.4)(vitest@4.1.11)(zod@4.6.7)
       '@types/node':
         specifier: 22.19.15
         version: 22.19.15
@@ -622,7 +622,7 @@ importers:
     devDependencies:
       '@firfi/quint-connect':
         specifier: 'catalog:'
-        version: 2.0.2-effect4.3(effect@4.1.4)(vitest@4.1.11)(zod@4.6.7)
+        version: 4.1.0(effect@4.1.4)(vitest@4.1.11)(zod@4.6.7)
       '@types/node':
         specifier: 22.19.15
         version: 22.19.15
@@ -1414,12 +1414,12 @@ packages:
       zod:
         optional: true
 
-  '@firfi/quint-connect@2.0.2-effect4.3':
-    resolution: {integrity: sha512-D0e0JMYYBnyvQnwgDOsNmsqEWGq3fuujo5e72dZQhgQFBDJnVK/vbEbrbQaMGQnRIMKlL5qcs16T3IbsUXxYPQ==}
+  '@firfi/quint-connect@4.1.0':
+    resolution: {integrity: sha512-H0k40GUdWuG/ZWh+ty6w7Pz1caHnESxiZxBY6f7P0y0uXfrm0gJGzdJ//qvkQZoXe7T5VmwqW2JDgLrtI+1sjQ==}
     engines: {node: '>=22.19.0'}
     hasBin: true
     peerDependencies:
-      effect: 4.1.4
+      effect: ^4.1.4
       vitest: '>=1.0.0'
       zod: '>=4.0.0'
     peerDependenciesMeta:
@@ -1466,8 +1466,8 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@informalsystems/quint@0.35.0':
-    resolution: {integrity: sha512-IMCoGVKZCmbTLvvaZnAdpYj8xIIde+8TEOhpVV/lsljWPl9+OdsRoZv8PpvV7KYXyvDlUGfVEf9TPQ8GDzjmeA==}
+  '@informalsystems/quint@0.35.1':
+    resolution: {integrity: sha512-iE+akSuruV0OmJzE6M4lv4DrjO2zINyQdpSrTwCMfcjYMnCaJO+rc4KwM5KXJv/iWlzcX3KzB6sFe6BaU3vXdQ==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -6585,7 +6585,7 @@ snapshots:
       effect: 4.1.4
       zod: 4.6.7
 
-  '@firfi/quint-connect@2.0.2-effect4.3(effect@4.1.4)(vitest@4.1.11)(zod@4.3.6)':
+  '@firfi/quint-connect@4.1.0(effect@4.1.4)(vitest@4.1.11)(zod@4.3.6)':
     dependencies:
       '@firfi/itf-trace-parser': 0.2.0-effect4.1(effect@4.1.4)(zod@4.3.6)
       '@standard-schema/spec': 1.1.0
@@ -6595,7 +6595,7 @@ snapshots:
       vitest: 4.1.11(@types/node@22.19.15)(@vitest/coverage-v8@4.1.11)(jsdom@28.1.0(@noble/hashes@2.3.0))(vite@7.3.1(@types/node@22.19.15)(jiti@2.6.1)(lightningcss@1.32.0)(tsx@4.21.0)(yaml@2.9.1))
       zod: 4.3.6
 
-  '@firfi/quint-connect@2.0.2-effect4.3(effect@4.1.4)(vitest@4.1.11)(zod@4.6.7)':
+  '@firfi/quint-connect@4.1.0(effect@4.1.4)(vitest@4.1.11)(zod@4.6.7)':
     dependencies:
       '@firfi/itf-trace-parser': 0.2.0-effect4.1(effect@4.1.4)(zod@4.6.7)
       '@standard-schema/spec': 1.1.0
@@ -6639,7 +6639,7 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@informalsystems/quint@0.35.0':
+  '@informalsystems/quint@0.35.1':
     dependencies:
       '@grpc/grpc-js': 1.14.4
       '@grpc/proto-loader': 0.7.15
@@ -6651,6 +6651,7 @@ snapshots:
       '@types/seedrandom': 3.0.8
       adm-zip: 0.6.1
       antlr4ts: 0.5.0-alpha.4
+      bignumber.js: 9.3.1
       chalk: 4.1.2
       cli-progress: 3.12.0
       cross-spawn: 7.0.6

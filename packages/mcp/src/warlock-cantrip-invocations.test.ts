@@ -61,7 +61,6 @@ import {
   hitPointsOf,
   offeredCommands,
   reactionIsAvailable,
-  volunteering,
 } from "./damage-reaction-table.test-support.ts";
 import {
   castsSpell,
@@ -264,7 +263,7 @@ const WRONG_PUSHES: readonly (readonly [Answer, string])[] = [
     ONE_FACT,
   ],
   [
-    volunteering("spellTarget", (hole) => {
+    (hole) => {
       const request = hole.pushRequest;
       return hole.kind === "targetChoice" && isJson(request)
         ? {
@@ -280,7 +279,7 @@ const WRONG_PUSHES: readonly (readonly [Answer, string])[] = [
             ],
           }
         : undefined;
-    }),
+    },
     ONE_FACT,
   ],
 ];

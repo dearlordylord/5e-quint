@@ -1125,6 +1125,25 @@ export const AttackDamageRiderProcedureExecutionSchema = Schema.Union([
       dieSize: Schema.Literal(6),
     }),
   }),
+  Schema.Struct({
+    kind: Schema.Literal("attackDamageRider"),
+    optional: Schema.Literal(false),
+    usageLimit: Schema.Literal("none"),
+    trigger: AttackOutcomeTriggerExecutionSchema,
+    hitLimit: Schema.Literal("everyHit"),
+    classLevel: ClassLevel,
+    dice: Schema.Struct({
+      kind: Schema.Literal("classLevelTable"),
+      dieSize: Schema.Finite,
+      diceByLevel: Schema.Array(
+        Schema.Struct({ atLevel: Schema.Finite, count: Schema.Finite }),
+      ),
+    }),
+    damageType: Schema.Struct({
+      kind: Schema.Literal("fixed"),
+      damageType: DamageTypeSchema,
+    }),
+  }),
 ]);
 
 export const SaveDamageReplacementProcedureExecutionSchema = Schema.Struct({

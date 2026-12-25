@@ -3802,6 +3802,12 @@ export async function createAndFinalizeOrcPaladin(
           "weapon_longsword",
         ],
         [loadoutHoleId("weapon_longsword", "weapon")]: ["wielded_one_handed"],
+        // The first option raises Strength again, past its cap of 20.
+        [unitHoleId(
+          "paladin_ability_score_improvement_l4",
+          "class_feature_ability_score_increase_choice",
+          characterClassLevel(8),
+        )]: ["ability_score:cha:+2:max20"],
       })[holeId],
   });
 }
