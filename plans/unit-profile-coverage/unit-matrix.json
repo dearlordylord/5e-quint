@@ -44780,7 +44780,7 @@
         ],
         "supportedMechanics": [
           "Warlock character creation at any supported level discovers the Eldritch Invocation choice, with the count for that level, from the Surface class-feature record",
-          "Character Creation offers every invocation whose Warlock level is reached, with each Repeatable cantrip invocation once per chosen Warlock cantrip that fits it, and refuses an answer that lacks an invocation required by another one; Lessons of the First Ones is not offered",
+          "Character Creation offers every invocation whose Warlock level is reached, with each Repeatable cantrip invocation once per chosen Warlock cantrip that fits it, where a cantrip that makes a weapon attack (True Strike) is offered with the note that the invocation has no effect in battle yet, and refuses an answer that lacks an invocation required by another one; Lessons of the First Ones is not offered",
           "Character Creation finalizes the selected invocations, each Repeatable one with its cantrip, as selected Eldritch Invocation ownership with selectedFromUnitId warlock_eldritch_invocations",
           "Character Creation finalizes Warlock level-1 Pact Magic cantrips, prepared spells, and Pact Slot capacity from Surface class spellcasting facts",
           "When a Warlock level is gained, Character Creation derives the required selected invocation count from the Surface Warlock Invocations column and requires exactly the newly gained invocation choices",

@@ -661,11 +661,22 @@ function cantripTiedChoiceOptions(
             optionId: creationChoiceOptionId(
               [option.optionId, cantripId].join(TIED_CANTRIP_SEPARATOR),
             ),
-            label: `${option.label} (${cantrip.value.name})`,
+            label: `${option.label} (${cantripChoiceName(cantrip.value)})`,
           },
         ]
       : [];
   });
+}
+
+/**
+ * The cantrip's name as an invocation's option gives it. The hit of a weapon
+ * attack that a cantrip makes, True Strike's, takes none of these invocations
+ * in battle yet (ASSUMPTIONS.md A191 and A193), so its options say so.
+ */
+function cantripChoiceName(cantrip: UnitRecord): string {
+  return cantrip.kind === "spell" && makesWeaponAttack(cantrip)
+    ? `${cantrip.name}; no effect in battle yet`
+    : cantrip.name;
 }
 
 function labelWithRequiredInvocations(
@@ -828,6 +839,17 @@ function isAttackRollDamageCantrip(spell: SpellRecord): boolean {
     spell.mechanics.family === "activation" &&
     spell.mechanics.level === 0 &&
     spell.mechanics.phases.some(phaseDealsDamageViaAttackRoll)
+  );
+}
+
+function makesWeaponAttack(spell: SpellRecord): boolean {
+  return (
+    spell.mechanics.family === "activation" &&
+    spell.mechanics.phases.some(
+      (phase) =>
+        phase.kind === "direct" &&
+        (phase.effects?.some(directPhaseEffectIsWeaponAttack) ?? false),
+    )
   );
 }
 

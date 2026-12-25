@@ -3681,13 +3681,17 @@ deal 0 damage but not negative damage." Battle doesn't track a held Holy Symbol.
 cantrip's damage only when the modifier is 0 or more. A Warlock whose Charisma
 modifier is below 0 deals the cantrip's ordinary damage. The bonus is a flat
 number, so a Critical Hit doesn't double it, and each beam of Eldritch Blast
-that hits adds it once.
+that hits adds it once. True Strike's damage is a weapon attack's, which doesn't
+take the bonus yet, as with Potent Spellcasting (A91). Character creation offers
+the invocation for True Strike and says so.
 
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md:9042`, "Agonizing
 Blast": "You can add your Charisma modifier to that spell's damage rolls." The
 word "can" makes the bonus the Warlock's choice, and no Warlock chooses to lower
 its own damage. The model takes the bonus without a question when it helps and
-leaves it out when it would hurt.
+leaves it out when it would hurt. `spells.md:5699`, "True Strike": "you make one
+attack with the weapon used in the spell's casting." The rules don't say whether
+that attack's damage rolls are "that spell's damage rolls".
 
 [Cantrip damage bonus](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts).
 
@@ -3709,6 +3713,9 @@ Critical Hit within 5 feet of a Paralyzed or Unconscious one, and to find whethe
 a later push ends a grapple. They are also added to the distance of each listed
 enemy to find whether a later beam has Disadvantage for an enemy within 5 feet.
 
+A hit with True Strike's weapon attack doesn't offer the push yet. Character
+creation offers the invocation for True Strike and says so.
+
 **Rules basis / gap:** `.references/srd-5.2.1/classes.md:9207`, "Repelling
 Blast": "When you hit a Large or smaller creature with that cantrip, you can
 push the creature up to 10 feet straight away from you."
@@ -3725,6 +3732,7 @@ attack roll against you has Advantage if the attacker is within 5 feet of you.
 Otherwise, that attack roll has Disadvantage." `rules-glossary.md:1135`
 (Paralyzed): "Any attack roll that hits you is a Critical Hit if the attacker is
 within 5 feet of you." `playing-the-game.md:1084`: "you have Disadvantage on the
-roll if you are within 5 feet of an enemy who can see you".
+roll if you are within 5 feet of an enemy who can see you". The rules don't say
+whether a hit with True Strike's weapon is a hit "with that cantrip".
 
 [Repelling Blast](packages/battle-runtime/src/battle-reducer/cantrip-hit-push.ts).
