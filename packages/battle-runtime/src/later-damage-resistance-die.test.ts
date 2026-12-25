@@ -16,9 +16,14 @@ import type {
   BattleResolutionResult,
   BattleState,
 } from "./battle-state-execution.ts";
+import type { BattleSubject } from "./battle-subjects.ts";
 import { currentActorId } from "./battle-reducer/creature-state-leaves.ts";
 import { LOWERING_DIE_MISMATCH } from "./battle-reducer/damage-helpers.ts";
-import { withAttackHitEffectSpellUse } from "./battle-runtime.test-support.ts";
+import {
+  battleProcedureExecutionRefForTest,
+  withAttackHitEffectSpellUse,
+} from "./battle-runtime.test-support.ts";
+import { battleStateWithAllocatedEffectForTest } from "./battle-effect-occurrence-allocation.test-support.ts";
 import {
   acidArrowUnitId,
   cloudkillUnitId,
@@ -439,7 +444,7 @@ describe("the Resistance die asked beside another damage roll", () => {
     };
     const settles = (
       state: BattleState,
-      subject: Parameters<typeof resolveBattleSubject>[0]["subject"],
+      subject: BattleSubject,
       fills: readonly BattleFill[] = [],
     ): BattleState => {
       const result = resolveBattleSubject({ state, subject, fills });
@@ -840,5 +845,87 @@ describe("the Resistance die on Spike Growth's damage", () => {
       roll,
       rolled: 4,
     });
+  });
+});
+
+describe("the order of the die, the save and a Resistance", () => {
+  /** The target also has Resistance to poison of its own. */
+  const resistant = (state: BattleState) =>
+    battleStateWithAllocatedEffectForTest({
+      state,
+      ownerId: spellTargetId,
+      effect: {
+        kind: "damageResistance",
+        sourceProcedureRef: battleProcedureExecutionRefForTest(
+          "synthetic-poison-resistance",
+        ),
+        sourceCombatantId: spellTargetId,
+        damageType: "poison",
+        expiresAt: { kind: "concentration", combatantId: spellCasterId },
+      },
+    });
+
+  // Cloudkill's 5d8 rolled as 30, less a die of 3.
+  test.each([
+    {
+      name: "a successful save halves first",
+      succeeded: true,
+      own: false,
+      taken: 12,
+    },
+    {
+      name: "the die comes before a Resistance",
+      succeeded: false,
+      own: true,
+      taken: 13,
+    },
+  ])("$name", ({ succeeded, own, taken }) => {
+    const session = spellBattle({
+      preparedSpells: [spellRecord(cloudkillUnitId)],
+      spellSlots: [{ spellLevel: 5, count: 1 }],
+      targetHp: TARGET_HP,
+      targetMaxHp: TARGET_HP,
+    });
+    const act = spellAct({ session, spellId: cloudkillUnitId, slotLevel: 5 });
+    const cast = endedTurn(
+      requireResolved(
+        resolveBattleSubject({
+          state: session.state,
+          subject: act.subject,
+          fills: [
+            cloudkillAreaFill(requireHole(act.initialHoles, "spellAreaChoice")),
+          ],
+        }),
+      ).state,
+    );
+    const warded = wards(cast, "poison");
+    const at = own ? resistant(warded) : warded;
+    const saveAct = cloudkillAreaHazardSaveAct(
+      battleRuntimeSessionForTest({ ...session, state: at }),
+      spellTargetId,
+      "endsTurnInArea",
+    );
+    const resolve = (...fills: readonly BattleFill[]) =>
+      resolveBattleSubject({
+        state: at,
+        subject: saveAct.subject,
+        fills: [
+          singleTargetSavingThrowOutcomeFill(
+            requireHole(saveAct.initialHoles, "savingThrowOutcome"),
+            spellTargetId,
+            succeeded,
+          ),
+          ...fills,
+        ],
+      });
+    const roll = damageRollFillWithGroups(
+      requireResultHole(resolve(), "rolledDice"),
+      [[6, 6, 6, 6, 6]],
+    );
+    const die = dieQuestion(resolve(roll));
+    const after = requireResolved(
+      resolve(roll, damageRollFillWithGroups(die, [[3]])),
+    ).state;
+    expect(hp(after)).toBe(TARGET_HP - taken);
   });
 });
