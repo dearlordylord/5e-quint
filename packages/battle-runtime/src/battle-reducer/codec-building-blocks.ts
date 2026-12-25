@@ -445,6 +445,12 @@ const SelectedStatBlockAttackDamageSchema = Schema.Struct({
   )
   .annotate({ identifier: "SelectedStatBlockAttackDamage" });
 
+/** The push a hit of the cast cantrip offers (Repelling Blast). */
+export const CantripHitPushSchema = Schema.Struct({
+  largestTargetSize: SizeSchema,
+  upToFeet: PositiveIntegerSchema,
+});
+
 const StatBlockAttackHitTargetSizePredicateSchema = Schema.Struct({
   kind: Schema.Literal("targetCreatureSizeAtMost"),
   maxCreatureSize: SizeSchema,

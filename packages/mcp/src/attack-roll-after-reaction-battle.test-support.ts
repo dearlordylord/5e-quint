@@ -66,7 +66,7 @@ const wizard = levelNine({
 });
 
 /** A Hunter 8 with Multiattack Defense whose background gave it Shield. */
-function shieldedHunter(): Builder {
+export function shieldedHunter(): Builder {
   const ranger = classUnitId(unitId("class_ranger"));
   const magicInitiate = unitId("feat_magic_initiate_wizard");
   const chosen = [

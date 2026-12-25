@@ -3578,6 +3578,13 @@ const BattleHolePayloadMembers = [
         rangeFeet: MovementFeet,
       }),
     ),
+    pushRequest: Schema.optionalKey(
+      Schema.Struct({
+        pusherId: CombatantId,
+        targetId: CombatantId,
+        upToFeet: MovementFeet,
+      }),
+    ),
     attack: Schema.optionalKey(
       Schema.Struct({
         ...BattleAttackTargetRequestFields,

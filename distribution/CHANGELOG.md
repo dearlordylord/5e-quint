@@ -12,6 +12,19 @@
   much ammunition each character has left.
 - Fixed: a Sorcerer who spent a spell slot of a level that also had a slot created
   with Font of Magic couldn't end the battle. The ordinary slots are spent first.
+- Fixed: a Warlock's Agonizing Blast, Eldritch Spear and Repelling Blast had no
+  effect in battle. They now work on each cantrip the Warlock took them for,
+  when it is cast as a Warlock cantrip. Agonizing Blast adds the Charisma
+  modifier to each damage roll, once per beam, not doubled on a Critical Hit,
+  and not below 0 (ASSUMPTIONS A185). Eldritch Spear adds 30 feet per Warlock
+  level to the range: a Warlock 5's Eldritch Blast reaches 270 feet. Repelling
+  Blast offers a triggered use at each hit on a Large or smaller creature. A
+  chosen use asks a `targetChoice` hole with `pushRequest`, which takes one
+  `attackForcedMovement` fact: a push of up to 10 feet, or a blocked one of 0
+  feet. A later beam counts the earlier pushes for a grapple and for an enemy
+  within 5 feet. The resolved result reports it in `shovePushes`, also after a
+  Reaction such as Shield and from a readied cantrip's release. The push comes
+  before the beam's damage (ASSUMPTIONS A186).
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight or Large Form outside a battle: `spendCharacterSheetLimitedUse` in the
   SDK, the operation `spendLimitedUse` with the result `limitedUseSpent` over MCP,

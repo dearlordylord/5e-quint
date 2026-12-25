@@ -1,4 +1,5 @@
 import {
+  cantripHitPushFacts,
   cantripSpellInvocationScalingFacts,
   leveledSpellInvocationOptions,
 } from "./profile.ts";
@@ -41,6 +42,7 @@ import type {
 } from "./profile.ts";
 import {
   AttackBonus,
+  CantripHitPushSchema,
   CantripSpellAttackSequenceTargetingSchema,
   CantripSpellAccessSchema,
   DamageTypeSchema,
@@ -388,11 +390,30 @@ function spellAttackSequenceRangeIsCanonical(
 ): boolean {
   return (
     mechanics.range.kind === "point" &&
-    mechanics.range.feet === 120 &&
+    typeof mechanics.range.feet === "number" &&
+    spellAttackSequenceRangeFeetIsCanonical(
+      mechanics.level,
+      mechanics.range.feet,
+    ) &&
     spellMechanicsObjectHasOnlyKeys(
       mechanics.range,
       SPELL_ATTACK_SEQUENCE_RANGE_FIELDS,
     )
+  );
+}
+
+/**
+ * A range of 120 feet. A cantrip's can be more by 30 feet per Warlock level
+ * (Eldritch Spear, SRD 5.2.1 classes.md:9083).
+ */
+function spellAttackSequenceRangeFeetIsCanonical(
+  level: number,
+  feet: number,
+): boolean {
+  const increaseFeet = feet - 120;
+  return (
+    increaseFeet === 0 ||
+    (level === 0 && increaseFeet > 0 && increaseFeet % 30 === 0)
   );
 }
 
@@ -1278,6 +1299,7 @@ function admitSpellAttackSequence(
         rangeFeet: facts.rangeFeet,
         attackKind: facts.attackKind,
         attackBonus: attackBonusValue,
+        ...cantripHitPushFacts(spell, ctx),
       },
     ];
   }
@@ -1355,6 +1377,7 @@ const SpellAttackSequenceInvocationSchema = Schema.Union([
       rangeFeet: MovementFeet,
       attackKind: Schema.Literal("ranged_spell_attack"),
       attackBonus: AttackBonus,
+      hitPush: Schema.optionalKey(CantripHitPushSchema),
     }),
   ),
   spellProcedureExecutionSchema(

@@ -393,6 +393,7 @@ import type {
   SpatialManifestationPersistentAreaDamage,
   SpatialManifestationPersistentAreaLifecycle,
   PersistentAreaSaveCompositeHazard,
+  CantripHitPush,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
   CantripSpellAccess,
@@ -1236,6 +1237,8 @@ export type BattleSpellAttackSequenceProgress = {
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly afterDamageEvents: readonly BattleAfterDamageEvent[];
   readonly completedDamageLifecycleFillHoleIds: readonly BattleFill["holeId"][];
+  /** The pushes of the parts already taken (Repelling Blast). */
+  readonly shovePushes?: readonly BattleShovePushOutcome[];
 };
 
 export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
@@ -4501,6 +4504,7 @@ type SupportedSpellInvocationShape =
       readonly postDamageRiders: readonly SpellPostDamageRider[];
       readonly objectHitEffect: SpellObjectHitEffect;
       readonly repeatSiphonDurationTicks?: ElapsedTimeTicks;
+      readonly hitPush?: CantripHitPush;
     })
   | (CantripDamageSpellSource & {
       readonly procedure: "spellAttackSequence";
@@ -4513,6 +4517,7 @@ type SupportedSpellInvocationShape =
       readonly rangeFeet: MovementFeet;
       readonly attackKind: Extract<SpellAttackKind, "ranged_spell_attack">;
       readonly attackBonus: AttackBonus;
+      readonly hitPush?: CantripHitPush;
     })
   | (PreparedDamageSpellSource & {
       readonly procedure: "spellAttackSequence";
@@ -6422,6 +6427,11 @@ export type BattleDamageTakenReactionRequest = Omit<
 type BattleDamageTakenReactionRequests = {
   readonly damageTakenReactionRequests?: ReadonlyNonEmptyArray<BattleDamageTakenReactionRequest>;
 };
+export type BattlePushRequest = {
+  readonly pusherId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly upToFeet: MovementFeet;
+};
 export type BattleSpellLeapTargetSpatialFactRequest = {
   readonly previousTargetId: CombatantId;
   readonly rangeFeet: MovementFeet;
@@ -6512,6 +6522,12 @@ export type BattleTargetChoiceHole = Extract<
     readonly relationshipFactRequest?: BattleTargetChoiceRelationshipFactRequest;
     readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
     readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+    /**
+     * A chosen push of the target straight away from `pusherId` (Repelling
+     * Blast): the fill states where the target ends in one
+     * attackForcedMovement fact, pushed at most `upToFeet`, or blocked.
+     */
+    readonly pushRequest?: BattlePushRequest;
     readonly targetSightRequest?: BattleTargetSightRequest;
     /** The attack is optional: `notTaken` says that none is made. */
     readonly acceptsNotTaken?: true;

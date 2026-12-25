@@ -245,8 +245,7 @@
       "module/binding:triggeredReactionSpellChoices/call:reactorIds.flatMap:argument-0/call:supportedSpellActs(state, reactor).flatMap:argument-0": 10
     },
     "packages/battle-runtime/src/battle-reducer/readied-release.ts": {
-      "module/binding:resolveReleaseReadiedMovementCommand": 15,
-      "module/binding:resolveReleaseReadiedSpellCommand": 9
+      "module/binding:resolveReleaseReadiedMovementCommand": 15
     },
     "packages/battle-runtime/src/battle-reducer/reducer-route-builders.ts": {
       "module/binding:battleReducerRouteFill": 21,

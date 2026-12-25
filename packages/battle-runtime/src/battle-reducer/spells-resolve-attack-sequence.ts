@@ -19,7 +19,10 @@ import type { AdmittedSpellObjectTargetFact } from "./spells-targeting.ts";
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.metamagic-damage-type-substitution
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.METAMAGIC_TRANSMUTED_DAMAGE_TYPE_SUBSTITUTION BATTLE.PROTOCOL.HOLE_FRONTIER_ORDERING BATTLE.DAMAGE.OBJECT_DAMAGE_TRANSITION BATTLE.SPELL.INDEPENDENT_ATTACK_SEQUENCE
 // KERNEL-COVERAGE: runtime-owner BATTLE.PROTOCOL.ZERO_HIT_POINT_MID_RESOLUTION
-import { optionalProperty } from "../optional-property.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "../optional-property.ts";
 import {
   attackRollHits,
   attackRollResultIsValid,
@@ -36,6 +39,7 @@ import {
   type BattleFill,
   type BattleObjectDamageOutcome,
   type BattleResolutionResult,
+  type BattleShovePushOutcome,
   type BattleSpellAttackSequenceProgress,
   type BattleSpellDamageReductionRollHole,
   type BonusActionSpellBattleResolutionInput,
@@ -58,7 +62,11 @@ import {
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { spellAttackRerollUnsupportedIssue } from "./spell-reroll-issues.ts";
-import { Index, damageAmount as toDamageAmount } from "@dnd/shared/types";
+import {
+  Index,
+  damageAmount as toDamageAmount,
+  movementFeet,
+} from "@dnd/shared/types";
 import type { CombatantId } from "../identity.ts";
 import {
   damageDispositionFillFor,
@@ -82,6 +90,13 @@ import { armorClassAgainstAttack } from "./armor-class-collector.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
+import {
+  cantripHitPushOfferFor,
+  feetPushedAway,
+  distanceAfterCantripPushes,
+  NO_PUSH,
+  type NoPush,
+} from "./cantrip-hit-push.ts";
 import {
   spellAttackMeleeHit,
   type MeleeHitOnCreature,
@@ -186,6 +201,8 @@ type ResolvedSpellAttackSequencePart = {
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly afterDamageEvents: readonly BattleAfterDamageEvent[];
   readonly usedExtraFillHoleIds: readonly BattleFill["holeId"][];
+  /** The creatures the part's hit pushed (Repelling Blast). */
+  readonly shovePushes?: readonly BattleShovePushOutcome[];
 };
 
 export function resolveSpellAttackSequenceAct(input: {
@@ -237,6 +254,7 @@ export function resolveSpellAttackSequenceAct(input: {
   let state = input.input.state;
   const objectDamages = [...(progress?.objectDamages ?? [])];
   const afterDamageEvents = [...(progress?.afterDamageEvents ?? [])];
+  const shovePushes = [...shovePushesOf(progress)];
   const usedExtraFillHoleIds = new Set(
     progress?.completedDamageLifecycleFillHoleIds,
   );
@@ -253,6 +271,7 @@ export function resolveSpellAttackSequenceAct(input: {
       objectDamages,
       afterDamageEvents,
       completedDamageLifecycleFillHoleIds: [...usedExtraFillHoleIds],
+      ...nonEmptyArrayProperty("shovePushes", [...shovePushes]),
     };
     const resolved = resolveSpellAttackSequencePart({
       ...input,
@@ -261,7 +280,7 @@ export function resolveSpellAttackSequenceAct(input: {
         input.invocation,
         input.metamagicApplications,
       ),
-      partFill,
+      partFill: withEnemiesAfterPushes(partFill, shovePushes),
       partIndex,
       completedDamageLifecycleFillHoleIds: usedExtraFillHoleIds,
       beforePart,
@@ -280,6 +299,7 @@ export function resolveSpellAttackSequenceAct(input: {
     state = resolved.state;
     objectDamages.push(...resolved.objectDamages);
     afterDamageEvents.push(...resolved.afterDamageEvents);
+    shovePushes.push(...shovePushesOf(resolved));
     for (const holeId of resolved.usedExtraFillHoleIds) {
       usedExtraFillHoleIds.add(holeId);
     }
@@ -308,7 +328,47 @@ export function resolveSpellAttackSequenceAct(input: {
     state,
     afterDamageEvents,
     objectDamages,
+    shovePushes,
   );
+}
+
+/**
+ * The part with each enemy an earlier beam pushed that much farther away, for
+ * the Disadvantage of an enemy within 5 feet (ASSUMPTIONS.md A186).
+ */
+function withEnemiesAfterPushes(
+  partFill: SpellAttackSequencePartFillSet,
+  pushes: readonly BattleShovePushOutcome[],
+): SpellAttackSequencePartFillSet {
+  const { target } = partFill;
+  const proximity = target?.enemyProximity;
+  if (target === undefined || proximity == null || pushes.length === 0)
+    return partFill;
+  const enemies = proximity.qualification.enemies.map((enemy) => ({
+    ...enemy,
+    distanceFeet: movementFeet(
+      enemy.distanceFeet + feetPushedAway(enemy.enemyId, pushes),
+    ),
+  }));
+  return {
+    ...partFill,
+    target: {
+      ...target,
+      enemyProximity: {
+        ...proximity,
+        qualification: { ...proximity.qualification, enemies },
+      },
+    },
+  };
+}
+
+/** The pushes a part or the sequence's progress has made so far. */
+function shovePushesOf(
+  from:
+    | { readonly shovePushes?: readonly BattleShovePushOutcome[] }
+    | undefined,
+): readonly BattleShovePushOutcome[] {
+  return from?.shovePushes ?? [];
 }
 
 type SpellAttackSequenceActInput = Parameters<
@@ -335,6 +395,7 @@ function settleSpellAttackSequenceCast(
   state: SpellAttackSequenceActInput["input"]["state"],
   afterDamageEvents: readonly BattleAfterDamageEvent[],
   objectDamages: readonly BattleObjectDamageOutcome[],
+  shovePushes: readonly BattleShovePushOutcome[],
 ): BattleResolutionResult {
   const spent = spendSpellCastResources({
     state,
@@ -371,11 +432,12 @@ function settleSpellAttackSequenceCast(
   const afterDamageReactionWindow = openAfterDamageSequenceInterruptWindow({
     state: granted.state,
     subject: input.input.subject,
-    events: afterDamageEvents,
+    events: withDistancesAfterPushes(input, afterDamageEvents, shovePushes),
     objectDamages,
     objectIgnitions: [],
     droppedObjects: [],
     handledInterruptTrigger: input.input.handledInterruptTrigger,
+    ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
   });
   if (afterDamageReactionWindow.tag !== "resolved") {
     return afterDamageReactionWindow;
@@ -388,7 +450,31 @@ function settleSpellAttackSequenceCast(
       "objectDamages",
       afterDamageReactionWindow.objectDamages,
     ),
+    ...optionalProperty("shovePushes", afterDamageReactionWindow.shovePushes),
   };
+}
+
+/**
+ * The damage events with where every beam's push left each creature: the
+ * Reactions to them come after the last beam.
+ */
+function withDistancesAfterPushes(
+  input: SpellAttackSequenceActInput,
+  events: readonly BattleAfterDamageEvent[],
+  pushes: readonly BattleShovePushOutcome[],
+): readonly BattleAfterDamageEvent[] {
+  const facts = input.fillSet.attackSequencePartFills.flatMap(({ target }) =>
+    target?.kind === "combatant" ? target.spatialFacts : [],
+  );
+  return events.map((event) => ({
+    ...event,
+    ...distanceAfterCantripPushes({
+      casterId: input.actorId,
+      damagedId: event.damagedId,
+      facts,
+      pushes,
+    }),
+  }));
 }
 
 /**
@@ -1020,10 +1106,19 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     );
   }
   /* v8 ignore stop -- @preserve */
+  // A hit on the target can push it; one on a duplicate can't.
+  const targetPush = cantripHitPushOfferFor({
+    invocation: input.invocation,
+    casterId: input.actorId,
+    targetId: target.combatantId,
+    targetSpatialFacts: input.target.spatialFacts,
+    earlierPushes: shovePushesOf(input.beforePart),
+  });
   const resolveHitUses = (
     state: typeof attackRolledState,
     meleeHit: MeleeHitOnCreature | null,
     criticalHit: boolean,
+    push: typeof targetPush | NoPush,
   ) =>
     resolveAnyAttackHitUsesForSubject({
       state,
@@ -1039,6 +1134,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       hit,
       criticalHit,
       fills: input.fillSet.triggeredUseFills,
+      ...push,
     });
   if (hit) {
     const duplicateInterceptionAttacker = attackRolledState.combatants.get(
@@ -1102,6 +1198,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
           null,
           // The duplicate has none of the target's conditions.
           attackRollIsCriticalHit(effectiveAttackRoll),
+          NO_PUSH,
         ),
       ).pipe(
         Match.when({ tag: "result" }, ({ result }) =>
@@ -1148,9 +1245,11 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       targetSpatialFacts: input.target.spatialFacts,
     }),
     critical,
+    targetPush,
   );
   if (hitUses.tag === "result") return retainPendingAfterRoll(hitUses.result);
   const postAttackHitUsesState = hitUses.state;
+  const { shovePushes } = hitUses;
   const damageScale = spellAttackSequencePartDamageScale({
     hit,
     caster: postAttackHitUsesState.combatants.get(input.actorId),
@@ -1173,6 +1272,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
       objectDamages: [],
       afterDamageEvents: [],
       usedExtraFillHoleIds: [],
+      shovePushes,
     };
   }
   const damageRollInput = {
@@ -1481,6 +1581,7 @@ function resolveSpellAttackSequenceCreaturePart(input: {
     tag: "resolved",
     state: damaged,
     objectDamages: [],
+    shovePushes,
     afterDamageEvents:
       spellDamageAmount <= 0
         ? []
