@@ -243,7 +243,11 @@ function testShrinkingLists(rootPath) {
     );
     assert.equal(stale.length, 2, label);
     assert.ok(
-      stale.every((issue) => issue.endsWith("Remove the entry.")),
+      stale.every((issue) =>
+        issue.endsWith(
+          "Remove the entry from scripts/rules-kernel-coverage-witness-legacy.cjs.",
+        ),
+      ),
       label,
     );
   }
