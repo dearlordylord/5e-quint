@@ -1,9 +1,8 @@
 // KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.class-cantrip-damage-modifier
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.class-cantrip-damage-modifier
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay U581-582 cleric_blessed_strikes
 // UNIT-IDENTITY-REPLAY: U581-582 cleric_blessed_strikes doDivineStrikeRadiantHit doDivineStrikeDeclined doPotentSpellcastingCantrip
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { testCharacterD20Statistics } from "./battle-runtime-test-d20-statistics.ts";
 import {
   attackDamageDispositionFill,
@@ -70,31 +69,15 @@ function chosen(optionId: "divine_strike" | "potent_spellcasting") {
   });
 }
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Blessed Strikes selected identity replay",
   taskId: "U581-582",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-blessed-strikes.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  witnessProtocolField: "protocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: {
-      Init: "init",
-      DivineStrikeRadiantHit: "divineStrikeRadiantHit",
-      DivineStrikeDeclined: "divineStrikeDeclined",
-      PotentSpellcastingCantrip: "potentSpellcastingCantrip",
-    },
-  },
-  projectionSchema: {
-    targetHpLost: "int",
-    riderUsesThisTurn: "int",
-    lastResult: "variant",
-  },
   initialProjection: {
+    targetHpLost: 0,
+    riderUsesThisTurn: 0,
+    lastResult: "init",
+  },
+  expectedInitialProjection: {
     targetHpLost: 0,
     riderUsesThisTurn: 0,
     lastResult: "init",
@@ -104,14 +87,29 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "cleric_blessed_strikes",
       procedures: [
         {
+          projectionAfter: {
+            targetHpLost: 9,
+            riderUsesThisTurn: 1,
+            lastResult: "divineStrikeRadiantHit",
+          },
           actionName: "doDivineStrikeRadiantHit",
           discover: () => divineStrikeHit("radiant", "divineStrikeRadiantHit"),
         },
         {
+          projectionAfter: {
+            targetHpLost: 5,
+            riderUsesThisTurn: 0,
+            lastResult: "divineStrikeDeclined",
+          },
           actionName: "doDivineStrikeDeclined",
           discover: () => divineStrikeHit("decline", "divineStrikeDeclined"),
         },
         {
+          projectionAfter: {
+            targetHpLost: 11,
+            riderUsesThisTurn: 0,
+            lastResult: "potentSpellcastingCantrip",
+          },
           actionName: "doPotentSpellcastingCantrip",
           discover: potentSpellcastingCantrip,
         },

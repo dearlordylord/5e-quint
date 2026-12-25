@@ -1,8 +1,7 @@
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.grappler
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.grappler
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L3-FOLLOWUP-GRAPPLER-RUNTIME feat_grappler
 // UNIT-IDENTITY-REPLAY: L3-FOLLOWUP-GRAPPLER-RUNTIME feat_grappler doFastWrestlerExemptsSameSizeDragCost doAttackAdvantageAgainstGrappledTarget doPunchAndGrabFailedSaveGrapple
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import {
   attackInitialTargetHole,
   attackRollFill,
@@ -40,46 +39,51 @@ type GrapplerProjection = {
   readonly lastResult: GrapplerLastResult;
 };
 
-const GRAPPLER_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG = {
-  Init: "init",
-  FastWrestler: "fastWrestler",
-  AttackAdvantage: "attackAdvantage",
-  PunchAndGrab: "punchAndGrab",
-} as const satisfies Readonly<Record<string, GrapplerLastResult>>;
-
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Grappler selected identity replay",
   taskId: "L3-FOLLOWUP-GRAPPLER-RUNTIME",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-grappler-selected-identity.mbt.qnt",
-  ),
-  projectionSchema: {
-    fastWrestlerDragExempt: "bool",
-    attackRollMode: "str",
-    punchAndGrabUsed: "bool",
-    grappleActive: "bool",
-    lastResult: "variant",
-  },
-  witnessProtocolField: "qProtocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: GRAPPLER_SELECTED_IDENTITY_SCENARIO_OUTCOME_BY_TAG,
-  },
   initialProjection: expectedProjection(),
+  expectedInitialProjection: {
+    fastWrestlerDragExempt: false,
+    attackRollMode: "none",
+    punchAndGrabUsed: false,
+    grappleActive: false,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: "feat_grappler",
       procedures: [
         {
+          projectionAfter: {
+            fastWrestlerDragExempt: true,
+            attackRollMode: "none",
+            punchAndGrabUsed: false,
+            grappleActive: true,
+            lastResult: "fastWrestler",
+          },
           actionName: "doFastWrestlerExemptsSameSizeDragCost",
           discover: projectFastWrestlerExemptsSameSizeDragCost,
         },
         {
+          projectionAfter: {
+            fastWrestlerDragExempt: false,
+            attackRollMode: "advantage",
+            punchAndGrabUsed: false,
+            grappleActive: true,
+            lastResult: "attackAdvantage",
+          },
           actionName: "doAttackAdvantageAgainstGrappledTarget",
           discover: projectAttackAdvantageAgainstGrappledTarget,
         },
         {
+          projectionAfter: {
+            fastWrestlerDragExempt: false,
+            attackRollMode: "none",
+            punchAndGrabUsed: true,
+            grappleActive: true,
+            lastResult: "punchAndGrab",
+          },
           actionName: "doPunchAndGrabFailedSaveGrapple",
           discover: projectPunchAndGrabFailedSaveGrapple,
         },
