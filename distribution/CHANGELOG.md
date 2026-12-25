@@ -2,6 +2,10 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: the declared `Encoded` type of `BattleFillSchema` lacked fields that the
+  schema accepts, such as `spellDamageReroll` and a saving throw's
+  `spatialFacts`, and had one that it refuses. What the schema accepts is
+  unchanged.
 - Fixed: a saved game couldn't be opened again once a spell with Transmuted,
   Extended or Subtle Spell waited for another creature's Reaction, or while a
   Warlock shared the senses of an Imp or another familiar whose Darkvision

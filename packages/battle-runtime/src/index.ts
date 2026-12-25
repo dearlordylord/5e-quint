@@ -656,6 +656,7 @@ export {
   ActiveOngoingFeatureOccurrenceSnapshotSchema,
   BattleCarriedCreaturePlacementOutcomeSchema,
   BattleDroppedObjectOutcomeSchema,
+  type BattleFillCodec,
   BattleFillSchema,
   BattleHoleSchema,
   BattleOrdinaryHoleSchema,
