@@ -29241,14 +29241,14 @@
     },
     {
       "claimKind": "qnt-proof",
-      "note": "Focused Divine Sense QNT witness covers the Bonus Action and Channel Divinity spend, the missing-use and missing-Bonus-Action rejection, the named creature types, and the end on the Incapacitated condition.",
+      "note": "Four Divine Sense QNT runs on fixed values cover the Bonus Action and Channel Divinity spend, no use without either, the three creature types, and the end on the Incapacitated condition. No replay connects the model to the runtime. The model leaves out the 10 minutes, a second use, and dead creatures and creatures away from the battle. The SDK tests cover the second use and both kinds of creature.",
       "profileIds": [
         "unit-feature.paladin-divine-sense"
       ],
       "taskId": "L3-1258-PALADIN-DIVINE-SENSE"
     },
     {
-      "claimKind": "completed-runtime-parity",
+      "claimKind": "runtime-evidence",
       "note": "Focused SDK and MCP play tests cover Divine Sense discovery with a Bonus Action and a Channel Divinity use, the spend of both, the named Celestials, Fiends and Undead with their creature types, the 10-minute duration, the end on the Incapacitated condition, Disadvantage kept against an Invisible Fiend, and the spent use on the sheet after end_battle.",
       "profileIds": [
         "unit-feature.paladin-divine-sense"
@@ -47661,7 +47661,7 @@
             "battleReadinessClosure": {
               "kind": "outside-battle-runtime",
               "owner": "table place and object owner",
-              "reason": "A battle holds no consecrated or desecrated places or objects, so the reply tells the table to say which are within 60 feet (ASSUMPTIONS A189)."
+              "reason": "A battle holds no consecrated or desecrated places or objects, so the reply tells the table to say which are within 60 feet (ASSUMPTIONS A195)."
             },
             "mechanic": "detecting consecrated or desecrated places and objects within 60 feet, as with Hallow"
           }
@@ -47731,6 +47731,14 @@
         }
       ],
       "sourceRecordPath": "packages/surface/content/paladin_divine_sense.json",
+      "tablePlays": {
+        "isSubset": true,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/divine-sense-created-play.test.ts"
+        ]
+      },
       "unitId": "paladin_divine_sense"
     },
     {

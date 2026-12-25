@@ -14,6 +14,7 @@ import {
   SURFACES,
   Table,
 } from "./damage-reaction-table.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const ChoicesSchema = Schema.Struct({
   operation: Schema.Struct({
@@ -269,3 +270,5 @@ describe.each(SURFACES)("a created Paladin on the %s surface", (surface) => {
     });
   });
 });
+
+playsGoOnRecord(import.meta.filename);
