@@ -3,13 +3,7 @@ import { battleResolutionHolesForTest } from "./battle-runtime.test-support.ts";
 import { describe, expect, test } from "vitest";
 import type { BattleRuntimeSession } from "./battle-runtime-context.ts";
 
-import {
-  classLevel,
-  damageAmount,
-  Hp,
-  movementFeet,
-  type MovementFeet,
-} from "@dnd/shared/types";
+import { classLevel, damageAmount, Hp } from "@dnd/shared/types";
 import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 
 import {
@@ -42,7 +36,6 @@ import {
 import type {
   BattleDamageRelationshipDecision,
   BattleFill,
-  BattleTargetSpatialFact,
 } from "./battle-state-execution.ts";
 import { applyPreparedSlotSpellDamage } from "./battle-reducer/spells-damage-fills.ts";
 import {
@@ -57,14 +50,6 @@ type DarkOnesBlessingSupportProfile = Exclude<
   ReturnType<typeof battleEnemyZeroHitPointTemporaryHitPointsSupportForUnit>,
   null | "unsupported"
 >;
-
-type DarkOnesBlessingRangeFactInput = {
-  readonly kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange";
-  readonly beneficiaryId: CombatantId;
-  readonly damageSourceId: CombatantId;
-  readonly targetId: CombatantId;
-  readonly rangeFeet: MovementFeet;
-};
 
 const warlockId = combatantId("dark-ones-blessing-warlock");
 const secondWarlockId = combatantId("dark-ones-blessing-second-warlock");
@@ -104,15 +89,6 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
               affectedTargetIds: [enemyId, warlockId],
             },
           },
-          spatialFacts: [
-            darkOnesBlessingRangeFactForState(state, allyId, enemyId),
-            darkOnesBlessingRangeFactForState(
-              state,
-              allyId,
-              warlockId,
-              secondWarlockId,
-            ),
-          ],
         },
       ];
       const replay = () =>
@@ -133,8 +109,17 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
           : [],
         "damageRelationshipDecisions",
       );
-      expect(first.questions.map((question) => question.targetId)).toEqual([
-        enemyId,
+      expect(first.questions).toMatchObject([
+        {
+          beneficiaryId: warlockId,
+          targetId: enemyId,
+          targetWithinFeetOfBeneficiary: 10,
+        },
+        {
+          beneficiaryId: secondWarlockId,
+          targetId: enemyId,
+          targetWithinFeetOfBeneficiary: 10,
+        },
       ]);
       fills.push({
         kind: "damageRelationshipDecisions",
@@ -143,7 +128,7 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
           { questionId: first.questions[0].questionId, answer: true },
           ...first.questions.slice(1).map((question) => ({
             questionId: question.questionId,
-            answer: true,
+            answer: false,
           })),
         ],
       });
@@ -220,9 +205,6 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
         targetId,
         damageAmount: damageAmount(5),
       }));
-      const spatialFacts = targets.map(({ targetId }) =>
-        darkOnesBlessingRangeFactForState(state, allyId, targetId),
-      );
       const fills: BattleFill[] = [];
       const resolve = (): DamageRelationshipApplicationResolution => {
         let current = state;
@@ -243,7 +225,6 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
               damageTypes: ["slashing"],
               deathFailuresAtZeroHp: 1,
               damageSourceId: allyId,
-              spatialFacts,
               saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
             },
             damageEventHoleId: event,
@@ -454,11 +435,7 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
             kind: "enemyZeroHitPointTemporaryHitPoints",
             beneficiaryId: warlockId,
             targetId: enemyId,
-            procedureRef: darkOnesBlessingRangeFactForState(
-              state,
-              warlockId,
-              enemyId,
-            ).sourceProcedureRef,
+            procedureRef: requireDarkOnesBlessingProcedureRef(state, warlockId),
           },
         ],
       });
@@ -652,7 +629,6 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
       targetId: enemyId,
       warlockCha: 16,
       warlockLevel: 3,
-      spatialFacts: [darkOnesBlessingRangeFactInput(allyId, enemyId)],
     });
 
     expect(tempHp(result, warlockId)).toBe(6);
@@ -664,7 +640,6 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
       targetId: enemyId,
       warlockCha: 16,
       warlockLevel: 3,
-      spatialFacts: [darkOnesBlessingRangeFactInput(otherEnemyId, enemyId)],
     });
 
     expect(tempHp(result, warlockId)).toBe(6);
@@ -676,14 +651,13 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
       targetId: otherEnemyId,
       warlockCha: 16,
       warlockLevel: 3,
-      targetIsEnemy: true,
-      spatialFacts: [darkOnesBlessingRangeFactInput(allyId, otherEnemyId)],
+      qualifies: true,
     });
 
     expect(tempHp(result, warlockId)).toBe(6);
   });
 
-  test("prepared-slot spell damage threads source and range facts into zero-HP awards", () => {
+  test("prepared-slot spell damage threads its source into zero-HP awards", () => {
     const state = darkOnesBlessingBattle({
       warlockCha: 16,
       warlockLevel: 3,
@@ -695,9 +669,7 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
       {
         saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
         damageSourceId: allyId,
-        spatialFacts: [
-          darkOnesBlessingRangeFactForState(state, allyId, enemyId),
-        ],
+        spatialFacts: [],
         relationshipDecisions: [darkOnesBlessingEnemyDecision(enemyId)],
       },
     );
@@ -733,12 +705,13 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
     expect(tempHp(result, warlockId)).toBe(6);
   });
 
-  test("rejects another creature's zero-HP event without the 10-foot range fact", () => {
+  test("rejects another creature's zero-HP event that doesn't qualify", () => {
     const result = damageEnemyToZero({
       damageSourceId: allyId,
       targetId: enemyId,
       warlockCha: 16,
       warlockLevel: 3,
+      qualifies: false,
     });
 
     expect(tempHp(result, warlockId)).toBe(0);
@@ -750,8 +723,7 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
       targetId: otherEnemyId,
       warlockCha: 16,
       warlockLevel: 3,
-      targetIsEnemy: false,
-      spatialFacts: [darkOnesBlessingRangeFactInput(allyId, otherEnemyId)],
+      qualifies: false,
     });
 
     expect(tempHp(result, warlockId)).toBe(0);
@@ -776,15 +748,6 @@ describe("Dark One's Blessing zero-HP Temporary Hit Points", () => {
       damageTypes: ["slashing"],
       deathFailuresAtZeroHp: 1,
       damageSourceId: allyId,
-      spatialFacts: [
-        darkOnesBlessingRangeFactForState(state, allyId, enemyId, warlockId),
-        darkOnesBlessingRangeFactForState(
-          state,
-          allyId,
-          enemyId,
-          secondWarlockId,
-        ),
-      ],
       relationshipDecisions: [
         darkOnesBlessingEnemyDecision(enemyId, warlockId),
       ],
@@ -833,23 +796,14 @@ function damageEnemyToZero(input: {
   readonly warlockCha: number;
   readonly warlockLevel: number;
   readonly warlockTempHp?: number;
-  readonly targetIsEnemy?: boolean;
+  readonly qualifies?: boolean;
   readonly receipt?: "keepExisting" | "replaceWithGranted";
-  readonly spatialFacts?: readonly DarkOnesBlessingRangeFactInput[];
 }): BattleState {
   const state = darkOnesBlessingBattle(input);
   const target = state.combatants.get(input.targetId);
   if (target === undefined) {
     throw new Error("Dark One's Blessing test target must exist.");
   }
-  const spatialFacts = (input.spatialFacts ?? []).map((fact) =>
-    darkOnesBlessingRangeFactForState(
-      state,
-      fact.damageSourceId,
-      fact.targetId,
-      fact.beneficiaryId,
-    ),
-  );
   return applyBattleHitPointDamage({
     saveGatedConditionDamageRepeatSave: { kind: "noRepeatSave" },
     state,
@@ -858,8 +812,7 @@ function damageEnemyToZero(input: {
     damageTypes: ["slashing"],
     deathFailuresAtZeroHp: 1,
     damageSourceId: input.damageSourceId,
-    spatialFacts,
-    ...(input.targetIsEnemy === false
+    ...(input.qualifies === false
       ? {}
       : {
           relationshipDecisions: [
@@ -990,49 +943,6 @@ function darkOnesBlessingSession(input: {
   });
 }
 
-function darkOnesBlessingRangeFactInput(
-  damageSourceId: CombatantId,
-  targetId: CombatantId,
-  beneficiaryId: CombatantId = warlockId,
-): DarkOnesBlessingRangeFactInput {
-  return {
-    kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
-    beneficiaryId,
-    damageSourceId,
-    targetId,
-    rangeFeet: movementFeet(10),
-  };
-}
-
-function darkOnesBlessingRangeFactForState(
-  state: BattleState,
-  damageSourceId: CombatantId,
-  targetId: CombatantId,
-  beneficiaryId: CombatantId = warlockId,
-): Extract<
-  BattleTargetSpatialFact,
-  {
-    readonly kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange";
-  }
-> {
-  const beneficiary = state.combatants.get(beneficiaryId);
-  if (beneficiary?.origin.kind !== "character") {
-    throw new Error("Dark One's Blessing beneficiary must be a character.");
-  }
-  const sourceProcedureRef = requireDarkOnesBlessingProcedureRef(
-    state,
-    beneficiaryId,
-  );
-  return {
-    kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
-    beneficiaryId,
-    damageSourceId,
-    targetId,
-    sourceProcedureRef,
-    rangeFeet: movementFeet(10),
-  };
-}
-
 function darkOnesBlessingEnemyDecision(
   targetId: CombatantId,
   beneficiaryId: CombatantId = warlockId,
@@ -1040,7 +950,7 @@ function darkOnesBlessingEnemyDecision(
   BattleDamageRelationshipDecision,
   {
     readonly kind: "enemyZeroHitPointTemporaryHitPoints";
-    readonly targetIsEnemy: true;
+    readonly qualifies: true;
   }
 > {
   const state = darkOnesBlessingBattle({ warlockCha: 16, warlockLevel: 3 });
@@ -1057,7 +967,7 @@ function darkOnesBlessingEnemyDecision(
     beneficiaryId,
     targetId,
     procedureRef,
-    targetIsEnemy: true,
+    qualifies: true,
     temporaryHitPointReceipt: { tag: "settled", choice: "replaceWithGranted" },
   };
 }

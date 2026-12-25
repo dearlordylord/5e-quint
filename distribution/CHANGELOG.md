@@ -324,6 +324,13 @@
   Disadvantage. The question about who touches the object now carries
   `requestsHoldingOrWearing`, at the cast and on each later Bonus Action, and the
   MCP instructions name the `spellObjectHoldingOrWearing` fact that answers it.
+- Fixed: a Fiend Warlock never got the Temporary Hit Points of Dark One's Blessing
+  when somebody else dropped an enemy within 10 feet, because no question asked
+  how near the enemy was. The `damageRelationshipDecisions` question that comes
+  when a creature drops to 0 Hit Points now comes then too, and its new
+  `targetWithinFeetOfBeneficiary` gives the distance: answer true only for an
+  enemy that near. Breaking: the unasked fact
+  `enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange` is gone.
 - Breaking: a level gain that takes a Bard, Cleric, Druid or Sorcerer to class
   level 4 or 10 names the cantrip it learns in the new
   `preparedSpellcasting.gainedCantrips`, as creation does. A wrong count, a

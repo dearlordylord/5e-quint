@@ -209,6 +209,27 @@ export const druidSorcererAndOgre = (): Battle =>
     monsters: [ogre(OGRE, 1)],
   });
 
+/** A Rat, which any damage drops. */
+export const RAT = "rat";
+
+/** A caster of level 5, a Fiend Warlock of level 5, an Ogre and a Rat. */
+export const casterWarlockAndRat = (className: CasterClass): Battle =>
+  battleOf({
+    battleIdText: "battle:dark-ones-blessing",
+    characters: [
+      casterSheet(className, CASTER, 20),
+      casterSheet("class_warlock", SECOND_CASTER, 10),
+    ],
+    monsters: [
+      ogre(OGRE, 5),
+      monsterBattleInput(
+        combatantId(RAT),
+        1,
+        srdStatBlock(statBlockId("stat_block_rat")),
+      ),
+    ],
+  });
+
 /** The second caster sees the first one cast, near enough for Counterspell. */
 export const seesTheCasting =
   ({ session }: Battle): Answer =>

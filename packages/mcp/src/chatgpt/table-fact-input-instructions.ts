@@ -5,6 +5,7 @@ import {
 import { Match } from "effect";
 import {
   COMPELLED_ROUTE_INSTRUCTION,
+  DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
@@ -49,6 +50,10 @@ const FACT_INSTRUCTIONS: readonly {
   {
     applies: (hole) => hole.kind === "objectContactTargets",
     instruction: OBJECT_CONTACT_INSTRUCTION,
+  },
+  {
+    applies: (hole) => hole.kind === "damageRelationshipDecisions",
+    instruction: DAMAGE_RELATIONSHIP_INSTRUCTION,
   },
   {
     applies: (hole) =>

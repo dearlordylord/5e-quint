@@ -2786,14 +2786,6 @@ export type BattleTargetSpatialFact =
       readonly reactorCanSeeSource: boolean;
     }
   | {
-      readonly kind: "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange";
-      readonly beneficiaryId: CombatantId;
-      readonly damageSourceId: CombatantId;
-      readonly targetId: CombatantId;
-      readonly sourceProcedureRef: BattleProcedureExecutionRef;
-      readonly rangeFeet: MovementFeet;
-    }
-  | {
       readonly kind: "magicActionHealingPoolTargetWithinRange";
       readonly actorId: CombatantId;
       readonly targetId: CombatantId;
@@ -2988,10 +2980,16 @@ export type BattleDamageRelationshipQuestionFacts =
       readonly effectSourceId: CombatantId;
     }
   | {
+      /** Whether the target is the beneficiary's enemy. */
       readonly kind: "enemyZeroHitPointTemporaryHitPoints";
       readonly beneficiaryId: CombatantId;
       readonly targetId: CombatantId;
       readonly procedureRef: BattleProcedureExecutionRef;
+      /**
+       * Present when another creature dropped the target: the answer is yes only
+       * if the target is also within this many feet of the beneficiary.
+       */
+      readonly targetWithinFeetOfBeneficiary?: MovementFeet;
     };
 export type BattleDamageRelationshipQuestion =
   BattleDamageRelationshipQuestionFacts & {
@@ -3005,7 +3003,7 @@ export type BattleDamageRelationshipDecisionFacts =
   | (Extract<
       BattleDamageRelationshipQuestionFacts,
       { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
-    > & { readonly targetIsEnemy: boolean });
+    > & { readonly qualifies: boolean });
 export type BattleDamageRelationshipDecision =
   | Extract<
       BattleDamageRelationshipDecisionFacts,
@@ -3016,9 +3014,9 @@ export type BattleDamageRelationshipDecision =
       { readonly kind: "enemyZeroHitPointTemporaryHitPoints" }
     > &
       (
-        | { readonly targetIsEnemy: false }
+        | { readonly qualifies: false }
         | {
-            readonly targetIsEnemy: true;
+            readonly qualifies: true;
             readonly temporaryHitPointReceipt: {
               readonly tag: "settled";
               readonly choice: BattleTemporaryHitPointChoice;
@@ -6390,7 +6388,6 @@ export const RANGED_SPELL_ATTACK_TARGET_SPATIAL_FACT_KINDS = [
   "spellLeapTargetWithinRange",
   "spellTargetKnownWilling",
   "damageSourceWithinReactionRange",
-  "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
   "attackAttackerCannotSeeTarget",
   "attackTargetCannotSeeAttacker",
 ] as const satisfies readonly BattleTargetSpatialFact["kind"][];

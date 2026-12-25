@@ -1374,16 +1374,6 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetIds: Schema.Array(CombatantId).check(Schema.isMinLength(1)),
   }),
   Schema.Struct({
-    kind: Schema.Literals([
-      "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
-    ]),
-    beneficiaryId: CombatantId,
-    damageSourceId: CombatantId,
-    targetId: CombatantId,
-    sourceProcedureRef: BattleProcedureExecutionRef,
-    rangeFeet: MovementFeet,
-  }),
-  Schema.Struct({
     kind: Schema.Literal("fallingCreatureTargetWithinRange"),
     casterId: CombatantId,
     targetId: CombatantId,
@@ -1486,6 +1476,7 @@ const BattleDamageRelationshipQuestionSchema = Schema.Union([
     beneficiaryId: CombatantId,
     targetId: CombatantId,
     procedureRef: BattleProcedureExecutionRef,
+    targetWithinFeetOfBeneficiary: Schema.optionalKey(MovementFeet),
   }),
 ]);
 const BattleDamageRelationshipDecisionsSchema = Schema.NonEmptyArray(
