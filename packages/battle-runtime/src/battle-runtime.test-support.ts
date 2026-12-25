@@ -3152,6 +3152,32 @@ function chosenTargetFactsForTest(
     : [{ ...request, targetId }];
 }
 
+/** Where the table says that a chosen push leaves its target. */
+export function pushedTargetFill(
+  hole: BattleHole,
+  disposition: Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "attackForcedMovement" }
+  >["disposition"],
+): BattleFill {
+  if (hole.kind !== "targetChoice" || hole.pushRequest === undefined)
+    throw new Error(`Expected a push to place, got ${hole.label}.`);
+  const { pusherId, targetId } = hole.pushRequest;
+  return {
+    kind: "targetChoice",
+    holeId: hole.holeId,
+    value: targetId,
+    spatialFacts: [
+      {
+        kind: "attackForcedMovement",
+        attackerId: pusherId,
+        targetId,
+        disposition,
+      },
+    ],
+  };
+}
+
 export function readyDeclarationFillForTest(
   hole: BattleHole,
   trigger: string,

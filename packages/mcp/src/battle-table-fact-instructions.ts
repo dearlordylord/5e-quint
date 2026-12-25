@@ -10,7 +10,7 @@ export const STRAIGHT_MOVEMENT_INSTRUCTION =
 export const FORCED_MOVEMENT_INSTRUCTION =
   "When hole.attack.forcedMovementRider is present, a hit pushes or pulls the target: include one attackForcedMovement fact {attackerId, targetId, disposition}, where disposition is {kind: pushed (awayFromAttacker) or pulled (towardAttacker), distanceFeet, destinationId, provokesOpportunityAttacks: false}, or {kind: blocked, distanceFeet, reason, provokesOpportunityAttacks: false} when nothing lets the target move; without it a hit leaves the target where it is, and a miss ignores it.";
 
-/** SRD 5.2.1 classes.md:9207, "Repelling Blast". */
+/** SRD 5.2.1 classes.md:9207, "Repelling Blast", and equipment.md:104, "Push". */
 export const PUSH_REQUEST_INSTRUCTION =
   "When hole.pushRequest is present, the use pushes targetId straight away from pusherId: include one attackForcedMovement fact {attackerId: pusherId, targetId, disposition}, where disposition is {kind: pushed, distanceFeet (at most upToFeet; the feet it moved when something stops it sooner), destinationId, provokesOpportunityAttacks: false}, or {kind: blocked, distanceFeet: 0, reason, provokesOpportunityAttacks: false} when nothing lets the creature move.";
 

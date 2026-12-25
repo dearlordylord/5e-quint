@@ -250,7 +250,6 @@ import type {
   BoundCharacterWeaponAttackActionOption,
   BattleTraitLight,
   BoundAttackExecutionSelection,
-  CharacterAttackExecutionSelection,
   StatBlockAttackGrappleHold,
   SupportedAttackActionOption,
 } from "./battle-action-options.ts";
@@ -2405,12 +2404,6 @@ export type BattleTargetSpatialFact =
       readonly firstTargetId: CombatantId;
       readonly secondTargetId: CombatantId;
     }
-  | ({
-      readonly kind: "weaponMasteryPushDisposition";
-      readonly attackerId: CombatantId;
-      readonly targetId: CombatantId;
-      readonly disposition: BattleShovePushDisposition;
-    } & CharacterAttackExecutionSelection)
   | ({
       readonly kind: "attackTargetDistance";
       readonly actorId: CombatantId;
@@ -6612,7 +6605,7 @@ export type BattleTargetChoiceHole = Extract<
     readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
     /**
      * A chosen push of the target straight away from `pusherId` (Repelling
-     * Blast): the fill states where the target ends in one
+     * Blast, the Push mastery property): the fill states where the target ends in one
      * attackForcedMovement fact, pushed at most `upToFeet`, or blocked.
      */
     readonly pushRequest?: BattlePushRequest;

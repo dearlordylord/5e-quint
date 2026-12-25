@@ -1019,19 +1019,6 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     firstTargetId: CombatantId,
     secondTargetId: CombatantId,
   }),
-  Schema.Struct({
-    kind: Schema.Literal("weaponMasteryPushDisposition"),
-    attackerId: CombatantId,
-    targetId: CombatantId,
-    procedureRef: BattleAttackProcedureExecutionRef,
-    attackAbility: BattleAttackExecutionAbilitySchema,
-    attackDamageType: DamageTypeSchema,
-    weaponDelivery: Schema.optionalKey(WeaponAttackDeliverySchema),
-    ammunitionMagicBonus: Schema.optionalKey(WeaponMagicBonusSchema),
-    attackName: Schema.optionalKey(Schema.Never),
-    statBlockDamageSelection: Schema.optionalKey(Schema.Never),
-    disposition: BattleImmediateAreaPushDispositionSchema,
-  }),
   Schema.Union([
     Schema.Struct({
       kind: Schema.Literal("attackTargetDistance"),

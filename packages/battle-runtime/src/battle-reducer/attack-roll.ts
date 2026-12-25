@@ -26,10 +26,7 @@ import type { AdmittedSpellObjectTargetFact } from "./spells-targeting.ts";
 import type { FollowUpAttackProcedure } from "./triggered-use-stage.ts";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import { ammunitionForAttackIsReady } from "../battle-ammunition.ts";
-import {
-  attackMovementFactIssue,
-  weaponMasteryPushDistanceIssue,
-} from "./attack-forced-movement-fact.ts";
+import { attackMovementFactIssue } from "./attack-forced-movement-fact.ts";
 import { attackFiresLoadingWeapon } from "./loading-weapon.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
@@ -98,7 +95,6 @@ import {
   TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
   WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
   WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
-  WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
   WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
   weaponMasteryExecutionPropertyForSupportProfile,
   type WeaponMasteryPropertySupportProfile,
@@ -118,7 +114,6 @@ import {
   type BattleCreatureState,
   type CharacterBattleCreatureState,
   type BattleFill,
-  type BattleShovePushOutcome,
   type BattleTargetChoiceHole,
   type BattleUnitFeatureDecisionHole,
   type BattleLightEmitterMechanicalFacts,
@@ -189,10 +184,7 @@ import {
   WEAPON_MASTERY_SPEED_REDUCTION_FEET,
 } from "./domain-constants.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
-import {
-  attackExecutionSelectionMatchesOption,
-  creatureAttackTargetAdmission,
-} from "./attack-spatial.ts";
+import { creatureAttackTargetAdmission } from "./attack-spatial.ts";
 import {
   type SpatialQualificationIssue,
   type RangedAttackEnemyProximityEvidence,
@@ -814,104 +806,6 @@ export function weaponMasteryPushCanMoveTarget(
   target: BattleCreatureState,
 ): boolean {
   return creatureSizeIsAtMost(combatantEffectiveSize(state, target), "large");
-}
-
-/**
- * The caller passes the attacker and target as they are in `state`. The
- * result is `ok` with no shove pushes only when the attack lacks the Push
- * mastery; malformed fills return `invalid`.
- */
-export function applyWeaponMasteryPushOnHit(input: {
-  readonly state: BattleState;
-  readonly attacker: BattleCreatureState;
-  readonly target: BattleCreatureState;
-  readonly attack: SupportedAttackActionOption;
-  readonly grantedBy: AttackGrant;
-  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-}):
-  | {
-      readonly tag: "ok";
-      readonly state: BattleState;
-      readonly shovePushes: readonly BattleShovePushOutcome[];
-    }
-  | { readonly tag: "invalid"; readonly message: string } {
-  const { attacker, target } = input;
-  const selectedMastery = selectedWeaponMasteryProperty({
-    state: input.state,
-    attacker,
-    attack: input.attack,
-    target: CREATURE_ATTACK_TARGET,
-    grantedBy: input.grantedBy,
-    supportProfile: WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
-    event: "attackHit",
-  });
-  if (selectedMastery === null) {
-    return { tag: "ok", state: input.state, shovePushes: [] };
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!weaponMasteryPushCanMoveTarget(input.state, target)) {
-    return {
-      tag: "invalid",
-      message: "Weapon Mastery Push target must be Large or smaller.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  const pushDisposition = weaponMasteryPushDispositionForAttack({
-    attackerId: attacker.combatantId,
-    targetId: target.combatantId,
-    attack: input.attack,
-    targetSpatialFacts: input.targetSpatialFacts,
-  });
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (pushDisposition === undefined) {
-    return {
-      tag: "invalid",
-      message:
-        "Weapon Mastery Push requires caller-supplied straight-away push disposition.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  const distanceIssue = weaponMasteryPushDistanceIssue(pushDisposition);
-  if (distanceIssue !== null) {
-    return { tag: "invalid", message: distanceIssue };
-  }
-  /* v8 ignore stop -- @preserve */
-  return {
-    tag: "ok",
-    state: input.state,
-    shovePushes: [
-      {
-        targetId: target.combatantId,
-        disposition: pushDisposition,
-      },
-    ],
-  };
-}
-
-function weaponMasteryPushDispositionForAttack(input: {
-  readonly attackerId: CombatantId;
-  readonly targetId: CombatantId;
-  readonly attack: SupportedAttackActionOption;
-  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-}):
-  | Extract<
-      BattleTargetSpatialFact,
-      { readonly kind: "weaponMasteryPushDisposition" }
-    >["disposition"]
-  | undefined {
-  return input.targetSpatialFacts.find(
-    (
-      fact,
-    ): fact is Extract<
-      BattleTargetSpatialFact,
-      { readonly kind: "weaponMasteryPushDisposition" }
-    > =>
-      fact.kind === "weaponMasteryPushDisposition" &&
-      fact.attackerId === input.attackerId &&
-      fact.targetId === input.targetId &&
-      attackExecutionSelectionMatchesOption(fact, input.attack),
-  )?.disposition;
 }
 
 /**

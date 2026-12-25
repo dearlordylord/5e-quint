@@ -1,7 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.weapon-mastery-vex
 // KERNEL-COVERAGE: runtime-owner BATTLE.FEATURE.WEAPON_MASTERY_VEX
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK_OUTCOME.TRIGGERED_USE
-import { Match } from "effect";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import {
   END_OF_NEXT_TURN_DURING_TURN,
@@ -16,12 +15,10 @@ import type {
   BattleHoleId,
   BattleShovePushOutcome,
   BattleState,
-  BattleTargetSpatialFact,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import { USE_OR_DECLINE_CHOICES } from "../battle-state-execution.ts";
 import {
-  applyWeaponMasteryPushOnHit,
   applyWeaponMasterySapOnHit,
   applyWeaponMasterySlowAfterDamage,
   applyWeaponMasteryToppleSavingThrow,
@@ -29,6 +26,7 @@ import {
   weaponMasteryPushCanMoveTarget,
 } from "./attack-roll.ts";
 import { CREATURE_ATTACK_TARGET } from "./statblock-attacks.ts";
+import { straightAwayPushAnswer } from "./straight-away-push.ts";
 import {
   afterFailedSave,
   offeredTriggeredUse,
@@ -38,13 +36,10 @@ import {
   triggeredUseFillsAtPointIssue,
   triggeredUseFollowUp,
   triggeredUseFollowUpFill,
-  tableFactsAtUse,
-  type ChosenTriggeredUse,
   type OfferedTriggeredUse,
   type TriggeredUseBodyResult,
   type TriggeredUseQuestion,
   type TriggeredUseBodyEntry,
-  type TriggeredUseFollowUp,
 } from "./triggered-use-stage.ts";
 import { weaponMasteryToppleSavingThrowHole } from "./weapon-mastery-topple-hole.ts";
 import {
@@ -65,7 +60,8 @@ import {
  */
 
 const TOPPLE_SAVE_STEP = "save";
-const PUSH_FRESH_FACTS_STEP = "freshFacts";
+const PUSH_STEP = "push";
+const PUSH_FEET = 10;
 
 export type WeaponMasteryUseInput = {
   readonly state: BattleState;
@@ -131,9 +127,7 @@ function offeredWeaponMasteryUse(
  * only against a creature it can move: one that is Large or smaller.
  */
 export function weaponMasteryHitUseEntries(
-  input: WeaponMasteryUseInput & {
-    readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-  },
+  input: WeaponMasteryUseInput,
   point: BattleAttackOutcomePoint,
 ): readonly TriggeredUseBodyEntry[] {
   const push = weaponMasteryPushCanMoveTarget(input.state, input.target)
@@ -151,79 +145,48 @@ export function weaponMasteryHitUseEntries(
 }
 
 /**
- * Push: the target moves straight away from the attacker as the table's push
- * fact says. The attack's fact was given for where the creatures stood at the
- * hit; after a use ordered before Push moved either of them, Push asks for a
- * fresh one.
+ * Push: a chosen use asks the table where the target ends, once it is used and
+ * where the creatures stand then: "you can push the creature up to 10 feet
+ * straight away from yourself if it is Large or smaller" (SRD 5.2.1
+ * equipment.md:104).
  */
 function pushUseEntry(
-  input: WeaponMasteryUseInput & {
-    readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-  },
+  input: WeaponMasteryUseInput,
   point: BattleAttackOutcomePoint,
   push: OfferedWeaponMasteryUse,
 ): TriggeredUseBodyEntry {
-  const freshFactsStep = triggeredUseFollowUp(
+  const step = triggeredUseFollowUp(
     point,
     push.useRef,
-    PUSH_FRESH_FACTS_STEP,
+    PUSH_STEP,
     "targetChoice",
   );
-  const pushWith = (
-    followUps: readonly TriggeredUseFollowUp[],
-    targetSpatialFacts: readonly BattleTargetSpatialFact[],
-  ): ChosenTriggeredUse => ({
-    followUps,
+  const { combatantId: targetId } = input.target;
+  return triggeredUseEntry(push, () => ({
+    followUps: [step],
     run: (state) =>
-      withParticipantsAtPoint(state, input, (attacker, target) => {
-        const pushed = applyWeaponMasteryPushOnHit({
-          state,
-          attacker,
-          target,
-          attack: input.attack,
-          grantedBy: input.grantedBy,
-          targetSpatialFacts,
-        });
-        return pushed.tag === "ok"
-          ? { ...pushed, movedCreatureIds: [] }
-          : pushed;
+      withParticipantsAtPoint(state, input, (attacker) => {
+        const answer = straightAwayPushAnswer(
+          {
+            name: "Push",
+            useRef: push.useRef,
+            pusherId: attacker.combatantId,
+            targetId,
+            upToFeet: PUSH_FEET,
+          },
+          input.fills,
+          step,
+        );
+        return answer.tag === "stated"
+          ? {
+              tag: "ok",
+              state,
+              shovePushes: [{ targetId, disposition: answer.disposition }],
+              movedCreatureIds: [],
+            }
+          : answer;
       }),
-  });
-  return triggeredUseEntry(push, (_choice, earlier) =>
-    Match.value(
-      tableFactsAtUse({
-        fills: input.fills,
-        earlier,
-        step: freshFactsStep,
-        useRef: push.useRef,
-        attackerId: input.attacker.combatantId,
-        targetId: input.target.combatantId,
-        label: "Push target, where does it go after the move?",
-      }),
-    ).pipe(
-      Match.discriminator("tag")("atHit", () =>
-        pushWith([], input.targetSpatialFacts),
-      ),
-      Match.discriminator("tag")("fresh", ({ facts }) =>
-        pushWith([freshFactsStep], facts),
-      ),
-      Match.discriminator("tag")(
-        "needsFacts",
-        ({ hole }): ChosenTriggeredUse => ({
-          followUps: [freshFactsStep],
-          run: () => ({ tag: "needsHoles", holes: [hole] }),
-        }),
-      ),
-      Match.discriminator("tag")(
-        "invalid",
-        ({ message }): ChosenTriggeredUse => ({
-          followUps: [freshFactsStep],
-          run: () => ({ tag: "invalid", message }),
-        }),
-      ),
-      Match.exhaustive,
-    ),
-  );
+  }));
 }
 
 /** Sap, which just happens when the attack hits a creature. */

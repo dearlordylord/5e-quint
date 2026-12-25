@@ -40,6 +40,7 @@ import {
 } from "@dnd/shared/types";
 import { Result } from "effect";
 import {
+  pushedTargetFill,
   admittedWeaponMasteryUnitRef,
   battleObjectId,
   characterBattleFeatureInitForTest,
@@ -630,15 +631,6 @@ describe("battle runtime: Weapon Mastery", () => {
         fighterId,
         goblinId,
         selection,
-        [
-          {
-            kind: "weaponMasteryPushDisposition",
-            attackerId: fighterId,
-            targetId: goblinId,
-            ...selection,
-            disposition,
-          },
-        ],
       );
       const rollHole = requireHole(
         resolveBattleSubject({ state, subject, fills: [target] }),
@@ -662,7 +654,12 @@ describe("battle runtime: Weapon Mastery", () => {
         label: "Use Push",
         point: { attackRollHoleId: rollHole.holeId, outcome: "attackHit" },
       });
-      const fills = [...hitFills, triggeredUseDecisionFill(push, "use")];
+      const used = [...hitFills, triggeredUseDecisionFill(push, "use")];
+      const pushed = requireHole(
+        resolveBattleSubject({ state, subject, fills: used }),
+        "targetChoice",
+      );
+      const fills = [...used, pushedTargetFill(pushed, disposition)];
       const damage = requireHole(
         resolveBattleSubject({ state, subject, fills }),
         "rolledDice",
@@ -902,21 +899,7 @@ describe("battle runtime: Weapon Mastery", () => {
       destinationId: battleTablePositionId("tactical-master-push-destination"),
       provokesOpportunityAttacks: false as const,
     };
-    const target = attackTargetFill(
-      targetHole,
-      subject.actorId,
-      goblinId,
-      undefined,
-      [
-        {
-          kind: "weaponMasteryPushDisposition" as const,
-          attackerId: subject.actorId,
-          targetId: goblinId,
-          ...attackExecutionSelectionForSubjectForTest(subject),
-          disposition: pushDisposition,
-        },
-      ],
-    );
+    const target = attackTargetFill(targetHole, subject.actorId, goblinId);
     const replacementHole = requireHole(
       resolveBattleSubject({ state, subject, fills: [target] }),
       "unitFeatureDecision",
@@ -960,11 +943,22 @@ describe("battle runtime: Weapon Mastery", () => {
       choices: ["use", "decline"],
     });
     const usePush = triggeredUseDecisionFill(pushDecision, "use");
+    const pushed = pushedTargetFill(
+      requireHole(
+        resolveBattleSubject({
+          state,
+          subject,
+          fills: [target, replacement, roll, order, usePush],
+        }),
+        "targetChoice",
+      ),
+      pushDisposition,
+    );
     const damageHole = requireHole(
       resolveBattleSubject({
         state,
         subject,
-        fills: [target, replacement, roll, order, usePush],
+        fills: [target, replacement, roll, order, usePush, pushed],
       }),
       "rolledDice",
     );
@@ -978,6 +972,7 @@ describe("battle runtime: Weapon Mastery", () => {
           roll,
           order,
           usePush,
+          pushed,
           damageRollFill(damageHole, 1),
         ],
       }),
@@ -1008,7 +1003,7 @@ describe("battle runtime: Weapon Mastery", () => {
     );
   });
 
-  test("Push asks for a fresh push fact after Remarkable Athlete's move ordered before it", () => {
+  test("Push asks where its target ends only after Remarkable Athlete's move ordered before it", () => {
     const remarkableAthlete = unitLibrary.requireUnit(
       fighterRemarkableAthleteUnitId,
     );
@@ -1034,25 +1029,7 @@ describe("battle runtime: Weapon Mastery", () => {
     });
     const subject = fighterAttackSubject(state);
     const targetHole = attackInitialTargetHole(state, subject);
-    const pushFact = (destination: string) => ({
-      kind: "weaponMasteryPushDisposition" as const,
-      attackerId: subject.actorId,
-      targetId: goblinId,
-      ...attackExecutionSelectionForSubjectForTest(subject),
-      disposition: {
-        kind: "pushed" as const,
-        distanceFeet: movementFeet(10),
-        destinationId: battleTablePositionId(destination),
-        provokesOpportunityAttacks: false as const,
-      },
-    });
-    const target = attackTargetFill(
-      targetHole,
-      subject.actorId,
-      goblinId,
-      undefined,
-      [pushFact("push-destination-at-the-hit")],
-    );
+    const target = attackTargetFill(targetHole, subject.actorId, goblinId);
     const replacement = unitFeatureDecisionFill(
       requireHole(
         resolveBattleSubject({ state, subject, fills: [target] }),
@@ -1115,41 +1092,44 @@ describe("battle runtime: Weapon Mastery", () => {
       ...throughMove,
       triggeredUseDecisionFill(pushDecision, "use"),
     ];
-    // The attacker moved, so the push fact given at the hit is stale: Push
-    // names its target again for the table's fresh one.
-    const freshFacts = requireHole(
+    const asked = requireHole(
       resolveBattleSubject({ state, subject, fills: throughPushDecision }),
       "targetChoice",
     );
-    expect(freshFacts).toMatchObject({
+    expect(asked).toMatchObject({
       choices: [goblinId],
       requiresTableSpatialFact: true,
-    });
-    const freshPush = pushFact("push-destination-after-the-move");
-    const withFreshFacts = [
-      ...throughPushDecision,
-      {
-        kind: "targetChoice" as const,
-        holeId: freshFacts.holeId,
-        value: goblinId,
-        spatialFacts: [freshPush],
+      pushRequest: {
+        pusherId: subject.actorId,
+        targetId: goblinId,
+        upToFeet: 10,
       },
+    });
+    const pushDisposition = {
+      kind: "pushed" as const,
+      distanceFeet: movementFeet(10),
+      destinationId: battleTablePositionId("push-destination-after-the-move"),
+      provokesOpportunityAttacks: false as const,
+    };
+    const withPush = [
+      ...throughPushDecision,
+      pushedTargetFill(asked, pushDisposition),
     ];
     const damage = requireHole(
-      resolveBattleSubject({ state, subject, fills: withFreshFacts }),
+      resolveBattleSubject({ state, subject, fills: withPush }),
       "rolledDice",
     );
     const resolved = requireResolved(
       resolveBattleSubject({
         state,
         subject,
-        fills: [...withFreshFacts, damageRollFillWithGroups(damage, [[1, 1]])],
+        fills: [...withPush, damageRollFillWithGroups(damage, [[1, 1]])],
       }),
     );
     expect(resolved.shovePushes).toEqual([
-      { targetId: goblinId, disposition: freshPush.disposition },
+      { targetId: goblinId, disposition: pushDisposition },
     ]);
-    // Fresh facts without a push fact don't say where the target goes.
+    // Without a push fact the table hasn't said where the target ends.
     expect(
       resolveBattleSubject({
         state,
@@ -1158,7 +1138,7 @@ describe("battle runtime: Weapon Mastery", () => {
           ...throughPushDecision,
           {
             kind: "targetChoice" as const,
-            holeId: freshFacts.holeId,
+            holeId: asked.holeId,
             value: goblinId,
             spatialFacts: [],
           },
@@ -1167,7 +1147,7 @@ describe("battle runtime: Weapon Mastery", () => {
     ).toMatchObject({
       tag: "invalid",
       message:
-        "Weapon Mastery Push requires caller-supplied straight-away push disposition.",
+        "Push takes one attackForcedMovement fact for its user and the creature hit.",
     });
   });
 
@@ -5640,7 +5620,17 @@ test("a Light attack can use Tactical Master to replace Club Slow with Push", ()
     point: { attackRollHoleId: roll.holeId, outcome: "attackHit" },
   });
   for (const choice of ["use", "decline"] as const) {
-    const prefix = [...orderedHit, triggeredUseDecisionFill(push, choice)];
+    const decided = [...orderedHit, triggeredUseDecisionFill(push, choice)];
+    const prefix =
+      choice === "use"
+        ? [
+            ...decided,
+            pushedTargetFill(
+              requireHole(resolve(decided), "targetChoice"),
+              pushDisposition,
+            ),
+          ]
+        : decided;
     const damage = damageRollFill(
       requireHole(resolve(prefix), "rolledDice"),
       2,
@@ -5683,7 +5673,14 @@ test.each(["attackDamage", "afterDamage"] as const)(
     );
     const orderedHit = [...hit, order];
     const push = requireHole(resolve(orderedHit), "triggeredUseDecision");
-    const prefix = [...orderedHit, triggeredUseDecisionFill(push, "use")];
+    const used = [...orderedHit, triggeredUseDecisionFill(push, "use")];
+    const prefix = [
+      ...used,
+      pushedTargetFill(
+        requireHole(resolve(used), "targetChoice"),
+        pushDisposition,
+      ),
+    ];
     const pending = resolve([
       ...prefix,
       damageRollFill(requireHole(resolve(prefix), "rolledDice"), 2),
