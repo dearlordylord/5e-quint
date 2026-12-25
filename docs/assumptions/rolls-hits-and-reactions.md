@@ -506,6 +506,14 @@ A move is different. It has done nothing yet when an Opportunity Attack comes, s
 
 **Implementation limit:** Cloudkill's fog moves at the start of its caster's turn. When a Reaction to a save against it there ends the spell, the rest of that save is lost: the creature takes no damage.
 
+## A199: A Giant Ancestry benefit after a hit is offered while a use is left, and spends it when taken
+
+**Assumption:** Fire's Burn and Frost's Chill are offered with a hit's damage, as Sneak Attack is (A88). Their die joins the hit's damage roll, so a Critical Hit doubles it too. Frost's Chill lowers the target's Speed only if the hit dealt damage, and two of its reductions together lower it by 10 feet. Hill's Tumble is offered once the hit has dealt damage, as Slow is, and only against a Large or smaller creature that can have the Prone condition. Each is offered at every such hit while a use is left, with no limit per turn, and a use is spent when the benefit is taken, even if the damage then comes to 0 or the target is already Prone.
+
+**Rules basis / gap:** `character-origins.md`, "Goliath", says "When you hit a target with an attack roll and deal damage to it, you can also deal" the damage, but not whether the choice comes before the damage is known, how often it can be made, or when a use is spent. Only `spells.md`, "Combining Spell Effects", says that the same effect doesn't add up; the reduction follows it.
+
+**Implementation limit:** A Battle offers these benefits on a creature hit by a weapon, an Unarmed Strike or a stat block attack, not on spell attacks or on hits on objects. The creation question says so.
+
 ### Stat Block Attacks and On-Hit Effects
 
 ## A110: The table says how far an attacker moved straight at its target

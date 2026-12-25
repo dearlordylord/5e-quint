@@ -21,7 +21,10 @@ export const BenefitsLeftToTableSchema = Schema.NonEmptyArray(
 const TABLE_APPLIES_BENEFIT =
   "No Battle runs this benefit yet. The table applies it and counts its uses: as many as the character's Proficiency Bonus, all of them back after a Long Rest.";
 
-/** The chosen benefit of a species trait that is only a choice so far, if any. */
+/**
+ * The chosen benefit of a species trait that no Battle runs yet, if any. A
+ * Battle runs the benefits that act after a hit.
+ */
 export function benefitsLeftToTableOutput(input: {
   readonly build: CharacterBuild;
   readonly unitLibrary: UnitCatalog;
@@ -50,7 +53,7 @@ function benefitOfTrait(
     return [];
   }
   return unit.mechanics.options
-    .filter(({ id }) => id === chosen)
+    .filter((option) => option.id === chosen && !("afterHit" in option))
     .map(({ displayName }) => ({
       unitId: unit.id,
       name: unit.name,
