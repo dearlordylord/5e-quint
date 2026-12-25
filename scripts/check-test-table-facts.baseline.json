@@ -209,7 +209,7 @@
     "packages/mcp/src/recoverable-play-session-protocol.test.ts": 2,
     "packages/mcp/src/saved-stat-block-battles.test.ts": 2,
     "packages/mcp/src/sculpt-spells-sight-play.test.ts": 1,
-    "packages/mcp/src/server.test.ts": 27,
+    "packages/mcp/src/server.test.ts": 26,
     "packages/mcp/src/subtle-spell-counterspell.test.ts": 1
   },
   "directEngineImports": {

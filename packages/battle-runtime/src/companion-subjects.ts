@@ -12,32 +12,78 @@ import type {
   BattleCompanionReappearancePlacementHole,
   BattleSpawnedCompanionConnectionHole,
   BattleHeldObjectFactsHole,
+  BattleSpellTargetSpatialFactRequest,
+  BattleTargetChoiceHole,
 } from "./battle-state-execution.ts";
 import type { ReadonlyNonEmptyArray } from "@dnd/shared/types";
 import type { CombatantId } from "./identity.ts";
 import type { MovementFeet } from "@dnd/shared/types";
+import { optionalProperty } from "./optional-property.ts";
 
 export const COMPANION_TOUCH_DELIVERY_TARGET_LABEL =
   "Familiar touch delivery target";
 
+/**
+ * The spell's target question, asked of the familiar that touches the target:
+ * it names the familiar's fact in place of the caster's range.
+ */
 export function spawnedCompanionTouchDeliveryTargetHoles(
   holes: ReadonlyNonEmptyArray<BattleOrdinaryHole>,
+  familiarId: CombatantId,
 ): ReadonlyNonEmptyArray<BattleOrdinaryHole>;
 export function spawnedCompanionTouchDeliveryTargetHoles(
   holes: readonly BattleHole[],
+  familiarId: CombatantId,
 ): readonly BattleHole[];
 export function spawnedCompanionTouchDeliveryTargetHoles(
   holes: readonly BattleHole[],
+  familiarId: CombatantId,
 ): readonly BattleHole[] {
-  return holes.map((hole) =>
-    hole.kind === "targetChoice"
-      ? {
-          ...hole,
-          label: COMPANION_TOUCH_DELIVERY_TARGET_LABEL,
-          requiresTableSpatialFact: true,
-        }
-      : hole,
-  );
+  return holes.map((hole) => {
+    if (hole.kind !== "targetChoice") return hole;
+    const { spellTargetSpatialFactRequest, ...rest } = hole;
+    return {
+      ...rest,
+      label: COMPANION_TOUCH_DELIVERY_TARGET_LABEL,
+      requiresTableSpatialFact: true,
+      ...(spellTargetSpatialFactRequest === undefined
+        ? {}
+        : familiarTouchTarget(spellTargetSpatialFactRequest, familiarId)),
+    };
+  });
+}
+
+/** The familiar's fact for the target, and what the spell asks of the target itself. */
+function familiarTouchTarget(
+  request: BattleSpellTargetSpatialFactRequest,
+  familiarId: CombatantId,
+): Pick<
+  BattleTargetChoiceHole,
+  | "targetSpatialFactRequest"
+  | "requiresKnownWillingTarget"
+  | "asksWhetherTargetIsWilling"
+  | "requiresSpiritDecision"
+> {
+  return {
+    targetSpatialFactRequest: {
+      kind: "spawnedCompanionTouchSpellTarget",
+      ownerId: request.casterId,
+      familiarId,
+      sourceProcedureRef: request.sourceProcedureRef,
+    },
+    ...optionalProperty(
+      "requiresKnownWillingTarget",
+      request.requiresKnownWillingTarget,
+    ),
+    ...optionalProperty(
+      "asksWhetherTargetIsWilling",
+      request.asksWhetherTargetIsWilling,
+    ),
+    ...optionalProperty(
+      "requiresSpiritDecision",
+      request.requiresSpiritDecision,
+    ),
+  };
 }
 
 export function spawnedCompanionConnectionHole(input: {
