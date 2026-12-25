@@ -19,6 +19,7 @@ import type {
   TriggeredUseDecisionChoices,
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
+import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
 import type { BattleSubject } from "../battle-subjects.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import {
@@ -77,6 +78,7 @@ import {
 
 /** The input of the uses at a weapon attack's hit point. */
 export type AttackHitUsesInput = WeaponMasteryUseInput & {
+  readonly attack: BoundSupportedAttackActionOption;
   readonly hit: boolean;
   readonly criticalHit: boolean;
   readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];

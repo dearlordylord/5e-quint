@@ -4,13 +4,13 @@
 import { movementFeet } from "@dnd/shared/types";
 import { map } from "effect/Array";
 import { describe, expect, test } from "vitest";
+import { discoverBattleActs } from "./battle-act-composition.ts";
 import {
   battleRuntimeSessionWithState,
   type BattleRuntimeSession,
 } from "./battle-runtime-context.ts";
 import {
   assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest,
-  battleResolutionHolesForTest,
   rageResource,
   requireCharacterUnitProcedureRefForTest,
   requireResolved,
@@ -18,6 +18,10 @@ import {
   unitFeatureDecisionFill,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
+import {
+  type BattleRuntimeResolutionResult,
+  resolveBattleRuntimeSubject,
+} from "./battle-session-execution.ts";
 import type {
   BattleFill,
   BattleHole,
@@ -25,8 +29,8 @@ import type {
   BattleMovementHole,
 } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
-import type { BattleProcedureExecutionRef } from "./identity.ts";
-import { endTurn, resolveBattleSubject, snapshotBattle } from "./index.ts";
+import type { BattleProcedureExecutionRef, CombatantId } from "./identity.ts";
+import { endTurn, snapshotBattle } from "./index.ts";
 import {
   dissonantWhispersUnitId,
   gustOfWindUnitId,
@@ -38,7 +42,6 @@ import {
 import {
   damageRollFillWithGroups,
   requireHole,
-  requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
@@ -61,6 +64,13 @@ type StandingSpell = {
   /** The answer to each question of its casting. */
   readonly answer: (hole: BattleHole) => BattleFill;
 };
+
+const holesOf = (
+  result: BattleRuntimeResolutionResult,
+): readonly BattleHole[] =>
+  result.tag === "needsHoles" && result.envelope.frontier.kind === "holes"
+    ? result.envelope.frontier.holes
+    : [];
 
 const unexpected = (hole: BattleHole): never => {
   throw new Error(`Unexpected ${hole.kind}.`);
@@ -126,63 +136,61 @@ function barbarianBeside({
     targetClassLevels: [{ className: "barbarian", level: 7 }],
     targetResources: [rageResource()],
     targetUnitRefs: [
+      "barbarian_rage",
       "barbarian_fast_movement",
       "barbarian_feral_instinct",
       "barbarian_instinctive_pounce",
     ].map((id) => supportedBattleUnitRef(unitLibrary.requireUnit(id))),
   });
-  const { state } = session;
   const { subject } = spellAct({ session, spellId, slotLevel: 2 });
   const fills: BattleFill[] = [];
-  let cast = resolveBattleSubject({ state, subject, fills });
+  let cast = resolveBattleRuntimeSubject({ session, subject, fills });
   while (cast.tag === "needsHoles") {
-    fills.push(...battleResolutionHolesForTest(cast).slice(0, 1).map(answer));
-    cast = resolveBattleSubject({ state, subject, fills });
+    fills.push(...holesOf(cast).slice(0, 1).map(answer));
+    cast = resolveBattleRuntimeSubject({ session, subject, fills });
   }
-  return battleRuntimeSessionWithState(
-    session,
-    requireResolved(
-      endTurn({ state: requireResolved(cast).state, actorId: spellCasterId }),
-    ).state,
-  );
+  if (cast.tag !== "resolved") throw new Error(JSON.stringify(cast));
+  return afterTurnOf(cast.session, spellCasterId);
 }
+
+const afterTurnOf = (
+  session: BattleRuntimeSession,
+  actorId: CombatantId,
+): BattleRuntimeSession =>
+  battleRuntimeSessionWithState(
+    session,
+    requireResolved(endTurn({ state: session.state, actorId })).state,
+  );
 
 /** Rage with Instinctive Pounce. */
 function pounces(session: BattleRuntimeSession): Question {
-  const { state } = session;
-  const subject = {
-    tag: "unitFeature" as const,
-    actorId: spellTargetId,
-    procedureRef: requireCharacterUnitProcedureRefForTest(
-      session,
-      spellTargetId,
-      "barbarian_rage",
-    ),
-  };
-  const decision = requireResultHole(
-    resolveBattleSubject({ state, subject, fills: [] }),
-    "unitFeatureDecision",
+  const rage = requireCharacterUnitProcedureRefForTest(
+    session,
+    spellTargetId,
+    "barbarian_rage",
   );
-  const asked = resolveBattleSubject({
-    state,
-    subject,
-    fills: [unitFeatureDecisionFill(decision, "use")],
-  });
-  return { session, subject, hole: requireResultHole(asked, "movement") };
+  const act = discoverBattleActs(session).find(
+    ({ subject }) =>
+      subject.tag === "unitFeature" && subject.procedureRef === rage,
+  );
+  if (act === undefined) throw new Error("Expected Rage to be offered.");
+  const { subject } = act;
+  const ask = (fills: readonly BattleFill[]) =>
+    holesOf(resolveBattleRuntimeSubject({ session, subject, fills }));
+  const decision = requireHole(ask([]), "unitFeatureDecision");
+  const asked = ask([unitFeatureDecisionFill(decision, "use")]);
+  return { session, subject, hole: requireHole(asked, "movement") };
 }
 
 /** The Reaction walk of a creature that fails its save. */
 function hearsWhispers(barbarianTurn: BattleRuntimeSession): Question {
-  const { state } = requireResolved(
-    endTurn({ state: barbarianTurn.state, actorId: spellTargetId }),
-  );
-  const session = battleRuntimeSessionWithState(barbarianTurn, state);
+  const session = afterTurnOf(barbarianTurn, spellTargetId);
   const { subject, initialHoles } = spellAct({
     session,
     spellId: dissonantWhispersUnitId,
   });
   const ask = (fills: readonly BattleFill[]) =>
-    resolveBattleSubject({ state, subject, fills });
+    holesOf(resolveBattleRuntimeSubject({ session, subject, fills }));
   const target = spellTargetFill(
     requireHole(initialHoles, "targetChoice"),
     dissonantWhispersUnitId,
@@ -190,14 +198,14 @@ function hearsWhispers(barbarianTurn: BattleRuntimeSession): Question {
     spellTargetId,
   );
   const save = savingThrowOutcomeFill(
-    requireResultHole(ask([target]), "savingThrowOutcome"),
+    requireHole(ask([target]), "savingThrowOutcome"),
     [{ targetId: spellTargetId, succeeded: false, withoutRoll: true }],
   );
   const damage = damageRollFillWithGroups(
-    requireResultHole(ask([target, save]), "rolledDice"),
+    requireHole(ask([target, save]), "rolledDice"),
     [[3, 4, 5]],
   );
-  const hole = requireResultHole(ask([target, save, damage]), "movement");
+  const hole = requireHole(ask([target, save, damage]), "movement");
   return { session, subject, hole };
 }
 

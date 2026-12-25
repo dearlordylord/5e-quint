@@ -2911,45 +2911,6 @@ describe("battle codec Stat Block Recharge d6 boundaries", () => {
 });
 
 describe("battle codec attack-selection boundaries", () => {
-  test("rejects a Stat Block selection on a character-only Weapon Mastery Push fact", () => {
-    const session = startBattleSessionRight({
-      battleId: battleId("codec-weapon-mastery-push-selection"),
-      combatants: [
-        statBlockCreatureInit({
-          combatantId: goblinId,
-          statBlock: codecStaticDartStatBlock(),
-          initiative: 20,
-        }),
-        characterSeed({ combatantId: fighterId, initiative: 10 }),
-      ],
-    });
-    const subject = staticDartSubject(session);
-
-    expect(
-      Result.isFailure(
-        Schema.decodeUnknownResult(BattleFillSchema)({
-          kind: "targetSpatialFacts",
-          holeId: holeId("weapon-mastery-push-stat-block-selection"),
-          spatialFacts: [
-            {
-              kind: "weaponMasteryPushDisposition",
-              attackerId: subject.actorId,
-              targetId: fighterId,
-              procedureRef: subject.procedureRef,
-              statBlockDamageSelection: subject.statBlockDamageSelection,
-              disposition: {
-                kind: "blocked",
-                distanceFeet: movementFeet(0),
-                reason: "noLegalDestination",
-                provokesOpportunityAttacks: false,
-              },
-            },
-          ],
-        }),
-      ),
-    ).toBe(true);
-  });
-
   test("rejects noncanonical component roles through the Stat Block subject codec", () => {
     const session = startBattleSessionRight({
       battleId: battleId("codec-stat-block-damage-component-roles"),

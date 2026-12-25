@@ -22,6 +22,14 @@ function spatialFactRequest(hole: BattleHole) {
     return { request: hole.noLeapTargetRequest, count: exactly(1) };
   if ("attachedMonsterReachRequest" in hole)
     return { request: hole.attachedMonsterReachRequest, count: exactly(1) };
+  if (
+    hole.kind === "targetChoice" &&
+    hole.visibleSecondaryDamageTargetRequest !== undefined
+  ) {
+    const { rangeFromOriginalTargetFeet: _limit, ...request } =
+      hole.visibleSecondaryDamageTargetRequest;
+    return { request, count: { minItems: 1 } };
+  }
   if (hole.kind === "abilityCheck")
     return { request: hole.helperReachRequest, count: exactly(1) };
 
@@ -39,7 +47,7 @@ type SpatialFactRequest = {
 };
 
 /** The fact schemas that answer a request, each field it states pinned. */
-function requestedFactSchema(
+export function requestedFactSchema(
   facts: readonly McpOutputSchema[],
   request: SpatialFactRequest,
   definitions: McpOutputSchema,
@@ -60,6 +68,9 @@ export function requestedSpatialFacts(
   hole: BattleHole,
   definitions: McpOutputSchema,
 ): McpOutputSchema | undefined {
+  // An attack's target schema already has its facts.
+  if (hole.kind === "targetChoice" && hole.attack !== undefined)
+    return undefined;
   const { request, count } = spatialFactRequest(hole);
   if (request === undefined) return undefined;
   const array = resolveLocalSchemaReference(schema, definitions);
@@ -90,6 +101,5 @@ export function requestedSpatialFacts(
  * Reaction facts go beside the target's own fact.
  */
 const asksForDamageReactionFacts = (hole: BattleHole): boolean =>
-  "targetSpatialFactRequest" in hole &&
   "damageTakenReactionRequests" in hole &&
   hole.damageTakenReactionRequests !== undefined;

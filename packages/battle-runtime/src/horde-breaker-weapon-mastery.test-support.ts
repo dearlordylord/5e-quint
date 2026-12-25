@@ -41,7 +41,6 @@ type HordeBreakerWeaponAttackInput = {
   readonly tactical?: true;
   readonly primaryReplacement?: "slow";
   readonly reaction?: true;
-  readonly push?: true;
   /** Deal flat damage, like the SRD Blowgun's "1 Piercing", not dice. */
   readonly flatDamage?: true;
   readonly characterIds?: {
@@ -195,15 +194,6 @@ export function hordeBreakerWeaponAttack(input: HordeBreakerWeaponAttackInput) {
       secondTargetId: skeletonId,
     },
   ];
-  if (input.push) {
-    targetFacts.push({
-      kind: "weaponMasteryPushDisposition",
-      attackerId: fighterId,
-      targetId: skeletonId,
-      ...selection,
-      disposition: pushDisposition,
-    });
-  }
   const targetedHorde = [
     ...hordeStart,
     targetFill(target, skeletonId, targetFacts),

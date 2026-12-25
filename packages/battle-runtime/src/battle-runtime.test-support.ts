@@ -3144,9 +3144,40 @@ function chosenTargetFactsForTest(
 > {
   const request = hole.targetSpatialFactRequest;
   if (request === undefined) return [];
-  return request.kind === "heightenedStepOfTheWindCarryEligible"
-    ? [{ ...request, carriedCreatureId: targetId }]
+  if (request.kind === "heightenedStepOfTheWindCarryEligible")
+    return [{ ...request, carriedCreatureId: targetId }];
+  if (request.kind === "attackTargetDistance")
+    return [{ ...request, targetId, distanceFeet: movementFeet(5) }];
+  return request.kind === "cleaveSecondTargetWithin5FeetOfFirstTarget" ||
+    request.kind === "hordeBreakerSecondTargetEligible"
+    ? [{ ...request, secondTargetId: targetId }]
     : [{ ...request, targetId }];
+}
+
+/** Where the table says that a chosen push leaves its target. */
+export function pushedTargetFill(
+  hole: BattleHole,
+  disposition: Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "attackForcedMovement" }
+  >["disposition"],
+): BattleFill {
+  if (hole.kind !== "targetChoice" || hole.pushRequest === undefined)
+    throw new Error(`Expected a push to place, got ${hole.label}.`);
+  const { pusherId, targetId } = hole.pushRequest;
+  return {
+    kind: "targetChoice",
+    holeId: hole.holeId,
+    value: targetId,
+    spatialFacts: [
+      {
+        kind: "attackForcedMovement",
+        attackerId: pusherId,
+        targetId,
+        disposition,
+      },
+    ],
+  };
 }
 
 export function readyDeclarationFillForTest(

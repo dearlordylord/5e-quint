@@ -181,25 +181,7 @@ export function masteredLightAttack(
     destinationId: battleTablePositionId("light-club-push"),
     provokesOpportunityAttacks: false as const,
   };
-  const target = attackTargetFill(
-    targetHole,
-    fighterId,
-    goblinId,
-    undefined,
-    replacement === "push"
-      ? [
-          {
-            kind: "weaponMasteryPushDisposition",
-            attackerId: fighterId,
-            targetId: goblinId,
-            procedureRef: subject.procedureRef,
-            attackAbility: subject.attackAbility,
-            attackDamageType: subject.attackDamageType,
-            disposition: pushDisposition,
-          },
-        ]
-      : [],
-  );
+  const target = attackTargetFill(targetHole, fighterId, goblinId);
   const beforeRoll =
     replacement === undefined
       ? [target]

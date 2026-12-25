@@ -9,11 +9,18 @@ import {
   ifAsked,
   volunteering,
 } from "./damage-reaction-prepared-answers.test-support.ts";
+import { expectOnlyNamedFacts } from "./facts-a-question-names.test-support.ts";
 
-const CLEAVE: Json = {
+/** A question that doesn't name the fact it needs, and the entry for its gap. */
+const FORGETFUL: Json = {
   kind: "targetChoice",
-  holeId: "cleave",
-  label: "Cleave second target",
+  holeId: "second",
+  label: "Second target",
+};
+const GAP = {
+  fact: "secondTargetWithinReach",
+  question: "Second target",
+  why: "The target is refused without it.",
 };
 const ATTACK: Json = {
   kind: "targetChoice",
@@ -92,20 +99,13 @@ describe("a play's answer", () => {
   });
 
   it("says the fact of a known gap at the question with the gap, and at no other", () => {
-    const placed = says("cleaveSecondTargetWithin5FeetOfFirstTarget");
-    expect(answering(CLEAVE, placed)).not.toThrow();
-    expect(answering(ATTACK, placed)).toThrow("doesn't ask for");
-  });
-
-  it("fails with a known gap whose question names the fact now", () => {
-    const repaired = {
-      ...CLEAVE,
-      targetSpatialFactRequest: {
-        kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
-      },
-    };
+    const fill = says(GAP.fact)(FORGETFUL) ?? {};
+    const saidTo = (hole: Json) => () =>
+      expectOnlyNamedFacts(hole, fill, undefined, [GAP]);
+    expect(saidTo(FORGETFUL)).not.toThrow();
+    expect(saidTo(ATTACK)).toThrow("doesn't ask for");
     expect(
-      answering(repaired, says("cleaveSecondTargetWithin5FeetOfFirstTarget")),
+      saidTo({ ...FORGETFUL, targetSpatialFactRequest: { kind: GAP.fact } }),
     ).toThrow("it is no exception any more");
   });
 

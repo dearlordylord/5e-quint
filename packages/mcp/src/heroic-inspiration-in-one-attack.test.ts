@@ -1,6 +1,7 @@
 // Heroic Inspiration is one use, whichever roll of an attack it rerolls.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { redirectsAt } from "./attack-facts-answers.test-support.ts";
 import {
   attacksFrom,
   declines,
@@ -124,20 +125,6 @@ const failsItsSave = (
   };
 };
 
-const redirectsAtTheFighter: Answer = (hole) =>
-  hole.kind === "targetChoice" && hole.attack === undefined
-    ? {
-        value: FIGHTER,
-        spatialFacts: [
-          {
-            kind: "meleeRedirectTargetWithin5Feet",
-            sourceId: MONK,
-            targetId: FIGHTER,
-          },
-        ],
-      }
-    : undefined;
-
 const redirects: Answer = (hole) =>
   hole.label === "Spend a Focus Point to redirect the reduced attack damage?"
     ? { value: "use" }
@@ -207,7 +194,7 @@ describe.each(SURFACES)(
         [
           noting(questions),
           redirects,
-          redirectsAtTheFighter,
+          redirectsAt(FIGHTER),
           failsItsSave(answers.save),
           rollsRedirect,
           ...(answers.damage === undefined ? [] : [answers.damage]),
