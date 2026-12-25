@@ -81,7 +81,7 @@ files, so don't edit them. Vitest compares them with each run.
   counts for nothing. `Table.deal` tells the recorder so. A test with a client of
   its own has to call `prepared`.
 - **An act that needed a volunteered fact** isn't played. The test says so with
-  `volunteered`.
+  `volunteered`, which drops the record's plays in that battle so far.
 - **Every profile of the claim needs a play** where it has its consequence: in
   battle, on the sheet, or in both when a battle reads it from the sheet.
   `placesOf` in `scripts/table-plays.cjs` decides which. Where a claim has several
@@ -107,7 +107,8 @@ To put a test file's plays on record, end it with
 on record doesn't mean that the part fails: a test may play it and not record it.
 The list only shrinks, since the check compares it with the merge base. A profile
 that joins a claim is new and needs a play, and so does an owed subset claim that
-grows to the whole record. After a play is on record,
+grows to the whole record. Authors of PRs that were open before
+#1358 landed don't owe a play: whoever integrates such a PR adds it. After a play is on record,
 `node scripts/unit-profile-coverage-check.cjs --write` takes its lines off.
 
 Scenarios in `mcp-scenario-evidence.json` cover flows. They don't stand for a
