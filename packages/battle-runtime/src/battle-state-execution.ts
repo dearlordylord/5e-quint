@@ -6505,7 +6505,7 @@ export type BattleChosenTargetFactRequest<
 > = Kind extends unknown
   ? Omit<
       Extract<BattleTargetSpatialFact, { readonly kind: Kind }>,
-      "targetId" | "carriedCreatureId" | "sightFacts"
+      "targetId" | "carriedCreatureId" | "objectId" | "sightFacts"
     >
   : never;
 /**
@@ -6599,6 +6599,8 @@ export type BattleObjectTargetChoiceHole = {
   readonly sourceProcedureRef: BattleProcedureExecutionRef;
   readonly requiresTableSpatialFact: true;
   readonly spellObjectTargetSpatialFactRequest?: BattleSpellObjectTargetSpatialFactRequest;
+  /** Heat Metal's object. */
+  readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<"spellManufacturedMetalObjectTarget">;
 };
 export type BattleObjectContactTargetSpatialFact = Extract<
   BattleTargetSpatialFact,

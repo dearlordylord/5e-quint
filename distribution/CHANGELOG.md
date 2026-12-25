@@ -319,6 +319,10 @@
   the Reaction isn't offered, as before. The questions of an attack's or a
   damaging spell's targets and of a damaging spell's area have the field, only
   while such a Reaction could be taken.
+- Fixed: Heat Metal's first question didn't say what it needs, so a table that only
+  answers what is asked couldn't cast the spell. It now has `targetSpatialFactRequest`,
+  as other questions about a chosen target do: copy it into `spatialFacts` with the
+  `objectId`.
 - Fixed: Heat Metal never told the table to say whether a creature holds or wears
   the glowing object, so nobody had to save to keep hold of it and nobody got
   Disadvantage. The question about who touches the object now carries

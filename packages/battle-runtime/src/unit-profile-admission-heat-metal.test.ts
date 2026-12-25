@@ -91,6 +91,13 @@ describe("TASK11 Heat Metal object-contact damage admission", () => {
         kind: "objectTargetChoice",
         label: "Spell object target",
         requiresTableSpatialFact: true,
+        targetSpatialFactRequest: {
+          kind: "spellManufacturedMetalObjectTarget",
+          casterId: spellCasterId,
+          sourceProcedureRef: act.subject.procedureRef,
+          rangeFeet: 60,
+          casterCanSeeObject: true,
+        },
       }),
     ]);
     expect(

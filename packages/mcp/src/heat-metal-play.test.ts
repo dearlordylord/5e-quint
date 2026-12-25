@@ -8,6 +8,7 @@ import {
 import {
   attacksFrom,
   castsAt,
+  choosesMetalObject,
   failsSave,
   inTurn,
   misses,
@@ -31,22 +32,7 @@ import { castsSpell, refuses } from "./impossible-spell-battle.test-support.ts";
 const ARMOR = "breastplate";
 const INVALID = '"tag":"invalid"';
 
-const choosesMetal: Answer = (hole) =>
-  hole.kind === "objectTargetChoice"
-    ? {
-        value: ARMOR,
-        spatialFacts: [
-          {
-            kind: "spellManufacturedMetalObjectTarget",
-            casterId: CASTER,
-            objectId: ARMOR,
-            sourceProcedureRef: hole.sourceProcedureRef,
-            rangeFeet: 60,
-            casterCanSeeObject: true,
-          },
-        ],
-      }
-    : undefined;
+const choosesMetal = choosesMetalObject(ARMOR);
 
 const ContactHoleSchema = Schema.Struct({
   objectContact: Schema.Struct({
@@ -112,6 +98,14 @@ const dropOf = (targetId: string, canDrop: boolean): Answer =>
 const drops = dropOf(SECOND_CASTER, true);
 const cannotDrop = dropOf(SECOND_CASTER, false);
 
+/** The Bonus Action of a later turn, which starts with who touches the object. */
+const heatsAgain: Parameters<Table["act"]>[0] = ({
+  initialHoles,
+  readyCalls,
+}) =>
+  initialHoles?.[0]?.kind === "objectContactTargets" ||
+  readyCalls?.[0]?.tool === "repeat_spell_contact_damage";
+
 const kindsOf = (questions: readonly Json[]) =>
   questions.map(({ kind }) => kind);
 
@@ -143,7 +137,10 @@ async function ogreMeetsShield(table: Table) {
 // the start of your next turn."
 describe.each(SURFACES)("Heat Metal on the %s surface", (surface) => {
   const play = (game: (table: Table) => Promise<void>) =>
-    Table.play(surface, druidSorcererAndOgre(), game);
+    Table.play(surface, druidSorcererAndOgre(), async (table) => {
+      table.failOnUnaskedAnswers();
+      await game(table);
+    });
 
   it.each([
     [
@@ -157,30 +154,38 @@ describe.each(SURFACES)("Heat Metal on the %s surface", (surface) => {
     "asks a creature that %s for what follows from that, at the cast and on a later turn",
     async (_how, relation, asked, rollMode) => {
       await play(async (table) => {
-        const heats = async (match: Parameters<Table["act"]>[0]) => {
+        const heats = async (
+          match: Parameters<Table["act"]>[0],
+          ...choosesObject: readonly Answer[]
+        ) => {
           const questions: Json[] = [];
           const heated = await table.act(match, [
             noting(questions),
-            choosesMetal,
+            ...choosesObject,
             touches(relation),
             rollsSpellDamage(4, 4),
-            failsSave(SECOND_CASTER),
-            cannotDrop,
+            ...(relation === "wearing"
+              ? [failsSave(SECOND_CASTER), cannotDrop]
+              : []),
           ]);
           expect(heated.operation.result.result?.tag).toBe("resolved");
-          const kinds = kindsOf(questions);
-          expect(kinds.slice(kinds.indexOf("rolledDice") + 1)).toEqual(asked);
+          expect(kindsOf(questions)).toEqual([
+            ...choosesObject.map(() => "objectTargetChoice"),
+            "objectContactTargets",
+            "rolledDice",
+            ...asked,
+          ]);
           return hitPointsOf(heated, SECOND_CASTER);
         };
 
-        const afterCast = await heats(castsSpell("Heat Metal"));
+        const afterCast = await heats(castsSpell("Heat Metal"), choosesMetal);
         await table.endTurn();
         expect(await rollModeOfFireBolt(table)).toBe(rollMode);
         await table.endTurn();
         await ogreMeetsShield(table);
         await table.endTurn();
 
-        const afterRepeat = await heats(casts("Heat Metal"));
+        const afterRepeat = await heats(heatsAgain);
         expect(Number(afterCast) - Number(afterRepeat)).toBe(8);
         await table.endTurn();
         expect(await rollModeOfFireBolt(table)).toBe(rollMode);
@@ -191,12 +196,18 @@ describe.each(SURFACES)("Heat Metal on the %s surface", (surface) => {
 
   it("leaves a creature that drops the object without Disadvantage", async () => {
     await play(async (table) => {
+      const questions: Json[] = [];
       await table.act(castsSpell("Heat Metal"), [
+        noting(questions),
         choosesMetal,
         touches("holding"),
         rollsSpellDamage(4, 4),
         failsSave(SECOND_CASTER),
         drops,
+      ]);
+      expect(kindsOf(questions).slice(-2)).toEqual([
+        "savingThrowOutcome",
+        "objectDropResolution",
       ]);
       await table.endTurn();
       expect(await rollModeOfFireBolt(table)).toBeUndefined();

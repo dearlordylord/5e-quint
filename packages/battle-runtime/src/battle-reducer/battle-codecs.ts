@@ -3776,6 +3776,15 @@ const BattleHolePayloadMembers = [
         }),
       ]),
     ),
+    targetSpatialFactRequest: Schema.optionalKey(
+      Schema.Struct({
+        kind: Schema.Literal("spellManufacturedMetalObjectTarget"),
+        casterId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        rangeFeet: MovementFeet,
+        casterCanSeeObject: Schema.Literal(true),
+      }),
+    ),
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -11308,7 +11317,17 @@ function serializedBattleHoleExecutionReferences(
           owned(effect.sourceProcedureRef, effect.sourceCombatantId),
         ),
       ],
-      objectTargetChoice: (value) => [source(value.sourceProcedureRef)],
+      objectTargetChoice: (value) => [
+        source(value.sourceProcedureRef),
+        ...(value.targetSpatialFactRequest === undefined
+          ? []
+          : [
+              source(
+                value.targetSpatialFactRequest.sourceProcedureRef,
+                value.targetSpatialFactRequest.casterId,
+              ),
+            ]),
+      ],
       fallDamageLanding: () => [],
       grantedFlightEndDisposition: () => [],
       wildShapeEquipmentDisposition: (value) => [
