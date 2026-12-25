@@ -3,9 +3,7 @@
 import { combatantId } from "@dnd/battle-runtime";
 import { statBlockId } from "@dnd/shared/game-facts";
 import { Schema } from "effect";
-import { attackExecutionSelectionForSubjectForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
 import {
-  attackSubject,
   characterSheet,
   monsterBattleInput,
   srdStatBlock,
@@ -86,22 +84,6 @@ export const casterAgainst = (
     caster,
     monsters.map((name, index) => [name, 10 - index] as const),
   );
-
-/** How the second Ogre attacks a creature that leaves its reach. */
-export const secondOgreAttacks = () => ({
-  reactorId: SECOND_MONSTER,
-  distanceFeet: 5,
-  ...attackExecutionSelectionForSubjectForTest(
-    attackSubject(
-      casterAmong("Cleric", [
-        ["ogre", 10],
-        ["ogre", 30],
-      ]).session,
-      combatantId(SECOND_MONSTER),
-      "Greatclub",
-    ),
-  ),
-});
 
 /** The answer that the asked move or attack isn't taken. */
 export const notTaken =

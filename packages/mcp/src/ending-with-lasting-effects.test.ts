@@ -761,7 +761,6 @@ describe.each(SURFACES)(
             attacksFrom(SORCERER, 5),
             hits,
             rollsTwos,
-            takesOrdinaryDamage,
             keepsConcentration,
           ]);
           const { result, envelope } = await removes(surface, table, CLERIC);
@@ -806,7 +805,7 @@ describe.each(SURFACES)(
               attacksFrom(NOVICE, 5),
               hits,
               drainsTen,
-              takesOrdinaryDamage,
+              ...(cut.from === 0 ? [takesOrdinaryDamage] : []),
             ]);
             expect(hitPointsOf(drained, NOVICE)).toBe(cut.from);
             const left =
@@ -860,7 +859,6 @@ describe.each(SURFACES)(
             attacksFrom(SORCERER, 5),
             hits,
             rollsTwos,
-            takesOrdinaryDamage,
           ]);
           const left =
             when === "the battle ends"

@@ -8,15 +8,11 @@ import {
 import {
   attacksFrom,
   castsAt,
-  declines,
   failsSave,
   inTurn,
-  keepsConcentration,
-  keepsListedOrder,
   noting,
   rolls,
   rollsSpellDamage,
-  rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import {
   type Answer,
@@ -112,20 +108,17 @@ describe.each(SURFACES)(
       async (spell, caster, dice) => {
         const battle = battleAmong([caster, "hunter", "bard"]);
         await Table.play(surface, battle, async (table) => {
-          const answers = [
-            choosesFire,
+          const hit = await table.act(castsSpell(spell), [
+            ...(spell === "Chromatic Orb" ? [choosesFire] : []),
             at(HUNTED),
             BARELY,
-            rollsSpellDamage(...dice),
-            declines,
-          ];
-          const hit = await table.act(castsSpell(spell), answers);
+          ]);
           const { frontier } = hit.operation.result.envelope;
           expect(frontier.decisionHole).toMatchObject({
             trigger: "attackHit",
             eligibleResponders: [BARD],
           });
-          const struck = await table.passes(hit, answers);
+          const struck = await table.passes(hit, [rollsSpellDamage(...dice)]);
           expect(struck.operation.result.result?.tag).toBe("resolved");
           expect(Number(hitPointsOf(struck, HUNTED))).toBeLessThan(
             Number(hitPointsOf(hit, HUNTED)),
@@ -140,20 +133,17 @@ describe.each(SURFACES)(
       async (spell, caster, dice, missDamage) => {
         const battle = battleAmong([caster, "hunter", "bard"]);
         await Table.play(surface, battle, async (table) => {
-          const answers = [
-            choosesFire,
+          const hit = await table.act(castsSpell(spell), [
+            ...(spell === "Chromatic Orb" ? [choosesFire] : []),
             at(HUNTED),
             BARELY,
-            rollsSpellDamage(...dice),
-            declines,
-          ];
-          const hit = await table.act(castsSpell(spell), answers);
+          ]);
           const missed = await table.reduces(
             hit,
             "attackRollReduction",
             BARD,
             [8],
-            answers,
+            missDamage === 0 ? [] : [rollsSpellDamage(...dice)],
           );
           expect(missed.operation.result.result?.tag).toBe("resolved");
           expect(hitPointsOf(missed, HUNTED)).toBe(
@@ -170,14 +160,16 @@ describe.each(SURFACES)(
         const battle = battleAmong([caster, "hunter", "bard"]);
         await Table.play(surface, battle, async (table) => {
           const questions: Json[] = [];
-          const answers = [
+          const hit = await table.act(castsSpell(spell), [
             noting(questions),
             at(HUNTED),
             BARELY,
+          ]);
+          const struck = await table.passes(hit, [
+            noting(questions),
+            BARELY,
             rollsSpellDamage(...dice),
-          ];
-          const hit = await table.act(castsSpell(spell), answers);
-          const struck = await table.passes(hit, answers);
+          ]);
           expect(struck.operation.result.result?.tag).toBe("resolved");
           expect(attackModes(questions)).toEqual([
             "normal",
@@ -195,25 +187,23 @@ describe.each(SURFACES)(
         const battle = battleAmong([caster, "hunter", "bard"]);
         await Table.play(surface, battle, async (table) => {
           const questions: Json[] = [];
-          const answers = [
+          const hit = await table.act(castsSpell(spell), [
             noting(questions),
             at(HUNTED),
             BARELY,
-            rollsSpellDamage(...dice),
-          ];
-          const hit = await table.act(castsSpell(spell), answers);
+          ]);
           const next = await table.reduces(
             hit,
             "attackRollReduction",
             BARD,
             [8],
-            answers,
+            [noting(questions), BARELY, rollsSpellDamage(...dice)],
           );
           expect(attackModes(questions).slice(0, 2)).toEqual([
             "normal",
             "normal",
           ]);
-          const done = await table.passes(next, answers);
+          const done = await table.passes(next, [noting(questions)]);
           expect(done.operation.result.result?.tag).toBe("resolved");
           await table.goesOn();
         });
@@ -226,18 +216,15 @@ describe.each(SURFACES)(
       const battle = battleAmong(["wizard", "shieldedHunter"]);
       await Table.play(surface, battle, async (table) => {
         const questions: Json[] = [];
-        const answers = [
+        const hit = await table.act(castsSpell("Scorching Ray"), [
           noting(questions),
           at(HUNTED),
           rolls(15),
-          rollsSpellDamage(2, 2),
-        ];
-        const hit = await table.act(castsSpell("Scorching Ray"), answers);
-        const missed = await table.react(
-          hit,
-          "castTriggeredReactionSpell",
-          answers,
-        );
+        ]);
+        const missed = await table.react(hit, "castTriggeredReactionSpell", [
+          noting(questions),
+          rolls(15),
+        ]);
         expect(missed.operation.result.result?.tag).toBe("resolved");
         expect(attackModes(questions)).toEqual(["normal", "normal", "normal"]);
         expect(hitPointsOf(missed, HUNTED)).toBe(hitPointsOf(hit, HUNTED));
@@ -249,19 +236,21 @@ describe.each(SURFACES)(
       const battle = battleAmong(["fighter", "shieldedHunter"]);
       await Table.play(surface, battle, async (table) => {
         const questions: Json[] = [];
-        const answers = [
+        const strikes = ({ summary }: { readonly summary: string }) =>
+          summary.includes("with Unarmed Strike");
+        const hit = await table.act(strikes, [
           noting(questions),
           attacksFrom(HUNTED, 5),
           rolls(15),
-          keepsListedOrder,
-          rollsTwos,
-          declines,
-        ];
-        const strikes = ({ summary }: { readonly summary: string }) =>
-          summary.includes("with Unarmed Strike");
-        const hit = await table.act(strikes, answers);
-        await table.react(hit, "castTriggeredReactionSpell", answers);
-        const again = await table.act(strikes, answers);
+        ]);
+        await table.react(hit, "castTriggeredReactionSpell", [
+          noting(questions),
+        ]);
+        const again = await table.act(strikes, [
+          noting(questions),
+          attacksFrom(HUNTED, 5),
+          rolls(15),
+        ]);
         expect(again.operation.result.result?.tag).toBe("resolved");
         expect(attackModes(questions)).toEqual(["normal", "normal"]);
         await table.goesOn();
@@ -272,18 +261,24 @@ describe.each(SURFACES)(
       const battle = battleAmong(["fighter", "shieldedHunter"]);
       await Table.play(surface, battle, async (table) => {
         const questions: Json[] = [];
-        const answers = [
-          noting(questions),
-          attacksFrom(HUNTED, 5),
-          rolls(15),
-          keepsListedOrder,
-          rollsTwos,
-          declines,
-        ];
         const strikes = ({ summary }: { readonly summary: string }) =>
           summary.includes("with Unarmed Strike");
-        await table.passes(await table.act(strikes, answers), answers);
-        await table.passes(await table.act(strikes, answers), answers);
+        await table.passes(
+          await table.act(strikes, [
+            noting(questions),
+            attacksFrom(HUNTED, 5),
+            rolls(15),
+          ]),
+          [noting(questions)],
+        );
+        await table.passes(
+          await table.act(strikes, [
+            noting(questions),
+            attacksFrom(HUNTED, 5),
+            rolls(15),
+          ]),
+          [noting(questions)],
+        );
         expect(attackModes(questions)).toEqual(["normal", "disadvantage"]);
         await table.goesOn();
       });
@@ -292,14 +287,14 @@ describe.each(SURFACES)(
     it("Ice Knife hits and bursts when the Bard keeps its Cutting Words", async () => {
       const battle = battleAmong(["wizard", "hunter", "bard"]);
       await Table.play(surface, battle, async (table) => {
-        const answers = [
+        const hit = await table.act(castsSpell("Ice Knife"), [
           at(HUNTED),
           BARELY,
+        ]);
+        const struck = await table.passes(hit, [
           burstCatches(HUNTED),
           inTurn(rollsSpellDamage(2), rollsSpellDamage(2, 2)),
-        ];
-        const hit = await table.act(castsSpell("Ice Knife"), answers);
-        const struck = await table.passes(hit, answers);
+        ]);
         expect(struck.operation.result.result?.tag).toBe("resolved");
         expect(Number(hitPointsOf(struck, HUNTED))).toBeLessThan(
           Number(hitPointsOf(hit, HUNTED)),
@@ -311,14 +306,12 @@ describe.each(SURFACES)(
     it("Spiritual Weapon hits when the Bard keeps its Cutting Words", async () => {
       const battle = battleAmong(["cleric", "hunter", "bard"]);
       await Table.play(surface, battle, async (table) => {
-        const answers = [
+        const hit = await table.act(castsSpell("Spiritual Weapon"), [
           placesForce("beside-the-hunter"),
           forceStrikes(CLERIC, HUNTED),
           BARELY,
-          rollsSpellDamage(2),
-        ];
-        const hit = await table.act(castsSpell("Spiritual Weapon"), answers);
-        const struck = await table.passes(hit, answers);
+        ]);
+        const struck = await table.passes(hit, [rollsSpellDamage(2)]);
         expect(struck.operation.result.result?.tag).toBe("resolved");
         expect(Number(hitPointsOf(struck, HUNTED))).toBeLessThan(
           Number(hitPointsOf(hit, HUNTED)),
@@ -338,24 +331,24 @@ describe.each(SURFACES)(
           inspired,
         );
         await Table.play(surface, battle, async (table) => {
-          const guided = [at(FIGHTER), BARELY, rollsSpellDamage(2, 2, 2, 2)];
           await table.passes(
-            await table.act(castsSpell("Guiding Bolt"), guided),
-            guided,
+            await table.act(castsSpell("Guiding Bolt"), [at(FIGHTER), BARELY]),
+            [rollsSpellDamage(2, 2, 2, 2)],
           );
           await table.endTurn();
           const questions: Json[] = [];
-          const bolt = [
+          const hit = await table.act(castsSpell("Fire Bolt"), [
             noting(questions),
             at(FIGHTER),
             rerollsOneDie,
-            rollsSpellDamage(2, 2),
-          ];
-          const hit = await table.act(castsSpell("Fire Bolt"), bolt);
+          ]);
           expect(
             hit.operation.result.envelope.frontier.decisionHole?.trigger,
           ).toBe("attackHit");
-          const struck = await table.passes(hit, bolt);
+          const struck = await table.passes(hit, [
+            noting(questions),
+            rollsSpellDamage(2, 2),
+          ]);
           expect(struck.operation.result.result?.tag).toBe("resolved");
           expect(new Set(attackModes(questions))).toEqual(
             new Set(["advantage"]),
@@ -371,27 +364,19 @@ describe.each(SURFACES)(
         "fighter",
       );
       await Table.play(surface, battle, async (table) => {
-        const guided = [at(CASTER), BARELY, rollsSpellDamage(2, 2, 2, 2)];
         await table.passes(
-          await table.act(castsSpell("Guiding Bolt"), guided),
-          guided,
+          await table.act(castsSpell("Guiding Bolt"), [at(CASTER), BARELY]),
+          [rollsSpellDamage(2, 2, 2, 2)],
         );
         await table.endTurn();
-        const answers = [
-          attacksFrom(CASTER, 5),
-          rerollsOneDie,
-          keepsListedOrder,
-          rollsTwos,
-          declines,
-        ];
         const hit = await table.act(
           ({ summary }) => summary.includes("with Unarmed Strike"),
-          answers,
+          [attacksFrom(CASTER, 5), rerollsOneDie],
         );
         expect(
           hit.operation.result.envelope.frontier.decisionHole?.trigger,
         ).toBe("attackHit");
-        const struck = await table.passes(hit, answers);
+        const struck = await table.passes(hit, []);
         expect(struck.operation.result.result?.tag).toBe("resolved");
         await table.goesOn();
       });
@@ -403,10 +388,9 @@ describe.each(SURFACES)(
       const dodgesAndIsGuided = async (table: Table, targetId: string) => {
         await table.act(({ label }) => label === "Dodge", []);
         await table.endTurn();
-        const guided = [at(targetId), BARELY, rollsSpellDamage(2, 2, 2, 2)];
         await table.passes(
-          await table.act(castsSpell("Guiding Bolt"), guided),
-          guided,
+          await table.act(castsSpell("Guiding Bolt"), [at(targetId), BARELY]),
+          [rollsSpellDamage(2, 2, 2, 2)],
         );
         await table.endTurn();
       };
@@ -417,14 +401,17 @@ describe.each(SURFACES)(
         targetId: string,
         act: Parameters<Table["act"]>[0],
         answers: readonly Answer[],
+        afterReactions: readonly Answer[],
       ) => {
         const questions: Json[] = [];
-        const noted = [noting(questions), ...answers];
-        const hit = await table.act(act, noted);
+        const hit = await table.act(act, [noting(questions), ...answers]);
         expect(
           hit.operation.result.envelope.frontier.decisionHole?.trigger,
         ).toBe("attackHit");
-        const struck = await table.passes(hit, noted);
+        const struck = await table.passes(hit, [
+          noting(questions),
+          ...afterReactions,
+        ]);
         expect(struck.operation.result.result?.tag).toBe("resolved");
         expect(new Set(attackModes(questions))).toEqual(new Set(["normal"]));
         expect(Number(hitPointsOf(struck, targetId))).toBeLessThan(
@@ -442,11 +429,13 @@ describe.each(SURFACES)(
           );
           await Table.play(surface, battle, async (table) => {
             await dodgesAndIsGuided(table, FIGHTER);
-            await hitsNormally(table, FIGHTER, castsSpell("Fire Bolt"), [
-              at(FIGHTER),
-              rerollsSingleDie,
-              rollsSpellDamage(2, 2),
-            ]);
+            await hitsNormally(
+              table,
+              FIGHTER,
+              castsSpell("Fire Bolt"),
+              [at(FIGHTER), rerollsSingleDie],
+              [rollsSpellDamage(2, 2)],
+            );
           });
         },
       );
@@ -462,14 +451,13 @@ describe.each(SURFACES)(
             await dodgesAndIsGuided(table, CASTER);
             const strikes = ({ summary }: { readonly summary: string }) =>
               summary.includes("with Unarmed Strike");
-            await hitsNormally(table, CASTER, strikes, [
-              attacksFrom(CASTER, 5),
-              rerollsSingleDie,
-              keepsListedOrder,
-              rollsTwos,
-              declines,
-              keepsConcentration,
-            ]);
+            await hitsNormally(
+              table,
+              CASTER,
+              strikes,
+              [attacksFrom(CASTER, 5), rerollsSingleDie],
+              [],
+            );
           });
         },
       );

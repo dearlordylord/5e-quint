@@ -439,14 +439,18 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
       const hit = await goesOnTo(table, aimed, [declines, hits]);
       expect(kindsOf(hit)).toContain("rolledDice");
       await refusesToCancel(table, cancellation, "acceptedOutcome");
-      await table.settle(hit, [declines, rollsTwos]);
+      await table.settle(hit, [rollsTwos]);
       await table.goesOn();
     });
   });
 
   /** The Cleric defends itself with this act, and the Ogre then attacks it. */
-  async function ogreAttacks(table: Table, defends: Match) {
-    await table.act(defends, [listed(CASTER, {})]);
+  async function ogreAttacks(
+    table: Table,
+    defends: Match,
+    answers: readonly Answer[],
+  ) {
+    await table.act(defends, answers);
     await table.endTurn();
     const aimed = await leavesOpen(table, casts("Greatclub"), [
       attacksFrom(CASTER, 5),
@@ -460,7 +464,9 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
   it("an attack on a creature under Sanctuary can't be cancelled to avoid the save", async () => {
     const battle = casterAndOgre("class_cleric");
     await Table.play(surface, battle, async (table) => {
-      const { aimed, attack } = await ogreAttacks(table, named("Sanctuary"));
+      const { aimed, attack } = await ogreAttacks(table, named("Sanctuary"), [
+        listed(CASTER, {}),
+      ]);
       expect(kindsOf(aimed)).toEqual(["targetingSaveInterdictionOutcome"]);
       await refusesToCancel(table, attack, "revealedDefense");
       await table.settle(aimed, [
@@ -483,7 +489,7 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
   it("an attack can't be cancelled once its roll is asked with Disadvantage", async () => {
     const battle = casterAndOgre("class_cleric");
     await Table.play(surface, battle, async (table) => {
-      const { aimed, attack } = await ogreAttacks(table, named("Dodge"));
+      const { aimed, attack } = await ogreAttacks(table, named("Dodge"), []);
       expect(aimed.operation.result.envelope.frontier.holes).toMatchObject([
         { kind: "attackRoll", rollMode: "disadvantage" },
       ]);

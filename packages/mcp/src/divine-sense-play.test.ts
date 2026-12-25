@@ -27,7 +27,6 @@ import {
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import {
   attacksFrom,
-  declines,
   failsSave,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
@@ -245,7 +244,7 @@ describe.each(SURFACES)("Divine Sense on the %s surface", (surface) => {
       // The Goblin's 14 hits the Wizard; with Shield it misses.
       const hit = await table.act(
         ({ summary }) => summary.includes("with Scimitar"),
-        [attacksFrom(WIZARD, 5), rollsTotal(14), declines],
+        [attacksFrom(WIZARD, 5), rollsTotal(14)],
       );
       expect(offeredCommands(hit)).toContain("castTriggeredReactionSpell");
       const shielded = await table.react(hit, "castTriggeredReactionSpell", []);
@@ -261,7 +260,6 @@ describe.each(SURFACES)("Divine Sense on the %s surface", (surface) => {
           rollsTotal(25),
           rollsTwos,
           failsSave(PALADIN),
-          declines,
         ],
       );
       expect(await divineSenseLasts(table)).toBe(false);

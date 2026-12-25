@@ -58,7 +58,7 @@ async function readiesForAHit(
 }
 
 const ogreHits = (table: Table) =>
-  table.act(casts("Greatclub"), [attacksFrom(CASTER, 5), hits, ...isHurt]);
+  table.act(casts("Greatclub"), [attacksFrom(CASTER, 5), hits]);
 
 const ConcentratingSchema = Schema.Struct({
   operation: Schema.Struct({
@@ -135,10 +135,9 @@ describe.each(SURFACES)(
             "releaseReadiedSpell",
             [
               castsAt(SECOND_OGRE, undefined, { distanceFeet: 5 }),
-              hits,
-              failsSave(SECOND_OGRE),
+              cantrip === "Fire Bolt" ? hits : failsSave(SECOND_OGRE),
               rollsSpellDamage(2, 2),
-              ...isHurt,
+              rollsTwos,
             ],
           );
           expect(reactionIsAvailable(released, CASTER)).toBe(false);
@@ -197,7 +196,7 @@ describe.each(SURFACES)(
           const released = await table.react(
             offeredAgain,
             "releaseReadiedSpell",
-            [sendsDartsAt(OGRE), rollsSpellDamage(2, 2, 2), ...isHurt],
+            [sendsDartsAt(OGRE), rollsSpellDamage(2, 2, 2), rollsTwos],
           );
           expect(reactionIsAvailable(released, CASTER)).toBe(false);
           expect(hitPointsOf(released, OGRE)).toBeLessThan(

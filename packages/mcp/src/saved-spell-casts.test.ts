@@ -15,7 +15,6 @@ import {
   type Battle,
   CASTER,
   OGRE,
-  type Json,
   SURFACES,
   Table,
   hitPointsOf,
@@ -45,49 +44,33 @@ const lightsAStone: Answer = (hole) =>
       }
     : undefined;
 
-const castsOnItself = (hole: Json) =>
-  says(
-    "spellTargetList",
-    { targetIds: [CASTER] },
-    {
-      spatialFacts: [
-        {
-          kind: "spellTarget",
-          casterId: CASTER,
-          targetId: CASTER,
-          sourceProcedureRef: hole.sourceProcedureRef,
-        },
-      ],
-    },
-  )(hole);
-
 const CHANGED_CASTS = [
   {
     act: "Fire Bolt — Transmuted Spell (cold)",
     metamagic: "sorcerer_transmuted_spell",
-    answers: [
-      castsAt(OGRE, undefined, { distanceFeet: 30 }),
-      hits,
-      rollsSpellDamage(4, 5),
-    ],
+    aims: castsAt(OGRE, undefined, { distanceFeet: 30 }),
+    afterReactions: [hits, rollsSpellDamage(4, 5)],
     ogreLoses: 9,
   },
   {
     act: "Light — Distant Spell",
     metamagic: "sorcerer_distant_spell",
-    answers: [lightsAStone],
+    aims: lightsAStone,
+    afterReactions: [],
     ogreLoses: 0,
   },
   {
     act: "Enlarge/Reduce — Extended Spell",
     metamagic: "sorcerer_extended_spell",
-    answers: [castsAt(CASTER)],
+    aims: castsAt(CASTER),
+    afterReactions: [],
     ogreLoses: 0,
   },
   {
     act: "Fly — Subtle Spell",
     metamagic: "sorcerer_subtle_spell",
-    answers: [castsOnItself, castsAt(CASTER)],
+    aims: castsAt(CASTER),
+    afterReactions: [],
     ogreLoses: 0,
   },
 ] as const;
@@ -97,7 +80,7 @@ describe.each(SURFACES)(
   (surface) => {
     it.each(CHANGED_CASTS)(
       "$act opens again, and is cast",
-      async ({ act, metamagic, answers, ogreLoses }) => {
+      async ({ act, metamagic, aims, afterReactions, ogreLoses }) => {
         const battle = wizardAndSorcerer(metamagic, 25);
         await Table.playSaved(surface, battle, async (table) => {
           await table.act(
@@ -106,17 +89,10 @@ describe.each(SURFACES)(
             [],
           );
           await table.endTurn();
-          const seesNobody: Answer = (hole) =>
-            hole.kind === "targetSpatialFacts"
-              ? { spatialFacts: [] }
-              : undefined;
-          const offered = await table.act(
-            ({ label }) => label === act,
-            [seesNobody, ...answers],
-          );
+          const offered = await table.act(({ label }) => label === act, [aims]);
           expect(offeredCommands(offered)).toContain("releaseReadiedSpell");
           await table.reopen();
-          const cast = await table.passes(offered, answers);
+          const cast = await table.passes(offered, afterReactions);
           expect(hitPointsOf(cast, OGRE)).toBe(68 - ogreLoses);
           await table.goesOn();
         });
@@ -171,22 +147,21 @@ describe("a saved cast that waits for Counterspell", () => {
     ["fails, and the cast goes on", saves(true), 9],
     ["ends the cast", saves(false), 0],
   ])("%s", async (_how, save, ogreLoses) => {
-    const { act, metamagic, answers } = CHANGED_CASTS[0];
+    const { act, metamagic, aims, afterReactions } = CHANGED_CASTS[0];
     const battle = wizardAndSorcerer(metamagic, 7);
     await Table.playSaved("regular", battle, async (table) => {
       await expect(
         table.act(({ label }) => label === act, [wizardSees(battle)]),
       ).rejects.toThrow("Nobody answers");
       const seen = await table.played("read_battle_state", {});
-      const offered = await table.settle(seen, answers);
+      const offered = await table.settle(seen, [aims]);
       expect(offeredCommands(offered)).toContain("castTriggeredReactionSpell");
       await table.reopen();
-      if (save === undefined) await table.passes(offered, answers);
+      if (save === undefined) await table.passes(offered, afterReactions);
       else {
         await table.react(offered, "castTriggeredReactionSpell", [
-          says("targetSpatialFacts", undefined, { spatialFacts: [] }),
           save,
-          ...answers,
+          ...(ogreLoses === 0 ? [] : afterReactions),
         ]);
       }
       await table.reopen();

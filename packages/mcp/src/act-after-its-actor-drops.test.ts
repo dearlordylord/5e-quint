@@ -1,4 +1,3 @@
-import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
   attacksFrom,
@@ -6,7 +5,6 @@ import {
   dealsOrdinaryDamage,
   hits,
   inTurn,
-  keepsConcentration,
   leapsTo,
   noting,
   rolls,
@@ -43,22 +41,6 @@ import {
   sorcerer,
 } from "./lasting-effects-battle.test-support.ts";
 
-const RelationshipHoleSchema = Schema.Struct({
-  kind: Schema.Literal("damageRelationshipDecisions"),
-  questions: Schema.Array(Schema.Struct({ questionId: Schema.String })),
-});
-
-/** The Warlock is as near to itself, and sees itself, as Hellish Rebuke asks. */
-const seesItself: Answer = (hole) =>
-  Schema.is(RelationshipHoleSchema)(hole)
-    ? {
-        answers: hole.questions.map(({ questionId }) => ({
-          questionId,
-          answer: true,
-        })),
-      }
-    : undefined;
-
 /** Everybody is in range, and the caster nowhere but at itself. */
 const aimsAt = (targetId: string): Answer =>
   castsAt(targetId, undefined, { distanceFeet: targetId === CASTER ? 0 : 30 });
@@ -70,7 +52,11 @@ type Spell = {
   readonly spell: string;
   readonly caster: Parameters<typeof casterAgainst>[0];
   readonly act: () => Parameters<Table["act"]>[0];
+  /** Until the second attack hits the Wizard. */
   readonly answers: () => readonly Answer[];
+  /** After the Wizard's Shield, or without it. */
+  readonly pastShieldAnswers: () => readonly Answer[];
+  readonly unshieldedAnswers: () => readonly Answer[];
   readonly damage: number;
   /** What the Ogre loses when the Wizard casts Shield. */
   readonly pastShield: number;
@@ -86,6 +72,8 @@ const SPELLS: readonly Spell[] = [
       inTurn(aimsAt(CASTER), aimsAt(WIZARD), aimsAt(OGRE)),
       rollsSpellDamage(3, 3),
     ],
+    pastShieldAnswers: () => [barelyHits, rollsSpellDamage(3, 3)],
+    unshieldedAnswers: () => [barelyHits, rollsSpellDamage(3, 3)],
     damage: 6,
     pastShield: 6,
   },
@@ -95,9 +83,10 @@ const SPELLS: readonly Spell[] = [
     act: () => castsSpell("Eldritch Blast"),
     answers: () => [
       inTurn(aimsAt(CASTER), aimsAt(WIZARD)),
-      seesItself,
       rollsSpellDamage(5),
     ],
+    pastShieldAnswers: () => [],
+    unshieldedAnswers: () => [rollsSpellDamage(5)],
     damage: 5,
     pastShield: 0,
   },
@@ -107,7 +96,13 @@ const SPELLS: readonly Spell[] = [
     act: () => withLevelTwoSlot("Chromatic Orb"),
     answers: () => [
       choosesFire,
-      inTurn(aimsAt(CASTER), leapsTo(WIZARD, 30), leapsTo(OGRE, 30)),
+      inTurn(aimsAt(CASTER), leapsTo(WIZARD, 30)),
+      rollsSpellDamage(1, 1, 2, 3),
+    ],
+    pastShieldAnswers: () => [],
+    unshieldedAnswers: () => [
+      barelyHits,
+      leapsTo(OGRE, 30),
       rollsSpellDamage(1, 1, 2, 3),
     ],
     damage: 7,
@@ -133,13 +128,24 @@ describe.each(SURFACES)(
   (surface) => {
     describe.each(SPELLS)(
       "$spell that hits its own caster",
-      ({ caster, act, answers, damage, pastShield }) => {
+      ({
+        caster,
+        act,
+        answers,
+        pastShieldAnswers,
+        unshieldedAnswers,
+        damage,
+        pastShield,
+      }) => {
         /** Casts the spell until its second attack hits the Wizard. */
         const hitsTheWizard = async (table: Table) => {
-          const given = [dealsOrdinaryDamage, barelyHits, ...answers()];
-          const offered = await table.act(act(), given);
+          const offered = await table.act(act(), [
+            dealsOrdinaryDamage,
+            barelyHits,
+            ...answers(),
+          ]);
           expect(hitPointsOf(offered, CASTER)).toBe(0);
-          return { given, offered };
+          return offered;
         };
 
         it("goes on when Shield is declined, in a game opened again", async () => {
@@ -147,9 +153,9 @@ describe.each(SURFACES)(
             surface,
             casterWithOneHitPoint(caster),
             async (table) => {
-              const { given, offered } = await hitsTheWizard(table);
+              const offered = await hitsTheWizard(table);
               await table.reopen();
-              const cast = await table.passes(offered, given);
+              const cast = await table.passes(offered, unshieldedAnswers());
               expect(lostBetween(offered, cast, WIZARD)).toBe(damage);
               expect(lostBetween(offered, cast, OGRE)).toBe(
                 caster === "warlock" ? 0 : damage,
@@ -164,11 +170,11 @@ describe.each(SURFACES)(
             surface,
             casterWithOneHitPoint(caster),
             async (table) => {
-              const { given, offered } = await hitsTheWizard(table);
+              const offered = await hitsTheWizard(table);
               const cast = await table.react(
                 offered,
                 "castTriggeredReactionSpell",
-                given,
+                pastShieldAnswers(),
               );
               expect(lostBetween(offered, cast, WIZARD)).toBe(0);
               expect(lostBetween(offered, cast, OGRE)).toBe(pastShield);
@@ -184,29 +190,28 @@ describe.each(SURFACES)(
         surface,
         casterWithOneHitPoint("sorcerer"),
         async (table) => {
-          const given = [
-            dealsOrdinaryDamage,
-            barelyHits,
-            inTurn(aimsAt(CASTER), aimsAt(WIZARD), aimsAt(OGRE)),
-            rollsSpellDamage(3, 3),
-          ];
           await table.passes(
-            await table.act(castsSpell("Scorching Ray"), given),
-            given,
+            await table.act(castsSpell("Scorching Ray"), [
+              dealsOrdinaryDamage,
+              barelyHits,
+              inTurn(aimsAt(CASTER), aimsAt(WIZARD), aimsAt(OGRE)),
+              rollsSpellDamage(3, 3),
+            ]),
+            [barelyHits, rollsSpellDamage(3, 3)],
           );
-          const endsTurn = async () => {
+          const endsTurn = async (answers: readonly Answer[]) => {
             const questions: Json[] = [];
-            const saves: Answer = (hole) =>
-              hole.kind === "deathSavingThrow" ? { value: 12 } : undefined;
             await table.act(
               ({ label }) => label === "End Turn",
-              [noting(questions), saves],
+              [noting(questions), ...answers],
             );
             return questions.map(({ kind }) => kind);
           };
-          expect(await endsTurn()).toEqual([]);
-          expect(await endsTurn()).toEqual([]);
-          expect(await endsTurn()).toEqual(["deathSavingThrow"]);
+          const saves: Answer = (hole) =>
+            hole.kind === "deathSavingThrow" ? { value: 12 } : undefined;
+          expect(await endsTurn([])).toEqual([]);
+          expect(await endsTurn([])).toEqual([]);
+          expect(await endsTurn([saves])).toEqual(["deathSavingThrow"]);
           await table.goesOn();
         },
       );
@@ -221,6 +226,10 @@ describe.each(SURFACES)(
           // A level 3 slot hurls four rays. The second and the third hit the
           // Unconscious caster, each a Critical Hit that counts as two failed
           // Death Saving Throws.
+          const rollsDamage: Answer = (hole) =>
+            hole.critical === true
+              ? rollsSpellDamage(3, 3, 3, 3)(hole)
+              : rollsSpellDamage(3, 3)(hole);
           const given: readonly Answer[] = [
             dealsOrdinaryDamage,
             barelyHits,
@@ -230,16 +239,13 @@ describe.each(SURFACES)(
               aimsAt(CASTER),
               aimsAt(WIZARD),
             ),
-            (hole) =>
-              hole.critical === true
-                ? rollsSpellDamage(3, 3, 3, 3)(hole)
-                : rollsSpellDamage(3, 3)(hole),
+            rollsDamage,
           ];
           const offered = await table.act(
             (act) => castsSpell("Scorching Ray")(act) && ++acts === 2,
             given,
           );
-          const cast = await table.passes(offered, given);
+          const cast = await table.passes(offered, [rollsDamage]);
           expect(lostBetween(offered, cast, WIZARD)).toBe(6);
           await nextTurnStarts(table);
           await table.goesOn();
@@ -258,17 +264,15 @@ describe.each(SURFACES)(
             [],
           );
           await table.endTurn();
-          const struck = [
+          const offered = await table.act(casts("Greatclub"), [
             attacksFrom(CASTER, 5),
             hits,
-            rollsTwos,
-            keepsConcentration,
-          ];
-          const offered = await table.act(casts("Greatclub"), struck);
+          ]);
           const released = await table.react(offered, "releaseReadiedSpell", [
             castsAt(OGRE, undefined, { distanceFeet: 5 }),
             rollsSpellDamage(2, 2),
-            ...struck,
+            hits,
+            rollsTwos,
           ]);
           expect(hitPointsOf(released, OGRE)).toBe(0);
           // 2d8 + 4 with the Greatclub.
@@ -290,13 +294,7 @@ describe.each(SURFACES)(
           await table.endTurn();
           const struck = await table.act(
             ({ summary }) => summary.includes("with Unarmed Strike"),
-            [
-              attacksFrom(SORCERER, 5),
-              hits,
-              rollsTwos,
-              dealsOrdinaryDamage,
-              keepsConcentration,
-            ],
+            [attacksFrom(SORCERER, 5), hits],
           );
           expect(hitPointsOf(struck, FIGHTER)).toBe(1);
           const burned = await table.act(

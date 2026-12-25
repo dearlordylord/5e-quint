@@ -36,7 +36,6 @@ import {
   failsSave,
   hits,
   inTurn,
-  keepsConcentration,
   noting,
   reportsAsAsked,
   rolls,
@@ -62,6 +61,7 @@ import {
   hitPointsOf,
   offeredCommands,
   reactionIsAvailable,
+  volunteering,
 } from "./damage-reaction-table.test-support.ts";
 import {
   castsSpell,
@@ -69,7 +69,6 @@ import {
   sorcerer,
 } from "./impossible-spell-battle.test-support.ts";
 import { besideEnemy, forcedMovement } from "./push-answers.test-support.ts";
-import { passesOnce } from "./reaction-pass.test-support.ts";
 
 const HUNTED = "hunted";
 const GIANT = "giant";
@@ -265,7 +264,7 @@ const WRONG_PUSHES: readonly (readonly [Answer, string])[] = [
     ONE_FACT,
   ],
   [
-    (hole) => {
+    volunteering("spellTarget", (hole) => {
       const request = hole.pushRequest;
       return hole.kind === "targetChoice" && isJson(request)
         ? {
@@ -282,7 +281,7 @@ const WRONG_PUSHES: readonly (readonly [Answer, string])[] = [
             ],
           }
         : undefined;
-    },
+    }),
     ONE_FACT,
   ],
 ];
@@ -424,11 +423,16 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
         ).toEqual([{ pusherId: WARLOCK, targetId: OGRE, upToFeet: 10 }]);
       }
       // The Hunter turns the second beam's hit into a miss with Shield.
-      const shieldable = await table.settle(open, [pushes(10), ...beams(200)]);
+      const shieldable = await table.settle(open, [
+        pushes(10),
+        noting(questions),
+        rolls(15),
+        rollsSpellDamage(6),
+      ]);
       const blasted = await table.react(
         shieldable,
         "castTriggeredReactionSpell",
-        beams(200),
+        [noting(questions)],
       );
       expect(blasted.operation.result.result?.tag).toBe("resolved");
       expect(hitPointsOf(blasted, HUNTED)).toBe(huntedBefore);
@@ -504,7 +508,6 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
   // has Disadvantage."
   it("a beam at a Prone creature that an earlier beam pushed away has Disadvantage", async () => {
     await Table.play(surface, battle(ON_ELDRITCH_BLAST), async (table) => {
-      table.failOnUnaskedAnswers();
       await table.endTurn();
       await table.endTurn();
       await table.act(({ label }) => label === "Drop Prone", []);
@@ -537,7 +540,6 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
     "a beam at a Paralyzed creature is %s",
     async (_case, value, criticals, pushCount) => {
       await Table.play(surface, battle(ON_ELDRITCH_BLAST), async (table) => {
-        table.failOnUnaskedAnswers();
         const isHeld: Answer = (hole) =>
           hole.kind === "spellTargetList"
             ? {
@@ -577,7 +579,6 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
 
   it("Shield stops the second beam at a creature that the first beam pushed", async () => {
     await Table.play(surface, battle(ON_ELDRITCH_BLAST), async (table) => {
-      table.failOnUnaskedAnswers();
       const before = await table.played("read_battle_state", {});
       const questions: Json[] = [];
       const onFirst = await table.act(castsSpell("Eldritch Blast"), [
@@ -585,7 +586,7 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
         castsAt(HUNTED, undefined, { distanceFeet: 30 }),
         rolls(15),
       ]);
-      const onSecond = await passesOnce(table, surface, onFirst, [
+      const onSecond = await table.passesOnce(onFirst, [
         noting(questions),
         usesRepellingBlast,
         pushes(10),
@@ -613,7 +614,6 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
   // the duplicates is hit instead of you, and the duplicate is destroyed."
   it("a hit on a Mirror Image duplicate pushes nobody", async () => {
     await Table.play(surface, warlockAndSorcerer(), async (table) => {
-      table.failOnUnaskedAnswers();
       await table.endTurn();
       await table.act(castsSpell("Mirror Image"), []);
       await table.endTurn();
@@ -752,8 +752,6 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
         const offered = await table.act(casts("Greatclub"), [
           attacksFrom(CASTER, 5),
           hits,
-          rollsTwos,
-          keepsConcentration,
         ]);
         const questions: Json[] = [];
         const released = await table.react(offered, "releaseReadiedSpell", [
@@ -764,7 +762,6 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
           rolls(15),
           rollsSpellDamage(3, 2),
           rollsTwos,
-          keepsConcentration,
         ]);
         expect(
           asked(questions, "triggeredUseDecision").map(({ label }) => label),

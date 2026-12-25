@@ -1,17 +1,21 @@
-// One Reaction that is offered and not taken, on either surface.
+// A Reaction that is offered and not taken, on either surface.
 import type { Played } from "./damage-reaction-played.test-support.ts";
-import type { Answer, Table } from "./damage-reaction-table.test-support.ts";
+import type { Table } from "./damage-reaction-table.test-support.ts";
 import type { Surface } from "./surface-connection.test-support.ts";
 
-/**
- * Nobody takes the Reaction that is offered, and the table answers what
- * follows, until the act is resolved or the next Reaction is offered.
- */
-export async function passesOnce(
+/** Whether a Reaction is offered, other than an Opportunity Attack. */
+export const isPassable = (played: Played): boolean => {
+  const { decisionHole } = played.operation.result.envelope.frontier;
+  return (
+    decisionHole !== undefined && decisionHole.trigger !== "opportunityAttack"
+  );
+};
+
+/** Nobody takes the Reaction that is offered. */
+export async function declines(
   table: Table,
   surface: Surface,
   offered: Played,
-  answers: readonly Answer[],
 ): Promise<Played> {
   const { decisionHole, replaySubject } =
     offered.operation.result.envelope.frontier;
@@ -21,9 +25,7 @@ export async function passesOnce(
     holeId: decisionHole.holeId,
     value: { kind: "decline", responderId: decisionHole.eligibleResponders[0] },
   };
-  const declined =
-    surface === "chatgpt"
-      ? await table.played("decline_reaction", { fill })
-      : await table.answer(replaySubject, fill);
-  return table.settle(declined, answers);
+  return surface === "chatgpt"
+    ? table.played("decline_reaction", { fill })
+    : table.answer(replaySubject, fill);
 }

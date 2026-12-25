@@ -22,7 +22,6 @@ import {
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import {
   attacksFrom,
-  declines,
   hits,
   noting,
 } from "./damage-reaction-answers.test-support.ts";
@@ -33,7 +32,9 @@ import {
   type Json,
   SURFACES,
   Table,
+  offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
+import { takesWith } from "./opportunity-attack-choice.test-support.ts";
 
 const MONK = "monk";
 const SKELETON = "skeleton";
@@ -197,7 +198,7 @@ describe.each(SURFACES)(
           "Take the Attack action with Unarmed Strike (force).",
         ]);
 
-        const strike = [attacksFrom(SKELETON, 5), hits, declines];
+        const strike = [attacksFrom(SKELETON, 5), hits];
         await expect(
           table.act(strikes("force"), [attacksFrom(SKELETON, 10), hits]),
         ).rejects.toThrow(
@@ -216,27 +217,24 @@ describe.each(SURFACES)(
         });
         // The Wolf's Unarmed Strike deals 1 + its Strength modifier, 3.
         expect(hpOf(struck, SKELETON)).toBe(10);
-        expect(hpOf(await table.act(strikes("force"), strike), SKELETON)).toBe(
-          7,
-        );
+        expect(
+          hpOf(
+            await table.act(strikes("force"), [attacksFrom(SKELETON, 5), hits]),
+            SKELETON,
+          ),
+        ).toBe(7);
         await table.endTurn();
 
         const provoked = await table.act(
           ({ label }) => label === "Move",
-          [
-            walk([
-              {
-                reactorId: MONK,
-                distanceFeet: 5,
-                ...attackSelection(questions),
-              },
-            ]),
-          ],
+          [walk([{ reactorId: MONK, distanceFeet: 5 }])],
         );
-        const answered = await table.react(
-          provoked,
-          "opportunityAttack",
-          strike,
+        expect(offeredCommands(provoked)).toContain("opportunityAttack");
+        const answered = await takesWith(
+          table,
+          surface,
+          "Unarmed Strike (force)",
+          [hits],
         );
         expect(hpOf(answered, SKELETON)).toBe(4);
         await table.endTurn();

@@ -73,9 +73,13 @@ describe.each(SURFACES)("a flight on the %s surface", (surface) => {
       await takesFlight(table);
       const provoked = await table.act(
         ({ label }) => label === "Move",
-        [fliesAwayFrom(battle, DRAGONBORN, OGRE)],
+        [fliesAwayFrom(OGRE)],
       );
-      const felled = await table.react(provoked, "opportunityAttack", fellsIt);
+      const felled = await table.react(provoked, "opportunityAttack", [
+        hits,
+        rollsTwos,
+        dealsOrdinaryDamage,
+      ]);
       expect(hitPointsOf(felled, DRAGONBORN)).toBe(0);
       await onlyTheFallIsLeft(table);
       await table.goesOn();
@@ -88,9 +92,13 @@ describe.each(SURFACES)("a flight on the %s surface", (surface) => {
       await takesFlight(table);
       const provoked = await table.act(
         ({ label }) => label === "Move",
-        [fliesAwayFrom(battle, DRAGONBORN, OGRE, SECOND_OGRE)],
+        [fliesAwayFrom(OGRE, SECOND_OGRE)],
       );
-      const felled = await table.react(provoked, "opportunityAttack", fellsIt);
+      const felled = await table.react(provoked, "opportunityAttack", [
+        hits,
+        rollsTwos,
+        dealsOrdinaryDamage,
+      ]);
       expect(offeredCommands(felled)).toEqual([]);
       await onlyTheFallIsLeft(table);
       await table.goesOn();
@@ -105,14 +113,16 @@ describe.each(SURFACES)("a flight on the %s surface", (surface) => {
       await table.act(casts("Use Fly."), [castsAt(CASTER)]);
       const provoked = await table.act(
         ({ label }) => label === "Move",
-        [fliesAwayFrom(battle, CASTER, OGRE, SECOND_OGRE)],
+        [fliesAwayFrom(OGRE, SECOND_OGRE)],
       );
       const struck = await table.react(provoked, "opportunityAttack", [
         hits,
         rollsTwos,
         losesConcentration,
       ]);
-      expect(offeredCommands(struck)).toEqual(["opportunityAttack"]);
+      expect([...new Set(offeredCommands(struck))]).toEqual([
+        "opportunityAttack",
+      ]);
       await table.react(struck, "opportunityAttack", [misses]);
       await onlyTheFallIsLeft(table);
       await table.goesOn();
@@ -124,7 +134,7 @@ describe.each(SURFACES)("a flight on the %s surface", (surface) => {
       await takesFlight(table);
       const hit = await table.act(
         ({ summary }) => summary.includes("Unarmed Strike"),
-        [attacksFrom(BARBARIAN, 5), hits, rollsTwos, declines],
+        [attacksFrom(BARBARIAN, 5), hits],
       );
       const felled = await table.react(hit, "retaliationAttack", [
         attacksFrom(DRAGONBORN, 5),
