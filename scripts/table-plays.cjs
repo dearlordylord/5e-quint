@@ -11,7 +11,7 @@ const path = require("node:path");
 
 const PLAYS_PATH = "plans/unit-profile-coverage/plays";
 const OWED_PATH = "plans/unit-profile-coverage/plays-owed.json";
-const RECORDER = "playsGoOnRecord(import.meta.filename)";
+const RECORDER = "playsGoOnRecord(import.meta.filename);";
 const SURFACES = ["chatgpt", "regular"];
 const CLAIMED = new Set(["supported-profile", "profile-subset-supported"]);
 const HOW_TO_PLAY =
@@ -152,14 +152,24 @@ function tablePlaysIssues({
   ];
 }
 
+/** A test that reaches into the store itself has to say so to the recorder. */
+const isPreparedInSilence = (source) =>
+  source.includes("sessionStore") && !source.includes(".prepared()");
+
 function recordIssues({ file, testPath, plays, profileIdsByUnit, sourceOf }) {
+  const source = sourceOf(testPath) ?? "";
   const isWrittenBy =
     path.basename(file, ".json") === path.basename(testPath, ".test.ts") &&
-    sourceOf(testPath)?.includes(RECORDER);
+    source.split("\n").includes(RECORDER);
   return [
     ...(isWrittenBy
       ? []
       : [`${file}: ${testPath} doesn't write this file. Delete it.`]),
+    ...(isPreparedInSilence(source)
+      ? [
+          `${file}: ${testPath} reaches into the sessionStore, and its recorder has to hear so from prepared().`,
+        ]
+      : []),
     ...plays.flatMap(({ unitId, profileIds = [] }) => {
       const claimed = profileIdsByUnit.get(unitId);
       return claimed === undefined
@@ -343,11 +353,24 @@ function runSelfTest() {
   assert.match(issues({ plays: cast, owed: [line] })[0], /^spell .*: played/);
   assert.match(issues({ owed: [line, "gone p battle"] })[0], /^gone/);
   assert.match(issues({ owed: [line], owedBefore: [] })[0], /only shrinks/);
-  for (const forged of [{ source: "" }, { file: "forged.json" }])
+  for (const forged of [
+    { source: "" },
+    { source: `// ${RECORDER}` },
+    { file: "forged.json" },
+  ])
     assert.match(
       issues({ plays: cast, owed: [], ...forged })[0],
       /doesn't write this file/,
     );
+  const seeded = `sessionStore.characters.set(sheet);\n${RECORDER}`;
+  assert.match(
+    issues({ plays: cast, owed: [], source: seeded })[0],
+    /reaches into the sessionStore/,
+  );
+  assert.deepEqual(
+    issues({ plays: cast, owed: [], source: `plays.prepared();\n${seeded}` }),
+    [],
+  );
   assert.match(
     issues({ plays: [...cast, act("typo")], owed: [] })[0],
     /no record typo/,

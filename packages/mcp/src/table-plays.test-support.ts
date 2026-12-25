@@ -320,9 +320,12 @@ function keep(play: Play, surface: Surface): void {
   onRecord?.set(key, kept);
 }
 
-const hasSkipped = ({ tasks }: RunnerTestSuite): boolean =>
+/** A test that is skipped plays nothing, and one that has to fail proves nothing. */
+const hasUnprovenTest = ({ tasks }: RunnerTestSuite): boolean =>
   tasks.some((task) =>
-    task.type === "suite" ? hasSkipped(task) : task.mode === "skip",
+    task.type === "suite"
+      ? hasUnprovenTest(task)
+      : task.mode === "skip" || task.fails === true,
   );
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -340,8 +343,10 @@ export function playsGoOnRecord(testPath: string): void {
   test("what this file plays is on record", async ({ task }) => {
     const plays = listed(onRecord ?? new Map());
     onRecord = undefined;
-    if (hasSkipped(task.file))
-      throw new Error("A part of the file plays a part. Run the whole file.");
+    if (hasUnprovenTest(task.file))
+      throw new Error(
+        "A part of the file plays a part. Run the whole file, without a test that is skipped or has to fail.",
+      );
     expect(plays).not.toEqual([]);
     await expect(
       `${JSON.stringify({ testPath: relative(ROOT, testPath), plays }, null, 2)}\n`,

@@ -79,7 +79,8 @@ files, so don't edit them. Vitest compares them with each run.
   with the record's effect and without it, and hands both outcomes to `shows`.
 - **A game that a test prepared past the tools**, with a ready battle or sheet,
   counts for nothing. `Table.deal` tells the recorder so. A test with a client of
-  its own has to call `prepared`.
+  its own has to call `prepared`, and the check asks for it where the test names
+  the `sessionStore`.
 - **An act that needed a volunteered fact** isn't played. The test says so with
   `volunteered`.
 - **Every profile of the claim needs a play** where it has its consequence: in
@@ -93,7 +94,8 @@ A review has to read what the recorder can't know:
 
 - whether an act did what the rule says, and whether the table volunteered a
   fact: a spell that was countered counts too
-- the record and the profiles that a test names by hand
+- the record and the profiles that a test names by hand, and the two outcomes that
+  it hands to `shows`: they have to come from the tools' answers
 - the mechanics inside one profile: one use of Monk's Focus settles its profile,
   though the feature has three
 - a played `profile-subset-supported` claim that grows to the whole record: the
@@ -101,11 +103,15 @@ A review has to read what the recorder can't know:
 
 To put a test file's plays on record, end it with
 `playsGoOnRecord(import.meta.filename)` and run
-`pnpm exec vitest run src/<file>.test.ts -u` in `packages/mcp`.
+`pnpm exec vitest run src/<file>.test.ts -u` in `packages/mcp`. A file with a test
+that is skipped or has to fail can't go on record.
+[mcp-rest-choice-resistances.test.ts](../../packages/mcp/src/mcp-rest-choice-resistances.test.ts)
+plays created characters, with an act and with records that show as a difference.
 
 `plays-owed.json` has one line for each part of a claim that lacks a play. No play
 on record doesn't mean that the part fails: a test may play it and not record it.
-The list only shrinks, since the check compares it with the merge base. A profile
+The list only shrinks, since the check compares it with the merge base, so fetch
+master first. A profile
 that joins a claim is new and needs a play, and so does an owed subset claim that
 grows to the whole record. After a play is on record,
 `node scripts/unit-profile-coverage-check.cjs --write` takes its lines off.
