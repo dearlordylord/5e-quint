@@ -1237,7 +1237,7 @@ function resolveAnchor(part, base, suffix, files, index) {
           canonical: `${match.rel}#${match.text}`,
           evidence: {
             rel: match.rel,
-            lines: headingEvidenceLines(match, index),
+            ...headingEvidenceLines(match, index),
           },
         };
       }
@@ -1258,7 +1258,7 @@ function resolveAnchor(part, base, suffix, files, index) {
           canonical: `${match.rel}:${match.line} (${match.text})`,
           evidence: {
             rel: match.rel,
-            lines: proseEvidenceLines(match, index),
+            ...proseEvidenceLines(match, index),
           },
         };
       }
@@ -2594,6 +2594,7 @@ function headingEvidenceLines(match, index) {
   const following = headings
     .slice(matchIndex + 1)
     .find((heading) => heading.level <= match.level);
+  const contextLines = [];
   const lines = [];
   let ancestorLevel = match.level;
   for (
@@ -2603,7 +2604,7 @@ function headingEvidenceLines(match, index) {
   ) {
     const heading = headings[cursor];
     if (heading.level < ancestorLevel) {
-      lines.unshift(heading.line);
+      contextLines.unshift(heading.line);
       ancestorLevel = heading.level;
     }
   }
@@ -2614,7 +2615,7 @@ function headingEvidenceLines(match, index) {
   ) {
     lines.push(line);
   }
-  return lines;
+  return { contextLines, lines };
 }
 
 function proseEvidenceLines(match, index) {
@@ -2629,16 +2630,17 @@ function proseEvidenceLines(match, index) {
         nextAnchor?.line ?? rawLines.length + 1,
       )
     : (nextHeading?.line ?? rawLines.length + 1);
+  const contextLines = [];
   const lines = [];
   let ancestorLevel = Number.POSITIVE_INFINITY;
   for (let cursor = headings.length - 1; cursor >= 0; cursor -= 1) {
     const heading = headings[cursor];
     if (heading.line >= match.line || heading.level >= ancestorLevel) continue;
-    lines.unshift(heading.line);
+    contextLines.unshift(heading.line);
     ancestorLevel = heading.level;
   }
   for (let line = match.line; line < boundary; line += 1) lines.push(line);
-  return lines;
+  return { contextLines, lines };
 }
 
 function evidenceForResolution(resolution, index) {
@@ -2670,7 +2672,9 @@ function evidenceForResolution(resolution, index) {
     );
     return {
       rel,
-      lines: heading === undefined ? [] : headingEvidenceLines(heading, index),
+      ...(heading === undefined
+        ? { lines: [] }
+        : headingEvidenceLines(heading, index)),
     };
   }
   const proseLine = resolution.canonical.match(/^[^:]+:(\d+) \(/)?.[1];
@@ -2680,7 +2684,9 @@ function evidenceForResolution(resolution, index) {
     );
     return {
       rel,
-      lines: anchor === undefined ? [] : proseEvidenceLines(anchor, index),
+      ...(anchor === undefined
+        ? { lines: [] }
+        : proseEvidenceLines(anchor, index)),
     };
   }
   return {
@@ -2692,21 +2698,29 @@ function evidenceForResolution(resolution, index) {
   };
 }
 
-function sourceTextForResolution(resolution, index) {
-  const evidence = evidenceForResolution(resolution, index);
-  const rawLines = (index.rawByRel.get(evidence.rel) ?? "").split("\n");
-  return evidence.lines
+function sourceTextAtLines(rel, lines, index) {
+  const rawLines = (index.rawByRel.get(rel) ?? "").split("\n");
+  return lines
     .map((line) => rawLines[line - 1] ?? "")
     .join("\n")
     .trim();
 }
 
+function sourceTextForResolution(resolution, index) {
+  const {
+    rel,
+    contextLines = [],
+    lines,
+  } = evidenceForResolution(resolution, index);
+  return sourceTextAtLines(rel, [...contextLines, ...lines], index);
+}
+
 function exactLocatedTextForResolution(resolution, index) {
   if (resolution.status !== "ok-line-range") {
-    return {
-      tag: "ok",
-      text: sourceTextForResolution(resolution, index),
-    };
+    // The headings above an entry are evidence for the audit, not its rules
+    // text. In spells.md they can even belong to another spell's stat block.
+    const { rel, lines } = evidenceForResolution(resolution, index);
+    return { tag: "ok", text: sourceTextAtLines(rel, lines, index) };
   }
 
   if (resolution.lineRanges === undefined) {
