@@ -108,7 +108,7 @@ export const SAVING_THROW_ROLL_REQUIRED_MESSAGE =
  * Why a saving throw fill's outcomes don't answer the targets its hole says
  * succeed without rolling, or null. Such a target rolls nothing: its outcome is
  * a success without a roll, or a failure it chose without one (ASSUMPTIONS.md
- * A153).
+ * A153). A creature that the caster protects can't choose to fail (A164).
  */
 function savingThrowOutcomeAutomaticSuccessIssue(input: {
   readonly fill: SavingThrowOutcomeFill;
@@ -122,11 +122,11 @@ function savingThrowOutcomeAutomaticSuccessIssue(input: {
   );
   return outcome === undefined
     ? null
-    : automaticSuccessRequiredMessage(outcome.targetId);
+    : `${automaticSuccessRequiredMessage(outcome.targetId)} and the caster's Careful Spell or Sculpt Spells doesn't protect it.`;
 }
 
 function automaticSuccessRequiredMessage(rollerId: CombatantId): string {
-  return `${rollerId} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if it chooses to fail.`;
+  return `${rollerId} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if its player chooses to fail`;
 }
 
 /**
@@ -148,7 +148,7 @@ export function targetingSaveInterdictionRollIssue(
     });
   return outcome.withoutRoll === true
     ? null
-    : automaticSuccessRequiredMessage(hole.triggeringCombatantId);
+    : `${automaticSuccessRequiredMessage(hole.triggeringCombatantId)}.`;
 }
 
 /**

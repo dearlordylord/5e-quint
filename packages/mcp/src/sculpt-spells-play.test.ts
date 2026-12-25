@@ -269,7 +269,7 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
           }),
         ]),
       ).rejects.toThrow(
-        `${ALLY} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if it chooses to fail.`,
+        `${ALLY} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if its player chooses to fail and the caster's Careful Spell or Sculpt Spells doesn't protect it.`,
       );
       const lineSave = asked(allyQuestions, "savingThrowOutcome");
       expect(lineSave.targetAutomaticSuccesses).toEqual([ALLY]);
@@ -321,15 +321,30 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
           sightFactsRequiredFor: [],
         },
       });
-      const spared = await table.settle(
-        await table.answer(undefined, {
-          kind: "spellTargetList",
-          holeId: protection.holeId,
-          value: { targetIds: [SECOND_SKELETON] },
-          spatialFacts: [],
-        }),
-        [noting(questions), succeedsWithoutRoll(SECOND_SKELETON)],
+      const asking = await table.answer(undefined, {
+        kind: "spellTargetList",
+        holeId: protection.holeId,
+        value: { targetIds: [SECOND_SKELETON] },
+        spatialFacts: [],
+      });
+      // A protected creature may not choose to fail (ASSUMPTIONS A164).
+      const [save] = asking.operation.result.envelope.frontier.holes ?? [];
+      const chosenFailure = await table.tries({
+        kind: "savingThrowOutcome",
+        holeId: save?.holeId,
+        value: {
+          outcomes: [
+            { targetId: SECOND_SKELETON, succeeded: false, withoutRoll: true },
+          ],
+        },
+      });
+      expect(chosenFailure.text).toContain(
+        "Each creature that the caster's Careful Spell or Sculpt Spells protects must succeed on the saving throw without rolling: give it succeeded true and withoutRoll true.",
       );
+      const spared = await table.settle(asking, [
+        noting(questions),
+        succeedsWithoutRoll(SECOND_SKELETON),
+      ]);
       expect(asked(questions, "savingThrowOutcome")).toMatchObject({
         targetAutomaticSuccesses: [SECOND_SKELETON],
       });

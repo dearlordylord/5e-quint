@@ -1,6 +1,7 @@
 // Battles of casters whose act can turn out to be impossible, and what the
 // table answers to their questions.
 import { combatantId } from "@dnd/battle-runtime";
+import { Schema } from "effect";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { spellSlotInvocationRef } from "../../battle-runtime/src/battle-subjects.ts";
 import { requireCharacterSpellProcedureRefForTest } from "../../battle-runtime/src/battle-runtime.test-support.ts";
@@ -227,6 +228,66 @@ export const clericSorcererAndRakshasa = (): Battle =>
       ),
     ],
   });
+
+const TargetListSchema = Schema.Struct({
+  spellTargetSpatialFactRequest: Schema.Struct({
+    casterId: Schema.String,
+    sourceProcedureRef: Schema.String,
+  }),
+});
+
+/** The caster names itself as the spell's one target, as for Sanctuary. */
+export const targetsItself: Answer = (hole) => {
+  if (hole.kind !== "spellTargetList") return undefined;
+  const { casterId, sourceProcedureRef } =
+    Schema.decodeUnknownSync(TargetListSchema)(
+      hole,
+    ).spellTargetSpatialFactRequest;
+  return {
+    value: { targetIds: [casterId] },
+    spatialFacts: [
+      { kind: "spellTarget", casterId, targetId: casterId, sourceProcedureRef },
+    ],
+  };
+};
+
+const WardedAttackSchema = Schema.Struct({
+  attack: Schema.Struct({
+    actorId: Schema.String,
+    selection: Schema.Record(Schema.String, Schema.Unknown),
+  }),
+});
+
+/**
+ * The attacker chooses to fail its save against the ward without rolling, and
+ * turns its attack on this creature, 5 feet from it.
+ */
+export const failsWardAndTurnsOn =
+  (targetId: string): Answer =>
+  (hole) => {
+    if (hole.kind !== "targetingSaveInterdictionOutcome") return undefined;
+    const { attack } = Schema.decodeUnknownSync(WardedAttackSchema)(hole);
+    return {
+      value: {
+        succeeded: false,
+        withoutRoll: true,
+        failedOutcome: {
+          kind: "newTarget",
+          targetId,
+          replacementTargetKind: "attackRoll",
+          spatialFacts: [
+            {
+              kind: "attackTargetDistance",
+              actorId: attack.actorId,
+              targetId,
+              distanceFeet: 5,
+              ...attack.selection,
+            },
+          ],
+        },
+      },
+    };
+  };
 
 /** A Rat, which any damage drops. */
 export const RAT = "rat";

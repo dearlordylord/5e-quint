@@ -10,11 +10,12 @@ import {
   RAKSHASA,
   SECOND_CASTER,
   clericSorcererAndRakshasa,
+  failsWardAndTurnsOn,
+  targetsItself,
 } from "./cancelled-battle-action.test-support.ts";
 import {
   attacksFrom,
   castsAt,
-  rolls,
   rollsSpellDamage,
 } from "./damage-reaction-answers.test-support.ts";
 import {
@@ -32,10 +33,13 @@ import { connected } from "./surface-connection.test-support.ts";
 
 type Played = Awaited<ReturnType<Table["played"]>>;
 
-const CHOICE_TEXT = "without rolling, unless its player chooses to fail.";
-const CHOSEN_FAILURE_TEXT =
-  "For a failure its player chooses, give succeeded false and withoutRoll true, with no d20TestRoll";
-const REFUSAL = `${RAKSHASA} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if it chooses to fail.`;
+const CHOICE_TEXT =
+  "can choose to fail: for that failure, give succeeded false and withoutRoll true, with no d20TestRoll";
+const PROTECTED_TEXT =
+  "A creature that the caster's Careful Spell or Sculpt Spells protects in this act must succeed.";
+const REFUSED = `${RAKSHASA} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if its player chooses to fail`;
+const SAVE_REFUSAL = `${REFUSED} and the caster's Careful Spell or Sculpt Spells doesn't protect it.`;
+const WARD_REFUSAL = `${REFUSED}.`;
 
 const InstructionsSchema = Schema.Struct({
   chatGptBattleOperations: Schema.Struct({
@@ -45,13 +49,16 @@ const InstructionsSchema = Schema.Struct({
   }),
 });
 
+let fillDescription: Promise<string> | undefined;
+
 /** What tools/list says about the input of fill_battle_hole. */
-async function fillDescription(): Promise<string> {
+async function listedFillDescription(): Promise<string> {
   const { client, close } = await connected("regular");
   try {
     const { tools } = await client.listTools();
     const fill = tools.find(({ name }) => name === "fill_battle_hole");
-    return JSON.stringify(fill?.inputSchema);
+    if (fill === undefined) throw new Error("No fill_battle_hole tool.");
+    return JSON.stringify(fill.inputSchema);
   } finally {
     await close();
   }
@@ -59,7 +66,8 @@ async function fillDescription(): Promise<string> {
 
 /** All that the tools tell the host about the open question. */
 async function textOf(table: Table, surface: string): Promise<string> {
-  if (surface !== "chatgpt") return fillDescription();
+  if (surface !== "chatgpt")
+    return (fillDescription ??= listedFillDescription());
   const { json } = await table.call("read_battle_state", {});
   return Schema.decodeUnknownSync(InstructionsSchema)(json)
     .chatGptBattleOperations.inputs.flatMap(({ instructions }) => instructions)
@@ -85,56 +93,13 @@ function question(open: Played, kind: string): Json {
   return found;
 }
 
-/** The Cleric wards itself with Sanctuary. */
-const wardsItself: Answer = (hole) => {
-  if (hole.kind !== "spellTargetList") return undefined;
-  const { spellTargetSpatialFactRequest } = Schema.decodeUnknownSync(
-    Schema.Struct({
-      spellTargetSpatialFactRequest: Schema.Struct({
-        sourceProcedureRef: Schema.String,
-      }),
-    }),
-  )(hole);
-  return {
-    value: { targetIds: [CASTER] },
-    spatialFacts: [
-      {
-        kind: "spellTarget",
-        casterId: CASTER,
-        targetId: CASTER,
-        sourceProcedureRef: spellTargetSpatialFactRequest.sourceProcedureRef,
-      },
-    ],
-  };
-};
-
-/** The warded creature's attacker turns on the Sorcerer, 5 feet from it. */
-function turnsOnTheSorcerer(ward: Json): Json {
-  const { attack } = Schema.decodeUnknownSync(
-    Schema.Struct({
-      attack: Schema.Struct({
-        actorId: Schema.String,
-        selection: Schema.Record(Schema.String, Schema.Unknown),
-      }),
-    }),
-  )(ward);
-  return {
-    kind: "newTarget",
-    targetId: SECOND_CASTER,
-    replacementTargetKind: "attackRoll",
-    spatialFacts: [
-      {
-        kind: "attackTargetDistance",
-        actorId: attack.actorId,
-        targetId: SECOND_CASTER,
-        distanceFeet: 5,
-        ...attack.selection,
-      },
-    ],
-  };
-}
-
 const rolledThree = { tag: "single", naturalD20: 3 };
+
+/** The Rakshasa's Unarmed Strike (+7) comes to 14 on a 7. */
+const rollsFourteen: Answer = (hole) =>
+  hole.kind === "attackRoll"
+    ? { value: { total: 14, d20TestRoll: { tag: "single", naturalD20: 7 } } }
+    : undefined;
 
 describe.each(SURFACES)(
   "a Rakshasa that chooses to fail on the %s surface",
@@ -151,7 +116,7 @@ describe.each(SURFACES)(
         expect(save.targetAutomaticSuccesses).toEqual([RAKSHASA]);
         const saveText = await textOf(table, surface);
         expect(saveText).toContain(CHOICE_TEXT);
-        expect(saveText).toContain(CHOSEN_FAILURE_TEXT);
+        expect(saveText).toContain(PROTECTED_TEXT);
 
         // A rolled failure is refused, and the refusal gives both answers.
         const rolled = await table.tries({
@@ -167,7 +132,7 @@ describe.each(SURFACES)(
             ],
           },
         });
-        expect(rolled.text).toContain(REFUSAL);
+        expect(rolled.text).toContain(SAVE_REFUSAL);
 
         // It chooses to fail, and the radiance burns it.
         const before = hitPointsOf(flame, RAKSHASA);
@@ -184,10 +149,11 @@ describe.each(SURFACES)(
           [rollsSpellDamage(4, 4)],
         );
         expect(burnt.operation.result.result?.tag).toBe("resolved");
-        expect(hitPointsOf(burnt, RAKSHASA)).toBe(Number(before) - 8);
+        if (typeof before !== "number") throw new Error("No Hit Points.");
+        expect(hitPointsOf(burnt, RAKSHASA)).toBe(before - 8);
 
         // The Cleric wards itself, and the Sorcerer passes.
-        await table.act(casts("Sanctuary"), [wardsItself]);
+        await table.act(casts("Sanctuary"), [targetsItself]);
         await table.endTurn();
         await table.endTurn();
 
@@ -203,8 +169,10 @@ describe.each(SURFACES)(
           automaticSuccess: true,
         });
         const wardText = await textOf(table, surface);
-        expect(wardText).toContain(CHOICE_TEXT);
-        expect(wardText).toContain(CHOSEN_FAILURE_TEXT);
+        expect(wardText).toContain(`${CHOICE_TEXT}, and`);
+        expect(wardText).toMatch(
+          /and (its failedOutcome|failedOutcome for the save against a ward)/u,
+        );
         const rolledWard = await table.tries({
           kind: "targetingSaveInterdictionOutcome",
           holeId: ward.holeId,
@@ -214,21 +182,13 @@ describe.each(SURFACES)(
             failedOutcome: { kind: "loseAttackOrSpell" },
           },
         });
-        expect(rolledWard.text).toContain(REFUSAL);
+        expect(rolledWard.text).toContain(WARD_REFUSAL);
 
         // It chooses to fail and turns on the Sorcerer, whose Shield stops it.
-        const hit = await table.settle(
-          await table.answer(undefined, {
-            kind: "targetingSaveInterdictionOutcome",
-            holeId: ward.holeId,
-            value: {
-              succeeded: false,
-              withoutRoll: true,
-              failedOutcome: turnsOnTheSorcerer(ward),
-            },
-          }),
-          [rolls(14)],
-        );
+        const hit = await table.settle(aimed, [
+          failsWardAndTurnsOn(SECOND_CASTER),
+          rollsFourteen,
+        ]);
         expect(offeredCommands(hit)).toContain("castTriggeredReactionSpell");
         const shielded = await table.react(
           hit,

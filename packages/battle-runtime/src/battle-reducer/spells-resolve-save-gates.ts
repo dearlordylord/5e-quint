@@ -4100,7 +4100,7 @@ function validateProtectedCreatureOutcomes(input: {
   );
   return everyAffectedProtectedCreatureSucceeds
     ? null
-    : "Each protected creature the spell affects must succeed on the saving throw without rolling.";
+    : "Each creature that the caster's Careful Spell or Sculpt Spells protects must succeed on the saving throw without rolling: give it succeeded true and withoutRoll true.";
 }
 
 function saveGatedDamageSpellCastTargetIds(

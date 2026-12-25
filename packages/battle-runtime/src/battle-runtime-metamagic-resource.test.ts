@@ -4000,7 +4000,7 @@ describe("battle runtime: Sorcerer Metamagic cast governor and Quickened Spell",
 const SAVE_CONDITION_METAMAGIC_SORCERY_POINTS = resourceCount(2);
 const CAREFUL_SAVE_CONDITION_PROTECTED_TARGET_ID = fighterId;
 const CAREFUL_SPELL_PROTECTED_TARGET_MUST_SUCCEED_MESSAGE =
-  "Each protected creature the spell affects must succeed on the saving throw without rolling.";
+  "Each creature that the caster's Careful Spell or Sculpt Spells protects must succeed on the saving throw without rolling: give it succeeded true and withoutRoll true.";
 type SaveConditionExpectedEffect =
   | Pick<
       Extract<BattleActiveEffect, { readonly kind: "conditionImmunity" }>,
@@ -4665,7 +4665,7 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
       }),
     ).toMatchObject({
       tag: "invalid",
-      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if it chooses to fail.`,
+      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll, or a failure without a roll if its player chooses to fail and the caster's Careful Spell or Sculpt Spells doesn't protect it.`,
     });
     const awaitingDamage = resolveBattleSubject({
       state,
