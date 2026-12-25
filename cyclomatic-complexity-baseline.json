@@ -123,9 +123,6 @@
     "packages/battle-runtime/src/battle-reducer/damage-helpers.ts": {
       "module/binding:applyAvailableSourceDamageRollPenalty": 9
     },
-    "packages/battle-runtime/src/battle-reducer/damage-relationship-decisions.ts": {
-      "module/binding:damageRelationshipQuestions": 13
-    },
     "packages/battle-runtime/src/battle-reducer/dispatcher.ts": {
       "module/binding:resolveBattleSubjectAfterD20TestRerolls/call:iife:argument--1": 60
     },

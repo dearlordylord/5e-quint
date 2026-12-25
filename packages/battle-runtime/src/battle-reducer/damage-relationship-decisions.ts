@@ -718,12 +718,26 @@ function relationshipHoleKey(damageEventHoleId: BattleHoleId): string {
   return `${String(damageEventHoleId)}:relationships`;
 }
 
-function damageRelationshipQuestions(input: {
+type DamageRelationshipQuestionInput = {
   readonly state: BattleState;
   readonly damageSourceId: CombatantId;
   readonly targetId: CombatantId;
   readonly targetTransitionsToZero: boolean;
-}): readonly BattleDamageRelationshipQuestionFacts[] {
+};
+
+function damageRelationshipQuestions(
+  input: DamageRelationshipQuestionInput,
+): readonly BattleDamageRelationshipQuestionFacts[] {
+  return [
+    ...conditionEndingQuestions(input),
+    ...(input.targetTransitionsToZero ? temporaryHitPointQuestions(input) : []),
+  ];
+}
+
+/** Conditions that end when their source or its ally damages the target. */
+function conditionEndingQuestions(
+  input: DamageRelationshipQuestionInput,
+): readonly BattleDamageRelationshipQuestionFacts[] {
   const questions: BattleDamageRelationshipQuestionFacts[] = [];
   const target = input.state.combatants.get(input.targetId);
   for (const effect of target?.activeEffects ?? []) {
@@ -744,9 +758,15 @@ function damageRelationshipQuestions(input: {
       });
     }
   }
-  for (const beneficiary of input.targetTransitionsToZero
-    ? input.state.combatants.values()
-    : []) {
+  return questions;
+}
+
+/** Whose Temporary Hit Points turn on this drop to 0 Hit Points. */
+function temporaryHitPointQuestions(
+  input: DamageRelationshipQuestionInput,
+): readonly BattleDamageRelationshipQuestionFacts[] {
+  const questions: BattleDamageRelationshipQuestionFacts[] = [];
+  for (const beneficiary of input.state.combatants.values()) {
     if (
       !isCharacterBattleCreatureState(beneficiary) ||
       beneficiary.combatantId === input.targetId ||
@@ -754,10 +774,10 @@ function damageRelationshipQuestions(input: {
     ) {
       continue;
     }
-    for (const procedure of enemyZeroHitPointTemporaryHitPointsProcedures(
-      beneficiary,
-    )) {
-      const { execution, procedureRef } = procedure;
+    for (const {
+      execution,
+      procedureRef,
+    } of enemyZeroHitPointTemporaryHitPointsProcedures(beneficiary)) {
       questions.push({
         kind: "enemyZeroHitPointTemporaryHitPoints",
         beneficiaryId: beneficiary.combatantId,
