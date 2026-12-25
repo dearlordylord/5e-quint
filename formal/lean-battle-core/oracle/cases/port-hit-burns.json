@@ -1,0 +1,8 @@
+{
+ "about": "A burning creature takes 1d4 Fire damage at the start of each of its turns.",
+ "roster": [
+  {"id": "magmin", "sheet": "srd-magmin", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["touch fighter", "d20 18", "dice 1 1"], ["end", "dice 3"], "end", ["end", "dice 2"]]
+}

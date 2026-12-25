@@ -1,0 +1,9 @@
+{
+ "about": "One Reaction on every turn: two Opportunity Attacks in one round.",
+ "roster": [
+  {"id": "marilith", "sheet": "srd-marilith", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"},
+  {"id": "rogue", "sheet": "rogue5", "init": 10, "team": "party"}
+ ],
+ "inputs": ["end", ["leave-reach marilith", "opportunity-attack", "d20 2"], "end", ["leave-reach marilith", "opportunity-attack", "d20 2"], "end", "end"]
+}

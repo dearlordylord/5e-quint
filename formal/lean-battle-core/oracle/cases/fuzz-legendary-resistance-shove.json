@@ -1,0 +1,29 @@
+{
+ "about": "Legendary Resistance after a failed save against a Shove.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "lich",
+   "sheet": "srd-lich",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "shove-prone lich",
+   "d20 1 for=lich.str",
+   "legendary-resistance"
+  ],
+  [
+   "shove-prone-again lich",
+   "d20 1 for=lich.str",
+   "decline legendary-resistance"
+  ]
+ ]
+}

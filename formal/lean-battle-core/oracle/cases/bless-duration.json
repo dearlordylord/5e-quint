@@ -1,0 +1,9 @@
+{
+  "about": "One minute is ten rounds.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["bless cleric", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end", "end"],
+  "known": {"finding": "F11", "says": "at input 21 \"end\": TS [] Lean [- cleric has bless; - cleric has concentrating]"}
+}

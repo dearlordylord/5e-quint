@@ -1,0 +1,32 @@
+{
+ "about": "The spellcasting ability for the attack and the damage, a d6 more at level 5, Radiant or the normal type.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "with": {
+    "cantrips": [
+     "true-strike"
+    ],
+    "spells": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5
+  }
+ ],
+ "inputs": [
+  "true-strike/radiant ogre",
+  "d20 15",
+  "dice 2 3 3 3",
+  "end",
+  "end",
+  "true-strike/weapon ogre",
+  "d20 5",
+  "dice 1 1 1 1",
+  "end"
+ ]
+}

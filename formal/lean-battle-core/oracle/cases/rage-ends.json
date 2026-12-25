@@ -1,0 +1,8 @@
+{
+  "about": "Ends at the end of the next turn without an attack.",
+  "roster": [
+    {"id": "barbarian", "sheet": "barbarian1", "init": 20},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["rage", "end", "end", "dodge", "end", "attack barbarian", "d20 14 15", "dice 5", "end"]
+}

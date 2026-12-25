@@ -1,0 +1,75 @@
+{
+ "about": "Found by the fuzzer at seed 638.",
+ "roster": [
+  {
+   "id": "barbarian",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "party"
+  },
+  {
+   "id": "warlock",
+   "sheet": "caster-warlock",
+   "with": {
+    "content": true,
+    "class": "warlock",
+    "level": 11,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "wis",
+     "cha"
+    ],
+    "ac": 12,
+    "uses": {},
+    "speed": 30,
+    "maxHp": 80,
+    "features": [],
+    "slots": [
+     0,
+     0,
+     0,
+     0,
+     3
+    ],
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "cantrips": [],
+    "spells": [
+     "invisibility"
+    ]
+   },
+   "init": 25,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "invisibility/5 barbarian",
+  [
+   "leave-reach barbarian",
+   "opportunity-attack",
+   "d20 10 10",
+   "dice 1 1",
+   "d20 10 for=warlock.concentration"
+  ]
+ ],
+ "known": {
+  "finding": "F84",
+  "says": "at input 2 \"leave-reach barbarian & opportunity-attack & d20 10 10 & dice 1 1 & d20 10 for=warlock.concentration\": TS [accepted] Lean [rejected: unexpected-input]"
+ }
+}

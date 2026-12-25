@@ -1,0 +1,27 @@
+grant 1 healing-word
+grant 2 srd-swarm-of-rats
+grant 3 srd-boar
+grant 1 srd-magic-missile
+end
+attack 0:charged-boar
+d20 18
+dice 2 2
+end
+attack 0
+d20 18 3
+dice 3
+end
+srd-magic-missile 2 2 2
+dice 3
+dice 3
+dice 2
+end
+end
+end
+attack 0
+d20 19 2
+dice 1
+end
+healing-word 2
+dice 5
+end

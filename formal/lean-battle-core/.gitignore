@@ -1,0 +1,10 @@
+.lake/
+# Written by tools/port/port.py --generate
+Dnd/Content/*
+!Dnd/Content/Support.lean
+oracle/*.generated.json
+# Written by oracle/run.sh
+oracle/.engine/
+oracle/.logs/
+__pycache__/
+oracle/fuzz/.work/

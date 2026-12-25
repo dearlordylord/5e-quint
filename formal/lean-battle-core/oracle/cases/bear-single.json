@@ -1,0 +1,8 @@
+{
+  "about": "Each attack is also an action of its own, with its printed bonus.",
+  "roster": [
+    {"id": "bear", "sheet": "brown_bear", "init": 25},
+    {"id": "fighter", "sheet": "fighter5", "init": 18}
+  ],
+  "inputs": ["bite fighter", "d20 11", "dice 8", "claw fighter", "end", "end", "claw fighter", "d20 10", "end"]
+}

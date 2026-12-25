@@ -1,0 +1,17 @@
+ok awaiting=command round=1 actor=0 creatures=68/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=command round=1 actor=3 creatures=68/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=attack-roll:3>0 round=1 actor=3 creatures=68/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=damage-roll:0:1d8 round=1 actor=3 creatures=68/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=command round=1 actor=3 creatures=61/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=command round=1 actor=2 creatures=61/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=attack-roll:2>0:advantage round=1 actor=2 creatures=61/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=command round=1 actor=2 creatures=61/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=command round=1 actor=1 creatures=61/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=attack-roll:1>0 round=1 actor=1 creatures=61/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=damage-roll:0:2d8 round=1 actor=1 creatures=61/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=command round=1 actor=1 creatures=47/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=command round=2 actor=0 creatures=47/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=attack-roll:0>3:disadvantage round=2 actor=0 creatures=47/0/alive,85/0/alive,10/0/alive,26/0/alive
+ok awaiting=command round=2 actor=0 creatures=47/0/alive,85/0/alive,10/0/alive,26/0/alive
+rejected no-action-left
+ok awaiting=command round=2 actor=3 creatures=47/0/alive,85/0/alive,10/0/alive,26/0/alive

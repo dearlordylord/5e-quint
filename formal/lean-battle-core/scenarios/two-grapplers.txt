@@ -1,0 +1,23 @@
+end
+grapple 0
+d20 1
+end
+grapple 0
+d20 1
+end
+end
+escape @2:meant
+d20 20
+move
+end
+torn-away 0 @2:meant
+end
+end
+end
+move
+end
+torn-away 0 @3:meant
+end
+end
+end
+move

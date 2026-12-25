@@ -1,0 +1,8 @@
+{
+ "about": "The next attack of the target has Disadvantage before the end of its next turn.",
+ "roster": [
+  {"id": "ettin", "sheet": "srd-ettin", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["morningstar fighter", "d20 18", "dice 1 1"], "end", ["attack ettin", "d20 3 2"], ["attack-again ettin", "d20 3"], "end", ["morningstar fighter", "d20 18", "dice 1 1"], "end", "end", "end", ["attack ettin", "d20 3"], "end"]
+}

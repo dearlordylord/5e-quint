@@ -1,0 +1,8 @@
+{
+ "about": "A failed save is rolled again with the Fighter level added, once. The 8 is enough only with the level.",
+ "roster": [
+  {"id": "fighter", "sheet": "fighter5", "init": 5, "with": {"content": true, "level": 9, "maxHp": 76, "features": ["indomitable"], "uses": {}, "answers": ["indomitable"]}},
+  {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["hold-person", "fireball"], "cantrips": []}, "team": "foes"}
+ ],
+ "inputs": ["hold-person fighter", "d20 2", "indomitable", "d20 8", "end", "end", "hold-person fighter", "d20 2", "end", "end", "d20 20", "end"]
+}

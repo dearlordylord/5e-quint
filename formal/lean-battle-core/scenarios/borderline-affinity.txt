@@ -1,0 +1,19 @@
+grant 0 srd-lich
+grant 0 srd-sorcerer-elemental-affinity/fire
+grant 0 srd-ray-of-frost.cha
+grant 0 srd-fire-bolt.cha
+grant 3 srd-ogre
+srd-fire-bolt.cha 3
+d20 18
+dice 4
+end
+end
+decline
+end
+decline
+end
+decline
+srd-ray-of-frost.cha 3
+d20 18
+dice 4
+end

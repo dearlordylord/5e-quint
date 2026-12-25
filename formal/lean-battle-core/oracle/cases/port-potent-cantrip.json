@@ -1,0 +1,8 @@
+{
+  "about": "A cantrip that misses does half its damage and nothing else. A saving throw that is made as well.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": [], "cantrips": ["fire-bolt", "acid-splash"], "features": ["potent-cantrip"], "subclass": "wizard_evoker"}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["fire-bolt ogre", "d20 1", "dice 9 9 9 10", "end", "end", ["acid-splash ogre", "dice 6 6 6 5", "d20 20"], "end"]
+}

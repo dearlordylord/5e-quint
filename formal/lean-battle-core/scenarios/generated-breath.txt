@@ -1,0 +1,18 @@
+grant 3 srd-young-red-dragon
+end
+srd-young-red-dragon.fire-breath 0 1
+dice 16
+d20 20
+d20 1
+end
+end
+d20 12
+end
+dice 4
+srd-young-red-dragon.fire-breath 0
+end
+end
+d20 12
+end
+dice 5
+srd-young-red-dragon.fire-breath 0

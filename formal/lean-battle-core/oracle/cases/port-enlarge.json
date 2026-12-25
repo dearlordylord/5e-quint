@@ -1,0 +1,43 @@
+{
+ "about": "Enlarge: 1d4 more damage with a weapon. A success on the save stops it.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "enlarge-reduce"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "enlarge-reduce/enlarge fighter",
+  "d20 20",
+  "end",
+  "end",
+  "end",
+  "enlarge-reduce/enlarge fighter",
+  "d20 1",
+  "end",
+  "attack ogre",
+  "d20 15",
+  "dice 1 2",
+  "end"
+ ]
+}

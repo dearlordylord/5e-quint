@@ -1,0 +1,51 @@
+{
+ "about": "\"drop whatever it is holding\": after the fear is over the fighter stands there without its sword.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "fear"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "fear fighter",
+   "d20 1"
+  ],
+  [
+   "end",
+   "move"
+  ],
+  [
+   "end @fighter:fear-out-of-sight",
+   "d20 20"
+  ],
+  "end",
+  "end",
+  "attack wizard",
+  "end"
+ ],
+ "known": {
+  "finding": "F45",
+  "says": "at input 6 \"attack wizard\": TS [rejected: not-available; asks: command] Lean [accepted; asks: attack-roll by fighter against wizard]"
+ }
+}

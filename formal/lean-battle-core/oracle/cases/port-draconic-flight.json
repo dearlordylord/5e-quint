@@ -1,0 +1,8 @@
+{
+ "about": "A Bonus Action gives a Fly Speed for 10 minutes, once.",
+ "roster": [
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party", "with": {"content": true, "species": "dragonborn", "features": ["species-dragonborn-draconic-flight"], "uses": {}}},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+ ],
+ "inputs": ["species-dragonborn-draconic-flight", "move by-fly", "species-dragonborn-draconic-flight", "end", "end", "species-dragonborn-draconic-flight", "move by-fly", "end"]
+}

@@ -1,0 +1,9 @@
+{
+  "about": "Two targets save one after the other.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "goblin", "sheet": "goblin", "init": 15},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": [["bane goblin skeleton", "d20 5", "d20 18"], "end", "attack cleric", "d20 10 -4", "end"]
+}

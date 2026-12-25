@@ -1,0 +1,9 @@
+{
+  "about": "Shove: Prone on a failed save. Not a creature two sizes larger.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 25, "team": "party"},
+    {"id": "fighter", "sheet": "fighter1", "init": 18},
+    {"id": "bear", "sheet": "brown_bear", "init": 12}
+  ],
+  "inputs": ["shove-prone bear", "end", "shove-prone bear", "d20 9", "end", "end", "end", "shove-prone bear", "d20 10", "shove-prone goblin", "end"]
+}

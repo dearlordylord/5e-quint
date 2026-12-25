@@ -1,0 +1,8 @@
+{
+  "about": "1d4 Radiant on weapon hits. Cast twice in a turn it is refused.",
+  "roster": [
+    {"id": "paladin", "sheet": "caster-paladin", "init": 25, "with": {"level": 4, "maxHp": 36, "slots": [3], "spells": ["divine-favor"], "cantrips": []}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["divine-favor", "divine-favor", "attack ogre", "d20 15", "dice 1 4", "end"]
+}

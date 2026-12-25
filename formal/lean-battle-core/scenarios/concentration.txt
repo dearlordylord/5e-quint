@@ -1,0 +1,62 @@
+grant 1 test-ward
+grant 1 test-resist-slashing
+grant 1 test-temp-hp-60
+grant 2 test-weapon-10d6
+end
+end
+end
+test-ward 0 1
+end
+end
+attack 0
+d20 10 5
+end
+attack 1
+d20 15 12
+dice 44
+decline
+d20 9
+end
+end
+end
+attack 1
+d20 18 14
+dice 5
+d20 8
+end
+attack 1
+d20 19 19
+dice 44
+d20 8
+end
+dodge
+end
+end
+attack 0
+d20 2
+end
+attack 1
+d20 2 2
+end
+test-ward 1
+end
+end
+end
+attack 1
+d20 20 20
+dice 20
+d20 8
+end
+test-ward 0
+end
+end
+attack 0
+d20 2 2
+end
+attack 1
+d20 12
+dice 20
+end
+d20 10
+end
+attack 0

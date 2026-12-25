@@ -1,0 +1,8 @@
+{
+  "about": "1d10 + level, three uses at level 5.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter5", "init": 25, "with": {"content": true, "features": ["second-wind"], "uses": {"second-wind": 3}}, "hp": 5},
+    {"id": "goblin", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["second-wind", "dice 7", "second-wind", "end", "end", "second-wind", "dice 1", "end", "end", "second-wind", "dice 1", "end", "end", "second-wind"]
+}

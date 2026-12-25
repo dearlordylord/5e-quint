@@ -1,0 +1,9 @@
+{
+  "about": "A new Attack action while an attack is still owed.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter5", "init": 20},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["attack skeleton", "d20 2", "action-surge", "attack skeleton", "d20 2", "attack-again skeleton", "d20 2", "attack-again skeleton", "d20 2", "attack-again skeleton", "end"],
+  "known": {"finding": "not played", "says": "TS unsupported: the engine makes an owed attack first, a new Attack action cannot be asked for"}
+}

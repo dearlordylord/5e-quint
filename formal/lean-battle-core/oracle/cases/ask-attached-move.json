@@ -1,0 +1,9 @@
+{
+ "about": "Whoever hangs on somebody has no movement of its own in the engine (ASSUMPTIONS A154). In Lean the caller does not let it move away.",
+ "roster": [
+  {"id": "stirge", "sheet": "srd-stirge", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["proboscis fighter", "d20 15", "dice 3"], "move", "end"],
+ "known": {"finding": "F50", "says": "at input 2 \"move\": TS [rejected: not-available] Lean [accepted]"}
+}

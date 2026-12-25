@@ -1,0 +1,8 @@
+{
+  "about": "A 20 hits whatever the Armor Class. The offer is made all the same.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 25},
+    {"id": "wizard", "sheet": "wizard5", "init": 18}
+  ],
+  "inputs": ["attack wizard", "d20 20", "shield", "dice 1 2", "end"]
+}

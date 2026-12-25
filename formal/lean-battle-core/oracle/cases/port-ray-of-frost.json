@@ -1,0 +1,43 @@
+{
+ "about": "10 feet slower until the caster's next turn starts, twice on one creature no more than once.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": [
+     "ray-of-frost"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 10,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  "ray-of-frost ogre",
+  "d20 15",
+  "dice 1 1 1 1",
+  "end",
+  "move",
+  "dash",
+  "move",
+  "end",
+  "end",
+  "end",
+  "move",
+  "end"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "about": "Cast again on the bonded creature the first bond ends: +1 Armor Class and not +2, also from a slot of another level.",
+ "roster": [
+  {"id": "cleric", "sheet": "caster-cleric", "init": 25, "team": "party", "with": {"spells": ["warding-bond"], "cantrips": []}},
+  {"id": "fighter", "sheet": "fighter5", "init": 20, "team": "party", "with": {"content": true}},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+ ],
+ "inputs": ["warding-bond fighter", "end", "end", ["greatclub fighter", "d20 19", "dice 4 4", "warding-bond.suffer"], "end", "warding-bond/3 fighter", "end", "end", ["greatclub fighter", "d20 19", "dice 4 4", "warding-bond.suffer"], "end"]
+}

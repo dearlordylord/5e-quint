@@ -1,0 +1,8 @@
+{
+  "about": "What is flown counts against the walking Speed, and the other way round.",
+  "roster": [
+    {"id": "eagle", "sheet": "giant_eagle", "init": 25},
+    {"id": "fighter", "sheet": "fighter1", "init": 18}
+  ],
+  "inputs": ["move by-fly", "move", "move", "move by-fly", "end", "end", "move", "move", "move by-fly", "dash", "move", "end", "move by-fly", "end"]
+}

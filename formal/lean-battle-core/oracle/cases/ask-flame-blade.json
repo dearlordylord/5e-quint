@@ -1,0 +1,46 @@
+{
+ "about": "The blade, and its attack on this turn and on a later one.",
+ "roster": [
+  {
+   "id": "druid",
+   "sheet": "caster-druid",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "flame-blade"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "flame-blade",
+  [
+   "flame-blade.again ogre",
+   "d20 19",
+   "dice 1 1 1"
+  ],
+  "end",
+  "end",
+  "end",
+  [
+   "flame-blade.again ogre",
+   "d20 20",
+   "dice 1 1 1 1 1 1"
+  ],
+  "end"
+ ]
+}

@@ -1,0 +1,5 @@
+ok awaiting=command round=1 actor=0 creatures=32/0/alive,68/0/alive,68/0/alive,13/0/alive
+ok awaiting=damage-roll:1+2:5d8 round=1 actor=0 creatures=32/0/alive,68/0/alive,68/0/alive,13/0/alive
+ok awaiting=save-roll:1 round=1 actor=0 creatures=32/0/alive,68/0/alive,68/0/alive,13/0/alive
+ok awaiting=save-roll:2 round=1 actor=0 creatures=32/0/alive,58/0/alive,68/0/alive,13/0/alive
+ok awaiting=command round=1 actor=0 creatures=32/0/alive,58/0/alive,48/0/alive,13/0/alive

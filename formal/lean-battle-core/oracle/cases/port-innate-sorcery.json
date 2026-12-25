@@ -1,0 +1,61 @@
+{
+ "about": "For a minute the spell save DC is 1 higher and spell attacks have Advantage.",
+ "roster": [
+  {
+   "id": "sorcerer",
+   "sheet": "caster-sorcerer",
+   "init": 25,
+   "with": {
+    "level": 1,
+    "maxHp": 8,
+    "slots": [
+     3
+    ],
+    "spells": [
+     "burning-hands"
+    ],
+    "cantrips": [
+     "fire-bolt"
+    ],
+    "content": true,
+    "features": [
+     "innate-sorcery"
+    ],
+    "uses": {}
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 5,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "burning-hands ogre",
+   "dice 1 1 1",
+   "d20 14"
+  ],
+  "end",
+  "end",
+  "innate-sorcery",
+  "fire-bolt ogre",
+  "d20 2 3",
+  "end",
+  "end",
+  [
+   "burning-hands ogre",
+   "dice 1 1 1",
+   "d20 14"
+  ],
+  "end",
+  "end",
+  [
+   "burning-hands ogre",
+   "dice 1 1 1",
+   "d20 15"
+  ],
+  "end"
+ ]
+}

@@ -12,9 +12,13 @@ function includesUndefined(type) {
       (ts.isParenthesizedTypeNode(type) && includesUndefined(type.type)))
   );
 }
-const files = execFileSync("git", ["ls-files", "-z", "*.ts", "*.tsx"], {
-  encoding: "utf8",
-})
+const files = execFileSync(
+  "git",
+  ["ls-files", "-z", "*.ts", "*.tsx", ":!formal/lean-battle-core"],
+  {
+    encoding: "utf8",
+  },
+)
   .split("\0")
   .filter(Boolean);
 const candidates = [];

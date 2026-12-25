@@ -1,0 +1,8 @@
+grant 2 hellish-rebuke
+test-double-strike 2
+d20 15
+dice 3
+hellish-rebuke
+d20 2
+dice 15
+end

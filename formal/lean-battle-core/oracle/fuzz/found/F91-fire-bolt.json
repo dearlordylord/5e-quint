@@ -1,0 +1,35 @@
+{
+ "about": "Uncanny Dodge against the attack roll of a spell.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "cantrips": [
+     "fire-bolt"
+    ],
+    "spells": []
+   }
+  },
+  {
+   "id": "rogue",
+   "sheet": "rogue5",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "fire-bolt rogue:far",
+   "d20 10",
+   "uncanny-dodge",
+   "dice 1 1 1 1"
+  ]
+ ],
+ "known": {
+  "finding": "F91",
+  "says": "at input 1 \"fire-bolt rogue:far & d20 10 & uncanny-dodge & dice 1 1 1 1\": TS [rogue.hp: 38 -> 34] Lean [rogue.hp: 38 -> 36]"
+ }
+}

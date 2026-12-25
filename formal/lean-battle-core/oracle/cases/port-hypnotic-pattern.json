@@ -1,0 +1,9 @@
+{
+ "about": "Charmed, Incapacitated and Speed 0. Damage ends it, and an action of somebody else.",
+ "roster": [
+  {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["hypnotic-pattern"], "cantrips": []}},
+  {"id": "a", "sheet": "srd-ogre", "init": 20},
+  {"id": "b", "sheet": "srd-frost-giant", "init": 15}
+ ],
+ "inputs": [["hypnotic-pattern a b", "d20 1", "d20 1"], "attack a", "end", "greatclub wizard", "end", "end", "attack a", "d20 19", "dice 1", "end"]
+}

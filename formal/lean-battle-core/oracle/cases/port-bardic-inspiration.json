@@ -1,0 +1,9 @@
+{
+ "about": "A failed save with the d8 of a level 5 Bard. The die is spent, and a creature has one at most.",
+ "roster": [
+  {"id": "bard", "sheet": "caster-bard", "init": 30, "with": {"content": true, "level": 5, "maxHp": 38, "features": ["bardic-inspiration"], "uses": {}, "slots": [4, 3, 2], "spells": [], "cantrips": []}},
+  {"id": "fighter", "sheet": "fighter5", "init": 5, "with": {"content": true, "features": [], "uses": {}, "answers": ["bardic-inspiration"]}},
+  {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["hold-person"], "cantrips": []}, "team": "foes"}
+ ],
+ "inputs": ["bardic-inspiration fighter", "bardic-inspiration fighter", "end", "hold-person fighter", "d20 9", "bardic-inspiration.save", "dice 7", "end", "end", "d20 19", "end"]
+}

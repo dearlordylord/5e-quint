@@ -27,3 +27,7 @@
 /plans/unit-profile-coverage/srd-unit-inventory.json
 /plans/unit-profile-coverage/ultra-golden-gate.json
 /plans/unit-profile-coverage/unit-matrix.json
+
+# The Lean model of the battle rules, a project of its own. Inside it, search with
+# `rg --no-ignore-parent`.
+/formal/lean-battle-core/

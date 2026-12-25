@@ -1,0 +1,7 @@
+{"about": "A failed check to escape a grapple can be answered with Tactical Mind.",
+ "roster": [
+  {"id": "fighter", "sheet": "fighter5", "init": 5, "team": "party", "with": {"content": true, "features": ["fighter-second-wind", "fighter-action-surge", "fighter-extra-attack", "fighter-tactical-mind"], "uses": {}}},
+  {"id": "foe", "sheet": "fighter1", "init": 25, "team": "foes"}],
+ "inputs": [["grapple fighter", "d20 1"], "end", ["escape", "d20 2"], "end"],
+ "known": {"finding": "F36", "says": "at input 3 \"escape & d20 2\": TS [turn.action: 1 -> 0; asks: command] Lean [asks: reaction by fighter tactical-mind]"}
+}

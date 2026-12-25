@@ -1,0 +1,21 @@
+grant 0 srd-gibbering-mouther
+grant 1 srd-ogre
+grant 2 srd-ogre
+grant 3 srd-ogre
+end @3:in-gibbering-mouther-babble
+d20 1
+dice 5
+move
+attack 0
+lash-out 0
+end @2:in-gibbering-mouther-babble
+d20 1
+dice 4
+move
+end @1:in-gibbering-mouther-babble
+d20 1
+dice 7
+move
+lash-out 0
+d20 1
+end

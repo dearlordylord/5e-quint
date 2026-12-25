@@ -1,0 +1,19 @@
+mutant	what is broken	caught by
+dice-flat	the fixed part of the dice loses its sign and value	golden: 131; authored entries: 262; cross-check: 270
+die-size	a die with two more sides	golden: 183; authored entries: 323; cross-check: 335
+whose-turn	`its next turn` is the turn of the attacker	golden: 12; authored entries: 3
+start-or-end	every condition ends at the end of a turn	golden: 21
+one-condition	only the first of two conditions is read	golden: 5
+limbs	`from one of two claws` is consumed and forgotten	golden: 15
+first-clause-only	`If the target is Large or smaller` is about the first clause only	golden: 2
+any-size	the size is always Large	golden: 23; authored entries: 8
+twice	`uses X twice` is once	golden: 1
+replace-count	`can replace two attacks` is one	golden: 1
+not-again	`can't take this action again` is consumed and forgotten	golden: 38
+half	a successful save takes no damage	golden: 22; authored entries: 48
+minute	`After 1 minute` is consumed and forgotten	golden: 12
+undead	`isn't an Undead` is consumed and forgotten	golden: 2
+loose-self	anybody may stand where the creature itself is meant	golden: 38; authored entries: 2
+recharge	`Recharge 5–6` is Recharge 6	golden: 27; authored entries: 44; cross-check: 45
+flat-unchecked	the damage is not compared with the modifier	golden: 1
+save-ability	Wisdom saves are Charisma saves	golden: 23; authored entries: 15; cross-check: 10

@@ -1,0 +1,8 @@
+{
+  "about": "Half of the Bludgeoning damage.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["stoneskin"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["stoneskin wizard", "end", "greatclub wizard", "d20 15", "dice 1 2", "d20 20"]
+}

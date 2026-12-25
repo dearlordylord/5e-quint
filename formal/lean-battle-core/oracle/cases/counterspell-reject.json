@@ -1,0 +1,8 @@
+{
+  "about": "Only while a spell is being cast.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "wizard", "sheet": "wizard5", "init": 16, "team": "foes"}
+  ],
+  "inputs": ["counterspell", "attack wizard", "counterspell", "d20 2", "end"]
+}

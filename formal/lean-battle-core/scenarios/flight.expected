@@ -1,0 +1,11 @@
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive
+rejected no-movement-left
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive
+rejected no-movement-left
+ok awaiting=command round=1 actor=3 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive
+ok awaiting=command round=1 actor=2 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive
+ok awaiting=command round=1 actor=1 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive
+ok awaiting=command round=2 actor=0 creatures=12/0/alive,10/0/alive,10/0/alive,13/0/alive
+rejected no-resource-left

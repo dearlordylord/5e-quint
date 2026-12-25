@@ -1,0 +1,9 @@
+{
+ "about": "The tail cannot be used against whoever is in the jaws, and against others it can.",
+ "roster": [
+  {"id": "tyrannosaurus-rex", "sheet": "srd-tyrannosaurus-rex", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"},
+  {"id": "rogue", "sheet": "rogue5", "init": 10, "team": "party"}
+ ],
+ "inputs": ["multiattack", ["bite-again fighter", "d20 15", "dice 5 5 5 5"], "tail-again fighter", ["tail-again rogue", "d20 2"], "end"]
+}

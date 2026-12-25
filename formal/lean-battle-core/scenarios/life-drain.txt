@@ -1,0 +1,18 @@
+grant 3 specter
+grant 1 healing-word
+end
+life-drain 0
+d20 17
+dice 5
+end
+end
+healing-word 0
+dice 8
+end
+second-wind
+dice 10
+end
+life-drain 0
+d20 17
+dice 7
+end

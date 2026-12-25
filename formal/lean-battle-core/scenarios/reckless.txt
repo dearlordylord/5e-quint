@@ -1,0 +1,45 @@
+grant 0 reckless-attack
+grant 1 shield
+grant 2 reckless-attack
+reckless-attack 3
+d20 5
+d20 3 12
+dice 4
+end
+attack 0
+d20 4 13
+dice 2
+end
+reckless-attack 1
+dodge
+end
+attack 0
+d20 2 3
+end
+attack 3
+d20 2
+end
+attack 0
+d20 1
+end
+dodge
+end
+end
+reckless-attack 2
+d20 12 7
+d20 10
+dice 1
+end
+attack 0
+d20 1 1
+end
+attack 0
+d20 1 2
+end
+attack 0
+d20 1 1
+end
+reckless-attack 1
+d20 4 11
+shield
+end

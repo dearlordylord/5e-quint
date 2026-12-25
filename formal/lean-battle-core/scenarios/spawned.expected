@@ -1,0 +1,21 @@
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,11/0/alive,68/0/alive
+ok awaiting=save-roll:2 round=1 actor=0 creatures=12/0/alive,10/0/alive,11/0/alive,68/0/alive
+ok awaiting=damage-roll:2:7d8 round=1 actor=0 creatures=12/0/alive,10/0/alive,11/0/alive,68/0/alive
+ok awaiting=command round=1 actor=0 creatures=12/0/alive,10/0/alive,0/0/dead,68/0/alive
+ok awaiting=command round=1 actor=3 creatures=12/0/alive,10/0/alive,0/0/dead,68/0/alive
+ok awaiting=command round=1 actor=1 creatures=12/0/alive,10/0/alive,0/0/dead,68/0/alive
+ok awaiting=reaction:srd-finger-of-death.rises.int:0 round=2 actor=0 creatures=12/0/alive,10/0/alive,0/0/dead,68/0/alive
+ok awaiting=command round=2 actor=0 creatures=12/0/alive,10/0/alive,0/0/dead,68/0/alive,15/0/alive
+ok awaiting=command round=2 actor=0 creatures=12/0/alive,10/0/alive,0/0/dead,68/0/alive,15/0/alive,90/0/alive
+ok awaiting=command round=2 actor=5 creatures=12/0/alive,10/0/alive,0/0/dead,68/0/alive,15/0/alive,90/0/alive
+ok awaiting=attack-roll:5>3 round=2 actor=5 creatures=12/0/alive,10/0/alive,0/0/dead,68/0/alive,15/0/alive,90/0/alive
+ok awaiting=damage-roll:3:2d8 round=2 actor=5 creatures=12/0/alive,10/0/alive,0/0/dead,68/0/alive,15/0/alive,90/0/alive
+ok awaiting=command round=2 actor=5 creatures=12/0/alive,10/0/alive,0/0/dead,54/0/alive,15/0/alive,90/0/alive
+ok awaiting=command round=2 actor=4 creatures=12/0/alive,10/0/alive,0/0/dead,54/0/alive,15/0/alive,90/0/alive
+ok awaiting=attack-roll:4>3 round=2 actor=4 creatures=12/0/alive,10/0/alive,0/0/dead,54/0/alive,15/0/alive,90/0/alive
+ok awaiting=command round=2 actor=4 creatures=12/0/alive,10/0/alive,0/0/dead,54/0/alive,15/0/alive,90/0/alive
+ok awaiting=command round=2 actor=3 creatures=12/0/alive,10/0/alive,0/0/dead,54/0/alive,15/0/alive,90/0/alive
+ok awaiting=command round=2 actor=1 creatures=12/0/alive,10/0/alive,0/0/dead,54/0/alive,15/0/alive,90/0/alive
+ok awaiting=command round=3 actor=0 creatures=12/0/alive,10/0/alive,0/0/dead,54/0/alive,15/0/alive,90/0/alive
+rejected wrong-targets
+ok awaiting=command round=3 actor=0 creatures=12/0/alive,10/0/alive,0/0/dead,54/0/alive,15/0/alive,0/0/dead
