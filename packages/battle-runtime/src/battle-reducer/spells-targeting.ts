@@ -810,6 +810,14 @@ export function spellTargetListHole(
   };
 }
 
+/** The spells whose text says that their caster can see the target. */
+const spellTargetMustBeSeen = (
+  invocation: BattleExecutableSpellInvocation,
+): boolean =>
+  ("visibility" in invocation && invocation.visibility === "caster_can_see") ||
+  invocation.procedure === "compositeTargetBuffWithAftermath" ||
+  spellSavesOnlyUnwillingTargets(invocation);
+
 function ordinarySpellTargetSpatialFactRequest(
   actorId: CombatantId,
   invocation: BattleExecutableSpellInvocation,
@@ -825,13 +833,9 @@ function ordinarySpellTargetSpatialFactRequest(
           casterId: actorId,
           sourceProcedureRef: invocation.sourceProcedureRef,
           rangeFeet,
-          visibility:
-            ("visibility" in invocation &&
-              invocation.visibility === "caster_can_see") ||
-            invocation.procedure === "compositeTargetBuffWithAftermath" ||
-            spellSavesOnlyUnwillingTargets(invocation)
-              ? ("requiresSight" as const)
-              : ("notSpecifiedByProcedure" as const),
+          visibility: spellTargetMustBeSeen(invocation)
+            ? ("requiresSight" as const)
+            : ("notSpecifiedByProcedure" as const),
           ...(spellAttackRequiresExactDistance(invocation)
             ? {
                 requiresExactDistance: true as const,
