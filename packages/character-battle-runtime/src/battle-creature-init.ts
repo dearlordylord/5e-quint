@@ -1543,6 +1543,7 @@ function characterBattlePersistedHealingPoolPoints(
     resource: battleResource,
     classLevels,
   });
+  /* v8 ignore next 5 -- @preserve -- The one caller passes a charge pool, which counts points, and every cap kind of a point count has a value at every level. */
   if (maxPoints === undefined) {
     return battleCreatureInitIssue(
       "A pool of healing requires a finite battle resource cap.",
