@@ -137,47 +137,46 @@ export type PartialCharacterCreationFeatureProjectionResult =
       ];
     };
 
+// Made once: a character's features are all projected again at each call.
+const featureProjectionOf = Match.type<UnitRecord>().pipe(
+  Match.withReturnType<UnitReaderResult<CharacterCreationFeatureProjection>>(),
+  Match.discriminatorsExhaustive("kind")({
+    class_feature: (feature) => ({
+      tag: "readable",
+      value: {
+        kind: "class_feature",
+        facts: projectCharacterCreationClassFeatureFacts(feature),
+      },
+    }),
+    feat: (feat) => ({
+      tag: "readable",
+      value: { kind: "feat", facts: characterCreationFeatFacts(feat) },
+    }),
+    species_trait: (trait) => ({
+      tag: "readable",
+      value: { kind: "species_trait", facts: sourceFreeFeatureFacts(trait) },
+    }),
+    spell: unsupportedFeatureRoot,
+    class: unsupportedFeatureRoot,
+    subclass: unsupportedFeatureRoot,
+    background: unsupportedFeatureRoot,
+    species: unsupportedFeatureRoot,
+    mastery: unsupportedFeatureRoot,
+    magic_item: unsupportedFeatureRoot,
+    armor: unsupportedFeatureRoot,
+    armor_template: unsupportedFeatureRoot,
+    shield: unsupportedFeatureRoot,
+    shield_template: unsupportedFeatureRoot,
+    weapon_template: unsupportedFeatureRoot,
+    weapon: unsupportedFeatureRoot,
+  }),
+);
+
 /** Project one already-decoded feature root without live character state. */
 export function projectCharacterCreationFeature(
   unit: UnitRecord,
 ): UnitReaderResult<CharacterCreationFeatureProjection> {
-  return Match.value(unit).pipe(
-    Match.when({ kind: "class_feature" }, (feature) => ({
-      tag: "readable" as const,
-      value: {
-        kind: "class_feature" as const,
-        facts: projectCharacterCreationClassFeatureFacts(feature),
-      },
-    })),
-    Match.when({ kind: "feat" }, (feat) => ({
-      tag: "readable" as const,
-      value: {
-        kind: "feat" as const,
-        facts: characterCreationFeatFacts(feat),
-      },
-    })),
-    Match.when({ kind: "species_trait" }, (trait) => ({
-      tag: "readable" as const,
-      value: {
-        kind: "species_trait" as const,
-        facts: sourceFreeFeatureFacts(trait),
-      },
-    })),
-    Match.when({ kind: "spell" }, unsupportedFeatureRoot),
-    Match.when({ kind: "class" }, unsupportedFeatureRoot),
-    Match.when({ kind: "subclass" }, unsupportedFeatureRoot),
-    Match.when({ kind: "background" }, unsupportedFeatureRoot),
-    Match.when({ kind: "species" }, unsupportedFeatureRoot),
-    Match.when({ kind: "mastery" }, unsupportedFeatureRoot),
-    Match.when({ kind: "magic_item" }, unsupportedFeatureRoot),
-    Match.when({ kind: "armor" }, unsupportedFeatureRoot),
-    Match.when({ kind: "armor_template" }, unsupportedFeatureRoot),
-    Match.when({ kind: "shield" }, unsupportedFeatureRoot),
-    Match.when({ kind: "shield_template" }, unsupportedFeatureRoot),
-    Match.when({ kind: "weapon_template" }, unsupportedFeatureRoot),
-    Match.when({ kind: "weapon" }, unsupportedFeatureRoot),
-    Match.exhaustive,
-  );
+  return featureProjectionOf(unit);
 }
 
 export function projectCharacterCreationClassFeatureFacts<
