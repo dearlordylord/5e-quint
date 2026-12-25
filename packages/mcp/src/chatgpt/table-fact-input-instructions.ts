@@ -19,6 +19,7 @@ import {
   OBJECT_CONTACT_INSTRUCTION,
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
+  SPELL_ATTACK_FACTS_INSTRUCTION,
   SPELL_CAST_REACTION_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
@@ -53,6 +54,12 @@ const FACT_INSTRUCTIONS: readonly {
       "damageTakenReactionRequests" in hole &&
       hole.damageTakenReactionRequests !== undefined,
     instruction: DAMAGE_TAKEN_REACTION_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      "spellAttackFactRequests" in hole &&
+      hole.spellAttackFactRequests !== undefined,
+    instruction: SPELL_ATTACK_FACTS_INSTRUCTION,
   },
   {
     applies: (hole) => "spellCastReactionRequests" in hole,

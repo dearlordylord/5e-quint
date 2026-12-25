@@ -1,11 +1,15 @@
-// What an attack's target question asks the table beyond the target's distance:
+// What the target question of an attack or a spell attack asks the table beyond the
+// target's distance:
 // who sees whom, and whether an ally of the attacker is beside the target. The
 // engine has no positions, so without these facts it assumes none of them.
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
   BattleAttackTargetFactRequest,
   BattleAttackTargetRequest,
+  BattleExecutableSpellInvocation,
+  BattleSpellAttackFactRequest,
   BattleState,
+  BattleTargetChoiceHole,
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { nonEmptyArrayProperty } from "../optional-property.ts";
@@ -13,7 +17,10 @@ import {
   combatantCanTakeActions,
   zeroHpLifecycleIsTerminal,
 } from "./creature-state-leaves.ts";
-import { resolveCombatantSight } from "./observer-senses.ts";
+import {
+  combatantStateSenses,
+  resolveCombatantSight,
+} from "./observer-senses.ts";
 import { attackTurnsOnAllyBesideTarget } from "./statblock-attacks.ts";
 
 /** The facts that could change this attack against one of its targets. */
@@ -23,11 +30,7 @@ export function attackTargetFactRequests(
   attack: SupportedAttackActionOption,
   choices: readonly CombatantId[],
 ): Pick<BattleAttackTargetRequest, "factRequests"> {
-  // Nothing about an attack on a dead creature turns on these.
-  const targetIds = choices.filter((targetId) => {
-    const target = state.combatants.get(targetId);
-    return target !== undefined && !zeroHpLifecycleIsTerminal(target);
-  });
+  const targetIds = targetsNotDead(state, choices);
   const asksForAlly =
     attackTurnsOnAllyBesideTarget(state, attackerId, attack) &&
     targetIds.some((targetId) =>
@@ -51,6 +54,70 @@ export function attackTargetFactRequests(
   ];
   return nonEmptyArrayProperty("factRequests", requests);
 }
+
+/** The facts that could change this spell's attack roll against one of its targets. */
+export function spellAttackFactRequests(
+  state: BattleState,
+  casterId: CombatantId,
+  invocation: BattleExecutableSpellInvocation,
+  choices: readonly CombatantId[],
+): Pick<BattleTargetChoiceHole, "spellAttackFactRequests"> {
+  if (!("attackKind" in invocation)) return {};
+  const targetIds = targetsNotDead(state, choices);
+  const spellTarget = {
+    kind: "spellTarget" as const,
+    casterId,
+    sourceProcedureRef: invocation.sourceProcedureRef,
+  };
+  const requests: readonly BattleSpellAttackFactRequest[] = [
+    ...(invocation.attackKind === "melee_spell_attack" && targetIds.length > 0
+      ? [{ ...spellTarget, field: "distanceFeet" as const }]
+      : []),
+    ...(targetIds.some((targetId) => couldSee(state, casterId, targetId))
+      ? [{ ...spellTarget, field: "targetSightFacts" as const }]
+      : []),
+    ...(targetIds.length > 0 && couldHaveBlindsight(state, casterId)
+      ? [{ ...spellTarget, field: "cover" as const }]
+      : []),
+    ...(targetIds.some(
+      (targetId) =>
+        targetId !== casterId && couldHaveBlindsight(state, targetId),
+    )
+      ? [{ ...spellTarget, field: "attackerCover" as const }]
+      : []),
+    ...(targetIds.some((targetId) => couldSee(state, targetId, casterId))
+      ? [
+          {
+            kind: "attackTargetCannotSeeAttacker" as const,
+            attackerId: casterId,
+          },
+        ]
+      : []),
+  ];
+  return nonEmptyArrayProperty("spellAttackFactRequests", requests);
+}
+
+/** The battle state doesn't have the senses that a character's traits grant. */
+function couldHaveBlindsight(state: BattleState, id: CombatantId): boolean {
+  const combatant = state.combatants.get(id);
+  return (
+    combatant !== undefined &&
+    (combatant.origin.kind === "character" ||
+      combatantStateSenses(state, combatant).some(
+        ({ kind }) => kind === "blindsight",
+      ))
+  );
+}
+
+/** Nothing about an attack on a dead creature turns on these facts. */
+const targetsNotDead = (
+  state: BattleState,
+  choices: readonly CombatantId[],
+): readonly CombatantId[] =>
+  choices.filter((targetId) => {
+    const target = state.combatants.get(targetId);
+    return target !== undefined && !zeroHpLifecycleIsTerminal(target);
+  });
 
 /** Someone else is in the battle who isn't dead or Incapacitated. */
 function someoneCouldStandBeside(

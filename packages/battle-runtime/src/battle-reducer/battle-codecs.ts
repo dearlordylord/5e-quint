@@ -3523,6 +3523,26 @@ const BattleSpellSavingThrowOutcomeHoleFieldsSchema = {
   ),
 } as const;
 
+const SpellAttackFactRequestsSchema = Schema.NonEmptyArray(
+  Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("spellTarget"),
+      field: Schema.Literals([
+        "distanceFeet",
+        "targetSightFacts",
+        "cover",
+        "attackerCover",
+      ]),
+      casterId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("attackTargetCannotSeeAttacker"),
+      attackerId: CombatantId,
+    }),
+  ]),
+);
+
 const BattleAttackTargetRequestFields = {
   actorId: CombatantId,
   selection: BattleAttackExecutionSelectionSchema,
@@ -3685,6 +3705,7 @@ const BattleHolePayloadMembers = [
     visibleSecondaryDamageTargetRequest: Schema.optionalKey(
       VisibleSecondaryDamageTargetRequest,
     ),
+    spellAttackFactRequests: Schema.optionalKey(SpellAttackFactRequestsSchema),
     spellLeapTargetSpatialFactRequest: Schema.optionalKey(
       Schema.Struct({
         previousTargetId: CombatantId,
@@ -5365,6 +5386,9 @@ const BattleHolePayloadMembers = [
             Schema.Literal(true),
           ),
         }),
+      ),
+      spellAttackFactRequests: Schema.optionalKey(
+        SpellAttackFactRequestsSchema,
       ),
       spellLeapTargetSpatialFactRequest: Schema.optionalKey(
         Schema.Struct({

@@ -6467,6 +6467,34 @@ export type BattleDamageTakenReactionRequest = Omit<
 type BattleDamageTakenReactionRequests = {
   readonly damageTakenReactionRequests?: ReadonlyNonEmptyArray<BattleDamageTakenReactionRequest>;
 };
+/**
+ * A fact that can change a spell's attack roll against the chosen target and
+ * that the engine doesn't know. Without it the answer says no.
+ */
+export type BattleSpellAttackFactRequest =
+  | {
+      /**
+       * The `spellTarget` fact takes this field. A melee spell attack asks how
+       * far the caster is, because a Prone, Paralyzed or Unconscious target
+       * turns on 5 feet. Where the line, light or obscurement can keep the
+       * caster from seeing the target, the fact also takes them, with the
+       * distance. The caster's Blindsight needs the target's cover, and the
+       * target's Blindsight the caster's, even if it is none.
+       */
+      readonly kind: "spellTarget";
+      readonly field:
+        | "distanceFeet"
+        | "targetSightFacts"
+        | "cover"
+        | "attackerCover";
+      readonly casterId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+    }
+  | {
+      /** The target could see the caster: the fill says so if it can't. */
+      readonly kind: "attackTargetCannotSeeAttacker";
+      readonly attackerId: CombatantId;
+    };
 export type BattlePushRequest = {
   readonly pusherId: CombatantId;
   readonly targetId: CombatantId;
@@ -6605,6 +6633,7 @@ export type BattleTargetChoiceHole = Extract<
     readonly relationshipFactRequest?: BattleTargetChoiceRelationshipFactRequest;
     readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
     readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+    readonly spellAttackFactRequests?: ReadonlyNonEmptyArray<BattleSpellAttackFactRequest>;
     /**
      * A chosen push of the target straight away from `pusherId` (Repelling
      * Blast): the fill states where the target ends in one
@@ -10240,6 +10269,7 @@ export type BattleTargetingSaveInterdictionOutcomeHole =
           >;
           readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
           readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+          readonly spellAttackFactRequests?: ReadonlyNonEmptyArray<BattleSpellAttackFactRequest>;
         }
       | { readonly replacementTargetKind: "nonAttack" }
     );

@@ -1,6 +1,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reaction-reroll
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 import type { OriginAttachedPersistentAreaDamage } from "../procedure-execution/spell-procedure-execution.ts";
+import { spellAttackFactRequests } from "./attack-target-fact-requests.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import { SPELL_MAGICAL_EFFECT_SOURCE } from "./magic-suppression-magical-effect-interdiction.ts";
 import type { SpellAnyNumberOfTargetsTargeting } from "../procedure-execution/spell-execution-vocabulary.ts";
@@ -667,6 +668,12 @@ export function chainedSpellTargetHole(input: {
       requiresExactDistance: true,
       requiresEnemyProximityQualification: true,
     },
+    ...spellAttackFactRequests(
+      input.state,
+      input.actorId,
+      input.invocation,
+      choices,
+    ),
     ...(input.stepIndex === 0
       ? {}
       : previousTargetId === undefined

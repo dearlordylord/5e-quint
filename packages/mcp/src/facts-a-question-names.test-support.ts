@@ -75,6 +75,9 @@ const RequestsSchema = Schema.Struct({
     }),
   ),
   requiresKnownWillingTargets: Present,
+  spellAttackFactRequests: Schema.optionalKey(
+    Schema.Array(Schema.Struct({ field: Schema.optionalKey(Schema.String) })),
+  ),
   spellObjectTargetSpatialFactRequest: Schema.optionalKey(
     Schema.Struct({ requiresEnemyProximityQualification: Present }),
   ),
@@ -121,6 +124,9 @@ const factsOfSpell = ({
   (target?.requiresKnownWillingTarget ?? asked.requiresKnownWillingTargets) ===
     true && "spellTargetKnownWilling",
   target?.requiresSpiritDecision === true && "spellTargetSpiritDecision",
+  asked.spellAttackFactRequests?.some(
+    ({ field }) => field === "targetSightFacts",
+  ) === true && "spellTarget.targetSightFacts",
   asked.spellLeapTargetSpatialFactRequest !== undefined &&
     "spellLeapTargetWithinRange",
   asked.pushRequest !== undefined && "attackForcedMovement",

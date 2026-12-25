@@ -14,6 +14,8 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { optionalProperty } from "../optional-property.ts";
+import { spellAttackFactRequests } from "./attack-target-fact-requests.ts";
 import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import {
   directTargetCover,
@@ -222,6 +224,7 @@ export function spellTargetHole(
     procedureRef: invocation.sourceProcedureRef,
     requiresTableSpatialFact: true,
     ...spellTargetFactRequest(actorId, invocation),
+    ...spellAttackFactRequests(state, actorId, invocation, choices),
     ...spellDamageTakenReactionRequestsField(state, {
       casterId: actorId,
       invocation,
@@ -245,27 +248,25 @@ export function spellTargetHole(
   };
 }
 
-export function spellTargetInterdictionRequests(
-  hole: Pick<
-    BattleTargetChoiceHole,
-    "spellTargetSpatialFactRequest" | "spellLeapTargetSpatialFactRequest"
-  >,
-): Pick<
-  BattleTargetChoiceHole,
-  "spellTargetSpatialFactRequest" | "spellLeapTargetSpatialFactRequest"
-> {
-  return {
-    ...(hole.spellTargetSpatialFactRequest === undefined
-      ? {}
-      : { spellTargetSpatialFactRequest: hole.spellTargetSpatialFactRequest }),
-    ...(hole.spellLeapTargetSpatialFactRequest === undefined
-      ? {}
-      : {
-          spellLeapTargetSpatialFactRequest:
-            hole.spellLeapTargetSpatialFactRequest,
-        }),
-  };
-}
+type InterdictionRequestField =
+  | "spellTargetSpatialFactRequest"
+  | "spellLeapTargetSpatialFactRequest"
+  | "spellAttackFactRequests";
+
+/** What the question for a warded target's replacement asks as the first one did. */
+export const spellTargetInterdictionRequests = (
+  hole: Pick<BattleTargetChoiceHole, InterdictionRequestField>,
+): Pick<BattleTargetChoiceHole, InterdictionRequestField> => ({
+  ...optionalProperty(
+    "spellTargetSpatialFactRequest",
+    hole.spellTargetSpatialFactRequest,
+  ),
+  ...optionalProperty(
+    "spellLeapTargetSpatialFactRequest",
+    hole.spellLeapTargetSpatialFactRequest,
+  ),
+  ...optionalProperty("spellAttackFactRequests", hole.spellAttackFactRequests),
+});
 
 export function spellTargetRequiresAttackRollRelationshipFact(
   invocation: RuntimeSpellProcedure,
@@ -384,6 +385,7 @@ export function spellAttackSequencePartTargetHole(
       requiresExactDistance: true,
       requiresEnemyProximityQualification: true,
     },
+    ...spellAttackFactRequests(state, actorId, invocation, choices),
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
       actorId,

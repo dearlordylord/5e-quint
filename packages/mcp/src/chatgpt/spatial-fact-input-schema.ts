@@ -87,8 +87,12 @@ export function requestedSpatialFacts(
           hasKind(fact, "damageSourceWithinReactionRange", definitions),
         )
       : []),
-    ...(request.kind === "spatialMeleeSpellAttackProxyTargetWithinReach"
-      ? facts.filter((fact) => hasKind(fact, "spellTarget", definitions))
+    ...("spellAttackFactRequests" in hole
+      ? facts.filter((fact) =>
+          hole.spellAttackFactRequests?.some(({ kind }) =>
+            hasKind(fact, kind, definitions),
+          ),
+        )
       : []),
   ];
   return {
