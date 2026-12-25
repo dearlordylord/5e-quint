@@ -2,7 +2,6 @@
 // creature a target, and for who sees whom, as every attack does. The table
 // answers only what is asked.
 import { describe, expect, it } from "vitest";
-import { ranger } from "../../character-battle-runtime/src/ranger-hunter-sdk.test-support.ts";
 import {
   type Around,
   alsoHurts,
@@ -13,6 +12,7 @@ import {
 import {
   greataxeBarbarianAndOgres,
   hordeBreakerRangerAndOgres,
+  hunterOgreAndBerserker,
   monkAndHillGiant,
 } from "./attack-sequence-battle.test-support.ts";
 import {
@@ -26,11 +26,6 @@ import {
   rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
-import {
-  barbarian,
-  battleOf,
-  ogre,
-} from "./damage-reaction-battle.test-support.ts";
 import {
   type Answer,
   BARBARIAN,
@@ -47,14 +42,6 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 
 const OGRE_HIT_POINTS = 68;
-
-/** A Hunter 11, on its turn before those of an Ogre and a Berserker 10. */
-const hunterOgreAndBerserker = () =>
-  battleOf({
-    battleIdText: "battle:marked",
-    characters: [ranger("escape_the_horde", 11), barbarian(5)],
-    monsters: [ogre(OGRE, 10)],
-  });
 
 const uses =
   (label: string): Answer =>

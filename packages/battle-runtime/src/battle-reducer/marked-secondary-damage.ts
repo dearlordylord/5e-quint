@@ -325,6 +325,7 @@ function selectMarkedSecondaryTarget(input: {
     label: "Choose a visible creature within range of the marked creature",
     procedureRef: offer.featureRef,
     choices,
+    acceptsDecline: true,
     requiresTableSpatialFact: true,
     targetSightRequest: targetSightRequest({
       kind: "actorSeesTarget",
@@ -344,6 +345,13 @@ function selectMarkedSecondaryTarget(input: {
     }),
   } as const satisfies BattleOrdinaryHole;
   if (selected === undefined) return { tag: "needsHoles", holes: [targetHole] };
+  if (
+    selected.kind === "unitFeatureDecision" &&
+    selected.holeId === targetHole.holeId &&
+    selected.value === "decline" &&
+    remaining.length === 0
+  )
+    return { tag: "pass" };
   if (
     selected.kind !== "targetChoice" ||
     selected.holeId !== targetHole.holeId ||

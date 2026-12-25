@@ -65,7 +65,7 @@ export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
 export const SPELL_LEAP_INSTRUCTION =
   "When a hole has spellLeapTargetSpatialFactRequest, the spell leaps to a creature within that request's rangeFeet of previousTargetId and not behind Total Cover from it; the spellTarget fact's distanceFeet is still the caster's exact distance, and here it can exceed the spell's rangeFeet. The caster can name itself. If no other creature can be leapt to, answer the hole with noLeapTargetRequest beside it instead: copy that object as the only spatialFacts entry. The spell then ends and keeps what it did.";
 
-/** Cleave, Horde Breaker and Deflect Attacks' redirect (SRD 5.2.1) once their use is chosen. */
+/** Cleave, Horde Breaker, Superior Hunter's Prey and Deflect Attacks' redirect (SRD 5.2.1) once their use is chosen. */
 export const NO_TARGET_INSTRUCTION =
   "When hole.acceptsDecline is true, this is the target of a use that was already chosen. If no creature can be the target, for example because the others are too far away, answer with the fill {kind: unitFeatureDecision, holeId: this hole's holeId, value: decline} instead of a target: the use counts as declined, nothing is spent, and the battle goes on.";
 
