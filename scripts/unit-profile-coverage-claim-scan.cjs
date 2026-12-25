@@ -81,7 +81,12 @@ function scanClaimFiles(root) {
             text,
             filePath,
           );
-          if (replayQntActionSet.actionNames.size > 0) {
+          // An MBT file always replays a Quint spec. If none was read here, report
+          // it: the validation rejects a claim without step actions.
+          if (
+            replayQntActionSet.actionNames.size > 0 ||
+            entry.name.endsWith(".mbt.test.ts")
+          ) {
             unitIdentityQntReplays.push({
               ownerPath: repoPath,
               line: index + 1,
@@ -234,11 +239,11 @@ function extractReplayQntActionSet(root, text, filePath) {
   for (const source of replayQntTextSources(text, filePath)) {
     const runMatches = [
       ...source.text.matchAll(
-        /run\s*\(\s*\{[\s\S]*?spec:\s*path\.resolve\(\s*import\.meta\.dirname\s*,\s*"([^"]+\.qnt)"[\s\S]*?\)[\s\S]*?step:\s*"([A-Za-z_]\w*)"[\s\S]*?\}\s*\)/g,
+        /\b(?:run|runMbt)\s*\(\s*\{[\s\S]*?spec:\s*path\.resolve\(\s*import\.meta\.dirname\s*,\s*"([^"]+\.qnt)"[\s\S]*?\)[\s\S]*?step:\s*"([A-Za-z_]\w*)"[\s\S]*?\}\s*\)/g,
       ),
       ...[
         ...source.text.matchAll(
-          /run\s*\(\s*\{[\s\S]*?spec:\s*mbtSpecPath\(\s*import\.meta\.dirname\s*,\s*"([^"]+\.qnt)"\s*,?\s*\)[\s\S]*?step:\s*"([A-Za-z_]\w*)"[\s\S]*?\}\s*\)/g,
+          /\b(?:run|runMbt)\s*\(\s*\{[\s\S]*?spec:\s*mbtSpecPath\(\s*import\.meta\.dirname\s*,\s*"([^"]+\.qnt)"\s*,?\s*\)[\s\S]*?step:\s*"([A-Za-z_]\w*)"[\s\S]*?\}\s*\)/g,
         ),
       ].map((match) => [undefined, `../${match[1]}`, match[2]]),
     ].map((match) => ({ sourceFile: source.filePath, match }));

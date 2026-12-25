@@ -1954,6 +1954,45 @@ function assertUnplayedRecordBlocks(inputs, scopeId) {
   }
 }
 
+// Every call that replays a spec counts, and an MBT file without one is an issue.
+function assertReplaySpecScan(tempDir, specPath) {
+  const root = path.join(tempDir, "replay-spec-scan");
+  const ownerPath = path.join(root, "src/scan.mbt.test.ts");
+  fs.mkdirSync(path.dirname(ownerPath), { recursive: true });
+  fs.copyFileSync(specPath, path.join(root, "fixture.mbt.qnt"));
+  const issuesFor = (call) => {
+    fs.writeFileSync(
+      ownerPath,
+      `// UNIT-IDENTITY-${"REPLAY"}: QMBT10 fixture_unit doReachableAction\n${call}\n`,
+    );
+    return validateOwnerClaims([], [], [], scanClaimFiles(root), []).filter(
+      (issue) => issue.includes("Quint step action set"),
+    );
+  };
+  for (const [call, issueCount] of [
+    [
+      'await run({ spec: mbtSpecPath(import.meta.dirname, "fixture.mbt.qnt"), step: "step" });',
+      0,
+    ],
+    [
+      'await runMbt({ spec: mbtSpecPath(import.meta.dirname, "fixture.mbt.qnt"), step: "step" });',
+      0,
+    ],
+    [
+      'await runMbt({ spec: path.resolve(import.meta.dirname, "../fixture.mbt.qnt"), step: "step" });',
+      0,
+    ],
+    ['await runMbt({ spec: SPEC, step: "step" });', 1],
+  ]) {
+    const issues = issuesFor(call);
+    if (issues.length !== issueCount) {
+      fail(
+        `Self-test failed: expected ${issueCount} missing Quint step action set issues for ${call}, got ${JSON.stringify(issues)}`,
+      );
+    }
+  }
+}
+
 function runSelfTest(root) {
   require("./srd-unit-follow-up-plan.test.cjs").runSelfTest();
   require("./generated-markdown-snapshots.test.cjs").runSelfTest();
@@ -3045,6 +3084,7 @@ function runSelfTest(root) {
         `Self-test failed: expected matching deterministic replay action marker to pass, got ${JSON.stringify(issues)}`,
       );
     }
+    assertReplaySpecScan(tempDir, specPath);
     const splitReplayOwnerPath = path.join(
       tempDir,
       "packages/battle-runtime/src/split-selected-identity.test.ts",
