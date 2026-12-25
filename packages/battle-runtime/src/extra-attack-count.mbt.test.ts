@@ -9,21 +9,21 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   createExtraAttackDriver,
   extraAttackMbtAdditionalAttackCounts,
   extraAttackMbtInitAction,
   extraAttackStateCheck,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
-  run,
   runSelectedUnitIdentityReplay,
   type ExtraAttackDriverAction,
   type ExtraAttackMbtProjection,
   type ExtraAttackSelectedUnitIdentityReplay,
   type SelectedUnitIdentityReplaySequence,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const extraAttackDriverSchema = {
   init: {},
@@ -137,7 +137,7 @@ describe("Extra Attack count MBT", () => {
   it.each(extraAttackMbtAdditionalAttackCounts)(
     "replays Extra Attack count %i slot spending",
     async (additionalAttacks) => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-extra-attack.mbt.qnt",
@@ -148,9 +148,7 @@ describe("Extra Attack count MBT", () => {
           "fighter_extra_attack",
           extraAttackDriverSchema,
         ),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(additionalAttacks + 3),
+        maxSteps: additionalAttacks + 3,
         stateCheck: extraAttackStateCheck,
       });
     },
@@ -160,7 +158,7 @@ describe("Extra Attack count MBT", () => {
   it.each(extraAttackMbtAdditionalAttackCounts)(
     "replays Extra Attack count %i end-turn slot closure",
     async (additionalAttacks) => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-extra-attack.mbt.qnt",
@@ -171,9 +169,7 @@ describe("Extra Attack count MBT", () => {
           "fighter_extra_attack",
           extraAttackDriverSchema,
         ),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(2),
+        maxSteps: 2,
         stateCheck: extraAttackStateCheck,
       });
     },

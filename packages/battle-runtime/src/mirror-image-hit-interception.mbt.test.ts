@@ -2,15 +2,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
   mbtPickSchemas,
-  mbtTraceCount,
   numberFromQuintInt,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -20,6 +15,11 @@ import {
   type DuplicateHitInterceptionFills,
   type DuplicateHitInterceptionState,
 } from "./battle-reducer/duplicate-hit-interception.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const initialState: DuplicateHitInterceptionState = {
   remainingDuplicates: 3,
@@ -65,7 +65,7 @@ describe("Mirror Image hit-interception MBT parity", () => {
   it(
     "matches the TS reducer slice against bounded random MBT traces",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-mirror-image-hit-interception.mbt.qnt",
@@ -73,9 +73,7 @@ describe("Mirror Image hit-interception MBT parity", () => {
         init: "init",
         step: "step",
         driver: createDuplicateHitInterceptionDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(6),
+        maxSteps: 6,
         stateCheck: duplicateHitInterceptionStateCheck,
       });
     },
