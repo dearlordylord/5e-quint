@@ -50,6 +50,19 @@ import {
   ogre,
 } from "./damage-reaction-battle.test-support.ts";
 import {
+  MISMATCH,
+  RESISTANCE_DIE,
+  WRONG_D4,
+  actsUpTo,
+  answersRest,
+  cannotCancel,
+  leavesOpen,
+  lowersDamageOf,
+  refusals,
+  rollsFor,
+  wards,
+} from "./lowering-dice-play.test-support.ts";
+import {
   castsAtOnly,
   redirectsAt,
 } from "./spell-target-answers.test-support.ts";
@@ -175,37 +188,7 @@ function dragonbornFighter() {
   return finalized.build;
 }
 
-/** Casts Resistance on the willing creature, against this damage type. */
-const wards = (targetId: string, damageType: string): readonly Answer[] => [
-  castsAtWilling(targetId),
-  (hole) =>
-    hole.kind === "damageTypeChoice" ? { value: damageType } : undefined,
-];
-
-const RESISTANCE_DIE = "Resistance damage reduction (1d4)";
 const RAY_DIE = "Source damage roll penalty (1d8)";
-/** Each time this question is asked, its dice roll the next of these. */
-const rollsFor =
-  (label: string, ...rolls: (readonly number[])[]): Answer =>
-  (hole) => {
-    if (hole.kind !== "rolledDice" || hole.label !== label) return undefined;
-    const results = rolls.shift();
-    return results === undefined ? undefined : { value: [{ results }] };
-  };
-
-const ReductionSchema = Schema.Struct({
-  kind: Schema.Literal("rolledDice"),
-  spellDamageReduction: Schema.Struct({ targetId: Schema.String }),
-});
-/** The Resistance die of this creature rolls these. */
-const lowersDamageOf =
-  (targetId: string, results: readonly number[]): Answer =>
-  (hole) =>
-    Schema.is(ReductionSchema)(hole) &&
-    hole.spellDamageReduction.targetId === targetId
-      ? { value: [{ results }] }
-      : undefined;
-
 const AreaInputSchema = Schema.Struct({
   areaInput: Schema.Struct({ originAnchorId: Schema.String }),
 });
@@ -281,113 +264,6 @@ const redirects: Answer = (hole) =>
   hole.label === "Spend a Focus Point to redirect the reduced attack damage?"
     ? { value: "use" }
     : undefined;
-const QuestionSchema = Schema.Struct({
-  kind: Schema.String,
-  holeId: Schema.String,
-  label: Schema.String,
-});
-const OpenSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({
-      envelope: Schema.Struct({
-        frontier: Schema.Struct({
-          holes: Schema.NonEmptyArray(QuestionSchema),
-        }),
-      }),
-    }),
-  }),
-});
-const RefusedSchema = Schema.Union([
-  Schema.Struct({
-    operation: Schema.Struct({
-      result: Schema.Struct({
-        result: Schema.Struct({
-          tag: Schema.Literal("invalid"),
-          message: Schema.String,
-        }),
-      }),
-    }),
-  }),
-  Schema.Struct({
-    operation: Schema.Struct({
-      result: Schema.Struct({
-        details: Schema.Struct({ message: Schema.String }),
-      }),
-    }),
-  }),
-]);
-
-async function openQuestion(table: Table) {
-  const { json } = await table.call("read_battle_state", {});
-  return Schema.decodeUnknownSync(OpenSchema)(json).operation.result.envelope
-    .frontier.holes[0];
-}
-
-/** The play gives answers that leave a question open; returns its label. */
-async function leavesOpen(
-  table: Table,
-  played: Promise<unknown>,
-): Promise<string> {
-  await expect(played).rejects.toThrow("Nobody answers");
-  return (await openQuestion(table)).label;
-}
-
-const actsUpTo = (
-  table: Table,
-  match: Parameters<Table["act"]>[0],
-  answers: readonly Answer[],
-) => leavesOpen(table, table.act(match, answers));
-
-/** Gives each wrong dice roll to the open question. It stays open. */
-async function refusals(
-  table: Table,
-  wrong: readonly (readonly number[])[],
-): Promise<readonly string[]> {
-  const messages: string[] = [];
-  for (const results of wrong) {
-    const { kind, holeId } = await openQuestion(table);
-    const { json } = await table.tries({
-      kind,
-      holeId,
-      value: [{ results }],
-    });
-    const refused =
-      Schema.decodeUnknownSync(RefusedSchema)(json).operation.result;
-    messages.push(
-      "result" in refused ? refused.result.message : refused.details.message,
-    );
-    expect((await openQuestion(table)).holeId).toBe(holeId);
-  }
-  return messages;
-}
-
-const CancellationSchema = Schema.Struct({
-  operation: Schema.Struct({
-    result: Schema.Struct({ actionCancellation: Schema.Unknown }),
-  }),
-});
-
-/**
- * The open question comes after the dice and saves were taken, or within a
- * Reaction, so the act can't be cancelled; the table answers it to go on.
- */
-async function cannotCancel(
-  table: Table,
-  reason: "acceptedOutcome" | "checkpointProgress" = "acceptedOutcome",
-) {
-  const { json } = await table.call("read_battle_state", {});
-  expect(
-    Schema.decodeUnknownSync(CancellationSchema)(json).operation.result
-      .actionCancellation,
-  ).toEqual({ kind: "unavailable", reason });
-}
-
-/** Answers the open question and what follows it, until the act is resolved. */
-const answersRest = async (table: Table, answers: readonly Answer[]) =>
-  table.settle(await table.played("read_battle_state", {}), answers);
-
-const MISMATCH = "A die that lowers the damage doesn't match its question.";
-const WRONG_D4 = [[5], [1, 2]] as const;
 const WRONG_D8 = [[9], [1, 2]] as const;
 
 describe.each(SURFACES)(
