@@ -428,6 +428,15 @@ describe("Warding Bond damage-sharing MBT parity", () => {
     });
   });
 
+  it("stays when the damage drops the ward to 0 Hit Points", () => {
+    const dropped = afterPoisonSprayOnWard(bonded({ wardHitPoints: 4 }), 9);
+    expect(projection(dropped)).toMatchObject({
+      sourceHitPoints: 8,
+      wardHitPoints: 0,
+      wardBondCasters: [sourceId],
+    });
+  });
+
   it.each([
     [60, [sourceId]],
     [61, []],
