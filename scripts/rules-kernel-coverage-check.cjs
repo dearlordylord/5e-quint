@@ -31,6 +31,7 @@ const {
 } = require("./rules-kernel-coverage-config.cjs");
 const { scanClaimFiles } = require("./rules-kernel-coverage-claim-scan.cjs");
 const { stripCommentsPreserveLines } = require("./qnt-import-closure.cjs");
+const { stripTsComments } = require("./ts-comments.cjs");
 const {
   validateWitnessGates,
 } = require("./rules-kernel-coverage-witness-gates.cjs");
@@ -783,7 +784,7 @@ function witnessLocalImportTexts(rootPath, ownerPath, witnessText) {
     for (const candidate of candidates) {
       const absolute = path.resolve(ownerDir, candidate);
       if (fs.existsSync(absolute) && fs.statSync(absolute).isFile()) {
-        texts.push(fs.readFileSync(absolute, "utf8"));
+        texts.push(stripTsComments(fs.readFileSync(absolute, "utf8")));
         break;
       }
     }
@@ -2167,7 +2168,7 @@ function validateCoveredEvidence(
         `${obligation.id} parity witness ${witness.ownerPath} lacks KERNEL-COVERAGE parity-witness marker.`,
       );
     }
-    const witnessText = readTextIfExists(absolutePath);
+    const witnessText = stripTsComments(readTextIfExists(absolutePath));
     if (
       witness.kind === "focused-mbt" ||
       witness.kind === "deterministic-qnt-replay"
