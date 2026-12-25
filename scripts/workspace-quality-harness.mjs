@@ -1277,9 +1277,10 @@ function selfTest() {
       "--test",
       join(ROOT, "scripts/verification-deadline-policy.test.mjs"),
       join(ROOT, "scripts/affected-typecheck.test.mjs"),
+      join(ROOT, "scripts/typecheck-workspace.test.mjs"),
     ]).status,
     0,
-    "Shared deadline and affected-package selection self-tests must pass.",
+    "Shared deadline, affected-package selection and workspace typecheck plan self-tests must pass.",
   );
   checkInventory();
   const rootPackage = JSON.parse(

@@ -1,12 +1,12 @@
 import { checkChatGptToolPlan } from "./chatgpt-tool-plan-check.ts";
 import type { ProtocolToolDefinition } from "../src/tool-definition-contract.ts";
 import { constructionKinds } from "./execution-type-projection.ts";
-import { API } from "@typescript/native/unstable/sync";
+import { API } from "@typescript/native-7.0/unstable/sync";
 import {
   isCallExpression as isNativeCallExpression,
   isObjectLiteralExpression as isNativeObjectLiteralExpression,
-} from "@typescript/native/unstable/ast/is";
-import type { Node as NativeNode } from "@typescript/native/unstable/ast";
+} from "@typescript/native-7.0/unstable/ast/is";
+import type { Node as NativeNode } from "@typescript/native-7.0/unstable/ast";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import {
