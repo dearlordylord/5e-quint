@@ -8,18 +8,27 @@ import {
   SECOND_CASTER,
   says,
   seesTheCasting,
+  twoClericsAndOgre,
   twoSorcerers,
 } from "./cancelled-battle-action.test-support.ts";
-import { castsAt, misses } from "./damage-reaction-answers.test-support.ts";
+import {
+  castsAt,
+  failsSave,
+  misses,
+  rollsTwos,
+} from "./damage-reaction-answers.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
+  CASTER,
   OGRE,
   SURFACES,
   Table,
   casts,
+  hitPointsOf,
   offeredCommands,
   type Answer,
 } from "./damage-reaction-table.test-support.ts";
+import { touches } from "./nowhere-to-go-battle.test-support.ts";
 
 describe.each(SURFACES)("on the %s surface", (surface) => {
   it("Hex at a target whose distance nobody asked for is refused, and the question takes its cover", async () => {
@@ -38,7 +47,50 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
       await table.goesOn();
     });
   });
+
+  // .references/srd-5.2.1/spells.md:4709 (Sanctuary): "must succeed on a Wisdom
+  // saving throw or either choose a new target or lose the attack or spell."
+  it("Sacred Flame at a warded creature is asked where its new target stands", async () => {
+    await Table.play(surface, twoClericsAndOgre(), async (table) => {
+      await table.act(casts("Sanctuary"), [touches(CASTER)]);
+      await table.endTurn();
+      const burned = await table.act(casts("Sacred Flame"), [
+        castsAt(CASTER),
+        flameTurnsToOgre,
+        failsSave(OGRE),
+        rollsTwos,
+      ]);
+      expect(hitPointsOf(burned, OGRE)).toBeLessThan(68);
+      await table.endTurn();
+      await table.endTurn();
+      // A spell of the Cleric's own ends the ward, which a battle can't end with.
+      await table.act(casts("Sacred Flame"), [
+        castsAt(OGRE),
+        failsSave(OGRE),
+        rollsTwos,
+      ]);
+      await table.goesOn();
+    });
+  });
 });
+
+/** The ward holds, and the flame descends on the Ogre: the same facts as for a target. */
+const flameTurnsToOgre: Answer = (hole) =>
+  hole.kind === "targetingSaveInterdictionOutcome"
+    ? {
+        value: {
+          succeeded: false,
+          d20TestRoll: { tag: "single", naturalD20: 2 },
+          failedOutcome: {
+            kind: "newTarget",
+            replacementTargetKind: "nonAttack",
+            targetId: OGRE,
+            spatialFacts: castsAt(OGRE)({ ...hole, kind: "targetChoice" })
+              ?.spatialFacts,
+          },
+        },
+      }
+    : undefined;
 
 // ChatGPT asks the question about the casting only for Reaction spells.
 it("a wrong copy of Counterspell's range is refused on the regular surface, and the right one is offered", async () => {
