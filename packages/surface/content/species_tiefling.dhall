@@ -6,7 +6,7 @@ let tiefling =
       , name = "Tiefling"
       , provenance =
         { kind = "srd-5.2.1"
-        , section = "character-creation.md:183-187; character-origins.md:325-366"
+        , section = "character-creation.md:183-187; character-origins.md:325-374"
         }
       , size = { kind = "choice", options = [ "medium", "small" ] }
       , species = "tiefling"

@@ -151,7 +151,7 @@ let gnomishLineage =
       , name = "Gnomish Lineage"
       , provenance =
         { kind = "srd-5.2.1"
-        , section = "character-origins.md#Gnome"
+        , section = "character-origins.md:247-251"
         }
       , species = "gnome"
       }

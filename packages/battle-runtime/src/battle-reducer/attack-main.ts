@@ -179,6 +179,8 @@ import {
 } from "./attack-damage-events.ts";
 import {
   redirectRejectionReasons,
+  attackAndRedirectSpellDamageReductionRolls,
+  redirectSourceDamageRollPenaltyRolls,
   resolveAttackDamageReductionZeroDamageRedirectAfterReduction,
 } from "./attack-damage-redirect.ts";
 import { resumeInterruptedProcedure } from "./interrupt-continuation.ts";
@@ -2607,12 +2609,22 @@ function resolveSelectedAttackBeforeDamage<
       damageEvent,
       pendingAttackDamageReductions,
     );
+    const reductionDice = attackAndRedirectSpellDamageReductionRolls({
+      target: damageTarget,
+      damageByType: damageAmountByTypeEntriesToMap(
+        attackDamageEventEntries(reducedDamageEvent),
+      ),
+      first: fillSet.spellDamageReductionRoll,
+      second: fillSet.attackDamageReductionRedirectReductionRoll,
+      redirectTargetChosen:
+        fillSet.attackDamageReductionRedirectTarget !== undefined,
+    });
     const spellReduction = applyAvailableSpellDamageReduction(
       damageTarget,
       damageAmountByTypeEntriesToMap(
         attackDamageEventEntries(reducedDamageEvent),
       ),
-      fillSet.spellDamageReductionRoll,
+      reductionDice.target,
     );
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (spellReduction.tag === "invalid") {
@@ -2665,6 +2677,12 @@ function resolveSelectedAttackBeforeDamage<
         redirectTarget: fillSet.attackDamageReductionRedirectTarget,
         redirectSave: fillSet.attackDamageReductionRedirectSave,
         redirectDamage: fillSet.attackDamageReductionRedirectDamage,
+        redirectLoweringDice: {
+          penalty: redirectSourceDamageRollPenaltyRolls(
+            fillSet.sourceDamageRollPenaltyRolls,
+          ),
+          reduction: reductionDice.redirect,
+        },
         saveGatedConditionWithRepeatDamageRepeatSaves:
           fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
         damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
@@ -3129,12 +3147,22 @@ function resolveSelectedAttackBeforeDamage<
       damageEvent,
       pendingAttackDamageReductions,
     );
+    const reductionDice = attackAndRedirectSpellDamageReductionRolls({
+      target: damageTarget,
+      damageByType: damageAmountByTypeEntriesToMap(
+        attackDamageEventEntries(reducedDamageEvent),
+      ),
+      first: fillSet.spellDamageReductionRoll,
+      second: fillSet.attackDamageReductionRedirectReductionRoll,
+      redirectTargetChosen:
+        fillSet.attackDamageReductionRedirectTarget !== undefined,
+    });
     const spellReduction = applyAvailableSpellDamageReduction(
       damageTarget,
       damageAmountByTypeEntriesToMap(
         attackDamageEventEntries(reducedDamageEvent),
       ),
-      fillSet.spellDamageReductionRoll,
+      reductionDice.target,
     );
     /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
     if (spellReduction.tag === "invalid") {
@@ -3186,6 +3214,12 @@ function resolveSelectedAttackBeforeDamage<
         redirectTarget: fillSet.attackDamageReductionRedirectTarget,
         redirectSave: fillSet.attackDamageReductionRedirectSave,
         redirectDamage: fillSet.attackDamageReductionRedirectDamage,
+        redirectLoweringDice: {
+          penalty: redirectSourceDamageRollPenaltyRolls(
+            fillSet.sourceDamageRollPenaltyRolls,
+          ),
+          reduction: reductionDice.redirect,
+        },
         saveGatedConditionWithRepeatDamageRepeatSaves:
           fillSet.saveGatedConditionWithRepeatDamageRepeatSaves,
         damageRelationshipDecisions: fillSet.damageRelationshipDecisions,
@@ -7248,7 +7282,7 @@ function attackFollowUpFillsAfterPrimaryDamage(
   const primaryConcentrationSavingThrows =
     primaryAttackConcentrationSavingThrows(fills);
   const primarySourceDamageRollPenaltyRolls =
-    primaryAttackSourceDamageRollPenaltyRolls(fills);
+    primaryAttackStagePenaltyRolls(fills);
   return fills.filter(
     (fill) =>
       !isHeroicInspirationDamageFill(fill) &&
@@ -7259,7 +7293,17 @@ function attackFollowUpFillsAfterPrimaryDamage(
   );
 }
 
+/** The penalty dice of the attack's own damage, not of a redirect of it. */
 function primaryAttackSourceDamageRollPenaltyRolls(
+  fills: readonly BattleFill[],
+): readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[] {
+  const rolls = primaryAttackStagePenaltyRolls(fills);
+  const redirected = redirectSourceDamageRollPenaltyRolls(rolls);
+  return rolls.filter((roll) => !redirected.includes(roll));
+}
+
+/** The penalty dice of the attack's damage and of a redirect of it. */
+function primaryAttackStagePenaltyRolls(
   fills: readonly BattleFill[],
 ): readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[] {
   return primaryAttackFills(fills).filter(

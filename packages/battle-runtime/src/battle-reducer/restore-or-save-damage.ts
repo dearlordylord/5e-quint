@@ -75,9 +75,10 @@ import {
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   damageTakenByTarget,
-  sourceDamageRollPenaltyRollForDamageRoll,
-  spellDamageReductionRollForTarget,
+  LOWERING_DIE_MISMATCH,
   type DamageTaken,
+  applySourceDamageRollPenaltyFromRolls,
+  applySpellDamageReductionFromRolls,
 } from "./damage-helpers.ts";
 import { damageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { openAfterDamageSequenceInterruptWindow } from "./interrupt-execution.ts";
@@ -719,18 +720,8 @@ function assessedDamage(
   }
   const rolls = fillsOfKind(input.fills.rest, "rolledDice");
   const rolled = new Map([[damageType, input.total]]);
-  const penaltyRoll = sourceDamageRollPenaltyRollForDamageRoll(
-    rolls,
-    actor,
-    rolled,
-    roll.holeId,
-  );
-  const penalized = applyAvailableSourceDamageRollPenalty(
-    actor,
-    rolled,
-    roll.holeId,
-    penaltyRoll,
-  );
+  const { roll: penaltyRoll, result: penalized } =
+    applySourceDamageRollPenaltyFromRolls(actor, rolled, roll.holeId, rolls);
   if (penalized.tag !== "ok") return loweringDieResult(input, penalized);
   const saved = new Map([
     [
@@ -744,12 +735,8 @@ function assessedDamage(
       }),
     ],
   ]);
-  const reductionRoll = spellDamageReductionRollForTarget(rolls, target, saved);
-  const reduced = applyAvailableSpellDamageReduction(
-    target,
-    saved,
-    reductionRoll,
-  );
+  const { roll: reductionRoll, result: reduced } =
+    applySpellDamageReductionFromRolls(target, saved, rolls);
   if (reduced.tag !== "ok") return loweringDieResult(input, reduced);
   return {
     tag: "ok",
@@ -778,11 +765,7 @@ function loweringDieResult(
     result:
       lowered.tag === "needsHoles"
         ? needsHolesResult(state, subject, lowered.holes)
-        : invalidResult(
-            state,
-            "invalidFill",
-            "A die that lowers the damage doesn't match its question.",
-          ),
+        : invalidResult(state, "invalidFill", LOWERING_DIE_MISMATCH),
   };
 }
 
