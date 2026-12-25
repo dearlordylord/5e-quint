@@ -1,15 +1,10 @@
 // A host that plays a battle in which creatures react to damage, through an MCP
 // client on either surface.
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { type BattleRuntimeSession } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { Result, Schema } from "effect";
 import { expect } from "vitest";
-import {
-  createMcpApplicationServices,
-  type McpPlaySessionRoot,
-} from "./composition-root.ts";
+import type { McpPlaySessionRoot } from "./composition-root.ts";
 import {
   ActSchema,
   OtherSubjectPendingSchema,
@@ -17,22 +12,14 @@ import {
   TakesReactionSchema,
   type Played,
 } from "./damage-reaction-played.test-support.ts";
-import { decodePrincipalId } from "./play-session-access.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
-import { createDndMcpProtocolServer } from "./protocol-server.ts";
-import { openSqlitePlaySessionRepository } from "./recoverable-play-session.ts";
 import { expectSavedShape } from "./saved-game-shape.test-support.ts";
 import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
+import { connected, type Surface } from "./surface-connection.test-support.ts";
 
-export const SURFACES = ["regular", "chatgpt"] as const;
-type Surface = (typeof SURFACES)[number];
+export { SURFACES } from "./surface-connection.test-support.ts";
 export type Json = Readonly<Record<string, unknown>>;
 
-const LOCAL_HOST = { tag: "localProcess" } as const;
-const SAVED_HOST = {
-  tag: "authenticated",
-  principalId: Result.getOrThrow(decodePrincipalId("principal:saved-table")),
-} as const;
 export const BARBARIAN = "barbarian";
 export const OGRE = "ogre";
 export const SECOND_OGRE = "second-ogre";
@@ -59,45 +46,6 @@ const REDUCTION_TOOLS = {
   attackDamageReduction: "reduce_attack_damage",
   attackRollReduction: "reduce_attack_roll",
 } as const;
-
-/** A server of this surface and its client, which saves games in a database. */
-async function connected(surface: Surface, databasePath?: string) {
-  const [clientTransport, serverTransport] =
-    InMemoryTransport.createLinkedPair();
-  const services = createMcpApplicationServices();
-  const repository =
-    databasePath === undefined
-      ? undefined
-      : Result.getOrThrow(
-          openSqlitePlaySessionRepository(databasePath, services),
-        );
-  const host =
-    repository === undefined
-      ? createDndMcpProtocolServer(services, undefined, {
-          toolSurface: surface,
-          requestIdentity: LOCAL_HOST,
-        })
-      : createDndMcpProtocolServer(services, undefined, {
-          toolSurface: surface,
-          requestIdentity: SAVED_HOST,
-          playSessionRepository: repository,
-        });
-  const client = new Client({ name: "retaliation", version: "0.1.0" });
-  await host.server.connect(serverTransport);
-  await client.connect(clientTransport);
-  let isOpen = true;
-  return {
-    host,
-    client,
-    close: async () => {
-      if (!isOpen) return;
-      isOpen = false;
-      await client.close();
-      await host.server.close();
-      repository?.close();
-    },
-  };
-}
 
 /** A host that plays one battle through an MCP client. */
 const dealt =
@@ -191,7 +139,7 @@ export class Table {
   #run<A>(operation: (root: McpPlaySessionRoot) => A) {
     return this.#connection.host.playSessions.run(
       Schema.decodeUnknownSync(PlaySessionIdSchema)(this.#playSessionId),
-      this.#databasePath === undefined ? LOCAL_HOST : SAVED_HOST,
+      this.#connection.requestIdentity,
       operation,
     );
   }
@@ -257,6 +205,13 @@ export class Table {
     return refused
       ? this.played("fill_battle_hole", { subject: this.#subject, fill })
       : Schema.decodeUnknownSync(PlayedSchema)(json);
+  }
+
+  /** Sends an answer that may be wrong, and returns what the tools say to it. */
+  async tries(fill: Json) {
+    return this.#surface === "chatgpt"
+      ? this.call("provide_battle_input", { fill })
+      : this.call("fill_battle_hole", { subject: this.#subject, fill });
   }
 
   /**

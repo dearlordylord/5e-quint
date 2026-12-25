@@ -2209,6 +2209,43 @@ type MagicActionSaveGatedConditionMechanicsCodec = Schema.Struct<
 export const MagicActionSaveGatedConditionMechanicsSchema: MagicActionSaveGatedConditionMechanicsCodec =
   Schema.Struct(magicActionSaveGatedConditionMechanicsFields);
 
+const magicActionHealOrSaveDamageMechanicsFields = codecFields({
+  family: Schema.Literal("magic_action_heal_or_save_damage"),
+  activationCost: Schema.Struct({
+    kind: Schema.Literal("standard_action"),
+    action: Schema.Literal("magic"),
+  }),
+  spends: ReferencedResourceSpendSchema,
+  targetSelection: Schema.Struct({
+    kind: Schema.Literal("another_visible_creature_within_range"),
+    rangeFeet: PositiveIntegerSchema,
+  }),
+  amount: DiceAmountSchema,
+  healing: Schema.Struct({
+    kind: Schema.Literal("restore_hit_points"),
+  }),
+  save: Schema.Struct({
+    ability: AbilitySchema,
+    dc: Schema.Struct({
+      kind: Schema.Literal("class_spellcasting_spell_save_dc"),
+    }),
+  }),
+  damage: Schema.Struct({
+    damageTypeChoice: Schema.NonEmptyArray(DamageTypeSchema),
+    onSuccess: Schema.Literal("half_damage"),
+  }),
+});
+type MagicActionHealOrSaveDamageMechanicsCodec = Schema.Struct<
+  typeof magicActionHealOrSaveDamageMechanicsFields
+>;
+/**
+ * A class feature that spends a Magic action and a resource use on another
+ * creature the user can see: it either restores Hit Points or makes the
+ * creature save against damage of a type the user chooses.
+ */
+export const MagicActionHealOrSaveDamageMechanicsSchema: MagicActionHealOrSaveDamageMechanicsCodec =
+  Schema.Struct(magicActionHealOrSaveDamageMechanicsFields);
+
 /* v8 ignore start -- @preserve -- declarative mechanics-schema construction initializes before full-suite V8 attribution; the canonical Monk feature is decoded by the catalog tests */
 const acrobaticMovementMechanicsFields = codecFields({
   family: Schema.Literal("acrobatic_movement"),
@@ -2991,6 +3028,7 @@ const classFeatureMechanicsMembers = codecMembers(
   FailedSavingThrowReactionRerollMechanicsSchema,
   TacticalMasterMechanicsSchema,
   MagicActionSaveGatedConditionMechanicsSchema,
+  MagicActionHealOrSaveDamageMechanicsSchema,
   AcrobaticMovementMechanicsSchema,
   SelfRestorationMechanicsSchema,
   SupremeSneakMechanicsSchema,
@@ -3062,6 +3100,7 @@ const clericClassFeatureMechanicsMembers = codecMembers(
   SpellSlotHealingCasterRecoveryMechanicsSchema,
   MagicActionHealingPoolMechanicsSchema,
   MagicActionSaveGatedConditionMechanicsSchema,
+  MagicActionHealOrSaveDamageMechanicsSchema,
   FeatureAugmentMechanicsSchema,
 );
 type ClericClassFeatureMechanicsCodec = Schema.Union<

@@ -18,6 +18,7 @@ import {
   battleProcedureSourceName,
 } from "./battle-act-composition.ts";
 import {
+  cannotRightItselfAfterBattle,
   conditionsAfterBattle,
   creatureAfterBattle,
 } from "./battle-reducer/battle-departure.ts";
@@ -79,6 +80,8 @@ export type BattleDeparture = {
   readonly lastingEffects: readonly BattleLastingEffect[];
   readonly hitPointsCut: readonly BattleHitPointsCut[];
   readonly ammunitionLeft: readonly BattleAmmunitionLeft[];
+  /** The characters who leave Prone, which their sheets don't keep (A187). */
+  readonly leftProne: readonly BattleParticipant[];
 };
 
 /** The same battle, with nothing running on the character any more. */
@@ -160,8 +163,19 @@ export function battleDeparture(input: DepartureInput): BattleDeparture {
           }))
         : [],
     ),
+    leftProne: departures
+      .filter(leavesProne)
+      .map(({ before }) => participant(input.session, before.combatantId)),
   };
 }
+
+/** Whether its Prone ends with the battle. 0 Hit Points and a knock-out say it themselves. */
+const leavesProne = ({ before, after, leaves }: CreatureDeparture): boolean =>
+  leaves &&
+  before.origin.kind === "character" &&
+  before.standaloneConditions.prone &&
+  !before.standaloneConditions.unconscious &&
+  !cannotRightItselfAfterBattle(after);
 
 /** Whether less of a drain is left on the creature, so that losing the increase doesn't kill it. */
 const livesByIncreaseAlone = ({ before, after }: CreatureDeparture): boolean =>

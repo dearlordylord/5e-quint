@@ -555,6 +555,8 @@ import {
   type CunningStrikeOptionSelectionId,
   TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES,
   type TacticalMasterReplacementDecision,
+  RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES,
+  type RestoreOrSaveDamageEffect,
 } from "./unit-feature-execution-constants.ts";
 export {
   BATTLE_SPECIAL_SPEED_KINDS,
@@ -6541,6 +6543,7 @@ export type BattleTargetChoiceHole = Extract<
       | "stagedConditionShakeAwakeActorWithin5Feet"
       | "areaControlShakeAwakePhysicalReachability"
       | "heightenedStepOfTheWindCarryEligible"
+      | "unitFeatureVisibleTargetWithinRange"
     >;
     /**
      * The fact that the target hears the user, which answers a
@@ -9444,7 +9447,8 @@ export type BattleUnitFeatureDecisionHole = {
   readonly choices:
     | readonly ["use", "decline"]
     | typeof BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES
-    | typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES;
+    | typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES
+    | typeof RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES;
 };
 export type BattleHitPointHealingPoolAllocation = {
   readonly targetId: CombatantId;
@@ -10674,7 +10678,8 @@ export type BattleFill =
         | "use"
         | "decline"
         | BonusActionHealingMovementOrder
-        | TacticalMasterReplacementDecision;
+        | TacticalMasterReplacementDecision
+        | RestoreOrSaveDamageEffect;
     }
   | {
       readonly kind: "hitPointHealingDistribution";

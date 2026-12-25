@@ -1,9 +1,13 @@
 // What a creature takes out of the battle, whose clock stops for it
 // (ASSUMPTIONS.md A183).
 import type { Condition } from "@dnd/shared/types";
-import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
+import {
+  applyCondition,
+  hasCondition,
+} from "@dnd/shared-algebras/conditions-algebra";
 import {
   battleCreatureWithActiveEffects,
+  combatantOwnConditions,
   isConditionActiveEffect,
 } from "../active-effect/condition-ledger.ts";
 import type {
@@ -13,6 +17,7 @@ import type {
 import { creatureWithinHitPointMaximum } from "./damage-apply.ts";
 import { KnockedOutConditionState } from "./knocked-out-state.ts";
 import { creatureWithoutMonsterHolds } from "./monster-holds.ts";
+import { SPEED_ZERO_CONDITIONS } from "./speed-collector.ts";
 
 /**
  * The conditions of an effect that the creature still has after the battle:
@@ -61,6 +66,21 @@ export function creatureAfterBattle(
     concentration: null,
     activeOngoingFeatureOccurrences: new Map(),
   });
+}
+
+/**
+ * Whether a condition that the creature takes out of the battle holds its Speed
+ * at 0, so that it can't right itself (ASSUMPTIONS.md A187). Unconscious isn't
+ * one: no sheet keeps it, and 0 Hit Points bring it and Prone back.
+ */
+export function cannotRightItselfAfterBattle(
+  creature: BattleCreatureState,
+): boolean {
+  const conditions = combatantOwnConditions(creature);
+  return SPEED_ZERO_CONDITIONS.some(
+    (condition) =>
+      condition !== "unconscious" && hasCondition(conditions, condition),
+  );
 }
 
 function creatureWithStandaloneConditions(

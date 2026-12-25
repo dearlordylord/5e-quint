@@ -1,5 +1,6 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.ability-check-ability-substitution
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.failed-saving-throw-reaction-reroll
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.magic-action-restore-or-save-damage
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.spell-save-protected-creatures
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.unarmed-strike-damage-type-choice
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.emanation-aura-member-grant
@@ -31,6 +32,12 @@ import {
   MAGIC_ACTION_SAVE_GATED_CONDITION_EARLY_ENDS,
 } from "@dnd/surface/surface/schema";
 import { sameStringSet } from "./same-string-set.ts";
+import {
+  battleMagicActionRestoreOrSaveDamageSupportForUnit,
+  magicActionRestoreOrSaveDamageProfileForUnit,
+  MAGIC_ACTION_RESTORE_OR_SAVE_DAMAGE_SUPPORT_PROFILE,
+  type BattleMagicActionRestoreOrSaveDamageSupportProfile,
+} from "./restore-or-save-damage-support.ts";
 import {
   elapsedTimeTicksFromTimeSpanDuration,
   type ElapsedTimeTicks,
@@ -191,6 +198,14 @@ export const D20_TEST_DIE_MINIMUM_SUPPORT_PROFILE = "d20TestDieMinimum";
 export const CREATURE_SPACE_MOVEMENT_PERMISSION_SUPPORT_PROFILE =
   "creatureSpaceMovementPermission";
 export * from "./unit-feature-execution-constants.ts";
+export {
+  battleMagicActionRestoreOrSaveDamageSupportForUnit,
+  RESTORE_OR_SAVE_DAMAGE_TYPES,
+  MAGIC_ACTION_RESTORE_OR_SAVE_DAMAGE_SUPPORT_PROFILE,
+  magicActionRestoreOrSaveDamageProfileForUnit,
+  type BattleMagicActionRestoreOrSaveDamageSupportProfile,
+  type MagicActionRestoreOrSaveDamageProfile,
+} from "./restore-or-save-damage-support.ts";
 import {
   ALTERNATE_ACTION_COST_ACTIONS,
   ATTACK_DAMAGE_DIE_FLOOR_MINIMUM_RESULT,
@@ -404,6 +419,7 @@ export const BATTLE_UNIT_SUPPORT_PROFILES = [
   MAGIC_ACTION_HEALING_POOL_SUPPORT_PROFILE,
   MAGIC_ACTION_AREA_SAVE_DAMAGE_HEALING_SUPPORT_PROFILE,
   MAGIC_ACTION_SAVE_GATED_CONDITION_SUPPORT_PROFILE,
+  MAGIC_ACTION_RESTORE_OR_SAVE_DAMAGE_SUPPORT_PROFILE,
   ENEMY_ZERO_HIT_POINT_TEMPORARY_HIT_POINTS_SUPPORT_PROFILE,
   BONUS_ACTION_DELEGATED_STANDARD_ACTIONS_SUPPORT_PROFILE,
   REMARKABLE_ATHLETE_SUPPORT_PROFILE,
@@ -1431,6 +1447,7 @@ export type BattleUnitSupportProfile =
   | BattleMagicActionHealingPoolSupportProfile
   | BattleMagicActionAreaSaveDamageHealingSupportProfile
   | BattleMagicActionSaveGatedConditionSupportProfile
+  | BattleMagicActionRestoreOrSaveDamageSupportProfile
   | BattleEnemyZeroHitPointTemporaryHitPointsSupportProfile
   | BattleDruidWildShapeKnownFormSupportProfile
   | BattleRemarkableAthleteSupportProfile
@@ -1491,6 +1508,7 @@ export type BattleUnitSupportProfile =
       | "magicActionHealingPool"
       | "magicActionAreaSaveDamageHealing"
       | "magicActionSaveGatedCondition"
+      | "magicActionRestoreOrSaveDamage"
       | "enemyZeroHitPointTemporaryHitPoints"
       | "druidWildShapeKnownForm"
       | "remarkableAthlete"
@@ -2418,20 +2436,19 @@ function battleUnitSupportProfilesForInputWithHuntersPreyAdmission(
     supportProfiles.push(magicActionAreaSaveDamageHealingSupport);
   }
 
-  const magicActionSaveGatedConditionSupport =
-    battleMagicActionSaveGatedConditionSupportForUnit(
-      input.unit,
-      input.classLevels,
-    );
+  const magicActionTargetSupport = battleMagicActionTargetSupportForUnit(
+    input.unit,
+    input.classLevels,
+  );
   /* v8 ignore start -- @preserve -- Each focused hook reader owns malformed-shape conformance; this branch only translates its unsupported sentinel into the aggregate typed issue. */
-  if (magicActionSaveGatedConditionSupport === "unsupported") {
+  if (magicActionTargetSupport === "unsupported") {
     return battleUnitSupportProfileIssue(
-      `Unsupported battle Magic Action save-gated condition Unit hook: ${input.unit.id}.`,
+      `Unsupported battle Magic Action targeted Unit hook: ${input.unit.id}.`,
     );
   }
   /* v8 ignore stop -- @preserve */
-  if (magicActionSaveGatedConditionSupport !== null) {
-    supportProfiles.push(magicActionSaveGatedConditionSupport);
+  if (magicActionTargetSupport !== null) {
+    supportProfiles.push(magicActionTargetSupport);
   }
 
   const enemyZeroHitPointTemporaryHitPointsSupport =
@@ -3383,6 +3400,7 @@ export type SupportedUnitFeatureFacts =
       readonly kind: "magicActionSaveGatedCondition";
       readonly condition: MagicActionSaveGatedConditionProfile;
     }
+  | BattleMagicActionRestoreOrSaveDamageSupportProfile
   | {
       readonly kind: "enemyZeroHitPointTemporaryHitPoints";
       readonly className: ClassName;
@@ -7108,6 +7126,27 @@ function reactionRollOrDamageReductionKindsUnique(
   );
 }
 
+/** A Magic action feature that asks the table for its targets. */
+function magicActionTargetProfileForUnit(
+  unit: AuthoredUnitSource,
+  classLevels: readonly CharacterBattleClassLevel[] | undefined,
+) {
+  return (
+    magicActionSaveGatedConditionProfileForUnit(unit, classLevels) ??
+    magicActionRestoreOrSaveDamageProfileForUnit(unit, classLevels)
+  );
+}
+
+function battleMagicActionTargetSupportForUnit(
+  unit: AuthoredUnitSource,
+  classLevels: readonly CharacterBattleClassLevel[] | undefined,
+) {
+  return (
+    battleMagicActionSaveGatedConditionSupportForUnit(unit, classLevels) ??
+    battleMagicActionRestoreOrSaveDamageSupportForUnit(unit, classLevels)
+  );
+}
+
 export function parseSupportedUnitFeatureProfile(
   unit: AuthoredUnitSource,
   classLevels: readonly CharacterBattleClassLevel[],
@@ -7147,7 +7186,7 @@ export function parseSupportedUnitFeatureProfile(
     spellSlotHealingFeatureProfileForUnit(unit) ??
     magicActionHealingPoolProfileForUnit(unit) ??
     magicActionAreaSaveDamageHealingProfileForUnit(unit, classLevels) ??
-    magicActionSaveGatedConditionProfileForUnit(unit, classLevels) ??
+    magicActionTargetProfileForUnit(unit, classLevels) ??
     enemyZeroHitPointTemporaryHitPointsProfileForUnit(unit) ??
     bonusActionDelegatedStandardActionsProfileForUnit(unit) ??
     remarkableAthleteProfileForUnit(unit) ??

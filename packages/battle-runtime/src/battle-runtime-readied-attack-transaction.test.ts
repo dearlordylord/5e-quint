@@ -3,6 +3,7 @@
 // UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection SUR-009 vampiric_touch
 // KERNEL-COVERAGE: parity-witness BATTLE.SPELL.SIPHONING_ATTACK_REPEAT
 // UNIT-PROFILE-COVERAGE: verification-owner:runtime-test spell.invocation-siphoning-attack-repeat
+import { damageSourceFactsAsAsked } from "./damage-source-facts.test-support.ts";
 import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { unitId } from "@dnd/shared/game-facts";
 import {
@@ -129,6 +130,9 @@ function transactionDriver(
   };
   return {
     settle,
+    /** What the operation would ask, leaving the battle as it is. */
+    preview: (operation: TransactionOperation) =>
+      settleBattleRuntimeTransaction({ session, transaction, operation }),
     subject: (value: BattleSubject, fills: readonly BattleFill[] = []) =>
       settle({ kind: "ordinarySubject", subject: value, fills }),
     session: () => session,
@@ -221,6 +225,31 @@ function readyAttackAndReportTrigger(
     triggerActorId,
     readyAttack(driver, turnsToEnd),
   );
+}
+
+/** The question the release asks about its target, before anything answers it. */
+function releaseTargetQuestion(
+  driver: ReturnType<typeof transactionDriver>,
+  readied: ReturnType<typeof readyAttackAndReportTrigger>,
+  targetId: CombatantId,
+) {
+  const asked = pendingFrontier(
+    driver.preview({
+      kind: "interruptDecision",
+      fill: interruptDecisionFill(readied.triggerHole, {
+        kind: "resolve",
+        responderId: fighterId,
+        choice: {
+          kind: "releaseReadiedAttack",
+          targetId,
+          procedureRef: readied.response.selection.procedureRef,
+          fills: [],
+        },
+      }),
+    }),
+  );
+  if (asked.kind !== "holes") throw new Error("Expected the target question.");
+  return findHole(asked.holes, "targetChoice");
 }
 
 function releaseReadiedAttack(
@@ -831,18 +860,14 @@ function readiedHitBehindDamageReaction(
           ...distance,
           spatialFacts: [
             ...distance.spatialFacts,
-            {
-              kind: "damageSourceWithinReactionRange",
-              reactorId: targetId,
-              damageSourceId: fighterId,
-              sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-                session,
-                targetId,
-                spellSlotInvocationRef("hellish_rebuke", 2, "saveGatedDamage"),
-              ),
-              rangeFeet: movementFeet(60),
-              reactorCanSeeSource: true,
-            },
+            ...damageSourceFactsAsAsked(
+              releaseTargetQuestion(driver, readied, targetId),
+              {
+                nearSourceId: fighterId,
+                reactorIds: [targetId],
+                reactorSeesSource: true,
+              },
+            ),
           ],
         }
       : distance,

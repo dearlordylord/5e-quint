@@ -1183,6 +1183,9 @@ export type TacticalMasterMechanics = Schema.Schema.Type<
 export type MagicActionSaveGatedConditionMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.MagicActionSaveGatedConditionMechanicsSchema
 >;
+export type MagicActionHealOrSaveDamageMechanics = Schema.Schema.Type<
+  typeof SurfaceSchema.MagicActionHealOrSaveDamageMechanicsSchema
+>;
 export type AcrobaticMovementMechanics = Schema.Schema.Type<
   typeof SurfaceSchema.AcrobaticMovementMechanicsSchema
 >;

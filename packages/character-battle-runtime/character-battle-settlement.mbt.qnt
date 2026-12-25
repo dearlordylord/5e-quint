@@ -100,7 +100,8 @@ module characterBattleSettlementMbt {
         .with("currentHp", 6)
         .with("temporaryHitPoints", 3)
         .with("poisoned", true)
-        .with("prone", true)
+        // The Wizard keeps no condition with Speed 0, so it stands (A187).
+        .with("prone", false)
         .with("spellLevel1Expended", 2)
         .with("spentHitDice", 1)
         .with("restFeatureUsed", true),

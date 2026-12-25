@@ -300,6 +300,14 @@ export const TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES = [
 ] as const;
 export type TacticalMasterReplacementDecision =
   (typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES)[number];
+/** Divine Spark: restore Hit Points, or deal Necrotic or Radiant damage. */
+export const RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES = [
+  "restoreHitPoints",
+  "necroticDamage",
+  "radiantDamage",
+] as const;
+export type RestoreOrSaveDamageEffect =
+  (typeof RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES)[number];
 export type OngoingFeatureRollModifier = {
   readonly mode: AttackRollMode;
   readonly affects: "selfRoll" | "rollsAgainstSelf";

@@ -7,7 +7,10 @@ import {
   battleResolutionHolesForTest,
   damageRollFillWithGroups,
 } from "./battle-runtime.test-support.ts";
-import { castThroughReactions } from "./spell-cast-reactions.test-support.ts";
+import {
+  castThroughReactions,
+  nobodyReacts,
+} from "./spell-cast-reactions.test-support.ts";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import {
   unitId as parseSharedUnitId,
@@ -3782,6 +3785,7 @@ describe("Find Familiar lifecycle", () => {
           ? rolledAttackFill(hole, { total: 20, naturalD20: 15 })
           : damageRollFillWithGroups(hole, [[1]]);
       },
+      decide: nobodyReacts,
     });
 
     expect(finished).toEqual({ outcome: "settled", windows: [enemyId] });

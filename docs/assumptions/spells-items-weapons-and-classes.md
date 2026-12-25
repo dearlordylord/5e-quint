@@ -287,3 +287,9 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 **Assumption:** A Druid who readies an attack of its Wild Shape form can release that attack only while still in the form; if the form ends first, the trigger offers no release (not even substituting the Druid's own Unarmed Strike) and the Reaction stays unspent.
 
 **Rules basis / gap:** `rules-glossary.md`, "Ready" holds a chosen action for a trigger and `classes.md`, "Level 2: Wild Shape" replaces game statistics with the Beast's stat block without saying whether a readied Unarmed Strike converts to the Druid's own upon reversion. Because Battle readies a specific attack with its own bonus and damage, ending the form invalidates the readied attack.
+
+## A188: Divine Spark asks for the effect and damage type before the roll, and doesn't check the Holy Symbol
+
+**Assumption:** Divine Spark asks first whether it restores Hit Points, deals Necrotic damage or deals Radiant damage, then for the target, then for the roll. A Cleric with a Wisdom penalty deals at least 0 damage. The battle doesn't check that the Cleric holds its Holy Symbol, as for Turn Undead; the table rules on it.
+
+**Rules basis / gap:** `classes.md`, "Level 2: Channel Divinity" ("Divine Spark") rolls the die first, chooses between healing and a save after it, and names the damage type at the failed save. The model departs from that order. The target is fixed before the roll in either order, so it matters only to a Cleric who would heal or hurt the same creature depending on the number. `playing-the-game.md`, "Damage Rolls" allows 0 damage but not negative damage. The model doesn't track a held Holy Symbol.

@@ -44,6 +44,26 @@
   Courage, Aura of Devotion and worn items. A Paladin's auras stop while the
   Paladin is Incapacitated. The Nature's Ward record
   (`druid_natures_ward`) now carries the Resistance of each land.
+- Fixed: a character who ends a battle Prone leaves it standing. Before, the
+  sheet kept Prone through a Long Rest, and the next battle started with the
+  character Prone. `leftProne` in `leftToTable` names each such character, who
+  gets up as soon as nothing holds their Speed at 0. Prone stays only when the
+  sheet also keeps a condition with a Speed of 0: Paralyzed, Petrified or
+  Restrained. Other conditions and Exhaustion stay on the sheet as before.
+- A Cleric 2 can use Divine Spark in a battle, as a Magic action that spends
+  one use of the Cleric's Channel Divinity. The Cleric chooses to restore Hit
+  Points or to deal Necrotic or Radiant damage, then chooses another creature it
+  can see within 30 feet, then rolls 1d8 plus its Wisdom modifier: 2d8 at Cleric
+  level 7, 3d8 at 13 and 4d8 at 18. Damage takes a Constitution save against the
+  Cleric's spell save DC, and half on a success. It asks the usual damage
+  questions, such as Concentration, Hellish Rebuke and the dice of the
+  Resistance cantrip and Ray of Enfeeblement. The ChatGPT tool is
+  `heal_or_damage_creature`. A Cleric with no use left isn't offered it, and
+  uses spent in a battle stay spent after it (ASSUMPTIONS A188). Not in a battle
+  yet, so the table rules on them: Supreme Healing at Cleric level 17, whether
+  the Cleric holds its Holy Symbol, and Heroic Inspiration on the die.
+- Abjure Foes and Divine Spark can't target a creature behind Total Cover, even
+  one that its user sees, for example through a window.
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight, Large Form or Stonecunning outside a battle:
   `spendCharacterSheetLimitedUse` in the SDK, the operation `spendLimitedUse`

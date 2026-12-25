@@ -272,6 +272,7 @@ import {
 import { BattleSpellEffectLevel } from "./spells-effective-level.ts";
 import {
   BRUTAL_STRIKE_EFFECT_DECISION_CHOICES,
+  RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES,
   TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES,
 } from "../unit-feature-support.ts";
 import {
@@ -3652,6 +3653,7 @@ const BattleHolePayloadMembers = [
           kind: Schema.Literal("heightenedStepOfTheWindCarryEligible"),
           carrierId: CombatantId,
         }),
+        Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
       ]),
     ),
     targetHearingFactRequest: Schema.optionalKey(
@@ -5076,6 +5078,11 @@ const BattleHolePayloadMembers = [
         Schema.Literal(TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES[1]),
         Schema.Literal(TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES[2]),
         Schema.Literal(TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES[3]),
+      ]),
+      Schema.Tuple([
+        Schema.Literal(RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES[0]),
+        Schema.Literal(RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES[1]),
+        Schema.Literal(RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES[2]),
       ]),
     ]),
   }),
@@ -6806,7 +6813,8 @@ type BattleFillEncoded =
       readonly value:
         | "use"
         | (typeof BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES)[number]
-        | (typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES)[number];
+        | (typeof TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES)[number]
+        | (typeof RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES)[number];
     }
   | {
       readonly kind: "hitPointHealingDistribution";
@@ -8162,6 +8170,7 @@ export const BattleFillSchema: Schema.Codec<
         "use",
         ...BONUS_ACTION_HEALING_MOVEMENT_ORDER_CHOICES,
         ...TACTICAL_MASTER_REPLACEMENT_DECISION_CHOICES,
+        ...RESTORE_OR_SAVE_DAMAGE_EFFECT_CHOICES,
       ]),
     }),
     Schema.Struct({
@@ -11256,7 +11265,12 @@ function serializedBattleHoleExecutionReferences(
           value.targetHearingFactRequest,
         ].flatMap((request) =>
           request !== undefined && "sourceProcedureRef" in request
-            ? [source(request.sourceProcedureRef, request.bardId)]
+            ? [
+                source(
+                  request.sourceProcedureRef,
+                  "bardId" in request ? request.bardId : request.actorId,
+                ),
+              ]
             : [],
         ),
       ],

@@ -57,6 +57,9 @@ const LeftToTableSchema = Schema.optionalKey(
     ammunitionLeft: Schema.optionalKey(
       Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
     ),
+    leftProne: Schema.optionalKey(
+      Schema.Array(Schema.Record(Schema.String, Schema.Unknown)),
+    ),
   }),
 );
 const CheckpointSchema = Schema.Struct({
@@ -578,7 +581,8 @@ describe.each(SURFACES)(
           ]);
           const { leftToTable, characters } = await ends(table);
           expect(leftToTable?.effects).toMatchObject([{ name: "Mage Armor" }]);
-          expect(characters[0]?.session.conditions).toEqual(["prone"]);
+          expect(characters[0]?.session.conditions).toEqual([]);
+          expect(leftToTable).not.toHaveProperty("leftProne");
           const { hitPoints } = await sheetOf(table, SORCERER);
           expect(hitPoints).toMatchObject({
             current: 0,
@@ -609,6 +613,46 @@ describe.each(SURFACES)(
           expect((await endBattle(table))?.effects).toMatchObject([
             { name: "Innate Sorcery" },
           ]);
+        },
+      );
+    });
+
+    // rules-glossary.md, "Prone": "If your Speed is 0, you can't right
+    // yourself." The sheet doesn't keep the Petrified that holds it.
+    it("a Prone character is named, also while a listed condition holds it", async () => {
+      await Table.play(
+        surface,
+        battleAgainst(COCKATRICE, [sorcerer(), fighter()]),
+        async (table) => {
+          await table.endTurn();
+          await uses("Drop Prone")(table);
+          await table.endTurn();
+          await table.endTurn();
+          await isPetrified(table);
+          const { leftToTable, characters } = await ends(table);
+          expect(leftToTable?.effects).toMatchObject([PETRIFYING_BITE]);
+          expect(leftToTable?.leftProne).toMatchObject([on(SORCERER)]);
+          expect(characters.map(({ session }) => session.conditions)).toEqual([
+            [],
+            [],
+          ]);
+        },
+      );
+    });
+
+    it("a Prone character who leaves a battle that goes on is named", async () => {
+      await Table.play(
+        surface,
+        battleAgainst(OGRE, [fighter(), cleric()]),
+        async (table) => {
+          await table.endTurn();
+          await uses("Drop Prone")(table);
+          const { result } = await removes(surface, table, FIGHTER);
+          expect(result.leftToTable).toMatchObject({
+            effects: [],
+            leftProne: [on(FIGHTER)],
+          });
+          await table.goesOn();
         },
       );
     });

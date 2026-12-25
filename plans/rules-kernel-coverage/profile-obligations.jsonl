@@ -285,3 +285,4 @@
 {"profileId":"unit-feature.ability-check-ability-substitution","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
 {"profileId":"unit-feature.failed-saving-throw-reaction-reroll","obligationIds":["BATTLE.FEATURE.COUNTERCHARM"]}
 {"profileId":"unit-feature.ongoing-feature-sense-grant","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
+{"profileId":"unit-feature.magic-action-restore-or-save-damage","obligationIds":["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"]}
