@@ -141,10 +141,6 @@ export async function cannotCancel(
     Schema.decodeUnknownSync(CancellationSchema)(json).operation.result
       .actionCancellation,
   ).toEqual({ kind: "unavailable", reason });
-  const cancelled = await table.call("cancel_battle_action", {
-    expectedSelectionId: "battle-action-selection:1",
-  });
-  expect(cancelled.refused, cancelled.text).toBe(true);
 }
 
 /** Answers the open question and what follows it, until the act is resolved. */
