@@ -169,20 +169,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -250,20 +236,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -358,20 +330,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -439,20 +397,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -604,20 +548,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -685,20 +615,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -800,20 +716,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -881,20 +783,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -987,20 +875,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1068,20 +942,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -1174,20 +1034,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1255,20 +1101,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -1361,20 +1193,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1442,20 +1260,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -1548,20 +1352,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1629,20 +1419,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -1739,20 +1515,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -1820,20 +1582,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -2019,20 +1767,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2100,20 +1834,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -2263,20 +1983,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2344,20 +2050,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -2450,20 +2142,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2531,20 +2209,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -2637,20 +2301,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2718,20 +2368,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -2883,20 +2519,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -2964,20 +2586,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -3079,20 +2687,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -3160,20 +2754,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -3266,20 +2846,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -3347,20 +2913,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -3453,20 +3005,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -3534,20 +3072,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -3695,20 +3219,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -3776,20 +3286,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -3882,20 +3378,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -3963,20 +3445,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -4069,20 +3537,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -4150,20 +3604,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -4256,20 +3696,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -4337,20 +3763,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -4443,20 +3855,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -4524,20 +3922,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -4630,20 +4014,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -4711,20 +4081,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {
@@ -4821,20 +4177,6 @@
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
               "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-              "stepAction": "step"
             }
           ],
           "obligationStatus": "covered",
@@ -4902,20 +4244,6 @@
               "kind": "deterministic-qnt-replay",
               "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
               "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
-              "stepAction": "step"
-            },
-            {
-              "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
-              "kind": "deterministic-qnt-replay",
-              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
-              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
               "stepAction": "step"
             },
             {

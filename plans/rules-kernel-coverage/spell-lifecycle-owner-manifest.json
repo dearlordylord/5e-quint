@@ -4,7 +4,7 @@
     "plans/rules-kernel-coverage/qnt-owner-roles.jsonl"
   ],
   "provenance": {
-    "registryCommit": "f4779ded333e915f1e853ef1a21026896b070b49",
+    "registryCommit": "1c4de4df13a05fae88d41f4518ab1c02813226d4",
     "generator": {
       "path": "scripts/spell-lifecycle-owner-manifest.cjs",
       "sha256": "ba903bab8bc134d711ea81052abfbf0c0ec78df56db45a273c909adbdda6d15f"
@@ -12,11 +12,11 @@
     "inputs": [
       {
         "path": "plans/rules-kernel-coverage/obligations.jsonl",
-        "sha256": "8b4d17090a13542aa10c9ed282736edf2ac2d5269a4106dc58dc6018737e1f9d"
+        "sha256": "006870a5d9ca23ed6d2c0fcdb384bfaef9ccaaaf594d0f8023ce6afdf422ee84"
       },
       {
         "path": "plans/rules-kernel-coverage/qnt-owner-roles.jsonl",
-        "sha256": "8f81068906699c83e348a2a7ee8ef194de60666431152541eb7169d2c37269c0"
+        "sha256": "ebee48f93889ac25c26966770e50d6bc294bc30817a6a10935aeaef522f4fa92"
       }
     ]
   },
@@ -780,7 +780,7 @@
     "packages/battle-runtime/src/cloudkill-strong-wind-dispersal.test.ts",
     "packages/battle-runtime/src/cloudkill-turn-boundary-movement.test.ts",
     "packages/battle-runtime/src/concentration-break-teardown.mbt.test.ts",
-    "packages/battle-runtime/src/condition-removal-protection-selected-identity.mbt.test.ts",
+    "packages/battle-runtime/src/condition-removal-protection-selected-identity.test.ts",
     "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
     "packages/battle-runtime/src/counterspell-reaction-spell.test.ts",
     "packages/battle-runtime/src/creature-size-change-lifecycle.mbt.test.ts",
@@ -889,7 +889,6 @@
     "packages/battle-runtime/battle-runtime-blur-attack-roll-defense-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-cloudkill-area-hazard.mbt.qnt",
     "packages/battle-runtime/battle-runtime-concentration-break-teardown.mbt.qnt",
-    "packages/battle-runtime/battle-runtime-condition-removal-protection-selected-identity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
     "packages/battle-runtime/battle-runtime-creature-size-change-lifecycle.mbt.qnt",
     "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
@@ -1178,7 +1177,7 @@
     "obligationCount": 78,
     "sourceOrPure": 313,
     "parityOrFixture": 135,
-    "qntFixtureSpec": 51,
+    "qntFixtureSpec": 50,
     "deferredLaterIssue": 2
   },
   "staticScopeNotes": {

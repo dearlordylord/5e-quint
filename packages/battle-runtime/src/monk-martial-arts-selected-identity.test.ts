@@ -11,8 +11,7 @@ import {
 } from "@dnd/surface/surface/unit-catalog";
 
 import { martialArtsAttackProjectionProfileForUnit } from "./index.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 
 type MonkMartialArtsLastResult = "init" | "projected" | "invalid";
 type MonkMartialArtsProjection = {
@@ -34,30 +33,27 @@ if (unitCatalogResult.tag !== "ok") {
 }
 const unitLibrary = unitCatalogResult.catalog;
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Monk Martial Arts selected identity replay",
   taskId: "L1D2-MONK-MARTIAL-ARTS-SCALING",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "monk-martial-arts-selected-identity.mbt.qnt",
-  ),
-  projectionSchema: {
-    classLevel: "int",
-    damageDieSize: "int",
-    unitBound: "bool",
-    lastResult: "variant",
-  },
-  witnessProtocolField: "qProtocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: {
-    lastResult: { Init: "init", Projected: "projected" },
-  },
   initialProjection: initialProjection(),
+  expectedInitialProjection: {
+    classLevel: 0,
+    damageDieSize: 0,
+    unitBound: false,
+    lastResult: "init",
+  },
   units: [
     {
       unitId: monkMartialArtsUnitId,
       procedures: [
         {
+          projectionAfter: {
+            classLevel: 17,
+            damageDieSize: 12,
+            unitBound: true,
+            lastResult: "projected",
+          },
           actionName: "doProjectMartialArtsD12",
           discover: () => projectMartialArtsD12(),
         },

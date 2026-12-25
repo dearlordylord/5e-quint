@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 
 import type { SpellRecord } from "@dnd/surface/surface/types";
 import {
-  mbtSpecPath,
   reducerRouteStartBattle,
   type ReducerRouteEvent,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
@@ -32,7 +31,7 @@ import {
   type BattleHole,
   type BattleRuntimeSession,
 } from "./index.ts";
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 
 type BattleRollMode = "normal" | "advantage" | "disadvantage";
 
@@ -55,25 +54,18 @@ const thaumaturgySubject = {
   mode: { tag: "cast" as const },
 };
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Thaumaturgy selected identity replay",
   taskId: "L1D2-THAUMATURGY-BOOMING-VOICE",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-thaumaturgy-selected-identity.mbt.qnt",
-  ),
-  projectionSchema: {
-    casterEffectCount: "int",
-    actionAvailable: "bool",
-    intimidationRollMode: "str",
-    wisdomIntimidationRollMode: "str",
-    perceptionRollMode: "str",
-    lastResult: "variant",
-  },
-  witnessProtocolField: "qProtocol",
-  quintFieldNames: { lastResult: "qScenarioOutcome" },
-  quintVariantFieldTags: { lastResult: { Init: "init", Resolved: "resolved" } },
   initialProjection: {
+    casterEffectCount: 0,
+    actionAvailable: true,
+    intimidationRollMode: "normal",
+    wisdomIntimidationRollMode: "normal",
+    perceptionRollMode: "normal",
+    lastResult: "init",
+  },
+  expectedInitialProjection: {
     casterEffectCount: 0,
     actionAvailable: true,
     intimidationRollMode: "normal",
@@ -86,6 +78,14 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "thaumaturgy",
       procedures: [
         {
+          projectionAfter: {
+            casterEffectCount: 1,
+            actionAvailable: false,
+            intimidationRollMode: "advantage",
+            wisdomIntimidationRollMode: "normal",
+            perceptionRollMode: "normal",
+            lastResult: "resolved",
+          },
           actionName: "doResolveThaumaturgyBoomingVoice",
           discover: () => {
             const initial = battleWithThaumaturgy();
@@ -116,7 +116,7 @@ type ThaumaturgyRouteProjection = {
 };
 
 describe("Thaumaturgy selected identity route replay", () => {
-  it("observes Booming Voice qRoute through public reducer events", () => {
+  it("observes Booming Voice route through public reducer events", () => {
     expect(observeThaumaturgyBoomingVoiceRoute()).toEqual({
       route: [
         reducerRouteStartBattle("battleActionEconomy"),
