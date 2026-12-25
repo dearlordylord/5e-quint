@@ -203,6 +203,9 @@ function spellTargetFactRequest(
           ...(spellInvocationRequiresKnownWillingTarget(invocation)
             ? { requiresKnownWillingTarget: true as const }
             : {}),
+          ...(spellSavesOnlyUnwillingTargets(invocation)
+            ? { asksWhetherTargetIsWilling: true as const }
+            : {}),
         },
       };
 }
@@ -1748,6 +1751,14 @@ export function sameCombatantIdSet(
   }
   return left.every((id) => rightIds.has(id));
 }
+
+/** Enlarge/Reduce and Levitate: a willing creature makes no saving throw. */
+const spellSavesOnlyUnwillingTargets = (
+  invocation: RuntimeSpellProcedure,
+): boolean =>
+  invocation.procedure === "creatureSizeIncrease" ||
+  invocation.procedure === "creatureSizeDecrease" ||
+  invocation.procedure === "controlledVerticalSuspension";
 
 export function spellInvocationRequiresKnownWillingTarget(
   invocation: RuntimeSpellProcedure,

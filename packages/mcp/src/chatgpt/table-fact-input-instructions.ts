@@ -96,8 +96,10 @@ const FACT_INSTRUCTIONS: readonly {
   {
     applies: (hole) =>
       (hole.kind === "targetChoice" &&
-        hole.spellTargetSpatialFactRequest?.requiresKnownWillingTarget ===
-          true) ||
+        (hole.spellTargetSpatialFactRequest?.requiresKnownWillingTarget ===
+          true ||
+          hole.spellTargetSpatialFactRequest?.asksWhetherTargetIsWilling ===
+            true)) ||
       (hole.kind === "spellTargetList" &&
         hole.requiresKnownWillingTargets === true),
     instruction: KNOWN_WILLING_INSTRUCTION,

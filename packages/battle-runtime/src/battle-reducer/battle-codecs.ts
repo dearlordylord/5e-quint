@@ -3650,6 +3650,7 @@ const BattleHolePayloadMembers = [
           "notSpecifiedByProcedure",
         ]),
         requiresKnownWillingTarget: Schema.optionalKey(Schema.Literal(true)),
+        asksWhetherTargetIsWilling: Schema.optionalKey(Schema.Literal(true)),
         requiresSpiritDecision: Schema.optionalKey(Schema.Literal(true)),
         requiresExactDistance: Schema.optionalKey(Schema.Literal(true)),
         requiresEnemyProximityQualification: Schema.optionalKey(
@@ -5404,6 +5405,7 @@ const BattleHolePayloadMembers = [
             "notSpecifiedByProcedure",
           ]),
           requiresKnownWillingTarget: Schema.optionalKey(Schema.Literal(true)),
+          asksWhetherTargetIsWilling: Schema.optionalKey(Schema.Literal(true)),
           requiresSpiritDecision: Schema.optionalKey(Schema.Literal(true)),
           requiresExactDistance: Schema.optionalKey(Schema.Literal(true)),
           requiresEnemyProximityQualification: Schema.optionalKey(

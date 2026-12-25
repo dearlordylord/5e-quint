@@ -10,6 +10,7 @@ import {
   jsonSchemaHasKind as hasKind,
 } from "../json-schema-sharing.ts";
 import type { McpOutputSchema } from "../schema-codec.ts";
+import { targetAnswerKinds } from "./target-answer-kinds.ts";
 import { distanceLimit, spellTargetDistance } from "./target-distance.ts";
 
 /** Pins each named fact field of a target fact schema to one value. */
@@ -260,9 +261,7 @@ export function targetSpatialConstraints(
             },
           ],
         });
-        for (const kind of targetAnswerKinds(request, targetId))
-          requiredFacts.push(fact(kind, { kind, ...aboutTarget }));
-        for (const { kind } of hole.linkedEffectFactRequests ?? [])
+        for (const kind of targetAnswerKinds(hole, targetId))
           requiredFacts.push(fact(kind, { kind, ...aboutTarget }));
         if (leap !== undefined)
           requiredFacts.push(
@@ -293,24 +292,6 @@ export function targetSpatialConstraints(
       };
     }),
   };
-}
-
-type TargetChoiceHole = Extract<BattleHole, { readonly kind: "targetChoice" }>;
-
-/** What the table must answer for the target itself. */
-function targetAnswerKinds(
-  request: NonNullable<TargetChoiceHole["spellTargetSpatialFactRequest"]>,
-  targetId: TargetChoiceHole["choices"][number],
-) {
-  return [
-    ...(request.requiresKnownWillingTarget === true &&
-    targetId !== request.casterId
-      ? ["spellTargetKnownWilling"]
-      : []),
-    ...(request.requiresSpiritDecision === true
-      ? ["spellTargetSpiritDecision"]
-      : []),
-  ];
 }
 
 function rangedSpellFactKinds(hole: RangedTargetHole) {

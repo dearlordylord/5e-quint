@@ -91,7 +91,7 @@ export const IMPOSSIBLE_READIED_SPELL_INSTRUCTION =
 
 /** Spells for willing creatures only, such as Resistance and Haste (SRD 5.2.1). */
 export const KNOWN_WILLING_INSTRUCTION =
-  "When hole.spellTargetSpatialFactRequest.requiresKnownWillingTarget or hole.requiresKnownWillingTargets is true, the spell takes only a willing creature: for each chosen target except the caster, ask whether it is willing, and if it is, include one spellTargetKnownWilling fact {casterId, targetId, sourceProcedureRef}. Without it that target is refused.";
+  "When hole.spellTargetSpatialFactRequest.requiresKnownWillingTarget or hole.requiresKnownWillingTargets is true, the spell takes only a willing creature: for each chosen target except the caster, ask whether it is willing, and if it is, include one spellTargetKnownWilling fact {casterId, targetId, sourceProcedureRef}. Without it that target is refused. When hole.spellTargetSpatialFactRequest.asksWhetherTargetIsWilling is true, the target can be unwilling, and only then it makes a saving throw: include the same fact if it is willing.";
 
 /** A feature's targets, each with a fact of the table (SRD 5.2.1 "Bardic Inspiration", "Preserve Life", "Grapple"). */
 export const CHOSEN_TARGET_FACT_INSTRUCTION =

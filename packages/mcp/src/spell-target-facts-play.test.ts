@@ -144,6 +144,31 @@ async function castsShield(table: Table, offered: Offered, answer: Json) {
   return table.answer(replaySubject, fill);
 }
 
+const AsksWillSchema = Schema.Struct({
+  spellTargetSpatialFactRequest: Schema.Struct({
+    casterId: Schema.String,
+    sourceProcedureRef: Schema.String,
+    asksWhetherTargetIsWilling: Schema.Literal(true),
+  }),
+});
+/** Casts at a creature that wants the spell, which the table says if it is asked. */
+const willingIfAsked =
+  (targetId: string): Answer =>
+  (hole) =>
+    castsAt(targetId, () => {
+      if (!Schema.is(AsksWillSchema)(hole)) return [];
+      const { casterId, sourceProcedureRef } =
+        hole.spellTargetSpatialFactRequest;
+      return [
+        {
+          kind: "spellTargetKnownWilling",
+          casterId,
+          targetId,
+          sourceProcedureRef,
+        },
+      ];
+    })(hole);
+
 const IgnitionSchema = Schema.Struct({
   spellObjectTargetSpatialFactRequest: Schema.Struct({
     casterId: Schema.String,
@@ -243,6 +268,22 @@ describe.each(SURFACES)(
           await table.played("read_battle_state", {}),
           [bonds(SECOND_CASTER)],
         );
+        expect(cast.operation.result.result?.tag).toBe("resolved");
+        await table.goesOn();
+      });
+    });
+
+    // .references/srd-5.2.1/spells.md, "Enlarge/Reduce": "If the target is an
+    // unwilling creature, it can make a Constitution saving throw."
+    it("asks whether the target of Enlarge/Reduce is willing", async () => {
+      const battle = wizardWith("enlarge_reduce");
+      await Table.play(surface, battle, async (table) => {
+        const questions: Json[] = [];
+        const cast = await table.act(casts("Enlarge/Reduce"), [
+          noting(questions),
+          willingIfAsked(FIGHTER),
+        ]);
+        expect(questions.map(({ kind }) => kind)).toEqual(["targetChoice"]);
         expect(cast.operation.result.result?.tag).toBe("resolved");
         await table.goesOn();
       });

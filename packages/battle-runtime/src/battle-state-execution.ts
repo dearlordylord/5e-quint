@@ -6436,6 +6436,8 @@ export type BattleSpellTargetSpatialFactRequest = {
   readonly rangeFeet: MovementFeet;
   readonly visibility: "requiresSight" | "notSpecifiedByProcedure";
   readonly requiresKnownWillingTarget?: true;
+  /** Only an unwilling creature saves: a spellTargetKnownWilling fact spares a willing one the save. */
+  readonly asksWhetherTargetIsWilling?: true;
   /** The spell returns a dead creature to life if its spirit agrees. */
   readonly requiresSpiritDecision?: true;
   /** Ranged spell attacks must carry the exact caster-to-target distance. */

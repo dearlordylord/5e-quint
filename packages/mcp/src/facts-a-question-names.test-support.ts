@@ -71,6 +71,7 @@ const RequestsSchema = Schema.Struct({
     Schema.Struct({
       requiresEnemyProximityQualification: Present,
       requiresKnownWillingTarget: Present,
+      asksWhetherTargetIsWilling: Present,
       requiresSpiritDecision: Present,
     }),
   ),
@@ -127,6 +128,7 @@ const factsOfSpell = ({
     "rangedAttackEnemyProximity",
   (target?.requiresKnownWillingTarget ?? asked.requiresKnownWillingTargets) ===
     true && "spellTargetKnownWilling",
+  target?.asksWhetherTargetIsWilling === true && "spellTargetKnownWilling",
   target?.requiresSpiritDecision === true && "spellTargetSpiritDecision",
   asked.spellAttackFactRequests?.some(
     ({ field }) => field === "targetSightFacts",
