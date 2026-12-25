@@ -483,7 +483,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts",
-          "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts"
+          "packages/battle-runtime/src/tactical-shift-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",
@@ -13479,7 +13479,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/bardic-inspiration-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/bardic-inspiration-selected-identity.test.ts",
           "packages/battle-runtime/src/battle-runtime.test-support.ts",
           "packages/battle-runtime/src/unit-profile-admission-class-roll-and-resource-features.test.ts"
         ]
@@ -13830,7 +13830,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/monk-martial-arts-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/monk-martial-arts-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -24222,7 +24222,7 @@
         "unclassifiedProfileIds": [],
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
-          "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
+          "packages/battle-runtime/src/slow-fall-selected-identity.test.ts",
           "packages/battle-runtime/src/unit-profile-admission-martial-action-features.test.ts"
         ]
       },
@@ -25587,7 +25587,7 @@
         "unitEvidenceOwnerBoundaries": ["character-battle-to-battle"],
         "unitEvidenceOwnerPaths": [
           "packages/battle-runtime/src/battle-runtime-class-action-features.test.ts",
-          "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts"
+          "packages/battle-runtime/src/tactical-shift-selected-identity.test.ts"
         ]
       },
       "ownerBoundaryStatus": "resolved",

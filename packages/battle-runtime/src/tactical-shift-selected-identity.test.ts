@@ -1,9 +1,8 @@
-// UNIT-PROFILE-COVERAGE: verification-owner:focused-mbt unit-feature.bonus-action-healing-movement-rider
-// KERNEL-COVERAGE: parity-witness BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test unit-feature.bonus-action-healing-movement-rider
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay FACTORY-549 fighter_tactical_shift
 // UNIT-IDENTITY-REPLAY: FACTORY-549 fighter_tactical_shift doResolveTacticalShift
-import { defineSelectedIdentityReplayAndQntReplay } from "./selected-identity-witness.test-support.ts";
-import { mbtSpecPath } from "./battle-runtime-mbt-driver-kit.test-support.ts";
+import { movementHazardTerrainAsAsked } from "./unit-profile-admission-spell-fill.test-support.ts";
+import { defineSelectedIdentityReplayWitness } from "./selected-identity-witness.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
 import { battleActUnitPresentation } from "./battle-act-composition.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
@@ -39,7 +38,6 @@ import {
   fighterId,
   endTurn,
   damageRollFillWithGroups,
-  movementFeet,
 } from "./battle-runtime.test-support.ts";
 import { requireResultHole } from "./unit-profile-admission-creature-fixture.test-support.ts";
 
@@ -138,33 +136,16 @@ function resolveTacticalShiftThroughHazard(
     }),
     "movement",
   );
-  const hazard = state.combatants
-    .get(spellCasterId)
-    ?.activeEffects.find(
-      (effect) => effect.kind === "areaMovementDistanceDamage",
-    );
-  if (hazard?.kind !== "areaMovementDistanceDamage") {
-    throw new Error("Expected movement-damage hazard.");
-  }
   const movement = movementFill(movementHole, {
     path: testMovementPath(
       { distanceFeet: 5, difficultTerrain: "areaDifficultTerrain" },
       { distanceFeet: 5 },
     ),
     provokedOpportunityAttacks: [],
-    areaDifficultTerrain: {
-      kind: "areaDifficultTerrain",
-      sources: [
-        {
-          kind: "areaMovementDistanceDamage",
-          effectRef: hazard.effectRef,
-          sourceCombatantId: spellCasterId,
-          sourceProcedureRef: hazard.sourceProcedureRef,
-          areaId: spikeGrowthAreaId,
-          damageDistanceFeet: movementFeet(5),
-        },
-      ],
-    },
+    areaDifficultTerrain: movementHazardTerrainAsAsked(movementHole, {
+      areaId: spikeGrowthAreaId,
+      damageDistanceFeet: 5,
+    }),
   });
   const fills = [healingRoll, use, order, movement];
   const damageHole = requireResultHole(
@@ -203,26 +184,20 @@ function resolveTacticalShiftThroughHazard(
   };
 }
 
-defineSelectedIdentityReplayAndQntReplay({
+defineSelectedIdentityReplayWitness({
   describeLabel: "Tactical Shift selected identity replay",
   taskId: "FACTORY-549",
-  specFile: mbtSpecPath(
-    import.meta.dirname,
-    "battle-runtime-tactical-shift-selected-identity.mbt.qnt",
-  ),
-  quintStateField: "qState",
-  quintStateFieldPrefix: "q",
-  projectionSchema: {
-    hp: "int",
-    riderMovementCostFeet: "int",
-    riderTravelDistanceFeet: "int",
-    movementBudgetFeet: "int",
-    movementSpentFeet: "int",
-    opportunityAttackCount: "int",
-    bonusActionAvailable: "bool",
-    secondWindUsesRemaining: "int",
-  },
   initialProjection: {
+    hp: 4,
+    riderMovementCostFeet: 0,
+    riderTravelDistanceFeet: 0,
+    movementBudgetFeet: 0,
+    movementSpentFeet: 0,
+    opportunityAttackCount: 0,
+    bonusActionAvailable: true,
+    secondWindUsesRemaining: 3,
+  },
+  expectedInitialProjection: {
     hp: 4,
     riderMovementCostFeet: 0,
     riderTravelDistanceFeet: 0,
@@ -237,6 +212,16 @@ defineSelectedIdentityReplayAndQntReplay({
       unitId: "fighter_tactical_shift",
       procedures: [
         {
+          projectionAfter: {
+            hp: 12,
+            riderMovementCostFeet: 10,
+            riderTravelDistanceFeet: 10,
+            movementBudgetFeet: 15,
+            movementSpentFeet: 0,
+            opportunityAttackCount: 0,
+            bonusActionAvailable: false,
+            secondWindUsesRemaining: 2,
+          },
           actionName: "doResolveTacticalShift",
           discover: () => {
             const tacticalShift = supportedBattleUnitRef(
@@ -331,10 +316,30 @@ defineSelectedIdentityReplayAndQntReplay({
           },
         },
         {
+          projectionAfter: {
+            hp: 6,
+            riderMovementCostFeet: 15,
+            riderTravelDistanceFeet: 10,
+            movementBudgetFeet: 15,
+            movementSpentFeet: 0,
+            opportunityAttackCount: 0,
+            bonusActionAvailable: false,
+            secondWindUsesRemaining: 2,
+          },
           actionName: "doResolveTacticalShiftHealFirstHazard",
           discover: () => resolveTacticalShiftThroughHazard("healFirst"),
         },
         {
+          projectionAfter: {
+            hp: 8,
+            riderMovementCostFeet: 15,
+            riderTravelDistanceFeet: 10,
+            movementBudgetFeet: 15,
+            movementSpentFeet: 0,
+            opportunityAttackCount: 0,
+            bonusActionAvailable: false,
+            secondWindUsesRemaining: 2,
+          },
           actionName: "doResolveTacticalShiftMoveFirstHazard",
           discover: () => resolveTacticalShiftThroughHazard("moveFirst"),
         },
