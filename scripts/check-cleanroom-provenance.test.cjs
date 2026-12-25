@@ -666,6 +666,44 @@ test("heading and list-form prose anchors exclude sibling leaves", () => {
   assert.doesNotMatch(listSource, /sibling-list-only-token/);
 });
 
+test("a rules excerpt starts at its entry, below a neighbour's embedded heading", () => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "srd521-excerpt-"));
+  after(() => fs.rmSync(fixtureRoot, { recursive: true, force: true }));
+  fs.writeFileSync(
+    path.join(fixtureRoot, "Synthetic.md"),
+    [
+      "# Synthetic",
+      "",
+      "## Descriptions",
+      "",
+      "#### Summoner",
+      "summoner-token",
+      "",
+      "## Summoned Creature",
+      "creature-token",
+      "",
+      "#### Next Entry",
+      "next-token",
+      "",
+      "- **Listed.** listed-token",
+      "",
+    ].join("\n"),
+  );
+  const index = auditModule.buildReferenceIndex(fixtureRoot);
+
+  assert.deepEqual(
+    auditModule.rulesExcerptForSection("Synthetic#Next Entry", index),
+    {
+      tag: "ok",
+      rulesExcerpt: "#### Next Entry\nnext-token\n\n- **Listed.** listed-token",
+    },
+  );
+  assert.deepEqual(
+    auditModule.rulesExcerptForSection("Synthetic#Listed", index),
+    { tag: "ok", rulesExcerpt: "- **Listed.** listed-token" },
+  );
+});
+
 test("accepted resolutions with empty source evidence fail closed", () => {
   const fixtureRoot = fs.mkdtempSync(
     path.join(os.tmpdir(), "srd521-empty-source-"),
