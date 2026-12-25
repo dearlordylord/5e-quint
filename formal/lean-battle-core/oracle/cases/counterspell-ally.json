@@ -1,0 +1,9 @@
+{
+  "about": "Counterspell works on any creature that casts.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "wizard", "sheet": "wizard5", "init": 16},
+    {"id": "goblin", "sheet": "goblin", "init": 5}
+  ],
+  "inputs": ["sacred-flame goblin", "counterspell", "d20 3", "end"]
+}

@@ -1,0 +1,186 @@
+{
+ "about": "Found by the fuzzer at seed 1456, 1915, 2017.",
+ "leanDeclines": [
+  69059,
+  128340,
+  128341,
+  70540,
+  72940,
+  73359,
+  76340,
+  80740,
+  84740,
+  122340,
+  122341,
+  123140,
+  123141,
+  86040,
+  87440,
+  92940,
+  93640,
+  96740,
+  26020,
+  26022,
+  26023
+ ],
+ "roster": [
+  {
+   "id": "druid",
+   "sheet": "caster-druid",
+   "with": {
+    "content": true,
+    "class": "druid",
+    "level": 15,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "int",
+     "wis"
+    ],
+    "ac": 12,
+    "uses": {
+     "potion-of-growth": 1
+    },
+    "speed": 30,
+    "maxHp": 108,
+    "features": [
+     "elemental-fury/primal-strike"
+    ],
+    "spells": [
+     "gust-of-wind",
+     "conjure-minor-elementals",
+     "lesser-restoration",
+     "insect-plague",
+     "protection-from-energy"
+    ],
+    "cantrips": [
+     "spare-the-dying",
+     "starry-wisp"
+    ],
+    "slots": [
+     4,
+     3,
+     3,
+     3,
+     2,
+     1,
+     1,
+     1
+    ],
+    "answers": [
+     "elemental-fury"
+    ],
+    "picked": [
+     "druid_elemental_fury/primal_strike"
+    ],
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "items": [
+     "potion-of-growth"
+    ]
+   },
+   "init": 25,
+   "team": "party"
+  },
+  {
+   "id": "bard",
+   "sheet": "caster-bard",
+   "with": {
+    "content": true,
+    "class": "bard",
+    "level": 11,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     16
+    ],
+    "saves": [
+     "dex",
+     "cha"
+    ],
+    "ac": 12,
+    "uses": {},
+    "speed": 30,
+    "maxHp": 80,
+    "features": [
+     "bardic-inspiration",
+     "cutting-words"
+    ],
+    "spells": [
+     "enlarge-reduce",
+     "hold-monster",
+     "hold-person",
+     "greater-invisibility",
+     "fear"
+    ],
+    "cantrips": [
+     "light",
+     "true-strike"
+    ],
+    "slots": [
+     4,
+     3,
+     3,
+     3,
+     2,
+     1
+    ],
+    "subclass": "bard_college_of_lore",
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words.damage",
+     "sneak-attack"
+    ]
+   },
+   "init": 20,
+   "team": "foes"
+  },
+  {
+   "id": "huntershark",
+   "sheet": "srd-hunter-shark",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "lesser-restoration/blinded bard",
+  "shove-prone huntershark",
+  "d20 8 for=huntershark.str",
+  "end",
+  [
+   "attack druid",
+   "d20 6",
+   "?decline cutting-words",
+   "dice 1"
+  ],
+  "end",
+  "stand-up"
+ ],
+ "known": {
+  "finding": "F97",
+  "says": "at input 7 \"stand-up\": TS [turn.movement: 5 -> 3] Lean [turn.movement: 5 -> 0]"
+ }
+}

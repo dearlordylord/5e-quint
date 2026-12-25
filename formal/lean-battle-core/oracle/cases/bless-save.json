@@ -1,0 +1,9 @@
+{
+  "about": "+1d4 on a Dexterity save.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "fighter", "sheet": "fighter1", "init": 16},
+    {"id": "priest", "sheet": "cleric3", "init": 14, "team": "foes"}
+  ],
+  "inputs": ["bless cleric fighter", "end", "end", "sacred-flame fighter", "d20 9 +3", "end"]
+}

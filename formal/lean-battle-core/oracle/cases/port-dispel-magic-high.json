@@ -1,0 +1,9 @@
+{
+ "about": "A spell of a higher level needs a check, DC 10 plus its level.",
+ "roster": [
+  {"id": "cleric", "sheet": "caster-cleric", "init": 25, "team": "party", "with": {"spells": ["bless"], "cantrips": []}},
+  {"id": "wizard", "sheet": "caster-wizard", "init": 20, "team": "foes", "with": {"spells": ["dispel-magic"], "cantrips": []}}
+ ],
+ "inputs": ["bless/5 cleric", "end", ["dispel-magic cleric", "d20 11"], "end", "end", ["dispel-magic cleric", "d20 12"], "end"],
+ "known": {"finding": "F60", "says": "at input 3 \"dispel-magic cleric & d20 11\": TS [rejected: unexpected-input] Lean [accepted]"}
+}

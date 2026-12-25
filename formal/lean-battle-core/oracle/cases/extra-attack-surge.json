@@ -1,0 +1,8 @@
+{
+  "about": "Two Attack actions are four attacks.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter5", "init": 20},
+    {"id": "skeleton", "sheet": "skeleton", "init": 10}
+  ],
+  "inputs": ["attack skeleton", "d20 2", "attack-again skeleton", "d20 2", "action-surge", "attack skeleton", "d20 2", "attack-again skeleton", "d20 2", "attack-again skeleton", "end"]
+}

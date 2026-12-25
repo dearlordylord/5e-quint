@@ -1,0 +1,35 @@
+{
+ "about": "True Strike of an Evoker misses.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "cantrips": [
+     "true-strike"
+    ],
+    "subclass": "wizard_evoker",
+    "features": [
+     "potent-cantrip"
+    ],
+    "spells": []
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 20,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "true-strike/radiant ogre",
+  "d20 1"
+ ],
+ "known": {
+  "finding": "F83",
+  "says": "at input 2 \"d20 1\": TS [turn.action: 1 -> 0; asks: command] Lean [asks: dice 1d4 extra 3..18]"
+ }
+}

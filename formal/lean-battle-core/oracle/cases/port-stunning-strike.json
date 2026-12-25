@@ -1,0 +1,70 @@
+{
+ "about": "A hit, a Focus Point and a Constitution save: Stunned, or half the Speed and Advantage for one attack. Once per turn.",
+ "roster": [
+  {
+   "id": "monk",
+   "sheet": "rogue5",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "content": true,
+    "class": "monk",
+    "weapon": "quarterstaff",
+    "maxHp": 38,
+    "ac": 13,
+    "saves": [
+     "str",
+     "dex"
+    ],
+    "abilities": [
+     16,
+     16,
+     14,
+     12,
+     10,
+     10
+    ],
+    "features": [
+     "monk-extra-attack",
+     "monk-stunning-strike"
+    ],
+    "uses": {},
+    "speed": 40,
+    "answers": [
+     "stunning-strike"
+    ],
+    "grip": "two_handed",
+    "weaponUse": "two-handed"
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "attack ogre",
+  "d20 15",
+  "stunning-strike",
+  "d20 1",
+  "dice 1",
+  "attack-again ogre",
+  "d20 15 3",
+  "dice 1",
+  "end",
+  "end",
+  "attack ogre",
+  "d20 15",
+  "stunning-strike",
+  "d20 20",
+  "dice 1",
+  "attack-again ogre",
+  "d20 15 3",
+  "dice 1",
+  "end",
+  "move",
+  "end"
+ ]
+}

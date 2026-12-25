@@ -1,0 +1,9 @@
+{
+  "about": "F20: an Opportunity Attack with the Tree Club knocks Prone, as every hit with it. In the engine it does not.",
+  "roster": [
+    {"id": "bear", "sheet": "srd-brown-bear", "init": 25, "team": "party"},
+    {"id": "giant", "sheet": "srd-hill-giant", "init": 5}
+  ],
+  "inputs": ["leave-reach giant", "opportunity-attack", "d20 15", "dice 1 1 1"],
+  "known": {"finding": "F39", "says": "at input 4 \"dice 1 1 1\": TS [] Lean [turn.movement: 40 -> 35]"}
+}

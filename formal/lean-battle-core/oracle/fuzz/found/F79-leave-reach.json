@@ -1,0 +1,82 @@
+{
+ "about": "Found by the fuzzer at seed 575, 646, 649, 664, 775, 816, 868, 921.",
+ "roster": [
+  {
+   "id": "paladin",
+   "sheet": "caster-paladin",
+   "with": {
+    "content": true,
+    "class": "paladin",
+    "level": 9,
+    "abilities": [
+     10,
+     14,
+     14,
+     16,
+     16,
+     18
+    ],
+    "saves": [
+     "wis",
+     "cha"
+    ],
+    "ac": 12,
+    "speed": 30,
+    "maxHp": 76,
+    "features": [
+     "extra-attack",
+     "aura-of-protection",
+     "sacred-weapon"
+    ],
+    "cantrips": [],
+    "slots": [
+     4,
+     3,
+     2
+    ],
+    "subclass": "paladin_oath_of_devotion",
+    "answers": [
+     "searing-smite",
+     "shining-smite"
+    ],
+    "weaponUse": "dex",
+    "without": [
+     "stunning-strike",
+     "divine-smite",
+     "deflect-attacks",
+     "uncanny-dodge",
+     "hellish-rebuke",
+     "cutting-words",
+     "cutting-words.damage",
+     "sneak-attack"
+    ],
+    "uses": {},
+    "spells": [
+     "searing-smite"
+    ]
+   },
+   "init": 20,
+   "team": "party"
+  },
+  {
+   "id": "barbarian",
+   "sheet": "barbarian1",
+   "init": 25,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "attack paladin",
+  "d20 6",
+  [
+   "leave-reach paladin",
+   "opportunity-attack",
+   "d20 10",
+   "dice 1"
+  ]
+ ],
+ "known": {
+  "finding": "F79",
+  "says": "at input 3 \"leave-reach paladin & opportunity-attack & d20 10 & dice 1\": TS [accepted; barbarian.hp: 14 -> 11; paladin.reaction: true -> false; turn.movement: 30 -> 25; asks: command] Lean [rejected: unexpected-input; asks: reaction by paladin searing-smite]"
+ }
+}

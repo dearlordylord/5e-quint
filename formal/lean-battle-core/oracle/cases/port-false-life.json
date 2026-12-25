@@ -1,0 +1,8 @@
+{
+ "about": "2d4 + 4, and 5 more for each level above 1.",
+ "roster": [
+  {"id": "wizard", "sheet": "caster-wizard", "init": 25, "team": "party", "with": {"spells": ["false-life"], "cantrips": []}},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "foes"}
+ ],
+ "inputs": [["false-life/3", "dice 2 3"], "end", "end", ["false-life", "dice 1 1"], "end"]
+}

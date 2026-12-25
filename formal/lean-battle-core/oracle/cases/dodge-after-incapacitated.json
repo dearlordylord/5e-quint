@@ -1,0 +1,11 @@
+{
+  "about": "Whether Dodge comes back when the paralysis ends before the next turn.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "priest", "sheet": "cleric3", "init": 14, "team": "foes"},
+    {"id": "fighter", "sheet": "fighter1", "init": 12},
+    {"id": "goblin", "sheet": "goblin", "init": 10}
+  ],
+  "inputs": ["dodge", "end", "hold-person cleric", "d20 5", "end", "attack priest", "d20 15", "dice 4", "d20 2", "end", "attack cleric", "d20 3", "end"],
+  "known": {"finding": "F15", "says": "at input 9 \"d20 2\": TS [+ cleric has dodge] Lean []"}
+}

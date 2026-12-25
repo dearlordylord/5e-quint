@@ -1,0 +1,34 @@
+{
+ "about": "A Dash with a Speed of 0, and then free.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 20,
+   "team": "party"
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 25,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  [
+   "grapple fighter",
+   "d20 1 for=fighter.str"
+  ],
+  "end",
+  "dash",
+  "action-surge",
+  [
+   "escape",
+   "d20 20"
+  ]
+ ],
+ "known": {
+  "finding": "F107",
+  "says": "at input 5 \"escape & d20 20\": TS [turn.movement: 0 -> 30] Lean [turn.movement: 0 -> 60]"
+ }
+}

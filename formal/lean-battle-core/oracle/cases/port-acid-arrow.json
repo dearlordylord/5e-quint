@@ -1,0 +1,8 @@
+{
+ "about": "A miss does half of the first damage and nothing later.",
+ "roster": [
+  {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["acid-arrow"], "cantrips": []}},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 5}
+ ],
+ "inputs": ["acid-arrow ogre", "d20 1", "dice 1 2 3 3", "end", "end", "acid-arrow ogre", "d20 15", "dice 1 2 3 3", "end", "dice 4 4", "end", "dice 1 1", "end"]
+}

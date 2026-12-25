@@ -1,0 +1,8 @@
+{
+  "about": "The DC is 8 + 2 + Charisma 3: 12 fails.",
+  "roster": [
+    {"id": "goblin", "sheet": "goblin", "init": 25},
+    {"id": "warlock", "sheet": "warlock1", "init": 18}
+  ],
+  "inputs": ["attack warlock", "d20 12", "dice 1", "hellish-rebuke", "d20 10", "dice 3 4", "end"]
+}

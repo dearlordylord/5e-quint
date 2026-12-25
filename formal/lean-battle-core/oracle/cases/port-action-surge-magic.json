@@ -1,0 +1,33 @@
+{
+ "about": "One more action, but not the Magic action.",
+ "roster": [
+  {
+   "id": "fighter",
+   "sheet": "fighter2",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "content": true,
+    "features": [
+     "fighter-action-surge"
+    ],
+    "uses": {}
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 15,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "action-surge",
+  "attack ogre",
+  "d20 2",
+  "attack ogre",
+  "d20 2",
+  "attack ogre",
+  "end"
+ ]
+}

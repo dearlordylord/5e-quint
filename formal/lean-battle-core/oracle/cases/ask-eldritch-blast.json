@@ -1,0 +1,39 @@
+{
+ "about": "Four beams at level 17, at two creatures.",
+ "roster": [
+  {
+   "id": "warlock",
+   "sheet": "caster-warlock",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [],
+    "cantrips": [
+     "eldritch-blast"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  },
+  {
+   "id": "giant",
+   "sheet": "srd-hill-giant",
+   "init": 8,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "eldritch-blast ogre giant ogre giant",
+  "d20 20",
+  "dice 10 10",
+  "d20 19",
+  "dice 1",
+  "d20 1",
+  "d20 1",
+  "end"
+ ]
+}

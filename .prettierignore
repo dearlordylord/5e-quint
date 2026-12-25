@@ -53,3 +53,6 @@ packages/mcp/src/play-session-continuation-descriptor.gen.ts
 packages/battle-runtime/src/fixtures/death-ward-donor-cases.json
 plans/unit-profile-coverage/plays/
 plans/unit-profile-coverage/plays-owed.json
+
+# The Lean model keeps its own style; its own scripts check it.
+formal/lean-battle-core/

@@ -1,0 +1,34 @@
+grant 0 srd-ogre
+grant 0 srd-ring-of-warmth
+grant 1 srd-resistance
+grant 1 srd-death-ward
+grant 1 srd-harm.wis
+grant 1 srd-ice-knife.wis
+grant 2 srd-ogre
+grant 3 srd-ogre
+end
+end
+end
+srd-resistance/bludgeoning 1
+end
+end
+attack 1
+d20 18
+dice 9
+dice 4
+d20 20
+end
+end
+srd-ice-knife.wis 0
+d20 2
+dice 12
+d20 2
+dice 9
+end
+end
+end
+end
+srd-harm.wis 3
+d20 2
+dice 40
+end

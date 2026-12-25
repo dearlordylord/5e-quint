@@ -1,0 +1,8 @@
+{
+  "about": "4d10 again at the end of each turn until a save, and Disadvantage on attacks.",
+  "roster": [
+    {"id": "wizard", "sheet": "caster-wizard", "init": 25, "with": {"spells": ["phantasmal-killer"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-frost-giant", "init": 5}
+  ],
+  "inputs": [["phantasmal-killer giant", "dice 1 2 3 4", "d20 1"], "end", "frost-axe wizard", "d20 3 2", ["end", "d20 2", "dice 1 1 1 1"], "end", ["end", "d20 20"], "end", "frost-axe wizard", "d20 2"]
+}

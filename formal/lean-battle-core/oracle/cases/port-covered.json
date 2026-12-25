@@ -1,0 +1,8 @@
+{
+ "about": "With Advantage the darkmantle covers its target, which is Blinded and suffocates.",
+ "roster": [
+  {"id": "darkmantle", "sheet": "srd-darkmantle", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"}
+ ],
+ "inputs": [["crush fighter", "d20 15", "dice 3"], "end", ["attack darkmantle", "d20 2"], "end", ["crush fighter", "d20 15 3", "dice 3"], "end", ["attack darkmantle", "d20 2 3"], "end", ["crush fighter", "d20 15 3", "dice 3"], "end", "end"]
+}

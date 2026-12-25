@@ -1,0 +1,46 @@
+{
+ "about": "Three darts at a creature with 3 Hit Points: one failure or three.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "foes",
+   "with": {
+    "spells": [
+     "magic-missile"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 20,
+   "team": "party",
+   "hp": 3
+  },
+  {
+   "id": "friend",
+   "sheet": "fighter5",
+   "init": 10,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "magic-missile fighter fighter fighter",
+   "dice 4 for=fighter",
+   "dice 1 for=fighter",
+   "dice 1 for=fighter"
+  ],
+  [
+   "end",
+   "d20 5"
+  ]
+ ],
+ "known": {
+  "finding": "F89",
+  "says": "at input 2 \"end & d20 5\": TS [] Lean [fighter.ac: 16 -> undefined; fighter.life: dying -> dead; fighter.maxHp: 44 -> undefined; fighter.reaction: true -> undefined]"
+ }
+}

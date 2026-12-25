@@ -1,0 +1,21 @@
+grant 0 srd-ogre
+grant 1 srd-ogre
+grant 3 srd-ankheg
+end
+attack 0
+d20 12
+dice 7 3
+end
+end
+end
+end
+attack 0
+d20 1 2
+end
+end
+end
+escape
+d20 20
+end
+attack 0
+d20 1

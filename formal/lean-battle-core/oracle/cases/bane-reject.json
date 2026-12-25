@@ -1,0 +1,8 @@
+{
+  "about": "Bane costs the action.",
+  "roster": [
+    {"id": "cleric", "sheet": "cleric3", "init": 18},
+    {"id": "goblin", "sheet": "goblin", "init": 15}
+  ],
+  "inputs": ["dodge", "bane goblin", "end"]
+}

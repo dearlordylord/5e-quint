@@ -1,0 +1,10 @@
+{
+ "about": "In its lair a dragon has one use of Legendary Resistance more: 4 for the Adult Red Dragon. `lair` on a roster entry says it to the engine. The fourth failure is not asked about in Lean.",
+ "leanDeclines": [],
+ "roster": [
+  {"id": "wizard", "sheet": "caster-wizard", "init": 25, "team": "party", "with": {"spells": ["blindness-deafness"], "cantrips": []}},
+  {"id": "dragon", "sheet": "srd-adult-red-dragon", "init": 5, "lair": true, "team": "foes"}
+ ],
+ "inputs": [["blindness-deafness/deafened dragon", "d20 1", "legendary-resistance"], "end", "end", ["blindness-deafness/deafened/3 dragon", "d20 1", "legendary-resistance"], "end", "end", ["blindness-deafness/deafened/4 dragon", "d20 1", "legendary-resistance"], "end", "end", ["blindness-deafness/deafened/5 dragon", "d20 1", "legendary-resistance"], "end", "end"],
+ "known": {"finding": "F62", "says": "at input 10 \"blindness-deafness/deafened/5 dragon & d20 1 & legendary-resistance\": TS [accepted] Lean [rejected: unexpected-input; + dragon has blindness-deafness; + dragon has deafened]"}
+}

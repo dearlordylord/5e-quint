@@ -1,0 +1,16 @@
+grant 0 srd-mage
+grant 0 srd-sorcerer-font-of-magic
+grant 3 srd-ogre
+srd-sorcerer-font-of-magic/create-3
+end
+end
+end
+end
+srd-sorcerer-font-of-magic/create-1
+srd-sorcerer-font-of-magic/slot-3
+srd-sorcerer-font-of-magic/create-2
+end
+end
+end
+end
+srd-sorcerer-font-of-magic/create-1

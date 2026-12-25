@@ -1,0 +1,62 @@
+grant 0 srd-lich
+grant 0 srd-fireball.int
+grant 0 srd-lightning-bolt.int
+grant 0 srd-lightning-bolt.int
+grant 1 srd-iron-golem
+grant 2 srd-flesh-golem
+grant 3 srd-clay-golem
+srd-fireball.int 1 2
+dice 48
+d20 1 1
+d20 1 1
+end
+end
+decline
+attack 0
+d20 1 1
+end
+decline
+end
+decline
+srd-fireball.int 1 2
+dice 48
+d20 1 1
+d20 1 1
+end
+end
+decline
+dice 5
+attack 0
+d20 15 15
+decline
+dice 10 4
+end
+decline
+end
+decline
+end
+end
+decline
+dice 6
+end
+decline
+end
+decline
+end
+end
+decline
+end
+decline
+end
+decline
+srd-lightning-bolt.int 2 1
+dice 40
+d20 1 1
+d20 20 20
+end
+end
+decline
+attack 0
+d20 1
+end
+decline

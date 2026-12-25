@@ -1,0 +1,8 @@
+{
+  "about": "One shot in an Attack action, though a second attack is owed. The next turn has another.",
+  "roster": [
+    {"id": "fighter", "sheet": "fighter5", "init": 25, "with": {"weapon": "light_crossbow", "ammunition": "bolt", "grip": "two_handed", "content": true, "features": ["extra-attack"], "uses": {}}},
+    {"id": "ogre", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["attack ogre", "d20 15", "dice 3", "attack-again ogre", "end", "end", "attack ogre", "d20 15", "dice 3", "end"]
+}

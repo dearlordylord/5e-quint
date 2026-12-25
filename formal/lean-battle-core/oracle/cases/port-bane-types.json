@@ -1,0 +1,11 @@
+{
+ "about": "A level 3 slot reaches five creatures, a level 1 slot three.",
+ "roster": [
+  {"id": "cleric", "sheet": "caster-cleric", "init": 25, "with": {"spells": ["bane"], "cantrips": []}},
+  {"id": "a", "sheet": "srd-ogre", "init": 9},
+  {"id": "b", "sheet": "srd-frost-giant", "init": 8},
+  {"id": "d", "sheet": "srd-fire-giant", "init": 7},
+  {"id": "e", "sheet": "srd-ogre", "init": 6}
+ ],
+ "inputs": ["bane a b d e", ["bane/2 a b d e", "d20 1", "d20 20", "d20 1", "d20 20"], "end", "greatclub cleric", "d20 9 -2", "dice 1 1", "d20 20", "end"]
+}

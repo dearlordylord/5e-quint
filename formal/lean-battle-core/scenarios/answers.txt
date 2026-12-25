@@ -1,0 +1,37 @@
+grant 0 srd-species-halfling-luck
+grant 0 srd-species-human-resourceful
+grant 1 srd-bard-bardic-inspiration
+grant 2 srd-fire-giant
+grant 2 srd-fighter-heroic-warrior
+grant 3 srd-monk-deflect-attacks
+attack 3
+d20 1
+srd-species-halfling-luck.attack
+d20 5
+srd-species-human-resourceful.attack
+d20 19
+dice 1
+end
+attack 2
+d20 2
+end
+attack 3
+d20 2
+srd-fighter-heroic-warrior.attack
+d20 1
+end
+srd-bard-bardic-inspiration 1
+srd-bard-bardic-inspiration 0
+end
+attack 3
+d20 15
+srd-monk-deflect-attacks
+dice 4
+dice 2
+attack 3
+end
+end
+attack 3
+d20 1
+decline
+end

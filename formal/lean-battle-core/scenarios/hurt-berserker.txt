@@ -1,0 +1,12 @@
+grant 0 srd-berserker
+grant 1 srd-ogre
+grant 2 srd-sahuagin-warrior
+end
+end
+attack 0
+d20 18
+dice 1
+end
+end
+attack 1
+d20 2

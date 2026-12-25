@@ -1,0 +1,8 @@
+{
+  "about": "Attacks of the invisible have Advantage, attacks against them Disadvantage.",
+  "roster": [
+    {"id": "bard", "sheet": "caster-bard", "init": 25, "with": {"spells": ["greater-invisibility"], "cantrips": []}},
+    {"id": "giant", "sheet": "srd-ogre", "init": 5}
+  ],
+  "inputs": ["greater-invisibility bard", "end", "greatclub bard", "d20 19 2", "end", "attack giant", "d20 2 13", "dice 2"]
+}

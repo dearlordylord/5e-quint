@@ -1,0 +1,42 @@
+{
+ "about": "1d6 Necrotic more on each hit against the cursed creature. A Warlock of level 1, because Lean has Hex in a slot of level 1 only.",
+ "roster": [
+  {
+   "id": "warlock",
+   "sheet": "caster-warlock",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "level": 1,
+    "maxHp": 10,
+    "slots": [
+     1
+    ],
+    "spells": [
+     "hex"
+    ],
+    "cantrips": [
+     "eldritch-blast"
+    ]
+   }
+  },
+  {
+   "id": "ogre",
+   "sheet": "srd-ogre",
+   "init": 9,
+   "team": "foes"
+  }
+ ],
+ "inputs": [
+  "hex/str ogre",
+  "eldritch-blast ogre",
+  "d20 20",
+  "dice 1 1 1 1",
+  "end",
+  "end",
+  "eldritch-blast ogre",
+  "d20 19",
+  "dice 5 5",
+  "end"
+ ]
+}

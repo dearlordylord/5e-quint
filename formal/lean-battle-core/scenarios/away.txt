@@ -1,0 +1,30 @@
+grant 0 srd-ogre
+grant 1 srd-banishment.wis
+grant 1 srd-maze
+grant 2 srd-ogre
+grant 3 srd-ogre
+end
+end
+end
+srd-banishment.wis 2
+d20 2
+end
+attack 2
+attack 3
+d20 2
+end
+end
+attack 0
+end
+srd-maze 3
+end
+attack 2
+d20 2
+end
+attack 0
+srd-maze.study
+d20 20
+end
+attack 3
+d20 2
+end

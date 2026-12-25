@@ -1,0 +1,9 @@
+{
+ "about": "Extra damage and Prone after a charge, for whoever is small enough.",
+ "roster": [
+  {"id": "boar", "sheet": "srd-boar", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"},
+  {"id": "ogre", "sheet": "srd-ogre", "init": 5, "team": "party"}
+ ],
+ "inputs": [["gore fighter:charged-boar", "d20 18", "dice 3 4"], "end", "stand-up", "end", "end", ["gore fighter", "d20 18", "dice 3"], "end", "end", "end", ["gore ogre:charged-boar", "d20 18", "dice 3"], "end"]
+}

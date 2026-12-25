@@ -1,0 +1,29 @@
+grant 0 srd-weapon-longbow
+grant 0 srd-feat-archery
+grant 1 srd-cleric-blessed-strikes/divine-strike
+grant 1 srd-cleric-blessed-strikes/potent-spellcasting
+grant 1 srd-sacred-flame.wis
+grant 1 srd-robe-of-the-archmagi
+grant 2 srd-ogre
+grant 3 srd-ogre
+attack 2:far
+d20 6
+dice 1
+end
+end
+attack 0
+d20 2
+end
+attack 3
+d20 15
+decline
+srd-cleric-blessed-strikes/radiant
+dice 1
+end
+end
+end
+end
+srd-sacred-flame.wis 3
+d20 14
+dice 1
+end

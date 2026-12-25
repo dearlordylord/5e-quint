@@ -1,0 +1,58 @@
+{
+ "about": "Confusion: whoever rolls 7 has one melee attack and nothing else. At the end of its turn it saves again.",
+ "roster": [
+  {
+   "id": "wizard",
+   "sheet": "caster-wizard",
+   "init": 25,
+   "team": "party",
+   "with": {
+    "spells": [
+     "confusion"
+    ],
+    "cantrips": []
+   }
+  },
+  {
+   "id": "brute",
+   "sheet": "fighter5",
+   "init": 15,
+   "team": "foes"
+  },
+  {
+   "id": "fighter",
+   "sheet": "fighter5",
+   "init": 5,
+   "team": "party"
+  }
+ ],
+ "inputs": [
+  [
+   "confusion brute",
+   "d20 1"
+  ],
+  [
+   "end",
+   "dice 7"
+  ],
+  "dodge",
+  [
+   "lash-out fighter",
+   "d20 15",
+   "dice 4"
+  ],
+  [
+   "lash-out fighter"
+  ],
+  [
+   "end",
+   "d20 1"
+  ],
+  "end",
+  "end"
+ ],
+ "known": {
+  "finding": "F34",
+  "says": "at input 4 \"lash-out fighter & d20 15 & dice 4\": TS [turn.attacks: 0 -> 1] Lean []"
+ }
+}

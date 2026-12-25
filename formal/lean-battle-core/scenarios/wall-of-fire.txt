@@ -1,0 +1,14 @@
+grant 1 srd-wall-of-fire.wis
+grant 0 srd-monk-unarmored-movement
+end
+end
+end
+srd-wall-of-fire.wis 3
+dice 20
+d20 2
+end
+move @0:into-srd-wall-of-fire.wis
+dice 5
+move @0:into-srd-wall-of-fire.wis
+end @0:in-srd-wall-of-fire.wis
+dice 5

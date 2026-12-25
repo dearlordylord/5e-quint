@@ -1,0 +1,10 @@
+{
+ "about": "Each claw holds one creature: a third one cannot be attacked, the two that are held can.",
+ "roster": [
+  {"id": "giant-crab", "sheet": "srd-giant-crab", "init": 25, "team": "foes"},
+  {"id": "fighter", "sheet": "fighter5", "init": 15, "team": "party"},
+  {"id": "rogue", "sheet": "rogue5", "init": 10, "team": "party"},
+  {"id": "ranger", "sheet": "ranger1", "init": 5, "team": "party"}
+ ],
+ "inputs": [["claw fighter", "d20 18", "dice 3"], "end", "end", "end", "end", ["claw rogue", "d20 18", "decline", "dice 3"], "end", "end", "end", "end", "claw ranger", ["claw fighter", "d20 2"], "end"]
+}

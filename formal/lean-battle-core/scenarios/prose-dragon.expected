@@ -1,0 +1,30 @@
+ok awaiting=command round=1 actor=0 creatures=105/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=legendary-action:3 round=1 actor=0 creatures=105/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=command round=1 actor=3 creatures=105/0/alive,81/0/alive,10/0/alive,216/0/alive
+rejected no-attack-left
+ok awaiting=command round=1 actor=3 creatures=105/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=attack-roll:3>0 round=1 actor=3 creatures=105/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=damage-roll:0:2d8+1d8 round=1 actor=3 creatures=105/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=command round=1 actor=3 creatures=85/0/alive,81/0/alive,10/0/alive,216/0/alive
+rejected feature-unavailable
+ok awaiting=save-roll:0 round=1 actor=3 creatures=85/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=save-roll:1 round=1 actor=3 creatures=85/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=command round=1 actor=3 creatures=85/0/alive,81/0/alive,10/0/alive,216/0/alive
+rejected no-attack-left
+ok awaiting=attack-roll:3>0 round=1 actor=3 creatures=85/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=command round=1 actor=3 creatures=85/0/alive,81/0/alive,10/0/alive,216/0/alive
+rejected no-attack-left
+ok awaiting=command round=1 actor=2 creatures=85/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=legendary-action:3 round=1 actor=2 creatures=85/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=damage-roll:0:4d6 round=1 actor=2 creatures=85/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=save-roll:0 round=1 actor=2 creatures=85/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=command round=1 actor=1 creatures=71/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=legendary-action:3 round=1 actor=1 creatures=71/0/alive,81/0/alive,10/0/alive,216/0/alive
+rejected already-used
+ok awaiting=attack-roll:3>0 round=1 actor=1 creatures=71/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=command round=2 actor=0 creatures=71/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=save-roll:0 round=2 actor=0 creatures=71/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=legendary-action:3 round=2 actor=0 creatures=71/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=reaction:srd-mage.counterspell:1 round=2 actor=0 creatures=71/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=save-roll:1 round=2 actor=0 creatures=71/0/alive,81/0/alive,10/0/alive,216/0/alive
+ok awaiting=command round=2 actor=3 creatures=71/0/alive,81/0/alive,10/0/alive,216/0/alive

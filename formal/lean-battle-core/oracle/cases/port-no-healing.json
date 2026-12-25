@@ -1,0 +1,8 @@
+{
+ "about": "Until the poison ends the target cannot regain Hit Points.",
+ "roster": [
+  {"id": "bone-devil", "sheet": "srd-bone-devil", "init": 25, "team": "foes"},
+  {"id": "cleric", "sheet": "caster-cleric", "init": 15, "team": "party", "with": {"spells": ["cure-wounds"], "cantrips": []}}
+ ],
+ "inputs": [["infernal-sting cleric", "d20 15", "dice 5 5 1 1 1 1"], "end", ["cure-wounds cleric", "dice 5 5"], "end", "end", ["cure-wounds cleric", "dice 5 5"], "end"]
+}

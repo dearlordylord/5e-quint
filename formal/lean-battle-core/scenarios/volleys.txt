@@ -1,0 +1,43 @@
+grant 1 srd-scorching-ray.wis
+grant 1 srd-magic-missile
+grant 1 srd-eldritch-blast.wis
+grant 1 srd-ice-knife.wis
+grant 1 srd-ice-knife.wis
+grant 0 srd-ogre
+grant 2 srd-ogre
+grant 3 srd-ogre
+end
+end
+end
+srd-scorching-ray.wis 3 3 2 2
+srd-scorching-ray.wis 3 3 2
+d20 15
+dice 5
+d20 2
+d20 18
+dice 7
+end
+end
+end
+end
+srd-magic-missile 3 3 2
+dice 1
+dice 2
+dice 3
+end
+end
+end
+end
+srd-eldritch-blast.wis 3 3
+srd-eldritch-blast.wis 3
+d20 2
+end
+end
+end
+end
+srd-ice-knife.wis 2 @3:in-srd-ice-knife.wis
+d20 2
+dice 9
+d20 3
+d20 18
+end
