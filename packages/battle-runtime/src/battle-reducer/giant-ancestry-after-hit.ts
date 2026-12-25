@@ -155,8 +155,8 @@ export function stateWithGiantAncestryDamageUsesSpent(
 
 /**
  * Frost's Chill's Speed reduction, once the hit that took its damage has dealt
- * damage: "reduce its Speed by 10 feet until the start of your next turn". Two
- * reductions from it don't add up.
+ * damage: "reduce its Speed by 10 feet until the start of your next turn". Each
+ * reduction applies.
  */
 export function stateAfterFrostsChill(input: {
   readonly state: BattleState;
@@ -187,7 +187,7 @@ export function stateAfterFrostsChill(input: {
         kind: "delta",
         deltaFeet: movementDeltaFeet(-benefit.afterHit.speedReductionFeet),
       },
-      overlap: { kind: "reductionCap", feature: "frostsChill" },
+      overlap: { kind: "eachApplies", feature: "frostsChill" },
       expiresAt: { kind: "startOfTurn", combatantId: input.attackerId },
     },
   });

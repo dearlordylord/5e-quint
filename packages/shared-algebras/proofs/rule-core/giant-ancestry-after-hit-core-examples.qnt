@@ -36,10 +36,10 @@ module giantAncestryAfterHitCoreExamples {
     }
   }
 
-  run test_chill_lowers_the_speed_once_and_only_with_damage = {
+  run test_each_chill_lowers_the_speed_and_only_with_damage = {
     all {
       assert(speedReductionAfter(FrostsChill, ogreHit, 0) == 10),
-      assert(speedReductionAfter(FrostsChill, ogreHit, 10) == 10),
+      assert(speedReductionAfter(FrostsChill, ogreHit, 10) == 20),
       assert(speedReductionAfter(FrostsChill, noDamage, 0) == 0),
     }
   }

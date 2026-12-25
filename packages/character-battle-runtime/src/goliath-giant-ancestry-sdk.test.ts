@@ -364,8 +364,8 @@ describe("Giant Ancestry after a hit (SRD 5.2.1 character-origins.md:262-268)", 
     expect(giantAncestryUses(settled)).toMatchObject({ count: 3, expended: 1 });
   });
 
-  // "reduce its Speed by 10 feet": two Goliaths' Chills lower it once.
-  test("two Frost's Chills lower the target's Speed by 10 feet", () => {
+  // "reduce its Speed by 10 feet", without the cap that Slow names: each applies.
+  test("two Frost's Chills lower the target's Speed by 20 feet", () => {
     let { session } = afterHitBattle(["frosts_chill", "frosts_chill"]);
     const speedOf = (state: BattleRuntimeSession["state"]) =>
       snapshotBattle(state).combatants.find(
@@ -376,7 +376,7 @@ describe("Giant Ancestry after a hit (SRD 5.2.1 character-origins.md:262-268)", 
       session = hits(session, actorId, (label) =>
         label.startsWith("Frost's Chill"),
       ).session;
-    expect(speedOf(session.state)).toBe(start - 10);
+    expect(speedOf(session.state)).toBe(start - 20);
   });
 
   // "When you hit a Large or smaller creature".

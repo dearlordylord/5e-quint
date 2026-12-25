@@ -10,7 +10,7 @@ module giantAncestryAfterHitCore {
   // feet lower until the start of your next turn) and Hill's Tumble (the Prone
   // condition on a Large or smaller creature). Each comes when the Goliath hits
   // with an attack roll and deals damage. ASSUMPTIONS.md A199: the use is spent
-  // when the benefit is taken, and two Chills lower the Speed once.
+  // when the benefit is taken, and each Chill lowers the Speed.
 
   pure val CHILL_SPEED_REDUCTION_FEET = 10
 
@@ -56,11 +56,12 @@ module giantAncestryAfterHitCore {
     | HillsTumble => 0
   }
 
-  /** Chill lowers the Speed only if the hit dealt damage; Chills don't add up. */
+  /** Chill lowers the Speed only if the hit dealt damage; each Chill applies. */
   pure def speedReductionAfter(benefit: Benefit, hit: Hit, reductionBefore: int): int =
     match benefit {
       | FrostsChill =>
-        if (hit.damageDealt > 0) CHILL_SPEED_REDUCTION_FEET else reductionBefore
+        if (hit.damageDealt > 0) reductionBefore + CHILL_SPEED_REDUCTION_FEET
+        else reductionBefore
       | FiresBurn => reductionBefore
       | HillsTumble => reductionBefore
     }
