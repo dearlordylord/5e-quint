@@ -3,7 +3,6 @@
 
 // "<obligation> <witness>"
 const LEGACY_ENGINE_LESS_WITNESSES = [
-  "BATTLE.COMPOSITION.REDUCER_ROUTE_CONNECTOR packages/battle-runtime/src/exact-damage-details-route.mbt.test.ts",
   "BATTLE.SPELL.LINKED_EFFECT_DAMAGE_SHARING packages/battle-runtime/src/warding-bond-damage-sharing.mbt.test.ts",
 ];
 
