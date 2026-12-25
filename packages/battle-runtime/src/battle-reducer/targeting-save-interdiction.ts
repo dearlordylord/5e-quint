@@ -3,7 +3,6 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
-import { combatantIdsOnBattlefield } from "./away-from-battlefield.ts";
 import type {
   BattleExecutableSpellInvocation,
   BattleAttackTargetRequest,
@@ -265,6 +264,8 @@ type NonAttackTargetingSaveInterdictionCheck =
 
 type TargetingSaveInterdictionInput = {
   readonly attack?: BattleAttackTargetRequest;
+  /** The creatures the attack or spell could target, the warded one among them. */
+  readonly targetChoices: readonly CombatantId[];
   readonly state: BattleState;
   readonly triggeringProcedureRef: BattleProcedureExecutionRef;
   readonly triggeringCombatantId: CombatantId;
@@ -318,6 +319,7 @@ export function targetingSaveInterdictionCheck(
         }),
     replacementTargetKind: input.replacementTargetKind,
     ...(input.attack === undefined ? {} : { attack: input.attack }),
+    targetChoices: input.targetChoices,
     effect,
   });
   const matchingFills = input.fills.filter(
@@ -379,24 +381,12 @@ function targetingSaveInterdictionOutcomeCheck(
   if (outcome.kind === "loseAttackOrSpell") {
     return { tag: "lost" };
   }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (outcome.targetId === input.wardedCombatantId) {
+  if (!replacementTargetChoices(input).includes(outcome.targetId)) {
     return {
       tag: "invalid",
-      message:
-        "Interdiction replacement target must differ from the warded target.",
+      message: `${outcome.targetId} isn't one of the creatures that the attack or spell can target instead.`,
     };
   }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!input.state.combatants.has(outcome.targetId)) {
-    return {
-      tag: "invalid",
-      message:
-        "Interdiction replacement target must be a combatant in this battle.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (outcome.replacementTargetKind !== input.replacementTargetKind) {
     return {
@@ -456,6 +446,7 @@ function attackRollTargetingSaveInterdictionOutcomeCheck(
 
 type TargetingSaveInterdictionOutcomeHoleInput = {
   readonly attack?: BattleAttackTargetRequest;
+  readonly targetChoices: readonly CombatantId[];
   readonly state: BattleState;
   readonly triggeringProcedureRef: BattleProcedureExecutionRef;
   readonly triggeringCombatantId: CombatantId;
@@ -516,9 +507,7 @@ function targetingSaveInterdictionOutcomeHole(
     triggeringTargetEventId: input.triggeringTargetEventId,
     ability: input.effect.save.ability,
     dc: input.effect.save.dc,
-    choices: combatantIdsOnBattlefield(input.state).filter(
-      (id) => id !== input.wardedCombatantId,
-    ),
+    choices: replacementTargetChoices(input),
     ...interdictionSaveRollFields(
       input.state,
       roller,
@@ -557,6 +546,14 @@ function targetingSaveInterdictionOutcomeHole(
           : {}),
       }
     : { ...base, replacementTargetKind: "nonAttack" };
+}
+
+/** A new target is one the attack or spell could take, other than the warded creature. */
+function replacementTargetChoices(input: {
+  readonly targetChoices: readonly CombatantId[];
+  readonly wardedCombatantId: CombatantId;
+}): readonly CombatantId[] {
+  return input.targetChoices.filter((id) => id !== input.wardedCombatantId);
 }
 
 /**

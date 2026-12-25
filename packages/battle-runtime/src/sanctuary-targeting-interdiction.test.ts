@@ -778,6 +778,61 @@ describe("Sanctuary targeting interdiction", () => {
     );
   });
 
+  // spells.md:4709: the attacker must "either choose a new target or lose the
+  // attack". A new target is one the attack could take, never the attacker.
+  test("failed save offers the attack's other targets and refuses the attacker", () => {
+    const warded = advanceToAttacker(
+      castSanctuary(battleWithSanctuary(), wardedId),
+    );
+    const attack = attackAct(warded.state);
+    const attackTargets = requireHole(attack.initialHoles, "targetChoice");
+    const targetFill = attackTargetFill(
+      attackTargets,
+      wardedId,
+      attack.subject,
+    );
+    const needsSanctuary = resolveBattleSubject({
+      state: warded.state,
+      subject: attack.subject,
+      fills: [targetFill],
+    });
+    if (needsSanctuary.tag !== "needsHoles") {
+      throw new Error("Expected Sanctuary interdiction hole.");
+    }
+    const sanctuaryHole = requireHole(
+      battleResolutionHolesForTest(needsSanctuary),
+      "targetingSaveInterdictionOutcome",
+    );
+    expect(sanctuaryHole.choices).toEqual(
+      attackTargets.choices.filter((id) => id !== wardedId),
+    );
+    expect(sanctuaryHole.choices).not.toContain(attackerId);
+    expect(sanctuaryHole.choices).toContain(replacementId);
+
+    const turnsOnItself = resolveBattleSubject({
+      state: warded.state,
+      subject: attack.subject,
+      fills: [
+        targetFill,
+        sanctuaryOutcomeFill(sanctuaryHole, {
+          succeeded: false,
+          withoutRoll: true,
+          failedOutcome: {
+            kind: "newTarget",
+            targetId: attackerId,
+            spatialFacts: [attackTargetFact(attackerId, attack.subject)],
+            replacementTargetKind: "attackRoll",
+          },
+        }),
+      ],
+    });
+    expect(turnsOnItself).toMatchObject({
+      tag: "invalid",
+      reason: "invalidFill",
+      message: `${attackerId} isn't one of the creatures that the attack or spell can target instead.`,
+    });
+  });
+
   test("failed save can lose a direct damaging spell against the warded creature", () => {
     const warded = castSanctuary(battleWithSanctuary(), wardedId);
     const act = discoverBattleActs(warded).find(
@@ -923,6 +978,12 @@ describe("Sanctuary targeting interdiction", () => {
     if (sanctuaryHole.replacementTargetKind !== "nonAttack") {
       throw new Error("Expected a non-attack Sanctuary replacement.");
     }
+    // The spell's own target question says who else it can target.
+    expect(sanctuaryHole.choices).toEqual(
+      requireHole(act.initialHoles, "targetChoice").choices.filter(
+        (id) => id !== wardedId,
+      ),
+    );
     const sanctuaryFill = sanctuaryOutcomeFill(sanctuaryHole, {
       succeeded: false,
       withoutRoll: true,
@@ -1858,6 +1919,12 @@ describe("Sanctuary targeting interdiction", () => {
     expect(leapSanctuaryHole.spellLeapTargetSpatialFactRequest).toEqual(
       leapTargetHole.spellLeapTargetSpatialFactRequest,
     );
+    // The orb can't leap back to the creature it already hit, so Sanctuary
+    // doesn't offer it as a new target.
+    expect(leapSanctuaryHole.choices).toEqual(
+      leapTargetHole.choices.filter((id) => id !== wardedId),
+    );
+    expect(leapSanctuaryHole.choices).not.toContain(replacementId);
 
     const lost = resolveBattleSubject({
       state: warded.state,

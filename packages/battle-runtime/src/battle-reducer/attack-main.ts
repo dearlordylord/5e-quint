@@ -2127,9 +2127,11 @@ function resolveSelectedAttackBeforeDamage<
   }
   /* v8 ignore stop -- @preserve */
 
+  const originalTargetHole = attackTargetHole(input.state, attackerId, attack);
   const interdictionCheck = targetingSaveInterdictionCheck({
     state: input.state,
-    attack: attackTargetHole(input.state, attackerId, attack).attack,
+    attack: originalTargetHole.attack,
+    targetChoices: originalTargetHole.choices,
     triggeringProcedureRef: input.subject.procedureRef,
     triggeringCombatantId: attackerId,
     wardedCombatantId: target.combatantId,
@@ -2142,12 +2144,9 @@ function resolveSelectedAttackBeforeDamage<
       interdictionCheck.hole,
     ]);
   }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (interdictionCheck.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(input.state, "invalidFill", interdictionCheck.message);
   }
-  /* v8 ignore stop -- @preserve */
   if (interdictionCheck.tag === "lost") {
     return spendAttackProcedure(input.state, attackerId, attack, {
       kind: "attackPreventedBeforeRoll",

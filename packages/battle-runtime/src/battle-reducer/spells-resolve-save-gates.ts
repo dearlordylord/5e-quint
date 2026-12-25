@@ -1450,6 +1450,11 @@ export function resolveSaveGateDamageSpellAct(input: {
       triggeringCombatantId: input.actorId,
       wardedCombatantId: target.combatantId,
       triggeringTargetEventId: ATTACK_TARGET_HOLE_ID,
+      targetChoices: spellTargetHole(
+        input.input.state,
+        input.actorId,
+        input.invocation,
+      ).choices,
       replacementTargetKind: "nonAttack",
       fills: input.input.fills,
     });

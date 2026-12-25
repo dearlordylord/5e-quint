@@ -184,6 +184,7 @@ export function resolvePreparedSlotSpellAct(input: {
       triggeringCombatantId: input.actorId,
       wardedCombatantId: allocation.targetId,
       triggeringTargetEventId: allocationHole.holeId,
+      targetChoices: allocationHole.choices,
       replacementTargetKind: "nonAttack",
       fills: input.input.fills,
     });

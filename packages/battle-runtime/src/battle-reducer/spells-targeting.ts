@@ -235,16 +235,20 @@ export function spellTargetHole(
   };
 }
 
+/** What Sanctuary's question takes from the spell's target question: its facts and its creatures. */
 export function spellTargetInterdictionRequests(
   hole: Pick<
     BattleTargetChoiceHole,
-    "spellTargetSpatialFactRequest" | "spellLeapTargetSpatialFactRequest"
+    | "spellTargetSpatialFactRequest"
+    | "spellLeapTargetSpatialFactRequest"
+    | "choices"
   >,
 ): Pick<
   BattleTargetChoiceHole,
   "spellTargetSpatialFactRequest" | "spellLeapTargetSpatialFactRequest"
-> {
+> & { readonly targetChoices: readonly CombatantId[] } {
   return {
+    targetChoices: hole.choices,
     ...(hole.spellTargetSpatialFactRequest === undefined
       ? {}
       : { spellTargetSpatialFactRequest: hole.spellTargetSpatialFactRequest }),
