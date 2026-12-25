@@ -14,6 +14,18 @@ export const FORCED_MOVEMENT_INSTRUCTION =
 export const PROJECTILE_DEFLECTION_INSTRUCTION =
   "When the target is behind a wall listed in hole.attack.projectileDeflectingEffectRefs and the projectile is ordinary (an arrow, not a boulder), set projectileDeflectedBy to that wall on the target's attackTargetDistance or attackObjectTarget fact: the attack misses.";
 
+/** SRD 5.2.1 "Sneak Attack" and "Pack Tactics". */
+export const ALLY_BESIDE_TARGET_INSTRUCTION =
+  "When hole.attack.factRequests names attackerAllyWithin5FeetOfTarget, the attacker's Sneak Attack or Pack Tactics can turn on an ally beside the target: for each ally of the attacker within 5 feet of the chosen target, include one attackerAllyWithin5FeetOfTarget fact {attackerId: hole.attack.actorId, targetId, allyId}. The attacker and the target don't count, and the engine checks Incapacitated. Without the fact no ally is there.";
+
+/** SRD 5.2.1 "Unseen Attackers and Targets", through the shared sight decision. */
+export const ATTACKER_SIGHT_INSTRUCTION =
+  "When hole.attack.factRequests names attackTargetDistance with the field targetSightFacts and light, obscurement or the sight line could keep the attacker from seeing the chosen target, add targetSightFacts {hasSightLine, illumination, obscuredBy} to the attackTargetDistance fact: the engine counts the attacker's senses, and an attacker that can't see its target has Disadvantage. Without them the line is open and in good light.";
+
+/** SRD 5.2.1 "Unseen Attackers and Targets". */
+export const TARGET_SIGHT_INSTRUCTION =
+  "When hole.attack.factRequests names attackTargetCannotSeeAttacker and the chosen target can't see the attacker by any of its senses, for example in Darkness without Darkvision or through heavy fog, include one attackTargetCannotSeeAttacker fact {attackerId: hole.attack.actorId, targetId}: the attack has Advantage. A rangedAttackEnemyProximity entry for that target then says enemyCanSeeAttacker false. Without the fact the target sees the attacker, unless its conditions or the attacker's say otherwise.";
+
 /** SRD 5.2.1 "Prone" and "Opportunity Attacks" (ASSUMPTIONS A160). */
 export const STOPPED_WALK_INSTRUCTION =
   "When a Reaction's hit knocks a walking mover Prone or makes its Speed 0, it stops where it was hit, and the walk spends no movement.";

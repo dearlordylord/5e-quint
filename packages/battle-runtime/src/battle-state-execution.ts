@@ -2402,7 +2402,11 @@ export type BattleTargetSpatialFact =
        * Without it, no cover applies.
        */
       readonly cover?: RuledCoverType;
-      /** The attacker's cover from the target, when the table assessed it. */
+      /**
+       * The attacker's cover from the target. Without it, no cover applies,
+       * unless an `attackTargetCannotSeeAttacker` fact says that the target
+       * can't see the attacker.
+       */
       readonly attackerCover?: CoverType;
       /**
        * What the attacker's sight of the target turns on beyond `distanceFeet`
@@ -6455,6 +6459,28 @@ export type BattleSpellObjectTargetSpatialFactRequest = {
       readonly requiresEnemyProximityQualification: true;
     }
 );
+/**
+ * A fact that an attack's target question asks for, by the kind of the spatial
+ * fact that answers it. A fill without that fact says no.
+ */
+export type BattleAttackTargetFactRequest =
+  /**
+   * The attacker has Pack Tactics or an unspent Sneak Attack: the fill names
+   * each ally that is within 5 feet of the target.
+   */
+  | RequestedSpatialFact<"attackerAllyWithin5FeetOfTarget">
+  /**
+   * The line, light or obscurement can keep the attacker from seeing the
+   * target: the fill adds them to the target's distance.
+   */
+  | (RequestedSpatialFact<"attackTargetDistance"> & {
+      readonly field: "targetSightFacts";
+    })
+  /** The target could see the attacker: the fill says so if it can't. */
+  | RequestedSpatialFact<"attackTargetCannotSeeAttacker">;
+type RequestedSpatialFact<Kind extends BattleTargetSpatialFact["kind"]> = {
+  readonly kind: Kind;
+};
 export type BattleAttackTargetRequest = {
   readonly actorId: CombatantId;
   readonly selection: BattleAttackExecutionSelection;
@@ -6476,6 +6502,8 @@ export type BattleAttackTargetRequest = {
    * where the target ends in an attackForcedMovement fact.
    */
   readonly forcedMovementRider?: StatBlockAttackForcedMovementRider;
+  /** What else about the target can change this attack and only the table knows. */
+  readonly factRequests?: ReadonlyNonEmptyArray<BattleAttackTargetFactRequest>;
   /**
    * The attack is a chosen Reaction whose target can have moved since: a true
    * fact that rules the attack out (its distance, or Total Cover) ends the

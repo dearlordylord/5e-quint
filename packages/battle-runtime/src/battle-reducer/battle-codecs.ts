@@ -3548,6 +3548,22 @@ const BattleAttackTargetRequestFields = {
   forcedMovementRider: Schema.optionalKey(
     StatBlockAttackForcedMovementRiderSchema,
   ),
+  factRequests: Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("attackerAllyWithin5FeetOfTarget"),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("attackTargetDistance"),
+          field: Schema.Literal("targetSightFacts"),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("attackTargetCannotSeeAttacker"),
+        }),
+      ]),
+    ),
+  ),
   endsReactionIfImpossible: Schema.optionalKey(Schema.Literal(true)),
 } as const;
 

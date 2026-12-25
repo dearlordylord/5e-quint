@@ -32,6 +32,8 @@ import {
 
 import { attackTargetDistanceBranchMessage } from "./attack-target-distance-message.ts";
 import {
+  ALLY_BESIDE_TARGET_INSTRUCTION,
+  ATTACKER_SIGHT_INSTRUCTION,
   CHOSEN_TARGET_FACT_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
@@ -44,6 +46,7 @@ import {
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
+  TARGET_SIGHT_INSTRUCTION,
 } from "./battle-table-fact-instructions.ts";
 import { CancelBattleActionArgsSchema } from "./battle-action-selection-id.ts";
 
@@ -104,6 +107,9 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
       "An Opportunity Attack doesn't ask for that move: send the fact in choice.fills, as a targetSpatialFacts fill with holeId battle:attack:target.",
       FORCED_MOVEMENT_INSTRUCTION,
       PROJECTILE_DEFLECTION_INSTRUCTION,
+      ALLY_BESIDE_TARGET_INSTRUCTION,
+      ATTACKER_SIGHT_INSTRUCTION,
+      TARGET_SIGHT_INSTRUCTION,
       DAMAGE_TAKEN_REACTION_INSTRUCTION,
       IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
       IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
