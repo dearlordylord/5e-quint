@@ -116,7 +116,9 @@ export function expectClassLevelSheetsAgree(
     sheetInputs = {},
   } = expected;
   let advanced = createClassLevelPathBuild(scenario, unitLibrary, 8);
-  for (const level of ([9, 10] as const).filter((l) => l <= comparedThrough)) {
+  for (const level of ([9, 10, 11] as const).filter(
+    (l) => l <= comparedThrough,
+  )) {
     advanced = requireSuccess(
       advanceClassLevelPathBuild(scenario, unitLibrary, advanced, level),
     );

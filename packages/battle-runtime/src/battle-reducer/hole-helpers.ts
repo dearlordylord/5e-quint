@@ -139,7 +139,7 @@ import {
 } from "./movement-speed.ts";
 import { attackTargetConstraint } from "./statblock-attacks.ts";
 import {
-  attackDamageRidersApplyOnlyToFirstTarget,
+  attackDamageRidersAllApplyToObjects,
   attackRollMissToHitReplacementHolePayloadForAttacker,
   eligibleAttackDamageDieFloorProcedureRefs,
   ATTACK_ACTION_GRANT,
@@ -616,7 +616,7 @@ export function ordinaryObjectAttackOptionIsSupported(
           option,
           option.procedureRef,
         ).length === 0 &&
-        attackDamageRidersApplyOnlyToFirstTarget(actor.origin) &&
+        attackDamageRidersAllApplyToObjects(actor.origin) &&
         attackRollMissToHitReplacementHolePayloadForAttacker(actor)
           .missToHitReplacements === undefined
       );

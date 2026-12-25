@@ -1,3 +1,4 @@
+// UNIT-IDENTITY-EVIDENCE: deterministic-admission-projection GH1229-PALADIN-RADIANT-STRIKES paladin_radiant_strikes
 import {
   battleActUnitPresentation,
   battleTablePositionId,
@@ -10,7 +11,16 @@ import {
   type CombatantId,
 } from "@dnd/battle-runtime";
 import { resolveBattleRuntimeSubject } from "@dnd/battle-runtime/consumer-protocol";
-import { characterSheetResources } from "@dnd/character-sheet-runtime";
+import {
+  CHARACTER_SHEET_SHORT_REST_TICKS,
+  characterSheetResources,
+  completeLongRest,
+  completeShortRest,
+  finishLongRest,
+  finishShortRest,
+  startLongRest,
+  startShortRest,
+} from "@dnd/character-sheet-runtime";
 import { hasCondition } from "@dnd/shared-algebras/conditions-algebra";
 import { statBlockId, unitId } from "@dnd/shared/game-facts";
 import { expect, test } from "vitest";
@@ -20,11 +30,17 @@ import { settleCharacterSheetFromBattle } from "./index.ts";
 import { requireResultSuccess } from "./result.test-support.ts";
 import {
   areaSavingThrowOutcomeFill,
+  attackDamageUsesDecided,
+  attackRollFill,
+  attackSubject,
+  attackTargetFill,
   battleSessionFromSheets,
   characterSheet,
   levelFiveWizardBuild,
   monsterBattleInput,
+  ordinaryAttackDamageFills,
   requireHoleFromList,
+  runtimeResolutionHole,
   savingThrowOutcomeFill,
   spellSlotActForProcedure,
   srdStatBlock,
@@ -38,7 +54,7 @@ const wizardId = combatantId("combatant:created-paladin-wizard");
 const nearAllyId = combatantId("combatant:created-paladin-near-ally");
 const farAllyId = combatantId("combatant:created-paladin-far-ally");
 
-function createdPaladin(level: 9 | 10, initiative: number) {
+function createdPaladin(level: 9 | 10 | 11, initiative: number) {
   return characterSheet({
     characterIdText: "character:created-paladin",
     combatantId: paladinId,
@@ -268,4 +284,130 @@ test("a created Paladin 10's Aura of Courage keeps an ally within 10 feet from b
 
   expect(frightened(cast.session, nearAllyId)).toBe(false);
   expect(frightened(cast.session, farAllyId)).toBe(true);
+});
+
+function ogreHp(session: BattleRuntimeSession): number {
+  const ogre = session.state.combatants.get(ogreId);
+  if (ogre === undefined) throw new Error("Expected the Ogre.");
+  return ogre.hp;
+}
+
+/**
+ * One Dagger hit on the Ogre: the extra damage the hit adds, and the
+ * battle after the weapon's d4 and each extra die roll a 1.
+ */
+function daggerHit(session: BattleRuntimeSession) {
+  const subject = attackSubject(session, paladinId, "Dagger");
+  const resolve = (fills: readonly BattleFill[]) =>
+    resolveBattleRuntimeSubject({ session, subject, fills });
+  const target = attackTargetFill(
+    runtimeResolutionHole(resolve([]), "targetChoice"),
+    paladinId,
+    ogreId,
+    "Dagger",
+  );
+  const roll = attackRollFill(
+    runtimeResolutionHole(resolve([target]), "attackRoll"),
+    {
+      total: 25,
+      naturalD20: 15,
+    },
+  );
+  // The Soldier's Savage Attacker is offered too; decline it.
+  const { damage, fills } = attackDamageUsesDecided({
+    state: session.state,
+    subject,
+    prefixFills: [target, roll],
+  });
+  const riders =
+    "attackDamageRiders" in damage ? (damage.attackDamageRiders ?? []) : [];
+  const dealt = resolve(
+    ordinaryAttackDamageFills({
+      state: session.state,
+      subject,
+      prefixFills: fills,
+      damage,
+      damageDice: [[1], ...riders.map(() => [1])],
+    }),
+  );
+  if (dealt.tag !== "resolved") throw new Error(`Dagger: ${dealt.tag}`);
+  const after = dealt.session;
+  return {
+    riders: riders.map(({ optional, damage: extra }) => ({
+      optional,
+      ...extra,
+    })),
+    damageDealt: ogreHp(session) - ogreHp(after),
+    session: after,
+  };
+}
+
+test("a created Paladin 11 adds 1d8 Radiant to both Dagger hits of its Attack action, and a Paladin 10 adds none", () => {
+  const radiant = [
+    { optional: false, dice: 1, dieSize: 8, damageType: "radiant" },
+  ];
+  const ten = daggerHit(abjureFoesBattle(createdPaladin(10, 20)));
+  expect(ten.riders).toEqual([]);
+
+  const eleven = daggerHit(abjureFoesBattle(createdPaladin(11, 20)));
+  expect(eleven.riders).toEqual(radiant);
+  expect(eleven.damageDealt).toBe(ten.damageDealt + 1);
+  // Extra Attack: the Attack action's second hit deals it again.
+  const second = daggerHit(eleven.session);
+  expect(second.riders).toEqual(radiant);
+  expect(second.damageDealt).toBe(eleven.damageDealt);
+});
+
+test("a created Paladin 11 has three Channel Divinity uses: a Short Rest regains one, a Long Rest all", () => {
+  const paladin = createdPaladin(11, 20);
+  expect(channelDivinity(paladin.sheet)).toMatchObject({
+    count: 3,
+    expended: 0,
+  });
+  let spent = paladin;
+  for (const expended of [1, 2, 3]) {
+    spent = settle(spent, useAbjureFoes(abjureFoesBattle(spent)).session);
+    expect(channelDivinity(spent.sheet)).toMatchObject({
+      count: 3,
+      expended,
+    });
+  }
+  expect(abjureFoesAct(abjureFoesBattle(spent))).toBeUndefined();
+
+  const shortRest = requireResultSuccess(
+    startShortRest({ sheet: spent.sheet }),
+  );
+  const afterShortRest = requireResultSuccess(
+    completeShortRest({
+      completion: requireResultSuccess(
+        finishShortRest({
+          rest: shortRest,
+          restedTicks: CHARACTER_SHEET_SHORT_REST_TICKS,
+        }),
+      ),
+      unitLibrary,
+    }),
+  );
+  expect(channelDivinity(afterShortRest)).toMatchObject({
+    count: 3,
+    expended: 2,
+  });
+  const longRest = requireResultSuccess(
+    startLongRest({ sheet: spent.sheet, timing: { tag: "noPriorLongRest" } }),
+  );
+  const afterLongRest = requireResultSuccess(
+    completeLongRest({
+      completion: requireResultSuccess(
+        finishLongRest({
+          rest: longRest,
+          restedTicks: longRest.requiredRestTicks,
+        }),
+      ),
+      unitLibrary,
+    }),
+  );
+  expect(channelDivinity(afterLongRest)).toMatchObject({
+    count: 3,
+    expended: 0,
+  });
 });
