@@ -20,6 +20,7 @@ import {
   deathSavingThrowFill,
   wizardSpellcasting,
 } from "./battle-runtime.test-support.ts";
+import type { BattleTargetSpatialFact } from "./battle-state-execution.ts";
 import {
   combatantId,
   discoverBattleActs,
@@ -44,7 +45,6 @@ import {
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
-  linkedDefenseResistanceDamageShareSpellTargetFill as wardingBondTargetFill,
   maybeSpellAct,
   spellTargetFill,
 } from "./unit-profile-admission-spell-fill.test-support.ts";
@@ -68,6 +68,12 @@ const WARDING_BOND_SLOTS = [
   { spellLevel: 3, count: 3 },
 ] as const;
 const HIT_POINT_MAXIMUM = 40;
+/** The spell's range for keeping the bond. */
+const CONNECTION_RANGE_FEET = 60;
+/** How far the table says a creature is from the caster who bonds with it. */
+const CAST_DISTANCE_FEET = movementFeet(CONNECTION_RANGE_FEET);
+const SEPARATION_NOT_SHOWN_REFUSAL =
+  "Linked defense separation requires a table fact that the connected creatures are beyond 60 feet.";
 
 type Opening = {
   readonly sourceHitPoints: number;
@@ -149,10 +155,37 @@ function afterWardingBondCast(
   targetId: CombatantId,
 ): BattleRuntimeSession {
   const { session, act } = turnOffering(battle, casterId, wardingBondId);
-  return settled(session, act.subject, (hole) => {
-    if (hole.kind !== "targetChoice") throw unexpectedQuestion(hole);
-    return wardingBondTargetFill(hole, wardingBondId, casterId, targetId);
+  return settled(session, act.subject, (hole) => castFill(hole, targetId));
+}
+
+/** States about the target only the facts that the question asks for. */
+function castFill(hole: BattleHole, targetId: CombatantId): BattleFill {
+  if (hole.kind !== "targetChoice") throw unexpectedQuestion(hole);
+  const {
+    spellTargetSpatialFactRequest: asked,
+    linkedEffectFactRequests: bondRequests = [],
+  } = hole;
+  const spellFacts: BattleTargetSpatialFact[] = [];
+  if (asked !== undefined) {
+    const { casterId, sourceProcedureRef } = asked;
+    const about = { casterId, targetId, sourceProcedureRef };
+    spellFacts.push({ kind: "spellTarget", ...about });
+    if (asked.requiresKnownWillingTarget)
+      spellFacts.push({ kind: "spellTargetKnownWilling", ...about });
+  }
+  const bondFacts = bondRequests.map((request): BattleTargetSpatialFact => {
+    const { casterId, sourceProcedureRef } = request;
+    const about = { casterId, targetId, sourceProcedureRef };
+    return request.kind === "linkedEffectCreaturesDistance"
+      ? { kind: request.kind, ...about, distanceFeet: CAST_DISTANCE_FEET }
+      : { kind: request.kind, ...about };
   });
+  return {
+    kind: hole.kind,
+    holeId: hole.holeId,
+    value: targetId,
+    spatialFacts: [...spellFacts, ...bondFacts],
+  };
 }
 
 function afterPoisonSprayOnWard(
@@ -202,6 +235,16 @@ function afterDistanceMeasured(
   if (answered.tag === "settled") return answered.session;
   if (answered.tag !== "invalid")
     throw new Error(`Expected an answer or a refusal, got ${answered.tag}.`);
+  // Within range the battle refuses the answer and the bond holds.
+  const { reason, message } = answered.resolution;
+  if (
+    distanceFeet > CONNECTION_RANGE_FEET ||
+    reason !== "invalidFill" ||
+    message !== SEPARATION_NOT_SHOWN_REFUSAL
+  )
+    throw new Error(
+      `Unexpected refusal of ${distanceFeet} feet (${reason}): ${message}`,
+    );
   return answered.resolution.session;
 }
 

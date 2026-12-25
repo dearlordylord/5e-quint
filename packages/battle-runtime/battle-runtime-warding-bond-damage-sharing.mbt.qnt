@@ -6,7 +6,7 @@
 // only a rival caster casts it, on the ward, the source or a bystander.
 //
 // Intentionally out of scope: a caster whose bond is active casting the spell
-// on a third creature.
+// on a third creature. Issue #1465 tracks that runtime bug.
 
 module battleRuntimeWardingBondDamageSharingMbt {
   import battleRuntimeWardingBondDamageSharing.* from "./battle-runtime-warding-bond-damage-sharing"
