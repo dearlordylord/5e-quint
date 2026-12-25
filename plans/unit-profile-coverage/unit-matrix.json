@@ -34979,14 +34979,12 @@
           {
             "place": "sheet",
             "profileId": "character-sheet.class-feature-use-count-resource"
-          },
-          {
-            "place": "battle",
-            "profileId": "unit-feature.bonus-action-ongoing-rage"
           }
         ],
-        "status": "owed",
-        "testPaths": []
+        "status": "played-in-part",
+        "testPaths": [
+          "packages/mcp/src/primal-knowledge-battle-checks.test.ts"
+        ]
       },
       "unitId": "barbarian_rage"
     },
@@ -37711,14 +37709,11 @@
       "sourceRecordPath": "packages/surface/content/cleric_divine_spark.json",
       "tablePlays": {
         "isSubset": true,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "unit-feature.magic-action-restore-or-save-damage"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/cleric-divine-spark-play.test.ts"
+        ]
       },
       "unitId": "cleric_divine_spark"
     },
@@ -51817,14 +51812,12 @@
           {
             "place": "sheet",
             "profileId": "character-sheet.class-feature-use-count-resource"
-          },
-          {
-            "place": "battle",
-            "profileId": "unit-feature.ongoing-feature-sense-grant"
           }
         ],
-        "status": "owed",
-        "testPaths": []
+        "status": "played-in-part",
+        "testPaths": [
+          "packages/mcp/src/created-dwarf-and-goliath-play.test.ts"
+        ]
       },
       "unitId": "species_dwarf_stonecunning"
     },
@@ -66833,14 +66826,11 @@
       "sourceRecordPath": "packages/surface/content/resistance.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-reduction"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/cleric-divine-spark-play.test.ts"
+        ]
       },
       "unitId": "resistance"
     },
@@ -70055,14 +70045,14 @@
       "sourceRecordPath": "packages/surface/content/shield.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.reaction-shield"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/limited-use-outside-battle.test.ts",
+          "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
+          "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
+          "packages/mcp/src/prone-after-battle-play.test.ts"
+        ]
       },
       "unitId": "shield"
     },
@@ -72730,6 +72720,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/cleric-divine-spark-play.test.ts",
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts"
         ]
       },
@@ -73214,14 +73205,11 @@
       "sourceRecordPath": "packages/surface/content/hold_monster.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-condition-save"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/mcp-warlock-ten-play.test.ts"
+        ]
       },
       "unitId": "hold_monster"
     },

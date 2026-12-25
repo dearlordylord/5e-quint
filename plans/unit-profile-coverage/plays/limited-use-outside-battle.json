@@ -1,0 +1,14 @@
+{
+  "testPath": "packages/mcp/src/limited-use-outside-battle.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

@@ -34,6 +34,7 @@ import {
   hitPointsOf,
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const CLERIC = "cleric";
 const WARLOCK = "warlock";
@@ -705,3 +706,5 @@ describe.each(SURFACES)("Divine Spark on the %s surface", (surface) => {
     });
   }, 120_000);
 });
+
+playsGoOnRecord(import.meta.filename);

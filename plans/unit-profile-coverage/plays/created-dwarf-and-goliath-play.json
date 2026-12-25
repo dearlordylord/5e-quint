@@ -1,0 +1,14 @@
+{
+  "testPath": "packages/mcp/src/created-dwarf-and-goliath-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "species_dwarf_stonecunning",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

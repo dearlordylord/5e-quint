@@ -117,7 +117,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 79,
+          "blockingCount": 77,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -126,7 +126,7 @@
             },
             "playedUnits": {
               "denominator": 80,
-              "numerator": 1
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -427,14 +427,12 @@
             "ranger_weapon_mastery",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_expertise",
             "rogue_sneak_attack",
             "rogue_weapon_mastery",
             "sacred_flame",
             "sanctuary",
             "searing_smite",
-            "shield",
             "shield_of_faith",
             "shillelagh",
             "shocking_grasp",
@@ -583,7 +581,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 95,
+          "blockingCount": 93,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -592,7 +590,7 @@
             },
             "playedUnits": {
               "denominator": 96,
-              "numerator": 1
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -906,7 +904,6 @@
             "ranger_weapon_mastery",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_cunning_action",
             "rogue_expertise",
             "rogue_sneak_attack",
@@ -914,7 +911,6 @@
             "sacred_flame",
             "sanctuary",
             "searing_smite",
-            "shield",
             "shield_of_faith",
             "shillelagh",
             "shocking_grasp",
@@ -1080,7 +1076,7 @@
             ],
             "scopeId": "level-1-3"
           },
-          "blockingCount": 147,
+          "blockingCount": 145,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1089,7 +1085,7 @@
             },
             "playedUnits": {
               "denominator": 148,
-              "numerator": 1
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1265,7 +1261,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_cunning_action",
             "rogue_expertise",
             "rogue_second_story_work",
@@ -1278,7 +1273,6 @@
             "searing_smite",
             "see_invisibility",
             "shatter",
-            "shield",
             "shield_of_faith",
             "shillelagh",
             "shining_smite",
@@ -1481,7 +1475,7 @@
             ],
             "scopeId": "level-1-4"
           },
-          "blockingCount": 160,
+          "blockingCount": 158,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1490,7 +1484,7 @@
             },
             "playedUnits": {
               "denominator": 161,
-              "numerator": 1
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1675,7 +1669,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
             "rogue_expertise",
@@ -1689,7 +1682,6 @@
             "searing_smite",
             "see_invisibility",
             "shatter",
-            "shield",
             "shield_of_faith",
             "shillelagh",
             "shining_smite",
@@ -1896,7 +1888,7 @@
             ],
             "scopeId": "level-1-5"
           },
-          "blockingCount": 186,
+          "blockingCount": 184,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1905,7 +1897,7 @@
             },
             "playedUnits": {
               "denominator": 187,
-              "numerator": 1
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2110,7 +2102,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
             "rogue_cunning_strike",
@@ -2126,7 +2117,6 @@
             "searing_smite",
             "see_invisibility",
             "shatter",
-            "shield",
             "shield_of_faith",
             "shillelagh",
             "shining_smite",
@@ -2347,7 +2337,7 @@
             ],
             "scopeId": "level-1-6"
           },
-          "blockingCount": 195,
+          "blockingCount": 193,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2356,7 +2346,7 @@
             },
             "playedUnits": {
               "denominator": 196,
-              "numerator": 1
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2569,7 +2559,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
             "rogue_cunning_strike",
@@ -2585,7 +2574,6 @@
             "searing_smite",
             "see_invisibility",
             "shatter",
-            "shield",
             "shield_of_faith",
             "shillelagh",
             "shining_smite",
@@ -2813,7 +2801,7 @@
             ],
             "scopeId": "level-1-7"
           },
-          "blockingCount": 205,
+          "blockingCount": 203,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2822,7 +2810,7 @@
             },
             "playedUnits": {
               "denominator": 206,
-              "numerator": 1
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3043,7 +3031,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
             "rogue_cunning_strike",
@@ -3060,7 +3047,6 @@
             "searing_smite",
             "see_invisibility",
             "shatter",
-            "shield",
             "shield_of_faith",
             "shillelagh",
             "shining_smite",
@@ -3293,7 +3279,7 @@
             ],
             "scopeId": "level-1-8"
           },
-          "blockingCount": 206,
+          "blockingCount": 204,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3302,7 +3288,7 @@
             },
             "playedUnits": {
               "denominator": 207,
-              "numerator": 1
+              "numerator": 3
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3524,7 +3510,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
             "rogue_cunning_strike",
@@ -3541,7 +3526,6 @@
             "searing_smite",
             "see_invisibility",
             "shatter",
-            "shield",
             "shield_of_faith",
             "shillelagh",
             "shining_smite",
@@ -3762,7 +3746,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 216,
+          "blockingCount": 213,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3771,7 +3755,7 @@
             },
             "playedUnits": {
               "denominator": 217,
-              "numerator": 1
+              "numerator": 4
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3939,7 +3923,6 @@
             "heroism",
             "hex",
             "hideous_laughter",
-            "hold_monster",
             "hold_person",
             "hunters_mark",
             "hypnotic_pattern",
@@ -4002,7 +3985,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
             "rogue_cunning_strike",
@@ -4020,7 +4002,6 @@
             "searing_smite",
             "see_invisibility",
             "shatter",
-            "shield",
             "shield_of_faith",
             "shillelagh",
             "shining_smite",
@@ -4241,7 +4222,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 226,
+          "blockingCount": 223,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -4250,7 +4231,7 @@
             },
             "playedUnits": {
               "denominator": 228,
-              "numerator": 2
+              "numerator": 5
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -4422,7 +4403,6 @@
             "heroism",
             "hex",
             "hideous_laughter",
-            "hold_monster",
             "hold_person",
             "hunters_mark",
             "hypnotic_pattern",
@@ -4489,7 +4469,6 @@
             "ray_of_enfeeblement",
             "ray_of_frost",
             "ray_of_sickness",
-            "resistance",
             "rogue_ability_score_improvement_l10",
             "rogue_ability_score_improvement_l4",
             "rogue_cunning_action",
@@ -4508,7 +4487,6 @@
             "searing_smite",
             "see_invisibility",
             "shatter",
-            "shield",
             "shield_of_faith",
             "shillelagh",
             "shining_smite",
