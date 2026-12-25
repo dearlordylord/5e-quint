@@ -14,6 +14,7 @@ import {
 } from "./battle-mechanical-frontier.ts";
 import { BattleHoleSchema } from "./battle-reducer/battle-codecs.ts";
 import {
+  altitudeRangeRequestForTest,
   combatantId,
   attackTargetFill,
   battleEffectExecutionRefForTest,
@@ -401,7 +402,12 @@ const projectionHoles = [
     targetId: "projection-target",
     maxDistanceFeet: 20,
     directions: ["up"],
-    requiresTargetWithinRangeFact: true,
+    targetRangeFactRequest: altitudeRangeRequestForTest({
+      effectRef: projectionEffectRef,
+      sourceCombatantId: "projection-actor",
+      sourceProcedureRef: projectionProcedureRef,
+      targetId: "projection-target",
+    }),
   }),
   projectionHole("controlledVerticalSuspensionInitialRise", {
     actorId: "projection-actor",
@@ -437,6 +443,8 @@ const projectionHoles = [
     actorId: "projection-actor",
     movementBudgetFeet: 30,
     speedKinds: [],
+    opportunityAttackReactors: [],
+    factRequests: [],
   }),
   projectionHole("objectContactTargets", {
     objectContact: {
@@ -467,6 +475,12 @@ const projectionHoles = [
     casterId: "projection-caster",
     procedureRef: projectionProcedureRef,
     rangeFeet: 60,
+    targetSpatialFactRequest: {
+      kind: "ongoingSpellTargetWithinRange",
+      casterId: "projection-caster",
+      sourceProcedureRef: projectionProcedureRef,
+      rangeFeet: 60,
+    },
     choices: [],
   }),
   projectionRolledDiceWithSpellDamageRerolls,
@@ -625,6 +639,16 @@ const projectionHoles = [
       castLevel: 1,
       components: [],
     },
+    spellCastReactionRequests: [
+      {
+        kind: "spellCasterWithinReactionRange",
+        reactorId: "projection-reactor",
+        casterId: "projection-caster",
+        sourceProcedureRef: projectionProcedureRef,
+        rangeFeet: 60,
+        requiresVisibleCaster: true,
+      },
+    ],
     requiresTableSpatialFact: true,
   }),
   projectionHole("teleportDestination", {

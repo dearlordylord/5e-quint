@@ -1,7 +1,7 @@
+import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
   BARD,
-  CLERIC,
   battleAmong,
   HUNTED,
 } from "./attack-roll-after-reaction-battle.test-support.ts";
@@ -50,21 +50,23 @@ const burstCatches =
       affectedTargetIds: [targetId],
     })(hole);
 
+const FactRequestSchema = Schema.Struct({
+  targetSpatialFactRequest: Schema.Record(Schema.String, Schema.Unknown),
+});
+
 /** The spectral force strikes this creature, which the table puts in its reach. */
 const forceStrikes =
-  (casterId: string, targetId: string): Answer =>
+  (targetId: string): Answer =>
   (hole) =>
     hole.kind === "targetChoice"
       ? {
           value: targetId,
           spatialFacts: [
             {
-              kind: "spatialMeleeSpellAttackProxyTargetWithinReach",
-              casterId,
+              ...Schema.decodeUnknownSync(FactRequestSchema)(hole)
+                .targetSpatialFactRequest,
               targetId,
-              sourceProcedureRef: hole.procedureRef,
               forcePositionId: "beside-the-hunter",
-              reachFeet: 5,
             },
           ],
         }
@@ -308,7 +310,7 @@ describe.each(SURFACES)(
       await Table.play(surface, battle, async (table) => {
         const hit = await table.act(castsSpell("Spiritual Weapon"), [
           placesForce("beside-the-hunter"),
-          forceStrikes(CLERIC, HUNTED),
+          forceStrikes(HUNTED),
           BARELY,
         ]);
         const struck = await table.passes(hit, [rollsSpellDamage(2)]);

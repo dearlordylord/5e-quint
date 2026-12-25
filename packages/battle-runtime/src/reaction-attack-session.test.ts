@@ -10,6 +10,7 @@ import { Result } from "effect";
 import { describe, expect, test } from "vitest";
 
 import {
+  targetFill,
   admittedWeaponMasteryUnitRef,
   attackDamageDispositionFill,
   attackExecutionSelectionForSubjectForTest,
@@ -234,6 +235,8 @@ function table(start: BattleRuntimeSession) {
     hole: BattleHole,
     facts: readonly TargetFact[],
   ): BattleFill => {
+    if (hole.kind === "targetChoice" && hole.pushRequest !== undefined)
+      return targetFill(hole, fighterId, facts);
     if (hole.kind === "targetChoice")
       return attackTargetFill(hole, goblinId, fighterId, undefined, facts);
     if (hole.kind === "attackRoll")
@@ -280,6 +283,7 @@ function table(start: BattleRuntimeSession) {
   const hit = (
     started: BattleRuntimeTransactionResult,
     facts: readonly TargetFact[] = [],
+    until: (hole: BattleHole) => boolean = () => false,
   ) => {
     let result = started;
     for (;;) {
@@ -293,6 +297,7 @@ function table(start: BattleRuntimeSession) {
         return result;
       const [hole] = frontier.holes;
       if (hole === undefined) throw new Error("Expected a hole.");
+      if (until(hole)) return result;
       result = answer(result, attackAnswer(hole, facts));
     }
   };
@@ -709,18 +714,11 @@ describe("a push by an Opportunity Attack is reported once", () => {
             selection,
             movementFeet(5),
           ),
-          {
-            kind: "weaponMasteryPushDisposition",
-            attackerId: goblinId,
-            targetId: fighterId,
-            ...selection,
-            disposition,
-          },
         ],
       };
       return { selection, choiceFills: [choices] };
     },
-    facts: [],
+    facts: byToughBoss.facts,
   };
 
   describe.each([
@@ -959,7 +957,7 @@ describe("a wrong fact about a push or a straight move is refused with the targe
     attack: (state) => monsterAttack(state, attackName),
   });
 
-  const hooves = (
+  const moves = (
     disposition: Extract<
       TargetFact,
       { readonly kind: "attackForcedMovement" }
@@ -978,18 +976,6 @@ describe("a wrong fact about a push or a straight move is refused with the targe
         characterAttackSubjectForTest(state, goblinId, "Warhammer"),
       ),
   };
-  const mastery =
-    (feet: number, ids = names) =>
-    (attack: AttackSelection): TargetFact => {
-      if (attack.attackAbility === undefined)
-        throw new Error("Expected a weapon attack.");
-      return {
-        kind: "weaponMasteryPushDisposition",
-        ...ids,
-        ...attack,
-        disposition: pushedTo(feet),
-      };
-    };
   const PUSHED = [{ targetId: fighterId, disposition: pushedTo(10) }];
 
   const answersTarget =
@@ -1075,7 +1061,7 @@ describe("a wrong fact about a push or a straight move is refused with the targe
         ),
       }),
     );
-    return { session, host, selection, states: starts(host, selection) };
+    return { session, host, states: starts(host, selection) };
   };
 
   describe.each(routes)("$route", (route) => {
@@ -1083,38 +1069,20 @@ describe("a wrong fact about a push or a straight move is refused with the targe
       {
         what: "a Satyr's push",
         attacker: by("satyr", "Hooves"),
-        right: () => hooves(pushedTo(10)),
+        right: () => moves(pushedTo(10)),
         wrong: [
-          [() => hooves(pushedTo(15)), "moves its target at most 10 feet"],
+          [() => moves(pushedTo(15)), "moves its target at most 10 feet"],
           [
-            () => hooves({ ...pushedTo(10), kind: "pulled" }),
+            () => moves({ ...pushedTo(10), kind: "pulled" }),
             "target can only be pushed",
           ],
           [
-            () => hooves(pushedTo(10), otherTarget),
+            () => moves(pushedTo(10), otherTarget),
             "must name the attack's attacker and target",
           ],
           [
-            () => hooves(pushedTo(10), otherAttacker),
+            () => moves(pushedTo(10), otherAttacker),
             "must name the attack's attacker and target",
-          ],
-        ],
-        shovePushes: PUSHED,
-        prone: false,
-      },
-      {
-        what: "the Push mastery property",
-        attacker: byPushMaster,
-        right: mastery(10),
-        wrong: [
-          [mastery(15), "distance must be from 0 to 10 feet"],
-          [
-            mastery(10, otherTarget),
-            "must name the attack, its attacker and its target",
-          ],
-          [
-            mastery(10, otherAttacker),
-            "must name the attack, its attacker and its target",
           ],
         ],
         shovePushes: PUSHED,
@@ -1141,16 +1109,13 @@ describe("a wrong fact about a push or a straight move is refused with the targe
       "$what: only the right fact is taken, at once or after wrong ones",
       ({ attacker, right, wrong, shovePushes, prone }) => {
         const outcome = (corrects: boolean) => {
-          const { session, host, selection, states } = startedBy(
-            attacker,
-            route,
-          );
+          const { session, host, states } = startedBy(attacker, route);
           if (corrects) {
             for (const [fact, message] of wrong) {
-              expect(() => states([fact(selection)])).toThrow(message);
+              expect(() => states([fact()])).toThrow(message);
             }
           }
-          const done = host.hit(states([right(selection)]));
+          const done = host.hit(states([right()]));
           return {
             shovePushes: settledOutcome(done).shovePushes,
             prone: combatantHasCondition(host.state(), "prone"),
@@ -1164,5 +1129,45 @@ describe("a wrong fact about a push or a straight move is refused with the targe
         expect(outcome(true)).toEqual(atOnce);
       },
     );
+
+    test("the Push mastery property asks where its target ends, and takes only the right fact", () => {
+      const outcome = (corrects: boolean) => {
+        const { host, states } = startedBy(byPushMaster, route);
+        const asked = host.hit(
+          states([]),
+          [],
+          (hole) => hole.kind === "targetChoice",
+        );
+        const says = (...facts: readonly TargetFact[]) =>
+          host.answer(
+            asked,
+            targetFill(
+              transactionHoleForTest(asked, "targetChoice"),
+              fighterId,
+              facts,
+            ),
+          );
+        if (corrects) {
+          expect(() => says(moves(pushedTo(15)))).toThrow("at most 10 feet");
+          expect(() =>
+            says(moves({ ...pushedTo(10), kind: "pulled" })),
+          ).toThrow("it can't pull it");
+          for (const facts of [
+            [],
+            [moves(pushedTo(10), otherTarget)],
+            [moves(pushedTo(10), otherAttacker)],
+            [moves(pushedTo(10)), moves(pushedTo(5))],
+          ])
+            expect(() => says(...facts)).toThrow(
+              "takes one attackForcedMovement fact",
+            );
+        }
+        const done = host.hit(says(moves(pushedTo(10))));
+        return settledOutcome(done).shovePushes;
+      };
+
+      expect(outcome(false)).toEqual(PUSHED);
+      expect(outcome(true)).toEqual(PUSHED);
+    });
   });
 });

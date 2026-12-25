@@ -6,73 +6,20 @@ import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 
 type Json = Readonly<Record<string, unknown>>;
 
+type Gap = {
+  readonly fact: string;
+  /** The question's label. */
+  readonly question: string;
+  readonly why: string;
+};
+
 /**
  * Facts that the engine needs and its question doesn't name. A play may say one
  * of them there and nowhere else. An entry goes when its question names the
  * fact: the play that uses it then fails. If the question names it by a new
  * field instead of its kind, add that field to RequestsSchema and `namedBy`.
  */
-const KNOWN_GAPS: readonly {
-  readonly fact: string;
-  /** The question's label. */
-  readonly question: string;
-  readonly why: string;
-}[] = [
-  {
-    fact: "cleaveSecondTargetWithin5FeetOfFirstTarget",
-    question: "Cleave second target",
-    why: "The target is refused without it (#1319, #1351).",
-  },
-  {
-    fact: "attackTargetDistance",
-    question: "Cleave second target",
-    why: "The target is refused without it: the question has no attack request (#1351).",
-  },
-  {
-    fact: "hordeBreakerSecondTargetEligible",
-    question: "Horde Breaker second target",
-    why: "The target is refused without it (#1351).",
-  },
-  {
-    fact: "meleeRedirectTargetWithin5Feet",
-    question: "Attack damage reduction redirect target",
-    why: "The target of Deflect Attacks is refused without it (#1319).",
-  },
-  {
-    fact: "ongoingSpellTargetWithinRange",
-    question: "Ongoing spell target",
-    why: "The target of Dispel Magic is refused without it (#1319).",
-  },
-  {
-    fact: "spatialMeleeSpellAttackProxyTargetWithinReach",
-    question: "Spell target",
-    why: "The target of Spiritual Weapon is refused without it (#1319).",
-  },
-  {
-    fact: "spellDistantObjectLightTarget",
-    question: "Spell object target",
-    why: "The object of Light is refused without it (#1319).",
-  },
-  {
-    fact: "spellTargetKnownWilling",
-    question: "Spell target",
-    why: "The target of Haste or Resistance is refused without it (#1357).",
-  },
-  {
-    fact: "spellCasterWithinReactionRange",
-    question: "Spell-cast Reaction facts",
-    why: "Counterspell isn't offered without it, and the question names only the spell that is cast.",
-  },
-  {
-    fact: "weaponMasteryPushDisposition",
-    question: "Attack target",
-    why: "The hit is refused without it once the attacker uses Push, and no question asks where the target ends.",
-  },
-  {
-    fact: "opportunityAttack.cover",
-    question: "Movement",
-    why: "The mover's cover raises its Armor Class, and only the tool's text asks for it.",
-  },
+const KNOWN_GAPS: readonly Gap[] = [
   {
     fact: "casterSightFacts",
     question: "Spell area",
@@ -94,6 +41,7 @@ const RequestsSchema = Schema.Struct({
           Schema.Struct({ field: Schema.optionalKey(Schema.String) }),
         ),
       ),
+      projectileDeflectingEffectRefs: Present,
       forcedMovementRider: Present,
       straightMovementRiderMinimumFeet: Present,
       acceptsObjectTarget: Present,
@@ -104,12 +52,21 @@ const RequestsSchema = Schema.Struct({
     Schema.Struct({
       requiresEnemyProximityQualification: Present,
       requiresKnownWillingTarget: Present,
+      asksWhetherTargetIsWilling: Present,
       requiresSpiritDecision: Present,
+      requiresExactDistance: Present,
+      endsReactionIfImpossible: Present,
     }),
   ),
   requiresKnownWillingTargets: Present,
+  spellAttackFactRequests: Schema.optionalKey(
+    Schema.Array(Schema.Struct({ field: Schema.optionalKey(Schema.String) })),
+  ),
   spellObjectTargetSpatialFactRequest: Schema.optionalKey(
-    Schema.Struct({ requiresEnemyProximityQualification: Present }),
+    Schema.Struct({
+      requiresEnemyProximityQualification: Present,
+      requiresObjectIgnition: Present,
+    }),
   ),
   spellLeapTargetSpatialFactRequest: Present,
   pushRequest: Present,
@@ -119,7 +76,16 @@ const RequestsSchema = Schema.Struct({
   targetSightRequest: Present,
   compelledRoute: Schema.optionalKey(Schema.Struct({ fact: Schema.String })),
   frightenedSourceIds: Present,
-  opportunityAttackReactors: Present,
+  /** A Monk's walk with the creature it carries. */
+  carriedCreature: Present,
+  opportunityAttackReactors: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        reactorId: Schema.String,
+        factRequests: Schema.Array(Schema.Struct({ field: Schema.String })),
+      }),
+    ),
+  ),
 });
 
 type Requests = typeof RequestsSchema.Type;
@@ -131,9 +97,11 @@ const factsOfAttack = ({ attack }: Requests): readonly (string | false)[] =>
         "attackTargetDistance",
         attack.targetConstraint.kind === "rangedRange" &&
           "rangedAttackEnemyProximity",
-        attack.factRequests?.some(
-          ({ field }) => field === "targetSightFacts",
-        ) === true && "attackTargetDistance.targetSightFacts",
+        ...(attack.factRequests ?? []).map(
+          ({ field }) => field !== undefined && `attackTargetDistance.${field}`,
+        ),
+        attack.projectileDeflectingEffectRefs !== undefined &&
+          "attackTargetDistance.projectileDeflectedBy",
         attack.forcedMovementRider !== undefined && "attackForcedMovement",
         attack.straightMovementRiderMinimumFeet !== undefined &&
           "attackerMovedStraightTowardTarget",
@@ -149,11 +117,21 @@ const factsOfSpell = ({
   target !== undefined && "spellTarget",
   object !== undefined && "spellObjectTarget",
   object !== undefined && "spellObjectTargetSight",
+  object?.requiresObjectIgnition === true && "spellObjectIgnition",
   (target ?? object)?.requiresEnemyProximityQualification === true &&
     "rangedAttackEnemyProximity",
   (target?.requiresKnownWillingTarget ?? asked.requiresKnownWillingTargets) ===
     true && "spellTargetKnownWilling",
+  target?.asksWhetherTargetIsWilling === true && "spellTargetKnownWilling",
   target?.requiresSpiritDecision === true && "spellTargetSpiritDecision",
+  ...(asked.spellAttackFactRequests ?? []).map(
+    ({ field }) => field !== undefined && `spellTarget.${field}`,
+  ),
+  target?.requiresExactDistance === true && "spellTarget.distanceFeet",
+  // Where the target stands now can end the release of a readied spell.
+  ...(target?.endsReactionIfImpossible === true
+    ? ["spellTarget.distanceFeet", "spellTarget.cover"]
+    : []),
   asked.spellLeapTargetSpatialFactRequest !== undefined &&
     "spellLeapTargetWithinRange",
   asked.pushRequest !== undefined && "attackForcedMovement",
@@ -188,12 +166,19 @@ function namedBy(hole: Json): ReadonlySet<string> {
       ...(hole.kind === "movement"
         ? [
             ...EVERY_WALK,
-            ...(requests.opportunityAttackReactors === undefined
-              ? []
-              : REACH_LEFT),
+            ...(requests.opportunityAttackReactors ?? []).flatMap(
+              ({ factRequests }) => [
+                ...REACH_LEFT,
+                ...factRequests.map(
+                  ({ field }) => `opportunityAttack.${field}`,
+                ),
+              ],
+            ),
             requests.compelledRoute?.fact ?? false,
             requests.frightenedSourceIds !== undefined &&
               "frightenedSourceApproaches",
+            requests.carriedCreature !== undefined &&
+              "carriedCreaturePlacement",
           ]
         : []),
     ].filter((fact) => typeof fact === "string"),
@@ -222,27 +207,45 @@ const WalkSchema = Schema.Struct({
   ),
 });
 
+/** What a fact about a target can add, and its question asks for on its own. */
+const FIELDS_OF_A_TARGET: Readonly<Record<string, readonly string[]>> = {
+  attackTargetDistance: ["targetSightFacts", "projectileDeflectedBy"],
+  spellTarget: ["targetSightFacts", "distanceFeet", "cover", "attackerCover"],
+};
+
 /** The facts of an answer, each by its kind, and by a field that is asked for on its own. */
 function saidIn(hole: Json, fill: Json): readonly string[] {
   const { spatialFacts = [], relationshipFacts = [] } =
     Schema.decodeUnknownSync(FillSchema)(fill);
   const facts = [...spatialFacts, ...relationshipFacts].flatMap((fact) => [
     String(fact.kind),
-    ...("targetSightFacts" in fact
-      ? [`${String(fact.kind)}.targetSightFacts`]
-      : []),
+    ...(FIELDS_OF_A_TARGET[String(fact.kind)] ?? [])
+      .filter((field) => field in fact)
+      .map((field) => `${String(fact.kind)}.${field}`),
     ...("sightFacts" in fact ? ["sightFacts"] : []),
   ]);
   if (Schema.is(PointSchema)(fill)) return [...facts, "casterSightFacts"];
   if (hole.kind !== "movement" || !Schema.is(WalkSchema)(fill)) return facts;
-  const { value } = fill;
-  return [
-    ...facts,
-    ...Object.keys(value),
-    ...value.provokedOpportunityAttacks.flatMap((threat) =>
-      Object.keys(threat).map((field) => `opportunityAttack.${field}`),
-    ),
-  ];
+  return [...facts, ...Object.keys(fill.value)];
+}
+
+/** Each reach that the walk leaves is an answer to its own creature's entry. */
+function reachesSaidIn(
+  hole: Json,
+  fill: Json,
+): readonly { readonly hole: Json; readonly said: readonly string[] }[] {
+  if (hole.kind !== "movement" || !Schema.is(WalkSchema)(fill)) return [];
+  const { opportunityAttackReactors = [] } =
+    Schema.decodeUnknownSync(RequestsSchema)(hole);
+  return fill.value.provokedOpportunityAttacks.map((threat) => ({
+    hole: {
+      ...hole,
+      opportunityAttackReactors: opportunityAttackReactors.filter(
+        ({ reactorId }) => reactorId === threat.reactorId,
+      ),
+    },
+    said: Object.keys(threat).map((field) => `opportunityAttack.${field}`),
+  }));
 }
 
 /**
@@ -253,17 +256,30 @@ export function expectOnlyNamedFacts(
   hole: Json,
   fill: Json,
   volunteered: string | undefined,
+  gaps: readonly Gap[] = KNOWN_GAPS,
+): void {
+  const answers = [
+    { hole, said: saidIn(hole, fill) },
+    ...reachesSaidIn(hole, fill),
+  ];
+  if (
+    volunteered !== undefined &&
+    !answers.some(({ said }) => said.includes(volunteered))
+  )
+    throw new Error(`The answer doesn't volunteer ${volunteered}.`);
+  for (const answer of answers) expectNamed(answer, volunteered, gaps);
+}
+
+function expectNamed(
+  { hole, said }: { readonly hole: Json; readonly said: readonly string[] },
+  volunteered: string | undefined,
+  gaps: readonly Gap[],
 ): void {
   const named = namedBy(hole);
-  const said = new Set(saidIn(hole, fill));
-  if (volunteered !== undefined && !said.has(volunteered))
-    throw new Error(`The answer doesn't volunteer ${volunteered}.`);
   for (const fact of said) {
     const isException =
       fact === volunteered ||
-      KNOWN_GAPS.some(
-        (gap) => gap.fact === fact && gap.question === hole.label,
-      );
+      gaps.some((gap) => gap.fact === fact && gap.question === hole.label);
     if (named.has(fact) === isException)
       throw new Error(
         isException

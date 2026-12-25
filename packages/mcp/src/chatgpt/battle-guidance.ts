@@ -23,7 +23,10 @@ import type { McpPlaySessionRoot } from "../composition-root.ts";
 import { battleMechanicsEnvelopeForSession } from "../battle-tool-payloads.ts";
 import { readyBattleInterruptCalls } from "./battle-interrupt-call-guidance.ts";
 import { chatGptBattleSubjectExposure } from "./battle-operation-routing.ts";
-import { reportedTableFactOf } from "./reported-table-facts.ts";
+import {
+  reportedTableFactFor,
+  sameSpellAreaRivalsOf,
+} from "./reported-table-facts.ts";
 import {
   CHATGPT_OPERATION_EXPOSURE,
   CHATGPT_ORDINARY_BATTLE_CONTINUATION,
@@ -74,7 +77,9 @@ function movementNeedsRouteFacts(
 ): boolean {
   return (
     hole.brutalStrikeForcefulBlow !== undefined ||
-    hole.frightenedSourceIds !== undefined
+    hole.carriedCreature !== undefined ||
+    hole.frightenedSourceIds !== undefined ||
+    hole.factRequests.some((request) => "required" in request)
   );
 }
 
@@ -115,7 +120,7 @@ export function battleMovementInputGuidance(
       },
       instructions: [
         "Submit example as fill to provide_battle_input for a 5-foot walk only when the table confirms the mover walks 5 feet outside Difficult Terrain and no opportunity attacks are provoked.",
-        "List in provokedOpportunityAttacks each reach that the walk leaves of each creature in hole.opportunityAttackReactors, except of one that wouldn't attack the mover, such as its ally. Use [] when that leaves nothing to list, and always when the hole has no opportunityAttackReactors. Adjust speedKind and the path segments for the actual movement: each segment's distance, activity, Difficult Terrain and dragged Grappled creatures. The battle derives the movement cost from the path.",
+        "List in provokedOpportunityAttacks each reach that the walk leaves of each creature in hole.opportunityAttackReactors, except of one that wouldn't attack the mover, such as its ally. Use [] when that leaves nothing to list, and always when opportunityAttackReactors is empty. Adjust speedKind and the path segments for the actual movement: each segment's distance, activity, Difficult Terrain and dragged Grappled creatures. The battle derives the movement cost from the path.",
       ],
     },
   ] as const;
@@ -161,7 +166,12 @@ export function chatGptBattleGuidance(
             issue: route.failure,
           };
         const [firstTool, ...otherTools] = route.success.tools;
-        const reportedFact = reportedTableFactOf(firstTool);
+        const { state } = battle.session;
+        const reportedFact = reportedTableFactFor(
+          firstTool,
+          state,
+          act.subject,
+        );
         if (reportedFact !== undefined)
           return {
             kind: "tableFactsRequired" as const,
@@ -170,6 +180,9 @@ export function chatGptBattleGuidance(
             arguments: { actKey: selection.actKey },
             routing: { kind: "available" as const, tools: route.success.tools },
             requiredArguments: [reportedFact] as const,
+            ...(reportedFact === "sameSpellAreaMembership"
+              ? { otherCastings: sameSpellAreaRivalsOf(state, act.subject) }
+              : {}),
           };
         return {
           kind: "ready" as const,

@@ -613,9 +613,9 @@ function resumeMovementContinuation(
             kind: "subjectContinuation",
             subject: result.frontier.replaySubject,
             handledInterruptTrigger,
-            ...(continuation.subject.tag === "unitFeature"
-              ? { admittedMovement: continuation.movement }
-              : {}),
+            // The movement was checked before the Reaction. Checked again, a
+            // walk could fail for what the Reaction changed or the jump spent.
+            admittedMovement: continuation.movement,
           },
         },
       };

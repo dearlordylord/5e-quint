@@ -1,7 +1,7 @@
-// What the table answers about the object that Heat Metal heats.
+// What the table answers about the object that Heat Metal heats or Light lights.
 import { Schema } from "effect";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
-import type { Answer } from "./damage-reaction-table.test-support.ts";
+import type { Answer, Json } from "./damage-reaction-table.test-support.ts";
 
 /** Chooses a metal object, about which the question names the fact it needs. */
 export const choosesMetalObject =
@@ -20,6 +20,28 @@ export const choosesMetalObject =
           ],
         }
       : undefined;
+
+const LightRequestSchema = Schema.Struct({
+  targetSpatialFactRequest: Schema.StructWithRest(
+    Schema.Struct({ maxSize: Schema.String }),
+    [JsonSchema],
+  ),
+});
+
+/** Lights a small object that lies about, or this one that somebody carries. */
+export const lightsUp =
+  (objectId: string, wornOrCarried: Json = { kind: "nobody" }): Answer =>
+  (hole) => {
+    if (hole.kind !== "objectTargetChoice") return undefined;
+    const { maxSize: _limit, ...request } =
+      Schema.decodeUnknownSync(LightRequestSchema)(
+        hole,
+      ).targetSpatialFactRequest;
+    return {
+      value: objectId,
+      spatialFacts: [{ ...request, objectId, size: "small", wornOrCarried }],
+    };
+  };
 
 const ContactHoleSchema = Schema.Struct({
   objectContact: Schema.Struct({

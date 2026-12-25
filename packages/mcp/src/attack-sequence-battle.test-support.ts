@@ -6,6 +6,7 @@ import {
   unitId,
 } from "@dnd/shared/game-facts";
 import { Result } from "effect";
+import { ranger } from "../../character-battle-runtime/src/ranger-hunter-sdk.test-support.ts";
 import {
   characterSheet,
   monsterBattleInput,
@@ -133,6 +134,14 @@ export const hordeBreakerRangerAndOgres = (...ogres: readonly string[]) =>
       }),
     ],
     monsters: ogres.map((id, index) => ogre(id, 10 - index)),
+  });
+
+/** A Hunter 11, on its turn before those of an Ogre and a Berserker 10. */
+export const hunterOgreAndBerserker = () =>
+  battleOf({
+    battleIdText: "battle:marked",
+    characters: [ranger("escape_the_horde", 11), barbarian(5)],
+    monsters: [ogre(OGRE, 10)],
   });
 
 const monk = (initiative: number) =>

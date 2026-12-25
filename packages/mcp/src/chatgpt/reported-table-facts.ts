@@ -1,6 +1,9 @@
 import {
   BattleFallingCreatureMitigationTriggerFactSchema,
   CombatantId,
+  SameSpellAreaMembershipSchema,
+  sameSpellAreaRivals,
+  type BattleState,
   type BattleSubject,
 } from "@dnd/battle-runtime";
 import { Result, Schema } from "effect";
@@ -25,6 +28,12 @@ export const ReportedTableFactsSchema = Schema.Struct({
         "Whether the creature the Act names is in the light it names now.",
     }),
   ),
+  sameSpellAreaMembership: Schema.optionalKey(
+    SameSpellAreaMembershipSchema.annotate({
+      description:
+        "One entry for each of the Act's otherCastings: its effectRef, and holdsSaver, whether its area holds the creature now. For an Emanation whose caster must see the creature, add that caster's casterSightFacts.",
+    }),
+  ),
 });
 type ReportedTableFacts = typeof ReportedTableFactsSchema.Type;
 
@@ -32,6 +41,7 @@ export const REPORTED_TABLE_FACT_NAMES = [
   "reactionSpellTargetFacts",
   "memberIds",
   "inLight",
+  "sameSpellAreaMembership",
 ] as const satisfies readonly (keyof ReportedTableFacts)[];
 type ReportedTableFactName = (typeof REPORTED_TABLE_FACT_NAMES)[number];
 
@@ -50,13 +60,50 @@ export function reportedTableFactOf(
   return REPORTED_TABLE_FACT_BY_TOOL[tool];
 }
 
+/** A table fact the tool takes beside the key of only some of its Acts. */
+export function occasionalReportedTableFactOf(
+  tool: ChatGptToolName,
+): ReportedTableFactName | undefined {
+  return tool === "resolve_spell_save" ? "sameSpellAreaMembership" : undefined;
+}
+
+/** The other castings of the spell over the creature that a save asks about. */
+export function sameSpellAreaRivalsOf(
+  state: BattleState,
+  subject: BattleSubject,
+): ReturnType<typeof sameSpellAreaRivals> {
+  return subject.tag === "runtimeCommand" &&
+    subject.command === "persistentAreaSaveDamageSave"
+    ? sameSpellAreaRivals(state, {
+        effectRef: subject.areaMembershipTrigger.effectRef,
+        saverId: subject.actorId,
+      })
+    : [];
+}
+
+/** The table fact that the tool needs beside this Act's key, if any. */
+export function reportedTableFactFor(
+  tool: ChatGptToolName,
+  state: BattleState,
+  subject: BattleSubject,
+): ReportedTableFactName | undefined {
+  const occasional = occasionalReportedTableFactOf(tool);
+  return (
+    reportedTableFactOf(tool) ??
+    (occasional === "sameSpellAreaMembership" &&
+    sameSpellAreaRivalsOf(state, subject).length > 0
+      ? occasional
+      : undefined)
+  );
+}
+
 /** The offered subject with the table's report in place of the last one. */
 export function subjectWithReportedFacts(
   tool: ChatGptToolName,
   offered: BattleSubject,
   facts: ReportedTableFacts,
+  needed: ReportedTableFactName | undefined,
 ): Result.Result<BattleSubject, ToolError> {
-  const needed = reportedTableFactOf(tool);
   if (
     REPORTED_TABLE_FACT_NAMES.some(
       (name) => (facts[name] !== undefined) !== (name === needed),
@@ -71,16 +118,28 @@ export function subjectWithReportedFacts(
             : `${tool} takes ${needed} beside actKey, and no other table fact.`,
       }),
     );
-  if (offered.tag !== "runtimeCommand") return Result.succeed(offered);
-  const { memberIds, inLight } = facts;
+  return Result.succeed(
+    offered.tag === "runtimeCommand"
+      ? commandWithReportedFacts(offered, facts)
+      : offered,
+  );
+}
+
+function commandWithReportedFacts(
+  offered: Extract<BattleSubject, { readonly tag: "runtimeCommand" }>,
+  { memberIds, inLight, sameSpellAreaMembership }: ReportedTableFacts,
+): BattleSubject {
+  if (
+    offered.command === "persistentAreaSaveDamageSave" &&
+    sameSpellAreaMembership !== undefined
+  )
+    return { ...offered, sameSpellAreaMembership };
   if (
     offered.command === "reportEmanationAuraMembers" &&
     memberIds !== undefined
   )
-    return Result.succeed({ ...offered, memberIds });
-  return Result.succeed(
-    offered.command === "reportLightExposure" && inLight !== undefined
-      ? { ...offered, inLight }
-      : offered,
-  );
+    return { ...offered, memberIds };
+  return offered.command === "reportLightExposure" && inLight !== undefined
+    ? { ...offered, inLight }
+    : offered;
 }

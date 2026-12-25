@@ -127,6 +127,8 @@ function attackExecutionSelectionForSubject(
 }
 
 const reactors = (hole: BattleMovementHole) => hole.opportunityAttackReactors;
+/** What a report on a creature that sees by the light may add. */
+const factRequests = [{ field: "cover" }, { field: "moverSightFacts" }];
 
 function blinded(state: BattleState, id: CombatantId): BattleState {
   const combatant = state.combatants.get(id);
@@ -176,20 +178,20 @@ function walk(
 describe("the movement question names who could make an Opportunity Attack", () => {
   test("a Fighter's walk names the Ogre and the reach of its melee attacks", () => {
     expect(reactors(moveHole(fighterTurn(), fighterId))).toEqual([
-      { reactorId: ogreId, reachesFeet: [5] },
+      { reactorId: ogreId, reachesFeet: [5], factRequests },
     ]);
   });
 
   test("the Ogre's walk names the Fighter", () => {
     expect(reactors(moveHole(ogreTurn(), ogreId))).toEqual([
-      { reactorId: fighterId, reachesFeet: [5] },
+      { reactorId: fighterId, reachesFeet: [5], factRequests },
     ]);
   });
 
   test("a readied walk's question names the Ogre too", () => {
-    expect(reactors(readiedMovementHole(fighterTurn(), fighterId))).toEqual([
-      { reactorId: ogreId, reachesFeet: [5] },
-    ]);
+    expect(
+      reactors(readiedMovementHole(fighterTurn(), fighterId, undefined)),
+    ).toEqual([{ reactorId: ogreId, reachesFeet: [5], factRequests }]);
   });
 
   test("after the Disengage action, nobody is named", () => {
@@ -200,9 +202,7 @@ describe("the movement question names who could make an Opportunity Attack", () 
         fills: [],
       }),
     ).state;
-    expect(moveHole(disengaged, fighterId)).not.toHaveProperty(
-      "opportunityAttackReactors",
-    );
+    expect(reactors(moveHole(disengaged, fighterId))).toEqual([]);
   });
 
   test("a creature that has used its Reaction isn't named", () => {
@@ -218,15 +218,13 @@ describe("the movement question names who could make an Opportunity Attack", () 
         ]),
       ),
     };
-    expect(moveHole(spent, fighterId)).not.toHaveProperty(
-      "opportunityAttackReactors",
-    );
+    expect(reactors(moveHole(spent, fighterId))).toEqual([]);
   });
 
   test("a creature that can't see the mover isn't named", () => {
     expect(
-      moveHole(blinded(fighterTurn(), ogreId), fighterId),
-    ).not.toHaveProperty("opportunityAttackReactors");
+      reactors(moveHole(blinded(fighterTurn(), ogreId), fighterId)),
+    ).toEqual([]);
   });
 });
 
@@ -263,7 +261,7 @@ describe("a creature whose attacks have two reaches", () => {
 
   test("the question gives both reaches", () => {
     expect(reactors(moveHole(besideDevil(), fighterId))).toEqual([
-      { reactorId: ogreId, reachesFeet: [5, 10] },
+      { reactorId: ogreId, reachesFeet: [5, 10], factRequests },
     ]);
   });
 

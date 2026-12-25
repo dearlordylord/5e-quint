@@ -24,6 +24,7 @@ import type {
   ControlledVerticalSuspensionActiveEffect,
 } from "../battle-state-execution.ts";
 import { Match } from "effect";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { spellProcedureBoundToActiveEffect } from "./spell-active-effect-binding.ts";
 import {
   battleMovementPathIsClimbing,
@@ -47,6 +48,11 @@ export const CONTROLLED_VERTICAL_SUSPENSION_INITIAL_RISE_FEET =
 export const CONTROLLED_VERTICAL_SUSPENSION_ALTITUDE_CONTROL_FEET =
   movementFeet(20);
 
+type BoundControlledVerticalSuspensionEffect =
+  ControlledVerticalSuspensionActiveEffect & {
+    readonly maxAltitudeChangeFeet: MovementFeet;
+  };
+
 export function activeControlledVerticalSuspensionEffect(
   combatant: BattleCreatureState | undefined,
   occurrence?: {
@@ -58,6 +64,23 @@ export function activeControlledVerticalSuspensionEffect(
       effect.kind === "controlledVerticalSuspension" &&
       (occurrence === undefined || effect.effectRef === occurrence.effectRef),
   );
+}
+
+/** The mover's suspension with its spell's limit, if the spell still has it. */
+export function boundControlledVerticalSuspensionEffect(
+  state: BattleState,
+  combatant: BattleCreatureState,
+  occurrence?: { readonly effectRef: BattleEffectExecutionRef },
+): BoundControlledVerticalSuspensionEffect | undefined {
+  const effect = activeControlledVerticalSuspensionEffect(
+    combatant,
+    occurrence,
+  );
+  if (effect === undefined) return undefined;
+  const facts = spellProcedureBoundToActiveEffect(state, effect);
+  return facts?.procedure === "controlledVerticalSuspension"
+    ? { ...effect, maxAltitudeChangeFeet: facts.maxAltitudeChangeFeet }
+    : undefined;
 }
 
 export function activeControlledVerticalSuspensionTargetsControlledBy(
@@ -79,23 +102,33 @@ export function activeControlledVerticalSuspensionTargetsControlledBy(
 }
 
 export function controlledVerticalSuspensionAltitudeChangeHole(input: {
-  readonly actorId: CombatantId;
   readonly targetId: CombatantId;
-  readonly effectRef: BattleEffectExecutionRef;
-  readonly maxDistanceFeet: MovementFeet;
+  readonly effect: ControlledVerticalSuspensionActiveEffect;
+  readonly sourceProcedure: {
+    readonly maxAltitudeChangeFeet: MovementFeet;
+    readonly rangeFeet: MovementFeet;
+  };
 }): BattleControlledVerticalSuspensionAltitudeChangeHole {
+  const { targetId, effect, sourceProcedure } = input;
   return {
     kind: "controlledVerticalSuspensionAltitudeChange",
-    effectRef: input.effectRef,
+    effectRef: effect.effectRef,
     holeInstanceKey:
       CONTROLLED_VERTICAL_SUSPENSION_ALTITUDE_CHANGE_HOLE_INSTANCE,
     holeId: CONTROLLED_VERTICAL_SUSPENSION_ALTITUDE_CHANGE_HOLE_ID,
     label: "ControlledVerticalSuspension altitude change",
-    actorId: input.actorId,
-    targetId: input.targetId,
-    maxDistanceFeet: input.maxDistanceFeet,
+    actorId: effect.sourceCombatantId,
+    targetId,
+    maxDistanceFeet: sourceProcedure.maxAltitudeChangeFeet,
     directions: ["up", "down"],
-    requiresTargetWithinRangeFact: true,
+    targetRangeFactRequest: {
+      kind: "controlledVerticalSuspensionTargetWithinRange",
+      effectRef: effect.effectRef,
+      sourceCombatantId: effect.sourceCombatantId,
+      sourceProcedureRef: effect.sourceProcedureRef,
+      targetId,
+      rangeFeet: sourceProcedure.rangeFeet,
+    },
   };
 }
 
@@ -165,23 +198,14 @@ export function updateControlledVerticalSuspensionAltitude(input: {
   };
 }
 
-export function controlledVerticalSuspensionTargetWithinRangeFactPresent(input: {
-  readonly facts: readonly BattleTargetSpatialFact[];
-  readonly effectRef: BattleEffectExecutionRef;
-  readonly sourceCombatantId: CombatantId;
-  readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly targetId: CombatantId;
-  readonly rangeFeet: MovementFeet;
-}): boolean {
-  return input.facts.some(
-    (fact) =>
-      fact.kind === "controlledVerticalSuspensionTargetWithinRange" &&
-      fact.effectRef === input.effectRef &&
-      fact.sourceCombatantId === input.sourceCombatantId &&
-      fact.sourceProcedureRef === input.sourceProcedureRef &&
-      fact.targetId === input.targetId &&
-      fact.rangeFeet === input.rangeFeet,
-  );
+/** Whether the table confirms that the target is still within the spell's range. */
+export function controlledVerticalSuspensionTargetIsWithinRange(
+  {
+    targetRangeFactRequest: request,
+  }: BattleControlledVerticalSuspensionAltitudeChangeHole,
+  facts: readonly BattleTargetSpatialFact[],
+): boolean {
+  return facts.some((fact) => factAnswersRequest(fact, request));
 }
 
 export function validateControlledVerticalSuspensionMovementFact(input: {
@@ -216,9 +240,7 @@ type ControlledVerticalSuspensionMovementEffectAdmission =
   | { readonly tag: "invalid"; readonly message: string }
   | {
       readonly tag: "matched";
-      readonly effect: ControlledVerticalSuspensionActiveEffect & {
-        readonly maxAltitudeChangeFeet: MovementFeet;
-      };
+      readonly effect: BoundControlledVerticalSuspensionEffect;
       readonly fact: BattleControlledVerticalSuspensionMovementFact;
     };
 
@@ -257,21 +279,14 @@ function controlledVerticalSuspensionMovementEffectAdmission(
     };
   }
   /* v8 ignore stop -- @preserve */
-  const sourceProcedure = spellProcedureBoundToActiveEffect(state, effect);
-  return sourceProcedure?.procedure === "controlledVerticalSuspension"
+  const bound = boundControlledVerticalSuspensionEffect(state, combatant, fact);
+  return bound === undefined
     ? {
-        tag: "matched",
-        effect: {
-          ...effect,
-          maxAltitudeChangeFeet: sourceProcedure.maxAltitudeChangeFeet,
-        },
-        fact,
-      }
-    : {
         tag: "invalid",
         message:
           "ControlledVerticalSuspension movement source procedure is unavailable.",
-      };
+      }
+    : { tag: "matched", effect: bound, fact };
 }
 
 function controlledVerticalSuspensionMovementEffectMismatchMessage(
@@ -285,9 +300,9 @@ function controlledVerticalSuspensionMovementEffectMismatchMessage(
 /**
  * SRD 5.2.1 Levitate: the target "can move only by pushing or pulling against
  * a fixed object or surface within reach ..., which allows it to move as if it
- * were climbing", and its altitude can change by up to the spell's limit. So
- * every segment of its path is climbing, and the altitude change is part of
- * that path.
+ * were climbing". So every segment of its path is climbing. Whoever cast the
+ * spell, the mover can climb up or down: the altitude change is part of that
+ * path, up to the spell's limit.
  */
 function validateMatchedControlledVerticalSuspensionMovementFact(
   input: {
@@ -296,9 +311,7 @@ function validateMatchedControlledVerticalSuspensionMovementFact(
     readonly path: BattleMovementPath;
     readonly pathCost: BattleMovementPathCost;
   },
-  effect: ControlledVerticalSuspensionActiveEffect & {
-    readonly maxAltitudeChangeFeet: MovementFeet;
-  },
+  effect: BoundControlledVerticalSuspensionEffect,
   fact: BattleControlledVerticalSuspensionMovementFact,
 ): string | null {
   /* v8 ignore start -- @preserve -- Malformed ControlledVerticalSuspension witness: movement discovery publishes altitude movement only when a fixed object or surface is within reach. */

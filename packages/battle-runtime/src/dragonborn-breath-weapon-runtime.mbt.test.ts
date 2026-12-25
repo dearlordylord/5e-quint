@@ -358,17 +358,19 @@ describe("Dragonborn Breath Weapon runtime", () => {
     expect(secondDecline.combatants.get(spellTargetId)?.hp).toBe(8);
     const use = [...primary, unitFeatureDecisionFill(decision, "use")];
     const choice = requireResultHole(apply(use), "targetChoice");
-    expect(choice.visibleSecondaryDamageTargetRequest).toEqual({
-      observerId: spellCasterId,
-      originalTargetId: spellTargetId,
-      rangeFromOriginalTargetFeet: 30,
-    });
-    expect(choice.choices).not.toContain(spellTargetId);
     const sourceProcedureRef = requireCharacterUnitProcedureRefForTest(
       session,
       spellCasterId,
       "synthetic_mark_echo",
     );
+    expect(choice.visibleSecondaryDamageTargetRequest).toEqual({
+      kind: "visibleSecondaryDamageTarget",
+      sourceProcedureRef,
+      observerId: spellCasterId,
+      originalTargetId: spellTargetId,
+      rangeFromOriginalTargetFeet: 30,
+    });
+    expect(choice.choices).not.toContain(spellTargetId);
     const select = (distance: number) =>
       targetFill(choice, secondTargetId, [
         {

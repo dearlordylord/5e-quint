@@ -1,6 +1,6 @@
 // Questions that the table can't answer yet. An entry goes when its cause does:
-// spell-round.test.ts fails for a gap that isn't there any more. Except for Fire
-// Bolt, the act ends at its gap, so nothing after it is walked.
+// spell-round.test.ts fails for a gap that isn't there any more. Except for Pass
+// without Trace, the act ends at its gap, so nothing after it is walked.
 import type { Finding } from "./walk.test-support.ts";
 
 type Gap = Pick<Finding, "question"> & {
@@ -10,49 +10,17 @@ type Gap = Pick<Finding, "question"> & {
 };
 
 const KNOWN_GAPS: Readonly<Record<string, readonly Gap[]>> = {
-  fire_bolt: [
-    {
-      question: "objectTargetChoice: Spell object target",
-      why: "The engine wants to know whether the object burns and doesn't ask.",
-      also: "refuses an answer that can be true",
-    },
-  ],
-  hypnotic_pattern: [
-    {
-      question: "targetChoice: Area-control condition target to shake awake",
-      why: "The engine wants to know that the creature is in reach and doesn't ask.",
-    },
-  ],
-  jump: [
-    {
-      question: "movement: Movement",
-      why: "The engine wants to know how the jump lands and doesn't ask.",
-    },
-  ],
-  levitate: [
-    {
-      question:
-        "controlledVerticalSuspensionAltitudeChange: ControlledVerticalSuspension altitude change",
-      why: "The engine wants a fact with the spell's range, which the question leaves out.",
-    },
-  ],
   magic_weapon: [
     {
       question: "weaponAttackDamageEnhancementTargetItem: Spell target item",
       why: "Nobody holds a weapon in this battle.",
     },
   ],
-  sleep: [
+  pass_without_trace: [
     {
-      question:
-        "targetChoice: Hit-point-budget condition target to shake awake",
-      why: "The engine wants to know that the creature is in reach and doesn't ask.",
-    },
-  ],
-  warding_bond: [
-    {
-      question: "targetChoice: Spell target",
-      why: "The engine wants to know about the rings and the distance and doesn't ask.",
+      question: "spellTargetList: Spell targets",
+      why: "The spell always covers its caster, and the question doesn't say so.",
+      also: "refuses an answer that can be true",
     },
   ],
 };

@@ -115,21 +115,3 @@ describe.each(SURFACES)(
     });
   },
 );
-
-// The ChatGPT surface starts the act without this question.
-it("a creature that a Monk 10 carries, on the regular surface", async () => {
-  const battle = createdBattle([MONK, WIZARD]);
-  await Table.play("regular", battle, async (table) => {
-    const questions: Json[] = [];
-    const step = await table.act(
-      ({ summary }) => summary.includes("the Disengage and Dash actions"),
-      [
-        noting(questions),
-        choosesAsAsked(WIZARD, { idField: "carriedCreatureId" }),
-      ],
-    );
-    isResolved(step);
-    expect(questions).toHaveLength(1);
-    await table.goesOn();
-  });
-});

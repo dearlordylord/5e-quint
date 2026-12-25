@@ -17,6 +17,7 @@ import {
   targetFactMembers,
   thrownWeaponLandingConstraint,
 } from "./battle-target-fact-schema.ts";
+import { requestedFactSchema } from "./spatial-fact-input-schema.ts";
 
 const ATTACK_SUPPLEMENTAL_FACT_DEFINITION = "AttackSupplementalSpatialFact";
 
@@ -39,8 +40,12 @@ function attackTargetSchemas(
       ? [thrownWeaponLandingConstraint(facts, definitions, scope)]
       : []),
   ];
-  return hole.choices.flatMap((targetId) =>
-    attackDistanceWitnesses(member, attack, targetId, definitions).map(
+  return hole.choices.flatMap((targetId) => {
+    const required = [
+      ...supplemental,
+      ...secondTargetConstraints(facts, hole, targetId, definitions),
+    ];
+    return attackDistanceWitnesses(member, attack, targetId, definitions).map(
       (witness) => ({
         ...member,
         required: [
@@ -54,11 +59,11 @@ function attackTargetSchemas(
           value: { const: targetId },
           spatialFacts: {
             type: "array",
-            minItems: 1 + supplemental.length,
+            minItems: 1 + required.length,
             prefixItems: [witness],
             items: { $ref: `#/$defs/${ATTACK_SUPPLEMENTAL_FACT_DEFINITION}` },
             allOf: [
-              ...supplemental,
+              ...required,
               ...(attack.requiresThrownWeaponLanding === true
                 ? []
                 : [NO_THROWN_WEAPON_LANDING]),
@@ -66,8 +71,20 @@ function attackTargetSchemas(
           },
         },
       }),
-    ),
-  );
+    );
+  });
+}
+
+/** The fact that lets a follow-up attack have this creature as its target. */
+function secondTargetConstraints(
+  facts: readonly McpOutputSchema[],
+  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
+  secondTargetId: string,
+  definitions: McpOutputSchema,
+): readonly McpOutputSchema[] {
+  if (hole.targetSpatialFactRequest === undefined) return [];
+  const answer = { ...hole.targetSpatialFactRequest, secondTargetId };
+  return [{ contains: requestedFactSchema(facts, answer, definitions) }];
 }
 
 function creatureTargetInputSchemas(

@@ -125,10 +125,11 @@ const tellsOfDefense = (hole: BattleHole): boolean =>
 
 /**
  * The runtime commands that can be cancelled: what a creature's player chooses,
- * and the report of a creature in a standing area, which the table can open for
- * the wrong creature. The others are what else the table reports, a turn's
- * start and end, what a creature has to do or roll, and Reactions, which are
- * declined and not cancelled.
+ * the report of a creature in a standing area, which the table can open for the
+ * wrong creature, and the end of a Warding Bond, whose question has no true
+ * answer while the two are within 60 feet. The others are what else the table
+ * reports, a turn's start and end, what a creature has to do or roll, and
+ * Reactions, which are declined and not cancelled.
  */
 const CANCELLABLE_COMMANDS = {
   activateHeldItemCharge: true,
@@ -148,6 +149,7 @@ const CANCELLABLE_COMMANDS = {
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: true,
   interactWithObject: true,
+  linkedDefenseResistanceDamageShareSeparation: true,
   movableZoneRam: true,
   movableZoneReposition: true,
   move: true,
@@ -172,7 +174,6 @@ const CANCELLABLE_COMMANDS = {
   endPersistentAreaSaveConditionEscapeForDeparture: false,
   endPersistentAreaSaveDamageForEnvironment: false,
   endPersistentAreaTraitForEnvironment: false,
-  linkedDefenseResistanceDamageShareSeparation: false,
   persistentAreaSaveDamageExit: false,
   directionalPersistentAreaSave: true,
   movableZoneSave: true,

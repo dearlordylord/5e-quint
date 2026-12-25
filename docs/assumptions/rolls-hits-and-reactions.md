@@ -344,6 +344,9 @@ turn arrives against current state.
   comes). Slow runs after the entire set because it requires damage dealt.
 - Any pending use or extra attack whose owner or target is dead when its turn
   comes is skipped (a dying creature at 0 Hit Points is still alive).
+- Push after a use that moved a creature starts 5 feet from the attacker, the
+  least distance between two creatures: the table states only the push. That
+  decides whether the push ends a grapple.
 
 **Rules basis / gap:** `rules-glossary.md`, "Simultaneous Effects" and "Dead",
 `classes.md` (Brutal Strike, Sneak Attack, Colossus Slayer, Horde Breaker),

@@ -1,3 +1,4 @@
+import { expectActsDecode } from "./movement-question-facts.test-support.ts";
 import { expectRouteKeepsFromFrightenedSource } from "./frightened.test-support.ts";
 import { expectRouteReadsReactorSenses } from "./opportunity-attack-sight.test-support.ts";
 import { battleRuntimeSessionForTest } from "./battle-runtime-session.test-support.ts";
@@ -30,6 +31,7 @@ import {
   movementFill,
   requireCombatant,
   requireHole,
+  requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
@@ -636,7 +638,25 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
     ]);
 
     const jumpAct = fixedCostMovementReplacementAct(cast.state);
+    expectActsDecode(cast.state);
     const movement = requireHole(jumpAct.initialHoles, "movement");
+    const landingRequest = {
+      kind: "fixedCostMovementReplacement",
+      required: true,
+      movementCostFeet: 10,
+      maxDistanceFeet: 30,
+    };
+    expect(movement.factRequests).toEqual([landingRequest]);
+    expect(
+      requireResultHole(
+        resolveBattleSubject({
+          state: cast.state,
+          subject: jumpAct.subject,
+          fills: [],
+        }),
+        "movement",
+      ).factRequests,
+    ).toEqual([landingRequest]);
     const threatenedFills = [
       movementFill(movement, {
         distanceFeet: 30,
@@ -671,6 +691,7 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
       cast.state,
       { reactorId: spellTargetId, moverId: spellCasterId },
       (resolve) => resolve.subject(jumpAct.subject, threatenedFills),
+      (resolve) => resolve.subject(jumpAct.subject, []),
     );
     expect(threatenedJump).toMatchObject({
       tag: "needsHoles",
@@ -844,7 +865,8 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
     ).toMatchObject({
       tag: "invalid",
       reason: "invalidFill",
-      message: "Spell targets must be known willing combatants.",
+      message:
+        "Spell targets must be willing: the answer needs a spellTargetKnownWilling fact for each one except the caster.",
     });
 
     const cast = resolveBattleSubject({

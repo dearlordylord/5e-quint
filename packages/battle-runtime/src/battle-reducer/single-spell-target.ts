@@ -10,7 +10,11 @@ import type { DamageType } from "@dnd/surface/surface/types";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { spellDamageTypeChoiceHole } from "./spells-damage-fills.ts";
-import { spellTargetHole, spellTargetIsLegal } from "./spells-targeting.ts";
+import {
+  spellTargetHole,
+  spellTargetIsLegal,
+  spellTargetRefusal,
+} from "./spells-targeting.ts";
 
 export function selectSingleSpellTarget(input: {
   readonly state: BattleState;
@@ -49,7 +53,14 @@ export function selectSingleSpellTarget(input: {
     return invalidResult(
       input.state,
       "invalidFill",
-      input.invalidTargetMessage,
+      spellTargetRefusal(
+        input.invalidTargetMessage,
+        input.state,
+        input.actorId,
+        input.targetId,
+        input.invocation,
+        input.targetSpatialFacts,
+      ),
     );
   }
   /* v8 ignore stop -- @preserve */

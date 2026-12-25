@@ -926,6 +926,7 @@ describe("QMBT14 deterministic Command movement option admission", () => {
       committedState,
       { reactorId: spellCasterId, moverId: spellTargetId },
       (resolve) => resolve.subject(fleeAct.subject, [movementFill]),
+      (resolve) => resolve.subject(fleeAct.subject, []),
     );
     const afterDecline = resolveBattleInterrupt({
       state: fled.state,

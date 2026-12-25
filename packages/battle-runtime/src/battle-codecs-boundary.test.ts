@@ -56,6 +56,7 @@ import {
   attackRollFill,
   battleStateWithAllocatedEffectOccurrencesForTest,
   battleProcedureExecutionRefForTest,
+  altitudeRangeRequestForTest,
   battleEffectExecutionRefForTest,
   battleCheckpointFrontierEnvelope,
   battleFrontierInterruptDecisionForState,
@@ -1289,10 +1290,11 @@ const savingThrowCases: readonly CodecCase[] = [
     hole("linkedDefenseResistanceDamageShareSeparation", {
       kind: "targetSpatialFacts",
       linkedEffectSeparation: {
-        sourceCombatantId: wizardId,
+        kind: "linkedEffectCreaturesDistance",
+        casterId: wizardId,
         targetId: skeletonId,
         sourceProcedureRef: fixture.sourceProcedureRef,
-        rangeFeet: 30,
+        maxDistanceFeet: 30,
       },
       requiresTableSpatialFact: true,
     }),
@@ -2185,6 +2187,8 @@ describe("battle codec execution-reference boundaries", () => {
       actorId: wizardId,
       movementBudgetFeet: 30,
       speedKinds: [{ kind: "walk", movementBudgetFeet: 30 }],
+      opportunityAttackReactors: [],
+      factRequests: [],
     });
     const envelope = replaceActSubject(
       fixture.envelope,
@@ -2723,7 +2727,12 @@ describe("battle codec execution-reference boundaries", () => {
       targetId: skeletonId,
       maxDistanceFeet: 20,
       directions: ["up", "down"],
-      requiresTargetWithinRangeFact: true,
+      targetRangeFactRequest: altitudeRangeRequestForTest({
+        effectRef: fixture.levitateEffectRef,
+        sourceCombatantId: wizardId,
+        sourceProcedureRef: fixture.sourceProcedureRef,
+        targetId: skeletonId,
+      }),
     });
     expect(
       Result.isSuccess(
@@ -2767,6 +2776,12 @@ describe("battle codec execution-reference boundaries", () => {
       areaId: battleAreaId("area:codec-antimagic-field"),
       sourceCombatantId: wizardId,
     };
+    const targetSpatialFactRequest = {
+      kind: "ongoingSpellTargetWithinRange" as const,
+      casterId: wizardId,
+      sourceProcedureRef: fixture.sourceProcedureRef,
+      rangeFeet: movementFeet(120),
+    };
     const targetHole = hole("ongoingSpellTargetChoice", {
       kind: "ongoingSpellTargetChoice",
       label: "Ongoing spell target",
@@ -2774,6 +2789,7 @@ describe("battle codec execution-reference boundaries", () => {
       casterId: wizardId,
       procedureRef: fixture.sourceProcedureRef,
       rangeFeet: 120,
+      targetSpatialFactRequest,
       choices: [{ kind: "magicalEffect", effect: aura }],
     });
     const envelope = replaceActHole(
@@ -2799,6 +2815,7 @@ describe("battle codec execution-reference boundaries", () => {
           casterId: wizardId,
           procedureRef: fixture.sourceProcedureRef,
           rangeFeet: 120,
+          targetSpatialFactRequest,
           choices: [{ kind: "magicalEffect", effect: auraWithoutEffectRef }],
         }),
       ),
@@ -2909,45 +2926,6 @@ describe("battle codec Stat Block Recharge d6 boundaries", () => {
 });
 
 describe("battle codec attack-selection boundaries", () => {
-  test("rejects a Stat Block selection on a character-only Weapon Mastery Push fact", () => {
-    const session = startBattleSessionRight({
-      battleId: battleId("codec-weapon-mastery-push-selection"),
-      combatants: [
-        statBlockCreatureInit({
-          combatantId: goblinId,
-          statBlock: codecStaticDartStatBlock(),
-          initiative: 20,
-        }),
-        characterSeed({ combatantId: fighterId, initiative: 10 }),
-      ],
-    });
-    const subject = staticDartSubject(session);
-
-    expect(
-      Result.isFailure(
-        Schema.decodeUnknownResult(BattleFillSchema)({
-          kind: "targetSpatialFacts",
-          holeId: holeId("weapon-mastery-push-stat-block-selection"),
-          spatialFacts: [
-            {
-              kind: "weaponMasteryPushDisposition",
-              attackerId: subject.actorId,
-              targetId: fighterId,
-              procedureRef: subject.procedureRef,
-              statBlockDamageSelection: subject.statBlockDamageSelection,
-              disposition: {
-                kind: "blocked",
-                distanceFeet: movementFeet(0),
-                reason: "noLegalDestination",
-                provokesOpportunityAttacks: false,
-              },
-            },
-          ],
-        }),
-      ),
-    ).toBe(true);
-  });
-
   test("rejects noncanonical component roles through the Stat Block subject codec", () => {
     const session = startBattleSessionRight({
       battleId: battleId("codec-stat-block-damage-component-roles"),

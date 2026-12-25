@@ -89,7 +89,11 @@ import {
   SizeSchema,
   LeveledSpellInvocationResourceSchema,
 } from "../codec-building-blocks.ts";
-import { discoverDistantSpellMetamagicSelections } from "../metamagic-support.ts";
+import {
+  discoverDistantSpellMetamagicSelections,
+  distantSpellRangeModifierFact,
+  distantSpellRangeModifierForApplications,
+} from "../metamagic-support.ts";
 import {
   spellConsumedMaterialEvidencePaths,
   spellMechanicsObjectHasOnlyKeys,
@@ -871,7 +875,13 @@ function discoverObjectLightCastAct(
         mode: { tag: "cast" as const },
         metamagic,
       },
-      initialHoles: [spellObjectTargetHole(actorId, invocation)],
+      initialHoles: [
+        spellObjectTargetHole(
+          actorId,
+          invocation,
+          distantSpellRangeModifierFact(invocation),
+        ),
+      ],
     };
   });
   return [baseCastAct, ...metamagicCastActs];
@@ -964,7 +974,11 @@ function resolveObjectLight(
   /* v8 ignore stop -- @preserve */
   if (input.fillSet.objectTarget === undefined) {
     return needsHolesResult(input.input.state, input.input.subject, [
-      spellObjectTargetHole(input.actorId, input.invocation),
+      spellObjectTargetHole(
+        input.actorId,
+        input.invocation,
+        distantSpellRangeModifierForApplications(input.metamagicApplications),
+      ),
     ]);
   }
   const objectTarget = input.fillSet.objectTarget;

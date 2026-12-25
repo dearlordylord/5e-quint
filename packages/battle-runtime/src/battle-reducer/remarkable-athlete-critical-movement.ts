@@ -11,7 +11,7 @@ import type {
   TriggeredUseFills,
 } from "../battle-state-execution.ts";
 import type { CharacterProcedureBinding } from "../character-execution-vocabulary.ts";
-import { frightenedSourceIdsField } from "./frightened-approach.ts";
+import { unprovokingMovementTableFacts } from "./movement-fact-requests.ts";
 import { isCharacterBattleCreatureState } from "./creature-state-execution.ts";
 import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
 import { applyBattleMovement } from "./battle-movement.ts";
@@ -179,6 +179,6 @@ function remarkableAthleteMovementHole(
     actorId,
     movementBudgetFeet: movementBudget.movementBudgetFeet,
     speedKinds: movementBudget.speedKinds,
-    ...frightenedSourceIdsField(state, actorId),
+    ...unprovokingMovementTableFacts(state, actorId),
   };
 }

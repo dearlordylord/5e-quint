@@ -2,6 +2,23 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: some spell questions name their fact by new fields. The question that
+  ends a Warding Bond has `casterId` and `maxDistanceFeet` in
+  `linkedEffectSeparation`, instead of `sourceCombatantId` and `rangeFeet`.
+  Levitate's altitude question has `targetRangeFactRequest`, a fact to copy,
+  instead of `requiresTargetWithinRangeFact`. Dispel Magic's fact is a copy of
+  `targetSpatialFactRequest`: a `rangeFeet` below the spell's 120 is refused.
+- Breaking: the fact `weaponMasteryPushDisposition` is removed. An attack's target
+  question no longer takes the Push mastery's push. Once "Use Push" is chosen, a
+  `targetChoice` with `pushRequest` asks where the target ends, as for Repelling
+  Blast, and takes one `attackForcedMovement` fact. Punch and Grab, when it asks
+  again after a move, takes only the `attackTargetDistance` fact that its
+  `targetSpatialFactRequest` names, no longer a `grappleTargetWithinReach` fact.
+- Changed: a Monk 10's Step of the Wind asks first whether the Monk carries
+  somebody (`unitFeatureDecision`: `use` or `decline`), and only after `use`
+  for the creature. The act has no initial question any more, and a host that
+  sent the carried creature as its first answer is refused. When nobody Large
+  or smaller is there, nothing is asked.
 - Fixed: Sneak Attack from an ally beside the target, Pack Tactics, and the
   Advantage or Disadvantage of an unseen attacker or target came up only when the
   table volunteered the fact. An attack's target question now asks: `attack` has
@@ -9,8 +26,7 @@
   `attackerAllyWithin5FeetOfTarget` (only for an attacker whose Pack Tactics or
   unspent Sneak Attack can use an ally), `attackTargetDistance` with its field
   `targetSightFacts`, and `attackTargetCannotSeeAttacker`. The MCP tools say how
-  to answer each one, and leaving the fact out still means no. An
-  Opportunity Attack, Cleave's second target and spell attacks don't ask yet.
+  to answer each one, and leaving the fact out still means no.
   A wrong id in an answer about an ally or about sight is refused by its name.
 - Fixed: an Invisible attacker had Advantage against a target whose Blindsight
   reaches it, unless the table named the attacker's cover. And a target that

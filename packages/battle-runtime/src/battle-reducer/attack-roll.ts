@@ -2,7 +2,11 @@ import type { BattleFrightenedSourceSightWitness } from "../battle-state-executi
 import type { CoverType, MovementFeet } from "@dnd/shared/types";
 import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
 import { projectileDeflectionRequest } from "./projectile-deflection.ts";
-import { attackTargetFactRequests } from "./attack-target-fact-requests.ts";
+import {
+  attackTargetFactRequests,
+  targetCanSenseCaster,
+} from "./attack-target-fact-requests.ts";
+import { factAnswersRequest } from "./chosen-target-fact.ts";
 import { combatantSenses } from "./observer-senses.ts";
 import {
   blindsightPerceivesAt,
@@ -25,10 +29,7 @@ import type { AdmittedSpellObjectTargetFact } from "./spells-targeting.ts";
 import type { FollowUpAttackProcedure } from "./triggered-use-stage.ts";
 import type { BattleInterruptTrigger } from "../battle-interrupt-triggers.ts";
 import { ammunitionForAttackIsReady } from "../battle-ammunition.ts";
-import {
-  attackMovementFactIssue,
-  weaponMasteryPushDistanceIssue,
-} from "./attack-forced-movement-fact.ts";
+import { attackMovementFactIssue } from "./attack-forced-movement-fact.ts";
 import { attackFiresLoadingWeapon } from "./loading-weapon.ts";
 import { weaponAttackIsThrown } from "./thrown-weapon-attack.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
@@ -97,7 +98,6 @@ import {
   TACTICAL_MASTER_REPLACEMENT_SUPPORT_PROFILE,
   WEAPON_MASTERY_SAP_SUPPORT_PROFILE,
   WEAPON_MASTERY_CLEAVE_SUPPORT_PROFILE,
-  WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
   WEAPON_MASTERY_SLOW_SUPPORT_PROFILE,
   weaponMasteryExecutionPropertyForSupportProfile,
   type WeaponMasteryPropertySupportProfile,
@@ -110,12 +110,13 @@ import {
   type BattleActiveEffect,
   type BattleAttackRollHole,
   type BattleAttackRollRelationshipFact,
+  type BattleAttackTargetRequest,
+  type BattleChosenTargetFactRequest,
   type BattleDamageRollHole,
   type BattleAttackRollResult,
   type BattleCreatureState,
   type CharacterBattleCreatureState,
   type BattleFill,
-  type BattleShovePushOutcome,
   type BattleTargetChoiceHole,
   type BattleUnitFeatureDecisionHole,
   type BattleLightEmitterMechanicalFacts,
@@ -186,10 +187,7 @@ import {
   WEAPON_MASTERY_SPEED_REDUCTION_FEET,
 } from "./domain-constants.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
-import {
-  attackExecutionSelectionMatchesOption,
-  creatureAttackTargetAdmission,
-} from "./attack-spatial.ts";
+import { creatureAttackTargetAdmission } from "./attack-spatial.ts";
 import {
   type SpatialQualificationIssue,
   type RangedAttackEnemyProximityEvidence,
@@ -814,104 +812,6 @@ export function weaponMasteryPushCanMoveTarget(
 }
 
 /**
- * The caller passes the attacker and target as they are in `state`. The
- * result is `ok` with no shove pushes only when the attack lacks the Push
- * mastery; malformed fills return `invalid`.
- */
-export function applyWeaponMasteryPushOnHit(input: {
-  readonly state: BattleState;
-  readonly attacker: BattleCreatureState;
-  readonly target: BattleCreatureState;
-  readonly attack: SupportedAttackActionOption;
-  readonly grantedBy: AttackGrant;
-  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-}):
-  | {
-      readonly tag: "ok";
-      readonly state: BattleState;
-      readonly shovePushes: readonly BattleShovePushOutcome[];
-    }
-  | { readonly tag: "invalid"; readonly message: string } {
-  const { attacker, target } = input;
-  const selectedMastery = selectedWeaponMasteryProperty({
-    state: input.state,
-    attacker,
-    attack: input.attack,
-    target: CREATURE_ATTACK_TARGET,
-    grantedBy: input.grantedBy,
-    supportProfile: WEAPON_MASTERY_PUSH_SUPPORT_PROFILE,
-    event: "attackHit",
-  });
-  if (selectedMastery === null) {
-    return { tag: "ok", state: input.state, shovePushes: [] };
-  }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (!weaponMasteryPushCanMoveTarget(input.state, target)) {
-    return {
-      tag: "invalid",
-      message: "Weapon Mastery Push target must be Large or smaller.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  const pushDisposition = weaponMasteryPushDispositionForAttack({
-    attackerId: attacker.combatantId,
-    targetId: target.combatantId,
-    attack: input.attack,
-    targetSpatialFacts: input.targetSpatialFacts,
-  });
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  if (pushDisposition === undefined) {
-    return {
-      tag: "invalid",
-      message:
-        "Weapon Mastery Push requires caller-supplied straight-away push disposition.",
-    };
-  }
-  /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
-  const distanceIssue = weaponMasteryPushDistanceIssue(pushDisposition);
-  if (distanceIssue !== null) {
-    return { tag: "invalid", message: distanceIssue };
-  }
-  /* v8 ignore stop -- @preserve */
-  return {
-    tag: "ok",
-    state: input.state,
-    shovePushes: [
-      {
-        targetId: target.combatantId,
-        disposition: pushDisposition,
-      },
-    ],
-  };
-}
-
-function weaponMasteryPushDispositionForAttack(input: {
-  readonly attackerId: CombatantId;
-  readonly targetId: CombatantId;
-  readonly attack: SupportedAttackActionOption;
-  readonly targetSpatialFacts: readonly BattleTargetSpatialFact[];
-}):
-  | Extract<
-      BattleTargetSpatialFact,
-      { readonly kind: "weaponMasteryPushDisposition" }
-    >["disposition"]
-  | undefined {
-  return input.targetSpatialFacts.find(
-    (
-      fact,
-    ): fact is Extract<
-      BattleTargetSpatialFact,
-      { readonly kind: "weaponMasteryPushDisposition" }
-    > =>
-      fact.kind === "weaponMasteryPushDisposition" &&
-      fact.attackerId === input.attackerId &&
-      fact.targetId === input.targetId &&
-      attackExecutionSelectionMatchesOption(fact, input.attack),
-  )?.disposition;
-}
-
-/**
  * The caller passes the attacker and target as they are in `state`, so the
  * only no-ops are no damage and an attack without the Slow mastery.
  */
@@ -1059,17 +959,52 @@ export const WEAPON_MASTERY_CLEAVE_DECISION_HOLE: BattleUnitFeatureDecisionHole 
     choices: ["use", "decline"],
   };
 
+/** What a follow-up attack asks about its target, as any attack does. */
+function followUpAttackTargetRequest(
+  state: BattleState,
+  attackerId: CombatantId,
+  attack: BoundCharacterWeaponAttackActionOption,
+  choices: readonly CombatantId[],
+): BattleAttackTargetRequest {
+  return {
+    actorId: attackerId,
+    selection: attackExecutionSelectionForOption(attack),
+    targetConstraint: attackTargetConstraint(attack),
+    ...projectileDeflectionRequest(state, attack),
+    ...attackTargetFactRequests(state, attackerId, attack, choices),
+  };
+}
+
+/** The fact that makes a creature Cleave's second target. */
+function cleaveSecondTargetFactRequest(
+  attackerId: CombatantId,
+  firstTargetId: CombatantId,
+): BattleChosenTargetFactRequest<"cleaveSecondTargetWithin5FeetOfFirstTarget"> {
+  return {
+    kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
+    attackerId,
+    firstTargetId,
+  };
+}
+
 export function weaponMasteryCleaveTargetHole(
   state: BattleState,
   attackerId: CombatantId,
   firstTargetId: CombatantId,
+  attack: BoundCharacterWeaponAttackActionOption,
 ): BattleTargetChoiceHole {
+  const choices = followUpAttackTargetChoices(state, attackerId, firstTargetId);
   return {
     kind: "targetChoice",
     holeId: WEAPON_MASTERY_CLEAVE_TARGET_HOLE_ID,
     holeInstanceKey: WEAPON_MASTERY_CLEAVE_TARGET_HOLE_INSTANCE,
     label: "Cleave second target",
     requiresTableSpatialFact: true,
+    attack: followUpAttackTargetRequest(state, attackerId, attack, choices),
+    targetSpatialFactRequest: cleaveSecondTargetFactRequest(
+      attackerId,
+      firstTargetId,
+    ),
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
       attackerId,
@@ -1082,7 +1017,7 @@ export function weaponMasteryCleaveTargetHole(
           },
         }
       : {}),
-    choices: followUpAttackTargetChoices(state, attackerId, firstTargetId),
+    choices,
     acceptsDecline: true,
   };
 }
@@ -1159,6 +1094,20 @@ export const HUNTERS_PREY_HORDE_BREAKER_DECISION_HOLE: BattleUnitFeatureDecision
     choices: ["use", "decline"],
   };
 
+/** The fact that makes a creature Horde Breaker's second target. */
+function hordeBreakerSecondTargetFactRequest(
+  attackerId: CombatantId,
+  sourceProcedureRef: BattleProcedureExecutionRef,
+  originalTargetId: CombatantId,
+): BattleChosenTargetFactRequest<"hordeBreakerSecondTargetEligible"> {
+  return {
+    kind: "hordeBreakerSecondTargetEligible",
+    attackerId,
+    sourceProcedureRef,
+    originalTargetId,
+  };
+}
+
 export function huntersPreyHordeBreakerTargetHole(
   state: BattleState,
   attackerId: CombatantId,
@@ -1173,13 +1122,12 @@ export function huntersPreyHordeBreakerTargetHole(
     holeInstanceKey: HUNTERS_PREY_HORDE_BREAKER_TARGET_HOLE_INSTANCE,
     label: "Horde Breaker second target",
     requiresTableSpatialFact: true,
-    attack: {
-      actorId: attackerId,
-      selection: attackExecutionSelectionForOption(attack),
-      targetConstraint: attackTargetConstraint(attack),
-      ...projectileDeflectionRequest(state, attack),
-      ...attackTargetFactRequests(state, attackerId, attack, choices),
-    },
+    attack: followUpAttackTargetRequest(state, attackerId, attack, choices),
+    targetSpatialFactRequest: hordeBreakerSecondTargetFactRequest(
+      attackerId,
+      sourceProcedureRef,
+      firstTargetId,
+    ),
     procedureRef: sourceProcedureRef,
     ...(ongoingFeatureEnemyRelationshipDecisionRequired(
       state,
@@ -1340,14 +1288,16 @@ export function huntersPreyHordeBreakerTargetAdmission(input: {
 }): AdditionalWeaponAttackTargetAdmission | null {
   const secondTarget = input.secondTarget;
   if (secondTarget === undefined) return null;
+  const request = hordeBreakerSecondTargetFactRequest(
+    input.attackerId,
+    input.sourceProcedureRef,
+    input.firstTargetId,
+  );
   if (
     secondTarget.combatantId === input.firstTargetId ||
     !input.targetSpatialFacts.some(
       (fact) =>
-        fact.kind === "hordeBreakerSecondTargetEligible" &&
-        fact.attackerId === input.attackerId &&
-        fact.sourceProcedureRef === input.sourceProcedureRef &&
-        fact.originalTargetId === input.firstTargetId &&
+        factAnswersRequest(fact, request) &&
         fact.secondTargetId === secondTarget.combatantId,
     )
   )
@@ -1531,13 +1481,15 @@ export function weaponMasteryCleaveTargetAdmission(input: {
 }): AdditionalWeaponAttackTargetAdmission | null {
   const secondTarget = input.secondTarget;
   if (secondTarget === undefined) return null;
+  const request = cleaveSecondTargetFactRequest(
+    input.attackerId,
+    input.firstTargetId,
+  );
   if (
     secondTarget.combatantId === input.firstTargetId ||
     !input.targetSpatialFacts.some(
       (fact) =>
-        fact.kind === "cleaveSecondTargetWithin5FeetOfFirstTarget" &&
-        fact.attackerId === input.attackerId &&
-        fact.firstTargetId === input.firstTargetId &&
+        factAnswersRequest(fact, request) &&
         fact.secondTargetId === secondTarget.combatantId,
     )
   )
@@ -2205,7 +2157,11 @@ function spellAttackObserverSenses(
       spatial?.targetSightFacts,
     );
   return (
-    spellBlindsightCoverIssue(attackerSenses, targetSenses, spatial) ??
+    spellBlindsightCoverIssue(
+      attackerSenses,
+      targetCanSenseCaster(state, attackerId, targetId) ? targetSenses : [],
+      spatial,
+    ) ??
     attackObserverSenses(
       state,
       { attackerId, targetId, attackerSenses, targetSenses },

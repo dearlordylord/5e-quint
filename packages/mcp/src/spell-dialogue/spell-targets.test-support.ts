@@ -220,22 +220,14 @@ export function objectContactTargets(
 export function ongoingSpellTargetChoice(
   question: Asked<"ongoingSpellTargetChoice">,
 ): Handling {
-  const { casterId, procedureRef, rangeFeet, holeId } = question;
+  const { targetSpatialFactRequest, holeId } = question;
   const chosen = question.choices.map(
     (target) =>
       ({
         kind: "ongoingSpellTargetChoice",
         holeId,
         value: target,
-        spatialFacts: [
-          {
-            kind: "ongoingSpellTargetWithinRange",
-            casterId,
-            sourceProcedureRef: procedureRef,
-            target,
-            rangeFeet,
-          },
-        ],
+        spatialFacts: [{ ...targetSpatialFactRequest, target }],
       }) as const,
   );
   return world(

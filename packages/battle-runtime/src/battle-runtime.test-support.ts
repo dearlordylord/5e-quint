@@ -2789,6 +2789,16 @@ export function assertBattleSnapshotCodecRoundTripForTest(
   );
 }
 
+/** What a hand-built hole for Levitate's Altitude Control asks of the table. */
+export const altitudeRangeRequestForTest = <const Ids extends object>(
+  ids: Ids,
+) =>
+  ({
+    kind: "controlledVerticalSuspensionTargetWithinRange",
+    ...ids,
+    rangeFeet: 60,
+  }) as const;
+
 export function assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest(input: {
   readonly snapshot: Schema.Schema.Type<typeof BattleSnapshotSchema>;
   readonly subject: BattleSubject;
@@ -3143,10 +3153,46 @@ function chosenTargetFactsForTest(
   Extract<BattleFill, { readonly kind: "targetChoice" }>["spatialFacts"]
 > {
   const request = hole.targetSpatialFactRequest;
-  if (request === undefined) return [];
-  return request.kind === "heightenedStepOfTheWindCarryEligible"
-    ? [{ ...request, carriedCreatureId: targetId }]
+  // Where the table put a spell's force isn't known here.
+  if (
+    request === undefined ||
+    request.kind === "spatialMeleeSpellAttackProxyTargetWithinReach"
+  )
+    return [];
+  if (request.kind === "heightenedStepOfTheWindCarryEligible")
+    return [{ ...request, carriedCreatureId: targetId }];
+  if (request.kind === "attackTargetDistance")
+    return [{ ...request, targetId, distanceFeet: movementFeet(5) }];
+  return request.kind === "cleaveSecondTargetWithin5FeetOfFirstTarget" ||
+    request.kind === "hordeBreakerSecondTargetEligible"
+    ? [{ ...request, secondTargetId: targetId }]
     : [{ ...request, targetId }];
+}
+
+/** Where the table says that a chosen push leaves its target. */
+export function pushedTargetFill(
+  hole: BattleHole,
+  disposition: Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "attackForcedMovement" }
+  >["disposition"],
+): BattleFill {
+  if (hole.kind !== "targetChoice" || hole.pushRequest === undefined)
+    throw new Error(`Expected a push to place, got ${hole.label}.`);
+  const { pusherId, targetId } = hole.pushRequest;
+  return {
+    kind: "targetChoice",
+    holeId: hole.holeId,
+    value: targetId,
+    spatialFacts: [
+      {
+        kind: "attackForcedMovement",
+        attackerId: pusherId,
+        targetId,
+        disposition,
+      },
+    ],
+  };
 }
 
 export function readyDeclarationFillForTest(
@@ -3658,6 +3704,28 @@ export function unitFeatureDecisionFill(
     holeId: hole.holeId,
     value,
   };
+}
+
+/**
+ * The fills by which a Monk 10's Step of the Wind carries `carriedId`: "use"
+ * to the carry decision, then the creature with the fact its question names.
+ */
+export function heightenedStepOfTheWindCarryFillsForTest(
+  input: Omit<BattleResolutionInputForTest, "fills">,
+  carriedId: CombatantId,
+): readonly BattleFill[] {
+  const decision = unitFeatureDecisionFill(
+    requireHole(
+      resolveBattleSubject({ ...input, fills: [] }),
+      "unitFeatureDecision",
+    ),
+    "use",
+  );
+  const carry = requireHole(
+    resolveBattleSubject({ ...input, fills: [decision] }),
+    "targetChoice",
+  );
+  return [decision, targetFill(carry, carriedId)];
 }
 
 export function triggeredUseDecisionFill(

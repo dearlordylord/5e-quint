@@ -225,11 +225,6 @@ const chooses =
       ? { value }
       : undefined;
 
-const SpellTargetFillSchema = Schema.Struct({
-  spatialFacts: Schema.NonEmptyArray(
-    Schema.Record(Schema.String, Schema.Unknown),
-  ),
-});
 const RangeRequestSchema = Schema.Struct({
   targetSpatialFactRequest: Schema.Struct({
     kind: Schema.Literal("unitFeatureVisibleTargetWithinRange"),
@@ -281,20 +276,7 @@ const resists =
       : undefined;
 /** Casts Resistance on the Warlock, who is willing, against Radiant damage. */
 const wardsAgainstRadiant: readonly Answer[] = [
-  (hole) => {
-    const fill = castsAt(WARLOCK)(hole);
-    if (fill === undefined) return undefined;
-    const [spellTarget] = Schema.decodeUnknownSync(SpellTargetFillSchema)(
-      fill,
-    ).spatialFacts;
-    return {
-      ...fill,
-      spatialFacts: [
-        spellTarget,
-        { ...spellTarget, kind: "spellTargetKnownWilling" },
-      ],
-    };
-  },
+  castsAt(WARLOCK),
   (hole) =>
     hole.kind === "damageTypeChoice" ? { value: "radiant" } : undefined,
 ];

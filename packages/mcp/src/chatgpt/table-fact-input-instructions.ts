@@ -5,7 +5,8 @@ import {
 import { Match } from "effect";
 import {
   ALLY_BESIDE_TARGET_INSTRUCTION,
-  ATTACKER_SIGHT_INSTRUCTION,
+  ATTACK_SIGHT_INSTRUCTION,
+  CARRIED_CREATURE_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
@@ -13,15 +14,22 @@ import {
   PUSH_REQUEST_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
+  KNOWN_WILLING_INSTRUCTION,
+  LINKED_EFFECT_INSTRUCTION,
+  MOVEMENT_FACT_INSTRUCTIONS,
+  MOVEMENT_TERRAIN_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
   OBJECT_CONTACT_INSTRUCTION,
+  OBJECT_IGNITION_INSTRUCTION,
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
+  SPELL_ATTACK_FACTS_INSTRUCTION,
+  SPELL_CAST_REACTION_INSTRUCTION,
+  SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
-  TARGET_SIGHT_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
 import type { AttackTargetRequest } from "./battle-target-fact-schema.ts";
 
@@ -53,8 +61,35 @@ const FACT_INSTRUCTIONS: readonly {
     instruction: DAMAGE_TAKEN_REACTION_INSTRUCTION,
   },
   {
+    applies: asksWhoSeesWhom,
+    instruction: ATTACK_SIGHT_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      "spellAttackFactRequests" in hole &&
+      hole.spellAttackFactRequests !== undefined,
+    instruction: SPELL_ATTACK_FACTS_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      "linkedEffectSeparation" in hole ||
+      (hole.kind === "targetChoice" &&
+        hole.linkedEffectFactRequests !== undefined),
+    instruction: LINKED_EFFECT_INSTRUCTION,
+  },
+  {
+    applies: (hole) => "spellCastReactionRequests" in hole,
+    instruction: SPELL_CAST_REACTION_INSTRUCTION,
+  },
+  {
     applies: (hole) => hole.kind === "objectContactTargets",
     instruction: OBJECT_CONTACT_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "objectTargetChoice" &&
+      hole.spellObjectTargetSpatialFactRequest?.requiresObjectIgnition === true,
+    instruction: OBJECT_IGNITION_INSTRUCTION,
   },
   {
     applies: (hole) => hole.kind === "damageRelationshipDecisions",
@@ -67,6 +102,17 @@ const FACT_INSTRUCTIONS: readonly {
   },
   {
     applies: (hole) =>
+      (hole.kind === "targetChoice" &&
+        (hole.spellTargetSpatialFactRequest?.requiresKnownWillingTarget ===
+          true ||
+          hole.spellTargetSpatialFactRequest?.asksWhetherTargetIsWilling ===
+            true)) ||
+      (hole.kind === "spellTargetList" &&
+        hole.requiresKnownWillingTargets === true),
+    instruction: KNOWN_WILLING_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
       "compelledRoute" in hole && hole.compelledRoute !== undefined,
     instruction: COMPELLED_ROUTE_INSTRUCTION,
   },
@@ -74,6 +120,12 @@ const FACT_INSTRUCTIONS: readonly {
     applies: (hole) =>
       hole.kind === "targetChoice" && hole.pushRequest !== undefined,
     instruction: PUSH_REQUEST_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "targetChoice" &&
+      hole.visibleSecondaryDamageTargetRequest !== undefined,
+    instruction: SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   },
   { applies: battleHoleAcceptsNotTaken, instruction: NOT_TAKEN_INSTRUCTION },
   { applies: targetQuestionAcceptsDecline, instruction: NO_TARGET_INSTRUCTION },
@@ -108,13 +160,21 @@ function requestedFactInstructions(hole: BattleHole): readonly string[] {
     : [];
 }
 
-/** Whose reach the walk leaves, and where a Reaction stops it. */
+/** Whose reach the walk leaves, where a Reaction stops it, and what it crosses. */
 function movementFactInstructions(
   hole: Extract<BattleHole, { readonly kind: "movement" }>,
 ): readonly string[] {
-  return hole.opportunityAttackReactors === undefined
-    ? [STOPPED_WALK_INSTRUCTION]
-    : [OPPORTUNITY_ATTACK_REACH_INSTRUCTION, STOPPED_WALK_INSTRUCTION];
+  return [
+    ...(hole.carriedCreature === undefined
+      ? []
+      : [CARRIED_CREATURE_INSTRUCTION]),
+    ...(hole.opportunityAttackReactors.length === 0
+      ? []
+      : [OPPORTUNITY_ATTACK_REACH_INSTRUCTION]),
+    STOPPED_WALK_INSTRUCTION,
+    MOVEMENT_TERRAIN_INSTRUCTION,
+    ...hole.factRequests.map(({ kind }) => MOVEMENT_FACT_INSTRUCTIONS[kind]),
+  ];
 }
 
 /** What each optional field of an attack's target question asks of the table. */
@@ -125,16 +185,24 @@ const ATTACK_TARGET_FACT_INSTRUCTIONS = [
   ["endsReactionIfImpossible", IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION],
 ] as const satisfies readonly (readonly [keyof AttackTargetRequest, string])[];
 
-type FactRequestKind = NonNullable<
-  AttackTargetRequest["factRequests"]
->[number]["kind"];
-
-/** How the table answers each fact that the question names by its kind. */
-const REQUESTED_FACT_INSTRUCTIONS = {
-  attackerAllyWithin5FeetOfTarget: ALLY_BESIDE_TARGET_INSTRUCTION,
-  attackTargetDistance: ATTACKER_SIGHT_INSTRUCTION,
-  attackTargetCannotSeeAttacker: TARGET_SIGHT_INSTRUCTION,
-} as const satisfies Record<FactRequestKind, string>;
+/** Whether an attack or a spell's attack asks who sees whom. */
+function asksWhoSeesWhom(hole: BattleHole): boolean {
+  const requests = [
+    ...("attack" in hole &&
+    hole.attack !== undefined &&
+    "factRequests" in hole.attack
+      ? (hole.attack.factRequests ?? [])
+      : []),
+    ...("spellAttackFactRequests" in hole
+      ? (hole.spellAttackFactRequests ?? [])
+      : []),
+  ];
+  return requests.some(
+    (request) =>
+      request.kind === "attackTargetCannotSeeAttacker" ||
+      ("field" in request && request.field === "targetSightFacts"),
+  );
+}
 
 function attackTargetInstructions(
   attack: AttackTargetRequest | undefined,
@@ -143,9 +211,11 @@ function attackTargetInstructions(
     ...ATTACK_TARGET_FACT_INSTRUCTIONS.flatMap(([field, instruction]) =>
       attack?.[field] === undefined ? [] : [instruction],
     ),
-    ...(attack?.factRequests ?? []).map(
-      ({ kind }) => REQUESTED_FACT_INSTRUCTIONS[kind],
-    ),
+    ...(attack?.factRequests?.some(
+      ({ kind }) => kind === "attackerAllyWithin5FeetOfTarget",
+    ) === true
+      ? [ALLY_BESIDE_TARGET_INSTRUCTION]
+      : []),
   ];
 }
 

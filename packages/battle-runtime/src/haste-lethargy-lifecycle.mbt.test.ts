@@ -27,7 +27,6 @@ import {
   hasCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
 import { elapsedTimeTicks } from "@dnd/shared-algebras/elapsed-time-algebra";
-import { movementFeet } from "@dnd/shared/types";
 
 import { effectiveWalkSpeed } from "./battle-reducer/movement-speed.ts";
 import {
@@ -344,7 +343,7 @@ function dispelEndedState(): HasteLethargyRuntimeState {
               casterId: spellCasterId,
               sourceProcedureRef: dispel.subject.procedureRef,
               target,
-              rangeFeet: movementFeet(5),
+              rangeFeet: hole.rangeFeet,
             },
           ],
         },

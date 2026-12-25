@@ -20,7 +20,10 @@ import { battleInputGuidance } from "./battle-input-guidance.ts";
 
 type BattleHole = Parameters<typeof battleInputGuidance>[0];
 
-const ownMove = movementHoleWithBudget(goblinId, movementFeet(30));
+const ownMove = movementHoleWithBudget(goblinId, movementFeet(30), {
+  opportunityAttackReactors: [],
+  factRequests: [],
+});
 const flight = {
   ...ownMove,
   compelledRoute: { sourceId: fighterId, fact: "compelledFlee" },
