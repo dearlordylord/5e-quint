@@ -152,6 +152,7 @@ import {
   spellSlotLevel,
   MovementFeet,
 } from "@dnd/shared/types";
+import { spawnedCompanionTouchSpellTargetFill } from "./unit-profile-admission-spell-fill.test-support.ts";
 import type { SpellRecord, StatBlockRecord } from "@dnd/surface/surface/types";
 import { battleInitializationIssueMessage } from "./battle-reducer/api-lifecycle.ts";
 import { battleStateInitIssueMessage } from "./battle-reducer/domain-helpers.ts";
@@ -3745,33 +3746,33 @@ describe("Find Familiar lifecycle", () => {
         throw new Error("Expected the familiar's Shocking Grasp.");
       const { subject } = act;
       const targetHole = requireHole(act.initialHoles, "targetChoice");
-      const fields = targetHole.spellAttackFactRequests?.flatMap((request) =>
-        request.kind === "spellTarget" ? [request.field] : [],
+      const casterRequests = (targetHole.spellAttackFactRequests ?? []).flatMap(
+        (request) => (request.kind === "spellTarget" ? [request] : []),
       );
+      const fields = casterRequests.map(({ field }) => field);
       expect(fields).toContain("distanceFeet");
       expect(fields).not.toContain("cover");
+      const [casterRequest] = casterRequests;
+      if (casterRequest === undefined)
+        throw new Error("Expected a question about the caster's distance.");
+      const { field: _field, required: _required, ...asked } = casterRequest;
+      const touch = spawnedCompanionTouchSpellTargetFill({
+        hole: targetHole,
+        targetId: enemyId,
+      });
       const fills = [
         spawnedCompanionConnectionFill(
           requireHole(act.initialHoles, "spawnedCompanionConnection"),
         ),
         {
-          kind: "targetChoice" as const,
-          holeId: targetHole.holeId,
-          value: enemyId,
+          ...touch,
           spatialFacts: [
+            ...(touch.spatialFacts ?? []).map((fact) =>
+              cover === undefined ? fact : { ...fact, cover },
+            ),
             {
-              kind: "spawnedCompanionTouchSpellTarget" as const,
-              ownerId: casterId,
-              familiarId,
+              ...asked,
               targetId: enemyId,
-              sourceProcedureRef: subject.procedureRef,
-              ...(cover === undefined ? {} : { cover }),
-            },
-            {
-              kind: "spellTarget" as const,
-              casterId,
-              targetId: enemyId,
-              sourceProcedureRef: subject.procedureRef,
               distanceFeet: MovementFeet.make(60),
             },
           ],
