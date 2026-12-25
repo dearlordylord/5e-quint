@@ -6,7 +6,7 @@ let eldritchInvocations =
       , acquiredAtLevel = 1
       , provenance =
           { kind = "srd-5.2.1"
-          , section = "classes.md#Warlock Class Features; classes.md#Level 1: Eldritch Invocations; classes.md#Eldritch Invocation Options"
+          , section = "classes.md:8743-8960; classes.md#Level 1: Eldritch Invocations; classes.md#Eldritch Invocation Options"
           }
 
       , mechanics =

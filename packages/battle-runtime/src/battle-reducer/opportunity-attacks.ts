@@ -158,6 +158,7 @@ import {
 } from "./statblock-attacks.ts";
 import { concentrationSavingThrowFillFor } from "./spells-resolve-fill-helpers.ts";
 import type {
+  BattleFill,
   AttackDamageRider,
   OfferedAttackDamageRider,
   BattleAttackDamageEvent,
@@ -815,20 +816,52 @@ function reactionAttackAsksForDistance(
 /** The fills the reaction attack itself reads. */
 function reactionAttackFills(
   subject: OpportunityAttackResolutionInput["subject"],
-  fills: OpportunityAttackResolutionInput["fills"],
+  sentFills: OpportunityAttackResolutionInput["fills"],
 ): OpportunityAttackResolutionInput["fills"] {
-  if (subject.command === "releaseReadiedAttack")
-    return readiedReleaseFills(subject, fills);
-  // The answer about the target says again what came with the decision.
-  return fills.some(
-    ({ kind, holeId }) =>
-      kind === "targetChoice" && holeId === ATTACK_TARGET_HOLE_ID,
-  )
-    ? fills.filter(
-        ({ kind, holeId }) =>
-          kind !== "targetSpatialFacts" || holeId !== ATTACK_TARGET_HOLE_ID,
-      )
+  const fills =
+    subject.command === "releaseReadiedAttack"
+      ? readiedReleaseFills(subject, sentFills)
+      : sentFills;
+  const sentWithDecision = fills.find(
+    (fill) =>
+      fill.kind === "targetSpatialFacts" &&
+      fill.holeId === ATTACK_TARGET_HOLE_ID,
+  );
+  return sentWithDecision?.kind === "targetSpatialFacts" &&
+    fills.some(isAttackTargetChoice)
+    ? fills
+        .filter((fill) => fill !== sentWithDecision)
+        .map((fill) =>
+          isAttackTargetChoice(fill)
+            ? withFactsSentBefore(fill, sentWithDecision.spatialFacts)
+            : fill,
+        )
     : fills;
+}
+
+type TargetChoiceFill = Extract<BattleFill, { readonly kind: "targetChoice" }>;
+
+const isAttackTargetChoice = (fill: BattleFill): fill is TargetChoiceFill =>
+  fill.kind === "targetChoice" && fill.holeId === ATTACK_TARGET_HOLE_ID;
+
+/** What came with the decision stands, unless the answer about the target says it anew. */
+function withFactsSentBefore(
+  fill: TargetChoiceFill,
+  sentBefore: readonly BattleTargetSpatialFact[],
+): TargetChoiceFill {
+  const said = fill.spatialFacts ?? [];
+  const isSaidAnew = (fact: BattleTargetSpatialFact) =>
+    said.some(
+      (other) =>
+        other.kind === fact.kind &&
+        (!("allyId" in other) ||
+          !("allyId" in fact) ||
+          other.allyId === fact.allyId),
+    );
+  return {
+    ...fill,
+    spatialFacts: [...sentBefore.filter((fact) => !isSaidAnew(fact)), ...said],
+  };
 }
 
 function reactionAttackBinding(
@@ -875,7 +908,8 @@ function reactionAttackBinding(
 
 /**
  * Why a reactor's own attack target fact for an Opportunity Attack can't be
- * used: its distance and cover must be the ones ruled on the threat.
+ * used: its distance, and its cover if it states any, must be the ones ruled on
+ * the threat.
  */
 function suppliedOpportunityAttackTargetFactIssue(
   input: {
@@ -891,12 +925,14 @@ function suppliedOpportunityAttackTargetFactIssue(
   if (Number(suppliedDistanceFeet) !== Number(input.subject.distanceFeet)) {
     return "Opportunity Attack target distance must match the reach-leaving trigger distance.";
   }
-  return attackTargetStatedCover(
+  const statedCover = attackTargetStatedCover(
     input.fillSet.targetSpatialFacts,
     input.subject.reactorId,
     input.subject.targetId,
     input.attack,
-  ) === input.subject.cover
+  );
+  return statedCover === undefined ||
+    statedCover === (input.subject.cover ?? "none")
     ? null
     : "Opportunity Attack target cover must match the cover the table ruled on its threat.";
 }
@@ -1004,7 +1040,8 @@ function missingReactionAttackDistance({
  * The attack target hole for a reaction attack whose target the trigger fixed
  * but whose distance it didn't measure, such as a released readied attack.
  * Its only choice is that target, and it asks for the same facts as an
- * ordinary attack target: distance, enemy proximity and a thrown landing.
+ * ordinary attack target: distance, enemy proximity and a thrown landing. An
+ * Opportunity Attack has the target's cover from the walk, and doesn't ask it.
  */
 function fixedReactionAttackTargetHole(
   state: BattleState,
@@ -1013,15 +1050,23 @@ function fixedReactionAttackTargetHole(
 ): ReturnType<typeof attackTargetHole> {
   const hole = attackTargetHole(state, subject.reactorId, attack);
   const { damageTakenReactionRequests: _ofEveryTarget, ...ownHole } = hole;
+  const { factRequests = [], ...attackRequest } = hole.attack;
   return {
     ...ownHole,
     ...reactionAttackDamageTakenReactionRequestsField(state, subject),
-    attack: {
-      ...hole.attack,
-      ...(reactionAttackAsksForDistance(subject)
-        ? { endsReactionIfImpossible: true as const }
-        : {}),
-    },
+    attack: reactionAttackAsksForDistance(subject)
+      ? { ...hole.attack, endsReactionIfImpossible: true }
+      : {
+          ...attackRequest,
+          ...nonEmptyArrayProperty(
+            "factRequests",
+            factRequests.filter(
+              (request) =>
+                request.kind !== "attackTargetDistance" ||
+                request.field !== "cover",
+            ),
+          ),
+        },
     choices: [subject.targetId],
   };
 }
@@ -2583,7 +2628,8 @@ function reactionAttackDistanceFacts(
   input: Parameters<typeof reactionAttackTargetSpatialFacts>[0],
   suppliedDistanceFeet: ReturnType<typeof attackTargetDistanceFeet>,
 ): readonly BattleTargetSpatialFact[] | undefined {
-  if (suppliedDistanceFeet !== null) return input.fillSet.targetSpatialFacts;
+  if (suppliedDistanceFeet !== null)
+    return withCoverOfWalk(input.subject, input.fillSet.targetSpatialFacts);
   const distanceFact = reactionAttackDistanceFact({
     subject: input.subject,
     attack: input.attack,
@@ -2594,6 +2640,19 @@ function reactionAttackDistanceFacts(
     ? undefined
     : [...input.fillSet.targetSpatialFacts, distanceFact];
 }
+
+/** The walk that provoked an Opportunity Attack reported the mover's cover. */
+const withCoverOfWalk = (
+  subject: OpportunityAttackResolutionInput["subject"],
+  facts: readonly BattleTargetSpatialFact[],
+): readonly BattleTargetSpatialFact[] =>
+  subject.command === "opportunityAttack"
+    ? facts.map((fact) =>
+        fact.kind === "attackTargetDistance"
+          ? { ...fact, ...optionalProperty("cover", subject.cover) }
+          : fact,
+      )
+    : facts;
 
 /** The target could react to the damage, and the table hasn't been asked how near and in sight the attacker is. */
 const targetReactionFactsAreMissing = ({

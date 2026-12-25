@@ -18,7 +18,7 @@ let boonOfCombatProwess =
         }
       , name = "Boon of Combat Prowess"
       , provenance =
-          { kind = "srd-5.2.1", section = "feats.md:113-121" }
+          { kind = "srd-5.2.1", section = "feats.md#Boon of Combat Prowess" }
       }
 
 in  boonOfCombatProwess

@@ -13,7 +13,7 @@ let trance =
       , name = "Trance"
       , provenance =
         { kind = "srd-5.2.1"
-        , section = "character-origins.md#Elf"
+        , section = "character-origins.md:233"
         }
       , species = "elf"
       }

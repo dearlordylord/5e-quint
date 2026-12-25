@@ -8,7 +8,7 @@ let favoredEnemy =
       , className = "ranger"
       , acquiredAtLevel = 1
       , provenance =
-          { kind = "srd-5.2.1", section = "classes.md#Ranger Class Features; classes.md#Level 1: Favored Enemy" }
+          { kind = "srd-5.2.1", section = "classes.md:6122-6394; classes.md#Level 1: Favored Enemy" }
 
       , mechanics =
           { family = "passive"

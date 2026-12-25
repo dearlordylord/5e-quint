@@ -342,12 +342,12 @@ export const tenFeet = (
   provokedOpportunityAttacks: threats,
 });
 
-/** Walks 10 feet out of the creature's reach. */
+/** Walks 10 feet out of the creature's reach, behind this cover from it, if any. */
 export const walksAwayFrom =
-  (reactorId: string): Answer =>
+  (reactorId: string, place: { readonly cover?: string } = {}): Answer =>
   (hole) =>
     hole.kind === "movement"
       ? {
-          value: tenFeet("walk", [{ reactorId, distanceFeet: 5 }]),
+          value: tenFeet("walk", [{ reactorId, distanceFeet: 5, ...place }]),
         }
       : undefined;

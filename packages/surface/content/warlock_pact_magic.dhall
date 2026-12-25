@@ -19,7 +19,7 @@ let pactMagic =
           }
       , name = "Pact Magic"
       , provenance =
-          { kind = "srd-5.2.1", section = "classes.md#Warlock Class Features; classes.md#Level 1: Pact Magic" }
+          { kind = "srd-5.2.1", section = "classes.md:8743-8960; classes.md#Level 1: Pact Magic" }
       }
 
 in  pactMagic
