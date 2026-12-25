@@ -528,7 +528,7 @@ function runSelfTest() {
   assert.match(
     inspect(file, "// refused-fact: nothing here.\nconst a = 1;", shapes)
       .badExceptions[0],
-    /covers no table fact.*directly above the fact's opening "\{"/,
+    /covers no table fact\. It belongs on the line directly above/,
   );
   assert.equal(excepted.exceptions, 1);
 
