@@ -1,0 +1,47 @@
+// The answers that a play prepares for the questions it expects.
+export type Json = Readonly<Record<string, unknown>>;
+
+/** What the table answers to a question, or nothing if it isn't asked that. */
+export type Answer = {
+  (hole: Json): Json | undefined;
+  /** Whether it still waits for its question. By default, until it is used once. */
+  readonly isWaiting?: () => boolean;
+};
+
+/** An answer to a question that needn't come. */
+export const ifAsked = (answer: Answer): Answer =>
+  Object.assign((hole: Json) => answer(hole), { isWaiting: () => false });
+
+export class PreparedAnswers {
+  readonly #answers: readonly Answer[];
+  readonly #used = new Set<Answer>();
+  readonly #asked: unknown[] = [];
+
+  constructor(answers: readonly Answer[]) {
+    this.#answers = answers;
+  }
+
+  to(holes: readonly Json[]): Json {
+    for (const hole of holes) {
+      for (const answer of this.#answers) {
+        const fill = answer(hole);
+        if (fill !== undefined) {
+          this.#used.add(answer);
+          this.#asked.push(hole.kind);
+          return { kind: hole.kind, holeId: hole.holeId, ...fill };
+        }
+      }
+    }
+    throw new Error(`Nobody answers ${JSON.stringify(holes)}`);
+  }
+
+  expectAllAsked(): void {
+    const unasked = this.#answers.flatMap((answer, index) =>
+      (answer.isWaiting?.() ?? !this.#used.has(answer)) ? [index + 1] : [],
+    );
+    if (unasked.length > 0)
+      throw new Error(
+        `Nobody asked for answer ${unasked.join(", ")} of ${this.#answers.length}, only for ${this.#asked.join(", ")}`,
+      );
+  }
+}

@@ -21,6 +21,7 @@ import type { Played } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
   CASTER,
+  FIGHTER,
   type Json,
   OGRE,
   SURFACES,
@@ -35,6 +36,12 @@ import {
   choosesFire,
   withLevelTwoSlot,
 } from "./impossible-spell-battle.test-support.ts";
+import {
+  SORCERER,
+  battleAgainst,
+  fighter,
+  sorcerer,
+} from "./lasting-effects-battle.test-support.ts";
 
 const RelationshipHoleSchema = Schema.Struct({
   kind: Schema.Literal("damageRelationshipDecisions"),
@@ -267,6 +274,39 @@ describe.each(SURFACES)(
           // 2d8 + 4 with the Greatclub.
           expect(lostBetween(offered, released, CASTER)).toBe(8);
           await nextTurnStarts(table);
+          await table.goesOn();
+        },
+      );
+    });
+
+    // spells.md, Fire Shield: "whenever a creature within 5 feet of you hits you
+    // with a melee attack roll, the shield erupts with flame."
+    it("leaves a Fighter that Fire Shield drops no second attack", async () => {
+      await Table.play(
+        surface,
+        withHitPoints(battleAgainst(OGRE, [sorcerer(), fighter()]), FIGHTER, 1),
+        async (table) => {
+          await table.act(castsSpell("Fire Shield"), [choosesFire]);
+          await table.endTurn();
+          const struck = await table.act(
+            ({ summary }) => summary.includes("with Unarmed Strike"),
+            [
+              attacksFrom(SORCERER, 5),
+              hits,
+              rollsTwos,
+              dealsOrdinaryDamage,
+              keepsConcentration,
+            ],
+          );
+          expect(hitPointsOf(struck, FIGHTER)).toBe(1);
+          const burned = await table.act(
+            () => true,
+            [rollsSpellDamage(8, 8), dealsOrdinaryDamage],
+          );
+          expect(hitPointsOf(burned, FIGHTER)).toBe(0);
+          expect((await table.acts()).map(({ label }) => label)).toEqual([
+            "End Turn",
+          ]);
           await table.goesOn();
         },
       );
