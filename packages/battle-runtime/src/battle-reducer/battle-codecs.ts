@@ -3883,7 +3883,7 @@ const BattleHolePayloadMembers = [
       casterId: CombatantId,
       targetId: CombatantId,
       sourceProcedureRef: BattleProcedureExecutionRef,
-      rangeFeet: MovementFeet,
+      maxDistanceFeet: MovementFeet,
     }),
     requiresTableSpatialFact: Schema.Literal(true),
     requiresKnownWillingTargets: Schema.optionalKey(Schema.Literal(true)),

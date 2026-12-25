@@ -1293,7 +1293,7 @@ const savingThrowCases: readonly CodecCase[] = [
         casterId: wizardId,
         targetId: skeletonId,
         sourceProcedureRef: fixture.sourceProcedureRef,
-        rangeFeet: 30,
+        maxDistanceFeet: 30,
       },
       requiresTableSpatialFact: true,
     }),

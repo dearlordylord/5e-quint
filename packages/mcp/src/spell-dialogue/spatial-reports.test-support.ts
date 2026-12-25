@@ -14,8 +14,8 @@ type Spatial = Asked<"targetSpatialFacts">;
 function reported(question: Spatial): readonly BattleTargetSpatialFact[] {
   if ("noLeapTargetRequest" in question) return [question.noLeapTargetRequest];
   if ("linkedEffectSeparation" in question) {
-    const { rangeFeet, ...asked } = question.linkedEffectSeparation;
-    return [{ ...asked, distanceFeet: beyond(rangeFeet) }];
+    const { maxDistanceFeet, ...asked } = question.linkedEffectSeparation;
+    return [{ ...asked, distanceFeet: beyond(maxDistanceFeet) }];
   }
   return requested(question);
 }

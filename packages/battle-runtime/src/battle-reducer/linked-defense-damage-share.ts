@@ -194,7 +194,7 @@ export function linkedDefenseResistanceDamageShareSeparationFactsHole(input: {
       casterId: input.sourceCombatantId,
       targetId: input.targetId,
       sourceProcedureRef: input.sourceProcedureRef,
-      rangeFeet: LINKED_DEFENSE_DAMAGE_SHARE_CONNECTION_RANGE_FEET,
+      maxDistanceFeet: LINKED_DEFENSE_DAMAGE_SHARE_CONNECTION_RANGE_FEET,
     },
     requiresTableSpatialFact: true,
   };
@@ -206,14 +206,14 @@ export function linkedDefenseResistanceDamageShareSeparationFactsAreSatisfied(in
   readonly targetId: CombatantId;
   readonly facts: readonly BattleTargetSpatialFact[];
 }): boolean {
+  const { maxDistanceFeet, ...apart } =
+    linkedDefenseResistanceDamageShareSeparationFactsHole(
+      input,
+    ).linkedEffectSeparation;
   return input.facts.some(
     (fact) =>
-      fact.kind === "linkedEffectCreaturesDistance" &&
-      fact.casterId === input.sourceCombatantId &&
-      fact.targetId === input.targetId &&
-      fact.sourceProcedureRef === input.sourceProcedureRef &&
-      Number(fact.distanceFeet) >
-        Number(LINKED_DEFENSE_DAMAGE_SHARE_CONNECTION_RANGE_FEET),
+      factAnswersRequest(fact, apart) &&
+      Number(fact.distanceFeet) > Number(maxDistanceFeet),
   );
 }
 

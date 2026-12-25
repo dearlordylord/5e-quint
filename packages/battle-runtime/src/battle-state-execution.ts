@@ -7005,14 +7005,14 @@ export type BattleLinkedEffectSeparationFactsHole = {
   readonly holeId: BattleHoleId;
   readonly kind: "targetSpatialFacts";
   readonly label: string;
-  /** The fact adds `distanceFeet`: more than `rangeFeet` ends the bond. */
+  /** The fact adds `distanceFeet`: more than `maxDistanceFeet` ends the bond. */
   readonly linkedEffectSeparation: Omit<
     Extract<
       BattleTargetSpatialFact,
       { readonly kind: "linkedEffectCreaturesDistance" }
     >,
     "distanceFeet"
-  > & { readonly rangeFeet: MovementFeet };
+  > & { readonly maxDistanceFeet: MovementFeet };
   readonly requiresTableSpatialFact: true;
 };
 /**
