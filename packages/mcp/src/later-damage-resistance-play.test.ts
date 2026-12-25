@@ -143,7 +143,6 @@ describe.each(SURFACES)(
       });
       await Table.play(surface, battle, async (table) => {
         await table.act(casts("Resistance"), wards(OGRE, "acid"));
-        table.volunteered("resistance");
         await table.endTurn();
         await table.act(casts("Acid Arrow"), [
           castsAt(OGRE, () => [], { distanceFeet: 30 }),
@@ -178,7 +177,6 @@ describe.each(SURFACES)(
       });
       await Table.play(surface, battle, async (table) => {
         await table.act(casts("Resistance"), wards(OGRE, "radiant"));
-        table.volunteered("resistance");
         await table.endTurn();
         await table.act(casts("Moonbeam"), [moonbeamAtAPoint]);
         await table.endTurn();
@@ -205,7 +203,6 @@ describe.each(SURFACES)(
       });
       await Table.play(surface, battle, async (table) => {
         await table.act(casts("Resistance"), wards(OGRE, "radiant"));
-        table.volunteered("resistance");
         await table.endTurn();
         await table.act(casts("Spirit Guardians"), [
           guardiansAroundTheCaster,
@@ -241,7 +238,6 @@ describe.each(SURFACES)(
       });
       await Table.play(surface, battle, async (table) => {
         await table.act(casts("Resistance"), wards(OGRE, "piercing"));
-        table.volunteered("resistance");
         await table.endTurn();
         await table.act(
           ({ summary }) => summary === "Take the Attack action with Dagger.",

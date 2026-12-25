@@ -2,7 +2,7 @@
 // dice that lower damage, for plays that answer what the tools ask.
 import { Schema } from "effect";
 import { expect } from "vitest";
-import { castsAtWilling } from "./spell-target-answers.test-support.ts";
+import { castsAtWilling } from "./damage-reaction-answers.test-support.ts";
 import type { Answer, Table } from "./damage-reaction-table.test-support.ts";
 
 /** Casts Resistance on the willing creature, against this damage type. */
