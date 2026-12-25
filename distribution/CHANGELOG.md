@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased
 
+- Breaking: the fact `weaponMasteryPushDisposition` is removed. An attack's target
+  question no longer takes the Push mastery's push. Once "Use Push" is chosen, a
+  `targetChoice` with `pushRequest` asks where the target ends, as for Repelling
+  Blast, and takes one `attackForcedMovement` fact. Punch and Grab, when it asks
+  again after a move, takes only the `attackTargetDistance` fact that its
+  `targetSpatialFactRequest` names, no longer a `grappleTargetWithinReach` fact.
 - Fixed: Sneak Attack from an ally beside the target, Pack Tactics, and the
   Advantage or Disadvantage of an unseen attacker or target came up only when the
   table volunteered the fact. An attack's target question now asks: `attack` has
