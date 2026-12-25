@@ -85,3 +85,19 @@ export const attacksSecond =
       ],
     };
   };
+
+const RedirectTargetSchema = Schema.Struct({
+  label: Schema.Literal("Attack damage reduction redirect target"),
+  targetSpatialFactRequest: Schema.Record(Schema.String, Schema.Unknown),
+});
+
+/** Deflect Attacks sends the attack's force at this creature. */
+export const redirectsAt =
+  (targetId: string): Answer =>
+  (hole) =>
+    Schema.is(RedirectTargetSchema)(hole)
+      ? {
+          value: targetId,
+          spatialFacts: [{ ...hole.targetSpatialFactRequest, targetId }],
+        }
+      : undefined;

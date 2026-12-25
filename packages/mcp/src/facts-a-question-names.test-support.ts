@@ -18,11 +18,6 @@ type Gap = {
  */
 const KNOWN_GAPS: readonly Gap[] = [
   {
-    fact: "meleeRedirectTargetWithin5Feet",
-    question: "Attack damage reduction redirect target",
-    why: "The target of Deflect Attacks is refused without it (#1319).",
-  },
-  {
     fact: "ongoingSpellTargetWithinRange",
     question: "Ongoing spell target",
     why: "The target of Dispel Magic is refused without it (#1319).",

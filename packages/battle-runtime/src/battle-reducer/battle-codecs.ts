@@ -3676,6 +3676,13 @@ const BattleHolePayloadMembers = [
           sourceProcedureRef: BattleProcedureExecutionRef,
           originalTargetId: CombatantId,
         }),
+        Schema.Struct({
+          kind: Schema.Literals([
+            "meleeRedirectTargetWithin5Feet",
+            "rangedRedirectTargetWithin60FeetWithoutTotalCover",
+          ]),
+          sourceId: CombatantId,
+        }),
         Schema.Struct(UnitFeatureVisibleTargetFactRequestFields),
       ]),
     ),

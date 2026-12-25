@@ -6,13 +6,17 @@ import {
   type Around,
   attacks,
   attacksSecond,
+  redirectsAt,
 } from "./attack-facts-answers.test-support.ts";
 import {
   greataxeBarbarianAndOgres,
   hordeBreakerRangerAndOgres,
+  monkAndHillGiant,
 } from "./attack-sequence-battle.test-support.ts";
 import {
+  attacksFrom,
   declines,
+  failsSave,
   hits,
   keepsListedOrder,
   noting,
@@ -21,6 +25,7 @@ import {
 import {
   type Answer,
   type Json,
+  MONK,
   OGRE,
   SECOND_OGRE,
   SURFACES,
@@ -35,6 +40,11 @@ const uses =
   (label: string): Answer =>
   (hole) =>
     hole.label === label ? { value: "use" } : undefined;
+
+const rollsRedirect: Answer = (hole) =>
+  hole.label === "Attack damage reduction redirected damage"
+    ? { value: [{ results: [2, 2] }] }
+    : undefined;
 
 const IN_FOG: Around = {
   sightLine: {
@@ -105,4 +115,47 @@ describe.each(SURFACES)("a second target on the %s surface", (surface) => {
       },
     );
   });
+
+  // classes.md:5180 (Deflect Attacks): "choose a creature you can see within 5
+  // feet of yourself if the attack was a melee attack or a creature you can see
+  // within 60 feet of yourself that isn't behind Total Cover if the attack was a
+  // ranged attack."
+  it.each([
+    ["Tree Club", 5, "meleeRedirectTargetWithin5Feet"],
+    ["Trash Lob", 60, "rangedRedirectTargetWithin60FeetWithoutTotalCover"],
+  ])(
+    "of a deflected %s takes its force from up to %i feet",
+    async (attack, distanceFeet, kind) => {
+      await Table.play(surface, monkAndHillGiant(), async (table) => {
+        const offered = await table.act(
+          ({ summary }) => summary.includes(`with ${attack}`),
+          [attacksFrom(MONK, distanceFeet), hits],
+        );
+        const questions: Json[] = [];
+        const redirected = await table.reduces(
+          offered,
+          "attackDamageReduction",
+          MONK,
+          [10],
+          [
+            noting(questions),
+            uses("Spend a Focus Point to redirect the reduced attack damage?"),
+            redirectsAt(OGRE),
+            failsSave(OGRE),
+            rollsRedirect,
+            rollsTwos,
+          ],
+        );
+        expect(
+          questions.find(({ acceptsDecline }) => acceptsDecline === true)
+            ?.targetSpatialFactRequest,
+        ).toEqual({ kind, sourceId: MONK });
+        expect(hitPointsOf(redirected, MONK)).toBe(hitPointsOf(offered, MONK));
+        expect(hitPointsOf(redirected, OGRE)).toBeLessThan(
+          hitPointsOf(offered, OGRE) ?? 0,
+        );
+        await table.goesOn();
+      });
+    },
+  );
 });

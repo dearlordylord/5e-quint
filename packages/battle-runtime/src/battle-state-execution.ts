@@ -6620,6 +6620,8 @@ export type BattleTargetChoiceHole = Extract<
       | "unitFeatureVisibleTargetWithinRange"
       | "cleaveSecondTargetWithin5FeetOfFirstTarget"
       | "hordeBreakerSecondTargetEligible"
+      | "meleeRedirectTargetWithin5Feet"
+      | "rangedRedirectTargetWithin60FeetWithoutTotalCover"
     >;
     /**
      * The fact that the target hears the user, which answers a
