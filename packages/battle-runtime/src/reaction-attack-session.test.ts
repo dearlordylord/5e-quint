@@ -91,6 +91,13 @@ type SessionSeed = Parameters<
 
 const secondMonsterId = combatantId("second-monster");
 
+const RAMS_FROM_20_FEET = {
+  kind: "attackerMovedStraightTowardTarget",
+  attackerId: goblinId,
+  targetId: fighterId,
+  movedFeet: movementFeet(20),
+} as const;
+
 /** A fighter, on whose turn the others make their Reaction attacks. */
 const sessionWith = (...others: readonly SessionSeed[]) =>
   startBattleSessionRight({
@@ -412,19 +419,7 @@ describe("a Reaction attack answered one question at a time", () => {
 
   test.each([
     ["states no straight move", [], 1 + 3, false],
-    [
-      "states one of 20 feet",
-      [
-        {
-          kind: "attackerMovedStraightTowardTarget",
-          attackerId: goblinId,
-          targetId: fighterId,
-          movedFeet: movementFeet(20),
-        },
-      ],
-      1 + 1 + 3,
-      true,
-    ],
+    ["states one of 20 feet", [RAMS_FROM_20_FEET], 1 + 1 + 3, true],
   ] as const)(
     "an Elk's Ram isn't asked for a straight move: the table %s",
     (_what, facts, damage, prone) => {
@@ -474,22 +469,16 @@ describe("a Reaction attack answered one question at a time", () => {
     });
     const host = table(session);
     const attack = monsterAttack(session.state, "Ram");
-    const move = {
-      kind: "attackerMovedStraightTowardTarget",
-      attackerId: goblinId,
-      targetId: fighterId,
-      movedFeet: movementFeet(20),
-    } as const;
     const asked = host.takeOpportunity(host.walkAway([[goblinId, attack]]), [
       {
         kind: "targetSpatialFacts",
         holeId: ATTACK_TARGET_HOLE_ID,
-        spatialFacts: [move],
+        spatialFacts: [RAMS_FROM_20_FEET],
       },
     ]);
     const target = transactionHoleForTest(asked, "targetChoice");
     const struck = host.hit(asked, [
-      move,
+      RAMS_FROM_20_FEET,
       ...damageSourceFactsAsAsked(target, {
         nearSourceId: goblinId,
         reactorIds: [fighterId],

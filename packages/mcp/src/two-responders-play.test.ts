@@ -7,24 +7,26 @@
 //
 // Only the regular surface: a ChatGPT host takes a Reaction without answers, and
 // isn't asked who could counter it.
-import { combatantId } from "@dnd/battle-runtime";
-import { Schema } from "effect";
 import { expect, it } from "vitest";
 import {
+  doesNotSeeTheCasting,
   SECOND_CASTER,
   seesTheCasting,
   THIRD_CASTER,
 } from "./cancelled-battle-action.test-support.ts";
-import { threeSorcerers } from "./caster-battles.test-support.ts";
 import {
+  fallsWhenFlyEnds,
+  flyingWarlockTwoSorcerersAndOgre,
+  slowsTheFaller,
+  threeSorcerers,
+} from "./caster-battles.test-support.ts";
+import {
+  castsAtWilling,
   failsSave,
   rollsSpellDamage,
   sendsDartsAt,
 } from "./damage-reaction-answers.test-support.ts";
-import {
-  JsonSchema,
-  type Played,
-} from "./damage-reaction-played.test-support.ts";
+import { type Played } from "./damage-reaction-played.test-support.ts";
 import {
   CASTER,
   Table,
@@ -33,7 +35,6 @@ import {
   offeredCommands,
   reactionIsAvailable,
   type Answer,
-  type Battle,
   type Json,
 } from "./damage-reaction-table.test-support.ts";
 
@@ -155,60 +156,18 @@ it.each(["Shield", "Counterspell"])(
   },
 );
 
-/** The creature's own Feather Fall, which a report of a fall names. */
-function featherFallOf({ session }: Battle, id: string): string {
-  const origin = session.state.combatants.get(combatantId(id))?.origin;
-  if (origin?.kind !== "character") throw new Error(`Expected ${id}.`);
-  const binding = origin.execution.procedureBindings.find(({ procedure }) =>
-    JSON.stringify(procedure).includes("fallingCreatureMitigationReaction"),
-  );
-  if (binding === undefined) throw new Error(`${id} has no Feather Fall.`);
-  return binding.procedureRef;
-}
-
-const FallingTargetSchema = Schema.Struct({
-  targetSpatialFactRequest: JsonSchema,
-});
-const slowsTheFaller: Answer = (hole) =>
-  hole.kind === "spellTargetList"
-    ? {
-        value: { targetIds: [CASTER] },
-        spatialFacts: [
-          {
-            ...Schema.decodeUnknownSync(FallingTargetSchema)(hole)
-              .targetSpatialFactRequest,
-            targetId: CASTER,
-          },
-        ],
-      }
-    : undefined;
-
 it.each(RESPONDERS)(
   "of two who could cast Feather Fall, %s does, and %s could counter that",
   async (responder, other) => {
-    const battle = threeSorcerers();
+    const battle = flyingWarlockTwoSorcerersAndOgre();
     await Table.play("regular", battle, async (table) => {
-      const subject = {
-        tag: "runtimeCommand",
-        actorId: CASTER,
-        command: "creatureFalls",
-        fallingCreatureId: CASTER,
-      };
-      const offered = await table.played("resolve_battle_act", {
-        subject,
-        reactionSpellTargetFacts: [SECOND_CASTER, THIRD_CASTER].map((id) => ({
-          kind: "fallingCreatureMitigationTrigger",
-          reactorId: id,
-          sourceProcedureRef: featherFallOf(battle, id),
-          witness: {
-            kind: "visibleCreatureFalls",
-            fallingCreatureId: CASTER,
-            distanceFeet: 30,
-          },
-        })),
-      });
+      await table.act(casts("Use Fly."), [
+        doesNotSeeTheCasting,
+        castsAtWilling(CASTER),
+      ]);
+      const offered = await fallsWhenFlyEnds(table);
       const cast = await table.answer(
-        subject,
+        undefined,
         castingOf(offered, responder, [seesTheCasting, slowsTheFaller]),
       );
       expect(offeredCommands(cast)).toContain(REACTION_SPELL);

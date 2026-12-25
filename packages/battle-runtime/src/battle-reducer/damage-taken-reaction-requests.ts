@@ -5,7 +5,6 @@ import type {
   BattleDamageTakenReactionRequest,
   BattleExecutableSpellInvocation,
   BattleState,
-  BattleTargetChoiceHole,
 } from "../battle-state-execution.ts";
 import type { CharacterProcedureBinding } from "../character-execution-vocabulary.ts";
 import type { DamageTakenReactionTrigger } from "../damage-taken-reaction-trigger.ts";
@@ -164,23 +163,6 @@ function possibleAttackDamage(
       distanceIsAsked,
     })),
   ];
-}
-
-/**
- * The requests for an attack or a spell that takes another target: those of the
- * first question for the creatures that can still be chosen.
- */
-export function newTargetDamageTakenReactionRequestsField(
-  requests: BattleTargetChoiceHole["damageTakenReactionRequests"],
-  attackerId: CombatantId,
-  targetIds: readonly CombatantId[],
-): ReturnType<typeof damageTakenReactionRequestsField> {
-  return nonEmptyArrayProperty(
-    "damageTakenReactionRequests",
-    (requests ?? []).filter(({ reactorId, damageSourceId }) =>
-      targetIds.includes(reactorId === attackerId ? damageSourceId : reactorId),
-    ),
-  );
 }
 
 /** The spells whose damage ends in a window for the Reactions to it. */

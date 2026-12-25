@@ -21,7 +21,6 @@ import type {
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import { battleCreatureWithSpellActiveEffects } from "../active-effect/lifecycle.ts";
-import { newTargetDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { battleStateAfterDirectConditionTargetActionEarlyEndForActor } from "./direct-condition-lifecycle.ts";
 import { ongoingFeatureEnemyRelationshipDecisionRequired } from "./attack-roll.ts";
 import { withThrownWeaponLandingFrom } from "./thrown-weapon-attack.ts";
@@ -36,7 +35,10 @@ import {
   savingThrowContributions,
   savingThrowRollModeFromContributions,
 } from "./saving-throw-modifier-collector.ts";
-import { optionalProperty } from "../optional-property.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "../optional-property.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import {
   boundTargetingSaveInterdictionEffect,
@@ -591,6 +593,23 @@ function targetingSaveInterdictionOutcomeHole(
           input.spellTargetSpatialFactRequest,
         ),
       };
+}
+
+/**
+ * The requests for an attack or a spell that takes another target: those of the
+ * first question for the creatures that can still be chosen.
+ */
+function newTargetDamageTakenReactionRequestsField(
+  requests: BattleTargetChoiceHole["damageTakenReactionRequests"],
+  attackerId: CombatantId,
+  targetIds: readonly CombatantId[],
+): Pick<BattleTargetChoiceHole, "damageTakenReactionRequests"> {
+  return nonEmptyArrayProperty(
+    "damageTakenReactionRequests",
+    (requests ?? []).filter(({ reactorId, damageSourceId }) =>
+      targetIds.includes(reactorId === attackerId ? damageSourceId : reactorId),
+    ),
+  );
 }
 
 /**

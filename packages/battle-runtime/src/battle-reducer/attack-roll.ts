@@ -58,7 +58,6 @@ import {
   nonEmptyArrayProperty,
   optionalProperty,
 } from "../optional-property.ts";
-import { attackDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
   d20TestRollMode,
@@ -1018,11 +1017,6 @@ export function weaponMasteryCleaveTargetHole(
           },
         }
       : {}),
-    ...attackDamageTakenReactionRequestsField(state, {
-      attackerId,
-      targetIds: choices,
-      isMelee: attackTargetConstraint(attack).kind === "meleeReach",
-    }),
     choices,
     acceptsDecline: true,
   };
@@ -1147,11 +1141,6 @@ export function huntersPreyHordeBreakerTargetHole(
           },
         }
       : {}),
-    ...attackDamageTakenReactionRequestsField(state, {
-      attackerId,
-      targetIds: choices,
-      isMelee: attackTargetConstraint(attack).kind === "meleeReach",
-    }),
     choices,
     acceptsDecline: true,
   };

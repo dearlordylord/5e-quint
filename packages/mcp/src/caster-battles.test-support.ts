@@ -1,14 +1,30 @@
-// Battles of several casters who can react to each other.
+// Battles of several casters who can react to each other, or to a fall.
+import { Schema } from "effect";
 import {
   casterSheet,
   SECOND_CASTER,
   THIRD_CASTER,
 } from "./cancelled-battle-action.test-support.ts";
-import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
 import {
+  hits,
+  losesConcentration,
+  rollsTwos,
+} from "./damage-reaction-answers.test-support.ts";
+import {
+  battleOf,
+  ogre,
+  tenFeet,
+} from "./damage-reaction-battle.test-support.ts";
+import {
+  JsonSchema,
+  type Played,
+} from "./damage-reaction-played.test-support.ts";
+import {
+  type Answer,
   type Battle,
   CASTER,
   OGRE,
+  type Table,
 } from "./damage-reaction-table.test-support.ts";
 
 const MORE_SPELLS = [
@@ -34,19 +50,22 @@ export const threeSorcerers = (): Battle => {
   });
 };
 
+const flyingWarlock = () =>
+  casterSheet("class_warlock", CASTER, 20, [
+    "fly",
+    "hex",
+    "charm_person",
+    "hellish_rebuke",
+    "misty_step",
+    "hold_person",
+  ]);
+
 /** A Warlock of level 5 with Fly, a Sorcerer with Feather Fall, and an Ogre. */
 export const flyingWarlockSorcererAndOgre = (): Battle =>
   battleOf({
     battleIdText: "battle:fly-ends",
     characters: [
-      casterSheet("class_warlock", CASTER, 20, [
-        "fly",
-        "hex",
-        "charm_person",
-        "hellish_rebuke",
-        "misty_step",
-        "hold_person",
-      ]),
+      flyingWarlock(),
       casterSheet("class_sorcerer", SECOND_CASTER, 15, [
         "feather_fall",
         "blur",
@@ -56,3 +75,83 @@ export const flyingWarlockSorcererAndOgre = (): Battle =>
     ],
     monsters: [ogre(OGRE, 5)],
   });
+
+/** The Warlock and the Ogre, and two Sorcerers with Feather Fall and Counterspell. */
+export const flyingWarlockTwoSorcerersAndOgre = (): Battle => {
+  const prepared = ["counterspell", "feather_fall", "blur", ...MORE_SPELLS];
+  return battleOf({
+    battleIdText: "battle:two-feather-falls",
+    characters: [
+      flyingWarlock(),
+      casterSheet("class_sorcerer", SECOND_CASTER, 15, prepared),
+      casterSheet("class_sorcerer", THIRD_CASTER, 10, prepared),
+    ],
+    monsters: [ogre(OGRE, 5)],
+  });
+};
+
+const FlightEndsSchema = Schema.Struct({
+  kind: Schema.Literal("grantedFlightEndDisposition"),
+  targetId: Schema.String,
+  fallingCreatureReactionRequests: Schema.NonEmptyArray(
+    Schema.Struct({
+      kind: Schema.String,
+      reactorId: Schema.String,
+      sourceProcedureRef: Schema.String,
+      rangeFeet: Schema.Number,
+    }),
+  ),
+});
+/** It falls, and everybody who could react sees it from 30 feet. */
+const fallsInSight: Answer = (hole) => {
+  if (!Schema.is(FlightEndsSchema)(hole)) return undefined;
+  const { targetId: fallingCreatureId, fallingCreatureReactionRequests } = hole;
+  return {
+    value: {
+      kind: "cannotStopFall",
+      reactionSpellTargetFacts: fallingCreatureReactionRequests.map(
+        ({ rangeFeet: _asked, ...entry }) => ({
+          ...entry,
+          witness: {
+            kind: "visibleCreatureFalls",
+            fallingCreatureId,
+            distanceFeet: 30,
+          },
+        }),
+      ),
+    },
+  };
+};
+
+const fliesAway: Answer = (hole) =>
+  hole.kind === "movement"
+    ? { value: tenFeet("fly", [{ reactorId: OGRE, distanceFeet: 5 }]) }
+    : undefined;
+
+const FallTargetSchema = Schema.Struct({
+  targetSpatialFactRequest: JsonSchema,
+});
+export const slowsTheFaller: Answer = (hole) =>
+  hole.kind === "spellTargetList"
+    ? {
+        value: { targetIds: [CASTER] },
+        spatialFacts: [
+          {
+            ...Schema.decodeUnknownSync(FallTargetSchema)(hole)
+              .targetSpatialFactRequest,
+            targetId: CASTER,
+          },
+        ],
+      }
+    : undefined;
+
+/** The Warlock flies away, and the Ogre's hit ends its Fly 30 feet from everybody. */
+export async function fallsWhenFlyEnds(table: Table): Promise<Played> {
+  const left = await table.act(({ label }) => label === "Move", [fliesAway]);
+  await table.react(left, "opportunityAttack", [
+    hits,
+    rollsTwos,
+    losesConcentration,
+  ]);
+  return table.act(() => true, [fallsInSight]);
+}

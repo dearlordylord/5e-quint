@@ -218,6 +218,7 @@ import {
   ordinaryObjectAttackOptionIsSupported,
   revealHidden,
 } from "./hole-helpers.ts";
+import { attackDamageTakenReactionRequestsField } from "./damage-taken-reaction-requests.ts";
 import {
   needsHolesResult,
   needsHolesResultWithProcedure,
@@ -379,6 +380,7 @@ import type {
   SpellAttackDamageComponent,
   SpellTargetDamageRider,
   BattleState,
+  BattleTargetChoiceHole,
   BattleTargetSpatialFact,
   BattleUnitFeatureDecisionHole,
   TriggeredUseFills,
@@ -7181,11 +7183,15 @@ function prepareWeaponMasteryCleaveAttack(
     return {
       tag: "result",
       result: needsHolesResult(input.state, input.subject, [
-        weaponMasteryCleaveTargetHole(
-          input.state,
-          input.subject.actorId,
-          input.firstTargetId,
+        withDamageTakenReactionRequests(
+          input,
           cleaveAttack,
+          weaponMasteryCleaveTargetHole(
+            input.state,
+            input.subject.actorId,
+            input.firstTargetId,
+            cleaveAttack,
+          ),
         ),
       ]),
     };
@@ -7475,16 +7481,40 @@ function hordeBreakerTargetQuestion(
             "Horde Breaker Tactical Master requires its chosen target.",
           )
         : needsHolesResult(input.state, input.subject, [
-            huntersPreyHordeBreakerTargetHole(
-              input.state,
-              input.subject.actorId,
-              input.firstTargetId,
-              procedureRef,
+            withDamageTakenReactionRequests(
+              input,
               attack,
+              huntersPreyHordeBreakerTargetHole(
+                input.state,
+                input.subject.actorId,
+                input.firstTargetId,
+                procedureRef,
+                attack,
+              ),
             ),
           ]),
   };
 }
+
+/** The second target's question, with who could react to the damage. */
+const withDamageTakenReactionRequests = (
+  {
+    state,
+    subject,
+  }: Pick<
+    Parameters<typeof prepareHuntersPreyHordeBreakerAttack>[0],
+    "state" | "subject"
+  >,
+  attack: Parameters<typeof huntersPreyHordeBreakerTargetHole>[4],
+  hole: BattleTargetChoiceHole,
+): BattleTargetChoiceHole => ({
+  ...hole,
+  ...attackDamageTakenReactionRequestsField(state, {
+    attackerId: subject.actorId,
+    targetIds: hole.choices,
+    isMelee: attackTargetConstraint(attack).kind === "meleeReach",
+  }),
+});
 
 /** Why the table's facts don't give Horde Breaker its second target. */
 function hordeBreakerTargetRefusal(
