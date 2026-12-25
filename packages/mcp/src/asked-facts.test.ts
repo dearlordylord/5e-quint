@@ -89,6 +89,60 @@ describe("a play's answer", () => {
     );
   });
 
+  it("says of a target only the fields that its question names", () => {
+    const place = { distanceFeet: 5, cover: "half", attackerCover: "none" };
+    const at =
+      (kind: string, fields: Json): Answer =>
+      () => ({
+        value: "ogre",
+        // refused-fact: the check refuses it where the question doesn't ask.
+        spatialFacts: [{ kind, ...fields }],
+      });
+    const spell = {
+      kind: "targetChoice",
+      holeId: "spell",
+      label: "Spell target",
+      spellTargetSpatialFactRequest: {},
+    };
+    const hits = (hole: Json, said: Json) =>
+      answering(hole, at("spellTarget", said));
+    for (const [field, value] of Object.entries(place)) {
+      expect(hits(spell, { [field]: value })).toThrow(
+        `doesn't ask for spellTarget.${field}`,
+      );
+      const asked = {
+        ...spell,
+        spellAttackFactRequests: [{ kind: "spellTarget", field }],
+      };
+      expect(hits(asked, { [field]: value })).not.toThrow();
+    }
+    const exact = {
+      ...spell,
+      spellTargetSpatialFactRequest: { requiresExactDistance: true },
+    };
+    expect(hits(exact, { distanceFeet: 5 })).not.toThrow();
+    const release = {
+      ...spell,
+      spellTargetSpatialFactRequest: { endsReactionIfImpossible: true },
+    };
+    expect(hits(release, { distanceFeet: 5, cover: "total" })).not.toThrow();
+
+    const behindWall = at("attackTargetDistance", {
+      projectileDeflectedBy: "wall",
+    });
+    expect(answering(ATTACK, behindWall)).toThrow(
+      "doesn't ask for attackTargetDistance.projectileDeflectedBy",
+    );
+    const walled = {
+      ...ATTACK,
+      attack: {
+        targetConstraint: { kind: "rangedRange" },
+        projectileDeflectingEffectRefs: ["wall"],
+      },
+    };
+    expect(answering(walled, behindWall)).not.toThrow();
+  });
+
   it("says the caster's view of a point only where that gap is known", () => {
     const answer: Answer = () => ({ value: { casterSightFacts: {} } });
     const area = { kind: "spellAreaChoice", holeId: "area" };

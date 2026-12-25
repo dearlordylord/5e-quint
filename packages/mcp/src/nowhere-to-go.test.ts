@@ -242,7 +242,7 @@ describe.each(SURFACES)("nowhere to go on the %s surface", (surface) => {
       const questions: Json[] = [];
       const cast = await table.act(labelled("Dissonant Whispers"), [
         noting(questions),
-        castsAt(MONSTER, undefined, { distanceFeet: 30 }),
+        castsAt(MONSTER),
         failsSave(MONSTER),
         rollsSpellDamage(2, 2, 2),
         notTaken("movement"),

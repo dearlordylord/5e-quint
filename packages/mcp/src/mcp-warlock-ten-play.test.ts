@@ -28,7 +28,6 @@ import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const DRAFT = "draft:mcp-warlock-ten";
 const CHARACTER = String(characterIdFromDraftId(characterDraftId(DRAFT)));
-const IN_RANGE = { distanceFeet: 30 };
 
 /** The scenario's answers through level 10, by the question that asks them. */
 const preferred = new Map<string, readonly string[]>([
@@ -157,7 +156,6 @@ const holdsTheOgre: Answer = (hole) =>
                 }),
               }),
             )(hole).spellTargetSpatialFactRequest.sourceProcedureRef,
-            ...IN_RANGE,
           },
         ],
       }

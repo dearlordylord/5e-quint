@@ -276,7 +276,6 @@ const WRONG_PUSHES: readonly (readonly [Answer, string])[] = [
                 casterId: request.pusherId,
                 targetId: request.targetId,
                 sourceProcedureRef: hole.procedureRef,
-                distanceFeet: 15,
               },
             ],
           }

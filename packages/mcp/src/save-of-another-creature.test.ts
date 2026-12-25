@@ -45,7 +45,7 @@ describe.each(SURFACES)(
         const open = await refuses(
           table,
           table.act(castsSpell("Levitate"), [
-            castsAt(OGRE, undefined, { distanceFeet: 30 }),
+            castsAt(OGRE),
             inTurn(failsSave(BALOR)),
           ]),
           INVALID,

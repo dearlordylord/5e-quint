@@ -24,6 +24,7 @@ import {
 } from "./damage-reaction-answers.test-support.ts";
 import { berserkerAndOgre } from "./damage-reaction-battle.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
+import { volunteering } from "./damage-reaction-prepared-answers.test-support.ts";
 import {
   type Answer,
   BARBARIAN,
@@ -168,7 +169,7 @@ const spellTargets = (hole: Json, targetId: string, place: Json) => [
 ];
 
 const listed =
-  (targetId: string, place: Json): Answer =>
+  (targetId: string, place: Json = {}): Answer =>
   (hole) =>
     hole.kind === "spellTargetList"
       ? {
@@ -273,7 +274,7 @@ const IMPOSSIBLE: readonly Play[] = [
   {
     play: "Blindness/Deafness, Blinded, and the only target behind Total Cover",
     ...sorcererPlay("Blindness/Deafness", says("conditionChoice", "blinded"), [
-      listed(OGRE, BEHIND_TOTAL_COVER),
+      volunteering("spellTarget.cover", listed(OGRE, { cover: "total" })),
     ]),
     targetFirst: true,
   },
@@ -282,7 +283,12 @@ const IMPOSSIBLE: readonly Play[] = [
     battle: () => casterAndOgre("class_warlock"),
     act: () => named("Hex"),
     chosen: says("abilityChoice", "str"),
-    impossible: [castsAt(OGRE, undefined, BEHIND_TOTAL_COVER)],
+    impossible: [
+      volunteering(
+        "spellTarget.cover",
+        castsAt(OGRE, undefined, { cover: "total" }),
+      ),
+    ],
     targetFirst: true,
   },
   {
@@ -347,7 +353,7 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
     const battle = casterAndOgre("class_sorcerer");
     await Table.play(surface, battle, async (table) => {
       await table.act(named("Levitate"), [
-        castsAt(OGRE, undefined, IN_RANGE),
+        castsAt(OGRE),
         failsSave(OGRE),
         says("controlledVerticalSuspensionInitialRise", { distanceFeet: 20 }),
       ]);
@@ -502,7 +508,7 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
     await Table.play(surface, sorcererAndSatyr(), async (table) => {
       const saving = await leavesOpen(table, named("Blindness/Deafness"), [
         says("conditionChoice", "blinded"),
-        listed(SATYR, IN_RANGE),
+        listed(SATYR),
       ]);
       expect(saving.operation.result.envelope.frontier.holes).toMatchObject([
         {
@@ -725,7 +731,7 @@ it("the flight that Command compels can't be cancelled on the chatgpt surface", 
   await Table.play("chatgpt", battle, async (table) => {
     await table.act(named("Command"), [
       says("compelledBehaviorOptionChoice", "flee"),
-      listed(OGRE, IN_RANGE),
+      listed(OGRE),
       failsSave(OGRE),
     ]);
     await table.endTurn();
