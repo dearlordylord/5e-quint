@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 599,
-      "numerator": 508,
+      "denominator": 600,
+      "numerator": 509,
       "percent": "84.8%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 687,
-      "numerator": 595,
+      "denominator": 688,
+      "numerator": 596,
       "percent": "86.6%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,7 +135,7 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 596
+      "value": 597
     },
     "deterministicAdmissionProjectionCoverage": {
       "denominator": 318,
@@ -143,28 +143,28 @@
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 596,
-      "numerator": 596,
+      "denominator": 597,
+      "numerator": 597,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 244,
-      "numerator": 239,
+      "denominator": 245,
+      "numerator": 240,
       "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 244,
-      "numerator": 233,
+      "denominator": 245,
+      "numerator": 234,
       "percent": "95.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 290,
-      "numerator": 265,
+      "denominator": 291,
+      "numerator": 266,
       "percent": "91.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 290,
-      "numerator": 288,
+      "denominator": 291,
+      "numerator": 289,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "85%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 244,
-      "numerator": 239,
+      "denominator": 245,
+      "numerator": 240,
       "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 244,
-      "numerator": 239,
+      "denominator": 245,
+      "numerator": 240,
       "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
@@ -188,9 +188,9 @@
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 509,
+      "denominator": 510,
       "numerator": 318,
-      "percent": "62.5%"
+      "percent": "62.4%"
     }
   },
   "profiles": [
@@ -11001,13 +11001,13 @@
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 290,
-        "numerator": 265,
+        "denominator": 291,
+        "numerator": 266,
         "percent": "91.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 290,
-        "numerator": 288,
+        "denominator": 291,
+        "numerator": 289,
         "percent": "99.3%"
       }
     },
@@ -32315,12 +32315,12 @@
         "unsupportedOrOtherUnits": 72
       },
       {
-        "executableUnitDenominator": 155,
-        "installedUnitDenominator": 155,
+        "executableUnitDenominator": 156,
+        "installedUnitDenominator": 156,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 234,
-        "profileSubsetSupportedUnits": 18,
+        "profileFactDenominator": 235,
+        "profileSubsetSupportedUnits": 19,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 108,
         "selectedIdentityReplayGapUnits": 6,

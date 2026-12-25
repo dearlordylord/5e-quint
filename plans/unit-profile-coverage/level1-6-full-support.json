@@ -16685,8 +16685,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 6",
         "metrics": {
-          "denominator": 85,
-          "numerator": 85,
+          "denominator": 86,
+          "numerator": 86,
           "percent": "100%"
         },
         "rows": [
@@ -17466,7 +17466,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 85
+          "installed": 86
         }
       },
       {
@@ -17762,8 +17762,8 @@
       }
     ],
     "metrics": {
-      "denominator": 163,
-      "numerator": 163,
+      "denominator": 164,
+      "numerator": 164,
       "percent": "100%"
     },
     "openBlockerCount": 0

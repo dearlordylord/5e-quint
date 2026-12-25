@@ -597,7 +597,6 @@
         "packages/battle-runtime/battle-runtime-open-hand-technique.qnt",
         "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
         "packages/battle-runtime/battle-runtime-paladin-sacred-weapon-activation.qnt",
-        "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt",
         "packages/battle-runtime/battle-runtime-hunters-prey.qnt",
         "packages/battle-runtime/battle-runtime-feature-bridge.qnt",
         "packages/battle-runtime/battle-runtime-fighter-ongoing-features.qnt",
@@ -632,7 +631,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt",
+        "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [

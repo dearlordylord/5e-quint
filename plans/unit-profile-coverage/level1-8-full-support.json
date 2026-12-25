@@ -19754,8 +19754,8 @@
         "group": "level-scoped-class-feature-grants",
         "label": "SRD class feature grants through level 8",
         "metrics": {
-          "denominator": 106,
-          "numerator": 106,
+          "denominator": 107,
+          "numerator": 107,
           "percent": "100%"
         },
         "rows": [
@@ -20724,7 +20724,7 @@
           }
         ],
         "rowsByStatus": {
-          "installed": 106
+          "installed": 107
         }
       },
       {
@@ -21020,8 +21020,8 @@
       }
     ],
     "metrics": {
-      "denominator": 184,
-      "numerator": 184,
+      "denominator": 185,
+      "numerator": 185,
       "percent": "100%"
     },
     "openBlockerCount": 0
