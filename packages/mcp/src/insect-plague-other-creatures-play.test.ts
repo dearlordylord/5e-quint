@@ -82,6 +82,7 @@ function picks(
   const preferred = options.filter((option) =>
     [
       "insect_plague",
+      "moonbeam",
       "wind_wall",
       "wall_of_fire",
       "grease",
@@ -613,7 +614,7 @@ it("lets a ChatGPT host cancel the report it opened for the wrong creature", asy
     expect(
       Schema.decodeUnknownSync(CancellationSchema)(saved.json)
         .chatGptBattleOperations.cancellation,
-    ).toEqual({ kind: "unavailable", reason: "runtimeProcedure" });
+    ).toEqual({ kind: "unavailable", reason: "acceptedOutcome" });
     const stung = await table.settle(
       Schema.decodeUnknownSync(PlayedSchema)(saved.json),
       [rollsAreaTwos],
@@ -622,4 +623,76 @@ it("lets a ChatGPT host cancel the report it opened for the wrong creature", asy
     expect(hitPointsOf(stung, "druid")).toBe(druidHp);
     await table.goesOn();
   });
+});
+
+// "Moonbeam": "A creature also makes this save when [...] it enters the spell's
+// area or ends its turn there". "Grease": "A creature that enters the area or
+// ends its turn there must also succeed on that save or fall Prone".
+describe.each(SURFACES)("on the %s surface", (surface) => {
+  it.each([
+    {
+      spell: "Moonbeam",
+      caster: "druid",
+      cast: placed({
+        kind: "anchoredPointOriginCylinderArea",
+        areaId: "beam",
+        originAnchor: { kind: "tableSelectedPoint" },
+      }),
+    },
+    {
+      spell: "Grease",
+      caster: "wizard",
+      cast: failsSave(OGRE, {
+        kind: "persistentAreaSaveConditionArea",
+        originAnchorId: "wizard",
+        affectedTargetIds: [OGRE],
+        areaId: "grease",
+      }),
+    },
+  ] as const)(
+    "withdraws a report of $spell for a creature that isn't in it",
+    async ({ spell, caster, cast }) => {
+      await Table.open(surface, async (table) => {
+        await createsCaster(table, caster);
+        await startsBattle(table, caster);
+        await table.act(({ label }) => label === spell, [cast]);
+        const state = async () =>
+          (await table.played("read_battle_state", {})).operation.result
+            .envelope;
+        const before = await state();
+
+        const report = (await table.acts()).find(
+          ({ label }) => label === `${spell} Saving Throw`,
+        );
+        if (report === undefined) throw new Error("Expected the report.");
+        const [ready] = report.readyCalls ?? [];
+        const [hole] = report.initialHoles ?? [];
+        // A regular host opens the report by a refused answer: it names the Ogre.
+        const { json } =
+          ready === undefined
+            ? await table.call("fill_battle_hole", {
+                subject: report.subject,
+                fill: {
+                  ...Schema.decodeUnknownSync(HoleSchema)(hole),
+                  value: {
+                    outcomes: [
+                      { targetId: OGRE, succeeded: false, withoutRoll: true },
+                    ],
+                  },
+                },
+              })
+            : await table.call(ready.tool, ready.arguments);
+        const { tool, arguments: selection } =
+          ready === undefined
+            ? Schema.decodeUnknownSync(RefusedSchema)(json).operation.result
+                .actionCancellation
+            : Schema.decodeUnknownSync(OpenedSchema)(json)
+                .chatGptBattleOperations.cancellation;
+        expect((await table.call(tool, selection)).refused).toBe(false);
+
+        expect(await state()).toEqual(before);
+        await table.goesOn();
+      });
+    },
+  );
 });

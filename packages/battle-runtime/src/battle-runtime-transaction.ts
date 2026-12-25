@@ -2,12 +2,11 @@ import type { BattleActiveEffectSource } from "./active-effect/source.ts";
 import { boundPersistentAreaSaveDamageEffect } from "./battle-reducer/persistent-area-save-damage-binding.ts";
 import { retainedAttunementIssue } from "./attunement-end.ts";
 import {
-  isChosenAct,
+  isCancellableAct,
   isOutcomeAnswer,
   tellsOfNamedTarget,
 } from "./battle-action-cancellation.ts";
 import { attackBurstProgressIssue } from "./battle-reducer/attack-burst-progress.ts";
-import { isPersistentAreaReportSubject } from "./battle-reducer/persistent-area-reports.ts";
 import type { BattleActiveEffect } from "./active-effect/types.ts";
 import {
   heldChargeActivationAsks,
@@ -302,8 +301,8 @@ function actionCancellation(
       ({ parent }): BattleActionCancellation => {
         if (parent !== null)
           return { kind: "unavailable", reason: "nestedProcedure" };
-        if (!isChosenAct(pending.subject))
-          return unansweredAreaReportCancellation(pending);
+        if (!isCancellableAct(pending.subject))
+          return { kind: "unavailable", reason: "runtimeProcedure" };
         if (
           pending.frontier.kind !== "ordinaryHoles" ||
           pending.checkpointOwnership.tag !== "ordinaryFrontier"
@@ -326,23 +325,6 @@ function actionCancellation(
     ),
     Match.exhaustive,
   );
-}
-
-/**
- * A standing area's report that nobody has answered yet can be withdrawn:
- * nothing happened, and the list offers it again. So a refused first answer
- * doesn't keep the table from reporting another creature in the area.
- */
-function unansweredAreaReportCancellation(
-  pending: BattlePendingTransactionData,
-): BattleActionCancellation {
-  return isPersistentAreaReportSubject(pending.subject) &&
-    pending.fills.length === 0 &&
-    pending.frontier.kind === "ordinaryHoles" &&
-    pending.checkpointOwnership.tag === "ordinaryFrontier" &&
-    pending.baseSession === pending.currentSession
-    ? { kind: "available" }
-    : { kind: "unavailable", reason: "runtimeProcedure" };
 }
 
 type BattlePendingTransactionData = {
