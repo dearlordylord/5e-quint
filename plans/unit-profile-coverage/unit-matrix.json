@@ -119,13 +119,13 @@
   ],
   "metrics": {
     "authoredSurfaceExecutableCatalogAdmissionCoverage": {
-      "denominator": 600,
-      "numerator": 509,
-      "percent": "84.8%"
+      "denominator": 601,
+      "numerator": 510,
+      "percent": "84.9%"
     },
     "authoredSurfaceUnitCatalogAdmissionCoverage": {
-      "denominator": 688,
-      "numerator": 596,
+      "denominator": 689,
+      "numerator": 597,
       "percent": "86.6%"
     },
     "classicNonSrdExpressionGate": {
@@ -135,16 +135,16 @@
     },
     "collectionInventoryCount": {
       "unit": "Units",
-      "value": 597
+      "value": 598
     },
     "deterministicAdmissionProjectionCoverage": {
-      "denominator": 318,
-      "numerator": 262,
+      "denominator": 319,
+      "numerator": 263,
       "percent": "82.4%"
     },
     "profileClassificationCoverage": {
-      "denominator": 597,
-      "numerator": 597,
+      "denominator": 598,
+      "numerator": 598,
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
@@ -168,9 +168,9 @@
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
-      "denominator": 307,
-      "numerator": 266,
-      "percent": "86.6%"
+      "denominator": 308,
+      "numerator": 267,
+      "percent": "86.7%"
     },
     "runtimeMappingCoverage": {
       "denominator": 246,
@@ -188,8 +188,8 @@
       "percent": "77.5%"
     },
     "supportedProfileCoverage": {
-      "denominator": 510,
-      "numerator": 318,
+      "denominator": 511,
+      "numerator": 319,
       "percent": "62.4%"
     }
   },
@@ -16140,9 +16140,9 @@
     "supportedUnitJoin": {
       "metrics": {
         "rulesKernelSupportedUnitCoverage": {
-          "denominator": 307,
-          "numerator": 266,
-          "percent": "86.6%"
+          "denominator": 308,
+          "numerator": 267,
+          "percent": "86.7%"
         }
       },
       "units": [
@@ -22416,6 +22416,29 @@
             }
           ],
           "unitId": "paladin_paladins_smite"
+        },
+        {
+          "joinStatus": "covered",
+          "profiles": [
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.attack-damage-rider",
+              "profileKind": "persistent-effect",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+                "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+              ]
+            }
+          ],
+          "unitId": "paladin_radiant_strikes"
         },
         {
           "joinStatus": "covered",
@@ -32439,17 +32462,17 @@
         "unsupportedOrOtherUnits": 72
       },
       {
-        "executableUnitDenominator": 156,
-        "installedUnitDenominator": 156,
+        "executableUnitDenominator": 157,
+        "installedUnitDenominator": 157,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 236,
+        "profileFactDenominator": 237,
         "profileSubsetSupportedUnits": 19,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 108,
         "selectedIdentityReplayGapUnits": 6,
         "selectedIdentityReplayWitnessUnits": 102,
-        "supportedProfileUnits": 135,
+        "supportedProfileUnits": 136,
         "unsupportedOrOtherUnits": 2
       }
     ]
@@ -47794,17 +47817,6 @@
         "status": "installed"
       },
       "claim": {
-        "deferredMechanics": [
-          {
-            "battleReadinessClosure": {
-              "firstTriggerCharacterLevel": 11,
-              "kind": "later-level-only",
-              "owner": "future Paladin later-level resource scaling owner",
-              "reason": "Task L13UG-A17 promotes only the level-3 two-use resource facts; the remaining Channel Divinity use increase first occurs at Paladin level 11."
-            },
-            "mechanic": "Paladin level 11 Channel Divinity use scaling to three uses."
-          }
-        ],
         "profileIds": [
           "character-creation.class-feature-resource-projection"
         ],
@@ -47816,10 +47828,11 @@
         },
         "supportedMechanics": [
           "Paladin Channel Divinity is installed as a level-3 Surface class-feature grant on class_paladin",
-          "Surface resource_container represents the shared Channel Divinity use-count pool with a fixed level-3 cap of 2 uses",
+          "Surface resource_container represents the shared Channel Divinity use-count pool with a cap of 2 uses from Paladin level 3 and 3 uses from Paladin level 11",
           "Surface resetCadence represents regaining one expended use on a Short Rest and all expended uses on a Long Rest",
           "Surface optionSet records Divine Sense as the initial resource-use option and records that option saving throws use this class's Spellcasting spell save DC",
-          "Character Creation admits supported Paladin level-3 progression and projects the Channel Divinity resource into CharacterBuild resources without duplicating class progression, Divine Sense option execution state, or class table facts"
+          "Character Creation admits supported Paladin level-3 progression and projects the Channel Divinity resource into CharacterBuild resources without duplicating class progression, Divine Sense option execution state, or class table facts",
+          "Character Creation and level advancement project three Channel Divinity uses for a Paladin 11 and two for a Paladin 10"
         ],
         "tag": "supported-profile"
       },
@@ -47964,6 +47977,7 @@
         "missing": [],
         "status": "played",
         "testPaths": [
+          "packages/mcp/src/channel-divinity-uses-play.test.ts",
           "packages/mcp/src/divine-sense-created-play.test.ts"
         ]
       },
@@ -49052,6 +49066,92 @@
         "testPaths": []
       },
       "unitId": "paladin_aura_of_courage"
+    },
+    {
+      "authoredSurfaceDuplicateIdCount": 1,
+      "catalogAdmission": {
+        "collectionId": "srd-5.2.1",
+        "status": "installed"
+      },
+      "claim": {
+        "profileIds": [
+          "unit-feature.attack-damage-rider"
+        ],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
+        "selectedIdentityEvidenceDisposition": {
+          "owner": "battle-runtime Radiant Strikes attack damage rider owner",
+          "reason": "Radiant Strikes support is admitted from typed Surface feature mechanics. Focused runtime, SDK and MCP play tests bind the authored SRD Unit identity to the executable rider profile; no separate selected Unit identity replay was run.",
+          "tag": "not-applicable"
+        },
+        "supportedMechanics": [
+          "The Paladin class grants Radiant Strikes as a level-11 class feature Unit",
+          "Battle Unit admission consumes the authored Surface on-hit mechanics, a mandatory every-hit rider for Melee weapon and Unarmed Strike hits with fixed Radiant damage, without authored-identity dispatch",
+          "Every hit with a Melee weapon or an Unarmed Strike adds 1d8 Radiant damage to the damage roll, also on a thrown Melee weapon, an Opportunity Attack and an object target; a Critical Hit doubles the d8",
+          "A Ranged weapon and a spell attack get no Radiant Strikes damage, and the rider is not spent for the turn"
+        ],
+        "tag": "supported-profile"
+      },
+      "collectionId": "srd-5.2.1",
+      "evidence": [
+        {
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-radiant-strikes.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH1229-PALADIN-RADIANT-STRIKES"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/paladin-nine-to-eleven-created-sdk.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "GH1229-PALADIN-RADIANT-STRIKES"
+        }
+      ],
+      "executableMechanics": true,
+      "kind": "class_feature",
+      "profiles": [
+        {
+          "id": "unit-feature.attack-damage-rider",
+          "profileKind": "persistent-effect",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/unit-feature-attack-rider-core.qnt",
+            "packages/shared-algebras/proofs/rule-core/unit-feature-rage-reckless-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-state-execution.ts"
+          ],
+          "taskRefs": [
+            "QCORE9",
+            "QMBT4",
+            "U581-582"
+          ],
+          "title": "Unit feature contributes an attack damage rider",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-procedure-profiles-inductive.qnt"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-primal-strike.test.ts"
+            }
+          ]
+        }
+      ],
+      "sourceRecordPath": "packages/surface/content/paladin_radiant_strikes.json",
+      "tablePlays": {
+        "isSubset": false,
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/radiant-strikes-play.test.ts"
+        ]
+      },
+      "unitId": "paladin_radiant_strikes"
     },
     {
       "authoredSurfaceDuplicateIdCount": 1,
@@ -67245,14 +67345,11 @@
       "sourceRecordPath": "packages/surface/content/resistance.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-reduction"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/cleric-divine-spark-play.test.ts"
+        ]
       },
       "unitId": "resistance"
     },
@@ -70474,7 +70571,8 @@
           "packages/mcp/src/limited-use-outside-battle.test.ts",
           "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
           "packages/mcp/src/primal-knowledge-battle-checks.test.ts",
-          "packages/mcp/src/prone-after-battle-play.test.ts"
+          "packages/mcp/src/prone-after-battle-play.test.ts",
+          "packages/mcp/src/radiant-strikes-play.test.ts"
         ]
       },
       "unitId": "shield"
