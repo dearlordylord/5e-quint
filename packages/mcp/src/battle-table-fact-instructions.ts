@@ -10,6 +10,10 @@ export const STRAIGHT_MOVEMENT_INSTRUCTION =
 export const FORCED_MOVEMENT_INSTRUCTION =
   "When hole.attack.forcedMovementRider is present, a hit pushes or pulls the target: include one attackForcedMovement fact {attackerId, targetId, disposition}, where disposition is {kind: pushed (awayFromAttacker) or pulled (towardAttacker), distanceFeet, destinationId, provokesOpportunityAttacks: false}, or {kind: blocked, distanceFeet, reason, provokesOpportunityAttacks: false} when nothing lets the target move; without it a hit leaves the target where it is, and a miss ignores it.";
 
+/** SRD 5.2.1 classes.md:9207, "Repelling Blast". */
+export const PUSH_REQUEST_INSTRUCTION =
+  "When hole.pushRequest is present, the use pushes targetId straight away from pusherId: include one attackForcedMovement fact {attackerId: pusherId, targetId, disposition}, where disposition is {kind: pushed, distanceFeet (at most upToFeet; the feet it moved when something stops it sooner), destinationId, provokesOpportunityAttacks: false}, or {kind: blocked, distanceFeet: 0, reason, provokesOpportunityAttacks: false} when nothing lets the creature move.";
+
 /** SRD 5.2.1 "Wind Wall" (ASSUMPTIONS A155). */
 export const PROJECTILE_DEFLECTION_INSTRUCTION =
   "When the target is behind a wall listed in hole.attack.projectileDeflectingEffectRefs and the projectile is ordinary (an arrow, not a boulder), set projectileDeflectedBy to that wall on the target's attackTargetDistance or attackObjectTarget fact: the attack misses.";
@@ -29,6 +33,17 @@ export const TARGET_SIGHT_INSTRUCTION =
 /** SRD 5.2.1 "Prone" and "Opportunity Attacks" (ASSUMPTIONS A160). */
 export const STOPPED_WALK_INSTRUCTION =
   "When a Reaction's hit knocks a walking mover Prone or makes its Speed 0, it stops where it was hit, and the walk spends no movement.";
+
+/** SRD 5.2.1 "Opportunity Attacks": the table says whose reach a route leaves. */
+export const OPPORTUNITY_ATTACK_REACH_INSTRUCTION =
+  "When a movement hole has opportunityAttackReactors, each entry names a creature that could make an Opportunity Attack against the mover, and reachesFeet lists the reaches of its melee attacks. For each of these reaches that the route leaves, add one {reactorId, distanceFeet} to value.provokedOpportunityAttacks, where distanceFeet is the distance between the two right before the mover leaves that reach. A walk of 10 feet or more straight away from beside a creature with reachesFeet [5, 10] leaves both: add one entry with distanceFeet 5 and one with 10, or its longer attacks aren't offered. Leave out a creature that wouldn't attack the mover, such as its ally, and one from which the mover has Total Cover. Add cover when the table rules that the mover has Half or Three-Quarters Cover from it, and moverSightFacts when its sight of the mover depends on the line or the light. Name no attack: when that creature can still make one, the battle offers it its Opportunity Attack with each melee attack whose reach is left, and it chooses one or lets it pass. Send [] when that leaves nothing to list, and always when the hole has no opportunityAttackReactors, for example after the mover's Disengage.";
+
+/** Two ways to make one attack are two choices with the same name (issue #1218). */
+export const SAME_NAME_ATTACKS_INSTRUCTION =
+  "Choices with the same name differ in their subject. A weapon or an Unarmed Strike differs in attackAbility, such as a Finesse weapon with Strength or Dexterity, or in attackDamageType. A Stat Block attack differs in statBlockDamageSelection, which says for each part of its damage whether the table rolls it (rolled) or takes the printed number (static): it is offered 2 times when one part has dice, 4 times with two such parts and 8 times with three.";
+
+/** How a regular host takes or passes an Opportunity Attack. */
+export const OPPORTUNITY_ATTACK_DECISION_INSTRUCTION = `An Opportunity Attack decision (frontier.trigger opportunityAttack) has one choice for each attack the reactor can make, named by its presentation.name. To take one, send {kind: interruptDecision, holeId: decisionHole.holeId, value: {kind: resolve, responderId: the choice's subject.reactorId, choice: {kind: opportunityAttack, selection, fills: []}}}, where selection is that choice's subject without tag, actorId, command, reactorId, targetId, distanceFeet and cover. To let it pass, send value {kind: decline, responderId}. ${SAME_NAME_ATTACKS_INSTRUCTION}`;
 
 /** SRD 5.2.1 "Retaliation" and "Hellish Rebuke". */
 export const DAMAGE_TAKEN_REACTION_INSTRUCTION =

@@ -105,6 +105,7 @@ import {
   type BattleResolutionResult,
   type BattleSpatialMeleeSpellAttackProxyCommitCheckpoint,
   type BattleSiphoningSpellCastCommitCheckpoint,
+  type BattleShovePushOutcome,
   type BattleState,
   type BattleExecutableSpellInvocation,
   type BonusActionSpellBattleResolutionInput,
@@ -124,6 +125,12 @@ import {
 } from "./attack-resolution.ts";
 import { resolveAnyAttackHitUsesForSubject } from "./attack-hit-uses.ts";
 import {
+  cantripHitPushOfferFor,
+  distanceAfterCantripPushes,
+  NO_PUSH,
+  type NoPush,
+} from "./cantrip-hit-push.ts";
+import {
   spellAttackMeleeHit,
   type MeleeHitOnCreature,
 } from "./melee-hit-on-creature.ts";
@@ -136,7 +143,10 @@ import {
 import { spellReplayContinuation } from "./spell-reaction-continuation.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
-import { optionalProperty } from "../optional-property.ts";
+import {
+  nonEmptyArrayProperty,
+  optionalProperty,
+} from "../optional-property.ts";
 import {
   characterSpellProcedure,
   type BattleSpellProcedureExecution,
@@ -487,6 +497,8 @@ type SpellDamageResolutionContext = {
     Extract<SpellFillSet, { readonly tag: "ok" }>["damageRoll"]
   >;
   readonly attackOutcome: SpellDamageAttackOutcome;
+  /** The creatures the hit pushed (Repelling Blast). */
+  readonly shovePushes: readonly BattleShovePushOutcome[];
 };
 
 type SpellActInternalInput =
@@ -3312,10 +3324,18 @@ function resolveSpellActInternal(
       );
     }
     /* v8 ignore stop -- @preserve */
+    // A hit on the target can push it; one on a duplicate can't.
+    const targetPush = cantripHitPushOfferFor({
+      invocation: invocationForResolution,
+      casterId: subject.actorId,
+      targetId: target.combatantId,
+      targetSpatialFacts: fillSet.targetSpatialFacts,
+    });
     const resolveHitUses = (
       state: typeof attackRolledStateBeforeHitContinuations,
       meleeHit: MeleeHitOnCreature | null,
       criticalHit: boolean,
+      push: typeof targetPush | NoPush,
     ) =>
       resolveAnyAttackHitUsesForSubject({
         state,
@@ -3328,6 +3348,7 @@ function resolveSpellActInternal(
         hit,
         criticalHit,
         fills: fillSet.triggeredUseFills,
+        ...push,
       });
     if (hit) {
       const duplicateInterceptionAttacker =
@@ -3390,6 +3411,7 @@ function resolveSpellActInternal(
             null,
             // The duplicate has none of the target's conditions.
             attackRollIsCriticalHit(effectiveAttackRoll),
+            NO_PUSH,
           ),
         ).pipe(
           Match.when({ tag: "result" }, ({ result }) => result),
@@ -3505,6 +3527,7 @@ function resolveSpellActInternal(
         targetSpatialFacts: fillSet.targetSpatialFacts,
       }),
       critical,
+      targetPush,
     );
     if (hitUses.tag === "result") return hitUses.result;
     const spellResolutionState = hitUses.state;
@@ -3605,6 +3628,7 @@ function resolveSpellActInternal(
     return {
       tag: "damageContext" as const,
       spellResolutionState,
+      shovePushes: hitUses.shovePushes,
       metamagicApplicationsForDamageAndSpend,
       damageRoll: fillSet.damageRoll,
       attackOutcome: hit
@@ -4114,6 +4138,7 @@ function resolveSpellActInternal(
   return openSpellAttackAfterDamageWindow({
     input,
     state: granted.state,
+    shovePushes: spellDamageContext.shovePushes,
     primaryEvent: {
       damageSourceId: subject.actorId,
       damagedId: target.combatantId,
@@ -4122,6 +4147,12 @@ function resolveSpellActInternal(
         facts: fillSet.targetSpatialFacts,
         damagedId: target.combatantId,
         damageSourceId: subject.actorId,
+      }),
+      ...distanceAfterCantripPushes({
+        casterId: subject.actorId,
+        damagedId: target.combatantId,
+        facts: fillSet.targetSpatialFacts,
+        pushes: spellDamageContext.shovePushes,
       }),
     },
     deferredMarkedSecondary: applied.deferredMarkedSecondary,
@@ -4139,14 +4170,21 @@ function openSpellAttackAfterDamageWindow(after: {
   readonly deferredMarkedSecondary:
     | BattleDeferredMarkedSecondaryDamage
     | undefined;
+  /** The creatures the hit pushed (Repelling Blast). */
+  readonly shovePushes: readonly BattleShovePushOutcome[];
 }): BattleResolutionResult {
-  const { input, state, primaryEvent } = after;
-  if (after.deferredMarkedSecondary !== undefined) {
+  const { input, state, primaryEvent, shovePushes } = after;
+  // The sequence keeps the pushes for the result after a Reaction's window.
+  if (after.deferredMarkedSecondary !== undefined || shovePushes.length > 0) {
     return openAfterDamageSequenceInterruptWindow({
       state,
       subject: input.subject,
       events: [primaryEvent],
-      deferredMarkedSecondary: after.deferredMarkedSecondary,
+      ...optionalProperty(
+        "deferredMarkedSecondary",
+        after.deferredMarkedSecondary,
+      ),
+      ...nonEmptyArrayProperty("shovePushesBeforeDamage", shovePushes),
       objectDamages: [],
       objectIgnitions: [],
       droppedObjects: [],
@@ -4162,7 +4200,11 @@ function openSpellAttackAfterDamageWindow(after: {
         continuation: { kind: "resolved", subject: input.subject },
       },
       input.handledInterruptTrigger,
-    ) ?? { tag: "resolved", state, snapshot: snapshotBattle(state) }
+    ) ?? {
+      tag: "resolved",
+      state,
+      snapshot: snapshotBattle(state),
+    }
   );
 }
 

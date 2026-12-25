@@ -75,6 +75,7 @@ _Read when working on:_ Observer sight, line of sight, light exposure, cover, mo
 - [A148](docs/assumptions/space-sight-movement-and-areas.md#a148-the-table-reports-whether-a-creature-is-in-the-light-its-trait-names): The table reports whether a creature is in the light its trait names
 - [A160](docs/assumptions/space-sight-movement-and-areas.md#a160-a-hit-that-knocks-a-walking-creature-prone-stops-its-move): A hit that knocks a walking creature Prone stops its move
 - [A196](docs/assumptions/space-sight-movement-and-areas.md#a196-cover-that-the-table-doesnt-name-for-an-attacker-is-none): Cover that the table doesn't name for an attacker is none
+- [A194](docs/assumptions/space-sight-movement-and-areas.md#a194-the-movement-question-names-each-creature-that-could-make-an-opportunity-attack-and-the-table-names-the-reaches-the-walk-leaves): The movement question names each creature that could make an Opportunity Attack, and the table names the reaches the walk leaves
 
 ### Auras, Emanations, and Persistent Areas
 
@@ -190,3 +191,6 @@ _Read when working on:_ Weapons, hands, grip, swaps, ammo, Light/Nick, Combining
 - [A178](docs/assumptions/spells-items-weapons-and-classes.md#a178-a-limited-use-spent-outside-a-battle-keeps-only-its-temporary-hit-points): A limited use spent outside a battle keeps only its Temporary Hit Points
 - [A182](docs/assumptions/spells-items-weapons-and-classes.md#a182-a-wild-shape-forms-readied-attack-cant-be-released-once-the-form-has-ended): A Wild Shape form's readied attack can't be released once the form has ended
 - [A188](docs/assumptions/spells-items-weapons-and-classes.md#a188-divine-spark-asks-for-the-effect-and-damage-type-before-the-roll-and-doesnt-check-the-holy-symbol): Divine Spark asks for the effect and damage type before the roll, and doesn't check the Holy Symbol
+- [A191](docs/assumptions/spells-items-weapons-and-classes.md#a191-agonizing-blast-adds-nothing-when-the-charisma-modifier-is-below-0): Agonizing Blast adds nothing when the Charisma modifier is below 0
+- [A193](docs/assumptions/spells-items-weapons-and-classes.md#a193-repelling-blast-pushes-at-the-hit-before-the-beams-damage): Repelling Blast pushes at the hit, before the beam's damage
+- [A195](docs/assumptions/spells-items-weapons-and-classes.md#a195-divine-sense-names-the-creatures-and-the-table-says-which-are-within-60-feet): Divine Sense names the creatures, and the table says which are within 60 feet

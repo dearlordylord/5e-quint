@@ -8,6 +8,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { frightenedSourceIdsField } from "./frightened-approach.ts";
+import { opportunityAttackReactorsField } from "./opportunity-attack-reactors.ts";
 import { currentActorId } from "./creature-state-leaves.ts";
 import {
   MOVEMENT_HOLE_ID,
@@ -42,6 +43,7 @@ export function movementHole(
       })),
     ),
     ...frightenedSourceIdsField(state, actorId, fleesFromId),
+    ...opportunityAttackReactorsField(state, actorId),
   };
 }
 
@@ -58,12 +60,12 @@ export function activeStepOfTheWindCarry(
   );
 }
 
-export function ordinaryMoveHole(
+/** The Move's question also names the creature that a Step of the Wind carries along. */
+export function withCarriedCreature(
   state: BattleState,
-  actorId: CombatantId,
-): Extract<BattleMovementHole, { readonly brutalStrikeForcefulBlow?: never }> {
-  const hole = movementHole(state, actorId);
-  const carry = activeStepOfTheWindCarry(state, actorId);
+  hole: ReturnType<typeof movementHole>,
+): ReturnType<typeof movementHole> {
+  const carry = activeStepOfTheWindCarry(state, hole.actorId);
   if (carry === undefined) return hole;
   return {
     ...hole,
@@ -94,6 +96,7 @@ export function readiedMovementHole(
       speedKinds,
     ),
     ...frightenedSourceIdsField(state, actorId, fleesFromId),
+    ...opportunityAttackReactorsField(state, actorId),
   };
 }
 

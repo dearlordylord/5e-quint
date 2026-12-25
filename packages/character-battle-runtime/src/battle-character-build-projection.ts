@@ -49,8 +49,11 @@ import {
 import type { CharacterBuildProficiencies } from "@dnd/character-creation-runtime";
 
 import {
+  AGONIZING_BLAST_INVOCATION_OPTION,
   ARMOR_OF_SHADOWS_INVOCATION_OPTION,
   DEVILS_SIGHT_INVOCATION_OPTION,
+  ELDRITCH_SPEAR_INVOCATION_OPTION,
+  REPELLING_BLAST_INVOCATION_OPTION,
   characterBuildArmorTraining,
   characterBuildCastsSpells,
   characterBuildEquipmentLoadoutIssueMessage,
@@ -108,6 +111,7 @@ import {
 } from "@dnd/shared/types";
 import type {
   Ability,
+  ClassName,
   DamageType,
   SpellRecord,
   UnitRecord,
@@ -1665,6 +1669,7 @@ const PACT_OF_THE_CHAIN_INVOCATION_ID =
   eldritchInvocationId("pact_of_the_chain");
 const PACT_OF_THE_TOME_INVOCATION_ID = eldritchInvocationId("pact_of_the_tome");
 const ELDRITCH_MIND_INVOCATION_ID = eldritchInvocationId("eldritch_mind");
+const WARLOCK_CLASS_NAME = "warlock" as const satisfies ClassName;
 const PACT_OF_THE_CHAIN_SPELL_ID = "find_familiar";
 const PACT_OF_THE_BLADE_ADDITIONAL_DAMAGE_TYPE_CHOICES = [
   "necrotic",
@@ -1788,7 +1793,51 @@ export function characterInvocationFeatures(
           },
         ]
       : []),
+    ...cantripsTiedToInvocation(
+      build,
+      AGONIZING_BLAST_INVOCATION_OPTION.invocationId,
+    ).map((spellId) => ({
+      tag: "cantripDamageAbilityModifier" as const,
+      className: WARLOCK_CLASS_NAME,
+      spellId,
+      ability: AGONIZING_BLAST_INVOCATION_OPTION.damageRollAbility,
+    })),
+    ...cantripsTiedToInvocation(
+      build,
+      ELDRITCH_SPEAR_INVOCATION_OPTION.invocationId,
+    ).map((spellId) => ({
+      tag: "cantripRangeIncreasePerClassLevel" as const,
+      className: WARLOCK_CLASS_NAME,
+      spellId,
+      feetPerClassLevel:
+        ELDRITCH_SPEAR_INVOCATION_OPTION.rangeIncreaseFeetPerWarlockLevel,
+    })),
+    ...cantripsTiedToInvocation(
+      build,
+      REPELLING_BLAST_INVOCATION_OPTION.invocationId,
+    ).map((spellId) => ({
+      tag: "cantripHitPush" as const,
+      className: WARLOCK_CLASS_NAME,
+      spellId,
+      largestTargetSize: REPELLING_BLAST_INVOCATION_OPTION.largestPushedSize,
+      upToFeet: REPELLING_BLAST_INVOCATION_OPTION.pushUpToFeet,
+    })),
   ];
+}
+
+/** The Warlock cantrips the build tied a repeatable invocation to. */
+function cantripsTiedToInvocation(
+  build: CharacterBuildProjection,
+  invocationId: ReturnType<typeof eldritchInvocationId>,
+): readonly UnitRecord["id"][] {
+  return build.features.flatMap((feature) =>
+    feature.kind === "selectedEldritchInvocation" &&
+    feature.selection.kind === "repeatable" &&
+    feature.selection.invocationId === invocationId &&
+    feature.selection.repeatableChoice.kind === "knownWarlockCantrip"
+      ? [feature.selection.repeatableChoice.cantripId]
+      : [],
+  );
 }
 
 function hasSelectedEldritchInvocation(

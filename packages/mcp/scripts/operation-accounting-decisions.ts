@@ -4583,6 +4583,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.unitContinuation,
     ),
+    paladinDivineSense: account(
+      "operation",
+      "paladinDivineSense",
+      at(
+        "packages/battle-runtime/src/battle-reducer/paladin-divine-sense.ts",
+        "resolvePaladinDivineSenseUnitFeature",
+      ),
+      REASONS.unitActivation,
+    ),
     paladinSacredWeapon: account(
       "operation",
       "paladinSacredWeapon",
@@ -5208,6 +5217,15 @@ export const OPERATION_ACCOUNTING = {
         "openHandTechniqueHitUseEntry",
       ),
       REASONS.unitContinuation,
+    ),
+    paladinDivineSense: account(
+      "operation",
+      "paladinDivineSense",
+      at(
+        "packages/battle-runtime/src/battle-reducer/paladin-divine-sense.ts",
+        "resolvePaladinDivineSenseUnitFeature",
+      ),
+      REASONS.unitActivation,
     ),
     paladinSacredWeapon: account(
       "operation",

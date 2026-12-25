@@ -33,7 +33,7 @@ import type { BattleSpellAdmissionSource } from "../../battle-state-execution.ts
 // a new profile is one file; changing how an existing profile behaves opens
 // exactly that file.
 
-import type { ClassName } from "@dnd/shared/game-facts";
+import type { ClassName, UnitId } from "@dnd/shared/game-facts";
 import { Array as Arr, Option } from "effect";
 import {
   attackBonus,
@@ -51,6 +51,7 @@ import {
 } from "@dnd/surface/surface/types";
 import type { SpellLevel } from "@dnd/surface/surface/types";
 import type { SpellSlotLevel, SpellSlotPool } from "@dnd/shared/types";
+import type { CantripHitPush } from "../../procedure-execution/spell-procedure-execution.ts";
 import type {
   BattleMagicSuppressionOngoingSpellEffectRef,
   BattleCreatureState,
@@ -84,6 +85,7 @@ import {
   type ClassCantripModifier,
 } from "../../character-execution-queries.ts";
 import { scoreModifier } from "../domain-helpers.ts";
+import { cantripInvocationFeatures } from "../cantrip-invocation-features.ts";
 import { spellDefinitionRuleFactsAtSlotLevel } from "../../procedure-execution/spell-rule-facts.ts";
 import { findCharacterClassLevel } from "../../character-class-level.ts";
 import type { SpellProcedureExecutionDeclaration } from "./execution-profile.ts";
@@ -159,7 +161,7 @@ export type SpellAdmissionContext =
 export function cantripSpellInvocationScalingFacts<
   S extends Pick<
     BattleSpellAdmissionSource,
-    "castingSource" | "spellDefinitionRuleFacts"
+    "id" | "castingSource" | "spellDefinitionRuleFacts"
   >,
 >(
   spell: S,
@@ -192,10 +194,35 @@ export function cantripSpellInvocationScalingFacts<
         cantripScaling: {
           kind: "characterLevel",
           level: characterBattleLevel(ctx.actor.origin.classLevels),
-          classCantripDamageBonus: classCantripDamageBonus(ctx),
+          classCantripDamageBonus: classCantripDamageBonus(ctx, spell.id),
         },
       }
     : null;
+}
+
+/**
+ * The push a hit of this cantrip offers when the caster casts it as a spell of
+ * the class whose invocation names it (Repelling Blast).
+ */
+export function cantripHitPushFacts(
+  spell: Pick<BattleSpellAdmissionSource, "id">,
+  ctx: SpellAdmissionContext,
+): { readonly hitPush?: CantripHitPush } {
+  if (ctx.kind !== "character") return {};
+  const [push] = cantripInvocationFeatures({
+    invocationFeatures: ctx.actor.origin.invocationFeatures,
+    spellId: spell.id,
+    castingSource: ctx.castingSource,
+    tag: "cantripHitPush",
+  });
+  return push === undefined
+    ? {}
+    : {
+        hitPush: {
+          largestTargetSize: push.largestTargetSize,
+          upToFeet: push.upToFeet,
+        },
+      };
 }
 
 function classCantripModifiersFor(
@@ -214,28 +241,54 @@ function classCantripModifiersFor(
  * Spellcasting). Only the cantrip's own damage rolls take it, not a weapon
  * attack the cantrip changes (ASSUMPTIONS.md A91).
  */
-function classCantripDamageBonus(ctx: CharacterSpellAdmissionContext): number {
+function classCantripDamageBonus(
+  ctx: CharacterSpellAdmissionContext,
+  spellId: UnitId,
+): number {
   const source = ctx.castingSource;
   if (source.tag !== "classSpellcasting") return 0;
   const abilityScores = characterAbilityScores(ctx.actor.origin);
-  return classCantripModifiersFor(ctx.actor, source.className).reduce(
+  const featureBonus = classCantripModifiersFor(
+    ctx.actor,
+    source.className,
+  ).reduce(
     (bonus, modifier) => bonus + scoreModifier(abilityScores[modifier.ability]),
     0,
   );
+  return cantripInvocationFeatures({
+    invocationFeatures: ctx.actor.origin.invocationFeatures,
+    spellId,
+    castingSource: source,
+    tag: "cantripDamageAbilityModifier",
+  }).reduce(
+    (bonus, { ability }) =>
+      bonus + chosenAbilityModifierBonus(abilityScores[ability]),
+    featureBonus,
+  );
+}
+
+/**
+ * Agonizing Blast says "You can add your Charisma modifier": a caster adds a
+ * modifier that raises the damage and leaves out one that would lower it
+ * (ASSUMPTIONS.md A191).
+ */
+function chosenAbilityModifierBonus(score: number): number {
+  return Math.max(0, scoreModifier(score));
 }
 
 /**
  * The spell with its range increased by the caster's features when it is cast
  * as a cantrip of their class: "When you cast a Druid cantrip with a range of
  * 10 feet or greater, the spell's range increases by 300 feet" (SRD 5.2.1
- * classes.md: Improved Elemental Fury). A range that grows with level grows
- * at every tier. The increased range is the spell's range for every procedure
- * that admits it.
+ * classes.md: Improved Elemental Fury), and "its range increases by a number
+ * of feet equal to 30 times your Warlock level" for the cantrip Eldritch Spear
+ * names. A range that grows with level grows at every tier. The increased
+ * range is the spell's range for every procedure that admits it.
  */
 export function classCantripRangeIncreasedSpell<
   S extends Pick<
     BattleSpellAdmissionSource,
-    "castingSource" | "mechanics" | "spellDefinitionRuleFacts"
+    "id" | "castingSource" | "mechanics" | "spellDefinitionRuleFacts"
   >,
 >(spell: S, actor: CharacterSpellAdmissionActor): S {
   if (
@@ -244,11 +297,13 @@ export function classCantripRangeIncreasedSpell<
   ) {
     return spell;
   }
-  const increases = activeClassCantripRangeIncreases(
+  const className = spell.castingSource.className;
+  const increases = activeClassCantripRangeIncreases(actor, className);
+  const invocationIncreaseFeet = cantripInvocationRangeIncreaseFeet(
     actor,
-    spell.castingSource.className,
+    spell,
   );
-  if (increases.length === 0) return spell;
+  if (increases.length === 0 && invocationIncreaseFeet === 0) return spell;
   const range = increasedPointRange(spell.mechanics.range, (feet) =>
     DistanceFeet.make(
       increases.reduce<number>(
@@ -257,7 +312,7 @@ export function classCantripRangeIncreasedSpell<
             ? increased + increase.rangeIncreaseFeet
             : increased,
         feet,
-      ),
+      ) + invocationIncreaseFeet,
     ),
   );
   if (range === null) return spell;
@@ -265,6 +320,7 @@ export function classCantripRangeIncreasedSpell<
   return {
     ...spell,
     mechanics,
+    authoredRange: spell.mechanics.range,
     spellDefinitionRuleFacts: { ...spell.spellDefinitionRuleFacts, range },
   };
 }
@@ -300,6 +356,26 @@ function increasedThresholdTiers<
   };
 }
 
+/** The feet Eldritch Spear adds to this cantrip: its feet per level times the class level. */
+function cantripInvocationRangeIncreaseFeet(
+  actor: CharacterSpellAdmissionActor,
+  spell: Pick<BattleSpellAdmissionSource, "id" | "castingSource">,
+): number {
+  return cantripInvocationFeatures({
+    invocationFeatures: actor.origin.invocationFeatures,
+    spellId: spell.id,
+    castingSource: spell.castingSource,
+    tag: "cantripRangeIncreasePerClassLevel",
+  }).reduce(
+    (feet, feature) =>
+      feet +
+      feature.feetPerClassLevel *
+        (findCharacterClassLevel(actor.origin.classLevels, feature.className) ??
+          0),
+    0,
+  );
+}
+
 /** The range increases that apply at the caster's level in the class. */
 function activeClassCantripRangeIncreases(
   actor: CharacterSpellAdmissionActor,
@@ -322,7 +398,7 @@ function activeClassCantripRangeIncreases(
 export function cantripSpellInvocationFacts<
   S extends Pick<
     BattleSpellAdmissionSource,
-    "castingSource" | "spellDefinitionRuleFacts"
+    "castingSource" | "id" | "spellDefinitionRuleFacts"
   >,
 >(spell: S, ctx: SpellAdmissionContext): AuthoredCantripCastingFacts<S> | null {
   const admission = cantripSpellInvocationScalingFacts(spell, ctx);

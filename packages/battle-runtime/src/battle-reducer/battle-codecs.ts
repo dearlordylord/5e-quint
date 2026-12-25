@@ -536,6 +536,14 @@ const BattleMovementHoleCommonSchema = {
     }),
   ),
   frightenedSourceIds: Schema.optionalKey(Schema.NonEmptyArray(CombatantId)),
+  opportunityAttackReactors: Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Struct({
+        reactorId: CombatantId,
+        reachesFeet: Schema.NonEmptyArray(MovementFeet),
+      }),
+    ),
+  ),
   compelledRoute: Schema.optionalKey(
     Schema.Struct({
       sourceId: CombatantId,
@@ -1625,6 +1633,16 @@ export const BattleDroppedObjectOutcomeSchema = Schema.Struct({
 export const BattleShovePushOutcomeSchema = Schema.Struct({
   targetId: CombatantId,
   disposition: BattleForcedMovementDispositionSchema,
+});
+
+export const BattleDivineSenseOutcomeSchema = Schema.Struct({
+  radiusFeet: MovementFeet,
+  creatures: Schema.Array(
+    Schema.Struct({
+      combatantId: CombatantId,
+      creatureType: Schema.Literals(CREATURE_TYPES),
+    }),
+  ),
 });
 
 const BattleSavingThrowRollModeProjectionSchema = Schema.Struct({
@@ -3665,6 +3683,13 @@ const BattleHolePayloadMembers = [
       Schema.Struct({
         previousTargetId: CombatantId,
         rangeFeet: MovementFeet,
+      }),
+    ),
+    pushRequest: Schema.optionalKey(
+      Schema.Struct({
+        pusherId: CombatantId,
+        targetId: CombatantId,
+        upToFeet: MovementFeet,
       }),
     ),
     attack: Schema.optionalKey(
@@ -5841,16 +5866,26 @@ const BattleMovementDistanceDamageSourceSchema = Schema.Struct({
   damageDistanceFeet: MovementFeet,
 });
 
+const BattleOpportunityAttackThreatFactsSchemaFields = {
+  reactorId: CombatantId,
+  distanceFeet: MovementFeet,
+  cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
+  moverSightFacts: Schema.optionalKey(ObserverSightLineFactsSchema),
+};
+
 const BattleMovementFillValueCommonSchemaFields = {
   speedKind: Schema.Literals(BATTLE_MOVEMENT_SPEED_KINDS),
   path: Schema.NonEmptyArray(BattleMovementPathSegmentSchema),
   provokedOpportunityAttacks: Schema.Array(
-    battleInterruptAttackExecutionSelectionWithFields({
-      reactorId: CombatantId,
-      distanceFeet: MovementFeet,
-      cover: Schema.optionalKey(Schema.Literals(RULED_COVER_TYPES)),
-      moverSightFacts: Schema.optionalKey(ObserverSightLineFactsSchema),
-    }),
+    Schema.Union([
+      ...battleInterruptAttackExecutionSelectionWithFields(
+        BattleOpportunityAttackThreatFactsSchemaFields,
+      ).members,
+      Schema.Struct({
+        ...BattleOpportunityAttackThreatFactsSchemaFields,
+        procedureRef: Schema.optionalKey(Schema.Never),
+      }),
+    ]),
   ),
   acrobaticMovement: Schema.optionalKey(
     Schema.Struct({

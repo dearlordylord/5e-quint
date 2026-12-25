@@ -89,6 +89,16 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 
 **Rules basis / gap:** `playing-the-game.md`, "Unseen Attackers and Targets" gives Advantage against a creature that can't see the attacker, without saying who has to state it. Most attacks have no cover on the attacker's side, so a question at each of them would only slow the table. An attacker who stands behind something that hides them has a reason to say so.
 
+## A194: The movement question names each creature that could make an Opportunity Attack, and the table names the reaches the walk leaves
+
+**Assumption:** The model keeps no map. The movement question names every other creature that has its Reaction, can see the mover somewhere and has a melee attack, unless the mover took the Disengage action, and gives every reach that these attacks have. The table reports each of these reaches that the walk leaves, with the distance right before the mover leaves it; a walk can leave two reaches of one creature. The table leaves out a creature that wouldn't attack the mover, such as its ally, because the model doesn't know the sides, and one from which the mover has Total Cover. A mover with Flyby and the sight that the table states are checked when the walk is answered.
+
+- **The offer:** the creature chooses among the melee attacks whose reach is left, or lets the mover pass. The reach that is left is the shortest one that covers the reported distance: a mover that steps back from 5 feet is still within a reach of 10 feet and provokes no attack with a Glaive.
+- **Refused:** a distance that none of the attacks reach, Total Cover, and the same reach reported twice.
+- **Monsters:** an attack that is "Melee or Ranged" is offered only as a melee attack, and natural attacks count as weapons.
+
+**Rules basis / gap:** `rules-glossary.md`, "Opportunity Attacks" lets a creature react when one "that you can see leaves your reach", with "one melee attack with a weapon or an Unarmed Strike". `equipment.md`, "Reach" adds 5 feet "when determining your reach for Opportunity Attacks with it", so each attack has its own reach. The rules don't say which attack the creature uses, so it chooses, nor whether a monster's natural attack, such as a Bite, is a weapon; the model takes it as one.
+
 ### Auras, Emanations, and Persistent Areas
 
 ## A97: A creature in several Auras of Protection keeps the one it chose until it chooses again

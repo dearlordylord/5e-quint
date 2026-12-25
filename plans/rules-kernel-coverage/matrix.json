@@ -631,7 +631,8 @@
         "packages/shared-algebras/proofs/rule-core/unit-feature-spell-damage-roll-ability-modifier-core.qnt",
         "packages/shared-algebras/proofs/rule-core/unit-feature-ability-check-ability-substitution-core.qnt",
         "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt",
-        "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt"
+        "packages/shared-algebras/proofs/rule-core/unit-feature-restore-or-save-damage-core.qnt",
+        "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt"
       ],
       "runtime": "battle",
       "runtimeOwners": [
@@ -13490,6 +13491,10 @@
     },
     {
       "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "profileId": "unit-feature.paladin-divine-sense"
+    },
+    {
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
       "profileId": "unit-feature.passive-armor-class-bonus"
     },
     {
@@ -15225,6 +15230,18 @@
         {
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
           "profileId": "unit-feature.paladin-sacred-weapon"
+        }
+      ],
+      "role": "proof-only"
+    },
+    {
+      "evidence": "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt is focused proof evidence for the Divine Sense spend, named creature types and Incapacitated end; it is not a reusable generator semantic core while its run blocks remain profile-local.",
+      "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+      "ownerPath": "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt",
+      "profileScopes": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "profileId": "unit-feature.paladin-divine-sense"
         }
       ],
       "role": "proof-only"
@@ -20734,6 +20751,11 @@
     },
     {
       "classification": "qnt-owner-role",
+      "ownerPath": "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt",
+      "role": "proof-only"
+    },
+    {
+      "classification": "qnt-owner-role",
       "ownerPath": "packages/battle-runtime/battle-runtime-paladin-sacred-weapon-activation.qnt",
       "role": "proof-only"
     },
@@ -23733,6 +23755,16 @@
           "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
           "ownerPath": "packages/shared-algebras/proofs/rule-core/unit-feature-open-hand-technique-core.qnt",
           "role": "semantic-core"
+        }
+      ]
+    },
+    {
+      "profileId": "unit-feature.paladin-divine-sense",
+      "qntOwners": [
+        {
+          "obligationIds": ["BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS"],
+          "ownerPath": "packages/battle-runtime/battle-runtime-paladin-divine-sense.qnt",
+          "role": "proof-only"
         }
       ]
     },
@@ -31745,6 +31777,7 @@
     "unit-feature.ongoing-feature-sense-grant",
     "unit-feature.ongoing-feature-size-change",
     "unit-feature.open-hand-technique",
+    "unit-feature.paladin-divine-sense",
     "unit-feature.paladin-sacred-weapon",
     "unit-feature.passive-ability-check-roll-mode",
     "unit-feature.passive-armor-class-bonus",

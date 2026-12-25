@@ -38,10 +38,7 @@ import { conditionSaveHoleFields } from "./condition-save-hole.ts";
 import { battleSubjectActorId } from "./creature-state-execution.ts";
 import { combatantCanTakeActions } from "./creature-state-leaves.ts";
 import { movementHole } from "./movement-holes.ts";
-import {
-  combatantCanMoveInState,
-  movementHoleHasRemainingBudget,
-} from "./movement-speed.ts";
+import { combatantCanMoveInState } from "./movement-speed.ts";
 import { subjectEndsTurn } from "./turn-ending-subject.ts";
 
 export type DirectedMoveSaveEffect = BattleActiveEffect &
@@ -151,8 +148,7 @@ function pendingDirectedMoves(
   actorId: CombatantId,
 ): readonly DesignatedDirectedMoveEffect[] {
   return combatantCanMoveInState(state, actorId) &&
-    canSpendMovement(state.currentTurnResources) &&
-    movementHoleHasRemainingBudget(movementHole(state, actorId))
+    canSpendMovement(state.currentTurnResources)
     ? designatedDirectedMovesThisTurn(state, actorId)
     : [];
 }

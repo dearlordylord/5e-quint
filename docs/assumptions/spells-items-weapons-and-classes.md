@@ -293,3 +293,27 @@ Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices wher
 **Assumption:** Divine Spark asks first whether it restores Hit Points, deals Necrotic damage or deals Radiant damage, then for the target, then for the roll. A Cleric with a Wisdom penalty deals at least 0 damage. The battle doesn't check that the Cleric holds its Holy Symbol, as for Turn Undead; the table rules on it.
 
 **Rules basis / gap:** `classes.md`, "Level 2: Channel Divinity" ("Divine Spark") rolls the die first, chooses between healing and a save after it, and names the damage type at the failed save. The model departs from that order. The target is fixed before the roll in either order, so it matters only to a Cleric who would heal or hurt the same creature depending on the number. `playing-the-game.md`, "Damage Rolls" allows 0 damage but not negative damage. The model doesn't track a held Holy Symbol.
+
+## A191: Agonizing Blast adds nothing when the Charisma modifier is below 0
+
+**Assumption:** Agonizing Blast adds the Warlock's Charisma modifier to the cantrip's damage only when the modifier is 0 or more, and asks no question. The bonus is a flat number: a Critical Hit doesn't double it, and each beam of Eldritch Blast that hits adds it once. True Strike's damage is a weapon attack's, which doesn't take the bonus yet, as with Potent Spellcasting (A91); character creation offers the invocation for True Strike and says so.
+
+**Rules basis / gap:** `classes.md`, "Agonizing Blast" says "You can add your Charisma modifier to that spell's damage rolls." The word "can" makes it the Warlock's choice, and no Warlock chooses to lower its own damage. `spells.md`, "True Strike" makes "one attack with the weapon used in the spell's casting", and the rules don't say whether that attack's damage rolls are "that spell's damage rolls".
+
+## A193: Repelling Blast pushes at the hit, before the beam's damage
+
+**Assumption:** A cantrip's hit offers Repelling Blast before its damage roll. The table says where the push leaves the creature (A115), and the damage is dealt after it. A creature that something stops sooner is pushed the feet it moved; a blocked push is one where it doesn't move.
+
+- **After the push:** Retaliation's reach sees the creature where the push left it. A Reaction with a range, such as Hellish Rebuke, still uses the distance given before the push. Chill Touch asks for no distance, so its push starts 5 feet from the caster.
+- **Later beams:** all beams are aimed before the first attack roll (A180), so the range and the cover of a later beam at a pushed creature aren't asked again. Everything else about that beam goes by where the creature is now: Prone, the automatic Critical Hit within 5 feet of a Paralyzed or Unconscious creature, the end of a grapple, and Disadvantage for an enemy within 5 feet.
+- **True Strike:** a hit with its weapon attack doesn't offer the push yet; character creation offers the invocation for True Strike and says so.
+
+**Rules basis / gap:** `classes.md`, "Repelling Blast" says "When you hit a Large or smaller creature with that cantrip, you can push the creature up to 10 feet straight away from you." The hit and its damage happen together, and the text doesn't order the push against the damage. A spell's attack offers no order of its uses against its damage, as a weapon's does (A88), so the push comes first. The rules don't say whether a hit with True Strike's weapon is a hit "with that cantrip".
+
+## A195: Divine Sense names the creatures, and the table says which are within 60 feet
+
+**Assumption:** When a Paladin uses Divine Sense, the reply names each living Celestial, Fiend and Undead in the battle with its creature type, and the table says which of them, and which consecrated or desecrated places and objects, are within 60 feet. A creature that is away from the battle, such as a Banished one, isn't named. For the rest of the 10 minutes the table tells the player of creatures of these types that arrive or come within 60 feet. Using it again while it lasts spends another use, names the creatures anew and starts the 10 minutes over. Every character counts as a Humanoid, as each SRD species is.
+
+Knowing where a creature is isn't seeing it: no sight rule changes, and an attack roll against an Invisible Fiend still has Disadvantage. The effect ends when the Paladin has the Incapacitated condition, and doesn't return when the condition ends.
+
+**Rules basis / gap:** `classes.md`, "Level 3: Channel Divinity" ("Divine Sense") gives the location and the creature type "of any creature of those types within 60 feet of yourself" for 10 minutes or until Incapacitated. The model keeps no positions, so the distance is the table's. The rule doesn't say what a second use does while the first lasts. `rules-glossary.md`, "Dead" says that the spirit of a dead creature has left the body, so a dead creature isn't named. `playing-the-game.md`, "Unseen Attackers and Targets" asks who is seen, not whose location is known.

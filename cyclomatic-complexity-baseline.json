@@ -242,8 +242,7 @@
       "module/binding:triggeredReactionSpellChoices/call:reactorIds.flatMap:argument-0/call:supportedSpellActs(state, reactor).flatMap:argument-0": 10
     },
     "packages/battle-runtime/src/battle-reducer/readied-release.ts": {
-      "module/binding:resolveReleaseReadiedMovementCommand": 15,
-      "module/binding:resolveReleaseReadiedSpellCommand": 9
+      "module/binding:resolveReleaseReadiedMovementCommand": 15
     },
     "packages/battle-runtime/src/battle-reducer/reducer-route-builders.ts": {
       "module/binding:battleReducerRouteFill": 21,
@@ -457,7 +456,7 @@
       "module/binding:resolveMagicActionAreaSaveDamageHealingUnitFeature": 13,
       "module/binding:resolveMagicActionHealingPoolUnitFeature": 9,
       "module/binding:resolveMagicActionSaveGatedConditionUnitFeature": 10,
-      "module/binding:resolveUnitFeature": 15,
+      "module/binding:resolveUnitFeature": 14,
       "module/binding:resolveUnitFeatureHeldWeaponActivation": 10,
       "module/binding:validateAttackActionAreaSaveDamageReplacementSavingThrows": 14,
       "module/binding:validateMagicActionAreaSaveDamageHealing": 10,

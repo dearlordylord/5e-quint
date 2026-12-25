@@ -174,6 +174,11 @@ export const CHATGPT_MAGIC_TOOLS = {
     description:
       "Use when a combatant voluntarily ends its active Beast transformation. Start the return to its underlying form and update the saved battle.",
   },
+  sense_creature_types: {
+    family: "features",
+    description:
+      "Use when a combatant opens its awareness to sense creatures of certain types, such as Divine Sense. The reply names each creature of those types in the battle and its type; the table says which are within range.",
+  },
   share_companion_senses: {
     family: "companions",
     description:

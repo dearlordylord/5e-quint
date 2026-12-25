@@ -648,6 +648,7 @@ describe("Warlock creation Eldritch Invocations", () => {
   test("offers a Repeatable invocation once per known cantrip that fits it", () => {
     // SRD 5.2.1 classes.md:9040, :9081 and :9205. True Strike deals damage with a
     // weapon attack but has no range of 10+ feet; Mage Hand deals no damage.
+    // A battle gives True Strike's weapon attack neither of its two.
     const { options } = openInvocationHole(
       draftAskingOnlyInvocations(5, {
         [cantripsKey]: ["eldritch_blast", "true_strike", "mage_hand"],
@@ -661,7 +662,7 @@ describe("Warlock creation Eldritch Invocations", () => {
       },
       {
         optionId: "agonizing_blast:true_strike",
-        label: "Agonizing Blast (True Strike)",
+        label: "Agonizing Blast (True Strike; no effect in battle yet)",
       },
       {
         optionId: "eldritch_spear:eldritch_blast",
@@ -673,7 +674,7 @@ describe("Warlock creation Eldritch Invocations", () => {
       },
       {
         optionId: "repelling_blast:true_strike",
-        label: "Repelling Blast (True Strike)",
+        label: "Repelling Blast (True Strike; no effect in battle yet)",
       },
     ]);
   });

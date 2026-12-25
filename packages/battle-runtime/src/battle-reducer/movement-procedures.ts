@@ -49,6 +49,7 @@ import type {
   BattleMovementFillValue,
   BattleMovementFillValueCommon,
   BattleOpportunityAttackThreat,
+  BattleOpportunityAttackThreatReport,
   BattleResolutionInput,
   BattleResolutionInputForSubject,
   BattleResolutionResult,
@@ -97,6 +98,7 @@ import { checkSharedDamageDispositions } from "./shared-damage-disposition.ts";
 import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { rolledDiceFillForHole } from "./fill-hole-protocol.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
+import { opportunityAttackThreatsForReports } from "./opportunity-attack-reactors.ts";
 import { validateControlledVerticalSuspensionMovementFact } from "./controlled-vertical-suspension.ts";
 import { stateWithLaterSpellDamageRollAbilityModifierUses } from "./spell-damage-roll-ability-modifier-uses.ts";
 import {
@@ -117,7 +119,7 @@ import {
 import {
   activeStepOfTheWindCarry,
   movementHole,
-  ordinaryMoveHole,
+  withCarriedCreature,
 } from "./movement-holes.ts";
 import {
   battleMovementPathCostFeet,
@@ -224,7 +226,10 @@ function resolveMoveCommand(
   }
   if (input.fills.length === 0) {
     return needsHolesResult(input.state, input.subject, [
-      ordinaryMoveHole(input.state, input.subject.actorId),
+      withCarriedCreature(
+        input.state,
+        movementHole(input.state, input.subject.actorId),
+      ),
     ]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -771,7 +776,7 @@ export function parseBattleMovement(
     };
   }
   /* v8 ignore stop -- @preserve */
-  const threats = validateMovementOpportunityThreats(
+  const threats = movementOpportunityThreats(
     state,
     moverId,
     fill.value.provokedOpportunityAttacks,
@@ -852,6 +857,18 @@ function movementFrightenedIssue(
       });
 }
 
+/** The table's reports as threats, each checked against the battle. */
+function movementOpportunityThreats(
+  state: BattleState,
+  moverId: CombatantId,
+  reports: readonly BattleOpportunityAttackThreatReport[],
+): ReturnType<typeof validateMovementOpportunityThreats> {
+  const reported = opportunityAttackThreatsForReports(state, moverId, reports);
+  return reported.tag === "invalid"
+    ? reported
+    : validateMovementOpportunityThreats(state, moverId, reported.threats);
+}
+
 function validateMovementOpportunityThreats(
   state: BattleState,
   moverId: CombatantId,
@@ -916,7 +933,8 @@ function validateMovementOpportunityThreats(
     if (seen.has(threatKey)) {
       return {
         tag: "invalid",
-        message: "Movement Opportunity Attack threat repeats an attack option.",
+        message:
+          "Movement Opportunity Attack threats repeat an attack: name each reach of a creature that the route leaves once.",
       };
     }
     /* v8 ignore stop -- @preserve */

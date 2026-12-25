@@ -633,7 +633,9 @@ function attackActionOptions(
                 )
               : [option],
           ),
-        ...wildShapeWornWeaponAttackOptions(state, actor, wildShape.effect),
+        ...uniqueAttackExecutionSelectionOptions(
+          wildShapeWornWeaponAttackOptions(state, actor, wildShape.effect),
+        ),
       ].filter(ammunitionReady);
     }
     return characterAttackActionOptions(state, actor, state).filter(

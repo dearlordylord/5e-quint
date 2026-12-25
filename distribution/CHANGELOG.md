@@ -60,6 +60,22 @@
 - A call whose game couldn't be opened again is refused with the reason
   `gameWouldNotReopen`, and the saved game stays as it was before the call.
 - Opening a saved game, and checking that one can be opened again, is faster.
+- Fixed: over MCP, a walk out of a creature's reach offered no Opportunity
+  Attack unless the host built one from internal references. The movement
+  question now names in `opportunityAttackReactors` each creature that could
+  make one, and in its `reachesFeet` the reaches of its melee attacks. The table
+  lists in `provokedOpportunityAttacks` each reach the walk leaves, with only
+  `reactorId` and `distanceFeet`. The battle then offers that creature an
+  Opportunity Attack with each melee attack of that reach, its Unarmed Strike
+  included, and it chooses one or lets it pass. The `fill_battle_hole` input, the
+  ChatGPT movement input and `describe_mcp_workflow` explain both steps
+  (ASSUMPTIONS A194).
+- A Paladin 3 can use Divine Sense in a battle, for a Bonus Action and one use
+  of Channel Divinity. The reply (`divineSense`) names each Celestial, Fiend and
+  Undead in the battle with its creature type; the table says which are within
+  60 feet, and which consecrated or desecrated places are. It lasts 10 minutes
+  and ends when the Paladin has the Incapacitated condition. Over ChatGPT the
+  tool is `sense_creature_types` (ASSUMPTIONS A195).
 - Fixed: a battle couldn't be ended, and a character couldn't be taken out of it,
   while anything still lasted, such as Mage Armor, Aid, Rage, Innate Sorcery or a
   Petrified character. `end_battle` and `removeCombatant` now work whenever no
@@ -112,6 +128,22 @@
   the Cleric holds its Holy Symbol, and Heroic Inspiration on the die.
 - Abjure Foes and Divine Spark can't target a creature behind Total Cover, even
   one that its user sees, for example through a window.
+- Fixed: a Warlock's Agonizing Blast, Eldritch Spear and Repelling Blast had no
+  effect in battle. They now work on each cantrip the Warlock took them for that
+  makes its own spell attack, when it is cast as a Warlock cantrip. True Strike's
+  weapon attack takes neither Agonizing Blast nor Repelling Blast yet, and
+  character creation says so at the choice. Agonizing Blast adds the Charisma
+  modifier to each damage roll, once per beam, not doubled on a Critical Hit,
+  and not below 0 (ASSUMPTIONS A191). Eldritch Spear adds 30 feet per Warlock
+  level to the range: a Warlock 5's Eldritch Blast reaches 270 feet. Repelling
+  Blast offers a triggered use at each hit on a Large or smaller creature. A
+  chosen use asks a `targetChoice` hole with `pushRequest`, which takes one
+  `attackForcedMovement` fact: a push of up to 10 feet, or a blocked one of 0
+  feet. A later beam goes by where the earlier pushes left the creature: for a
+  Prone, Paralyzed or Unconscious target, for a grapple and for an enemy within 5
+  feet. Only its range isn't measured again. The resolved result reports the push
+  in `shovePushes`, also after a Reaction such as Shield and from a readied
+  cantrip's release. The push comes before the beam's damage (ASSUMPTIONS A193).
 - A character can spend a use of Rage, Innate Sorcery, Adrenaline Rush, Draconic
   Flight, Large Form or Stonecunning outside a battle:
   `spendCharacterSheetLimitedUse` in the SDK, the operation `spendLimitedUse`

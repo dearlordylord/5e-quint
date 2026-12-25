@@ -10,11 +10,13 @@ import {
   DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
+  PUSH_REQUEST_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
   OBJECT_CONTACT_INSTRUCTION,
+  OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
@@ -68,6 +70,11 @@ const FACT_INSTRUCTIONS: readonly {
       "compelledRoute" in hole && hole.compelledRoute !== undefined,
     instruction: COMPELLED_ROUTE_INSTRUCTION,
   },
+  {
+    applies: (hole) =>
+      hole.kind === "targetChoice" && hole.pushRequest !== undefined,
+    instruction: PUSH_REQUEST_INSTRUCTION,
+  },
   { applies: battleHoleAcceptsNotTaken, instruction: NOT_TAKEN_INSTRUCTION },
   { applies: targetQuestionAcceptsDecline, instruction: NO_TARGET_INSTRUCTION },
 ];
@@ -87,7 +94,7 @@ function spellTargetRequest(hole: BattleHole) {
 }
 
 function requestedFactInstructions(hole: BattleHole): readonly string[] {
-  if (hole.kind === "movement") return [STOPPED_WALK_INSTRUCTION];
+  if (hole.kind === "movement") return movementFactInstructions(hole);
   if (hole.kind === "abilityCheck")
     return helperReachInstructions(hole.helperReachRequest);
   if ("noLeapTargetRequest" in hole) return [SPELL_LEAP_INSTRUCTION];
@@ -99,6 +106,15 @@ function requestedFactInstructions(hole: BattleHole): readonly string[] {
     hole.replacementTargetKind === "attackRoll"
     ? attackTargetInstructions(hole.attack)
     : [];
+}
+
+/** Whose reach the walk leaves, and where a Reaction stops it. */
+function movementFactInstructions(
+  hole: Extract<BattleHole, { readonly kind: "movement" }>,
+): readonly string[] {
+  return hole.opportunityAttackReactors === undefined
+    ? [STOPPED_WALK_INSTRUCTION]
+    : [OPPORTUNITY_ATTACK_REACH_INSTRUCTION, STOPPED_WALK_INSTRUCTION];
 }
 
 /** What each optional field of an attack's target question asks of the table. */

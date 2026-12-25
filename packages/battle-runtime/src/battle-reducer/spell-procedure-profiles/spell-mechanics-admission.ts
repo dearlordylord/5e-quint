@@ -56,6 +56,8 @@ export {
  */
 export type SpellMechanicsAdmissionSource = {
   readonly mechanics: SpellMechanics;
+  /** The record's own range, when the caster's features increased it. */
+  readonly authoredRange?: SpellMechanics["range"];
   readonly spellDefinitionRuleFacts: SpellDefinitionRuleFacts;
 };
 

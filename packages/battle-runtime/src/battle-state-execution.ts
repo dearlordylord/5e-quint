@@ -258,6 +258,8 @@ import type { BattlePendingProcedure } from "./battle-pending-procedure.ts";
 
 export type BattleSpellAdmissionSource = SpellAdmissionIdentity & {
   readonly mechanics: SpellMechanics;
+  /** The record's own range, when the caster's features increased it. */
+  readonly authoredRange?: SpellMechanics["range"];
   /** Projected exactly once while authored spell admission is still in scope. */
   readonly spellDefinitionRuleFacts: SpellDefinitionRuleFacts;
   readonly castingSource: SpellCastingSource;
@@ -275,7 +277,7 @@ export type BattleSpellAdmissionSource = SpellAdmissionIdentity & {
  */
 export type BattleSpellExecutionSource = Omit<
   BattleSpellAdmissionSource,
-  "mechanics"
+  "mechanics" | "authoredRange"
 >;
 
 /**
@@ -285,8 +287,12 @@ export type BattleSpellExecutionSource = Omit<
  */
 export function battleSpellExecutionSourceFromAdmission<
   S extends BattleSpellAdmissionSource,
->(source: S): Omit<S, "mechanics"> {
-  const { mechanics: _mechanics, ...executionSource } = source;
+>(source: S): Omit<S, "mechanics" | "authoredRange"> {
+  const {
+    mechanics: _mechanics,
+    authoredRange: _authoredRange,
+    ...executionSource
+  } = source;
   return executionSource;
 }
 import type {
@@ -393,6 +399,7 @@ import type {
   SpatialManifestationPersistentAreaDamage,
   SpatialManifestationPersistentAreaLifecycle,
   PersistentAreaSaveCompositeHazard,
+  CantripHitPush,
 } from "./procedure-execution/spell-procedure-execution.ts";
 import type {
   CantripSpellAccess,
@@ -1238,6 +1245,8 @@ export type BattleSpellAttackSequenceProgress = {
   readonly objectDamages: readonly BattleObjectDamageOutcome[];
   readonly afterDamageEvents: readonly BattleAfterDamageEvent[];
   readonly completedDamageLifecycleFillHoleIds: readonly BattleFill["holeId"][];
+  /** The pushes of the parts already taken (Repelling Blast). */
+  readonly shovePushes?: readonly BattleShovePushOutcome[];
 };
 
 export type BattleInterruptedProcedure = BattleAcceptedSubjectReplayEvidence &
@@ -2132,7 +2141,7 @@ export type BattleFrightenedSourceApproachFact = {
 export type BattleMovementFillValueCommon = {
   readonly speedKind: BattleMovementSpeedKind;
   readonly path: BattleMovementPath;
-  readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreat[];
+  readonly provokedOpportunityAttacks: readonly BattleOpportunityAttackThreatReport[];
   readonly acrobaticMovement?: BattleAcrobaticMovementFact;
   readonly areaDifficultTerrain?: BattleAreaDifficultTerrainMovementFact;
   readonly directionalPersistentAreaMovement?: BattleDirectionalPersistentAreaMovementFact;
@@ -2343,7 +2352,7 @@ export type BattleSpatialMeleeSpellAttackProxyPosition = {
 );
 export type BattleOpportunityAttackSelection =
   BattleInterruptAttackExecutionSelection;
-export type BattleOpportunityAttackThreat = {
+type BattleOpportunityAttackThreatFacts = {
   readonly reactorId: CombatantId;
   /** Distance at the reach-leaving trigger, before the mover's step. */
   readonly distanceFeet: MovementFeet;
@@ -2358,7 +2367,17 @@ export type BattleOpportunityAttackThreat = {
    * Truesight can't be decided.
    */
   readonly moverSightFacts?: ObserverSightLineFacts;
-} & BattleOpportunityAttackSelection;
+};
+export type BattleOpportunityAttackThreat = BattleOpportunityAttackThreatFacts &
+  BattleOpportunityAttackSelection;
+/**
+ * The table's report that a route leaves a creature's reach. Without an
+ * attack, the reactor chooses one of its melee attacks when it takes the
+ * Reaction.
+ */
+export type BattleOpportunityAttackThreatReport =
+  | BattleOpportunityAttackThreat
+  | (BattleOpportunityAttackThreatFacts & { readonly procedureRef?: never });
 export type BattleTargetSpatialFact =
   | {
       readonly kind: "attackObjectTarget";
@@ -3158,6 +3177,19 @@ export type BattleResolvedMovement = {
   readonly fixedCostMovementReplacement?: BattleFixedCostMovementReplacementFact;
   readonly controlledVerticalSuspensionMovement?: BattleControlledVerticalSuspensionMovementFact;
 };
+/**
+ * What Divine Sense tells its user: every creature of its types in the
+ * battle, with its creature type. The runtime keeps no positions, so the table
+ * says which of them are within the radius.
+ */
+export type BattleDivineSenseOutcome = {
+  readonly radiusFeet: MovementFeet;
+  readonly creatures: readonly {
+    readonly combatantId: CombatantId;
+    readonly creatureType: CreatureType;
+  }[];
+};
+
 export type BattleMovementOutcome = Omit<
   BattleResolvedMovement,
   "carriedCreaturePlacement"
@@ -4505,6 +4537,7 @@ type SupportedSpellInvocationShape =
       readonly postDamageRiders: readonly SpellPostDamageRider[];
       readonly objectHitEffect: SpellObjectHitEffect;
       readonly repeatSiphonDurationTicks?: ElapsedTimeTicks;
+      readonly hitPush?: CantripHitPush;
     })
   | (CantripDamageSpellSource & {
       readonly procedure: "spellAttackSequence";
@@ -4517,6 +4550,7 @@ type SupportedSpellInvocationShape =
       readonly rangeFeet: MovementFeet;
       readonly attackKind: Extract<SpellAttackKind, "ranged_spell_attack">;
       readonly attackBonus: AttackBonus;
+      readonly hitPush?: CantripHitPush;
     })
   | (PreparedDamageSpellSource & {
       readonly procedure: "spellAttackSequence";
@@ -6433,6 +6467,11 @@ export type BattleDamageTakenReactionRequest = Omit<
 type BattleDamageTakenReactionRequests = {
   readonly damageTakenReactionRequests?: ReadonlyNonEmptyArray<BattleDamageTakenReactionRequest>;
 };
+export type BattlePushRequest = {
+  readonly pusherId: CombatantId;
+  readonly targetId: CombatantId;
+  readonly upToFeet: MovementFeet;
+};
 export type BattleSpellLeapTargetSpatialFactRequest = {
   readonly previousTargetId: CombatantId;
   readonly rangeFeet: MovementFeet;
@@ -6559,6 +6598,12 @@ export type BattleTargetChoiceHole = Extract<
     readonly relationshipFactRequest?: BattleTargetChoiceRelationshipFactRequest;
     readonly spellTargetSpatialFactRequest?: BattleSpellTargetSpatialFactRequest;
     readonly spellLeapTargetSpatialFactRequest?: BattleSpellLeapTargetSpatialFactRequest;
+    /**
+     * A chosen push of the target straight away from `pusherId` (Repelling
+     * Blast): the fill states where the target ends in one
+     * attackForcedMovement fact, pushed at most `upToFeet`, or blocked.
+     */
+    readonly pushRequest?: BattlePushRequest;
     readonly targetSightRequest?: BattleTargetSightRequest;
     /** Present when the target needs a fact of the table that no other request names. */
     readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<
@@ -9893,10 +9938,20 @@ type BattleMovementHoleCommon = {
    * closer to: the movement needs a `frightenedSourceApproaches` fact for each.
    */
   readonly frightenedSourceIds?: ReadonlyNonEmptyArray<CombatantId>;
+  /**
+   * The creatures that could make an Opportunity Attack against the mover,
+   * each with the reaches of its melee attacks, shortest first. The movement's
+   * `provokedOpportunityAttacks` has an entry for each reach the route leaves.
+   */
+  readonly opportunityAttackReactors?: ReadonlyNonEmptyArray<BattleOpportunityAttackReactor>;
   /** The route that an effect makes the mover take, toward or away from its source. */
   readonly compelledRoute?: BattleCompelledRouteRequest;
   /** The mover has to go as far as it can: `notTaken` says that it can't move at all. */
   readonly acceptsNotTaken?: true;
+};
+export type BattleOpportunityAttackReactor = {
+  readonly reactorId: CombatantId;
+  readonly reachesFeet: ReadonlyNonEmptyArray<MovementFeet>;
 };
 export type BattleCompelledRouteRequest = {
   readonly sourceId: CombatantId;
@@ -11490,6 +11545,7 @@ export type BattleResolutionResult =
       readonly shovePushes?: readonly BattleShovePushOutcome[];
       readonly teleports?: readonly BattleTeleportOutcome[];
       readonly movements?: readonly BattleMovementOutcome[];
+      readonly divineSense?: BattleDivineSenseOutcome;
     }
   | {
       readonly tag: "needsHoles";

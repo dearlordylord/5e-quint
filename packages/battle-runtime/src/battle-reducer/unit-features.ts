@@ -202,6 +202,7 @@ import {
   wildShapeEquipmentDispositionHole,
 } from "./unit-feature-discovery.ts";
 import { resolveBonusActionHealingMovement } from "./bonus-action-healing-movement.ts";
+import { resolvePaladinDivineSenseUnitFeature } from "./paladin-divine-sense.ts";
 import type { BattleObserverSenses } from "./observer-sight.ts";
 import { creatureChoiceSightIssue } from "./visible-creature-choice.ts";
 import type {
@@ -244,6 +245,23 @@ function resolveMagicActionTargetUnitFeature(
         actor,
         unitFeature,
       );
+}
+
+function resolveActorOnlyUnitFeature(
+  input: AdmittedUnitFeatureBattleResolutionInput,
+  actor: AdmittedUnitFeatureBattleResolutionInput["unitFeatureAdmission"]["actor"],
+  unitFeature: AdmittedUnitFeatureBattleResolutionInput["unitFeatureAdmission"]["procedure"]["execution"],
+): BattleResolutionResult | undefined {
+  if (unitFeature.kind === "paladinSacredWeapon") {
+    return resolvePaladinSacredWeaponDismissUnitFeature(input, actor);
+  }
+  if (unitFeature.kind === "paladinDivineSense") {
+    return resolvePaladinDivineSenseUnitFeature(input, actor, unitFeature);
+  }
+  if (unitFeature.kind === "rogueSteadyAim") {
+    return resolveRogueSteadyAimUnitFeature(input, actor, unitFeature);
+  }
+  return undefined;
 }
 
 export function resolveUnitFeature(
@@ -294,12 +312,12 @@ export function resolveUnitFeature(
     }
   }
 
-  if (unitFeature.kind === "paladinSacredWeapon") {
-    return resolvePaladinSacredWeaponDismissUnitFeature(input, actor);
-  }
-  if (unitFeature.kind === "rogueSteadyAim") {
-    return resolveRogueSteadyAimUnitFeature(input, actor, unitFeature);
-  }
+  const actorOnlyResult = resolveActorOnlyUnitFeature(
+    input,
+    actor,
+    unitFeature,
+  );
+  if (actorOnlyResult !== undefined) return actorOnlyResult;
 
   const attackActionAreaSaveDamageReplacementResource = resource;
   if (

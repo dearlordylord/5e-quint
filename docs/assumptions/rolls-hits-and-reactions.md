@@ -462,7 +462,7 @@ precedence, and miss-overriding features unspecified (paralleling A153).
 
 **Assumption:** A Monk with Empowered Strikes chooses Force or the normal
 damage type when declaring the attack, before the attack roll (discovery,
-Retaliation, and table-reported Opportunity Attacks offer one attack per type;
+Retaliation, and Opportunity Attacks (A194) offer one attack per type;
 Readied strikes lock the type when readied; misses still choose a type). On the
 Monk's own turn this sacrifices no information, whereas a Readied strike cannot
 adapt its type to an unknown target's defenses.
