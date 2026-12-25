@@ -1,0 +1,34 @@
+{
+  // Every Node package in one program, so each source file is checked once.
+  // Options are the strictest any of them sets; typecheck-workspace.mjs
+  // rejects a package that is stricter than this file.
+  "include": [
+    "packages/battle-runtime/**/*.ts",
+    "packages/character-battle-runtime/**/*.ts",
+    "packages/character-creation-runtime/**/*.ts",
+    "packages/character-sheet-runtime/**/*.ts",
+    "packages/mcp/**/*.ts",
+    "packages/opaque-oracle/**/*.ts",
+    "packages/shared/**/*.ts",
+    "packages/shared-algebras/**/*.ts",
+    "packages/surface/**/*.ts",
+    "packages/tactical-space/**/*.ts"
+  ],
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2022"],
+    "types": ["node"],
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  }
+}

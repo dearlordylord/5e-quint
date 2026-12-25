@@ -125,7 +125,7 @@
   "devDependencies": {
     "@firfi/quint-connect": "catalog:",
     "@types/node": "22.19.15",
-    "@typescript/native": "npm:typescript@^7.0.2",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "typescript": "5.9.3",
     "vitest": "4.1.11"
   }

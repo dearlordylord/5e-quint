@@ -239,7 +239,9 @@ describe("weapon damage after grip and delivery", () => {
           ...fixture.init,
           creatureInit: {
             ...fixture.init.creatureInit,
-            selectedLoadout: { weapon: { ...weapon, grip: "two_handed" } },
+            selectedLoadout: {
+              weapon: { ...weapon, grip: "two_handed" as const },
+            },
           },
         },
       ],

@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import ts from "typescript";
+import { workspaceProjectPaths } from "./workspace-projects.mjs";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const CONFIG = "tsconfig.workspace.json";
+
+// These change where modules resolve or what is written, not what is an error.
+const NEUTRAL_OPTIONS = new Set(["paths", "resolveJsonModule"]);
+
+function readConfig(path) {
+  const { config, error } = ts.readConfigFile(path, (file) =>
+    readFileSync(file, "utf8"),
+  );
+  assert.equal(error, undefined, `${path} must parse`);
+  return config;
+}
+
+/** Options for which the shared program would check a package less strictly. */
+export function weakenedOptions(shared, own) {
+  return [...new Set([...Object.keys(shared), ...Object.keys(own)])]
+    .filter((name) => !NEUTRAL_OPTIONS.has(name))
+    .filter((name) => {
+      const [sharedValue, ownValue] = [shared[name], own[name]];
+      if (JSON.stringify(sharedValue) === JSON.stringify(ownValue))
+        return false;
+      const sharedOnlyAddsAFlag =
+        sharedValue === true && (ownValue === undefined || ownValue === false);
+      return !(sharedOnlyAddsAFlag && name !== "skipLibCheck");
+    });
+}
+
+/** Splits the workspace into the shared program and packages checked alone. */
+export function typecheckPlan(shared, packages) {
+  const included = new Set(
+    shared.include.map((pattern) => {
+      const match = /^(packages\/[^/*]+)\/\*\*\/\*\.ts$/u.exec(pattern);
+      assert(match, `${CONFIG} must include whole packages, not ${pattern}`);
+      return match[1];
+    }),
+  );
+  for (const pkg of packages.filter(({ directory }) => included.has(directory)))
+    assert.deepEqual(
+      weakenedOptions(shared.compilerOptions, pkg.compilerOptions),
+      [],
+      `${pkg.name} is stricter than ${CONFIG}`,
+    );
+  const known = new Set(packages.map(({ directory }) => directory));
+  assert.deepEqual(
+    [...included].filter((directory) => !known.has(directory)),
+    [],
+    `${CONFIG} includes packages that are not in the workspace`,
+  );
+  return {
+    alone: packages.filter(({ directory }) => !included.has(directory)),
+  };
+}
+
+function run(command, args) {
+  const result = spawnSync(command, args, { cwd: ROOT, stdio: "inherit" });
+  if (result.error) throw result.error;
+  if (result.signal === "SIGKILL" || result.status === 137) process.exit(137);
+  return result.status === 0;
+}
+
+function main() {
+  const shared = readConfig(resolve(ROOT, CONFIG));
+  const packages = workspaceProjectPaths(ROOT)
+    .filter((path) => path !== ROOT)
+    .map((path) => ({
+      name: JSON.parse(readFileSync(resolve(path, "package.json"), "utf8"))
+        .name,
+      directory: relative(ROOT, path),
+      compilerOptions: readConfig(resolve(path, "tsconfig.json"))
+        .compilerOptions,
+    }));
+  const { alone } = typecheckPlan(shared, packages);
+  const passed = [
+    run("pnpm", ["--filter", "@dnd/mcp", "run", "check:continuation-codec"]),
+    run("pnpm", ["exec", "tsc", "-p", CONFIG, "--checkers", "2"]),
+    run("pnpm", [
+      ...alone.flatMap(({ name }) => ["--filter", name]),
+      "--workspace-concurrency=1",
+      "--recursive",
+      "--no-bail",
+      "run",
+      "typecheck",
+    ]),
+  ];
+  process.exitCode = passed.every(Boolean) ? 0 : 1;
+}
+
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+)
+  main();
