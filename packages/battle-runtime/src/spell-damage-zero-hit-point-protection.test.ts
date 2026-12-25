@@ -63,7 +63,7 @@ function observeDamage(index: number, damageAmount: number, knockOut = false) {
 }
 
 defineSelectedIdentityReplayWitness({
-  describeLabel: "Death Ward damage and occurrence agree with the Quint core",
+  describeLabel: "Death Ward damage and occurrence match the rule",
   taskId: "GH-944",
   initialProjection: initial,
   expectedInitialProjection: {

@@ -58,7 +58,7 @@ function observeHealing(
 }
 
 defineSelectedIdentityReplayWitness({
-  describeLabel: "Beacon of Hope's healing and saves agree with the Quint core",
+  describeLabel: "Beacon of Hope's healing and saves match the rule",
   taskId: "SPELLS-L3-BEACON-OF-HOPE",
   initialProjection: initial,
   expectedInitialProjection: {

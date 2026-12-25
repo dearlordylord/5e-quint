@@ -1,6 +1,5 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay weapon-mastery-vex mastery_vex
 // UNIT-IDENTITY-REPLAY: weapon-mastery-vex mastery_vex doResolveVexMasteryAgainstMarkedCreature
-// UNIT-IDENTITY-QNT-REPLAY: weapon-mastery-vex mastery_vex doResolveVexMasteryAgainstMarkedCreature
 import { expect } from "vitest";
 import {
   type BattleProcedureExecutionRef,

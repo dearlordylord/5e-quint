@@ -15730,7 +15730,7 @@
       "role": "semantic-core"
     },
     {
-      "evidence": "packages/shared-algebras/proofs/rule-core/hit-point-damage-examples.qnt is assessed generator-readiness proofOnly example evidence for Hit Point damage.",
+      "evidence": "packages/shared-algebras/proofs/rule-core/hit-point-damage-examples.qnt is assessed generator-readiness proofOnly example evidence for keeping or replacing Temporary Hit Points.",
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/hit-point-damage-examples.qnt",
       "role": "proof-only"

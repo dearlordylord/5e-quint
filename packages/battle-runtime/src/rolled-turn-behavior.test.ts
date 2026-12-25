@@ -79,7 +79,7 @@ function observeTurn(
 }
 
 defineSelectedIdentityReplayWitness({
-  describeLabel: "Confusion's turns agree with the Quint core",
+  describeLabel: "Confusion's turns match the rule",
   taskId: "SPELLS-L4-CONFUSION",
   initialProjection: {
     index: 0,
