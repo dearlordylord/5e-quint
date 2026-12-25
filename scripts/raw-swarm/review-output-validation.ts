@@ -122,7 +122,10 @@ function packetExecutionSourcesMatchAudit(packet: {
   );
   if (
     domainPaths.some(
-      (path) => path !== "ASSUMPTIONS.md" && path !== "UBIQUITOUS_LANGUAGE.md",
+      (path) =>
+        path !== "ASSUMPTIONS.md" &&
+        !/^docs\/assumptions\/[^/]+\.md$/.test(path) &&
+        path !== "UBIQUITOUS_LANGUAGE.md",
     )
   ) {
     return "Review evidence packet contains an unauthorized domain authority.";

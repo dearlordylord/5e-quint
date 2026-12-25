@@ -8,7 +8,7 @@ references its source. Accepted design boundaries live in
 
 ## R1: Turn Structure
 
-**Source:** playing-the-game.md, "Combat Step by Step" (lines 483-487)
+**Source:** playing-the-game.md, "Combat Step by Step"
 
 Combat is strictly sequential and turn-based:
 
@@ -17,13 +17,13 @@ Combat is strictly sequential and turn-based:
 3. When everyone has had a turn, the round ends
 4. Repeat until combat ends
 
-**"On your turn, you can move a distance up to your Speed and take one action."** (line 501)
+**"On your turn, you can move a distance up to your Speed and take one action."** (playing-the-game.md, "Your Turn")
 
 There is no simultaneous declaration, no "collect actions then resolve." One creature acts at a time.
 
 ## R1.1: Initiative Order
 
-**Source:** playing-the-game.md, "Initiative Order" (lines 495-497)
+**Source:** playing-the-game.md, "Initiative" ("Initiative Order")
 
 "A combatant's check total is called their Initiative count, or Initiative for short. The GM ranks the combatants, from highest to lowest Initiative. This is the order in which they act during each round. **The Initiative order remains the same from round to round.**"
 
@@ -31,7 +31,7 @@ Initiative is determined once and does not change during combat (with two except
 
 ### R1.2: Initiative Ties
 
-**Source:** playing-the-game.md, "Ties" (line 497)
+**Source:** playing-the-game.md, "Initiative" ("Ties")
 
 "If a tie occurs, the GM decides the order among tied monsters, and the players decide the order among tied characters. The GM decides the order if the tie is between a monster and a player character."
 
@@ -42,11 +42,11 @@ Tie resolution is decided once at combat start, not re-decided each round.
 Two features modify the initiative order. Both are one-time adjustments, not ongoing reordering.
 
 **Alert feat — Initiative Swap**
-Source: feats.md (lines 29-31)
+Source: feats.md, "Alert"
 "Immediately after you roll Initiative, you can swap your Initiative with the Initiative of one willing ally in the same combat. You can't make this swap if you or the ally has the Incapacitated condition."
 
 **Thief's Reflexes (Rogue L17)**
-Source: classes.md (line 193)
+Source: classes.md, "Rogue Subclass: Thief" ("Level 17: Thief's Reflexes")
 "You can take two turns during the first round of any combat. You take your first turn at your normal Initiative and your second turn at your Initiative minus 10."
 This adds a second entry to the initiative order for round 1 only. It is not a reordering.
 
@@ -58,18 +58,18 @@ The SRD has no "delay turn" rule. The only way to act later is the Ready action 
 
 Several class features trigger "when you roll Initiative" but do not change the order:
 
-| Feature                         | Source               | Effect                            |
-| ------------------------------- | -------------------- | --------------------------------- |
-| Barbarian Persistent Rage (L15) | classes.md:329       | Regain all expended Rage uses     |
-| Bard Superior Inspiration (L20) | classes.md:924       | Regain Bardic Inspiration up to 2 |
-| Monk Uncanny Metabolism         | classes.md:5172-5174 | Regain Focus Points + heal (1/LR) |
-| Druid Evergreen Wild Shape      | classes.md:3634      | Regain 1 Wild Shape if at 0       |
-| Fighter Tactical Master (L9)    | classes.md:4872      | Advantage on Initiative rolls     |
-| Barbarian Feral Instinct (L7)   | classes.md:300       | Advantage on Initiative rolls     |
+| Feature                                  | Source                                                                   | Effect                            |
+| ---------------------------------------- | ------------------------------------------------------------------------ | --------------------------------- |
+| Barbarian Persistent Rage (L15)          | classes.md, "Level 15: Persistent Rage"                                  | Regain all expended Rage uses     |
+| Bard Superior Inspiration (L18)          | classes.md, "Level 18: Superior Inspiration"                             | Regain Bardic Inspiration up to 2 |
+| Monk Uncanny Metabolism (L2)             | classes.md, "Level 2: Uncanny Metabolism"                                | Regain Focus Points + heal (1/LR) |
+| Druid Evergreen Wild Shape (L20)         | classes.md, "Level 20: Archdruid" (Evergreen Wild Shape)                 | Regain 1 Wild Shape if at 0       |
+| Fighter Champion Remarkable Athlete (L3) | classes.md, "Fighter Subclass: Champion" ("Level 3: Remarkable Athlete") | Advantage on Initiative rolls     |
+| Barbarian Feral Instinct (L7)            | classes.md, "Level 7: Feral Instinct"                                    | Advantage on Initiative rolls     |
 
 ### R1.6: Surprise
 
-**Source:** playing-the-game.md (line 493), rules-glossary.md (lines 1008-1010)
+**Source:** playing-the-game.md, "Initiative" ("Surprise"); rules-glossary.md, "Surprise"
 
 "If a combatant is surprised by combat starting, that combatant has Disadvantage on their Initiative roll."
 
@@ -77,7 +77,7 @@ Surprise does NOT skip a turn or change position — it only applies disadvantag
 
 ## R2: Reactions — General Rules
 
-**Source:** playing-the-game.md, "Reactions" (lines 326-332)
+**Source:** playing-the-game.md, "Reactions"
 
 Reactions are the sole mechanism for acting outside your turn:
 
@@ -98,7 +98,7 @@ Reactions can trigger other reactions. The only constraint is that each creature
 
 ## R4: Simultaneous Effects
 
-**Source:** rules-glossary.md, "Simultaneous Effects" (line 892-894)
+**Source:** rules-glossary.md, "Simultaneous Effects"
 
 "If two or more things happen at the same time on a turn, the person at the game table — player or GM — whose turn it is decides the order in which those things happen."
 
@@ -115,7 +115,7 @@ This applies to multiple effects on the SAME turn, not to creatures acting simul
 
 ## R6: Ready Action
 
-**Source:** rules-glossary.md, "Ready [Action]" (lines 818-826)
+**Source:** rules-glossary.md, "Ready [Action]"
 
 - Uses your action on your turn to prepare a reaction
 - You specify: a perceivable trigger + an action (or movement) to take
@@ -141,70 +141,70 @@ Every reaction in the SRD, organized by trigger timing.
 
 Trigger says "hit" or "succeeds" — but the reaction can turn the hit into a miss or the success into a failure. The roll already happened; the threshold changes.
 
-| Reaction                     | Source              | Trigger                                                                    | Effect                                                 |
-| ---------------------------- | ------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Shield (spell)               | spells.md:219       | "when you are hit by an attack roll or targeted by Magic Missile"          | +5 AC incl. triggering attack, no Magic Missile damage |
-| Cutting Words (Bard/Lore L3) | classes.md:1735     | "creature makes a damage roll or succeeds on ability check or attack roll" | subtract Bardic Inspiration die from roll              |
-| Erinyes Parry                | monsters-A-Z.md:119 | "hit by melee attack roll while holding weapon"                            | +4 AC against that attack                              |
-| Gladiator Parry              | monsters-A-Z.md:656 | "hit by melee attack roll while holding weapon"                            | +3 AC against that attack                              |
-| Knight Parry                 | monsters-A-Z.md:558 | "hit by melee attack roll while holding weapon"                            | +2 AC against that attack                              |
-| Marilith Parry               | monsters-A-Z.md:199 | "hit by melee attack roll while holding weapon"                            | +5 AC against that attack                              |
-| Shield Guardian Protection   | monsters-A-Z.md:986 | "attack hits amulet wearer within 5ft"                                     | +5 AC incl. triggering attack                          |
-| Mummy Whirlwind of Sand      | monsters-A-Z.md:577 | "hit by attack roll"                                                       | +2 AC against attack + teleport 60ft                   |
+| Reaction                     | Source                               | Trigger                                                                    | Effect                                                 |
+| ---------------------------- | ------------------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Shield (spell)               | spells.md, "Shield"                  | "when you are hit by an attack roll or targeted by Magic Missile"          | +5 AC incl. triggering attack, no Magic Missile damage |
+| Cutting Words (Bard/Lore L3) | classes.md, "Level 3: Cutting Words" | "creature makes a damage roll or succeeds on ability check or attack roll" | subtract Bardic Inspiration die from roll              |
+| Erinyes Parry                | monsters-A-Z.md, "Erinyes"           | "hit by melee attack roll while holding weapon"                            | +4 AC against that attack                              |
+| Gladiator Parry              | monsters-A-Z.md, "Gladiator"         | "hit by melee attack roll while holding weapon"                            | +3 AC against that attack                              |
+| Knight Parry                 | monsters-A-Z.md, "Knight"            | "hit by melee attack roll while holding weapon"                            | +2 AC against that attack                              |
+| Marilith Parry               | monsters-A-Z.md, "Marilith"          | "hit by melee attack roll while holding weapon"                            | +5 AC against that attack                              |
+| Shield Guardian Protection   | monsters-A-Z.md, "Shield Guardian"   | "attack hits amulet wearer within 5ft"                                     | +5 AC incl. triggering attack                          |
+| Mummy Lord Whirlwind of Sand | monsters-A-Z.md, "Mummy Lord"        | "hit by attack roll"                                                       | +2 AC against attack + teleport 60ft                   |
 
 ### R10.2: Reactions with BEFORE timing
 
 Trigger is an action in progress. Reaction fires before it completes, potentially canceling it.
 
-| Reaction                  | Source              | Trigger                                               | Effect                                        |
-| ------------------------- | ------------------- | ----------------------------------------------------- | --------------------------------------------- |
-| Counterspell (spell)      | spells.md:1189      | "see creature within 60ft casting a spell with V/S/M" | target CON save; fail = spell dissipates      |
-| Opportunity Attack (rule) | playing-the-game.md | "creature you can see leaves your reach"              | one melee attack "right before" leaving reach |
-| Feather Fall (spell)      | spells.md:287       | "you or creature within 60ft falls"                   | descent slows to 60ft/round, no fall damage   |
+| Reaction                  | Source                                     | Trigger                                               | Effect                                        |
+| ------------------------- | ------------------------------------------ | ----------------------------------------------------- | --------------------------------------------- |
+| Counterspell (spell)      | spells.md, "Counterspell"                  | "see creature within 60ft casting a spell with V/S/M" | target CON save; fail = spell dissipates      |
+| Opportunity Attack (rule) | playing-the-game.md, "Opportunity Attacks" | "creature you can see leaves your reach"              | one melee attack "right before" leaving reach |
+| Feather Fall (spell)      | spells.md, "Feather Fall"                  | "you or creature within 60ft falls"                   | descent slows to 60ft/round, no fall damage   |
 
 ### R10.3: Reactions with DAMAGE REDUCTION timing
 
 Attack hit is confirmed. Reaction modifies the incoming damage amount.
 
-| Reaction                               | Source                  | Trigger                                          | Effect                                                                |
-| -------------------------------------- | ----------------------- | ------------------------------------------------ | --------------------------------------------------------------------- |
-| Uncanny Dodge (Rogue L5)               | classes.md:7087         | "attacker you can see hits you with attack roll" | halve the attack's damage                                             |
-| Deflect Attacks (Monk L3)              | classes.md:5178         | "attack roll hits you, damage includes B/P/S"    | reduce by 1d10+DEX+level; if 0, spend 1 FP to redirect                |
-| Slow Fall (Monk L4)                    | classes.md:5192         | "when you fall"                                  | reduce fall damage by 5x monk level                                   |
-| Superior Hunter's Defense (Ranger L15) | classes.md:6839         | "when you take damage"                           | resistance to that damage type until end of turn                      |
-| Storm Giant Deflect Missile            | monsters-A-Z.md, T-Z.md | "hit by ranged attack, B/P/S damage"             | reduce by 1d10+6; if 0, redirect 1d10+6 force to creature within 60ft |
-| Warlock Familiar Resistance            | classes.md:9133         | "familiar takes damage"                          | grant familiar resistance to that damage                              |
+| Reaction                               | Source                                            | Trigger                                          | Effect                                                                |
+| -------------------------------------- | ------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------- |
+| Uncanny Dodge (Rogue L5)               | classes.md, "Level 5: Uncanny Dodge"              | "attacker you can see hits you with attack roll" | halve the attack's damage                                             |
+| Deflect Attacks (Monk L3)              | classes.md, "Level 3: Deflect Attacks"            | "attack roll hits you, damage includes B/P/S"    | reduce by 1d10+DEX+level; if 0, spend 1 FP to redirect                |
+| Slow Fall (Monk L4)                    | classes.md, "Level 4: Slow Fall"                  | "when you fall"                                  | reduce fall damage by 5x monk level                                   |
+| Superior Hunter's Defense (Ranger L15) | classes.md, "Level 15: Superior Hunter's Defense" | "when you take damage"                           | resistance to that damage type until end of turn                      |
+| Stone Giant Deflect Missile            | monsters-A-Z.md, "Stone Giant"                    | "hit by ranged attack, B/P/S damage"             | reduce by 1d10+6; if 0, redirect 1d10+6 force to creature within 60ft |
+| Warlock Familiar Resistance            | classes.md, "Investment of the Chain Master"      | "familiar takes damage"                          | grant familiar resistance to that damage                              |
 
 ### R10.4: Reactions with AFTER timing
 
 Trigger fully resolves. Reaction is a separate, independent response.
 
-| Reaction                        | Source              | Trigger                                                        | Effect                                           |
-| ------------------------------- | ------------------- | -------------------------------------------------------------- | ------------------------------------------------ |
-| Hellish Rebuke (spell)          | spells.md:1157      | "taking damage from creature you can see within 60ft"          | 2d10 fire damage to attacker (DEX save for half) |
-| Retaliation (Barbarian L10)     | classes.md:365      | "take damage from creature within 5ft"                         | one melee attack against that creature           |
-| Countercharm (Bard L7)          | classes.md:916      | "you or creature within 30ft fails save vs charmed/frightened" | reroll save with advantage                       |
-| Nalfeshnee Pursuit              | monsters-A-Z.md:632 | "creature ends move within 120ft"                              | teleport within 10ft of that creature            |
-| Rust Monster Reflexive Antennae | monsters-A-Z.md:717 | "attack roll hits rust monster"                                | use Antennae on attacker's metal item            |
-| Black Pudding Split             | monsters-A-Z.md:864 | "becomes bloodied or takes lightning/slashing"                 | splits into two smaller puddings                 |
-| Ochre Jelly Split               | monsters-A-Z.md:785 | "becomes bloodied or takes lightning/slashing"                 | splits into two smaller jellies                  |
+| Reaction                        | Source                              | Trigger                                                        | Effect                                           |
+| ------------------------------- | ----------------------------------- | -------------------------------------------------------------- | ------------------------------------------------ |
+| Hellish Rebuke (spell)          | spells.md, "Hellish Rebuke"         | "taking damage from creature you can see within 60ft"          | 2d10 fire damage to attacker (DEX save for half) |
+| Retaliation (Barbarian L10)     | classes.md, "Level 10: Retaliation" | "take damage from creature within 5ft"                         | one melee attack against that creature           |
+| Countercharm (Bard L7)          | classes.md, "Level 7: Countercharm" | "you or creature within 30ft fails save vs charmed/frightened" | reroll save with advantage                       |
+| Nalfeshnee Pursuit              | monsters-A-Z.md, "Nalfeshnee"       | "creature ends move within 120ft"                              | teleport within 10ft of that creature            |
+| Rust Monster Reflexive Antennae | monsters-A-Z.md, "Rust Monster"     | "attack roll hits rust monster"                                | use Antennae on attacker's metal item            |
+| Black Pudding Split             | monsters-A-Z.md, "Black Pudding"    | "becomes bloodied or takes lightning/slashing"                 | splits into two smaller puddings                 |
+| Ochre Jelly Split               | monsters-A-Z.md, "Ochre Jelly"      | "becomes bloodied or takes lightning/slashing"                 | splits into two smaller jellies                  |
 
 ### R10.5: Reactions that grant actions
 
 Reaction triggers an action for self or ally, rather than directly modifying the trigger.
 
-| Reaction                  | Source              | Trigger                                    | Effect                              |
-| ------------------------- | ------------------- | ------------------------------------------ | ----------------------------------- |
-| Warlock Familiar Attack   | classes.md:9193     | "you take Attack action, forgo one attack" | familiar attacks with its reaction  |
-| Lich Protective Magic     | monsters-A-Z.md:747 | spell trigger (Shield or Counterspell)     | cast Shield or Counterspell         |
-| Mage Protective Magic     | monsters-A-Z.md:42  | spell trigger (Shield or Counterspell)     | cast Shield or Counterspell (3/day) |
-| Archmage Protective Magic | monsters-A-Z.md:90  | spell trigger (Shield or Counterspell)     | cast Shield or Counterspell (3/day) |
+| Reaction                  | Source                          | Trigger                                    | Effect                              |
+| ------------------------- | ------------------------------- | ------------------------------------------ | ----------------------------------- |
+| Warlock Familiar Attack   | classes.md, "Pact of the Chain" | "you take Attack action, forgo one attack" | familiar attacks with its reaction  |
+| Lich Protective Magic     | monsters-A-Z.md, "Lich"         | spell trigger (Shield or Counterspell)     | cast Shield or Counterspell         |
+| Mage Protective Magic     | monsters-A-Z.md, "Mage"         | spell trigger (Shield or Counterspell)     | cast Shield or Counterspell (3/day) |
+| Archmage Protective Magic | monsters-A-Z.md, "Archmage"     | spell trigger (Shield or Counterspell)     | cast Shield or Counterspell (3/day) |
 
 ### R10.6: Special trigger — turn start
 
-| Reaction               | Source             | Trigger                                              | Effect                                         |
-| ---------------------- | ------------------ | ---------------------------------------------------- | ---------------------------------------------- |
-| Cambion Unnerving Gaze | monsters-A-Z.md:75 | "creature starts turn within 30ft and can see devil" | WIS save DC 15 or frightened until end of turn |
+| Reaction                   | Source                         | Trigger                                              | Effect                                         |
+| -------------------------- | ------------------------------ | ---------------------------------------------------- | ---------------------------------------------- |
+| Chain Devil Unnerving Gaze | monsters-A-Z.md, "Chain Devil" | "creature starts turn within 30ft and can see devil" | WIS save DC 15 or frightened until end of turn |
 
 ---
 
@@ -222,13 +222,13 @@ Phase 1: Roll
 Phase 2: Hit determination
   Compare roll to target AC.
   ── INTERRUPT POINT A: "when hit" / "when succeeds" ──
-  Reactions: Shield, Parry variants, Cutting Words, Shield Guardian, Mummy Whirlwind
+  Reactions: Shield, Parry variants, Cutting Words, Shield Guardian, Mummy Lord Whirlwind
   These may change AC or modify the roll → recalculate hit/miss.
 
 Phase 3: Damage roll
   If still a hit: attacker rolls damage.
   ── INTERRUPT POINT B: "when you take damage from an attack" ──
-  Reactions: Uncanny Dodge, Deflect Attacks, Superior Hunter's Defense, Storm Giant Deflect
+  Reactions: Uncanny Dodge, Deflect Attacks, Superior Hunter's Defense, Stone Giant Deflect
   These reduce or halve the damage amount.
 
 Phase 4: Damage application
@@ -240,7 +240,7 @@ Phase 4: Damage application
 
 ## R21: Spell Cast Interrupt Point
 
-**Source:** Counterspell trigger (spells.md:1189)
+**Source:** spells.md, "Counterspell"
 
 ```
 Phase 1: Declare spell, expend slot/action
@@ -273,7 +273,7 @@ Phase 2: Movement completes (if not killed/stopped by OA)
 | ---------------------- | ------------------------------- | -------------------------------------- |
 | Fall                   | creature begins falling         | Feather Fall, Slow Fall triggers       |
 | Save failed            | creature fails saving throw     | Countercharm trigger                   |
-| Creature turn starts   | start of a creature's turn      | Cambion Unnerving Gaze                 |
+| Creature turn starts   | start of a creature's turn      | Chain Devil Unnerving Gaze             |
 | End of creature's turn | after active creature ends turn | Legendary Actions (R7 — not reactions) |
 
 ---
@@ -474,14 +474,14 @@ All SRD distances are in **feet** (5ft increments on grid, approximate in theatr
 
 | Trigger                  | Game moment                                        | SRD trigger phrases (from R10)                                                                                                                           | Reactions at this point                                                                             |
 | ------------------------ | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| ATTACK_HITS              | Attack roll compared to AC, result is a hit        | "when you are hit by an attack roll", "hit by melee attack roll"                                                                                         | Shield, Parry (×4), Shield Guardian, Cutting Words, Mummy Whirlwind                                 |
-| ATTACK_DAMAGES           | Hit confirmed, damage about to be applied          | "attacker you can see hits you with attack roll", "attack roll hits you, damage includes B/P/S", "when you take damage"                                  | Uncanny Dodge, Deflect Attacks, Superior Hunter's Defense, Storm Giant Deflect, Familiar Resistance |
+| ATTACK_HITS              | Attack roll compared to AC, result is a hit        | "when you are hit by an attack roll", "hit by melee attack roll"                                                                                         | Shield, Parry (×4), Shield Guardian, Cutting Words, Mummy Lord Whirlwind                            |
+| ATTACK_DAMAGES           | Hit confirmed, damage about to be applied          | "attacker you can see hits you with attack roll", "attack roll hits you, damage includes B/P/S", "when you take damage"                                  | Uncanny Dodge, Deflect Attacks, Superior Hunter's Defense, Stone Giant Deflect, Familiar Resistance |
 | DAMAGE_TAKEN             | Damage fully applied to creature                   | "taking damage from creature", "take damage from creature within 5ft", "becomes bloodied or takes lightning/slashing", "attack roll hits" (Rust Monster) | Hellish Rebuke, Retaliation, Split (×2), Rust Monster Antennae                                      |
 | SPELL_BEING_CAST         | Creature is in the process of casting a spell      | "see creature within 60ft casting a spell with V/S/M"                                                                                                    | Counterspell, Lich/Mage/Archmage Protective Magic                                                   |
 | LEAVES_REACH             | Creature's movement exits another creature's reach | "creature that you can see leaves your reach"                                                                                                            | Opportunity Attack                                                                                  |
 | FALLS                    | Creature begins falling                            | "you or creature within 60ft falls", "when you fall"                                                                                                     | Feather Fall, Slow Fall                                                                             |
 | SAVE_FAILED              | Creature fails a saving throw                      | "you or creature within 30ft fails save vs charmed/frightened"                                                                                           | Countercharm                                                                                        |
-| TURN_STARTS              | A creature's turn begins                           | "creature starts turn within 30ft and can see"                                                                                                           | Cambion Unnerving Gaze                                                                              |
+| TURN_STARTS              | A creature's turn begins                           | "creature starts turn within 30ft and can see"                                                                                                           | Chain Devil Unnerving Gaze                                                                          |
 | TURN_ENDS                | A creature's turn ends                             | (not a reaction trigger — Legendary Actions use this, but LA is a separate mechanic per R7)                                                              | Legendary Actions                                                                                   |
 | MOVE_ENDS                | A creature finishes its movement                   | "creature ends move within 120ft"                                                                                                                        | Nalfeshnee Pursuit                                                                                  |
 | ALLY_TAKES_ATTACK_ACTION | An ally takes the Attack action                    | "you take Attack action, forgo one attack"                                                                                                               | Warlock Familiar Attack                                                                             |
