@@ -461,6 +461,35 @@ describe.each(SURFACES)(
       },
     );
 
+    // .references/srd-5.2.1/rules-glossary.md:754 (Dodge): "any attack roll made
+    // against you has Disadvantage if you can see the attacker".
+    it.each([
+      ["sees", true, false, "disadvantage"],
+      ["can't see", false, false, "advantage"],
+      ["can't see because it is Invisible", true, true, "advantage"],
+    ] as const)(
+      "a Dodging target and an attacker that it %s",
+      async (_how, targetSeesAttacker, invisible, rollMode) => {
+        const dodged = whereCreature(ogreAndWizard(), CASTER, (creature) => ({
+          ...creature,
+          dodging: true,
+        }));
+        const battle = invisible
+          ? whereCreature(dodged, OGRE, having("invisible"))
+          : dodged;
+        await Table.play(surface, battle, async (table) => {
+          const questions: Json[] = [];
+          await table.act(withWeapon("Greatclub"), [
+            noting(questions),
+            attacks(CASTER, { targetSeesAttacker }),
+            misses,
+          ]);
+          expect(rollModeIn(questions)).toBe(rollMode);
+          await table.goesOn();
+        });
+      },
+    );
+
     it("each attack of Extra Attack asks again", async () => {
       await Table.play(surface, fighterAndWizard(), async (table) => {
         const rollModes: unknown[] = [];
