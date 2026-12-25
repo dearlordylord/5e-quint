@@ -3069,31 +3069,7 @@ export function targetFill(
                     : {}),
                 },
               ]),
-          {
-            kind: "helpAttackTargetWithin5Feet" as const,
-            helperId: fighterId,
-            targetEnemyId: targetId,
-          },
-          {
-            kind: "grappleTargetWithinReach" as const,
-            grapplerId: fighterId,
-            targetId,
-          },
-          {
-            kind: "shoveTargetWithinReach" as const,
-            shoverId: fighterId,
-            targetId,
-          },
-          ...commonAdjacentAllySpatialFacts(
-            targetId === goblinId ? fighterId : goblinId,
-            targetId,
-          ),
-          {
-            kind: "attackerAllyWithin5FeetOfTarget" as const,
-            attackerId: combatantId("second-rogue"),
-            targetId,
-            allyId: combatantId("second-rogue-ally"),
-          },
+          ...chosenTargetFactsForTest(hole, targetId),
         ]
       : [];
   const selectedRelationshipFacts =
@@ -3141,6 +3117,20 @@ export function targetFill(
       ? {}
       : { relationshipFacts: selectedRelationshipFacts }),
   };
+}
+
+/** The fact that the hole's `targetSpatialFactRequest` names, if it names one. */
+function chosenTargetFactsForTest(
+  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
+  targetId: CombatantId,
+): NonNullable<
+  Extract<BattleFill, { readonly kind: "targetChoice" }>["spatialFacts"]
+> {
+  const request = hole.targetSpatialFactRequest;
+  if (request === undefined) return [];
+  return request.kind === "heightenedStepOfTheWindCarryEligible"
+    ? [{ ...request, carriedCreatureId: targetId }]
+    : [{ ...request, targetId }];
 }
 
 export function readyDeclarationFillForTest(
