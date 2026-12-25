@@ -762,9 +762,10 @@ describe("Phantasmal Killer's damage against the Resistance cantrip", () => {
         kind: "endTurnOccurrenceOrder",
         holeId: ordering.holeId,
         value: {
-          occurrenceIds: ordering.occurrences.map(
-            ({ occurrenceId }) => occurrenceId,
-          ),
+          occurrenceIds: [
+            ordering.occurrences[0].occurrenceId,
+            ordering.occurrences[1].occurrenceId,
+          ],
         },
       });
     }
