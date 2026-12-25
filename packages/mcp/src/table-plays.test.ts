@@ -35,14 +35,15 @@ const casts = decides({
   choice: { kind: SHIELD.command, procedureRef: SHIELD.procedureRef },
 });
 
-type Call = readonly [name: string, args: object, content: object];
+type Json = Readonly<Record<string, unknown>>;
+type Call = readonly [name: string, args: Json, content: object];
 const START: Call = ["start_battle", {}, answer(acts)];
 const END: Call = ["end_battle", {}, {}];
 const played = (...calls: readonly Call[]) =>
   playsIn(() => {
     const observer = new PlayObserver("chatgpt");
     for (const [name, args, content] of calls)
-      observer.answered(name, { ...args }, content);
+      observer.answered(name, args, content);
   }).map(({ unitId }) => unitId);
 
 test("an act is played once it is over and the battle has ended", () => {
@@ -108,6 +109,25 @@ test("a spell that is only readied isn't cast", () => {
     answer(acts),
   ];
   expect(played(["start_battle", {}, offered], readies, END)).toEqual([]);
+  const keyed = {
+    ...offered,
+    chatGptBattleOperations: {
+      acts: [
+        {
+          label: "Ready Fire Bolt",
+          summary: "Ready Fire Bolt.",
+          readyCalls: [{ arguments: { actKey: "act:ready" } }],
+        },
+      ],
+    },
+  };
+  expect(
+    played(
+      ["start_battle", {}, keyed],
+      ["ready", { actKey: "act:ready" }, answer(acts)],
+      END,
+    ),
+  ).toEqual([]);
 });
 
 test("only an act that is over can say which profiles it played", () => {
@@ -115,6 +135,34 @@ test("only an act that is over can say which profiles it played", () => {
   expect(() => {
     observer.actPlayed("barbarian_rage", ["rage"]);
   }).toThrow("No act of barbarian_rage is over in this battle.");
+});
+
+const ragesTwice = (observer: PlayObserver) => {
+  observer.answered(...START);
+  for (const profile of ["one", "two"]) {
+    observer.answered("resolve_battle_act", { subject: RAGE }, answer(acts));
+    observer.actPlayed("barbarian_rage", [profile]);
+  }
+  observer.answered("end_battle", {}, {});
+};
+
+test("each act of a battle keeps the profiles it played", () => {
+  const plays = playsIn(() => {
+    ragesTwice(new PlayObserver("regular"));
+  });
+  expect(plays).toMatchObject([
+    { profileIds: ["one"] },
+    { profileIds: ["two"] },
+  ]);
+});
+
+test("nothing counts in a game that was prepared past the tools", () => {
+  const plays = playsIn(() => {
+    const observer = new PlayObserver("regular");
+    observer.prepared();
+    ragesTwice(observer);
+  });
+  expect(plays).toEqual([]);
 });
 
 test("an act that is refused, left open or withdrawn isn't played", () => {

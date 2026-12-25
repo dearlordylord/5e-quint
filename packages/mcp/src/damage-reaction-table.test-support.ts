@@ -126,6 +126,7 @@ export class Table {
 
   /** Puts a battle on the table, with the sheets of its characters. */
   async deal({ session, sheets }: Battle): Promise<void> {
+    this.#connection.plays.prepared();
     const stored = await this.#run(({ sessionStore }) => {
       for (const sheet of sheets) {
         const { battleId } = session.state;

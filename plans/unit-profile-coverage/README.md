@@ -73,11 +73,12 @@ files, so don't edit them. Vitest compares them with each run.
 
 - **An act** names its record in the tools' own answer. It counts once the act is
   over and `end_battle` has succeeded, in a battle that `start_battle` began. A
-  battle that a test puts into the session doesn't count, and neither does a
-  spell that is only readied.
-- **A record without an act**, such as a Resistance, shows as a difference: the
-  test plays a character with the record and one without it, and hands both
-  outcomes to `shows`.
+  spell that is only readied doesn't count.
+- **A record without an act**, such as a Resistance or a Reaction that only
+  changes a roll or damage, shows as a difference: the test plays the same thing
+  with the record's effect and without it, and hands both outcomes to `shows`.
+- **A game that a test prepared past the tools**, with a ready battle or sheet,
+  counts for nothing.
 - **Every profile of the claim needs a play** where it has its consequence: in
   battle, on the sheet, or in both when a battle reads it from the sheet.
   `placesOf` in `scripts/table-plays.cjs` decides which. Where a claim has several
@@ -87,10 +88,13 @@ files, so don't edit them. Vitest compares them with each run.
 
 A review has to read what the recorder can't know:
 
-- whether an act did what the rule says, and whether the table volunteered a fact
+- whether an act did what the rule says, and whether the table volunteered a
+  fact: a spell that was countered counts too
 - the record and the profiles that a test names by hand
 - the mechanics inside one profile: one use of Monk's Focus settles its profile,
   though the feature has three
+- a played `profile-subset-supported` claim that grows to the whole record: the
+  check asks for no new play
 
 To put a test file's plays on record, end it with
 `playsGoOnRecord(import.meta.filename)` and run
@@ -99,8 +103,8 @@ To put a test file's plays on record, end it with
 `plays-owed.json` has one line for each part of a claim that lacks a play. No play
 on record doesn't mean that the part fails: a test may play it and not record it.
 The list only shrinks, since the check compares it with the merge base. A profile
-that joins a claim and a subset claim that grows to the whole record are new, and
-need a play. After a play is on record,
+that joins a claim is new and needs a play, and so does an owed subset claim that
+grows to the whole record. After a play is on record,
 `node scripts/unit-profile-coverage-check.cjs --write` takes its lines off.
 
 Scenarios in `mcp-scenario-evidence.json` cover flows. They don't stand for a

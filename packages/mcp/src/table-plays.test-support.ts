@@ -1,7 +1,8 @@
 // What a test plays through the MCP tools, read from the calls and answers
-// themselves. A test can't say that it played a record: an offered act names its
-// record, and it counts once the act is over and the battle has ended. The battle
-// has to come from start_battle, not from a session that a test put there.
+// themselves. An offered act names its record, and it counts once the act is
+// over and the battle has ended. Only a record without an act rests on the
+// test's word, which names it in `shows`. Nothing counts in a game that a test
+// prepared past the tools.
 import { basename, join, relative, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { Option, Schema } from "effect";
@@ -199,6 +200,7 @@ function takesChoice(args: Json, offered: Json): boolean {
 /** Follows one client's calls and keeps what they played. */
 export class PlayObserver {
   readonly #surface: Surface;
+  #isPrepared = false;
   #hasStarted = false;
   #offers: readonly Offer[] = [];
   /** Taken, and not over yet. */
@@ -210,10 +212,18 @@ export class PlayObserver {
     this.#surface = surface;
   }
 
+  /** A test reached into the game past the tools. */
+  prepared(): void {
+    this.#isPrepared = true;
+  }
+
+  #keep(play: Play): void {
+    if (!this.#isPrepared) keep(play, this.#surface);
+  }
+
   answered(name: string, args: Json, content: unknown): void {
     if (name === "end_battle") {
-      if (this.#hasStarted)
-        for (const play of this.#inBattle) keep(play, this.#surface);
+      if (this.#hasStarted) for (const play of this.#inBattle) this.#keep(play);
       this.#hasStarted = false;
       this.#offers = [];
       this.#open = [];
@@ -241,11 +251,14 @@ export class PlayObserver {
 
   /**
    * Says which profiles of its claim an act has played, where the claim has
-   * several in battle. The act itself has to be over already.
+   * several in battle. It speaks for the acts since it was last called, which
+   * have to be over.
    */
   actPlayed(unitId: string, profileIds: readonly string[]): void {
     const isTheAct = (play: Play) =>
-      play.by === "act" && play.unitId === unitId;
+      play.by === "act" &&
+      play.unitId === unitId &&
+      play.profileIds === undefined;
     if (!this.#inBattle.some(isTheAct))
       throw new Error(`No act of ${unitId} is over in this battle.`);
     this.#inBattle = this.#inBattle.map((play) =>
@@ -258,7 +271,7 @@ export class PlayObserver {
     if (isDeepStrictEqual(withRecord, withoutRecord))
       throw new Error(`${unitId} makes no difference.`);
     const play = { by: "difference", ...difference } as const;
-    if (difference.place === "sheet") keep(play, this.#surface);
+    if (difference.place === "sheet") this.#keep(play);
     else this.#inBattle = [...this.#inBattle, play];
   }
 }

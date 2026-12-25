@@ -16,7 +16,7 @@ const SURFACES = ["chatgpt", "regular"];
 const CLAIMED = new Set(["supported-profile", "profile-subset-supported"]);
 const HOW_TO_PLAY =
   "Play it through the MCP tools on both surfaces, up to end_battle or the changed sheet, in a test that ends with playsGoOnRecord " +
-  "(packages/mcp/src/table-plays.test-support.ts). An act names its record itself; a record without one needs shows, and one with several profiles " +
+  "(packages/mcp/src/table-plays.test-support.ts). An offered act names its record itself; a record without one, or a Reaction that only changes a roll or damage, needs shows, and one with several profiles " +
   "in battle needs actPlayed or profileIds. See plans/unit-profile-coverage/README.md, Played by the table. " +
   "If the table can't play it, ask before you lower its claim.";
 
@@ -103,7 +103,8 @@ function buildTablePlays({ unitClaims, profiles, records }) {
 
 /**
  * One line for each part that is owed. A claim that covers only a subset says
- * so, since the rest of the record is new when the claim grows to all of it.
+ * so: while it is owed, it can't grow to the whole record without a play. Once
+ * it is played, a play doesn't tell how much of the record it covered.
  */
 const lineOf = ({ unitId, isSubset }, { profileId, place }) =>
   [unitId, profileId, place, ...(isSubset ? ["subset"] : [])].join(" ");
