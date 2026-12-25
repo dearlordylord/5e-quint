@@ -3,7 +3,6 @@
 // is missing.
 import { combatantId } from "@dnd/battle-runtime";
 import { unitId } from "@dnd/shared/game-facts";
-import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
   characterSheet,
@@ -12,6 +11,7 @@ import {
 } from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
 import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
 import {
+  bonds,
   casterAndOgre,
   clericWithWardingBond,
   ogreAndTwoSorcerers,
@@ -33,7 +33,6 @@ import {
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
-import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import { PreparedAnswers } from "./damage-reaction-prepared-answers.test-support.ts";
 import { castsAtDoor } from "./object-target-answers.test-support.ts";
 import { lightsUp } from "./heated-object-answers.test-support.ts";
@@ -145,27 +144,6 @@ async function castsShield(table: Table, offered: Offered, answer: Json) {
   return table.answer(replaySubject, fill);
 }
 
-const BondSchema = Schema.Struct({
-  linkedEffectFactRequests: Schema.Tuple([
-    JsonSchema,
-    Schema.StructWithRest(Schema.Struct({ maxDistanceFeet: Schema.Number }), [
-      JsonSchema,
-    ]),
-  ]),
-});
-/** The two wear the rings and stand side by side. */
-const bonds =
-  (targetId: string): Answer =>
-  (hole) =>
-    castsAt(targetId, () => {
-      const [worn, { maxDistanceFeet: _limit, ...apart }] =
-        Schema.decodeUnknownSync(BondSchema)(hole).linkedEffectFactRequests;
-      return [
-        { ...worn, targetId },
-        { ...apart, targetId, distanceFeet: 5 },
-      ];
-    })(hole);
-
 describe.each(SURFACES)(
   "the facts of a spell's target on the %s surface",
   (surface) => {
@@ -207,7 +185,9 @@ describe.each(SURFACES)(
               question,
               without(kind, bonds(SECOND_CASTER))(question),
             ),
-          ).toMatch(/platinum rings|linkedEffect/u);
+          ).toContain(
+            "linked defense damage share target must be another willing creature with paired worn platinum rings within 60 feet.",
+          );
         const cast = await table.settle(
           await table.played("read_battle_state", {}),
           [bonds(SECOND_CASTER)],

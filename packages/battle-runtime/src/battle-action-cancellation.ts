@@ -125,7 +125,9 @@ const tellsOfDefense = (hole: BattleHole): boolean =>
 /**
  * The runtime commands a creature's player chooses. The others are what the
  * table reports, a turn's start and end, what a creature has to do or roll,
- * and Reactions, which are declined and not cancelled.
+ * and Reactions, which are declined and not cancelled. The end of a Warding Bond
+ * is on offer all the time, and its question has no true answer while the two
+ * are within 60 feet, so it can be cancelled like a choice.
  */
 const CHOSEN_COMMANDS = {
   activateHeldItemCharge: true,
@@ -145,6 +147,7 @@ const CHOSEN_COMMANDS = {
   fixedCostMovementReplacement: true,
   grantedAreaSaveDamageAction: true,
   interactWithObject: true,
+  linkedDefenseResistanceDamageShareSeparation: true,
   movableZoneRam: true,
   movableZoneReposition: true,
   move: true,
@@ -169,7 +172,6 @@ const CHOSEN_COMMANDS = {
   endPersistentAreaSaveConditionEscapeForDeparture: false,
   endPersistentAreaSaveDamageForEnvironment: false,
   endPersistentAreaTraitForEnvironment: false,
-  linkedDefenseResistanceDamageShareSeparation: false,
   persistentAreaSaveDamageExit: false,
   directionalPersistentAreaSave: false,
   movableZoneSave: false,

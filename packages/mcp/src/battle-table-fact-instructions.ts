@@ -91,11 +91,11 @@ export const OBJECT_IGNITION_INSTRUCTION =
 
 /** SRD 5.2.1 "Warding Bond". */
 export const LINKED_EFFECT_INSTRUCTION =
-  "linkedEffectFactRequests (Warding Bond) needs both facts, each a copy with the target's targetId: the first if the two wear the pair of platinum rings, the second with distanceFeet, the feet between them, instead of maxDistanceFeet. A hole with linkedEffectSeparation reports that the two are farther apart than maxDistanceFeet: copy it with distanceFeet in the same way.";
+  "linkedEffectFactRequests (Warding Bond) needs both facts, each a copy with the target's targetId: the first if the two wear the pair of platinum rings, the second with distanceFeet, the feet between them, instead of maxDistanceFeet. A hole with linkedEffectSeparation reports that the two are farther apart than maxDistanceFeet: copy it with distanceFeet in the same way. If they aren't, cancel the act.";
 
 /** SRD 5.2.1 "Counterspell". */
 export const SPELL_CAST_REACTION_INSTRUCTION =
-  "Each entry of spellCastReactionRequests names a creature that could take a Reaction to the spell being cast, such as Counterspell. For each entry whose reactorId is within rangeFeet of casterId, include a copy with reactorCanSeeCaster instead of requiresVisibleCaster; if that is true, the reactor has to see the caster. Without the fact that Reaction isn't offered. Send spatialFacts [] when nobody is near enough.";
+  "Each entry of spellCastReactionRequests names a creature that could take a Reaction to the spell being cast, such as Counterspell. For each entry whose reactorId is within rangeFeet of casterId, include a copy with reactorCanSeeCaster instead of requiresVisibleCaster; if that is true, the reactor has to see the caster. Without the fact that Reaction isn't offered. Send spatialFacts [] when nobody is near enough. If the hole is open beside others, answer it first, or nobody can react.";
 
 /** SRD 5.2.1 "Heat Metal". */
 export const OBJECT_CONTACT_INSTRUCTION =

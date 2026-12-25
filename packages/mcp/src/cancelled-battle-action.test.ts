@@ -3,12 +3,15 @@ import { describe, expect, it } from "vitest";
 import { battleAmong } from "./attack-roll-after-reaction-battle.test-support.ts";
 import { CANCEL_IMPOSSIBLE_ACTION } from "./battle-action-cancellation-guidance.ts";
 import {
+  bonds,
   casterAndOgre,
+  clericWithWardingBond,
   druidAndSatyr,
   SECOND_CASTER,
   says,
   seesTheCasting,
   sorcererAndSatyr,
+  standsApart,
   twoSorcerers,
 } from "./cancelled-battle-action.test-support.ts";
 import {
@@ -349,6 +352,22 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
 
   // .references/srd-5.2.1/spells.md:3490: "you can take a Magic action to move
   // the target, which must remain within the spell's range."
+  // .references/srd-5.2.1/spells.md:5880 (Warding Bond): "The spell ends if you
+  // drop to 0 Hit Points or if you and the target become separated by more than
+  // 60 feet." Within 60 feet the act has no true answer.
+  it("the end of a Warding Bond is cancelled when the two are within 60 feet", async () => {
+    await Table.play(surface, clericWithWardingBond(), async (table) => {
+      await table.act(named("Warding Bond"), [bonds(SECOND_CASTER)]);
+      const before = await stateOf(table);
+      await expect(
+        table.act(casts("End Warding Bond"), [standsApart(60)]),
+      ).rejects.toThrow("beyond 60 feet");
+      await cancels(table, before);
+      await table.act(casts("End Warding Bond"), [standsApart(65)]);
+      await table.goesOn();
+    });
+  });
+
   it("Levitate's Altitude Control is cancelled when the target is out of range", async () => {
     const battle = casterAndOgre("class_sorcerer");
     await Table.play(surface, battle, async (table) => {

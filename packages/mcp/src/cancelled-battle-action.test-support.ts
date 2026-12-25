@@ -28,6 +28,7 @@ import {
 } from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
+import { castsAt } from "./damage-reaction-answers.test-support.ts";
 import {
   type Answer,
   type Battle,
@@ -311,3 +312,50 @@ export const says =
   ): Answer =>
   (hole) =>
     hole.kind === kind ? { value, ...more } : undefined;
+
+const BondSchema = Schema.Struct({
+  linkedEffectFactRequests: Schema.Tuple([
+    JsonSchema,
+    Schema.StructWithRest(Schema.Struct({ maxDistanceFeet: Schema.Number }), [
+      JsonSchema,
+    ]),
+  ]),
+});
+/** The two wear the rings and stand side by side. */
+export const bonds =
+  (targetId: string): Answer =>
+  (hole) =>
+    castsAt(targetId, () => {
+      const [worn, { maxDistanceFeet: _limit, ...apart }] =
+        Schema.decodeUnknownSync(BondSchema)(hole).linkedEffectFactRequests;
+      return [
+        { ...worn, targetId },
+        { ...apart, targetId, distanceFeet: 5 },
+      ];
+    })(hole);
+
+const SeparationSchema = Schema.Struct({
+  linkedEffectSeparation: Schema.StructWithRest(
+    Schema.Struct({ maxDistanceFeet: Schema.Number }),
+    [JsonSchema],
+  ),
+});
+/** How far the two creatures of a Warding Bond are apart, said when it is asked. */
+export const standsApart =
+  (distanceFeet: number): Answer =>
+  (hole) => {
+    if (!Schema.is(SeparationSchema)(hole)) return undefined;
+    const { maxDistanceFeet: _limit, ...apart } = hole.linkedEffectSeparation;
+    return { spatialFacts: [{ ...apart, distanceFeet }] };
+  };
+
+/** Two Clerics of level 5, and an Ogre. */
+export const twoClericsAndOgre = (): Battle =>
+  battleOf({
+    battleIdText: "battle:warded-cleric",
+    characters: [
+      casterSheet("class_cleric", CASTER, 20),
+      casterSheet("class_cleric", SECOND_CASTER, 10),
+    ],
+    monsters: [ogre(OGRE, 1)],
+  });
