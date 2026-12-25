@@ -512,7 +512,9 @@ A move is different. It has done nothing yet when an Opportunity Attack comes, s
 
 **Rules basis / gap:** `character-origins.md`, "Goliath", says "When you hit a target with an attack roll and deal damage to it, you can also deal" the damage, but not whether the choice comes before the damage is known, how often it can be made, or when a use is spent. Only `spells.md`, "Combining Spell Effects", says that the same effect doesn't add up; the reduction follows it.
 
-**Implementation limit:** A Battle offers these benefits on a creature hit by a weapon, an Unarmed Strike or a stat block attack, not on spell attacks or on hits on objects. The creation question says so.
+The hit's damage is counted with the benefit's own die in it: a Longsword's hit on an Ochre Jelly, which is immune to Slashing damage, still deals Fire's Burn's Fire damage. A Wild Shape form keeps no species trait, so its hits offer none of these benefits (`classes.md`, "Level 2: Wild Shape", "Game Statistics").
+
+**Implementation limit:** A Battle offers these benefits on a creature hit by a weapon or an Unarmed Strike, True Strike's weapon attack included, not on other spell attacks or on hits on objects. The creation question and the Character Sheet say so. It doesn't offer Hill's Tumble on the second creature that Cleave hits.
 
 ### Stat Block Attacks and On-Hit Effects
 

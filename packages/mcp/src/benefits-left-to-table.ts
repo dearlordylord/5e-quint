@@ -1,5 +1,6 @@
-// The benefits a character chose that no Battle runs yet, for the inspection of
-// its sheet: a reader of the sheet learns there who applies them.
+// The benefits a character chose that no Battle runs yet, or runs only in part,
+// for the inspection of its sheet: a reader of the sheet learns there who
+// applies them.
 import type {
   CharacterBuild,
   UnitCatalog,
@@ -21,10 +22,11 @@ export const BenefitsLeftToTableSchema = Schema.NonEmptyArray(
 const TABLE_APPLIES_BENEFIT =
   "No Battle runs this benefit yet. The table applies it and counts its uses: as many as the character's Proficiency Bonus, all of them back after a Long Rest.";
 
-/**
- * The chosen benefit of a species trait that no Battle runs yet, if any. A
- * Battle runs the benefits that act after a hit.
- */
+/** A Battle runs a benefit after a hit, but not on every hit (ASSUMPTIONS.md A199). */
+const TABLE_APPLIES_BENEFIT_ON_OTHER_HITS =
+  "A Battle offers this benefit on the character's hits on a creature with a weapon, an Unarmed Strike or True Strike, and counts those uses. The table applies it on a hit with any other spell attack or on an object, and counts those uses with the Battle's: together as many as the character's Proficiency Bonus, all of them back after a Long Rest.";
+
+/** The chosen benefit of a species trait that the table applies, or applies on some hits. */
 export function benefitsLeftToTableOutput(input: {
   readonly build: CharacterBuild;
   readonly unitLibrary: UnitCatalog;
@@ -53,11 +55,14 @@ function benefitOfTrait(
     return [];
   }
   return unit.mechanics.options
-    .filter((option) => option.id === chosen && !("afterHit" in option))
-    .map(({ displayName }) => ({
+    .filter(({ id }) => id === chosen)
+    .map((option) => ({
       unitId: unit.id,
       name: unit.name,
-      benefit: displayName,
-      instruction: TABLE_APPLIES_BENEFIT,
+      benefit: option.displayName,
+      instruction:
+        "afterHit" in option
+          ? TABLE_APPLIES_BENEFIT_ON_OTHER_HITS
+          : TABLE_APPLIES_BENEFIT,
     }));
 }

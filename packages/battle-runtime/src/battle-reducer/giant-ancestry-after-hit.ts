@@ -24,6 +24,7 @@ import {
 import type { UnitSupportProcedureExecution } from "../character-execution-queries.ts";
 import { allocateBattleEffectOccurrenceForCreature } from "../effect-execution-ref.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import { combatantActiveDruidWildShape } from "./druid-wild-shape-form-state.ts";
 
 type GiantAncestryAfterHitExecution = Extract<
   UnitSupportProcedureExecution,
@@ -43,13 +44,21 @@ const isCharacter = (
 ): creature is CharacterBattleCreatureState =>
   creature?.origin.kind === "character";
 
-/** The attacker's chosen Giant Ancestry benefit after a hit, with its uses. */
+/**
+ * The attacker's chosen Giant Ancestry benefit after a hit, with its uses. A
+ * Wild Shape form keeps no species trait (SRD 5.2.1 classes.md, Wild Shape,
+ * "Game Statistics"), so an attacker in a form has none.
+ */
 export function giantAncestryAfterHit(
   state: BattleState,
   attackerId: CombatantId,
 ): GiantAncestryAfterHit | null {
   const actor = state.combatants.get(attackerId);
-  if (!isCharacter(actor)) return null;
+  if (
+    !isCharacter(actor) ||
+    combatantActiveDruidWildShape(state, actor) !== null
+  )
+    return null;
   for (const { procedureRef, procedure } of actor.origin.execution
     .procedureBindings) {
     const binding = giantAncestryBinding(procedure);
