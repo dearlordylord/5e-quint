@@ -346,24 +346,6 @@ export const castsAtDoor =
     };
   };
 
-/** Chooses a metal object, about which the question names the fact it needs. */
-export const choosesMetalObject =
-  (objectId: string): Answer =>
-  (hole) =>
-    hole.kind === "objectTargetChoice"
-      ? {
-          value: objectId,
-          spatialFacts: [
-            {
-              ...Schema.decodeUnknownSync(
-                Schema.Struct({ targetSpatialFactRequest: JsonSchema }),
-              )(hole).targetSpatialFactRequest,
-              objectId,
-            },
-          ],
-        }
-      : undefined;
-
 const LeapHoleSchema = Schema.Struct({
   spellTargetSpatialFactRequest: Schema.Struct({
     sourceProcedureRef: Schema.String,

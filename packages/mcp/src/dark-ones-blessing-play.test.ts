@@ -2,6 +2,7 @@ import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
   casterWarlockAndRat,
+  choosesMetalObject,
   RAT,
   SECOND_CASTER,
   says,
@@ -9,7 +10,6 @@ import {
 import {
   attacksFrom,
   castsAt,
-  choosesMetalObject,
   declines,
   failsSave,
   hits,

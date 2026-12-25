@@ -1,6 +1,7 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
+  choosesMetalObject,
   druidSorcererAndOgre,
   SECOND_CASTER,
   says,
@@ -8,7 +9,6 @@ import {
 import {
   attacksFrom,
   castsAt,
-  choosesMetalObject,
   failsSave,
   inTurn,
   misses,
