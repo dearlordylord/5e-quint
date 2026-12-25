@@ -434,6 +434,17 @@ export function spellObjectTargetHole(
             spellObjectAttackSpatialFactRequest(actorId, invocation),
         }
       : {}),
+    ...(invocation.procedure === "objectContactDamage"
+      ? {
+          targetSpatialFactRequest: {
+            kind: "spellManufacturedMetalObjectTarget",
+            casterId: actorId,
+            sourceProcedureRef: invocation.sourceProcedureRef,
+            rangeFeet: invocation.rangeFeet,
+            casterCanSeeObject: true,
+          },
+        }
+      : {}),
   };
 }
 
@@ -567,6 +578,7 @@ export function spellObjectContactTargetsHole(input: {
           ? input.invocation.activeEffect.rangeFeet
           : input.invocation.rangeFeet,
       requiresObjectWithinRange: input.requiresObjectWithinRange,
+      requestsHoldingOrWearing: true,
     },
     choices: combatantIdsOnBattlefield(input.state).filter(
       (targetId) =>

@@ -4,17 +4,22 @@ import {
 } from "@dnd/battle-runtime";
 import { Match } from "effect";
 import {
+  ALLY_BESIDE_TARGET_INSTRUCTION,
+  ATTACKER_SIGHT_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
+  DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION,
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
+  OBJECT_CONTACT_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
+  TARGET_SIGHT_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
 import type { AttackTargetRequest } from "./battle-target-fact-schema.ts";
 
@@ -44,6 +49,14 @@ const FACT_INSTRUCTIONS: readonly {
       "damageTakenReactionRequests" in hole &&
       hole.damageTakenReactionRequests !== undefined,
     instruction: DAMAGE_TAKEN_REACTION_INSTRUCTION,
+  },
+  {
+    applies: (hole) => hole.kind === "objectContactTargets",
+    instruction: OBJECT_CONTACT_INSTRUCTION,
+  },
+  {
+    applies: (hole) => hole.kind === "damageRelationshipDecisions",
+    instruction: DAMAGE_RELATIONSHIP_INSTRUCTION,
   },
   {
     applies: (hole) =>
@@ -96,12 +109,28 @@ const ATTACK_TARGET_FACT_INSTRUCTIONS = [
   ["endsReactionIfImpossible", IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION],
 ] as const satisfies readonly (readonly [keyof AttackTargetRequest, string])[];
 
+type FactRequestKind = NonNullable<
+  AttackTargetRequest["factRequests"]
+>[number]["kind"];
+
+/** How the table answers each fact that the question names by its kind. */
+const REQUESTED_FACT_INSTRUCTIONS = {
+  attackerAllyWithin5FeetOfTarget: ALLY_BESIDE_TARGET_INSTRUCTION,
+  attackTargetDistance: ATTACKER_SIGHT_INSTRUCTION,
+  attackTargetCannotSeeAttacker: TARGET_SIGHT_INSTRUCTION,
+} as const satisfies Record<FactRequestKind, string>;
+
 function attackTargetInstructions(
   attack: AttackTargetRequest | undefined,
 ): readonly string[] {
-  return ATTACK_TARGET_FACT_INSTRUCTIONS.flatMap(([field, instruction]) =>
-    attack?.[field] === undefined ? [] : [instruction],
-  );
+  return [
+    ...ATTACK_TARGET_FACT_INSTRUCTIONS.flatMap(([field, instruction]) =>
+      attack?.[field] === undefined ? [] : [instruction],
+    ),
+    ...(attack?.factRequests ?? []).map(
+      ({ kind }) => REQUESTED_FACT_INSTRUCTIONS[kind],
+    ),
+  ];
 }
 
 function helperReachInstructions(

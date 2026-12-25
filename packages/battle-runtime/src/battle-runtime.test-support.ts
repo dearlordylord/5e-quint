@@ -2119,6 +2119,7 @@ export function attackRollHoleAfterTarget(
   targetId: CombatantId = targetHole.kind === "targetChoice"
     ? (targetHole.choices[0] ?? goblinId)
     : goblinId,
+  tableFacts: readonly AttackTargetSpatialFactForTest[] = [],
 ): BattleHole {
   if (targetHole.kind !== "targetChoice") {
     throw new Error("Expected targetChoice hole.");
@@ -2127,7 +2128,15 @@ export function attackRollHoleAfterTarget(
     resolveBattleSubject({
       state,
       subject,
-      fills: [attackTargetFill(targetHole, subject.actorId, targetId)],
+      fills: [
+        attackTargetFill(
+          targetHole,
+          subject.actorId,
+          targetId,
+          undefined,
+          tableFacts,
+        ),
+      ],
     }),
     "attackRoll",
   );
@@ -2153,6 +2162,7 @@ export function attackResultAfterHit(
   targetId: CombatantId = targetHole.kind === "targetChoice"
     ? (targetHole.choices[0] ?? goblinId)
     : goblinId,
+  tableFacts: readonly AttackTargetSpatialFactForTest[] = [],
 ): ReturnType<typeof resolveBattleSubject> {
   if (targetHole.kind !== "targetChoice") {
     throw new Error("Expected targetChoice hole.");
@@ -2168,7 +2178,13 @@ export function attackResultAfterHit(
     state,
     subject,
     fills: [
-      attackTargetFill(targetHole, subject.actorId, targetId),
+      attackTargetFill(
+        targetHole,
+        subject.actorId,
+        targetId,
+        undefined,
+        tableFacts,
+      ),
       attackRollFill(rollHole, attackRollWithExpectedProneMode),
     ],
   });
@@ -3069,31 +3085,7 @@ export function targetFill(
                     : {}),
                 },
               ]),
-          {
-            kind: "helpAttackTargetWithin5Feet" as const,
-            helperId: fighterId,
-            targetEnemyId: targetId,
-          },
-          {
-            kind: "grappleTargetWithinReach" as const,
-            grapplerId: fighterId,
-            targetId,
-          },
-          {
-            kind: "shoveTargetWithinReach" as const,
-            shoverId: fighterId,
-            targetId,
-          },
-          ...commonAdjacentAllySpatialFacts(
-            targetId === goblinId ? fighterId : goblinId,
-            targetId,
-          ),
-          {
-            kind: "attackerAllyWithin5FeetOfTarget" as const,
-            attackerId: combatantId("second-rogue"),
-            targetId,
-            allyId: combatantId("second-rogue-ally"),
-          },
+          ...chosenTargetFactsForTest(hole, targetId),
         ]
       : [];
   const selectedRelationshipFacts =
@@ -3141,6 +3133,20 @@ export function targetFill(
       ? {}
       : { relationshipFacts: selectedRelationshipFacts }),
   };
+}
+
+/** The fact that the hole's `targetSpatialFactRequest` names, if it names one. */
+function chosenTargetFactsForTest(
+  hole: Extract<BattleHole, { readonly kind: "targetChoice" }>,
+  targetId: CombatantId,
+): NonNullable<
+  Extract<BattleFill, { readonly kind: "targetChoice" }>["spatialFacts"]
+> {
+  const request = hole.targetSpatialFactRequest;
+  if (request === undefined) return [];
+  return request.kind === "heightenedStepOfTheWindCarryEligible"
+    ? [{ ...request, carriedCreatureId: targetId }]
+    : [{ ...request, targetId }];
 }
 
 export function readyDeclarationFillForTest(
@@ -3323,7 +3329,8 @@ export function attackTargetFill(
   hole: BattleHole,
   actorId: CombatantId,
   targetId: CombatantId,
-  attackSelection?: BattleAttackExecutionSelection,
+  /** Unread: the hole names its own selection. */
+  _attackSelection?: BattleAttackExecutionSelection,
   extraFacts: Extract<
     BattleFill,
     { readonly kind: "targetChoice" }
@@ -3333,18 +3340,16 @@ export function attackTargetFill(
   if (hole.kind !== "targetChoice") {
     throw new Error("Expected targetChoice hole.");
   }
-  const boundSelection = hole.attack?.selection ?? attackSelection;
-  if (boundSelection === undefined) {
-    throw new Error("Expected a bound attack execution selection.");
+  if (hole.attack === undefined) {
+    throw new Error("Expected a hole that asks for an attack's target.");
   }
   return targetFill(hole, targetId, [
     attackTargetDistanceSpatialFact(
       actorId,
       targetId,
-      boundSelection,
+      hole.attack.selection,
       targetDistanceFeet,
     ),
-    ...commonAdjacentAllySpatialFacts(actorId, targetId),
     ...rangedAttackEnemyProximityFactsForTest(hole, extraFacts ?? []),
     ...thrownWeaponLandingFactsForTest(hole, extraFacts ?? []),
     ...(extraFacts ?? []),
@@ -3470,23 +3475,29 @@ export function attackTargetDistanceSpatialFact(
   };
 }
 
-function commonAdjacentAllySpatialFacts(
-  attackerId: CombatantId,
+/** An ally beside the target, for an attack whose hole says that it matters. */
+export function allyBesideTargetFactForTest(
+  hole: BattleHole,
   targetId: CombatantId,
-): readonly NonNullable<
-  Extract<BattleFill, { readonly kind: "targetChoice" }>["spatialFacts"]
->[number][] {
-  return [
-    combatantId("ally"),
-    combatantId("sneak-ally"),
-    combatantId("sneak-cancel-ally"),
-    combatantId("second-rogue-ally"),
-  ].map((allyId) => ({
-    kind: "attackerAllyWithin5FeetOfTarget" as const,
-    attackerId,
+  allyId: CombatantId,
+): Extract<
+  AttackTargetSpatialFactForTest,
+  { readonly kind: "attackerAllyWithin5FeetOfTarget" }
+> {
+  if (
+    hole.kind !== "targetChoice" ||
+    hole.attack?.factRequests?.some(
+      ({ kind }) => kind === "attackerAllyWithin5FeetOfTarget",
+    ) !== true
+  ) {
+    throw new Error("Expected a target hole that asks for an ally beside it.");
+  }
+  return {
+    kind: "attackerAllyWithin5FeetOfTarget",
+    attackerId: hole.attack.actorId,
     targetId,
     allyId,
-  }));
+  };
 }
 
 export type TestD20RolledD20s = {

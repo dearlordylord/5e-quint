@@ -52,10 +52,13 @@ import { BattleResolutionOutputSchema } from "../battle-tool-output.ts";
 import { jsonContentPayload } from "../tool-content.ts";
 import { CHATGPT_EXECUTION_TOOLS } from "./tool-surface.ts";
 import {
+  ALLY_BESIDE_TARGET_INSTRUCTION,
+  ATTACKER_SIGHT_INSTRUCTION,
   FORCED_MOVEMENT_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
+  TARGET_SIGHT_INSTRUCTION,
 } from "../battle-table-fact-instructions.ts";
 import { battleInputGuidance } from "./battle-input-guidance.ts";
 import { chatGptBattleGuidance } from "../../test-support/chatgpt-battle-guidance.ts";
@@ -522,6 +525,33 @@ test.each([
     expect(tableFactInstructions(instructions)).toEqual(told);
     expect(validate(fill).valid).toBe(true);
     expect(asksForTheRoll(provide(root, fill))).toBe(true);
+  },
+);
+
+test.each([
+  ["wolf", "Bite", true],
+  ["ogre", "Greatclub", false],
+] as const)(
+  "a target question of a %s tells of sight, and of an ally only for Pack Tactics",
+  (slug, attackName, packTactics) => {
+    const session = startBattleSessionRight({
+      battleId: battleId("synthetic-ally-and-sight-contract"),
+      combatants: [
+        monster(slug, goblinId, 20),
+        characterSeed({ initiative: 10 }),
+        monster("ogre", combatantId("synthetic-other"), 1),
+      ],
+    });
+    const { instructions } = selectedAttackTarget(
+      session,
+      attackSubject(session.state, attackName),
+    );
+
+    expect(instructions).toContain(ATTACKER_SIGHT_INSTRUCTION);
+    expect(instructions).toContain(TARGET_SIGHT_INSTRUCTION);
+    expect(instructions.includes(ALLY_BESIDE_TARGET_INSTRUCTION)).toBe(
+      packTactics,
+    );
   },
 );
 

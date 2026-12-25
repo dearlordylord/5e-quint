@@ -2,6 +2,27 @@
 
 ## 0.2.0 — unreleased
 
+- Fixed: Sneak Attack from an ally beside the target, Pack Tactics, and the
+  Advantage or Disadvantage of an unseen attacker or target came up only when the
+  table volunteered the fact. An attack's target question now asks: `attack` has
+  the optional `factRequests`, which names each wanted fact by its kind:
+  `attackerAllyWithin5FeetOfTarget` (only for an attacker whose Pack Tactics or
+  unspent Sneak Attack can use an ally), `attackTargetDistance` with its field
+  `targetSightFacts`, and `attackTargetCannotSeeAttacker`. The MCP tools say how
+  to answer each one, and leaving the fact out still means no. An
+  Opportunity Attack, Cleave's second target and spell attacks don't ask yet.
+  A wrong id in an answer about an ally or about sight is refused by its name.
+- Fixed: an Invisible attacker had Advantage against a target whose Blindsight
+  reaches it, unless the table named the attacker's cover. And a target that
+  takes the Dodge action no longer hinders an attacker that it can't see.
+- Fixed: Sneak Attack from an ally beside the target never came up on a readied
+  attack, even when the table named the ally.
+- Fixed: a dead creature named as the ally beside the target gave Pack Tactics and
+  Sneak Attack, and the question for an ally still came when only the dead were
+  left.
+- Changed: `fill_battle_hole` names the wrong fact of an attack's target when the
+  distance is right. It used to blame the distance.
+
 - Fixed: a saved game couldn't be opened again once a spell with Transmuted,
   Extended or Subtle Spell waited for another creature's Reaction, or while a
   Warlock shared the senses of an Imp or another familiar whose Darkvision
@@ -320,6 +341,26 @@
   the Reaction isn't offered, as before. The questions of an attack's or a
   damaging spell's targets and of a damaging spell's area have the field, only
   while such a Reaction could be taken.
+- Fixed: Heat Metal's first question didn't say what it needs, so a table that only
+  answers what is asked couldn't cast the spell. It now has `targetSpatialFactRequest`,
+  as other questions about a chosen target do: copy it into `spatialFacts` with the
+  `objectId`.
+- Fixed: Heat Metal never told the table to say whether a creature holds or wears
+  the glowing object, so nobody had to save to keep hold of it and nobody got
+  Disadvantage. The question about who touches the object now carries
+  `requestsHoldingOrWearing`, at the cast and on each later Bonus Action, and the
+  MCP instructions name the `spellObjectHoldingOrWearing` fact that answers it.
+- Fixed: a Fiend Warlock never got the Temporary Hit Points of Dark One's Blessing
+  when somebody else dropped an enemy within 10 feet, because no question asked
+  how near the enemy was. The `damageRelationshipDecisions` question that comes
+  when a creature drops to 0 Hit Points now comes then too, and its new
+  `targetWithinFeetOfBeneficiary` gives the distance: answer true only for an
+  enemy that near. Not covered yet, not even for the Warlock's own kill: a lasting
+  spell's later damage (its area, a ram of Flaming Sphere, the start or end of a
+  turn), damage shared through Warding Bond, a Cloaker or a Rug of Smothering, and
+  damage from an area that a spell grants or stores, such as Dragon's Breath, Call
+  Lightning's later bolts and Glyph of Warding. Breaking: the unasked fact
+  `enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange` is gone.
 - Breaking: a level gain that takes a Bard, Cleric, Druid or Sorcerer to class
   level 4 or 10 names the cantrip it learns in the new
   `preparedSpellcasting.gainedCantrips`, as creation does. A wrong count, a

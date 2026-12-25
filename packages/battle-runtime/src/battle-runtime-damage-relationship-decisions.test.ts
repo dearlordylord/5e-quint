@@ -120,7 +120,6 @@ describe("damage relationship decision protocol", () => {
       damageEventHoleId,
       damageSourceId: combatantId("synthetic-ally-damager"),
       targets: [{ targetId: goblinId, damageAmount: damageAmount(1) }],
-      spatialFacts: [],
     });
     if (hole === null) {
       throw new Error("Expected a relationship question hole.");
@@ -183,7 +182,6 @@ describe("damage relationship decision protocol", () => {
         damageEventHoleId,
         damageSourceId: fighterId,
         targets: [],
-        spatialFacts: [],
       }),
     ).toBeNull();
   });

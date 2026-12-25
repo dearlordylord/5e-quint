@@ -18079,12 +18079,6 @@ function targetFill(
     spatialFacts: [
       ...attackSpatialFacts,
       ...rangedAttackEnemyProximityFactsForTest(hole),
-      {
-        kind: "attackerAllyWithin5FeetOfTarget",
-        attackerId: fighterId,
-        targetId,
-        allyId: combatantId("ally"),
-      },
     ],
   };
 }

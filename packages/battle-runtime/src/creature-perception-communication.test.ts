@@ -191,7 +191,16 @@ test.each([
     reverseCover: "total",
     mode: "advantage",
   },
-  { circumstance: "Invisible attacker", earned: true, mode: "advantage" },
+  // Nobody named cover on the attacker's side, so there is none, and Blindsight
+  // reaches it (rules-glossary.md, "Invisible": "If a creature can somehow see
+  // you, you don't gain this benefit against that creature.").
+  { circumstance: "Invisible attacker", earned: true, mode: "normal" },
+  // Unless the table said that the target can't see the attacker.
+  {
+    circumstance: "Invisible attacker with unseen fact",
+    earned: true,
+    mode: "advantage",
+  },
   {
     circumstance: "Invisible attacker and Blinded defender",
     earned: true,

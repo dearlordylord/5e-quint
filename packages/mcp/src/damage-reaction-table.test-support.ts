@@ -34,7 +34,15 @@ export const CASTER = "caster";
 export const WARLOCK = "warlock";
 
 /** What the table answers to a question, or nothing if it isn't asked that. */
-export type Answer = (hole: Json) => Json | undefined;
+export type Answer = {
+  (hole: Json): Json | undefined;
+  /** Whether it still waits for its question. By default, until it is used once. */
+  readonly isWaiting?: () => boolean;
+};
+
+/** An answer to a question that needn't come. */
+export const ifAsked = (answer: Answer): Answer =>
+  Object.assign((hole: Json) => answer(hole), { isWaiting: () => false });
 
 /** A battle, and the saved sheets its characters return to when it ends. */
 export type Battle = {
@@ -63,6 +71,7 @@ export class Table {
   #playSessionId = "";
   /** What a regular host is playing, which it names with each answer. */
   #subject: Json | undefined;
+  #failsOnUnaskedAnswers = false;
 
   private constructor(
     surface: Surface,
@@ -122,6 +131,14 @@ export class Table {
     this.#playSessionId = Schema.decodeUnknownSync(
       Schema.Struct({ playSessionId: PlaySessionIdSchema }),
     )(json).playSessionId;
+  }
+
+  /**
+   * From now on, an answer that a play prepared and no question asks for fails
+   * the play. New plays call this first.
+   */
+  failOnUnaskedAnswers(): void {
+    this.#failsOnUnaskedAnswers = true;
   }
 
   /** Puts a battle on the table, with the sheets of its characters. */
@@ -252,33 +269,41 @@ export class Table {
         `Not among ${acts.map(({ summary }) => summary).join("; ")}`,
       );
     }
+    const prepared = new PreparedAnswers(answers);
     const [ready] = act.readyCalls ?? [];
     if (this.#surface === "chatgpt") {
       if (ready === undefined) throw new Error(`${act.label} has no call.`);
-      return this.settle(
+      return this.#settle(
         await this.played(ready.tool, ready.arguments),
-        answers,
+        prepared,
       );
     }
     this.#subject = act.subject;
     const { subject, initialHoles = [] } = act;
-    return this.settle(
+    return this.#settle(
       initialHoles.length === 0
         ? await this.played("resolve_battle_act", { subject })
-        : await this.answer(subject, answered(initialHoles, answers)),
-      answers,
+        : await this.answer(subject, prepared.to(initialHoles)),
+      prepared,
     );
   }
 
-  async settle(started: Played, answers: readonly Answer[]): Promise<Played> {
+  settle(started: Played, answers: readonly Answer[]): Promise<Played> {
+    return this.#settle(started, new PreparedAnswers(answers));
+  }
+
+  async #settle(started: Played, prepared: PreparedAnswers): Promise<Played> {
     let played = started;
     let lastStep = "";
     for (;;) {
       const { envelope, result } = played.operation.result;
       const { frontier } = envelope;
       if (result?.tag === "invalid") throw new Error(JSON.stringify(result));
-      if (frontier.kind !== "holes") return played;
-      const fill = answered(frontier.holes ?? [], answers);
+      if (frontier.kind !== "holes") {
+        if (this.#failsOnUnaskedAnswers) prepared.expectAllAsked();
+        return played;
+      }
+      const fill = prepared.to(frontier.holes ?? []);
       const step = JSON.stringify([frontier.holes, fill]);
       if (step === lastStep) throw new Error(`Asked again after ${step}`);
       lastStep = step;
@@ -426,16 +451,39 @@ export class Table {
   }
 }
 
-function answered(holes: readonly Json[], answers: readonly Answer[]): Json {
-  for (const hole of holes) {
-    for (const answer of answers) {
-      const fill = answer(hole);
-      if (fill !== undefined) {
-        return { kind: hole.kind, holeId: hole.holeId, ...fill };
+/** The answers a play prepared, and which of them a question asked for. */
+class PreparedAnswers {
+  readonly #answers: readonly Answer[];
+  readonly #used = new Set<Answer>();
+  readonly #asked: unknown[] = [];
+
+  constructor(answers: readonly Answer[]) {
+    this.#answers = answers;
+  }
+
+  to(holes: readonly Json[]): Json {
+    for (const hole of holes) {
+      for (const answer of this.#answers) {
+        const fill = answer(hole);
+        if (fill !== undefined) {
+          this.#used.add(answer);
+          this.#asked.push(hole.kind);
+          return { kind: hole.kind, holeId: hole.holeId, ...fill };
+        }
       }
     }
+    throw new Error(`Nobody answers ${JSON.stringify(holes)}`);
   }
-  throw new Error(`Nobody answers ${JSON.stringify(holes)}`);
+
+  expectAllAsked(): void {
+    const unasked = this.#answers.flatMap((answer, index) =>
+      (answer.isWaiting?.() ?? !this.#used.has(answer)) ? [index + 1] : [],
+    );
+    if (unasked.length > 0)
+      throw new Error(
+        `Nobody asked for answer ${unasked.join(", ")} of ${this.#answers.length}, only for ${this.#asked.join(", ")}`,
+      );
+  }
 }
 
 export const casts =

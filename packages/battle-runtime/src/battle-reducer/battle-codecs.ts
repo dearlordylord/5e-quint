@@ -1374,16 +1374,6 @@ const BattleTargetSpatialFactSchema = Schema.Union([
     targetIds: Schema.Array(CombatantId).check(Schema.isMinLength(1)),
   }),
   Schema.Struct({
-    kind: Schema.Literals([
-      "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange",
-    ]),
-    beneficiaryId: CombatantId,
-    damageSourceId: CombatantId,
-    targetId: CombatantId,
-    sourceProcedureRef: BattleProcedureExecutionRef,
-    rangeFeet: MovementFeet,
-  }),
-  Schema.Struct({
     kind: Schema.Literal("fallingCreatureTargetWithinRange"),
     casterId: CombatantId,
     targetId: CombatantId,
@@ -1486,6 +1476,7 @@ const BattleDamageRelationshipQuestionSchema = Schema.Union([
     beneficiaryId: CombatantId,
     targetId: CombatantId,
     procedureRef: BattleProcedureExecutionRef,
+    targetWithinFeetOfBeneficiary: Schema.optionalKey(MovementFeet),
   }),
 ]);
 const BattleDamageRelationshipDecisionsSchema = Schema.NonEmptyArray(
@@ -3548,6 +3539,22 @@ const BattleAttackTargetRequestFields = {
   forcedMovementRider: Schema.optionalKey(
     StatBlockAttackForcedMovementRiderSchema,
   ),
+  factRequests: Schema.optionalKey(
+    Schema.NonEmptyArray(
+      Schema.Union([
+        Schema.Struct({
+          kind: Schema.Literal("attackerAllyWithin5FeetOfTarget"),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("attackTargetDistance"),
+          field: Schema.Literal("targetSightFacts"),
+        }),
+        Schema.Struct({
+          kind: Schema.Literal("attackTargetCannotSeeAttacker"),
+        }),
+      ]),
+    ),
+  ),
   endsReactionIfImpossible: Schema.optionalKey(Schema.Literal(true)),
 } as const;
 
@@ -3785,6 +3792,15 @@ const BattleHolePayloadMembers = [
         }),
       ]),
     ),
+    targetSpatialFactRequest: Schema.optionalKey(
+      Schema.Struct({
+        kind: Schema.Literal("spellManufacturedMetalObjectTarget"),
+        casterId: CombatantId,
+        sourceProcedureRef: BattleProcedureExecutionRef,
+        rangeFeet: MovementFeet,
+        casterCanSeeObject: Schema.Literal(true),
+      }),
+    ),
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -3844,6 +3860,7 @@ const BattleHolePayloadMembers = [
       objectId: BattleObjectId,
       rangeFeet: MovementFeet,
       requiresObjectWithinRange: Schema.Boolean,
+      requestsHoldingOrWearing: Schema.Literal(true),
     }),
     choices: Schema.Array(CombatantId),
     requiresTableSpatialFact: Schema.Literal(true),
@@ -11316,7 +11333,17 @@ function serializedBattleHoleExecutionReferences(
           owned(effect.sourceProcedureRef, effect.sourceCombatantId),
         ),
       ],
-      objectTargetChoice: (value) => [source(value.sourceProcedureRef)],
+      objectTargetChoice: (value) => [
+        source(value.sourceProcedureRef),
+        ...(value.targetSpatialFactRequest === undefined
+          ? []
+          : [
+              source(
+                value.targetSpatialFactRequest.sourceProcedureRef,
+                value.targetSpatialFactRequest.casterId,
+              ),
+            ]),
+      ],
       fallDamageLanding: () => [],
       grantedFlightEndDisposition: () => [],
       wildShapeEquipmentDisposition: (value) => [

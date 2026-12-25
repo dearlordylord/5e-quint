@@ -1,12 +1,11 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.enemy-zero-hit-point-temporary-hit-points
 
 import { characterAbilityScores } from "../character-creature-execution-facts.ts";
-import { Hp, type MovementFeet } from "@dnd/shared/types";
+import { Hp } from "@dnd/shared/types";
 import type {
   BattleCreatureState,
   BattleDamageRelationshipDecisionFacts,
   BattleState,
-  BattleTargetSpatialFact,
 } from "../battle-state-execution.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
 import type { CharacterBattleClassLevel } from "../character-class-level.ts";
@@ -31,7 +30,6 @@ export function enemyZeroHitPointTemporaryHitPointsAwards(input: {
   readonly damageSourceId: CombatantId | undefined;
   readonly targetId: CombatantId;
   readonly targetReducedToZeroHitPoints: boolean;
-  readonly spatialFacts: readonly BattleTargetSpatialFact[];
   readonly relationshipDecisions: readonly BattleDamageRelationshipDecisionFacts[];
 }): readonly EnemyZeroHitPointTemporaryHitPointsAward[] {
   if (
@@ -48,9 +46,7 @@ export function enemyZeroHitPointTemporaryHitPointsAwards(input: {
     }
     const awarded = enemyZeroHitPointTemporaryHitPointsAward(
       beneficiary,
-      input.damageSourceId,
       input.targetId,
-      input.spatialFacts,
       input.relationshipDecisions,
     );
     if (awarded === null) {
@@ -73,9 +69,7 @@ function isCharacterBattleCreatureState(
 
 function enemyZeroHitPointTemporaryHitPointsAward(
   beneficiary: CharacterBattleCreatureState,
-  damageSourceId: CombatantId,
   targetId: CombatantId,
-  spatialFacts: readonly BattleTargetSpatialFact[],
   relationshipDecisions: readonly BattleDamageRelationshipDecisionFacts[],
 ): Omit<EnemyZeroHitPointTemporaryHitPointsAward, "beneficiaryId"> | null {
   let highestAward: Omit<
@@ -92,22 +86,9 @@ function enemyZeroHitPointTemporaryHitPointsAward(
         decision.beneficiaryId === beneficiary.combatantId &&
         decision.targetId === targetId &&
         decision.procedureRef === procedureRef &&
-        decision.targetIsEnemy,
+        decision.qualifies,
     );
-    if (
-      decision?.kind !== "enemyZeroHitPointTemporaryHitPoints" ||
-      !enemyZeroHitPointTemporaryHitPointsTriggerApplies({
-        procedureRef,
-        beneficiaryId: beneficiary.combatantId,
-        damageSourceId,
-        targetId,
-        selfTrigger: execution.temporaryHitPoints.trigger.bySelf,
-        otherWithinFeet: execution.temporaryHitPoints.trigger.byOtherWithinFeet,
-        spatialFacts,
-      })
-    ) {
-      continue;
-    }
+    if (decision === undefined) continue;
     const award = Hp(
       Math.max(
         execution.temporaryHitPoints.amount.minimum,
@@ -126,33 +107,6 @@ function enemyZeroHitPointTemporaryHitPointsAward(
     }
   }
   return highestAward;
-}
-
-export function enemyZeroHitPointTemporaryHitPointsTriggerApplies(input: {
-  readonly procedureRef: BattleProcedureExecutionRef;
-  readonly beneficiaryId: CombatantId;
-  readonly damageSourceId: CombatantId;
-  readonly targetId: CombatantId;
-  readonly selfTrigger: true;
-  readonly otherWithinFeet: MovementFeet;
-  readonly spatialFacts: readonly BattleTargetSpatialFact[];
-}): boolean {
-  if (input.selfTrigger && input.beneficiaryId === input.damageSourceId) {
-    return true;
-  }
-  if (input.beneficiaryId === input.damageSourceId) {
-    return false;
-  }
-  return input.spatialFacts.some(
-    (fact) =>
-      fact.kind ===
-        "enemyZeroHitPointTemporaryHitPointsBeneficiaryWithinRange" &&
-      fact.beneficiaryId === input.beneficiaryId &&
-      fact.damageSourceId === input.damageSourceId &&
-      fact.targetId === input.targetId &&
-      fact.sourceProcedureRef === input.procedureRef &&
-      fact.rangeFeet === input.otherWithinFeet,
-  );
 }
 
 export type EnemyZeroHitPointTemporaryHitPointsProcedure = {

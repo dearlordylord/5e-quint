@@ -16,6 +16,7 @@ import { Result, Match, Option } from "effect";
 
 import { publishAdminProjectionBestEffort } from "./admin-mirror.ts";
 import type { McpPlaySessionRoot } from "./composition-root.ts";
+import { attackTargetFactIdIssue } from "./attack-target-fact-ids.ts";
 import { attackTargetDistanceMessageForSelection } from "./attack-target-distance-message.ts";
 import { battleToolNames, type BattleToolCall } from "./battle-tool-input.ts";
 import { BattleResolutionOutputSchema } from "./battle-tool-output.ts";
@@ -145,12 +146,36 @@ function admitBattleFillToolInput(
       }),
     );
   }
+  const factIdIssue = attackTargetFillFactIdIssue(
+    visibleSession.success,
+    frontier,
+    input,
+  );
+  if (factIdIssue !== null) {
+    return Result.fail(
+      errorContent(factIdIssue, {
+        code: "BATTLE_FILL_FACT_ID_MISMATCH",
+        requestedFill: input.fill,
+      }),
+    );
+  }
   return Result.succeed({
     session: visibleSession.success,
     previous,
     subject: input.subject,
     fill: input.fill,
   });
+}
+
+function attackTargetFillFactIdIssue(
+  { state }: BattleRuntimeSession,
+  frontier: Parameters<typeof currentAttackTargetHoleForFill>[0],
+  { subject, fill }: FillBattleHoleToolInput,
+): string | null {
+  const hole = currentAttackTargetHoleForFill(frontier, subject, fill);
+  return hole === undefined || fill.kind !== "targetChoice"
+    ? null
+    : attackTargetFactIdIssue({ state, attack: hole.attack, fill });
 }
 
 function battleFillPendingTransactionIssue(
