@@ -252,8 +252,8 @@ function questionsAfterHit(state: BattleState, monksStrike: boolean) {
 }
 
 // classes.md:3612 (Primal Strike): "when you hit a creature with an attack roll
-// using a weapon or a Beast form's attack in Wild Shape". The Monk's strike is
-// the character's own Unarmed Strike, not the form's attack (A198).
+// using a weapon or a Beast form's attack in Wild Shape". The body that makes the
+// Monk's Unarmed Strike is the Beast's (A198).
 describe("Primal Strike in a Wild Shape form with Martial Arts", () => {
   test("is offered at a hit with the Spider's Bite", () => {
     expect(questionsAfterHit(primalStrikeMonkInSpiderForm(), false)).toContain(
@@ -261,8 +261,14 @@ describe("Primal Strike in a Wild Shape form with Martial Arts", () => {
     );
   });
 
-  test("isn't offered at a hit with the Monk's Unarmed Strike", () => {
-    const questions = questionsAfterHit(primalStrikeMonkInSpiderForm(), true);
+  test("is offered at a hit with the Monk's Unarmed Strike", () => {
+    expect(questionsAfterHit(primalStrikeMonkInSpiderForm(), true)).toContain(
+      "triggeredUseDecision",
+    );
+  });
+
+  test("isn't offered at a hit with the Unarmed Strike outside the form", () => {
+    const questions = questionsAfterHit(primalStrikeMonkBattle().state, true);
     expect(questions).toContain("rolledDice");
     expect(questions).not.toContain("triggeredUseDecision");
   });

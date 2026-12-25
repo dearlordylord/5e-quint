@@ -288,10 +288,11 @@ function attackRollAbility(
 
 /**
  * What an attack is made with: the weapon, and whether the attacker can use its
- * mastery property, or an Unarmed Strike. A stat block's own attack is the
- * Beast form's attack when its attacker is in Wild Shape (a character makes a
- * stat block attack only from its Wild Shape form), and otherwise another
- * stat block attack (a monster's Bite). Neither has weapon facts, so neither
+ * mastery property, or an Unarmed Strike, which a character in Wild Shape makes
+ * with the Beast form's body. A stat block's own attack is the Beast form's
+ * attack when its attacker is in Wild Shape (a character makes a stat block
+ * attack only from its Wild Shape form), and otherwise another stat block
+ * attack (a monster's Bite). Only a weapon has weapon facts, so nothing else
  * matches a weapon category, usage or properties facet.
  */
 function attackMadeWith(
@@ -299,6 +300,9 @@ function attackMadeWith(
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
 ): AttackMadeWith {
+  const inWildShapeForm = () =>
+    combatantActiveDruidWildShape(state, state.combatants.get(attackerId)) !==
+    null;
   return Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, ({ weapon }) => ({
       attackSource: "weapon" as const,
@@ -307,16 +311,14 @@ function attackMadeWith(
         "masteryProperty" in weapon ? ("usable" as const) : ("none" as const),
     })),
     Match.when({ kind: "unarmedStrike" }, () => ({
-      attackSource: "unarmedStrike" as const,
+      attackSource: inWildShapeForm()
+        ? ("wildShapeFormUnarmedStrike" as const)
+        : ("unarmedStrike" as const),
     })),
     Match.when({ kind: "statBlockAttack" }, () => ({
-      attackSource:
-        combatantActiveDruidWildShape(
-          state,
-          state.combatants.get(attackerId),
-        ) === null
-          ? ("statBlockAttack" as const)
-          : ("wildShapeFormAttack" as const),
+      attackSource: inWildShapeForm()
+        ? ("wildShapeFormAttack" as const)
+        : ("statBlockAttack" as const),
     })),
     Match.exhaustive,
   );
