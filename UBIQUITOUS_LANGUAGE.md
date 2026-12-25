@@ -144,7 +144,7 @@ own their supported projections. Quint remains the semantic authority for that m
 - A creature's **Conditions** derive from what gives each one: its **Standalone Conditions**, and the conditions its active effects give while they last, less any it is immune to.
 - A **Standalone Condition** is one no active effect gives: it lasts until a rule ends it, such as Prone from a fall until the creature stands up, or the Prone an effect's Unconscious leaves behind ("When this condition ends, you remain Prone").
 - [The condition ledger](./packages/battle-runtime/src/active-effect/condition-ledger.ts) owns storage/derivation and the Prone left behind by Unconscious.
-- Immunity suppression follows [A83](./ASSUMPTIONS.md#a83-a-condition-a-creature-becomes-immune-to-is-suppressed-not-ended); this vocabulary adds no separate interpretation.
+- Immunity suppression follows [A83](./docs/assumptions/turns-conditions-and-life.md#a83-a-condition-a-creature-becomes-immune-to-is-suppressed-not-ended); this vocabulary adds no separate interpretation.
 - A **Condition Effect** is an active effect giving conditions. Its source selects an **Ending Clause**; the clause, not the source identity, determines how it can end before expiry.
 - A **Damage Save** is an additional save offered when an effect's clause responds to damage. A **Shake** clause permits another creature's shake/slap action, at the source-defined reach, or any damage to end the effect.
 - A **Follow-Up Save** occurs at the end of the target's next turn; failure replaces the conditions and removes the follow-up. [Condition effect types](./packages/battle-runtime/src/active-effect/types.ts) own the variants and fields.

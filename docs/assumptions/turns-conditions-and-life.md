@@ -1,0 +1,203 @@
+# Turns, Conditions, and Life
+
+Part of [Modeling Assumptions](../../ASSUMPTIONS.md). Records rules choices where SRD 5.2.1 is silent or ambiguous.
+
+### Turns, Time, Roster, and Battle Boundaries
+
+## A2: Turn completion is a timing boundary
+
+**Assumption:** Completing a creature's turn is the model's timing boundary for end-of-turn effects and advancing Initiative, not an additional player action.
+
+**Rules basis / gap:** `playing-the-game.md`, "Combat" defines rounds and turns, and SRD effects trigger "at the end of your turn", without defining a separate action for ending a turn.
+
+## A4: A round is the model's smallest elapsed-time unit
+
+**Assumption:** Duration conversions treat a round as 6 seconds using whole rounds without prorating by Initiative; battle summaries must not multiply the highest round reached by 6 (that round may be incomplete). A round-based effect ends with its last round: on the first turn of the next round, only turn-start triggers of that effect still occur (neither Haste's extra action nor Slow's limits apply).
+
+**Rules basis / gap:** `playing-the-game.md`, "Combat" says a round represents about 6 seconds without defining sub-round elapsed-time accounting or boundary timing after an effect's final round.
+
+## A26: Stable recovery timers do not cross the battle handoff boundary
+
+**Assumption:** Battle handoff may preserve a fresh Stable 0-Hit-Point state, but never carries partially elapsed Stable recovery time; non-battle state owns that calendar-time clock.
+
+**Rules basis / gap:** `rules-glossary.md`, "Stable" and `playing-the-game.md`, "Damage and Healing" restore 1 Hit Point after 1d4 hours if unhealed, without defining how partial hours transfer across battle entry or exit.
+
+## A27: Active Wild Shape does not cross the character-sheet handoff boundary
+
+**Assumption:** Character-sheet handoff requires Wild Shape to have ended; an active Beast form is not persisted as durable sheet state, so ending a battle or departing reverts the Druid first (A183).
+
+**Rules basis / gap:** `classes.md`, "Level 2: Wild Shape" defines duration and reversion, but defines no protocol for persisting durable character-sheet state while in Beast form.
+
+## A33: Mid-combat roster and initiative changes are caller decisions
+
+**Assumption:** Creatures may enter or leave combat at any time, keeping their Initiative slot until removed. Arriving creatures receive caller-supplied Initiative; summoned creatures follow an explicit summoning rule when one exists, otherwise caller-supplied Initiative.
+
+**Rules basis / gap:** `playing-the-game.md`, "Combat" rolls Initiative at combat start and keeps order fixed across rounds, leaving mid-combat arrival, departure, and generic summoning Initiative undefined.
+
+## A73: A dead creature's turn passes without being taken
+
+**Assumption:** A dead creature takes no turn and makes no rolls, saves, or choices, but retains its Initiative slot so returning to life resumes its normal turn and effects lasting until the start or end of its turn still expire on time. Opening turns skip dead participants; if a resolved action or occurrence kills the current actor, the remainder of that turn passes to the next living participant. When no participant is alive, turn order holds, no actions are offered, and the table decides when the battle ends.
+
+**Rules basis / gap:** `playing-the-game.md`, "Take Turns" and "Initiative Order" preserve turn order across rounds, while `rules-glossary.md`, "Dead" allows returning to life without settling whether dead creatures hold expiry boundaries or automatically end combat.
+
+## A183: The table can end a battle while spells and features still last
+
+**Assumption:** A battle ends whenever the table says so with no open decision, and the same rules apply when a single combatant leaves an ongoing battle (covering both effects on it and effects it gave to or held on others). Ongoing effects (spells with or without Concentration, Rage, potions, readied spells, grapples, Wild Shape) stop being tracked and do not enter the next battle; each is listed by name, target, source, and remaining duration for the table to adjudicate. Single-turn action states (Dodge, Help, readied attacks) are not listed.
+
+- **Aid and Hit Point maximum:** Hit Points above a maximum that Aid no longer raises are cut to that maximum and named; Hit Points at or below that maximum are unchanged (unlike Aid ending mid-battle, since Aid is still running and the table deducts its 5 when it ends). If a drain (such as Life Drain) reduced the creature's own maximum to 0 so only Aid keeps it alive, it keeps a maximum of 1 and the report notes it dies when Aid ends unless restored first.
+- **Conditions:** The Character Sheet keeps only conditions with no set end and no in-battle ending rule. Timed conditions (e.g., 24-hour Petrified, 1-hour Poisoned), conditions that also end by damage, repeated saves, or actions, plus Unconscious and Grappled are only listed.
+- **Smothering:** A smothered creature can breathe again; suffocation Exhaustion levels end and the count is listed.
+- **Gear and resources:** Remaining ammunition is named (no sheet tracks it), and thrown weapons remain the character's. Spent uses, points, and spell slots stay spent; because same-level slots are fungible in battle, spending draws from ordinary slots while any remain before Font of Magic–created slots (preserving Long Rest recovery of ordinary slots).
+
+**Rules basis / gap:** SRD 5.2.1 defines effect durations (`spells.md`, "Mage Armor", "Aid", "Death Ward", "Guardian of Faith"; `classes.md`, "Level 1: Rage", "Font of Magic"; `rules-glossary.md`, "Concentration", "Suffocation") but has no end-of-battle boundary. Because the model tracks time only in combat turns, it settles durable state and hands active durations to the table.
+
+### Compelled Turns, Restricted Actions, and Banishment
+
+## A52: Command's Halt prevents Dropping Prone
+
+**Assumption:** While Command's Halt applies on its turn, the target cannot voluntarily drop Prone, even though its Speed is not 0.
+
+**Rules basis / gap:** `spells.md`, "Command" states a Halted target "doesn't move", while `playing-the-game.md`, "Dropping Prone" bars dropping only at Speed 0 without saying whether dropping counts as moving; the model treats "doesn't move" as barring any voluntary position change.
+
+## A96: A turned creature moves as far as the table rules it can, then its turn ends
+
+**Assumption:** On each of its turns, a creature turned by Turn Undead must first move away from the Cleric along a table-supplied route (which may be shorter than remaining movement, or nowhere to go), after which its turn ends. Any Undead of the Cleric's choice within 30 feet qualifies without requiring sight. If damage (such as an Opportunity Attack) ends the effect partway, the creature finishes the declared route and keeps the rest of its turn.
+
+- **Interaction with Command:** A turned creature with a Command order follows it first where its conditions allow: Frightened still prevents willingly moving closer to the Cleric (who may differ from Command's caster), so an Approach or Flee route may be shorter or blocked; if Approach finishes without ending the turn, the creature then moves away from the Cleric with remaining movement. Grovel, Drop, and Halt are followed as written, and the creature moves away again on its next turn.
+- **Condition Immunity:** Condition Immunity prevents each condition, not the failed save's movement obligation. An Undead immune to Frightened still suffers Incapacitated and moves away, but follows Command orders without fear-route restrictions; one immune to both Frightened and Incapacitated (e.g., Swarm of Crawling Claws) still moves away and ends its turn after moving until the minute expires, it takes damage, or the Cleric becomes Incapacitated or dies.
+
+**Rules basis / gap:** `classes.md`, "Level 2: Channel Divinity" (Turn Undead), `rules-glossary.md`, "Incapacitated", and `spells.md`, "Command" do not define how "as far from you as it can" is measured, whether mid-move damage aborts a route, how Turn Undead orders against Command, or whether "for that duration" ties movement to the conditions or the minute. The model delegates route length to the table, prioritizes Command's one-turn order subject to Frightened, and treats the movement obligation as independent of Condition Immunity.
+
+## A116: Fear's flight comes first in the turn, takes the Dash only with somewhere to go, and leaves the rest of the turn
+
+**Assumption:** A creature Frightened by Fear must flee at the start of each turn—after standing from Prone if needed, but before other choices—taking Dash and moving along the safest table-supplied route (which may be shorter than full dashed movement). If it cannot move or the table rules it has nowhere to go, it does not take Dash; if it cannot take Dash, it flees with the movement it has. Afterward, its turn continues (remaining movement and Bonus Action stay open). Multiple Fear castings trigger only one flight per turn, and a Command order for that turn takes precedence (A96). Every creature failing the initial save drops what it is holding even if immune to Frightened, though only a Frightened creature flees. The end-of-turn repeat save occurs only when the table rules it has no line of sight to the caster.
+
+**Rules basis / gap:** `spells.md`, "Fear" requires a Frightened target to Dash and move away "unless there is nowhere to move" without specifying turn ordering, partial routes, whether being blocked spares Dash, or remaining turn options. Fleeing first prevents acting beside the caster before running, and skipping Dash when blocked matches the text's exception.
+
+## A119: A creature in Banishment's demiplane is out of reach but keeps its turns, and one sent to another plane has no more turns
+
+**Assumption:** While Banishment holds a creature in the harmless demiplane, nothing on the battlefield can target or affect it, and it cannot act, react, or move there. Its grapples end on both sides upon departure, it is in no battlefield aura, and any aura or light it carries goes with it. It keeps its Initiative slot and turns so start/end-of-turn expiries and saves run on schedule; on its turn it can only end the turn, drop Concentration, or end an active toggleable feature. Immunity to Incapacitated does not stop transport or permit battlefield actions. When the spell ends early, the table places the returning creature; if an Aberration, Celestial, Elemental, Fey, or Fiend stays away the full minute, it remains listed on another plane and its turns pass automatically until the table removes it.
+
+**Rules basis / gap:** `spells.md`, "Banishment" transports the target to a demiplane (and permanently banishes extraplanar types after 1 minute) without stating what happens to its turns, grapples, auras, lights, or Incapacitated immunity. Another plane is out of all battlefield ranges while time continues to pass normally.
+
+## A121: Which of Bestow Curse's curses applies, and what its forced Dodge costs
+
+**Assumption:** A creature affected by multiple Bestow Curse castings keeps all of them, with only the most recent active regardless of curse option, caster, or slot level; an earlier casting resumes if the newer one ends first. Failing the turn-start save against the Dodge curse forces Dodge immediately, spending the Action while keeping movement, Bonus Action, and any extra action. A creature unable to take actions (e.g., Incapacitated) is not asked for the save.
+
+**Rules basis / gap:** `spells.md`, "Combining Spell Effects" applies the most recent equally potent casting and "Bestow Curse" forces Dodge "on that turn" without ranking curse options or timing the Dodge; treating castings as equally potent and taking Dodge at turn start prevents spending the Action beforehand.
+
+## A133: Confusion's roll tells Battle what the turn allows, and the table picks the direction and the random creature
+
+**Assumption:** A creature that fails its save against Confusion rolls 1d10 at the start of each subsequent turn; failing during its own turn (e.g., a caster inside the Sphere) immediately removes Bonus Actions and Reactions without rolling for that turn. Beyond the spell's behavior table:
+
+- **Roll 1 (random direction):** Movement and standing from Prone are allowed, with no action; the table moves the creature in the rolled 1d4 direction as far as it can go.
+- **Roll 7–8 (melee attack):** Exactly one melee attack with the Attack action against a creature—Extra Attack, Multiattack, Cleave, and Horde Breaker add no attacks, thrown weapons cannot be thrown, and objects cannot be targeted. The table picks the random creature within reach and ends the turn if none exists.
+- **Non-action options and overlaps:** Choices that are neither movement nor an action stay open on every result (e.g., changing grip, or swapping a weapon with the 7–8 attack, as under Command's Halt, A65). Under multiple Confusion castings, the creature makes one roll (for the most recent) that governs the turn until the last casting ends, and repeats a save against each casting at turn end. When combined with Command's Approach or Flee, both limits apply (e.g., a 2–6 leaves no movement to obey).
+
+**Rules basis / gap:** `spells.md`, "Confusion" and "Combining Spell Effects" do not explain how to pick a random creature or handle blocked movement (requiring table map rulings), whether Extra Attack or Multiattack add attacks to "one melee attack", or how overlapping castings pair with per-casting saves.
+
+## A134: Compulsion's directed move comes before the creature's other movement and the end of its turn, and only a creature that moved repeats the save
+
+**Assumption:** The caster may designate a horizontal direction with a Bonus Action starting on the casting turn, even if targets are no longer within 30 feet; each designation applies to every still-Charmed target's next turn only and replaces any earlier one. On that turn, the creature may take actions, Bonus Actions, and stand from Prone first, but cannot move otherwise or end its turn before moving along the safest table-supplied route in that direction (no Dash is compelled, unused movement after a shorter route stays its own, and the movement provokes Opportunity Attacks). A Command order for that turn takes precedence (A96). A creature that cannot move, or has nowhere to go in that direction, stays put, consumes the designation, and makes no repeat save.
+
+**Rules basis / gap:** `spells.md`, "Compulsion" requires moving in the designated direction and repeating the save "after moving in this way" without specifying turn ordering, Dash, or blocked targets; `playing-the-game.md`, "Avoiding Opportunity Attacks" only exempts movement not using the creature's own movement. Because the repeat save requires moving, an immovable target makes none.
+
+## A166: What a creature did in Aura of Courage counts once Abjure Foes limits it again
+
+**Assumption:** Abjure Foes restricts a target to one of move, action, or Bonus Action only while its Frightened condition is active. Inside Aura of Courage or under any other Immunity to Frightened, the creature has all three—even if it already spent its one before entering the aura that turn. If it leaves the aura while Abjure Foes lasts, the limit returns immediately and counts what it already did that turn (having moved or acted leaves nothing more; having done neither leaves its one choice).
+
+**Rules basis / gap:** `classes.md`, "Abjure Foes" restricts a Frightened target to one choice per turn and `classes.md`, "Aura of Courage" suppresses Frightened without ending it, without saying whether activity while suppressed counts once the limit resumes. Because the limit governs the whole turn, prior turn activity counts.
+
+## A181: A creature made to move goes as far as the table says it can, or stays where it is
+
+**Assumption:** When Command, Dissonant Whispers, Fear, or Turn Undead compels movement (A96, A116), the table supplies the route; if space is shorter than available movement, the creature moves as far as it can (for Command's Flee, the table indicates the route can go no farther). When the table rules it has nowhere to go, it stays put and:
+
+- Command's Flee and Turn Undead still end its turn.
+- Fear takes no Dash action and leaves the rest of the turn to the creature (A116).
+- Dissonant Whispers still uses its Reaction (as when Speed is 0).
+- Command's Approach finishes without ending the turn (including when the target already starts within 5 feet of the caster, since the turn ends only upon moving there).
+
+**Rules basis / gap:** `spells.md`, "Command" and "Dissonant Whispers" leave silent what happens when a target cannot move or is already within 5 feet. The model enforces only what the text requires: Approach ends the turn only upon moving within 5 feet, Flee consumes the turn, and Dissonant Whispers spends the Reaction on the attempt.
+
+### Conditions, Hazards, Hit Points, Death, and Revival
+
+## A72: Damage that Temporary Hit Points absorb at 0 Hit Points
+
+**Assumption:** A creature at 0 Hit Points that takes damage suffers a Death Saving Throw failure (two for a Critical Hit) even when Temporary Hit Points absorb all of it, loses Stable status if Stable, and dies if the full damage equals or exceeds its Hit Point maximum; Temporary Hit Points are still deducted first.
+
+**Rules basis / gap:** `playing-the-game.md`, "Damage at 0 Hit Points" and "Lose Temporary Hit Points First" treat Temporary Hit Point–absorbed damage as damage taken, and unlike "Massive Damage" (which tests leftover damage when dropping to 0), the at-0 rule tests "the damage" without specifying this interaction.
+
+## A80: Exhaustion leaves Passive Perception, and only returning to life changes its level in a battle
+
+**Assumption:** Exhaustion penalizes D20 Test rolls (attack rolls, saving throws including Death Saving Throws, and ability checks), but does not alter Passive Perception. Aside from suffocation rules (A183), a creature keeps its starting Exhaustion level throughout battle except for losing 1 level upon returning to life from death.
+
+**Rules basis / gap:** `rules-glossary.md`, "Exhaustion" penalizes D20 Tests and makes level 6 fatal, and "Dead" removes 1 level on revival, without stating whether roll penalties adjust Passive Perception scores or how Exhaustion-6 death enters combat.
+
+**Implementation limit:** A Character Sheet at Exhaustion level 6 is refused at battle handoff because death from Exhaustion has no modeled starting battle lifecycle state; no other battle procedure adds or removes Exhaustion levels.
+
+## A82: Each Stunning Strike halves a creature's Speed
+
+**Assumption:** Succeeding on saves against multiple Stunning Strikes (from different monks) stacks each halving multiplicatively while active (e.g., 40 feet becomes 10 feet under two); when one ends, the other still halves Speed.
+
+**Rules basis / gap:** `classes.md`, "Stunning Strike" halves Speed on a successful save with no overlap cap, and `spells.md`, "Combining Spell Effects" covers only spells (unlike features such as Hamstring Blow or Slow that explicitly cap overlap).
+
+## A83: A condition a creature becomes immune to is suppressed, not ended
+
+**Assumption:** When a creature that already has a condition gains Immunity to it, the condition stops affecting the creature while the Immunity lasts and resumes when the Immunity ends if nothing ended it meanwhile. Immunity already present at application time prevents the condition from being applied at all.
+
+**Rules basis / gap:** `rules-glossary.md`, "Immunity" states an immune condition has no effect, and "Condition" delegates ending to specific rules, without stating whether gaining Immunity terminates an existing condition.
+
+## A104: A drain counts all the damage taken, and a character it kills keeps it
+
+**Assumption:** A Hit Point maximum drain equal to "damage taken" (e.g., Harm) counts damage after Resistance and Vulnerability, including damage absorbed by Temporary Hit Points (A72) and uncapped by remaining Hit Points; a typed drain (e.g., Clay Golem's Acid Slam) counts only that type, with whole-damage reductions shared across types (A43). Damage applies first—so Massive Damage and 0-Hit-Point checks use the pre-drain maximum—and current Hit Points above the new maximum drop to it. A drain floor ("can't reduce below 1") is measured against the current maximum including temporary increases such as Aid; if that increase later ends and the maximum reaches 0, the creature dies and its sheet keeps no more reduction than its own maximum. A character killed by a drain reaching 0 maximum keeps the full reduction on its sheet (so a 1-Hit-Point revival such as Raise Dead cannot revive it until the reduction is removed); Reincarnate forms a new body without the old body's drain, clearing the reduction.
+
+**Rules basis / gap:** `playing-the-game.md`, "Hit Point Maximum of 0" and `spells.md`, "Harm", "Aid", "Raise Dead", and "Reincarnate" do not state whether Temporary Hit Point–absorbed damage counts for a drain, whether floors include temporary maximum boosts, or whether death preserves a drain. Persisting the drain on the dead sheet (where Greater Restoration cannot target an object) and clearing it on Reincarnate's new body are explicit owner rulings.
+
+## A108: Maximized healing changes only the dice rolled for the healing
+
+**Assumption:** Under Beacon of Hope, each die rolled to heal the target counts as its maximum value before adding normal modifiers, while diceless healing is unchanged (Vampiric Touch's half-damage heal, Preserve Life shares, Disciple of Life or Blessed Healer flat Hit Points, and 1 Hit Point from a natural 20 Death Saving Throw). Multi-target healing rolls are still rolled even when every target has Beacon of Hope, with each creature reading the roll for itself.
+
+**Rules basis / gap:** `spells.md`, "Beacon of Hope" grants "the maximum number of Hit Points possible from any healing" without stating whether maximization reaches back to upstream rolls like Vampiric Touch's damage; the model stops at healing dice themselves.
+
+## A124: A wound that loses Hit Points each turn
+
+**Assumption:** A turn-start Hit Point loss wound (e.g., Bearded Devil's Infernal Glaive) follows these rules:
+
+- **Not damage:** The Hit Point loss bypasses Temporary Hit Points, Resistance, and damage reductions, triggers no Concentration save, wakes no one, and cannot cause Massive Damage instant death; dropping to 0 Hit Points still triggers 0-Hit-Point responses (Death Ward, Relentless Endurance).
+- **At 0 Hit Points and rolling:** A creature at 0 Hit Points loses none, suffers no Death Saving Throw failure, and triggers no roll, while remaining wounded. Otherwise, the table rolls 1d10 each turn regardless of whether the attack's damage was rolled or printed.
+- **Stacking and persistence:** A creature holds at most one infernal wound (making no Glaive save while wounded), and the wound persists if the inflicting devil leaves battle.
+- **Closing the wound:** "After a spell restores Hit Points" requires actual Hit Points regained from a spell (direct healing, Vampiric Touch's spell-damage healing, Aura of Life's 1 Hit Point); a spell restoring none (full Hit Points or healing blocked), Aid's maximum increase, class features, potions, and magic item charges leave it open. Stanching takes a full Action (not Utilize), relies on the table for 5-foot adjacency, and cannot target a dead creature.
+
+**Rules basis / gap:** `monsters-A-Z.md`, "Bearded Devil" specifies "loses 5 (1d10) Hit Points" rather than "takes ... damage", while `playing-the-game.md`, "Lose Temporary Hit Points First" and "Damage at 0 Hit Points" and `rules-glossary.md`, "Concentration" and "Resistance" all govern damage, leaving non-damage Hit Point loss interactions unspecified.
+
+## A126: A revival's minute is ten rounds from the turn the creature died on
+
+**Assumption:** Revivify's "within the last minute" window runs from the turn the creature died on through the same Initiative slot ten rounds later (inclusive), dated to the active turn when death occurred (so dying to one's own Death Saving Throw is dated to one's own turn); that Initiative slot still counts if its occupant leaves battle. A creature already dead when entering battle cannot be revived in battle because its death time is unknown.
+
+- **Spirit refusal and restoration:** The table answers for the spirit when the caster touches the target; refusal leaves the creature dead while still expending the Action, spell slot, and component. On consent, Hit Points are set rather than regained (bypassing anti-healing effects), 0-Hit-Point Unconscious ends, Death Saving Throws reset, and other conditions (such as Prone) persist. A creature at 0 Hit Point maximum cannot be revived (A104); old-age death, missing body parts, and diamond consumption are table rulings.
+- **Attunement in battle:** Attunements ended by death immediately stop granting item benefits in battle (including ability-setting calculations), remain ended upon revival, and settle back to the Character Sheet.
+
+**Rules basis / gap:** `spells.md`, "Revivify", `rules-glossary.md`, "Dead", and `playing-the-game.md`, "The Order of Combat" define a ~6-second round and allow spirit refusal, without specifying which tenth-round turn closes the minute or when during casting refusal occurs and whether resources are spent.
+
+**Implementation limit:** Removing item Attunement benefits on death relies on the character's admitted item facts and is not a general rebuild for mid-battle equipment changes.
+
+## A144: What burning means for a creature
+
+**Assumption:** Burning inflicted by an attack (e.g., Fire Elemental's Burn, Magmin's Touch) follows these rules:
+
+- **Non-stacking and persistence:** Burning is binary—additional ignitions do not stack the 1d4 start-of-turn Fire damage. It has no duration, continues at 0 Hit Points and after the igniter leaves battle, and its later damage is sourceless (neither ending attacker-damage effects nor attributing a 0-Hit-Point drop to any creature). A Fire-immune creature can burn while taking 0 damage.
+- **Extinguishing:** Extinguishing takes a full Action. A creature already Prone or with Speed 0 can still do it (the Speed-0 Prone limit applies only to free dropping during movement), while a creature immune to Prone cannot. Dousing, submerging, suffocating, and external help are table rulings.
+- **Objects:** The table rules whether a targeted object is flammable and worn or carried; battle notes ignition and the table tracks subsequent object damage.
+
+**Rules basis / gap:** `rules-glossary.md`, "Burning [Hazard]" deals 1d4 Fire damage at turn start and lets a creature drop Prone and roll to extinguish, without addressing multiple fires, damage attribution, already-Prone or Speed-0/Prone-immune creatures, external dousing, or objects lacking turns.
+
+## A157: A Hydra's heads
+
+**Assumption:** For Multiple Heads and Reactive Heads (the Hydra):
+
+- **Head loss:** At most one head dies per turn (any creature's turn, tracked per turn) once damage taken on that turn reaches 25, however far past 25 it goes. Damage absorbed by Temporary Hit Points counts; damage prevented by Immunity or Resistance does not.
+- **Death and revival:** Losing its last head kills the Hydra regardless of remaining Hit Points; battle records it at 0 Hit Points and treats it as dropped to 0. Death Ward does not prevent headless death (if the same damage would also drop it to 0 Hit Points, Death Ward answers the drop and ends, and the Hydra still dies). Returned to life, it regains that head while other severed heads stay dead until regrown.
+- **Regrowth:** "Since its last turn" runs from the end of its previous turn (or battle start) to the end of the turn now ending; other end-of-turn damage settles before regrowth. Fire damage blocks regrowth only if the Hydra actually took some, and blocked heads do not regrow on a later turn. Regrowing heads restores 20 Hit Points once per regrowth event (not per head), and none if healing is blocked.
+- **Multiattack and Opportunity Attacks:** Multiattack makes one Bite per head present when the Action is taken (mid-sequence head loss does not remove Bites). One provoking movement can trigger multiple Opportunity Attacks (one per available Reaction, spending head-granted extra Reactions before the ordinary Reaction; extra Reactions refresh at turn start). Once the provoking creature is dead or Unconscious, it no longer leaves reach, preventing further Opportunity Attacks from the Hydra and any other provoked creature.
+
+**Rules basis / gap:** `monsters-A-Z.md`, "Hydra", `spells.md`, "Death Ward", `rules-glossary.md`, "Opportunity Attacks" and "Unconscious", and `playing-the-game.md`, "Falling Unconscious" leave silent whether 50+ damage severs two heads, how headless death interacts with Death Ward and revival, whether regrowth heals per head, and whether dropping a moving creature halts pending Opportunity Attacks. Multiple Opportunity Attacks against one provoker follow the Sage Advice Compendium reading for the same trait.
