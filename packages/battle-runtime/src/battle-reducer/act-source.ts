@@ -16,6 +16,7 @@ import type {
   BattleState,
 } from "../battle-state-execution.ts";
 import {
+  type BattleRuntimeCommand,
   battleSubjectBoundExecutionReferences,
   type BattleSubject,
 } from "../battle-subjects.ts";
@@ -47,14 +48,19 @@ export function interruptedActEvidence(
   return {
     ...optionalProperty("acceptedAttack", attackOfSubject(state, subject)),
     ...optionalProperty("acceptedActSource", actSource(state, subject)),
-    ...optionalProperty("acceptedEffectAction", effectActionForAttack(state)),
+    ...optionalProperty(
+      "acceptedEffectAction",
+      effectActionForAttack(state, subject),
+    ),
   };
 }
 
-/** The action that pays for an attack, when a spell effect gives it. */
-function effectActionForAttack({
-  currentTurnResources,
-}: BattleState): BattleSpellEffectAction | undefined {
+/** The action that pays for the attack once it is over, if a spell gives it. */
+function effectActionForAttack(
+  { currentTurnResources }: BattleState,
+  subject: BattleSubject,
+): BattleSpellEffectAction | undefined {
+  if (subject.tag !== "action" || subject.action !== "attack") return undefined;
   const spent = spendAttackActionResource(currentTurnResources);
   return Result.isSuccess(spent) &&
     spent.success.spentResource.source === "spellEffect"
@@ -80,17 +86,36 @@ function attackOfSubject(
   );
 }
 
-/** The effect without which the act isn't there, on whichever creature it is. */
+/**
+ * The effect that the act can't do without: the spell's under a later attack
+ * with it, or the area's once a creature has failed its save there. A move has
+ * none, though it can name the effect that compels it: it goes on from the
+ * battle as the Reaction left it, which can have freed the creature.
+ */
 function actSource(
   state: BattleState,
   subject: BattleSubject,
 ): BattleActSource | undefined {
-  return subject.tag === "actionSpell" || subject.tag === "bonusActionSpell"
-    ? spellSource(state, subject)
-    : namedActSource(state, subject);
+  if (subject.tag === "actionSpell" || subject.tag === "bonusActionSpell")
+    return spellSource(state, subject);
+  return isAreaSave(subject) ? areaSource(state, subject) : undefined;
 }
 
-function namedActSource(
+const AREA_SAVE_COMMANDS = [
+  "persistentAreaSaveConditionSave",
+  "persistentAreaSaveConditionEscapeSave",
+  "persistentAreaSaveCompositeSave",
+  "persistentAreaSaveDamageSave",
+  "directionalPersistentAreaSave",
+  "movableZoneSave",
+  "movableZoneRam",
+] as const satisfies readonly BattleRuntimeCommand[];
+
+const isAreaSave = (subject: BattleSubject): boolean =>
+  subject.tag === "runtimeCommand" &&
+  AREA_SAVE_COMMANDS.some((command) => command === subject.command);
+
+function areaSource(
   state: BattleState,
   subject: BattleSubject,
 ): BattleActSource | undefined {
@@ -98,7 +123,6 @@ function namedActSource(
     (reference) =>
       reference.kind === "statBlockScope" ? [] : [reference.effectRef],
   );
-  if (named.length === 0) return undefined;
   for (const holder of state.combatants.values()) {
     const effect = holder.activeEffects.find(({ effectRef }) =>
       named.includes(effectRef),
