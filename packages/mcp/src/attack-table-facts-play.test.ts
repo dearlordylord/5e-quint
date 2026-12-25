@@ -40,12 +40,14 @@ import {
 } from "./attack-facts-answers.test-support.ts";
 import { hordeBreakerRangerAndOgres } from "./attack-sequence-battle.test-support.ts";
 import {
+  castsAt,
   declines,
   hits,
   inTurn,
   keepsListedOrder,
   misses,
   noting,
+  rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import {
@@ -63,6 +65,7 @@ import {
   SECOND_OGRE,
   SURFACES,
   Table,
+  casts,
   hitPointsOf,
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
@@ -71,6 +74,7 @@ const ROGUE = "rogue";
 const WOLF = "wolf";
 const BAT = "bat";
 const GOBLIN = "goblin";
+const RAT = "rat";
 
 const hero = (id: string, build: Builder, initiative: number) =>
   characterSheet({
@@ -82,11 +86,11 @@ const hero = (id: string, build: Builder, initiative: number) =>
   });
 
 /** A Wizard 9, who has Shield prepared. */
-const wizard = () =>
+const wizard = (initiative = 10) =>
   hero(
     CASTER,
     createClassLevelPathBuild(wizardLevelPathScenario, unitLibrary, 9),
-    10,
+    initiative,
   );
 
 /** A Thief 9 with a Shortsword and a Dagger. */
@@ -353,6 +357,50 @@ describe.each(SURFACES)(
         await table.goesOn();
       });
     });
+
+    // A dead creature is nobody's ally, whether it is the only one or is named.
+    it.each([
+      ["the only other creature", [], false],
+      ["named, with an Ogre further away", [OGRE], true],
+    ] as const)(
+      "Pack Tactics with a dead Rat, %s",
+      async (_where, others, asksForAlly) => {
+        const battle = battleOf({
+          battleIdText: "battle:attack-facts",
+          characters: [wizard(25)],
+          monsters: [
+            wolf(),
+            ...others.map((id) => ogre(id, 5)),
+            monsterBattleInput(
+              combatantId(RAT),
+              1,
+              srdStatBlock(statBlockId("stat_block_rat")),
+            ),
+          ],
+        });
+        await Table.play(surface, battle, async (table) => {
+          await table.act(casts("Fire Bolt"), [
+            castsAt(RAT, undefined, { distanceFeet: 30 }),
+            hits,
+            rollsSpellDamage(8, 8),
+          ]);
+          await table.endTurn();
+          const questions: Json[] = [];
+          await table.act(withWeapon("Bite"), [
+            noting(questions),
+            attacks(CASTER, { allies: [RAT] }),
+            misses,
+          ]);
+          expect(
+            kindsAsked(attackAskedIn(questions)).includes(
+              "attackerAllyWithin5FeetOfTarget",
+            ),
+          ).toBe(asksForAlly);
+          expect(rollModeIn(questions)).toBeUndefined();
+          await table.goesOn();
+        });
+      },
+    );
 
     // The Ogre has Darkvision 60 feet, and heavy fog blinds that too.
     const sight = (illumination: string, obscuredBy?: string): Json => ({

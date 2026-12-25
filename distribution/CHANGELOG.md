@@ -17,6 +17,11 @@
   takes the Dodge action no longer hinders an attacker that it can't see.
 - Fixed: Sneak Attack from an ally beside the target never came up on a readied
   attack, even when the table named the ally.
+- Fixed: a dead creature named as the ally beside the target gave Pack Tactics and
+  Sneak Attack, and the question for an ally still came when only the dead were
+  left.
+- Changed: `fill_battle_hole` names the wrong fact of an attack's target when the
+  distance is right. It used to blame the distance.
 
 - Fixed: a saved game couldn't be opened again once a spell with Transmuted,
   Extended or Subtle Spell waited for another creature's Reaction, or while a

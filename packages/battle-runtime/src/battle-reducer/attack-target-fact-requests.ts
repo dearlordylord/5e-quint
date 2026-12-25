@@ -1,7 +1,6 @@
 // What an attack's target question asks the table beyond the target's distance:
 // who sees whom, and whether an ally of the attacker is beside the target. The
 // engine has no positions, so without these facts it assumes none of them.
-import { isIncapacitated } from "@dnd/shared-algebras/conditions-algebra";
 import type { SupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
   BattleAttackTargetFactRequest,
@@ -10,8 +9,7 @@ import type {
 } from "../battle-state-execution.ts";
 import type { CombatantId } from "../identity.ts";
 import { nonEmptyArrayProperty } from "../optional-property.ts";
-import { combatantsOnBattlefield } from "./away-from-battlefield.ts";
-import { combatantConditions } from "./combatant-conditions.ts";
+import { combatantCanTakeActions } from "./creature-state-leaves.ts";
 import { resolveCombatantSight } from "./observer-senses.ts";
 import { attackTurnsOnAllyBesideTarget } from "./statblock-attacks.ts";
 
@@ -46,17 +44,17 @@ export function attackTargetFactRequests(
   return nonEmptyArrayProperty("factRequests", requests);
 }
 
-/** Someone else is in the battle who isn't Incapacitated. */
+/** Someone else is in the battle who isn't dead or Incapacitated. */
 function someoneCouldStandBeside(
   state: BattleState,
   attackerId: CombatantId,
   targetId: CombatantId,
 ): boolean {
-  return combatantsOnBattlefield(state).some(
+  return [...state.combatants.values()].some(
     (combatant) =>
       combatant.combatantId !== attackerId &&
       combatant.combatantId !== targetId &&
-      !isIncapacitated(combatantConditions(state, combatant)),
+      combatantCanTakeActions(state, combatant),
   );
 }
 
