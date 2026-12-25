@@ -9969,11 +9969,15 @@ export type BattleOpportunityAttackFactRequest =
       /** Only its Truesight could show it the mover: a report needs the field. */
       readonly required?: true;
     };
+type MovementValueRequest<
+  Request extends { readonly kind: keyof BattleOrdinaryMovementFillValue },
+> = Request;
 /**
  * A field of the movement's value that its question asks for, by the field's
- * name, with what the fact has to copy.
+ * name, with what the fact has to copy. A `required` one is needed on every
+ * route, the others when the route turns on them.
  */
-export type BattleMovementFactRequest =
+export type BattleMovementFactRequest = MovementValueRequest<
   | {
       /** The creatures whose spaces the mover may cross by such a fact. */
       readonly kind: "creatureSpaceTraversal";
@@ -9994,6 +9998,7 @@ export type BattleMovementFactRequest =
   | {
       /** The mover hangs in the air and moves only along a surface in its reach. */
       readonly kind: "controlledVerticalSuspensionMovement";
+      readonly required: true;
       readonly effectRef: BattleEffectExecutionRef;
       readonly sourceCombatantId: CombatantId;
       readonly sourceProcedureRef: BattleProcedureExecutionRef;
@@ -10001,13 +10006,16 @@ export type BattleMovementFactRequest =
     }
   | {
       readonly kind: "fixedCostMovementReplacement";
+      readonly required: true;
       readonly movementCostFeet: MovementFeet;
       readonly maxDistanceFeet: MovementFeet;
     }
   | {
       readonly kind: "directedMove";
+      readonly required: true;
       readonly directionId: BattleLineDirectionId;
-    };
+    }
+>;
 export type BattleCompelledRouteRequest = {
   readonly sourceId: CombatantId;
   /** The field of the movement's value that states the table's ruling on the route. */

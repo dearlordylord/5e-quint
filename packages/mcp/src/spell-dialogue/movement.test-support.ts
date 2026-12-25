@@ -62,6 +62,7 @@ const needed = (request: FactRequest): Partial<BattleMovementFillValue> =>
       }),
       controlledVerticalSuspensionMovement: ({
         maxAltitudeChangeFeet: _limit,
+        required: _required,
         ...suspension
       }) => ({
         [suspension.kind]: {

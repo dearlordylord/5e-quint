@@ -21,13 +21,14 @@ const ATTACK: Json = {
   label: "Attack target",
   attack: { targetConstraint: { kind: "meleeReach" } },
 };
+const WALK_REACTORS = [
+  { reactorId: "ogre", reachesFeet: [5], factRequests: [{ field: "cover" }] },
+];
 const WALK: Json = {
   kind: "movement",
   holeId: "walk",
   label: "Movement",
-  opportunityAttackReactors: [
-    { reactorId: "ogre", reachesFeet: [5], factRequests: [{ field: "cover" }] },
-  ],
+  opportunityAttackReactors: WALK_REACTORS,
   factRequests: [],
 };
 
@@ -127,6 +128,27 @@ describe("a play's answer", () => {
     );
     const beset = { ...WALK, factRequests: [{ kind: "areaDifficultTerrain" }] };
     expect(answering(beset, crossing)).not.toThrow();
+  });
+
+  it("reports of each creature only the fields that its own entry names", () => {
+    const seen = { distanceFeet: 5, moverSightFacts: {} };
+    const besideTroll = {
+      ...WALK,
+      opportunityAttackReactors: [
+        ...WALK_REACTORS,
+        {
+          reactorId: "troll",
+          reachesFeet: [5],
+          factRequests: [{ field: "cover" }, { field: "moverSightFacts" }],
+        },
+      ],
+    };
+    expect(
+      answering(besideTroll, walks({ reactorId: "troll", ...seen })),
+    ).not.toThrow();
+    expect(
+      answering(besideTroll, walks({ reactorId: "ogre", ...seen })),
+    ).toThrow("doesn't ask for opportunityAttack.moverSightFacts");
   });
 
   it("fails when no question asked for it, unless it needn't come", () => {

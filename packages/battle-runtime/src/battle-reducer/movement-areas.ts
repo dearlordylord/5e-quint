@@ -64,7 +64,10 @@ function isDifficultTerrainArea(
 /**
  * SRD 5.2.1 spells.md: Insect Plague's "area is Lightly Obscured and Difficult
  * Terrain", and Black Tentacles "turn the ground in that area into Difficult
- * Terrain". A wall and an area that moves don't.
+ * Terrain". The bound facts keep no word on terrain, so the hazard tells these
+ * two spells: Insect Plague has `damageHalvedOnSave` and Black Tentacles
+ * `damageAndRestrained`. Another spell with one of these hazards needs its own
+ * reading.
  */
 function isStationaryDifficultTerrain(
   owner: BattleCreatureState,

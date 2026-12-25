@@ -327,9 +327,12 @@ function resolveFixedCostMovementReplacementCommand(
     return needsHolesResult(input.state, input.subject, [
       fixedCostMovementReplacementHole(
         input.state,
-        input.subject.actorId,
+        movementHole(
+          input.state,
+          input.subject.actorId,
+          input.battleObserverSenses,
+        ),
         effect,
-        input.battleObserverSenses,
       ),
     ]);
   }
@@ -1701,7 +1704,8 @@ function validateAcrobaticMovementFact(
     return ACROBATIC_MOVEMENT_TURN_MESSAGE;
   }
   /* v8 ignore stop -- @preserve */
-  if (acrobaticMovementPaths(state, mover).length === 0) {
+  const paths = acrobaticMovementPaths(state, mover);
+  if (fact.paths.some((path) => !paths.includes(path))) {
     return ACROBATIC_MOVEMENT_EQUIPMENT_MESSAGE;
   }
   const seenPaths = new Set<string>();

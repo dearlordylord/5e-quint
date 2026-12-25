@@ -572,6 +572,7 @@ const BattleMovementFactRequestSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("controlledVerticalSuspensionMovement"),
+    required: Schema.Literal(true),
     effectRef: BattleEffectExecutionRef,
     sourceCombatantId: CombatantId,
     sourceProcedureRef: BattleProcedureExecutionRef,
@@ -579,11 +580,13 @@ const BattleMovementFactRequestSchema = Schema.Union([
   }),
   Schema.Struct({
     kind: Schema.Literal("fixedCostMovementReplacement"),
+    required: Schema.Literal(true),
     movementCostFeet: MovementFeet,
     maxDistanceFeet: MovementFeet,
   }),
   Schema.Struct({
     kind: Schema.Literal("directedMove"),
+    required: Schema.Literal(true),
     directionId: BattleLineDirectionId,
   }),
 ]);

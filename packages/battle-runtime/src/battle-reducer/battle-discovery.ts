@@ -271,7 +271,6 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleExecutableSpellInvocation,
-  BattleMovementHole,
   BattleState,
   StatBlockBattleCreatureState,
 } from "../battle-state-execution.ts";
@@ -2345,20 +2344,14 @@ export function movementActs(
       subject: { tag: "runtimeCommand", actorId, command: "move" },
       initialHoles: [withCarriedCreature(state, movementHoleForActor)],
     },
-    ...fixedCostMovementReplacementActs(
-      state,
-      actorId,
-      movementHoleForActor.movementBudgetFeet,
-      battleObserverSenses,
-    ),
+    ...fixedCostMovementReplacementActs(state, actorId, movementHoleForActor),
   ];
 }
 
 function fixedCostMovementReplacementActs(
   state: BattleState,
   actorId: CombatantId,
-  movementBudgetFeet: BattleMovementHole["movementBudgetFeet"],
-  battleObserverSenses: BattleObserverSenses | undefined,
+  hole: ReturnType<typeof movementHole>,
 ): readonly BattleActDiscoveryCandidate[] {
   const actor = state.combatants.get(actorId);
   if (actor === undefined) {
@@ -2378,7 +2371,7 @@ function fixedCostMovementReplacementActs(
       );
       if (
         boundEffect === undefined ||
-        Number(movementBudgetFeet) < Number(boundEffect.movementCostFeet)
+        Number(hole.movementBudgetFeet) < Number(boundEffect.movementCostFeet)
       ) {
         return [];
       }
@@ -2391,12 +2384,7 @@ function fixedCostMovementReplacementActs(
             effectRef: spellActiveEffectExecutionRef(effect),
           },
           initialHoles: [
-            fixedCostMovementReplacementHole(
-              state,
-              actorId,
-              boundEffect,
-              battleObserverSenses,
-            ),
+            fixedCostMovementReplacementHole(state, hole, boundEffect),
           ],
         },
       ];

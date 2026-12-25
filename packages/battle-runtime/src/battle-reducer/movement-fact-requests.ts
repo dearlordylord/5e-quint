@@ -101,6 +101,7 @@ function movementFactRequests(
       : [
           {
             kind: "controlledVerticalSuspensionMovement" as const,
+            required: true as const,
             effectRef: suspension.effectRef,
             sourceCombatantId: suspension.sourceCombatantId,
             sourceProcedureRef: suspension.sourceProcedureRef,

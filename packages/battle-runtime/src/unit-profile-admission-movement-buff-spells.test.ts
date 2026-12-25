@@ -642,6 +642,7 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
     const movement = requireHole(jumpAct.initialHoles, "movement");
     const landingRequest = {
       kind: "fixedCostMovementReplacement",
+      required: true,
       movementCostFeet: 10,
       maxDistanceFeet: 30,
     };

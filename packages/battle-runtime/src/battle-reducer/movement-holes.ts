@@ -58,21 +58,20 @@ export function movementHole(
 /** The question of the Jump spell's jump also asks how the jumper lands. */
 export function fixedCostMovementReplacementHole(
   state: BattleState,
-  actorId: CombatantId,
+  hole: OrdinaryMovementHole,
   effect: BoundFixedCostMovementReplacementEffect,
-  battleObserverSenses: BattleObserverSenses | undefined,
 ): OrdinaryMovementHole {
-  const hole = movementHole(state, actorId, battleObserverSenses);
   return {
     ...hole,
     factRequests: [
       ...hole.factRequests,
       {
         kind: "fixedCostMovementReplacement",
+        required: true,
         movementCostFeet: effect.movementCostFeet,
         maxDistanceFeet: maxFixedCostMovementReplacementDistanceFeet(
           state,
-          actorId,
+          hole.actorId,
           effect,
         ),
       },
@@ -90,7 +89,10 @@ export function directedMovementHole(
   const hole = movementHole(state, actorId, battleObserverSenses);
   return {
     ...hole,
-    factRequests: [...hole.factRequests, { kind: "directedMove", directionId }],
+    factRequests: [
+      ...hole.factRequests,
+      { kind: "directedMove", required: true, directionId },
+    ],
   };
 }
 

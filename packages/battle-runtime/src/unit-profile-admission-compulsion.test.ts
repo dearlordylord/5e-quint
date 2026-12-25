@@ -223,6 +223,7 @@ function directedMove(
   const question = requireHole(act.initialHoles, "movement");
   expect(question.factRequests).toContainEqual({
     kind: "directedMove",
+    required: true,
     directionId: NORTH,
   });
   const route = executeDirectedMoveMovementFill(question, {

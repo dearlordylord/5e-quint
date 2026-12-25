@@ -75,9 +75,7 @@ function movementNeedsRouteFacts(
   return (
     hole.brutalStrikeForcefulBlow !== undefined ||
     hole.frightenedSourceIds !== undefined ||
-    hole.factRequests.some(
-      ({ kind }) => kind === "controlledVerticalSuspensionMovement",
-    )
+    hole.factRequests.some((request) => "required" in request)
   );
 }
 

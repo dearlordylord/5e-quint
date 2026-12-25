@@ -669,7 +669,7 @@ describe("L12G deterministic Levitate creature admission", () => {
     );
   });
 
-  test("levitated target movement requires a fixed-object or surface witness and can change self altitude", () => {
+  test("levitated target movement requires a fixed-object or surface witness and can climb down", () => {
     const cast = castWillingLevitate();
     const targetTurn = endTurn({
       state: cast.state,
@@ -694,6 +694,7 @@ describe("L12G deterministic Levitate creature admission", () => {
     expect(movementHole.factRequests).toEqual([
       {
         kind: "controlledVerticalSuspensionMovement",
+        required: true,
         effectRef: levitated.effectRef,
         sourceCombatantId: spellCasterId,
         sourceProcedureRef: levitated.sourceProcedureRef,

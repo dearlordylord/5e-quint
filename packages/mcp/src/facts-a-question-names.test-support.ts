@@ -117,6 +117,7 @@ const RequestsSchema = Schema.Struct({
   opportunityAttackReactors: Schema.optionalKey(
     Schema.Array(
       Schema.Struct({
+        reactorId: Schema.String,
         factRequests: Schema.Array(Schema.Struct({ field: Schema.String })),
       }),
     ),
@@ -241,14 +242,26 @@ function saidIn(hole: Json, fill: Json): readonly string[] {
   ]);
   if (Schema.is(PointSchema)(fill)) return [...facts, "casterSightFacts"];
   if (hole.kind !== "movement" || !Schema.is(WalkSchema)(fill)) return facts;
-  const { value } = fill;
-  return [
-    ...facts,
-    ...Object.keys(value),
-    ...value.provokedOpportunityAttacks.flatMap((threat) =>
-      Object.keys(threat).map((field) => `opportunityAttack.${field}`),
-    ),
-  ];
+  return [...facts, ...Object.keys(fill.value)];
+}
+
+/** Each reach that the walk leaves is an answer to its own creature's entry. */
+function reachesSaidIn(
+  hole: Json,
+  fill: Json,
+): readonly { readonly hole: Json; readonly said: readonly string[] }[] {
+  if (hole.kind !== "movement" || !Schema.is(WalkSchema)(fill)) return [];
+  const { opportunityAttackReactors = [] } =
+    Schema.decodeUnknownSync(RequestsSchema)(hole);
+  return fill.value.provokedOpportunityAttacks.map((threat) => ({
+    hole: {
+      ...hole,
+      opportunityAttackReactors: opportunityAttackReactors.filter(
+        ({ reactorId }) => reactorId === threat.reactorId,
+      ),
+    },
+    said: Object.keys(threat).map((field) => `opportunityAttack.${field}`),
+  }));
 }
 
 /**
@@ -260,10 +273,23 @@ export function expectOnlyNamedFacts(
   fill: Json,
   volunteered: string | undefined,
 ): void {
-  const named = namedBy(hole);
-  const said = new Set(saidIn(hole, fill));
-  if (volunteered !== undefined && !said.has(volunteered))
+  const answers = [
+    { hole, said: saidIn(hole, fill) },
+    ...reachesSaidIn(hole, fill),
+  ];
+  if (
+    volunteered !== undefined &&
+    !answers.some(({ said }) => said.includes(volunteered))
+  )
     throw new Error(`The answer doesn't volunteer ${volunteered}.`);
+  for (const answer of answers) expectNamed(answer, volunteered);
+}
+
+function expectNamed(
+  { hole, said }: { readonly hole: Json; readonly said: readonly string[] },
+  volunteered: string | undefined,
+): void {
+  const named = namedBy(hole);
   for (const fact of said) {
     const isException =
       fact === volunteered ||

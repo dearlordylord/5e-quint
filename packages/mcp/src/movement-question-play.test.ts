@@ -110,7 +110,7 @@ describe.each(SURFACES)("a movement question on the %s surface", (surface) => {
         movesBy(
           "controlledVerticalSuspensionMovement",
           { activity: "climbing" },
-          ({ maxAltitudeChangeFeet, ...suspension }) => ({
+          ({ maxAltitudeChangeFeet, required: _required, ...suspension }) => ({
             ...suspension,
             fixedObjectOrSurfaceWithinReach: true,
             altitudeChange: {
