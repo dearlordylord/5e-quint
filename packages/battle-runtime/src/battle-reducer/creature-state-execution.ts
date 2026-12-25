@@ -93,13 +93,9 @@ export function normalizeEarlyEndedOngoingFeatures(
   for (const [id, combatant] of state.combatants) {
     const activeOngoingFeatureOccurrences =
       activeOngoingFeatureOccurrencesForCombatant(state, combatant);
-    const activeEffects = activeEffectsWithoutSourceDisabledConditionEffects(
+    const activeEffects = activeEffectsWithoutSourceDisabledEffects(
       state,
-      activeEffectsWithoutIncapacitatedOwnerEffects(
-        state,
-        combatant,
-        activeEffectsWithoutDetachedBoundHeldWeaponEffects(state, combatant),
-      ),
+      activeEffectsWithoutDetachedBoundHeldWeaponEffects(state, combatant),
     );
     if (
       activeOngoingFeatureOccurrences.size !==
@@ -119,36 +115,27 @@ export function normalizeEarlyEndedOngoingFeatures(
   return changed ? { ...state, combatants } : state;
 }
 
-/** Drops Divine Sense once its owner has the Incapacitated condition. */
-function activeEffectsWithoutIncapacitatedOwnerEffects(
-  state: BattleState,
-  owner: BattleCreatureState,
-  activeEffects: BattleCreatureState["activeEffects"],
-): BattleCreatureState["activeEffects"] {
-  return activeEffects.some(({ kind }) => kind === "paladinDivineSense") &&
-    hasCondition(combatantConditions(state, owner), "incapacitated")
-    ? activeEffects.filter(({ kind }) => kind !== "paladinDivineSense")
-    : activeEffects;
-}
-
 /**
- * Drops condition effects that end when their source has the Incapacitated
- * condition or dies (Turn Undead), once the source has it or is dead.
+ * Drops the effects that end when their source has the Incapacitated condition
+ * or dies (Turn Undead, Divine Sense), once the source has it or is dead.
  */
-function activeEffectsWithoutSourceDisabledConditionEffects(
+function activeEffectsWithoutSourceDisabledEffects(
   state: BattleState,
   activeEffects: BattleCreatureState["activeEffects"],
 ): BattleCreatureState["activeEffects"] {
   return activeEffects.filter(
     (effect) =>
-      !isConditionActiveEffectEndingBy(
-        effect,
-        "anyDamageOrSourceIncapacitatedOrDead",
-      ) || !conditionEffectSourceDisabled(state, effect.sourceCombatantId),
+      !(
+        effect.kind === "paladinDivineSense" ||
+        isConditionActiveEffectEndingBy(
+          effect,
+          "anyDamageOrSourceIncapacitatedOrDead",
+        )
+      ) || !effectSourceDisabled(state, effect.sourceCombatantId),
   );
 }
 
-function conditionEffectSourceDisabled(
+function effectSourceDisabled(
   state: BattleState,
   sourceId: CombatantId,
 ): boolean {
