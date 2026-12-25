@@ -3780,11 +3780,47 @@ export async function createAndFinalizeOrcMonk(
   });
 }
 
+/** An Orc Paladin of this level, with the first option of every other choice. */
+export async function createAndFinalizeOrcPaladin(
+  client: Client,
+  draftId: string,
+  level: number,
+) {
+  return createAndFinalizeIteratively(client, draftId, {
+    classPath: sameClassPath("class_paladin", level),
+    abilityScores: { str: 15, dex: 10, con: 14, int: 8, wis: 12, cha: 13 },
+    unsupportedHoleMessage: `Unsupported Paladin ${level} creation hole kind`,
+    optionIdsForReturnedHole: (holeId) =>
+      ({
+        "cc:draft:draft.background": ["background_soldier"],
+        "cc:draft:draft.species": ["species_orc"],
+        "cc:draft:draft.languages": ["Dwarvish", "Goblin"],
+        "cc:draft:draft.alignment": ["lawful_good"],
+        [unitHoleId("background_soldier", "background_ability_score_increase")]:
+          ["two_and_one:str:con"],
+        [unitHoleId("class_paladin", "equipment_purchase")]: [
+          "weapon_longsword",
+        ],
+        [loadoutHoleId("weapon_longsword", "weapon")]: ["wielded_one_handed"],
+      })[holeId],
+  });
+}
+
 export async function createAndFinalizeIteratively(
   client: Client,
   draftId: string,
   preferences: CreationPreferences,
 ) {
+  await fillCreationIteratively(client, draftId, preferences);
+  return callTool(client, "finalize_character", { draftId });
+}
+
+/** Creates a draft and fills each hole the tools return, until none is left. */
+export async function fillCreationIteratively(
+  client: Client,
+  draftId: string,
+  preferences: CreationPreferences,
+): Promise<void> {
   const created = await callTool(client, "create_character_draft", { draftId });
   let current = await callTool(client, "apply_character_creation_choices", {
     draftId,
@@ -3797,9 +3833,7 @@ export async function createAndFinalizeIteratively(
     const holes = await callTool(client, "get_character_creation_choices", {
       draftId,
     });
-    if (holeIds(holes).length === 0) {
-      return callTool(client, "finalize_character", { draftId });
-    }
+    if (holeIds(holes).length === 0) return;
     current = await callTool(client, "apply_character_creation_choices", {
       draftId,
       expectedRevision: returnedDraftRevision(holes),

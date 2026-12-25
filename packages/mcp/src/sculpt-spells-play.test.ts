@@ -268,7 +268,7 @@ describe.each(SURFACES)("an Evoker's battle on the %s surface", (surface) => {
           }),
         ]),
       ).rejects.toThrow(
-        `${ALLY} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
+        `${ALLY} automatically succeeds on this saving throw: give a success without a roll. Whoever plays it can also choose a failure without a roll.`,
       );
       const lineSave = asked(allyQuestions, "savingThrowOutcome");
       expect(lineSave.targetAutomaticSuccesses).toEqual([ALLY]);

@@ -192,7 +192,7 @@ export const syntheticFinesseWeaponUnitLibrary: UnitCatalog = {
     return synthetic ?? canonicalUnitLibrary.requireUnit(id);
   },
 };
-const statBlockCatalog = statBlockCatalogResult.catalog;
+export const statBlockCatalog = statBlockCatalogResult.catalog;
 
 /** The SRD's Nick mastery record, given a mechanics family Battle lacks. */
 const unsupportedNickMastery: UnitRecord = {

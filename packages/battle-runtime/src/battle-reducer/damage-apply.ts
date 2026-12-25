@@ -200,7 +200,7 @@ import {
   END_OF_NEXT_TURN_DURING_TURN,
   spellEndTargetStatePromotesIncapacitated,
 } from "./spell-end-target-state.ts";
-import { battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffects } from "./spell-granted-action-resource.ts";
+import { battleStateWithoutSpellGrantedActionsEndedSince } from "./spell-granted-action-resource.ts";
 import { battleStateWithReconciledCurrentActorTurnConstraint } from "./save-gated-turn-constraint-turn-resources.ts";
 import { enemyZeroHitPointTemporaryHitPointsAwards } from "./enemy-zero-hit-point-temporary-hit-points.ts";
 import {
@@ -259,19 +259,10 @@ export function breakBattleConcentration(
   combatantId: CombatantId,
 ): BattleState {
   const concentration = state.combatants.get(combatantId)?.concentration;
-  const currentActorExpiringEffects =
-    currentActorEffectsExpiringFromConcentrationBreak(
-      state,
-      combatantId,
-      concentration ?? null,
-    );
-  let readiedSpells: ReadonlyMap<CombatantId, BattleReadiedSpell> =
-    state.readiedSpells;
-  if (concentration?.effectKind === "readiedSpell") {
-    const remainingReadiedSpells = new Map(state.readiedSpells);
-    remainingReadiedSpells.delete(combatantId);
-    readiedSpells = remainingReadiedSpells;
-  }
+  const readiedSpells =
+    concentration?.effectKind === "readiedSpell"
+      ? readiedSpellsAfterConcentrationBreak(state, combatantId)
+      : state.readiedSpells;
   const broken = breakCombatantConcentration(
     state,
     state.combatants,
@@ -288,11 +279,10 @@ export function breakBattleConcentration(
     },
     broken.grantedFlightEndFallCleanupFrames,
   );
-  const cleanedState =
-    battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffects(
-      brokenState,
-      currentActorExpiringEffects,
-    );
+  const cleanedState = battleStateWithoutSpellGrantedActionsEndedSince(
+    state,
+    brokenState,
+  );
   const promotedState =
     battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
       cleanedState,
@@ -301,14 +291,23 @@ export function breakBattleConcentration(
   return battleStateWithReconciledCurrentActorTurnConstraint(promotedState);
 }
 
+export function combatantIsIncapacitated(
+  state: BattleState,
+  combatantId: CombatantId,
+): boolean {
+  const combatant = state.combatants.get(combatantId);
+  return (
+    combatant !== undefined &&
+    hasCondition(combatantConditions(state, combatant), "incapacitated")
+  );
+}
+
 export function breakConcentrationIfCombatantIsIncapacitated(
   state: BattleState,
   combatantId: CombatantId,
 ): BattleState {
-  const combatant = state.combatants.get(combatantId);
-  return combatant !== undefined &&
-    combatant.concentration !== null &&
-    hasCondition(combatantConditions(state, combatant), "incapacitated")
+  return combatantIsIncapacitated(state, combatantId) &&
+    state.combatants.get(combatantId)?.concentration !== null
     ? breakBattleConcentration(state, combatantId)
     : state;
 }
@@ -335,9 +334,37 @@ export function breakBattleConcentrationAfterDamage(input: {
   if (input.priorConcentration?.effectKind !== "readiedSpell") {
     return input.state;
   }
-  const readiedSpells = new Map(input.state.readiedSpells);
-  readiedSpells.delete(input.combatantId);
-  return { ...input.state, readiedSpells };
+  return {
+    ...input.state,
+    readiedSpells: readiedSpellsAfterConcentrationBreak(
+      input.state,
+      input.combatantId,
+    ),
+  };
+}
+
+/**
+ * A Readied spell is lost with its caster's Concentration, unless the caster is
+ * releasing it: the release goes on (ASSUMPTIONS.md A190), and takes the spell
+ * once it is done.
+ */
+function readiedSpellsAfterConcentrationBreak(
+  { interruptStack, readiedSpells }: BattleState,
+  casterId: CombatantId,
+): ReadonlyMap<CombatantId, BattleReadiedSpell> {
+  const isReleased = interruptStack.some((frame) => {
+    const subject =
+      frame.kind === "interruptCheckpoint"
+        ? frame.frame.activeInterrupt?.subject
+        : undefined;
+    return (
+      subject?.command === "releaseReadiedSpell" &&
+      subject.readiedSpellCasterId === casterId
+    );
+  });
+  return isReleased
+    ? readiedSpells
+    : new Map([...readiedSpells].filter(([id]) => id !== casterId));
 }
 
 type BreakCombatantConcentrationResult = {
@@ -366,12 +393,6 @@ function battleStateAfterCombatantConcentrationBreak(input: {
   readonly priorConcentration: BattleConcentration;
   readonly priorCombatant: BattleCreatureState;
 }): BattleState {
-  const currentActorExpiringEffects =
-    currentActorEffectsExpiringFromConcentrationBreak(
-      input.state,
-      input.combatantId,
-      input.priorConcentration,
-    );
   const broken = breakCombatantConcentration(
     input.state,
     input.state.combatants,
@@ -405,11 +426,17 @@ function battleStateAfterCombatantConcentrationBreak(input: {
     },
     [...broken.grantedFlightEndFallCleanupFrames, ...priorFrames],
   );
-  const cleanedState =
-    battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffects(
-      brokenState,
-      currentActorExpiringEffects,
-    );
+  // The drop to 0 Hit Points has taken the creature's own effects already.
+  const cleanedState = battleStateWithoutSpellGrantedActionsEndedSince(
+    {
+      ...input.state,
+      combatants: new Map(input.state.combatants).set(
+        input.combatantId,
+        input.priorCombatant,
+      ),
+    },
+    brokenState,
+  );
   return battleStateWithReconciledCurrentActorTurnConstraint(
     battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
       cleanedState,
@@ -2544,28 +2571,18 @@ function applyInstantDeath(
   );
 }
 
+/** The creature once its own Concentration is broken, not anybody else's. */
 function withoutConcentration(
   combatant: BattleCreatureState,
 ): BattleCreatureState {
-  if (combatant.concentration === null) {
-    return combatant;
-  }
-  const concentration = combatant.concentration;
+  const { combatantId, concentration } = combatant;
+  if (concentration === null) return combatant;
   return {
     ...combatant,
     concentration: null,
     activeEffects: combatant.activeEffects.filter(
       (effect) =>
-        !("expiresAt" in effect && effect.expiresAt.kind === "concentration") &&
-        !nonConcentrationEffectFromBrokenSpellConcentration(
-          effect,
-          combatant.combatantId,
-          concentration,
-        ) &&
-        (effect.kind !== "spellBaseArmorClass" ||
-          !effect.earlyEnds.some(
-            (earlyEnd) => earlyEnd.kind === "concentrationBroken",
-          )),
+        !concentrationBrokenEffectFrom(effect, combatantId, concentration),
     ),
   };
 }
@@ -2665,19 +2682,6 @@ function concentrationBrokenEffectFrom(
     effect.kind === "spellBaseArmorClass" &&
     effect.earlyEnds.some((earlyEnd) => earlyEnd.kind === "concentrationBroken")
   );
-}
-
-function currentActorEffectsExpiringFromConcentrationBreak(
-  state: BattleState,
-  combatantId: CombatantId,
-  concentration: BattleConcentration | null,
-): readonly BattleActiveEffect[] {
-  const currentActor = state.combatants.get(currentActorId(state));
-  return currentActor === undefined
-    ? []
-    : currentActor.activeEffects.filter((effect) =>
-        concentrationBrokenEffectFrom(effect, combatantId, concentration),
-      );
 }
 
 function nonConcentrationEffectFromBrokenSpellConcentration(

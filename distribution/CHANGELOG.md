@@ -52,8 +52,7 @@
   middle of its own spell or attack, such as a caster hit by its own Scorching
   Ray before somebody could answer the next ray with Shield. The spell or the
   weapon attack goes on now, and Cleave or Horde Breaker no longer follows once
-  the attacker is down. A few attacks that end with their source, such as Flame
-  Blade's, can still get stuck.
+  the attacker is down.
 - Fixed: with several creatures saving at once, a reroll decision for one that has
   none was accepted, and the battle was stuck. It is refused now, and
   `undecidedRollerIds` in the question names who still has something to decide.

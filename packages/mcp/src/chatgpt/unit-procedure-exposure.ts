@@ -89,6 +89,7 @@ const UNIT_PROCEDURE_EXPOSURE = {
   saveDamageReplacement: internal(),
   selfRestorationAtTurnEnd: boundContinuation(),
   selfBonusActionHealing: tool("heal_self"),
+  touchHealingPool: tool("heal_from_resource_pool"),
   spellConcentrationDamageProtection: internal(),
   spellSlotHealingModifier: internal(),
   spellSlotHealingCasterRecovery: internal(),
@@ -198,6 +199,7 @@ export const UNIT_FEATURE_EXPOSURE = {
   extraActionGrant: UNIT_PROCEDURE_EXPOSURE["extraActionGrant"],
   ongoingFeature: UNIT_PROCEDURE_EXPOSURE["ongoingFeature"],
   selfBonusActionHealing: UNIT_PROCEDURE_EXPOSURE["selfBonusActionHealing"],
+  touchHealingPool: UNIT_PROCEDURE_EXPOSURE["touchHealingPool"],
 } as const satisfies ChatGptExposureAccounting["unitFeatureProcedures"];
 
 export const UNIT_SUPPORT_EXPOSURE = {

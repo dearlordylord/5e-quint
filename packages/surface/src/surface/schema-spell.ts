@@ -1366,6 +1366,11 @@ type EffectAtom =
             readonly kind: "choose";
             readonly from: ReadonlyNonEmptyArray<Condition>;
           };
+      /**
+       * The points the removal spends from the feature's pool of healing, in
+       * place of restoring Hit Points (Lay On Hands).
+       */
+      readonly poolCost?: number;
     }
   | {
       readonly kind: "grant_resistance";
@@ -3969,6 +3974,7 @@ export const EffectAtomSchema: Schema.Codec<EffectAtom, unknown, never, never> =
               from: nonEmpty(ConditionSchema),
             }),
           ]),
+          poolCost: optionalExact(PositiveIntegerSchema),
         }),
         Schema.Struct({
           kind: Schema.Literal("grant_resistance"),

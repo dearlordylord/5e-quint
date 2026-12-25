@@ -310,7 +310,7 @@ import {
 import { battleStateAfterDodgeAction } from "./dodge-action.ts";
 import { failedSavingThrowTargetIds } from "./saving-throw-outcomes.ts";
 import {
-  battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffects,
+  battleStateWithoutSpellGrantedActionsEndedSince,
   spellGrantedActionResourceTurnResources,
 } from "./spell-granted-action-resource.ts";
 import {
@@ -1782,26 +1782,9 @@ function applyRoundDurationTickAfterStartTurnOccurrences(
   );
   return battleStateWithReconciledCurrentActorTurnConstraint(
     battleStateAfterSpellEndTargetStatePromotionConcentrationBreaks(
-      battleStateWithoutCurrentActorSpellGrantedActionResourcesForEffects(
-        stateAfterTick,
-        currentActorEffectsEndedSince(state, stateAfterTick),
-      ),
+      battleStateWithoutSpellGrantedActionsEndedSince(state, stateAfterTick),
       durationTick.spellEndTargetStatePromotionIds,
     ),
-  );
-}
-
-function currentActorEffectsEndedSince(
-  before: BattleState,
-  after: BattleState,
-): readonly BattleActiveEffect[] {
-  const effectsOfActor = ({ combatants }: BattleState) =>
-    combatants.get(currentActorId(after))?.activeEffects ?? [];
-  const lasting = new Set(
-    effectsOfActor(after).map(({ effectRef }) => effectRef),
-  );
-  return effectsOfActor(before).filter(
-    ({ effectRef }) => !lasting.has(effectRef),
   );
 }
 

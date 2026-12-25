@@ -41,6 +41,7 @@ import {
   druid,
   fighter,
   fighterWithBolts,
+  mergesEquipment,
   novice,
   sorcerer,
 } from "./lasting-effects-battle.test-support.ts";
@@ -262,20 +263,6 @@ const targetsAll =
           })),
         }
       : undefined;
-
-const mergesEquipment: Answer = (hole) =>
-  hole.kind === "wildShapeEquipmentDisposition" &&
-  Array.isArray(hole.candidates)
-    ? {
-        value: {
-          formLimbs: { kind: "cannotHandleObjects" },
-          choices: hole.candidates.map((item: unknown) => ({
-            item,
-            disposition: "merges",
-          })),
-        },
-      }
-    : undefined;
 
 const drinksIt: Answer = (hole) =>
   hole.kind === "consumableRecipient"

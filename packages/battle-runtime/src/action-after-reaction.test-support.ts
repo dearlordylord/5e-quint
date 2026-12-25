@@ -95,6 +95,8 @@ export type Answers = {
   readonly spellWithstood?: boolean;
   /** What the table decides on a feature, by its question; else it uses it. */
   readonly decisions?: Readonly<Record<string, string>>;
+  /** What the test answers itself, before any of the answers here. */
+  readonly own?: (question: BattleHole) => BattleFill | undefined;
 };
 
 type AttackRollHole = Extract<BattleHole, { readonly kind: "attackRoll" }>;
@@ -112,6 +114,8 @@ export type Play = {
   readonly reactions: "taken" | "declined";
   /** Who declines when the others take their Reactions. */
   readonly declines?: CombatantId | undefined;
+  /** The answers that come with the act, before anything is asked. */
+  readonly ahead?: readonly BattleFill[];
 };
 
 export type Question = {
@@ -128,18 +132,21 @@ export type Played = {
   readonly offered: readonly CombatantId[];
   /** To what each of them could react, and with what. */
   readonly choices: readonly string[];
+  /** The answers to the questions, in order. */
+  readonly given: readonly BattleFill[];
 };
 
 export function played(play: Play): Played {
   const asked: Question[] = [];
   const offered: CombatantId[] = [];
   const choices: string[] = [];
+  const given: BattleFill[] = [];
   let rollsMade = 0;
   const end = play.acts.reduce((session, act) => {
     const subject = act(session);
     const at: Asking = { play, session, subject };
     const rolls = new Map<string, AttackRollFill>();
-    const answer = (hole: BattleHole): BattleFill => {
+    const answerOf = (hole: BattleHole): BattleFill => {
       asked.push({
         question: `${hole.kind}: ${hole.label}`,
         ...(hole.kind === "attackRoll"
@@ -161,10 +168,15 @@ export function played(play: Play): Played {
       rolls.set(hole.holeId, roll);
       return roll;
     };
+    const answer = (hole: BattleHole): BattleFill => {
+      const fill = answerOf(hole);
+      given.push(fill);
+      return fill;
+    };
     const { outcome, state } = castThroughReactions({
       session,
       subject,
-      firstFills: castingFacts(at),
+      firstFills: [...castingFacts(at), ...(play.ahead ?? [])],
       answer,
       decide: (responderId, pending) => {
         const choice = reactionOf(responderId, pending);
@@ -196,7 +208,7 @@ export function played(play: Play): Played {
     if (outcome !== "settled") throw new Error(`The action is ${outcome}.`);
     return battleRuntimeSessionWithState(session, state);
   }, play.session);
-  return { end: end.state, asked, offered, choices };
+  return { end: end.state, asked, offered, choices, given };
 }
 
 /** What a question comes from. */
@@ -291,7 +303,10 @@ const answerTo = (question: BattleHole, at: Asking): BattleFill => {
     spellWithstood = false,
     dice = {},
     decisions,
+    own,
   } = at.play.answers;
+  const given = own?.(question);
+  if (given !== undefined) return given;
   const otherTarget = firstTarget === targetId ? secondTargetId : targetId;
   const decided = <Choice extends string>(hole: {
     readonly label: string;

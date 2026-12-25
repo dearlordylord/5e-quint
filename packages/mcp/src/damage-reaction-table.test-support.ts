@@ -1,5 +1,6 @@
 // A host that plays a battle in which creatures react to damage, through an MCP
 // client on either surface.
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { type BattleRuntimeSession } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { Result, Schema } from "effect";
@@ -14,7 +15,10 @@ import {
 } from "./damage-reaction-played.test-support.ts";
 import { PlaySessionIdSchema } from "./play-session.ts";
 import { declines, isPassable } from "./reaction-pass.test-support.ts";
-import { expectSavedShape } from "./saved-game-shape.test-support.ts";
+import {
+  expectSavedGameOpens,
+  expectSavedShape,
+} from "./saved-game-shape.test-support.ts";
 import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 import { connected, type Surface } from "./surface-connection.test-support.ts";
 import type { Difference } from "./table-plays.test-support.ts";
@@ -69,6 +73,7 @@ export class Table {
   readonly #databasePath: string | undefined;
   #connection: Awaited<ReturnType<typeof connected>>;
   #playSessionId = "";
+  #opensEveryGame = false;
   /** What a regular host is playing, which it names with each answer. */
   #subject: Json | undefined;
 
@@ -165,6 +170,22 @@ export class Table {
     };
   }
 
+  /** The client, and the play session its calls go to. */
+  get connection(): {
+    readonly client: Client;
+    readonly playSessionId: string;
+  } {
+    return {
+      client: this.#connection.client,
+      playSessionId: this.#playSessionId,
+    };
+  }
+
+  /** From here on, the game that each call leads to has to open again. */
+  opensEveryGame(): void {
+    this.#opensEveryGame = true;
+  }
+
   async call(name: string, args: Json) {
     const result = Schema.decodeUnknownSync(
       Schema.Struct({
@@ -183,6 +204,8 @@ export class Table {
     // A server that saves each call's game checks it itself.
     if (this.#playSessionId !== "" && this.#databasePath === undefined)
       await this.#run((root) => expectSavedShape(root, name));
+    if (this.#opensEveryGame)
+      await this.#run((root) => expectSavedGameOpens(root, name));
     const [{ text }] = result.content;
     const json: unknown = JSON.parse(text);
     const refused = result.isError === true;

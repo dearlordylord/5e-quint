@@ -1836,6 +1836,15 @@ export const OPERATION_ACCOUNTING = {
       ),
       REASONS.battleContinuation,
     ),
+    healingPoolTouch: account(
+      "continuation",
+      "healingPoolTouch",
+      at(
+        "packages/battle-runtime/src/battle-runtime-transaction.ts",
+        "settleBattleRuntimeTransaction",
+      ),
+      REASONS.battleContinuation,
+    ),
     interruptDecision: account(
       "continuation",
       "interruptDecision",
@@ -4719,6 +4728,15 @@ export const OPERATION_ACCOUNTING = {
       at(
         "packages/battle-runtime/src/battle-reducer/unit-features.ts",
         "resolveSelfBonusActionHealingUnitFeature",
+      ),
+      REASONS.unitActivation,
+    ),
+    touchHealingPool: account(
+      "operation",
+      "touchHealingPool",
+      at(
+        "packages/battle-runtime/src/battle-reducer/touch-healing-pool.ts",
+        "resolveTouchHealingPoolUnitFeature",
       ),
       REASONS.unitActivation,
     ),

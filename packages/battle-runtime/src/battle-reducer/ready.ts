@@ -6,6 +6,7 @@ import {
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
+  attackExecutionSelectionForOption,
   boundAttackExecutionSelectionMatchesOption,
   attackExecutionSelectionIdentitiesEqual,
 } from "../battle-action-options.ts";
@@ -180,9 +181,42 @@ export function readiedAttackOption(
     return undefined;
   }
   const selection = readied.response.selection;
-  return (attacks ?? attackActionOptionsForActor(state, actorId)).find(
-    (attack) =>
-      boundAttackExecutionSelectionMatchesOption(selection, attack) &&
-      attackTargetChoices(state, actorId, attack).includes(targetId),
+  const reaching = (
+    attacks ?? attackActionOptionsForActor(state, actorId)
+  ).filter((attack) =>
+    attackTargetChoices(state, actorId, attack).includes(targetId),
+  );
+  return (
+    reaching.find((attack) =>
+      boundAttackExecutionSelectionMatchesOption(selection, attack),
+    ) ??
+    reaching.find((attack) => isReadiedAttackInOtherForm(selection, attack))
   );
 }
+
+/**
+ * Whether the attack is the one readied, with the other of Strength and
+ * Dexterity. A Monk's strike or Monk weapon stays the same attack when a Wild
+ * Shape form starts or ends, though the form can change which of the two it
+ * uses (ASSUMPTIONS.md A198). A spell's natural weapons keep their own ability.
+ */
+function isReadiedAttackInOtherForm(
+  selection: Parameters<typeof boundAttackExecutionSelectionMatchesOption>[0],
+  attack: BoundSupportedAttackActionOption,
+): boolean {
+  if (attack.kind === "statBlockAttack") return false;
+  const { attackAbility } = selection;
+  const now = attackExecutionSelectionForOption(attack);
+  return (
+    isStrengthOrDexterity(attackAbility) &&
+    isStrengthOrDexterity(now.attackAbility) &&
+    attackExecutionSelectionIdentitiesEqual(selection, {
+      ...now,
+      attackAbility,
+    })
+  );
+}
+
+const isStrengthOrDexterity = (
+  ability: string | undefined,
+): ability is "str" | "dex" => ability === "str" || ability === "dex";

@@ -32,6 +32,7 @@ const QuestionsSchema = Schema.Struct({
           cardinality: Schema.optionalKey(
             Schema.Struct({
               count: Schema.optionalKey(Schema.Number),
+              min: Schema.optionalKey(Schema.Number),
               max: Schema.optionalKey(Schema.Number),
             }),
           ),
@@ -47,7 +48,7 @@ export type CharacterWishes = {
   readonly name: string;
   readonly classPath: readonly [string, ...string[]];
   readonly abilityScores: Json;
-  /** Taken where a question offers them, before its own first options. */
+  /** Taken where a question offers them; its own first options fill what's missing. */
   readonly options: readonly string[];
   readonly finalize?: Json;
 };
@@ -64,14 +65,17 @@ function answered(question: Question, wishes: CharacterWishes): Json {
     };
   }
   const offered = options.map(({ optionId }) => optionId);
-  const wished = wishes.options.filter((option) => offered.includes(option));
+  const most = cardinality?.count ?? cardinality?.max;
+  const wished = wishes.options
+    .filter((option) => offered.includes(option))
+    .slice(0, most);
   return {
     kind: "choice",
     holeId,
     optionIds: [
       ...wished,
       ...offered.filter((option) => !wished.includes(option)),
-    ].slice(0, cardinality?.count ?? cardinality?.max),
+    ].slice(0, Math.max(wished.length, cardinality?.min ?? most ?? 0)),
   };
 }
 

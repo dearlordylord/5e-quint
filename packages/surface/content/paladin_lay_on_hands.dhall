@@ -10,17 +10,13 @@
 --    number of Hit Points to that creature, up to the maximum amount
 --    remaining in the pool."
 --
--- Consolidated validation reference for the HP-pool cluster:
---   • ActivationResource.charge_pool (variable per-use cost)
---   • UseCountCap.linear_per_level (5 + 5/level above L1 = 5 × level)
---   • DiceAmount.resource_spent (heal equals the charges spent; player-
---     chosen at activation time, bounded by pool remainder)
+--   "You can also expend 5 Hit Points from the pool of healing power to
+--    remove the Poisoned condition from the creature; those points don't
+--    also restore Hit Points to the creature."
 --
--- The "spend 5 HP to cure Poisoned" alternative activation is
--- deliberately omitted: it requires a "choice between outcomes at
--- activation time" mechanism that is not yet in the surface. Adding it
--- would be speculative without a second feature of that shape. The
--- curing-conditions variant is a strict extension of this file.
+-- One use names the Hit Points it restores (up to the pool remainder) and
+-- whether it also spends 5 points to remove Poisoned. The removal's
+-- poolCost marks points that restore no Hit Points.
 
 let layOnHands =
       { kind = "class_feature"
@@ -36,6 +32,7 @@ let layOnHands =
       , mechanics =
           { family = "activation"
           , activationCost = { kind = "bonus_action" }
+          , range = { kind = "touch" }
           , resource =
               { kind = "charge_pool"
               , cap =
@@ -57,11 +54,29 @@ let layOnHands =
                         { kind = "target", selection = { mode = "one" } }
                     }
                 , effects =
-                    [ { kind = "heal_hp"
-                      , target = "target_creature"
-                      , amount = { kind = "resource_spent" }
-                      }
-                    ]
+                    let PoolEffect
+                        : Type
+                        = { kind : Text
+                          , target : Optional Text
+                          , amount : Optional { kind : Text }
+                          , condition : Optional Text
+                          , poolCost : Optional Natural
+                          }
+
+                    in    [ { kind = "heal_hp"
+                            , target = Some "target_creature"
+                            , amount = Some { kind = "resource_spent" }
+                            , condition = None Text
+                            , poolCost = None Natural
+                            }
+                          , { kind = "remove_condition"
+                            , target = None Text
+                            , amount = None { kind : Text }
+                            , condition = Some "poisoned"
+                            , poolCost = Some 5
+                            }
+                          ]
+                        : List PoolEffect
                 }
               ]
           }

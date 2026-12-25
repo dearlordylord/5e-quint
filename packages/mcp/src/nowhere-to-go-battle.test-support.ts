@@ -64,7 +64,7 @@ const CASTERS = {
   Monk: monkLevelPathScenario,
 };
 
-type Monster = "ogre" | "ghoul";
+type Monster = "ogre" | "ghoul" | "dire_wolf";
 
 const casterAmong = (
   caster: keyof typeof CASTERS,

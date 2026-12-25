@@ -133,7 +133,7 @@ function initializationRequirements(input: {
         : {
             schema: Schema.Struct({ land: Schema.Literals(land) }),
             instruction:
-              "Choose the initial Circle Spells land explicitly. It is retained Character Sheet state and can change when a Long Rest finishes; it is not a permanent build choice.",
+              "Choose the initial Circle Spells land explicitly. It is retained Character Sheet state and can change when a Long Rest finishes; it is not a permanent build choice. Its Circle Spells aren't in this review's classSpellBattleSupport yet. After finalization, inspect_character_session names the land and its Circle Spells in druidCircleLand and lists them in classSpellBattleSupport.",
           },
     [KNOWN_FORMS_ARGUMENT]:
       knownForms === undefined

@@ -4027,6 +4027,27 @@ const BattleHolePayloadMembers = [
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
+    kind: Schema.Literal("healingPoolTouch"),
+    requiresTableSpatialFact: Schema.Literal(true),
+    targetSpatialFactRequest: Schema.Struct(
+      UnitFeatureTargetWithinRangeFactRequestFields,
+    ),
+    healingPool: Schema.Struct({
+      sourceCombatantId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      rangeFeet: MovementFeet,
+      pointsRemaining: ResourceCount,
+      conditionRemovals: Schema.Array(
+        Schema.Struct({
+          condition: Schema.Literals(ALL_CONDITIONS),
+          points: ResourceCount,
+        }),
+      ),
+    }),
+    choices: Schema.Array(CombatantId),
+  }),
+  pairedBattleHoleMember({
+    ...BattleHoleBaseFieldsSchema,
     kind: Schema.Literal("ongoingSpellTargetChoice"),
     requiresTableSpatialFact: Schema.Literal(true),
     casterId: CombatantId,
@@ -6408,6 +6429,16 @@ const battleFillUnionSchema = () =>
             hitPoints: HpSchema,
           }),
         ),
+      }),
+      spatialFacts: BattleTargetSpatialFactsSchema,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("healingPoolTouch"),
+      holeId: BattleHoleIdSchema,
+      value: Schema.Struct({
+        targetId: CombatantId,
+        hitPoints: HpSchema,
+        removeConditions: Schema.Array(Schema.Literals(ALL_CONDITIONS)),
       }),
       spatialFacts: BattleTargetSpatialFactsSchema,
     }),
@@ -10327,6 +10358,16 @@ function serializedBattleHoleExecutionReferences(
         owned(value.formExecutionRef, value.actorId),
       ],
       hitPointHealingDistribution: (value) => [
+        source(
+          value.healingPool.sourceProcedureRef,
+          value.healingPool.sourceCombatantId,
+        ),
+        source(
+          value.targetSpatialFactRequest.sourceProcedureRef,
+          value.targetSpatialFactRequest.actorId,
+        ),
+      ],
+      healingPoolTouch: (value) => [
         source(
           value.healingPool.sourceProcedureRef,
           value.healingPool.sourceCombatantId,

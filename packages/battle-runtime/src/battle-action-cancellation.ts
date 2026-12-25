@@ -29,6 +29,7 @@ const ANSWER_KINDS = {
   helpAttackEnemyDecision: "choice",
   heroicInspirationDamageDieDecision: "choice",
   hitPointHealingDistribution: "choice",
+  healingPoolTouch: "choice",
   movableLightPlacement: "choice",
   movableZoneRamMovement: "choice",
   movableZoneRepositionMovement: "choice",
@@ -123,13 +124,14 @@ const tellsOfDefense = (hole: BattleHole): boolean =>
   );
 
 /**
- * The runtime commands a creature's player chooses. The others are what the
- * table reports, a turn's start and end, what a creature has to do or roll,
- * and Reactions, which are declined and not cancelled. The end of a Warding Bond
- * is on offer all the time, and its question has no true answer while the two
- * are within 60 feet, so it can be cancelled like a choice.
+ * The runtime commands that can be cancelled: what a creature's player chooses,
+ * the report of a creature in a standing area, which the table can open for the
+ * wrong creature, and the end of a Warding Bond, whose question has no true
+ * answer while the two are within 60 feet. The others are what else the table
+ * reports, a turn's start and end, what a creature has to do or roll, and
+ * Reactions, which are declined and not cancelled.
  */
-const CHOSEN_COMMANDS = {
+const CANCELLABLE_COMMANDS = {
   activateHeldItemCharge: true,
   changeWeaponAfterAttack: true,
   changeWeaponGrip: true,
@@ -173,12 +175,12 @@ const CHOSEN_COMMANDS = {
   endPersistentAreaSaveDamageForEnvironment: false,
   endPersistentAreaTraitForEnvironment: false,
   persistentAreaSaveDamageExit: false,
-  directionalPersistentAreaSave: false,
-  movableZoneSave: false,
-  persistentAreaSaveCompositeSave: false,
-  persistentAreaSaveConditionEscapeSave: false,
-  persistentAreaSaveConditionSave: false,
-  persistentAreaSaveDamageSave: false,
+  directionalPersistentAreaSave: true,
+  movableZoneSave: true,
+  persistentAreaSaveCompositeSave: true,
+  persistentAreaSaveConditionEscapeSave: true,
+  persistentAreaSaveConditionSave: true,
+  persistentAreaSaveDamageSave: true,
   protectionRelevantEffectSave: false,
   resolveFallDamageLanding: false,
   resolveGrantedFlightEnd: false,
@@ -198,17 +200,19 @@ const CHOSEN_COMMANDS = {
   retaliationAttack: false,
 } as const satisfies Record<BattleRuntimeCommand, boolean>;
 
-type ChosenCommand = {
-  [Command in BattleRuntimeCommand]: (typeof CHOSEN_COMMANDS)[Command] extends true
+type CancellableCommand = {
+  [Command in BattleRuntimeCommand]: (typeof CANCELLABLE_COMMANDS)[Command] extends true
     ? Command
     : never;
 }[BattleRuntimeCommand];
-type ChosenAct =
+type CancellableAct =
   | Exclude<BattleSubject, { readonly tag: "runtimeCommand" }>
-  | Extract<BattleSubject, { readonly command: ChosenCommand }>;
+  | Extract<BattleSubject, { readonly command: CancellableCommand }>;
 
-export const isChosenAct = (subject: BattleSubject): subject is ChosenAct =>
-  subject.tag !== "runtimeCommand" || CHOSEN_COMMANDS[subject.command];
+export const isCancellableAct = (
+  subject: BattleSubject,
+): subject is CancellableAct =>
+  subject.tag !== "runtimeCommand" || CANCELLABLE_COMMANDS[subject.command];
 
 type CreatureFieldOf<Act> = Act extends unknown
   ? {
@@ -221,7 +225,7 @@ type CreatureFieldOf<Act> = Act extends unknown
   : never;
 
 /**
- * The fields in which a chosen act names a creature, and whether that creature
+ * The fields in which such an act names a creature, and whether that creature
  * is the one the act is aimed at.
  */
 const CREATURE_FIELDS = {
@@ -229,10 +233,10 @@ const CREATURE_FIELDS = {
   companionId: "own",
   familiarId: "own",
   targetId: "target",
-} as const satisfies Record<CreatureFieldOf<ChosenAct>, "own" | "target">;
+} as const satisfies Record<CreatureFieldOf<CancellableAct>, "own" | "target">;
 
 /** A ram, for one, names its target itself, and no answer does. */
-const namesItsTarget = (act: ChosenAct): boolean =>
+const namesItsTarget = (act: CancellableAct): boolean =>
   Object.entries(CREATURE_FIELDS).some(
     ([field, creature]) => creature === "target" && field in act,
   );
@@ -245,7 +249,7 @@ const namesItsTarget = (act: ChosenAct): boolean =>
  * answer, so nobody gets stuck on them.
  */
 export const tellsOfNamedTarget = (
-  act: ChosenAct,
+  act: CancellableAct,
   fills: readonly BattleFill[],
   holes: readonly BattleHole[],
 ): boolean =>

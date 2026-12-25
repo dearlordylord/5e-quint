@@ -15,23 +15,23 @@
     {
       "metrics": {
         "evidenceRows": {
-          "denominator": 8,
-          "numerator": 6,
-          "percent": "75%"
+          "denominator": 9,
+          "numerator": 7,
+          "percent": "77.8%"
         },
         "featureProcedureProfiles": {
-          "denominator": 7,
-          "numerator": 7,
+          "denominator": 8,
+          "numerator": 8,
           "percent": "100%"
         },
         "openGapRows": {
-          "denominator": 8,
+          "denominator": 9,
           "numerator": 2,
-          "percent": "25%"
+          "percent": "22.2%"
         },
         "supportedFeatureUnits": {
-          "denominator": 6,
-          "numerator": 6,
+          "denominator": 7,
+          "numerator": 7,
           "percent": "100%"
         }
       },
@@ -1383,6 +1383,181 @@
               "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
             }
           ],
+          "profileId": "unit-feature.touch-healing-pool",
+          "profileKind": "bonus-action",
+          "qntOwners": [
+            {
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "paladin_lay_on_hands"
+        },
+        {
+          "evidenceStatus": "evidence-present",
+          "gaps": [],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+          "obligationQntMbtWitnesses": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
+              "stepAction": "stepSpendAllSlots"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
+              "stepAction": "step"
+            }
+          ],
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
+          "parityWitnesses": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
+              "stepAction": "stepSpendAllSlots"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            }
+          ],
           "profileId": "unit-feature.attack-damage-rider",
           "profileKind": "persistent-effect",
           "qntOwners": [
@@ -1582,23 +1757,23 @@
     {
       "metrics": {
         "evidenceRows": {
-          "denominator": 15,
-          "numerator": 12,
-          "percent": "80%"
+          "denominator": 16,
+          "numerator": 13,
+          "percent": "81.3%"
         },
         "featureProcedureProfiles": {
-          "denominator": 13,
-          "numerator": 13,
+          "denominator": 14,
+          "numerator": 14,
           "percent": "100%"
         },
         "openGapRows": {
-          "denominator": 15,
+          "denominator": 16,
           "numerator": 3,
-          "percent": "20%"
+          "percent": "18.8%"
         },
         "supportedFeatureUnits": {
-          "denominator": 12,
-          "numerator": 12,
+          "denominator": 13,
+          "numerator": 13,
           "percent": "100%"
         }
       },
@@ -3771,6 +3946,181 @@
           "runtime": "battle",
           "tag": "obligation-evidence",
           "unitId": "monk_unarmored_movement"
+        },
+        {
+          "evidenceStatus": "evidence-present",
+          "gaps": [],
+          "joinStatus": "covered",
+          "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+          "obligationQntMbtWitnesses": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
+              "stepAction": "stepSpendAllSlots"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
+              "stepAction": "step"
+            }
+          ],
+          "obligationStatus": "covered",
+          "obligationTitle": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes",
+          "parityWitnesses": [
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-action-economy.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-attack-riders.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-save-reactions.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rule-core-features.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/rule-core-feature-passive-zero-hp.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/extra-attack-count.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-extra-attack.mbt.qnt",
+              "stepAction": "stepSpendAllSlots"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/rogue-steady-aim.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-rogue-steady-aim.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "focused-mbt",
+              "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
+              "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
+              "stepAction": "step"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/character-battle-runtime/src/barbarian-level7-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "contract-test",
+              "ownerPath": "packages/battle-runtime/src/unit-profile-admission-gnomish-cunning.test.ts"
+            }
+          ],
+          "profileId": "unit-feature.touch-healing-pool",
+          "profileKind": "bonus-action",
+          "qntOwners": [
+            {
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt",
+              "role": "semantic-core"
+            }
+          ],
+          "runtime": "battle",
+          "tag": "obligation-evidence",
+          "unitId": "paladin_lay_on_hands"
         },
         {
           "evidenceStatus": "evidence-present",
