@@ -48,7 +48,7 @@ let skillful =
       , name = "Skillful"
       , provenance =
         { kind = "srd-5.2.1"
-        , section = "character-origins.md#Human"
+        , section = "character-origins.md:305"
         }
       , species = "human"
       }

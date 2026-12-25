@@ -8,7 +8,7 @@ let versatile =
       , name = "Versatile"
       , provenance =
         { kind = "srd-5.2.1"
-        , section = "character-origins.md#Human"
+        , section = "character-origins.md:307"
         }
       , species = "human"
       }
