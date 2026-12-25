@@ -764,26 +764,77 @@ function isFirstTargetHitAttackDamageRider(
   AttackDamageRiderProfile,
   { readonly hitLimit: "firstTargetHitThisTurn" }
 > {
-  return Match.value(profile).pipe(
-    Match.when({ optional: false }, () => true),
-    Match.when({ optional: true }, () => false),
-    Match.exhaustive,
-  );
+  return !profile.optional && profile.hitLimit === "firstTargetHitThisTurn";
+}
+
+/** Whether the rider deals its damage with every matching hit (Radiant Strikes). */
+function isEveryHitAttackDamageRider(
+  profile: AttackDamageRiderProfile,
+): profile is Extract<
+  AttackDamageRiderProfile,
+  { readonly hitLimit: "everyHit" }
+> {
+  return !profile.optional && profile.hitLimit === "everyHit";
 }
 
 /**
  * Whether no attack damage rider the character has asks more than the
- * ordinary object attack route resolves: only first-target riders (Frenzy)
- * apply to an object, since the others name a creature.
+ * ordinary object attack route resolves: Frenzy and Radiant Strikes say
+ * "target", so they apply to an object; the others name a creature.
  */
-export function attackDamageRidersApplyOnlyToFirstTarget(
+export function attackDamageRidersAllApplyToObjects(
   origin: Pick<CharacterBattleCreatureState["origin"], "execution">,
 ): boolean {
   return origin.execution.procedureBindings.every(
     (binding) =>
       binding.procedure.kind !== "unitFeature" ||
       binding.procedure.execution.kind !== "attackDamageRider" ||
-      isFirstTargetHitAttackDamageRider(binding.procedure.execution),
+      !binding.procedure.execution.optional,
+  );
+}
+
+/**
+ * The extra damage each rider that deals it with every matching hit adds to
+ * this hit (Radiant Strikes' 1d8 Radiant).
+ */
+export function everyHitAttackDamageRiders(input: {
+  readonly state: BattleState;
+  readonly attackerId: CombatantId;
+  readonly attack: SupportedAttackActionOption;
+  readonly target: AttackTargetKind;
+  readonly grantedBy: AttackGrant;
+}): readonly AttackDamageRider[] {
+  const attacker = input.state.combatants.get(input.attackerId);
+  if (!isCharacterBattleCreatureState(attacker)) return [];
+  const facts = attackOutcomeFactsForAttack(
+    input.state,
+    input.attackerId,
+    input.attack,
+    input.target,
+    input.grantedBy,
+  );
+  return attacker.origin.execution.procedureBindings.flatMap(
+    ({ procedure, procedureRef }) => {
+      if (
+        procedure.kind !== "unitFeature" ||
+        procedure.execution.kind !== "attackDamageRider" ||
+        !isEveryHitAttackDamageRider(procedure.execution) ||
+        !attackOutcomeTriggerFires(
+          procedure.execution.trigger,
+          "attackHit",
+          facts,
+        )
+      )
+        return [];
+      const rider = attackDamageRiderForProfile(
+        procedure.execution,
+        procedureRef,
+        input.attackerId,
+        procedure.execution.damageType.damageType,
+        0,
+      );
+      return rider === null ? [] : [rider];
+    },
   );
 }
 
@@ -1024,7 +1075,7 @@ export function attackTurnsOnAllyBesideTarget(
     ({ procedure, procedureRef }) =>
       procedure.kind === "unitFeature" &&
       procedure.execution.kind === "attackDamageRider" &&
-      !isFirstTargetHitAttackDamageRider(procedure.execution) &&
+      procedure.execution.optional &&
       procedure.execution.eligibility ===
         "advantageOrNonIncapacitatedAllyWithin5ftOfTargetWithoutDisadvantage" &&
       attackOutcomeTriggerFires(
@@ -1067,6 +1118,7 @@ export function eligibleAttackDamageRiders(
       }
       const profile = binding.procedure.execution;
       if (
+        isEveryHitAttackDamageRider(profile) ||
         state.currentTurnResources.attackDamageRidersUsedThisTurn.some(
           (usage) =>
             usage.attackerId === attackerId &&
@@ -1110,6 +1162,13 @@ export function eligibleAttackDamageRiders(
   );
   return [
     ...profileRiders,
+    ...everyHitAttackDamageRiders({
+      state,
+      attackerId,
+      attack,
+      target: CREATURE_ATTACK_TARGET,
+      grantedBy,
+    }),
     ...huntersPreyColossusSlayerRiders({
       state,
       attacker,
@@ -1245,9 +1304,9 @@ function frenzyAttackDamageRidersForBinding(input: {
   return rider === null ? [] : [rider];
 }
 
-type OptionalAttackDamageRiderProfile = Exclude<
+type OptionalAttackDamageRiderProfile = Extract<
   AttackDamageRiderProfile,
-  { readonly hitLimit: "firstTargetHitThisTurn" }
+  { readonly optional: true }
 >;
 
 /**

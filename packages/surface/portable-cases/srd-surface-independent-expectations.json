@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "schemaSha256": "b07bbf8e33c2ebb3b3ca8e22c8a56e180f04981f2bd76d587cc7481559816bf6",
+  "schemaSha256": "11bee0c7235dca288c161a6a77fb33a312a76234889cf69e0a27cd71a6740ff8",
   "dependencyContractSha256": "1f148c36f7a768b2cf60ad208a93189cad7f3a668ca5ab5945c86a144541bf2c",
   "cases": [
     {
       "name": "valid published aggregate",
-      "inputSha256": "cc110a5e624c712e85cac4e5c90f8e0f28b15a6865e7676a8e8ae7119145e1df",
+      "inputSha256": "8a60094104fd7f92111299539176430a34e5ae9d3d99fabf2d36a06226da42fc",
       "expected": {
         "tag": "accepted"
       }
@@ -409,7 +409,7 @@
     },
     {
       "name": "all canonical dependency fields are checked",
-      "inputSha256": "ff95363df225af27871605310237b44a0c3e5f8897a7acac5a3d129b71cfaf05",
+      "inputSha256": "3681686aef8d5abc75cc50565854ee4eb66be2f72d42a636184d14b04bba2142",
       "expected": {
         "tag": "rejected",
         "issues": [
@@ -859,6 +859,13 @@
             "path": "$.units[6].featureGrants[10].unitId",
             "targetKind": "unit",
             "targetId": "paladin_ability_score_improvement_l4",
+            "relation": "unit-reference"
+          },
+          {
+            "code": "dangling-authored-dependency",
+            "path": "$.units[6].featureGrants[13].unitId",
+            "targetKind": "unit",
+            "targetId": "paladin_radiant_strikes",
             "relation": "unit-reference"
           },
           {

@@ -321,6 +321,7 @@ import {
   eligibleAttackDamageRiders,
   frenzyDamageTypeDecision,
   frenzyAttackDamageRiders,
+  everyHitAttackDamageRiders,
   eligibleAttackDamageDieFloorProcedureRefs,
   eligibleWeaponDamageDiceRollChoiceProcedureRefs,
   recordAttackRollMissToHitReplacementUsed,
@@ -1009,12 +1010,21 @@ function resolveOrdinaryObjectAttackHit<
       frenzyDamageType.message,
     );
   }
-  const attackDamageRiders = frenzyAttackDamageRiders({
-    state: input.attackRolledState,
-    attackerId: input.attackerId,
-    attack: input.attack,
-    frenzyDamageType,
-  });
+  const attackDamageRiders = [
+    ...frenzyAttackDamageRiders({
+      state: input.attackRolledState,
+      attackerId: input.attackerId,
+      attack: input.attack,
+      frenzyDamageType,
+    }),
+    ...everyHitAttackDamageRiders({
+      state: input.attackRolledState,
+      attackerId: input.attackerId,
+      attack: input.attack,
+      target: "object",
+      grantedBy: attackGrantForHostSubject(input.input.subject),
+    }),
+  ];
   const spellWeaponDamageRiders = activeSpellWeaponDamageRiders(
     input.attackRolledState,
     input.attackerId,

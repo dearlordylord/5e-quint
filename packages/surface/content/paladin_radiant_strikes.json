@@ -1,0 +1,48 @@
+{
+  "acquiredAtLevel": 11,
+  "className": "paladin",
+  "id": "paladin_radiant_strikes",
+  "kind": "class_feature",
+  "mechanics": {
+    "effect": {
+      "damageType": {
+        "damageType": "radiant",
+        "kind": "fixed"
+      },
+      "dice": {
+        "dice": [
+          {
+            "atLevel": 11,
+            "count": 1
+          }
+        ],
+        "dieSize": 8,
+        "kind": "class_level_table"
+      },
+      "kind": "add_attack_damage_dice"
+    },
+    "family": "on_hit_trigger",
+    "hitLimit": "every_hit",
+    "optional": false,
+    "trigger": {
+      "filter": {
+        "anyOf": [
+          {
+            "attackSource": "weapon",
+            "weaponUsage": "melee"
+          },
+          {
+            "attackSource": "unarmed_strike"
+          }
+        ]
+      },
+      "kind": "attack_outcome",
+      "on": "attack_hit"
+    }
+  },
+  "name": "Radiant Strikes",
+  "provenance": {
+    "kind": "srd-5.2.1",
+    "section": "classes.md:5712-5714"
+  }
+}

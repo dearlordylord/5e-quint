@@ -3354,10 +3354,19 @@ export const AttackDamageRiderDamageTypeSchema = Schema.Union([
   ChooseOneAttackDamageTypeSchema,
 ]);
 
+/** Extra attack damage of the one type the rule names (Radiant Strikes). */
+export const FixedAttackDamageTypeSchema = Schema.Struct({
+  kind: Schema.Literal("fixed"),
+  damageType: DamageTypeSchema,
+});
+
 export const AddAttackDamageDiceRiderSchema = Schema.Struct({
   kind: Schema.Literal("add_attack_damage_dice"),
   dice: Schema.Union([ClassLevelDamageDiceSchema, RageDamageBonusDiceSchema]),
-  damageType: AttackDamageRiderDamageTypeSchema,
+  damageType: Schema.Union([
+    AttackDamageRiderDamageTypeSchema,
+    FixedAttackDamageTypeSchema,
+  ]),
 });
 
 const ClassLevelAttackDamageDiceRiderSchema = Schema.Struct({
@@ -3370,6 +3379,12 @@ const RageAttackDamageDiceRiderSchema = Schema.Struct({
   kind: Schema.Literal("add_attack_damage_dice"),
   dice: RageDamageBonusDiceSchema,
   damageType: Schema.Literal("same_as_attack"),
+});
+
+const FixedTypeAttackDamageDiceRiderSchema = Schema.Struct({
+  kind: Schema.Literal("add_attack_damage_dice"),
+  dice: ClassLevelDamageDiceSchema,
+  damageType: FixedAttackDamageTypeSchema,
 });
 /* v8 ignore stop -- @preserve */
 
@@ -3785,10 +3800,23 @@ export const RageAttackDamageRiderMechanicsSchema = Schema.Struct({
   usageLimit: OncePerTurnUsageLimitSchema,
 });
 
+/**
+ * Extra attack damage dice of one fixed type whose count comes from a class
+ * level table, dealt with every matching hit (Radiant Strikes).
+ */
+export const EveryHitAttackDamageRiderMechanicsSchema = Schema.Struct({
+  ...OnHitTriggerMechanicsBaseFields,
+  optional: Schema.Literal(false),
+  trigger: AttackHitTriggerSchema,
+  hitLimit: Schema.Literal("every_hit"),
+  effect: FixedTypeAttackDamageDiceRiderSchema,
+});
+
 /** An attack damage rider: extra damage dice on a matching hit. */
 export const AttackDamageRiderMechanicsSchema = Schema.Union([
   ClassLevelAttackDamageRiderMechanicsSchema,
   RageAttackDamageRiderMechanicsSchema,
+  EveryHitAttackDamageRiderMechanicsSchema,
 ]);
 
 export const WeaponDamageDiceRerollMechanicsSchema = Schema.Struct({

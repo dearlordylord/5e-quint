@@ -146,8 +146,8 @@ export type ClassTableRow = {
 };
 
 /**
- * `levels[8]` holds every decision through level 8; `levels[9]` and
- * `levels[10]` hold only what that level adds. Creating at N submits each
+ * `levels[8]` holds every decision through level 8; `levels[9]`,
+ * `levels[10]` and `levels[11]` hold only what that level adds. Creating at N submits each
  * choice source's options concatenated through N; advancing to N submits
  * level N's decisions as the level gain.
  */
