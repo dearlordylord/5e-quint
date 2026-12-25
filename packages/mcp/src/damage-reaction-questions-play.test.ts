@@ -155,7 +155,7 @@ const twoWarlocks = (): Battle =>
     monsters: [],
   });
 const ogreAndWarlockAgainst = (
-  attacker: ReturnType<typeof casterSheet>,
+  attacker: Parameters<typeof battleOf>[0]["characters"][number],
 ): Battle =>
   battleOf({
     battleIdText,
