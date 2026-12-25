@@ -442,11 +442,15 @@ function spellDamageReductionStep(
 ): LaterSpellDamageReductionStep {
   const hole = spellDamageReductionHoleFor(input);
   if (hole === null) return { tag: "none", holes: [] };
-  const { roll, result } = appliedSpellDamageReduction(
-    input,
-    spellDamageReductionRolls(fills),
-  );
+  const reductionRolls = spellDamageReductionRolls(fills);
+  const { roll, result } = appliedSpellDamageReduction(input, reductionRolls);
   if (roll === undefined) return { tag: "needsHole", hole };
+  if (reductionRolls.filter((die) => die.holeId === hole.holeId).length > 1)
+    return {
+      tag: "invalid",
+      hole,
+      issue: "Spell damage reduction roll was filled twice.",
+    };
   return result.tag === "ok"
     ? { tag: "answered", holes: [hole] }
     : { tag: "invalid", hole, issue: LOWERING_DIE_MISMATCH };

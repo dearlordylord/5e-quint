@@ -2434,8 +2434,9 @@ function ramMovablePersistentAreaReduction(
     fills: damage.fills,
   });
   if (step.tag === "invalid") return { tag: "invalid", message: step.issue };
-  return step.tag === "none" &&
-    spellDamageReductionRolls(damage.fills).length > 0
+  const asked = step.tag === "answered" ? step.holes[0].holeId : undefined;
+  return step.tag !== "needsHole" &&
+    spellDamageReductionRolls(damage.fills).some((die) => die.holeId !== asked)
     ? {
         tag: "invalid",
         message: "Movable zone ram received a fill for an unrelated hole.",
