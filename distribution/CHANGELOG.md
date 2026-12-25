@@ -2,6 +2,11 @@
 
 ## 0.2.0 — unreleased
 
+- Changed: a `triggeredUseDecision` that joins a hit's damage names its spell or
+  feature in `label`, such as "Use Sneak Attack with this hit's damage roll" or
+  "Use Divine Smite with this hit's damage roll", instead of "Use with this hit's
+  damage roll" for all of them. A use whose spell or feature has no name keeps
+  the old text. A smite at two slot levels still reads the same (#1167).
 - Breaking: a table fact that the open question doesn't ask for is refused by its
   name, and the question stays open. A field that is asked for on its own counts
   too, such as `cover`, `distanceFeet` or `targetSightFacts`. In an answer about
