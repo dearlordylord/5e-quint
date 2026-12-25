@@ -20,6 +20,7 @@ import {
   says,
   SECOND_CASTER,
   seesTheCasting,
+  twoSorcerers,
 } from "./cancelled-battle-action.test-support.ts";
 import {
   attacksFrom,
@@ -46,6 +47,7 @@ import {
   Table,
   casts,
   hitPointsOf,
+  offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
 
 /** A Wizard 5 with this spell on its turn, a Fighter 5 and an Ogre. */
@@ -313,6 +315,24 @@ describe.each(SURFACES)(
             Number(hitPointsOf(hit, SECOND_CASTER)) -
               Number(hitPointsOf(over, SECOND_CASTER)),
           ).toBe(loses);
+          await table.goesOn();
+        });
+      },
+    );
+
+    // .references/srd-5.2.1/spells.md:1492 (Counterspell). The answer about the
+    // object finishes the cast of Light, so nobody could react after it. ChatGPT
+    // doesn't ask who could react to an ordinary cast (#1277).
+    it.skipIf(surface === "chatgpt")(
+      "asks who could react to a cast before it asks for the target",
+      async () => {
+        await Table.play(surface, twoSorcerers(), async (table) => {
+          const cast = await table.act(casts("Light"), [
+            lightsUp("stone"),
+            seesTheCasting,
+          ]);
+          expect(offeredCommands(cast)).toContain("castTriggeredReactionSpell");
+          await table.passes(cast, []);
           await table.goesOn();
         });
       },

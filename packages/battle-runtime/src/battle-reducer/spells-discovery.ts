@@ -725,10 +725,11 @@ function spellCastInitialHoles(
     metamagicApplications,
     reactors: interruptionReactors,
   });
+  // First, because the answer to another question can already finish the cast.
   return [
+    ...(interruptionHole === null ? [] : [interruptionHole]),
     ...holes,
     ...(turnConstraintHole === null ? [] : [turnConstraintHole]),
-    ...(interruptionHole === null ? [] : [interruptionHole]),
   ];
 }
 
