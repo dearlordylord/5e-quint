@@ -27,6 +27,7 @@ import {
 import { createMcpApplicationServices } from "./composition-root.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
 import { characterIdFromDraftId } from "./session-store.ts";
+import { PlayObserver, playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const MONK_DRAFT = "draft:unarmored-movement-monk";
 const WIZARD_DRAFT = "draft:unarmored-movement-wizard";
@@ -48,6 +49,7 @@ async function tableOn(surface: Surface) {
   await host.server.connect(serverTransport);
   await client.connect(clientTransport);
   const playSessionId = await acceptancePlaySessionId(client);
+  const plays = new PlayObserver(surface);
 
   const send = async (name: string, args: JsonObject): Promise<Reply> => {
     const response = await client.callTool({
@@ -60,7 +62,9 @@ async function tableOn(surface: Surface) {
         ? JSON.parse(content.text)
         : undefined;
     if (!isJsonObject(payload)) throw new Error(`${name}: no payload.`);
-    return { isError: response.isError === true, payload };
+    const isError = response.isError === true;
+    if (!isError) plays.answered(name, args, payload);
+    return { isError, payload };
   };
   const accepted = async (name: string, args: JsonObject) => {
     const reply = await send(name, args);
@@ -429,3 +433,5 @@ describe.each(SURFACES)("a Monk 6 on the %s surface", (surface) => {
     }
   }, 180_000);
 });
+
+playsGoOnRecord(import.meta.filename);

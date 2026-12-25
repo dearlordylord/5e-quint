@@ -51,3 +51,5 @@ packages/mcp/src/play-session-continuation-descriptor.gen.ts
 
 # Imported oracle inputs retain the independently reviewed source bytes.
 packages/battle-runtime/src/fixtures/death-ward-donor-cases.json
+plans/unit-profile-coverage/plays/
+plans/unit-profile-coverage/plays-owed.json

@@ -1,0 +1,53 @@
+{
+  "testPath": "packages/mcp/src/created-dwarf-and-goliath-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "species_dwarf_stonecunning",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "species_dwarf_stonecunning",
+      "place": "sheet",
+      "withRecord": {
+        "tag": "useCountResource",
+        "unitId": "species_dwarf_stonecunning",
+        "count": 2,
+        "expended": 1
+      },
+      "withoutRecord": {
+        "tag": "useCountResource",
+        "unitId": "species_dwarf_stonecunning",
+        "count": 2,
+        "expended": 0
+      },
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "difference",
+      "unitId": "species_goliath_giant_ancestry",
+      "place": "sheet",
+      "withRecord": [
+        {
+          "unitId": "species_goliath_giant_ancestry",
+          "name": "Giant Ancestry",
+          "benefit": "Fire's Burn",
+          "instruction": "No Battle runs this benefit yet. The table applies it and counts its uses: as many as the character's Proficiency Bonus, all of them back after a Long Rest."
+        }
+      ],
+      "withoutRecord": [],
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

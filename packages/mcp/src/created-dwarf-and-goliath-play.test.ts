@@ -15,6 +15,7 @@ import {
   characterIdOf,
   tableOn,
 } from "./created-character-table.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 const DWARF_DRAFT = "draft:played-dwarf";
 const GOLIATH_DRAFT = "draft:played-goliath";
@@ -81,6 +82,11 @@ const sheetOf = async (
   ) as JsonObject;
 };
 
+const stonecunningUses = async (table: PlayedTable) =>
+  jsonObjectArrayAt(await sheetOf(table, DWARF_DRAFT), "resources").find(
+    ({ unitId }) => unitId === "species_dwarf_stonecunning",
+  );
+
 describe.each(SURFACES)("on the %s surface", (surface) => {
   // character-origins.md (Goliath): "Giant Ancestry. [...] Choose one of the
   // following benefits".
@@ -125,6 +131,18 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
             "No Battle runs this benefit yet. The table applies it and counts its uses: as many as the character's Proficiency Bonus, all of them back after a Long Rest.",
         },
       ]);
+      await createAndFinalizeBarbarianOne(
+        table.client,
+        DWARF_DRAFT,
+        "species_dwarf",
+      );
+      const { benefitsLeftToTable = [] } = await sheetOf(table, DWARF_DRAFT);
+      table.plays.shows({
+        unitId: "species_goliath_giant_ancestry",
+        place: "sheet",
+        withRecord: sheet.benefitsLeftToTable,
+        withoutRecord: benefitsLeftToTable,
+      });
       // Nothing can spend a use, so the sheet doesn't count any.
       expect(
         jsonObjectArrayAt(sheet, "resources").map(({ unitId }) => unitId),
@@ -161,11 +179,18 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
       expect(await sheetOf(table, DWARF_DRAFT)).not.toHaveProperty(
         "benefitsLeftToTable",
       );
+      const unspent = await stonecunningUses(table);
       const scouted = await table.spendLimitedUse(
         DWARF_DRAFT,
         "species_dwarf_stonecunning",
       );
       expect(scouted.isError).toBe(false);
+      table.plays.shows({
+        unitId: "species_dwarf_stonecunning",
+        place: "sheet",
+        withRecord: await stonecunningUses(table),
+        withoutRecord: unspent,
+      });
 
       await startBattle(table, DWARF_DRAFT);
       expect(await summaries(table)).toContain(STONECUNNING);
@@ -201,3 +226,5 @@ describe.each(SURFACES)("on the %s surface", (surface) => {
     }
   });
 });
+
+playsGoOnRecord(import.meta.filename);

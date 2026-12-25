@@ -1,0 +1,27 @@
+{
+  "testPath": "packages/mcp/src/cleric-divine-spark-play.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "cleric_divine_spark",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    },
+    {
+      "by": "act",
+      "unitId": "hellish_rebuke",
+      "place": "battle",
+      "profileIds": [
+        "spell.reaction-hellish-rebuke",
+        "spell.invocation-damage-save-or-attack"
+      ],
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

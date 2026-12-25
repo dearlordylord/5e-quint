@@ -6,6 +6,7 @@ import { createMcpApplicationServices } from "./composition-root.ts";
 import { decodePrincipalId } from "./play-session-access.ts";
 import { createDndMcpProtocolServer } from "./protocol-server.ts";
 import { openSqlitePlaySessionRepository } from "./recoverable-play-session.ts";
+import { PlayObserver } from "./table-plays.test-support.ts";
 
 export const SURFACES = ["regular", "chatgpt"] as const;
 export type Surface = (typeof SURFACES)[number];
@@ -45,6 +46,7 @@ export async function connected(surface: Surface, databasePath?: string) {
   return {
     host,
     client,
+    plays: new PlayObserver(surface),
     requestIdentity: repository === undefined ? LOCAL_HOST : SAVED_HOST,
     close: async () => {
       if (!isOpen) return;

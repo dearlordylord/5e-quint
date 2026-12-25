@@ -1,0 +1,14 @@
+{
+  "testPath": "packages/mcp/src/monk-unarmored-movement-speed.test.ts",
+  "plays": [
+    {
+      "by": "act",
+      "unitId": "shield",
+      "place": "battle",
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}
