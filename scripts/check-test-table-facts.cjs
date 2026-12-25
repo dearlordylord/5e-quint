@@ -53,7 +53,7 @@ const REQUEST_PARAMETER = /^(?:request|[a-z]\w*Request)$/;
 // Helpers that hand back what they are given, and helpers that only throw.
 const PASSING_HELPER =
   /^(?:required?|requireDefined|assertDefined|defined|present)$/;
-const THROWING_HELPER = /^(?:fail|raise|throw|missing|unreachable)/;
+const THROWING_HELPER = /^(?:fail|raise|throw|missing|unreachable)(?![a-z])/;
 const USAGE = [
   "Usage: node scripts/check-test-table-facts.cjs [--shrink | --refresh]",
   "  --shrink   lower the listed counts to the real ones; never adds or raises one.",
@@ -95,7 +95,8 @@ const ADVICE = [
     "name the open issue about that question in the pull request (open one if there is none), and leave this check red. " +
     "The integrator adds the count; don't edit the list yourself.",
   "An MBT driver plays through settleBattleRuntimeTransaction, which refuses a fact that nobody asked for; the resolver doesn't. " +
-    "See packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts, or play with battleTable from packages/battle-runtime/src/battle-table.test-support.ts.",
+    "See packages/battle-runtime/src/held-item-charge-activation.mbt.test.ts, or play with battleTable from packages/battle-runtime/src/battle-table.test-support.ts. " +
+    'To end a turn there, answer the subject { tag: "runtimeCommand", command: "endTurn", actorId }, as that test does.',
   `Only a test that expects a wrong fact to be refused may write it, under a "// ${EXCEPTION_MARKER}: <reason>" line directly above the object.`,
   `Renamed a file? Rename its entry in ${BASELINE_PATH}.`,
 ].join("\n");
@@ -530,6 +531,13 @@ function exceptionAbove(lines, line) {
   return undefined;
 }
 
+/** What an import of a resolver takes: its name, or the whole module. */
+function importedName(node) {
+  return node.moduleSpecifier === undefined
+    ? node.getText()
+    : `all of ${node.moduleSpecifier.getText()}`;
+}
+
 function inspect(sourceFile, shapes, resolvers) {
   const relativePath = sourceFile.fileName;
   const lines = sourceFile.text.split("\n");
@@ -587,7 +595,7 @@ function inspect(sourceFile, shapes, resolvers) {
     handWrittenFacts,
     directEngineImports: resolvers
       .taken(relativePath, sourceFile)
-      .map((node) => lineOf(node) + 1),
+      .map((node) => `${lineOf(node) + 1}: ${importedName(node)}`),
     badExceptions,
     exceptions: usedExceptions.size,
   };
@@ -934,6 +942,8 @@ function runSelfTest() {
     "const { feet: kind } = hole.sightRequest; fill({ spatialFacts: [{ kind, targetId }] });",
     "fill({ spatialFacts: [{ kind: hole.kind, targetId }] });",
     "const { kind } = hole.sightRequest; fill({ spatialFacts: [{ kind, ...near }] });",
+    // `thrown...` is no helper that throws.
+    "fill({ spatialFacts: [{ ...(hole.sightRequest ?? thrownWeaponLandingFactsForTest(hole)) }] });",
     "others.map((request) => ({ spatialFacts: [{ ...request }] }));",
     "const { sight: sightRequest } = hole; fill({ spatialFacts: [{ ...sightRequest }] });",
     "fill({ spatialFacts: [{ ...hole.attack.selection, targetId }] });",
@@ -967,10 +977,24 @@ function runSelfTest() {
 
   runResolverSelfTest(parse);
   assert.deepEqual(
-    inspect(parse(file, "\nimport x;"), shapes, {
-      taken: (from, { statements }) => (from === file ? statements : []),
-    }).directEngineImports,
-    [2],
+    inspect(
+      parse(file, '\nimport { endTurn as end } from "a";\nexport * from "b";'),
+      shapes,
+      {
+        taken: (from, { statements: [named, whole] }) =>
+          from === file
+            ? [...named.importClause.namedBindings.elements, whole]
+            : [],
+      },
+    ).directEngineImports,
+    ["2: endTurn as end", '3: all of "b"'],
+  );
+  assert.deepEqual(
+    baselineFailures(
+      {},
+      { handWrittenFacts: {}, directEngineImports: { a: ["2: endTurn"] } },
+    ),
+    ["a: 1 imports of the engine's resolver, 0 allowed (lines 2: endTurn)."],
   );
 
   const scanned = {
@@ -1056,6 +1080,7 @@ function runSelfTest() {
     added,
     /carry no request.*open issue.*integrator adds the count/,
   );
+  assert.match(added, /end a turn.*command: "endTurn", actorId/);
   assert.match(added, /Renamed a file\? Rename its entry/);
   assert.doesNotMatch(added, /--refresh/);
   assert.doesNotMatch(
