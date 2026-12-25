@@ -23,7 +23,10 @@ import type { McpPlaySessionRoot } from "../composition-root.ts";
 import { battleMechanicsEnvelopeForSession } from "../battle-tool-payloads.ts";
 import { readyBattleInterruptCalls } from "./battle-interrupt-call-guidance.ts";
 import { chatGptBattleSubjectExposure } from "./battle-operation-routing.ts";
-import { reportedTableFactOf } from "./reported-table-facts.ts";
+import {
+  reportedTableFactFor,
+  sameSpellAreaRivalsOf,
+} from "./reported-table-facts.ts";
 import {
   CHATGPT_OPERATION_EXPOSURE,
   CHATGPT_ORDINARY_BATTLE_CONTINUATION,
@@ -161,7 +164,12 @@ export function chatGptBattleGuidance(
             issue: route.failure,
           };
         const [firstTool, ...otherTools] = route.success.tools;
-        const reportedFact = reportedTableFactOf(firstTool);
+        const { state } = battle.session;
+        const reportedFact = reportedTableFactFor(
+          firstTool,
+          state,
+          act.subject,
+        );
         if (reportedFact !== undefined)
           return {
             kind: "tableFactsRequired" as const,
@@ -170,6 +178,9 @@ export function chatGptBattleGuidance(
             arguments: { actKey: selection.actKey },
             routing: { kind: "available" as const, tools: route.success.tools },
             requiredArguments: [reportedFact] as const,
+            ...(reportedFact === "sameSpellAreaMembership"
+              ? { otherCastings: sameSpellAreaRivalsOf(state, act.subject) }
+              : {}),
           };
         return {
           kind: "ready" as const,

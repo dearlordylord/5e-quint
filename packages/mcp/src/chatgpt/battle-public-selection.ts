@@ -14,7 +14,10 @@ import {
 } from "./battle-execution-schema.ts";
 import { chatGptBattleSubjectExposure } from "./battle-operation-routing.ts";
 import type { ChatGptBattleOperationToolName } from "./protocol-operation.ts";
-import { subjectWithReportedFacts } from "./reported-table-facts.ts";
+import {
+  reportedTableFactFor,
+  subjectWithReportedFacts,
+} from "./reported-table-facts.ts";
 
 export function resolvePublicBattleSelection(
   root: McpPlaySessionRoot,
@@ -79,5 +82,10 @@ function subjectForActKey(
         allowedTools: route.success.tools,
       }),
     );
-  return subjectWithReportedFacts(name, selection.subject, args);
+  return subjectWithReportedFacts(
+    name,
+    selection.subject,
+    args,
+    reportedTableFactFor(name, battle.session.state, selection.subject),
+  );
 }
