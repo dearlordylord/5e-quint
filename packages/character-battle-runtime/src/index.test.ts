@@ -11649,6 +11649,27 @@ describe("Character Build battle projection", () => {
     expect(currentArmorClass(init.creatureInit.armorClass)).toBe(15);
   });
 
+  test("reports a sheet Armor Class that still needs a base choice", () => {
+    expect(
+      battleCreatureInitFromCharacterBuild({
+        combatantId: combatantId("barbarian-monk-no-choice"),
+        characterId: characterId("character:barbarian-monk-no-choice"),
+        displayName: "Barbarian Monk",
+        build: multiclassUnarmoredDefenseBuild(),
+        initiative: initiativeScore(10),
+        ammunitionStocks: [],
+        unitLibrary,
+      }),
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        tag: "battleCreatureInitIssue",
+        message:
+          "Multiple class-feature Armor Class base formulas are available; choose one.",
+      },
+    });
+  });
+
   test("retains distinct Shielded and unshielded Armor Class base choices", () => {
     const init = expectSuccess(
       battleCreatureInitFromCharacterBuild({

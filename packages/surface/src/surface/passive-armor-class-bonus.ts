@@ -1,6 +1,6 @@
-import type { UnitRecord } from "./types.ts";
+import { ARMOR_CATEGORIES } from "@dnd/shared/types";
 
-const ARMOR_CATEGORIES = ["light", "medium", "heavy"] as const;
+import type { DiceDelta, EquipmentPredicate, UnitRecord } from "./types.ts";
 
 export type PassiveArmorClassBonusProfile = {
   readonly bonus: 1;
@@ -16,25 +16,30 @@ export function passiveArmorClassBonusProfileForUnit(
 ): PassiveArmorClassBonusProfile | null {
   if (unit.kind !== "feat" || unit.mechanics.family !== "passive") return null;
   const { condition, grants } = unit.mechanics;
-  const [grant, ...otherGrants] = grants;
-  if (
-    grant?.kind !== "modify_ac" ||
-    otherGrants.length > 0 ||
-    condition?.kind !== "wearing_armor" ||
-    condition.categories.length !== ARMOR_CATEGORIES.length ||
-    !ARMOR_CATEGORIES.every((category) =>
-      condition.categories.includes(category),
-    )
-  ) {
-    return null;
-  }
-  const { delta } = grant;
-  return delta.kind === "fixed_dice" &&
-    delta.sign === "+" &&
-    delta.dice * delta.dieSize === 1
+  const [grant] = grants;
+  if (grants.length !== 1 || grant?.kind !== "modify_ac") return null;
+  return isPlusOne(grant.delta) && isAnyArmorWorn(condition)
     ? {
         bonus: 1,
         condition: { kind: "wearingArmor", categories: ARMOR_CATEGORIES },
       }
     : null;
+}
+
+function isPlusOne(delta: DiceDelta): boolean {
+  return (
+    delta.kind === "fixed_dice" &&
+    delta.sign === "+" &&
+    delta.dice * delta.dieSize === 1
+  );
+}
+
+function isAnyArmorWorn(condition: EquipmentPredicate | undefined): boolean {
+  return (
+    condition?.kind === "wearing_armor" &&
+    condition.categories.length === ARMOR_CATEGORIES.length &&
+    ARMOR_CATEGORIES.every((category) =>
+      condition.categories.includes(category),
+    )
+  );
 }

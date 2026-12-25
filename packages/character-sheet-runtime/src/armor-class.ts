@@ -5,6 +5,7 @@
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-class-bonus-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.armor-burden-relief-template
 // UNIT-PROFILE-COVERAGE: runtime-owner magic-item.worn-armor-class-bonus
+// UNIT-PROFILE-COVERAGE: runtime-owner unit-feature.passive-armor-class-bonus
 import {
   characterBuildAbilityScoresInEffect,
   characterBuildArmorTraining,
@@ -124,10 +125,7 @@ export function characterSheetArmorClassState(
   /* v8 ignore next -- @preserve -- Base selection rejection is malformed stored choice or build/catalog input. */
   if (Result.isFailure(base)) return Result.fail(base.failure);
 
-  const featBonuses = selectedFeatBonuses(input);
-  if (Result.isFailure(featBonuses)) return Result.fail(featBonuses.failure);
-
-  return Result.succeed({
+  return Result.map(selectedFeatBonuses(input), (featBonuses) => ({
     ...defaultState,
     abilityModifiers: characterSheetAbilityModifiers(
       characterBuildAbilityScoresInEffect(build, unitLibrary),
@@ -137,7 +135,7 @@ export function characterSheetArmorClassState(
       ...selectedArmorMagicBonuses(armor),
       ...selectedShieldBonuses(shield),
       ...wornItems.success.flatMap(wornItemArmorClassBonuses),
-      ...featBonuses.success,
+      ...featBonuses,
     ],
     armorTraining: new Set(armorTraining.success),
     ...loadoutHandUses({
@@ -145,7 +143,7 @@ export function characterSheetArmorClassState(
       holdsOffHandWeapon: loadout.offHandWeapon != null,
       mainWeaponGrip: loadout.weapon?.grip,
     }),
-  });
+  }));
 }
 
 type SelectedArmor = {

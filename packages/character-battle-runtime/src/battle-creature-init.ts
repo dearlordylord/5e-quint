@@ -638,15 +638,16 @@ export function battleCreatureInitFromCharacterBuild(
             ? input.armorClassBaseChoices.shielded
             : input.armorClassBaseChoices.unshielded
           : undefined;
-    const armorClass = characterSheetArmorClassState({
-      build: input.build,
-      unitLibrary: input.unitLibrary,
-      ...(currentArmorClassBaseChoice === undefined
-        ? {}
-        : { baseChoice: currentArmorClassBaseChoice }),
-    });
-    if (Result.isFailure(armorClass))
-      return yield* battleCreatureInitIssue(armorClass.failure.message);
+    const armorClass = yield* Result.orElse(
+      characterSheetArmorClassState({
+        build: input.build,
+        unitLibrary: input.unitLibrary,
+        ...(currentArmorClassBaseChoice === undefined
+          ? {}
+          : { baseChoice: currentArmorClassBaseChoice }),
+      }),
+      ({ message }) => battleCreatureInitIssue(message),
+    );
     const shieldedBaseChoice =
       input.armorClassBaseChoices?.kind === "byShieldUse"
         ? input.armorClassBaseChoices.shielded
@@ -781,7 +782,7 @@ export function battleCreatureInitFromCharacterBuild(
           skillExpertise: proficiencies.success.expertise,
         },
         weaponProficiencies,
-        armorClass: armorClass.success,
+        armorClass,
         unarmoredArmorClassBases,
         size: characterSize,
         speed: { walkFeet: movementFeet(walkFeet) },
