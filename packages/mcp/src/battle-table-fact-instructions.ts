@@ -22,6 +22,10 @@ export const STOPPED_WALK_INSTRUCTION =
 export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
   "When hole.damageTakenReactionRequests is present, each entry names a creature that could take a Reaction to this damage, such as Retaliation or Hellish Rebuke. For each reactorId that this answer targets, or that is in its area, if damageSourceId is within rangeFeet of it, include one damageSourceWithinReactionRange fact {reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource}; reactorCanSeeSource says whether the reactor sees it when the damage lands, which an attacker unseen for its attack roll can be, and an entry with requiresVisibleSource needs it to be true. Without the fact that Reaction isn't offered.";
 
+/** SRD 5.2.1 "Heat Metal". */
+export const OBJECT_CONTACT_INSTRUCTION =
+  "When a hole has objectContact, value.targetIds lists every creature in physical contact with objectId; the list can be empty. Include one spellObjectPhysicalContact fact {sourceCombatantId, sourceProcedureRef, objectId, targetId} for each, and if requiresObjectWithinRange is true, one spellObjectWithinSpellRange fact {sourceCombatantId, sourceProcedureRef, objectId, rangeFeet}. requestsHoldingOrWearing asks which of them hold or wear the object instead of only touching it: for each of those, add one spellObjectHoldingOrWearing fact {sourceCombatantId, sourceProcedureRef, objectId, targetId, relation: holding or wearing}. Without that fact the creature only takes the damage, and makes no save to keep hold of the object.";
+
 /** A Reaction attack that waits while its target is pushed (SRD 5.2.1 "Retaliation"). */
 export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
   "When hole.attack.endsReactionIfImpossible is true, this is a Reaction attack and its target may have moved since, for example by a push that came with the damage: report the true distance and cover as they are now. A distance out of the attack's reach or range, or cover total, is a valid answer: it ends the Reaction with no attack, the Reaction stays unspent, and the battle goes on.";

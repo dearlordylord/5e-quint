@@ -25,7 +25,7 @@ import {
   testProgression,
   testUnitChoiceSourceKey,
 } from "../../character-creation-runtime/src/supported-progression-fill.test-support.ts";
-import { battleOf } from "./damage-reaction-battle.test-support.ts";
+import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
 import {
   type Answer,
   type Battle,
@@ -196,6 +196,17 @@ export const clericAndSorcerer = (): Battle =>
       casterSheet("class_sorcerer", SECOND_CASTER, 10),
     ],
     monsters: [],
+  });
+
+/** A Druid of level 5, then a Sorcerer with Shield, and an Ogre. */
+export const druidSorcererAndOgre = (): Battle =>
+  battleOf({
+    battleIdText: "battle:heat-metal",
+    characters: [
+      casterSheet("class_druid", CASTER, 20),
+      casterSheet("class_sorcerer", SECOND_CASTER, 10),
+    ],
+    monsters: [ogre(OGRE, 1)],
   });
 
 /** The second caster sees the first one cast, near enough for Counterspell. */

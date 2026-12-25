@@ -3844,6 +3844,7 @@ const BattleHolePayloadMembers = [
       objectId: BattleObjectId,
       rangeFeet: MovementFeet,
       requiresObjectWithinRange: Schema.Boolean,
+      requestsHoldingOrWearing: Schema.Literal(true),
     }),
     choices: Schema.Array(CombatantId),
     requiresTableSpatialFact: Schema.Literal(true),

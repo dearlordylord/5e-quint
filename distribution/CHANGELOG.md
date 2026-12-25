@@ -319,6 +319,11 @@
   the Reaction isn't offered, as before. The questions of an attack's or a
   damaging spell's targets and of a damaging spell's area have the field, only
   while such a Reaction could be taken.
+- Fixed: Heat Metal never told the table to say whether a creature holds or wears
+  the glowing object, so nobody had to save to keep hold of it and nobody got
+  Disadvantage. The question about who touches the object now carries
+  `requestsHoldingOrWearing`, at the cast and on each later Bonus Action, and the
+  MCP instructions name the `spellObjectHoldingOrWearing` fact that answers it.
 - Breaking: a level gain that takes a Bard, Cleric, Druid or Sorcerer to class
   level 4 or 10 names the cantrip it learns in the new
   `preparedSpellcasting.gainedCantrips`, as creation does. A wrong count, a

@@ -256,6 +256,7 @@ describe("TASK11 Heat Metal object-contact damage admission", () => {
           objectId,
           rangeFeet: movementFeet(60),
           requiresObjectWithinRange: false,
+          requestsHoldingOrWearing: true,
         },
         requiresTableSpatialFact: true,
       }),
@@ -761,6 +762,7 @@ describe("TASK11 Heat Metal object-contact damage admission", () => {
       objectId,
       rangeFeet: movementFeet(60),
       requiresObjectWithinRange: true,
+      requestsHoldingOrWearing: true,
     });
     const repeatFill = spellObjectContactTargetsFill({
       hole: repeatContact,

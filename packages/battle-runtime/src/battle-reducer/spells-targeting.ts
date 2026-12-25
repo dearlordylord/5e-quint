@@ -567,6 +567,7 @@ export function spellObjectContactTargetsHole(input: {
           ? input.invocation.activeEffect.rangeFeet
           : input.invocation.rangeFeet,
       requiresObjectWithinRange: input.requiresObjectWithinRange,
+      requestsHoldingOrWearing: true,
     },
     choices: combatantIdsOnBattlefield(input.state).filter(
       (targetId) =>

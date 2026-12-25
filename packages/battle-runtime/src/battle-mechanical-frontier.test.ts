@@ -445,6 +445,7 @@ const projectionHoles = [
       objectId: "projection-object",
       rangeFeet: 30,
       requiresObjectWithinRange: true,
+      requestsHoldingOrWearing: true,
     },
     choices: [],
     requiresTableSpatialFact: true,

@@ -6623,6 +6623,12 @@ export type BattleObjectContactTargetsHole = {
     readonly objectId: BattleObjectId;
     readonly rangeFeet: MovementFeet;
     readonly requiresObjectWithinRange: boolean;
+    /**
+     * The table says which of the chosen creatures hold or wear the object, each
+     * in a spellObjectHoldingOrWearing fact. A creature without one only touches
+     * it: it takes the damage and nothing makes it drop the object.
+     */
+    readonly requestsHoldingOrWearing: true;
   };
   readonly choices: readonly CombatantId[];
   readonly requiresTableSpatialFact: true;
