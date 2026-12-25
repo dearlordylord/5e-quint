@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const IMPORT_RE = /from "((?:\.\/|\.\.\/)[A-Za-z0-9/_.-]+)"/g;
+const COMMENT_RE = /\/\*[\s\S]*?\*\/|\/\/.*$/gm;
 const RUN_RE = /^\s*run\s+([A-Za-z_][A-Za-z0-9_]*)\b/gm;
 
 function toRepoPath(root, file) {
@@ -28,7 +29,7 @@ function listQntFiles(directory, options = {}) {
 
 function dependenciesOf(file) {
   if (!fs.existsSync(file)) return [];
-  const source = fs.readFileSync(file, "utf8");
+  const source = fs.readFileSync(file, "utf8").replace(COMMENT_RE, "");
   return Array.from(source.matchAll(IMPORT_RE), (match) =>
     path.resolve(path.dirname(file), match[1] + ".qnt"),
   );
