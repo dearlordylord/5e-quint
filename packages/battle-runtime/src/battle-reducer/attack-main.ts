@@ -3553,7 +3553,7 @@ function resolveSelectedAttackBeforeDamage<
 
 function eligibleFixedHitDamage(input: {
   readonly baseDamage: readonly DamageAmountByTypeEntry[] | null;
-  readonly attackDamageRiders: ReturnType<typeof eligibleAttackDamageRiders>;
+  readonly attackDamageRiders: readonly AttackDamageRider[];
   readonly spellTargetDamageRiders: readonly SpellTargetDamageRider[];
   readonly spellWeaponDamageRiders: ReturnType<
     typeof activeSpellWeaponDamageRiders
