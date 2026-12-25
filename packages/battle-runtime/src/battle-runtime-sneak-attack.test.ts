@@ -1,5 +1,6 @@
 import { battleActUnitPresentation } from "./battle-act-composition.ts";
 import {
+  allyBesideTargetFactForTest,
   battleProcedureExecutionRefForTest,
   startBattleRight,
   startBattleSessionRight,
@@ -358,7 +359,14 @@ describe("battle runtime: Sneak Attack", () => {
       fighterId,
     );
     const target = attackInitialTargetHole(state, subject);
-    const roll = attackRollHoleAfterTarget(state, target, subject, goblinId);
+    const allyBeside = [allyBesideTargetFactForTest(target, goblinId, allyId)];
+    const roll = attackRollHoleAfterTarget(
+      state,
+      target,
+      subject,
+      goblinId,
+      allyBeside,
+    );
     const damageUse = attackDamageUseHoleAfterHit(
       state,
       target,
@@ -366,6 +374,7 @@ describe("battle runtime: Sneak Attack", () => {
       { total: 15, naturalD20: 10 },
       subject,
       goblinId,
+      allyBeside,
     );
 
     expect(damageUse).toMatchObject({ useRef: sneakAttackProcedureRef });
@@ -415,7 +424,14 @@ describe("battle runtime: Sneak Attack", () => {
       fighterId,
     );
     const target = attackInitialTargetHole(state, subject);
-    const roll = attackRollHoleAfterTarget(state, target, subject, goblinId);
+    const allyBeside = [allyBesideTargetFactForTest(target, goblinId, allyId)];
+    const roll = attackRollHoleAfterTarget(
+      state,
+      target,
+      subject,
+      goblinId,
+      allyBeside,
+    );
     expect(roll).toHaveProperty("rollMode", "normal");
     const damageUse = attackDamageUseHoleAfterHit(
       state,
@@ -424,6 +440,7 @@ describe("battle runtime: Sneak Attack", () => {
       { total: 15, naturalD20: 10 },
       subject,
       goblinId,
+      allyBeside,
     );
 
     expect(damageUse).toMatchObject({ useRef: sneakAttackProcedureRef });
@@ -566,14 +583,7 @@ describe("battle runtime: Sneak Attack", () => {
         subject.actorId,
         goblinId,
         attackExecutionSelectionForSubjectForTest(subject),
-        [
-          {
-            kind: "attackerAllyWithin5FeetOfTarget",
-            attackerId: subject.actorId,
-            targetId: goblinId,
-            allyId,
-          },
-        ],
+        [allyBesideTargetFactForTest(target, goblinId, allyId)],
       ),
       attackRollFill(roll, {
         total: 20,
@@ -741,12 +751,7 @@ describe("battle runtime: Sneak Attack", () => {
           attackerId: fighterId,
           targetId: goblinId,
         },
-        {
-          kind: "attackerAllyWithin5FeetOfTarget",
-          attackerId: fighterId,
-          targetId: goblinId,
-          allyId,
-        },
+        allyBesideTargetFactForTest(target, goblinId, allyId),
       ],
     );
     const roll = requireHole(
@@ -848,11 +853,13 @@ describe("battle runtime: Sneak Attack", () => {
       usedByDifferentRogue,
       secondRogueSubject,
     );
+    const allyBeside = [allyBesideTargetFactForTest(target, goblinId, allyId)];
     const roll = attackRollHoleAfterTarget(
       usedByDifferentRogue,
       target,
       secondRogueSubject,
       goblinId,
+      allyBeside,
     );
     const damageUse = attackDamageUseHoleAfterHit(
       usedByDifferentRogue,
@@ -861,6 +868,7 @@ describe("battle runtime: Sneak Attack", () => {
       { total: 15, naturalD20: 10 },
       secondRogueSubject,
       goblinId,
+      allyBeside,
     );
 
     expect(damageUse).toMatchObject({
