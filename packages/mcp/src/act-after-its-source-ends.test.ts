@@ -172,7 +172,10 @@ const FROM_CONCENTRATION: readonly ActFromAnEffect[] = [
         hits,
         rollsSpellDamage(1, 1, 1),
       ]),
-    takes: ({ summary }) => summary.includes("Vampiric Touch"),
+    // Not another casting, for which the Wizard still has a slot.
+    takes: (act) =>
+      act.summary.includes("Vampiric Touch") &&
+      !castsSpell("Vampiric Touch")(act),
     answers: [atTheOgre, hits, rollsSpellDamage(2, 2, 2)],
     damage: 6,
   },
