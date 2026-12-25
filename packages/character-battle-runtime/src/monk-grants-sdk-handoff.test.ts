@@ -19,6 +19,7 @@ import {
   type BattleInterruptProcedureSelection,
   type BattleRuntimeSession,
   type BattleRuntimeTransactionResult,
+  type CombatantId,
 } from "@dnd/battle-runtime";
 import {
   battleTablePositionId,
@@ -72,6 +73,7 @@ import {
   requireHoleFromList,
   resolvedRuntimeSubject,
   srdStatBlock,
+  unitFeatureDecisionFill,
   unitLibrary,
 } from "./sdk-integration.test-support.ts";
 
@@ -374,6 +376,44 @@ function focusUses(
   return resource.usesRemaining;
 }
 
+/** The question of `kind` that a resolution asks. */
+function askedHole<Kind extends BattleHole["kind"]>(
+  result: ReturnType<typeof resolveBattleRuntimeSubject>,
+  kind: Kind,
+) {
+  if (result.tag !== "needsHoles")
+    throw new Error(`Expected a ${kind} question, got ${result.tag}.`);
+  return requireHoleFromList(
+    battleFrontierHoles(result.envelope)?.holes ?? [],
+    kind,
+  );
+}
+
+/** Says "use" to the carry decision, then names `carriedId` with the fact its question names. */
+function carriedBy(
+  resolve: (
+    fills: readonly BattleFill[],
+  ) => ReturnType<typeof resolveBattleRuntimeSubject>,
+  decisionHole: Extract<BattleHole, { readonly kind: "unitFeatureDecision" }>,
+  carriedId: CombatantId,
+) {
+  const decision = unitFeatureDecisionFill(decisionHole, "use");
+  const carry = askedHole(resolve([decision]), "targetChoice");
+  expect(carry.choices).toEqual([carriedId]);
+  const request = carry.targetSpatialFactRequest;
+  if (request?.kind !== "heightenedStepOfTheWindCarryEligible")
+    throw new Error("Expected the carry's fact request.");
+  return resolve([
+    decision,
+    {
+      kind: "targetChoice",
+      holeId: carry.holeId,
+      value: carriedId,
+      spatialFacts: [{ ...request, carriedCreatureId: carriedId }],
+    },
+  ]);
+}
+
 function resolvedFocus(result: ReturnType<typeof resolveBattleRuntimeSubject>) {
   if (result.tag !== "resolved")
     throw new Error(`Expected resolved Monk Focus, got ${result.tag}.`);
@@ -638,33 +678,24 @@ test.each([9, 10] as const)(
       throw new Error("Expected the earned paid Step of the Wind act.");
     const { procedureRef } = step.subject;
     expect(focusUses(session, monkId, procedureRef)).toBe(level);
-    const carry = step.initialHoles.find(
-      (hole) => hole.kind === "targetChoice",
-    );
-    expect(carry?.choices).toEqual(level === 10 ? [opponentId] : undefined);
-    const stepped = resolvedFocus(
+    expect(step.initialHoles).toEqual([]);
+    const fills = (prior: readonly BattleFill[]) =>
       resolveBattleRuntimeSubject({
         session,
         subject: step.subject,
-        fills:
-          carry === undefined
-            ? []
-            : [
-                {
-                  kind: "targetChoice",
-                  holeId: carry.holeId,
-                  value: opponentId,
-                  spatialFacts: [
-                    {
-                      kind: "heightenedStepOfTheWindCarryEligible",
-                      carrierId: monkId,
-                      carriedCreatureId: opponentId,
-                    },
-                  ],
-                },
-              ],
-      }),
-    );
+        fills: prior,
+      });
+    const asked = fills([]);
+    const stepped =
+      level === 9
+        ? resolvedFocus(asked)
+        : resolvedFocus(
+            carriedBy(
+              fills,
+              askedHole(asked, "unitFeatureDecision"),
+              opponentId,
+            ),
+          );
     expect(focusUses(stepped, monkId, procedureRef)).toBe(level - 1);
     expect(snapshotBattle(stepped.state).turn).toMatchObject({
       disengaged: true,

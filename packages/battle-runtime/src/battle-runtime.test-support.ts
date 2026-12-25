@@ -3660,6 +3660,28 @@ export function unitFeatureDecisionFill(
   };
 }
 
+/**
+ * The fills by which a Monk 10's Step of the Wind carries `carriedId`: "use"
+ * to the carry decision, then the creature with the fact its question names.
+ */
+export function heightenedStepOfTheWindCarryFillsForTest(
+  input: Omit<BattleResolutionInputForTest, "fills">,
+  carriedId: CombatantId,
+): readonly BattleFill[] {
+  const decision = unitFeatureDecisionFill(
+    requireHole(
+      resolveBattleSubject({ ...input, fills: [] }),
+      "unitFeatureDecision",
+    ),
+    "use",
+  );
+  const carry = requireHole(
+    resolveBattleSubject({ ...input, fills: [decision] }),
+    "targetChoice",
+  );
+  return [decision, targetFill(carry, carriedId)];
+}
+
 export function triggeredUseDecisionFill(
   hole: BattleHole,
   value: TriggeredUseChoice,
