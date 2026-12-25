@@ -66,7 +66,11 @@ const computingOperators = new Set([
   ts.SyntaxKind.PercentToken,
   ts.SyntaxKind.PlusEqualsToken,
   ts.SyntaxKind.MinusEqualsToken,
+  ts.SyntaxKind.AmpersandAmpersandToken,
+  ts.SyntaxKind.BarBarToken,
 ]);
+
+const computingObjects = new Set(["Match", "Math"]);
 
 function boundNames(name) {
   if (ts.isIdentifier(name)) return [name.text];
@@ -144,7 +148,7 @@ function computes(node) {
     return true;
   }
   // Effect's Match is the repository's expression form of a switch.
-  if (ts.isIdentifier(node) && node.text === "Match") return true;
+  if (ts.isIdentifier(node) && computingObjects.has(node.text)) return true;
   if (ts.isBinaryExpression(node)) {
     const operator = node.operatorToken.kind;
     // An optional field is `x === undefined ? {} : { x }`: still only a value.
@@ -389,7 +393,7 @@ function validateWitnessGates({ rootPath, obligations, legacy }) {
       legacy: legacy.engineLess,
       violations: violations.engineLess,
       describe: (entry) =>
-        `Production Import Gate: "${entry}" calls no engine code, neither directly nor through the test-support declarations it uses. The header of scripts/rules-kernel-coverage-witness-gates.cjs defines engine code.`,
+        `Production Import Gate: "${entry}" calls no engine code, neither directly nor through the test-support declarations it uses. Drive the rule through the reducer or runtime entry point that uses it. The header of scripts/rules-kernel-coverage-witness-gates.cjs defines engine code.`,
     }),
     ...ratchetIssues({
       listName: "LEGACY_DISCONNECTED_QNT_WITNESSES",

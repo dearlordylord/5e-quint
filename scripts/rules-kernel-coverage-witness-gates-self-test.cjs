@@ -25,7 +25,11 @@ const productionFiles = {
     "export const parity = (state: State) => { switch (state.hp) { case 0: return 1; default: return 2; } };",
     "export const drain = (state: State) => { for (const _ of KINDS) id('a'); };",
     'export const KINDS = ["a"];',
-    'export const Id = Schema.String.pipe(Schema.brand("Id"));',
+    'export const Id = Schema.String.pipe(Schema.filter((value) => value.length > 2), Schema.brand("Id"));',
+    "export const isEmpty = (state: State) => state.hp === 0;",
+    "export const isEither = (state: State) => state.down || state.dead;",
+    "export const isBoth = (state: State) => state.down && state.dead;",
+    "export const floor = (state: State) => ({ hp: Math.max(0, state.hp) });",
     "export const id: (value: string) => typeof Id.Type = Id.make;",
     "export const idAlias = id;",
     "export const wrappedId = (value: string) => id(value);",
@@ -60,6 +64,10 @@ const acceptedWitnesses = {
   engineMatch: 'import { isDown } from "./engine.ts";\nisDown({ hp: 1 });',
   engineSwitch: 'import { parity } from "./engine.ts";\nparity({ hp: 1 });',
   engineLoop: 'import { drain } from "./engine.ts";\ndrain({ hp: 1 });',
+  engineEquality: 'import { isEmpty } from "./engine.ts";\nisEmpty({ hp: 1 });',
+  engineOr: 'import { isEither } from "./engine.ts";\nisEither({ hp: 1 });',
+  engineAnd: 'import { isBoth } from "./engine.ts";\nisBoth({ hp: 1 });',
+  engineMath: 'import { floor } from "./engine.ts";\nfloor({ hp: 1 });',
   throughKit: 'import { drive } from "./kit.test-support.ts";\ndrive();',
   throughStar: 'import { drive } from "./star.test-support.ts";\ndrive();',
   passedKit:
@@ -87,6 +95,7 @@ const rejectedWitnesses = {
     'import { resolve } from "./engine.ts";\nrun({ step: resolve });',
   engineMethod: 'import { resolve } from "./engine.ts";\nresolve.toString();',
   constantOnly: 'import { KINDS } from "./engine.ts";\nKINDS.map(String);',
+  schemaCall: callsOnly("Id"),
   idConstructor: callsOnly("id"),
   idAlias: callsOnly("idAlias"),
   idWrapper: callsOnly("wrappedId"),
@@ -117,6 +126,8 @@ const specFiles = {
     'module quoted { val u = "/*"\n import owner.* from "./owner"\n /* end */ }',
   "spec/copy.mbt.qnt":
     'module copy { action a = x\' = 1 // import owner.* from "./owner"\n}',
+  "spec/blockComment.mbt.qnt":
+    'module blockComment { /* import owner.*\n from "./owner" */ }',
   "spec/self.mbt.qnt": "module self {}",
 };
 
@@ -190,13 +201,18 @@ function testOwnerReachabilityGate(rootPath) {
     obligation("TRANSITIVE", "direct", "transitive"),
     obligation("QUOTED", "direct", "quoted"),
     obligation("COPY", "direct", "copy"),
+    obligation("BLOCK", "direct", "blockComment"),
     obligation("SELF", "direct", "self", ["spec/self.mbt.qnt"]),
   ]);
   const claim = (id, spec) =>
     `${id} ${witnessPath("direct")} spec/${spec}.mbt.qnt`;
   assert.deepEqual(
     [...violations.disconnected].sort(),
-    [claim("COPY", "copy"), claim("SELF", "self")].sort(),
+    [
+      claim("BLOCK", "blockComment"),
+      claim("COPY", "copy"),
+      claim("SELF", "self"),
+    ].sort(),
   );
 }
 
