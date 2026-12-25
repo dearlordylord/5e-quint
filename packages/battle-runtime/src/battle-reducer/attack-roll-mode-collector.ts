@@ -263,9 +263,8 @@ const ATTACK_ROLL_MODE_SOURCE_CONTRIBUTIONS = {
     forCreatureTarget(facts, (target) =>
       advantageIf(
         facts.targetSeesWithBlindsight !== true &&
-          hasAttackSightFact(
+          tableDeniesTargetSight(
             facts.targetSpatialFacts,
-            "attackTargetCannotSeeAttacker",
             facts.attackerId,
             target.combatantId,
           ),
@@ -590,6 +589,20 @@ function tableDeniesAttackerSight(
     "attackAttackerCannotSeeTarget",
     facts.attackerId,
     target.combatantId,
+  );
+}
+
+/** The table says that the target can't see the attacker. */
+export function tableDeniesTargetSight(
+  facts: readonly BattleTargetSpatialFact[],
+  attackerId: CombatantId,
+  targetId: CombatantId,
+): boolean {
+  return hasAttackSightFact(
+    facts,
+    "attackTargetCannotSeeAttacker",
+    attackerId,
+    targetId,
   );
 }
 

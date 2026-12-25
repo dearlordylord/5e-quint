@@ -2402,7 +2402,11 @@ export type BattleTargetSpatialFact =
        * Without it, no cover applies.
        */
       readonly cover?: RuledCoverType;
-      /** The attacker's cover from the target, when the table assessed it. */
+      /**
+       * The attacker's cover from the target. Without it, no cover applies,
+       * unless an `attackTargetCannotSeeAttacker` fact says that the target
+       * can't see the attacker.
+       */
       readonly attackerCover?: CoverType;
       /**
        * What the attacker's sight of the target turns on beyond `distanceFeet`

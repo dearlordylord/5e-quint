@@ -64,6 +64,7 @@ import {
 
 const ROGUE = "rogue";
 const WOLF = "wolf";
+const BAT = "bat";
 
 const hero = (id: string, build: Builder, initiative: number) =>
   characterSheet({
@@ -140,6 +141,21 @@ const ogreAndWizard = () =>
     monsters: [ogre(OGRE, 20)],
   });
 
+/** The Ogre and a Giant Bat, which has Blindsight 120 feet. */
+const ogreAndBat = () =>
+  battleOf({
+    battleIdText: "battle:attack-facts",
+    characters: [],
+    monsters: [
+      ogre(OGRE, 20),
+      monsterBattleInput(
+        combatantId(BAT),
+        10,
+        srdStatBlock(statBlockId("stat_block_giant_bat")),
+      ),
+    ],
+  });
+
 const fighterAndWizard = () =>
   battleOf({
     battleIdText: "battle:attack-facts",
@@ -147,24 +163,38 @@ const fighterAndWizard = () =>
     monsters: [],
   });
 
-function whileIncapacitated(battle: Battle, id: string): Battle {
-  const { state } = battle.session;
+type Creature = Parameters<
+  typeof battleCreatureStateWithKnockOutPreservedConditions
+>[0];
+
+/** The battle with this creature changed before the first turn. */
+function whereCreature(
+  { session, sheets }: Battle,
+  id: string,
+  change: (creature: Creature) => Creature,
+): Battle {
+  const { state } = session;
   const creature = state.combatants.get(combatantId(id));
   if (creature === undefined) throw new Error(`${id} isn't in the battle.`);
   return {
-    ...battle,
-    session: battleRuntimeSessionWithState(battle.session, {
+    sheets,
+    session: battleRuntimeSessionWithState(session, {
       ...state,
       combatants: new Map(state.combatants).set(
         creature.combatantId,
-        battleCreatureStateWithKnockOutPreservedConditions(
-          creature,
-          applyCondition(creature.standaloneConditions, "incapacitated"),
-        ),
+        change(creature),
       ),
     }),
   };
 }
+
+const having =
+  (condition: Parameters<typeof applyCondition>[1]) =>
+  (creature: Creature): Creature =>
+    battleCreatureStateWithKnockOutPreservedConditions(
+      creature,
+      applyCondition(creature.standaloneConditions, condition),
+    );
 
 /** How things stand around the target, which the table tells only if asked. */
 type Around = {
@@ -324,9 +354,10 @@ describe.each(SURFACES)(
       ["only an Incapacitated ally there", [SECOND_OGRE], undefined],
       ["the attacker and the target named", [WOLF, CASTER], undefined],
     ] as const)("Pack Tactics with %s", async (_where, allies, rollMode) => {
-      const battle = whileIncapacitated(
+      const battle = whereCreature(
         wolfWizardAnd(OGRE, SECOND_OGRE),
         SECOND_OGRE,
+        having("incapacitated"),
       );
       await Table.play(surface, battle, async (table) => {
         const questions: Json[] = [];
@@ -405,6 +436,30 @@ describe.each(SURFACES)(
         await table.goesOn();
       });
     });
+
+    // .references/srd-5.2.1/rules-glossary.md:996 (Invisible): "If a creature can
+    // somehow see you, you don't gain this benefit against that creature." And 265
+    // (Blindsight): "in that range, you can see something that has the Invisible
+    // condition."
+    it.each<readonly [string, Around, string | undefined]>([
+      ["that its Blindsight shows", { targetSeesAttacker: true }, undefined],
+      ["that it can't see even so", { targetSeesAttacker: false }, "advantage"],
+    ])(
+      "a Giant Bat attacked by an Invisible Ogre %s",
+      async (_which, around, rollMode) => {
+        const battle = whereCreature(ogreAndBat(), OGRE, having("invisible"));
+        await Table.play(surface, battle, async (table) => {
+          const questions: Json[] = [];
+          await table.act(withWeapon("Greatclub"), [
+            noting(questions),
+            attacks(BAT, around),
+            misses,
+          ]);
+          expect(rollModeIn(questions)).toBe(rollMode);
+          await table.goesOn();
+        });
+      },
+    );
 
     it("each attack of Extra Attack asks again", async () => {
       await Table.play(surface, fighterAndWizard(), async (table) => {

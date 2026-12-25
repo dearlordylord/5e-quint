@@ -231,6 +231,7 @@ import {
   attackRollModeFromContributions,
   collectedAttackRollMode,
   objectAttackRangedCircumstances,
+  tableDeniesTargetSight,
   rangedAttackRollCircumstances,
   type AttackerSight,
   type AttackRollModeContribution,
@@ -2137,8 +2138,10 @@ export function qualifiedAttackRollMode(
 
 /**
  * The senses that reach across a weapon, Unarmed Strike or Stat Block attack.
- * Unstated cover from the attacker's side is none, as for its Armor Class; the
- * target's Blindsight needs the cover from its own side stated.
+ * Unstated cover is none on either side, as for the target's Armor Class, so
+ * silence never hides the attacker from the target's Blindsight. A table that
+ * said the target can't see the attacker counted its senses: then only a cover
+ * that it stated too lets Blindsight through.
  */
 function weaponAttackObserverSenses(
   state: BattleState,
@@ -2162,7 +2165,11 @@ function weaponAttackObserverSenses(
         {
           distanceFeet: spatial.distanceFeet,
           cover: spatial.cover ?? "none",
-          attackerCover: spatial.attackerCover,
+          attackerCover:
+            spatial.attackerCover ??
+            (tableDeniesTargetSight(facts, attackerId, targetId)
+              ? undefined
+              : "none"),
           targetSightFacts: spatial.targetSightFacts,
         },
       );
