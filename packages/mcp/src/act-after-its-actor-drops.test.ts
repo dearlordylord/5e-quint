@@ -1,4 +1,3 @@
-import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
   attacksFrom,
@@ -34,6 +33,7 @@ import {
   casterAgainst,
   castsSpell,
   choosesFire,
+  sourceIsNearAndSeen,
   withLevelTwoSlot,
 } from "./impossible-spell-battle.test-support.ts";
 import {
@@ -42,22 +42,6 @@ import {
   fighter,
   sorcerer,
 } from "./lasting-effects-battle.test-support.ts";
-
-const RelationshipHoleSchema = Schema.Struct({
-  kind: Schema.Literal("damageRelationshipDecisions"),
-  questions: Schema.Array(Schema.Struct({ questionId: Schema.String })),
-});
-
-/** The Warlock is as near to itself, and sees itself, as Hellish Rebuke asks. */
-const seesItself: Answer = (hole) =>
-  Schema.is(RelationshipHoleSchema)(hole)
-    ? {
-        answers: hole.questions.map(({ questionId }) => ({
-          questionId,
-          answer: true,
-        })),
-      }
-    : undefined;
 
 /** Everybody is in range, and the caster nowhere but at itself. */
 const aimsAt = (targetId: string): Answer =>
@@ -95,7 +79,7 @@ const SPELLS: readonly Spell[] = [
     act: () => castsSpell("Eldritch Blast"),
     answers: () => [
       inTurn(aimsAt(CASTER), aimsAt(WIZARD)),
-      seesItself,
+      sourceIsNearAndSeen,
       rollsSpellDamage(5),
     ],
     damage: 5,

@@ -141,6 +141,7 @@ import {
   weaponAttackAmmunitionOptions,
 } from "../battle-ammunition.ts";
 import { sameBattleSubject } from "../battle-subjects.ts";
+import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
 import {
   activeDruidWildShape,
   activeDruidWildShapeEffect,
@@ -538,6 +539,7 @@ export function attackDamageHoleId(
   );
 }
 
+/** The attack that the subject makes, also once what gave it has ended. */
 export function attackActionOptionForSubject(
   state: BattleState,
   subject: Extract<
@@ -550,15 +552,17 @@ export function attackActionOptionForSubject(
     subject,
     subject.actorId,
   );
-  return attackActionOptions(state, subject.actorId, wasAlreadyFired).find(
-    (attack) =>
-      boundAttackExecutionSelectionMatchesOption(subject, attack) &&
-      (wasAlreadyFired(attack) ||
-        loadingWeaponFireAllowedForAttackAction(
-          state.currentTurnResources,
-          subject.actorId,
-          attack,
-        )),
+  return (
+    attackActionOptions(state, subject.actorId, wasAlreadyFired).find(
+      (attack) =>
+        boundAttackExecutionSelectionMatchesOption(subject, attack) &&
+        (wasAlreadyFired(attack) ||
+          loadingWeaponFireAllowedForAttackAction(
+            state.currentTurnResources,
+            subject.actorId,
+            attack,
+          )),
+    ) ?? subjectContinuationPhaseFor(state, subject).acceptedAttack
   );
 }
 

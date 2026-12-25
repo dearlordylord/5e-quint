@@ -33,6 +33,7 @@ import {
   ogre,
 } from "./damage-reaction-battle.test-support.ts";
 import {
+  type Answer,
   type Battle,
   FIGHTER,
   OGRE,
@@ -218,11 +219,18 @@ export const fighterWithBolts = (): Battle =>
     ]),
   });
 
-export const druid = (): Character =>
+/** A Druid 4 who knows six forms and prepares these spells before others. */
+export const druid = (prepared: readonly string[] = []): Character =>
   characterSheet({
     characterIdText: "character:druid",
     combatantId: combatantId(DRUID),
-    build: classBuild("class_druid", 4),
+    build: classBuild(
+      "class_druid",
+      4,
+      prepared.length === 0
+        ? []
+        : [[CLASS_PREPARED_SPELL_CHOICE_KEY, prepared]],
+    ),
     initiative: 20,
     druidCircleLand: { land: "arid" },
     druidWildShapeKnownFormStatBlockIds: [
@@ -234,6 +242,21 @@ export const druid = (): Character =>
       "stat_block_crocodile",
     ].map(statBlockId),
   });
+
+/** The Druid's equipment goes into the form that it takes. */
+export const mergesEquipment: Answer = (hole) =>
+  hole.kind === "wildShapeEquipmentDisposition" &&
+  Array.isArray(hole.candidates)
+    ? {
+        value: {
+          formLimbs: { kind: "cannotHandleObjects" },
+          choices: hole.candidates.map((item: unknown) => ({
+            item,
+            disposition: "merges",
+          })),
+        },
+      }
+    : undefined;
 
 export { barbarian };
 
