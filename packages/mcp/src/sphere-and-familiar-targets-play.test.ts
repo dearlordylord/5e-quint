@@ -276,6 +276,11 @@ describe.each(SURFACES)(
             (await table.call("read_battle_state", {})).json,
           ).chatGptBattleOperations.inputs;
           expect(input.instructions).toContain(SPHERE_TARGETS_INSTRUCTION);
+          expect(input.fillSchema).toMatchObject({
+            anyOf: [
+              { properties: { spatialFacts: { minItems: 1, maxItems: 1 } } },
+            ],
+          });
         }
         const both = [CLERIC, OGRE];
         const sphere = (targetIds: readonly string[]) =>
@@ -365,6 +370,13 @@ describe.each(SURFACES)(
           [
             { value: ALLY, spatialFacts: [touch(ALLY)] },
             "Spell target must be willing: its answer needs a spellTargetKnownWilling fact.",
+          ],
+          [
+            {
+              value: ALLY,
+              spatialFacts: [{ ...touch(ALLY), cover: "total" }, willing],
+            },
+            "Spell target must be a combatant within the selected spell's supported range.",
           ],
           [
             { value: ALLY, spatialFacts: [touch(WIZARD), willing] },

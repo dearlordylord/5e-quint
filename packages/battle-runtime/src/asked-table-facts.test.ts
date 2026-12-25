@@ -1,7 +1,7 @@
 // The engine takes only the facts of the table that its question asked for, so
 // that a question which forgot to ask shows itself at once.
 import { movementFeet } from "@dnd/shared/types";
-import { Result } from "effect";
+import { Result, Schema } from "effect";
 import { describe, expect, test } from "vitest";
 import {
   tableFactsAskedBy,
@@ -28,6 +28,7 @@ import {
   type BattleRuntimeTransactionResult,
 } from "./battle-runtime-transaction.ts";
 import { battleRuntimeSessionWithState } from "./battle-runtime-context.ts";
+import { BattleHoleSchema } from "./battle-reducer/battle-codecs.ts";
 import type { BattleFill, BattleHole } from "./battle-state-execution.ts";
 import type { BattleSubject } from "./battle-subjects.ts";
 import { combatantId, type CombatantId } from "./identity.ts";
@@ -588,6 +589,10 @@ test("healing in a Sphere and a familiar's touch name their facts", () => {
     spellAct({ session, spellId: cureWoundsUnitId }).initialHoles,
     familiarId,
   );
+  const readBack = Schema.decodeUnknownSync(BattleHoleSchema)(
+    JSON.parse(JSON.stringify(Schema.encodeSync(BattleHoleSchema)(sphere))),
+  );
+  expect(readBack).toEqual(sphere);
   expect([...tableFactsAskedBy(sphere)]).toContain(
     "spellTargetsInPointOriginSphere",
   );

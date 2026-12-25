@@ -6,7 +6,9 @@ import {
   holeId,
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
+import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { BattleHoleSchema } from "./battle-reducer/battle-codecs.ts";
 import { battleProcedureExecutionRefForTest } from "./battle-runtime.test-support.ts";
 import type { BattleHole } from "./battle-state-execution.ts";
 import {
@@ -44,6 +46,12 @@ const spellTargetQuestion = (
   },
 });
 
+/** The question as a saved game gives it back. */
+const readBack = (hole: BattleHole) =>
+  Schema.decodeUnknownSync(BattleHoleSchema)(
+    JSON.parse(JSON.stringify(Schema.encodeSync(BattleHoleSchema)(hole))),
+  );
+
 describe("the target question of a familiar's touch", () => {
   it.each([
     ["Mage Armor", { requiresKnownWillingTarget: true }],
@@ -55,12 +63,12 @@ describe("the target question of a familiar's touch", () => {
   ] as const)(
     "names the familiar's fact and what %s asks of the target",
     (_spell, asks) => {
-      expect(
-        spawnedCompanionTouchDeliveryTargetHoles(
-          [spellTargetQuestion(asks)],
-          familiar,
-        ),
-      ).toEqual([
+      const questions = spawnedCompanionTouchDeliveryTargetHoles(
+        [spellTargetQuestion(asks)],
+        familiar,
+      );
+      expect(questions.map(readBack)).toEqual(questions);
+      expect(questions).toEqual([
         {
           kind: "targetChoice",
           holeId: "battle:spell:target",
