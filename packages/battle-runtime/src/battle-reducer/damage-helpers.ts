@@ -524,6 +524,9 @@ export function damageAmountByTypeMapEntries(
   }));
 }
 
+export const LOWERING_DIE_MISMATCH =
+  "A die that lowers the damage doesn't match its question.";
+
 const SPELL_DAMAGE_REDUCTION_ROLL_HOLE_PREFIX =
   "battle:spell-damage-reduction-roll";
 const SOURCE_DAMAGE_ROLL_PENALTY_ROLL_HOLE_PREFIX =
@@ -803,6 +806,43 @@ export function unexpectedSourceDamageRollPenaltyRoll(
 ): Extract<BattleFill, { readonly kind: "rolledDice" }> | undefined {
   const expectedHoleIds = new Set(expectedHoles.map((hole) => hole.holeId));
   return rolls.find((roll) => !expectedHoleIds.has(roll.holeId));
+}
+
+/** Applies the source's penalty die if it is among the rolls, else asks for it. */
+export function applySourceDamageRollPenaltyFromRolls(
+  source: BattleCreatureState | undefined,
+  damageByType: ReadonlyMap<DamageType, number>,
+  damageRollHoleId: SourceDamageRollPenaltyRoll["damageRollHoleId"],
+  rolls: readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[],
+) {
+  const roll = sourceDamageRollPenaltyRollForDamageRoll(
+    rolls,
+    source,
+    damageByType,
+    damageRollHoleId,
+  );
+  return {
+    roll,
+    result: applyAvailableSourceDamageRollPenalty(
+      source,
+      damageByType,
+      damageRollHoleId,
+      roll,
+    ),
+  };
+}
+
+/** Applies the target's Resistance die if it is among the rolls, else asks for it. */
+export function applySpellDamageReductionFromRolls(
+  target: BattleCreatureState,
+  damageByType: ReadonlyMap<DamageType, number>,
+  rolls: readonly Extract<BattleFill, { readonly kind: "rolledDice" }>[],
+) {
+  const roll = spellDamageReductionRollForTarget(rolls, target, damageByType);
+  return {
+    roll,
+    result: applyAvailableSpellDamageReduction(target, damageByType, roll),
+  };
 }
 
 export function applyAvailableSpellDamageReduction(
