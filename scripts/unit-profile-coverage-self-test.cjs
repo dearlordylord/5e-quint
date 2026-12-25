@@ -1983,6 +1983,14 @@ function assertReplaySpecScan(tempDir, specPath) {
       0,
     ],
     ['await runMbt({ spec: SPEC, step: "step" });', 1],
+    [
+      '// await runMbt({ spec: mbtSpecPath(import.meta.dirname, "fixture.mbt.qnt"), step: "step" });',
+      1,
+    ],
+    [
+      '/* https://example.org */ const a = "/*"; await runMbt({ spec: mbtSpecPath(import.meta.dirname, "fixture.mbt.qnt"), step: "step" }); // */',
+      0,
+    ],
   ]) {
     const issues = issuesFor(call);
     if (issues.length !== issueCount) {
