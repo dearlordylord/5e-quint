@@ -72,26 +72,37 @@ A supported claim also needs a play, as
 files, so don't edit them. Vitest compares them with each run.
 
 - **An act** names its record in the tools' own answer. It counts once the act is
-  over and `end_battle` has succeeded.
+  over and `end_battle` has succeeded, in a battle that `start_battle` began. A
+  battle that a test puts into the session doesn't count, and neither does a
+  spell that is only readied.
 - **A record without an act**, such as a Resistance, shows as a difference: the
   test plays a character with the record and one without it, and hands both
   outcomes to `shows`.
 - **Every profile of the claim needs a play** where it has its consequence: in
-  battle, on the sheet, or in both for a defence on the sheet. Where a claim has
-  several, the test names the profiles that a difference shows.
+  battle, on the sheet, or in both when a battle reads it from the sheet.
+  `placesOf` in `scripts/table-plays.cjs` decides which. Where a claim has several
+  profiles in one place, the test names those that were played, with `actPlayed`
+  for an act and `profileIds` for a difference.
 - **Both tool surfaces** have to play it.
 
-The test's author names the record and the profiles of a difference, so a review
-has to read it. The recorder doesn't check that an act did what the rule says,
-or that the table volunteered no fact.
+A review has to read what the recorder can't know:
+
+- whether an act did what the rule says, and whether the table volunteered a fact
+- the record and the profiles that a test names by hand
+- the mechanics inside one profile: one use of Monk's Focus settles its profile,
+  though the feature has three
 
 To put a test file's plays on record, end it with
 `playsGoOnRecord(import.meta.filename)` and run
 `pnpm exec vitest run src/<file>.test.ts -u` in `packages/mcp`.
 
-`plays-owed.json` lists the supported records without a full play. It only
-shrinks: the check compares it with the merge base. After a play is on record,
-`node scripts/unit-profile-coverage-check.cjs --write` takes the record off.
+`plays-owed.json` has one line for each part of a claim that lacks a play. No play
+on record doesn't mean that the part fails: a test may play it and not record it.
+The list only shrinks, since the check compares it with the merge base. A profile
+that joins a claim and a subset claim that grows to the whole record are new, and
+need a play. After a play is on record,
+`node scripts/unit-profile-coverage-check.cjs --write` takes its lines off.
+
 Scenarios in `mcp-scenario-evidence.json` cover flows. They don't stand for a
 record, so the ultra-golden gate counts both.
 

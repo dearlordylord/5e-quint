@@ -37,7 +37,6 @@ import {
   casts,
   offeredCommands,
 } from "./damage-reaction-table.test-support.ts";
-import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 // .references/srd-5.2.1/classes.md:365 (Retaliation): "When you take damage
 // from a creature that is within 5 feet of you, you can take a Reaction to make
@@ -49,14 +48,7 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
       [attacksFrom(BARBARIAN, distanceFeet), hits, rollsTwos, declines],
     );
 
-  it("is offered to a Barbarian 10, not 9, after a hit the table reports from 5 feet, and strikes back", async () => {
-    let offeredAtNine: readonly unknown[] | undefined;
-    await Table.play(surface, berserkerAndOgre("ogre", 9), async (table) => {
-      offeredAtNine = offeredCommands(
-        await ogreAttacks(table, "with Greatclub", 5),
-      );
-      expect(offeredAtNine).toEqual([]);
-    });
+  it("is offered after a hit the table reports from 5 feet, and strikes back", async () => {
     await Table.play(surface, berserkerAndOgre("ogre"), async (table) => {
       const offered = await ogreAttacks(table, "with Greatclub", 5);
       expect(offeredCommands(offered)).toContain("retaliationAttack");
@@ -73,13 +65,6 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
           )?.hp,
       );
       expect(Number(after)).toBeLessThan(Number(before));
-      table.shows({
-        unitId: "barbarian_retaliation",
-        place: "battle",
-        withRecord: offeredCommands(offered),
-        withoutRecord: offeredAtNine,
-      });
-      await table.goesOn();
     });
   });
 
@@ -92,6 +77,14 @@ describe.each(SURFACES)("Retaliation on the %s surface", (surface) => {
       );
       expect(offeredCommands(thrown)).toEqual([]);
       expect(thrown.operation.result.result).toEqual({ tag: "resolved" });
+    });
+  });
+
+  it("is not offered to a Barbarian 9", async () => {
+    await Table.play(surface, berserkerAndOgre("ogre", 9), async (table) => {
+      expect(
+        offeredCommands(await ogreAttacks(table, "with Greatclub", 5)),
+      ).toEqual([]);
     });
   });
 
@@ -332,5 +325,3 @@ describe.each(SURFACES)("Hellish Rebuke on the %s surface", (surface) => {
     });
   });
 });
-
-playsGoOnRecord(import.meta.filename);

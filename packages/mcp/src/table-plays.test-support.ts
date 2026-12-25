@@ -1,6 +1,7 @@
 // What a test plays through the MCP tools, read from the calls and answers
 // themselves. A test can't say that it played a record: an offered act names its
-// record, and it counts once the act is over and the battle has ended.
+// record, and it counts once the act is over and the battle has ended. The battle
+// has to come from start_battle, not from a session that a test put there.
 import { basename, join, relative, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { Option, Schema } from "effect";
@@ -31,6 +32,7 @@ type Play =
       readonly by: "act";
       readonly unitId: string;
       readonly place: "battle";
+      readonly profileIds?: readonly string[];
     }
   | ({ readonly by: "difference" } & Difference);
 
@@ -50,6 +52,7 @@ const AnsweredSchema = Schema.Struct({
             Schema.Array(
               Schema.Struct({
                 label: Schema.String,
+                summary: Schema.String,
                 subject: JsonRecord,
                 presentation: PresentationSchema,
               }),
@@ -73,6 +76,7 @@ const AnsweredSchema = Schema.Struct({
         Schema.Array(
           Schema.Struct({
             label: Schema.String,
+            summary: Schema.String,
             readyCalls: Schema.optionalKey(
               Schema.Array(Schema.Struct({ arguments: JsonRecord })),
             ),
@@ -105,23 +109,21 @@ type Offer = {
 
 function offersOf(answer: typeof AnsweredSchema.Type): readonly Offer[] {
   const { acts = [], choices = [] } = answer.operation.result.envelope.frontier;
-  const calls = answer.chatGptBattleOperations?.acts;
-  if (
-    calls !== undefined &&
-    !isDeepStrictEqual(
-      calls.map(({ label }) => label),
-      acts.map(({ label }) => label),
-    )
-  )
-    throw new Error("The ChatGPT tools list other acts than the battle does.");
+  const keyed = answer.chatGptBattleOperations?.acts ?? [];
   return [
-    ...acts.flatMap(({ subject, presentation }, index) =>
-      recordOf(presentation).map((unitId) => ({
+    ...acts.flatMap(({ subject, presentation }) =>
+      isReadying(subject)
+        ? []
+        : recordOf(presentation).map((unitId) => ({
+            unitId,
+            isTakenBy: (args: Json) => isDeepStrictEqual(args.subject, subject),
+          })),
+    ),
+    ...keyed.flatMap((act) =>
+      recordBehind(act, acts).map((unitId) => ({
         unitId,
         isTakenBy: (args: Json) =>
-          isDeepStrictEqual(args.subject, subject) ||
-          (args.actKey !== undefined &&
-            keysOf(calls?.[index]).includes(args.actKey)),
+          args.actKey !== undefined && keysOf(act).includes(args.actKey),
       })),
     ),
     ...choices.flatMap(({ choice, presentation }) =>
@@ -133,13 +135,41 @@ function offersOf(answer: typeof AnsweredSchema.Type): readonly Offer[] {
   ];
 }
 
-type ChatGptAct = NonNullable<
+type Act = NonNullable<
+  (typeof AnsweredSchema.Type)["operation"]["result"]["envelope"]["frontier"]["acts"]
+>[number];
+type KeyedAct = NonNullable<
   NonNullable<(typeof AnsweredSchema.Type)["chatGptBattleOperations"]>["acts"]
 >[number];
-const keysOf = (act: ChatGptAct | undefined): readonly unknown[] => [
-  act?.arguments?.actKey,
-  ...(act?.readyCalls ?? []).map((call) => call.arguments.actKey),
+
+const keysOf = ({ arguments: waiting, readyCalls = [] }: KeyedAct) => [
+  waiting?.actKey,
+  ...readyCalls.map((call) => call.arguments.actKey),
 ];
+
+/**
+ * ChatGPT takes an act by a key that says nothing, so its text leads to the act
+ * of the battle and its record. A casting's text there can be longer. Where the
+ * same text stands for several records, none counts.
+ */
+function recordBehind(
+  { label, summary }: KeyedAct,
+  acts: readonly Act[],
+): readonly string[] {
+  const records = acts
+    .filter((act) => act.label === label && summary.startsWith(act.summary))
+    .map(({ subject, presentation }) =>
+      isReadying(subject) ? undefined : recordOf(presentation)[0],
+    );
+  const [record] = records;
+  return record !== undefined && records.every((other) => other === record)
+    ? [record]
+    : [];
+}
+
+/** A spell that is only readied isn't cast. Its release is a Reaction. */
+const isReadying = ({ mode }: Json): boolean =>
+  Schema.is(Schema.Struct({ tag: Schema.Literal("ready") }))(mode);
 
 const recordOf = (
   presentation: typeof PresentationSchema.Type | undefined,
@@ -169,6 +199,7 @@ function takesChoice(args: Json, offered: Json): boolean {
 /** Follows one client's calls and keeps what they played. */
 export class PlayObserver {
   readonly #surface: Surface;
+  #hasStarted = false;
   #offers: readonly Offer[] = [];
   /** Taken, and not over yet. */
   #open: readonly Play[] = [];
@@ -181,12 +212,15 @@ export class PlayObserver {
 
   answered(name: string, args: Json, content: unknown): void {
     if (name === "end_battle") {
-      for (const play of this.#inBattle) keep(play, this.#surface);
+      if (this.#hasStarted)
+        for (const play of this.#inBattle) keep(play, this.#surface);
+      this.#hasStarted = false;
       this.#offers = [];
       this.#open = [];
       this.#inBattle = [];
       return;
     }
+    if (name === "start_battle") this.#hasStarted = true;
     if (name === "cancel_battle_action") this.#open = [];
     const decoded = Schema.decodeUnknownOption(AnsweredSchema)(content);
     if (Option.isNone(decoded)) return;
@@ -203,6 +237,20 @@ export class PlayObserver {
       this.#open = [];
     }
     this.#offers = offersOf(decoded.value);
+  }
+
+  /**
+   * Says which profiles of its claim an act has played, where the claim has
+   * several in battle. The act itself has to be over already.
+   */
+  actPlayed(unitId: string, profileIds: readonly string[]): void {
+    const isTheAct = (play: Play) =>
+      play.by === "act" && play.unitId === unitId;
+    if (!this.#inBattle.some(isTheAct))
+      throw new Error(`No act of ${unitId} is over in this battle.`);
+    this.#inBattle = this.#inBattle.map((play) =>
+      isTheAct(play) ? { ...play, profileIds } : play,
+    );
   }
 
   shows(difference: Difference): void {

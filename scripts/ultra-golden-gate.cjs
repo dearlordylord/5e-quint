@@ -1817,6 +1817,17 @@ function renderUltraGoldenGate(gate) {
       scope.layers.map((layer) => renderLayerRow(scope, layer)),
     ),
     "",
+    "## Records Played By The Table",
+    "",
+    "Counted since the plays are on record (`plays/`). A scope that this blocks lacks recorded plays; that doesn't mean that something stopped working.",
+    "",
+    "| Scope | Supported records played |",
+    "| --- | ---: |",
+    ...gate.scopes.map(
+      (scope) =>
+        `| ${scope.scopeId} | ${renderCountCoverage(findLayer(scope, layerId.mcpScenarioEvidence).evidence.playedUnits)} |`,
+    ),
+    "",
     "## MCP Scenario Evidence",
     "",
     "| Scope | Flow | Status | Witness kind | Scenario evidence | Follow-up task |",

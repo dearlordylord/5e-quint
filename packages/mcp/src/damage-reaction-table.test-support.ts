@@ -181,6 +181,11 @@ export class Table {
     return { refused, text, json };
   }
 
+  /** Says which profiles of its claim the record's act has played. */
+  actPlayed(unitId: string, profileIds: readonly string[]): void {
+    this.#connection.plays.actPlayed(unitId, profileIds);
+  }
+
   /** Puts a record that has no act of its own on record, by what it changes. */
   shows(difference: Difference): void {
     this.#connection.plays.shows(difference);

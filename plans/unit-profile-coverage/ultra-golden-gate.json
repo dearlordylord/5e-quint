@@ -117,7 +117,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 80,
+          "blockingCount": 79,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -126,7 +126,7 @@
             },
             "playedUnits": {
               "denominator": 80,
-              "numerator": 0
+              "numerator": 1
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -406,7 +406,6 @@
             "guidance",
             "guiding_bolt",
             "healing_word",
-            "hellish_rebuke",
             "heroism",
             "hex",
             "hideous_laughter",
@@ -584,7 +583,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 96,
+          "blockingCount": 95,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -593,7 +592,7 @@
             },
             "playedUnits": {
               "denominator": 96,
-              "numerator": 0
+              "numerator": 1
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -880,7 +879,6 @@
             "guidance",
             "guiding_bolt",
             "healing_word",
-            "hellish_rebuke",
             "heroism",
             "hex",
             "hideous_laughter",
@@ -1082,7 +1080,7 @@
             ],
             "scopeId": "level-1-3"
           },
-          "blockingCount": 148,
+          "blockingCount": 147,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1091,7 +1089,7 @@
             },
             "playedUnits": {
               "denominator": 148,
-              "numerator": 0
+              "numerator": 1
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1225,7 +1223,6 @@
             "guiding_bolt",
             "healing_word",
             "heat_metal",
-            "hellish_rebuke",
             "heroism",
             "hex",
             "hideous_laughter",
@@ -1484,7 +1481,7 @@
             ],
             "scopeId": "level-1-4"
           },
-          "blockingCount": 161,
+          "blockingCount": 160,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1493,7 +1490,7 @@
             },
             "playedUnits": {
               "denominator": 161,
-              "numerator": 0
+              "numerator": 1
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -1632,7 +1629,6 @@
             "guiding_bolt",
             "healing_word",
             "heat_metal",
-            "hellish_rebuke",
             "heroism",
             "hex",
             "hideous_laughter",
@@ -1900,7 +1896,7 @@
             ],
             "scopeId": "level-1-5"
           },
-          "blockingCount": 187,
+          "blockingCount": 186,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -1909,7 +1905,7 @@
             },
             "playedUnits": {
               "denominator": 187,
-              "numerator": 0
+              "numerator": 1
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2060,7 +2056,6 @@
             "haste",
             "healing_word",
             "heat_metal",
-            "hellish_rebuke",
             "heroism",
             "hex",
             "hideous_laughter",
@@ -2352,7 +2347,7 @@
             ],
             "scopeId": "level-1-6"
           },
-          "blockingCount": 196,
+          "blockingCount": 195,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2361,7 +2356,7 @@
             },
             "playedUnits": {
               "denominator": 196,
-              "numerator": 0
+              "numerator": 1
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2516,7 +2511,6 @@
             "haste",
             "healing_word",
             "heat_metal",
-            "hellish_rebuke",
             "heroism",
             "hex",
             "hideous_laughter",
@@ -2819,7 +2813,7 @@
             ],
             "scopeId": "level-1-7"
           },
-          "blockingCount": 206,
+          "blockingCount": 205,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -2828,7 +2822,7 @@
             },
             "playedUnits": {
               "denominator": 206,
-              "numerator": 0
+              "numerator": 1
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -2988,7 +2982,6 @@
             "haste",
             "healing_word",
             "heat_metal",
-            "hellish_rebuke",
             "heroism",
             "hex",
             "hideous_laughter",
@@ -3300,7 +3293,7 @@
             ],
             "scopeId": "level-1-8"
           },
-          "blockingCount": 207,
+          "blockingCount": 206,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3309,7 +3302,7 @@
             },
             "playedUnits": {
               "denominator": 207,
-              "numerator": 0
+              "numerator": 1
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3469,7 +3462,6 @@
             "haste",
             "healing_word",
             "heat_metal",
-            "hellish_rebuke",
             "heroism",
             "hex",
             "hideous_laughter",
@@ -3770,7 +3762,7 @@
           "status": "pass"
         },
         {
-          "blockingCount": 217,
+          "blockingCount": 216,
           "evidence": {
             "check": {
               "command": "pnpm --filter @dnd/mcp test:mcp-scenario-evidence",
@@ -3779,7 +3771,7 @@
             },
             "playedUnits": {
               "denominator": 217,
-              "numerator": 0
+              "numerator": 1
             },
             "scenarioEvidenceFlows": {
               "denominator": 4,
@@ -3944,7 +3936,6 @@
             "haste",
             "healing_word",
             "heat_metal",
-            "hellish_rebuke",
             "heroism",
             "hex",
             "hideous_laughter",
@@ -4346,6 +4337,7 @@
             "barbarian_primal_knowledge",
             "barbarian_rage",
             "barbarian_reckless_attack",
+            "barbarian_retaliation",
             "barbarian_unarmored_defense",
             "barbarian_weapon_mastery",
             "bard_ability_score_improvement_l4",
@@ -4427,7 +4419,6 @@
             "haste",
             "healing_word",
             "heat_metal",
-            "hellish_rebuke",
             "heroism",
             "hex",
             "hideous_laughter",

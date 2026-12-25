@@ -32701,6 +32701,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_gnome.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -33104,6 +33105,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_fighting_style.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -33241,6 +33243,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_second_wind.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -33363,6 +33366,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_weapon_mastery.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -33500,6 +33504,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_action_surge.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -33575,6 +33580,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_extra_attack.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -33635,6 +33641,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_two_extra_attacks.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -33695,6 +33702,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_three_extra_attacks.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -33776,6 +33784,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_tactical_shift.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -33861,6 +33870,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_tactical_mind.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -34006,6 +34016,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_indomitable.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -34104,6 +34115,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_tactical_master.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -34210,6 +34222,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_ability_score_improvement_l4.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -34290,9 +34303,10 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_heroic_warrior.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
-            "place": "sheet",
+            "place": "battle",
             "profileId": "character-sheet.fighter-heroic-warrior"
           }
         ],
@@ -34360,6 +34374,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_improved_critical.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -34456,6 +34471,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_remarkable_athlete.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -34540,6 +34556,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fighter_additional_fighting_style.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -34646,6 +34663,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_ability_score_improvement_l4.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -34732,6 +34750,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_frenzy.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -34811,6 +34830,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_mindless_rage.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -34954,6 +34974,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_rage.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -35020,7 +35041,12 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_unarmored_defense.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
+          {
+            "place": "battle",
+            "profileId": "character-sheet.armor-class-base-formula"
+          },
           {
             "place": "sheet",
             "profileId": "character-sheet.armor-class-base-formula"
@@ -35091,6 +35117,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_reckless_attack.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -35177,6 +35204,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_danger_sense.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -35248,6 +35276,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_extra_attack.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -35320,6 +35349,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_fast_movement.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -35428,6 +35458,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_brutal_strike.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -35561,6 +35592,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_primal_knowledge.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -35648,11 +35680,15 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_retaliation.json",
       "tablePlays": {
-        "missing": [],
-        "status": "played",
-        "testPaths": [
-          "packages/mcp/src/barbarian-retaliation.test.ts"
-        ]
+        "isSubset": false,
+        "missing": [
+          {
+            "place": "battle",
+            "profileId": "unit-feature.retaliation-reaction-attack"
+          }
+        ],
+        "status": "owed",
+        "testPaths": []
       },
       "unitId": "barbarian_retaliation"
     },
@@ -35763,6 +35799,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_weapon_mastery.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -35900,6 +35937,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bard_bardic_inspiration.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -35989,6 +36027,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bard_bonus_proficiencies.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -36103,6 +36142,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bard_font_of_inspiration.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -36219,6 +36259,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bard_countercharm.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -36303,6 +36344,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bard_magical_discoveries.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -36408,6 +36450,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bard_cutting_words.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -36483,6 +36526,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bard_expertise.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -36551,6 +36595,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bard_jack_of_all_trades.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -36657,6 +36702,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bard_ability_score_improvement_l4.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -36736,6 +36782,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bard_magical_secrets.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -36842,6 +36889,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_ability_score_improvement_l4.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -36920,6 +36968,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_channel_divinity.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -37003,6 +37052,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_disciple_of_life.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -37085,6 +37135,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_blessed_healer.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -37234,6 +37285,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_blessed_strikes.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -37309,6 +37361,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_divine_order.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -37377,6 +37430,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_life_domain_spells.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -37451,6 +37505,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_divine_intervention.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -37535,6 +37590,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_preserve_life.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -37654,6 +37710,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_divine_spark.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -37759,6 +37816,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_turn_undead.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -37844,6 +37902,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cleric_sear_undead.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -37950,6 +38009,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_ability_score_improvement_l4.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -38031,6 +38091,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_circle_of_the_land_spells.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -38203,6 +38264,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_elemental_fury.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -38296,6 +38358,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_lands_aid.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -38490,6 +38553,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_natural_recovery.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -38619,6 +38683,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_natures_ward.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [],
         "status": "played",
         "testPaths": [
@@ -38683,6 +38748,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_primal_order.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -38958,6 +39024,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_wild_shape.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -39038,6 +39105,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_wild_companion.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -39214,6 +39282,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/druid_wild_resurgence.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -39313,6 +39382,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_martial_arts.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -39515,6 +39585,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_monks_focus.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -39612,6 +39683,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_acrobatic_movement.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -39674,7 +39746,12 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_unarmored_defense.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
+          {
+            "place": "battle",
+            "profileId": "character-sheet.armor-class-base-formula"
+          },
           {
             "place": "sheet",
             "profileId": "character-sheet.armor-class-base-formula"
@@ -39752,6 +39829,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_unarmored_movement.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -39884,6 +39962,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_uncanny_metabolism.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -39894,7 +39973,7 @@
             "profileId": "character-sheet.class-feature-long-rest-use-state"
           },
           {
-            "place": "sheet",
+            "place": "battle",
             "profileId": "character-sheet.monk-uncanny-metabolism-initiative-recovery"
           }
         ],
@@ -39963,6 +40042,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_deflect_attacks.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -40035,6 +40115,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_evasion.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -40106,6 +40187,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_extra_attack.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -40212,6 +40294,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_ability_score_improvement_l4.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -40315,6 +40398,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_heightened_focus.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -40430,6 +40514,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_self_restoration.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -40548,6 +40633,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_slow_fall.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -40646,6 +40732,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_stunning_strike.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -40737,6 +40824,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_empowered_strikes.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -40822,6 +40910,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_open_hand_technique.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -40984,6 +41073,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/monk_wholeness_of_body.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -41057,6 +41147,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_ability_score_improvement_l12.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -41163,6 +41254,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_ability_score_improvement_l4.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -41238,6 +41330,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_ability_score_improvement_l8.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -41307,6 +41400,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_deft_explorer.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -41379,6 +41473,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_expertise.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -41488,6 +41583,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_favored_enemy.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -41602,6 +41698,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_fighting_style.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -41692,6 +41789,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_tireless.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -41798,6 +41896,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_ability_score_improvement_l4.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -41876,6 +41975,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_ability_score_improvement_l10.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -41946,6 +42046,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_cunning_action.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -42018,6 +42119,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_evasion.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -42115,6 +42217,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_reliable_talent.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -42174,7 +42277,12 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_slippery_mind.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
+          {
+            "place": "battle",
+            "profileId": "character-creation.saving-throw-proficiency-grant"
+          },
           {
             "place": "sheet",
             "profileId": "character-creation.saving-throw-proficiency-grant"
@@ -42279,6 +42387,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_uncanny_dodge.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -42351,6 +42460,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_expertise.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -42442,6 +42552,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_fast_hands.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -42533,7 +42644,12 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_second_story_work.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
+          {
+            "place": "battle",
+            "profileId": "character-sheet.linked-speed-grant-projection"
+          },
           {
             "place": "sheet",
             "profileId": "character-sheet.linked-speed-grant-projection"
@@ -42619,6 +42735,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_steady_aim.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -42696,6 +42813,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_sneak_attack.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -42786,6 +42904,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_cunning_strike.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -42867,6 +42986,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_supreme_sneak.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -43029,6 +43149,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerer_innate_sorcery.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -43245,6 +43366,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerer_font_of_magic.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -43900,6 +44022,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerer_metamagic.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -44025,6 +44148,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerer_sorcerous_restoration.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -44146,6 +44270,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerer_sorcery_incarnate.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -44256,6 +44381,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerer_ability_score_improvement_l4.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -44356,10 +44482,19 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerer_draconic_resilience.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
+          {
+            "place": "battle",
+            "profileId": "character-creation.hit-point-maximum-projection"
+          },
           {
             "place": "sheet",
             "profileId": "character-creation.hit-point-maximum-projection"
+          },
+          {
+            "place": "battle",
+            "profileId": "character-sheet.armor-class-base-formula"
           },
           {
             "place": "sheet",
@@ -44428,6 +44563,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerer_draconic_spells.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -44611,6 +44747,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerer_elemental_affinity.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -44720,6 +44857,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/warlock_eldritch_invocations.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -44810,6 +44948,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/warlock_dark_ones_blessing.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -44903,6 +45042,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/warlock_dark_ones_own_luck.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -45018,6 +45158,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/warlock_fiendish_resilience.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -45098,6 +45239,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/warlock_pact_magic.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -45165,6 +45307,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/warlock_magical_cunning.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -45271,6 +45414,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/warlock_ability_score_improvement_l4.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -45343,6 +45487,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/warlock_fiend_spells.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -45473,6 +45618,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/warlock_contact_patron.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -45546,6 +45692,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wizard_ritual_adept.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -45613,6 +45760,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wizard_arcane_recovery.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -45682,6 +45830,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wizard_scholar.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -45788,6 +45937,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wizard_ability_score_improvement_l4.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -45947,6 +46097,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wizard_empowered_evocation.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -46048,6 +46199,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wizard_evocation_savant.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -46133,6 +46285,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wizard_potent_cantrip.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -46266,6 +46419,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wizard_sculpt_spells.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -46360,6 +46514,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/feat_archery.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -46430,6 +46585,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/feat_boon_of_combat_prowess.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -46500,6 +46656,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/feat_defense.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -46580,6 +46737,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/feat_great_weapon_fighting.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -46697,6 +46855,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/feat_grappler.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -46788,6 +46947,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/alert.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -46872,6 +47032,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/feat_magic_initiate_cleric.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -46956,6 +47117,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/feat_magic_initiate_druid.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -47040,6 +47202,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/feat_magic_initiate_wizard.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -47119,6 +47282,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/feat_savage_attacker.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -47223,6 +47387,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/feat_skilled.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -47324,6 +47489,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/feat_two_weapon_fighting.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -47408,6 +47574,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_channel_divinity.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -47474,6 +47641,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_lay_on_hands.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -47588,6 +47756,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_fighting_style.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -47671,6 +47840,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_paladins_smite.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -47739,6 +47909,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_oath_of_devotion_spells.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -47847,6 +48018,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_sacred_weapon.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -47932,6 +48104,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_aura_of_devotion.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -48020,6 +48193,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_abjure_foes.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -48091,6 +48265,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_extra_attack.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -48205,6 +48380,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_faithful_steed.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -48315,6 +48491,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_ability_score_improvement_l4.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -48434,6 +48611,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_aura_of_courage.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -48528,6 +48706,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_aura_of_protection.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -48610,6 +48789,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_aura_expansion.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -48710,6 +48890,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/paladin_weapon_mastery.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -48785,6 +48966,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_extra_attack.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -48893,6 +49075,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_hunters_prey.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -48978,9 +49161,10 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_hunters_lore.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
-            "place": "sheet",
+            "place": "battle",
             "profileId": "table-caller.marked-creature-defenses"
           }
         ],
@@ -49056,6 +49240,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_defensive_tactics.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -49121,6 +49306,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_superior_hunters_prey.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -49187,6 +49373,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_relentless_hunter.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -49260,6 +49447,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_roving.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -49360,6 +49548,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ranger_weapon_mastery.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -49464,6 +49653,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/rogue_weapon_mastery.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -49543,6 +49733,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mastery_cleave.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -49626,6 +49817,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mastery_graze.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -49689,6 +49881,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mastery_nick.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -49787,6 +49980,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mastery_push.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -49868,6 +50062,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mastery_sap.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -49955,6 +50150,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mastery_slow.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -50034,6 +50230,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mastery_topple.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -50120,6 +50317,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mastery_vex.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -50254,6 +50452,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/orc_adrenaline_rush.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -50410,6 +50609,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/orc_relentless_endurance.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -50583,6 +50783,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_elf_elven_lineage.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -50676,6 +50877,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_elf_fey_ancestry.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -50745,6 +50947,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_elf_keen_senses.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -50840,6 +51043,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_elf_trance.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -50987,6 +51191,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_dragonborn_breath_weapon.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -51077,6 +51282,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_dragonborn_damage_resistance.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -51226,6 +51432,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_dragonborn_draconic_flight.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -51380,6 +51587,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_dwarf_dwarven_resilience.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -51454,7 +51662,12 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_dwarf_dwarven_toughness.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
+          {
+            "place": "battle",
+            "profileId": "character-creation.hit-point-maximum-projection"
+          },
           {
             "place": "sheet",
             "profileId": "character-creation.hit-point-maximum-projection"
@@ -51599,6 +51812,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_dwarf_stonecunning.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -51711,6 +51925,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_gnome_gnomish_cunning.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -51877,6 +52092,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_gnome_gnomish_lineage.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -51980,6 +52196,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_halfling_brave.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -52088,6 +52305,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_halfling_nimbleness.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -52206,6 +52424,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_halfling_luck.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -52293,6 +52512,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_halfling_naturally_stealthy.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -52383,6 +52603,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_human_resourceful.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -52452,6 +52673,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_human_skillful.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -52531,6 +52753,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_human_versatile.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -52662,6 +52885,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_goliath_giant_ancestry.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -52789,6 +53013,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_goliath_large_form.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -52880,6 +53105,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_goliath_powerful_build.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -53074,6 +53300,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_tiefling_fiendish_legacy.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -53189,6 +53416,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/species_tiefling_otherworldly_presence.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -53376,6 +53604,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/confusion.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -53682,6 +53911,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fear.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -53861,6 +54091,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/harm.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -54023,6 +54254,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ice_storm.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -54225,6 +54457,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/phantasmal_killer.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -54448,6 +54681,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/spirit_guardians.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -54640,6 +54874,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/vitriolic_sphere.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -54735,6 +54970,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wall_of_fire.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -54934,6 +55170,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/acid_splash.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -55031,6 +55268,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/acid_arrow.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -55109,6 +55347,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/aid.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -55198,6 +55437,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/alter_self.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -55289,6 +55529,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/animal_friendship.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -55420,6 +55661,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/animate_objects.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -55531,6 +55773,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/antilife_shell.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -55823,6 +56066,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/antimagic_field.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -55943,6 +56187,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/arcane_hand.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -56110,6 +56355,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/awaken.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -56199,6 +56445,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barkskin.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -56314,6 +56561,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/blindness_deafness.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -56391,6 +56639,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bane.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -56473,6 +56722,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/beacon_of_hope.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -56575,6 +56825,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bestow_curse.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -56652,6 +56903,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/bless.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -56766,6 +57018,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/blur.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -56896,6 +57149,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/burning_hands.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -56993,6 +57247,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/calm_emotions.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -57132,6 +57387,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/chill_touch.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -57240,6 +57496,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/chromatic_orb.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -57360,6 +57617,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cloudkill.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -57467,6 +57725,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/color_spray.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -57634,6 +57893,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/command.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -57759,6 +58019,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/commune.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -57876,6 +58137,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/commune_with_nature.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -57989,6 +58251,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/continual_flame.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -58092,6 +58355,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/contact_other_plane.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -58208,6 +58472,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cone_of_cold.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -58312,6 +58577,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/conjure_animals.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -58419,6 +58685,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/conjure_elemental.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -58557,6 +58824,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/contagion.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -58645,6 +58913,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/counterspell.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -58752,6 +59021,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/creation.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -58851,6 +59121,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/cure_wounds.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -58930,6 +59201,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/dancing_lights.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -59025,6 +59297,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/darkness.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -59192,6 +59465,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/dispel_evil_and_good.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -59321,6 +59595,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/dispel_magic.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -59452,6 +59727,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/dissonant_whispers.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -59552,6 +59828,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/divine_favor.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -59621,6 +59898,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/divine_smite.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -59736,6 +60014,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/dominate_person.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -59868,6 +60147,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/dragons_breath.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -59997,6 +60277,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/dream.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -60082,6 +60363,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/enhance_ability.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -60177,6 +60459,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/enlarge_reduce.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -60246,6 +60529,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ensnaring_strike.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -60353,6 +60637,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/entangle.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -60448,6 +60733,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/enthrall.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -60518,6 +60804,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/expeditious_retreat.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -60605,6 +60892,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/faerie_fire.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -60688,6 +60976,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/feather_fall.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -60766,6 +61055,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/false_life.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -60876,6 +61166,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fire_bolt.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -60971,6 +61262,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fire_shield.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -61084,6 +61376,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fireball.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -61192,6 +61485,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/flame_blade.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -61315,6 +61609,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/flame_strike.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -61444,6 +61739,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/find_familiar.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -61606,6 +61902,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/flaming_sphere.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -61690,6 +61987,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fog_cloud.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -61811,6 +62109,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/geas.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -61892,6 +62191,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/guidance.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -61982,6 +62282,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/grease.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -62064,6 +62365,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/greater_restoration.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -62194,6 +62496,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/guiding_bolt.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -62311,6 +62614,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/gust_of_wind.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -62429,6 +62733,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/hallow.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -62548,6 +62853,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/haste.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -62646,6 +62952,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/heat_metal.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -62715,6 +63022,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/heroism.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -62809,6 +63117,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/hex.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -62903,6 +63212,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/hunters_mark.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -63004,6 +63314,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ice_knife.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -63134,6 +63445,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/inflict_wounds.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -63242,6 +63554,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/insect_plague.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -63326,6 +63639,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/invisibility.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -63412,6 +63726,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/jump.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -63550,6 +63865,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/legend_lore.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -63656,6 +63972,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/levitate.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -63734,6 +64051,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/lesser_restoration.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -63846,6 +64164,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/lightning_bolt.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -64005,6 +64324,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/light.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -64083,6 +64403,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/longstrider.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -64218,6 +64539,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/misty_step.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -64330,6 +64652,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mislead.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -64455,6 +64778,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/modify_memory.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -64566,6 +64890,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/passwall.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -64678,6 +65003,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/telekinesis.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -64790,6 +65116,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wall_of_force.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -64901,6 +65228,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wall_of_stone.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -64999,6 +65327,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/pass_without_trace.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -65152,6 +65481,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/planar_binding.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -65286,6 +65616,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/poison_spray.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -65373,6 +65704,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/prayer_of_healing.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -65481,6 +65813,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/protection_from_energy.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -65582,6 +65915,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/protection_from_evil_and_good.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -65661,6 +65995,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/protection_from_poison.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -65806,6 +66141,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/produce_flame.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -65957,6 +66293,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ray_of_enfeeblement.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -66091,6 +66428,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ray_of_frost.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -66225,6 +66563,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/ray_of_sickness.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -66312,6 +66651,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/raise_dead.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -66421,6 +66761,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/reincarnate.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -66491,6 +66832,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/resistance.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -66623,6 +66965,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/revivify.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -66868,6 +67211,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sacred_flame.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -66954,6 +67298,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sanctuary.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -67036,6 +67381,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/scorching_ray.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -67155,6 +67501,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/scrying.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -67247,6 +67594,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/see_invisibility.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -67316,6 +67664,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/searing_smite.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -67424,6 +67773,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/seeming.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -67558,6 +67908,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/shocking_grasp.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -67671,6 +68022,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sorcerous_burst.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -67741,6 +68093,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/spare_the_dying.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -67842,6 +68195,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/starry_wisp.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -67956,6 +68310,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/telepathic_bond.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -68074,6 +68429,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/teleportation_circle.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -68169,6 +68525,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/thaumaturgy.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -68298,6 +68655,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/tree_stride.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -68432,6 +68790,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/vicious_mockery.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -68666,6 +69025,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mage_armor.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -68832,6 +69192,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_missile.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -68941,6 +69302,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_weapon.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -69121,6 +69483,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mind_spike.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -69211,6 +69574,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mirror_image.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -69335,6 +69699,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/moonbeam.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -69430,6 +69795,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mass_cure_wounds.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -69502,6 +69868,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/mass_healing_word.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -69574,6 +69941,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/healing_word.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -69686,6 +70054,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/shield.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -69764,6 +70133,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/shield_of_faith.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -69878,6 +70248,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/shatter.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -69958,6 +70329,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/shillelagh.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -70066,6 +70438,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/shining_smite.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -70173,6 +70546,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sleep.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -70299,6 +70673,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/sleet_storm.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -70436,6 +70811,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/slow.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -70529,6 +70905,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/fly.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -70933,6 +71310,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/glyph_of_warding.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -71039,6 +71417,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/spider_climb.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -71143,6 +71522,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/spike_growth.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -71243,6 +71623,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/spiritual_weapon.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -71330,6 +71711,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/vampiric_touch.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -71462,6 +71844,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/summon_dragon.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "sheet",
@@ -71602,6 +71985,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/thunderwave.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -71671,6 +72055,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/true_strike.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -71753,6 +72138,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/eldritch_blast.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -71885,6 +72271,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/charm_monster.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -71995,6 +72382,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/charm_person.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -72107,6 +72495,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/compulsion.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -72201,6 +72590,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/dominate_beast.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -72336,17 +72726,9 @@
       ],
       "sourceRecordPath": "packages/surface/content/hellish_rebuke.json",
       "tablePlays": {
-        "missing": [
-          {
-            "place": "battle",
-            "profileId": "spell.reaction-hellish-rebuke"
-          },
-          {
-            "place": "battle",
-            "profileId": "spell.invocation-damage-save-or-attack"
-          }
-        ],
-        "status": "owed",
+        "isSubset": false,
+        "missing": [],
+        "status": "played",
         "testPaths": [
           "packages/mcp/src/mcp-rest-choice-resistances.test.ts"
         ]
@@ -72422,6 +72804,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/hideous_laughter.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -72511,6 +72894,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/hypnotic_pattern.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -72606,6 +72990,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/warding_bond.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -72711,6 +73096,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/web.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -72827,6 +73213,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/hold_monster.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -72942,6 +73329,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/hold_person.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -73579,6 +73967,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wizard_memorize_spell.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "sheet",
@@ -73653,6 +74042,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_feral_instinct.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -73726,6 +74116,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/barbarian_instinctive_pounce.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -74145,6 +74536,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potions_of_healing.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -74210,6 +74602,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_weapon_1_2_or_3.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -74276,6 +74669,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_ammunition_1_2_or_3.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -74341,6 +74735,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_armor_1_2_or_3.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -74406,6 +74801,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_shield_1_2_or_3.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -74478,6 +74874,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_mithral_armor.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -74548,6 +74945,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_adamantine_armor.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -74658,6 +75056,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_cloak_of_protection.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -74772,6 +75171,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_ring_of_protection.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -74850,6 +75250,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_bracers_of_defense.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -74924,6 +75325,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_ring_of_resistance.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -75039,6 +75441,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_periapt_of_proof_against_poison.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -75117,6 +75520,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_brooch_of_shielding.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -75195,9 +75599,14 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_amulet_of_health.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
+            "profileId": "magic-item.worn-ability-score"
+          },
+          {
+            "place": "sheet",
             "profileId": "magic-item.worn-ability-score"
           }
         ],
@@ -75273,9 +75682,14 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_gauntlets_of_ogre_power.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
+            "profileId": "magic-item.worn-ability-score"
+          },
+          {
+            "place": "sheet",
             "profileId": "magic-item.worn-ability-score"
           }
         ],
@@ -75351,9 +75765,14 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_headband_of_intellect.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
+            "profileId": "magic-item.worn-ability-score"
+          },
+          {
+            "place": "sheet",
             "profileId": "magic-item.worn-ability-score"
           }
         ],
@@ -75458,6 +75877,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_stone_of_good_luck_luckstone.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -75533,6 +75953,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_sentinel_shield.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -75611,6 +76032,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_heroism.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -75689,6 +76111,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_invisibility.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -75767,6 +76190,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_invulnerability.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -75845,6 +76269,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_resistance.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -75923,6 +76348,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_climbing.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76001,6 +76427,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_flying.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76079,6 +76506,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_hill.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76157,6 +76585,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_frost_or_stone.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76235,6 +76664,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_fire.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76313,6 +76743,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_cloud.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76391,6 +76822,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_giant_strength_storm.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76462,6 +76894,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_greater.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76533,6 +76966,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_superior.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76604,6 +77038,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_healing_supreme.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76670,6 +77105,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_elixir_of_health.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76736,6 +77172,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_vitality.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76803,6 +77240,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_poison.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76881,6 +77319,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_growth.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -76959,6 +77398,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_diminution.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -77037,6 +77477,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_potion_of_speed.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -77147,6 +77588,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_wand_of_magic_missiles.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -77261,6 +77703,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_wand_of_fireballs.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -77375,6 +77818,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_wand_of_lightning_bolts.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -77489,6 +77933,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_wand_of_fear.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -77604,6 +78049,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_staff_of_healing.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -77713,6 +78159,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/magic_item_wand_of_paralysis.json",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",
@@ -77822,6 +78269,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/death_ward.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -77929,6 +78377,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/aura_of_life.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -78030,6 +78479,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/holy_aura.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -78141,6 +78591,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/call_lightning.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -78264,6 +78715,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/blight.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -78367,6 +78819,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/stinking_cloud.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -78480,6 +78933,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/freedom_of_movement.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -78600,6 +79054,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/banishment.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -78700,6 +79155,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/stoneskin.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -78798,6 +79254,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/greater_invisibility.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -78895,6 +79352,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/black_tentacles.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -78999,6 +79457,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/guardian_of_faith.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -79113,6 +79572,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/wind_wall.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -79215,6 +79675,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/conjure_woodland_beings.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -79325,6 +79786,7 @@
       ],
       "sourceRecordPath": "packages/surface/content/conjure_minor_elementals.json",
       "tablePlays": {
+        "isSubset": true,
         "missing": [
           {
             "place": "battle",
@@ -79446,6 +79908,7 @@
       "sourceRecordPath": "plans/unit-profile-coverage/fixtures/classic-non-srd/mycelium_step.json",
       "syntheticLabel": "Mycelium Step",
       "tablePlays": {
+        "isSubset": false,
         "missing": [
           {
             "place": "battle",

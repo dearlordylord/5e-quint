@@ -13,17 +13,28 @@ const PLAYS_PATH = "plans/unit-profile-coverage/plays";
 const OWED_PATH = "plans/unit-profile-coverage/plays-owed.json";
 const RECORDER = "playsGoOnRecord(import.meta.filename)";
 const SURFACES = ["chatgpt", "regular"];
-const PLACES = ["battle", "sheet"];
 const CLAIMED = new Set(["supported-profile", "profile-subset-supported"]);
 const HOW_TO_PLAY =
   "Play it through the MCP tools on both surfaces, up to end_battle or the changed sheet, in a test that ends with playsGoOnRecord " +
-  "(packages/mcp/src/table-plays.test-support.ts), or claim it as unsupported. See CONTRIBUTING.md, When A Capability Is Ready.";
+  "(packages/mcp/src/table-plays.test-support.ts). An act names its record itself; a record without one needs shows, and one with several profiles " +
+  "in battle needs actPlayed or profileIds. See plans/unit-profile-coverage/README.md, Played by the table. " +
+  "If the table can't play it, ask before you lower its claim.";
 
-// A Resistance on the sheet did nothing in battle once (#1272), so it has to
-// show in both places.
+// Where a profile's kind and package mislead. A Resistance on the sheet did
+// nothing in battle once (#1272), so what a sheet hands to a battle has to show
+// in both.
+const BOTH = ["battle", "sheet"];
 const PLACES_BY_PROFILE = {
+  "character-creation.hit-point-maximum-projection": BOTH,
+  "character-creation.saving-throw-proficiency-grant": BOTH,
+  "character-sheet.armor-class-base-formula": BOTH,
+  "character-sheet.fighter-heroic-warrior": ["battle"],
+  "character-sheet.linked-speed-grant-projection": BOTH,
   "character-sheet.metamagic-battle-resource-bridge": ["battle"],
-  "character-sheet.passive-defense-projection": ["battle", "sheet"],
+  "character-sheet.monk-uncanny-metabolism-initiative-recovery": ["battle"],
+  "character-sheet.passive-defense-projection": BOTH,
+  "magic-item.worn-ability-score": BOTH,
+  "table-caller.marked-creature-defenses": ["battle"],
 };
 
 function placesOf(profile) {
@@ -70,6 +81,7 @@ function buildTablePlays({ unitClaims, profiles, records }) {
   return unitClaims
     .filter(({ claim }) => CLAIMED.has(claim.tag))
     .map(({ unitId, claim }) => {
+      const isSubset = claim.tag === "profile-subset-supported";
       const parts = partsOf(claim, profilesById);
       const own = plays.filter((play) => play.unitId === unitId);
       const missing = parts.filter((part) => !isPlayed(part, parts, own));
@@ -81,6 +93,7 @@ function buildTablePlays({ unitClaims, profiles, records }) {
             : missing.length < parts.length
               ? "played-in-part"
               : "owed",
+        isSubset,
         testPaths: [...new Set(own.map(({ testPath }) => testPath))].sort(),
         missing,
       };
@@ -88,65 +101,84 @@ function buildTablePlays({ unitClaims, profiles, records }) {
     .sort((left, right) => (left.unitId < right.unitId ? -1 : 1));
 }
 
+/**
+ * One line for each part that is owed. A claim that covers only a subset says
+ * so, since the rest of the record is new when the claim grows to all of it.
+ */
+const lineOf = ({ unitId, isSubset }, { profileId, place }) =>
+  [unitId, profileId, place, ...(isSubset ? ["subset"] : [])].join(" ");
+const owedLines = (rows) =>
+  rows.flatMap((row) => row.missing.map((part) => lineOf(row, part)));
+/** What was owed of the whole record is owed of a subset too. */
+const covers = (lines, line) =>
+  lines.includes(line) || lines.includes(line.replace(/ subset$/u, ""));
+
 /** `owedBefore` is the list at the merge base, or undefined before there was one. */
-function tablePlaysIssues({ rows, records, owed, owedBefore, sourceOf }) {
-  const byId = new Map(rows.map((row) => [row.unitId, row]));
-  const listed = new Set(owed);
+function tablePlaysIssues({
+  rows,
+  profileIdsByUnit,
+  records,
+  owed,
+  owedBefore,
+  sourceOf,
+}) {
+  const missing = owedLines(rows);
   return [
-    ...records.flatMap(({ file, testPath, plays }) => {
-      const source = sourceOf(testPath);
-      return [
-        ...(source?.includes(RECORDER)
-          ? []
-          : [`${file}: ${testPath} doesn't write it any more. Delete it.`]),
-        ...plays
-          .filter(
-            ({ place, surfaces }) =>
-              !PLACES.includes(place) ||
-              !surfaces.every((surface) => SURFACES.includes(surface)),
-          )
-          .map(
-            ({ unitId }) =>
-              `${file}: ${unitId} has an unknown place or surface.`,
-          ),
-      ];
-    }),
-    ...rows
-      .filter(
-        ({ unitId, status }) => status !== "played" && !listed.has(unitId),
-      )
+    ...records.flatMap((record) =>
+      recordIssues({ ...record, profileIdsByUnit, sourceOf }),
+    ),
+    ...missing
+      .filter((line) => !owed.includes(line))
       .map(
-        ({ unitId, missing }) =>
-          `${unitId} is claimed as supported, and the table hasn't played ${missing
-            .map(({ profileId, place }) => `${profileId} (${place})`)
-            .join(", ")}. ${HOW_TO_PLAY}`,
+        (line) =>
+          `${line}: claimed as supported, and the table hasn't played it. ${HOW_TO_PLAY}`,
       ),
     ...owed
-      .filter((unitId) => (byId.get(unitId)?.status ?? "played") === "played")
+      .filter((line) => !missing.includes(line))
       .map(
-        (unitId) =>
-          `${unitId} is ${byId.has(unitId) ? "played" : "no supported record"}. Take it off ${OWED_PATH}, or run node scripts/unit-profile-coverage-check.cjs --write.`,
+        (line) =>
+          `${line}: played, or no longer claimed. Take it off ${OWED_PATH}, or run node scripts/unit-profile-coverage-check.cjs --write.`,
       ),
     ...(owedBefore === undefined
       ? []
       : owed
-          .filter((unitId) => !owedBefore.includes(unitId))
+          .filter((line) => !covers(owedBefore, line))
           .map(
-            (unitId) =>
-              `${unitId} is new on ${OWED_PATH}, which only shrinks. ${HOW_TO_PLAY}`,
+            (line) =>
+              `${line}: new on ${OWED_PATH}, which only shrinks. ${HOW_TO_PLAY}`,
           )),
   ];
 }
 
-/** The list starts with all that is owed, and then only loses records. */
-function shrunk({ rows, owedBefore }) {
-  return rows
-    .filter(({ status }) => status !== "played")
-    .map(({ unitId }) => unitId)
-    .filter(
-      (unitId) => owedBefore === undefined || owedBefore.includes(unitId),
-    );
+function recordIssues({ file, testPath, plays, profileIdsByUnit, sourceOf }) {
+  const isWrittenBy =
+    path.basename(file, ".json") === path.basename(testPath, ".test.ts") &&
+    sourceOf(testPath)?.includes(RECORDER);
+  return [
+    ...(isWrittenBy
+      ? []
+      : [`${file}: ${testPath} doesn't write this file. Delete it.`]),
+    ...plays.flatMap(({ unitId, profileIds = [] }) => {
+      const claimed = profileIdsByUnit.get(unitId);
+      return claimed === undefined
+        ? [`${file}: there is no record ${unitId}.`]
+        : profileIds
+            .filter((profileId) => !claimed.includes(profileId))
+            .map((id) => `${file}: ${unitId} doesn't claim ${id}.`);
+    }),
+  ];
 }
+
+/** The list starts with all that is owed, and then only loses lines. */
+const shrunk = ({ rows, owedBefore }) =>
+  owedLines(rows).filter(
+    (line) => owedBefore === undefined || covers(owedBefore, line),
+  );
+
+const profileIdsOf = (unitClaims) =>
+  new Map(
+    unitClaims.map(({ unitId, claim }) => [unitId, claim.profileIds ?? []]),
+  );
 
 function readRecords(root) {
   const directory = path.join(root, PLAYS_PATH);
@@ -187,6 +219,7 @@ function checkTablePlays({ root, unitClaims, profiles, write }) {
     );
   const issues = tablePlaysIssues({
     rows,
+    profileIdsByUnit: profileIdsOf(unitClaims),
     records,
     owed: readOwed(root),
     owedBefore,
@@ -281,38 +314,69 @@ function runSelfTest() {
     "played",
   );
 
-  const issues = ({ plays = [], owed, owedBefore, source = RECORDER }) => {
+  const issues = ({
+    claims = [spell],
+    plays = [],
+    owed,
+    owedBefore,
+    file = "t.json",
+    source = RECORDER,
+  }) => {
     const records =
-      plays.length === 0 ? [] : [{ file: "f", testPath: "t", plays }];
+      plays.length === 0 ? [] : [{ file, testPath: "x/t.test.ts", plays }];
     return tablePlaysIssues({
-      rows: buildTablePlays({ unitClaims: [spell], profiles, records }),
+      rows: buildTablePlays({ unitClaims: claims, profiles, records }),
+      profileIdsByUnit: profileIdsOf(claims),
       records,
       owed,
       owedBefore,
       sourceOf: () => source,
     });
   };
-  assert.deepEqual(issues({ owed: ["spell"] }), []);
-  assert.deepEqual(issues({ plays: [act("spell")], owed: [] }), []);
-  assert.match(issues({ owed: [] })[0], /hasn't played spell\.one \(battle\)/);
+  const line = "spell spell.one battle";
+  const cast = [act("spell")];
+  assert.deepEqual(issues({ owed: [line] }), []);
+  assert.deepEqual(issues({ plays: cast, owed: [] }), []);
+  assert.match(issues({ owed: [] })[0], /the table hasn't played it/);
+  assert.match(issues({ plays: cast, owed: [line] })[0], /^spell .*: played/);
+  assert.match(issues({ owed: [line, "gone p battle"] })[0], /^gone/);
+  assert.match(issues({ owed: [line], owedBefore: [] })[0], /only shrinks/);
+  for (const forged of [{ source: "" }, { file: "forged.json" }])
+    assert.match(
+      issues({ plays: cast, owed: [], ...forged })[0],
+      /doesn't write this file/,
+    );
   assert.match(
-    issues({ plays: [act("spell")], owed: ["spell"] })[0],
-    /is played/,
+    issues({ plays: [...cast, act("typo")], owed: [] })[0],
+    /no record typo/,
   );
-  assert.match(issues({ owed: ["spell", "gone"] })[0], /no supported record/);
-  assert.match(issues({ owed: ["spell"], owedBefore: [] })[0], /only shrinks/);
   assert.match(
-    issues({ plays: [act("spell")], owed: [], source: "" })[0],
-    /doesn't write it any more/,
+    issues({ plays: [...cast, shown("spell", "battle", "p")], owed: [] })[0],
+    /spell doesn't claim p/,
   );
 
-  const rows = [
-    { unitId: "a", status: "owed" },
-    { unitId: "b", status: "played" },
-    { unitId: "c", status: "played-in-part" },
-  ];
-  assert.deepEqual(shrunk({ rows, owedBefore: undefined }), ["a", "c"]);
-  assert.deepEqual(shrunk({ rows, owedBefore: ["a", "b"] }), ["a"]);
+  // An owed record gains nothing without a play: no profile, no wider claim.
+  const grown = [claim("spell", ["spell.one", "unit-feature.two"])];
+  const two = "spell unit-feature.two battle";
+  assert.match(
+    issues({ claims: grown, owed: [line, two], owedBefore: [line] })[0],
+    /^spell unit-feature\.two battle: new/,
+  );
+  const subset = [claim("spell", ["spell.one"], "profile-subset-supported")];
+  const part = `${line} subset`;
+  assert.match(issues({ owed: [line], owedBefore: [part] })[0], /only shrinks/);
+  assert.deepEqual(
+    issues({ claims: subset, owed: [part], owedBefore: [line] }),
+    [],
+  );
+
+  const rows = (claims) =>
+    buildTablePlays({ unitClaims: claims, profiles, records: [] });
+  assert.deepEqual(shrunk({ rows: rows(grown), owedBefore: undefined }), [
+    line,
+    two,
+  ]);
+  assert.deepEqual(shrunk({ rows: rows(grown), owedBefore: [two] }), [two]);
 }
 
 module.exports = { checkTablePlays, renderTablePlays, runSelfTest };
