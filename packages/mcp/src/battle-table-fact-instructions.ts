@@ -34,6 +34,10 @@ export const TARGET_SIGHT_INSTRUCTION =
 export const STOPPED_WALK_INSTRUCTION =
   "When a Reaction's hit knocks a walking mover Prone or makes its Speed 0, it stops where it was hit, and the walk spends no movement.";
 
+/** SRD 5.2.1 "Heightened Focus": the Monk moves the creature with it. */
+export const CARRIED_CREATURE_INSTRUCTION =
+  "When a movement hole has carriedCreature, the mover takes that creature with it: add value.carriedCreaturePlacement {combatantId and sourceProcedureRef: copied from carriedCreature, destinationId: the table's name for the place where the creature ends, areaCrossing: none, or {kind: movementDistanceDamage, sources} when it is carried through an area that damages by distance, such as Spike Growth}. Without it the walk is refused. The creature's own movement provokes no Opportunity Attack.";
+
 /** SRD 5.2.1 "Opportunity Attacks": the table says whose reach a route leaves. */
 export const OPPORTUNITY_ATTACK_REACH_INSTRUCTION =
   "When a movement hole has opportunityAttackReactors, each entry names a creature that could make an Opportunity Attack against the mover, and reachesFeet lists the reaches of its melee attacks. For each of these reaches that the route leaves, add one {reactorId, distanceFeet} to value.provokedOpportunityAttacks, where distanceFeet is the distance between the two right before the mover leaves that reach. A walk of 10 feet or more straight away from beside a creature with reachesFeet [5, 10] leaves both: add one entry with distanceFeet 5 and one with 10, or its longer attacks aren't offered. Leave out a creature that wouldn't attack the mover, such as its ally, and one from which the mover has Total Cover. Add cover when the table rules that the mover has Half or Three-Quarters Cover from it, and moverSightFacts when its sight of the mover depends on the line or the light. Name no attack: when that creature can still make one, the battle offers it its Opportunity Attack with each melee attack whose reach is left, and it chooses one or lets it pass. Send [] when that leaves nothing to list, and always when the hole has no opportunityAttackReactors, for example after the mover's Disengage.";
@@ -65,9 +69,9 @@ export const IMPOSSIBLE_REACTION_ATTACK_INSTRUCTION =
 export const SPELL_LEAP_INSTRUCTION =
   "When a hole has spellLeapTargetSpatialFactRequest, the spell leaps to a creature within that request's rangeFeet of previousTargetId and not behind Total Cover from it; the spellTarget fact's distanceFeet is still the caster's exact distance, and here it can exceed the spell's rangeFeet. The caster can name itself. If no other creature can be leapt to, answer the hole with noLeapTargetRequest beside it instead: copy that object as the only spatialFacts entry. The spell then ends and keeps what it did.";
 
-/** Cleave, Horde Breaker and Deflect Attacks' redirect (SRD 5.2.1) once their use is chosen. */
+/** Cleave, Horde Breaker, Deflect Attacks' redirect and the creature a Monk carries (SRD 5.2.1) once their use is chosen. */
 export const NO_TARGET_INSTRUCTION =
-  "When hole.acceptsDecline is true, this is the target of a use that was already chosen. If no creature can be the target, for example because the others are too far away, answer with the fill {kind: unitFeatureDecision, holeId: this hole's holeId, value: decline} instead of a target: the use counts as declined, nothing is spent, and the battle goes on.";
+  "When hole.acceptsDecline is true, this is the target of a use that was already chosen. If no creature can be the target, for example because the others are too far away, answer with the fill {kind: unitFeatureDecision, holeId: this hole's holeId, value: decline} instead of a target: the use counts as declined, nothing is spent on it, and the battle goes on.";
 
 /** A readied spell whose target the table places at its release (SRD 5.2.1 "Ready [Action]"). */
 export const IMPOSSIBLE_READIED_SPELL_INSTRUCTION =

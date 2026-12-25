@@ -6,6 +6,7 @@ import { Match } from "effect";
 import {
   ALLY_BESIDE_TARGET_INSTRUCTION,
   ATTACKER_SIGHT_INSTRUCTION,
+  CARRIED_CREATURE_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_RELATIONSHIP_INSTRUCTION,
   DAMAGE_TAKEN_REACTION_INSTRUCTION,
@@ -112,9 +113,15 @@ function requestedFactInstructions(hole: BattleHole): readonly string[] {
 function movementFactInstructions(
   hole: Extract<BattleHole, { readonly kind: "movement" }>,
 ): readonly string[] {
-  return hole.opportunityAttackReactors === undefined
-    ? [STOPPED_WALK_INSTRUCTION]
-    : [OPPORTUNITY_ATTACK_REACH_INSTRUCTION, STOPPED_WALK_INSTRUCTION];
+  return [
+    ...(hole.carriedCreature === undefined
+      ? []
+      : [CARRIED_CREATURE_INSTRUCTION]),
+    ...(hole.opportunityAttackReactors === undefined
+      ? []
+      : [OPPORTUNITY_ATTACK_REACH_INSTRUCTION]),
+    STOPPED_WALK_INSTRUCTION,
+  ];
 }
 
 /** What each optional field of an attack's target question asks of the table. */

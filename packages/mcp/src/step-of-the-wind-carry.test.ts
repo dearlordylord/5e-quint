@@ -8,6 +8,17 @@
 // it, and declining is an answer.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { combatantId } from "@dnd/battle-runtime";
+import { statBlockId } from "@dnd/shared/game-facts";
+import {
+  characterSheet,
+  monsterBattleInput,
+  srdStatBlock,
+} from "../../character-battle-runtime/src/sdk-integration.test-support.ts";
+import { createClassLevelPathBuild } from "../../character-creation-runtime/src/class-level-path-comparison.test-support.ts";
+import { monkLevelPathScenario } from "../../character-creation-runtime/src/monk-level-path-scenario.test-support.ts";
+import { unitLibrary } from "../../character-creation-runtime/src/repeated-feat-grants.test-support.ts";
+import { CARRIED_CREATURE_INSTRUCTION } from "./battle-table-fact-instructions.ts";
 import {
   choosesAsAsked,
   createdBattle,
@@ -19,6 +30,7 @@ import {
   noting,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
+import { battleOf } from "./damage-reaction-battle.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
@@ -33,6 +45,32 @@ import { refuses } from "./impossible-spell-battle.test-support.ts";
 const MONK = "monk";
 const WIZARD = "wizard";
 const CARRY = "Carry a willing creature with Step of the Wind";
+
+/** The Monk 10 alone against a Frost Giant, which is Huge. */
+const monkAndFrostGiant = () =>
+  battleOf({
+    battleIdText: "battle:nobody-to-carry",
+    characters: [
+      characterSheet({
+        characterIdText: "character:monk",
+        combatantId: combatantId(MONK),
+        build: createClassLevelPathBuild(
+          monkLevelPathScenario,
+          unitLibrary,
+          10,
+        ),
+        initiative: 20,
+        unitLibrary,
+      }),
+    ],
+    monsters: [
+      monsterBattleInput(
+        combatantId("frost-giant"),
+        1,
+        srdStatBlock(statBlockId("stat_block_frost_giant")),
+      ),
+    ],
+  });
 
 const stepsOfTheWind = ({ summary }: { readonly summary: string }) =>
   summary.includes("the Disengage and Dash actions");
@@ -180,6 +218,58 @@ async function carriedCreatures(table: Table) {
   );
 }
 
+/** Once "use" is said, nobody turns out to be near enough. */
+const findsNobody: Answer = (hole) =>
+  hole.kind === "targetChoice" && hole.acceptsDecline === true
+    ? { kind: "unitFeatureDecision", value: "decline" }
+    : undefined;
+
+const CarriedHoleSchema = Schema.Struct({ carriedCreature: JsonSchema });
+
+/** Walks 30 feet with the creature that the movement question names. */
+const walksWithTheCarried: Answer = (hole) =>
+  hole.kind === "movement"
+    ? {
+        value: {
+          speedKind: "walk",
+          path: [
+            {
+              distanceFeet: 30,
+              activity: "ordinary",
+              difficultTerrain: "none",
+              movesCloserThroughDirectionalArea: false,
+              draggedGrappledTargetIds: [],
+            },
+          ],
+          provokedOpportunityAttacks: [],
+          carriedCreaturePlacement: {
+            ...Schema.decodeUnknownSync(CarriedHoleSchema)(hole)
+              .carriedCreature,
+            destinationId: "beside-the-monk",
+            areaCrossing: "none",
+          },
+        },
+      }
+    : undefined;
+
+const ReadyWalksSchema = Schema.Struct({
+  chatGptBattleOperations: Schema.Struct({
+    movementInputs: Schema.Array(Schema.Unknown),
+    inputs: Schema.Tuple([
+      Schema.Struct({ instructions: Schema.Array(Schema.String) }),
+    ]),
+  }),
+});
+
+/** Opens the Monk's Move, and gives what the ChatGPT tools say about it. */
+async function opensMove(table: Table) {
+  const move = (await table.acts()).find(({ label }) => label === "Move");
+  const [ready] = move?.readyCalls ?? [];
+  const { json } = await table.call(ready?.tool ?? "", ready?.arguments ?? {});
+  return Schema.decodeUnknownSync(ReadyWalksSchema)(json)
+    .chatGptBattleOperations;
+}
+
 /** Takes back the open act, as the battle state offers. */
 async function cancelsAct(table: Table) {
   const { json } = await table.call("read_battle_state", {});
@@ -275,6 +365,42 @@ describe.each(SURFACES)("Step of the Wind on the %s surface", (surface) => {
       expect(await carriedCreatures(table)).toEqual([
         { carrierId: MONK, carriedCreatureId: WIZARD },
       ]);
+
+      // The Monk walks, and the Wizard goes with it. No ready walk leaves the
+      // Wizard behind, because the engine would refuse it.
+      if (surface === "chatgpt") {
+        const { movementInputs, inputs } = await opensMove(table);
+        expect(movementInputs).toEqual([]);
+        expect(inputs[0].instructions).toContain(CARRIED_CREATURE_INSTRUCTION);
+        await cancelsAct(table);
+      }
+      const walked = await table.act(
+        ({ label }) => label === "Move",
+        [walksWithTheCarried],
+      );
+      expect(walked.operation.result.result?.tag).toBe("resolved");
+      await table.goesOn();
+    });
+  }, 180_000);
+
+  it("takes the step alone when nobody turns out to be near", async () => {
+    await Table.play(surface, createdBattle([MONK, WIZARD]), async (table) => {
+      const stepped = await table.act(stepsOfTheWind, [
+        carries("use"),
+        findsNobody,
+      ]);
+      expect(stepped.operation.result.result?.tag).toBe("resolved");
+      expect(await focusPoints(table)).toBe(9);
+      expect(await carriedCreatures(table)).toEqual([]);
+      await table.goesOn();
+    });
+  }, 180_000);
+
+  it("asks nothing when every other creature is Huge", async () => {
+    await Table.play(surface, monkAndFrostGiant(), async (table) => {
+      const stepped = await table.act(stepsOfTheWind, []);
+      expect(stepped.operation.result.result?.tag).toBe("resolved");
+      expect(await focusPoints(table)).toBe(9);
       await table.goesOn();
     });
   }, 180_000);

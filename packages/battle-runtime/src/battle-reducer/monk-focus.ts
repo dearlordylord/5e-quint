@@ -532,7 +532,21 @@ function isHeightenedStepOfTheWind(
   return (
     input.subject.option === "stepOfTheWind" &&
     input.subject.mode === "focusDisengageDash" &&
-    monkHasHeightenedFocus(focus.actor)
+    monkHasHeightenedFocus(focus.actor) &&
+    // With nobody that could be carried, the Monk takes the step alone.
+    heightenedStepOfTheWindCarryHole(input.state, focus).choices.length > 0
+  );
+}
+
+/** After "use", nobody turned out to be near enough: the Monk goes alone. */
+function declinesAfterAll(
+  carryHole: BattleTargetChoiceHole,
+  fill: BattleFill,
+): boolean {
+  return (
+    fill.kind === "unitFeatureDecision" &&
+    fill.holeId === carryHole.holeId &&
+    fill.value === "decline"
   );
 }
 
@@ -543,6 +557,7 @@ function carriedCreatureRequest(
   fill: BattleFill,
 ): HeightenedStepOfTheWindCarryRequest {
   const carryHole = heightenedStepOfTheWindCarryHole(input.state, focus);
+  if (declinesAfterAll(carryHole, fill)) return { tag: "answered" };
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (fill.kind !== "targetChoice" || fill.holeId !== carryHole.holeId) {
     return {

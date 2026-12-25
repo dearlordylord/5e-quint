@@ -668,6 +668,33 @@ describe("battle runtime: Monk's Focus battle options", () => {
       expect(monkFocusUsesRemaining(result.snapshot)).toBe(10);
     });
 
+    test('says "use" and finds nobody near: it takes the step alone', () => {
+      const input = carryInput();
+      const used = decision(input, "use");
+      const carry = requireHole(
+        resolveBattleSubject({ ...input, fills: [used] }),
+        "targetChoice",
+      );
+      expect(carry.acceptsDecline).toBe(true);
+      const resolved = requireResolved(
+        resolveBattleSubject({
+          ...input,
+          fills: [
+            used,
+            {
+              kind: "unitFeatureDecision",
+              holeId: carry.holeId,
+              value: "decline",
+            },
+          ],
+        }),
+      );
+      expect(
+        resolved.snapshot.turn.heightenedStepOfTheWindCarriedCreatures,
+      ).toEqual([]);
+      expect(monkFocusUsesRemaining(resolved.snapshot)).toBe(9);
+    });
+
     test("is not asked by the free step, which spends no Focus Point", () => {
       const state = monkFocusBattle({ usesRemaining: 10, classLevel: 10 });
       const subject = monkFocusSubject(
@@ -689,6 +716,7 @@ describe("battle runtime: Monk's Focus battle options", () => {
 
     test("offers only creatures that are Large or smaller, and refuses a Huge one", () => {
       const allyId = combatantId("carry-ally");
+      const largeId = combatantId("carry-large");
       const goblin = statBlockRecord();
       const hugeGoblin = {
         ...goblin,
@@ -708,6 +736,14 @@ describe("battle runtime: Monk's Focus battle options", () => {
             initiative: 10,
             statBlock: hugeGoblin,
           }),
+          statBlockCreatureInit({
+            combatantId: largeId,
+            initiative: 5,
+            statBlock: {
+              ...goblin,
+              statBlock: { ...goblin.statBlock, size: "large" },
+            },
+          }),
         ],
       });
       const input = {
@@ -726,7 +762,7 @@ describe("battle runtime: Monk's Focus battle options", () => {
         resolveBattleSubject({ ...input, fills: [used] }),
         "targetChoice",
       );
-      expect(carry.choices).toEqual([allyId]);
+      expect(carry.choices).toEqual([allyId, largeId]);
       const result = resolveBattleSubject({
         ...input,
         fills: [used, targetFill(carry, goblinId)],

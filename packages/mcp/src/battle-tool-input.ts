@@ -37,6 +37,7 @@ import {
 import {
   ALLY_BESIDE_TARGET_INSTRUCTION,
   ATTACKER_SIGHT_INSTRUCTION,
+  CARRIED_CREATURE_INSTRUCTION,
   CHOSEN_TARGET_FACT_INSTRUCTION,
   COMPELLED_ROUTE_INSTRUCTION,
   DAMAGE_RELATIONSHIP_INSTRUCTION,
@@ -130,6 +131,7 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
       NO_TARGET_INSTRUCTION,
       "Copy a hole's helperReachRequest or attachedMonsterReachRequest into spatialFacts when the table confirms it; without it the fill is refused.",
       CHOSEN_TARGET_FACT_INSTRUCTION,
+      CARRIED_CREATURE_INSTRUCTION,
       OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
       OPPORTUNITY_ATTACK_DECISION_INSTRUCTION,
       STOPPED_WALK_INSTRUCTION,

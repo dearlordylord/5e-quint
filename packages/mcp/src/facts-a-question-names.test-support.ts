@@ -119,6 +119,8 @@ const RequestsSchema = Schema.Struct({
   targetSightRequest: Present,
   compelledRoute: Schema.optionalKey(Schema.Struct({ fact: Schema.String })),
   frightenedSourceIds: Present,
+  /** A Monk's walk with the creature it carries. */
+  carriedCreature: Present,
   opportunityAttackReactors: Present,
 });
 
@@ -194,6 +196,8 @@ function namedBy(hole: Json): ReadonlySet<string> {
             requests.compelledRoute?.fact ?? false,
             requests.frightenedSourceIds !== undefined &&
               "frightenedSourceApproaches",
+            requests.carriedCreature !== undefined &&
+              "carriedCreaturePlacement",
           ]
         : []),
     ].filter((fact) => typeof fact === "string"),

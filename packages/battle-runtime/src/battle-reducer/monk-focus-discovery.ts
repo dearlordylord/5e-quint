@@ -263,6 +263,7 @@ export function heightenedStepOfTheWindCarryHole(
         combatantId !== focus.actor.combatantId &&
         creatureSizeAtMostLarge(state, combatantId),
     ),
+    acceptsDecline: true,
   };
 }
 
