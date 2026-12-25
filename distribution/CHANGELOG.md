@@ -15,6 +15,14 @@
   `@dearlordylord/dnd-sdk/character-sheet`, which counts Defense and fails with a
   `CharacterSheetIssue`. A host that added Defense to the sheet's Armor Class
   itself must stop, or it counts twice.
+- Fixed: when an action is played again after a Reaction, `resolveBattleSubject`
+  took a repeated answer for the earlier one even when it had changed, such as
+  Great Weapon Fighting's choice, a target's distance or a saving throw's cover,
+  and the battle went on with the earlier answer. The changed answer is refused
+  now. A list whose order says nothing may come in another order. Two changes
+  still go unnoticed: in the answers from before the damage once the damage is
+  dealt, and in the facts about a target that Sanctuary replaced or its
+  replacement.
 - Fixed: a saved game couldn't be opened again once a spell with Transmuted,
   Extended or Subtle Spell waited for another creature's Reaction, or while a
   Warlock shared the senses of an Imp or another familiar whose Darkvision
