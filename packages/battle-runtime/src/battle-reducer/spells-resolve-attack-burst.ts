@@ -689,7 +689,6 @@ function resolveAttackBurstSaveDamageSpellAct(input: {
 
       const fills = fillsWithMovedTarget({
         fills: input.input.fills,
-        outcomeFill: interdictionCheck.outcomeFill,
         originalFill: originalTargetFill,
         movedFill: replacementTargetFill,
       });

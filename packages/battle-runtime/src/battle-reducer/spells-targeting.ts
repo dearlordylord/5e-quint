@@ -267,15 +267,17 @@ type InterdictionRequestField =
   | "spellLeapTargetSpatialFactRequest"
   | "spellAttackFactRequests";
 
-/** What the question for a warded target's replacement asks as the first one did. */
+/** What the question for a warded target's replacement asks as the first one did, and the creatures it offers. */
 export const spellTargetInterdictionRequests = (
   hole: Pick<
     BattleTargetChoiceHole,
-    InterdictionRequestField | "targetSpatialFactRequest"
+    InterdictionRequestField | "targetSpatialFactRequest" | "choices"
   >,
 ): Pick<BattleTargetChoiceHole, InterdictionRequestField> & {
   readonly targetSpatialFactRequest?: BattleForceTargetFactRequest;
+  readonly targetChoices: readonly CombatantId[];
 } => ({
+  targetChoices: hole.choices,
   ...(hole.targetSpatialFactRequest?.kind ===
   "spatialMeleeSpellAttackProxyTargetWithinReach"
     ? { targetSpatialFactRequest: hole.targetSpatialFactRequest }

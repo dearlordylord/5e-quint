@@ -444,7 +444,6 @@ function resolveAttackAfterWeaponChange(
       "The creature rolled to make one melee attack this turn.",
     );
   }
-  // The target as chosen: Sanctuary can move the attack to another creature.
   const targetFill = input.fills.find(
     (fill) => fill.holeId === ATTACK_TARGET_HOLE_ID,
   );
@@ -1945,6 +1944,16 @@ function redirectedAttackTargetIssue(
         "attack-redirection ward replacement attack target must be legal for the selected attack.");
 }
 
+/** The target question of the attack that the subject makes. */
+const selectedAttackTargetHole = (
+  { state, subject }: AttackProcedureResolutionInput,
+  attackerId: CombatantId,
+  attack: BoundSupportedAttackActionOption,
+) =>
+  subject.tag === "action" && subject.action === "attack"
+    ? ordinaryAttackTargetHole(state, attackerId, attack)
+    : attackTargetHole(state, attackerId, attack);
+
 function resolveSelectedAttackBeforeDamage<
   Attack extends BoundSupportedAttackActionOption,
 >(
@@ -2003,9 +2012,7 @@ function resolveSelectedAttackBeforeDamage<
     }
     /* v8 ignore stop -- @preserve */
     return needsHolesResult(input.state, input.subject, [
-      input.subject.tag === "action" && input.subject.action === "attack"
-        ? ordinaryAttackTargetHole(input.state, attackerId, attack)
-        : attackTargetHole(input.state, attackerId, attack),
+      selectedAttackTargetHole(input, attackerId, attack),
     ]);
   }
 
@@ -2065,9 +2072,14 @@ function resolveSelectedAttackBeforeDamage<
   }
   /* v8 ignore stop -- @preserve */
 
+  const originalTargetHole = attackTargetHole(input.state, attackerId, attack);
+  // The throw keeps the landing that its first target's answer gave.
+  const { requiresThrownWeaponLanding: _landing, ...attackRequest } =
+    originalTargetHole.attack;
   const interdictionCheck = targetingSaveInterdictionCheck({
     state: input.state,
-    attack: attackTargetHole(input.state, attackerId, attack).attack,
+    attack: attackRequest,
+    targetChoices: selectedAttackTargetHole(input, attackerId, attack).choices,
     triggeringProcedureRef: input.subject.procedureRef,
     triggeringCombatantId: attackerId,
     wardedCombatantId: target.combatantId,
@@ -2080,12 +2092,9 @@ function resolveSelectedAttackBeforeDamage<
       interdictionCheck.hole,
     ]);
   }
-  /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (interdictionCheck.tag === "invalid") {
-    /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
     return invalidResult(input.state, "invalidFill", interdictionCheck.message);
   }
-  /* v8 ignore stop -- @preserve */
   if (interdictionCheck.tag === "lost") {
     return spendAttackProcedure(input.state, attackerId, attack, {
       kind: "attackPreventedBeforeRoll",
@@ -2126,7 +2135,6 @@ function resolveSelectedAttackBeforeDamage<
         ...input,
         fills: fillsWithMovedTarget({
           fills: input.fills,
-          outcomeFill: interdictionCheck.outcomeFill,
           originalFill: originalTargetFill,
           movedFill: replacementTargetFill,
         }),

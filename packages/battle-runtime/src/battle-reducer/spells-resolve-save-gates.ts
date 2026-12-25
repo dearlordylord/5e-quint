@@ -1450,6 +1450,11 @@ export function resolveSaveGateDamageSpellAct(input: {
       triggeringCombatantId: input.actorId,
       wardedCombatantId: target.combatantId,
       triggeringTargetEventId: ATTACK_TARGET_HOLE_ID,
+      targetChoices: spellTargetHole(
+        input.input.state,
+        input.actorId,
+        input.invocation,
+      ).choices,
       replacementTargetKind: "nonAttack",
       fills: input.input.fills,
     });
@@ -1523,7 +1528,6 @@ export function resolveSaveGateDamageSpellAct(input: {
       /* v8 ignore stop -- @preserve */
       const rewrittenFills = fillsWithMovedTarget({
         fills: input.input.fills,
-        outcomeFill: interdictionCheck.outcomeFill,
         originalFill: originalTargetFill,
         movedFill: {
           ...originalTargetFill,
