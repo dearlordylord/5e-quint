@@ -76,7 +76,6 @@ describe.each(SURFACES)(
           "Take the Attack action with Unarmed Strike (force).",
         ]);
 
-        // The Martial Arts die is asked for before Stunning Strike is offered.
         const hit = [hits, dealsDamageFirst, rollsTwos, declines];
         const strike = [attacksFrom(SKELETON, 5), ...hit];
         await expect(
