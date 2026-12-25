@@ -574,6 +574,7 @@ describe("battle runtime: a Reaction to the hit keeps its push", () => {
   ) =>
     damageSourceFactsAsAsked(hole, {
       nearSourceId: goblinId,
+      reactorIds: [fighterId],
       reactorSeesSource: true,
     });
   const warhammerDamage = (result: BattleResolutionResult) =>

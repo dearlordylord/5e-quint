@@ -864,6 +864,7 @@ function readiedHitBehindDamageReaction(
               releaseTargetQuestion(driver, readied, targetId),
               {
                 nearSourceId: fighterId,
+                reactorIds: [targetId],
                 reactorSeesSource: true,
               },
             ),

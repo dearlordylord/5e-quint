@@ -11,6 +11,8 @@ import type { CombatantId } from "./identity.ts";
 export type TableDamageSource = {
   /** It is within the range of every Reaction the question asks about. */
   readonly nearSourceId: CombatantId;
+  /** The creatures with such a Reaction. A request for another one is an error. */
+  readonly reactorIds: readonly CombatantId[];
   readonly reactorSeesSource: boolean;
 };
 
@@ -25,7 +27,7 @@ export function damageSourceFactsAsAsked(
     readonly kind: string;
     readonly damageTakenReactionRequests?: readonly BattleDamageTakenReactionRequest[];
   },
-  { nearSourceId, reactorSeesSource }: TableDamageSource,
+  { nearSourceId, reactorIds, reactorSeesSource }: TableDamageSource,
 ): readonly DamageSourceFact[] {
   const requests = hole.damageTakenReactionRequests;
   if (requests === undefined) {
@@ -35,6 +37,11 @@ export function damageSourceFactsAsAsked(
     if (request.damageSourceId !== nearSourceId) {
       throw new Error(
         `The ${hole.kind} question asks about ${request.damageSourceId}, not ${nearSourceId}.`,
+      );
+    }
+    if (!reactorIds.includes(request.reactorId)) {
+      throw new Error(
+        `The ${hole.kind} question asks for ${request.reactorId}, not ${reactorIds.join(" or ")}.`,
       );
     }
     return { ...request, reactorCanSeeSource: reactorSeesSource };

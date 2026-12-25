@@ -171,8 +171,6 @@ describe("triggered Reaction spell interrupt boundaries", () => {
       attackerId,
       targetId: reactionCasterId,
       reactorId: reactionCasterId,
-      spellId: "hellish_rebuke",
-      slotLevel: 1,
       attackRoll: { total: 20, naturalD20: 15 },
     });
     const choice = requireReactionSpellChoice(attack.result, reactionCasterId);
@@ -280,8 +278,6 @@ describe("triggered Reaction spell interrupt boundaries", () => {
       attackerId: beastId,
       targetId: casterBId,
       reactorId: casterBId,
-      spellId: "hellish_rebuke",
-      slotLevel: 1,
       attackRoll: { total: 20, naturalD20: 15 },
     });
     const choice = requireReactionSpellChoice(attack.result, casterBId);
@@ -450,8 +446,6 @@ function attackAgainstReactionCaster(input: {
   readonly attackerId: ReturnType<typeof combatantId>;
   readonly targetId: ReturnType<typeof combatantId>;
   readonly reactorId: ReturnType<typeof combatantId>;
-  readonly spellId: string;
-  readonly slotLevel: 1 | 2 | 3;
   readonly attackRoll: Parameters<typeof attackRollFill>[1];
 }): {
   readonly result: Extract<
@@ -483,6 +477,7 @@ function attackAgainstReactionCaster(input: {
       ...(baseTarget.spatialFacts ?? []),
       ...damageSourceFactsAsAsked(targetHole, {
         nearSourceId: input.attackerId,
+        reactorIds: [input.reactorId],
         reactorSeesSource: true,
       }),
     ],

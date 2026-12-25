@@ -551,6 +551,7 @@ describe("battle runtime: what a hit's timed condition does", () => {
             attackTargetHole(start.state, attackName),
             {
               nearSourceId: goblinId,
+              reactorIds: [fighterId],
               reactorSeesSource: true,
             },
           ),

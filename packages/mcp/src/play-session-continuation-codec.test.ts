@@ -1351,6 +1351,7 @@ describe("canonical Play Session continuation codec", () => {
           findHole(attack.initialHoles, "targetChoice"),
           {
             nearSourceId: fighterId,
+            reactorIds: [wizardId],
             reactorSeesSource: true,
           },
         ),

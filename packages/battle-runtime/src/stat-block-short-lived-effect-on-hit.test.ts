@@ -377,6 +377,7 @@ describe("battle runtime: a hit keeps its target from taking Reactions", () => {
             attackTargetHole(rebuking.state, attackName),
             {
               nearSourceId: goblinId,
+              reactorIds: [fighterId],
               reactorSeesSource: true,
             },
           ),

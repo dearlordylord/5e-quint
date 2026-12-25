@@ -1666,6 +1666,7 @@ describe("Ensnaring Strike as a use in the hit's order", () => {
             ),
             {
               nearSourceId: spellCasterId,
+              reactorIds: [spellTargetId],
               reactorSeesSource: true,
             },
           ),

@@ -599,6 +599,7 @@ const REACTIONS: readonly ReactionCase[] = [
       facts: [
         ...damageSourceFactsAsAsked(attackTargetHole(state, "Bite"), {
           nearSourceId: goblinId,
+          reactorIds: [fighterId],
           reactorSeesSource: true,
         }),
       ],

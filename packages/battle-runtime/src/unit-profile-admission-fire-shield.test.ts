@@ -1378,6 +1378,7 @@ describe("Fire Shield", () => {
             ? attackTargetFill(hole, attackerId, casterId, [
                 ...damageSourceFactsAsAsked(hole, {
                   nearSourceId: attackerId,
+                  reactorIds: [casterId],
                   reactorSeesSource: true,
                 }),
               ])

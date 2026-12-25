@@ -1759,6 +1759,7 @@ describe("battle runtime: thrown weapon attacks", () => {
         ...(defaultTarget.spatialFacts ?? []),
         ...damageSourceFactsAsAsked(question, {
           nearSourceId: fighterId,
+          reactorIds: [rebukerId],
           reactorSeesSource: true,
         }),
       ],
@@ -2103,6 +2104,7 @@ describe("battle runtime: a thrown Dart", () => {
           requireFixtureHole(questions, "targetChoice"),
           {
             nearSourceId: spellCasterId,
+            reactorIds: [spellTargetId],
             reactorSeesSource: true,
           },
         ),

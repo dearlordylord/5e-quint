@@ -912,6 +912,7 @@ describe("manual MCP battle surface coverage", () => {
             requireHole(attack.initialHoles, "targetChoice"),
             {
               nearSourceId: fighterId,
+              reactorIds: [goblinId],
               reactorSeesSource: true,
             },
           ),
@@ -1420,6 +1421,7 @@ describe("manual MCP battle surface coverage", () => {
             requireHole(goblinAttack.initialHoles, "targetChoice"),
             {
               nearSourceId: goblinId,
+              reactorIds: [fighterId],
               reactorSeesSource: true,
             },
           ),

@@ -264,6 +264,7 @@ function acidArrowTakingAffinityBeforeHellishRebuke() {
       ...(plainTargetFill.spatialFacts ?? []),
       ...damageSourceFactsAsAsked(targetQuestion, {
         nearSourceId: damagerId,
+        reactorIds: [spellCasterId],
         reactorSeesSource: true,
       }),
     ],
@@ -1975,6 +1976,7 @@ function attackTargetFill(input: {
       ...(input.includeHellishRebukeTriggerFact
         ? damageSourceFactsAsAsked(input.hole, {
             nearSourceId: damagerId,
+            reactorIds: [spellCasterId],
             reactorSeesSource: input.hellishRebukeReactorCanSeeSource ?? true,
           })
         : []),
@@ -2144,6 +2146,7 @@ function magicMissileTargetAllocationFill(
       },
       ...damageSourceFactsAsAsked(hole, {
         nearSourceId: damagerId,
+        reactorIds: [spellCasterId],
         reactorSeesSource: true,
       }),
     ],

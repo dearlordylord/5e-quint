@@ -3112,6 +3112,7 @@ function cunningStrikeTargetFill(
       ...spatialFacts,
       ...damageSourceFactsAsAsked(hole, {
         nearSourceId: fighterId,
+        reactorIds: [goblinId],
         reactorSeesSource: true,
       }),
     ],

@@ -367,6 +367,7 @@ describe("battle runtime: what comes between a hit's damage and its saving throw
     claw(state, [
       ...damageSourceFactsAsAsked(attackTargetHole(state, "Claw"), {
         nearSourceId: goblinId,
+        reactorIds: [fighterId],
         reactorSeesSource: true,
       }),
     ]).result;

@@ -97,6 +97,7 @@ describe("battle runtime: attack reaction coverage", () => {
         ...(baseTargetFill.spatialFacts ?? []),
         ...damageSourceFactsAsAsked(targetHole, {
           nearSourceId: damagerId,
+          reactorIds: [casterId],
           reactorSeesSource: true,
         }),
       ],
