@@ -189,6 +189,8 @@ function chosenTargetFactInstructions(hole: BattleHole): readonly string[] {
             "it is willing and within 5 feet; carriedCreatureId is its id",
           cleaveSecondTargetWithin5FeetOfFirstTarget: () =>
             "it is within 5 feet of the first target; secondTargetId is its id",
+          attackTargetDistance: () =>
+            "distanceFeet is its distance from the attacker now, after the move since the hit; a distance out of reach is an answer too",
           meleeRedirectTargetWithin5Feet: () => "it is within 5 feet",
           rangedRedirectTargetWithin60FeetWithoutTotalCover: () =>
             "it is within 60 feet and not behind Total Cover",

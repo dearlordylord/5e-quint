@@ -3657,6 +3657,13 @@ const BattleHolePayloadMembers = [
           firstTargetId: CombatantId,
         }),
         Schema.Struct({
+          kind: Schema.Literal("attackTargetDistance"),
+          actorId: CombatantId,
+          procedureRef: BattleAttackProcedureExecutionRef,
+          attackAbility: BattleAttackExecutionAbilitySchema,
+          attackDamageType: DamageTypeSchema,
+        }),
+        Schema.Struct({
           kind: Schema.Literal("hordeBreakerSecondTargetEligible"),
           attackerId: CombatantId,
           sourceProcedureRef: BattleProcedureExecutionRef,
@@ -9980,6 +9987,14 @@ function serializedBattleHoleExecutionReferences(
           ? []
           : [owned(value.attack.selection.procedureRef, value.attack.actorId)]),
         ...deflectingAreaReferences(value.attack),
+        ...(value.targetSpatialFactRequest?.kind === "attackTargetDistance"
+          ? [
+              owned(
+                value.targetSpatialFactRequest.procedureRef,
+                value.targetSpatialFactRequest.actorId,
+              ),
+            ]
+          : []),
         ...(value.visibleSecondaryDamageTargetRequest === undefined
           ? []
           : [

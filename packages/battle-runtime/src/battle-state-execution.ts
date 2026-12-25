@@ -5,6 +5,7 @@ import type { BattleDeferredMarkedSecondaryDamage } from "./battle-reducer/marke
 import type {
   BoundSupportedAttackActionOption,
   StatBlockAttackForcedMovementRider,
+  CharacterAttackExecutionSelection,
 } from "./battle-action-options.ts";
 import type { WeaponBonusTemplateMagic } from "./character-weapon-execution-schema.ts";
 import type { AuthoredSpellInvocationCastingFacts } from "./procedure-execution/spell-invocation-casting-facts.ts";
@@ -6579,6 +6580,18 @@ export type BattleChosenTargetFactRequest<
  * that is the target is already placed by the attack's own facts.
  */
 /**
+ * How far an Unarmed Strike's target is now, once a creature has moved since the
+ * hit (Punch and Grab): the attack's own distance fact, with the `targetId` and
+ * the `distanceFeet`, which may be out of reach.
+ */
+export type BattleUnarmedStrikeDistanceRequest = {
+  readonly kind: "attackTargetDistance";
+  readonly actorId: CombatantId;
+} & Pick<
+  CharacterAttackExecutionSelection,
+  "procedureRef" | "attackAbility" | "attackDamageType"
+>;
+/**
  * What the table says of a second creature that takes a mark's extra damage: the
  * same fact, with its `targetId` and its distance from the marked creature.
  */
@@ -6611,19 +6624,21 @@ export type BattleTargetChoiceHole = Extract<
     readonly pushRequest?: BattlePushRequest;
     readonly targetSightRequest?: BattleTargetSightRequest;
     /** Present when the target needs a fact of the table that no other request names. */
-    readonly targetSpatialFactRequest?: BattleChosenTargetFactRequest<
-      | "bardicInspirationTargetWithinRange"
-      | "grappleTargetWithinReach"
-      | "shoveTargetWithinReach"
-      | "stagedConditionShakeAwakeActorWithin5Feet"
-      | "areaControlShakeAwakePhysicalReachability"
-      | "heightenedStepOfTheWindCarryEligible"
-      | "unitFeatureVisibleTargetWithinRange"
-      | "cleaveSecondTargetWithin5FeetOfFirstTarget"
-      | "hordeBreakerSecondTargetEligible"
-      | "meleeRedirectTargetWithin5Feet"
-      | "rangedRedirectTargetWithin60FeetWithoutTotalCover"
-    >;
+    readonly targetSpatialFactRequest?:
+      | BattleUnarmedStrikeDistanceRequest
+      | BattleChosenTargetFactRequest<
+          | "bardicInspirationTargetWithinRange"
+          | "grappleTargetWithinReach"
+          | "shoveTargetWithinReach"
+          | "stagedConditionShakeAwakeActorWithin5Feet"
+          | "areaControlShakeAwakePhysicalReachability"
+          | "heightenedStepOfTheWindCarryEligible"
+          | "unitFeatureVisibleTargetWithinRange"
+          | "cleaveSecondTargetWithin5FeetOfFirstTarget"
+          | "hordeBreakerSecondTargetEligible"
+          | "meleeRedirectTargetWithin5Feet"
+          | "rangedRedirectTargetWithin60FeetWithoutTotalCover"
+        >;
     /**
      * The fact that the target hears the user, which answers a
      * `targetSightRequest` for sight or hearing without `sightFacts`.
