@@ -6,6 +6,7 @@ import {
   holeInstanceKey,
 } from "@dnd/shared-algebras/runtime-hole-algebra";
 import {
+  attackExecutionDamageType,
   boundAttackExecutionSelectionMatchesOption,
   attackExecutionSelectionIdentitiesEqual,
 } from "../battle-action-options.ts";
@@ -182,7 +183,25 @@ export function readiedAttackOption(
   const selection = readied.response.selection;
   return (attacks ?? attackActionOptionsForActor(state, actorId)).find(
     (attack) =>
-      boundAttackExecutionSelectionMatchesOption(selection, attack) &&
+      readiedSelectionMatchesOption(selection, attack) &&
       attackTargetChoices(state, actorId, attack).includes(targetId),
   );
+}
+
+/**
+ * Whether the attack is the one readied. A character's Unarmed Strike with
+ * Strength or Dexterity stays the same strike when a Wild Shape form starts or
+ * ends, though the form can change which of the two it uses (ASSUMPTIONS.md
+ * A197). A spell's natural weapons keep their own ability.
+ */
+function readiedSelectionMatchesOption(
+  selection: Parameters<typeof boundAttackExecutionSelectionMatchesOption>[0],
+  attack: BoundSupportedAttackActionOption,
+): boolean {
+  return attack.kind === "unarmedStrike" &&
+    selection.attackAbility !== "spellcasting" &&
+    attack.attackAbility !== "spellcasting"
+    ? selection.procedureRef === attack.procedureRef &&
+        selection.attackDamageType === attackExecutionDamageType(attack)
+    : boundAttackExecutionSelectionMatchesOption(selection, attack);
 }

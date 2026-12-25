@@ -1,11 +1,13 @@
 // A Druid 2 / Monk 6 in Wolf form, whose Unarmed Strike has a choice of damage
 // type with Empowered Strikes.
 import { statBlockId } from "@dnd/shared/game-facts";
+import { classLevel } from "@dnd/shared/types";
 import { assertStatBlockForTest } from "@dnd/surface/surface/stat-block-catalog.test-support";
 import { battleActDruidWildShapePresentation } from "./battle-act-composition.ts";
 import {
   battleId,
   battleResolutionHolesForTest,
+  characterBattleFeatureInitForTest,
   characterSeed,
   discoverBattleActs,
   requireResolved,
@@ -13,7 +15,9 @@ import {
   startBattleSessionRight,
   statBlockCatalog,
   statBlockCreatureInit,
+  supportedBattleUnitRef,
   testUnarmedStrikeDamageAttack,
+  testUnarmedStrikeDieAttack,
   unitLibrary,
 } from "./battle-runtime.test-support.ts";
 import type { BattleState } from "./battle-runtime.test-support.ts";
@@ -32,6 +36,36 @@ export function wolfMonkBattle(empoweredStrikes: boolean) {
   if (alternateDamageType === null) {
     throw new Error("Expected the Empowered Strikes damage type choice.");
   }
+  return druidMonkBattle({
+    form: "stat_block_wolf",
+    martialArts: false,
+    unarmedStrike: empoweredStrikes
+      ? { ...testUnarmedStrikeDamageAttack(), alternateDamageType }
+      : testUnarmedStrikeDamageAttack(),
+  });
+}
+
+type FormStatBlock = Parameters<typeof statBlockId>[0];
+
+/**
+ * A Druid 2 / Monk 6 who knows one form, against a Skeleton. The Unarmed
+ * Strike rolls a d4 unless given. With Martial Arts the character carries only
+ * the given loadout, none by default.
+ */
+export function druidMonkBattle({
+  form,
+  martialArts,
+  unarmedStrike = testUnarmedStrikeDieAttack(),
+  selectedLoadout = {},
+}: {
+  readonly form: FormStatBlock;
+  readonly martialArts: boolean;
+  readonly unarmedStrike?: ReturnType<typeof testUnarmedStrikeDieAttack>;
+  readonly selectedLoadout?: Parameters<
+    typeof characterSeed
+  >[0]["selectedLoadout"];
+}) {
+  const martialArtsUnit = unitLibrary.requireUnit("monk_martial_arts");
   return startBattleSessionRight({
     battleId: battleId("wild-shape-empowered-strikes"),
     combatants: [
@@ -40,14 +74,20 @@ export function wolfMonkBattle(empoweredStrikes: boolean) {
         classLevels: CLASS_LEVELS,
         resources: [{ unit: unitLibrary.requireUnit("druid_wild_shape") }],
         druidWildShapeAvailableForms: [
-          assertStatBlockForTest(
-            statBlockCatalog,
-            statBlockId("stat_block_wolf"),
-          ),
+          assertStatBlockForTest(statBlockCatalog, statBlockId(form)),
         ],
-        unarmedStrike: empoweredStrikes
-          ? { ...testUnarmedStrikeDamageAttack(), alternateDamageType }
-          : testUnarmedStrikeDamageAttack(),
+        unarmedStrike,
+        ...(martialArts
+          ? {
+              selectedLoadout,
+              unitFeatures: [
+                characterBattleFeatureInitForTest(martialArtsUnit, [
+                  { className: "monk", level: classLevel(6) },
+                ]),
+              ],
+              characterUnitRefs: [supportedBattleUnitRef(martialArtsUnit)],
+            }
+          : {}),
       }),
       statBlockCreatureInit({
         initiative: 10,
@@ -64,29 +104,37 @@ export function wolfMonkBattle(empoweredStrikes: boolean) {
 export function assumeWolfForm(
   session: ReturnType<typeof wolfMonkBattle>,
 ): BattleState {
+  return assumeForm(session, "stat_block_wolf");
+}
+
+/** The character assumes the form with Wild Shape. */
+export function assumeForm(
+  session: ReturnType<typeof druidMonkBattle>,
+  form: FormStatBlock,
+  disposition: "merges" | "worn" = "merges",
+): BattleState {
   const wildShape = discoverBattleActs(session).find(
     (act) =>
       act.subject.tag === "druidWildShape" &&
       act.subject.action === "assumeForm" &&
-      battleActDruidWildShapePresentation(act)?.formStatBlockId ===
-        "stat_block_wolf",
+      battleActDruidWildShapePresentation(act)?.formStatBlockId === form,
   )?.subject;
   if (wildShape?.tag !== "druidWildShape") {
-    throw new Error("Expected the Wolf Wild Shape act.");
+    throw new Error(`Expected the ${form} Wild Shape act.`);
   }
   const initial = resolveBattleSubject({
     state: session.state,
     subject: wildShape,
     fills: [],
   });
-  const disposition =
+  const equipment =
     initial.tag === "needsHoles"
       ? battleResolutionHolesForTest(initial).find(
           (hole) => hole.kind === "wildShapeEquipmentDisposition",
         )
       : undefined;
   return requireResolved(
-    disposition?.kind !== "wildShapeEquipmentDisposition"
+    equipment?.kind !== "wildShapeEquipmentDisposition"
       ? initial
       : resolveBattleSubject({
           state: session.state,
@@ -94,13 +142,18 @@ export function assumeWolfForm(
           fills: [
             {
               kind: "wildShapeEquipmentDisposition",
-              holeId: disposition.holeId,
+              holeId: equipment.holeId,
               value: {
                 formLimbs: { kind: "cannotHandleObjects" },
-                choices: disposition.candidates.map((item) => ({
-                  item,
-                  disposition: "merges" as const,
-                })),
+                choices: equipment.candidates.map((item) =>
+                  disposition === "worn"
+                    ? {
+                        item,
+                        disposition,
+                        practicality: { kind: "practicalToWear" as const },
+                      }
+                    : { item, disposition },
+                ),
               },
             },
           ],

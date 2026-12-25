@@ -146,16 +146,21 @@ import {
   activeDruidWildShapeEffect,
 } from "./druid-wild-shape.ts";
 import {
+  unarmedStrikeOfForm,
   unarmedStrikeWithRaisedStrength,
   weaponAttackWithAbilityScoresInEffect,
   weaponAttackWithRaisedStrength,
 } from "./character-attack-ability-scores.ts";
 import {
+  wildShapeEquipmentDispositionWearsKind,
+  wildShapeFormLimbsCanHandleObjects,
   wildShapeWornLoadoutObjectForUse,
   type WildShapeLoadoutObjectRef,
   type WildShapeWornLoadoutObjectRef,
 } from "./wild-shape-equipment.ts";
 import { battleObjectIsOnGround } from "./object-custody-queries.ts";
+import { abilityScoreToMod } from "@dnd/shared-algebras/ability-score-algebra";
+import type { ActiveDruidWildShape } from "./druid-wild-shape-types.ts";
 import {
   combatantHandUses,
   weaponIsHeldWithTwoHands,
@@ -622,15 +627,16 @@ function attackActionOptions(
               option.procedureRef,
             ),
           )
-          .flatMap((option) =>
+          .flatMap((option): readonly BoundSupportedAttackActionOption[] =>
             statBlockProcedureBinding(
               wildShape.admission.execution,
               option.procedureRef,
             )?.procedure.kind === "unarmedStrike"
-              ? statBlockUnarmedStrikeDamageTypeOptions(
+              ? (martialArtsFormUnarmedStrikes(state, actor, wildShape) ??
+                statBlockUnarmedStrikeDamageTypeOptions(
                   option,
                   actor.origin.unarmedStrike.alternateDamageType,
-                )
+                ))
               : [option],
           ),
         ...uniqueAttackExecutionSelectionOptions(
@@ -1839,14 +1845,91 @@ export function martialArtsBonusUnarmedStrikeActionOptionsForActor(
   actorId: CombatantId,
 ): readonly BoundCharacterUnarmedStrikeActionOption[] {
   const actor = state.combatants.get(actorId);
-  if (
-    !isCharacterBattleCreatureState(actor) ||
-    martialArtsAttackProjectionForActor(actor) === undefined ||
-    !martialArtsLoadoutEligible(state, actor.combatantId, actor.origin)
-  ) {
-    return [];
+  if (!isCharacterBattleCreatureState(actor)) return [];
+  const wildShape = activeDruidWildShape(state, actor);
+  if (wildShape !== null) {
+    return martialArtsFormUnarmedStrikes(state, actor, wildShape) ?? [];
   }
-  return unarmedStrikeOptions(state, actor);
+  return martialArtsAttackProjectionForActor(actor) !== undefined &&
+    martialArtsLoadoutEligible(state, actor.combatantId, actor.origin)
+    ? unarmedStrikeOptions(state, actor)
+    : [];
+}
+
+/**
+ * The Unarmed Strikes of a Monk in a Wild Shape form, which keeps its class
+ * features (classes.md:3580): the character's strikes with the form's scores
+ * (ASSUMPTIONS.md A197). Null when Martial Arts doesn't apply, and the form
+ * keeps its own Unarmed Strike.
+ */
+function martialArtsFormUnarmedStrikes(
+  state: BattleState,
+  actor: CharacterBattleCreatureState,
+  wildShape: ActiveDruidWildShape,
+): readonly BoundCharacterUnarmedStrikeActionOption[] | null {
+  const proficiencyBonus = formProficiencyBonus(wildShape);
+  if (
+    proficiencyBonus === null ||
+    martialArtsAttackProjectionForActor(actor) === undefined ||
+    !martialArtsFormLoadoutEligible(state, actor, wildShape)
+  ) {
+    return null;
+  }
+  return unarmedStrikeOptions(state, actor).map((strike) =>
+    unarmedStrikeOfForm(state, actor, strike, proficiencyBonus),
+  );
+}
+
+/**
+ * Martial Arts in a form: only what the form wears or still wields counts,
+ * since "Equipment that merges with the form has no effect" (classes.md, Wild
+ * Shape).
+ */
+function martialArtsFormLoadoutEligible(
+  state: BattleObjectCustodyQuery,
+  actor: CharacterBattleCreatureState,
+  { effect }: ActiveDruidWildShape,
+): boolean {
+  const wears = (kind: "armor" | "shield" | "mainWeapon" | "offHandWeapon") =>
+    wildShapeEquipmentDispositionWearsKind(effect.equipmentDisposition, kind);
+  const held = characterEffectiveLoadoutFromOrigin(
+    state,
+    actor.combatantId,
+    actor.origin,
+  );
+  const wields = (kind: "mainWeapon" | "offHandWeapon") =>
+    wildShapeFormLimbsCanHandleObjects(effect.formLimbs) &&
+    wears(kind) &&
+    (kind === "mainWeapon" ? held.weapon : held.offHandWeapon) !== undefined;
+  return (
+    !wears("armor") &&
+    !wears("shield") &&
+    (!wields("mainWeapon") || monkWeaponAttack(actor.origin.attack)) &&
+    (!wields("offHandWeapon") || monkWeaponAttack(actor.origin.offHandAttack))
+  );
+}
+
+function monkWeaponAttack(
+  attack: CharacterBattleCreatureState["origin"]["attack"] | undefined,
+): boolean {
+  return attack != null && isMonkWeapon(attack.weapon);
+}
+
+/**
+ * The form's Proficiency Bonus. The form's own Unarmed Strike adds it to the
+ * form's Strength modifier, as its stat block's attacks do.
+ */
+function formProficiencyBonus(wildShape: ActiveDruidWildShape): number | null {
+  const { execution, statBlock } = wildShape.admission;
+  for (const { procedure } of execution.procedureBindings) {
+    if (procedure.kind === "unarmedStrike") {
+      return (
+        procedure.attack.attackBonus.value -
+        abilityScoreToMod(statBlock.statBlock.abilityScores.str)
+      );
+    }
+  }
+  return null;
 }
 
 function unarmedStrikeWithActiveSelfTransformationOverride(
