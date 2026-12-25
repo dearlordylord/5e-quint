@@ -92,7 +92,7 @@ if (firstTypeOverride === undefined) {
   throw new Error("Expected Find Familiar creature type override choices.");
 }
 
-it("observes selected Find Familiar qRoute through public reducer events", () => {
+it("observes selected Find Familiar route through public reducer events", () => {
   expect(observeCastSpawnedCompanionRoute()).toEqual(
     spawnedCompanionLifecycleCompanionLifecycleRoute(),
   );

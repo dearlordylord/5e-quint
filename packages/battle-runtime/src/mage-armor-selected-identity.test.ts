@@ -202,7 +202,7 @@ defineSelectedIdentityReplayWitness({
 });
 
 describe("Mage Armor selected identity public reducer route replay", () => {
-  it("observes spell base Armor Class qRoute through public reducer entrypoints", () => {
+  it("observes spell base Armor Class route through public reducer entrypoints", () => {
     const projectionRoute = replayMageArmorBaseArmorClassProjectionRoute();
     const admissionRoute = spellBaseArmorClassEffectRouteProjection(
       "doRouteUnarmoredTargetAdmission",

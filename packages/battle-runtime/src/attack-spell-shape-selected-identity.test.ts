@@ -98,7 +98,7 @@ if (unitCatalogResult.tag !== "ok") {
 }
 const unitLibrary = unitCatalogResult.catalog;
 
-it("observes selected attack spell shape qRoute through public reducer events", () => {
+it("observes selected attack spell shape route through public reducer events", () => {
   expect(
     resolveSpellAttackHitRoute({
       session: attackSpellShapeBattle({
