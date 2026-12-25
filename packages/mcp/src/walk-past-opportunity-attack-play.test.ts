@@ -21,6 +21,7 @@ import {
 import {
   type Answer,
   BARBARIAN,
+  type Json,
   OGRE,
   SURFACES,
   Table,
@@ -126,36 +127,30 @@ const RequestsSchema = Schema.Struct({
   factRequests: Schema.Array(JsonSchema),
 });
 
+/** What the question's request makes of a route through the spikes. */
+const FACTS: Readonly<
+  Record<string, (request: Json, distanceFeet: number) => Json>
+> = {
+  areaDifficultTerrain: ({ kind, sources }, damageDistanceFeet) => ({
+    kind,
+    sources: Schema.decodeUnknownSync(Schema.Array(JsonSchema))(sources).map(
+      (source) => ({ ...source, damageDistanceFeet }),
+    ),
+  }),
+  fixedCostMovementReplacement: landsSafely,
+  controlledVerticalSuspensionMovement: ({
+    required: _required,
+    maxAltitudeChangeFeet: _limit,
+    ...suspension
+  }) => ({ ...suspension, fixedObjectOrSurfaceWithinReach: true }),
+};
+
 /** Goes this far through the spikes and out of the Ogre's reach. */
 const flees =
   (distanceFeet: number, activity = "ordinary"): Answer =>
   (hole) => {
     if (hole.kind !== "movement") return undefined;
-    const facts = Schema.decodeUnknownSync(RequestsSchema)(
-      hole,
-    ).factRequests.map((request) => {
-      const {
-        required: _required,
-        maxAltitudeChangeFeet: _limit,
-        ...copy
-      } = request;
-      switch (request.kind) {
-        case "areaDifficultTerrain":
-          return {
-            ...copy,
-            sources: Schema.decodeUnknownSync(Schema.Array(JsonSchema))(
-              request.sources,
-            ).map((source) => ({
-              ...source,
-              damageDistanceFeet: distanceFeet,
-            })),
-          };
-        case "fixedCostMovementReplacement":
-          return landsSafely(request);
-        default:
-          return { ...copy, fixedObjectOrSurfaceWithinReach: true };
-      }
-    });
+    const { factRequests } = Schema.decodeUnknownSync(RequestsSchema)(hole);
     return {
       value: {
         speedKind: "walk",
@@ -169,7 +164,12 @@ const flees =
           },
         ],
         provokedOpportunityAttacks: [{ reactorId: OGRE, distanceFeet: 5 }],
-        ...Object.fromEntries(facts.map((fact) => [fact.kind, fact])),
+        ...Object.fromEntries(
+          factRequests.map((request) => {
+            const kind = String(request.kind);
+            return [kind, FACTS[kind]?.(request, distanceFeet)];
+          }),
+        ),
       },
     };
   };

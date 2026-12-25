@@ -1095,12 +1095,12 @@ function resolveSubjectMechanicalContinuation(input: {
   const movement = phase.admittedMovement;
   // A transaction gives all the answers of its subject again, also those up to
   // the movement, which are used up: only the later ones belong to its effects.
-  const lastMovementIndex = input.input.fills.findLastIndex(
+  const movementIndex = input.input.fills.findIndex(
     ({ kind }) => kind === "movement",
   );
   const effectInput = {
     ...input.input,
-    fills: input.input.fills.slice(lastMovementIndex + 1),
+    fills: input.input.fills.slice(movementIndex + 1),
   };
   const resolveAfterMovement = (admitted: {
     readonly state: BattleState;

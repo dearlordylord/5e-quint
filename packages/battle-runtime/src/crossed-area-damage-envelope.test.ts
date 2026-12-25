@@ -166,11 +166,9 @@ function crossesSpikes(
 
 /** The spikes hurt the mover, and it keeps its Concentration. */
 const isHurt: Answer = (hole) =>
-  hole.kind === "rolledDice"
+  hole.kind === "rolledDice" && "areaMovementDistanceDamage" in hole
     ? damageRollFillWithGroups(hole, [
-        Array<number>(
-          hole.areaMovementDistanceDamage?.damage.expr.dice ?? 0,
-        ).fill(2),
+        Array<number>(hole.areaMovementDistanceDamage.damage.expr.dice).fill(2),
       ])
     : concentrationSavingThrowFill(hole, true);
 
@@ -181,6 +179,7 @@ const flees: Answer = (hole) => {
     distanceFeet,
     provokedOpportunityAttacks: [],
   }).value;
+  if (compelledFlee === undefined) throw new Error("Expected the flight.");
   return crossesSpikes(hole, distanceFeet, { compelledFlee });
 };
 
@@ -198,18 +197,15 @@ const jumps: Answer = (hole) =>
     : isHurt(hole);
 
 const orderedToFlee: Answer = (hole) => {
-  switch (hole.kind) {
-    case "spellTargetList":
-      return spellTargetListFill(hole, spellCasterId, commandUnitId, [
-        spellTargetId,
-      ]);
-    case "compelledBehaviorOptionChoice":
-      return { kind: hole.kind, holeId: hole.holeId, value: "flee" };
-    default:
-      return savingThrowOutcomeFill(requireHole([hole], "savingThrowOutcome"), [
-        { targetId: spellTargetId, succeeded: false, withoutRoll: true },
-      ]);
-  }
+  if (hole.kind === "spellTargetList")
+    return spellTargetListFill(hole, spellCasterId, commandUnitId, [
+      spellTargetId,
+    ]);
+  if (hole.kind === "compelledBehaviorOptionChoice")
+    return { kind: hole.kind, holeId: hole.holeId, value: "flee" };
+  return savingThrowOutcomeFill(requireHole([hole], "savingThrowOutcome"), [
+    { targetId: spellTargetId, succeeded: false, withoutRoll: true },
+  ]);
 };
 
 const enabledToJump: Answer = (hole) =>
