@@ -266,7 +266,9 @@ function resolveWithActSource(
     battleWithCreature(state, {
       ...holder,
       activeEffects: [...holder.activeEffects, source.effect],
-      concentration: source.concentration,
+      // Only a spell's next attack looks for it. An area does without, so its
+      // caster isn't asked to keep up a spell that has ended.
+      ...(isAreaSave(subject) ? {} : { concentration: source.concentration }),
     }),
   );
   if (result.tag === "invalid")
@@ -281,11 +283,17 @@ function resolveWithActSource(
  */
 function battleWithoutActSource(
   state: BattleState,
-  { holderId, effect }: BattleActSource,
+  { holderId, effect, concentration: ended }: BattleActSource,
   { concentration }: BattleCreatureState,
 ): BattleState {
+  const resolved = state.combatants.get(holderId);
   const left =
-    concentration === null ? breakBattleConcentration(state, holderId) : state;
+    concentration === null && resolved !== undefined
+      ? breakBattleConcentration(
+          battleWithCreature(state, { ...resolved, concentration: ended }),
+          holderId,
+        )
+      : state;
   const holder = left.combatants.get(holderId);
   return holder === undefined
     ? left

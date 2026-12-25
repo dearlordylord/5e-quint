@@ -259,13 +259,10 @@ export function breakBattleConcentration(
   combatantId: CombatantId,
 ): BattleState {
   const concentration = state.combatants.get(combatantId)?.concentration;
-  let readiedSpells: ReadonlyMap<CombatantId, BattleReadiedSpell> =
-    state.readiedSpells;
-  if (concentration?.effectKind === "readiedSpell") {
-    const remainingReadiedSpells = new Map(state.readiedSpells);
-    remainingReadiedSpells.delete(combatantId);
-    readiedSpells = remainingReadiedSpells;
-  }
+  const readiedSpells =
+    concentration?.effectKind === "readiedSpell"
+      ? readiedSpellsAfterConcentrationBreak(state, combatantId)
+      : state.readiedSpells;
   const broken = breakCombatantConcentration(
     state,
     state.combatants,
@@ -337,9 +334,37 @@ export function breakBattleConcentrationAfterDamage(input: {
   if (input.priorConcentration?.effectKind !== "readiedSpell") {
     return input.state;
   }
-  const readiedSpells = new Map(input.state.readiedSpells);
-  readiedSpells.delete(input.combatantId);
-  return { ...input.state, readiedSpells };
+  return {
+    ...input.state,
+    readiedSpells: readiedSpellsAfterConcentrationBreak(
+      input.state,
+      input.combatantId,
+    ),
+  };
+}
+
+/**
+ * A Readied spell is lost with its caster's Concentration, unless the caster is
+ * releasing it: the release goes on (ASSUMPTIONS.md A190), and takes the spell
+ * once it is done.
+ */
+function readiedSpellsAfterConcentrationBreak(
+  { interruptStack, readiedSpells }: BattleState,
+  casterId: CombatantId,
+): ReadonlyMap<CombatantId, BattleReadiedSpell> {
+  const isReleased = interruptStack.some((frame) => {
+    const subject =
+      frame.kind === "interruptCheckpoint"
+        ? frame.frame.activeInterrupt?.subject
+        : undefined;
+    return (
+      subject?.command === "releaseReadiedSpell" &&
+      subject.readiedSpellCasterId === casterId
+    );
+  });
+  return isReleased
+    ? readiedSpells
+    : new Map([...readiedSpells].filter(([id]) => id !== casterId));
 }
 
 type BreakCombatantConcentrationResult = {

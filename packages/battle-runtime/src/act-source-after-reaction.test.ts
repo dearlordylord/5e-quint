@@ -30,6 +30,7 @@ import {
 } from "./battle-runtime-transaction.ts";
 import {
   attackExecutionSelectionForSubjectForTest,
+  battleAreaId,
   battleId,
   cantripSpellInvocationRef,
   characterAttackSubjectForTest,
@@ -43,6 +44,7 @@ import {
   requireResolved,
   resolveBattleSubject,
   resolveReadySpellForTest,
+  savingThrowOutcomeFill as creaturesSavingThrowFill,
   startBattleSessionRight,
   statBlockCatalog,
   unitLibrary,
@@ -73,7 +75,7 @@ const HIT_POINTS = 200;
 const caster = (...prepared: readonly string[]): Seed => ({
   spellcasting: wizardSpellcasting({
     className: "wizard",
-    cantrips: [spellRecord("ray_of_frost")],
+    cantrips: [spellRecord("ray_of_frost"), spellRecord("acid_splash")],
     preparedSpells: prepared.map((id) => spellRecord(id)),
     spellSlots: [{ spellLevel: 3, count: 3 }],
   }),
@@ -211,6 +213,18 @@ const inSphere = (question: BattleHole): BattleFill | undefined => {
     ? damageRollFillWithGroups(question, [[3, 4, 5]])
     : undefined;
 };
+
+const spiritsAreaFill = (
+  question: Extract<BattleHole, { readonly kind: "spellAreaChoice" }>,
+): BattleFill => ({
+  kind: "spellAreaChoice",
+  holeId: question.holeId,
+  value: {
+    kind: "casterDesignatedSelfEmanationArea",
+    areaId: battleAreaId("spirits"),
+    unaffectedCreatureIds: [],
+  },
+});
 
 const castAtNobodyReacting = (
   session: BattleRuntimeSession,
@@ -372,6 +386,13 @@ describe("An act whose source a Reaction ends", () => {
       dice: [3, 4, 5],
       conditions: [],
     },
+    {
+      spell: "spirit_guardians",
+      area: spiritsAreaFill,
+      command: "persistentAreaSaveDamageSave",
+      dice: [3, 4, 5],
+      conditions: [],
+    },
   ] as const)(
     "is a save in the area of $spell, whose lasting part ends with it",
     ({ spell, area, command, dice, conditions }) => {
@@ -412,6 +433,111 @@ describe("An act whose source a Reaction ends", () => {
         hitPointsOf(start, targetId) - sumOf(dice),
       );
       expect(conditionsOf(end, targetId)).toEqual(conditions);
+      expect(nextTurn(end).interruptStack).toEqual([]);
+    },
+  );
+
+  // rules-glossary.md, "Concentration": "you must succeed on a Constitution
+  // saving throw to maintain Concentration", which has ended by then.
+  test("doesn't ask a caster in their own area to keep up the spell that has ended", () => {
+    const session = battleOf(caster("moonbeam"));
+    const cast = castAtNobodyReacting(
+      session,
+      untilTurnOf(session.state, attackerId),
+      "moonbeam",
+      {
+        own: (question) =>
+          question.kind === "spellAreaChoice"
+            ? moonbeamAreaFill(question)
+            : undefined,
+      },
+    );
+    const start = rayReadied(session, "saveFailed", nextTurn(cast));
+    const { end, asked } = played({
+      session: battleRuntimeSessionWithState(session, start),
+      acts: [
+        actWhere(
+          (subject) =>
+            subject.tag === "runtimeCommand" &&
+            subject.command === "movableZoneSave" &&
+            subject.actorId === attackerId,
+        ),
+      ],
+      answers: {
+        total: 30,
+        own: (question) => {
+          if (question.kind === "savingThrowOutcome")
+            return savingThrowOutcomeFill(question, [
+              { targetId: attackerId, succeeded: false, withoutRoll: true },
+            ]);
+          return question.kind === "rolledDice" && !/\dd\d/.test(question.label)
+            ? damageRollFillWithGroups(question, [[3, 4, 5]])
+            : concentrates(false)(question);
+        },
+      },
+      reactions: "taken",
+      savedAtQuestions: true,
+    });
+    expect(
+      asked.filter(({ question }) =>
+        question.startsWith("concentrationSavingThrow"),
+      ),
+    ).toHaveLength(1);
+    // The ray's 3 and the Moonbeam's 12.
+    expect(hitPointsOf(end, attackerId)).toBe(HIT_POINTS - 15);
+    expectNothingLeftOf(end);
+    expect(nextTurn(end).interruptStack).toEqual([]);
+  });
+
+  // rules-glossary.md, "Ready [Action]": "hold its energy, which you release
+  // with your Reaction when the trigger occurs".
+  test.each(HOWS)(
+    "is the release of a Readied spell, though its caster $how",
+    ({ hitPoints, holds }) => {
+      const session = battleOf(caster(), caster());
+      const readied = resolveReadySpellForTest({
+        state: rayReadied(session, "saveFailed", session.state),
+        actorId: attackerId,
+        procedureRef: requireCharacterSpellProcedureRefForTest(
+          session,
+          attackerId,
+          cantripSpellInvocationRef("acid_splash", "saveGatedDamage"),
+        ),
+        trigger: "spellCast",
+      });
+      const start = withHitPoints(
+        untilTurnOf(requireResolved(readied).state, targetId),
+        hitPoints,
+      );
+      const splashes = (declines?: CombatantId) =>
+        played({
+          session: battleRuntimeSessionWithState(session, start),
+          acts: [preparedCast("ray_of_frost", "actionSpell")],
+          answers: {
+            total: 30,
+            own: (question) => {
+              if (question.kind === "savingThrowOutcome")
+                return creaturesSavingThrowFill(question, [
+                  { targetId, succeeded: false, withoutRoll: true },
+                ]);
+              return question.kind === "targetChoice" &&
+                question.spellTargetSpatialFactRequest?.casterId === targetId
+                ? spellTargetFill(question, "", targetId, secondTargetId)
+                : concentrates(holds)(question);
+            },
+          },
+          reactions: "taken",
+          declines,
+          savedAtQuestions: true,
+        });
+      const { end, offered } = splashes();
+      expect(offered).toEqual([attackerId, allyId]);
+      expect(hitPointsOf(end, targetId)).toBeLessThan(HIT_POINTS);
+      expect(hitPointsOf(end, targetId)).toBe(
+        hitPointsOf(splashes(allyId).end, targetId),
+      );
+      expectNothingLeftOf(end);
+      expect(end.readiedSpells.size).toBe(0);
       expect(nextTurn(end).interruptStack).toEqual([]);
     },
   );

@@ -285,6 +285,68 @@ describe.each(SURFACES)(
       );
     });
 
+    // rules-glossary.md (Ready): "hold its energy, which you release with your
+    // Reaction when the trigger occurs".
+    it.each([
+      { how: "drops", hitPoints: 1, bolt: [10, 10] },
+      { how: "only loses Concentration", hitPoints: 20, bolt: [1, 1] },
+    ])(
+      "is the release of a Readied Acid Splash, though its Sorcerer $how",
+      async ({ hitPoints, bolt }) => {
+        await Table.play(
+          surface,
+          withHitPoints(beside(wizard()), SORCERER, hitPoints),
+          async (table) => {
+            await table.act(
+              ({ summary }) =>
+                summary.startsWith("Ready Acid Splash for an attack hit."),
+              [],
+            );
+            await table.endTurn();
+            await table.act(
+              ({ summary }) =>
+                summary.startsWith("Ready Fire Bolt for a failed save."),
+              [],
+            );
+            await table.endTurn();
+            table.opensEveryGame();
+            const strike = [attacksFrom(WIZARD, 5), hits, rollsTwos];
+            const splash = [
+              failsSave(OGRE, {
+                originAnchorId: OGRE,
+                affectedTargetIds: [OGRE],
+              }),
+              rollsSpellDamage(2, 2),
+            ];
+            const struck = await table.act(
+              ({ summary }) => summary.includes("Attack action with"),
+              strike,
+            );
+            const splashed = await table.react(
+              struck,
+              "releaseReadiedSpell",
+              splash,
+            );
+            const done = await releasedAt(table, splashed, SORCERER, bolt, [
+              ...splash,
+              ...strike,
+            ]);
+            expect(lostBetween(struck, done, OGRE)).toBe(4);
+            expect(lostBetween(struck, done, WIZARD)).toBeGreaterThan(0);
+            await table.act(
+              ({ label }) => label === "End Turn",
+              [
+                (hole) =>
+                  hole.kind === "deathSavingThrow" ? { value: 12 } : undefined,
+              ],
+            );
+            const ended = await table.call("end_battle", {});
+            expect(ended.refused, ended.text).toBe(false);
+          },
+        );
+      },
+    );
+
     // spells.md, Haste: "Until the spell ends, the target ... gains an
     // additional action on each of its turns."
     it("takes Haste's action from a Sorcerer whom Hellish Rebuke drops", async () => {
