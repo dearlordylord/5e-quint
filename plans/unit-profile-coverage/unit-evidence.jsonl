@@ -340,13 +340,13 @@
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L1D2-CLERIC-DRUID-ORDER"},"unitId":"druid_primal_order"}
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/index.test.ts","tag":"deterministic-admission-projection","taskId":"AT-L1-07"},"unitId":"rogue_expertise"}
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/rogue-expertise-level6.test.ts","tag":"deterministic-admission-projection","taskId":"L1C-ROGUE-EXPERTISE-LEVEL-6-GRANT"},"unitId":"rogue_expertise"}
-{"evidence":{"ownerPath":"packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"L1D2-ROGUE-EXPERTISE"},"unitId":"rogue_expertise"}
+{"evidence":{"ownerPath":"packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"L1D2-ROGUE-EXPERTISE"},"unitId":"rogue_expertise"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/armor-class.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV91B"},"unitId":"barbarian_unarmored_defense"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"armor-class-base-formula"},"unitId":"barbarian_unarmored_defense"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/armor-class.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV91B"},"unitId":"monk_unarmored_defense"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/armor-class-base-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"armor-class-base-formula"},"unitId":"monk_unarmored_defense"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/healing-rest-benefit.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV91B"},"unitId":"paladin_lay_on_hands"}
-{"evidence":{"ownerPath":"packages/character-sheet-runtime/src/healing-resource-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"healing-stabilization"},"unitId":"paladin_lay_on_hands"}
+{"evidence":{"ownerPath":"packages/character-sheet-runtime/src/healing-resource-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"healing-stabilization"},"unitId":"paladin_lay_on_hands"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/rests.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV91B"},"unitId":"wizard_arcane_recovery"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/arcane-recovery-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"short-rest-spell-slot-recovery"},"unitId":"wizard_arcane_recovery"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/spell-invocation.test.ts","tag":"deterministic-admission-projection","taskId":"SRDINV91B"},"unitId":"wizard_ritual_adept"}
@@ -457,7 +457,7 @@
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/wizard-scholar.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-FOLLOWUP-WIZARD-EVOKER-EVOCATION-SAVANT"},"unitId":"wizard_evocation_savant"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/unit-profile-admission-alert-initiative.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-FOLLOWUP-ALERT-INITIATIVE-RUNTIME"},"unitId":"alert"}
 {"evidence":{"ownerPath":"packages/character-battle-runtime/src/index.test.ts","tag":"deterministic-admission-projection","taskId":"L12G-FOLLOWUP-ALERT-INITIATIVE-RUNTIME"},"unitId":"alert"}
-{"evidence":{"ownerPath":"packages/character-battle-runtime/src/origin-feat-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"B7-FEAT-IDENTITY-BATCH"},"unitId":"alert"}
+{"evidence":{"ownerPath":"packages/character-battle-runtime/src/origin-feat-selected-identity.test.ts","tag":"selected-identity-replay","taskId":"B7-FEAT-IDENTITY-BATCH"},"unitId":"alert"}
 {"evidence":{"ownerPath":"packages/battle-runtime/src/danger-sense-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"CRPI-BLOCK-007"},"unitId":"barbarian_danger_sense"}
 {"evidence":{"ownerPath":"packages/character-creation-runtime/src/class-feature-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"B4-CLASS-FEATURE-IDENTITY-BATCH-1"},"unitId":"bard_expertise"}
 {"evidence":{"ownerPath":"packages/character-sheet-runtime/src/class-feature-selected-identity.mbt.test.ts","tag":"selected-identity-replay","taskId":"B4-CLASS-FEATURE-IDENTITY-BATCH-1"},"unitId":"bard_jack_of_all_trades"}

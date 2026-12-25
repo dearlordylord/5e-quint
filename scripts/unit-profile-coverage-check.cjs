@@ -74,10 +74,10 @@ const {
   renderFeatureProcedureMbtEvidenceGate,
 } = require("./feature-procedure-mbt-evidence-gate.cjs");
 const { scanClaimFiles } = require("./unit-profile-coverage-claim-scan.cjs");
-const { runSelfTest } = require("./unit-profile-coverage-self-test.cjs");
 const {
-  validateCoverageInputs,
-} = require("./unit-profile-coverage-validation.cjs");
+  validateCoverageInputsAndLane,
+} = require("./selected-identity-evidence-lane.cjs");
+const { runSelfTest } = require("./unit-profile-coverage-self-test.cjs");
 const { buildKernelCoverage } = require("./rules-kernel-coverage-check.cjs");
 
 const path = require("node:path");
@@ -283,7 +283,7 @@ function main() {
     sharedAlgebraOwnerEvidence,
   });
   const scannedClaims = scanClaimFiles(root);
-  const issues = validateCoverageInputs(
+  const issues = validateCoverageInputsAndLane(
     {
       root,
       collections,

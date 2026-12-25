@@ -86,8 +86,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 41,
-              "numerator": 41
+              "denominator": 42,
+              "numerator": 42
             },
             "qntCoveredObligations": {
               "denominator": 48,
@@ -108,9 +108,9 @@
             },
             "witnessKinds": {
               "contract-test": 21,
-              "deterministic-qnt-replay": 5,
-              "focused-mbt": 59,
-              "runtime-test": 20
+              "deterministic-qnt-replay": 38,
+              "focused-mbt": 26,
+              "runtime-test": 24
             }
           },
           "id": "mbt-parity-evidence",
@@ -549,8 +549,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 42,
-              "numerator": 42
+              "denominator": 43,
+              "numerator": 43
             },
             "qntCoveredObligations": {
               "denominator": 51,
@@ -571,9 +571,9 @@
             },
             "witnessKinds": {
               "contract-test": 21,
-              "deterministic-qnt-replay": 8,
-              "focused-mbt": 59,
-              "runtime-test": 20
+              "deterministic-qnt-replay": 41,
+              "focused-mbt": 26,
+              "runtime-test": 24
             }
           },
           "id": "mbt-parity-evidence",
@@ -1031,8 +1031,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 67,
-              "numerator": 67
+              "denominator": 68,
+              "numerator": 68
             },
             "qntCoveredObligations": {
               "denominator": 78,
@@ -1053,9 +1053,9 @@
             },
             "witnessKinds": {
               "contract-test": 23,
-              "deterministic-qnt-replay": 14,
-              "focused-mbt": 83,
-              "runtime-test": 49
+              "deterministic-qnt-replay": 48,
+              "focused-mbt": 49,
+              "runtime-test": 53
             }
           },
           "id": "mbt-parity-evidence",
@@ -1429,8 +1429,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 68,
-              "numerator": 68
+              "denominator": 69,
+              "numerator": 69
             },
             "qntCoveredObligations": {
               "denominator": 79,
@@ -1451,9 +1451,9 @@
             },
             "witnessKinds": {
               "contract-test": 23,
-              "deterministic-qnt-replay": 15,
-              "focused-mbt": 83,
-              "runtime-test": 51
+              "deterministic-qnt-replay": 49,
+              "focused-mbt": 49,
+              "runtime-test": 55
             }
           },
           "id": "mbt-parity-evidence",
@@ -1841,8 +1841,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 78,
-              "numerator": 78
+              "denominator": 79,
+              "numerator": 79
             },
             "qntCoveredObligations": {
               "denominator": 89,
@@ -1863,9 +1863,9 @@
             },
             "witnessKinds": {
               "contract-test": 25,
-              "deterministic-qnt-replay": 18,
-              "focused-mbt": 86,
-              "runtime-test": 60
+              "deterministic-qnt-replay": 53,
+              "focused-mbt": 51,
+              "runtime-test": 64
             }
           },
           "id": "mbt-parity-evidence",
@@ -2289,8 +2289,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 84,
-              "numerator": 84
+              "denominator": 85,
+              "numerator": 85
             },
             "qntCoveredObligations": {
               "denominator": 95,
@@ -2311,9 +2311,9 @@
             },
             "witnessKinds": {
               "contract-test": 32,
-              "deterministic-qnt-replay": 19,
-              "focused-mbt": 86,
-              "runtime-test": 62
+              "deterministic-qnt-replay": 54,
+              "focused-mbt": 51,
+              "runtime-test": 66
             }
           },
           "id": "mbt-parity-evidence",
@@ -2752,8 +2752,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             },
             "qntCoveredObligations": {
               "denominator": 99,
@@ -2774,9 +2774,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 20,
-              "focused-mbt": 86,
-              "runtime-test": 64
+              "deterministic-qnt-replay": 55,
+              "focused-mbt": 51,
+              "runtime-test": 68
             }
           },
           "id": "mbt-parity-evidence",
@@ -3229,8 +3229,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             },
             "qntCoveredObligations": {
               "denominator": 99,
@@ -3251,9 +3251,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 20,
-              "focused-mbt": 86,
-              "runtime-test": 64
+              "deterministic-qnt-replay": 55,
+              "focused-mbt": 51,
+              "runtime-test": 68
             }
           },
           "id": "mbt-parity-evidence",
@@ -3707,8 +3707,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 88,
-              "numerator": 88
+              "denominator": 89,
+              "numerator": 89
             },
             "qntCoveredObligations": {
               "denominator": 99,
@@ -3729,9 +3729,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 20,
-              "focused-mbt": 86,
-              "runtime-test": 64
+              "deterministic-qnt-replay": 55,
+              "focused-mbt": 51,
+              "runtime-test": 68
             }
           },
           "id": "mbt-parity-evidence",
@@ -4182,8 +4182,8 @@
           "blockingCount": 0,
           "evidence": {
             "generatorReadySemanticCoreObligations": {
-              "denominator": 89,
-              "numerator": 89
+              "denominator": 90,
+              "numerator": 90
             },
             "qntCoveredObligations": {
               "denominator": 100,
@@ -4204,9 +4204,9 @@
             },
             "witnessKinds": {
               "contract-test": 35,
-              "deterministic-qnt-replay": 20,
-              "focused-mbt": 86,
-              "runtime-test": 66
+              "deterministic-qnt-replay": 55,
+              "focused-mbt": 51,
+              "runtime-test": 70
             }
           },
           "id": "mbt-parity-evidence",

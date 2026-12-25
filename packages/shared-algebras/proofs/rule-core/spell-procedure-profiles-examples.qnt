@@ -617,7 +617,9 @@ module spellProcedureProfilesExamples {
       damageRoll: 6,
     })
     all {
+      assert(half.damageType == FireDamage),
       assert(half.damageAmount == 4),
+      assert(none.damageType == AcidDamage),
       assert(none.damageAmount == 0),
     }
   }
