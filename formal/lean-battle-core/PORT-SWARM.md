@@ -141,8 +141,8 @@ a new one gets the next free block until the snapshot is written again. `oracle/
 * `tools/port/port.py --check` compares the snapshot, and nothing else, with the content at hand and names the files that differ.
 * `tools/port/drift.py` says what the difference means: records that changed, came or went, status changes in both directions, new missing words, and lines of
   `gaps.json` and the like that were written for the old text of a changed record. Its exit status is 1 if there is any difference.
-* The nightly workflow `lean-battle-core.yml` runs `drift.py` as a job of its own and puts the report on the page of the run. That job is red until somebody writes
-  the snapshot again. The job beside it builds and compares with the content of the day and does not look at the snapshot, so a drift never hides a
+* The nightly workflow `lean-battle-core.yml` runs `drift.py` as a job of its own and puts the report on the page of the run. That job fails until somebody writes
+  the snapshot again, and does not turn the run red. The job beside it builds and compares with the content of the day and does not look at the snapshot, so a drift never hides a
   disagreement. Neither is a required check, and neither runs on a pull request.
 
 To close a drift:

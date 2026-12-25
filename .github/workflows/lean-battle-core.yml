@@ -21,10 +21,12 @@ defaults:
 
 jobs:
   drift:
-    # Red when the content is no longer what the committed snapshot describes. See PORT-SWARM.md,
-    # "When the content moves". The other job does not depend on it.
+    # Fails when the content is no longer what the committed snapshot describes. See PORT-SWARM.md,
+    # "When the content moves". The content changes nearly every day, so this job alone does not
+    # turn the run red: red means that the other job found something.
     name: Content against the committed snapshot
     runs-on: ubuntu-latest
+    continue-on-error: true
     timeout-minutes: 15
     steps:
       - name: Check out repository

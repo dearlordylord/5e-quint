@@ -1148,7 +1148,7 @@ From the content records, 312 stat blocks and 289 spells:
 | Missing | Records that need it |
 |---|---|
 | Recharge or another use limit on a save | all 48 `save` procedures of monsters |
-| text without a procedure, to be translated first | 493 entries (`INVENTORY.md`) |
+| text without a procedure, to be translated first | 493 entries |
 | a monster's list of spells with uses per day | 58 `spellcasting` procedures. Each spell is an action, but there is no grouping |
 | Fly, Swim, Climb, Burrow | 185 stat blocks have more than one Speed |
 | maximum Hit Points down by the damage taken | 2 attacks |
@@ -1276,7 +1276,7 @@ From the content records:
 | Missing | Records |
 |---|---|
 | gaining Temporary Hit Points | 6, and 12 entries of monsters |
-| a Speed that is raised, halved or set | 26 uses (`INVENTORY.md`) |
+| a Speed that is raised, halved or set | 26 uses |
 | an ability score that is set or raised | 16, mostly items |
 | "starts its turn inside" a zone | 5 spells. The facts of `endTurn` do not reach the next turn |
 | a zone that moves onto somebody by itself, a creature that is pushed into one | 6 spells have the first as a trigger. An action of the caster can be said |
@@ -2352,7 +2352,7 @@ So: about 30 minutes for a move without new words, and about 90 for one like thi
 
 # Wave 11: merge
 
-The vocabulary branch (old pin, 58737ced6) and the repin (69c1012c7) were merged by the orchestrator. Generated files were rewritten by `port.py`.
+The vocabulary branch (old pin, 58737ced6) and the repin (69c1012c7) were merged. Generated files were rewritten by `port.py`.
 
 | | vocabulary alone, old pin | repin alone | merged, new pin |
 |---|--:|--:|--:|
@@ -2444,7 +2444,7 @@ out: Magic Missile (F46) and "wearing no armor" (F48). The other 26 are `not-in-
 | F46 | translator | Magic Missile against Shield and the Brooch of Shielding |
 | F47 | Lean | rays without a target are lost |
 | F48 | translator | Bracers of Defense count over armor |
-| F40 | TS, needs a decision | replayed with a control, not the adapter. The draft is with the orchestrator |
+| F40 | TS, needs a decision | replayed with a control, not the adapter. A draft of the issue exists |
 | F13, F33, F41 | modelling | three more cases of what is known |
 
 The adapter had been wrong itself in: the distance of a touch, the start of a burst, one target for all rays, the trigger of Flaming Sphere, a bonus of +2 on saves for whoever stood near
@@ -2486,7 +2486,7 @@ No finding of the table in `oracle/README.md` is fixed by these commits, and non
 replayed on dab54723c with the same answers.
 
 The engine build took 3 minutes with an empty package store, the oracle run and `bulk.py` a few minutes each behind the lock. The vocabulary round six still
-worked on the old pin, so `~/.local/share/lean-dnd-prod/repo` stayed there and everything ran with `DND_REPO` on a second worktree of the clone
+worked on the old pin, so its checkout stayed there and everything ran with `DND_REPO` on a second one
 (`PORT-SWARM.md`, "Moving the pin", has the two lines for that).
 
 # Wave 12: vocabulary
@@ -2865,7 +2865,7 @@ a number it takes seconds.
 
 # Wave 13: merge
 
-Harness and vocabulary were merged by the orchestrator. Gate on the merge, engine 9d9a6732a: GATE PASS, 114 scenarios ok, `oracle/run.sh` 284 ok, 50 DIFF on record,
+Harness and vocabulary were merged. Gate on the merge, engine 9d9a6732a: GATE PASS, 114 scenarios ok, `oracle/run.sh` 284 ok, 50 DIFF on record,
 0 new, 1 SKIP, 5 primitives ok, `port.py --check` clean (466 ported, 286 partial, 103 blocked, 161 outside a battle). `bulk.py`: 1763 ok, 22 DIFF, 302 SKIP, 5 not
 explained. The five are new records of the vocabulary that the adapter does not place yet: Wall of Fire three times (the case names the shape `wall-volume`, a word
 Lean does not have), Wind Wall and Spike Growth (the engine answers `not-available`). Nothing is compared in them. `choice_of` in `bulk.py` now takes options that

@@ -41,4 +41,4 @@ The workflow "Lean battle core" runs all of these every night against the engine
 * [oracle/fuzz/FINDINGS.md](oracle/fuzz/FINDINGS.md): findings F74 to F111, with the rule text and a verdict.
 * [PORTING.md](PORTING.md): how to add a rule. [PORT-SWARM.md](PORT-SWARM.md) is about the translator.
 
-`BRIEF.md`, `WAVE4.md` and `METRICS.md` are history: the briefs and the measurements of the waves in which this was built. They are not kept up to date.
+`METRICS.md` is history: the measurements of the waves in which this was built. It is not kept up to date.
