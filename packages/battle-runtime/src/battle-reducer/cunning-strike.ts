@@ -12,7 +12,7 @@ import {
   AGAINST_NONMAGICAL_EFFECT,
   savingThrowTargetModifiers,
 } from "./saving-throw-modifier-collector.ts";
-import { frightenedSourceIdsField } from "./frightened-approach.ts";
+import { unprovokingMovementTableFacts } from "./movement-fact-requests.ts";
 import { savingThrowOutcomesThatStand } from "./d20-test-rolls-that-stand.ts";
 import { applyCondition } from "@dnd/shared-algebras/conditions-algebra";
 import {
@@ -929,7 +929,7 @@ function cunningStrikeMovementHole(
     actorId,
     movementBudgetFeet: movementBudget.movementBudgetFeet,
     speedKinds: movementBudget.speedKinds,
-    ...frightenedSourceIdsField(state, actorId),
+    ...unprovokingMovementTableFacts(state, actorId),
   };
 }
 

@@ -2185,6 +2185,8 @@ describe("battle codec execution-reference boundaries", () => {
       actorId: wizardId,
       movementBudgetFeet: 30,
       speedKinds: [{ kind: "walk", movementBudgetFeet: 30 }],
+      opportunityAttackReactors: [],
+      factRequests: [],
     });
     const envelope = replaceActSubject(
       fixture.envelope,

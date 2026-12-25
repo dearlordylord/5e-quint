@@ -30,6 +30,7 @@ import {
   movementFill,
   requireCombatant,
   requireHole,
+  requireResultHole,
 } from "./unit-profile-admission-creature-fixture.test-support.ts";
 import { spellBattle } from "./unit-profile-admission-spell-battle.test-support.ts";
 import {
@@ -637,6 +638,22 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
 
     const jumpAct = fixedCostMovementReplacementAct(cast.state);
     const movement = requireHole(jumpAct.initialHoles, "movement");
+    const landingRequest = {
+      kind: "fixedCostMovementReplacement",
+      movementCostFeet: 10,
+      maxDistanceFeet: 30,
+    };
+    expect(movement.factRequests).toEqual([landingRequest]);
+    expect(
+      requireResultHole(
+        resolveBattleSubject({
+          state: cast.state,
+          subject: jumpAct.subject,
+          fills: [],
+        }),
+        "movement",
+      ).factRequests,
+    ).toEqual([landingRequest]);
     const threatenedFills = [
       movementFill(movement, {
         distanceFeet: 30,
@@ -671,6 +688,7 @@ describe("SRDINV53 Jump movement replacement interactions", () => {
       cast.state,
       { reactorId: spellTargetId, moverId: spellCasterId },
       (resolve) => resolve.subject(jumpAct.subject, threatenedFills),
+      (resolve) => resolve.subject(jumpAct.subject, []),
     );
     expect(threatenedJump).toMatchObject({
       tag: "needsHoles",

@@ -74,7 +74,10 @@ function movementNeedsRouteFacts(
 ): boolean {
   return (
     hole.brutalStrikeForcefulBlow !== undefined ||
-    hole.frightenedSourceIds !== undefined
+    hole.frightenedSourceIds !== undefined ||
+    hole.factRequests.some(
+      ({ kind }) => kind === "controlledVerticalSuspensionMovement",
+    )
   );
 }
 
@@ -115,7 +118,7 @@ export function battleMovementInputGuidance(
       },
       instructions: [
         "Submit example as fill to provide_battle_input for a 5-foot walk only when the table confirms the mover walks 5 feet outside Difficult Terrain and no opportunity attacks are provoked.",
-        "List in provokedOpportunityAttacks each reach that the walk leaves of each creature in hole.opportunityAttackReactors, except of one that wouldn't attack the mover, such as its ally. Use [] when that leaves nothing to list, and always when the hole has no opportunityAttackReactors. Adjust speedKind and the path segments for the actual movement: each segment's distance, activity, Difficult Terrain and dragged Grappled creatures. The battle derives the movement cost from the path.",
+        "List in provokedOpportunityAttacks each reach that the walk leaves of each creature in hole.opportunityAttackReactors, except of one that wouldn't attack the mover, such as its ally. Use [] when that leaves nothing to list, and always when opportunityAttackReactors is empty. Adjust speedKind and the path segments for the actual movement: each segment's distance, activity, Difficult Terrain and dragged Grappled creatures. The battle derives the movement cost from the path.",
       ],
     },
   ] as const;

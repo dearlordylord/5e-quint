@@ -727,12 +727,17 @@ export type BattleInterruptWindowProgress =
 
 /**
  * The checkpoints whose Reactions can turn on whether the responder sees the
- * creature that set them off, so opening one takes the session's senses.
+ * creature that set them off, or whose readied walk others see, so opening one
+ * takes the session's senses.
  */
 type BattleSightReactionCheckpointInput = Extract<
   BattleInterruptCheckpointInput,
   {
-    readonly trigger: "attackHit" | "attackDamage" | "abilityCheckSucceeded";
+    readonly trigger:
+      | "attackHit"
+      | "attackDamage"
+      | "abilityCheckSucceeded"
+      | "reportedReadyTrigger";
   }
 >;
 type BattleAttackHitCheckpointInput = Extract<
@@ -809,7 +814,7 @@ export function maybeOpenAttackHitReactionWindow(input: {
   return progress.tag === "windowOpened" ? progress.result : null;
 }
 
-/** Opens the Reaction window of an attack's damage or a successful ability check. */
+/** Opens the Reaction window of an attack's damage, a successful ability check or a Ready trigger. */
 export function maybeOpenSightReactionWindow(
   state: BattleState,
   frame: Exclude<
@@ -1144,6 +1149,7 @@ export function readiedSpellReactionChoices(
 export function readiedMovementReactionChoices(
   state: BattleState,
   frame: BattleInterruptCheckpointInput,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleInterruptProcedureChoice[] {
   if (frame.trigger !== "reportedReadyTrigger") return [];
   const readiedMovementActorId = frame.readiedActorId;
@@ -1152,6 +1158,7 @@ export function readiedMovementReactionChoices(
   const initialHoles = readiedMovementInitialHoles(
     state,
     readiedMovementActorId,
+    battleObserverSenses,
   );
   return readiedResponse?.response.kind === "movement" &&
     reactor !== undefined &&
@@ -1288,7 +1295,7 @@ export function interruptChoices(
 ): readonly BattleInterruptProcedureChoice[] {
   const readiedChoices = [
     ...readiedSpellReactionChoices(state, frame.trigger),
-    ...readiedMovementReactionChoices(state, frame),
+    ...readiedMovementReactionChoices(state, frame, battleObserverSenses),
     ...readiedActionReactionChoices(state, frame),
     ...readiedAttackReactionChoices(state, frame),
   ];

@@ -65,11 +65,6 @@ const KNOWN_GAPS: readonly {
     question: "Attack target",
     why: "The hit is refused without it once the attacker uses Push, and no question asks where the target ends.",
   },
-  {
-    fact: "opportunityAttack.cover",
-    question: "Movement",
-    why: "The mover's cover raises its Armor Class, and only the tool's text asks for it.",
-  },
 ];
 
 const Present = Schema.optionalKey(Schema.Unknown);
@@ -111,7 +106,13 @@ const RequestsSchema = Schema.Struct({
   targetSightRequest: Present,
   compelledRoute: Schema.optionalKey(Schema.Struct({ fact: Schema.String })),
   frightenedSourceIds: Present,
-  opportunityAttackReactors: Present,
+  opportunityAttackReactors: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        factRequests: Schema.Array(Schema.Struct({ field: Schema.String })),
+      }),
+    ),
+  ),
 });
 
 type Requests = typeof RequestsSchema.Type;
@@ -180,9 +181,14 @@ function namedBy(hole: Json): ReadonlySet<string> {
       ...(hole.kind === "movement"
         ? [
             ...EVERY_WALK,
-            ...(requests.opportunityAttackReactors === undefined
-              ? []
-              : REACH_LEFT),
+            ...(requests.opportunityAttackReactors ?? []).flatMap(
+              ({ factRequests }) => [
+                ...REACH_LEFT,
+                ...factRequests.map(
+                  ({ field }) => `opportunityAttack.${field}`,
+                ),
+              ],
+            ),
             requests.compelledRoute?.fact ?? false,
             requests.frightenedSourceIds !== undefined &&
               "frightenedSourceApproaches",

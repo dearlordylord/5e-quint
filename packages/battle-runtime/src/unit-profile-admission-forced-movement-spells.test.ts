@@ -927,6 +927,7 @@ describe("SRDINV52 deterministic Dissonant Whispers Spell Unit admission", () =>
       state.state,
       { reactorId: spellCasterId, moverId: spellTargetId },
       (resolve) => resolve.subject(act.subject, fills),
+      (resolve) => resolve.subject(act.subject, fills.slice(0, -1)),
     );
 
     const reaction = requireResultHole(result, "interruptDecision");

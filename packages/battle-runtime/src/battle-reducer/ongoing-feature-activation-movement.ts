@@ -14,14 +14,13 @@ import type {
   CharacterBattleCreatureState,
   UnitFeatureBattleResolutionInput,
 } from "../battle-state-execution.ts";
-import { frightenedSourceIdsField } from "./frightened-approach.ts";
+import { movementTableFacts } from "./movement-fact-requests.ts";
 import { halfCurrentSpeedMovementBudget } from "./movement-speed.ts";
 import {
   parseBattleMovement,
   resolveMoveAfterMovement,
 } from "./movement-procedures.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
-import { opportunityAttackReactorsField } from "./opportunity-attack-reactors.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { invalidResult } from "./result-helpers.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
@@ -198,13 +197,10 @@ function resolveChosenActivationMovement(
             actorId: request.subject.actorId,
             movementBudgetFeet: budget.movementBudgetFeet,
             speedKinds: budget.speedKinds,
-            ...frightenedSourceIdsField(
+            ...movementTableFacts(
               input.activatedState,
               request.subject.actorId,
-            ),
-            ...opportunityAttackReactorsField(
-              input.activatedState,
-              request.subject.actorId,
+              request.battleObserverSenses,
             ),
           },
         ])

@@ -219,10 +219,16 @@ function directedMove(
   } = {},
 ) {
   const act = actOf(state, "executeDirectedMove");
-  const route = executeDirectedMoveMovementFill(
-    requireHole(act.initialHoles, "movement"),
-    { distanceFeet, directionId, provokedOpportunityAttacks },
-  );
+  const question = requireHole(act.initialHoles, "movement");
+  expect(question.factRequests).toContainEqual({
+    kind: "directedMove",
+    directionId: NORTH,
+  });
+  const route = executeDirectedMoveMovementFill(question, {
+    distanceFeet,
+    directionId,
+    provokedOpportunityAttacks,
+  });
   return (...fills: readonly BattleFill[]): BattleResolutionResult =>
     resolveBattleSubject({
       state,

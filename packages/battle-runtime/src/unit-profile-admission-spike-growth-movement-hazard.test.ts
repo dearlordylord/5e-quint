@@ -497,6 +497,20 @@ describe("L12G deterministic Spike Growth movement-hazard admission", () => {
       fills: [],
     });
     const movement = requireResultHole(moveAct, "movement");
+    expect(movement.factRequests).toEqual([
+      {
+        kind: "areaDifficultTerrain",
+        sources: [
+          {
+            kind: "areaMovementDistanceDamage",
+            effectRef: hazard.effectRef,
+            sourceCombatantId: spellCasterId,
+            sourceProcedureRef: hazard.sourceProcedureRef,
+            areaId: spikeGrowthAreaId,
+          },
+        ],
+      },
+    ]);
     const pendingDamage = resolveBattleSubject({
       state: movementState,
       subject: moveSubject,

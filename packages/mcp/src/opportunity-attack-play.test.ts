@@ -180,8 +180,7 @@ async function letsPass(
   );
 }
 
-const EMPTY_AFTER_DISENGAGE =
-  "always when the hole has no opportunityAttackReactors";
+const EMPTY_AFTER_DISENGAGE = "always when opportunityAttackReactors is empty";
 
 const MovementGuidanceSchema = Schema.Struct({
   chatGptBattleOperations: Schema.Struct({
@@ -372,6 +371,34 @@ describe.each(SURFACES)(
       });
     });
 
+    it("offers no attack to a creature that the light or the line keeps from seeing the mover", async () => {
+      await Table.open(surface, async (table) => {
+        await startsBattle(table, await createsFighter(table));
+        const questions: Json[] = [];
+        const walked = await table.act(isMove, [
+          walksAway(questions, {
+            moverSightFacts: { hasSightLine: false, illumination: "darkness" },
+          }),
+        ]);
+        expect(questions).toMatchObject([
+          {
+            opportunityAttackReactors: [
+              {
+                reactorId: OGRE,
+                factRequests: [
+                  { field: "cover" },
+                  { field: "moverSightFacts" },
+                ],
+              },
+            ],
+          },
+        ]);
+        expect(walked.operation.result.envelope.frontier.kind).toBe("acts");
+        expect(reactionIsAvailable(walked, OGRE)).toBe(true);
+        await table.goesOn();
+      });
+    });
+
     it("names nobody after Disengage, and the tools say that the answer is []", async () => {
       await Table.open(surface, async (table) => {
         await startsBattle(table, await createsFighter(table));
@@ -399,7 +426,7 @@ describe.each(SURFACES)(
           await table.act(isMove, [nobody]);
         }
         expect(questions).toHaveLength(1);
-        expect(questions[0]).not.toHaveProperty("opportunityAttackReactors");
+        expect(questions[0]).toMatchObject({ opportunityAttackReactors: [] });
         await table.goesOn();
       });
     });

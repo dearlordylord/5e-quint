@@ -4,7 +4,6 @@
 // KERNEL-COVERAGE: runtime-owner BATTLE.ATTACK.PRONE_TARGET_ROLL_MODE
 
 import type { DamageTaken } from "./damage-helpers.ts";
-import { combatantConditions } from "./combatant-conditions.ts";
 import {
   frightenedSourceApproachIssue,
   type FrightenedRouteLimit,
@@ -17,7 +16,6 @@ import {
 } from "@dnd/shared-algebras/action-economy-algebra";
 import {
   applyCondition,
-  isIncapacitated,
   removeCondition,
 } from "@dnd/shared-algebras/conditions-algebra";
 import {
@@ -64,7 +62,6 @@ import {
   type BattleRuntimeCommand,
   type BattleSubject,
 } from "../battle-subjects.ts";
-import type { UnitSupportProcedureExecution } from "../character-execution-queries.ts";
 import {
   CombatantId,
   type BattleEffectExecutionRef,
@@ -81,8 +78,6 @@ import { MOVEMENT_HOLE_ID } from "./battle-runtime-protocol.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { battleCreatureStateWithKnockOutPreservedConditions } from "./creature-state-execution.ts";
 import {
-  combatantWearingArmor,
-  combatantWieldingShield,
   currentActorId,
   zeroHpLifecycleIsTerminal,
 } from "./creature-state-leaves.ts";
@@ -95,7 +90,6 @@ import {
   type DamageConcentrationAnswers,
 } from "./damage-lifecycle-answers.ts";
 import { checkSharedDamageDispositions } from "./shared-damage-disposition.ts";
-import { combatantEffectiveSize } from "./druid-wild-shape.ts";
 import { rolledDiceFillForHole } from "./fill-hole-protocol.ts";
 import { openOpportunityAttackWindow } from "./opportunity-attack-window.ts";
 import { opportunityAttackThreatsForReports } from "./opportunity-attack-reactors.ts";
@@ -118,9 +112,16 @@ import {
 } from "./spell-modifier-binding.ts";
 import {
   activeStepOfTheWindCarry,
+  fixedCostMovementReplacementHole,
   movementHole,
   withCarriedCreature,
 } from "./movement-holes.ts";
+import {
+  acrobaticMovementPaths,
+  acrobaticMovementProfileForCombatant,
+  creatureSpaceMovementPermissionProfileForCombatant,
+  mayCrossCreatureSpace,
+} from "./movement-fact-requests.ts";
 import {
   battleMovementPathCostFeet,
   battleMovementPathDragsGrappledCreature,
@@ -132,7 +133,6 @@ import {
 import {
   battleMovementBudgetForActor,
   combatantCanMoveWithBudget,
-  creatureSizeIsLargerThanSelf,
   interruptAttackExecutionSelectionMatchesOption,
   representedMovementSpeedKinds,
 } from "./movement-speed.ts";
@@ -228,7 +228,11 @@ function resolveMoveCommand(
     return needsHolesResult(input.state, input.subject, [
       withCarriedCreature(
         input.state,
-        movementHole(input.state, input.subject.actorId),
+        movementHole(
+          input.state,
+          input.subject.actorId,
+          input.battleObserverSenses,
+        ),
       ),
     ]);
   }
@@ -321,7 +325,12 @@ function resolveFixedCostMovementReplacementCommand(
   }
   if (input.fills.length === 0) {
     return needsHolesResult(input.state, input.subject, [
-      movementHole(input.state, input.subject.actorId),
+      fixedCostMovementReplacementHole(
+        input.state,
+        input.subject.actorId,
+        effect,
+        input.battleObserverSenses,
+      ),
     ]);
   }
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
@@ -1684,8 +1693,7 @@ function validateAcrobaticMovementFact(
   if (fact === undefined) {
     return null;
   }
-  const profile = acrobaticMovementProfileForCombatant(mover);
-  if (profile === null) {
+  if (acrobaticMovementProfileForCombatant(mover) === null) {
     return ACROBATIC_MOVEMENT_MISSING_PROFILE_MESSAGE;
   }
   /* v8 ignore start -- @preserve -- Defensive internal guard: movement dispatch admits only the current actor before the typed movement fill reaches this parser. */
@@ -1693,10 +1701,7 @@ function validateAcrobaticMovementFact(
     return ACROBATIC_MOVEMENT_TURN_MESSAGE;
   }
   /* v8 ignore stop -- @preserve */
-  if (
-    combatantWearingArmor(state, mover) ||
-    combatantWieldingShield(state, mover)
-  ) {
+  if (acrobaticMovementPaths(state, mover).length === 0) {
     return ACROBATIC_MOVEMENT_EQUIPMENT_MESSAGE;
   }
   const seenPaths = new Set<string>();
@@ -1705,29 +1710,6 @@ function validateAcrobaticMovementFact(
       return ACROBATIC_MOVEMENT_REPEATED_PATH_MESSAGE;
     }
     seenPaths.add(path);
-  }
-  return null;
-}
-
-function acrobaticMovementProfileForCombatant(
-  combatant: BattleCreatureState,
-): Extract<
-  UnitSupportProcedureExecution,
-  { readonly kind: "acrobaticMovement" }
-> | null {
-  if (combatant.origin.kind !== "character") {
-    return null;
-  }
-  for (const binding of combatant.origin.execution.procedureBindings) {
-    const procedure = binding.procedure;
-    if (
-      (procedure.kind === "unitFeature" ||
-        procedure.kind === "unitSupportProfile") &&
-      typeof procedure.execution === "object" &&
-      procedure.execution.kind === "acrobaticMovement"
-    ) {
-      return procedure.execution;
-    }
   }
   return null;
 }
@@ -1839,23 +1821,14 @@ function creatureSpaceTraversalPermissionIssue(
   occupant: BattleCreatureState,
   largerCreatureSpacePermission: boolean,
 ): string | null {
-  if (isIncapacitated(combatantConditions(state, occupant))) return null;
+  if (mayCrossCreatureSpace(state, mover, occupant)) return null;
   /* v8 ignore start -- @preserve -- Malformed creature-space traversal fill: ordinary movers may cross only Incapacitated occupants; the exceptional profile separately admits larger creatures. */
   if (!largerCreatureSpacePermission) {
     return CREATURE_SPACE_TRAVERSAL_MISSING_PERMISSION_MESSAGE;
   }
   /* v8 ignore stop -- @preserve */
-  /* v8 ignore start -- @preserve -- Malformed traversal witness: the admitted exceptional table fact includes only creature spaces larger than the mover. */
-  if (
-    !creatureSizeIsLargerThanSelf(
-      combatantEffectiveSize(state, mover),
-      combatantEffectiveSize(state, occupant),
-    )
-  ) {
-    return CREATURE_SPACE_TRAVERSAL_SAME_SIZE_MESSAGE;
-  }
-  /* v8 ignore stop -- @preserve */
-  return null;
+  /* v8 ignore next -- @preserve -- Malformed traversal witness: the admitted exceptional table fact includes only creature spaces larger than the mover. */
+  return CREATURE_SPACE_TRAVERSAL_SAME_SIZE_MESSAGE;
 }
 
 function creatureSpaceTraversalDestinationIssue(
@@ -1877,29 +1850,6 @@ function creatureSpaceTraversalDestinationIssue(
     return CREATURE_SPACE_TRAVERSAL_OCCUPIED_STOP_MESSAGE;
   }
   /* v8 ignore stop -- @preserve */
-  return null;
-}
-
-function creatureSpaceMovementPermissionProfileForCombatant(
-  combatant: BattleCreatureState,
-): Extract<
-  UnitSupportProcedureExecution,
-  { readonly kind: "creatureSpaceMovementPermission" }
-> | null {
-  if (combatant.origin.kind !== "character") {
-    return null;
-  }
-  for (const binding of combatant.origin.execution.procedureBindings) {
-    const procedure = binding.procedure;
-    if (
-      (procedure.kind === "unitFeature" ||
-        procedure.kind === "unitSupportProfile") &&
-      typeof procedure.execution === "object" &&
-      procedure.execution.kind === "creatureSpaceMovementPermission"
-    ) {
-      return procedure.execution;
-    }
-  }
   return null;
 }
 

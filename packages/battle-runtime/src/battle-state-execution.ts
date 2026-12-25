@@ -2244,6 +2244,11 @@ export type BattleAreaDifficultTerrainSource =
       readonly areaId: BattleAreaId;
       readonly damageDistanceFeet: MovementFeet;
     };
+/** A spell's area of Difficult Terrain, as a movement's fact names it. */
+export type BattleAreaDifficultTerrainArea = Pick<
+  BattleAreaDifficultTerrainSource,
+  "kind" | "effectRef" | "sourceCombatantId" | "sourceProcedureRef" | "areaId"
+>;
 export type BattleAreaDifficultTerrainMovementFact = {
   readonly kind: "areaDifficultTerrain";
   readonly sources: readonly BattleAreaDifficultTerrainSource[];
@@ -9943,7 +9948,9 @@ type BattleMovementHoleCommon = {
    * each with the reaches of its melee attacks, shortest first. The movement's
    * `provokedOpportunityAttacks` has an entry for each reach the route leaves.
    */
-  readonly opportunityAttackReactors?: ReadonlyNonEmptyArray<BattleOpportunityAttackReactor>;
+  readonly opportunityAttackReactors: readonly BattleOpportunityAttackReactor[];
+  /** The other facts of the route that this movement can turn on. */
+  readonly factRequests: readonly BattleMovementFactRequest[];
   /** The route that an effect makes the mover take, toward or away from its source. */
   readonly compelledRoute?: BattleCompelledRouteRequest;
   /** The mover has to go as far as it can: `notTaken` says that it can't move at all. */
@@ -9952,7 +9959,55 @@ type BattleMovementHoleCommon = {
 export type BattleOpportunityAttackReactor = {
   readonly reactorId: CombatantId;
   readonly reachesFeet: ReadonlyNonEmptyArray<MovementFeet>;
+  /** The fields of a report on this creature that its attack can turn on. */
+  readonly factRequests: ReadonlyNonEmptyArray<BattleOpportunityAttackFactRequest>;
 };
+export type BattleOpportunityAttackFactRequest =
+  | { readonly field: "cover" }
+  | {
+      readonly field: "moverSightFacts";
+      /** Only its Truesight could show it the mover: a report needs the field. */
+      readonly required?: true;
+    };
+/**
+ * A field of the movement's value that its question asks for, by the field's
+ * name, with what the fact has to copy.
+ */
+export type BattleMovementFactRequest =
+  | {
+      /** The creatures whose spaces the mover may cross by such a fact. */
+      readonly kind: "creatureSpaceTraversal";
+      readonly occupantIds: ReadonlyNonEmptyArray<CombatantId>;
+    }
+  | {
+      readonly kind: "acrobaticMovement";
+      readonly paths: BattleAcrobaticMovementFact["paths"];
+    }
+  | {
+      readonly kind: "areaDifficultTerrain";
+      readonly sources: ReadonlyNonEmptyArray<BattleAreaDifficultTerrainArea>;
+    }
+  | {
+      readonly kind: "directionalPersistentAreaMovement";
+      readonly areas: ReadonlyNonEmptyArray<BattleDirectionalPersistentAreaMovementFact>;
+    }
+  | {
+      /** The mover hangs in the air and moves only along a surface in its reach. */
+      readonly kind: "controlledVerticalSuspensionMovement";
+      readonly effectRef: BattleEffectExecutionRef;
+      readonly sourceCombatantId: CombatantId;
+      readonly sourceProcedureRef: BattleProcedureExecutionRef;
+      readonly maxAltitudeChangeFeet: MovementFeet;
+    }
+  | {
+      readonly kind: "fixedCostMovementReplacement";
+      readonly movementCostFeet: MovementFeet;
+      readonly maxDistanceFeet: MovementFeet;
+    }
+  | {
+      readonly kind: "directedMove";
+      readonly directionId: BattleLineDirectionId;
+    };
 export type BattleCompelledRouteRequest = {
   readonly sourceId: CombatantId;
   /** The field of the movement's value that states the table's ruling on the route. */

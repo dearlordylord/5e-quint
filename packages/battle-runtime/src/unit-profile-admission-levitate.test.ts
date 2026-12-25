@@ -688,6 +688,16 @@ describe("L12G deterministic Levitate creature admission", () => {
     }
     const movementHole = requireHole(moveAct.initialHoles, "movement");
 
+    const levitated = requireLevitatedEffect(targetTurn.state);
+    expect(movementHole.factRequests).toEqual([
+      {
+        kind: "controlledVerticalSuspensionMovement",
+        effectRef: levitated.effectRef,
+        sourceCombatantId: spellCasterId,
+        sourceProcedureRef: levitated.sourceProcedureRef,
+        maxAltitudeChangeFeet: 20,
+      },
+    ]);
     const missingWitness = resolveBattleSubject({
       state: targetTurn.state,
       subject: moveAct.subject,

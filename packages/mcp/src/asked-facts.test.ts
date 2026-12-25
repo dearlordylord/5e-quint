@@ -25,7 +25,10 @@ const WALK: Json = {
   kind: "movement",
   holeId: "walk",
   label: "Movement",
-  opportunityAttackReactors: [{ reactorId: "ogre", reachesFeet: [5] }],
+  opportunityAttackReactors: [
+    { reactorId: "ogre", reachesFeet: [5], factRequests: [{ field: "cover" }] },
+  ],
+  factRequests: [],
 };
 
 /** An answer whose facts are only their kinds. */
@@ -86,10 +89,10 @@ describe("a play's answer", () => {
     ).toThrow("take it off the known gaps");
   });
 
-  it("reports the reach that a walk leaves, and neither an attack nor sight", () => {
-    const threat = { reactorId: "ogre", distanceFeet: 5 };
+  it("reports the reach that a walk leaves with the fields that its question names, and no attack", () => {
+    const threat = { reactorId: "ogre", distanceFeet: 5, cover: "half" };
     expect(answering(WALK, walks(threat))).not.toThrow();
-    const { opportunityAttackReactors: _nobody, ...unopposed } = WALK;
+    const unopposed = { ...WALK, opportunityAttackReactors: [] };
     expect(answering(unopposed, walks(threat))).toThrow(
       "doesn't ask for opportunityAttack.reactorId",
     );
@@ -99,9 +102,12 @@ describe("a play's answer", () => {
     expect(answering(WALK, walks({ ...threat, moverSightFacts: {} }))).toThrow(
       "doesn't ask for opportunityAttack.moverSightFacts",
     );
-    expect(
-      answering(WALK, walks(threat, { areaDifficultTerrain: {} })),
-    ).toThrow("doesn't ask for areaDifficultTerrain");
+    const crossing = walks(threat, { areaDifficultTerrain: {} });
+    expect(answering(WALK, crossing)).toThrow(
+      "doesn't ask for areaDifficultTerrain",
+    );
+    const beset = { ...WALK, factRequests: [{ kind: "areaDifficultTerrain" }] };
+    expect(answering(beset, crossing)).not.toThrow();
   });
 
   it("fails when no question asked for it, unless it needn't come", () => {
