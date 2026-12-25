@@ -27,6 +27,22 @@ const SAMPLES_PER_TRACE = 4;
 const MINIMUM_DEFAULT_SAMPLES = 200;
 const SEED_BYTES = 6;
 
+/**
+ * Quint records a step that no `any` chose as "step". Quint Connect skips such a step, with its
+ * state check, when the driver has no action of that name.
+ */
+const UNNAMED_STEP = {
+  picks: {},
+  handler: () => {
+    throw new Error(
+      'Quint recorded this step as "step", because no `any` chose it, and the driver has no such action. Put each branch of the step action in `any { ... }`.',
+    );
+  },
+};
+
+/** What Quint Connect reports for the Rust evaluator when init is false, too. */
+const INVARIANT_VIOLATION = "found an invariant violation";
+
 type Environment = Readonly<Record<string, string | undefined>>;
 
 export type MbtRunSettings = {
@@ -117,9 +133,10 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
     const { tracesReplayed } = await run({
       ...spec,
       // Quint has finished all traces when the first driver is created.
-      driver: () => {
+      driver: async () => {
         replayStart ??= performance.now();
-        return driver();
+        const { actions, ...hooks } = await driver();
+        return { ...hooks, actions: { step: UNNAMED_STEP, ...actions } };
       },
       stateCheck: {
         ...stateCheck,
@@ -142,6 +159,7 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
         `Asked for ${settings.nTraces} traces of ${spec.spec}, but replayed ${tracesReplayed}.`,
       );
     }
+    if (statesChecked === 0) throw noInitialState(spec);
     // Each trace checks its initial state once.
     if (statesChecked <= tracesReplayed) {
       throw new Error(
@@ -160,8 +178,19 @@ export async function runMbt<S, Actions extends SimpleActionMap>({
     console.error(
       `[mbt] Failed. Reproduce from the repository root: ${reproduction}`,
     );
-    throw error;
+    throw error instanceof Error &&
+      error.message.includes(INVARIANT_VIOLATION) &&
+      (spec.invariants ?? []).length === 0
+      ? noInitialState(spec, error)
+      : error;
   }
+}
+
+function noInitialState(spec: MbtSpec, cause?: Error): Error {
+  return new Error(
+    `${spec.spec} has no initial state: ${spec.init ?? "init"} is never true.`,
+    { cause },
+  );
 }
 
 /** The path of a spec that lies next to the `src` directory of the calling test. */
