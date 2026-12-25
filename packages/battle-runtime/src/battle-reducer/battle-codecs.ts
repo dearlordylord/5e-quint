@@ -1959,6 +1959,7 @@ type FieldOfEach<Hole> = Hole extends unknown ? keyof Hole & string : never;
 /**
  * The optional fields of a hole or fill kind that its schema doesn't know. MCP
  * can't carry a hole or fill with one of them.
+ * Only top level fields: a forgotten optional field of a nested object passes.
  */
 type FieldWithoutSchema<All extends { readonly kind: string }, Known> = {
   [Kind in All["kind"]]: `${Kind}.${Exclude<
