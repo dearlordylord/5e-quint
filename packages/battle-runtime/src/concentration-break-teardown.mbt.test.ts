@@ -14,20 +14,15 @@ import { battleActSpellPresentation } from "./battle-act-composition.ts";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   assertWitnessProtocolConsistentWithScenario,
   booleanField,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
   mbtPickSchemas,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintRecordField,
   quintStateRecord,
   quintVariantTag,
-  run,
   stateCheck,
 } from "./battle-runtime-mbt-driver-kit.test-support.ts";
 import {
@@ -62,6 +57,11 @@ import {
   type BattleState,
   type BattleSubject,
 } from "./index.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 type ConcentrationBreakTeardownScenario =
   | "init"
@@ -211,7 +211,7 @@ describe("Concentration break teardown MBT parity", () => {
   it(
     "matches focused Concentration break teardown traces against Quint",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-concentration-break-teardown.mbt.qnt",
@@ -219,9 +219,7 @@ describe("Concentration break teardown MBT parity", () => {
         init: "init",
         step: "step",
         driver: createConcentrationBreakTeardownDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(3),
+        maxSteps: 3,
         stateCheck: concentrationBreakTeardownStateCheck,
       });
     },

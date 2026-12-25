@@ -16,21 +16,16 @@ import { holeId } from "@dnd/shared-algebras/runtime-hole-algebra";
 import { describe, expect, it } from "vitest";
 
 import {
-  MBT_TEST_TIMEOUT_MS,
   booleanValue,
   decodeReducerRoute,
   decodeWitnessProtocolState,
   defineDriver,
-  focusedMbtMaxSteps,
-  mbtSpecPath,
-  mbtTraceCount,
   numberFromQuintInt,
   quintField,
   quintRecordField,
   quintVariantTag,
   quintVariantValue,
   quintVariantMappedValue,
-  run,
   stateCheck,
   type MbtWitnessLastResult,
   type ReducerRouteEvent,
@@ -79,6 +74,11 @@ import {
   type CombatantId,
 } from "./index.ts";
 import { battleReducerRouteEventsForDiscoveredAct } from "./battle-reducer/reducer-route.ts";
+import {
+  MBT_TEST_TIMEOUT_MS,
+  mbtSpecPath,
+  runMbt,
+} from "@dnd/shared/mbt-runner";
 
 const commandOptionNextTurnReplayScenarios = [
   "failed-save-records-pending",
@@ -271,7 +271,7 @@ describe("Command option and next-turn MBT", () => {
   it(
     "projects failed-save pending effects and RAW option consequences",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-command-option-next-turn.mbt.qnt",
@@ -279,11 +279,7 @@ describe("Command option and next-turn MBT", () => {
         init: "init",
         step: "step",
         driver: createDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(
-          commandOptionNextTurnReplayScenarios.length + 1,
-        ),
+        maxSteps: commandOptionNextTurnReplayScenarios.length + 1,
         stateCheck: commandOptionNextTurnStateCheck,
       });
     },
@@ -572,7 +568,7 @@ describe("Command physical copy MBT", () => {
   it(
     "grounds the discovered held copy before the delegated End Turn save",
     async () => {
-      await run({
+      await runMbt({
         spec: mbtSpecPath(
           import.meta.dirname,
           "battle-runtime-command-physical-drop.mbt.qnt",
@@ -580,9 +576,7 @@ describe("Command physical copy MBT", () => {
         init: "init",
         step: "step",
         driver: physicalDropDriver(),
-        backend: "typescript",
-        nTraces: mbtTraceCount(),
-        maxSteps: focusedMbtMaxSteps(physicalDropStatuses.length),
+        maxSteps: physicalDropStatuses.length,
         stateCheck: stateCheck(physicalDropObservation, isDeepStrictEqual),
       });
     },
