@@ -7,6 +7,11 @@
 import { savingThrowCoverRuling, type BattleHole } from "@dnd/battle-runtime";
 import { coverBonus } from "@dnd/shared-algebras/cover-algebra";
 import { Match } from "effect";
+import {
+  AUTOMATIC_SAVE_SUCCESS_INSTRUCTION,
+  AUTOMATIC_SLEEP_SAVE_SUCCESS_INSTRUCTION,
+  AUTOMATIC_WARD_SAVE_SUCCESS_INSTRUCTION,
+} from "../automatic-save-success-instructions.ts";
 
 /** The instructions for a saving throw hole's roll, cover, automatic failures and choices. */
 export function savingThrowInputInstructions(
@@ -92,8 +97,8 @@ function savingThrowAutomaticSuccessInstructions(
   return [
     "areaInput" in hole &&
     hole.areaInput?.kind === "stagedConditionAreaMembership"
-      ? "Each selected creature listed in targetAutomaticSuccesses succeeds without rolling. Keep it in affectedTargetIds. If it does not sleep or has Immunity to the Exhaustion condition, omit it from outcomes. Otherwise give its outcome succeeded true and withoutRoll true, with no d20TestRoll."
-      : "Each target in targetAutomaticSuccesses succeeds on this saving throw without rolling. Give its outcome succeeded true and withoutRoll true, with no d20TestRoll.",
+      ? AUTOMATIC_SLEEP_SAVE_SUCCESS_INSTRUCTION
+      : AUTOMATIC_SAVE_SUCCESS_INSTRUCTION,
   ];
 }
 
@@ -102,9 +107,7 @@ function savingThrowAutomaticSuccessInstructions(
 function wardSaveRollInstructions(hole: BattleHole): readonly string[] {
   if (hole.kind !== "targetingSaveInterdictionOutcome") return [];
   if (hole.automaticSuccess === true) {
-    return [
-      "The creature in triggeringCombatantId succeeds on this saving throw without rolling. Give succeeded true and withoutRoll true, with no d20TestRoll.",
-    ];
+    return [AUTOMATIC_WARD_SAVE_SUCCESS_INSTRUCTION];
   }
   return hole.rollMode === undefined
     ? []

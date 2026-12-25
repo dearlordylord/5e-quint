@@ -272,7 +272,7 @@ describe("Sculpt Spells asks for the choice before any save", () => {
     expect(cast(false)).toMatchObject({
       tag: "invalid",
       message:
-        "Each protected creature the spell affects must succeed on the saving throw without rolling.",
+        "Each creature that the caster's Careful Spell or Sculpt Spells protects must succeed on the saving throw without rolling: give its outcome succeeded true and withoutRoll true.",
     });
   });
 });
@@ -1050,7 +1050,7 @@ describe("Sculpt Spells beyond the cast's own area save", () => {
       answer({ targetId: fighterId, succeeded: true, naturalD20: 15 }),
     ).toMatchObject({
       tag: "invalid",
-      message: `${fighterId} automatically succeeds on this saving throw; its outcome is a success without a roll.`,
+      message: `${fighterId} automatically succeeds on this saving throw: give a success without a roll. If no Careful Spell or Sculpt Spells protects it, its player can also choose a failure without a roll.`,
     });
     const saved = requireResolved(
       answer({ targetId: fighterId, succeeded: true, withoutRoll: true }),
