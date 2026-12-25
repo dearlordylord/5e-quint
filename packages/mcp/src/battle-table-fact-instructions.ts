@@ -53,6 +53,10 @@ export const OPPORTUNITY_ATTACK_DECISION_INSTRUCTION = `An Opportunity Attack de
 export const DAMAGE_TAKEN_REACTION_INSTRUCTION =
   "When hole.damageTakenReactionRequests is present, each entry names a creature that could take a Reaction to this damage, such as Retaliation or Hellish Rebuke. For each reactorId that this answer targets, or that is in its area, if damageSourceId is within rangeFeet of it, include one damageSourceWithinReactionRange fact {reactorId, damageSourceId, sourceProcedureRef, rangeFeet, reactorCanSeeSource}; reactorCanSeeSource says whether the reactor sees it when the damage lands, which an attacker unseen for its attack roll can be, and an entry with requiresVisibleSource needs it to be true. Without the fact that Reaction isn't offered.";
 
+/** SRD 5.2.1 "Fire Bolt". */
+export const OBJECT_IGNITION_INSTRUCTION =
+  "When hole.spellObjectTargetSpatialFactRequest.requiresObjectIgnition is true, a hit can set the object on fire: include one spellObjectIgnition fact {casterId, objectId, sourceProcedureRef, disposition}, where disposition is {kind: flammableUnattended}, {kind: notFlammable} or {kind: wornOrCarried}. Without it the fill is refused.";
+
 /** SRD 5.2.1 "Counterspell". */
 export const SPELL_CAST_REACTION_INSTRUCTION =
   "When a hole has spellCastReactionRequests, a spell is being cast and each entry names a creature that could take a Reaction to it, such as Counterspell. For each entry whose reactorId is within rangeFeet of casterId, include one spellCasterWithinReactionRange fact {reactorId, casterId, sourceProcedureRef, rangeFeet, reactorCanSeeCaster}; an entry with requiresVisibleCaster needs reactorCanSeeCaster to be true. A creature can have several entries, one for each way to cast it: answer them all. Without the fact that Reaction isn't offered. Send spatialFacts [] when nobody is near enough.";

@@ -3,6 +3,7 @@
 // is missing.
 import { combatantId } from "@dnd/battle-runtime";
 import { unitId } from "@dnd/shared/game-facts";
+import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
 import {
   characterSheet,
@@ -22,10 +23,12 @@ import {
 import {
   attacksFrom,
   castsAt,
+  castsAtDoor,
   declines,
   inTurn,
   noting,
   rolls,
+  rollsSpellDamage,
   rollsTwos,
 } from "./damage-reaction-answers.test-support.ts";
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
@@ -66,12 +69,16 @@ const wizardWith = (...spells: readonly string[]) =>
   });
 
 /** Takes the act and leaves its question open, which it returns. */
-async function questionOf(table: Table, spell: string): Promise<Json> {
+async function questionOf(
+  table: Table,
+  spell: string,
+  index = 0,
+): Promise<Json> {
   const questions: Json[] = [];
   await expect(table.act(casts(spell), [noting(questions)])).rejects.toThrow(
     "Nobody answers",
   );
-  const [question] = questions;
+  const question = questions[index];
   if (question === undefined) throw new Error(`${spell} asks nothing.`);
   return question;
 }
@@ -135,6 +142,38 @@ async function castsShield(table: Table, offered: Offered, answer: Json) {
   return table.answer(replaySubject, fill);
 }
 
+const IgnitionSchema = Schema.Struct({
+  spellObjectTargetSpatialFactRequest: Schema.Struct({
+    casterId: Schema.String,
+    sourceProcedureRef: Schema.String,
+    requiresObjectIgnition: Schema.Literal(true),
+  }),
+});
+/** The door is of dry wood, which the table says when it is asked. */
+const burnsIfAsked =
+  (answer: Answer): Answer =>
+  (hole) => {
+    const fill = answer(hole);
+    if (fill === undefined || !Schema.is(IgnitionSchema)(hole)) return fill;
+    const { casterId, sourceProcedureRef } =
+      hole.spellObjectTargetSpatialFactRequest;
+    return {
+      ...fill,
+      spatialFacts: [
+        ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
+          fill.spatialFacts,
+        ),
+        {
+          kind: "spellObjectIgnition",
+          casterId,
+          sourceProcedureRef,
+          objectId: fill.value,
+          disposition: { kind: "flammableUnattended" },
+        },
+      ],
+    };
+  };
+
 describe.each(SURFACES)(
   "the facts of a spell's target on the %s surface",
   (surface) => {
@@ -182,6 +221,24 @@ describe.each(SURFACES)(
         const cast = await table.settle(
           await table.played("read_battle_state", {}),
           [lightsUp("stone")],
+        );
+        expect(cast.operation.result.result?.tag).toBe("resolved");
+        await table.goesOn();
+      });
+    });
+
+    // .references/srd-5.2.1/spells.md:2455 (Fire Bolt): "A flammable object hit by
+    // this spell starts burning if it isn't being worn or carried."
+    it("asks whether the object of Fire Bolt can burn", async () => {
+      const battle = casterAndOgre("class_sorcerer");
+      await Table.play(surface, battle, async (table) => {
+        const question = await questionOf(table, "Fire Bolt", 1);
+        expect(
+          await refusalOf(table, question, castsAtDoor()(question) ?? {}),
+        ).toContain("gnition");
+        const cast = await table.settle(
+          await table.played("read_battle_state", {}),
+          [burnsIfAsked(castsAtDoor()), rolls(20), rollsSpellDamage(3, 3)],
         );
         expect(cast.operation.result.result?.tag).toBe("resolved");
         await table.goesOn();

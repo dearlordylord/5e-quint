@@ -73,6 +73,7 @@ import {
   spellObjectDamageByType,
   objectDamageComponentsFromMap,
   objectDamageOutcomeFromComponents,
+  spellAttackIgnitesObject,
   spellObjectIgnitionFact,
   spellObjectTargetFact,
   admitSpellObjectTargetSight,
@@ -244,23 +245,21 @@ function resolveObjectTargetSpellAttackCore(
     );
   }
   const sightFact = sight.success;
-  const ignitionFact =
-    input.invocation.procedure === "spellAttackDamage" &&
-    input.invocation.objectHitEffect.kind === "igniteFlammableUnattended"
-      ? spellObjectIgnitionFact(
-          input.fillSet.objectTarget.spatialFacts.filter(
-            (
-              fact,
-            ): fact is Extract<
-              (typeof input.fillSet.objectTarget.spatialFacts)[number],
-              { readonly kind: "spellObjectIgnition" }
-            > => fact.kind === "spellObjectIgnition",
-          ),
-          input.actorId,
-          input.fillSet.objectTarget.objectId,
-          input.invocation,
-        )
-      : null;
+  const ignitionFact = spellAttackIgnitesObject(input.invocation)
+    ? spellObjectIgnitionFact(
+        input.fillSet.objectTarget.spatialFacts.filter(
+          (
+            fact,
+          ): fact is Extract<
+            (typeof input.fillSet.objectTarget.spatialFacts)[number],
+            { readonly kind: "spellObjectIgnition" }
+          > => fact.kind === "spellObjectIgnition",
+        ),
+        input.actorId,
+        input.fillSet.objectTarget.objectId,
+        input.invocation,
+      )
+    : null;
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject a fill that contradicts the admitted subject's discovered hole contract. */
   if (objectTargetIgnitionFactIsMissing(input, ignitionFact)) {
     /* v8 ignore next -- @preserve -- Malformed resolution input: this branch rejects fills that contradict the admitted subject's discovered holes or current typed runtime constraints. */
@@ -607,11 +606,7 @@ function objectTargetIgnitionFactIsMissing(
   input: ObjectTargetSpellAttackCoreInput,
   ignitionFact: ReturnType<typeof spellObjectIgnitionFact>,
 ): boolean {
-  return (
-    input.invocation.procedure === "spellAttackDamage" &&
-    input.invocation.objectHitEffect.kind === "igniteFlammableUnattended" &&
-    ignitionFact === null
-  );
+  return spellAttackIgnitesObject(input.invocation) && ignitionFact === null;
 }
 
 function resolvedObjectTargetSpellAttackResult(input: {

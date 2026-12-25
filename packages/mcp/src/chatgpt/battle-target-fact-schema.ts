@@ -82,7 +82,7 @@ function exactlyOneScopedFact(
         readonly procedureRef: string;
       }
     | {
-        readonly kind: "spellObjectTargetSight";
+        readonly kind: "spellObjectTargetSight" | "spellObjectIgnition";
         readonly casterId: string;
         readonly sourceProcedureRef: string;
       },
@@ -404,6 +404,14 @@ export function rangedSpellTargetSchema(
               kind: "spellObjectTargetSight",
               ...spellProcedureScope,
             }),
+            ...("requiresObjectIgnition" in request
+              ? [
+                  exactlyOneScopedFact(facts, definitions, {
+                    kind: "spellObjectIgnition",
+                    ...spellProcedureScope,
+                  }),
+                ]
+              : []),
           ]
         : []),
     ],

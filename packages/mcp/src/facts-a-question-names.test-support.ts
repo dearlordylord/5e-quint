@@ -79,7 +79,10 @@ const RequestsSchema = Schema.Struct({
     Schema.Array(Schema.Struct({ field: Schema.optionalKey(Schema.String) })),
   ),
   spellObjectTargetSpatialFactRequest: Schema.optionalKey(
-    Schema.Struct({ requiresEnemyProximityQualification: Present }),
+    Schema.Struct({
+      requiresEnemyProximityQualification: Present,
+      requiresObjectIgnition: Present,
+    }),
   ),
   spellLeapTargetSpatialFactRequest: Present,
   pushRequest: Present,
@@ -119,6 +122,7 @@ const factsOfSpell = ({
   target !== undefined && "spellTarget",
   object !== undefined && "spellObjectTarget",
   object !== undefined && "spellObjectTargetSight",
+  object?.requiresObjectIgnition === true && "spellObjectIgnition",
   (target ?? object)?.requiresEnemyProximityQualification === true &&
     "rangedAttackEnemyProximity",
   (target?.requiresKnownWillingTarget ?? asked.requiresKnownWillingTargets) ===

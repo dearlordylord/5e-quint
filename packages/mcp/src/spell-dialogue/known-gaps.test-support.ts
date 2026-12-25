@@ -1,6 +1,6 @@
 // Questions that the table can't answer yet. An entry goes when its cause does:
-// spell-round.test.ts fails for a gap that isn't there any more. Except for Fire
-// Bolt, the act ends at its gap, so nothing after it is walked.
+// spell-round.test.ts fails for a gap that isn't there any more. Except for Pass
+// without Trace, the act ends at its gap, so nothing after it is walked.
 import type { Finding } from "./walk.test-support.ts";
 
 type Gap = Pick<Finding, "question"> & {
@@ -10,13 +10,6 @@ type Gap = Pick<Finding, "question"> & {
 };
 
 const KNOWN_GAPS: Readonly<Record<string, readonly Gap[]>> = {
-  fire_bolt: [
-    {
-      question: "objectTargetChoice: Spell object target",
-      why: "The engine wants to know whether the object burns and doesn't ask.",
-      also: "refuses an answer that can be true",
-    },
-  ],
   jump: [
     {
       question: "movement: Movement",

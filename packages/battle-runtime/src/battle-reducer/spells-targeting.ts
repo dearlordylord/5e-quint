@@ -488,6 +488,9 @@ function spellObjectAttackSpatialFactRequest(
     sourceProcedureRef: invocation.sourceProcedureRef,
     rangeFeet: invocation.rangeFeet,
     requiresAttackerSight: true,
+    ...(spellAttackIgnitesObject(invocation)
+      ? { requiresObjectIgnition: true as const }
+      : {}),
   } as const;
   return spellAttackRequiresExactDistance(invocation)
     ? {
@@ -1391,13 +1394,22 @@ export function spellObjectTargetSightFailureMessage(
   );
 }
 
+type IgnitingSpellAttack = BattleExecutableSpellInvocation<
+  Extract<RuntimeSpellProcedure, { readonly procedure: "spellAttackDamage" }>
+>;
+
+/** Whether the spell's hit sets a flammable object on fire that nobody wears or carries. */
+export const spellAttackIgnitesObject = (
+  invocation: BattleExecutableSpellInvocation,
+): invocation is IgnitingSpellAttack =>
+  invocation.procedure === "spellAttackDamage" &&
+  invocation.objectHitEffect.kind === "igniteFlammableUnattended";
+
 export function spellObjectIgnitionFact(
   facts: readonly ObjectIgnitionFact[],
   actorId: CombatantId,
   objectId: BattleObjectId,
-  invocation: BattleExecutableSpellInvocation<
-    Extract<RuntimeSpellProcedure, { readonly procedure: "spellAttackDamage" }>
-  >,
+  invocation: IgnitingSpellAttack,
 ): ObjectIgnitionFact | null {
   return (
     facts.find(

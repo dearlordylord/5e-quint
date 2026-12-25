@@ -17,6 +17,7 @@ import {
   NOT_TAKEN_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
   OBJECT_CONTACT_INSTRUCTION,
+  OBJECT_IGNITION_INSTRUCTION,
   OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
   PROJECTILE_DEFLECTION_INSTRUCTION,
   SPELL_ATTACK_FACTS_INSTRUCTION,
@@ -68,6 +69,12 @@ const FACT_INSTRUCTIONS: readonly {
   {
     applies: (hole) => hole.kind === "objectContactTargets",
     instruction: OBJECT_CONTACT_INSTRUCTION,
+  },
+  {
+    applies: (hole) =>
+      hole.kind === "objectTargetChoice" &&
+      hole.spellObjectTargetSpatialFactRequest?.requiresObjectIgnition === true,
+    instruction: OBJECT_IGNITION_INSTRUCTION,
   },
   {
     applies: (hole) => hole.kind === "damageRelationshipDecisions",

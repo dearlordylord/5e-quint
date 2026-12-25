@@ -6511,6 +6511,8 @@ export type BattleSpellObjectTargetSpatialFactRequest = {
   readonly rangeFeet: MovementFeet;
   /** Every spell attack against an object asks whether the caster sees it. */
   readonly requiresAttackerSight: true;
+  /** A hit sets a flammable object on fire: a spellObjectIgnition fact says if it is one. */
+  readonly requiresObjectIgnition?: true;
   /** As for a creature, in {@link BattleSpellTargetSpatialFactRequest}. */
   readonly endsReactionIfImpossible?: true;
 } & (

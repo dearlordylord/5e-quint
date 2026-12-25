@@ -3480,6 +3480,7 @@ const SpellObjectTargetSpatialFactRequestFields = {
   sourceProcedureRef: BattleProcedureExecutionRef,
   rangeFeet: MovementFeet,
   requiresAttackerSight: Schema.Literal(true),
+  requiresObjectIgnition: Schema.optionalKey(Schema.Literal(true)),
   endsReactionIfImpossible: Schema.optionalKey(Schema.Literal(true)),
 };
 

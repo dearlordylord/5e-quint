@@ -75,6 +75,15 @@ function requested(
       ...about,
       attackerCanSeeObject: seen,
     },
+    ...(request.requiresObjectIgnition === true
+      ? [
+          {
+            kind: "spellObjectIgnition",
+            ...about,
+            disposition: { kind: "notFlammable" },
+          } as const,
+        ]
+      : []),
     ...enemyProximity(request),
   ]);
 }
