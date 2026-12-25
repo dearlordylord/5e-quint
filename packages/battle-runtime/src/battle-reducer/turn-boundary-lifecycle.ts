@@ -8132,6 +8132,17 @@ function resolveEndTurnCommandForParent(
     endTurnDamageRollRequests,
     input.fills,
   );
+  // A wrong die is refused while other dice are still to ask: kept, it would
+  // make every later answer wrong.
+  const endTurnDamageRollIssue = endTurnDamageRollsIssue(
+    input.state,
+    actorId,
+    endTurnDamageRollRequests,
+    endTurnDamage.reductionIssue,
+  );
+  if (endTurnDamageRollIssue !== null) {
+    return invalidResult(input.state, "invalidFill", endTurnDamageRollIssue);
+  }
   const missingTurnBoundaryDamageHoles =
     firstMissingTurnBoundaryDamageHoleFrontier({
       endTurn: [
@@ -8149,15 +8160,6 @@ function resolveEndTurnCommandForParent(
       sourceTurn: outgoingFrontierSource,
       holes: missingTurnBoundaryDamageHoles,
     });
-  }
-  const endTurnDamageRollIssue = endTurnDamageRollsIssue(
-    input.state,
-    actorId,
-    endTurnDamageRollRequests,
-    endTurnDamage.reductionIssue,
-  );
-  if (endTurnDamageRollIssue !== null) {
-    return invalidResult(input.state, "invalidFill", endTurnDamageRollIssue);
   }
   const turnBoundaryDamageHoleIds = new Set<BattleHoleId>(
     dueEndTurnDamageRequests.map(({ hole }) => hole.holeId),

@@ -395,6 +395,106 @@ describe("the Resistance die on damage at the end of a turn", () => {
   });
 });
 
+describe("the Resistance die asked beside another damage roll", () => {
+  const phantasmalKiller = "phantasmal_killer";
+  const endTurnOf = (actorId: CombatantId) => ({
+    tag: "runtimeCommand" as const,
+    actorId,
+    command: "endTurn" as const,
+  });
+  const openHoles = (result: BattleResolutionResult) => {
+    if (result.tag !== "needsHoles" || result.frontier.kind !== "holes") {
+      throw new Error(`Expected questions, got ${JSON.stringify(result)}.`);
+    }
+    return result.frontier.holes;
+  };
+
+  /** The target ends its turn under Phantasmal Killer with acid on it. */
+  function acidAndNightmare() {
+    const session = spellBattle({
+      preparedSpells: [
+        spellRecord(acidArrowUnitId),
+        spellRecord(phantasmalKiller),
+      ],
+      spellSlots: [
+        { spellLevel: 2, count: 1 },
+        { spellLevel: 4, count: 1 },
+      ],
+      targetHp: TARGET_HP,
+      targetMaxHp: TARGET_HP,
+    });
+    const answers = (hole: BattleHole): BattleFill => {
+      if (hole.kind === "targetChoice")
+        return spellTargetFill(
+          hole,
+          phantasmalKiller,
+          spellCasterId,
+          spellTargetId,
+        );
+      if (hole.kind === "savingThrowOutcome")
+        return singleTargetSavingThrowOutcomeFill(hole, spellTargetId, false);
+      if (hole.kind === "rolledDice")
+        return damageRollFillWithGroups(hole, [[1, 1, 1, 1]]);
+      throw new Error(`Unexpected ${hole.kind}.`);
+    };
+    const settles = (
+      state: BattleState,
+      subject: Parameters<typeof resolveBattleSubject>[0]["subject"],
+      fills: readonly BattleFill[] = [],
+    ): BattleState => {
+      const result = resolveBattleSubject({ state, subject, fills });
+      if (result.tag !== "needsHoles") return requireResolved(result).state;
+      const [hole] = openHoles(result);
+      if (hole === undefined) throw new Error("Expected a question.");
+      return settles(state, subject, [...fills, answers(hole)]);
+    };
+    const cast = spellAct({ session, spellId: phantasmalKiller, slotLevel: 4 });
+    const haunted = endedTurn(settles(session.state, cast.subject));
+    const again = settles(haunted, endTurnOf(spellTargetId));
+    return endedTurn(
+      acidArrowHit(
+        battleRuntimeSessionForTest({ ...session, state: again }),
+        spellTargetId,
+      ),
+    );
+  }
+
+  test("a wrong die is refused while the other roll is still open", () => {
+    const state = wards(acidAndNightmare(), "acid");
+    const subject = endTurnOf(spellTargetId);
+    const resolve = (fills: readonly BattleFill[]) =>
+      resolveBattleSubject({ state, subject, fills });
+    const first = openHoles(resolve([]));
+    const fills = first.map((hole) =>
+      hole.kind === "savingThrowOutcome"
+        ? singleTargetSavingThrowOutcomeFill(hole, spellTargetId, false)
+        : damageRollFillWithGroups(requireHole([hole], "rolledDice"), [[4, 4]]),
+    );
+    const both = openHoles(resolve(fills));
+    expect(both).toHaveLength(2);
+    const die = requireSpellDamageReductionHole(both);
+    const nightmare = requireHole(
+      both.filter((hole) => hole !== die),
+      "rolledDice",
+    );
+    expect(
+      resolve([...fills, damageRollFillWithGroups(die, [[5]])]),
+    ).toMatchObject({ tag: "invalid", message: LOWERING_DIE_MISMATCH });
+    expect(
+      resolve([...fills, damageRollFillWithGroups(nightmare, [[11, 1, 1, 1]])]),
+    ).toMatchObject({ tag: "invalid" });
+    const after = requireResolved(
+      resolve([
+        ...fills,
+        damageRollFillWithGroups(die, [[3]]),
+        damageRollFillWithGroups(nightmare, [[2, 2, 2, 2]]),
+      ]),
+    ).state;
+    // 8 acid lowered by 3, and 8 psychic.
+    expect(hp(after)).toBe(hp(state) - 13);
+  });
+});
+
 describe("the Resistance die on a standing area's damage", () => {
   function cloudkill() {
     const session = spellBattle({
