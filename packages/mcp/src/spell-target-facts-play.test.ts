@@ -24,7 +24,7 @@ import {
 import {
   attacksFrom,
   castsAt,
-  castsAtDoor,
+  castsAtWilling,
   declines,
   inTurn,
   noting,
@@ -35,6 +35,7 @@ import {
 import { battleOf, ogre } from "./damage-reaction-battle.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import { PreparedAnswers } from "./damage-reaction-prepared-answers.test-support.ts";
+import { castsAtDoor } from "./object-target-answers.test-support.ts";
 import { lightsUp } from "./heated-object-answers.test-support.ts";
 import {
   type Answer,
@@ -144,63 +145,6 @@ async function castsShield(table: Table, offered: Offered, answer: Json) {
   return table.answer(replaySubject, fill);
 }
 
-const AsksWillSchema = Schema.Struct({
-  spellTargetSpatialFactRequest: Schema.Struct({
-    casterId: Schema.String,
-    sourceProcedureRef: Schema.String,
-    asksWhetherTargetIsWilling: Schema.Literal(true),
-  }),
-});
-/** Casts at a creature that wants the spell, which the table says if it is asked. */
-const willingIfAsked =
-  (targetId: string): Answer =>
-  (hole) =>
-    castsAt(targetId, () => {
-      if (!Schema.is(AsksWillSchema)(hole)) return [];
-      const { casterId, sourceProcedureRef } =
-        hole.spellTargetSpatialFactRequest;
-      return [
-        {
-          kind: "spellTargetKnownWilling",
-          casterId,
-          targetId,
-          sourceProcedureRef,
-        },
-      ];
-    })(hole);
-
-const IgnitionSchema = Schema.Struct({
-  spellObjectTargetSpatialFactRequest: Schema.Struct({
-    casterId: Schema.String,
-    sourceProcedureRef: Schema.String,
-    requiresObjectIgnition: Schema.Literal(true),
-  }),
-});
-/** The door is of dry wood, which the table says when it is asked. */
-const burnsIfAsked =
-  (answer: Answer): Answer =>
-  (hole) => {
-    const fill = answer(hole);
-    if (fill === undefined || !Schema.is(IgnitionSchema)(hole)) return fill;
-    const { casterId, sourceProcedureRef } =
-      hole.spellObjectTargetSpatialFactRequest;
-    return {
-      ...fill,
-      spatialFacts: [
-        ...Schema.decodeUnknownSync(Schema.Array(Schema.Unknown))(
-          fill.spatialFacts,
-        ),
-        {
-          kind: "spellObjectIgnition",
-          casterId,
-          sourceProcedureRef,
-          objectId: fill.value,
-          disposition: { kind: "flammableUnattended" },
-        },
-      ],
-    };
-  };
-
 const BondSchema = Schema.Struct({
   linkedEffectFactRequests: Schema.Tuple([
     JsonSchema,
@@ -281,7 +225,7 @@ describe.each(SURFACES)(
         const questions: Json[] = [];
         const cast = await table.act(casts("Enlarge/Reduce"), [
           noting(questions),
-          willingIfAsked(FIGHTER),
+          castsAtWilling(FIGHTER),
         ]);
         expect(questions.map(({ kind }) => kind)).toEqual(["targetChoice"]);
         expect(cast.operation.result.result?.tag).toBe("resolved");
@@ -324,11 +268,15 @@ describe.each(SURFACES)(
       await Table.play(surface, battle, async (table) => {
         const question = await questionOf(table, "Fire Bolt", 1);
         expect(
-          await refusalOf(table, question, castsAtDoor()(question) ?? {}),
+          await refusalOf(
+            table,
+            question,
+            without("spellObjectIgnition", castsAtDoor())(question),
+          ),
         ).toContain("gnition");
         const cast = await table.settle(
           await table.played("read_battle_state", {}),
-          [burnsIfAsked(castsAtDoor()), rolls(20), rollsSpellDamage(3, 3)],
+          [castsAtDoor(), rolls(20), rollsSpellDamage(3, 3)],
         );
         expect(cast.operation.result.result?.tag).toBe("resolved");
         await table.goesOn();

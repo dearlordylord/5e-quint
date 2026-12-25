@@ -2789,6 +2789,16 @@ export function assertBattleSnapshotCodecRoundTripForTest(
   );
 }
 
+/** What a hand-built hole for Levitate's Altitude Control asks of the table. */
+export const altitudeRangeRequestForTest = <const Ids extends object>(
+  ids: Ids,
+) =>
+  ({
+    kind: "controlledVerticalSuspensionTargetWithinRange",
+    ...ids,
+    rangeFeet: 60,
+  }) as const;
+
 export function assertBattleCheckpointFrontierEnvelopeCodecAcceptsHolesForSubjectForTest(input: {
   readonly snapshot: Schema.Schema.Type<typeof BattleSnapshotSchema>;
   readonly subject: BattleSubject;

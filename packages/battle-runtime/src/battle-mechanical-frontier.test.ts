@@ -14,6 +14,7 @@ import {
 } from "./battle-mechanical-frontier.ts";
 import { BattleHoleSchema } from "./battle-reducer/battle-codecs.ts";
 import {
+  altitudeRangeRequestForTest,
   combatantId,
   attackTargetFill,
   battleEffectExecutionRefForTest,
@@ -401,14 +402,12 @@ const projectionHoles = [
     targetId: "projection-target",
     maxDistanceFeet: 20,
     directions: ["up"],
-    targetRangeFactRequest: {
-      kind: "controlledVerticalSuspensionTargetWithinRange",
+    targetRangeFactRequest: altitudeRangeRequestForTest({
       effectRef: projectionEffectRef,
       sourceCombatantId: "projection-actor",
       sourceProcedureRef: projectionProcedureRef,
       targetId: "projection-target",
-      rangeFeet: 60,
-    },
+    }),
   }),
   projectionHole("controlledVerticalSuspensionInitialRise", {
     actorId: "projection-actor",

@@ -21,6 +21,7 @@ import {
   createDraft2020JsonSchemaValidator,
   requireJsonSchema,
 } from "../../test-support/json-schema.ts";
+import { ignitionIfAsked } from "../object-target-answers.test-support.ts";
 import { battleInputGuidance } from "./battle-input-guidance.ts";
 
 const releasedFireBolt = () =>
@@ -118,18 +119,12 @@ test("a released spell's question takes the true distance of a target out of ran
           distanceFeet: movementFeet(5),
         }),
       );
-      const ignition = {
-        kind: "spellObjectIgnition",
-        casterId: asked?.casterId,
-        sourceProcedureRef: asked?.sourceProcedureRef,
-        objectId: fill.value,
-        disposition: { kind: "notFlammable" },
-      };
+      const ignition = ignitionIfAsked(hole, fill.value, "notFlammable");
       expect(admits(hole, fill)).toBe(false);
       expect(
         admits(hole, {
           ...fill,
-          spatialFacts: [...fill.spatialFacts, ignition],
+          spatialFacts: [...fill.spatialFacts, ...ignition],
         }),
       ).toBe(true);
     }

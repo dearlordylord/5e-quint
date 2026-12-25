@@ -56,6 +56,7 @@ import {
   attackRollFill,
   battleStateWithAllocatedEffectOccurrencesForTest,
   battleProcedureExecutionRefForTest,
+  altitudeRangeRequestForTest,
   battleEffectExecutionRefForTest,
   battleCheckpointFrontierEnvelope,
   battleFrontierInterruptDecisionForState,
@@ -2726,14 +2727,12 @@ describe("battle codec execution-reference boundaries", () => {
       targetId: skeletonId,
       maxDistanceFeet: 20,
       directions: ["up", "down"],
-      targetRangeFactRequest: {
-        kind: "controlledVerticalSuspensionTargetWithinRange",
+      targetRangeFactRequest: altitudeRangeRequestForTest({
         effectRef: fixture.levitateEffectRef,
         sourceCombatantId: wizardId,
         sourceProcedureRef: fixture.sourceProcedureRef,
         targetId: skeletonId,
-        rangeFeet: movementFeet(60),
-      },
+      }),
     });
     expect(
       Result.isSuccess(

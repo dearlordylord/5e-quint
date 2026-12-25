@@ -84,6 +84,7 @@ const SpellTargetHoleSchema = Schema.Struct({
     sourceProcedureRef: Schema.String,
     requiresEnemyProximityQualification: Schema.optionalKey(Schema.Boolean),
     requiresKnownWillingTarget: Schema.optionalKey(Schema.Boolean),
+    asksWhetherTargetIsWilling: Schema.optionalKey(Schema.Boolean),
   }),
 });
 
@@ -125,6 +126,25 @@ export const castsAt =
       ],
     };
   };
+
+/** Casts at a creature that wants the spell, which the table says if it is asked. */
+export const castsAtWilling = (targetId: string): Answer =>
+  castsAt(targetId, (hole) => {
+    const { casterId, sourceProcedureRef, asksWhetherTargetIsWilling } =
+      Schema.decodeUnknownSync(SpellTargetHoleSchema)(
+        hole,
+      ).spellTargetSpatialFactRequest;
+    return asksWhetherTargetIsWilling === true
+      ? [
+          {
+            kind: "spellTargetKnownWilling",
+            casterId,
+            targetId,
+            sourceProcedureRef,
+          },
+        ]
+      : [];
+  });
 
 const DECLINED_REROLLS: Json = {
   d20TestRerolls: [
@@ -300,50 +320,6 @@ export const keepsConcentration: Answer = (hole) =>
         },
       }
     : undefined;
-
-const ObjectTargetHoleSchema = Schema.Struct({
-  spellObjectTargetSpatialFactRequest: Schema.Struct({
-    casterId: Schema.String,
-    sourceProcedureRef: Schema.String,
-    rangeFeet: Schema.Number,
-  }),
-});
-
-/** Chooses a door in reach of the spell attack, or where `place` puts it. */
-export const castsAtDoor =
-  (place: { readonly cover?: string } = {}): Answer =>
-  (hole) => {
-    if (hole.kind !== "objectTargetChoice") return undefined;
-    const { spellObjectTargetSpatialFactRequest: asked } =
-      Schema.decodeUnknownSync(ObjectTargetHoleSchema)(hole);
-    const { casterId, sourceProcedureRef, rangeFeet } = asked;
-    const aboutDoor = { casterId, sourceProcedureRef, objectId: "door" };
-    return {
-      value: "door",
-      spatialFacts: [
-        {
-          kind: "spellObjectTarget",
-          ...aboutDoor,
-          rangeFeet,
-          distanceFeet: 30,
-          armorClass: 15,
-          damageDisposition: { kind: "hitPoints", hitPoints: 18 },
-          ...place,
-        },
-        {
-          kind: "spellObjectTargetSight",
-          ...aboutDoor,
-          attackerCanSeeObject: true,
-        },
-        {
-          kind: "rangedAttackEnemyProximity",
-          attackerId: casterId,
-          procedureRef: sourceProcedureRef,
-          enemies: [],
-        },
-      ],
-    };
-  };
 
 const LeapHoleSchema = Schema.Struct({
   spellTargetSpatialFactRequest: Schema.Struct({
