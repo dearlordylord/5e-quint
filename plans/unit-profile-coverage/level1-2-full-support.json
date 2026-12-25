@@ -1955,13 +1955,13 @@
       }
     },
     "rulesKernelCoveredProfileJoin": {
-      "denominator": 74,
-      "numerator": 65,
-      "percent": "87.8%"
+      "denominator": 75,
+      "numerator": 66,
+      "percent": "88%"
     },
     "rulesKernelProfileJoin": {
-      "denominator": 74,
-      "numerator": 74,
+      "denominator": 75,
+      "numerator": 75,
       "percent": "100%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -6776,6 +6776,22 @@
               "packages/shared-algebras/proofs/rule-core/feature-resource-hit-point-healing.qnt",
               "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
               "packages/shared-algebras/proofs/rule-core/lay-on-hands-resource.qnt"
+            ]
+          },
+          {
+            "joinStatus": "covered",
+            "obligations": [
+              {
+                "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                "runtime": "battle",
+                "status": "covered",
+                "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+              }
+            ],
+            "profileId": "unit-feature.touch-healing-pool",
+            "profileKind": "bonus-action",
+            "qntOwners": [
+              "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt"
             ]
           }
         ],

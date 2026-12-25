@@ -13985,6 +13985,9 @@
             "acquiredAtLevel": 1,
             "className": "paladin",
             "mechanics": {
+              "range": {
+                "kind": "touch"
+              },
               "resource": {
                 "kind": "charge_pool",
                 "cap": {
@@ -14023,6 +14026,11 @@
                         "kind": "resource_spent"
                       },
                       "target": "target_creature"
+                    },
+                    {
+                      "kind": "remove_condition",
+                      "condition": "poisoned",
+                      "poolCost": 5
                     }
                   ]
                 }

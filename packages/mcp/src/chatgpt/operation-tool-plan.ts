@@ -150,6 +150,7 @@ export const CHATGPT_OPERATION_EXPOSURE = {
     helpAttackAllyDecision: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     helpAttackEnemyDecision: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     hitPointHealingDistribution: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
+    healingPoolTouch: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     interruptDecision: refine("interruptDecisions"),
     movableLightPlacement: CHATGPT_ORDINARY_BATTLE_CONTINUATION,
     movableZoneRamMovement: CHATGPT_ORDINARY_BATTLE_CONTINUATION,

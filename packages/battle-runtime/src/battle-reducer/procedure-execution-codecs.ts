@@ -10,7 +10,7 @@ import {
   CONDITIONS,
   CREATURE_TYPES,
 } from "@dnd/shared/game-facts";
-import { ClassLevel } from "@dnd/shared/types";
+import { ClassLevel, ResourceCount } from "@dnd/shared/types";
 import { AttackOutcomeTriggerExecutionSchema } from "./attack-outcome-codecs.ts";
 import { DamageTakenReactionTriggerSchema } from "../damage-taken-reaction-trigger.ts";
 import { SpellOutcomeTriggerSchema } from "../spell-outcome-trigger.ts";
@@ -1335,6 +1335,17 @@ export const BardicInspirationGrantProcedureExecutionSchema = Schema.Struct({
   spends: MechanicalSingleResourceSpendSchema,
 });
 
+export const TouchHealingPoolProcedureExecutionSchema = Schema.Struct({
+  kind: Schema.Literal("touchHealingPool"),
+  rangeFeet: MovementFeet,
+  conditionRemovals: Schema.Array(
+    Schema.Struct({
+      condition: Schema.Literals(CONDITIONS),
+      points: ResourceCount,
+    }),
+  ),
+});
+
 export const ZeroHitPointReplacementProcedureExecutionSchema = Schema.Struct({
   kind: Schema.Literal("zeroHitPointReplacement"),
   optional: Schema.Literal(true),
@@ -1873,6 +1884,7 @@ export const UnitFeatureProcedureExecutionSchema = Schema.Union([
   LightExtraAttackDamageAbilityModifierProcedureExecutionSchema,
   MartialArtsAttackProjectionProcedureExecutionSchema,
   BardicInspirationGrantProcedureExecutionSchema,
+  TouchHealingPoolProcedureExecutionSchema,
   DruidWildShapeKnownFormProcedureExecutionSchema,
   AttackActionAttackCountScalingProcedureExecutionSchema,
   ZeroHitPointReplacementProcedureExecutionSchema,

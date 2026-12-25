@@ -1817,6 +1817,11 @@ export function unitFeatureProcedureExecution(
               spends: { resourcePoolRef, amount: value.spends.amount },
             };
       },
+      touchHealingPool: (value) => ({
+        kind: value.kind,
+        rangeFeet: value.rangeFeet,
+        conditionRemovals: value.conditionRemovals,
+      }),
       druidWildShapeKnownForm: (value) => ({
         kind: value.kind,
         classLevel: value.classLevel,

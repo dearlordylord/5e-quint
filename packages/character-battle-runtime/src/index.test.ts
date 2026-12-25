@@ -7443,6 +7443,9 @@ describe("Character Sheet battle handoff", () => {
       throw new Error("Expected Wild Shape to carry a use-count resource.");
     }
     const baseWildShapeResource = characterBattleResourceForUnit(wildShapeUnit);
+    if (baseWildShapeResource.kind !== "use_count") {
+      throw new Error("Expected Wild Shape to count uses.");
+    }
     const driftedWildShapeResource = {
       ...baseWildShapeResource,
       cap: { kind: "fixed" as const, uses: resourceCount(3) },
@@ -9631,6 +9634,9 @@ describe("Character Sheet battle handoff", () => {
       throw new Error("Expected Monk Focus to carry a use-count resource.");
     }
     const baseFocusResource = characterBattleResourceForUnit(focusUnit);
+    if (baseFocusResource.kind !== "use_count") {
+      throw new Error("Expected Monk Focus to count uses.");
+    }
     const driftedFocusResource = {
       ...baseFocusResource,
       cap: { kind: "fixed" as const, uses: resourceCount(3) },
@@ -11957,8 +11963,8 @@ describe("Character Build battle projection", () => {
     });
   });
 
-  test("does not project sheet-owned charge-pool resources into battle init", () => {
-    const init = expectSuccess(
+  test("rejects a Lay On Hands feature reference without Paladin progression", () => {
+    expect(
       battleCreatureInitFromCharacterBuild({
         combatantId: combatantId("fighter-lay-on-hands"),
         characterId: characterId("character:fighter-lay-on-hands"),
@@ -11968,13 +11974,14 @@ describe("Character Build battle projection", () => {
         ammunitionStocks: [],
         unitLibrary,
       }),
-    );
-
-    expect(init.creatureInit.kind).toBe("character");
-    if (init.creatureInit.kind !== "character") return;
-    expect(
-      (init.creatureInit.resources ?? []).map((resource) => resource.unit.id),
-    ).not.toContain("paladin_lay_on_hands");
+    ).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        message: expect.stringContaining(
+          "A pool of healing requires a paladin class level.",
+        ),
+      },
+    });
   });
 
   test("rejects a Sorcery Point feature reference without Sorcerer progression", () => {

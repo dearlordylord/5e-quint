@@ -1,5 +1,6 @@
 // A host that plays a battle in which creatures react to damage, through an MCP
 // client on either surface.
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { type BattleRuntimeSession } from "@dnd/battle-runtime";
 import type { CharacterSheet } from "@dnd/character-sheet-runtime";
 import { Result, Schema } from "effect";
@@ -170,6 +171,17 @@ export class Table {
     this.#connection = {
       ...(await connected(this.#surface, this.#databasePath)),
       plays,
+    };
+  }
+
+  /** The client, and the play session its calls go to. */
+  get connection(): {
+    readonly client: Client;
+    readonly playSessionId: string;
+  } {
+    return {
+      client: this.#connection.client,
+      playSessionId: this.#playSessionId,
     };
   }
 

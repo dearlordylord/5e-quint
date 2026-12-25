@@ -148,23 +148,23 @@
       "percent": "100%"
     },
     "qntProfileModelingCoverage": {
-      "denominator": 245,
-      "numerator": 240,
+      "denominator": 246,
+      "numerator": 241,
       "percent": "98%"
     },
     "qntProofCoverage": {
-      "denominator": 245,
-      "numerator": 234,
+      "denominator": 246,
+      "numerator": 235,
       "percent": "95.5%"
     },
     "rulesKernelCoveredProfileCoverage": {
-      "denominator": 291,
-      "numerator": 266,
+      "denominator": 292,
+      "numerator": 267,
       "percent": "91.4%"
     },
     "rulesKernelProfileJoinCoverage": {
-      "denominator": 291,
-      "numerator": 289,
+      "denominator": 292,
+      "numerator": 290,
       "percent": "99.3%"
     },
     "rulesKernelSupportedUnitCoverage": {
@@ -173,13 +173,13 @@
       "percent": "85%"
     },
     "runtimeMappingCoverage": {
-      "denominator": 245,
-      "numerator": 240,
+      "denominator": 246,
+      "numerator": 241,
       "percent": "98%"
     },
     "runtimeParityCoverage": {
-      "denominator": 245,
-      "numerator": 240,
+      "denominator": 246,
+      "numerator": 241,
       "percent": "98%"
     },
     "selectedIdentityReplayCoverage": {
@@ -10997,18 +10997,52 @@
           "ownerPath": "packages/character-battle-runtime/src/goliath-giant-ancestry-sdk.test.ts"
         }
       ]
+    },
+    {
+      "id": "unit-feature.touch-healing-pool",
+      "profileKind": "bonus-action",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt"
+      ],
+      "runtimeOwners": [
+        "packages/battle-runtime/src/unit-feature-support.ts",
+        "packages/battle-runtime/src/battle-reducer/touch-healing-pool.ts"
+      ],
+      "sourceBoundary": "Class feature Unit authored with a Bonus Action activation, touch range, a charge pool of five per class level reset on a Long Rest, a heal_hp effect paid from the points spent on one target creature, and remove_condition effects with a pool cost. The battle offers one question for the creature touched, the Hit Points it regains and the conditions it ends; another creature needs the table's fact that it is within 5 feet; the battle refuses more points than the pool has, more Hit Points than the creature is missing, a condition the creature doesn't have, and a touch that spends nothing. The points left go back to the Character Sheet when the battle ends.",
+      "taskRefs": [
+        "PALADIN-LAY-ON-HANDS-BATTLE"
+      ],
+      "title": "Unit feature spends a Bonus Action and points from a pool of healing to touch one creature, restoring Hit Points and ending a listed condition",
+      "verificationOwners": [
+        {
+          "kind": "qnt-proof",
+          "ownerPath": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/battle-runtime/src/battle-runtime-lay-on-hands.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-battle-runtime/src/paladin-lay-on-hands-sdk-handoff.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/mcp/src/paladin-lay-on-hands.test.ts"
+        }
+      ]
     }
   ],
   "rulesKernelProfileJoin": {
     "metrics": {
       "rulesKernelCoveredProfileCoverage": {
-        "denominator": 291,
-        "numerator": 266,
+        "denominator": 292,
+        "numerator": 267,
         "percent": "91.4%"
       },
       "rulesKernelProfileJoinCoverage": {
-        "denominator": 291,
-        "numerator": 289,
+        "denominator": 292,
+        "numerator": 290,
         "percent": "99.3%"
       }
     },
@@ -16056,6 +16090,22 @@
         "profileKind": "persistent-effect",
         "qntOwners": [
           "packages/shared-algebras/proofs/rule-core/ongoing-feature-sense-grant-core.qnt"
+        ]
+      },
+      {
+        "joinStatus": "covered",
+        "obligations": [
+          {
+            "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+            "runtime": "battle",
+            "status": "covered",
+            "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+          }
+        ],
+        "profileId": "unit-feature.touch-healing-pool",
+        "profileKind": "bonus-action",
+        "qntOwners": [
+          "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt"
         ]
       }
     ],
@@ -22278,6 +22328,22 @@
                 "packages/shared-algebras/proofs/rule-core/feature-resource-hit-point-healing.qnt",
                 "packages/shared-algebras/proofs/rule-core/feature-resource-pool.qnt",
                 "packages/shared-algebras/proofs/rule-core/lay-on-hands-resource.qnt"
+              ]
+            },
+            {
+              "joinStatus": "covered",
+              "obligations": [
+                {
+                  "obligationId": "BATTLE.FEATURE.PROCEDURE_PROFILE_SEMANTICS",
+                  "runtime": "battle",
+                  "status": "covered",
+                  "title": "Battle Unit feature procedure profiles for supported action, bonus action, reaction, passive, resource, and active-effect shapes"
+                }
+              ],
+              "profileId": "unit-feature.touch-healing-pool",
+              "profileKind": "bonus-action",
+              "qntOwners": [
+                "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt"
               ]
             }
           ],
@@ -32256,6 +32322,22 @@
         "unit-feature.magic-action-restore-or-save-damage"
       ],
       "taskId": "GH1256-CLERIC-DIVINE-SPARK-QNT"
+    },
+    {
+      "claimKind": "qnt-proof",
+      "note": "Touch healing pool Quint facts cover a pool of five times the Paladin level, the Bonus Action, a touch of self or a creature within 5 feet, 5 points that end Poisoned and restore no Hit Points, refusals of more than is left or missing, and a Long Rest refill.",
+      "profileIds": [
+        "unit-feature.touch-healing-pool"
+      ],
+      "taskId": "PALADIN-LAY-ON-HANDS-BATTLE"
+    },
+    {
+      "claimKind": "completed-runtime-parity",
+      "note": "Focused character-battle-runtime tests and an MCP play on both surfaces cover a sheet-built Paladin's pool at levels 1 and 3, touches of self, an ally within 5 feet, a creature at 0 Hit Points and an Undead, 5 points that end Poisoned, every refusal, and the spent pool kept on the sheet until a Long Rest.",
+      "profileIds": [
+        "unit-feature.touch-healing-pool"
+      ],
+      "taskId": "PALADIN-LAY-ON-HANDS-BATTLE"
     }
   ],
   "unitGroupDenominatorAudit": {
@@ -32320,7 +32402,7 @@
         "installedUnitDenominator": 156,
         "kind": "class_feature",
         "label": "Class-feature Units",
-        "profileFactDenominator": 235,
+        "profileFactDenominator": 236,
         "profileSubsetSupportedUnits": 19,
         "selectedIdentityDeferredNonApplicableUnits": 0,
         "selectedIdentityReplayDenominator": 108,
@@ -47749,9 +47831,12 @@
       },
       "claim": {
         "profileIds": [
-          "character-sheet.healing-resource-action"
+          "character-sheet.healing-resource-action",
+          "unit-feature.touch-healing-pool"
         ],
-        "rawRequirementIds": [],
+        "rawRequirementIds": [
+          "RAW-QCORE9-UNIT-FEATURE-PROFILES-001"
+        ],
         "tag": "supported-profile"
       },
       "collectionId": "srd-5.2.1",
@@ -47765,6 +47850,11 @@
           "ownerPath": "packages/character-sheet-runtime/src/healing-resource-selected-identity.mbt.test.ts",
           "tag": "selected-identity-replay",
           "taskId": "healing-stabilization"
+        },
+        {
+          "ownerPath": "packages/character-battle-runtime/src/paladin-lay-on-hands-sdk-handoff.test.ts",
+          "tag": "deterministic-admission-projection",
+          "taskId": "PALADIN-LAY-ON-HANDS-BATTLE"
         }
       ],
       "executableMechanics": true,
@@ -47792,19 +47882,50 @@
               "ownerPath": "packages/character-sheet-runtime/src/healing-rest-benefit.test.ts"
             }
           ]
+        },
+        {
+          "id": "unit-feature.touch-healing-pool",
+          "profileKind": "bonus-action",
+          "qntOwners": [
+            "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core.qnt"
+          ],
+          "runtimeOwners": [
+            "packages/battle-runtime/src/unit-feature-support.ts",
+            "packages/battle-runtime/src/battle-reducer/touch-healing-pool.ts"
+          ],
+          "sourceBoundary": "Class feature Unit authored with a Bonus Action activation, touch range, a charge pool of five per class level reset on a Long Rest, a heal_hp effect paid from the points spent on one target creature, and remove_condition effects with a pool cost. The battle offers one question for the creature touched, the Hit Points it regains and the conditions it ends; another creature needs the table's fact that it is within 5 feet; the battle refuses more points than the pool has, more Hit Points than the creature is missing, a condition the creature doesn't have, and a touch that spends nothing. The points left go back to the Character Sheet when the battle ends.",
+          "taskRefs": [
+            "PALADIN-LAY-ON-HANDS-BATTLE"
+          ],
+          "title": "Unit feature spends a Bonus Action and points from a pool of healing to touch one creature, restoring Hit Points and ending a listed condition",
+          "verificationOwners": [
+            {
+              "kind": "qnt-proof",
+              "ownerPath": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/battle-runtime/src/battle-runtime-lay-on-hands.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/character-battle-runtime/src/paladin-lay-on-hands-sdk-handoff.test.ts"
+            },
+            {
+              "kind": "runtime-test",
+              "ownerPath": "packages/mcp/src/paladin-lay-on-hands.test.ts"
+            }
+          ]
         }
       ],
       "sourceRecordPath": "packages/surface/content/paladin_lay_on_hands.json",
       "tablePlays": {
         "isSubset": false,
-        "missing": [
-          {
-            "place": "sheet",
-            "profileId": "character-sheet.healing-resource-action"
-          }
-        ],
-        "status": "owed",
-        "testPaths": []
+        "missing": [],
+        "status": "played",
+        "testPaths": [
+          "packages/mcp/src/paladin-lay-on-hands.test.ts"
+        ]
       },
       "unitId": "paladin_lay_on_hands"
     },
