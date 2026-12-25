@@ -3696,8 +3696,9 @@ An act also goes on when the Reaction ends only what the act comes from, whether
 the creature drops or just loses its Concentration: the Bite of a Wild Shape
 form, an attack with Flame Blade, the next touch of Vampiric Touch, a ram with
 Flaming Sphere. What the source would still give after that is lost, such as
-Haste's additional action. Concentration that a drop has broken stays broken,
-even if the spell then wakes its caster, as Vampiric Touch can.
+Haste's additional action, though an attack begun with that action still
+finishes. Concentration that a drop has broken stays broken, even if the spell
+then wakes its caster, as Vampiric Touch can.
 
 **Rules basis / gap:** `.references/srd-5.2.1/spells.md:4720`, "Scorching Ray":
 "You hurl three fiery rays. You can hurl them at one target within range or at
@@ -3726,7 +3727,9 @@ another attack, and an Unconscious creature drops "whatever you're holding".
 
 Flame Blade "lasts for the duration", and Vampiric Touch lets its caster "make
 the attack again" "until the spell ends". Neither says that an attack that has
-hit is undone when the spell ends, and a hit deals its damage.
+hit is undone when the spell ends, and a hit deals its damage. Haste gives its
+action "until the spell ends" too (`spells.md:3081`), and an attack takes that
+action when it begins.
 
 A Reaction readied for the casting comes "right after the trigger finishes"
 (`rules-glossary.md:1206`), so the spell is cast by then too.

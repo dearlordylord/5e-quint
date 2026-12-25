@@ -15,6 +15,7 @@ import {
   hits,
   inTurn,
   losesConcentration,
+  misses,
   reportsAsAsked,
   rollsSpellDamage,
   rollsTwos,
@@ -48,12 +49,12 @@ import {
   sorcerer,
 } from "./lasting-effects-battle.test-support.ts";
 
-const wizard = () =>
+const wizard = (prepared: "haste" | "vampiric_touch" = "vampiric_touch") =>
   characterSheet({
     characterIdText: "character:wizard",
     combatantId: combatantId(WIZARD),
     build: levelFiveWizardBuild({
-      preparedSpells: [unitId("vampiric_touch")],
+      preparedSpells: [unitId(prepared)],
     }),
     initiative: 15,
     unitLibrary,
@@ -290,6 +291,51 @@ describe.each(SURFACES)(
         },
       );
     });
+
+    // The same spell: "That action can be used to take only the Attack (one
+    // attack only), Dash, Disengage, Hide, or Utilize action."
+    it.each([
+      { how: "drops", hitPoints: 1, bolt: [10, 10] },
+      { how: "only loses Concentration", hitPoints: 20, bolt: [1, 1] },
+    ])(
+      "finishes an attack with Haste's action, though its Wizard $how",
+      async ({ hitPoints, bolt }) => {
+        await Table.play(
+          surface,
+          withHitPoints(beside(wizard("haste")), WIZARD, hitPoints),
+          async (table) => {
+            await untilTurnOf(table, WIZARD);
+            await table.act(castsSpell("Haste"), [
+              castsAt(WIZARD, undefined, { distanceFeet: 0 }),
+            ]);
+            await readiesFireBolt(table, "an attack hit");
+            await untilTurnOf(table, WIZARD);
+            // The Magic action, which leaves only Haste's. An Evoker's cantrip
+            // deals half its damage on a miss.
+            await table.act(castsSpell("Ray of Frost"), [
+              atTheOgre,
+              misses,
+              rollsSpellDamage(1, 1),
+            ]);
+            table.opensEveryGame();
+            const strike = [attacksFrom(OGRE, 5), hits, rollsTwos];
+            const offered = await table.act(
+              ({ summary }) => summary.includes("Attack action with"),
+              strike,
+            );
+            const done = await releasedAt(table, offered, WIZARD, bolt, strike);
+            expect(lostBetween(offered, done, OGRE)).toBeGreaterThan(0);
+            expect(done.operation.result.envelope.frontier.kind).toBe("acts");
+            expect(
+              (await table.acts()).filter(({ summary }) =>
+                summary.includes("Attack action"),
+              ),
+            ).toEqual([]);
+            await table.goesOn();
+          },
+        );
+      },
+    );
 
     // rules-glossary.md (Incapacitated): "Your Concentration is broken."
     it("leaves no Vampiric Touch to a caster who dropped at its casting and woke", async () => {

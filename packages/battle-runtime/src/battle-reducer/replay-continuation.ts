@@ -40,7 +40,7 @@ import {
 import { stateWithRevisedActiveInterrupt } from "./interrupt-execution.ts";
 import { needsHolesResult } from "./needs-holes-result.ts";
 import { admitBattleResolutionInput } from "./resolution-admission.ts";
-import { resolveWithActSource } from "./act-source.ts";
+import { resolveInterruptedAct } from "./act-source.ts";
 import { invalidResult } from "./result-helpers.ts";
 import type { SpellProcedureExecutionRegistry } from "./spell-procedure-profiles/execution-registry.ts";
 import { targetFillMovedByWard } from "./targeting-save-interdiction.ts";
@@ -341,7 +341,7 @@ export function resolveReplayContinuationFromState(
       glyphStoredSpellReleaseReplay,
     );
   }
-  const result = resolveWithActSource(
+  const result = resolveInterruptedAct(
     replayState,
     input.continuation.subject,
     (state) => resolveReplayedSubject({ ...input, state }),

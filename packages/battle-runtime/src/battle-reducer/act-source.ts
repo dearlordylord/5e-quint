@@ -1,8 +1,9 @@
 // What an interrupted act goes on with. A Reaction takes back nothing of what
 // has begun (ASSUMPTIONS.md A190), though it can end what the act comes from:
 // Wild Shape under the form's Bite, the spell under an attack with the Flame
-// Blade it created or under the next touch of Vampiric Touch.
-import { Match } from "effect";
+// Blade it created or under the next touch of Vampiric Touch. It can also end
+// Haste, whose action pays for an attack only once the attack is over.
+import { Match, Result } from "effect";
 import { battleCreatureWithSpellActiveEffects } from "../active-effect/lifecycle.ts";
 import type { BoundSupportedAttackActionOption } from "../battle-action-options.ts";
 import type {
@@ -11,6 +12,7 @@ import type {
   BattleActiveEffect,
   BattleCreatureState,
   BattleResolutionResult,
+  BattleSpellEffectAction,
   BattleState,
 } from "../battle-state-execution.ts";
 import {
@@ -20,10 +22,14 @@ import {
 import { creatureSpellProcedure } from "../creature-spell-procedure.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { attackActionOptionForSubject } from "./attack-damage-apply.ts";
+import { spendAttackActionResource } from "./attack-resolution.ts";
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { reactionAttackOption } from "./reaction-attack-option.ts";
 import { spellInvocationCasterPrerequisiteIsMet } from "./spells-discovery.ts";
 import { subjectContinuationPhaseFor } from "./subject-continuation-phase.ts";
+
+type BattleActionResource =
+  BattleState["currentTurnResources"]["actionResources"][number];
 
 type SpellSubject = Extract<
   BattleSubject,
@@ -36,12 +42,24 @@ export function interruptedActEvidence(
   subject: BattleSubject,
 ): Pick<
   BattleAcceptedSubjectReplayEvidence,
-  "acceptedAttack" | "acceptedActSource"
+  "acceptedAttack" | "acceptedActSource" | "acceptedEffectAction"
 > {
   return {
     ...optionalProperty("acceptedAttack", attackOfSubject(state, subject)),
     ...optionalProperty("acceptedActSource", actSource(state, subject)),
+    ...optionalProperty("acceptedEffectAction", effectActionForAttack(state)),
   };
+}
+
+/** The action that pays for an attack, when a spell effect gives it. */
+function effectActionForAttack({
+  currentTurnResources,
+}: BattleState): BattleSpellEffectAction | undefined {
+  const spent = spendAttackActionResource(currentTurnResources);
+  return Result.isSuccess(spent) &&
+    spent.success.spentResource.source === "spellEffect"
+    ? spent.success.spentResource
+    : undefined;
 }
 
 function attackOfSubject(
@@ -128,10 +146,65 @@ const sourceOn = (
 ): BattleActSource => ({ holderId: combatantId, effect, concentration });
 
 /**
- * Goes on with an act as if its source hadn't ended, though the battle it
- * leaves doesn't have the source back.
+ * Goes on with an act as if neither its source nor the action it began with had
+ * ended, though the battle it leaves has neither back.
  */
-export function resolveWithActSource(
+export function resolveInterruptedAct(
+  state: BattleState,
+  subject: BattleSubject,
+  resolve: (state: BattleState) => BattleResolutionResult,
+): BattleResolutionResult {
+  return resolveWithEffectAction(state, subject, (withAction) =>
+    resolveWithActSource(withAction, subject, resolve),
+  );
+}
+
+function resolveWithEffectAction(
+  state: BattleState,
+  subject: BattleSubject,
+  resolve: (state: BattleState) => BattleResolutionResult,
+): BattleResolutionResult {
+  const action = subjectContinuationPhaseFor(
+    state,
+    subject,
+  ).acceptedEffectAction;
+  const { actionResources } = state.currentTurnResources;
+  if (
+    action === undefined ||
+    actionResources.some((resource) => isEffectAction(resource, action))
+  )
+    return resolve(state);
+  // First, so that the attack takes it before any other action that would pay.
+  const result = resolve(
+    battleWithActionResources(state, [action, ...actionResources]),
+  );
+  if (result.tag === "invalid")
+    return { ...result, snapshot: snapshotBattle(state) };
+  const left = battleWithActionResources(
+    result.state,
+    result.state.currentTurnResources.actionResources.filter(
+      (resource) => !isEffectAction(resource, action),
+    ),
+  );
+  return { ...result, state: left, snapshot: snapshotBattle(left) };
+}
+
+const isEffectAction = (
+  resource: BattleActionResource,
+  { sourceEffectRef }: BattleSpellEffectAction,
+): boolean =>
+  resource.source === "spellEffect" &&
+  resource.sourceEffectRef === sourceEffectRef;
+
+const battleWithActionResources = (
+  state: BattleState,
+  actionResources: readonly BattleActionResource[],
+): BattleState => ({
+  ...state,
+  currentTurnResources: { ...state.currentTurnResources, actionResources },
+});
+
+function resolveWithActSource(
   state: BattleState,
   subject: BattleSubject,
   resolve: (state: BattleState) => BattleResolutionResult,
