@@ -206,7 +206,7 @@
     "packages/mcp/src/play-session-continuation-progress.test.ts": 5,
     "packages/mcp/src/primal-knowledge-battle-checks.test.ts": 2,
     "packages/mcp/src/rage-strength-advantage.test.ts": 1,
-    "packages/mcp/src/recoverable-play-session-protocol.test.ts": 3,
+    "packages/mcp/src/recoverable-play-session-protocol.test.ts": 2,
     "packages/mcp/src/saved-stat-block-battles.test.ts": 2,
     "packages/mcp/src/sculpt-spells-sight-play.test.ts": 1,
     "packages/mcp/src/server.test.ts": 27,

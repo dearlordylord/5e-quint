@@ -3286,12 +3286,22 @@ function questionsForAnswer(
     pendingData?.frontier.kind === "ordinaryHoles"
   )
     return { holes: pendingData.frontier.holes };
+  return questionsAfterAnswers(input, index);
+}
+
+/** The questions that the operation's own answers before this one open. */
+function questionsAfterAnswers(
+  input: OperationToResolve,
+  index: number,
+): QuestionsForAnswer | null {
+  const { operation } = input;
   const before = resolveOperationAnswers({
     ...input,
     operation: operationUpToAnswer(operation, index),
   });
+  // An act that asks nothing itself, such as Blur, still lists Counterspell's question.
   if (before.tag !== "needsHoles" || before.envelope.frontier.kind !== "holes")
-    return null;
+    return index === 0 ? { holes: questionsOffered(input) } : null;
   const { session, envelope } = before;
   const { holes } = before.envelope.frontier;
   const answered = answersOf(operation)[index]?.holeId;

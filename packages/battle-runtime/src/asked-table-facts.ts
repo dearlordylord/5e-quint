@@ -648,7 +648,7 @@ export const UNNAMED_FACTS: readonly {
 }[] = [
   {
     fact: "spellTargetsInPointOriginSphere",
-    at: "healing in a Sphere, such as Mass Cure Wounds",
+    at: "healing in a Sphere",
     isNeededBy: (hole) =>
       hole.kind === "spellTargetList" &&
       hole.spatialTargeting.kind === "pointOriginSphere",
