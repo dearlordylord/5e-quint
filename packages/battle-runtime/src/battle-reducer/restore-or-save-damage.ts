@@ -75,6 +75,7 @@ import {
   applyAvailableSourceDamageRollPenalty,
   applyAvailableSpellDamageReduction,
   damageTakenByTarget,
+  LOWERING_DIE_MISMATCH,
   sourceDamageRollPenaltyRollForDamageRoll,
   spellDamageReductionRollForTarget,
   type DamageTaken,
@@ -778,11 +779,7 @@ function loweringDieResult(
     result:
       lowered.tag === "needsHoles"
         ? needsHolesResult(state, subject, lowered.holes)
-        : invalidResult(
-            state,
-            "invalidFill",
-            "A die that lowers the damage doesn't match its question.",
-          ),
+        : invalidResult(state, "invalidFill", LOWERING_DIE_MISMATCH),
   };
 }
 
