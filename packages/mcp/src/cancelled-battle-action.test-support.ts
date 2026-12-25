@@ -38,6 +38,7 @@ import {
 } from "./damage-reaction-table.test-support.ts";
 
 export const SECOND_CASTER = "second-caster";
+export const THIRD_CASTER = "third-caster";
 export const BALOR = "balor";
 
 const CASTERS = {
@@ -106,7 +107,7 @@ type CasterClass = keyof typeof CASTERS;
 
 function casterSheet(
   className: CasterClass,
-  id: typeof CASTER | typeof SECOND_CASTER,
+  id: typeof CASTER | typeof SECOND_CASTER | typeof THIRD_CASTER,
   initiative: number,
   prepared: readonly string[] = CASTERS[className].prepared,
 ) {
@@ -190,6 +191,28 @@ export const twoSorcerers = (): Battle =>
     ],
     monsters: [],
   });
+
+/** Three Sorcerers of level 5, each with Counterspell, Feather Fall and Blur. */
+export const threeSorcerers = (): Battle => {
+  const prepared = [
+    "counterspell",
+    "feather_fall",
+    "blur",
+    ...CASTERS.class_sorcerer.prepared.filter(
+      (spell) =>
+        !["counterspell", "levitate", "blindness_deafness"].includes(spell),
+    ),
+  ];
+  return battleOf({
+    battleIdText: "battle:two-responders",
+    characters: [
+      casterSheet("class_sorcerer", CASTER, 20, prepared),
+      casterSheet("class_sorcerer", SECOND_CASTER, 15, prepared),
+      casterSheet("class_sorcerer", THIRD_CASTER, 10, prepared),
+    ],
+    monsters: [],
+  });
+};
 
 /** An Ogre on its turn, before two Sorcerers with Shield and Counterspell. */
 export const ogreAndTwoSorcerers = (): Battle =>

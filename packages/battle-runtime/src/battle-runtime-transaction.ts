@@ -139,7 +139,10 @@ import {
 } from "./battle-reducer/interrupt-checkpoint-identity.ts";
 import { interruptedProcedureSubject } from "./battle-reducer/subject-continuation-phase.ts";
 import { battleResubmittedFillKeepsAcceptedFill } from "./battle-reducer/battle-fill-equality.ts";
-import { handledInterruptOccurrenceForCheckpoint } from "./battle-reducer/interrupt-lifecycle.ts";
+import {
+  handledInterruptOccurrenceForCheckpoint,
+  interruptChoiceTaken,
+} from "./battle-reducer/interrupt-lifecycle.ts";
 import {
   isBattleReadyTriggerReportSubject,
   sameBattleSubject,
@@ -3312,18 +3315,21 @@ function questionsAfterAnswers(
 }
 
 /**
- * The questions listed with an act, or with a creature's Reactions, before it is
- * chosen. Only there stands the question for Counterspell.
+ * The questions listed with an act, or with the Reaction that the decision
+ * takes, before it is chosen. Only there stands the question for Counterspell.
+ * Two creatures can have the same Reaction, whose questions have the same ids.
  */
 function questionsOffered({
   session,
   operation,
 }: OperationToResolve): readonly BattleHole[] {
   const { frontier } = currentBattleCheckpointFrontierEnvelope(session);
-  if (operation.kind === "interruptDecision")
-    return frontier.kind === "interruptDecision"
-      ? frontier.choices.flatMap(({ initialHoles }) => initialHoles)
+  if (operation.kind === "interruptDecision") {
+    const { value } = operation.fill;
+    return frontier.kind === "interruptDecision" && value.kind === "resolve"
+      ? (interruptChoiceTaken(frontier.choices, value)?.initialHoles ?? [])
       : [];
+  }
   return frontier.kind === "acts"
     ? (frontier.acts.find(({ subject }) =>
         sameBattleSubject(subject, operation.subject),
