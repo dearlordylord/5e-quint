@@ -42,7 +42,7 @@ export const OPPORTUNITY_ATTACK_REACH_INSTRUCTION =
 
 /** SRD 5.2.1 "Difficult Terrain", which isn't cumulative. */
 export const MOVEMENT_TERRAIN_INSTRUCTION =
-  "A movement's path has a segment of its own for the feet in Difficult Terrain, which cost 1 extra foot each. Its difficultTerrain is areaDifficultTerrain inside an area that the movement hole's areaDifficultTerrain request names, and tableTerrain in any other Difficult Terrain at the table: rubble, undergrowth, another creature's space, the ground of a spell that no request names, such as Entangle or Ice Storm. Anywhere else it is none.";
+  "A movement's path has a segment of its own for the feet in Difficult Terrain, which cost 1 extra foot each. Its difficultTerrain is areaDifficultTerrain inside an area that the movement hole's areaDifficultTerrain request names, and tableTerrain in any other Difficult Terrain at the table: rubble, undergrowth, the space of a creature that is neither Tiny nor the mover's ally, the ground of a spell that no request names, such as Entangle or Ice Storm. Anywhere else it is none.";
 
 type MovementFactRequestKind = Extract<
   BattleHole,
