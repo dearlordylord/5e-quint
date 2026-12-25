@@ -132,7 +132,7 @@ export const fillBattleHoleInputSchema = mcpObjectJsonSchemaWithCopiedObjects(
       SPELL_LEAP_INSTRUCTION,
       KNOWN_WILLING_INSTRUCTION,
       NO_TARGET_INSTRUCTION,
-      "Copy a hole's helperReachRequest or attachedMonsterReachRequest into spatialFacts when the table confirms it; without it the fill is refused.",
+      "Copy a hole's helperReachRequest, attachedMonsterReachRequest or targetRangeFactRequest (Levitate's target is still within range) into spatialFacts when the table confirms it; without it the fill is refused.",
       CHOSEN_TARGET_FACT_INSTRUCTION,
       OPPORTUNITY_ATTACK_REACH_INSTRUCTION,
       OPPORTUNITY_ATTACK_DECISION_INSTRUCTION,

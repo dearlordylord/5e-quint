@@ -17,23 +17,10 @@ const KNOWN_GAPS: Readonly<Record<string, readonly Gap[]>> = {
       also: "refuses an answer that can be true",
     },
   ],
-  hypnotic_pattern: [
-    {
-      question: "targetChoice: Area-control condition target to shake awake",
-      why: "The engine wants to know that the creature is in reach and doesn't ask.",
-    },
-  ],
   jump: [
     {
       question: "movement: Movement",
       why: "The engine wants to know how the jump lands and doesn't ask.",
-    },
-  ],
-  levitate: [
-    {
-      question:
-        "controlledVerticalSuspensionAltitudeChange: ControlledVerticalSuspension altitude change",
-      why: "The engine wants a fact with the spell's range, which the question leaves out.",
     },
   ],
   magic_weapon: [
@@ -47,13 +34,6 @@ const KNOWN_GAPS: Readonly<Record<string, readonly Gap[]>> = {
       question: "spellTargetList: Spell targets",
       why: "The spell always covers its caster, and the question doesn't say so.",
       also: "refuses an answer that can be true",
-    },
-  ],
-  sleep: [
-    {
-      question:
-        "targetChoice: Hit-point-budget condition target to shake awake",
-      why: "The engine wants to know that the creature is in reach and doesn't ask.",
     },
   ],
   warding_bond: [

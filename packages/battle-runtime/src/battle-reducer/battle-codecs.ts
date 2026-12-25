@@ -5235,7 +5235,14 @@ const BattleHolePayloadMembers = [
     targetId: CombatantId,
     maxDistanceFeet: MovementFeet,
     directions: Schema.Array(Schema.Literals(["up", "down"])),
-    requiresTargetWithinRangeFact: Schema.Literal(true),
+    targetRangeFactRequest: Schema.Struct({
+      kind: Schema.Literal("controlledVerticalSuspensionTargetWithinRange"),
+      effectRef: BattleEffectExecutionRef,
+      sourceCombatantId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      targetId: CombatantId,
+      rangeFeet: MovementFeet,
+    }),
   }),
   pairedBattleHoleMember({
     ...BattleHoleBaseFieldsSchema,
@@ -10425,6 +10432,15 @@ function serializedBattleHoleExecutionReferences(
           value.effectRef,
           activeEffect("controlledVerticalSuspension"),
           value.targetId,
+        ),
+        boundOccurrence(
+          value.targetRangeFactRequest.effectRef,
+          activeEffect("controlledVerticalSuspension"),
+          value.targetRangeFactRequest.targetId,
+        ),
+        source(
+          value.targetRangeFactRequest.sourceProcedureRef,
+          value.targetRangeFactRequest.sourceCombatantId,
         ),
       ],
       controlledVerticalSuspensionInitialRise: noSerializedExecutionReferences,

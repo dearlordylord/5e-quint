@@ -79,23 +79,33 @@ export function activeControlledVerticalSuspensionTargetsControlledBy(
 }
 
 export function controlledVerticalSuspensionAltitudeChangeHole(input: {
-  readonly actorId: CombatantId;
   readonly targetId: CombatantId;
-  readonly effectRef: BattleEffectExecutionRef;
-  readonly maxDistanceFeet: MovementFeet;
+  readonly effect: ControlledVerticalSuspensionActiveEffect;
+  readonly sourceProcedure: {
+    readonly maxAltitudeChangeFeet: MovementFeet;
+    readonly rangeFeet: MovementFeet;
+  };
 }): BattleControlledVerticalSuspensionAltitudeChangeHole {
+  const { targetId, effect, sourceProcedure } = input;
   return {
     kind: "controlledVerticalSuspensionAltitudeChange",
-    effectRef: input.effectRef,
+    effectRef: effect.effectRef,
     holeInstanceKey:
       CONTROLLED_VERTICAL_SUSPENSION_ALTITUDE_CHANGE_HOLE_INSTANCE,
     holeId: CONTROLLED_VERTICAL_SUSPENSION_ALTITUDE_CHANGE_HOLE_ID,
     label: "ControlledVerticalSuspension altitude change",
-    actorId: input.actorId,
-    targetId: input.targetId,
-    maxDistanceFeet: input.maxDistanceFeet,
+    actorId: effect.sourceCombatantId,
+    targetId,
+    maxDistanceFeet: sourceProcedure.maxAltitudeChangeFeet,
     directions: ["up", "down"],
-    requiresTargetWithinRangeFact: true,
+    targetRangeFactRequest: {
+      kind: "controlledVerticalSuspensionTargetWithinRange",
+      effectRef: effect.effectRef,
+      sourceCombatantId: effect.sourceCombatantId,
+      sourceProcedureRef: effect.sourceProcedureRef,
+      targetId,
+      rangeFeet: sourceProcedure.rangeFeet,
+    },
   };
 }
 
@@ -165,22 +175,21 @@ export function updateControlledVerticalSuspensionAltitude(input: {
   };
 }
 
-export function controlledVerticalSuspensionTargetWithinRangeFactPresent(input: {
-  readonly facts: readonly BattleTargetSpatialFact[];
-  readonly effectRef: BattleEffectExecutionRef;
-  readonly sourceCombatantId: CombatantId;
-  readonly sourceProcedureRef: BattleProcedureExecutionRef;
-  readonly targetId: CombatantId;
-  readonly rangeFeet: MovementFeet;
-}): boolean {
-  return input.facts.some(
+/** Whether the table confirms that the target is still within the spell's range. */
+export function controlledVerticalSuspensionTargetIsWithinRange(
+  {
+    targetRangeFactRequest: request,
+  }: BattleControlledVerticalSuspensionAltitudeChangeHole,
+  facts: readonly BattleTargetSpatialFact[],
+): boolean {
+  return facts.some(
     (fact) =>
-      fact.kind === "controlledVerticalSuspensionTargetWithinRange" &&
-      fact.effectRef === input.effectRef &&
-      fact.sourceCombatantId === input.sourceCombatantId &&
-      fact.sourceProcedureRef === input.sourceProcedureRef &&
-      fact.targetId === input.targetId &&
-      fact.rangeFeet === input.rangeFeet,
+      fact.kind === request.kind &&
+      fact.effectRef === request.effectRef &&
+      fact.sourceCombatantId === request.sourceCombatantId &&
+      fact.sourceProcedureRef === request.sourceProcedureRef &&
+      fact.targetId === request.targetId &&
+      fact.rangeFeet === request.rangeFeet,
   );
 }
 

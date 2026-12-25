@@ -364,6 +364,17 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
         ]),
       ).rejects.toThrow("invalid");
       await cancels(table, before);
+      // Back within range, the caster lowers it.
+      const lowered = await table.act(casts("Altitude Control"), [
+        (hole) =>
+          hole.kind === "controlledVerticalSuspensionAltitudeChange"
+            ? {
+                value: { direction: "down", distanceFeet: 5 },
+                spatialFacts: [hole.targetRangeFactRequest],
+              }
+            : undefined,
+      ]);
+      expect(lowered.operation.result.result?.tag).toBe("resolved");
       await table.act(casts("End Concentration"), []);
       await table.goesOn();
     });

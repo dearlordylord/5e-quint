@@ -157,6 +157,24 @@ function byReach(
   };
 }
 
+/** Somebody beside the creature that sleeps, whom it can shake awake. */
+const byTouch = (
+  question: Choice,
+  request: Extract<
+    NonNullable<Choice["targetSpatialFactRequest"]>,
+    {
+      readonly kind:
+        | "stagedConditionShakeAwakeActorWithin5Feet"
+        | "areaControlShakeAwakePhysicalReachability";
+    }
+  >,
+): Targeted => ({
+  fits: (target) => [
+    chosen(question, target, [{ ...request, targetId: target }]),
+  ],
+  ruledOut: (target) => [chosen(question, target, [])],
+});
+
 const byName = (question: Choice): Targeted => ({
   fits: (target) => [chosen(question, target, [])],
   ruledOut: () => [],
@@ -171,6 +189,13 @@ function targeted(question: Choice): Targeted {
     "spatialMeleeSpellAttackProxyTargetWithinReach"
   )
     return byReach(question, question.targetSpatialFactRequest);
+  if (
+    question.targetSpatialFactRequest?.kind ===
+      "stagedConditionShakeAwakeActorWithin5Feet" ||
+    question.targetSpatialFactRequest?.kind ===
+      "areaControlShakeAwakePhysicalReachability"
+  )
+    return byTouch(question, question.targetSpatialFactRequest);
   return byName(question);
 }
 

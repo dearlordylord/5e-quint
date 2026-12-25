@@ -17,7 +17,7 @@ import type {
 import { snapshotBattle } from "./battle-snapshot.ts";
 import { combatantCanTakeActions } from "./creature-state-execution.ts";
 import {
-  controlledVerticalSuspensionTargetWithinRangeFactPresent,
+  controlledVerticalSuspensionTargetIsWithinRange,
   controlledVerticalSuspensionAltitudeChangeHole,
   updateControlledVerticalSuspensionAltitude,
 } from "./controlled-vertical-suspension.ts";
@@ -148,7 +148,6 @@ type ControlledVerticalSuspensionFillAdmission =
 
 function admitControlledVerticalSuspensionFill(
   input: ControlledVerticalSuspensionInput,
-  context: ControlledVerticalSuspensionContext,
   hole: ControlledVerticalSuspensionAltitudeChangeHole,
 ): ControlledVerticalSuspensionFillAdmission {
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard exists only to reject fills that contradict the admitted subject's discovered hole contract. */
@@ -189,14 +188,7 @@ function admitControlledVerticalSuspensionFill(
   /* v8 ignore stop -- @preserve */
   /* v8 ignore start -- @preserve -- Malformed resolution input: this guard rejects a fill without the table fact required by the discovered hole. */
   if (
-    !controlledVerticalSuspensionTargetWithinRangeFactPresent({
-      facts: fill.spatialFacts,
-      effectRef: context.effect.effectRef,
-      sourceCombatantId: context.effect.sourceCombatantId,
-      sourceProcedureRef: context.effect.sourceProcedureRef,
-      targetId: input.subject.targetId,
-      rangeFeet: context.sourceProcedure.rangeFeet,
-    })
+    !controlledVerticalSuspensionTargetIsWithinRange(hole, fill.spatialFacts)
   ) {
     return {
       tag: "invalid",
@@ -229,16 +221,11 @@ export function resolveControlledVerticalSuspensionAltitudeControlCommand(
   }
   const { effect, sourceProcedure } = contextResult.context;
   const hole = controlledVerticalSuspensionAltitudeChangeHole({
-    actorId: input.subject.actorId,
     targetId: input.subject.targetId,
-    effectRef: effect.effectRef,
-    maxDistanceFeet: sourceProcedure.maxAltitudeChangeFeet,
+    effect,
+    sourceProcedure,
   });
-  const fillAdmission = admitControlledVerticalSuspensionFill(
-    input,
-    contextResult.context,
-    hole,
-  );
+  const fillAdmission = admitControlledVerticalSuspensionFill(input, hole);
   if (fillAdmission.tag === "invalid") {
     return invalidResult(input.state, "invalidFill", fillAdmission.message);
   }

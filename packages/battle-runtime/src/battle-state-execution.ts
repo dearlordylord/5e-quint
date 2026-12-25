@@ -10043,7 +10043,11 @@ export type BattleControlledVerticalSuspensionAltitudeChangeHole = {
   readonly targetId: CombatantId;
   readonly maxDistanceFeet: MovementFeet;
   readonly directions: readonly BattleVerticalSuspensionAltitudeDirection[];
-  readonly requiresTargetWithinRangeFact: true;
+  /** The fact to give back if the target is still within the spell's range. */
+  readonly targetRangeFactRequest: Extract<
+    BattleTargetSpatialFact,
+    { readonly kind: "controlledVerticalSuspensionTargetWithinRange" }
+  >;
 };
 export type BattleControlledVerticalSuspensionInitialRiseHole = {
   readonly holeInstanceKey: HoleInstanceKey;

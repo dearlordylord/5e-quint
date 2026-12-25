@@ -401,7 +401,14 @@ const projectionHoles = [
     targetId: "projection-target",
     maxDistanceFeet: 20,
     directions: ["up"],
-    requiresTargetWithinRangeFact: true,
+    targetRangeFactRequest: {
+      kind: "controlledVerticalSuspensionTargetWithinRange",
+      effectRef: projectionEffectRef,
+      sourceCombatantId: "projection-actor",
+      sourceProcedureRef: projectionProcedureRef,
+      targetId: "projection-target",
+      rangeFeet: 60,
+    },
   }),
   projectionHole("controlledVerticalSuspensionInitialRise", {
     actorId: "projection-actor",

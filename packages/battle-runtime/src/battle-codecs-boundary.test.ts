@@ -2723,7 +2723,14 @@ describe("battle codec execution-reference boundaries", () => {
       targetId: skeletonId,
       maxDistanceFeet: 20,
       directions: ["up", "down"],
-      requiresTargetWithinRangeFact: true,
+      targetRangeFactRequest: {
+        kind: "controlledVerticalSuspensionTargetWithinRange",
+        effectRef: fixture.levitateEffectRef,
+        sourceCombatantId: wizardId,
+        sourceProcedureRef: fixture.sourceProcedureRef,
+        targetId: skeletonId,
+        rangeFeet: movementFeet(60),
+      },
     });
     expect(
       Result.isSuccess(
