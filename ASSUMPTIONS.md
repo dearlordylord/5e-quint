@@ -3675,7 +3675,7 @@ deal 0 damage but not negative damage." Battle doesn't track a held Holy Symbol.
 
 [Divine Spark](packages/battle-runtime/src/battle-reducer/restore-or-save-damage.ts).
 
-## A185: Agonizing Blast adds nothing when the Charisma modifier is below 0
+## A191: Agonizing Blast adds nothing when the Charisma modifier is below 0
 
 **Assumption:** Agonizing Blast adds the Warlock's Charisma modifier to the
 cantrip's damage only when the modifier is 0 or more. A Warlock whose Charisma
@@ -3691,7 +3691,7 @@ leaves it out when it would hurt.
 
 [Cantrip damage bonus](packages/battle-runtime/src/battle-reducer/spell-procedure-profiles/profile.ts).
 
-## A186: Repelling Blast pushes at the hit, before the beam's damage
+## A193: Repelling Blast pushes at the hit, before the beam's damage
 
 **Assumption:** A beam or a Chill Touch that hits offers Repelling Blast at the
 hit, before its damage roll. The table says where the push leaves the creature

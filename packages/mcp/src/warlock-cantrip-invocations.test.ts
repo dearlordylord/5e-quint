@@ -481,7 +481,7 @@ describe.each(SURFACES)("Warlock invocations on the %s surface", (surface) => {
 
   // classes.md:365 (Retaliation): "When you take damage from a creature that is
   // within 5 feet of you, you can take a Reaction". The push comes before the
-  // damage (ASSUMPTIONS.md A186).
+  // damage (ASSUMPTIONS.md A193).
   it.each([
     // Chill Touch touches the Berserker: 5 feet, then 5 more.
     ["is not offered after a push of 5 feet", pushes(5), []],

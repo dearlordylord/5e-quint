@@ -334,7 +334,7 @@ export function resolveSpellAttackSequenceAct(input: {
 
 /**
  * The part with each enemy an earlier beam pushed that much farther away, for
- * the Disadvantage of an enemy within 5 feet (ASSUMPTIONS.md A186).
+ * the Disadvantage of an enemy within 5 feet (ASSUMPTIONS.md A193).
  */
 function withEnemiesAfterPushes(
   partFill: SpellAttackSequencePartFillSet,

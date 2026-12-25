@@ -81,7 +81,7 @@ export function feetPushedAway(
 /**
  * The push the cast's invocation offers at its hit on this creature, if any.
  * The distance before it adds the cast's earlier pushes of the creature
- * (ASSUMPTIONS.md A186).
+ * (ASSUMPTIONS.md A193).
  */
 export function cantripHitPushOfferFor(input: {
   readonly invocation: {
@@ -112,7 +112,7 @@ export function cantripHitPushOfferFor(input: {
 
 /**
  * How far the cantrip's pushes left the damaged creature from its caster, for
- * a Reaction to the damage (ASSUMPTIONS.md A186).
+ * a Reaction to the damage (ASSUMPTIONS.md A193).
  */
 export function distanceAfterCantripPushes(input: {
   readonly casterId: CombatantId;

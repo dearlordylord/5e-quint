@@ -270,7 +270,7 @@ function classCantripDamageBonus(
 /**
  * Agonizing Blast says "You can add your Charisma modifier": a caster adds a
  * modifier that raises the damage and leaves out one that would lower it
- * (ASSUMPTIONS.md A185).
+ * (ASSUMPTIONS.md A191).
  */
 function chosenAbilityModifierBonus(score: number): number {
   return Math.max(0, scoreModifier(score));

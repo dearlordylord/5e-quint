@@ -343,7 +343,7 @@ describe("Agonizing Blast", () => {
     ).toBe(6 + charisma + (6 + 4 + charisma));
   });
 
-  // ASSUMPTIONS.md A185: a modifier below 0 isn't added.
+  // ASSUMPTIONS.md A191: a modifier below 0 isn't added.
   test("adds nothing for a Charisma modifier below 0", () => {
     const session = battleWith(
       createdWarlock({ ...AGONIZING_TWICE, charisma: 8 }),
