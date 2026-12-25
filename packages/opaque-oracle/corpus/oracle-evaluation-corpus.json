@@ -35123,6 +35123,14 @@
                               "kind": "walk",
                               "movementBudgetFeet": 30
                             }
+                          ],
+                          "opportunityAttackReactors": [
+                            {
+                              "reactorId": "corpus:stat-block-b",
+                              "reachesFeet": [
+                                5
+                              ]
+                            }
                           ]
                         }
                       ],
@@ -41715,6 +41723,14 @@
                             {
                               "kind": "walk",
                               "movementBudgetFeet": 30
+                            }
+                          ],
+                          "opportunityAttackReactors": [
+                            {
+                              "reactorId": "corpus:stat-block-b",
+                              "reachesFeet": [
+                                5
+                              ]
                             }
                           ]
                         }
