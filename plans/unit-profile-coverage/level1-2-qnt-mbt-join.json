@@ -379,7 +379,8 @@
       "obligationTitle": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -489,37 +490,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -638,37 +645,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -739,37 +752,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -840,7 +859,8 @@
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -867,7 +887,8 @@
       "obligationTitle": "Character Creation Fighter and Barbarian class-level gains add Weapon Mastery selected weapon refs from the class-level count table",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-level-gain.mbt.qnt",
           "stepAction": "step"
@@ -894,7 +915,8 @@
       "obligationTitle": "Character Sheet Long Rest Weapon Mastery reselection uses class-level choice counts for Fighter and Barbarian",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.mbt.test.ts",
           "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-class-level-reselection.mbt.qnt",
           "stepAction": "step"
@@ -1010,37 +1032,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -1115,37 +1143,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -1180,7 +1214,8 @@
       "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2220,7 +2255,8 @@
       "obligationTitle": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2247,7 +2283,8 @@
       "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2573,7 +2610,8 @@
       "obligationTitle": "Battle Dancing Lights source-owned emitter identities, Dim Light projection, Bonus Action reposition, spacing and range expiry, Concentration, and cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2900,7 +2938,8 @@
       "obligationTitle": "Battle failed-save forced Reaction movement, no-movement fallback, movement fill admission, Opportunity Attack interruption, and continuation ordering",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3045,7 +3084,8 @@
       "obligationTitle": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3073,6 +3113,13 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/eldritch-blast.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-eldritch-blast.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/beam-sequence-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-beam-sequence-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3186,7 +3233,8 @@
       "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3360,7 +3408,8 @@
       "obligationTitle": "Battle Expeditious Retreat immediate Dash, Bonus Action and Spell Slot spend, Concentration-owned later Bonus Action Dash permission, and cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3391,7 +3440,8 @@
       "obligationTitle": "Battle failed-save spell attack-roll Advantage effects from Saving Throw holes through active-effect application, Dim Light emitter projection, and Attack Roll projection",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3600,7 +3650,8 @@
       "obligationTitle": "Battle Feather Fall falling Reaction, target admission, per-target mitigation effect, descent-rate projection, landing cleanup, and table-elevation boundary",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3715,37 +3766,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3780,7 +3837,8 @@
       "obligationTitle": "Character Creation finalizes class-feature feat choices as selected CharacterBuild class-choice refs without owning selected feat behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3807,7 +3865,8 @@
       "obligationTitle": "Character Creation Fighter class-level gain replacement rewrites durable CharacterBuild progression and selected Fighting Style ownership without draft state",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3918,37 +3977,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -4068,37 +4133,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -4133,7 +4204,8 @@
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -4160,7 +4232,8 @@
       "obligationTitle": "Character Creation Fighter and Barbarian class-level gains add Weapon Mastery selected weapon refs from the class-level count table",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-level-gain.mbt.qnt",
           "stepAction": "step"
@@ -4187,7 +4260,8 @@
       "obligationTitle": "Character Sheet Long Rest Weapon Mastery reselection uses class-level choice counts for Fighter and Barbarian",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.mbt.test.ts",
           "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-class-level-reselection.mbt.qnt",
           "stepAction": "step"
@@ -4362,7 +4436,8 @@
       "obligationTitle": "Battle Fog Cloud area identity, slot-scaled Heavily Obscured projection, Concentration ownership, strong-wind cleanup, and table-spatial boundary",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -4448,7 +4523,8 @@
       "obligationTitle": "Battle Grease ground hazard lifecycle, Difficult Terrain movement evidence, recurring Dexterity saves, Prone application, and cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -5139,7 +5215,8 @@
           "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-reaction-casting-time.mbt.qnt",
           "stepAction": "step"
@@ -5202,7 +5279,8 @@
       "obligationTitle": "Battle spell condition immunity with start-turn Temporary Hit Point refresh and concentration cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -5241,7 +5319,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -5276,7 +5355,8 @@
       "obligationTitle": "Battle save-gated spell conditions, condition-choice holes, non-Sleep repeated Saving Throws, and condition cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -5395,7 +5475,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -5974,7 +6055,8 @@
       "obligationTitle": "Battle Jump target admission, one-minute active effect, once-per-target-turn jump movement replacement, landing witnesses, Prone result, and cleanup",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -6005,7 +6087,8 @@
       "obligationTitle": "Battle object-attached light emitter target admission, Bright and Dim Light projection, duration or until-dispelled persistence, recast replacement, and opaque-cover boundary",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -6821,37 +6904,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -6958,37 +7047,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -7147,7 +7242,8 @@
       "obligationTitle": "Character Creation finalizes class-feature feat choices as selected CharacterBuild class-choice refs without owning selected feat behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -7174,7 +7270,8 @@
       "obligationTitle": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -7285,37 +7382,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -7413,7 +7516,8 @@
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -7957,7 +8061,8 @@
       "obligationTitle": "Battle held light emitter lifecycle, Bright and Dim Light projection, recast replacement, hurl cleanup, duration cleanup, and table-presentation boundary",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -7992,7 +8097,8 @@
       "obligationTitle": "Battle creature-type protection, Charmed/Frightened/possession prevention, and relevant-effect Saving Throw Advantage",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -8023,7 +8129,8 @@
       "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -8050,7 +8157,8 @@
       "obligationTitle": "Character Creation finalizes class-feature feat choices as selected CharacterBuild class-choice refs without owning selected feat behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -8077,7 +8185,8 @@
       "obligationTitle": "Character Creation finalizes class-feature option choices as selected CharacterBuild option, Unit ref, proficiency, cantrip, and Ability Check bonus facts without owning downstream option behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -8104,7 +8213,8 @@
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -8837,7 +8947,8 @@
       "obligationTitle": "Battle damage type choice and Resistance spell damage-reduction rolls feed by-type damage math and once-per-turn use state",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-roll-modifier-buff-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -8912,37 +9023,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -8977,7 +9094,8 @@
       "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -9040,37 +9158,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -9109,7 +9233,8 @@
       "obligationTitle": "Character Creation finalizes Weapon Mastery weapon choices as selected CharacterBuild class-choice refs without owning selected mastery-property behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -9505,7 +9630,8 @@
       "obligationTitle": "Battle Sanctuary ward creation, direct-targeting interdiction, replacement target selection, area-effect exclusion, and target-action early end",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-sanctuary-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -10331,37 +10457,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -10544,7 +10676,8 @@
       "obligationTitle": "Battle Spare the Dying target admission and zero-Hit-Point non-dead Stable lifecycle mutation",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -11259,7 +11392,8 @@
       "obligationTitle": "Character Creation Warlock Eldritch Invocation selection, level-gain count, prerequisite, repeatable choice, replacement, and duplicate-selection lifecycle without owning selected Eldritch Invocation runtime behavior",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -11286,7 +11420,8 @@
       "obligationTitle": "Character Creation Warlock Pact Magic Spell Access and Pact Slot progression from Surface class facts through build finalization and Warlock class-level gains",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -11409,7 +11544,8 @@
       "obligationTitle": "Character Creation finalizes skill Expertise choices over owned skill proficiencies as CharacterBuild Expertise proficiency levels without duplicating skill proficiency state",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
           "stepAction": "step"

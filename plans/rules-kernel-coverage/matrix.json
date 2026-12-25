@@ -521,37 +521,43 @@
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/dark-ones-blessing-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-dark-ones-blessing.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/disciple-of-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-disciple-of-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/preserve-life-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-preserve-life.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/open-hand-technique-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-open-hand-technique.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/slow-fall-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-slow-fall-selected-identity.mbt.qnt",
           "stepAction": "step"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/tactical-shift-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-tactical-shift-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -871,7 +877,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/condition-saving-throw-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-saving-throw-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -940,7 +947,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -1420,7 +1428,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-careful-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-careful-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -1460,7 +1469,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-heightened-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-heightened-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -1504,7 +1514,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-transmuted-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-transmuted-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -1543,7 +1554,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-twinned-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-twinned-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -1581,7 +1593,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-object-light-spells.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-distant-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-distant-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -1622,7 +1635,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-enlarge-reduce.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-extended-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-extended-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -1665,7 +1679,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-subtle-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-subtle-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -1886,7 +1901,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -1913,7 +1929,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -1968,7 +1985,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2049,7 +2067,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2105,7 +2124,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2136,7 +2156,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2162,7 +2183,8 @@
       "kind": "reaction-continuation",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2188,7 +2210,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-spatial-witness-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-spatial-witness-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2214,7 +2237,8 @@
       "kind": "reaction-continuation",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/movement-forced-movement-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-movement-forced-movement-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2357,7 +2381,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/healing-stabilization-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-healing-stabilization-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2491,7 +2516,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/creature-type-protection-and-charm-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-creature-type-protection-and-charm-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2525,7 +2551,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2558,7 +2585,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/condition-removal-protection-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-condition-removal-protection-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2642,7 +2670,8 @@
           "ownerPath": "packages/battle-runtime/src/hellish-rebuke-reaction-spell.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/reaction-casting-time.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-reaction-casting-time.mbt.qnt",
           "stepAction": "step"
@@ -2802,7 +2831,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-hunters-mark-and-hex.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/level1-buff-mark-smite-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-level1-buff-mark-smite-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2875,6 +2905,13 @@
       "parityWitnesses": [
         {
           "kind": "focused-mbt",
+          "ownerPath": "packages/battle-runtime/src/eldritch-blast.mbt.test.ts",
+          "qntSpecPath": "packages/battle-runtime/battle-runtime-eldritch-blast.mbt.qnt",
+          "stepAction": "step"
+        },
+        {
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/beam-sequence-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-beam-sequence-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -2988,7 +3025,8 @@
       "kind": "profile-procedure",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/sanctuary-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-sanctuary-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3273,7 +3311,8 @@
       "kind": "active-effect-lifecycle",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/roll-modifier-buff-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-roll-modifier-buff-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3444,7 +3483,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3474,7 +3514,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3505,7 +3546,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/warlock-eldritch-invocations-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-warlock-eldritch-invocations-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3741,7 +3783,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/fighter-fighting-style-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-fighter-fighting-style-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3770,7 +3813,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-containers-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-containers-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3801,7 +3845,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/weapon-mastery-level-gain.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-weapon-mastery-level-gain.mbt.qnt",
           "stepAction": "step"
@@ -3830,7 +3875,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/cleric-druid-order-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-cleric-druid-order-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -3860,7 +3906,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/character-creation-runtime/character-creation-rogue-expertise-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -4492,7 +4539,8 @@
       "kind": "state-transition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/character-sheet-runtime/src/weapon-mastery-class-level-reselection.mbt.test.ts",
           "qntSpecPath": "packages/character-sheet-runtime/character-sheet-weapon-mastery-class-level-reselection.mbt.qnt",
           "stepAction": "step"
@@ -4816,7 +4864,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-seeking-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-seeking-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -4855,7 +4904,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-metamagic-resource.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/sorcerer-metamagic-empowered-selected-identity.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-sorcerer-metamagic-empowered-selected-identity.mbt.qnt",
           "stepAction": "step"
@@ -4936,7 +4986,8 @@
           "ownerPath": "packages/battle-runtime/src/battle-runtime-interrupt-lifecycle-continuation-boundaries.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/interrupt-stack-resume.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-interrupt-stack-resume.mbt.qnt",
           "stepAction": "step"
@@ -5087,7 +5138,8 @@
           "ownerPath": "packages/battle-runtime/src/unit-profile-admission-haste-positive.test.ts"
         },
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/haste-lethargy-lifecycle.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-haste-lethargy-lifecycle.mbt.qnt",
           "stepAction": "step"
@@ -5156,7 +5208,8 @@
       "kind": "composition",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/zero-hit-point-mid-resolution.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-zero-hit-point-mid-resolution.mbt.qnt",
           "stepAction": "step"
@@ -5309,7 +5362,8 @@
       "kind": "hole-frontier",
       "parityWitnesses": [
         {
-          "kind": "focused-mbt",
+          "deterministicReplayRationale": "The step has no random choice, every action starts from init, and the replay takes one step, so this compares fixed cases and explores no sequence.",
+          "kind": "deterministic-qnt-replay",
           "ownerPath": "packages/battle-runtime/src/relationship-discovery.mbt.test.ts",
           "qntSpecPath": "packages/battle-runtime/battle-runtime-relationship-discovery.mbt.qnt",
           "stepAction": "step"
