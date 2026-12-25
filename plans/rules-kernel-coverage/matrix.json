@@ -1,8 +1,8 @@
 {
   "summary": {
     "total": 289,
-    "covered": 273,
-    "open": 9,
+    "covered": 274,
+    "open": 8,
     "nonSemantic": 7,
     "byRuntime": {
       "shared-algebras": 1,
@@ -12,8 +12,8 @@
       "character-battle": 4
     },
     "byStatus": {
-      "covered": 273,
-      "needs-qnt-owner": 6,
+      "covered": 274,
+      "needs-qnt-owner": 5,
       "needs-parity-witness": 3,
       "needs-surface-evidence": 0,
       "boundary-only": 5,
@@ -3904,15 +3904,34 @@
     {
       "id": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
       "kind": "state-transition",
-      "parityWitnesses": [],
+      "parityWitnesses": [
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/bard-expertise.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/ranger-expertise-level9.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/rogue-expertise-selected-identity.test.ts"
+        },
+        {
+          "kind": "runtime-test",
+          "ownerPath": "packages/character-creation-runtime/src/wizard-scholar.test.ts"
+        }
+      ],
       "profiles": ["character-creation.skill-expertise-choice"],
-      "qntOwners": [],
-      "reason": "No Quint module models Expertise choices: the only QNT owner was a table of constant outcomes for two Rogue builds, with no rule in it. The Rogue Expertise selected-identity test and the character-creation runtime tests check the finalized proficiency levels; a formal model of the choice and a replay against it are still open.",
+      "qntOwners": [
+        "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
+      ],
+      "reason": "The Quint owner states which skills are eligible and when a selection is accepted. The runtime tests finalize builds for each of its feature shapes, and reject a skill without proficiency, outside the feature's list, or that already has Expertise. No replay compares them with the model.",
       "runtime": "character-creation",
       "runtimeOwners": [
         "packages/character-creation-runtime/src/finalization.ts"
       ],
-      "status": "needs-qnt-owner",
+      "status": "covered",
       "surfaceEvidence": [
         ".references/srd-5.2.1/character-creation.md#Gaining a Level",
         ".references/srd-5.2.1/rules-glossary.md#Expertise",
@@ -20058,6 +20077,18 @@
       "obligationIds": [],
       "ownerPath": "packages/shared-algebras/proofs/rule-core/touch-healing-pool-core-examples.qnt",
       "role": "proof-only"
+    },
+    {
+      "evidence": "Eligible skills and the accepted result of an Expertise choice, by feature shape: any owned skill, or an owned skill from a list.",
+      "obligationIds": ["CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION"],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "evidence": "Executable examples of the Expertise choice, with one rejection per rule.",
+      "obligationIds": [],
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt",
+      "role": "proof-only"
     }
   ],
   "qntRegistry": [
@@ -22084,6 +22115,11 @@
     {
       "classification": "qnt-owner-role",
       "ownerPath": "packages/shared-algebras/proofs/rule-core/shove-outcome.qnt",
+      "role": "semantic-core"
+    },
+    {
+      "classification": "qnt-owner-role",
+      "ownerPath": "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt",
       "role": "semantic-core"
     },
     {
@@ -31314,6 +31350,36 @@
       ],
       "semanticCore": [
         "packages/shared-algebras/proofs/rule-core/spell-wind-wall.qnt"
+      ],
+      "status": "generation-subset-clean"
+    },
+    {
+      "blockedBy": [],
+      "generatorSubset": [
+        "bool",
+        "boolean-connective",
+        "comparison",
+        "fold",
+        "forall",
+        "if-expression",
+        "import",
+        "int",
+        "let-binding",
+        "list",
+        "membership",
+        "pattern-match",
+        "pure-def",
+        "record",
+        "set",
+        "set-operators",
+        "variant"
+      ],
+      "obligationId": "CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION",
+      "proofOnly": [
+        "packages/shared-algebras/proofs/rule-core/skill-expertise-choice-tests.qnt"
+      ],
+      "semanticCore": [
+        "packages/shared-algebras/proofs/rule-core/skill-expertise-choice.qnt"
       ],
       "status": "generation-subset-clean"
     }

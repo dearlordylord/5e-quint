@@ -1,5 +1,7 @@
 // UNIT-IDENTITY-EVIDENCE: selected-identity-replay L1D2-ROGUE-EXPERTISE rogue_expertise
 // UNIT-IDENTITY-REPLAY: L1D2-ROGUE-EXPERTISE rogue_expertise doSelectLevelOneOwnedSkillExpertise doSelectLevelSixAdditionalOwnedSkillExpertise
+// KERNEL-COVERAGE: parity-witness CREATION.SKILL_EXPERTISE.CHOICE_FINALIZATION
+// UNIT-PROFILE-COVERAGE: verification-owner:runtime-test character-creation.skill-expertise-choice
 import { unitId as authoredUnitId } from "@dnd/shared/game-facts";
 
 import type { AbilityScoreAssignment as RawAbilityScoreAssignment } from "@dnd/shared-algebras/ability-score-algebra";
