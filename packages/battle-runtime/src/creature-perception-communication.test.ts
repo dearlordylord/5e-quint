@@ -300,8 +300,8 @@ test.each([
       target.attack.selection,
       movementFeet(5),
     );
-    const sight = {
-      kind: "attackAttackerCannotSeeTarget",
+    const unseenAttacker = {
+      kind: "attackTargetCannotSeeAttacker",
       attackerId: characterCombatantId,
       targetId: statBlockCombatantId,
     } as const;
@@ -341,12 +341,18 @@ test.each([
         ...distance,
         cover: "threeQuarters",
         ...(reverseCover === undefined ? {} : { attackerCover: reverseCover }),
+        ...(blur || reciprocal
+          ? {}
+          : {
+              targetSightFacts: {
+                hasSightLine: true,
+                illumination: "darkness" as const,
+              },
+            }),
       },
       ...(circumstance === "Invisible attacker with unseen fact"
-        ? [{ ...sight, kind: "attackTargetCannotSeeAttacker" as const }]
-        : blur || reciprocal
-          ? []
-          : [sight]),
+        ? [unseenAttacker]
+        : []),
     ]);
     const admittedTarget = Schema.decodeUnknownSync(BattleFillSchema)(
       Schema.encodeSync(BattleFillSchema)(selectedTarget),
@@ -455,10 +461,10 @@ test.each([
     expect(accepted.completed).toMatchObject({ tag: "settled" });
     if (blur && earned)
       expectShieldReplaysOrdinaryAttack(current, transaction, subject, roll);
-    expect(resolve([{ ...distance, cover: "total" }, sight])).toMatchObject({
+    expect(resolve([{ ...distance, cover: "total" }])).toMatchObject({
       tag: "invalid",
     });
-    expect(resolve([sight])).toMatchObject({ tag: "invalid" });
+    expect(resolve([])).toMatchObject({ tag: "invalid" });
   },
 );
 

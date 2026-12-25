@@ -1119,31 +1119,32 @@ function fleeIntoOpportunityAttackHit(
   hitLeaves: (state: BattleState) => BattleState = (state) => state,
 ): BattleState {
   const flee = requireFleeAct(zombieTurn);
+  const movement = requireHole(flee.initialHoles, "movement");
   const fled = resolveBattleSubject({
     state: zombieTurn,
     subject: flee.subject,
     fills: [
       withApproaches(
-        executeCompelledFleeMovementFill(
-          requireHole(flee.initialHoles, "movement"),
-          {
-            distanceFeet,
-            provokedOpportunityAttacks: [
-              {
-                reactorId: allyId,
-                distanceFeet: movementFeet(5),
-                ...attackExecutionSelectionForSubjectForTest(
-                  characterAttackSubjectForTest(
-                    zombieTurn,
-                    allyId,
-                    "Unarmed Strike",
-                  ),
+        executeCompelledFleeMovementFill(movement, {
+          distanceFeet,
+          provokedOpportunityAttacks: [
+            {
+              reactorId: allyId,
+              distanceFeet: movementFeet(5),
+              ...attackExecutionSelectionForSubjectForTest(
+                characterAttackSubjectForTest(
+                  zombieTurn,
+                  allyId,
+                  "Unarmed Strike",
                 ),
-              },
-            ],
-          },
-        ),
-        { sourceId: spellCasterId, movesCloser: false },
+              ),
+            },
+          ],
+        }),
+        ...(movement.frightenedSourceIds ?? []).map((sourceId) => ({
+          sourceId,
+          movesCloser: false,
+        })),
       ),
     ],
   });

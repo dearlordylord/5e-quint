@@ -5113,9 +5113,10 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
     });
 
     const targetFill = spellTargetListFill(targetHole, [skeletonId]);
-    const protectedTargetsFill = spellTargetListFill(protectedTargetsHole, [
-      skeletonId,
-    ]);
+    const protectedTargetsFill = {
+      ...spellTargetListFill(protectedTargetsHole, [skeletonId]),
+      spatialFacts: [],
+    };
     const optionFill: Extract<
       BattleFill,
       { readonly kind: "compelledBehaviorOptionChoice" }
@@ -5233,10 +5234,12 @@ describe("battle runtime: Sorcerer save-affecting Metamagic", () => {
     });
     const { state } = session;
     const { subject, initialHoles } = carefulBurningHandsAct(session);
-    const protection = spellTargetListFill(
-      findHole(initialHoles, "spellTargetList"),
-      [fighterId],
-    );
+    const protection = {
+      ...spellTargetListFill(findHole(initialHoles, "spellTargetList"), [
+        fighterId,
+      ]),
+      spatialFacts: [],
+    };
     const save = savingThrowOutcomeFill(
       requireHole(
         resolveBattleSubject({ state, subject, fills: [protection] }),

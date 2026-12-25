@@ -32,6 +32,7 @@ import type {
   BattleTargetSpatialFact,
   CombatantId,
 } from "./unit-profile-admission.test-support.ts";
+import { outOfSightForTest } from "./target-out-of-sight.test-support.ts";
 
 describe("L12G-SPELL-BLUR deterministic Blur admission", () => {
   test("blur casts as a self concentration effect and imposes attack Disadvantage against the caster", () => {
@@ -108,13 +109,7 @@ describe("L12G-SPELL-BLUR deterministic Blur admission", () => {
         targetId: spellCasterId,
         attackName: "Shortbow",
         distanceFeet: 30,
-        extraFacts: [
-          {
-            kind: "attackAttackerCannotSeeTarget",
-            attackerId,
-            targetId: spellCasterId,
-          },
-        ],
+        outOfSight: true,
       }).rollMode;
     };
 
@@ -300,6 +295,8 @@ function attackerAttackRollHole(input: {
   readonly attackName?: "Scimitar" | "Shortbow";
   readonly distanceFeet?: number;
   readonly extraFacts?: readonly BattleTargetSpatialFact[];
+  /** Nothing lets the attacker see its target. */
+  readonly outOfSight?: true;
 }): Extract<BattleHole, { readonly kind: "attackRoll" }> {
   const attackerTurn = endTurn({
     state: input.session.state,
@@ -327,19 +324,18 @@ function attackerAttackRollHole(input: {
     }),
     "targetChoice",
   );
+  const aimed = attackTargetFill(
+    target,
+    input.attackerId,
+    input.targetId,
+    input.extraFacts,
+    input.distanceFeet,
+  );
   return requireResultHole(
     resolveBattleSubject({
       state: attackerTurn.state,
       subject: attack.subject,
-      fills: [
-        attackTargetFill(
-          target,
-          input.attackerId,
-          input.targetId,
-          input.extraFacts,
-          input.distanceFeet,
-        ),
-      ],
+      fills: [input.outOfSight === true ? outOfSightForTest(aimed) : aimed],
     }),
     "attackRoll",
   );

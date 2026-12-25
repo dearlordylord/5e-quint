@@ -27,7 +27,6 @@ import {
 } from "./damage-reaction-answers.test-support.ts";
 import { berserkerAndOgre } from "./damage-reaction-battle.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
-import { volunteering } from "./damage-reaction-prepared-answers.test-support.ts";
 import {
   type Answer,
   BARBARIAN,
@@ -277,7 +276,7 @@ const IMPOSSIBLE: readonly Play[] = [
   {
     play: "Blindness/Deafness, Blinded, and the only target behind Total Cover",
     ...sorcererPlay("Blindness/Deafness", says("conditionChoice", "blinded"), [
-      volunteering("spellTarget.cover", listed(OGRE, { cover: "total" })),
+      listed(OGRE, { cover: "total" }),
     ]),
     targetFirst: true,
   },
@@ -286,12 +285,7 @@ const IMPOSSIBLE: readonly Play[] = [
     battle: () => casterAndOgre("class_warlock"),
     act: () => named("Hex"),
     chosen: says("abilityChoice", "str"),
-    impossible: [
-      volunteering(
-        "spellTarget.cover",
-        castsAt(OGRE, undefined, { cover: "total" }),
-      ),
-    ],
+    impossible: [castsAt(OGRE, undefined, { cover: "total" })],
     targetFirst: true,
   },
   {

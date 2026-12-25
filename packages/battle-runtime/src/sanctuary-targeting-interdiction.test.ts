@@ -2380,12 +2380,18 @@ function spellTargetFill(
         }
       : {}),
     spatialFacts: [
-      {
-        kind: "rangedAttackEnemyProximity",
-        attackerId: casterIdValue,
-        procedureRef: battleProcedureExecutionRefForSpellHoleForTest(hole),
-        enemies,
-      },
+      ...(hole.spellTargetSpatialFactRequest
+        ?.requiresEnemyProximityQualification === true
+        ? [
+            {
+              kind: "rangedAttackEnemyProximity" as const,
+              attackerId: casterIdValue,
+              procedureRef:
+                battleProcedureExecutionRefForSpellHoleForTest(hole),
+              enemies,
+            },
+          ]
+        : []),
       {
         kind: "spellTarget",
         casterId: casterIdValue,

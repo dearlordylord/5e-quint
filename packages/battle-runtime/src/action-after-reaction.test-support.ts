@@ -25,25 +25,22 @@ import {
   movementFill,
   opportunityAttackProcedureSelectionForTest,
   requireAttackDamageDice,
-  requireCharacterSpellProcedureRefForTest,
   simultaneousEffectOrderFill,
   skeletonId,
-  spellSlotInvocationRef,
   targetFill,
   triggeredUseDecisionFill,
   unitFeatureDecisionFill,
   wizardId,
 } from "./battle-runtime.test-support.ts";
-import {
-  ATTACK_TARGET_HOLE_ID,
-  SPELL_CAST_REACTION_FACTS_HOLE_ID,
-} from "./battle-reducer/battle-runtime-protocol.ts";
+import { ATTACK_TARGET_HOLE_ID } from "./battle-reducer/battle-runtime-protocol.ts";
 import {
   BARDIC_INSPIRATION_DIE_EFFECT_KIND,
   interruptChoiceResponderId,
   type BattleInterruptProcedureChoice,
   type BattleInterruptProcedureSelection,
 } from "./battle-state-execution.ts";
+import { discoverBattleActs } from "./battle-act-composition.ts";
+import { sameBattleSubject } from "./battle-subjects.ts";
 import type {
   BattleFill,
   BattleHole,
@@ -398,9 +395,7 @@ const answerTo = (question: BattleHole, at: Asking): BattleFill => {
         kind: "targetSpatialFacts",
         holeId: hole.holeId,
         spatialFacts:
-          "spellBeingCast" in hole
-            ? counterspellFacts(at.session, hole.spellBeingCast.casterId)
-            : [],
+          "spellCastReactionRequests" in hole ? counterspellFacts(hole) : [],
       }),
       savingThrowOutcome: (hole): BattleFill => {
         const fails = (saverId: CombatantId) =>
@@ -537,46 +532,33 @@ const damageSourceFacts = (
     }),
   );
 
-/** The facts for the Reactions to a casting, which no question asks for. */
-const castingFacts = ({ session, subject }: Asking): readonly BattleFill[] => {
-  const spatialFacts =
-    subject.tag === "actionSpell" || subject.tag === "bonusActionSpell"
-      ? counterspellFacts(session, subject.actorId)
-      : [];
-  return spatialFacts.length === 0
-    ? []
-    : [
-        {
-          kind: "targetSpatialFacts",
-          holeId: SPELL_CAST_REACTION_FACTS_HOLE_ID,
-          spatialFacts,
-        },
-      ];
-};
+/** The answer about the Reactions to a casting, if its act asks for it. */
+const castingFacts = ({ session, subject }: Asking): readonly BattleFill[] =>
+  discoverBattleActs(session)
+    .filter((act) => sameBattleSubject(act.subject, subject))
+    .flatMap(({ initialHoles }) => initialHoles)
+    .flatMap((hole) =>
+      "spellCastReactionRequests" in hole
+        ? [
+            {
+              kind: "targetSpatialFacts",
+              holeId: hole.holeId,
+              spatialFacts: counterspellFacts(hole),
+            },
+          ]
+        : [],
+    );
 
-/** An ally with a Readied spell has no Counterspell. */
-const counterspellFacts = (
-  session: BattleRuntimeSession,
-  casterId: CombatantId,
-): readonly TargetFact[] =>
-  session.state.combatants.has(allyId) &&
-  !session.state.readiedSpells.has(allyId)
-    ? [
-        {
-          kind: "spellCasterWithinReactionRange",
-          reactorId: allyId,
-          casterId,
-          sourceProcedureRef: requireCharacterSpellProcedureRefForTest(
-            session,
-            allyId,
-            spellSlotInvocationRef(
-              "counterspell",
-              3,
-              "spellCastInterruptionReaction",
-            ),
-          ),
-          rangeFeet: movementFeet(60),
-          reactorCanSeeCaster: true,
-        },
-      ]
-    : [];
+/** Everybody who could react to the casting is near and sees the caster. */
+const counterspellFacts = ({
+  spellCastReactionRequests,
+}: Extract<
+  BattleHole,
+  { readonly spellCastReactionRequests: unknown }
+>): readonly TargetFact[] =>
+  spellCastReactionRequests.map(
+    ({ requiresVisibleCaster: _asked, ...fact }) => ({
+      ...fact,
+      reactorCanSeeCaster: true,
+    }),
+  );
