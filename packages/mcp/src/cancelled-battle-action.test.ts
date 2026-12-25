@@ -1,9 +1,6 @@
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
-import {
-  BARD,
-  battleAmong,
-} from "./attack-roll-after-reaction-battle.test-support.ts";
+import { battleAmong } from "./attack-roll-after-reaction-battle.test-support.ts";
 import { CANCEL_IMPOSSIBLE_ACTION } from "./battle-action-cancellation-guidance.ts";
 import {
   casterAndOgre,
@@ -181,31 +178,20 @@ const listed =
       : undefined;
 
 /** The caster of Dispel Magic aims at a magical effect within its range. */
-const dispelsEffect =
-  (casterId: string): Answer =>
-  (hole) => {
-    if (hole.kind !== "ongoingSpellTargetChoice") return undefined;
-    const { choices, procedureRef: sourceProcedureRef } =
-      Schema.decodeUnknownSync(
-        Schema.Struct({
-          choices: Schema.Array(JsonSchema),
-          procedureRef: Schema.String,
-        }),
-      )(hole);
-    const target = choices.find(({ kind }) => kind === "magicalEffect");
-    return {
-      value: target,
-      spatialFacts: [
-        {
-          kind: "ongoingSpellTargetWithinRange",
-          casterId,
-          sourceProcedureRef,
-          target,
-          rangeFeet: 120,
-        },
-      ],
-    };
+const dispelsEffect: Answer = (hole) => {
+  if (hole.kind !== "ongoingSpellTargetChoice") return undefined;
+  const { choices, targetSpatialFactRequest } = Schema.decodeUnknownSync(
+    Schema.Struct({
+      choices: Schema.Array(JsonSchema),
+      targetSpatialFactRequest: JsonSchema,
+    }),
+  )(hole);
+  const target = choices.find(({ kind }) => kind === "magicalEffect");
+  return {
+    value: target,
+    spatialFacts: [{ ...targetSpatialFactRequest, target }],
   };
+};
 
 /** All darts of Magic Missile at one creature. */
 const dartsAt =
@@ -598,7 +584,7 @@ describe.each(SURFACES)("cancelling an act on the %s surface", (surface) => {
       ]);
       await table.endTurn();
       const checking = await leavesOpen(table, named("Dispel Magic"), [
-        dispelsEffect(BARD),
+        dispelsEffect,
       ]);
       expect(checking.operation.result.envelope.frontier.holes).toMatchObject([
         { kind: "spellcastingAbilityCheck", dc: 14 },

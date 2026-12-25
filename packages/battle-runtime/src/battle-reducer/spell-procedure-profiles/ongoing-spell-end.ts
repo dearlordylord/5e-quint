@@ -1011,7 +1011,24 @@ function ongoingSpellTargetChoiceHole(
     casterId,
     procedureRef: invocation.sourceProcedureRef,
     rangeFeet: invocation.rangeFeet,
+    targetSpatialFactRequest: ongoingSpellTargetFactRequest(
+      casterId,
+      invocation,
+    ),
     choices: ongoingSpellTargetChoices(state),
+  };
+}
+
+/** What the table has to confirm of the target, besides which one it is. */
+function ongoingSpellTargetFactRequest(
+  casterId: CombatantId,
+  invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>,
+): BattleOngoingSpellTargetChoiceHole["targetSpatialFactRequest"] {
+  return {
+    kind: "ongoingSpellTargetWithinRange",
+    casterId,
+    sourceProcedureRef: invocation.sourceProcedureRef,
+    rangeFeet: invocation.rangeFeet,
   };
 }
 
@@ -1039,11 +1056,15 @@ function ongoingSpellTargetMatchesFact(input: {
   readonly invocation: BattleExecutableSpellInvocation<OngoingSpellEndInvocation>;
   readonly target: BattleOngoingSpellTarget;
 }): boolean {
+  const request = ongoingSpellTargetFactRequest(
+    input.casterId,
+    input.invocation,
+  );
   return (
-    input.fact.kind === "ongoingSpellTargetWithinRange" &&
-    input.fact.casterId === input.casterId &&
-    input.fact.sourceProcedureRef === input.invocation.sourceProcedureRef &&
-    Number(input.fact.rangeFeet) <= Number(input.invocation.rangeFeet) &&
+    input.fact.kind === request.kind &&
+    input.fact.casterId === request.casterId &&
+    input.fact.sourceProcedureRef === request.sourceProcedureRef &&
+    Number(input.fact.rangeFeet) <= Number(request.rangeFeet) &&
     ongoingSpellTargetEquals(input.fact.target, input.target)
   );
 }

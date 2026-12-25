@@ -35,7 +35,9 @@ function spatialFactRequest(hole: BattleHole) {
 }
 
 type SpatialFactRequest = {
-  readonly kind: BattleTargetSpatialFact["kind"];
+  readonly kind:
+    | BattleTargetSpatialFact["kind"]
+    | "ongoingSpellTargetWithinRange";
 };
 
 /** The fact schemas that answer a request, each field it states pinned. */

@@ -3861,6 +3861,12 @@ const BattleHolePayloadMembers = [
     casterId: CombatantId,
     procedureRef: BattleProcedureExecutionRef,
     rangeFeet: MovementFeet,
+    targetSpatialFactRequest: Schema.Struct({
+      kind: Schema.Literal("ongoingSpellTargetWithinRange"),
+      casterId: CombatantId,
+      sourceProcedureRef: BattleProcedureExecutionRef,
+      rangeFeet: MovementFeet,
+    }),
     choices: Schema.Array(BattleOngoingSpellTargetSchema),
   }),
   pairedBattleHoleMember({
@@ -10060,6 +10066,10 @@ function serializedBattleHoleExecutionReferences(
       ],
       ongoingSpellTargetChoice: (value) => [
         owned(value.procedureRef, value.casterId),
+        owned(
+          value.targetSpatialFactRequest.sourceProcedureRef,
+          value.targetSpatialFactRequest.casterId,
+        ),
         ...value.choices.flatMap((choice) =>
           Match.value(choice).pipe(
             Match.discriminatorsExhaustive("kind")({

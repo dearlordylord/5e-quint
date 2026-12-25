@@ -2767,6 +2767,12 @@ describe("battle codec execution-reference boundaries", () => {
       areaId: battleAreaId("area:codec-antimagic-field"),
       sourceCombatantId: wizardId,
     };
+    const targetSpatialFactRequest = {
+      kind: "ongoingSpellTargetWithinRange" as const,
+      casterId: wizardId,
+      sourceProcedureRef: fixture.sourceProcedureRef,
+      rangeFeet: movementFeet(120),
+    };
     const targetHole = hole("ongoingSpellTargetChoice", {
       kind: "ongoingSpellTargetChoice",
       label: "Ongoing spell target",
@@ -2774,6 +2780,7 @@ describe("battle codec execution-reference boundaries", () => {
       casterId: wizardId,
       procedureRef: fixture.sourceProcedureRef,
       rangeFeet: 120,
+      targetSpatialFactRequest,
       choices: [{ kind: "magicalEffect", effect: aura }],
     });
     const envelope = replaceActHole(
@@ -2799,6 +2806,7 @@ describe("battle codec execution-reference boundaries", () => {
           casterId: wizardId,
           procedureRef: fixture.sourceProcedureRef,
           rangeFeet: 120,
+          targetSpatialFactRequest,
           choices: [{ kind: "magicalEffect", effect: auraWithoutEffectRef }],
         }),
       ),

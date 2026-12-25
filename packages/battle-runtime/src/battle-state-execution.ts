@@ -10231,6 +10231,10 @@ export type BattleOngoingSpellTargetChoiceHole = {
   readonly casterId: CombatantId;
   readonly procedureRef: BattleProcedureExecutionRef;
   readonly rangeFeet: MovementFeet;
+  readonly targetSpatialFactRequest: Omit<
+    BattleOngoingSpellTargetWithinRangeFact,
+    "target"
+  >;
   readonly choices: readonly BattleOngoingSpellTarget[];
 };
 export type BattleFallDamageLandingHole = {

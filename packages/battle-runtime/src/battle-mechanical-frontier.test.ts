@@ -467,6 +467,12 @@ const projectionHoles = [
     casterId: "projection-caster",
     procedureRef: projectionProcedureRef,
     rangeFeet: 60,
+    targetSpatialFactRequest: {
+      kind: "ongoingSpellTargetWithinRange",
+      casterId: "projection-caster",
+      sourceProcedureRef: projectionProcedureRef,
+      rangeFeet: 60,
+    },
     choices: [],
   }),
   projectionRolledDiceWithSpellDamageRerolls,
