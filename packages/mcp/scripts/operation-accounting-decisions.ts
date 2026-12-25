@@ -4317,7 +4317,7 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "acrobaticMovement",
       at(
-        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-fact-requests.ts",
         "acrobaticMovementProfileForCombatant",
       ),
       REASONS.unitFact,
@@ -4407,7 +4407,7 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "creatureSpaceMovementPermission",
       at(
-        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-fact-requests.ts",
         "creatureSpaceMovementPermissionProfileForCombatant",
       ),
       REASONS.unitFact,
@@ -4773,7 +4773,7 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "acrobaticMovement",
       at(
-        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-fact-requests.ts",
         "acrobaticMovementProfileForCombatant",
       ),
       REASONS.unitFact,
@@ -4980,7 +4980,7 @@ export const OPERATION_ACCOUNTING = {
       "internal",
       "creatureSpaceMovementPermission",
       at(
-        "packages/battle-runtime/src/battle-reducer/movement-procedures.ts",
+        "packages/battle-runtime/src/battle-reducer/movement-fact-requests.ts",
         "creatureSpaceMovementPermissionProfileForCombatant",
       ),
       REASONS.unitFact,

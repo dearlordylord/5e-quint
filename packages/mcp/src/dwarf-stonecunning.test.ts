@@ -150,7 +150,7 @@ describe.each(SURFACES)("Stonecunning on the %s surface", (surface) => {
 
         const strike = [attacksFrom(SKELETON, 5), hits];
         await expect(
-          table.act(unarmed, [attacksFrom(SKELETON, 10), hits]),
+          table.act(unarmed, [attacksFrom(SKELETON, 10)]),
         ).rejects.toThrow(
           "Attack target is outside the selected attack's supported target constraint.",
         );

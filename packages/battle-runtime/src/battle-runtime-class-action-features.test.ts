@@ -5183,8 +5183,7 @@ describe("battle runtime: class action features", () => {
     );
 
     // Ordered the other way, Forceful Blow's push comes first, so Punch and
-    // Grab names its target again for the table's fresh reach before its
-    // grapple.
+    // Grab asks how far its target is now before its grapple.
     const brutalStrikeFirst = [
       targetFill(target, goblinId),
       unitFeatureDecisionFill(decision, "use"),
@@ -5214,6 +5213,11 @@ describe("battle runtime: class action features", () => {
     expect(reach).toMatchObject({
       choices: [goblinId],
       requiresTableSpatialFact: true,
+      targetSpatialFactRequest: {
+        kind: "attackTargetDistance",
+        actorId: fighterId,
+        ...attackExecutionSelectionForSubjectForTest(attackSubject),
+      },
     });
     const distance = (feet: number) =>
       attackTargetDistanceSpatialFact(
@@ -5230,15 +5234,8 @@ describe("battle runtime: class action features", () => {
     for (const answer of [
       {},
       { spatialFacts: [] },
-      {
-        spatialFacts: [
-          {
-            kind: "grappleTargetWithinReach" as const,
-            grapplerId: wizardId,
-            targetId: goblinId,
-          },
-        ],
-      },
+      { spatialFacts: [statedWithinReach] },
+      { spatialFacts: [{ ...distance(15), targetId: wizardId }] },
       { spatialFacts: [{ ...distance(15), actorId: wizardId }] },
       { spatialFacts: [distance(5), distance(15)] },
       { spatialFacts: [statedWithinReach, distance(15)] },
@@ -5300,7 +5297,7 @@ describe("battle runtime: class action features", () => {
         kind: "targetChoice" as const,
         holeId: reach.holeId,
         value: goblinId,
-        spatialFacts: [statedWithinReach],
+        spatialFacts: [distance(5)],
       },
     ];
     const freshGrapple = requireHole(
@@ -5311,24 +5308,6 @@ describe("battle runtime: class action features", () => {
       }),
       "grappleOutcome",
     );
-    expect(
-      requireHole(
-        resolveBattleSubject({
-          state: afterRoll.state,
-          subject: attackSubject,
-          fills: [
-            ...brutalStrikeFirst,
-            {
-              kind: "targetChoice",
-              holeId: reach.holeId,
-              value: goblinId,
-              spatialFacts: [distance(5)],
-            },
-          ],
-        }),
-        "grappleOutcome",
-      ).holeId,
-    ).toBe(freshGrapple.holeId);
     const freshGrappleFill = grappleOutcomeFill(freshGrapple, false);
     const freshDamage = requireHole(
       resolveBattleSubject({

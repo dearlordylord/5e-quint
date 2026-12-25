@@ -8,8 +8,8 @@
 // (ASSUMPTIONS A194).
 import { isReadonlyArrayNonEmpty } from "effect/Array";
 import { movementFeet } from "@dnd/shared/types";
+import { Match } from "effect";
 import type {
-  BattleMovementHole,
   BattleOpportunityAttackReactor,
   BattleOpportunityAttackThreat,
   BattleOpportunityAttackThreatReport,
@@ -18,41 +18,70 @@ import type {
 import type { CombatantId } from "../identity.ts";
 import { optionalProperty } from "../optional-property.ts";
 import { attackTargetIsLegal } from "./attack-spatial.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
+import { moverSightFactsNeed } from "./opportunity-attack-sight.ts";
 import {
   opportunityAttackExecutionCandidates,
   opportunityAttackOptionsForReactor,
 } from "./movement-speed.ts";
 
+/**
+ * The creatures that could make an Opportunity Attack against the mover. The
+ * session's senses count: a Blinded creature with Blindsight sees the mover.
+ */
+export function opportunityAttackReactors(
+  state: BattleState,
+  moverId: CombatantId,
+  battleObserverSenses: BattleObserverSenses | undefined,
+): readonly BattleOpportunityAttackReactor[] {
+  return [...state.combatants.keys()].flatMap((reactorId) =>
+    opportunityAttackReactor(state, reactorId, moverId, battleObserverSenses),
+  );
+}
+
 function opportunityAttackReactor(
   state: BattleState,
   reactorId: CombatantId,
   moverId: CombatantId,
+  battleObserverSenses: BattleObserverSenses | undefined,
 ): readonly BattleOpportunityAttackReactor[] {
   const reachesFeet = [
     ...new Set(
-      opportunityAttackExecutionCandidates(state, reactorId, moverId).map(
-        ({ reachFeet }) => Number(reachFeet),
-      ),
+      opportunityAttackExecutionCandidates(
+        state,
+        reactorId,
+        moverId,
+        battleObserverSenses,
+      ).map(({ reachFeet }) => Number(reachFeet)),
     ),
   ]
     .sort((shorter, longer) => shorter - longer)
     .map(movementFeet);
-  return isReadonlyArrayNonEmpty(reachesFeet)
-    ? [{ reactorId, reachesFeet }]
-    : [];
-}
-
-/** What a movement question tells the table about Opportunity Attacks. */
-export function opportunityAttackReactorsField(
-  state: BattleState,
-  moverId: CombatantId,
-): Pick<BattleMovementHole, "opportunityAttackReactors"> {
-  const reactors = [...state.combatants.keys()].flatMap((reactorId) =>
-    opportunityAttackReactor(state, reactorId, moverId),
-  );
-  return isReadonlyArrayNonEmpty(reactors)
-    ? { opportunityAttackReactors: reactors }
-    : {};
+  if (!isReadonlyArrayNonEmpty(reachesFeet)) return [];
+  const sight = moverSightFactsNeed({
+    state,
+    reactorId,
+    moverId,
+    distancesFeet: reachesFeet,
+    battleObserverSenses,
+  });
+  return [
+    {
+      reactorId,
+      reachesFeet,
+      factRequests: [
+        { field: "cover" },
+        ...Match.value(sight).pipe(
+          Match.when("none", () => []),
+          Match.when("optional", () => [{ field: "moverSightFacts" as const }]),
+          Match.when("required", () => [
+            { field: "moverSightFacts" as const, required: true as const },
+          ]),
+          Match.exhaustive,
+        ),
+      ],
+    },
+  ];
 }
 
 type ReportedThreats =

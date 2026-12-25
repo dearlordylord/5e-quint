@@ -15,6 +15,8 @@ import {
   IMPOSSIBLE_READIED_SPELL_INSTRUCTION,
   KNOWN_WILLING_INSTRUCTION,
   LINKED_EFFECT_INSTRUCTION,
+  MOVEMENT_FACT_INSTRUCTIONS,
+  MOVEMENT_TERRAIN_INSTRUCTION,
   NOT_TAKEN_INSTRUCTION,
   NO_TARGET_INSTRUCTION,
   OBJECT_CONTACT_INSTRUCTION,
@@ -23,6 +25,7 @@ import {
   PROJECTILE_DEFLECTION_INSTRUCTION,
   SPELL_ATTACK_FACTS_INSTRUCTION,
   SPELL_CAST_REACTION_INSTRUCTION,
+  SECONDARY_DAMAGE_TARGET_INSTRUCTION,
   SPELL_LEAP_INSTRUCTION,
   STOPPED_WALK_INSTRUCTION,
   STRAIGHT_MOVEMENT_INSTRUCTION,
@@ -114,6 +117,12 @@ const FACT_INSTRUCTIONS: readonly {
       hole.kind === "targetChoice" && hole.pushRequest !== undefined,
     instruction: PUSH_REQUEST_INSTRUCTION,
   },
+  {
+    applies: (hole) =>
+      hole.kind === "targetChoice" &&
+      hole.visibleSecondaryDamageTargetRequest !== undefined,
+    instruction: SECONDARY_DAMAGE_TARGET_INSTRUCTION,
+  },
   { applies: battleHoleAcceptsNotTaken, instruction: NOT_TAKEN_INSTRUCTION },
   { applies: targetQuestionAcceptsDecline, instruction: NO_TARGET_INSTRUCTION },
 ];
@@ -147,13 +156,18 @@ function requestedFactInstructions(hole: BattleHole): readonly string[] {
     : [];
 }
 
-/** Whose reach the walk leaves, and where a Reaction stops it. */
+/** Whose reach the walk leaves, where a Reaction stops it, and what it crosses. */
 function movementFactInstructions(
   hole: Extract<BattleHole, { readonly kind: "movement" }>,
 ): readonly string[] {
-  return hole.opportunityAttackReactors === undefined
-    ? [STOPPED_WALK_INSTRUCTION]
-    : [OPPORTUNITY_ATTACK_REACH_INSTRUCTION, STOPPED_WALK_INSTRUCTION];
+  return [
+    ...(hole.opportunityAttackReactors.length === 0
+      ? []
+      : [OPPORTUNITY_ATTACK_REACH_INSTRUCTION]),
+    STOPPED_WALK_INSTRUCTION,
+    MOVEMENT_TERRAIN_INSTRUCTION,
+    ...hole.factRequests.map(({ kind }) => MOVEMENT_FACT_INSTRUCTIONS[kind]),
+  ];
 }
 
 /** What each optional field of an attack's target question asks of the table. */

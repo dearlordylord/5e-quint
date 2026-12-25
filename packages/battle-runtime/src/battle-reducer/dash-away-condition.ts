@@ -11,8 +11,8 @@ import {
 } from "@dnd/shared-algebras/action-economy-algebra";
 import { movementFeet, type MovementFeet } from "@dnd/shared/types";
 import { Result } from "effect";
-import { frightenedSourceIdsField } from "./frightened-approach.ts";
-import { opportunityAttackReactorsField } from "./opportunity-attack-reactors.ts";
+import { movementTableFacts } from "./movement-fact-requests.ts";
+import type { BattleObserverSenses } from "./observer-sight.ts";
 
 import type {
   BattleActiveEffect,
@@ -143,20 +143,18 @@ function flightBudget(
 export function dashAwayMovementHole(
   state: BattleState,
   actorId: CombatantId,
+  battleObserverSenses: BattleObserverSenses | undefined,
   fleesFromId?: CombatantId,
 ): ReturnType<typeof movementHoleWithBudget> | null {
   const budget = flightBudget(state, actorId);
   return budget === null
     ? null
-    : {
-        ...movementHoleWithBudget(
-          actorId,
-          budget.movementBudgetFeet,
-          budget.speedKinds,
-        ),
-        ...frightenedSourceIdsField(state, actorId, fleesFromId),
-        ...opportunityAttackReactorsField(state, actorId),
-      };
+    : movementHoleWithBudget(
+        actorId,
+        budget.movementBudgetFeet,
+        movementTableFacts(state, actorId, battleObserverSenses, fleesFromId),
+        budget.speedKinds,
+      );
 }
 
 /**

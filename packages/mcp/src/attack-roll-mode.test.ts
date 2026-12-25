@@ -1,6 +1,7 @@
 // An attack roll whose question states its mode takes no other.
 import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { attacksSecond } from "./attack-facts-answers.test-support.ts";
 import {
   battleAmong,
   HUNTED,
@@ -22,11 +23,8 @@ import { berserkerAndOgre } from "./damage-reaction-battle.test-support.ts";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 import {
   type Answer,
-  BARBARIAN,
   type Battle,
-  type Json,
   OGRE,
-  RANGER,
   SECOND_OGRE,
   SURFACES,
   Table,
@@ -127,45 +125,20 @@ const uses =
   (hole) =>
     hole.label === label ? { value: "use" } : undefined;
 
-/** Names the second target, which the table places beside the first. */
-function strikesBoth(placed: (hole: Json) => Json): Answer {
-  let attack: unknown;
-  return (hole) => {
-    if (hole.acceptsDecline === true)
-      return attacksFrom(SECOND_OGRE, 5, () => [
-        { ...placed(hole), secondTargetId: SECOND_OGRE },
-      ])({ ...hole, attack });
-    attack ??= hole.attack;
-    return attacksFrom(OGRE, 5)(hole);
-  };
-}
-
 const FOLLOW_UPS: readonly {
   readonly use: string;
   readonly weapon: string;
   readonly battle: (...ogres: readonly string[]) => Battle;
-  readonly placed: (hole: Json) => Json;
 }[] = [
   {
     use: "Use Cleave",
     weapon: "with Greataxe",
     battle: greataxeBarbarianAndOgres,
-    placed: () => ({
-      kind: "cleaveSecondTargetWithin5FeetOfFirstTarget",
-      attackerId: BARBARIAN,
-      firstTargetId: OGRE,
-    }),
   },
   {
     use: "Use Horde Breaker",
     weapon: "with Longsword",
     battle: hordeBreakerRangerAndOgres,
-    placed: ({ procedureRef }) => ({
-      kind: "hordeBreakerSecondTargetEligible",
-      attackerId: RANGER,
-      originalTargetId: OGRE,
-      sourceProcedureRef: procedureRef,
-    }),
   },
 ];
 
@@ -198,7 +171,7 @@ describe.each(SURFACES)(
           await table.act(dodges, []);
           await table.endTurn();
           await asksForRoll(table, castsSpell(spell), [
-            choosesFire,
+            ...(spell === "Chromatic Orb" ? [choosesFire] : []),
             castsAt(HUNTED, undefined, { distanceFeet: 30 }),
           ]);
           await takesOnlyDisadvantage(table, afterTheMiss);
@@ -209,7 +182,7 @@ describe.each(SURFACES)(
 
     it.each(FOLLOW_UPS)(
       "$use takes only Disadvantage",
-      async ({ use, weapon, battle, placed }) => {
+      async ({ use, weapon, battle }) => {
         await Table.play(surface, battle(OGRE, SECOND_OGRE), async (table) => {
           await table.endTurn();
           await table.endTurn();
@@ -218,7 +191,8 @@ describe.each(SURFACES)(
           await asksForRoll(table, ({ summary }) => summary.includes(weapon), [
             hitsOnce(),
             uses(use),
-            strikesBoth(placed),
+            attacksSecond(SECOND_OGRE),
+            attacksFrom(OGRE, 5),
             keepsListedOrder,
             rollsTwos,
             declines,

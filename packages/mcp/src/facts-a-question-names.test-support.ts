@@ -1,49 +1,29 @@
 // Which table facts a question names, so that a play which says another one fails.
+// It reads an answer's `spatialFacts` and `relationshipFacts`, the fields of a
+// walk, and `casterSightFacts`. Other fields inside `value` aren't checked.
 import { Schema } from "effect";
 import { JsonSchema } from "./damage-reaction-played.test-support.ts";
 
 type Json = Readonly<Record<string, unknown>>;
 
-/**
- * Facts that the engine needs and its question doesn't name. A play may say one
- * of them there and nowhere else. An entry goes when its question names the
- * fact: the play that uses it then fails.
- */
-const KNOWN_GAPS: readonly {
+type Gap = {
   readonly fact: string;
   /** The question's label. */
   readonly question: string;
   readonly why: string;
-}[] = [
+};
+
+/**
+ * Facts that the engine needs and its question doesn't name. A play may say one
+ * of them there and nowhere else. An entry goes when its question names the
+ * fact: the play that uses it then fails. If the question names it by a new
+ * field instead of its kind, add that field to RequestsSchema and `namedBy`.
+ */
+const KNOWN_GAPS: readonly Gap[] = [
   {
-    fact: "cleaveSecondTargetWithin5FeetOfFirstTarget",
-    question: "Cleave second target",
-    why: "The target is refused without it (#1319, #1351).",
-  },
-  {
-    fact: "attackTargetDistance",
-    question: "Cleave second target",
-    why: "The target is refused without it: the question has no attack request (#1351).",
-  },
-  {
-    fact: "hordeBreakerSecondTargetEligible",
-    question: "Horde Breaker second target",
-    why: "The target is refused without it (#1351).",
-  },
-  {
-    fact: "meleeRedirectTargetWithin5Feet",
-    question: "Attack damage reduction redirect target",
-    why: "The target of Deflect Attacks is refused without it (#1319).",
-  },
-  {
-    fact: "weaponMasteryPushDisposition",
-    question: "Attack target",
-    why: "The hit is refused without it once the attacker uses Push, and no question asks where the target ends.",
-  },
-  {
-    fact: "opportunityAttack.cover",
-    question: "Movement",
-    why: "The mover's cover raises its Armor Class, and only the tool's text asks for it.",
+    fact: "casterSightFacts",
+    question: "Spell area",
+    why: "The space of Guardian of Faith is refused without it, and only the argument schema asks for it.",
   },
 ];
 
@@ -93,7 +73,14 @@ const RequestsSchema = Schema.Struct({
   targetSightRequest: Present,
   compelledRoute: Schema.optionalKey(Schema.Struct({ fact: Schema.String })),
   frightenedSourceIds: Present,
-  opportunityAttackReactors: Present,
+  opportunityAttackReactors: Schema.optionalKey(
+    Schema.Array(
+      Schema.Struct({
+        reactorId: Schema.String,
+        factRequests: Schema.Array(Schema.Struct({ field: Schema.String })),
+      }),
+    ),
+  ),
 });
 
 type Requests = typeof RequestsSchema.Type;
@@ -167,9 +154,14 @@ function namedBy(hole: Json): ReadonlySet<string> {
       ...(hole.kind === "movement"
         ? [
             ...EVERY_WALK,
-            ...(requests.opportunityAttackReactors === undefined
-              ? []
-              : REACH_LEFT),
+            ...(requests.opportunityAttackReactors ?? []).flatMap(
+              ({ factRequests }) => [
+                ...REACH_LEFT,
+                ...factRequests.map(
+                  ({ field }) => `opportunityAttack.${field}`,
+                ),
+              ],
+            ),
             requests.compelledRoute?.fact ?? false,
             requests.frightenedSourceIds !== undefined &&
               "frightenedSourceApproaches",
@@ -190,6 +182,10 @@ const FillSchema = Schema.Struct({
   spatialFacts: Schema.optionalKey(Schema.Array(JsonSchema)),
   relationshipFacts: Schema.optionalKey(Schema.Array(JsonSchema)),
 });
+/** A point or a space that the caster picks. */
+const PointSchema = Schema.Struct({
+  value: Schema.Struct({ casterSightFacts: Schema.Unknown }),
+});
 const WalkSchema = Schema.Struct({
   value: Schema.StructWithRest(
     Schema.Struct({ provokedOpportunityAttacks: Schema.Array(JsonSchema) }),
@@ -208,15 +204,28 @@ function saidIn(hole: Json, fill: Json): readonly string[] {
       : []),
     ...("sightFacts" in fact ? ["sightFacts"] : []),
   ]);
+  if (Schema.is(PointSchema)(fill)) return [...facts, "casterSightFacts"];
   if (hole.kind !== "movement" || !Schema.is(WalkSchema)(fill)) return facts;
-  const { value } = fill;
-  return [
-    ...facts,
-    ...Object.keys(value),
-    ...value.provokedOpportunityAttacks.flatMap((threat) =>
-      Object.keys(threat).map((field) => `opportunityAttack.${field}`),
-    ),
-  ];
+  return [...facts, ...Object.keys(fill.value)];
+}
+
+/** Each reach that the walk leaves is an answer to its own creature's entry. */
+function reachesSaidIn(
+  hole: Json,
+  fill: Json,
+): readonly { readonly hole: Json; readonly said: readonly string[] }[] {
+  if (hole.kind !== "movement" || !Schema.is(WalkSchema)(fill)) return [];
+  const { opportunityAttackReactors = [] } =
+    Schema.decodeUnknownSync(RequestsSchema)(hole);
+  return fill.value.provokedOpportunityAttacks.map((threat) => ({
+    hole: {
+      ...hole,
+      opportunityAttackReactors: opportunityAttackReactors.filter(
+        ({ reactorId }) => reactorId === threat.reactorId,
+      ),
+    },
+    said: Object.keys(threat).map((field) => `opportunityAttack.${field}`),
+  }));
 }
 
 /**
@@ -227,17 +236,34 @@ export function expectOnlyNamedFacts(
   hole: Json,
   fill: Json,
   volunteered: string | undefined,
+  gaps: readonly Gap[] = KNOWN_GAPS,
+): void {
+  const answers = [
+    { hole, said: saidIn(hole, fill) },
+    ...reachesSaidIn(hole, fill),
+  ];
+  if (
+    volunteered !== undefined &&
+    !answers.some(({ said }) => said.includes(volunteered))
+  )
+    throw new Error(`The answer doesn't volunteer ${volunteered}.`);
+  for (const answer of answers) expectNamed(answer, volunteered, gaps);
+}
+
+function expectNamed(
+  { hole, said }: { readonly hole: Json; readonly said: readonly string[] },
+  volunteered: string | undefined,
+  gaps: readonly Gap[],
 ): void {
   const named = namedBy(hole);
-  for (const fact of new Set(saidIn(hole, fill))) {
-    if (fact === volunteered && !named.has(fact)) continue;
-    const isGap = KNOWN_GAPS.some(
-      (gap) => gap.fact === fact && gap.question === hole.label,
-    );
-    if (named.has(fact) === isGap)
+  for (const fact of said) {
+    const isException =
+      fact === volunteered ||
+      gaps.some((gap) => gap.fact === fact && gap.question === hole.label);
+    if (named.has(fact) === isException)
       throw new Error(
-        isGap
-          ? `${String(hole.label)} names ${fact} now: take it off the known gaps.`
+        isException
+          ? `${String(hole.label)} names ${fact} now: it is no exception any more.`
           : `${String(hole.label)} doesn't ask for ${fact}.`,
       );
   }

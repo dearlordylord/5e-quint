@@ -10,12 +10,6 @@ type Gap = Pick<Finding, "question"> & {
 };
 
 const KNOWN_GAPS: Readonly<Record<string, readonly Gap[]>> = {
-  jump: [
-    {
-      question: "movement: Movement",
-      why: "The engine wants to know how the jump lands and doesn't ask.",
-    },
-  ],
   magic_weapon: [
     {
       question: "weaponAttackDamageEnhancementTargetItem: Spell target item",
