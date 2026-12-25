@@ -1,0 +1,19 @@
+{
+  "testPath": "packages/mcp/src/barbarian-retaliation.test.ts",
+  "plays": [
+    {
+      "by": "difference",
+      "unitId": "barbarian_retaliation",
+      "place": "battle",
+      "withRecord": [
+        "retaliationAttack",
+        "retaliationAttack"
+      ],
+      "withoutRecord": [],
+      "surfaces": [
+        "chatgpt",
+        "regular"
+      ]
+    }
+  ]
+}

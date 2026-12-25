@@ -16,6 +16,7 @@ import { PlaySessionIdSchema } from "./play-session.ts";
 import { expectSavedShape } from "./saved-game-shape.test-support.ts";
 import { inSavedPlayDirectory } from "./saved-play-directory.test-support.ts";
 import { connected, type Surface } from "./surface-connection.test-support.ts";
+import type { Difference } from "./table-plays.test-support.ts";
 
 export { SURFACES } from "./surface-connection.test-support.ts";
 export type Json = Readonly<Record<string, unknown>>;
@@ -148,7 +149,11 @@ export class Table {
   async reopen(): Promise<void> {
     if (this.#databasePath === undefined) throw new Error("Not a saved game.");
     await this.#connection.close();
-    this.#connection = await connected(this.#surface, this.#databasePath);
+    const { plays } = this.#connection;
+    this.#connection = {
+      ...(await connected(this.#surface, this.#databasePath)),
+      plays,
+    };
   }
 
   async call(name: string, args: Json) {
@@ -171,7 +176,14 @@ export class Table {
       await this.#run((root) => expectSavedShape(root, name));
     const [{ text }] = result.content;
     const json: unknown = JSON.parse(text);
-    return { refused: result.isError === true, text, json };
+    const refused = result.isError === true;
+    if (!refused) this.#connection.plays.answered(name, args, json);
+    return { refused, text, json };
+  }
+
+  /** Puts a record that has no act of its own on record, by what it changes. */
+  shows(difference: Difference): void {
+    this.#connection.plays.shows(difference);
   }
 
   async played(name: string, args: Json): Promise<Played> {

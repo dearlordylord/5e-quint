@@ -64,6 +64,37 @@ through the production catalog/support boundary (or the Classic policy fixture
 boundary); identity replay must use production entrypoints and compare
 QCORE-observable projections. QNT parity remains a separate claim.
 
+### Played by the table
+
+A supported claim also needs a play, as
+[CONTRIBUTING.md](../../CONTRIBUTING.md#when-a-capability-is-ready) defines it.
+`plays/` holds what the tests in `packages/mcp` played. The tests write these
+files, so don't edit them. Vitest compares them with each run.
+
+- **An act** names its record in the tools' own answer. It counts once the act is
+  over and `end_battle` has succeeded.
+- **A record without an act**, such as a Resistance, shows as a difference: the
+  test plays a character with the record and one without it, and hands both
+  outcomes to `shows`.
+- **Every profile of the claim needs a play** where it has its consequence: in
+  battle, on the sheet, or in both for a defence on the sheet. Where a claim has
+  several, the test names the profiles that a difference shows.
+- **Both tool surfaces** have to play it.
+
+The test's author names the record and the profiles of a difference, so a review
+has to read it. The recorder doesn't check that an act did what the rule says,
+or that the table volunteered no fact.
+
+To put a test file's plays on record, end it with
+`playsGoOnRecord(import.meta.filename)` and run
+`pnpm exec vitest run src/<file>.test.ts -u` in `packages/mcp`.
+
+`plays-owed.json` lists the supported records without a full play. It only
+shrinks: the check compares it with the merge base. After a play is on record,
+`node scripts/unit-profile-coverage-check.cjs --write` takes the record off.
+Scenarios in `mcp-scenario-evidence.json` cover flows. They don't stand for a
+record, so the ultra-golden gate counts both.
+
 Profile-subset claims may also classify selected-identity expectations for
 their deferred mechanics. Use the validator's deferred-mechanics not-applicable disposition only when the deferred mechanics are closed at a non-runtime,
 table-owned, later-level, or other explicit boundary that has no production

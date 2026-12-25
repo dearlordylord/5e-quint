@@ -24,6 +24,7 @@ import {
   hitPointsOf,
   reactionIsAvailable,
 } from "./damage-reaction-table.test-support.ts";
+import { playsGoOnRecord } from "./table-plays.test-support.ts";
 
 type Surface = (typeof SURFACES)[number];
 
@@ -271,7 +272,8 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
           druidGain(["mass_cure_wounds", "contagion"], []),
         );
         // Dwarven Resilience, SRD 5.2.1 character-origins.md:172.
-        expect(await defensesOf(table, druid)).toMatchObject({
+        const unwardedSheet = await defensesOf(table, druid);
+        expect(unwardedSheet).toMatchObject({
           damageResistances: ["poison"],
           conditionImmunities: [],
         });
@@ -281,10 +283,17 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
           druid,
           druidGain(["insect_plague"], ["mending"]),
         );
-        expect(await defensesOf(table, druid)).toEqual({
+        const wardedSheet = await defensesOf(table, druid);
+        expect(wardedSheet).toEqual({
           damageResistances: ["poison", "fire"],
           damageImmunities: [],
           conditionImmunities: ["poisoned"],
+        });
+        table.shows({
+          unitId: "druid_natures_ward",
+          place: "sheet",
+          withRecord: wardedSheet,
+          withoutRecord: unwardedSheet,
         });
 
         const foes = [
@@ -324,7 +333,18 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
         await startsBattle(table, "polar", foes);
         const rested = await hitPointsNow(table, DRUID);
         const unwarded = await strikes(table, HAMMER, DRUID);
-        expect(hitPointsOf(unwarded, DRUID)).toBe(rested - 7 - 4);
+        const hurt = hitPointsOf(unwarded, DRUID) ?? rested;
+        expect(hurt).toBe(rested - 7 - 4);
+        table.shows({
+          unitId: "druid_natures_ward",
+          place: "battle",
+          profileIds: [
+            "character-sheet.passive-defense-projection",
+            "unit-feature.passive-damage-resistance",
+          ],
+          withRecord: `${unhurt - Number(hitPointsOf(burnt, DRUID))} damage`,
+          withoutRecord: `${rested - hurt} damage`,
+        });
         await table.goesOn();
       }),
   );
@@ -397,3 +417,5 @@ describe.each(SURFACES)("a rest's Resistance on the %s surface", (surface) => {
       }),
   );
 });
+
+playsGoOnRecord(import.meta.filename);

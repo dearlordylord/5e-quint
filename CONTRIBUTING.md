@@ -18,6 +18,9 @@ Each of these would have caught something we had to repair.
 
 - The capability is played as [the section above](#when-a-capability-is-ready)
   says. In a battle, a Reaction such as Shield comes in the middle.
+- A newly supported record has its play on record, as
+  [the registry's README](plans/unit-profile-coverage/README.md#played-by-the-table)
+  says.
 - Each new question gets every wrong answer once, then `cancel_battle_action`,
   `end_turn` and `end_battle`. The battle never gets stuck.
 - No two acts of a turn have the same label and summary.

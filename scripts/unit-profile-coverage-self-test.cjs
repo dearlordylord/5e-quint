@@ -1929,6 +1929,7 @@ function assertMiningAuditClassAccess(root) {
 function runSelfTest(root) {
   require("./srd-unit-follow-up-plan.test.cjs").runSelfTest();
   require("./generated-markdown-snapshots.test.cjs").runSelfTest();
+  require("./table-plays.cjs").runSelfTest();
   const choiceClosureIssues =
     require("./level-lt4-choice-closure-check.cjs").runSelfTest();
   if (choiceClosureIssues.length > 0) {
