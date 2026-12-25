@@ -269,6 +269,8 @@ describe("battle runtime: Sneak Attack", () => {
         statBlockCreatureInit({ initiative: 5 }),
       ],
     });
+    // Advantage opens Sneak Attack, so only the weapon can close it here, and
+    // below only its use earlier this turn.
     const longswordSubject = fighterAttackSubject(state, "Longsword");
     const target = attackInitialTargetHole(state, longswordSubject);
     const roll = attackRollHoleAfterTarget(state, target, longswordSubject);
@@ -276,7 +278,7 @@ describe("battle runtime: Sneak Attack", () => {
       state,
       target,
       roll,
-      { total: 15, naturalD20: 10 },
+      { total: 15, naturalD20: 10, rollMode: "advantage" },
       longswordSubject,
     );
     expect(longswordDamage).not.toHaveProperty("attackDamageRiders");
@@ -326,7 +328,7 @@ describe("battle runtime: Sneak Attack", () => {
       finesseState,
       daggerTarget,
       daggerRoll,
-      { total: 15, naturalD20: 10 },
+      { total: 15, naturalD20: 10, rollMode: "advantage" },
       daggerSubject,
     );
     expect(usedDamage).not.toHaveProperty("attackDamageRiders");
