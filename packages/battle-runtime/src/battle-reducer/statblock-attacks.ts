@@ -53,6 +53,7 @@ import {
   type SupportedStatBlockAttackRollMechanics,
 } from "../battle-action-options.ts";
 import type { BattleProcedureExecutionRef, CombatantId } from "../identity.ts";
+import { statBlockProcedureBinding } from "../stat-block-execution-state.ts";
 import { sameBattleSubject, type BattleSubject } from "../battle-subjects.ts";
 import {
   type AttackDamageRider,
@@ -289,20 +290,20 @@ function attackRollAbility(
 /**
  * What an attack is made with: the weapon, and whether the attacker can use its
  * mastery property, or an Unarmed Strike, which a character in Wild Shape makes
- * with the Beast form's body. A stat block's own attack is the Beast form's
- * attack when its attacker is in Wild Shape (a character makes a stat block
- * attack only from its Wild Shape form), and otherwise another stat block
- * attack (a monster's Bite). Only a weapon has weapon facts, so nothing else
- * matches a weapon category, usage or properties facet.
+ * with the Beast form's body, with its own numbers or the form's. A stat
+ * block's other attack is the Beast form's attack when its attacker is in Wild
+ * Shape (a character makes a stat block attack only from its Wild Shape form),
+ * and otherwise another stat block attack (a monster's Bite). Only a weapon has
+ * weapon facts, so nothing else matches a weapon category, usage or properties
+ * facet.
  */
 function attackMadeWith(
   state: BattleState,
   attackerId: CombatantId,
   attack: SupportedAttackActionOption,
 ): AttackMadeWith {
-  const inWildShapeForm = () =>
-    combatantActiveDruidWildShape(state, state.combatants.get(attackerId)) !==
-    null;
+  const wildShape = () =>
+    combatantActiveDruidWildShape(state, state.combatants.get(attackerId));
   return Match.value(attack).pipe(
     Match.when({ kind: "weapon" }, ({ weapon }) => ({
       attackSource: "weapon" as const,
@@ -311,15 +312,22 @@ function attackMadeWith(
         "masteryProperty" in weapon ? ("usable" as const) : ("none" as const),
     })),
     Match.when({ kind: "unarmedStrike" }, () => ({
-      attackSource: inWildShapeForm()
-        ? ("wildShapeFormUnarmedStrike" as const)
-        : ("unarmedStrike" as const),
+      attackSource:
+        wildShape() === null
+          ? ("unarmedStrike" as const)
+          : ("wildShapeFormUnarmedStrike" as const),
     })),
-    Match.when({ kind: "statBlockAttack" }, () => ({
-      attackSource: inWildShapeForm()
-        ? ("wildShapeFormAttack" as const)
-        : ("statBlockAttack" as const),
-    })),
+    Match.when({ kind: "statBlockAttack" }, ({ procedureRef }) => {
+      const form = wildShape();
+      if (form === null) return { attackSource: "statBlockAttack" as const };
+      return {
+        attackSource:
+          statBlockProcedureBinding(form.admission.execution, procedureRef)
+            ?.procedure.kind === "unarmedStrike"
+            ? ("wildShapeFormUnarmedStrike" as const)
+            : ("wildShapeFormAttack" as const),
+      };
+    }),
     Match.exhaustive,
   );
 }
